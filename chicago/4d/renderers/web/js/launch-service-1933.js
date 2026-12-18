@@ -82,7 +82,8 @@ function circuit(name, boats, interval) {
       const progress=distance/(seconds-ramp);
       const bias=span>interval ? .44 : 0;
       const u=progress+bias*progress*(1-progress);
-      const {mesh,car,wake,oar}=boats[i], berth=docks[k], {path,length}=legs[k];
+      // T-4413 boats: a boat at the visitor's helm is away; her stand-in keeps her slot.
+      const {mesh,car,wake,oar}=boats[i].away ?? boats[i], berth=docks[k], {path,length}=legs[k];
       const next=docks[(k+1)%docks.length];
       if(parked){
         pos.set(berth.e,berth.n,0);

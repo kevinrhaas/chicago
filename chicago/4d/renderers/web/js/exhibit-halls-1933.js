@@ -497,8 +497,12 @@ function general(record,datum,bottom,api,frame) {
       tower(part,datum,bottom,api,frame,1+(i-5)/5);
       continue;
     }
+    // T-4402. The long galleries were a flat mid grey that read as a black
+    // slab in shade. The guide (p. 204) lists orange (twice), turquoise
+    // blue, yellow, black and white. The panorama prints the rear dark,
+    // as a strong orange prints on the period's film. Orange, black base.
     const wall=i===end ? ivory : role===0 ? '#eacca3' :
-      role===1 ? '#bc4e34' : role===2 ? '#bad1cd' : '#62646a';
+      role===1 ? '#bc4e34' : role===2 ? '#bad1cd' : i<2 ? '#cf6a35' : '#62646a';
     const roof=(role===0 || i===1) ? galleryDeck : h;
     api.slab(pts,datum+roof,part.roof);
     faces(pts,frame,(face,j)=>{
@@ -572,6 +576,20 @@ function general(record,datum,bottom,api,frame) {
       } else if (role===4 && j===3) {
         panel(0,w,h-1.45,h-.86,ash,.04);
         doors(face,w/2,2.86,0,3.1,light);
+      } else if (i===0 && w>15) {
+        // The long rear wall over the railroad. Kaufmann & Fabry's panorama
+        // shows broad dark surfaces divided by upright seams under an
+        // unbroken roof line. The orange field, turquoise coping, yellow line
+        // and black base are the guide's colours placed by us (a liberty).
+        panel(0,w,0,.62,'#26272b',.03);
+        panel(0,w,h-.78,h,'#3f9aa6',.06);
+        panel(0,w,h-.9,h-.78,gold,.065);
+        const seams=Math.max(2,Math.round(w/6.2));
+        for (let k=1;k<seams;k++) {
+          const x=w*k/seams;
+          if (light) panel(x-.07,x+.07,.62,h-.9,'#9c4422',.05);
+          else ledge(x-.07,x+.07,.62,h-.9,'#b8582b',.12,'#8e3e1f');
+        }
       }
     });
   }

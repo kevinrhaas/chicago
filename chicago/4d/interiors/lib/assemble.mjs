@@ -29,6 +29,8 @@ import { houseFinish, housePatterns, PATTERN, REPEAT_M } from './crosby-patterns
 import { hotelFinish, hotelPatterns, hotelStairFinish } from './hotel-patterns.mjs';
 import { gasoliers } from './lamp-draw.mjs';
 import { drawCrosbyDecor } from './crosby-decor.mjs';
+import { drawCivicDecor } from './civic-decor.mjs';
+import { drawWorksDecor } from './works-decor.mjs';
 
 export const MESH_SCHEMA = 'interior-mesh/1';
 /** The material classes of the interior kit (T-4063's library ids), in draw order. */
@@ -709,6 +711,39 @@ function emitFlight(B, s, below, above, levels, stairs, finish) {
 }
 
 /**
+ * T-4090: the steps of a sunk room (T-4100), tread by tread as walk.mjs bakes them: a step's
+ * height falls one riser for each tread_m away from the walked portals they meet, from one riser
+ * below the level's floor at the portal to the room's own floor. Each tread is its outline's strip
+ * that distance band covers (a rectangle of steps along one edge), with its riser.
+ */
+function drawSunkSteps(B, r, y0, sunk, portals, tag) {
+  const st = r.steps, n = st.risers, t = st.tread_m, rise = sunk / n;
+  const xs = st.polygon.map((p) => p[0]), zs = st.polygon.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+  const edges = portals.filter((p) => p.rooms.includes(r.id) && !p.rooms.includes('outside') && p.kind !== 'window'
+    && p.edge.every(([x, z]) => x >= x0 - 0.02 && x <= x1 + 0.02 && z >= z0 - 0.02 && z <= z1 + 0.02));
+  if (!edges.length) return;
+  const [[ax, az], [bx, bz]] = edges[0].edge;
+  const alongX = Math.abs(bx - ax) >= Math.abs(bz - az);
+  // the distance from the portal's line runs across the outline, from the side the portal is on
+  const top = alongX ? (Math.abs(az - z0) < Math.abs(az - z1) ? z0 : z1) : (Math.abs(ax - x0) < Math.abs(ax - x1) ? x0 : x1);
+  const far = alongX ? (top === z0 ? z1 : z0) : (top === x0 ? x1 : x0), dir = Math.sign(far - top);
+  const quad = (a, b, c, d) => [a, b, c, d];
+  for (let k = 1; k <= n; k++) {
+    const d0 = (k - 1) * t, d1 = k === n ? Math.abs(far - top) : k * t;
+    if (d0 >= Math.abs(far - top) - 1e-6) break;
+    const y = y0 + sunk - rise * k, yUp = y + rise;
+    const w0 = top + dir * d0, w1 = top + dir * d1;
+    const tread = alongX ? quad([x0, w0], [x1, w0], [x1, w1], [x0, w1]) : quad([w0, z0], [w1, z0], [w1, z1], [w0, z1]);
+    if (k < n) B.poly('grained_wood', r.level, tread.map(([x, z]) => [x, y, z]), tread, [0, 1, 0], tag.stair);
+    // the riser at the tread's near edge, facing down the steps
+    const face = alongX ? [[x0, y], [x1, y], [x1, yUp], [x0, yUp]] : [[z0, y], [z1, y], [z1, yUp], [z0, yUp]];
+    const nrm = alongX ? [0, 0, dir] : [dir, 0, 0];
+    B.poly('grained_wood', r.level, face.map(([u, v]) => (alongX ? [u, v, w0] : [w0, v, u])), face, nrm, tag.stair);
+  }
+}
+
+/**
  * Assemble one plan. payload: { plan, template, finishes, debug }.
  *   template  the building's kit template (data/context/<year>/kit.json), for the roof over
  *             a level under the roof; without it such a ceiling is drawn flat.
@@ -744,11 +779,16 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
   }
 
   for (const r of plan.rooms) {
-    const lv = levels[r.level], L = r.level, y0 = lv.floor_m;
+    // T-4090: a sunk room (T-4100) stands sunk_m below its level, and its steps climb to the floor
+    const sunk = r.sunk_m > 0 ? r.sunk_m : 0;
+    const lv = levels[r.level], L = r.level, y0 = lv.floor_m - sunk;
     B.cell = roomIndex.get(r.id);
+    if (sunk && r.steps?.polygon) drawSunkSteps(B, r, y0, sunk, plan.portals ?? [], TAG);
     if (r.platform) drawStage(B, r, y0, TAG);
     const finish = hotel ? hotelFinish(r) : crosby && houseFinish(r);
     if (crosby) drawCrosbyDecor(B, plan, r, TAG);
+    drawCivicDecor(B, plan, r, TAG);
+    drawWorksDecor(B, plan, r, TAG);
     const tris = triangulate(r.polygon);
     // the floor, with the well of every flight that arrives in this room cut out
     let floor = tris;
@@ -805,7 +845,10 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
         const ub = (o.edge[1][0] - p[0]) * d[0] + (o.edge[1][1] - p[1]) * d[1];
         const u0 = Math.max(0, Math.min(ua, ub)), u1 = Math.min(len, Math.max(ua, ub));
         // T-4080: a void's sill and head are over the gallery's floor, the higher of the two
-        const lift = o.kind === 'void' ? Math.max(...o.rooms.map((id) => levels[rooms.get(id).level].floor_m)) - y0 : 0;
+        // a sunk room's openings into its neighbours stand over their (the level's) floor; a door
+        // out stands on its own
+        const lift = o.kind === 'void' ? Math.max(...o.rooms.map((id) => levels[rooms.get(id).level].floor_m)) - y0
+          : sunk && !o.rooms.includes('outside') ? sunk : 0;
         // A ground-level open bay below a gallery stops at the soffit. Cutting to
         // the multi-storey hall's own ceiling would take out the balcony fronts.
         const openHead = r.spans_levels ? o.head_m : 1e4;

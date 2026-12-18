@@ -1848,3 +1848,14 @@ The year packs also included 5,669,567 bytes of workshop records under
 remain in the repository. Visitors use the three runtime tables and the
 historical review table for the reference cards. The mirror check requires
 those four files and verifies their contents.
+
+## 28. The 1871 missing places, 790 -> 795 MiB (T-4192..T-4196, 2026-12-18)
+
+The 1871 missing places PR (#3036: the Lind Block, Hooley's, the engraved banks and blocks,
+the seminaries, the Home for the Friendless, West Market Hall, the Couch tomb, the Catholic
+Cemetery, the Clarke and Bellinger houses and the town's animals) adds about 7 MiB with its
+phone twins; its published tree read 791.13 MiB against 790 once merged with dev.
+
+The owner's decision card on 2026-12-18 (recommended "Raise to 795 MB"). The allowance moves
+to **795 MiB**: 795 + 138.5 = 933.5 MiB, 20 MiB under the deploy's 1,000,000,000-byte limit
+(953.674 MiB). Storage only; every other gate is unchanged.

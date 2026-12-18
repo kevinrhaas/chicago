@@ -35,6 +35,14 @@
  * bridge is the river: the eye sank under the deck among the piers. It hangs from the car now
  * (`body.y`, the deck it runs on), and on a street car or an omnibus it stays low enough to pass
  * under the strut between a swing bridge's two trusses (STREET_CHASE_UP_M).
+ *
+ * T-4413 land (Kevin, 2026-12-18: "everything you could board or drive you should be able to do
+ * both", "Or just ride if there is a captain also"): a source whose vehicle has a driver's place
+ * answers `controls(id)` with the words for it ({ label: 'Take the wheel', back, seat }); aboard,
+ * Take the wheel walks the eye to that place (`take(id)`; the source's `seat` is then the
+ * driver's) and the movement keys or a phone's stick drive it (`drive(id, { throttle, steer },
+ * dt)` -> { speed, held }). Hand back (or Get off, which first pulls up) gives it back to its own
+ * driver (`give(id)`), who takes it on along its road and its time-table; nobody is left waiting.
  */
 import { createDriveView } from './drive-view.js';
 import { createBoardWay, sideKeys, toFrame, fromFrame, eyeTo, eyeOf, bearingTo } from './board-way.js';
@@ -89,6 +97,9 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
   let landing = null;    // where to set the walker down, the frame after
   let stepping = null;   // getting off: { seat, spot, level, begun } while the eye steps down
   let target = null;     // the car Board would take now: { source, car }
+  // T-4413 land: the hand on the controls, from the movement keys or a phone's stick
+  const control = { throttle: 0, steer: 0, fast: false };
+  let driveInfo = null;  // the source's last answer while driving: { speed, held }
 
   const boardAction = (upper) => ({
     id: upper ? 'board-upper' : 'board', iconName: 'enter',
@@ -128,11 +139,74 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
     },
     steps: [{ label: 'Stepping down', run: (t) => { if (t === 0) leave('off'); }, until: () => !ride.stepping, timeout: 6 }],
   };
+  // T-4413 land: take the driver's place, hand it back, and get off from it (pulled up first)
+  const offerOf = () => {
+    if (!riding) return null;
+    try { return riding.source.controls?.(riding.id) ?? null; } catch { return null; }
+  };
+  const takeControls = {
+    id: 'drive', iconName: 'enter', to: 'on', said: '',
+    get label() { return riding?.offer?.label ?? offerOf()?.label ?? 'Take the controls'; },
+    refuse: () => (!riding ? 'Not aboard' : riding.driving ? null : offerOf() ? null : 'No driver\'s place here'),
+    steps: [{ seconds: 0, run(t) { if (t === 0) takeWheel(); } }],
+  };
+  const handBack = {
+    id: 'hand-back', iconName: 'back', to: 'on', said: '',
+    get label() { return riding?.offer?.back ?? 'Hand back'; },
+    steps: [{ seconds: 0, run(t) { if (t === 0) giveBack(true); } }],
+  };
+  const standing = () => !riding?.driving || Math.abs(driveInfo?.speed ?? 0) < 0.05;
+  const alightDriving = {
+    id: 'alight', label: 'Get off', iconName: 'back', to: 'off', said: '',
+    steps: [
+      { label: 'Pulling up', run(t) { if (t === 0 && riding) riding.braking = true; }, until: standing, timeout: 40 },
+      { label: 'Stepping down', run(t) { if (t === 0) offFromDriving(); }, until: () => !ride.stepping, timeout: 6 },
+    ],
+  };
   const thing = { id: 'transit:board', name: 'Train', kind: 'transit', states: ['off', 'on'], state: 'off',
     at: null, reach: BOARD_REACH_M + 1.5, actions: {
       get off() { return target?.car?.upperDeck ? [board, upstairs] : [board]; },
-      get on() { return [riding?.kind === 'fair' && !riding.last?.stop ? request : alight]; }
+      get on() {
+        if (riding?.driving) return [alightDriving, handBack];
+        const first = riding?.kind === 'fair' && !riding.last?.stop ? request : alight;
+        return offerOf() ? [first, takeControls] : [first];
+      }
     } };
+
+  /** T-4413 land: into the driver's place (the eye walks there from the seat). */
+  function takeWheel() {
+    if (!riding || riding.driving) return false;
+    const offer = offerOf();
+    let ok = false;
+    try { ok = !!offer && riding.source.take?.(riding.id) !== false; } catch { ok = false; }
+    if (!ok) { say('The driver keeps the controls'); return false; }
+    riding.driving = true; riding.offer = offer; riding.requested = false; riding.braking = false;
+    riding.reseat = true; riding.lastHeading = null;
+    control.throttle = 0; control.steer = 0; driveInfo = { speed: riding.last?.speed ?? 0, held: null };
+    say(offer.said ?? 'You have the controls');
+    return true;
+  }
+  /** Back to the passenger's place; the source's own driver takes it on (`walk`: the eye walks back). */
+  function giveBack(walk = false) {
+    if (!riding?.driving) return false;
+    try { riding.source.give?.(riding.id); } catch { /* its driver takes it whatever */ }
+    riding.driving = false; riding.braking = false; driveInfo = null;
+    riding.reseat = walk; riding.lastHeading = null;
+    if (walk) say(riding.offer?.gave ?? 'The driver takes it on');
+    return true;
+  }
+  /** Get off from the driver's place: where it stands a visitor may step down, off; else (between
+   *  the stations of a railway on a viaduct) handed back, and off at the next stop. */
+  function offFromDriving() {
+    if (!riding) return;
+    let seat = null;
+    try { seat = riding.source.seat(riding.id); } catch { seat = null; }
+    if (seat) riding.last = seat;
+    if (seat?.stop) { leave('off'); return; }
+    giveBack(false);
+    riding.requested = true;
+    say(riding.offer?.nextStop ?? 'Off at the next stop');
+  }
 
   function start(upper) {
     if (!target) return false;
@@ -163,6 +237,8 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       return true;
     }
     if (!riding) return false;
+    // T-4413 land: the visitor's hand comes off the controls first
+    if (riding.driving) giveBack(false);
     if (why === 'off' && riding.kind === 'fair' && !riding.last?.stop) {
       riding.requested = true;
       return false;
@@ -214,7 +290,31 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
 
   const ride = {
     thing,
-    get aboard() { return riding ? { id: riding.id, name: riding.name, word: riding.word, kind: riding.kind, seated: !!riding.last?.seated } : null; },
+    get aboard() { return riding ? { id: riding.id, name: riding.name, word: riding.word, kind: riding.kind, seated: !!riding.last?.seated, driving: !!riding.driving } : null; },
+    /** T-4413 land: true while the visitor has the controls; `drive` its words and its speed. */
+    get driving() { return !!riding?.driving; },
+    get drive() { return riding?.driving ? { ...(riding.offer ?? {}), speed: driveInfo?.speed ?? 0, held: driveInfo?.held ?? null } : null; },
+    /** T-4413 land: the words for the driver's place this ride offers (null: none, or not aboard). */
+    get controls() { return riding && !riding.driving ? offerOf() : null; },
+    takeControls: () => takeWheel(),
+    handBack: () => giveBack(true),
+    /**
+     * T-4413 land: before the walk, the movement keys (or a phone's stick) on the controls: forward
+     * opens up, back brakes (and from a stand backs, where the vehicle can), sideways steers. The
+     * intent is used up, so the walk under the seat does nothing. True while driving.
+     */
+    steer(intent, dt) {
+      if (!riding?.driving) return false;
+      const c1 = (v) => (Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
+      control.throttle = riding.braking ? -1 : c1(intent?.forward);
+      control.steer = riding.braking ? 0 : c1(intent?.strafe);
+      control.fast = !!intent?.sprint;
+      control.noBack = !!riding.braking;   // pulling up to get off: never on into backing
+      if (intent) { intent.forward = 0; intent.strafe = 0; intent.rise = 0; intent.sprint = false; }
+      const step = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0;
+      try { driveInfo = riding.source.drive?.(riding.id, control, step) ?? driveInfo; } catch { /* the vehicle stands */ }
+      return true;
+    },
     /** T-3553: true while the eye walks on (to the step, up, onto the platform or the box) or steps down. */
     get stepping() { return !!(riding?.stepOn || stepping || boardWay.active); },
     /** T-4118: the camera aboard: 'helm' (the seat or the platform), 'chase' or 'overhead'. */
@@ -349,6 +449,15 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
         const outward = riding.kind !== 'fair' && mid && Math.hypot(seat.e - mid.e, seat.n - mid.n) > 1 ? bearingTo(mid.e, mid.n, seat.e, seat.n) : seat.heading;
         if (from) boardWay.begin({ dir: 'on', from, frame: fr, seatEye: seatEyeOf(seat, eyeH), endBearing: outward, eyeH,
           ground: (e, n) => walker.surfaceAt?.(e, n) ?? groundAt(e, n), nodes: [...stepKeys(seat, fr, toFrame(fr, from.e, from.n).r), 'seat'] });
+      }
+      // T-4413 land: to the driver's place and back, the eye walks across the vehicle (from the
+      // seat's own view; from behind or above, the view just goes on)
+      if (riding.reseat) {
+        riding.reseat = false;
+        const eyeH = WALK?.eyeHeight ?? 1.6, from = eyeOf(walker);
+        const walked = !!from && cam.view === 'helm' && boardWay.begin({ dir: 'on', from, frame: frameOf(seat), seatEye: seatEyeOf(seat, eyeH),
+          endBearing: seat.heading, eyeH, ground: (e, n) => walker.surfaceAt?.(e, n) ?? groundAt(e, n), nodes: ['seat'] });
+        if (!walked) { bearing = heading; riding.lastHeading = heading; }
       }
       if (boardWay.active) {
         const p = boardWay.place(frameOf(seat), seatEyeOf(seat, WALK?.eyeHeight ?? 1.6));

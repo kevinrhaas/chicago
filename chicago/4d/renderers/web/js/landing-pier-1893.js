@@ -520,5 +520,6 @@ export function createLandingPier(detail,confidence) {
     viking.rotation.order='YXZ';
     viking.rotation.z=.012*Math.sin(t*.93+1.1);
   };
-  return {pieces,decks,footprints,sites,update};
+  // T-4413 boats: the lagoon boats, for fair-boats-helm-1893.js
+  return {pieces,decks,footprints,sites,update,boats:traffic.boats??[]};
 }

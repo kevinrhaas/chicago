@@ -1,0 +1,29 @@
+{
+  "id": "chicago_tribune_1853_01_25_court_house",
+  "type": "newspaper",
+  "citation": "\"Description of the New Co. Building\", Chicago Tribune, 25 January 1853. Transcribed on chicagology.com, \"Court House\" (pre-fire series, page prefire003).",
+  "author": "Chicago Tribune",
+  "date": "1853-01-25",
+  "describes_date": "1853-01 (the Court House as it was being finished)",
+  "repository": "Chicago Tribune; transcription on chicagology.com.",
+  "url": "https://chicagology.com/prefire/prefire003/",
+  "locator": "The 1853 description on the Chicagology Court House page: the second story \"20 feet high in the clear, and contains a court room 56 by 70 feet, a city council room 56 by 60\", with two petit jury rooms 19 feet square, the judges' chamber 19 by 34 and a grand jury room 19 by 40; \"The court room and council room ... have a dome ceiling 40 feet in diameter rising to a height of 35 feet above the floor; the base of the dome supported on 8 fancy iron columns; the ceiling of the dome is ornamented with 78 moulded panels of stucco; light is admitted through the centre of the domes by a sash 10 feet in diameter\"; the first story 16 feet high; the main hall 25 feet wide with two flights of stairs to the second story; the front doors recessed 7 feet in an open vestibule.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "A US newspaper article published in 1853, in the public domain. Read for the rooms' sizes, heights and finish; no asset is derived from it.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "undated; read 2026-12-18 (T-4090) from the chicagology.com transcription, which has a few typing slips (\"fie proof\", \"room room room\"). To be checked against the Tribune's own page.",
+  "note": "THE COURT ROOM'S ONLY DESCRIPTION FOUND. It describes the 1853 building as finished, before the grade was raised and a storey added (1858) and before the wings and the city's remodelling of the west half (1869-70). The 1870 assignment of rooms (chicago_tribune_1870_02_24_court_house_wings) says the Circuit Court \"remains as now\" on the second floor, so the court room is read as still the 1853 room in October 1871; its dome's height after the added storey is not known.",
+  "what_it_supplies": [
+    "the Circuit Court room's size (56 by 70 feet) and floor (the second story, 20 feet clear)",
+    "its dome ceiling: 40 feet across, 35 feet high, on 8 iron columns, 78 stucco panels, a 10-foot light at the centre",
+    "the jury rooms' and judges' chamber's sizes",
+    "the main hall's width and the two flights of stairs from it"
+  ],
+  "what_it_does_not_supply": [
+    "where in the story each room stood",
+    "the court's furniture: bench, bar, jury box and seats",
+    "colours and finishes"
+  ]
+}

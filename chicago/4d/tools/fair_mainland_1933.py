@@ -268,6 +268,15 @@ def compile_mainland(context, water, raster, registration):
         raise ValueError("Lost the South Side survey or Prairie Avenue measurements")
     # Do not renumber the original district's building picks.
     masses.extend(western)
+    # T-4400. Lay the block, lot and alley pattern over the survey and
+    # rebuild generic ink rectangles as period houses, flats and shops.
+    import south_fabric_1933 as fabric
+    rail_edge = np.interp(np.arange(height), *np.array(survey["rail_west"]).T[::-1])
+    kept, added, city_fabric, fabric_trees = fabric.build(context, masses, obstacles, ink, project, rail_edge)
+    masses = kept + added
+    city_fabric["walk_rows"] = fabric.walk_rows(context, obstacles, rail_edge, project)
+    context["south_fabric"] = city_fabric
+    context["source_ids"] = sorted(set(context["source_ids"]) | set(fabric.SOURCES))
     # Keep existing 1904 tree positions on the parkway only where the 1933
     # grid still agrees. Material and scale are proxies, not a tree census.
     plans = [rotate(box(m["e"]-m["w"]/2, m["n"]-m["d"]/2,
@@ -294,6 +303,16 @@ def compile_mainland(context, water, raster, registration):
         context["fair_furnishings"].append(["elm",e,n,h,0,None,0,0])
     import parkway_1933
     parkway_1933.plant(context, read(ROOT / "street_trees/1904.json"), protected, buildings, trees)
+    # T-4400 parkway elms on the residential frontages, clear of every house.
+    for (e, n), height_m in fabric_trees:
+        point = Point(e, n)
+        if protected.intersects(point) or len(buildings.query(point, predicate="dwithin", distance=1.6)):
+            continue
+        if any((x-e)**2+(y-n)**2 < 64 for x, y in trees[-40:]):
+            continue
+        e, n = round(e, 2), round(n, 2)
+        trees.append((e, n))
+        context["fair_furnishings"].append(["elm", e, n, round(height_m, 1), 0, None, 0, 0])
     context["mainland_tree_count"] = len(trees)
     context["source_ids"] = sorted(set(context["source_ids"]) | {
         "chicago_tribune_1922_07_06_pullman_wrecked", "glessner_prairie_avenue_in_the_news_1933",

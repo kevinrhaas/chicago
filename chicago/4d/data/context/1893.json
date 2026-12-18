@@ -15108,8 +15108,8 @@
         },
         {
           "id": "midway_37",
-          "label": "Irish Village",
-          "note": "Round towers flanked the Drogheda gateway. A garden and cottages stood between this entrance and a building modeled on Donegal Castle. The arrangement behind the gate is approximate.",
+          "label": "Mrs. Hart’s Irish Village (Donegal Castle)",
+          "note": "Mrs. Ernest Hart's Donegal Industrial Village. Round towers flanked a copy of the St. Lawrence Gate at Drogheda. East of it, behind a lawn, a long whitewashed range had DONEGAL CASTLE and IRISH VILLAGE painted on its slate roof. A garden and cottages stood between the gate and a half-size Donegal Castle at the back. The arrangement behind the gate is approximate.",
           "parts": [
             {
               "pts": [
@@ -16198,8 +16198,8 @@
         },
         {
           "id": "midway_34",
-          "label": "Irish Industries",
-          "note": "A pointed gateway modeled on Cashel led to workshops, a cloister and a copy of Blarney Castle. The route around the court is reconstructed from descriptions and photographs.",
+          "label": "Lady Aberdeen’s Irish Village (Blarney Castle)",
+          "note": "The Irish Industries Association's village, under the Countess of Aberdeen. A pointed gateway modeled on Cormac's Chapel at Cashel stood toward the east end; the thatched range, a copy of Blarney Castle and the pinnacled cigar and cider stands stood to its west. Inside were workshops, a cloister and cottages. The route around the court is reconstructed from descriptions and photographs.",
           "parts": [
             {
               "pts": [
@@ -16244,7 +16244,7 @@
                   -11140.088
                 ]
               ],
-              "height_m": 18.74,
+              "height_m": 6.4,
               "style": "gable",
               "wall": "#eee0c9",
               "roof": "#708183"

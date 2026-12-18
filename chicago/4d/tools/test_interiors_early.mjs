@@ -351,12 +351,15 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // floors and boiler rooms) moved the works' plans; the shops and houses are as they were.
     // T-4167: Pine Street drawn through the works, named buildings set back off the walks and the
     // horse-car barns re-lay the generic buildings round them (13 shops, 3 houses more, 17 works fewer).
-    '1871 shops': [9533, '285dc0e36270ec307d455306a45386889864805dc1c396d50f4cff444aff0687'],
+    // T-4192..T-4195: the missing places (Lind Block, named blocks, the Home for the Friendless,
+    // seminaries, West Market Hall, Clarke and Bellinger houses...) take the generic buildings
+    // that stood on their ground (22 shops, 8 houses, 8 works fewer).
+    '1871 shops': [9511, 'cc751c24a20a120e8b8a6c5e6329e84a459be4a5dd8e90cc6c8b8461ee16bfad'],
     // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
     // a servant's room or a water closet; a house without an ell is planned byte for byte as before.
     // T-4080: closets, chimney breasts, coves and double parlours' archways and sliding doors
     // in about 2,800 of these houses (counted before T-4169), from their own seed
-    '1871 houses': [4939, '185802eb8365a25e5088465ec97f5d7b3192e1ba4693d6dd29deb923aabdb926'],
-    '1871 works': [9892, 'df7b4f793f4c2660a686f34257953d3809395543b16e363acabe75f30ca2906b'],
+    '1871 houses': [4931, '77bda7e3baa6399b879289f8382541a4c0c1fff80b395014be151440d3298b09'],
+    '1871 works': [9884, '30a6f11b9f486e2994525e05370846fbf669ca9d65a662e1ad52b829296416f8'],
   });
 });

@@ -1,0 +1,263 @@
+{
+  "_doc": "T-4399. Readings on the April 1933 Sanborn plan of the fair (images 2-4) for the fair's west edge: the steel fence and the two marked 'Entrance to parking space' openings. Pixels are full-resolution image coordinates (x right, y down) on the LOC JP2s listed in sanborn_inputs.json; registration.json turns them into local metres. tools/edges_1933.py derives renderers/web/js/edges-1933-data.js from this file. See docs/RESEARCH/worlds-fairs/1933/EDGES.md.",
+  "source_id": "sanborn_1933_century_progress",
+  "fence": [
+    {
+      "image": 2,
+      "label": "STEEL FENCE from the Soldier Field corner at 16th Street to 23rd Street",
+      "px": [
+        [
+          105,
+          7025
+        ],
+        [
+          240,
+          7063
+        ],
+        [
+          390,
+          7105
+        ],
+        [
+          575,
+          7050
+        ],
+        [
+          795,
+          6985
+        ],
+        [
+          1045,
+          6912
+        ],
+        [
+          1295,
+          6837
+        ],
+        [
+          1656,
+          6730
+        ],
+        [
+          1786,
+          6690
+        ],
+        [
+          1910,
+          6660
+        ],
+        [
+          2180,
+          6640
+        ],
+        [
+          2820,
+          6626
+        ],
+        [
+          2940,
+          6622
+        ],
+        [
+          3070,
+          6630
+        ],
+        [
+          3180,
+          6664
+        ],
+        [
+          3410,
+          6724
+        ],
+        [
+          3670,
+          6788
+        ],
+        [
+          3800,
+          6810
+        ],
+        [
+          4060,
+          6800
+        ],
+        [
+          4390,
+          6780
+        ],
+        [
+          4950,
+          6752
+        ],
+        [
+          5420,
+          6722
+        ],
+        [
+          5800,
+          6696
+        ],
+        [
+          6160,
+          6672
+        ]
+      ]
+    },
+    {
+      "image": 3,
+      "label": "FENCE / STEEL FENCE from 23rd Street past the Belgian Village and the Midway",
+      "px": [
+        [
+          60,
+          6664
+        ],
+        [
+          340,
+          6670
+        ],
+        [
+          580,
+          6680
+        ],
+        [
+          1000,
+          6666
+        ],
+        [
+          1400,
+          6630
+        ],
+        [
+          1530,
+          6616
+        ],
+        [
+          1680,
+          6650
+        ],
+        [
+          1920,
+          6724
+        ],
+        [
+          2190,
+          6804
+        ],
+        [
+          2460,
+          6856
+        ],
+        [
+          2600,
+          6854
+        ],
+        [
+          3000,
+          6840
+        ],
+        [
+          3460,
+          6814
+        ],
+        [
+          3850,
+          6800
+        ],
+        [
+          4260,
+          6786
+        ],
+        [
+          4650,
+          6766
+        ],
+        [
+          5340,
+          6736
+        ],
+        [
+          5770,
+          6716
+        ],
+        [
+          6270,
+          6690
+        ]
+      ]
+    },
+    {
+      "image": 4,
+      "label": "STEEL FENCE beside the Illinois Central tracks to the 31st Street entrance",
+      "px": [
+        [
+          1336,
+          6652
+        ],
+        [
+          2035,
+          6779
+        ],
+        [
+          2703,
+          6913
+        ],
+        [
+          3371,
+          7049
+        ],
+        [
+          3466,
+          7068
+        ]
+      ]
+    }
+  ],
+  "parking_entrances": [
+    {
+      "image": 2,
+      "px": [
+        2620,
+        7400
+      ],
+      "label": "ENTRANCE TO PARKING SPACE (with PARKING SPACE BEYOND written along the sheet edge)"
+    },
+    {
+      "image": 3,
+      "px": [
+        3330,
+        7180
+      ],
+      "label": "ENTRANCE TO PARKING SPACE"
+    }
+  ],
+  "inner_drive_note": "The plan draws an INNER DRIVE between the fence and the sheet edge from Soldier Field to about 27th Street; north of 31st (image 4) the fence runs directly beside the ILLINOIS CENTRAL R.R. TRACKS. The drive's curbs and median wedge are not traced; the model offsets one 14 m carriageway 3 m outside the fence.",
+  "lots": [
+    {
+      "id": "parking_16th_22nd",
+      "n_from": -2962,
+      "n_to": -3860,
+      "occupancy": 0.82,
+      "basis": "Official Guide p.143 (one lot, 16th to 18th Streets, east of the IC, about 7,000 cars); Koss panorama (rows of cars both sides of the 18th Street bridge, a tall pale pylon in the lot); Sanborn image 2 entrance at about 19th Street."
+    },
+    {
+      "id": "parking_23rd_27th",
+      "n_from": -3995,
+      "n_to": -4650,
+      "occupancy": 0.6,
+      "basis": "Sanborn image 3 marks a second ENTRANCE TO PARKING SPACE at about 25th Street. Not named in the guide; extent and occupancy reconstructed."
+    }
+  ],
+  "bridge_18th": {
+    "west_en": [
+      1494,
+      -3204.5
+    ],
+    "east_en": [
+      1800,
+      -3198.4
+    ],
+    "deck_m": 7.3,
+    "basis": "Koss panorama labels the 18TH ST. BRIDGE: a thin span on open cross-braced bents, with pale stairs down toward the low platform shelters south of it. The rail model already leaves its catenary gap at chainage 1230-1304 for this crossing. West landing at 18th Street and Calumet; east landing on the inner drive."
+  }
+}

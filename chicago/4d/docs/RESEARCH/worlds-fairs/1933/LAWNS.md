@@ -1,0 +1,28 @@
+# Seats, umbrellas and stands on the 1933 lawns (T-4403)
+
+The owner, walking the 1933 fair: "so many open areas". The fair's own accounts describe lawns furnished for a resting crowd, but none of them maps the furniture. This page records what each source says and where the model puts it. Every site is a liberty (L-1933-lawn-furniture).
+
+## What the sources say
+
+| Thing | Evidence | In the model |
+| --- | --- | --- |
+| Chairs and benches | [Official Guide, p. 145](https://archive.org/details/officialguideboo00centu/page/n156/mode/1up): "Thousands of gayly colored chairs and benches, scattered throughout the grounds." The concession register on [p. 188](https://archive.org/details/officialguideboo00centu/page/n199/mode/1up) gives the chair-and-bench supply to the Standard Manufacturing Company. | 126 folding chairs in red, blue-green, yellow and green, in loose groups facing the lake, the lagoon or one another. |
+| Giant umbrellas | [Lohr, *Fair Management*, p. 94](https://archive.org/details/fairmanagement00lohrrich/page/94/mode/1up): umbrellas with gay coloured covers, a pipe ring hung from a centre column and guyed, large enough for eight benches. | 21 umbrellas, 4.6 m high and about 8.5 m across, each over a ring of up to eight benches. |
+| Picnic grounds | Guide [p. 145](https://archive.org/details/officialguideboo00centu/page/n156/mode/1up) and [p. 136](https://archive.org/details/officialguideboo00centu/page/n147/mode/1up): a large area south and east of the U.S. Government Building, on the lake front, with free conveniences beside the Boy Scouts' camp. | 37 picnic tables in loose clusters on the lakeside lawn east of the Court of States, with three umbrellas, two fountains, cans and a row of stands by the walk. The Boy Scouts' camp is not built. |
+| Food and drink stands | Guide p. 136: "innumerable sandwich shops, hot dog stands, and specialty concessions"; p. 185: Century Griddles, 47 sandwich shops. [Lohr, pp. 165-166](https://archive.org/details/fairmanagement00lohrrich/page/166/mode/1up) counts about 400 stands (hot dogs, Coca-Cola, Orange Crush, root beer, ice cream, popcorn, candy, souvenirs), "usually in grouped shopping centers". | 32 more stands, in rows of three or four fronting a walk, with a can at each end. The model now has about 125. Operators are not assigned. |
+| Drinking fountains | [Lohr, p. 248](https://archive.org/details/fairmanagement00lohrrich/page/248/mode/1up): 30 circular fountains with fifteen fixtures each. | 7 round fountains with fifteen bubblers, near the stands and picnic grounds. |
+| Waste cans | [Lohr, p. 263](https://archive.org/details/fairmanagement00lohrrich/page/263/mode/1up) lists waste paper containers among the furniture sold off; Bartley's June instructions ask visitors to use the cans. | 27 green cans by the stands and tables. |
+
+## Where, and where not
+
+Open lawn was mapped from the compiled walks, buildings and water (`data/context/1933.json`). The furniture went to the largest lawns: the Northerly Island lake front, the Agricultural Building's lakeside lawn and the Adler approach, the mainland lawns along the lagoon from the Avenue of Flags to the Hall of Religion, the lawns around the Midway, and the long lawns between the model homes, General Motors and Travel and Transport. Each piece clears the walks, the buildings, the water and the walking parties, so no walker's path changed.
+
+The lawn south of the Horticultural Building stays empty. The [Kaufmann & Fabry panorama](https://www.loc.gov/pictures/item/2007663370/) labels the Pabst Blue Ribbon Casino and Hollywood there; those buildings are not yet in the model, and furniture would stand where they belong. The same panorama shows the strip inside the fence west of General Exhibits as a narrow walk with lamps, not a lawn to furnish.
+
+## Not done
+
+- No directional signboards: no source found here describes their form or sites.
+- The Midway is not yet a continuous street of show fronts. The gaps between its shows are furnished with stands and seats, not new shows.
+- The guide's fold-out map was not read for concession sites; it would replace most of the placements above.
+
+The register is `data/traces/fairgrounds/1933/lawns-details.json`, compiled by `tools/fair_planting.py` through `tools/build_fair_context_1933.py`.

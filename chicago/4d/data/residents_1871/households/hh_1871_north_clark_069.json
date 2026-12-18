@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_069",
  "scene": "1871",
- "name": "The Warren household at 119 N. Wells",
+ "name": "The Elwood household at 158 N. Wells",
  "head": "hh_1871_north_clark_069_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0149_009_s_r00",
+   "place_or_structure_id": "context1871_core_0149_009_s_r07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Arthur Warren at 119 N. Wells (p. 925); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles Elwood at 158 N. Wells (p. 295); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 925",
-   "claim": "The head of the household as the alphabetical directory prints them: Warren Arthur, gilder, Charles Brachvogel, r. 119 N. Wells. The rest of the household is reconstructed."
+   "locator": "p. 295",
+   "claim": "The head of the household as the alphabetical directory prints them: Elwood Charles, traveling agent, r. 158 N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_069_1",
-   "name": "Arthur Warren",
+   "name": "Charles Elwood",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "gilder",
+    "value": "traveling agent",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 925."
+    "note": "As Edwards' 1871 directory prints the calling, p. 295."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,27 +76,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 925: printed 'Warren Arthur', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 295: printed 'Elwood Charles', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 925)",
+     "value": "As Edwards' 1871 directory prints it (p. 295)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "119 N. Wells",
+     "value": "158 N. Wells",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Gilder",
+     "value": "Traveling agent",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 81 W. Chicago av.",
+     "value": "An office at 176 Ohio",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 925",
-     "claim": "Warren Arthur, gilder, Charles Brachvogel, r. 119 N. Wells"
+     "locator": "p. 295",
+     "claim": "Elwood Charles, traveling agent, r. 158 N. Wells"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Arthur Warren, gilder, living at 119 N. Wells (p. 925). He was born about 1828 in Illinois. He works as a gilder, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at works at 81 W. Chicago av.. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Charles Elwood, traveling agent, living at 158 N. Wells (p. 295). He was born about 1828 in Illinois. He works as a traveling agent, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at an office at 176 Ohio. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_069_2",
-   "name": "Anna Warren",
+   "name": "Anna Elwood",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in Illinois. She keeps house for her husband Arthur and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
+     "She was born about 1835 in Illinois. She keeps house for her husband Charles and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_069_3",
-   "name": "Harriet Warren",
+   "name": "Harriet Elwood",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -282,7 +282,7 @@
   },
   {
    "id": "hh_1871_north_clark_069_4",
-   "name": "Julia Warren",
+   "name": "Julia Elwood",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -351,7 +351,7 @@
   },
   {
    "id": "hh_1871_north_clark_069_5",
-   "name": "Helen Warren",
+   "name": "Helen Elwood",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

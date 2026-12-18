@@ -1,0 +1,5532 @@
+{
+ "schema": "interior-plan/1",
+ "building": "chamber_of_commerce_1871",
+ "year": 1871,
+ "kit": "landmark",
+ "library": "rooms-1871",
+ "label": "Chamber of Commerce",
+ "note": "Entered by the Washington Street doors. Andreas (vol. 2, p. 358) gives the corridor, the stairways, the Board of Trade's hall with its dais, gallery and frescoes, and the offices across the south end. Partitions of the ground-floor offices, the vestibule's steps, the sample tables, settees and colours are reconstructed. See L-1871-court-chamber-interiors-4090.",
+ "grade": "reconstructed",
+ "sources": [
+  "andreas_1885_v2_buildings",
+  "nypl_carbutt_140_chamber_of_commerce"
+ ],
+ "footprint": {
+  "width_m": 27.71,
+  "depth_m": 55.13,
+  "eave_m": 24.1,
+  "parts": [
+   {
+    "id": "main",
+    "polygon": [
+     [
+      -13.855,
+      -26.965
+     ],
+     [
+      13.855,
+      -26.965
+     ],
+     [
+      13.855,
+      27.565
+     ],
+     [
+      -13.855,
+      27.565
+     ]
+    ]
+   },
+   {
+    "id": "centre_bay",
+    "polygon": [
+     [
+      -4.18,
+      -27.565
+     ],
+     [
+      4.18,
+      -27.565
+     ],
+     [
+      4.18,
+      -21.565
+     ],
+     [
+      -4.18,
+      -21.565
+     ]
+    ],
+    "levels": [
+     0
+    ]
+   }
+  ]
+ },
+ "walk_cell_m": 0.1,
+ "levels": [
+  {
+   "index": 0,
+   "floor_m": 2.6,
+   "height_m": 6.5
+  },
+  {
+   "index": 1,
+   "floor_m": 9.1,
+   "height_m": 6
+  },
+  {
+   "index": 2,
+   "floor_m": 15.1,
+   "height_m": 9
+  }
+ ],
+ "rooms": [
+  {
+   "id": "office_e5",
+   "level": 0,
+   "kind": "office",
+   "label": "Office",
+   "polygon": [
+    [
+     8,
+     16.897
+    ],
+    [
+     13.855,
+     16.897
+    ],
+    [
+     13.855,
+     27.565
+    ],
+    [
+     8,
+     27.565
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.2
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "office_e4",
+   "level": 0,
+   "kind": "public_office",
+   "label": "Commission merchant's office",
+   "polygon": [
+    [
+     2.44,
+     10.6
+    ],
+    [
+     13.855,
+     10.6
+    ],
+    [
+     13.855,
+     16.897
+    ],
+    [
+     2.44,
+     16.897
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.2
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "office_e3",
+   "level": 0,
+   "kind": "public_office",
+   "label": "Bank",
+   "polygon": [
+    [
+     2.44,
+     0.3
+    ],
+    [
+     13.855,
+     0.3
+    ],
+    [
+     13.855,
+     10.6
+    ],
+    [
+     2.44,
+     10.6
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.2
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "office_e2",
+   "level": 0,
+   "kind": "public_office",
+   "label": "Broker's office",
+   "polygon": [
+    [
+     2.44,
+     -10
+    ],
+    [
+     13.855,
+     -10
+    ],
+    [
+     13.855,
+     0.3
+    ],
+    [
+     2.44,
+     0.3
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.2
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "office_e1",
+   "level": 0,
+   "kind": "public_office",
+   "label": "Insurance office",
+   "polygon": [
+    [
+     2.44,
+     -15.565
+    ],
+    [
+     13.855,
+     -15.565
+    ],
+    [
+     13.855,
+     -10
+    ],
+    [
+     2.44,
+     -10
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.2
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "office_w5",
+   "level": 0,
+   "kind": "office",
+   "label": "Office",
+   "polygon": [
+    [
+     -13.855,
+     16.897
+    ],
+    [
+     -8,
+     16.897
+    ],
+    [
+     -8,
+     27.565
+    ],
+    [
+     -13.855,
+     27.565
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.2
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "office_w4",
+   "level": 0,
+   "kind": "public_office",
+   "label": "Broker's office",
+   "polygon": [
+    [
+     -13.855,
+     10.6
+    ],
+    [
+     -2.44,
+     10.6
+    ],
+    [
+     -2.44,
+     16.897
+    ],
+    [
+     -13.855,
+     16.897
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.2
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "office_w3",
+   "level": 0,
+   "kind": "public_office",
+   "label": "Insurance office",
+   "polygon": [
+    [
+     -13.855,
+     0.3
+    ],
+    [
+     -2.44,
+     0.3
+    ],
+    [
+     -2.44,
+     10.6
+    ],
+    [
+     -13.855,
+     10.6
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.2
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "office_w2",
+   "level": 0,
+   "kind": "public_office",
+   "label": "Commission merchant's office",
+   "polygon": [
+    [
+     -13.855,
+     -10
+    ],
+    [
+     -2.44,
+     -10
+    ],
+    [
+     -2.44,
+     0.3
+    ],
+    [
+     -13.855,
+     0.3
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.2
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "office_w1",
+   "level": 0,
+   "kind": "public_office",
+   "label": "Bank",
+   "polygon": [
+    [
+     -13.855,
+     -15.565
+    ],
+    [
+     -2.44,
+     -15.565
+    ],
+    [
+     -2.44,
+     -10
+    ],
+    [
+     -13.855,
+     -10
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.2
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "south_hall",
+   "level": 0,
+   "kind": "public_corridor",
+   "label": "South stair hall",
+   "polygon": [
+    [
+     -8,
+     16.897
+    ],
+    [
+     8,
+     16.897
+    ],
+    [
+     8,
+     27.565
+    ],
+    [
+     -8,
+     27.565
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.2
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "corridor",
+   "level": 0,
+   "kind": "public_corridor",
+   "label": "Main corridor",
+   "polygon": [
+    [
+     -2.44,
+     -15.565
+    ],
+    [
+     2.44,
+     -15.565
+    ],
+    [
+     2.44,
+     16.897
+    ],
+    [
+     -2.44,
+     16.897
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.2
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "stair_e",
+   "level": 0,
+   "kind": "public_corridor",
+   "label": "North stairway (Exchange Place side)",
+   "polygon": [
+    [
+     4.18,
+     -26.965
+    ],
+    [
+     13.855,
+     -26.965
+    ],
+    [
+     13.855,
+     -15.565
+    ],
+    [
+     4.18,
+     -15.565
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.2
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "stair_w",
+   "level": 0,
+   "kind": "public_corridor",
+   "label": "North stairway (LaSalle side)",
+   "polygon": [
+    [
+     -13.855,
+     -26.965
+    ],
+    [
+     -4.18,
+     -26.965
+    ],
+    [
+     -4.18,
+     -15.565
+    ],
+    [
+     -13.855,
+     -15.565
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.2
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "lobby",
+   "level": 0,
+   "kind": "public_corridor",
+   "label": "Entrance hall",
+   "polygon": [
+    [
+     -4.18,
+     -21.565
+    ],
+    [
+     4.18,
+     -21.565
+    ],
+    [
+     4.18,
+     -15.565
+    ],
+    [
+     -4.18,
+     -15.565
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.2
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "vestibule",
+   "level": 0,
+   "kind": "public_corridor",
+   "label": "Vestibule",
+   "polygon": [
+    [
+     -4.18,
+     -27.565
+    ],
+    [
+     4.18,
+     -27.565
+    ],
+    [
+     4.18,
+     -21.565
+    ],
+    [
+     -4.18,
+     -21.565
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 7.6
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings",
+    "nypl_carbutt_140_chamber_of_commerce"
+   ],
+   "sunk_m": 1.92,
+   "steps": {
+    "polygon": [
+     [
+      -1.8,
+      -24.365
+     ],
+     [
+      1.8,
+      -24.365
+     ],
+     [
+      1.8,
+      -21.565
+     ],
+     [
+      -1.8,
+      -21.565
+     ]
+    ],
+    "risers": 11,
+    "tread_m": 0.255,
+    "width_m": 3.6
+   }
+  },
+  {
+   "id": "south_landing",
+   "level": 1,
+   "kind": "public_corridor",
+   "label": "South landing",
+   "polygon": [
+    [
+     -8,
+     16.897
+    ],
+    [
+     8,
+     16.897
+    ],
+    [
+     8,
+     27.565
+    ],
+    [
+     -8,
+     27.565
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.7
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "exchange",
+   "level": 1,
+   "kind": "exchange_hall",
+   "label": "Exchange hall of the Board of Trade",
+   "polygon": [
+    [
+     -13.855,
+     -26.965
+    ],
+    [
+     13.855,
+     -26.965
+    ],
+    [
+     13.855,
+     16.897
+    ],
+    [
+     -13.855,
+     16.897
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 14.7
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings",
+    "nypl_carbutt_140_chamber_of_commerce"
+   ],
+   "spans_levels": 1,
+   "note": "Andreas gives 143 by 87 feet and 45 feet to the ceiling; the building's 93-foot front leaves 86 feet inside the walls, and the exterior's storey 45 feet over its floor."
+  },
+  {
+   "id": "secretary",
+   "level": 1,
+   "kind": "public_office",
+   "label": "Secretary's office",
+   "polygon": [
+    [
+     -13.855,
+     16.897
+    ],
+    [
+     -8,
+     16.897
+    ],
+    [
+     -8,
+     27.565
+    ],
+    [
+     -13.855,
+     27.565
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.7
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "inspector",
+   "level": 1,
+   "kind": "public_office",
+   "label": "Grain inspector's office",
+   "polygon": [
+    [
+     8,
+     16.897
+    ],
+    [
+     13.855,
+     16.897
+    ],
+    [
+     13.855,
+     27.565
+    ],
+    [
+     8,
+     27.565
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.7
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "gallery",
+   "level": 2,
+   "kind": "exchange_gallery",
+   "label": "Gallery",
+   "polygon": [
+    [
+     -13.855,
+     16.897
+    ],
+    [
+     13.855,
+     16.897
+    ],
+    [
+     13.855,
+     27.565
+    ],
+    [
+     -13.855,
+     27.565
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 8.7
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "id": "p1",
+   "kind": "archway",
+   "rooms": [
+    "vestibule",
+    "lobby"
+   ],
+   "edge": [
+    [
+     -1.8,
+     -21.565
+    ],
+    [
+     1.8,
+     -21.565
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p2",
+   "kind": "archway",
+   "rooms": [
+    "lobby",
+    "stair_w"
+   ],
+   "edge": [
+    [
+     -4.18,
+     -19.565
+    ],
+    [
+     -4.18,
+     -17.565
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p3",
+   "kind": "archway",
+   "rooms": [
+    "lobby",
+    "stair_e"
+   ],
+   "edge": [
+    [
+     4.18,
+     -19.565
+    ],
+    [
+     4.18,
+     -17.565
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p4",
+   "kind": "archway",
+   "rooms": [
+    "lobby",
+    "corridor"
+   ],
+   "edge": [
+    [
+     -2.44,
+     -15.565
+    ],
+    [
+     2.44,
+     -15.565
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.6,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p5",
+   "kind": "archway",
+   "rooms": [
+    "corridor",
+    "south_hall"
+   ],
+   "edge": [
+    [
+     -2.44,
+     16.897
+    ],
+    [
+     2.44,
+     16.897
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.6,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p6",
+   "kind": "doorway",
+   "rooms": [
+    "corridor",
+    "office_w1"
+   ],
+   "edge": [
+    [
+     -2.44,
+     -13.482
+    ],
+    [
+     -2.44,
+     -12.082
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p7",
+   "kind": "doorway",
+   "rooms": [
+    "corridor",
+    "office_w2"
+   ],
+   "edge": [
+    [
+     -2.44,
+     -5.55
+    ],
+    [
+     -2.44,
+     -4.15
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p8",
+   "kind": "doorway",
+   "rooms": [
+    "corridor",
+    "office_w3"
+   ],
+   "edge": [
+    [
+     -2.44,
+     4.75
+    ],
+    [
+     -2.44,
+     6.15
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p9",
+   "kind": "doorway",
+   "rooms": [
+    "corridor",
+    "office_w4"
+   ],
+   "edge": [
+    [
+     -2.44,
+     13.049
+    ],
+    [
+     -2.44,
+     14.449
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p10",
+   "kind": "doorway",
+   "rooms": [
+    "south_hall",
+    "office_w5"
+   ],
+   "edge": [
+    [
+     -8,
+     18.897
+    ],
+    [
+     -8,
+     20.297
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p11",
+   "kind": "doorway",
+   "rooms": [
+    "corridor",
+    "office_e1"
+   ],
+   "edge": [
+    [
+     2.44,
+     -13.482
+    ],
+    [
+     2.44,
+     -12.082
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p12",
+   "kind": "doorway",
+   "rooms": [
+    "corridor",
+    "office_e2"
+   ],
+   "edge": [
+    [
+     2.44,
+     -5.55
+    ],
+    [
+     2.44,
+     -4.15
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p13",
+   "kind": "doorway",
+   "rooms": [
+    "corridor",
+    "office_e3"
+   ],
+   "edge": [
+    [
+     2.44,
+     4.75
+    ],
+    [
+     2.44,
+     6.15
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p14",
+   "kind": "doorway",
+   "rooms": [
+    "corridor",
+    "office_e4"
+   ],
+   "edge": [
+    [
+     2.44,
+     13.049
+    ],
+    [
+     2.44,
+     14.449
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p15",
+   "kind": "doorway",
+   "rooms": [
+    "south_hall",
+    "office_e5"
+   ],
+   "edge": [
+    [
+     8,
+     18.897
+    ],
+    [
+     8,
+     20.297
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p16",
+   "kind": "archway",
+   "rooms": [
+    "exchange",
+    "south_landing"
+   ],
+   "edge": [
+    [
+     -3,
+     16.897
+    ],
+    [
+     3,
+     16.897
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p17",
+   "kind": "doorway",
+   "rooms": [
+    "south_landing",
+    "secretary"
+   ],
+   "edge": [
+    [
+     -8,
+     21.897
+    ],
+    [
+     -8,
+     23.297
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p18",
+   "kind": "doorway",
+   "rooms": [
+    "south_landing",
+    "inspector"
+   ],
+   "edge": [
+    [
+     8,
+     21.897
+    ],
+    [
+     8,
+     23.297
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p19",
+   "kind": "doorway",
+   "rooms": [
+    "exchange",
+    "secretary"
+   ],
+   "edge": [
+    [
+     -11,
+     16.897
+    ],
+    [
+     -9.8,
+     16.897
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p20",
+   "kind": "void",
+   "rooms": [
+    "gallery",
+    "exchange"
+   ],
+   "edge": [
+    [
+     -13.455,
+     16.897
+    ],
+    [
+     13.455,
+     16.897
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 8.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p21",
+   "kind": "window",
+   "rooms": [
+    "stair_e",
+    "outside"
+   ],
+   "edge": [
+    [
+     11.525,
+     -26.965
+    ],
+    [
+     9.625,
+     -26.965
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p22",
+   "kind": "window",
+   "rooms": [
+    "stair_e",
+    "outside"
+   ],
+   "edge": [
+    [
+     7.525,
+     -26.965
+    ],
+    [
+     5.625,
+     -26.965
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p23",
+   "kind": "window",
+   "rooms": [
+    "stair_w",
+    "outside"
+   ],
+   "edge": [
+    [
+     -5.625,
+     -26.965
+    ],
+    [
+     -7.525,
+     -26.965
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p24",
+   "kind": "window",
+   "rooms": [
+    "stair_w",
+    "outside"
+   ],
+   "edge": [
+    [
+     -9.625,
+     -26.965
+    ],
+    [
+     -11.525,
+     -26.965
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p25",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     11.525,
+     -26.965
+    ],
+    [
+     9.625,
+     -26.965
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p26",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     7.525,
+     -26.965
+    ],
+    [
+     5.625,
+     -26.965
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p27",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     -5.625,
+     -26.965
+    ],
+    [
+     -7.525,
+     -26.965
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p28",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     -9.625,
+     -26.965
+    ],
+    [
+     -11.525,
+     -26.965
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p29",
+   "kind": "window",
+   "rooms": [
+    "stair_w",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     -24.11
+    ],
+    [
+     -13.855,
+     -23.16
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p30",
+   "kind": "window",
+   "rooms": [
+    "stair_w",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     -22.01
+    ],
+    [
+     -13.855,
+     -21.06
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p31",
+   "kind": "window",
+   "rooms": [
+    "stair_w",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     -19.51
+    ],
+    [
+     -13.855,
+     -18.56
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p32",
+   "kind": "window",
+   "rooms": [
+    "stair_w",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     -17.41
+    ],
+    [
+     -13.855,
+     -16.46
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p33",
+   "kind": "window",
+   "rooms": [
+    "office_w1",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     -14.91
+    ],
+    [
+     -13.855,
+     -13.96
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p34",
+   "kind": "window",
+   "rooms": [
+    "office_w1",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     -12.81
+    ],
+    [
+     -13.855,
+     -11.86
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p35",
+   "kind": "window",
+   "rooms": [
+    "office_w2",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     -8.13
+    ],
+    [
+     -13.855,
+     -7.18
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p36",
+   "kind": "window",
+   "rooms": [
+    "office_w2",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     -6.03
+    ],
+    [
+     -13.855,
+     -5.08
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p37",
+   "kind": "window",
+   "rooms": [
+    "office_w2",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     -3.53
+    ],
+    [
+     -13.855,
+     -2.58
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p38",
+   "kind": "window",
+   "rooms": [
+    "office_w2",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     -1.43
+    ],
+    [
+     -13.855,
+     -0.48
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p39",
+   "kind": "window",
+   "rooms": [
+    "office_w3",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     1.07
+    ],
+    [
+     -13.855,
+     2.02
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p40",
+   "kind": "window",
+   "rooms": [
+    "office_w3",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     3.17
+    ],
+    [
+     -13.855,
+     4.12
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p41",
+   "kind": "window",
+   "rooms": [
+    "office_w3",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     5.67
+    ],
+    [
+     -13.855,
+     6.62
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p42",
+   "kind": "window",
+   "rooms": [
+    "office_w3",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     7.77
+    ],
+    [
+     -13.855,
+     8.72
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p43",
+   "kind": "window",
+   "rooms": [
+    "office_w4",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     12.45
+    ],
+    [
+     -13.855,
+     13.4
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p44",
+   "kind": "window",
+   "rooms": [
+    "office_w4",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     14.55
+    ],
+    [
+     -13.855,
+     15.5
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p45",
+   "kind": "window",
+   "rooms": [
+    "office_w5",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     17.05
+    ],
+    [
+     -13.855,
+     18
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p46",
+   "kind": "window",
+   "rooms": [
+    "office_w5",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     19.15
+    ],
+    [
+     -13.855,
+     20.1
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p47",
+   "kind": "window",
+   "rooms": [
+    "office_w5",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     21.65
+    ],
+    [
+     -13.855,
+     22.6
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p48",
+   "kind": "window",
+   "rooms": [
+    "office_w5",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     23.75
+    ],
+    [
+     -13.855,
+     24.7
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p49",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     -23.235
+    ],
+    [
+     -13.855,
+     -21.935
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p50",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     -18.635
+    ],
+    [
+     -13.855,
+     -17.335
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p51",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     -14.035
+    ],
+    [
+     -13.855,
+     -12.735
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p52",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     -7.255
+    ],
+    [
+     -13.855,
+     -5.955
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p53",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     -2.655
+    ],
+    [
+     -13.855,
+     -1.355
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p54",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     1.945
+    ],
+    [
+     -13.855,
+     3.245
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p55",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     6.545
+    ],
+    [
+     -13.855,
+     7.845
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p56",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     13.325
+    ],
+    [
+     -13.855,
+     14.625
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p57",
+   "kind": "window",
+   "rooms": [
+    "secretary",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     17.925
+    ],
+    [
+     -13.855,
+     19.225
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 5.65,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p58",
+   "kind": "window",
+   "rooms": [
+    "gallery",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     17.925
+    ],
+    [
+     -13.855,
+     19.225
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p59",
+   "kind": "window",
+   "rooms": [
+    "secretary",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     22.525
+    ],
+    [
+     -13.855,
+     23.825
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 5.65,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p60",
+   "kind": "window",
+   "rooms": [
+    "gallery",
+    "outside"
+   ],
+   "edge": [
+    [
+     -13.855,
+     22.525
+    ],
+    [
+     -13.855,
+     23.825
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p61",
+   "kind": "window",
+   "rooms": [
+    "office_e5",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     24.71
+    ],
+    [
+     13.855,
+     23.76
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p62",
+   "kind": "window",
+   "rooms": [
+    "office_e5",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     22.61
+    ],
+    [
+     13.855,
+     21.66
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p63",
+   "kind": "window",
+   "rooms": [
+    "office_e5",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     20.11
+    ],
+    [
+     13.855,
+     19.16
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p64",
+   "kind": "window",
+   "rooms": [
+    "office_e5",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     18.01
+    ],
+    [
+     13.855,
+     17.06
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p65",
+   "kind": "window",
+   "rooms": [
+    "office_e4",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     15.51
+    ],
+    [
+     13.855,
+     14.56
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p66",
+   "kind": "window",
+   "rooms": [
+    "office_e4",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     13.41
+    ],
+    [
+     13.855,
+     12.46
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p67",
+   "kind": "window",
+   "rooms": [
+    "office_e3",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     8.73
+    ],
+    [
+     13.855,
+     7.78
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p68",
+   "kind": "window",
+   "rooms": [
+    "office_e3",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     6.63
+    ],
+    [
+     13.855,
+     5.68
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p69",
+   "kind": "window",
+   "rooms": [
+    "office_e3",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     4.13
+    ],
+    [
+     13.855,
+     3.18
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p70",
+   "kind": "window",
+   "rooms": [
+    "office_e3",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     2.03
+    ],
+    [
+     13.855,
+     1.08
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p71",
+   "kind": "window",
+   "rooms": [
+    "office_e2",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     -0.47
+    ],
+    [
+     13.855,
+     -1.42
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p72",
+   "kind": "window",
+   "rooms": [
+    "office_e2",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     -2.57
+    ],
+    [
+     13.855,
+     -3.52
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p73",
+   "kind": "window",
+   "rooms": [
+    "office_e2",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     -5.07
+    ],
+    [
+     13.855,
+     -6.02
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p74",
+   "kind": "window",
+   "rooms": [
+    "office_e2",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     -7.17
+    ],
+    [
+     13.855,
+     -8.12
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p75",
+   "kind": "window",
+   "rooms": [
+    "office_e1",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     -11.85
+    ],
+    [
+     13.855,
+     -12.8
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p76",
+   "kind": "window",
+   "rooms": [
+    "office_e1",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     -13.95
+    ],
+    [
+     13.855,
+     -14.9
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p77",
+   "kind": "window",
+   "rooms": [
+    "stair_e",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     -16.45
+    ],
+    [
+     13.855,
+     -17.4
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p78",
+   "kind": "window",
+   "rooms": [
+    "stair_e",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     -18.55
+    ],
+    [
+     13.855,
+     -19.5
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p79",
+   "kind": "window",
+   "rooms": [
+    "stair_e",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     -21.05
+    ],
+    [
+     13.855,
+     -22
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p80",
+   "kind": "window",
+   "rooms": [
+    "stair_e",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     -23.15
+    ],
+    [
+     13.855,
+     -24.1
+    ]
+   ],
+   "sill_m": 1.5,
+   "head_m": 5.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p81",
+   "kind": "window",
+   "rooms": [
+    "inspector",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     23.835
+    ],
+    [
+     13.855,
+     22.535
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 5.65,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p82",
+   "kind": "window",
+   "rooms": [
+    "gallery",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     23.835
+    ],
+    [
+     13.855,
+     22.535
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p83",
+   "kind": "window",
+   "rooms": [
+    "inspector",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     19.235
+    ],
+    [
+     13.855,
+     17.935
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 5.65,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p84",
+   "kind": "window",
+   "rooms": [
+    "gallery",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     19.235
+    ],
+    [
+     13.855,
+     17.935
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p85",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     14.635
+    ],
+    [
+     13.855,
+     13.335
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p86",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     7.855
+    ],
+    [
+     13.855,
+     6.555
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p87",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     3.255
+    ],
+    [
+     13.855,
+     1.955
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p88",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     -1.345
+    ],
+    [
+     13.855,
+     -2.645
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p89",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     -5.945
+    ],
+    [
+     13.855,
+     -7.245
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p90",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     -12.725
+    ],
+    [
+     13.855,
+     -14.025
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p91",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     -17.325
+    ],
+    [
+     13.855,
+     -18.625
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p92",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     13.855,
+     -21.925
+    ],
+    [
+     13.855,
+     -23.225
+    ]
+   ],
+   "sill_m": 1.15,
+   "head_m": 10,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p93",
+   "kind": "street_door",
+   "rooms": [
+    "vestibule",
+    "outside"
+   ],
+   "edge": [
+    [
+     3.8,
+     -27.565
+    ],
+    [
+     1.7,
+     -27.565
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 7.02,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p94",
+   "kind": "street_door",
+   "rooms": [
+    "vestibule",
+    "outside"
+   ],
+   "edge": [
+    [
+     1.05,
+     -27.565
+    ],
+    [
+     -1.05,
+     -27.565
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 7.02,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "p95",
+   "kind": "street_door",
+   "rooms": [
+    "vestibule",
+    "outside"
+   ],
+   "edge": [
+    [
+     -1.7,
+     -27.565
+    ],
+    [
+     -3.8,
+     -27.565
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 7.02,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "nypl_carbutt_140_chamber_of_commerce",
+    "andreas_1885_v2_buildings"
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "north_stair_w",
+   "from": {
+    "level": 0,
+    "room": "stair_w"
+   },
+   "to": {
+    "level": 1,
+    "room": "exchange"
+   },
+   "polygon": [
+    [
+     -13.555,
+     -26.565
+    ],
+    [
+     -12.035,
+     -26.565
+    ],
+    [
+     -12.035,
+     -16.005
+    ],
+    [
+     -13.555,
+     -16.005
+    ]
+   ],
+   "width_m": 1.52,
+   "risers": 38,
+   "tread_m": 0.28,
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "north_stair_e",
+   "from": {
+    "level": 0,
+    "room": "stair_e"
+   },
+   "to": {
+    "level": 1,
+    "room": "exchange"
+   },
+   "polygon": [
+    [
+     12.035,
+     -26.565
+    ],
+    [
+     13.555,
+     -26.565
+    ],
+    [
+     13.555,
+     -16.005
+    ],
+    [
+     12.035,
+     -16.005
+    ]
+   ],
+   "width_m": 1.52,
+   "risers": 38,
+   "tread_m": 0.28,
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "south_stair",
+   "from": {
+    "level": 0,
+    "room": "south_hall"
+   },
+   "to": {
+    "level": 1,
+    "room": "south_landing"
+   },
+   "polygon": [
+    [
+     -5.28,
+     25.135
+    ],
+    [
+     5.28,
+     25.135
+    ],
+    [
+     5.28,
+     27.265
+    ],
+    [
+     -5.28,
+     27.265
+    ]
+   ],
+   "width_m": 2.13,
+   "risers": 38,
+   "tread_m": 0.28,
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "gallery_stair",
+   "from": {
+    "level": 1,
+    "room": "south_landing"
+   },
+   "to": {
+    "level": 2,
+    "room": "gallery"
+   },
+   "polygon": [
+    [
+     -4.86,
+     17.297
+    ],
+    [
+     4.86,
+     17.297
+    ],
+    [
+     4.86,
+     19.297
+    ],
+    [
+     -4.86,
+     19.297
+    ]
+   ],
+   "width_m": 2,
+   "risers": 35,
+   "tread_m": 0.28,
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  }
+ ],
+ "lamps": [
+  {
+   "id": "gas_1",
+   "room": "vestibule",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    6.8,
+    -24.565
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_2",
+   "room": "lobby",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    6.8,
+    -18.565
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_3",
+   "room": "stair_w",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.017,
+    6.8,
+    -24.115
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_4",
+   "room": "stair_w",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.017,
+    6.8,
+    -18.415
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_5",
+   "room": "stair_e",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.018,
+    6.8,
+    -24.115
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_6",
+   "room": "stair_e",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.018,
+    6.8,
+    -18.415
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_7",
+   "room": "corridor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    6.8,
+    -12.319
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_8",
+   "room": "corridor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    6.8,
+    -5.826
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_9",
+   "room": "corridor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    6.8,
+    0.666
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_10",
+   "room": "corridor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    6.8,
+    7.158
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_11",
+   "room": "corridor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    6.8,
+    13.651
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_12",
+   "room": "south_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4,
+    6.8,
+    19.564
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_13",
+   "room": "south_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4,
+    6.8,
+    24.898
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_14",
+   "room": "south_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4,
+    6.8,
+    19.564
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_15",
+   "room": "south_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4,
+    6.8,
+    24.898
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_16",
+   "room": "office_w1",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -11.001,
+    6.8,
+    -12.782
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_17",
+   "room": "office_w1",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.294,
+    6.8,
+    -12.782
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_18",
+   "room": "office_w2",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -11.001,
+    6.8,
+    -4.85
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_19",
+   "room": "office_w2",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.294,
+    6.8,
+    -4.85
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_20",
+   "room": "office_w3",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -11.001,
+    6.8,
+    5.45
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_21",
+   "room": "office_w3",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.294,
+    6.8,
+    5.45
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_22",
+   "room": "office_w4",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -11.001,
+    6.8,
+    13.749
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_23",
+   "room": "office_w4",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.294,
+    6.8,
+    13.749
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_24",
+   "room": "office_w5",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -10.927,
+    6.8,
+    19.564
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_25",
+   "room": "office_w5",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -10.927,
+    6.8,
+    24.898
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_26",
+   "room": "office_e1",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.294,
+    6.8,
+    -12.782
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_27",
+   "room": "office_e1",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    11.001,
+    6.8,
+    -12.782
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_28",
+   "room": "office_e2",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.294,
+    6.8,
+    -4.85
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_29",
+   "room": "office_e2",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    11.001,
+    6.8,
+    -4.85
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_30",
+   "room": "office_e3",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.294,
+    6.8,
+    5.45
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_31",
+   "room": "office_e3",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    11.001,
+    6.8,
+    5.45
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_32",
+   "room": "office_e4",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.294,
+    6.8,
+    13.749
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_33",
+   "room": "office_e4",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    11.001,
+    6.8,
+    13.749
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_34",
+   "room": "office_e5",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.928,
+    6.8,
+    19.564
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_35",
+   "room": "office_e5",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.928,
+    6.8,
+    24.898
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_36",
+   "room": "south_landing",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4,
+    13.3,
+    19.564
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_37",
+   "room": "south_landing",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4,
+    13.3,
+    24.898
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_38",
+   "room": "south_landing",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4,
+    13.3,
+    19.564
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_39",
+   "room": "south_landing",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4,
+    13.3,
+    24.898
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_40",
+   "room": "secretary",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -10.927,
+    13.3,
+    19.564
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_41",
+   "room": "secretary",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -10.927,
+    13.3,
+    24.898
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_42",
+   "room": "inspector",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.928,
+    13.3,
+    19.564
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_43",
+   "room": "inspector",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.928,
+    13.3,
+    24.898
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_44",
+   "room": "gallery",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -10.391,
+    19.3,
+    19.564
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_45",
+   "room": "gallery",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -10.391,
+    19.3,
+    24.898
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_46",
+   "room": "gallery",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -3.464,
+    19.3,
+    19.564
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_47",
+   "room": "gallery",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -3.464,
+    19.3,
+    24.898
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_48",
+   "room": "gallery",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    3.464,
+    19.3,
+    19.564
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_49",
+   "room": "gallery",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    3.464,
+    19.3,
+    24.898
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_50",
+   "room": "gallery",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.391,
+    19.3,
+    19.564
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_51",
+   "room": "gallery",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.391,
+    19.3,
+    24.898
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_52",
+   "room": "exchange",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -6.5,
+    18.6,
+    -20.965
+   ],
+   "tags": [
+    "gas",
+    "reflector"
+   ],
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "gas_53",
+   "room": "exchange",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    6.5,
+    18.6,
+    -20.965
+   ],
+   "tags": [
+    "gas",
+    "reflector"
+   ],
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "gas_54",
+   "room": "exchange",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -6.5,
+    18.6,
+    -13
+   ],
+   "tags": [
+    "gas",
+    "reflector"
+   ],
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "gas_55",
+   "room": "exchange",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    6.5,
+    18.6,
+    -13
+   ],
+   "tags": [
+    "gas",
+    "reflector"
+   ],
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "gas_56",
+   "room": "exchange",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -6.5,
+    18.6,
+    -5.034
+   ],
+   "tags": [
+    "gas",
+    "reflector"
+   ],
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "gas_57",
+   "room": "exchange",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    6.5,
+    18.6,
+    -5.034
+   ],
+   "tags": [
+    "gas",
+    "reflector"
+   ],
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "gas_58",
+   "room": "exchange",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -6.5,
+    18.6,
+    2.931
+   ],
+   "tags": [
+    "gas",
+    "reflector"
+   ],
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "gas_59",
+   "room": "exchange",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    6.5,
+    18.6,
+    2.931
+   ],
+   "tags": [
+    "gas",
+    "reflector"
+   ],
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "gas_60",
+   "room": "exchange",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -6.5,
+    18.6,
+    10.897
+   ],
+   "tags": [
+    "gas",
+    "reflector"
+   ],
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  },
+  {
+   "id": "gas_61",
+   "room": "exchange",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    6.5,
+    18.6,
+    10.897
+   ],
+   "tags": [
+    "gas",
+    "reflector"
+   ],
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ]
+  }
+ ],
+ "slots": [],
+ "fittings": [],
+ "seats": [
+  {
+   "id": "president",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "master_desk",
+   "anchor": "centre",
+   "at": [
+    0,
+    -24.565
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "officer_0",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -1.1,
+    -25.465
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "officer_1",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    0,
+    -25.465
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "officer_2",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    1.1,
+    -25.465
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_1",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -9.4,
+    -17.965
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_2",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -5,
+    -17.965
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_3",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    5,
+    -17.965
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_4",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    9.4,
+    -17.965
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_5",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -9.4,
+    -13.365
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_6",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -5,
+    -13.365
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_7",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    5,
+    -13.365
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_8",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    9.4,
+    -13.365
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_9",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -9.4,
+    -8.765
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_10",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -5,
+    -8.765
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_11",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    5,
+    -8.765
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_12",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    9.4,
+    -8.765
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_13",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -9.4,
+    -4.165
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_14",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -5,
+    -4.165
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_15",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    5,
+    -4.165
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_16",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    9.4,
+    -4.165
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_17",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -9.4,
+    0.435
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_18",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -5,
+    0.435
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_19",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    5,
+    0.435
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_20",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    9.4,
+    0.435
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_21",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -9.4,
+    5.035
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_22",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -5,
+    5.035
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_23",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    5,
+    5.035
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_24",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    9.4,
+    5.035
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_25",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -9.4,
+    9.635
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_26",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -5,
+    9.635
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_27",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    5,
+    9.635
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "sample_table_28",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    9.4,
+    9.635
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2.6,
+    1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table",
+    "samples"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "settee_w-18.965",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    -13.405,
+    -17.765
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.6
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "settee_w-12.165",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    -13.405,
+    -10.965
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.6
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "settee_w-5.365",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    -13.405,
+    -4.165
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.6
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "settee_w1.435",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    -13.405,
+    2.635
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.6
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "settee_w8.235",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    -13.405,
+    9.435
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.6
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "settee_e-18.965",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    13.405,
+    -17.765
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.6
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "settee_e-12.165",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    13.405,
+    -10.965
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.6
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "settee_e-5.365",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    13.405,
+    -4.165
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.6
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "settee_e1.435",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    13.405,
+    2.635
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.6
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "settee_e8.235",
+   "room": "exchange",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    13.405,
+    9.435
+   ],
+   "floor_m": 9.1,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.6
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  }
+ ],
+ "stoop": [
+  {
+   "kind": "landing",
+   "side": "front",
+   "y": 0.68,
+   "pts": [
+    [
+     4.1,
+     -27.565
+    ],
+    [
+     -4.1,
+     -27.565
+    ],
+    [
+     -4.1,
+     -28.205
+    ],
+    [
+     4.1,
+     -28.205
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.51,
+   "pts": [
+    [
+     4.1,
+     -28.205
+    ],
+    [
+     -4.1,
+     -28.205
+    ],
+    [
+     -4.1,
+     -28.525
+    ],
+    [
+     4.1,
+     -28.525
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.34,
+   "pts": [
+    [
+     4.1,
+     -28.525
+    ],
+    [
+     -4.1,
+     -28.525
+    ],
+    [
+     -4.1,
+     -28.845
+    ],
+    [
+     4.1,
+     -28.845
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.17,
+   "pts": [
+    [
+     4.1,
+     -28.845
+    ],
+    [
+     -4.1,
+     -28.845
+    ],
+    [
+     -4.1,
+     -29.165
+    ],
+    [
+     4.1,
+     -29.165
+    ]
+   ]
+  }
+ ]
+}

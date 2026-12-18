@@ -20,6 +20,8 @@ const island=[
   [2434,3196],[2426,3308],[2432,3380],[2450,3413],[2452,3455],[2442,3490],
   [2460,3638],[2462,3684],[2432,3697],[2360,3697],[2352,3677],[2354,3647]
 ];
+import { PACES, speedStep, laneStep, laneHome, controlWords, standHere } from './land-drive-1933.js';
+
 const gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const mix=([x,y],[u,v],f)=>[x+(u-x)*f,y+(v-y)*f];
 function unit(a,b) { const d=gap(a,b);return [(b[0]-a[0])/d,(b[1]-a[1])/d]; }
@@ -145,7 +147,11 @@ export function busService(ground){
   }
   function move(bus){
     const {route,mesh,footprint,s,car}=bus;
-    const {e,n,u,v,heading}=route.pose(s),base=route.road(e,n);
+    // T-4413 land: the wheel may take her anywhere across her paved road (lat m to the left of
+    // her lane, swing her nose off it); handed back, the driver eases her onto her lane again.
+    const lane=bus.lane, p=route.pose(s), lat=lane?.lat ?? 0;
+    const heading=(p.heading-(lane?.swing ?? 0)+360)%360, h=heading*Math.PI/180;
+    const u=Math.sin(h), v=-Math.cos(h), e=p.e+lat*p.v, n=p.n+lat*p.u, base=route.road(e,n);
     const ahead=route.pose(s+5).heading;
     const turn=((heading-ahead+540)%360-180)*Math.PI/180;
     // Limit hitch swing within the headroom of the narrow transit lanes.
@@ -158,15 +164,24 @@ export function busService(ground){
       footprint.pts[i][0]=e+x*u+y*v;
       footprint.pts[i][1]=n-x*v+y*u;
     }
+    car.body.e=e;car.body.n=n;car.body.y=base;car.travel=heading;
+    if(bus.driven){
+      // T-4413 land: the visitor at the wheel, in the driver's own place in the tractor's cab
+      // (fair-buses-1933.js driver(): 5.1 m ahead, 0.4 m left), the eye just before his face.
+      car.e=e+5.3*u+.405*v;car.n=n-5.3*v+.405*u;
+      car.y=base+.58;car.heading=heading;
+      return;
+    }
     // The rider sits facing the open side, not the tractor.
     car.e=e+.49*u-.36*v;car.n=n-.49*v-.36*u;
-    car.body.e=e;car.body.n=n;car.body.y=base;car.travel=heading;
     car.y=base+.6;car.heading=(heading+90)%360;
   }
   function step(dt){
     for(const bus of fleet){
-      if(bus.held)continue;
+      if(bus.held||bus.driven)continue;
       const {route,car}=bus;
+      // T-4413 land: handed back off her lane, the driver eases her onto it as she goes on
+      if(bus.lane&&car.speed>.3&&laneHome(bus.lane,dt))bus.lane=null;
       if(bus.wait>0){
         bus.wait=Math.max(0,bus.wait-dt);
         continue;
@@ -200,6 +215,71 @@ export function busService(ground){
       move(bus);
     }
   }
+  // T-4413 land: the wheel of an auto-liner. The visitor drives her along her own road, anywhere
+  // across its paving, at the fair's pace; the bus behind keeps its distance, and she cannot be
+  // run into the bus ahead. Handed back, her driver takes her on to her next stop and her
+  // round goes on from there: nobody waits at a stop for a bus that never comes.
+  const find=id=>fleet.find(b=>b.car.id===id);
+  const nextAhead=(bus)=>{
+    let best=null,d=Infinity;
+    for(const [i,stop] of bus.route.stops.entries()){
+      const a=bus.route.ahead(bus.s,stop.s);
+      if(a>.5&&a<d){d=a;best=i;}
+    }
+    return best;
+  };
+  const LAT=[-.45,2.2];
+  const driver={
+    controls:id=>find(id)?controlWords('wheel'):null,
+    take(id){
+      const bus=find(id);
+      if(!bus)return false;
+      bus.lane??={lat:0,swing:0};
+      bus.driven={speed:bus.car.speed,back:0};
+      bus.held=false;bus.wait=0;
+      move(bus);
+      return true;
+    },
+    drive(id,ctl,dt){
+      const bus=find(id);
+      if(!bus?.driven)return null;
+      const {route,car}=bus,st=bus.driven;
+      let room=Infinity,roomBack=Infinity,held=null;
+      for(const other of fleet){
+        if(other===bus||other.route!==route)continue;
+        room=Math.min(room,route.ahead(bus.s,other.s)-17);
+        roomBack=Math.min(roomBack,route.ahead(other.s,bus.s)-17);
+      }
+      const ds=speedStep(st,ctl,PACES.greyhound,dt,room,roomBack);
+      if(ctl?.throttle>.12&&room<2)held='a bus ahead';
+      const kerb=laneStep(bus.lane,ctl?.steer,ds,dt,...LAT);
+      held??=kerb;
+      bus.s=(bus.s+ds+route.length)%route.length;
+      bus.metres+=ds;
+      const i=nextAhead(bus);
+      if(i!==null){bus.i=(i-1+route.stops.length)%route.stops.length;car.nextStop=route.stops[i];}
+      car.speed=Math.abs(st.speed);
+      car.stop=null;
+      if(car.speed<.05){
+        // standing: at a stop's sign, that stop; anywhere else, down beside her open side
+        const at=route.stops.find(x=>Math.min(route.ahead(bus.s,x.s),route.ahead(x.s,bus.s))<4);
+        const p=route.pose(bus.s),lat=bus.lane.lat-2.22;
+        car.stop=at??standHere(car.id,p.e+.49*p.u+lat*p.v,p.n-.49*p.v+lat*p.u);
+      }
+      move(bus);
+      return {speed:st.speed,held};
+    },
+    give(id){
+      const bus=find(id);
+      if(!bus?.driven)return;
+      const v=Math.max(0,bus.driven.speed);
+      bus.driven=null;
+      const i=nextAhead(bus);
+      if(i!==null){bus.i=(i-1+bus.route.stops.length)%bus.route.stops.length;bus.car.nextStop=bus.route.stops[i];}
+      bus.car.stop=null;bus.car.speed=v;bus.wait=0;
+      move(bus);
+    },
+  };
   const mapRoutes=routes.map(r=>{
     const count=Math.ceil(r.length/15);
     const pts=Array.from({length:count+1},(_,i)=>{
@@ -227,9 +307,9 @@ export function busService(ground){
       }
     }
   }
-  return {stops,add,pave,routes:mapRoutes,
+  return {stops,add,pave,routes:mapRoutes,driver,
     cars:()=>fleet.map(b=>b.car),
-    hold(id,on){const b=fleet.find(b=>b.car.id===id);if(b)b.held=on&&!!b.car.stop;},
+    hold(id,on){const b=fleet.find(b=>b.car.id===id);if(b)b.held=on&&!!b.car.stop&&!b.driven;},
     update(dt){
       if(!Number.isFinite(dt))return;
       while(dt>0){const t=Math.min(.1,dt);step(t);dt-=t;}
