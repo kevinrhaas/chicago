@@ -22,7 +22,7 @@
 import * as THREE from 'three';
 import { DRIVER_R, GAUGE_HALF, DRIVERS_Z, LOCO, locoGeometry, tenderGeometry, coachGeometry, wheelsetGeometry,
   driverGeometry, sideRodGeometry, mainRodGeometry, crossheadGeometry, locoMotion, stockMaterial } from './train-stock-1871.js';
-import { stubLine } from './fair-line-1893.js';
+import { stubLine, handOver } from './fair-line-1893.js';
 
 /** The running tracks (0-based in terminal_01..35, one per lead out of the fan) and the standing ones. */
 export const RUNNING = Object.freeze([1, 4, 6, 9, 12, 18, 24, 30]);
@@ -232,6 +232,8 @@ export function icTerminalRun({ lines, path, ground, H, light = false, running =
     drive(id, on) { tracks[index(id)]?.line.drive(0, on); refresh(); },
     throttle(id, f) { tracks[index(id)]?.line.throttle(0, f); },
   };
+  // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
+  service.driver = handOver(service, { seat: 'cab' });
 
   // ---- people: the engine crews, and passengers waiting on the running tracks' platforms ----
   const crewPool = [];

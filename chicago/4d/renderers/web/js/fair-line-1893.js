@@ -233,3 +233,29 @@ export function stubLine({ length, stops, train = 60, cruise = 9, accel = 0.5, b
     },
   };
 }
+
+/**
+ * The hand on the controls for a 1893 service, in the shape transit-ride.js drives (T-4413's
+ * `line.driver`): `service.controls(id)` names them ({ name, taken, back }); take and give hand
+ * them over and back (`service.drive(id, on)`); each frame the forward key is the throttle
+ * (`service.throttle(id, f)`: its sign the way to go, back brakes, held from a stand reverses
+ * where the line can, never while pulling up to get off).
+ */
+export function handOver(service, { verb = 'Driving', seat = 'cab' } = {}) {
+  return {
+    controls(id) {
+      const c = service.controls?.(id);
+      return c ? { label: 'Take the ' + c.name, back: 'Hand back the ' + c.name, said: c.taken, gave: c.back, seat, verb,
+        nextStop: c.back + ': off at the next stop' } : null;
+    },
+    take(id) { service.drive(id, true); return true; },
+    give(id) { service.drive(id, false); },
+    drive(id, ctl) {
+      let f = Number.isFinite(ctl?.throttle) ? Math.max(-1, Math.min(1, ctl.throttle)) : 0;
+      if (Math.abs(f) < 0.15 || (f < 0 && ctl?.noBack)) f = 0; // no throttle: it brakes to a stand
+      service.throttle(id, f);
+      const car = service.cars().find((c) => c.id === id);
+      return { speed: car?.speed ?? 0, held: null };
+    },
+  };
+}

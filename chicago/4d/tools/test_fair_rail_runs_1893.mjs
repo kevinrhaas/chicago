@@ -73,7 +73,7 @@ function ride(ft, service, stop, seconds = 900) {
   const r = ride(ft, run.service, stop);
   assert.ok(r.alighted && r.alighted.id !== stop.id, 'ride the Intramural from 62nd Street and get off at the next station');
   const car = ft.prepare(ft.boardable(stop.e, stop.n, 12, stop.y)[0]);
-  assert.equal(ft.controls(car.id)?.name, 'controller', 'the motorman offers his controller');
+  assert.equal(ft.controls(car.id)?.label, 'Take the controller', 'the motorman offers his controller');
   ft.release(car.id);
   said.push(`Intramural ${line.trains.length} trains, closest ${closest.toFixed(0)} m apart, ${r.alighted.name.split(' · ')[0]} reached`);
 }
@@ -101,14 +101,14 @@ function ride(ft, service, stop, seconds = 900) {
   // the throttle: from a stand at the buffer, backing out, then handed back
   const car = ft.prepare(ft.boardable(stop.e, stop.n, 12, stop.y)[0]);
   ft.hold(car.id, false);
-  assert.equal(ft.controls(car.id)?.name, 'throttle');
-  ft.drive(car.id, true);
+  assert.equal(ft.controls(car.id)?.label, 'Take the throttle');
+  assert.ok(ft.take(car.id), 'the engineer hands over the throttle');
   const tr = alley.lines[0].trains[0], s0 = tr.s;
-  for (let t = 0; t < 30; t++) { ft.throttle(car.id, -1); ft.update(1); }
+  for (let t = 0; t < 30; t++) { ft.drive(car.id, { throttle: -1 }, 1); ft.update(1); }
   assert.ok(tr.s < s0 - 20, 'the visitor backs the train out');
-  for (let t = 0; t < 60; t++) { ft.throttle(car.id, 1); ft.update(1); }
+  for (let t = 0; t < 60; t++) { ft.drive(car.id, { throttle: 1 }, 1); ft.update(1); }
   assert.ok(tr.s <= alley.lines[0].length - 0.5, 'driven, it still stops short of the buffer');
-  ft.drive(car.id, false); ft.release(car.id);
+  ft.give(car.id); ft.release(car.id);
   said.push(`Alley L 2 trains in and out, ridden ${r.moved.toFixed(0)} m`);
 }
 

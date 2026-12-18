@@ -22,7 +22,7 @@
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { drawTrain, drawWheelset, axlesOf, WHEEL_R, CAR_PITCH, BENCHES, SEAT_Y, SEAT_X } from './intramural-train-1893.js';
-import { loopLine } from './fair-line-1893.js';
+import { loopLine, handOver } from './fair-line-1893.js';
 
 export const TRAINS = 8, CARS = 4, CRUISE_M_S = 11, DWELL_S = 20;
 const TRACK = 1.83, TRUCK = 4.672, FLOOR = 1.055, HALF_W = 1.3;
@@ -194,6 +194,8 @@ export function intramuralRun({ main, north, south, stations, light, material, g
     drive(id, on) { line.drive(index(id), on); current = line.trains.map(record); },
     throttle(id, f) { line.throttle(index(id), f); },
   };
+  // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
+  service.driver = handOver(service, { seat: 'cab' });
   place();
   current = line.trains.map(record);
 

@@ -67,12 +67,28 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
     const car=active.line.cars().find(c=>c.id===id);
     if (!car) return null;
     const stop=car.stop && parked(car,car.stop) ? car.stop : null;
-    return {...car,stop,y:car.y+active.rise,transfer:stop && transfer(car,stop),
+    // T-4413 land: from the driver's place the visitor walks off; never a cut
+    return {...car,stop,y:car.y+(active.driven?0:active.rise),transfer:!active.driven && stop && transfer(car,stop),
       body:car.body ?? {e:car.e,n:car.n,y:car.y,length:5}};
+  }
+  // T-4413 land: a line with a driver's place (`line.driver`, land-drive-1933.js) can be driven
+  // by its passenger: handed over at the passenger's ask, taken back on getting off.
+  const driverOf = id => id === active?.id ? active.line.driver ?? null : null;
+  function controls(id) { return driverOf(id)?.controls?.(id) ?? null; }
+  function take(id) {
+    const d=driverOf(id);
+    if (!d?.take) return false;
+    active.line.hold(id,false);
+    active.driven=d.take(id)!==false;
+    return active.driven;
+  }
+  function give(id) {
+    const d=driverOf(id);
+    if (d && active.driven) { active.driven=false; d.give?.(id); }
   }
   function release(id) {
     if (id !== active?.id) return;
-    if (active.driving) active.line.drive?.(id,false);
+    give(id);
     active.line.hold(id,false);
     active.line.riding?.(id,false);
     active=null;
@@ -88,18 +104,8 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
       e:c.body?.e ?? c.e,n:c.body?.n ?? c.n,heading:c.travel ?? c.heading,colour:linesByMode[c.word][1],
     }));
   }
-  // T-4414 (Kevin, 2026-12-18: "everything you could board or drive you should be able to do
-  // both"): a line whose crew can hand over names the controls; the visitor drives the car they
-  // ride, and handing back returns it to its crew.
-  const controls=(id)=>id===active?.id ? active.line.controls?.(id) ?? null : null;
-  function drive(id,on) {
-    if (id!==active?.id || !active.line.drive) return false;
-    active.line.drive(id,on);
-    active.driving=!!on;
-    return true;
-  }
-  function throttle(id,f) { if (id===active?.id && active.driving) active.line.throttle?.(id,f); }
-  return {services,places,boardable,prepare,seat,release,update,movers,controls,drive,throttle,
+  return {services,places,boardable,prepare,seat,release,update,movers,controls,take,give,
+    drive(id,ctl,dt) { return driverOf(id)?.drive?.(id,ctl,dt) ?? null; },
     get map() { return map ??= transitMap(services,stations,typeof base==='function' ? base() : base); },
     hold(id,on) { if (id===active?.id) active.line.hold(id,on); }};
 }

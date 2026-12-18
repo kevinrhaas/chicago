@@ -1,0 +1,23 @@
+{
+  "id": "city_chicago_building_footprints_south_side_sample",
+  "type": "dataset",
+  "citation": "City of Chicago Data Portal. Building Footprints, syp8-uezg. Query of buildings with year_built 1886-1926 between 33rd and 35th Streets, Prairie Avenue to Dr. Martin Luther King Jr. Drive, retrieved December 18, 2026.",
+  "author": "City of Chicago",
+  "date": "2025-06-12",
+  "repository": "City of Chicago Data Portal",
+  "url": "https://data.cityofchicago.org/Buildings/Building-Footprints/syp8-uezg",
+  "locator": "Forty surviving houses and flats on S. Prairie, S. Giles and S. Calumet Avenues, 3345-3445 S. (for example 3355 S. Prairie, 1888; 3410 S. Giles, 1899; 3436 S. Calumet, 1903).",
+  "tier": 4,
+  "rights_status": "no_known_restrictions",
+  "rights_note": "City of Chicago Open Data Portal attribution. Only summary widths, depths and storeys are used; no polygon is redistributed.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read through the portal's JSON API. The surviving fronts measure about 5 to 8 m wide and 14 to 26 m deep, two or three storeys.",
+  "what_it_supplies": [
+    "Typical width, depth and storey count of the late-19th-century row houses and flats that still stand in the district."
+  ],
+  "what_it_does_not_supply": [
+    "Which buildings stood on any other lot in 1933.",
+    "Positions in the 1933 model, whose survey registration differs from the modern frame."
+  ]
+}

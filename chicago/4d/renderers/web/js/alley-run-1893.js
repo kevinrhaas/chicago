@@ -20,7 +20,7 @@
  */
 import * as THREE from 'three';
 import { alleyTrain, alleyWheelset, ENGINE_AXLES, ENGINE_FRONT, coachAxles, coachCentre, coachSeats } from './alley-train-1893.js';
-import { stubLine } from './fair-line-1893.js';
+import { stubLine, handOver } from './fair-line-1893.js';
 
 export const ALLEY_TRAIN = Object.freeze({ coaches: 3, coach_length_m: 14.02, coach_width_m: 2.64, coach_height_m: 3.81 });
 const CRUISE_M_S = 10, STAND_S = 90, AWAY_S = 240, MARGIN = 4, CANOPY = 69;
@@ -176,6 +176,8 @@ export function alleyRun({ el, railAt, spacing, material, light = false }) {
     drive(id, on) { lines[index(id)]?.line.drive(0, on); refresh(); },
     throttle(id, f) { lines[index(id)]?.line.throttle(0, f); },
   };
+  // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
+  service.driver = handOver(service, { seat: 'cab' });
 
   // ---- the people aboard: riders on the cross seats, the engineer and fireman in the cab ----
   const seats = coachSeats(L);

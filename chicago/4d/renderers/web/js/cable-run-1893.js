@@ -18,7 +18,7 @@
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { cableTrain, offset, turnout } from './downtown-transit-1893.js';
-import { loopLine } from './fair-line-1893.js';
+import { loopLine, handOver } from './fair-line-1893.js';
 
 const CRUISE_M_S = 4.0, DWELL_S = 12, SPACING = 8.16, OUT_OF_SIGHT = 1500, EXT = 600, WHEEL_R = 0.33, TAKEN = 0.4;
 const deg = (de, dn) => ((Math.atan2(de, dn) * 180 / Math.PI) + 360) % 360;
@@ -202,6 +202,8 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
     drive(id, on) { const x = find(id); if (x) x.r.line.drive(x.t.i, on); refresh(); },
     throttle(id, f) { const x = find(id); if (x) x.r.line.throttle(x.t.i, f); },
   };
+  // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
+  service.driver = handOver(service, { seat: 'platform' });
 
   // ---- people: riders on the open benches, a gripman at each lever ----
   const pool = [], crewPool = [];

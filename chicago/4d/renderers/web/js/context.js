@@ -202,6 +202,14 @@ function streetGeometry(streets, at, width, ground, { pieceM = STREET_PIECE_M, l
   return g;
 }
 
+// T-4400: a house, flat or shop laid on a reconstructed lot.
+function southKit(background,m) {
+  const kind=m.style===2 ? 'shop building' : m.style===1 ? 'row houses' : m.color && ['#e3ddcc','#d6caa5','#a8a79a','#8e8b68','#c9c3b0'].includes(m.color) ? 'frame house' : 'two- or three-flat';
+  return {...background,label:'South Side · '+kind,liberty:'L-1933-south-fabric',
+    note:'A '+kind+' on a 25-foot lot. The 1938 aerial photograph shows this block built up with houses, flats and shops. This building, its height, roof and front are a reconstruction from that pattern and from surviving houses nearby, not a record of the lot.',
+    source_ids:['ilhap_cook_1938_bwq_8_55','city_chicago_building_footprints_south_side_sample','usgs_jackson_park_quadrangle_1929']};
+}
+
 async function addFairBackground(out, ground, confidence, meshes, detail) {
   const massing = out.doc.background_massing;
   if (!massing?.masses?.length) return [];
@@ -294,11 +302,22 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     if (footprints.length) {
       pickable.set(meshes.at(-1), (_,index)=>{
         const m=background.masses[index];
+        if (m?.kit) return southKit(background,m);
         if (!m?.sheet) return background;
         return {...background,label:'South Side · Sanborn outline',
           note:'A 1911 Sanborn outline from sheet '+m.sheet+' lies on built ground in the 1926 survey. The building’s survival in 1933, its height and its facade are uncertain.',
           source_ids:['sanborn_1911_chicago_v3_sheet_'+m.sheet, 'usgs_jackson_park_quadrangle_1929']};
       });
+    }
+    if (out.doc.south_fabric) {
+      // T-4400: lots, yards, porches, alleys and pitched roofs.
+      const {southFabric}=await import('./south-fabric-1933.js');
+      for (const {mesh,record} of southFabric(out.doc,ground,confidence,detail).pieces) {
+        out.group.add(mesh);
+        meshes.push(mesh);
+        pickable.set(mesh,record);
+        out.census.triangles+=(mesh.geometry.index??mesh.geometry.attributes.position).count*(mesh.isInstancedMesh?mesh.count:1)/3;
+      }
     }
   }
   // Preserve the three surveyed solids for roofs, picking and collision.
@@ -394,6 +413,22 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     }
     footprints.push(...additions.footprints);
     (out.decks??=[]).push(...additions.decks);
+    if (out.doc.date.startsWith('1933')) {
+      // T-4399: parking fields, inner drive, fair fence and 18th Street footbridge.
+      const {edges1933}=await import('./edges-1933.js');
+      const edges=await edges1933(ground,confidence,detail);
+      for(const {mesh,record,triangles} of edges.pieces) {
+        out.group.add(mesh);
+        approachSites.push(record);
+        for(const piece of mesh.isLOD ? mesh.levels.map(l=>l.object) : [mesh]) {
+          meshes.push(piece);
+          pickable.set(piece,record);
+        }
+        out.census.triangles+=triangles ?? mesh.geometry.attributes.position.count/3;
+      }
+      footprints.push(...edges.footprints);
+      out.decks.push(...edges.decks);
+    }
     await prairieSurfaces(meshes);
     if (out.doc.date.startsWith('1933')) {
       const {finish1933Paving}=await import('./fair-walks.js');
@@ -591,6 +626,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     }
     footprints.push(...landing.footprints);
     (out.decks ??= []).push(...landing.decks);
+    out.fairBoats1893 = landing.boats; // T-4413 boats: fair-boats-helm-1893.js
     // T-4414: the Moving Sidewalk runs, with riders; ride only (it had no controls).
     if (landing.sidewalk) {
       const [{ movingSidewalkRun }, pierMod] = await Promise.all([import('./moving-sidewalk-1893.js'), import('./landing-pier-1893.js')]);
@@ -694,6 +730,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     footprints.push(...lagoon.rails);
     (out.decks ??= []).push(...lagoon.decks);
     registerService(lagoon.fairService);
+    out.lagoonBoats1933 = lagoon; // T-4413 boats: lagoon-helm-1933.js takes them at the helm
     const {fairTransit1933} = await import('./fair-transit-1933.js');
     out.fairTransit = fairTransit1933([...services]);
   } else if (historic && out.doc.fair_boats?.length) {
@@ -745,6 +782,17 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.group.add(mesh);
     meshes.push(mesh);
     out.census.triangles+=mesh.geometry.index.count/3;
+  }
+  // T-4404: streetcars, cars and trucks on the South Side streets and Leif Eriksen Drive.
+  if (fairYear==='1933' && out.doc.batches?.length) {
+    const {cityTraffic1933}=await import('./city-traffic-1933.js');
+    const traffic=cityTraffic1933(out.doc,ground,confidence,detail,footprints);
+    out.group.add(traffic.group);
+    meshes.push(...traffic.group.children);
+    for (const {mesh,pick} of traffic.pickTargets) pickable.set(mesh,pick);
+    out.cityTraffic=traffic;
+    const before=out.update;
+    out.update=(dt,camera,windMps)=>{ before?.(dt,camera,windMps); traffic.update(dt,camera); };
   }
   if (!footprints.length) return;
   const outlines = footprints.map((f) => f.pts);
@@ -898,7 +946,8 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
   if (doc.mainland_tree_count !== undefined) {
     const batch=doc.batches.find(b=>b.id==='streets');
     const inland=batch.rows.filter(r=>r[at.route_id].startsWith('south_side_') ||
-      r[at.route_id].startsWith('prairie_') || r[at.route_id].startsWith('michigan_'));
+      r[at.route_id].startsWith('prairie_') || r[at.route_id].startsWith('michigan_'))
+      .concat(doc.south_fabric?.walk_rows ?? []);  // T-4400: walks on the city approaches
     const geo=streetGeometry(inland,at,batch.width_m+3.8,ground,{pieceM:12.5,liftM:.029});
     const material=new THREE.MeshStandardMaterial({color:'#b7afa0',roughness:1});
     confidence?.patch(material);

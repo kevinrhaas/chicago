@@ -1,0 +1,25 @@
+{
+  "id": "billboard_fair_attendance_july_1933",
+  "type": "newspaper",
+  "citation": "The Billboard, July 8, 1933, vol. 45, no. 27, p. 36, and July 15, 1933, vol. 45, no. 28, p. 35. A Century of Progress columns.",
+  "author": "The Billboard",
+  "date": "1933-07-08",
+  "describes_date": "1933-07",
+  "repository": "Internet Archive, sim_billboard_1933-07-08_45_27 and sim_billboard_1933-07-15_45_28",
+  "url": "https://archive.org/details/sim_billboard_1933-07-15_45_28/page/n34/mode/1up",
+  "locator": "July 8 issue, A Century of Progress column (p. 36 by the issue's contents line), datelined Chicago, July 1: the paragraph beginning \"Attendance dropped on June 27\". July 15 issue, p. 35, datelined Chicago, July 8: the paragraphs on Fourth of July attendance and the week's average.",
+  "tier": 1,
+  "rights_status": "check_required",
+  "rights_note": "Period reporting used for figures only. No newspaper imagery is included.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read in the archive.org OCR text of both issues on 2026-12-18. The July 8 page was located by the issue's contents line, not by the scan; check the scan before quoting a page.",
+  "what_it_supplies": [
+    "June 27, 1933: 82,432 visitors, the lowest figure since June 12, blamed on the heat.",
+    "July 3, 1933 (Jewish Day): a record 244,732. The week to July 8 averaged considerably over 100,000 a day; at least 300,000 had been expected on July 4.",
+    "Out-of-town visitors were about 40 per cent of the first month's attendance."
+  ],
+  "what_it_does_not_supply": [
+    "The gate count for Saturday, July 1, 1933, hourly entries, or where on the grounds people were."
+  ]
+}
