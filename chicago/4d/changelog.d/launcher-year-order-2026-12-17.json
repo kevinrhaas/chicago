@@ -1,0 +1,7 @@
+{
+  "title": "Years in date order on the launcher",
+  "kind": "improvement",
+  "items": [
+    "The launcher lists 1893 before 1904, so every year reads in date order: 1812, 1835, 1871, 1893, 1904, 1933."
+  ]
+}

@@ -38,7 +38,7 @@ const STILL_CAP_KB = 90;
 // Teen playtest, 2026-12-05: in year order (the old 1835, 1904, 1812, 1871 read as a jumble).
 const YEARS = ['1812', '1835', '1871', '1904'];
 const PREVIEW_YEARS = ['1893', '1933'].filter((year) => fs.existsSync(path.join(APP, 'data/scenes', `${year}.json`)));
-const ALL_YEARS = [...YEARS, ...PREVIEW_YEARS];
+const ALL_YEARS = [...YEARS, ...PREVIEW_YEARS].sort(); // the owner, 2026-12-17: 1893 before 1904, all in date order
 const fail = (m) => { console.error(`FAIL launch page: ${m}`); process.exit(1); };
 const check = (ok, m) => { if (!ok) fail(m); };
 
