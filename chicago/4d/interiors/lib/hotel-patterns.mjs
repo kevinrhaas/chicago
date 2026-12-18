@@ -11,7 +11,7 @@ const schemes = {
   tremont_house_1871: { ground: [8, 59, 43], ink: [41, 78, 46], tile: [60, 40, 36], cuts: 4, petals: 4 },
   // T-4091: the First National Bank's banking room had a marble floor (Chicago Tribune, 18 August
   // 1868; its basement offices' were white and black tile). The black squares are reconstructed.
-  first_national_bank_1871: { ground: [60, 52, 40], ink: [90, 70, 44], tile: [26, 26, 30], cuts: 2, petals: 4 },
+  first_national_bank_1871: { ground: [60, 52, 40], ink: [90, 70, 44], tile: [40, 30, 20], cuts: 2, petals: 4 },
 };
 
 export function hotelFinish(room) {

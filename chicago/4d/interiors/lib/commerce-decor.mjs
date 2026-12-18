@@ -9,7 +9,7 @@
 import { painter } from './works-decor.mjs';
 import { inside } from './civic-1871.mjs';
 
-const BRONZE = [40, 32, 24], IRON = [28, 30, 34], MARBLE = [250, 248, 242], VEIN = [120, 118, 116];
+const BRONZE = [66, 46, 28], IRON = [50, 38, 28], MARBLE = [250, 248, 242], VEIN = [120, 118, 116];
 // the bank's iron is drawn on the plaster class: under the bank's marble patterns a tinted iron
 // face lost its tint (it read pale and blue); the plaster takes a tint as paint does
 const IRON_CLS = 'lime_plaster';

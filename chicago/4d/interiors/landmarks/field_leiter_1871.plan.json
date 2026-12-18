@@ -4618,7 +4618,7 @@
    "id": "north_goods_-17_0_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -4668,7 +4668,7 @@
    "id": "north_goods_-17_1_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -4693,7 +4693,7 @@
    "id": "north_goods_-17_1_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     12.17,
@@ -4718,7 +4718,7 @@
    "id": "north_goods_-17_2_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     12.17,
@@ -4743,7 +4743,7 @@
    "id": "north_goods_-17_2_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -4793,7 +4793,7 @@
    "id": "north_goods_-15_0_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -4818,7 +4818,7 @@
    "id": "north_goods_-15_1_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     12.17,
@@ -4843,7 +4843,7 @@
    "id": "north_goods_-15_1_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     12.17,
@@ -4868,7 +4868,7 @@
    "id": "north_goods_-15_2_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -4918,7 +4918,7 @@
    "id": "north_goods_-13_0_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -4943,7 +4943,7 @@
    "id": "north_goods_-13_0_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     12.17,
@@ -4968,7 +4968,7 @@
    "id": "north_goods_-13_1_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     12.17,
@@ -4993,7 +4993,7 @@
    "id": "north_goods_-13_1_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5043,7 +5043,7 @@
    "id": "north_goods_-13_2_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5068,7 +5068,7 @@
    "id": "north_goods_-11_0_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5093,7 +5093,7 @@
    "id": "north_goods_-11_0_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5118,7 +5118,7 @@
    "id": "north_goods_-11_1_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5168,7 +5168,7 @@
    "id": "north_goods_-11_2_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5193,7 +5193,7 @@
    "id": "north_goods_-11_2_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5218,7 +5218,7 @@
    "id": "north_goods_-9_0_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5243,7 +5243,7 @@
    "id": "north_goods_-9_0_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5293,7 +5293,7 @@
    "id": "north_goods_-9_1_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5318,7 +5318,7 @@
    "id": "north_goods_-9_2_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5343,7 +5343,7 @@
    "id": "north_goods_-9_2_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5368,7 +5368,7 @@
    "id": "north_goods_-7_0_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5418,7 +5418,7 @@
    "id": "north_goods_-7_1_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5443,7 +5443,7 @@
    "id": "north_goods_-7_1_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5468,7 +5468,7 @@
    "id": "north_goods_-7_2_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5493,7 +5493,7 @@
    "id": "north_goods_-7_2_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5543,7 +5543,7 @@
    "id": "north_goods_-5_0_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5568,7 +5568,7 @@
    "id": "north_goods_-5_1_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5593,7 +5593,7 @@
    "id": "north_goods_-5_1_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5618,7 +5618,7 @@
    "id": "north_goods_-5_2_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5668,7 +5668,7 @@
    "id": "north_goods_-3_0_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5693,7 +5693,7 @@
    "id": "north_goods_-3_0_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5718,7 +5718,7 @@
    "id": "north_goods_-3_1_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5743,7 +5743,7 @@
    "id": "north_goods_-3_1_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5793,7 +5793,7 @@
    "id": "north_goods_-3_2_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5818,7 +5818,7 @@
    "id": "north_goods_-1_0_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5843,7 +5843,7 @@
    "id": "north_goods_-1_0_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5868,7 +5868,7 @@
    "id": "north_goods_-1_1_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5918,7 +5918,7 @@
    "id": "north_goods_-1_2_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5943,7 +5943,7 @@
    "id": "north_goods_-1_2_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5968,7 +5968,7 @@
    "id": "north_goods_1_0_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     12.17,
@@ -5993,7 +5993,7 @@
    "id": "north_goods_1_0_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6043,7 +6043,7 @@
    "id": "north_goods_1_1_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6068,7 +6068,7 @@
    "id": "north_goods_1_2_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6093,7 +6093,7 @@
    "id": "north_goods_1_2_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6118,7 +6118,7 @@
    "id": "north_goods_3_0_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6168,7 +6168,7 @@
    "id": "north_goods_3_1_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6193,7 +6193,7 @@
    "id": "north_goods_3_1_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6218,7 +6218,7 @@
    "id": "north_goods_3_2_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6243,7 +6243,7 @@
    "id": "north_goods_3_2_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6293,7 +6293,7 @@
    "id": "north_goods_5_0_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6318,7 +6318,7 @@
    "id": "north_goods_5_1_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6343,7 +6343,7 @@
    "id": "north_goods_5_1_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6368,7 +6368,7 @@
    "id": "north_goods_5_2_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6418,7 +6418,7 @@
    "id": "north_goods_7_0_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6443,7 +6443,7 @@
    "id": "north_goods_7_0_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6468,7 +6468,7 @@
    "id": "north_goods_7_1_0",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6493,7 +6493,7 @@
    "id": "north_goods_7_1_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6543,7 +6543,7 @@
    "id": "north_goods_7_2_1",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     12.17,
@@ -6568,7 +6568,7 @@
    "id": "south_goods_-16",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     -12.18,
@@ -6593,7 +6593,7 @@
    "id": "south_goods_-12",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     -12.18,
@@ -6618,7 +6618,7 @@
    "id": "south_goods_-8",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     -12.18,
@@ -6668,7 +6668,7 @@
    "id": "south_goods_4",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     -12.18,
@@ -6693,7 +6693,7 @@
    "id": "south_goods_8",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     -12.18,
@@ -6718,7 +6718,7 @@
    "id": "south_goods_12",
    "room": "sales_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     -12.18,
@@ -9293,7 +9293,7 @@
    "id": "table_goods_0_-9.6_-0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     -9.45,
@@ -9343,7 +9343,7 @@
    "id": "table_goods_0_-9.6_0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     -9.45,
@@ -9368,7 +9368,7 @@
    "id": "table_goods_0_-4.2_-0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     -4.05,
@@ -9393,7 +9393,7 @@
    "id": "table_goods_0_-4.2_0",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     -4.4,
@@ -9418,7 +9418,7 @@
    "id": "table_goods_0_-4.2_0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     -4.05,
@@ -9468,7 +9468,7 @@
    "id": "table_goods_0_3.6_0",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     3.4,
@@ -9493,7 +9493,7 @@
    "id": "table_goods_0_3.6_0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     3.75,
@@ -9518,7 +9518,7 @@
    "id": "table_goods_1_-9.6_-0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     -9.45,
@@ -9543,7 +9543,7 @@
    "id": "table_goods_1_-9.6_0",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     -9.8,
@@ -9593,7 +9593,7 @@
    "id": "table_goods_1_-4.2_-0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     -4.05,
@@ -9618,7 +9618,7 @@
    "id": "table_goods_1_-4.2_0",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     -4.4,
@@ -9643,7 +9643,7 @@
    "id": "table_goods_1_-4.2_0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     -4.05,
@@ -9668,7 +9668,7 @@
    "id": "table_goods_1_3.6_-0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     3.75,
@@ -9718,7 +9718,7 @@
    "id": "table_goods_1_3.6_0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     3.75,
@@ -9743,7 +9743,7 @@
    "id": "table_goods_2_-9.6_-0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     -9.45,
@@ -9768,7 +9768,7 @@
    "id": "table_goods_2_-9.6_0",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     -9.8,
@@ -9793,7 +9793,7 @@
    "id": "table_goods_2_-9.6_0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     -9.45,
@@ -9843,7 +9843,7 @@
    "id": "table_goods_2_-4.2_0",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     -4.4,
@@ -9868,7 +9868,7 @@
    "id": "table_goods_2_-4.2_0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     -4.05,
@@ -9893,7 +9893,7 @@
    "id": "table_goods_2_3.6_-0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     3.75,
@@ -9918,7 +9918,7 @@
    "id": "table_goods_2_3.6_0",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     3.4,
@@ -9968,7 +9968,7 @@
    "id": "table_goods_3_-9.6_-0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     -9.45,
@@ -9993,7 +9993,7 @@
    "id": "table_goods_3_-9.6_0",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     -9.8,
@@ -10018,7 +10018,7 @@
    "id": "table_goods_3_-9.6_0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     -9.45,
@@ -10043,7 +10043,7 @@
    "id": "table_goods_3_-4.2_-0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     -4.05,
@@ -10093,7 +10093,7 @@
    "id": "table_goods_3_-4.2_0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     -4.05,
@@ -10118,7 +10118,7 @@
    "id": "table_goods_3_3.6_-0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     3.75,
@@ -10143,7 +10143,7 @@
    "id": "table_goods_3_3.6_0",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     3.4,
@@ -10168,7 +10168,7 @@
    "id": "table_goods_3_3.6_0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     3.75,
@@ -10218,7 +10218,7 @@
    "id": "table_goods_4_-9.6_0",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     -9.8,
@@ -10243,7 +10243,7 @@
    "id": "table_goods_4_-9.6_0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     -9.45,
@@ -10268,7 +10268,7 @@
    "id": "table_goods_4_-4.2_-0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     -4.05,
@@ -10293,7 +10293,7 @@
    "id": "table_goods_4_-4.2_0",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_navy",
    "anchor": "centre",
    "at": [
     -4.4,
@@ -10343,7 +10343,7 @@
    "id": "table_goods_4_3.6_-0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_claret",
    "anchor": "centre",
    "at": [
     3.75,
@@ -10368,7 +10368,7 @@
    "id": "table_goods_4_3.6_0",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_brown",
    "anchor": "centre",
    "at": [
     3.4,
@@ -10393,7 +10393,7 @@
    "id": "table_goods_4_3.6_0.9",
    "room": "second_floor",
    "group": "authored",
-   "piece": "cloth_bolts",
+   "piece": "dress_goods_grey",
    "anchor": "centre",
    "at": [
     3.75,

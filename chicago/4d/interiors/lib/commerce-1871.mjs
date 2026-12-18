@@ -197,8 +197,11 @@ export function fieldLeiter({ sidecarOf, library, WALL_M, SCHEMA }) {
   const SX = -4;                    // the stair hall's west side
   const gas = { lampsEvery: 5, lamp: ['gas_pendant', 'gas'] };
   // goods standing on a shelf or a table: a piece raised to `y` over its level's floor, walked under
+  // dress goods in the plain dark wools and silks of the 1868 trade, with bleached cotton among them (colours reconstructed)
+  const BOLTS = ['dress_goods_navy', 'cloth_bolts', 'dress_goods_claret', 'dress_goods_brown', 'dress_goods_grey'];
+  let bolt = 0;
   const goods = (sid, rid, level, at, facing, y, fp = [0.6, 0.34], h = 0.3) => P.seats.push({ id: sid, room: rid, group: 'authored',
-    piece: 'cloth_bolts', anchor: 'centre', at: at.map(r3), floor_m: r3(levels[level].floor_m + y), facing_deg: facing,
+    piece: BOLTS[bolt++ % BOLTS.length], anchor: 'centre', at: at.map(r3), floor_m: r3(levels[level].floor_m + y), facing_deg: facing,
     footprint: fp, height_m: h, blocks: false, tags: ['goods'], grade: 'reconstructed', sources: [], basis: 'reconstructed' });
 
   // the first floor, "purely retail"
