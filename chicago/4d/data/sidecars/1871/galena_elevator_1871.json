@@ -39,7 +39,14 @@
     "uncertainty_m": 20,
     "placement_provisional": false,
     "vertical_anchor": "terrain",
-    "walk_surface_m": null
+    "walk_surface_m": null,
+    "underpinning": {
+      "kind": "fieldstone",
+      "sill_clear_m": 0.05,
+      "confidence": "reconstructed",
+      "note": "T-4093. The committed 1871 ground stands at 3.20 m along the track and falls to 1.73 m at the river face under the elevator's walls, so bedded at its lowest corner, as every building is, its car doors stood 1.47 m in the ground on the track side. An elevator's working floor was level with the car floors' siding and its river face stood on the dock wall; the sill is carried 0.05 m over the highest ground on stone down to the river side's foot. The stone is reconstructed: no picture shows the elevator's foot.",
+      "doors": []
+    }
   },
   "footprint": {
     "polygon": [

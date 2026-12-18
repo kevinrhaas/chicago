@@ -1,0 +1,4113 @@
+{
+ "schema": "interior-plan/1",
+ "building": "chicago_pumping_station_1871",
+ "year": 1871,
+ "kit": "landmark",
+ "library": "rooms-1871",
+ "label": "Water Works engine house",
+ "note": "Entered by the main door in the centre of the Pine Street front. Andreas (vol. 2, p. 69) gives the engine room, the gallery round it, the front's two storeys of offices and the boiler rooms behind; the engines' form and places, the arcade under the gallery and the partitions are reconstructed. The pump space under the floor is not entered. See L-1871-fire-places-interiors-4093.",
+ "grade": "reconstructed",
+ "sources": [
+  "andreas_1885_v2_water_works",
+  "loc_stereo_1s12374_water_works"
+ ],
+ "footprint": {
+  "width_m": 42.64,
+  "depth_m": 31.05,
+  "eave_m": 12.8,
+  "parts": [
+   {
+    "id": "engine_house",
+    "polygon": [
+     [
+      -21.32,
+      -14.325
+     ],
+     [
+      21.32,
+      -14.325
+     ],
+     [
+      21.32,
+      3.325
+     ],
+     [
+      -21.32,
+      3.325
+     ]
+    ]
+   },
+   {
+    "id": "centre",
+    "polygon": [
+     [
+      -4.18,
+      -15.525
+     ],
+     [
+      4.18,
+      -15.525
+     ],
+     [
+      4.18,
+      -9.825
+     ],
+     [
+      -4.18,
+      -9.825
+     ]
+    ]
+   },
+   {
+    "id": "boilers_north",
+    "polygon": [
+     [
+      6.76,
+      2.325
+     ],
+     [
+      18.32,
+      2.325
+     ],
+     [
+      18.32,
+      15.525
+     ],
+     [
+      6.76,
+      15.525
+     ]
+    ],
+    "levels": [
+     0
+    ]
+   },
+   {
+    "id": "boilers_south",
+    "polygon": [
+     [
+      -11.24,
+      2.325
+     ],
+     [
+      0.32,
+      2.325
+     ],
+     [
+      0.32,
+      15.525
+     ],
+     [
+      -11.24,
+      15.525
+     ]
+    ],
+    "levels": [
+     0
+    ]
+   }
+  ]
+ },
+ "walk_cell_m": 0.1,
+ "levels": [
+  {
+   "index": 0,
+   "floor_m": 0,
+   "height_m": 5.487
+  },
+  {
+   "index": 1,
+   "floor_m": 5.487,
+   "height_m": 7.313
+  }
+ ],
+ "rooms": [
+  {
+   "id": "boilers_south",
+   "level": 0,
+   "kind": "boiler_room",
+   "label": "Boiler room",
+   "polygon": [
+    [
+     -11.24,
+     3.325
+    ],
+    [
+     0.32,
+     3.325
+    ],
+    [
+     0.32,
+     15.525
+    ],
+    [
+     -11.24,
+     15.525
+    ]
+   ],
+   "ceiling": {
+    "form": "open_joists",
+    "height_m": 8.3
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ],
+   "spans_levels": 1
+  },
+  {
+   "id": "boilers_north",
+   "level": 0,
+   "kind": "boiler_room",
+   "label": "Boiler room",
+   "polygon": [
+    [
+     6.76,
+     3.325
+    ],
+    [
+     18.32,
+     3.325
+    ],
+    [
+     18.32,
+     15.525
+    ],
+    [
+     6.76,
+     15.525
+    ]
+   ],
+   "ceiling": {
+    "form": "open_joists",
+    "height_m": 8.3
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ],
+   "spans_levels": 1
+  },
+  {
+   "id": "engineers",
+   "level": 0,
+   "kind": "office",
+   "label": "Engineers' offices",
+   "polygon": [
+    [
+     -9,
+     -14.325
+    ],
+    [
+     -1.5,
+     -14.325
+    ],
+    [
+     -1.5,
+     -9.825
+    ],
+    [
+     -9,
+     -9.825
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.187
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "reception",
+   "level": 0,
+   "kind": "hotel_parlor",
+   "label": "Reception room",
+   "polygon": [
+    [
+     1.5,
+     -14.325
+    ],
+    [
+     9,
+     -14.325
+    ],
+    [
+     9,
+     -9.825
+    ],
+    [
+     1.5,
+     -9.825
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.187
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "aisle_n",
+   "level": 0,
+   "kind": "engine_room",
+   "label": "Back aisle",
+   "polygon": [
+    [
+     -21.32,
+     1.725
+    ],
+    [
+     21.32,
+     1.725
+    ],
+    [
+     21.32,
+     3.325
+    ],
+    [
+     -21.32,
+     3.325
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.187
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "aisle_e",
+   "level": 0,
+   "kind": "engine_room",
+   "label": "East aisle",
+   "polygon": [
+    [
+     -21.32,
+     -12.725
+    ],
+    [
+     -18.92,
+     -12.725
+    ],
+    [
+     -18.92,
+     1.725
+    ],
+    [
+     -21.32,
+     1.725
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.187
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "aisle_w",
+   "level": 0,
+   "kind": "engine_room",
+   "label": "West aisle",
+   "polygon": [
+    [
+     18.92,
+     -12.725
+    ],
+    [
+     21.32,
+     -12.725
+    ],
+    [
+     21.32,
+     1.725
+    ],
+    [
+     18.92,
+     1.725
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.187
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "aisle_s",
+   "level": 0,
+   "kind": "engine_room",
+   "label": "Front aisle",
+   "polygon": [
+    [
+     -21.32,
+     -14.325
+    ],
+    [
+     -9,
+     -14.325
+    ],
+    [
+     -9,
+     -9.825
+    ],
+    [
+     9,
+     -9.825
+    ],
+    [
+     9,
+     -14.325
+    ],
+    [
+     21.32,
+     -14.325
+    ],
+    [
+     21.32,
+     -12.725
+    ],
+    [
+     10.6,
+     -12.725
+    ],
+    [
+     10.6,
+     -8.225
+    ],
+    [
+     -10.6,
+     -8.225
+    ],
+    [
+     -10.6,
+     -12.725
+    ],
+    [
+     -21.32,
+     -12.725
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.187
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "engine_room",
+   "level": 0,
+   "kind": "engine_room",
+   "label": "Engine room",
+   "polygon": [
+    [
+     -18.92,
+     -12.725
+    ],
+    [
+     -10.6,
+     -12.725
+    ],
+    [
+     -10.6,
+     -8.225
+    ],
+    [
+     10.6,
+     -8.225
+    ],
+    [
+     10.6,
+     -12.725
+    ],
+    [
+     18.92,
+     -12.725
+    ],
+    [
+     18.92,
+     1.725
+    ],
+    [
+     -18.92,
+     1.725
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 10.973
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ],
+   "spans_levels": 1,
+   "note": "Andreas gives 142 by 60 feet and 36 feet in the clear; the room inside the aisles and the front's centre is drawn to that height, the engines' pumps in the space below the floor not entered."
+  },
+  {
+   "id": "entrance",
+   "level": 0,
+   "kind": "public_corridor",
+   "label": "Main entrance",
+   "polygon": [
+    [
+     -4.18,
+     -15.525
+    ],
+    [
+     4.18,
+     -15.525
+    ],
+    [
+     4.18,
+     -14.325
+    ],
+    [
+     1.5,
+     -14.325
+    ],
+    [
+     1.5,
+     -9.825
+    ],
+    [
+     -1.5,
+     -9.825
+    ],
+    [
+     -1.5,
+     -14.325
+    ],
+    [
+     -4.18,
+     -14.325
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.187
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "gallery_s",
+   "level": 1,
+   "kind": "engine_gallery",
+   "label": "Gallery (front)",
+   "polygon": [
+    [
+     -21.32,
+     -14.325
+    ],
+    [
+     -9,
+     -14.325
+    ],
+    [
+     -9,
+     -9.825
+    ],
+    [
+     9,
+     -9.825
+    ],
+    [
+     9,
+     -14.325
+    ],
+    [
+     21.32,
+     -14.325
+    ],
+    [
+     21.32,
+     -12.725
+    ],
+    [
+     10.6,
+     -12.725
+    ],
+    [
+     10.6,
+     -8.225
+    ],
+    [
+     -10.6,
+     -8.225
+    ],
+    [
+     -10.6,
+     -12.725
+    ],
+    [
+     -21.32,
+     -12.725
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.486
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "gallery_w",
+   "level": 1,
+   "kind": "engine_gallery",
+   "label": "Gallery (west)",
+   "polygon": [
+    [
+     18.92,
+     -12.725
+    ],
+    [
+     21.32,
+     -12.725
+    ],
+    [
+     21.32,
+     1.725
+    ],
+    [
+     18.92,
+     1.725
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.486
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "gallery_e",
+   "level": 1,
+   "kind": "engine_gallery",
+   "label": "Gallery (east)",
+   "polygon": [
+    [
+     -21.32,
+     -12.725
+    ],
+    [
+     -18.92,
+     -12.725
+    ],
+    [
+     -18.92,
+     1.725
+    ],
+    [
+     -21.32,
+     1.725
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.486
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "gallery_n",
+   "level": 1,
+   "kind": "engine_gallery",
+   "label": "Gallery (back)",
+   "polygon": [
+    [
+     -21.32,
+     1.725
+    ],
+    [
+     21.32,
+     1.725
+    ],
+    [
+     21.32,
+     3.325
+    ],
+    [
+     -21.32,
+     3.325
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.486
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "upper_hall",
+   "level": 1,
+   "kind": "public_corridor",
+   "label": "Upper hall",
+   "polygon": [
+    [
+     -4.18,
+     -15.525
+    ],
+    [
+     4.18,
+     -15.525
+    ],
+    [
+     4.18,
+     -14.325
+    ],
+    [
+     1.5,
+     -14.325
+    ],
+    [
+     1.5,
+     -9.825
+    ],
+    [
+     -1.5,
+     -9.825
+    ],
+    [
+     -1.5,
+     -14.325
+    ],
+    [
+     -4.18,
+     -14.325
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.6
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "drafting",
+   "level": 1,
+   "kind": "office",
+   "label": "Drafting room",
+   "polygon": [
+    [
+     -9,
+     -14.325
+    ],
+    [
+     -1.5,
+     -14.325
+    ],
+    [
+     -1.5,
+     -9.825
+    ],
+    [
+     -9,
+     -9.825
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.6
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "sleeping",
+   "level": 1,
+   "kind": "chamber",
+   "label": "Engineers' sleeping room",
+   "polygon": [
+    [
+     1.5,
+     -14.325
+    ],
+    [
+     9,
+     -14.325
+    ],
+    [
+     9,
+     -9.825
+    ],
+    [
+     1.5,
+     -9.825
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.6
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "id": "p1",
+   "kind": "doorway",
+   "rooms": [
+    "entrance",
+    "reception"
+   ],
+   "edge": [
+    [
+     1.5,
+     -12.8
+    ],
+    [
+     1.5,
+     -11.6
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p2",
+   "kind": "doorway",
+   "rooms": [
+    "entrance",
+    "engineers"
+   ],
+   "edge": [
+    [
+     -1.5,
+     -12.8
+    ],
+    [
+     -1.5,
+     -11.6
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p3",
+   "kind": "archway",
+   "rooms": [
+    "entrance",
+    "aisle_s"
+   ],
+   "edge": [
+    [
+     -1.5,
+     -9.825
+    ],
+    [
+     1.5,
+     -9.825
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p4",
+   "kind": "doorway",
+   "rooms": [
+    "reception",
+    "aisle_s"
+   ],
+   "edge": [
+    [
+     9,
+     -11.6
+    ],
+    [
+     9,
+     -10.4
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p5",
+   "kind": "doorway",
+   "rooms": [
+    "engineers",
+    "aisle_s"
+   ],
+   "edge": [
+    [
+     -9,
+     -11.6
+    ],
+    [
+     -9,
+     -10.4
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p6",
+   "kind": "archway",
+   "rooms": [
+    "aisle_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -18.24,
+     -12.725
+    ],
+    [
+     -15.44,
+     -12.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p7",
+   "kind": "archway",
+   "rooms": [
+    "aisle_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -14.08,
+     -12.725
+    ],
+    [
+     -11.28,
+     -12.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p8",
+   "kind": "void",
+   "rooms": [
+    "gallery_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -18.92,
+     -12.725
+    ],
+    [
+     -10.6,
+     -12.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.136,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p9",
+   "kind": "archway",
+   "rooms": [
+    "aisle_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -10.6,
+     -11.875
+    ],
+    [
+     -10.6,
+     -9.075
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p10",
+   "kind": "void",
+   "rooms": [
+    "gallery_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -10.6,
+     -12.725
+    ],
+    [
+     -10.6,
+     -8.225
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.136,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p11",
+   "kind": "archway",
+   "rooms": [
+    "aisle_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -9.88,
+     -8.225
+    ],
+    [
+     -7.08,
+     -8.225
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p12",
+   "kind": "archway",
+   "rooms": [
+    "aisle_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -5.64,
+     -8.225
+    ],
+    [
+     -2.84,
+     -8.225
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p13",
+   "kind": "archway",
+   "rooms": [
+    "aisle_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -1.4,
+     -8.225
+    ],
+    [
+     1.4,
+     -8.225
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p14",
+   "kind": "archway",
+   "rooms": [
+    "aisle_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     2.84,
+     -8.225
+    ],
+    [
+     5.64,
+     -8.225
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p15",
+   "kind": "archway",
+   "rooms": [
+    "aisle_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     7.08,
+     -8.225
+    ],
+    [
+     9.88,
+     -8.225
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p16",
+   "kind": "void",
+   "rooms": [
+    "gallery_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -10.6,
+     -8.225
+    ],
+    [
+     10.6,
+     -8.225
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.136,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p17",
+   "kind": "archway",
+   "rooms": [
+    "aisle_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     10.6,
+     -9.075
+    ],
+    [
+     10.6,
+     -11.875
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p18",
+   "kind": "void",
+   "rooms": [
+    "gallery_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     10.6,
+     -8.225
+    ],
+    [
+     10.6,
+     -12.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.136,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p19",
+   "kind": "archway",
+   "rooms": [
+    "aisle_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     11.28,
+     -12.725
+    ],
+    [
+     14.08,
+     -12.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p20",
+   "kind": "archway",
+   "rooms": [
+    "aisle_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     15.44,
+     -12.725
+    ],
+    [
+     18.24,
+     -12.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p21",
+   "kind": "void",
+   "rooms": [
+    "gallery_s",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     10.6,
+     -12.725
+    ],
+    [
+     18.92,
+     -12.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.136,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p22",
+   "kind": "archway",
+   "rooms": [
+    "aisle_w",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     18.92,
+     -12.319
+    ],
+    [
+     18.92,
+     -9.519
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p23",
+   "kind": "archway",
+   "rooms": [
+    "aisle_w",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     18.92,
+     -8.706
+    ],
+    [
+     18.92,
+     -5.906
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p24",
+   "kind": "archway",
+   "rooms": [
+    "aisle_w",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     18.92,
+     -5.094
+    ],
+    [
+     18.92,
+     -2.294
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p25",
+   "kind": "archway",
+   "rooms": [
+    "aisle_w",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     18.92,
+     -1.481
+    ],
+    [
+     18.92,
+     1.319
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p26",
+   "kind": "void",
+   "rooms": [
+    "gallery_w",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     18.92,
+     -12.725
+    ],
+    [
+     18.92,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.136,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p27",
+   "kind": "archway",
+   "rooms": [
+    "aisle_e",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -18.92,
+     -12.319
+    ],
+    [
+     -18.92,
+     -9.519
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p28",
+   "kind": "archway",
+   "rooms": [
+    "aisle_e",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -18.92,
+     -8.706
+    ],
+    [
+     -18.92,
+     -5.906
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p29",
+   "kind": "archway",
+   "rooms": [
+    "aisle_e",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -18.92,
+     -5.094
+    ],
+    [
+     -18.92,
+     -2.294
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p30",
+   "kind": "archway",
+   "rooms": [
+    "aisle_e",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -18.92,
+     -1.481
+    ],
+    [
+     -18.92,
+     1.319
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p31",
+   "kind": "void",
+   "rooms": [
+    "gallery_e",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -18.92,
+     -12.725
+    ],
+    [
+     -18.92,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.136,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p32",
+   "kind": "archway",
+   "rooms": [
+    "aisle_n",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -18.218,
+     1.725
+    ],
+    [
+     -15.418,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p33",
+   "kind": "archway",
+   "rooms": [
+    "aisle_n",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -14.013,
+     1.725
+    ],
+    [
+     -11.213,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p34",
+   "kind": "archway",
+   "rooms": [
+    "aisle_n",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -9.809,
+     1.725
+    ],
+    [
+     -7.009,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p35",
+   "kind": "archway",
+   "rooms": [
+    "aisle_n",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -5.604,
+     1.725
+    ],
+    [
+     -2.804,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p36",
+   "kind": "archway",
+   "rooms": [
+    "aisle_n",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -1.4,
+     1.725
+    ],
+    [
+     1.4,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p37",
+   "kind": "archway",
+   "rooms": [
+    "aisle_n",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     2.804,
+     1.725
+    ],
+    [
+     5.604,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p38",
+   "kind": "archway",
+   "rooms": [
+    "aisle_n",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     7.009,
+     1.725
+    ],
+    [
+     9.809,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p39",
+   "kind": "archway",
+   "rooms": [
+    "aisle_n",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     11.213,
+     1.725
+    ],
+    [
+     14.013,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p40",
+   "kind": "archway",
+   "rooms": [
+    "aisle_n",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     15.418,
+     1.725
+    ],
+    [
+     18.218,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p41",
+   "kind": "void",
+   "rooms": [
+    "gallery_n",
+    "engine_room"
+   ],
+   "edge": [
+    [
+     -18.92,
+     1.725
+    ],
+    [
+     18.92,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.136,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p42",
+   "kind": "archway",
+   "rooms": [
+    "aisle_s",
+    "aisle_w"
+   ],
+   "edge": [
+    [
+     18.92,
+     -12.725
+    ],
+    [
+     21.32,
+     -12.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p43",
+   "kind": "archway",
+   "rooms": [
+    "aisle_s",
+    "aisle_e"
+   ],
+   "edge": [
+    [
+     -21.32,
+     -12.725
+    ],
+    [
+     -18.92,
+     -12.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p44",
+   "kind": "archway",
+   "rooms": [
+    "aisle_n",
+    "aisle_w"
+   ],
+   "edge": [
+    [
+     18.92,
+     1.725
+    ],
+    [
+     21.32,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p45",
+   "kind": "archway",
+   "rooms": [
+    "aisle_n",
+    "aisle_e"
+   ],
+   "edge": [
+    [
+     -21.32,
+     1.725
+    ],
+    [
+     -18.92,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p46",
+   "kind": "archway",
+   "rooms": [
+    "gallery_s",
+    "gallery_w"
+   ],
+   "edge": [
+    [
+     18.92,
+     -12.725
+    ],
+    [
+     21.32,
+     -12.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p47",
+   "kind": "archway",
+   "rooms": [
+    "gallery_s",
+    "gallery_e"
+   ],
+   "edge": [
+    [
+     -21.32,
+     -12.725
+    ],
+    [
+     -18.92,
+     -12.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p48",
+   "kind": "archway",
+   "rooms": [
+    "gallery_n",
+    "gallery_w"
+   ],
+   "edge": [
+    [
+     18.92,
+     1.725
+    ],
+    [
+     21.32,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p49",
+   "kind": "archway",
+   "rooms": [
+    "gallery_n",
+    "gallery_e"
+   ],
+   "edge": [
+    [
+     -21.32,
+     1.725
+    ],
+    [
+     -18.92,
+     1.725
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p50",
+   "kind": "doorway",
+   "rooms": [
+    "upper_hall",
+    "gallery_s"
+   ],
+   "edge": [
+    [
+     -0.7,
+     -9.825
+    ],
+    [
+     0.7,
+     -9.825
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p51",
+   "kind": "doorway",
+   "rooms": [
+    "upper_hall",
+    "drafting"
+   ],
+   "edge": [
+    [
+     -1.5,
+     -12.8
+    ],
+    [
+     -1.5,
+     -11.6
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p52",
+   "kind": "doorway",
+   "rooms": [
+    "upper_hall",
+    "sleeping"
+   ],
+   "edge": [
+    [
+     1.5,
+     -12.8
+    ],
+    [
+     1.5,
+     -11.6
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p53",
+   "kind": "doorway",
+   "rooms": [
+    "drafting",
+    "gallery_s"
+   ],
+   "edge": [
+    [
+     -9,
+     -11.6
+    ],
+    [
+     -9,
+     -10.4
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p54",
+   "kind": "doorway",
+   "rooms": [
+    "aisle_n",
+    "boilers_north"
+   ],
+   "edge": [
+    [
+     11.74,
+     3.325
+    ],
+    [
+     13.34,
+     3.325
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.9,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p55",
+   "kind": "doorway",
+   "rooms": [
+    "aisle_n",
+    "boilers_south"
+   ],
+   "edge": [
+    [
+     -6.26,
+     3.325
+    ],
+    [
+     -4.66,
+     3.325
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.9,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p56",
+   "kind": "window",
+   "rooms": [
+    "aisle_s",
+    "outside"
+   ],
+   "edge": [
+    [
+     19.29,
+     -14.325
+    ],
+    [
+     17.99,
+     -14.325
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p57",
+   "kind": "window",
+   "rooms": [
+    "aisle_s",
+    "outside"
+   ],
+   "edge": [
+    [
+     15.69,
+     -14.325
+    ],
+    [
+     14.39,
+     -14.325
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p58",
+   "kind": "window",
+   "rooms": [
+    "aisle_s",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.09,
+     -14.325
+    ],
+    [
+     10.79,
+     -14.325
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p59",
+   "kind": "window",
+   "rooms": [
+    "reception",
+    "outside"
+   ],
+   "edge": [
+    [
+     7.89,
+     -14.325
+    ],
+    [
+     6.59,
+     -14.325
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p60",
+   "kind": "window",
+   "rooms": [
+    "engineers",
+    "outside"
+   ],
+   "edge": [
+    [
+     -6.61,
+     -14.325
+    ],
+    [
+     -7.91,
+     -14.325
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p61",
+   "kind": "window",
+   "rooms": [
+    "aisle_s",
+    "outside"
+   ],
+   "edge": [
+    [
+     -10.81,
+     -14.325
+    ],
+    [
+     -12.11,
+     -14.325
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p62",
+   "kind": "window",
+   "rooms": [
+    "aisle_s",
+    "outside"
+   ],
+   "edge": [
+    [
+     -14.41,
+     -14.325
+    ],
+    [
+     -15.71,
+     -14.325
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p63",
+   "kind": "window",
+   "rooms": [
+    "aisle_s",
+    "outside"
+   ],
+   "edge": [
+    [
+     -18.01,
+     -14.325
+    ],
+    [
+     -19.31,
+     -14.325
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p64",
+   "kind": "window",
+   "rooms": [
+    "gallery_s",
+    "outside"
+   ],
+   "edge": [
+    [
+     19.49,
+     -14.325
+    ],
+    [
+     17.79,
+     -14.325
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.113,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p65",
+   "kind": "window",
+   "rooms": [
+    "gallery_s",
+    "outside"
+   ],
+   "edge": [
+    [
+     15.89,
+     -14.325
+    ],
+    [
+     14.19,
+     -14.325
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.113,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p66",
+   "kind": "window",
+   "rooms": [
+    "gallery_s",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.29,
+     -14.325
+    ],
+    [
+     10.59,
+     -14.325
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.113,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p67",
+   "kind": "window",
+   "rooms": [
+    "sleeping",
+    "outside"
+   ],
+   "edge": [
+    [
+     8.09,
+     -14.325
+    ],
+    [
+     6.39,
+     -14.325
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 4.55,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p68",
+   "kind": "window",
+   "rooms": [
+    "drafting",
+    "outside"
+   ],
+   "edge": [
+    [
+     -6.41,
+     -14.325
+    ],
+    [
+     -8.11,
+     -14.325
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 4.55,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p69",
+   "kind": "window",
+   "rooms": [
+    "gallery_s",
+    "outside"
+   ],
+   "edge": [
+    [
+     -10.61,
+     -14.325
+    ],
+    [
+     -12.31,
+     -14.325
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.113,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p70",
+   "kind": "window",
+   "rooms": [
+    "gallery_s",
+    "outside"
+   ],
+   "edge": [
+    [
+     -14.21,
+     -14.325
+    ],
+    [
+     -15.91,
+     -14.325
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.113,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p71",
+   "kind": "window",
+   "rooms": [
+    "gallery_s",
+    "outside"
+   ],
+   "edge": [
+    [
+     -17.81,
+     -14.325
+    ],
+    [
+     -19.51,
+     -14.325
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.113,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p72",
+   "kind": "window",
+   "rooms": [
+    "aisle_n",
+    "outside"
+   ],
+   "edge": [
+    [
+     -19.29,
+     3.325
+    ],
+    [
+     -17.99,
+     3.325
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p73",
+   "kind": "window",
+   "rooms": [
+    "aisle_n",
+    "outside"
+   ],
+   "edge": [
+    [
+     -15.69,
+     3.325
+    ],
+    [
+     -14.39,
+     3.325
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p74",
+   "kind": "window",
+   "rooms": [
+    "gallery_n",
+    "outside"
+   ],
+   "edge": [
+    [
+     -19.49,
+     3.325
+    ],
+    [
+     -17.79,
+     3.325
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.113,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p75",
+   "kind": "window",
+   "rooms": [
+    "gallery_n",
+    "outside"
+   ],
+   "edge": [
+    [
+     -15.89,
+     3.325
+    ],
+    [
+     -14.19,
+     3.325
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.113,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p76",
+   "kind": "window",
+   "rooms": [
+    "aisle_e",
+    "outside"
+   ],
+   "edge": [
+    [
+     -21.32,
+     -11.095
+    ],
+    [
+     -21.32,
+     -9.795
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p77",
+   "kind": "window",
+   "rooms": [
+    "aisle_e",
+    "outside"
+   ],
+   "edge": [
+    [
+     -21.32,
+     -6.145
+    ],
+    [
+     -21.32,
+     -4.845
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p78",
+   "kind": "window",
+   "rooms": [
+    "aisle_e",
+    "outside"
+   ],
+   "edge": [
+    [
+     -21.32,
+     -1.195
+    ],
+    [
+     -21.32,
+     0.105
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p79",
+   "kind": "window",
+   "rooms": [
+    "gallery_e",
+    "outside"
+   ],
+   "edge": [
+    [
+     -21.32,
+     -11.295
+    ],
+    [
+     -21.32,
+     -9.595
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.113,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p80",
+   "kind": "window",
+   "rooms": [
+    "gallery_e",
+    "outside"
+   ],
+   "edge": [
+    [
+     -21.32,
+     -6.345
+    ],
+    [
+     -21.32,
+     -4.645
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.113,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p81",
+   "kind": "window",
+   "rooms": [
+    "gallery_e",
+    "outside"
+   ],
+   "edge": [
+    [
+     -21.32,
+     -1.395
+    ],
+    [
+     -21.32,
+     0.305
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.113,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p82",
+   "kind": "window",
+   "rooms": [
+    "aisle_w",
+    "outside"
+   ],
+   "edge": [
+    [
+     21.32,
+     0.095
+    ],
+    [
+     21.32,
+     -1.205
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p83",
+   "kind": "window",
+   "rooms": [
+    "aisle_w",
+    "outside"
+   ],
+   "edge": [
+    [
+     21.32,
+     -4.855
+    ],
+    [
+     21.32,
+     -6.155
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p84",
+   "kind": "window",
+   "rooms": [
+    "aisle_w",
+    "outside"
+   ],
+   "edge": [
+    [
+     21.32,
+     -9.805
+    ],
+    [
+     21.32,
+     -11.105
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p85",
+   "kind": "window",
+   "rooms": [
+    "gallery_w",
+    "outside"
+   ],
+   "edge": [
+    [
+     21.32,
+     0.295
+    ],
+    [
+     21.32,
+     -1.405
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.113,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p86",
+   "kind": "window",
+   "rooms": [
+    "gallery_w",
+    "outside"
+   ],
+   "edge": [
+    [
+     21.32,
+     -4.655
+    ],
+    [
+     21.32,
+     -6.355
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.113,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p87",
+   "kind": "window",
+   "rooms": [
+    "gallery_w",
+    "outside"
+   ],
+   "edge": [
+    [
+     21.32,
+     -9.605
+    ],
+    [
+     21.32,
+     -11.305
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.113,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p88",
+   "kind": "window",
+   "rooms": [
+    "entrance",
+    "outside"
+   ],
+   "edge": [
+    [
+     2.65,
+     -15.525
+    ],
+    [
+     1.55,
+     -15.525
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p89",
+   "kind": "street_door",
+   "rooms": [
+    "entrance",
+    "outside"
+   ],
+   "edge": [
+    [
+     1.1,
+     -15.525
+    ],
+    [
+     -1.1,
+     -15.525
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.7,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p90",
+   "kind": "window",
+   "rooms": [
+    "entrance",
+    "outside"
+   ],
+   "edge": [
+    [
+     -1.55,
+     -15.525
+    ],
+    [
+     -2.65,
+     -15.525
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 3,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p91",
+   "kind": "window",
+   "rooms": [
+    "upper_hall",
+    "outside"
+   ],
+   "edge": [
+    [
+     2.65,
+     -15.525
+    ],
+    [
+     1.55,
+     -15.525
+    ]
+   ],
+   "sill_m": 3.613,
+   "head_m": 4.55,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p92",
+   "kind": "window",
+   "rooms": [
+    "upper_hall",
+    "outside"
+   ],
+   "edge": [
+    [
+     0.55,
+     -15.525
+    ],
+    [
+     -0.55,
+     -15.525
+    ]
+   ],
+   "sill_m": 3.613,
+   "head_m": 4.55,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  },
+  {
+   "id": "p93",
+   "kind": "window",
+   "rooms": [
+    "upper_hall",
+    "outside"
+   ],
+   "edge": [
+    [
+     -1.55,
+     -15.525
+    ],
+    [
+     -2.65,
+     -15.525
+    ]
+   ],
+   "sill_m": 3.613,
+   "head_m": 4.55,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12374_water_works",
+    "andreas_1885_v2_water_works"
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "stair_west",
+   "from": {
+    "level": 0,
+    "room": "aisle_w"
+   },
+   "to": {
+    "level": 1,
+    "room": "gallery_w"
+   },
+   "polygon": [
+    [
+     20.02,
+     -6
+    ],
+    [
+     21.12,
+     -6
+    ],
+    [
+     21.12,
+     0.96
+    ],
+    [
+     20.02,
+     0.96
+    ]
+   ],
+   "width_m": 1.1,
+   "risers": 27,
+   "tread_m": 0.26,
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "stair_east",
+   "from": {
+    "level": 0,
+    "room": "aisle_e"
+   },
+   "to": {
+    "level": 1,
+    "room": "gallery_e"
+   },
+   "polygon": [
+    [
+     -21.12,
+     -6
+    ],
+    [
+     -20.02,
+     -6
+    ],
+    [
+     -20.02,
+     0.96
+    ],
+    [
+     -21.12,
+     0.96
+    ]
+   ],
+   "width_m": 1.1,
+   "risers": 27,
+   "tread_m": 0.26,
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "lamps": [
+  {
+   "id": "gas_1",
+   "room": "entrance",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    4.2,
+    -12.675
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_2",
+   "room": "reception",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.25,
+    4.2,
+    -12.075
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_3",
+   "room": "engineers",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.25,
+    4.2,
+    -12.075
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_4",
+   "room": "aisle_w",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    20.12,
+    4.2,
+    -9.112
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_5",
+   "room": "aisle_w",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    20.12,
+    4.2,
+    -1.888
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_6",
+   "room": "aisle_e",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -20.12,
+    4.2,
+    -9.112
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_7",
+   "room": "aisle_e",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -20.12,
+    4.2,
+    -1.888
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_8",
+   "room": "aisle_n",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -17.056,
+    4.2,
+    2.525
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_9",
+   "room": "aisle_n",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -8.528,
+    4.2,
+    2.525
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_10",
+   "room": "aisle_n",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    0,
+    4.2,
+    2.525
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_11",
+   "room": "aisle_n",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    8.528,
+    4.2,
+    2.525
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_12",
+   "room": "aisle_n",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    17.056,
+    4.2,
+    2.525
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_13",
+   "room": "gallery_w",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    20.12,
+    9.687,
+    -9.112
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_14",
+   "room": "gallery_w",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    20.12,
+    9.687,
+    -1.888
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_15",
+   "room": "gallery_e",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -20.12,
+    9.687,
+    -9.112
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_16",
+   "room": "gallery_e",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -20.12,
+    9.687,
+    -1.888
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_17",
+   "room": "gallery_n",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -17.056,
+    9.687,
+    2.525
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_18",
+   "room": "gallery_n",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -8.528,
+    9.687,
+    2.525
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_19",
+   "room": "gallery_n",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    0,
+    9.687,
+    2.525
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_20",
+   "room": "gallery_n",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    8.528,
+    9.687,
+    2.525
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_21",
+   "room": "gallery_n",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    17.056,
+    9.687,
+    2.525
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_22",
+   "room": "upper_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    9.287,
+    -12.675
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_23",
+   "room": "drafting",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.25,
+    9.287,
+    -12.075
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_24",
+   "room": "sleeping",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.25,
+    9.287,
+    -12.075
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_25",
+   "room": "boilers_north",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    12.54,
+    4.2,
+    6.375
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_26",
+   "room": "boilers_north",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    12.54,
+    4.2,
+    12.475
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_27",
+   "room": "boilers_south",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -5.46,
+    4.2,
+    6.375
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_28",
+   "room": "boilers_south",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -5.46,
+    4.2,
+    12.475
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "slots": [],
+ "fittings": [],
+ "seats": [
+  {
+   "id": "bench_w",
+   "room": "aisle_n",
+   "group": "authored",
+   "piece": "workbench",
+   "anchor": "centre",
+   "at": [
+    12,
+    2.875
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2.4,
+    0.75
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "tools_w",
+   "room": "aisle_n",
+   "group": "authored",
+   "piece": "tool_rack",
+   "anchor": "centre",
+   "at": [
+    8.6,
+    3.125
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    1.6,
+    0.25
+   ],
+   "height_m": 1.6,
+   "blocks": true,
+   "tags": [
+    "rack"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "bench_e",
+   "room": "aisle_n",
+   "group": "authored",
+   "piece": "workbench",
+   "anchor": "centre",
+   "at": [
+    -16,
+    2.875
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2.4,
+    0.75
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "oil",
+   "room": "aisle_n",
+   "group": "authored",
+   "piece": "barrel",
+   "anchor": "centre",
+   "at": [
+    -13.6,
+    2.875
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "barrel"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "boilers_north_boiler_0",
+   "room": "boilers_north",
+   "group": "authored",
+   "piece": "boiler",
+   "anchor": "centre",
+   "at": [
+    8.687,
+    8.825
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3.153,
+    6.4
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "boiler"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "boilers_north_boiler_1",
+   "room": "boilers_north",
+   "group": "authored",
+   "piece": "boiler",
+   "anchor": "centre",
+   "at": [
+    12.54,
+    8.825
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3.153,
+    6.4
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "boiler"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "boilers_north_boiler_2",
+   "room": "boilers_north",
+   "group": "authored",
+   "piece": "boiler",
+   "anchor": "centre",
+   "at": [
+    16.393,
+    8.825
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3.153,
+    6.4
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "boiler"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "boilers_north_coal",
+   "room": "boilers_north",
+   "group": "authored",
+   "piece": "coal_bin",
+   "anchor": "centre",
+   "at": [
+    12.54,
+    14.825
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    10.56,
+    1.2
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "coal"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "boilers_north_barrow",
+   "room": "boilers_north",
+   "group": "authored",
+   "piece": "hand_truck",
+   "anchor": "centre",
+   "at": [
+    7.76,
+    4.725
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    1.2
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "truck"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "boilers_south_boiler_0",
+   "room": "boilers_south",
+   "group": "authored",
+   "piece": "boiler",
+   "anchor": "centre",
+   "at": [
+    -9.313,
+    8.825
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3.153,
+    6.4
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "boiler"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "boilers_south_boiler_1",
+   "room": "boilers_south",
+   "group": "authored",
+   "piece": "boiler",
+   "anchor": "centre",
+   "at": [
+    -5.46,
+    8.825
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3.153,
+    6.4
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "boiler"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "boilers_south_boiler_2",
+   "room": "boilers_south",
+   "group": "authored",
+   "piece": "boiler",
+   "anchor": "centre",
+   "at": [
+    -1.607,
+    8.825
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3.153,
+    6.4
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "boiler"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2_water_works"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "boilers_south_coal",
+   "room": "boilers_south",
+   "group": "authored",
+   "piece": "coal_bin",
+   "anchor": "centre",
+   "at": [
+    -5.46,
+    14.825
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    10.56,
+    1.2
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "coal"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "boilers_south_barrow",
+   "room": "boilers_south",
+   "group": "authored",
+   "piece": "hand_truck",
+   "anchor": "centre",
+   "at": [
+    -10.24,
+    4.725
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    1.2
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "truck"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "drafting_table_0",
+   "room": "drafting",
+   "group": "authored",
+   "piece": "work_table",
+   "anchor": "centre",
+   "at": [
+    -7.2,
+    -13.225
+   ],
+   "floor_m": 5.487,
+   "facing_deg": 0,
+   "footprint": [
+    1.8,
+    1
+   ],
+   "height_m": 0.92,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "drafting_stool_0",
+   "room": "drafting",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    -7.2,
+    -12.325
+   ],
+   "floor_m": 5.487,
+   "facing_deg": 180,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.72,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "drafting_table_1",
+   "room": "drafting",
+   "group": "authored",
+   "piece": "work_table",
+   "anchor": "centre",
+   "at": [
+    -4.4,
+    -13.225
+   ],
+   "floor_m": 5.487,
+   "facing_deg": 0,
+   "footprint": [
+    1.8,
+    1
+   ],
+   "height_m": 0.92,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "drafting_stool_1",
+   "room": "drafting",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    -4.4,
+    -12.325
+   ],
+   "floor_m": 5.487,
+   "facing_deg": 180,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.72,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "plan_press",
+   "room": "drafting",
+   "group": "authored",
+   "piece": "cabinet",
+   "anchor": "centre",
+   "at": [
+    -5.8,
+    -10.125
+   ],
+   "floor_m": 5.487,
+   "facing_deg": 180,
+   "footprint": [
+    1.6,
+    0.55
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "cabinet"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "plan_case",
+   "room": "drafting",
+   "group": "authored",
+   "piece": "bookcase",
+   "anchor": "centre",
+   "at": [
+    -8.6,
+    -11.425
+   ],
+   "floor_m": 5.487,
+   "facing_deg": 270,
+   "footprint": [
+    1.4,
+    0.45
+   ],
+   "height_m": 2,
+   "blocks": true,
+   "tags": [
+    "bookcase"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  }
+ ],
+ "engines": [
+  {
+   "id": "old_west",
+   "x": 15.2,
+   "scale": 0.72,
+   "label": "Engine of the old works",
+   "z": -3.25
+  },
+  {
+   "id": "quintard",
+   "x": 6.4,
+   "scale": 1,
+   "label": "Quintard's engine (1867)",
+   "z": -3.25
+  },
+  {
+   "id": "pittsburgh",
+   "x": -6.4,
+   "scale": 1.12,
+   "label": "The Pittsburgh engine (1871), nearly ready",
+   "z": -3.25
+  },
+  {
+   "id": "old_east",
+   "x": -15.2,
+   "scale": 0.72,
+   "label": "Engine of the old works",
+   "z": -3.25
+  }
+ ]
+}

@@ -223,7 +223,13 @@
     "jury_room": "office",
     "public_office": "office",
     "exchange_hall": "office_hall",
-    "exchange_gallery": "audience"
+    "exchange_gallery": "audience",
+    "engine_room": "workroom",
+    "engine_gallery": "passage",
+    "elevator_floor": "store",
+    "elevator_stair": "passage",
+    "scale_floor": "store",
+    "garner_floor": "store"
   },
   "by_year": {"1871": {"stair_hall": "office_hall", "upper_room": "workroom"}}
 }
