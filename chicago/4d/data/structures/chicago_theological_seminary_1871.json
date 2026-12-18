@@ -1,0 +1,617 @@
+{
+ "id": "chicago_theological_seminary_1871",
+ "name": "Chicago Theological Seminary, Ashland and Warren Avenues",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "school",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "Chicago Theological Seminary (Congregational): Keyes Hall of 1865, 'studies, rooms for general use, and dormitories for thirty-eight students', and the north wing of Carpenter Hall, 'ready for use' in 1869, with 'a chapel, lecture-room and twenty suites of rooms for students' (Andreas). Warren Avenue, corner of Ashland Avenue."
+ },
+ "built": {
+  "value": 1865,
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "Built 1865 (vol. 2, p. 438, 'Chicago Theological Seminary')."
+ },
+ "research_note": "CHICAGO THEOLOGICAL SEMINARY, ASHLAND AND WARREN AVENUES, built by T-4193 (Kevin 2026-12-14, on the 1871 missing-places audit: 'tell me if anything at all is missing', then 'seminaries and nunneries'). Chicago Theological Seminary (Congregational): Keyes Hall of 1865, 'studies, rooms for general use, and dormitories for thirty-eight students', and the north wing of Carpenter Hall, 'ready for use' in 1869, with 'a chapel, lecture-room and twenty suites of rooms for students' (Andreas). Warren Avenue, corner of Ashland Avenue. Read in: City and County Record, 'Academies and Seminaries' and 'Colleges and Seminaries' (Internet Archive OCR djvu.txt lines 5596-5662); vol. 2, p. 438, 'Chicago Theological Seminary'. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-institutions-4193).",
+ "phases": [
+  {
+   "id": "school_1871",
+   "documented_range": {
+    "from": "1865-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "Standing by 1865 (attested) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+   },
+   "position": {
+    "utm_e": 444653.909,
+    "utm_n": 4636984.596,
+    "rotation_deg": 268.88,
+    "symbolic_location": "North-west corner of Ashland and Warren Avenues, facing Union Park.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "'CHICAGO THEOLOGICAL SEMINARY - Warren av. cor. Ashland av.' (Edwards 1871); Andreas: in April 1862 Philo Carpenter gave the Seminary 'the ground on the northwest corner of Ashland and Warren avenues, also fronting on Union Park'. Set on the corner's building lines, its front to Ashland Avenue and the park. Which hall stands where on the lot is reconstructed. Slid 20 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E -2418.8 N -411.2, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set at the address the directory gives on the 1871 plan's own street lines (docs/RESEARCH/civic-schools-1871-3955/sites.py, with civic-houses-1871-3955/place.py); no traced footprint of it is in data/traces."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -24.0,
+      -7.5
+     ],
+     [
+      22.0,
+      -7.5
+     ],
+     [
+      22.0,
+      7.5
+     ],
+     [
+      -24.0,
+      7.5
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2"
+    ],
+    "note": "46.0 m across the front by 15.0 m deep: two halls (Andreas): Keyes Hall, sized for dormitories for 38 students, and Carpenter Hall's north wing with its chapel, lecture-room and twenty suites; how the parts lie together is reconstructed."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "blocks": [
+       {
+        "name": "Keyes Hall (1865): studies, rooms for general use and dormitories for thirty-eight students",
+        "box": [
+         -24.0,
+         -7.5,
+         -6.0,
+         7.5
+        ],
+        "storeys": [
+         4.2,
+         3.8,
+         3.6,
+         3.4
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.45,
+        "belts": [
+         1,
+         2,
+         3
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.6,
+         "brackets": 0.6
+        },
+        "roof": {
+         "kind": "hip",
+         "h": 3.6,
+         "eave": 0.55,
+         "covering": "slate"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 5,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.0999999999999996,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.4,
+            "w": 0.8,
+            "proj": 0.12
+           },
+           {
+            "s": 17.6,
+            "w": 0.8,
+            "proj": 0.12
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 1.9,
+            "h": 3.4,
+            "sill": 0.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 4,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.0999999999999996,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 4,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.0999999999999996,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 5,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.0999999999999996,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         }
+        }
+       },
+       {
+        "name": "Carpenter Hall's north wing (1869): a chapel and lecture-room, twenty suites of rooms over them",
+        "box": [
+         2.0,
+         -7.5,
+         22.0,
+         7.5
+        ],
+        "storeys": [
+         6.0,
+         3.8,
+         3.6
+        ],
+        "wall": "brick_red",
+        "trim": "stone_trim",
+        "water_table": 0.45,
+        "belts": [
+         1,
+         2
+        ],
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.6,
+         "brackets": 0.6
+        },
+        "roof": {
+         "kind": "mansard",
+         "h": 3.8,
+         "covering": "slate",
+         "dormers": {
+          "S": {
+           "kind": "arched",
+           "w": 1.2,
+           "h": 2.0,
+           "body": "wood_trim",
+           "at": [
+            2.5,
+            7.5,
+            12.5,
+            17.5
+           ]
+          },
+          "N": {
+           "kind": "arched",
+           "w": 1.2,
+           "h": 2.0,
+           "body": "wood_trim",
+           "at": [
+            2.5,
+            7.5,
+            12.5,
+            17.5
+           ]
+          }
+         }
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "n": 5,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.4,
+            "h": 4.0,
+            "sill": 1.2,
+            "hood": "arch"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.4,
+            "w": 0.8,
+            "proj": 0.12
+           },
+           {
+            "s": 19.6,
+            "w": 0.8,
+            "proj": 0.12
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 1.9,
+            "h": 3.4,
+            "sill": 0.0,
+            "hood": "arch"
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "n": 4,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "n": 4,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 5,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.7,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.9,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.1,
+            "h": 2.3,
+            "sill": 0.9,
+            "hood": "cornice"
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "steps": [
+       {
+        "block": 1,
+        "face": "S",
+        "s0": 8.5,
+        "s1": 11.5,
+        "n": 6,
+        "rise": 0.167,
+        "tread": 0.233
+       }
+      ],
+      "towers": [
+       {
+        "name": "the bell cupola",
+        "at": [
+         12.0,
+         0.0
+        ],
+        "z0": 16.8,
+        "plan": "square",
+        "wall": "clapboard",
+        "stages": [
+         {
+          "w": 3.0,
+          "h": 2.6,
+          "cornice": true,
+          "cornice_proj": 0.25,
+          "openings": {
+           "kind": "round",
+           "w": 0.96,
+           "h": 1.69,
+           "sill": 0.4,
+           "hood": "none",
+           "count": 1
+          }
+         }
+        ],
+        "cap": {
+         "kind": "dome",
+         "h": 1.95,
+         "covering": "tin"
+        },
+        "finial": 0.8
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         -20.0,
+         4.0
+        ],
+        "z0": 15.0,
+        "h": 4.2,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim"
+       },
+       {
+        "at": [
+         -10.0,
+         4.0
+        ],
+        "z0": 15.0,
+        "h": 4.2,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim"
+       },
+       {
+        "at": [
+         6.0,
+         4.0
+        ],
+        "z0": 13.4,
+        "h": 4.2,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim"
+       },
+       {
+        "at": [
+         18.0,
+         4.0
+        ],
+        "z0": 13.4,
+        "h": 4.2,
+        "w": 0.8,
+        "d": 0.8,
+        "material": "brick_wall",
+        "cap": true,
+        "cap_material": "stone_trim"
+       }
+      ],
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "Outside the burnt district (data/fire/1871.json): it stood."
+      },
+      "note": "No picture of this building is read: its form is the period's type for a theological seminary at the size its use needs (docs/RESEARCH/institutions-1871-4193), reconstructed, at the size its source gives (two halls (Andreas): Keyes Hall, sized for dormitories for 38 students, and Carpenter Hall's north wing with its chapel, lecture-room and twenty suites); see L-1871-institutions-4193.",
+      "sources": [
+       "edwards_chicago_directory_1871",
+       "andreas_1885_v2"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+     ],
+     "note": "The period's type for its use, at its use's size; see L-1871-institutions-4193."
+    }
+   },
+   "build_note": "Built T-4193 (2026-12-18) on the landmark_1871 archetype; no picture found, form reconstructed."
+  }
+ ]
+}

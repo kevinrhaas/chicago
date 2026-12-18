@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_039",
  "scene": "1871",
- "name": "The Gerard household at 191 Superior",
+ "name": "The Remington household at 45 White",
  "head": "hh_1871_north_clark_039_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0194_012_s_04",
+   "place_or_structure_id": "context1871_core_0248_000_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Gerard at 191 Superior (p. 351); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William E. Remington at 45 White (p. 749); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 351",
-   "claim": "The head of the household as the alphabetical directory prints them: Gerard James, engineer, r. 191 Superior. The rest of the household is reconstructed."
+   "locator": "p. 749",
+   "claim": "The head of the household as the alphabetical directory prints them: Remington William E., trader, r. 45 White. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_039_1",
-   "name": "James Gerard",
+   "name": "William E. Remington",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 42,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "engineer",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 351."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 351: printed 'Gerard James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 749: printed 'Remington William E.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 351)",
+     "value": "As Edwards' 1871 directory prints it (p. 749)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "191 Superior",
+     "value": "45 White",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Engineer",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 351",
-     "claim": "Gerard James, engineer, r. 191 Superior"
+     "locator": "p. 749",
+     "claim": "Remington William E., trader, r. 45 White"
     }
    ],
    "history": {
@@ -133,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Gerard, engineer, living at 191 Superior (p. 351). He was born about 1829 in Canada West and came to Chicago about 1858. He works as a engineer, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is St. James's."
+     "Edwards' 1871 directory prints William E. Remington living at 45 White (p. 749). He was born about 1829 in Canada West and came to Chicago about 1858. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_039_2",
-   "name": "Margaret Gerard",
+   "name": "Margaret Remington",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in Canada West and came to Chicago about 1858. She keeps house for her husband James and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. James's."
+     "She was born about 1834 in Canada West and came to Chicago about 1858. She keeps house for her husband William and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_039_3",
-   "name": "Alexander Gerard",
+   "name": "Alexander Remington",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -297,7 +286,7 @@
   },
   {
    "id": "hh_1871_north_clark_039_4",
-   "name": "Elizabeth Gerard",
+   "name": "Elizabeth Remington",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

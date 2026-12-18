@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_018",
  "scene": "1871",
- "name": "The Sanders household at 564 State",
+ "name": "The Hart household at 12th, nr. Clark",
  "head": "hh_1871_twelfth_street_018_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0231_l_122",
+   "place_or_structure_id": "context1871_core_0202_007_n_02",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Sanders at 564 State (p. 783); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick Hart at 12th, nr. Clark (p. 405); the drawn home there: Near the cross street the book prints ('nr.'), on the side it names; how near is not printed (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 783",
-   "claim": "The head of the household as the alphabetical directory prints them: Sanders Patrick, (Santlers & Broiher), r. 564 State. The rest of the household is reconstructed."
+   "locator": "p. 405",
+   "claim": "The head of the household as the alphabetical directory prints them: Hart Patrick, yardmaster, M. S. R. R, r. 12th, nr. Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_018_1",
-   "name": "Patrick Sanders",
+   "name": "Patrick Hart",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 783: printed 'Sanders Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 405: printed 'Hart Patrick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 783)",
+     "value": "As Edwards' 1871 directory prints it (p. 405)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "564 State",
+     "value": "12th, nr. Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Near the cross street the book prints ('nr.'), on the side it names; how near is not printed",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -107,18 +107,13 @@
      "label": "Community",
      "value": "Irish (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A bank at 107 W. Randolph",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 783",
-     "claim": "Sanders Patrick, (Santlers & Broiher), r. 564 State"
+     "locator": "p. 405",
+     "claim": "Hart Patrick, yardmaster, M. S. R. R, r. 12th, nr. Clark"
     }
    ],
    "history": {
@@ -127,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Sanders living at 564 State (p. 783). He was born about 1845 in County Mayo, Ireland and came to Chicago about 1858. On a working day he leaves home in the morning for work at a bank at 107 W. Randolph. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick Hart living at 12th, nr. Clark (p. 405). He was born about 1845 in County Mayo, Ireland and came to Chicago about 1858. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_018_2",
-   "name": "Elizabeth Sanders",
+   "name": "Elizabeth Hart",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1847 in County Mayo, Ireland and came to Chicago about 1858. She keeps house for her husband Patrick and their family on the South Side near Twelfth and State streets. On a weekday afternoon she goes down town to the stores, to a store on State Street and along the street. The family's church is Holy Family."
+     "She was born about 1847 in County Mayo, Ireland and came to Chicago about 1858. She keeps house for her husband Patrick and their family on the South Side near Twelfth and State streets. The family's church is Holy Family."
     ]
    }
   }

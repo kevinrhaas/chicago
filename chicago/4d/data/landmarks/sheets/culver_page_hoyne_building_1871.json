@@ -1,0 +1,46 @@
+{
+ "_doc": "T-4192. The lettering on Culver, Page, Hoyne & Co.'s building, 118-120 Monroe Street: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/culver_page_hoyne_building_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "culver_page_hoyne_building_1871",
+ "px_per_m": 40,
+ "sheet_px": [
+  1024,
+  256
+ ],
+ "grade": "attested",
+ "liberty": "L-1871-downtown-4192",
+ "note": "The words and their places are read from Andreas's engraving (for Hooley's, the house's name from the directory and Andreas's text); the letters' face and colours are reconstructed, the grounds matched to the walls.",
+ "boards": {
+  "culver": {
+   "w_m": 9.2,
+   "h_m": 0.45,
+   "ground": "#d9d2c0",
+   "letter": "#2b221a",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "CULVER, PAGE, HOYNE & CO.",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  },
+  "american": {
+   "w_m": 9.2,
+   "h_m": 0.4,
+   "ground": "#d9d2c0",
+   "letter": "#2b221a",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "AMERICAN  INSURANCE  COMPANY",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  }
+ }
+}

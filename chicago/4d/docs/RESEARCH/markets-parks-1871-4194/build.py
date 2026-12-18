@@ -1,0 +1,718 @@
+#!/usr/bin/env python3
+"""T-4194: the 1871 town's markets, cemeteries, skating hall and ship yards.
+
+    python3 docs/RESEARCH/markets-parks-1871-4194/build.py           # print what it would write
+    python3 docs/RESEARCH/markets-parks-1871-4194/build.py --write   # write it
+    python3 docs/RESEARCH/markets-parks-1871-4194/build.py --probe   # print where each lands
+
+Filed on the owner's word, 2026-12-14 ("File all five groups", the missing 1871 places): the
+West Market Hall in the middle of Randolph Street and the Haymarket the street was widened into
+(M1, M2), the Couch tomb and the Catholic Cemetery (M3), Washington Skating Park's hall (M5),
+and the ship yards and dry dock Edwards lists (M6). It writes:
+
+* data/structures/<id>.json, built by generators/landmark_1871_emit.py: the West Market Hall,
+  the Couch tomb, Washington Skating Park Hall and a patch of the Catholic Cemetery's graves;
+* the Couch tomb's iron railing and the two ship yards (Doolittle's dry dock on the South
+  Branch, Miller Brothers' yard on the North Branch) as research landmarks and their grounds,
+  merged in place into data/landmarks/research.json (a record already there is rewritten where
+  it stands, a new one added at the end);
+* the farmers' wagons standing in the Haymarket, rows `haymarket_stand_1871_*` of
+  data/transport/parked/placements.json (the other rows untouched).
+
+The widened street itself is the emitter's (generators/city_1871_emit.py WIDENED_STREETS); the
+Catholic Cemetery's ground, fence and trees are laid with the parks
+(docs/RESEARCH/parks-1871-3985/build.py, its T-4194 section); the horse cars part round the
+hall in tools/lay_horse_railways_1871.py (ISLANDS). Every reconstructed part is
+L-1871-markets-parks-4194.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import math
+import random
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+
+ORIGIN_E, ORIGIN_N = 447072.7, 4637395.8   # data/datum.json
+TICKET = "T-4194"
+LIBERTY = "L-1871-markets-parks-4194"
+RESEARCH = ROOT / "data/landmarks/research.json"
+PARKED = ROOT / "data/transport/parked/placements.json"
+PARKED_PREFIX = "haymarket_stand_1871_"
+
+ANDREAS = "andreas_1885_v2"
+EDWARDS = "edwards_chicago_directory_1871"
+MITCHELL = "mitchell_1870_chicago_map"
+PALMATARY = "palmatary_1857_chicago_view"
+FULTON = "chicago_landmarks_fulton_randolph_2015"
+OSM_RANDOLPH = "osm_randolph_haymarket_2026"
+CPD_COUCH = "chicago_park_district_couch_tomb"
+HMDB_COUCH = "hmdb_10664_couch_tomb"
+NU_COUCH = "northwestern_hidden_truths_couch_tomb"
+NPS48 = "nps_preservation_brief_48_grave_markers"
+COLBERT = "colbert_chamberlin_1871_great_conflagration"
+
+
+# --------------------------------------------------------------------------- helpers (T-4166's)
+
+def wrap(comp):
+    """The composition's own grade: the value's grade, sources and note."""
+    w = {"value": comp, "confidence": comp.get("confidence", "inferred")}
+    if comp.get("sources"):
+        w["sources"] = list(comp["sources"])
+    w["note"] = comp.get("note") or "Read from the pictures and texts named on each part; the rest is reconstructed (each part's note)."
+    return w
+
+
+def part(conf, sources, note, **kw):
+    kw.update({"confidence": conf, "sources": sources, "note": note})
+    return kw
+
+
+def face(bays, storeys, **kw):
+    d = {"bays": bays, "storeys": storeys}
+    d.update(kw)
+    return d
+
+
+def win(kind, w, h, sill, hood="none", **kw):
+    d = {"kind": kind, "w": w, "h": h, "sill": sill, "hood": hood}
+    d.update(kw)
+    return d
+
+
+def even(n, length, margin):
+    if n == 1:
+        return [round(length / 2, 2)]
+    step = (length - 2 * margin) / (n - 1)
+    return [round(margin + step * i, 2) for i in range(n)]
+
+
+def position(e, n, rot, where, conf, sources, note, reason):
+    return {
+        "utm_e": round(ORIGIN_E + e, 3), "utm_n": round(ORIGIN_N + n, 3), "rotation_deg": round(rot % 360.0, 2),
+        "symbolic_location": where, "confidence": conf, "sources": sources,
+        "note": note + f" The footprint's origin is local E {e:.2f} N {n:.2f}.",
+        "derivation": {"method": "not_derivable", "reason": reason},
+    }
+
+
+def record(sid, name, function, built, research_note, phase):
+    return {"id": sid, "name": name, "archetype": "landmark_1871", "function": function, "built": built,
+            "research_note": research_note, "phases": [phase]}
+
+
+def blank4():
+    return {"N": "blank", "S": "blank", "E": "blank", "W": "blank"}
+
+
+# --------------------------------------------------------------------------- M1 the West Market Hall
+
+# Randolph Street's crown through the Haymarket (data/context/1871.json, West Randolph Street from
+# Desplaines Street west), and the hall's length: the State Street market hall, built in the same
+# programme of 1848-50, was eighty feet long and two storeys (the designation report, p. 7); the
+# West Market Hall is given that length and a width a third of the widened street's.
+RANDOLPH_N = -250.8
+HALL_W, HALL_D = 24.4, 12.2
+HALL_E0 = -568.0             # its east end 30 m short of Desplaines Street's crown, past the corner
+HALL_N0 = RANDOLPH_N - HALL_D / 2
+
+
+def west_market_hall():
+    W, D = HALL_W, HALL_D
+    src = [PALMATARY, FULTON, ANDREAS]
+    side_up = win("segment", 1.1, 2.4, 0.9, "cornice")
+    comp = {
+        "confidence": "inferred",
+        "fire": {"fate": "survived", "left": "whole", "sources": [FULTON],
+                 "note": "West of the river and north of the fire's path: the hall survived the fire and was torn down about a "
+                         "year later (the designation report, p. 9)."},
+        "blocks": [part("inferred", src,
+                        "The market hall standing in the middle of the street: two storeys of red brick under a gabled roof, "
+                        "its gable end to the east, as Palmatary's 1857 view draws it (key 19). Its ground storey opens to the "
+                        "street in round-arched bays, the market's stalls, as the period's market halls did; its upper storey "
+                        "is the public hall (political meetings, the Wide Awakes in 1860, the evening schools of 1856). The "
+                        f"length is the State Street hall's eighty feet; width, bays and colour are reconstructed ({LIBERTY}).",
+                        name="the market hall", box=[0.0, 0.0, W, D], storeys=[4.6, 4.2], wall="brick_red",
+                        water_table=0.4, belts=[1],
+                        cornice={"kind": "light", "proj": 0.4, "material": "wood_trim"},
+                        roof={"kind": "gable", "h": 3.6, "eave": 0.45, "covering": "shingle", "ridge": "x"},
+                        faces={
+                            "N": face({"at": even(8, W, 1.7)}, [win("round", 1.9, 3.3, 0.3, "arch"), side_up]),
+                            "S": face({"at": even(8, W, 1.7)}, [win("round", 1.9, 3.3, 0.3, "arch"), side_up]),
+                            "E": face({"at": even(3, D, 2.4)}, [win("round", 1.6, 3.1, 0.5, "arch"), win("round", 1.2, 2.6, 0.9, "arch")],
+                                      override=[{"bays": [1], "storeys": [0], "kind": "door_round", "w": 2.6, "h": 3.8, "sill": 0.0}]),
+                            "W": face({"at": even(3, D, 2.4)}, [win("segment", 1.2, 2.4, 0.9, "cornice"), side_up],
+                                      override=[{"bays": [1], "storeys": [0], "kind": "door_flat", "w": 1.4, "h": 2.8, "sill": 0.0}]),
+                        })],
+        "towers": [part("inferred", [PALMATARY, FULTON],
+                        "The bell tower over the east end, a square belfry on the ridge under a small dome with a finial, as "
+                        "Palmatary draws it; its size is read against the hall in that view and reconstructed.",
+                        name="the bell tower", at=[W - 2.4, D / 2], z0=8.8, plan="square", wall="clapboard",
+                        stages=[{"w": 3.0, "h": 4.0},
+                                {"w": 2.6, "h": 2.6, "openings": {"kind": "round", "w": 0.9, "h": 1.7, "sill": 0.5, "louvre": True},
+                                 "cornice_proj": 0.25}],
+                        cap={"kind": "dome", "h": 2.0, "covering": "tin"}, finial=1.0)],
+        "steps": [part("reconstructed", src, "A step up to the east doors (reconstructed).", block=0, face="E", s0=4.5, s1=7.7, n=1)],
+        "note": "The West Market Hall in the middle of the widened Randolph Street, as Palmatary's view of 1857 draws it "
+                "(two storeys, gable to the east, a bell tower) and the city's designation report describes it.",
+        "sources": src,
+    }
+    pos = position(HALL_E0, HALL_N0, 0.0, "In the middle of West Randolph Street, west of Desplaines Street.", "attested",
+                   [FULTON, ANDREAS, PALMATARY],
+                   "Built 'in the middle of Randolph Street west of Desplaines Street', the street widened for it (the "
+                   "designation report, pp. 4, 8); 'West Market-Hall, on West Randolph Street, between Desplaines and Union "
+                   "streets' (Andreas vol. 2, the evening schools). Set on the widened street's crown, its east end a little "
+                   "west of the Desplaines Street corner, as Palmatary draws it just past the corner.",
+                   "Set on the 1871 plan's Randolph Street line; no survey of the hall's place is known.")
+    phase = {
+        "id": "market_hall_1850_1871",
+        "documented_range": {"from": "1850-01-01", "to": "1871-10-09", "confidence": "attested", "sources": [FULTON],
+                             "note": "Built in 1850; the scene's phase ends with the fire, which it survived."},
+        "build_note": "Built T-4194 (2026-12-18) on the landmark_1871 archetype from Palmatary's 1857 view and the texts.",
+        "history": "The West Side's market house stood in the middle of Randolph Street, the street widened round it into "
+                   "the Haymarket, where farmers sold hay and produce from their wagons. Its upper hall held meetings and the "
+                   "first evening schools; the Second Precinct's police kept the west end.",
+        "position": pos,
+        "footprint": {"polygon": [[0, 0], [W, 0], [W, D], [0, D]], "confidence": "reconstructed", "sources": [FULTON, PALMATARY],
+                      "note": f"{W} m long (the State Street hall's eighty feet) by {D} m, reconstructed ({LIBERTY})."},
+        "form": {"composition": wrap(comp)},
+    }
+    return record(
+        "west_market_hall_1871", "West Market Hall, Randolph Street",
+        {"value": "market_hall", "confidence": "attested", "sources": [FULTON, ANDREAS],
+         "note": "A city market hall, its upper storey a public hall; the Second Precinct Station at its west end (Andreas vol. 2, police)."},
+        {"value": 1850, "confidence": "attested", "sources": [FULTON], "note": "Built in 1850 (the designation report, p. 8)."},
+        "WEST MARKET HALL, built by T-4194 for the 1871 scene. The city built four market halls in 1848-50; the West "
+        "Market Hall stood in the middle of Randolph Street west of Desplaines Street, where the street was widened for it "
+        "from Desplaines to Halsted, and by an 1860 ordinance that widened street became the city's hay market, the "
+        "Haymarket (City of Chicago, Fulton-Randolph Market District designation report, 2015, pp. 4, 8-9). Andreas puts "
+        "the Second Precinct Station 'at the west end of West Market Hall, Randolph Street' and the city's first evening "
+        "schools in it in 1856. Palmatary's 1857 view draws it (key 19): two storeys of brick, its gable to the east and a "
+        "bell tower. It survived the fire and was torn down about a year after.",
+        phase)
+
+
+# --------------------------------------------------------------------------- M3 the Couch tomb
+
+COUCH_C = (549.2, 2933.2)      # HMDB's marker and Atlas Obscura's point, on Stockton Drive's axis
+COUCH_W, COUCH_D = 5.2, 6.0
+
+
+def couch_tomb():
+    W, D = COUCH_W, COUCH_D
+    e0, n0 = COUCH_C[0] - W / 2, COUCH_C[1] - D / 2
+    src = [NU_COUCH, HMDB_COUCH, CPD_COUCH]
+    stone = "limestone"
+    comp = {
+        "confidence": "inferred",
+        "fire": {"fate": "survived", "left": "whole", "sources": [CPD_COUCH, COLBERT],
+                 "note": "The fire passed over the cemetery; the stone tomb stands today."},
+        "blocks": [
+            part("inferred", src, "The tomb's footing course of grey limestone, a little proud of its walls, as the photographs show it.",
+                 name="the footing", box=[-0.25, -0.25, W + 0.25, D + 0.25], storeys=[0.45], wall=stone,
+                 roof={"kind": "flat", "covering": "stone_trim"}, faces=blank4()),
+            part("inferred", src,
+                 "The vault: a block of coursed grey limestone some fifty tons in all, its front to the north (toward today's "
+                 "LaSalle Drive) under a projecting entablature, as today's photographs show it, unchanged since 1858; its "
+                 f"size is read from them and reconstructed ({LIBERTY}).",
+                 name="the vault", box=[0.0, 0.0, W, D], z0=0.45, storeys=[2.85], wall=stone,
+                 cornice={"kind": "stone", "proj": 0.32}, roof={"kind": "flat", "covering": "stone_trim"}, faces=blank4()),
+            part("inferred", src, "The attic block over the entablature, which bears the family's name (its letters not drawn).",
+                 name="the attic", box=[0.6, 0.8, W - 0.6, D - 0.8], z0=3.38, storeys=[0.8], wall=stone,
+                 cornice={"kind": "light", "proj": 0.12, "material": "stone_trim"},
+                 roof={"kind": "flat", "covering": "stone_trim"}, faces=blank4()),
+        ],
+        "face_boxes": [
+            part("inferred", src, "The iron door in the middle of the front.", block=1, face="N", at=[W / 2], w=1.1,
+                 z0=0.0, z1=2.15, d0=0.0, d1=0.05, material="iron"),
+            part("inferred", src, "The pilasters either side of the door.", block=1, face="N", at=[W / 2 - 0.85, W / 2 + 0.85], w=0.36,
+                 z0=0.0, z1=2.75, d0=0.0, d1=0.12, material="stone_trim"),
+            part("inferred", src, "The lintel over the door between the pilasters.", block=1, face="N", s0=W / 2 - 1.03, s1=W / 2 + 1.03,
+                 z0=2.15, z1=2.42, d0=0.0, d1=0.1, material="stone_trim"),
+            part("inferred", src, "The two blank marble tablets flanking the door.", block=1, face="N", at=[0.85, W - 0.85], w=0.78,
+                 z0=0.75, z1=2.05, d0=0.0, d1=0.06, material="marble_stone"),
+            part("inferred", src, "The hoods over the tablets.", block=1, face="N", at=[0.85, W - 0.85], w=1.0,
+                 z0=2.05, z1=2.2, d0=0.0, d1=0.16, material="stone_trim"),
+        ],
+        "note": "The Couch family's tomb, read from today's photographs of it (Northwestern's Hidden Truths; HMDB): it has "
+                "not changed since 1858 but for the iron fence, which is a replica.",
+        "sources": src,
+    }
+    pos = position(e0, n0, 0.0, "In the old City Cemetery, today's Lincoln Park south of LaSalle Drive.", "attested",
+                   [HMDB_COUCH, CPD_COUCH],
+                   "Where it stands today: south of North LaSalle Drive on the axis of North Stockton Drive (Chicago Park "
+                   "District), at the HMDB marker's point; the tomb was never moved.",
+                   "A standing building's place today, carried to the scene's datum; the tomb has not moved since 1858.")
+    phase = {
+        "id": "tomb_1858_1871",
+        "documented_range": {"from": "1858-01-01", "to": "1871-10-09", "confidence": "attested", "sources": [CPD_COUCH],
+                             "note": "Built in 1858; it stands today. The scene's phase ends with the fire."},
+        "build_note": "Built T-4194 (2026-12-18) on the landmark_1871 archetype from today's photographs of the tomb.",
+        "history": "Ira Couch, keeper of the Tremont House, built this stone vault for his family in the City Cemetery in "
+                   "1858. When the city emptied the cemetery for Lincoln Park the tomb stayed, and it stands there still.",
+        "position": pos,
+        "footprint": {"polygon": [[-0.25, -0.25], [W + 0.25, -0.25], [W + 0.25, D + 0.25], [-0.25, D + 0.25]],
+                      "confidence": "reconstructed", "sources": src,
+                      "note": f"{W} m across its front by {D} m, read from the photographs; reconstructed ({LIBERTY})."},
+        "form": {"composition": wrap(comp)},
+    }
+    return record(
+        "couch_tomb_1871", "The Couch tomb, City Cemetery",
+        {"value": "monument", "confidence": "attested", "sources": [CPD_COUCH], "note": "The family vault of Ira Couch, a tomb (the schema has no tomb function; monument is the nearest)."},
+        {"value": 1858, "confidence": "attested", "sources": [CPD_COUCH], "note": "Built in 1858 (Chicago Park District)."},
+        "THE COUCH TOMB, built by T-4194 for the 1871 scene. Ira Couch's family vault, built in 1858 to the design of John "
+        "M. Van Osdel, of stone weighing some fifty tons (Chicago Park District), the only family tomb left where the City "
+        "Cemetery was. It stands south of North LaSalle Drive on the axis of North Stockton Drive. Its form is read from "
+        "today's photographs: a vault of coursed grey limestone, an iron door between pilasters, two blank marble tablets "
+        "under hoods, a projecting entablature and an attic block; the iron fence round it today is a replica.",
+        phase)
+
+
+def couch_railing():
+    """The low iron railing round the tomb: four sides apart, so none touches the tomb's footprint."""
+    cx, cy = COUCH_C
+    hx, hz = COUCH_W / 2 + 1.55, COUCH_D / 2 + 1.55
+    gate = 0.75
+    iron = {"post_m": 1.25, "post": [0.06, 1.05], "boards": [[0.15, 0.05], [0.95, 0.05]], "board_t": 0.04, "mat": "iron_dark"}
+    sides = [("north", [[(-gate, hz), (-hx, hz)], [(gate, hz), (hx, hz)]]),
+             ("south", [[(-hx, -hz), (hx, -hz)]]),
+             ("west", [[(-hx, -hz + 0.1), (-hx, hz - 0.1)]]),
+             ("east", [[(hx, -hz + 0.1), (hx, hz - 0.1)]])]
+    out = []
+    for side, lines in sides:
+        xs = [p[0] for L in lines for p in L]; zs = [p[1] for L in lines for p in L]
+        mx, mz = (min(xs) + max(xs)) / 2, (min(zs) + max(zs)) / 2
+        out.append({
+            "id": f"couch_tomb_railing_{side}_1871", "name": f"The Couch tomb's iron railing, {side} side",
+            "kind": "massing", "kind_words": "A tomb's iron railing",
+            "years": ["1871"], "ticket": TICKET, "liberty": LIBERTY,
+            "at": {"local": [round(cx + mx, 2), round(cy + mz, 2)], "bearing": 0.0,
+                   "basis": "round the Couch tomb, a step and a half out from its footing, the gate in the middle of its front"},
+            "where": "round the Couch tomb in the old City Cemetery",
+            "form": {"rail_fences": [{"line": [[round(p[0] - mx, 2), round(p[1] - mz, 2)] for p in L], **iron} for L in lines]},
+            "sources": [{"id": NU_COUCH, "locator": "the photograph of the tomb's front: the low iron fence round it, today a replica of the original lost in 1911-29"},
+                        {"id": HMDB_COUCH, "locator": "the photographs of the tomb and its fence"}],
+            "grade": "documented", "position_grade": "inferred", "form_grade": "reconstructed",
+            "form_note": "A low iron railing round the tomb, as the replica of the original stands today; its posts, rails and "
+                         f"height are this project's ({LIBERTY}).",
+        })
+    return out
+
+
+# --------------------------------------------------------------------------- M3 the Catholic Cemetery's graves
+
+# A patch of the old Catholic Cemetery's graves by its Dearborn Street front (the ground itself is
+# laid as a park: docs/RESEARCH/parks-1871-3985/build.py). Graves in rows running north and south,
+# each mound's head to the west with its marker; many already emptied (the removals to Calvary
+# had begun), so the rows are gapped.
+CATH_E0, CATH_N0 = 686.0, 2462.0
+CATH_W, CATH_D = 42.0, 64.0
+
+
+def catholic_graves():
+    rng = random.Random(4194)
+    blocks = []
+    mounds = markers = 0
+    say_mound = ("A grave's mound in the old Catholic Cemetery, grass-grown, the burials stopped and the removals to "
+                 "Calvary begun (Andreas vol. 2, Medical History: the City Cemetery 'and ... the old Catholic Cemetery'); "
+                 "the row, the spacing and which graves are already emptied are reconstructed.")
+    x = 1.8
+    while x < CATH_W - 2.4:
+        y = 1.2 + rng.uniform(-0.3, 0.3)
+        while y < CATH_D - 1.4:
+            if rng.random() < 0.52:
+                gx = x + rng.uniform(-0.12, 0.12)
+                mounds += 1
+                blocks.append({"name": f"grave {mounds}", "box": [round(gx, 2), round(y, 2), round(gx + 1.9, 2), round(y + 0.9, 2)],
+                               "storeys": [0.15], "wall": "sod", "roof": {"kind": "hip", "h": 0.16, "eave": 0.05, "covering": "sod"},
+                               "faces": blank4(), "confidence": "reconstructed", "sources": [ANDREAS, EDWARDS], "note": say_mound})
+                r = rng.random()
+                if r < 0.62:
+                    markers += 1
+                    mx0 = gx - 0.32
+                    ym = y + 0.45
+                    roll = rng.random()
+                    if roll < 0.22:      # a pine head-board
+                        wd, h, wall, mk = 0.5, round(rng.uniform(0.7, 0.95), 2), "boards", {"kind": "tablet", "top": "pointed", "thick": 0.04, "lettered": False}
+                        say = ("A painted pine head-board at a grave's head, the poor family's marker (as Colbert and Chamberlin, p. 267, "
+                               "say of the City Cemetery beside it); its shape, size and place are reconstructed.")
+                    elif roll < 0.9:     # a tablet
+                        wd, h = round(rng.uniform(0.42, 0.62), 2), round(rng.uniform(0.6, 1.0), 2)
+                        wall = rng.choice(["limestone", "limestone_pale"])
+                        mk = {"kind": "tablet", "top": rng.choice(["round", "segmental", "shouldered", "pointed"]), "thick": 0.08}
+                        say = ("A headstone, a tablet set in the ground, the period's common marker (NPS Preservation Brief 48, pp. 2-3); "
+                               "its shape, size, stone, lean and place are reconstructed. The crosses many Catholic graves bore are not drawn.")
+                    else:                # an obelisk
+                        wd, h = 0.62, round(rng.uniform(2.2, 3.2), 2)
+                        wall = "limestone"
+                        mk = {"kind": "obelisk"}
+                        say = ("An obelisk on its stacked bases, the period's family monument (NPS Preservation Brief 48, p. 2); "
+                               "which grave has one, its size and its stone are reconstructed.")
+                    mk = dict(mk, front="W", seed=markers % 13, lean=round(rng.choice([0.0, 0.0, rng.uniform(-9, 9)]), 1),
+                              grime=round(rng.uniform(0.08, 0.2), 2)) if mk["kind"] == "tablet" else dict(mk, front="W", seed=markers % 13)
+                    deep = 0.22 if mk["kind"] == "tablet" else wd
+                    blocks.append({"name": f"headstone {markers}", "box": [round(mx0, 2), round(ym - wd / 2, 2), round(mx0 + deep, 2), round(ym + wd / 2, 2)],
+                                   "storeys": [h], "wall": wall, "roof": {"kind": "flat", "covering": "stone_trim"},
+                                   "faces": blank4(), "confidence": "reconstructed", "sources": [ANDREAS, NPS48], "note": say,
+                                   "marker": mk})
+            y += rng.choice([1.5, 1.6, 1.6, 1.8])
+        x += 3.4
+    comp = {
+        "confidence": "reconstructed",
+        "fire": {"fate": "survived", "left": "whole", "sources": [ANDREAS, COLBERT],
+                 "note": "The fire swept the North Side to its edge and over the burial grounds by the lake; the mounds and stones "
+                         "stand, the wooden head-boards are not drawn burning."},
+        "blocks": blocks,
+        "note": "A patch of the old Catholic Cemetery's graves by its Dearborn Street front: the rows, the spacing, the gaps "
+                f"left by the removals and every marker are reconstructed ({LIBERTY}).",
+        "sources": [EDWARDS, ANDREAS, MITCHELL, NPS48],
+    }
+    pos = position(CATH_E0, CATH_N0, 0.0, "The Catholic Cemetery, between Schiller Street and North Avenue, Dearborn Street to the lake.",
+                   "inferred", [EDWARDS, MITCHELL, ANDREAS],
+                   "Inside the cemetery's ground (Edwards: 'On North side, bet. Schiller and North av.'; Mitchell's 1870 map letters "
+                   "CATHOLIC CEMETERY from Dearborn Street to the shore), by its Dearborn Street front, where Andreas has a house "
+                   "on Dearborn Street 'fronting the Catholic Cemetery'.",
+                   "Placed within the cemetery's ground by its street front; no plan of its graves is known.")
+    phase = {
+        "id": "graves_1871",
+        "documented_range": {"from": "1843-01-01", "to": "1871-10-09", "confidence": "inferred", "sources": [EDWARDS, ANDREAS],
+                             "note": "The Catholic burial ground on the lake shore, listed in 1871; burials had stopped and the "
+                                     "removals begun. The scene's phase ends with the fire."},
+        "build_note": "Built T-4194 (2026-12-18) on the landmark_1871 archetype (T-4147's grave markers).",
+        "history": "The old Catholic burial ground on the lake shore, south of the City Cemetery. Burials had stopped and families "
+                   "were moving their dead to Calvary, so its rows were gapped and grown over; the houses of Dearborn Street "
+                   "faced it across the street.",
+        "position": pos,
+        "footprint": {"polygon": [[0, 0], [CATH_W, 0], [CATH_W, CATH_D], [0, CATH_D]], "confidence": "reconstructed",
+                      "sources": [EDWARDS, MITCHELL],
+                      "note": "The patch of ground the graves are drawn in, not a lot: the cemetery runs on round it (its ground is "
+                              "laid with the parks, docs/RESEARCH/parks-1871-3985/build.py)."},
+        "form": {"composition": wrap(comp)},
+    }
+    return record(
+        "catholic_cemetery_1871", "The old Catholic Cemetery, North Side",
+        {"value": "cemetery", "confidence": "attested", "sources": [EDWARDS], "note": "'CATHOLIC — On North side, bet. Schiller and "
+         "North av. Office, 15 East Madison. T. D. Guinea, supt.' (Edwards 1871, cemeteries)."},
+        {"value": 1843, "confidence": "reconstructed", "sources": [ANDREAS],
+         "note": "The Catholic ground on the lake shore was in use by the 1840s; the year it opened is not read here."},
+        "THE OLD CATHOLIC CEMETERY, built by T-4194 for the 1871 scene: Edwards lists it 'On North side, bet. Schiller and "
+        "North av.' and Mitchell's 1870 map letters CATHOLIC CEMETERY from Dearborn Street to the lake. Andreas's fire "
+        "narrative has William H. Clarke's house 'on Dearborn Street, fronting the Catholic Cemetery on the lake shore, and "
+        f"about two blocks south of the old Chicago Cemetery'. {mounds} graves and {markers} markers are drawn in one patch "
+        "by the Dearborn Street front.",
+        phase)
+
+
+# --------------------------------------------------------------------------- M5 Washington Skating Park Hall
+
+# W. Randolph at the south-east corner of Sheldon Street (Edwards). The plan draws Sheldon Street
+# north of Randolph and again south of Washington, not between; its line here is carried between
+# the two (e -2027 at the hall), and the hall stands east of it on Randolph's south building line.
+SKATE_W, SKATE_D = 18.0, 30.0
+SKATE_E0 = -2027.2 + 6.5 + 3.5 + 0.3
+SKATE_N0 = -268.3 - 8.0 - 4.2 - 0.3 - SKATE_D
+
+
+def skating_hall():
+    W, D = SKATE_W, SKATE_D
+    src = [EDWARDS, ANDREAS]
+    tall = win("flat", 1.2, 2.8, 0.9, "cornice")
+    comp = {
+        "confidence": "reconstructed",
+        "fire": {"fate": "survived", "left": "whole", "sources": [ANDREAS],
+                 "note": "Far west of the fire's path on the West Side."},
+        "blocks": [part("reconstructed", src,
+                        "A frame hall of two storeys, its gable to Randolph Street: the skaters' hall of the Washington Skating "
+                        "Park, a public hall in Edwards's list. No picture of it was found, so its form is the period's frame "
+                        f"hall at a size for a hall and its dressing rooms ({LIBERTY}).",
+                        name="the hall", box=[0.0, 0.0, W, D], storeys=[4.4, 4.0], wall="clapboard", water_table=0.5,
+                        cornice={"kind": "light", "proj": 0.35, "material": "wood_trim"},
+                        roof={"kind": "gable", "h": 4.6, "eave": 0.5, "covering": "shingle", "ridge": "y"},
+                        faces={
+                            "N": face({"at": even(3, W, 4.0)}, [tall, win("flat", 1.1, 2.4, 0.8, "cornice")],
+                                      override=[{"bays": [1], "storeys": [0], "kind": "door_flat", "w": 2.4, "h": 3.2, "sill": 0.0}]),
+                            "E": face({"at": even(7, D, 2.6)}, [tall, win("flat", 1.1, 2.4, 0.8)]),
+                            "W": face({"at": even(7, D, 2.6)}, [tall, win("flat", 1.1, 2.4, 0.8)]),
+                            "S": face({"at": even(3, W, 4.0)}, [tall, win("flat", 1.1, 2.4, 0.8)]),
+                        })],
+        "steps": [part("reconstructed", src, "Steps up to the doors (reconstructed).", block=0, face="N", s0=7.6, s1=10.4, n=2)],
+        "note": "Washington Skating Park's hall on West Randolph Street at Sheldon Street (Edwards 1871). Every part of its form "
+                "is reconstructed.",
+        "sources": src,
+    }
+    pos = position(SKATE_E0, SKATE_N0, 0.0, "South-east corner of West Randolph and Sheldon Streets.", "attested", [EDWARDS],
+                   "'WASHINGTON SKATING PARK HALL — W. Randolph se. cor. Sheldon' (Edwards 1871, public halls). Set on Randolph "
+                   "Street's south building line, east of Sheldon Street's line carried between its drawn pieces north of "
+                   "Randolph and south of Washington.", "Set on the 1871 plan's street lines at the corner the directory names.")
+    phase = {
+        "id": "hall_by_1871",
+        "documented_range": {"from": "1866-01-01", "to": "1871-10-09", "confidence": "inferred", "sources": [EDWARDS, ANDREAS],
+                             "note": "Listed in 1871; Washington Park's skating is in Andreas's sporting chronology from "
+                                     "January 1866 (vol. 2, pp. 614-615)."},
+        "build_note": "Built T-4194 (2026-12-18) on the landmark_1871 archetype; no picture found, form reconstructed.",
+        "history": "In the skating craze of the later 1860s the West Side had its own skating park, with a hall at the corner of "
+                   "Randolph and Sheldon Streets for skaters to warm themselves, and for tournaments and curling matches.",
+        "position": pos,
+        "footprint": {"polygon": [[0, 0], [W, 0], [W, D], [0, D]], "confidence": "reconstructed", "sources": [EDWARDS],
+                      "note": f"{W} m on Randolph Street by {D} m, reconstructed ({LIBERTY})."},
+        "form": {"composition": wrap(comp)},
+    }
+    return record(
+        "washington_skating_park_hall_1871", "Washington Skating Park Hall, West Randolph Street",
+        {"value": "schoolhouse_or_meeting_hall", "confidence": "attested", "sources": [EDWARDS], "note": "A skating park's hall, listed among the public halls (Edwards 1871); the schema's nearest function is a meeting hall."},
+        {"value": 1866, "confidence": "inferred", "sources": [ANDREAS],
+         "note": "A skating tournament at Washington Park in January 1866 (Andreas vol. 2, pp. 614-615); the hall's year is not given."},
+        "WASHINGTON SKATING PARK HALL, built by T-4194 for the 1871 scene: 'W. Randolph se. cor. Sheldon' (Edwards 1871, public "
+        "halls). Andreas's sporting chronology has a skating tournament at Washington Park in January 1866 and curling at the "
+        "Washington Skating Park on 17 January 1867 (vol. 2, pp. 614-615). No picture of the hall was found, so it is built "
+        "as a frame hall; the skating ground itself, wherever it lay, is not drawn.",
+        phase)
+
+
+# --------------------------------------------------------------------------- M6 the ship yards
+
+def local(c, bearing, x, z):
+    """A point x across (bearing + 90) and z along the bearing from c."""
+    t = math.radians(bearing)
+    return (c[0] + z * math.sin(t) + x * math.cos(t), c[1] + z * math.cos(t) - x * math.sin(t))
+
+
+def rect_pts(c, bearing, x0, z0, x1, z1):
+    return [[round(v, 2) for v in local(c, bearing, x, z)] for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
+
+
+# Doolittle's dry dock: the South Branch's west bank between Van Buren and Harrison. The plan's quays
+# there (quay_south_branch_02_right_08/09) run at 167.3 deg; the dock opens to the river at the
+# inland edge of their joint (38.6, -1228.4), the quay's deck across its mouth read as its gate.
+DOOLITTLE_MOUTH = (38.6, -1228.4)
+DOOLITTLE_BEARING = 77.3          # along the dock, toward the river
+DOCK_L, DOCK_W = 64.0, 14.0
+
+
+def doolittle():
+    b = DOOLITTLE_BEARING
+    c = local(DOOLITTLE_MOUTH, b, 0.0, -(DOCK_L / 2 + 0.6))
+    half = DOCK_W / 2
+    parts = [
+        ["box", -half - 0.35, 0.0, 0.0, 0.7, 0.45, DOCK_L, "timber_pier"],   # the dock's timber copings
+        ["box", half + 0.35, 0.0, 0.0, 0.7, 0.45, DOCK_L, "timber_pier"],
+        ["box", 0.0, -DOCK_L / 2 - 0.35, 0.0, DOCK_W + 1.4, 0.45, 0.7, "timber_pier"],
+        # the yard's shop, south of the dock (downstream), its gable along the dock
+        ["box", 17.0, -16.0, 0.0, 10.0, 4.4, 22.0, "timber_grey"],
+        ["gable", 17.0, -16.0, 4.4, 10.8, 2.6, 22.8, "roof_weathered"],
+        # oak timber stacked for repairs, north of the dock
+        ["box", -13.5, -20.0, 0.0, 5.0, 1.5, 14.0, "lumber_pile"],
+        ["box", -13.5, -1.0, 0.0, 5.0, 1.1, 12.0, "lumber_pile"],
+        ["box", 15.5, 6.0, 0.0, 6.0, 1.3, 10.0, "lumber_pile"],
+    ]
+    pts_basin = rect_pts(c, b, -half, -DOCK_L / 2, half, DOCK_L / 2)
+    yard = rect_pts(c, b, -17.0, -DOCK_L / 2 - 1.5, 23.0, DOCK_L / 2)
+    src = [{"id": EDWARDS, "locator": "Ship Yards: 'Doolittle E. M., Charles, bet. Van Buren and Harrison'; alphabetical list: "
+                                      "'Doolittle Edgar M. dry dock, 64 W. Charles'; streets: 'CHARLES, fr. W. Van Buren se. to Harrison, W. D.'"},
+           {"id": ANDREAS, "locator": "vol. 2, ship-building (p. 74): the yards at work 1858-71, Doolittle & Miller among them"},
+           {"id": MITCHELL, "locator": "the South Branch's west bank between Van Buren and Harrison streets"}]
+    lm = {"id": "doolittle_dry_dock_1871", "name": "E. M. Doolittle's dry dock, Charles Street",
+          "kind": "massing", "kind_words": "A ship yard's dry dock and shops",
+          "years": ["1871"], "ticket": TICKET, "liberty": LIBERTY,
+          "at": {"local": [round(c[0], 2), round(c[1], 2)], "bearing": b,
+                 "basis": "on the South Branch's west bank behind the plan's quays between Van Buren and Harrison streets, where "
+                          "Charles Street ran along the river; the dock opens to the river at the quays' inland edge"},
+          "where": "on Charles Street, the South Branch's west bank between Van Buren and Harrison streets",
+          "form": {"parts": parts},
+          "sources": src, "grade": "documented", "position_grade": "inferred", "form_grade": "reconstructed",
+          "form_note": "A dry dock cut into the bank, 64 m long and 14 m wide inside its timber copings, flooded and shut at the "
+                       "quay; a shop and stacks of timber beside it. No picture of the yard was found: its plan, size and buildings "
+                       f"are this project's ({LIBERTY})."}
+    ground = {"id": "doolittle_dry_dock_ground_1871", "name": "E. M. Doolittle's dry dock", "years": ["1871"], "kind": "dock",
+              "polys": [{"kind": "dock", "pts": yard}, {"kind": "dock_basin", "pts": pts_basin}],
+              "clears": True, "where": lm["where"], "surface": "trodden earth, chips and planking round a flooded dock",
+              "says": "Edgar M. Doolittle's dry dock at 64 West Charles Street, the South Branch's west bank: a ship yard where "
+                      "vessels were taken out of the water for repair.",
+              "grade": "documented", "position_grade": "inferred", "surface_grade": "reconstructed",
+              "placed_by": lm["at"]["basis"], "sources": src,
+              "note": f"The dock's plan and size are this project's ({LIBERTY}).", "ticket": TICKET, "liberty": LIBERTY}
+    return lm, ground
+
+
+# Miller Brothers' ship yard: 'N. Branch, cor. N. Halsted'. Set at the north-west corner, on the
+# north bank west of Halsted Street behind the plan's quays (quay_north_branch_12_right_01): the
+# corner is not named; the north bank there is open ground in the plan.
+MILLER_EDGE = ((-848.2, 1315.95), (-878.8, 1323.5))
+MILLER_BEARING = 193.9            # inland -> river
+MILLER_W, MILLER_D = 46.0, 40.0
+
+
+def hull_parts(x0, z0, L, beam, depth, keel_y):
+    """A vessel in frame on the stocks: keel, stem and stern posts, and its ribs, along z."""
+    out = [["box", x0, z0, keel_y - 0.35, 0.35, 0.35, L, "timber_slide"]]
+    out.append(["box", x0, z0 + L / 2 - 0.2, keel_y, 0.35, depth + 0.8, 0.4, "timber_slide"])
+    out.append(["box", x0, z0 - L / 2 + 0.2, keel_y, 0.35, depth + 0.6, 0.4, "timber_slide"])
+    n = int(L / 1.3)
+    for k in range(1, n):
+        z = z0 - L / 2 + k * L / n
+        u = (z - z0) / (L / 2)
+        half = beam / 2 * max(0.12, 1.0 - abs(u) ** 2.2)
+        floor_y = keel_y + 0.2 * abs(u) * depth
+        out.append(["box", x0, z, floor_y, 2 * half, 0.22, 0.2, "timber_slide"])
+        for s in (-1, 1):
+            out.append(["box", x0 + s * half, z, floor_y, 0.2, keel_y + depth - floor_y, 0.2, "timber_slide"])
+    # the keel blocks and the shores along its sides
+    for k in range(-5, 6):
+        out.append(["box", x0, z0 + k * L / 12, 0.0, 1.4, keel_y - 0.35, 0.5, "timber_grey"])
+    for k in (-3, -1, 1, 3):
+        for s in (-1, 1):
+            out.append(["box", x0 + s * (beam / 2 + 1.1), z0 + k * L / 9, 0.0, 0.25, keel_y + depth * 0.45, 0.25, "timber_grey"])
+    return out
+
+
+def miller():
+    (ax, ay), (bx, by) = MILLER_EDGE
+    mid = ((ax + bx) / 2, (ay + by) / 2)
+    b = MILLER_BEARING
+    c = local(mid, b, 0.0, -(MILLER_D / 2 + 1.2))
+    hw, hd = MILLER_W / 2, MILLER_D / 2
+    parts = []
+    # the building ways: two timber launching ways down to the quay, the vessel in frame on its stocks
+    for wx in (-8.0, 10.0):
+        for s in (-1, 1):
+            parts.append(["box", wx + s * 1.6, 0.5, 0.0, 0.4, 0.3, MILLER_D - 1.0, "timber_slide"])
+    parts += hull_parts(-8.0, -1.0, 30.0, 7.0, 3.2, 1.2)
+    # the shop, the steam box shed, timber
+    parts += [["box", -hw + 6.0, -hd + 9.0, 0.0, 10.0, 4.6, 16.0, "timber_grey"],
+              ["gable", -hw + 6.0, -hd + 9.0, 4.6, 10.8, 2.8, 16.8, "roof_weathered"],
+              ["box", hw - 5.0, -hd + 6.0, 0.0, 8.0, 3.2, 10.0, "timber_grey"],
+              ["gable", hw - 5.0, -hd + 6.0, 3.2, 8.6, 1.8, 10.6, "roof_weathered"],
+              ["box", hw - 4.5, 6.0, 0.0, 6.0, 1.6, 14.0, "lumber_pile"],
+              ["box", 1.0, -hd + 3.5, 0.0, 12.0, 1.3, 4.0, "lumber_pile"]]
+    yard = rect_pts(c, b, -hw, -hd, hw, hd)
+    src = [{"id": EDWARDS, "locator": "Ship Yards: 'Miller Bros. N. Branch, cor. N. Halsted'"},
+           {"id": ANDREAS, "locator": "vol. 2, ship-building (p. 74): Miller Brothers among the yards at work 1858-71; the tugs "
+                                      "launched from the yard of Miller & Hood"},
+           {"id": MITCHELL, "locator": "the North Branch at the North Halsted Street bridge"}]
+    lm = {"id": "miller_bros_ship_yard_1871", "name": "Miller Brothers' ship yard, North Branch",
+          "kind": "massing", "kind_words": "A ship yard's ways and shops",
+          "years": ["1871"], "ticket": TICKET, "liberty": LIBERTY,
+          "at": {"local": [round(c[0], 2), round(c[1], 2)], "bearing": b,
+                 "basis": "on the North Branch's north bank at North Halsted Street, west of the bridge, behind the plan's quays; "
+                          "which corner of the crossing is this project's"},
+          "where": "on the North Branch at North Halsted Street",
+          "form": {"parts": parts},
+          "sources": src, "grade": "documented", "position_grade": "reconstructed", "form_grade": "reconstructed",
+          "form_note": "Two launching ways running down to the quay, a vessel in frame on the stocks of one, the shop, a steam-box "
+                       "shed and stacked timber. No picture of the yard was found; its plan and every part are this project's "
+                       f"({LIBERTY}); the vessel is drawn in frame, unplanked, its size a lake tug's or schooner's."}
+    ground = {"id": "miller_bros_ship_yard_ground_1871", "name": "Miller Brothers' ship yard", "years": ["1871"], "kind": "dock",
+              "polys": [{"kind": "lumber", "pts": yard}], "clears": True, "where": lm["where"],
+              "surface": "chips, bark and trodden earth round the ways",
+              "says": "Miller Brothers' ship yard on the North Branch at North Halsted Street, where lake tugs and schooners were built.",
+              "grade": "documented", "position_grade": "reconstructed", "surface_grade": "reconstructed",
+              "placed_by": lm["at"]["basis"], "sources": src,
+              "note": f"The yard's corner of the crossing, its plan and size are this project's ({LIBERTY}).", "ticket": TICKET, "liberty": LIBERTY}
+    return lm, ground
+
+
+GROUND_KINDS = {"dock_basin": {"hex": "#3b4848", "jitter": 0.04, "layer": 2,
+                               "what": "a dry dock's basin, flooded: still water between timber walls"}}
+
+
+# --------------------------------------------------------------------------- M2 the Haymarket's wagons
+
+# The farmers sold from their wagons in the middle of the street (the designation report, p. 9).
+# Two rows of wagons stand along the widened street's crown, either side of the horse cars' tracks,
+# west of Union Street, a through lane left along each kerb.
+HAY_ROWS = [(+6.6, 270.0, [-646.0, -661.0, -679.0, -697.0, -716.0, -741.0, -760.0]),
+            (-6.6, 90.0, [-652.0, -670.0, -690.0, -712.0, -729.0, -752.0])]
+
+
+def haymarket_rows(template):
+    out = []
+    k = 0
+    for dn, bearing, es in HAY_ROWS:
+        for e in es:
+            k += 1
+            r = copy.deepcopy(template)
+            for drop in ("belongs_to",):
+                r[drop] = None
+            r.update({"id": f"{PARKED_PREFIX}{k:02d}", "name": "A farmer's wagon in the Haymarket (stand-in)",
+                      "location": "West Randolph Street, the Haymarket, between Union and Halsted streets",
+                      "at_local_enu_m": [e, round(RANDOLPH_N + dn, 2)], "bearing_deg": bearing,
+                      "source_ids": [FULTON], "liberty": LIBERTY,
+                      "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened "
+                              "Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing "
+                              "team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load "
+                              f"is modelled) ({LIBERTY})."})
+            st = r.get("stationary_team")
+            if st:
+                st["liberty"] = LIBERTY
+                if isinstance(st.get("horse_appearance"), dict):
+                    st["horse_appearance"]["liberty"] = LIBERTY
+            out.append(r)
+    return out
+
+
+# --------------------------------------------------------------------------- writing
+
+def structures():
+    return [west_market_hall(), couch_tomb(), catholic_graves(), skating_hall()]
+
+
+def world_poly(rec):
+    p = rec["phases"][0]["position"]
+    e, n = p["utm_e"] - ORIGIN_E, p["utm_n"] - ORIGIN_N
+    th = math.radians(p["rotation_deg"]); c, s = math.cos(th), math.sin(th)
+    return [(round(e + u * c + v * s, 1), round(n - u * s + v * c, 1)) for u, v in rec["phases"][0]["footprint"]["polygon"]]
+
+
+def merge(have, recs):
+    byid = {r["id"]: r for r in recs}
+    out = [byid.pop(r["id"], r) for r in have]
+    return out + [r for r in recs if r["id"] in byid]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--probe", action="store_true")
+    a = ap.parse_args()
+    recs = structures()
+    d_lm, d_g = doolittle()
+    m_lm, m_g = miller()
+    lms = couch_railing() + [d_lm, m_lm]
+    grounds = [d_g, m_g]
+    if a.probe:
+        for r in recs:
+            print(r["id"], world_poly(r))
+        for g in grounds:
+            print(g["id"], [p["pts"] for p in g["polys"]])
+        for L in lms:
+            print(L["id"], L["at"]["local"], len(L["form"].get("parts", [])))
+        return
+    for r in recs:
+        out = ROOT / "data/structures" / f"{r['id']}.json"
+        if a.write:
+            out.write_text(json.dumps(r, indent=1, ensure_ascii=False) + "\n")
+        print(("wrote " if a.write else "would write ") + str(out.relative_to(ROOT)),
+              len(r["phases"][0]["form"]["composition"]["value"]["blocks"]), "blocks")
+    R = json.loads(RESEARCH.read_text())
+    R["ground_kinds"].update(GROUND_KINDS)
+    R["landmarks"] = merge(R["landmarks"], lms)
+    R["grounds"] = merge(R["grounds"], grounds)
+    P = json.loads(PARKED.read_text())
+    rows = [r for r in P["scenes"]["1871"] if not r["id"].startswith(PARKED_PREFIX)]
+    template = next(r for r in rows if r["id"].startswith("alley_stand_1871_"))
+    P["scenes"]["1871"] = rows + haymarket_rows(template)
+    print(len(lms), "landmarks,", len(grounds), "grounds,", len(P["scenes"]["1871"]) - len(rows), "Haymarket wagons")
+    if a.write:
+        RESEARCH.write_text(json.dumps(R, indent=1, ensure_ascii=False) + "\n")
+        PARKED.write_text(json.dumps(P, indent=2, ensure_ascii=True) + "\n")
+        print("wrote", RESEARCH.relative_to(ROOT), PARKED.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    main()
