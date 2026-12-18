@@ -650,6 +650,9 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const { inlandBoats } = await import('./water-transport-1893.js');
     const boats = inlandBoats(out.doc.fair_boats, out.doc.fair_basin.water_m, detail, confidence);
     smallCraft = boats.pieces;
+    // T-4416: the launches, heard while under way (fair-audio-1893.js launch-hum).
+    out.fairLaunches = boats.pieces.filter(({ site }) => site.kind === 'launch')
+      .map(({ mesh, site }) => ({ mesh, at: [site.e, out.doc.fair_basin.water_m + .6, -site.n] }));
     for (const { mesh, site, glints } of boats.pieces) {
       out.group.add(mesh, glints.mesh);
       meshes.push(mesh, glints.mesh);
