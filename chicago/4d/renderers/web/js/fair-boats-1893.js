@@ -311,10 +311,9 @@ const placements=[
   // the pond, to the pond's southern bay off the Illinois Building.
   ['gondola',4405,-10856,103,'Gondola near Illinois',
     'A period stereograph shows a gondola on the lagoon by the Illinois Building. Its precise berth is uncertain.'],
-  ['launch',4638,-11312,65,'Electric launch',
-    'The Electric Launch and Navigation Company ran battery boats between landings along the lagoons. The boats recharged overnight at the South Pond. This position along their route is illustrative.'],
-  ['launch',4421,-11101,18,'Electric launch on the lagoon',
-    'Battery launches connected the exhibition buildings. A canopy shaded the passenger seats. This position is an estimate along the route.'],
+  // T-4407: the study's two lagoon launches (4638, -11312 and 4421, -11101) were taken out: the five
+  // launches of the fair_boats register now run the circuit (launch-circuit-1893.js), and two more
+  // standing still mid-lagoon would be the parked boats the service replaced.
 ];
 
 /** T-4407: where they lie, for the launches to keep clear of (launch-circuit-1893.js). */

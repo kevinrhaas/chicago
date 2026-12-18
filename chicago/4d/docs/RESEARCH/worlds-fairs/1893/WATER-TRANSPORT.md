@@ -1,6 +1,6 @@
 # Inland boats on July 1, 1893
 
-The [transport register](../../../../../data/traces/fairgrounds/1893/water-transport.json) adds five electric launches and five gondolas to the interior waterways. Two launches lie at reconstructed passenger landings. Eight craft illustrate trips in the North Pond, East and West Lagoons, North Canal and Grand Basin. The [Landing Pier study](LANDING-PIER.md) supplies the other six inland craft, including the sailing boat opposite Mines, the Japanese boat, two further launches and two gondolas. This gives sixteen craft on the interior waterways. The steamer *Christopher Columbus* serves the lake pier.
+The [transport register](../../../../../data/traces/fairgrounds/1893/water-transport.json) adds five electric launches and five gondolas to the interior waterways. Two launches lie at reconstructed passenger landings. Eight craft illustrate trips in the North Pond, East and West Lagoons, North Canal and Grand Basin. The [Landing Pier study](LANDING-PIER.md) supplies four more inland craft: the sailing boat opposite Mines, the Japanese boat and two gondolas. Its two further launches, which stood still mid-lagoon, were taken out when the register's five launches began running the circuit (T-4407). This gives fourteen craft on the interior waterways. The steamer *Christopher Columbus* serves the lake pier.
 
 ## Date and limits of the evidence
 

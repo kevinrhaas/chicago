@@ -58,9 +58,10 @@ for(const detail of ['full','light']) {
   const walker=createWalker({camera,terrain,decks:city.decks});
   walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
   const others=city.group.children.filter(m=>/^context:fair:lake:(lagoon_|christopher_columbus)/.test(m.name));
-  assert.equal(others.length,7,'six lagoon boats and the lake steamer');
+  // T-4407: the study's two parked lagoon launches were taken out; the register's five run the circuit
+  assert.equal(others.length,5,'four lagoon boats and the lake steamer');
   assert.equal(crossings.length,13); // T-4406 adds the South Inlet bridge
-  // The pier study holds the other four launches and gondolas in local
+  // The pier study holds the other gondolas, the sailing boat and the Japanese boat in local
   // coordinates with the bow on -X. Test both drawing conventions.
   for(const boat of others) {
     function localTop(x,y,z) {
