@@ -699,6 +699,125 @@
       "grade": "reconstructed",
       "sources": [],
       "note": "T-4087: an artist's or music teacher's studio over the front."
+    },
+    "public_corridor": {
+      "landmark_only": true,
+      "label": "Corridor",
+      "levels": "any",
+      "area_m2": [8, 900],
+      "min_width_m": 1.2,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "grained_wainscot_plaster", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["hall_chair", "umbrella_stand"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4090: a public building's hall or corridor: the Court House halls and the Chamber of Commerce's ground-floor corridor."
+    },
+    "court_room": {
+      "landmark_only": true,
+      "label": "Court room",
+      "levels": "any",
+      "area_m2": [40, 900],
+      "min_width_m": 6.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "grained_wainscot_plaster", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["hat_stand"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4090: a court room; its bench, bar, jury box and spectators' seats are the plan's own (interiors/landmarks/, `seats`)."
+    },
+    "judges_room": {
+      "landmark_only": true,
+      "label": "Judge's room",
+      "levels": "any",
+      "area_m2": [8, 120],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "carpet_on_pine", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["writing_desk", "leather_chairs", "letter_files", "parlor_stove"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.04 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4090: a judge's chambers or retiring room."
+    },
+    "jury_room": {
+      "landmark_only": true,
+      "label": "Jury room",
+      "levels": "any",
+      "area_m2": [8, 120],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["work_table", "chairs", "stove"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.04 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4090: a petit or grand jury's room off a court room."
+    },
+    "public_office": {
+      "landmark_only": true,
+      "label": "Public office",
+      "levels": "any",
+      "area_m2": [10, 500],
+      "min_width_m": 2.4,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["counter_run", "office_desk", "standing_desk", "letter_files", "safe", "stove"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.035 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4090: a city or county office, its counter between the public and the clerks."
+    },
+    "exchange_hall": {
+      "landmark_only": true,
+      "label": "Exchange hall",
+      "levels": "any",
+      "area_m2": [200, 2000],
+      "min_width_m": 10.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "grained_wainscot_plaster", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["hall_settle"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.01 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4090: the Board of Trade's hall in the Chamber of Commerce; its dais, sample tables and settees are the plan's own (`seats`)."
+    },
+    "exchange_gallery": {
+      "landmark_only": true,
+      "label": "Gallery",
+      "levels": "upper",
+      "area_m2": [20, 600],
+      "min_width_m": 2.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "grained_wainscot_plaster", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["hall_chair"],
+      "lamps": [
+        { "kind": "gas_bracket", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4090: the spectators' gallery across the south end of the Board of Trade's hall."
     }
   }
 }
