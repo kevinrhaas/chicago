@@ -187,6 +187,9 @@
              only ever says TRY AGAIN on a stalled jump. -->
         <button id="welcome-jaunts" class="welcome-action" aria-expanded="false" aria-controls="welcome-jaunts-region"><strong>Take a Jaunt</strong><span>A guided outing</span></button>
         <button id="welcome-explore" class="welcome-action" aria-expanded="false" aria-controls="welcome-picker"><strong>Go to…</strong><span>A house, a person, a shop</span></button>
+        <!-- T-4409 (the owner, 2026-12-18: "when you land you should be offered the treks just like
+             free roam"): a year with treks (main.js TREK_YEARS) shows them here; js/welcome.js opens the list. -->
+        <button id="welcome-treks" class="welcome-action" aria-expanded="false" aria-controls="welcome-treks-region" hidden><strong>Treks</strong><span>Short walks with goals</span></button>
         <!-- T-3863: in 1871 (main.js sets data-roams) Free roam is a group of three under Jaunt and Go to:
              before the fire (#home-roam, the Sunday city), the Great Fire, and after it. Other years: Free roam alone. -->
         <div class="welcome-roams">
@@ -207,6 +210,9 @@
       <div id="welcome-pack" class="welcome-pack" role="group" aria-label="Offline copy" hidden></div>
       <section id="welcome-jaunts-region" class="welcome-region" aria-label="Jaunts" hidden>
         <div id="welcome-jaunts-content"><p>Choose Jaunts to see the first route preview.</p></div>
+      </section>
+      <section id="welcome-treks-region" class="welcome-region" aria-label="Treks" hidden>
+        <div id="welcome-treks-content"></div>
       </section>
       <section id="welcome-picker" class="welcome-region" aria-label="Choose a starting place" hidden>
         <div id="welcome-quick" class="welcome-quick" role="group" aria-label="Quick starts"></div>

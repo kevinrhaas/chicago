@@ -2646,6 +2646,15 @@ html[data-skin="brass"] .arrival-year.is-arrived .arrival-digit, html[data-skin=
   .welcome-actions[data-roams] .welcome-roams { gap: 5px; padding: 5px; }
   .welcome-actions[data-roams] .welcome-action strong { font-size: 14px; }
 }
+/* T-4409: Treks beside Free roam in a year with treks (main.js sets data-treks). Other years: two
+   rows of two, Jaunt and Go to over Treks and Free roam. 1871: Jaunt, Go to and Treks in a row over
+   the three roams. Inside a choice the four are tabs. */
+#welcome-treks[hidden] { display: none; }
+.welcome-actions[data-treks] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.welcome-actions[data-treks] .welcome-action { min-height: 88px; }
+.welcome-actions[data-treks][data-roams] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gate[data-region] .welcome-actions[data-treks] { grid-template-columns: 44px repeat(4, minmax(0, 1fr)); }
+.gate[data-region] .welcome-actions[data-treks] .welcome-action { min-height: 44px; }
 /* T-4046: each roam's starting place, one quiet row under the roams; gone inside a choice.
    A pick is a face (the place in a word or two; the Great Fire's hour under it) with the native
    select laid over it, invisible, so a tap opens the phone's own picker of full lines. Other
@@ -2862,6 +2871,9 @@ html[data-skin="brass"] .arrival-year.is-arrived .arrival-digit, html[data-skin=
 }
 #welcome-jaunts-content { text-align: left; overflow-wrap: anywhere; }
 #welcome-jaunts-region { overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+/* T-4409: Home's Treks list scrolls inside the card, as the Jaunts list does. */
+#welcome-treks-region { overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; text-align: left; }
+#welcome-treks-region:focus { outline: none; }
 /* T-3653: only the search row stays pinned while the list scrolls. The whole filter block
    used to be sticky, and once the age row joined it (T-3604/T-3645) it stood 208 px tall in a
    Jaunts screen 233 px tall on a phone, covering nearly every row under it, Start buttons
