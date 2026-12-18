@@ -3182,7 +3182,7 @@ async function boot() {
         for (const L of reg.landmarks) {
           const rec = loaded.registry.get(L.id), m = buildings.matrixOf?.(L.id);
           if (!rec?.sidecar || !m) continue;
-          const record = landmarkRecord({ id: L.id, sidecar: rec.sidecar, baseY: m.elements[13], front: L.front, inset_m: L.wall_m });
+          const record = landmarkRecord({ id: L.id, sidecar: rec.sidecar, baseY: m.elements[13], front: L.front, inset_m: L.wall_m, box: L.box ?? null });
           if (record) landmarkRows.push({ id: L.id, record, plan: new URL(L.plan, lmBase).href });
         }
       } catch (error) { problems.push(`interiors: landmarks: ${error.message}`); }

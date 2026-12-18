@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * T-4086/T-4087/T-4088: the authored interiors of the 1871 landmarks, written as interior plans
+ * T-4086/T-4087/T-4088/T-4090: the authored interiors of the 1871 landmarks, written as interior plans
  * (interior-plan/1, docs/INTERIORS.md) into interiors/landmarks/, with the register
  * interiors/landmarks/1871.json that the page reads (interior-entry.js landmark rows).
  *
@@ -20,6 +20,8 @@ import { palmerHouse } from '../interiors/lib/palmer-house.mjs';
 import { shermanHouse } from '../interiors/lib/sherman-house.mjs';
 import { tremontHouse } from '../interiors/lib/tremont-house.mjs';
 import { crosbyLamps } from '../interiors/lib/crosby-decor.mjs';
+import { courtHouse, chamberOfCommerce } from '../interiors/lib/civic-1871.mjs';
+import { pumpingStation, galenaElevator, olearyCottage, olearyBarn } from '../interiors/lib/works-1871.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -256,11 +258,11 @@ function crosbys() {
 // --- writing --------------------------------------------------------------------------------------
 
 const hotels = [palmerHouse, shermanHouse, tremontHouse];
-const built = [crosbys(), ...hotels.map(build => build({ sidecarOf, library, trades, WALL_M, SCHEMA }))];
+const built = [crosbys(), ...[...hotels, courtHouse, chamberOfCommerce, pumpingStation, galenaElevator, olearyCottage, olearyBarn].map(build => build({ sidecarOf, library, trades, WALL_M, SCHEMA }))];
 const register = {
   schema: 'interior-landmarks/1', year: 1871,
   note: 'The 1871 landmarks a visitor can walk into: each its structure id, the side its plan fronts (S, N, E or W of its footprint), how far inside the exterior its rooms stand, and its plan (interiors/landmarks/<file>). Written by tools/build_landmark_interiors_1871.mjs.',
-  landmarks: built.map(({ id, front, wall_m }) => ({ id, front, wall_m, plan: `${id}.plan.json` })),
+  landmarks: built.map(({ id, front, wall_m, box }) => ({ id, front, wall_m, ...(box ? { box } : {}), plan: `${id}.plan.json` })),
 };
 let bad = 0;
 const files = [[path.join(OUT, '1871.json'), register]];

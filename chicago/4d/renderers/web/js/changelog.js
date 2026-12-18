@@ -1,4 +1,20 @@
 export const CHANGELOG = [ // newest first
+  { v: 3937, ts: '2026-12-18T18:26:38.590Z', date: 'Dec 18, 2026, 12:26 PM CT', title: 'Walk into the Water Works, an elevator and O\'Leary\'s barn', kind: 'feature',
+    items: [
+      'Watch the four pumping engines from the Water Works gallery.',
+      'Climb the Galena elevator from its working floor to the scales in the cupola.',
+      'Step into the O\'Leary cottages and the barn where the fire began.',
+    ] },
+  { v: 3936, ts: '2026-12-18T17:02:08.184Z', date: 'Dec 18, 2026, 11:02 AM CT', title: 'Walk into the 1871 Court House and Chamber of Commerce', kind: 'feature',
+    items: [
+      'Climb the Court House steps to the Circuit Court and its 40-foot dome.',
+      'Climb from the Chamber of Commerce vestibule to the Board of Trade\'s frescoed hall and gallery.',
+    ] },
+  { v: 3935, ts: '2026-12-18T14:56:46.110Z', date: 'Dec 18, 2026, 8:56 AM CT', title: '1893\'s two Irish villages named apart and Mrs. Hart\'s rebuilt', kind: 'improvement',
+    items: [
+      'Mrs. Hart\'s Donegal village gains its painted-roof range, stepped battlements, lantern and boards from the photographs.',
+      'Lady Aberdeen\'s gate now stands east of Blarney Castle, as photographed, with her own signs and the cigar stand.',
+    ] },
   { v: 3934, ts: '2026-12-18T03:38:22.037Z', date: 'Dec 17, 2026, 9:38 PM CT', title: 'A share link that plays just the trailer', kind: 'feature',
     items: [
       'chicago.polecat.live/trailer/ plays the trailer full screen on phones and computers, and always the current cut.',
