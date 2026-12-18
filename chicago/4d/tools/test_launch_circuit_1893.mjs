@@ -39,7 +39,7 @@ city.group.updateMatrixWorld(true);
 const launches = city.launches, transit = city.fairTransit;
 assert.ok(launches && transit, 'the 1893 context carries its launches and their stops');
 assert.equal(launches.boats.length, 5, 'five launches');
-const stopPlaces = transit.places.filter((p) => p.id.startsWith('stop:1893:'));
+const stopPlaces = transit.places.filter((p) => p.id.startsWith('stop:1893:') && !p.id.includes('gondola_stage'));
 assert.deepEqual(stopPlaces.map((p) => p.label).sort(), ['Horticulture landing', 'Woman’s Building landing']);
 assert.ok(transit.map.lines.some((l) => l.name === 'Electric launch circuit'), 'the circuit is on the map');
 
@@ -192,8 +192,8 @@ const atFloat = launches.boats.find((b) => b.stop && b.v === 0);
 if (atFloat) {
   launches.observe(atFloat.stop.e, atFloat.stop.n);
   assert.equal(launches.thing.state, 'here');
-  assert.ok(launches.thing.at, 'Take the wheel is offered from the float');
-  assert.equal(launches.thing.actions.here[0].label, 'Take the wheel');
+  assert.ok(launches.thing.at, 'Drive the launch is offered from the float');
+  assert.equal(launches.thing.actions.here[0].label, 'Drive the launch');
 }
 assert.ok(LAUNCH.speed_m_s < LAUNCH_KIND.max_speed_m_s);
 console.log(`1893 electric launches: circuit clears ${crossings.length} bridges (${under} samples, tightest ${tightest.toFixed(2)} m);`,

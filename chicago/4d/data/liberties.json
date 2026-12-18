@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1531,
+  "count": 1532,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -98246,6 +98246,40 @@
         {
           "label": "How to resolve",
           "text": "Re-lay the loop where a plan, view or timetable shows the launches' track or other landings; replace a bridge's rise with a measured drawing or photograph of it."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4407"
+      ]
+    },
+    {
+      "id": "L-1893-gondola-trips",
+      "title": "The gondolas' round trips, stages and oar",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give each of the five 1893 lagoon gondolas her own laid round trip of about 360 m from a plank stage on a low bank near where the pier study drew her, rowed at 1.1 m/s with a 25-second wait at the stage. The trips keep off the launches' loop, the bridges and each other. Visitors ride the round trip with the gondolier, or take the oar anywhere on the inland water and hand her back."
+        },
+        {
+          "label": "Evidence",
+          "text": "Flinn 1893 p. 20 (gondola round trip, 50 cents); Kevin, 2026-12-18 (\"everything you could board or drive you should be able to do both\"; \"Or just ride if there is a captain also\"; \"The cable cars, launches and gondolas sit still too\")."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every trip's line and length, the five plank stages, the gondoliers' pace and wait, the oar and the visitor's control, and the hand-back. No source places a gondola stage or a gondola route."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Move a stage or a trip where a view, plan or account shows where the gondolas took on passengers or where they went."
         },
         {
           "label": "Recorded",

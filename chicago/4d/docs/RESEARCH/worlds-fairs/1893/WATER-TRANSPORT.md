@@ -25,6 +25,12 @@ The five launches run it at 2.2 m/s (about 5 mph), call at both landings for 30 
 
 To clear a launch's awning, six of the island bridges rise more than their earlier estimates: Illinois, the Marine Café and Fisheries spans to 2.6 m over the water, the Ho-o-den bridge to 2.7 m, and the Rose Garden and Camp North spans to 1.9 m. No source gives these rises. The gondola once drawn in the North Pond channel now lies inside the pond.
 
+## The gondola trips (T-4407)
+
+Flinn gives 50 cents for a gondola round trip (p. 20) and nothing about where the gondolas went. [tools/lay_gondola_loops_1893.py](../../../../tools/lay_gondola_loops_1893.py) gives each of the five lagoon gondolas a reconstructed round trip of about 360 m. Each trip starts at a plank stage on a low bank near where the pier study drew her, goes out about 150 m along the water and comes back. The trips keep at least 7.5 m off the launches' loop, 16 m off every bridge and 8 m off each other, so a gondola never passes under a bridge. At her stage she lies alongside the bank, parallel to it, with all of her hull afloat.
+
+The gondolas row at 1.1 m/s (about 2.5 mph) and wait 25 seconds at their stages, so each comes round about ten times an hour. A visitor can step aboard from the stage and ride the round trip with the gondolier, take the oar and row anywhere on the inland water, then hand her back to the gondolier or go ashore. The stages, the trips, the pace and the rowing are all reconstructed.
+
 ## Checks
 
 Run from the 4D directory.
@@ -35,6 +41,8 @@ node tools/test_water_transport_1893.mjs
 node tools/test_fair_crossings_1893.mjs
 python3 tools/lay_launch_circuit_1893.py --check
 node tools/test_launch_circuit_1893.mjs
+python3 tools/lay_gondola_loops_1893.py --check
+node tools/test_gondolas_1893.mjs
 ```
 
 The compiler checks the hull, wake and float outlines against the water mask, the other registered berths and the basin monuments. The water transport test loads the full scene at both detail settings. It encloses each rendered hull, wake and boarding platform in a circle with 25 cm of extra room for motion. Each of the ten circles must clear every other boat by at least 5 m and stay at least 5 m outside the twelve bridge widths. These conservative checks use the bridge axes from the scene and the world positions of the seven vessels in the pier study.
@@ -42,3 +50,5 @@ The compiler checks the hull, wake and float outlines against the water mask, th
 At each landing the walker starts on dry ground. It descends onto the float and returns along the centre line and two paths offset 62 cm to either side. Downward rays check the walkable surfaces, cabin floors and shelter heights. The test also compares near and distant ripple updates. To test a separately compiled context, pass its filename to the water transport test.
 
 The launch test checks the awning under every bridge on the loop, runs two and a half hours of service (every launch afloat, apart, lapping and calling at both landings), rides from Horticulture to the Woman's Building, drives a launch, finds the lake gates and floats barred, and sees her back on the circuit after a hand-back and after the visitor walks away.
+
+The gondola test checks that no trip crosses a bridge and runs an hour of service with the launches: every gondola stays afloat under her whole outline, keeps clear of every other moving hull and comes round to her stage. It rides one round trip from the North Pond stage, rows a gondola, hands her back and sees her rejoin her trip, and finds Row the gondola offered from the stage.

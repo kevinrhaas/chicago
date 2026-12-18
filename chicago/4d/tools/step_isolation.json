@@ -4567,6 +4567,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/lay_gondola_loops_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/lay_horse_railways_1871.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6571,6 +6575,10 @@
       "wrote_ignored": []
     },
     "tools/test_golden_views_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_gondolas_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

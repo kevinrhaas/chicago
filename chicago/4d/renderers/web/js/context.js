@@ -661,10 +661,23 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const { launchCircuit1893 } = await import('./launch-circuit-1893.js');
     const { fairTransit1933 } = await import('./fair-transit-1933.js');
     const { INLAND_CRAFT_1893 } = await import('./fair-boats-1893.js');
-    out.launches = launchCircuit1893({ pieces: boats.pieces, level: out.doc.fair_basin.water_m, decks: boats.decks, ground,
-      craft: [...out.doc.fair_boats.filter(s => s.kind !== 'launch').map(s => ({ id: s.id, e: s.e, n: s.n, bearing: s.heading, length: s.length_m, beam: s.width_m })),
-        ...INLAND_CRAFT_1893] });
-    out.fairTransit = fairTransit1933([out.launches.line], undefined, { year: '1893' });
+    // ...and the gondolas row their round trips from their stages (gondolas-1893.js); each keeps clear of the others.
+    const { gondolas1893 } = await import('./gondolas-1893.js');
+    const level = out.doc.fair_basin.water_m;
+    let gondolas = null;
+    out.launches = launchCircuit1893({ pieces: boats.pieces, level, decks: boats.decks, ground,
+      craft: () => [...INLAND_CRAFT_1893, ...(gondolas?.hulls() ?? [])] });
+    const launchHulls = () => out.launches.boats.map((b) => ({ id: b.car.id, e: b.pose.e, n: b.pose.n, bearing: b.pose.bearing, length: b.L, beam: b.B }));
+    gondolas = gondolas1893({ pieces: boats.pieces, level, ground, craft: INLAND_CRAFT_1893,
+      movers: () => [...launchHulls(), ...gondolas.hulls()], material: boats.pieces[0].mesh.material });
+    out.gondolas = gondolas.services;
+    for (const st of gondolas.stages) {
+      out.group.add(st.mesh);
+      meshes.push(st.mesh);
+      out.census.triangles += st.mesh.geometry.index.count / 3;
+    }
+    out.decks.push(...gondolas.decks);
+    out.fairTransit = fairTransit1933([out.launches.line, ...gondolas.services.map((g) => g.line)], undefined, { year: '1893' });
     const before = out.update;
     out.update = (dt, camera, windMps) => {
       before?.(dt, camera, windMps);

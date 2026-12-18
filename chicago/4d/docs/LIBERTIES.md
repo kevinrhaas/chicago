@@ -50873,3 +50873,11 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Re-lay the loop where a plan, view or timetable shows the launches' track or other landings; replace a bridge's rise with a measured drawing or photograph of it.
 **Ticket:** T-4407.
 **Recorded:** 2026-12-18.
+
+### L-1893-gondola-trips — The gondolas' round trips, stages and oar
+**Decision:** Give each of the five 1893 lagoon gondolas her own laid round trip of about 360 m from a plank stage on a low bank near where the pier study drew her, rowed at 1.1 m/s with a 25-second wait at the stage. The trips keep off the launches' loop, the bridges and each other. Visitors ride the round trip with the gondolier, or take the oar anywhere on the inland water and hand her back.
+**Evidence:** Flinn 1893 p. 20 (gondola round trip, 50 cents); Kevin, 2026-12-18 ("everything you could board or drive you should be able to do both"; "Or just ride if there is a captain also"; "The cable cars, launches and gondolas sit still too").
+**What is reconstructed:** Every trip's line and length, the five plank stages, the gondoliers' pace and wait, the oar and the visitor's control, and the hand-back. No source places a gondola stage or a gondola route.
+**How to resolve:** Move a stage or a trip where a view, plan or account shows where the gondolas took on passengers or where they went.
+**Ticket:** T-4407.
+**Recorded:** 2026-12-18.

@@ -42,6 +42,17 @@ const STEP_M = 4.5;
 const HOME_M = 260;
 const STOP_NAMES = Object.freeze({ womans_landing: 'Woman’s Building landing', horticulture_landing: 'Horticulture landing' });
 
+/** What the service runs and the words it uses: the electric launches by default (T-4407). */
+export const LAUNCH_PROFILE = Object.freeze({
+  kind: 'launch', navKind: 'electric_launch', spec: LAUNCH_KIND, helm: LAUNCH_HELM, pace: LAUNCH,
+  word: 'electric launch', name: 'Electric launch', craftName: 'an electric launch', carPrefix: 'launch:',
+  thingId: 'fair-launch:helm', floorY: 0.16, height: 2.58, airDraft: 2.8, routeName: 'Electric launch circuit',
+  firstDwell: { horticulture_landing: 12, womans_landing: 22 },
+  takeLabel: 'Drive the launch', takeSaid: 'At the wheel of an electric launch', takeOverSaid: 'At the wheel: the pilot steps aside',
+  handLabel: 'Hand her back to the pilot', handSaid: 'The pilot takes her back to the circuit', none: 'No launch here',
+  noWayBack: 'Her pilot sees no clear way back to the circuit from here: bring her nearer it',
+});
+
 /** The circuit as a closed path: the point and the bearing at any distance along it. */
 export function circuitPath(route = LAUNCH_CIRCUIT_1893.route) {
   const pts = route, cum = [0];
@@ -112,10 +123,15 @@ function insidePoly(e, n, pts) {
  *   level: the lagoons' water (m) · decks: the landing floats' decks · craft: the other inland
  *   craft ({ id, e, n, bearing, length, beam }) · ground (e, n) => the bed's height (m)
  */
-export function launchCircuit1893({ pieces, level, decks = [], craft = [], ground = () => -3, circuit = LAUNCH_CIRCUIT_1893 } = {}) {
+export function launchCircuit1893({ pieces, level, decks = [], craft = [], ground = () => -3, circuit = LAUNCH_CIRCUIT_1893,
+  profile = LAUNCH_PROFILE, only = null, stops: given = null } = {}) {
+  const P = profile;
+  // the other craft: a list that stands still, or a function for those that move too
+  const others = () => (typeof craft === 'function' ? craft() : craft);
   const path = circuitPath(circuit.route);
   const stops = [], stopAt = new Map();
-  for (const place of circuit.places) {
+  for (const g of given ?? []) { const stop = { ...g, s: g.s ?? 0 }; stops.push(stop); stopAt.set(stop.id, stop); }
+  for (const place of given ? [] : circuit.places ?? []) {
     if (place.kind !== 'stop') continue;
     const piece = pieces.find((p) => p.site.id === place.id);
     const site = piece?.site;
@@ -127,8 +143,8 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
   stops.sort((a, b) => a.s - b.s);
   const bed = (e, n) => ground(e, n) - level;
   const floats = decks.filter((d) => /_landing:/.test(d.id ?? '')).map((d, i) => ({ id: 'float:' + i, kind: 'float', pts: d.pts }));
-  const gates = circuit.gates.map((g) => ({ id: 'gate:' + g.id, kind: 'lake', pts: g.pts }));
-  const nav = { kinds: { electric_launch: LAUNCH_KIND }, under_keel_m: 0.2, channel: null, obstacles: [...gates, ...floats] };
+  const gates = (circuit.gates ?? []).map((g) => ({ id: 'gate:' + g.id, kind: 'lake', pts: g.pts }));
+  const nav = { kinds: { [P.navKind]: P.spec }, under_keel_m: 0.2, channel: null, obstacles: [...gates, ...floats] };
 
   // Narrows: where the circuit passes the same water twice (out to the North Pond and back, the
   // North Canal and the Grand Basin's bridge), one way at a time, as a pilot waits at a bridge.
@@ -136,21 +152,23 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
 
   const boats = [];
   for (const piece of pieces) {
-    if (piece.site.kind !== 'launch') continue;
+    if (piece.site.kind !== P.kind || (only && !only.includes(piece.site.id))) continue;
     const { site } = piece;
-    const place = circuit.places.find((p) => p.id === site.id);
-    const s = place ? path.sAt(place.at) : path.nearest(site.e, site.n).s;
-    const docked = stopAt.get(site.id) ?? null;
+    const place = (circuit.places ?? []).find((p) => p.id === site.id);
+    // a craft with her own stops (a gondola) starts lying at the first of them
+    const s = given ? stops[0].s : place ? path.sAt(place.at) : path.nearest(site.e, site.n).s;
+    const docked = given ? stops[0] : stopAt.get(site.id) ?? null;
     const b = {
-      id: site.id, piece, site, L: site.length_m, B: site.width_m, s, v: docked ? 0 : LAUNCH.speed_m_s,
+      id: site.id, piece, site, L: site.length_m, B: site.width_m, s, v: docked ? 0 : P.pace.speed_m_s,
       // the two at their floats leave a little apart, the first soon
-      dwell: docked ? (site.id === 'horticulture_landing' ? 12 : 22) : 0, stop: docked,
+      dwell: docked ? (P.firstDwell?.[site.id] ?? P.pace.dwell_s) : 0, stop: docked,
       mode: 'circuit', held: false, rider: false, handback: false, route: null, craft: null,
-      pose: { e: site.e, n: site.n, bearing: site.heading, y: level }, bob: boats.length * 1.7,
+      pose: given || path.nearest(site.e, site.n).d > 2 ? { ...path.pose(s, site.length_m), y: level } : { e: site.e, n: site.n, bearing: site.heading, y: level },
+      bob: boats.length * 1.7,
     };
     b.car = {
-      id: 'launch:' + site.id, name: 'Electric launch', word: 'electric launch', seated: true, halfWidth: b.B / 2,
-      y: level + 0.16, height: 2.58, e: site.e, n: site.n, heading: site.heading, travel: null, speed: b.v,
+      id: P.carPrefix + site.id, name: P.name, word: P.word, seated: true, halfWidth: b.B / 2,
+      y: level + P.floorY, height: P.height, e: site.e, n: site.n, heading: site.heading, travel: null, speed: b.v,
       stop: docked, nextStop: null, body: { e: site.e, n: site.n, y: level + 0.16, length: b.L },
     };
     boats.push(b);
@@ -191,18 +209,26 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
     let room = Infinity;
     for (const o of boats) {
       if (o === b) continue;
-      if (o.mode === 'circuit') { const d = path.wrap(o.s - b.s); if (d > 0) room = Math.min(room, d - LAUNCH.gap_m); continue; }
-      room = Math.min(room, laneBlock(b, o.pose, o.L));
+      if (o.mode === 'circuit') { const d = path.wrap(o.s - b.s); if (d > 0) room = Math.min(room, d - P.pace.gap_m); continue; }
+      room = Math.min(room, laneBlock(b, o.pose, o.L, o.B));
     }
-    for (const c of craft) room = Math.min(room, laneBlock(b, c, c.length));
+    for (const c of others()) room = Math.min(room, laneBlock(b, c, c.length, c.beam));
     return room;
   }
-  /** Distance she may go before her hull would come within 2 m of a craft's swinging circle. */
-  function laneBlock(b, p, length) {
+  /** Distance she may go before her hull would come within 2 m of a craft's: its keel where its heading is known, else its swinging circle. */
+  function laneBlock(b, p, length, beam = 2) {
     if (Math.hypot(p.e - b.pose.e, p.n - b.pose.n) > 90) return Infinity;
+    const known = Number.isFinite(p.bearing);
+    const fe = known ? Math.sin(p.bearing * DEG) : 0, fn = known ? Math.cos(p.bearing * DEG) : 0;
+    const reach = known ? beam / 2 + b.B / 2 + 2 : length / 2 + b.B / 2 + 2;
     for (let k = 0; k <= 70; k += 3) {
       const q = path.at(b.s + b.L / 2 + k);
-      if (Math.hypot(q.e - p.e, q.n - p.n) < length / 2 + b.B / 2 + 2) return k - 4;
+      let d;
+      if (known) {
+        const u = clamp((q.e - p.e) * fe + (q.n - p.n) * fn, -length / 2, length / 2);
+        d = Math.hypot(q.e - p.e - fe * u, q.n - p.n - fn * u);
+      } else d = Math.hypot(q.e - p.e, q.n - p.n);
+      if (d < reach) return k - 4;
     }
     return Infinity;
   }
@@ -234,15 +260,15 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
     }
     if (b.held && b.stop) return;
     const { stop, d } = nextStop(b.s);
-    const a = LAUNCH.accel;
+    const a = P.pace.accel;
     const vStop = stop ? Math.sqrt(2 * a * d) : Infinity;
     const room = Math.min(roomAhead(b), roomForNarrows(b));
     const vRoom = room > 0 ? Math.sqrt(2 * a * room) : 0;
-    const target = Math.min(LAUNCH.speed_m_s, vStop, vRoom);
+    const target = Math.min(P.pace.speed_m_s, vStop, vRoom);
     b.v = target < b.v ? Math.max(0, target) : Math.min(target, b.v + a * dt);
     const ds = b.v * dt;
     if (stop && ds >= d - 0.03 && b.v < 0.6) {
-      b.s = stop.s; b.v = 0; b.stop = stop; b.dwell = LAUNCH.dwell_s;
+      b.s = stop.s; b.v = 0; b.stop = stop; b.dwell = P.pace.dwell_s;
     } else {
       b.s = path.wrap(b.s + ds);
       if (b.v > 0) b.stop = null;
@@ -273,7 +299,7 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
     const L = Math.hypot(b.e - a.e, b.n - a.n), steps = Math.max(1, Math.ceil(L / 2.5));
     for (let i = 0; i <= steps; i++) {
       const e = a.e + (b.e - a.e) * i / steps, n = a.n + (b.n - a.n) * i / steps;
-      if (-bed(e, n) < LAUNCH_KIND.draft_m + 0.4) return false;
+      if (-bed(e, n) < P.spec.draft_m + 0.4) return false;
       if (nav.obstacles.some((o) => insidePoly(e, n, o.pts))) return false;
     }
     return true;
@@ -298,8 +324,8 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
     const turn = ((want - p.bearing + 540) % 360) - 180;
     p.bearing = (p.bearing + clamp(turn, -18 * dt, 18 * dt) + 360) % 360;
     // way on only once she faces near enough where she is going
-    const pace = Math.abs(turn) > 60 ? 0.4 : LAUNCH.rejoin_m_s;
-    b.v += clamp(pace - b.v, -LAUNCH.accel * 2 * dt, LAUNCH.accel * dt);
+    const pace = Math.abs(turn) > 60 ? 0.4 : P.pace.rejoin_m_s;
+    b.v += clamp(pace - b.v, -P.pace.accel * 2 * dt, P.pace.accel * dt);
     p.e += Math.sin(p.bearing * DEG) * b.v * dt;
     p.n += Math.cos(p.bearing * DEG) * b.v * dt;
     if (Math.hypot(goal.e - p.e, goal.n - p.n) < 3) {
@@ -325,28 +351,28 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
   /** The line, as fair-transit-1933.js reads a service. */
   const line = {
     stops,
-    word: 'electric launch',
+    word: P.word,
     cars: () => boats.filter((b) => b.mode === 'circuit' || b.rider).map((b) => b.car),
     update,
     hold(id, on) { const b = byCar.get(id); if (b && (!on || b.stop)) b.held = on; },
     riding(id, on) { const b = byCar.get(id); if (b) b.rider = on; },
     owns: (id) => byCar.has(id),
-    routes: [{ name: 'Electric launch circuit', word: 'electric launch', pts: [...circuit.route] }],
+    routes: [{ name: P.routeName, word: P.word, pts: [...circuit.route] }],
   };
 
   /* ------------------------------------------------------------ the helm (boat-pilot.js) */
   function hullsFor(b) {
     const out = [];
     for (const o of boats) if (o !== b) out.push({ id: o.car.id, e: o.pose.e, n: o.pose.n, bearing: o.pose.bearing, length: o.L, beam: o.B });
-    for (const c of craft) out.push({ id: c.id, e: c.e, n: c.n, bearing: c.bearing, length: c.length, beam: c.beam });
+    for (const c of others()) out.push({ id: c.id, e: c.e, n: c.n, bearing: c.bearing, length: c.length, beam: c.beam });
     return out.filter((h) => Math.hypot(h.e - b.pose.e, h.n - b.pose.n) < 200);
   }
   function craftOf(b) {
     if (b.craft) return b.craft;
     b.craft = {
-      id: b.car.id, layer: 'fair-launch', kind: 'electric_launch', masted: false,
-      length: b.L, beam: b.B, draft: LAUNCH_KIND.draft_m, airDraft: 2.8, helm: LAUNCH_HELM,
-      name: 'an electric launch',
+      id: b.car.id, layer: 'fair-launch', thingId: P.thingId, kind: P.navKind, masted: false,
+      length: b.L, beam: b.B, draft: P.spec.draft_m, airDraft: P.airDraft, helm: P.helm,
+      name: P.craftName,
       get pose() { return b.pose; },
       nav: () => nav, bed, hulls: () => hullsFor(b),
       begin() { b.mode = 'held'; b.held = false; b.v = 0; b.stop = null; b.route = null; b.handback = false; place(b, clock); },
@@ -368,14 +394,14 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
   let pilot = () => null, ride = () => null, say = () => {}, source = () => null;
   let near = null;
   const ridingLaunch = () => { const a = ride()?.aboard; return a ? byCar.get(a.id) ?? null : null; };
-  const atWheel = () => { const c = pilot()?.craft; return c?.layer === 'fair-launch' ? byCar.get(c.id) ?? null : null; };
+  const atWheel = () => { const c = pilot()?.craft; return c?.layer === 'fair-launch' && c.thingId === P.thingId ? byCar.get(c.id) ?? null : null; };
   const busy = () => { const p = pilot(); if (!p) return 'Nobody can take a boat here'; if (p.active) return 'Already at the helm of a boat'; return null; };
-  const take = { id: 'pilot', label: 'Take the wheel', iconName: 'enter',
-    said: () => 'At the wheel of an electric launch',
-    refuse: () => (near ? busy() : 'No launch here'),
+  const take = { id: 'pilot', label: P.takeLabel, iconName: 'enter',
+    said: () => P.takeSaid,
+    refuse: () => (near ? busy() : P.none),
     steps: [{ label: 'Stepping aboard', run: (t) => { if (t === 0 && near) pilot()?.take(craftOf(near)); }, until: () => !pilot()?.stepping, timeout: 8 }] };
-  const takeOver = { id: 'pilot', label: 'Take the wheel', iconName: 'enter',
-    said: () => 'At the wheel: the pilot steps aside',
+  const takeOver = { id: 'pilot', label: P.takeLabel, iconName: 'enter',
+    said: () => P.takeOverSaid,
     refuse: () => busy(),
     steps: [{ label: 'To the wheel', run: (t) => {
       if (t !== 0) return;
@@ -384,12 +410,12 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
       ride()?.leave('travel', { land: false });
       pilot()?.take(craftOf(b));
     }, until: () => !pilot()?.stepping, timeout: 8 }] };
-  const handBack = { id: 'handback', label: 'Hand her back to the pilot', iconName: 'back',
-    said: () => 'The pilot takes her back to the circuit',
+  const handBack = { id: 'handback', label: P.handLabel, iconName: 'back',
+    said: () => P.handSaid,
     refuse: () => {
       const b = atWheel();
       if (!b) return 'Not at the wheel';
-      return planRejoin(b) ? null : 'Her pilot sees no clear way back to the circuit from here: bring her nearer it';
+      return planRejoin(b) ? null : P.noWayBack;
     },
     steps: [{ seconds: 0, run: (t) => {
       if (t !== 0) return;
@@ -400,12 +426,12 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
       // and the visitor rides on with her, a passenger
       const r = ride();
       if (r?.seatAboard && source()) r.seatAboard(source(), b.car);
-      if (b.mode === 'left') say('Her pilot will bring her round once you are ashore');
+      if (b.mode === 'left') say(P.leftSaid ?? 'Her pilot will bring her round once you are ashore');
     } }] };
   const ashore = { id: 'ashore', label: 'Go ashore', iconName: 'back', said: () => 'Ashore',
     refuse: () => (atWheel() ? null : 'Not aboard'),
     steps: [{ label: 'Going ashore', run: (t) => { if (t === 0) pilot()?.leave(); }, until: () => !pilot()?.stepping, timeout: 8 }] };
-  const thing = { id: 'fair-launch:helm', name: 'Electric launch', kind: 'boat', states: ['here', 'riding', 'aboard'], state: 'here',
+  const thing = { id: P.thingId, name: P.name, kind: 'boat', states: ['here', 'riding', 'aboard'], state: 'here',
     at: null, reach: 0, actions: { here: [take], riding: [takeOver], aboard: [handBack, ashore] } };
 
   /** Each frame: where the visitor is, and so which launch the Interact thing stands at. */

@@ -86,8 +86,11 @@ for(const detail of ['full','light']) {
   const occupied=others.map(m=>envelope(m));
   let triangles=0,minBridge=Infinity,minBoat=Infinity;
   for(const site of sites) {
-    const {e,n,id,landing}=site;
+    const {id,landing}=site;
     const mesh=city.group.getObjectByName('context:fair:boat:'+id);
+    // T-4407: a boat in service is placed by her service (a gondola starts alongside her
+    // stage, not where the pier study drew her), so measure her where her mesh lies.
+    const e=mesh.position.x,n=-mesh.position.z,heading=-mesh.rotation.y*180/Math.PI;
     assert.equal(city.fairRecord(id)?.sidecar.name,site.label,id+' in Inspect');
     const glints=city.group.getObjectByName(mesh.name+':ripples');
     // T-4407: a hull is placed by its mesh; a landing's float and piles are a mesh of their own.
@@ -115,7 +118,7 @@ for(const detail of ['full','light']) {
     const canopy=site.kind==='launch'?2.77:1.76;
     assert.ok(Math.abs(ray(e,10,n)-lake-canopy)<.01,'passenger shelter '+id);
     assert.ok(Math.abs(ray(e,lake+.7,n)-lake-.16)<.01,'inset floor '+id);
-    const angle=site.heading*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+    const angle=heading*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
     const at=(x,z)=>[e+x*cos-z*sin,n-x*sin-z*cos];
     const height=(x,z,y=1.4)=>{
       const [u,v]=at(x,z);

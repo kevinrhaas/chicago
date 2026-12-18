@@ -5320,6 +5320,10 @@ step "The 1893 launch circuit stays in deep water, clear of banks and moored cra
   python3 tools/lay_launch_circuit_1893.py --check
 step "The 1893 electric launches run their circuit, carry riders and can be driven and handed back (T-4407)" \
   node tools/test_launch_circuit_1893.mjs
+step "The 1893 gondola trips stay afloat hull and all, clear of the launches, the bridges and each other, and lie alongside their stages (T-4407)" \
+  python3 tools/lay_gondola_loops_1893.py --check
+step "The 1893 gondolas row their round trips, carry riders and can be rowed and handed back (T-4407)" \
+  node tools/test_gondolas_1893.mjs
 step "The 1893 stock yards retain their walking lanes and intact Cold Storage exterior (T-4265)" \
   node tools/test_stock_yards_1893.mjs
 

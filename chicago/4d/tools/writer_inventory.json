@@ -367,6 +367,13 @@
       "finding": "Reproduces: a bare run on a clean tree rewrote renderers/web/js/launch-circuit-1893-route.js with the same SHA-256 (cd63a59b73f1c3aaf75edc8e3698abfa857e9c89599ced8b4d21fd95d4b3f1bc) and left the working tree unchanged against the index (T-4407).",
       "placed": "Reads data/context/1893.json (fair_boats, landings), the 1893 heightfield and the lagoon water mask, so it must follow build_fair_context_1893.py; nothing reads its output but the browser, so its slot after that stage is still to be settled."
     },
+    "lay_gondola_loops_1893.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-18",
+      "finding": "Reproduces: a bare run on a clean tree rewrote renderers/web/js/gondola-loops-1893-route.js with the same SHA-256 (15ce3025308b46a86a0ff511b564c18cd2899b5f6ec8da4eb4cea69c0acdb587) and left the working tree unchanged against the index (T-4407).",
+      "placed": "Reads data/context/1893.json (fair_boats), the 1893 heightfield, the lagoon water mask and renderers/web/js/launch-circuit-1893-route.js, so it must follow lay_launch_circuit_1893.py; nothing reads its output but the browser, so its slot after that stage is still to be settled."
+    },
     "build_fair_context_1893.py": {
       "placement": "manifest",
       "write_mode": "(bare)",

@@ -4682,7 +4682,7 @@ async function boot() {
         if (previous.launches) {
           // T-4407: the launches are drawn again too; a visitor at one's wheel steps off where they stand.
           if (api.pilot?.craft?.layer === 'fair-launch') api.pilot.leave({ land: false });
-          interactions.remove(previous.launches.thing.id);
+          for (const service of [previous.launches, ...(previous.gondolas ?? [])]) interactions.remove(service.thing.id);
           api.wireLaunches?.(contextCity);
         }
         if (previous.fairTransit) {
@@ -5727,11 +5727,13 @@ async function boot() {
   // T-4407: the 1893 electric launches: Take the wheel at any of them, from a float, a bank or a seat
   // (launch-circuit-1893.js); a landing's Board is the fair stop above.
   api.wireLaunches = (city) => {
-    const launches = city?.launches;
-    if (!launches) return;
-    launches.connect({ pilot: () => api.pilot ?? helmUnloaded, ride: () => api.transitRide, say: (text) => hud.say(text),
-      source: () => api.contextCity?.fairTransit ?? null });
-    interactions.add(launches.thing);
+    if (!city?.launches) return;
+    // T-4407: the gondolas are the same service with an oar (gondolas-1893.js)
+    for (const service of [city.launches, ...(city.gondolas ?? [])]) {
+      service.connect({ pilot: () => api.pilot ?? helmUnloaded, ride: () => api.transitRide, say: (text) => hud.say(text),
+        source: () => api.contextCity?.fairTransit ?? null });
+      interactions.add(service.thing);
+    }
   };
   api.wireLaunches(contextCity);
   api.transitUnderAim = (point = null) => transitUnderAim(point);
@@ -11122,7 +11124,7 @@ async function boot() {
     else notes.push(t('hud.pilot.speed', { knots: (Math.abs(helm.speed) * 1.944).toFixed(1) }));
     notes.push(t(touch ? 'hud.pilot.stick' : 'hud.pilot.keys'));
     const verb = c.kind === 'bark_canoe' || c.kind === 'dugout' ? 'hud.pilot.paddle'
-      : c.kind === 'rowboat' || c.kind === 'skiff' || c.kind === 'bateau' ? 'hud.pilot.oars' : 'hud.pilot.helm';
+      : c.kind === 'rowboat' || c.kind === 'skiff' || c.kind === 'bateau' || c.kind === 'gondola' ? 'hud.pilot.oars' : 'hud.pilot.helm';
     const state = { kind: 'ride', verb: t(verb), dest: c.name, destTitle: c.name, note: notes.join(' · '), stop: t('hud.pilot.ashore'),
       view: driveViewKey({ cam: helm, seat: 'helm' }) }; // T-4118
     const key = JSON.stringify(state);
@@ -12150,6 +12152,7 @@ async function boot() {
     contextCity.fairTransit?.update(visualDt);
     transitRide.aim(walker.state.e, walker.state.n, { groundY:walker.state.groundY, onFoot: !walker.state.flying && !api.trainRide?.active && !api.townTransport?.ride?.actor && !api.pilot?.active && !api.riding?.active });
     contextCity.launches?.observe(walker.state.e, walker.state.n);
+    if (contextCity.gondolas) for (const g of contextCity.gondolas) g.observe(walker.state.e, walker.state.n);
     interactions.update(frameDt);
     // The inspect KEY toggles: the reach that opened the card also closes it
     // (T-0108). Since T-2954 a click or tap on the scene does too: an open card
