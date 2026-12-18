@@ -253,7 +253,7 @@ function tube(rings, segs, part, exp, flat = 0) {
     pos.push(p.x, p.y, p.z);
     rig.push(part, r.w ?? 0);
     const c = r.tone ?? [0, 0, 0, 0];
-    tone.push(c[0], c[1], c[2], c[3]);
+    tone.push(c[0] ** 2.2, c[1] ** 2.2, c[2] ** 2.2, c[3]);
   };
   const e = 2 / exp;
   for (let i = 0; i < n; i++) {
@@ -525,10 +525,10 @@ if (uTaFar > .5 ? taDither(gl_FragCoord.xy) < 1.0 - vTaFade : taDither(gl_FragCo
 // [base rgb, patch rgb, pattern kind (0 none, 1 blotches, 2 bars/stripes, 3 white points) + amount, weight]
 
 const COATS = {
-  // the short-horn's reds, roans and red-and-whites (the town's light reads a pale coat as white, so
-  // the white is kept to patches and a single light roan)
-  cow: [[[.36, .15, .07], [.84, .8, .74], 1.66, 3], [[.36, .15, .07], [.36, .15, .07], 0, 3], [[.42, .29, .24], [.58, .5, .45], 1.5, 2],
-    [[.7, .66, .6], [.38, .17, .08], 1.45, 1], [[.24, .14, .09], [.12, .08, .05], 2.4, 1], [[.17, .12, .09], [.84, .82, .78], 1.7, 1]],
+  // the short-horn's reds, roans and red-and-whites, and a few darker or black-and-white cows of the
+  // 'common cows of the country' (Allen, p. 155)
+  cow: [[[.55, .26, .12], [.9, .88, .82], 1.62, 3], [[.55, .26, .12], [.55, .26, .12], 0, 3], [[.6, .47, .41], [.8, .74, .7], 1.5, 2],
+    [[.86, .83, .76], [.55, .26, .12], 1.45, 1], [[.32, .19, .11], [.16, .1, .07], 2.4, 1], [[.16, .12, .1], [.9, .88, .84], 1.65, 1]],
   pig: [[[.08, .07, .07], [.86, .8, .76], 3.5, 3], [[.86, .72, .66], [.86, .72, .66], 0, 3], [[.7, .5, .34], [.7, .5, .34], 0, 1],
     [[.85, .75, .7], [.1, .09, .09], 1.6, 2]],
   hen: [[[.58, .58, .57], [.2, .2, .22], 2.8, 4], [[.5, .26, .11], [.28, .13, .06], 1.5, 3], [[.92, .9, .84], [.92, .9, .84], 0, 2],
@@ -538,6 +538,11 @@ const COATS = {
   cat: [[[.48, .47, .44], [.16, .16, .16], 2.85, 3], [[.78, .46, .2], [.5, .26, .1], 2.8, 2], [[.07, .07, .07], [.07, .07, .07], 0, 2],
     [[.08, .08, .08], [.9, .9, .86], 1.55, 2], [[.2, .15, .12], [.7, .42, .2], 1.45, 1]],
 };
+
+// The coats (and the tones above) are written as a painter reads them, in sRGB; the shader works in
+// linear light, so they are converted once here.
+const toLinear = (c) => c.map((v) => v ** 2.2);
+for (const list of Object.values(COATS)) for (const c of list) { c[0] = toLinear(c[0]); c[1] = toLinear(c[1]); }
 
 function pickCoat(kind, u) {
   const list = COATS[kind];
