@@ -1,0 +1,10939 @@
+{
+ "schema": "interior-plan/1",
+ "building": "field_leiter_1871",
+ "year": 1871,
+ "kit": "landmark",
+ "library": "rooms-1871",
+ "label": "Field, Leiter & Co.",
+ "note": "Entered by the State Street door. The Tribune of 13 October 1868 gives the first floor purely retail, with walnut counters and low shelving, the cloak room in the north-east corner behind its railing, the goods elevators' engines at the rear and the second floor's goods and offices; the Evening Post of 17 August 1868 gives the storeys' heights. The two doors' bays, the counters' lines, the iron columns, the stairway, the offices' places, the furniture and the colours are reconstructed; the basement and the floors above the second are not entered. See L-1871-bank-field-leiter-interiors-4091.",
+ "grade": "reconstructed",
+ "sources": [
+  "chicago_tribune_1868_10_13_field_leiter",
+  "chicago_evening_post_1868_08_17_field_leiter",
+  "newberry_clark_prefire_field_leiter"
+ ],
+ "footprint": {
+  "width_m": 24.86,
+  "depth_m": 40.86,
+  "eave_m": 20.73
+ },
+ "walk_cell_m": 0.1,
+ "levels": [
+  {
+   "index": 0,
+   "floor_m": 0,
+   "height_m": 4.95
+  },
+  {
+   "index": 1,
+   "floor_m": 4.95,
+   "height_m": 3.95
+  }
+ ],
+ "rooms": [
+  {
+   "id": "stair_hall",
+   "level": 0,
+   "kind": "stair_hall",
+   "label": "Stairway",
+   "polygon": [
+    [
+     -4,
+     16.45
+    ],
+    [
+     4.43,
+     16.45
+    ],
+    [
+     4.43,
+     20.43
+    ],
+    [
+     -4,
+     20.43
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.65
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "elevator_engines",
+   "level": 0,
+   "kind": "engine_room",
+   "label": "Elevator engines",
+   "polygon": [
+    [
+     -12.43,
+     16.45
+    ],
+    [
+     -4,
+     16.45
+    ],
+    [
+     -4,
+     20.43
+    ],
+    [
+     -12.43,
+     20.43
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.65
+   },
+   "grade": "inferred",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "note": "The two engines working the goods elevators at the rear of the first floor (Tribune, 1868); their form is reconstructed."
+  },
+  {
+   "id": "cloak_room",
+   "level": 0,
+   "kind": "cloak_room",
+   "label": "Cloak room",
+   "polygon": [
+    [
+     4.43,
+     8.43
+    ],
+    [
+     12.43,
+     8.43
+    ],
+    [
+     12.43,
+     20.43
+    ],
+    [
+     4.43,
+     20.43
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.65
+   },
+   "grade": "inferred",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "note": "In the north-east corner, carpeted, with large mirrors, divided from the rest by a railing (Tribune, 1868)."
+  },
+  {
+   "id": "sales_floor",
+   "level": 0,
+   "kind": "sales_floor",
+   "label": "First floor salesroom",
+   "polygon": [
+    [
+     -12.43,
+     -20.43
+    ],
+    [
+     12.43,
+     -20.43
+    ],
+    [
+     12.43,
+     8.43
+    ],
+    [
+     4.43,
+     8.43
+    ],
+    [
+     4.43,
+     16.45
+    ],
+    [
+     -12.43,
+     16.45
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.65
+   },
+   "grade": "inferred",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter",
+    "chicago_evening_post_1868_08_17_field_leiter"
+   ],
+   "note": "The Tribune (1868) gives the first floor purely retail, its departments, walnut counters and low shelving and hundreds of gas sets; the counters' lines and the columns are reconstructed."
+  },
+  {
+   "id": "second_floor",
+   "level": 1,
+   "kind": "sales_floor",
+   "label": "Second floor salesroom",
+   "polygon": [
+    [
+     -12.43,
+     -20.43
+    ],
+    [
+     12.43,
+     -20.43
+    ],
+    [
+     12.43,
+     16.45
+    ],
+    [
+     -12.43,
+     16.45
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.65
+   },
+   "grade": "inferred",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ]
+  },
+  {
+   "id": "upper_hall",
+   "level": 1,
+   "kind": "public_corridor",
+   "label": "Stair landing",
+   "polygon": [
+    [
+     -4,
+     16.45
+    ],
+    [
+     4.43,
+     16.45
+    ],
+    [
+     4.43,
+     20.43
+    ],
+    [
+     -4,
+     20.43
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.65
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "wholesale_office",
+   "level": 1,
+   "kind": "office",
+   "label": "Wholesale office",
+   "polygon": [
+    [
+     -12.43,
+     16.45
+    ],
+    [
+     -4,
+     16.45
+    ],
+    [
+     -4,
+     20.43
+    ],
+    [
+     -12.43,
+     20.43
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.65
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ]
+  },
+  {
+   "id": "private_office",
+   "level": 1,
+   "kind": "bank_office",
+   "label": "Private office",
+   "polygon": [
+    [
+     8.43,
+     16.45
+    ],
+    [
+     12.43,
+     16.45
+    ],
+    [
+     12.43,
+     20.43
+    ],
+    [
+     8.43,
+     20.43
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.65
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ]
+  },
+  {
+   "id": "heads_office",
+   "level": 1,
+   "kind": "office",
+   "label": "Heads of departments' office",
+   "polygon": [
+    [
+     4.43,
+     16.45
+    ],
+    [
+     8.43,
+     16.45
+    ],
+    [
+     8.43,
+     20.43
+    ],
+    [
+     4.43,
+     20.43
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.65
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "id": "p1",
+   "kind": "open",
+   "rooms": [
+    "sales_floor",
+    "cloak_room"
+   ],
+   "edge": [
+    [
+     4.43,
+     8.43
+    ],
+    [
+     12.43,
+     8.43
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.65,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p2",
+   "kind": "open",
+   "rooms": [
+    "sales_floor",
+    "cloak_room"
+   ],
+   "edge": [
+    [
+     4.43,
+     8.43
+    ],
+    [
+     4.43,
+     16.45
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.65,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p3",
+   "kind": "doorway",
+   "rooms": [
+    "sales_floor",
+    "elevator_engines"
+   ],
+   "edge": [
+    [
+     -9.4,
+     16.45
+    ],
+    [
+     -7.8,
+     16.45
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p4",
+   "kind": "archway",
+   "rooms": [
+    "sales_floor",
+    "stair_hall"
+   ],
+   "edge": [
+    [
+     -3.4,
+     16.45
+    ],
+    [
+     3.8,
+     16.45
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.8,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p5",
+   "kind": "archway",
+   "rooms": [
+    "second_floor",
+    "upper_hall"
+   ],
+   "edge": [
+    [
+     -3.4,
+     16.45
+    ],
+    [
+     1.8,
+     16.45
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p6",
+   "kind": "doorway",
+   "rooms": [
+    "upper_hall",
+    "wholesale_office"
+   ],
+   "edge": [
+    [
+     -4,
+     16.9
+    ],
+    [
+     -4,
+     17.9
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p7",
+   "kind": "doorway",
+   "rooms": [
+    "second_floor",
+    "wholesale_office"
+   ],
+   "edge": [
+    [
+     -10.2,
+     16.45
+    ],
+    [
+     -9,
+     16.45
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p8",
+   "kind": "doorway",
+   "rooms": [
+    "upper_hall",
+    "heads_office"
+   ],
+   "edge": [
+    [
+     4.43,
+     16.9
+    ],
+    [
+     4.43,
+     17.9
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p9",
+   "kind": "doorway",
+   "rooms": [
+    "heads_office",
+    "private_office"
+   ],
+   "edge": [
+    [
+     8.43,
+     17.2
+    ],
+    [
+     8.43,
+     18.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p10",
+   "kind": "doorway",
+   "rooms": [
+    "second_floor",
+    "private_office"
+   ],
+   "edge": [
+    [
+     10.2,
+     16.45
+    ],
+    [
+     11.4,
+     16.45
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p11",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     3.679,
+     -20.43
+    ],
+    [
+     2.059,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p12",
+   "kind": "street_door",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     1.612,
+     -20.43
+    ],
+    [
+     -0.008,
+     -20.43
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.6,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p13",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -0.455,
+     -20.43
+    ],
+    [
+     -2.075,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p14",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.522,
+     -20.43
+    ],
+    [
+     -4.142,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p15",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -4.589,
+     -20.43
+    ],
+    [
+     -6.209,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p16",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     3.469,
+     -20.43
+    ],
+    [
+     2.269,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p17",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     1.402,
+     -20.43
+    ],
+    [
+     0.202,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p18",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -0.665,
+     -20.43
+    ],
+    [
+     -1.865,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p19",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.732,
+     -20.43
+    ],
+    [
+     -3.932,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p20",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -4.799,
+     -20.43
+    ],
+    [
+     -5.999,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p21",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -14.295
+    ],
+    [
+     -12.43,
+     -12.675
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p22",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -12.22
+    ],
+    [
+     -12.43,
+     -10.6
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p23",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -10.145
+    ],
+    [
+     -12.43,
+     -8.525
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p24",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -8.07
+    ],
+    [
+     -12.43,
+     -6.45
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p25",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -5.995
+    ],
+    [
+     -12.43,
+     -4.375
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p26",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -3.92
+    ],
+    [
+     -12.43,
+     -2.3
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p27",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -1.845
+    ],
+    [
+     -12.43,
+     -0.225
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p28",
+   "kind": "street_door",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     0.23
+    ],
+    [
+     -12.43,
+     1.85
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.6,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p29",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     2.305
+    ],
+    [
+     -12.43,
+     3.925
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p30",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     4.38
+    ],
+    [
+     -12.43,
+     6
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p31",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     6.455
+    ],
+    [
+     -12.43,
+     8.075
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p32",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     8.53
+    ],
+    [
+     -12.43,
+     10.15
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p33",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     10.605
+    ],
+    [
+     -12.43,
+     12.225
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p34",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     12.68
+    ],
+    [
+     -12.43,
+     14.3
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p35",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -14.085
+    ],
+    [
+     -12.43,
+     -12.885
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p36",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -12.01
+    ],
+    [
+     -12.43,
+     -10.81
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p37",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -9.935
+    ],
+    [
+     -12.43,
+     -8.735
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p38",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -7.86
+    ],
+    [
+     -12.43,
+     -6.66
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p39",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -5.785
+    ],
+    [
+     -12.43,
+     -4.585
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p40",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -3.71
+    ],
+    [
+     -12.43,
+     -2.51
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p41",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -1.635
+    ],
+    [
+     -12.43,
+     -0.435
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p42",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     0.44
+    ],
+    [
+     -12.43,
+     1.64
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p43",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     2.515
+    ],
+    [
+     -12.43,
+     3.715
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p44",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     4.59
+    ],
+    [
+     -12.43,
+     5.79
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p45",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     6.665
+    ],
+    [
+     -12.43,
+     7.865
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p46",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     8.74
+    ],
+    [
+     -12.43,
+     9.94
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p47",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     10.815
+    ],
+    [
+     -12.43,
+     12.015
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p48",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     12.89
+    ],
+    [
+     -12.43,
+     14.09
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p49",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -6.59,
+     -20.43
+    ],
+    [
+     -8.21,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p50",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -8.69,
+     -20.43
+    ],
+    [
+     -10.31,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p51",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -10.79,
+     -20.43
+    ],
+    [
+     -12.41,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p52",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -6.8,
+     -20.43
+    ],
+    [
+     -8,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p53",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -8.9,
+     -20.43
+    ],
+    [
+     -10.1,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p54",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -11,
+     -20.43
+    ],
+    [
+     -12.2,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p55",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -20.41
+    ],
+    [
+     -12.43,
+     -18.79
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p56",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -18.31
+    ],
+    [
+     -12.43,
+     -16.69
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p57",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -16.21
+    ],
+    [
+     -12.43,
+     -14.59
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p58",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -20.2
+    ],
+    [
+     -12.43,
+     -19
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p59",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -18.1
+    ],
+    [
+     -12.43,
+     -16.9
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p60",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     -16
+    ],
+    [
+     -12.43,
+     -14.8
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p61",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     11.94,
+     -20.43
+    ],
+    [
+     10.32,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p62",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     9.89,
+     -20.43
+    ],
+    [
+     8.27,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p63",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     7.82,
+     -20.43
+    ],
+    [
+     6.2,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p64",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     5.76,
+     -20.43
+    ],
+    [
+     4.14,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p65",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     11.73,
+     -20.43
+    ],
+    [
+     10.53,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p66",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     9.68,
+     -20.43
+    ],
+    [
+     8.48,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p67",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     7.61,
+     -20.43
+    ],
+    [
+     6.41,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p68",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     5.55,
+     -20.43
+    ],
+    [
+     4.35,
+     -20.43
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p69",
+   "kind": "window",
+   "rooms": [
+    "sales_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     14.61
+    ],
+    [
+     -12.43,
+     16.23
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p70",
+   "kind": "window",
+   "rooms": [
+    "elevator_engines",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     16.69
+    ],
+    [
+     -12.43,
+     18.31
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p71",
+   "kind": "window",
+   "rooms": [
+    "elevator_engines",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     18.76
+    ],
+    [
+     -12.43,
+     20.38
+    ]
+   ],
+   "sill_m": 0.15,
+   "head_m": 4.35,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p72",
+   "kind": "window",
+   "rooms": [
+    "second_floor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     14.82
+    ],
+    [
+     -12.43,
+     16.02
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p73",
+   "kind": "window",
+   "rooms": [
+    "wholesale_office",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     16.9
+    ],
+    [
+     -12.43,
+     18.1
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  },
+  {
+   "id": "p74",
+   "kind": "window",
+   "rooms": [
+    "wholesale_office",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.43,
+     18.97
+    ],
+    [
+     -12.43,
+     20.17
+    ]
+   ],
+   "sill_m": 0.75,
+   "head_m": 3.45,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_field_leiter"
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "stair",
+   "from": {
+    "level": 0,
+    "room": "stair_hall"
+   },
+   "to": {
+    "level": 1,
+    "room": "upper_hall"
+   },
+   "polygon": [
+    [
+     -3.6,
+     18.33
+    ],
+    [
+     3.6,
+     18.33
+    ],
+    [
+     3.6,
+     20.13
+    ],
+    [
+     -3.6,
+     20.13
+    ]
+   ],
+   "width_m": 1.8,
+   "risers": 26,
+   "tread_m": 0.28,
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "lamps": [
+  {
+   "id": "gas_1",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.944,
+    3.85,
+    -17.796
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_2",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.944,
+    3.85,
+    -12.527
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_3",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.944,
+    3.85,
+    -7.259
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_4",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.944,
+    3.85,
+    -1.99
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_5",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.944,
+    3.85,
+    3.279
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_6",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.944,
+    3.85,
+    8.547
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_7",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.944,
+    3.85,
+    13.816
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_8",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.972,
+    3.85,
+    -17.796
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_9",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.972,
+    3.85,
+    -12.527
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_10",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.972,
+    3.85,
+    -7.259
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_11",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.972,
+    3.85,
+    -1.99
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_12",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.972,
+    3.85,
+    3.279
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_13",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.972,
+    3.85,
+    8.547
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_14",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.972,
+    3.85,
+    13.816
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_15",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    3.85,
+    -17.796
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_16",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    3.85,
+    -12.527
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_17",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    3.85,
+    -7.259
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_18",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    3.85,
+    -1.99
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_19",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    3.85,
+    3.279
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_20",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    3.85,
+    8.547
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_21",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    3.85,
+    13.816
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_22",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.972,
+    3.85,
+    -17.796
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_23",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.972,
+    3.85,
+    -12.527
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_24",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.972,
+    3.85,
+    -7.259
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_25",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.972,
+    3.85,
+    -1.99
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_26",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.972,
+    3.85,
+    3.279
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_27",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.944,
+    3.85,
+    -17.796
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_28",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.944,
+    3.85,
+    -12.527
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_29",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.944,
+    3.85,
+    -7.259
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_30",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.944,
+    3.85,
+    -1.99
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_31",
+   "room": "sales_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.944,
+    3.85,
+    3.279
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_32",
+   "room": "cloak_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    6.43,
+    3.85,
+    10.43
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_33",
+   "room": "cloak_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    6.43,
+    3.85,
+    14.43
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_34",
+   "room": "cloak_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    6.43,
+    3.85,
+    18.43
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_35",
+   "room": "cloak_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.43,
+    3.85,
+    10.43
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_36",
+   "room": "cloak_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.43,
+    3.85,
+    14.43
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_37",
+   "room": "cloak_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.43,
+    3.85,
+    18.43
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_38",
+   "room": "elevator_engines",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -10.322,
+    3.85,
+    18.44
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_39",
+   "room": "elevator_engines",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -6.107,
+    3.85,
+    18.44
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_40",
+   "room": "stair_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -1.892,
+    3.85,
+    18.44
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_41",
+   "room": "stair_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    2.323,
+    3.85,
+    18.44
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_42",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.944,
+    7.8,
+    -17.796
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_43",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.944,
+    7.8,
+    -12.527
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_44",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.944,
+    7.8,
+    -7.259
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_45",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.944,
+    7.8,
+    -1.99
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_46",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.944,
+    7.8,
+    3.279
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_47",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.944,
+    7.8,
+    8.547
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_48",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.944,
+    7.8,
+    13.816
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_49",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.972,
+    7.8,
+    -17.796
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_50",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.972,
+    7.8,
+    -12.527
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_51",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.972,
+    7.8,
+    -7.259
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_52",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.972,
+    7.8,
+    -1.99
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_53",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.972,
+    7.8,
+    3.279
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_54",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.972,
+    7.8,
+    8.547
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_55",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.972,
+    7.8,
+    13.816
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_56",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    7.8,
+    -17.796
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_57",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    7.8,
+    -12.527
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_58",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    7.8,
+    -7.259
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_59",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    7.8,
+    -1.99
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_60",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    7.8,
+    3.279
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_61",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    7.8,
+    8.547
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_62",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    7.8,
+    13.816
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_63",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.972,
+    7.8,
+    -17.796
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_64",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.972,
+    7.8,
+    -12.527
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_65",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.972,
+    7.8,
+    -7.259
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_66",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.972,
+    7.8,
+    -1.99
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_67",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.972,
+    7.8,
+    3.279
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_68",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.972,
+    7.8,
+    8.547
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_69",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.972,
+    7.8,
+    13.816
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_70",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.944,
+    7.8,
+    -17.796
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_71",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.944,
+    7.8,
+    -12.527
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_72",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.944,
+    7.8,
+    -7.259
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_73",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.944,
+    7.8,
+    -1.99
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_74",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.944,
+    7.8,
+    3.279
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_75",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.944,
+    7.8,
+    8.547
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_76",
+   "room": "second_floor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.944,
+    7.8,
+    13.816
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_77",
+   "room": "upper_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -1.892,
+    7.8,
+    18.44
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_78",
+   "room": "upper_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    2.323,
+    7.8,
+    18.44
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_79",
+   "room": "wholesale_office",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -10.322,
+    7.8,
+    18.44
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_80",
+   "room": "wholesale_office",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -6.107,
+    7.8,
+    18.44
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_81",
+   "room": "heads_office",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    6.43,
+    7.8,
+    18.44
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_82",
+   "room": "private_office",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.43,
+    7.8,
+    18.44
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "slots": [],
+ "fittings": [],
+ "seats": [
+  {
+   "id": "column_0_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -7.2,
+    -13.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_1_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -7.2,
+    -13.5
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_0_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -7.2,
+    -6.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_1_1",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -7.2,
+    -6.6
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_0_2",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -7.2,
+    0.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_1_2",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -7.2,
+    0.3
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_0_3",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -7.2,
+    7.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_1_3",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -7.2,
+    7.2
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_0_4",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -7.2,
+    14.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_1_4",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -7.2,
+    14.1
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_0_5",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    0,
+    -13.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_1_5",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    0,
+    -13.5
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_0_6",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    0,
+    -6.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_1_6",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    0,
+    -6.6
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_0_7",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    0,
+    0.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_1_7",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    0,
+    0.3
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_0_8",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    0,
+    7.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_1_8",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    0,
+    7.2
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_0_9",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    0,
+    14.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_1_9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    0,
+    14.1
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_0_10",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    7.2,
+    -13.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_1_10",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    7.2,
+    -13.5
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_0_11",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    7.2,
+    -6.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_1_11",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    7.2,
+    -6.6
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_0_12",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    7.2,
+    0.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_1_12",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    7.2,
+    0.3
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_0_13",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    7.2,
+    7.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_1_13",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    7.2,
+    7.2
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_0_14",
+   "room": "cloak_room",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    7.2,
+    14.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "column_1_14",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    7.2,
+    14.1
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.36,
+    0.36
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "column"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_shelves_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -17
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_shelves_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -15
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_shelves_2",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -13
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_shelves_3",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -11
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_shelves_4",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -9
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_shelves_5",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -7
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_shelves_6",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -5
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_shelves_7",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -3
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_shelves_8",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -1
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_shelves_9",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    1
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_shelves_10",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    3
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_shelves_11",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    5
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_shelves_12",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    7
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-17_0_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -17.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-17_0_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -16.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-17_1_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -17.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-17_1_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -16.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-17_2_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -17.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-17_2_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -16.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-15_0_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -15.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-15_0_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -14.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-15_1_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -15.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-15_1_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -14.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-15_2_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -15.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-15_2_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -14.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-13_0_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -13.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-13_0_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -12.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-13_1_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -13.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-13_1_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -12.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-13_2_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -13.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-13_2_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -12.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-11_0_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -11.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-11_0_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -10.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-11_1_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -11.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-11_1_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -10.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-11_2_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -11.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-11_2_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -10.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-9_0_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -9.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-9_0_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -8.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-9_1_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -9.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-9_1_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -8.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-9_2_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -9.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-9_2_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -8.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-7_0_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -7.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-7_0_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -6.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-7_1_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -7.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-7_1_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -6.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-7_2_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -7.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-7_2_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -6.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-5_0_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -5.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-5_0_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -4.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-5_1_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -5.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-5_1_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -4.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-5_2_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -5.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-5_2_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -4.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-3_0_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -3.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-3_0_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -2.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-3_1_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -3.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-3_1_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -2.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-3_2_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -3.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-3_2_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -2.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-1_0_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -1.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-1_0_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -0.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-1_1_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -1.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-1_1_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -0.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-1_2_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -1.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_-1_2_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    -0.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_1_0_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    0.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_1_0_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    1.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_1_1_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    0.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_1_1_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    1.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_1_2_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    0.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_1_2_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    1.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_3_0_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    2.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_3_0_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    3.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_3_1_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    2.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_3_1_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    3.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_3_2_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    2.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_3_2_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    3.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_5_0_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    4.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_5_0_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    5.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_5_1_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    4.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_5_1_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    5.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_5_2_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    4.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_5_2_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    5.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_7_0_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    6.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_7_0_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    7.5
+   ],
+   "floor_m": 0.57,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_7_1_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    6.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_7_1_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    7.5
+   ],
+   "floor_m": 1.09,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_7_2_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    6.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_goods_7_2_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    12.17,
+    7.5
+   ],
+   "floor_m": 1.61,
+   "facing_deg": 180,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_goods_-16",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    -16
+   ],
+   "floor_m": 1.1,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_goods_-12",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    -12
+   ],
+   "floor_m": 1.1,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_goods_-8",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    -8
+   ],
+   "floor_m": 1.1,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_goods_-4",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    -4
+   ],
+   "floor_m": 1.1,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_goods_4",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    4
+   ],
+   "floor_m": 1.1,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_goods_8",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    8
+   ],
+   "floor_m": 1.1,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_goods_12",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    12
+   ],
+   "floor_m": 1.1,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_counter_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    10.68,
+    -15.4
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_counter_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    10.68,
+    -12.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_counter_2",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    10.68,
+    -7.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_counter_3",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    10.68,
+    -4.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_counter_4",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    10.68,
+    0.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "north_counter_5",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    10.68,
+    3.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_shelves_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_low_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    -16
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "walnut_low_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_shelves_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_low_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    -14
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "walnut_low_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_shelves_2",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_low_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    -12
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "walnut_low_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_shelves_3",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_low_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    -10
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "walnut_low_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_shelves_4",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_low_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    -8
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "walnut_low_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_shelves_5",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_low_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    -6
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "walnut_low_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_shelves_6",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_low_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    -4
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "walnut_low_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_shelves_7",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_low_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    -2
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "walnut_low_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_shelves_8",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_low_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    4
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "walnut_low_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_shelves_9",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_low_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    6
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "walnut_low_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_shelves_10",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_low_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    8
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "walnut_low_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_shelves_11",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_low_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    10
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "walnut_low_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_shelves_12",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_low_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    12
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "walnut_low_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_shelves_13",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_low_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    14
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "walnut_low_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_counter_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    -10.68,
+    -15.4
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_counter_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    -10.68,
+    -12.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_counter_2",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    -10.68,
+    -7.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_counter_3",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    -10.68,
+    -4.5
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_counter_4",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    -10.68,
+    5.8
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_counter_5",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    -10.68,
+    8.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "south_counter_6",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    -10.68,
+    13
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "island_s_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    -1.55,
+    -11.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "island_s_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    -1.55,
+    -8.8
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "island_s_2",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    -1.55,
+    2
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "island_s_3",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    -1.55,
+    5.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "island_s_4",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    -1.55,
+    8.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "island_n_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    1.55,
+    -11.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "island_n_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    1.55,
+    -8.8
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "island_n_2",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    1.55,
+    2
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "island_n_3",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    1.55,
+    5.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "island_n_4",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "walnut_counter",
+   "anchor": "centre",
+   "at": [
+    1.55,
+    8.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    3,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "walnut_counter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "show_case_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "show_case",
+   "anchor": "centre",
+   "at": [
+    -1.55,
+    -14.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    1.8,
+    0.7
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "show_case"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "show_case_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "show_case",
+   "anchor": "centre",
+   "at": [
+    1.55,
+    -14.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    1.8,
+    0.7
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "show_case"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "show_case_2",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "show_case",
+   "anchor": "centre",
+   "at": [
+    -1.55,
+    -6.4
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    1.8,
+    0.7
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "show_case"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "show_case_3",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "show_case",
+   "anchor": "centre",
+   "at": [
+    1.55,
+    -6.4
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    1.8,
+    0.7
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "show_case"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "show_case_4",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "show_case",
+   "anchor": "centre",
+   "at": [
+    -1.55,
+    -0.4
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    1.8,
+    0.7
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "show_case"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "show_case_5",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "show_case",
+   "anchor": "centre",
+   "at": [
+    1.55,
+    -0.4
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    1.8,
+    0.7
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "show_case"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "counter_stool_0",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    9.73,
+    -10
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "counter_stool_1",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    9.73,
+    -2.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "counter_stool_2",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    -9.73,
+    -10
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "counter_stool_3",
+   "room": "sales_floor",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    -9.73,
+    11
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "glass_0",
+   "room": "cloak_room",
+   "group": "authored",
+   "piece": "looking_glass",
+   "anchor": "centre",
+   "at": [
+    12.35,
+    11
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    1.2,
+    0.06
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "mirror"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "glass_1",
+   "room": "cloak_room",
+   "group": "authored",
+   "piece": "looking_glass",
+   "anchor": "centre",
+   "at": [
+    12.35,
+    14
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    1.2,
+    0.06
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "mirror"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "glass_2",
+   "room": "cloak_room",
+   "group": "authored",
+   "piece": "looking_glass",
+   "anchor": "centre",
+   "at": [
+    12.35,
+    17
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    1.2,
+    0.06
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "mirror"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cloak_glass_back",
+   "room": "cloak_room",
+   "group": "authored",
+   "piece": "looking_glass",
+   "anchor": "centre",
+   "at": [
+    8.4,
+    20.35
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    1.2,
+    0.06
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "mirror"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cloak_carpet",
+   "room": "cloak_room",
+   "group": "authored",
+   "piece": "carpet_square",
+   "anchor": "centre",
+   "at": [
+    8.43,
+    14.43
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    7.5,
+    11.5
+   ],
+   "height_m": 0.01,
+   "blocks": false,
+   "tags": [
+    "carpet"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cloak_sofa",
+   "room": "cloak_room",
+   "group": "authored",
+   "piece": "sofa",
+   "anchor": "centre",
+   "at": [
+    6,
+    19.83
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    1.9,
+    0.8
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "sofa"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cloak_chair_0",
+   "room": "cloak_room",
+   "group": "authored",
+   "piece": "easy_chair",
+   "anchor": "centre",
+   "at": [
+    7.2,
+    12.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.75,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cloak_chair_1",
+   "room": "cloak_room",
+   "group": "authored",
+   "piece": "easy_chair",
+   "anchor": "centre",
+   "at": [
+    9.6,
+    12.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.75,
+    0.75
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cloak_case_1",
+   "room": "cloak_room",
+   "group": "authored",
+   "piece": "show_case",
+   "anchor": "centre",
+   "at": [
+    11.53,
+    9.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 180,
+   "footprint": [
+    1.8,
+    0.7
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "show_case"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cloak_case_2",
+   "room": "cloak_room",
+   "group": "authored",
+   "piece": "wall_shelves",
+   "anchor": "centre",
+   "at": [
+    5.03,
+    20.21
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.4,
+   "blocks": true,
+   "tags": [
+    "shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "railing_x0",
+   "room": "cloak_room",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    null,
+    8.48
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    null,
+    0.08
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "railing"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "railing_x1",
+   "room": "cloak_room",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    null,
+    8.48
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    null,
+    0.08
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "railing"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "railing_z",
+   "room": "cloak_room",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    4.48,
+    12.49
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    7.82,
+    0.08
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "railing"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "engine_1",
+   "room": "elevator_engines",
+   "group": "authored",
+   "piece": "steam_engine",
+   "anchor": "centre",
+   "at": [
+    -8,
+    19.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    2.4,
+    1
+   ],
+   "height_m": 1.5,
+   "blocks": true,
+   "tags": [
+    "engine"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "engine_2",
+   "room": "elevator_engines",
+   "group": "authored",
+   "piece": "steam_engine",
+   "anchor": "centre",
+   "at": [
+    -5.4,
+    19.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    2.4,
+    1
+   ],
+   "height_m": 1.5,
+   "blocks": true,
+   "tags": [
+    "engine"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lift_crab",
+   "room": "elevator_engines",
+   "group": "authored",
+   "piece": "hoist_crab",
+   "anchor": "centre",
+   "at": [
+    -9,
+    17.3
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    1.2,
+    0.8
+   ],
+   "height_m": 1.3,
+   "blocks": true,
+   "tags": [
+    "hoist"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lift_cage",
+   "room": "elevator_engines",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    -11.2,
+    19.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    2
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "lift"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_truck",
+   "room": "elevator_engines",
+   "group": "authored",
+   "piece": "hand_truck",
+   "anchor": "centre",
+   "at": [
+    -6,
+    17.1
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.5
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "truck"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -17
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_1",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -15
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_2",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -13
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_3",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -11
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_4",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -9
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_5",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -7
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_6",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -5
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_7",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -3
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_8",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    -1
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    1
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_10",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    3
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_11",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    5
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_12",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    7
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_13",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    9
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_14",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    11
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "upper_shelves_15",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "walnut_shelves",
+   "anchor": "centre",
+   "at": [
+    12.21,
+    13
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.42
+   ],
+   "height_m": 2.6,
+   "blocks": true,
+   "tags": [
+    "walnut_shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_table_0_w",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -9.6,
+    -16
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1.1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_table_0_m",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -4.2,
+    -16
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1.1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_table_0_e",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    3.6,
+    -16
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1.1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_table_1_w",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -9.6,
+    -10
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1.1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_table_1_m",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -4.2,
+    -10
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1.1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_table_1_e",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    3.6,
+    -10
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1.1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_table_2_w",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -9.6,
+    -4
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1.1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_table_2_m",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -4.2,
+    -4
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1.1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_table_2_e",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    3.6,
+    -4
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1.1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_table_3_w",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -9.6,
+    2
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1.1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_table_3_m",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -4.2,
+    2
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1.1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_table_3_e",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    3.6,
+    2
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1.1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_table_4_w",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -9.6,
+    8
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1.1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_table_4_m",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -4.2,
+    8
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1.1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "goods_table_4_e",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    3.6,
+    8
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    3.2,
+    1.1
+   ],
+   "height_m": 0.86,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1868_10_13_field_leiter"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_0_-9.6_-0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -9.45,
+    -16.9
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_0_-9.6_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -9.8,
+    -16
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_0_-9.6_0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -9.45,
+    -15.1
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_0_-4.2_-0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -4.05,
+    -16.9
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_0_-4.2_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -4.4,
+    -16
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_0_-4.2_0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -4.05,
+    -15.1
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_0_3.6_-0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    3.75,
+    -16.9
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_0_3.6_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    3.4,
+    -16
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_0_3.6_0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    3.75,
+    -15.1
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_1_-9.6_-0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -9.45,
+    -10.9
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_1_-9.6_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -9.8,
+    -10
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_1_-9.6_0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -9.45,
+    -9.1
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_1_-4.2_-0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -4.05,
+    -10.9
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_1_-4.2_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -4.4,
+    -10
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_1_-4.2_0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -4.05,
+    -9.1
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_1_3.6_-0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    3.75,
+    -10.9
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_1_3.6_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    3.4,
+    -10
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_1_3.6_0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    3.75,
+    -9.1
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_2_-9.6_-0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -9.45,
+    -4.9
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_2_-9.6_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -9.8,
+    -4
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_2_-9.6_0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -9.45,
+    -3.1
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_2_-4.2_-0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -4.05,
+    -4.9
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_2_-4.2_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -4.4,
+    -4
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_2_-4.2_0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -4.05,
+    -3.1
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_2_3.6_-0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    3.75,
+    -4.9
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_2_3.6_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    3.4,
+    -4
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_2_3.6_0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    3.75,
+    -3.1
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_3_-9.6_-0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -9.45,
+    1.1
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_3_-9.6_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -9.8,
+    2
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_3_-9.6_0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -9.45,
+    2.9
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_3_-4.2_-0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -4.05,
+    1.1
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_3_-4.2_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -4.4,
+    2
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_3_-4.2_0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -4.05,
+    2.9
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_3_3.6_-0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    3.75,
+    1.1
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_3_3.6_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    3.4,
+    2
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_3_3.6_0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    3.75,
+    2.9
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_4_-9.6_-0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -9.45,
+    7.1
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_4_-9.6_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -9.8,
+    8
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_4_-9.6_0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -9.45,
+    8.9
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_4_-4.2_-0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -4.05,
+    7.1
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_4_-4.2_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -4.4,
+    8
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_4_-4.2_0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    -4.05,
+    8.9
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_4_3.6_-0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    3.75,
+    7.1
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_4_3.6_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    3.4,
+    8
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "table_goods_4_3.6_0.9",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "cloth_bolts",
+   "anchor": "centre",
+   "at": [
+    3.75,
+    8.9
+   ],
+   "floor_m": 5.81,
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.34
+   ],
+   "height_m": 0.3,
+   "blocks": false,
+   "tags": [
+    "goods"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "bolts_0",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stock_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    -14
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "bolts_1",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stock_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    -8
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "bolts_2",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stock_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    -2
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "bolts_3",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stock_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    4
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "bolts_4",
+   "room": "second_floor",
+   "group": "authored",
+   "piece": "stock_shelves",
+   "anchor": "centre",
+   "at": [
+    -12.18,
+    10
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.45
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "shelves"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "wholesale_desk_1",
+   "room": "wholesale_office",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    -10.4,
+    19.6
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 270,
+   "footprint": [
+    1.2,
+    0.7
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "wholesale_desk_2",
+   "room": "wholesale_office",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    -8.6,
+    19.6
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 270,
+   "footprint": [
+    1.2,
+    0.7
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "wholesale_stool_1",
+   "room": "wholesale_office",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    -10.4,
+    18.8
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "wholesale_stool_2",
+   "room": "wholesale_office",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    -8.6,
+    18.8
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "wholesale_letters",
+   "room": "wholesale_office",
+   "group": "authored",
+   "piece": "letter_case",
+   "anchor": "centre",
+   "at": [
+    -5.3,
+    20.21
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 270,
+   "footprint": [
+    1,
+    0.4
+   ],
+   "height_m": 1.8,
+   "blocks": true,
+   "tags": [
+    "case"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "wholesale_safe",
+   "room": "wholesale_office",
+   "group": "authored",
+   "piece": "safe",
+   "anchor": "centre",
+   "at": [
+    -11.93,
+    17.2
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    0.8,
+    0.8
+   ],
+   "height_m": 1.3,
+   "blocks": true,
+   "tags": [
+    "safe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "heads_desk",
+   "room": "heads_office",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    6.4,
+    19.2
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 270,
+   "footprint": [
+    1.4,
+    0.8
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "heads_chair",
+   "room": "heads_office",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    6.4,
+    19.95
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 270,
+   "footprint": [
+    0.55,
+    0.55
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "private_carpet",
+   "room": "private_office",
+   "group": "authored",
+   "piece": "carpet_square",
+   "anchor": "centre",
+   "at": [
+    10.4,
+    18.4
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    3
+   ],
+   "height_m": 0.01,
+   "blocks": false,
+   "tags": [
+    "carpet"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "private_desk",
+   "room": "private_office",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    10.4,
+    19.2
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "private_chair",
+   "room": "private_office",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    10.4,
+    19.95
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 270,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "private_visitor",
+   "room": "private_office",
+   "group": "authored",
+   "piece": "leather_chair",
+   "anchor": "centre",
+   "at": [
+    10.4,
+    17.4
+   ],
+   "floor_m": 4.95,
+   "facing_deg": 90,
+   "footprint": [
+    0.7,
+    0.7
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  }
+ ],
+ "columns": [
+  [
+   -7.2,
+   -13.5
+  ],
+  [
+   -7.2,
+   -6.6
+  ],
+  [
+   -7.2,
+   0.3
+  ],
+  [
+   -7.2,
+   7.2
+  ],
+  [
+   -7.2,
+   14.1
+  ],
+  [
+   0,
+   -13.5
+  ],
+  [
+   0,
+   -6.6
+  ],
+  [
+   0,
+   0.3
+  ],
+  [
+   0,
+   7.2
+  ],
+  [
+   0,
+   14.1
+  ],
+  [
+   7.2,
+   -13.5
+  ],
+  [
+   7.2,
+   -6.6
+  ],
+  [
+   7.2,
+   0.3
+  ],
+  [
+   7.2,
+   7.2
+  ],
+  [
+   7.2,
+   14.1
+  ]
+ ],
+ "railing": {
+  "gate": [
+   7.6,
+   8.8
+  ],
+  "lines": [
+   [
+    [
+     4.43,
+     8.43
+    ],
+    [
+     12.43,
+     8.43
+    ]
+   ],
+   [
+    [
+     4.43,
+     8.43
+    ],
+    [
+     4.43,
+     16.45
+    ]
+   ]
+  ]
+ },
+ "lift": [
+  -12.2,
+  18.2,
+  -10.2,
+  20.2
+ ]
+}

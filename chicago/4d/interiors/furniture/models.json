@@ -8156,6 +8156,71 @@
     ],
     "model": "letter_case"
    }
+  ],
+  "walnut_counter": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "shop_counter",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.46,
+       0.31,
+       0.22
+      ]
+     },
+     "top": {
+      "material": "pine_boards",
+      "tint": [
+       0.52,
+       0.36,
+       0.26
+      ]
+     }
+    }
+   }
+  ],
+  "walnut_shelves": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "wall_shelves",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.46,
+       0.31,
+       0.22
+      ]
+     }
+    }
+   }
+  ],
+  "walnut_low_shelves": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "stock_shelves",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.46,
+       0.31,
+       0.22
+      ]
+     }
+    }
+   }
   ]
  }
 }

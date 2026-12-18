@@ -1864,9 +1864,9 @@
     "field_leiter_1871__store_1868_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 3200748,
+      "bytes": 3198300,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "ade1a61c6e1b5f11f960d23c043420f12fdcd84ba275a7dfe6a640c898189002",
+      "inputs_sha256": "89b8a67a1cbe4427471175f19685b1ae93ebe68031471c903c49e5b0ecb9fd27",
       "kind": "generated",
       "phase_id": "store_1868_1871",
       "structure_id": "field_leiter_1871"
@@ -1874,10 +1874,10 @@
     "field_leiter_1871__store_1868_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 2598736,
+      "bytes": 2596288,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "ade1a61c6e1b5f11f960d23c043420f12fdcd84ba275a7dfe6a640c898189002",
+      "inputs_sha256": "89b8a67a1cbe4427471175f19685b1ae93ebe68031471c903c49e5b0ecb9fd27",
       "kind": "generated",
       "phase_id": "store_1868_1871",
       "structure_id": "field_leiter_1871"
@@ -2197,9 +2197,9 @@
     "first_national_bank_1871__bank_1868_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1128800,
+      "bytes": 1138948,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "8f14705d63d5ee544f0937b270085ef817d848376d661bca4a0c330a9576e977",
+      "inputs_sha256": "7946b9c71f289a868dcfc7ef60bee0ec418a82a3cee804ad0f6cd3f0650a577a",
       "kind": "generated",
       "phase_id": "bank_1868_1871",
       "structure_id": "first_national_bank_1871"
@@ -2207,10 +2207,10 @@
     "first_national_bank_1871__bank_1868_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 957784,
+      "bytes": 967928,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "8f14705d63d5ee544f0937b270085ef817d848376d661bca4a0c330a9576e977",
+      "inputs_sha256": "7946b9c71f289a868dcfc7ef60bee0ec418a82a3cee804ad0f6cd3f0650a577a",
       "kind": "generated",
       "phase_id": "bank_1868_1871",
       "structure_id": "first_national_bank_1871"
