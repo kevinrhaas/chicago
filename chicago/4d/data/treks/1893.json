@@ -614,7 +614,7 @@
       "minutes": 5,
       "par_s": 300,
       "title": "Wonders of the Midway",
-      "premise": "The Midway sold wonders at a quarter apiece. Find five of the strangest between the gate and the wheel.",
+      "premise": "The Midway sold wonders at a quarter apiece. Find six of the strangest between the gate and the balloon.",
       "start": {
         "at": [
           4176.0,
@@ -657,33 +657,6 @@
           "text": "Carl Hagenbeck's museum, menagerie and circus.",
           "evidence": [
             "hagenbeck"
-          ]
-        },
-        {
-          "id": "motion-hall",
-          "kind": "look",
-          "at": [
-            3334.0,
-            -11100.0
-          ],
-          "r": 18,
-          "look_at": [
-            3334.0,
-            -11080.0
-          ],
-          "within_deg": 40,
-          "label": "The hall of animals in motion",
-          "task": "Find the hall where pictures of animals move",
-          "moment": {
-            "kind": "learn",
-            "text": "Lectures here show how animals move. The hall is free; the amphitheatre costs a quarter.",
-            "evidence": [
-              "motion"
-            ]
-          },
-          "text": "The Zoopraxographical Hall, where pictures of running animals were shown moving.",
-          "evidence": [
-            "motion"
           ]
         },
         {
@@ -736,6 +709,39 @@
           ]
         },
         {
+          "id": "ice-railway",
+          "kind": "reach",
+          "at": [
+            3144.0,
+            -11153.0
+          ],
+          "r": 9,
+          "label": "The Ice Railway",
+          "task": "Find a sleigh ride in July",
+          "moment": {
+            "kind": "choose",
+            "prompt": "The Ice Railway: two trips on the ice for a dime.",
+            "choices": [
+              {
+                "id": "ride",
+                "label": "Take a sleigh ride",
+                "seconds": 25,
+                "item": "An Ice Railway ticket, two trips for a dime",
+                "text": "Your sled is hauled up the cable and runs down the ice in the July heat."
+              },
+              {
+                "id": "on",
+                "label": "Walk on",
+                "text": "You hear the sleds rattle down the ice behind the buildings."
+              }
+            ]
+          },
+          "text": "The Ice Railway, behind St. Peter's model: an iced loop with one high point, and sleds hauled up by cable.",
+          "evidence": [
+            "ice-railway"
+          ]
+        },
+        {
           "id": "volcano",
           "kind": "reach",
           "at": [
@@ -756,14 +762,41 @@
           "evidence": [
             "kilauea"
           ]
+        },
+        {
+          "id": "captive-balloon",
+          "kind": "look",
+          "at": [
+            2958.0,
+            -11106.0
+          ],
+          "r": 20,
+          "look_at": [
+            2922.5,
+            -11062.0
+          ],
+          "within_deg": 40,
+          "label": "The Captive Balloon",
+          "task": "Find the balloon that goes up 1,500 feet",
+          "moment": {
+            "kind": "learn",
+            "text": "A copy of the Paris balloon of 1889 rises 1,493 feet on its cable, three times an hour, sixteen to twenty in its car, for two dollars.",
+            "evidence": [
+              "balloon"
+            ]
+          },
+          "text": "The Captive Balloon's park, beside the Chinese Village.",
+          "evidence": [
+            "balloon"
+          ]
         }
       ],
-      "complete": "Lions, a moving picture, a palace, a church and a volcano, all on one street.",
+      "complete": "Lions, a palace, a church, ice in July, a volcano and a balloon, all on one street.",
       "keepsake": {
         "family": "Wayfinding",
         "id": "trek-wonders-of-the-midway",
         "title": "Wonders of the Midway",
-        "text": "Found Hagenbeck's circus, the hall of animals in motion, the Moorish Palace, St. Peter's in miniature and the volcano."
+        "text": "Found Hagenbeck's circus, the Moorish Palace, St. Peter's in miniature, the Ice Railway, the volcano and the Captive Balloon."
       },
       "evidence": [
         {
@@ -774,15 +807,6 @@
           ],
           "text": "Hagenbeck combined a museum, a menagerie and a circus; a circus seat cost from a quarter to a dollar.",
           "locator": "Flinn, p. 24."
-        },
-        {
-          "id": "motion",
-          "confidence": "attested",
-          "sources": [
-            "flinn_1893_official_guide"
-          ],
-          "text": "Lectures explored how animals move; the reception hall was free and the amphitheatre a quarter.",
-          "locator": "Flinn, p. 23."
         },
         {
           "id": "moorish",
@@ -810,6 +834,27 @@
           ],
           "text": "A panorama brought the Hawaiian volcano Kīlauea to Chicago; admission was 50 cents.",
           "locator": "Flinn, p. 23."
+        },
+        {
+          "id": "ice-railway",
+          "confidence": "attested",
+          "sources": [
+            "wade_rand_mcnally_handbook_wce_1893",
+            "flinn_1893_official_guide",
+            "chicago_dispatch_ice_railway_1893_07_08"
+          ],
+          "text": "Past St. Peter's model the visitor turned south into the Ice Railway, open by 8 July; a trip cost ten cents.",
+          "locator": "Wade, pp. 214-215; Flinn, p. 24; Chicago Dispatch, 8 July 1893."
+        },
+        {
+          "id": "balloon",
+          "confidence": "attested",
+          "sources": [
+            "wade_rand_mcnally_handbook_wce_1893",
+            "flinn_1893_official_guide"
+          ],
+          "text": "The balloon, a copy of the Paris balloon of 1889, carried sixteen to twenty up 1,493 feet three times an hour, for $2.",
+          "locator": "Wade, pp. 212-213; Flinn, p. 24."
         }
       ]
     }

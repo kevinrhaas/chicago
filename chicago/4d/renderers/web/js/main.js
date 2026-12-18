@@ -6848,6 +6848,9 @@ async function boot() {
           mainland_bus: seat?.word === 'bus' && /mainland/i.test(seat.name ?? ''),
           flying_turns: seat?.word === 'bobsled',
           ferris_wheel: !!api.ferrisRide?.active,
+          chrysler_test_car: seat?.word === 'test car',
+          ice_railway: seat?.word === 'ice sled',
+          captive_balloon: seat?.word === 'balloon',
         };
       },
       vehicleAt: (kind) => (kind === 'switching_engine'
@@ -12141,6 +12144,10 @@ async function boot() {
     // else the movement keys are the throttle and brake in the cab (or nothing).
     if (api.trainRide?.active && (travel.state.phase !== 'idle' || follow.active)) api.trainRide.release('travel', true);
     api.trainRide?.drive(intent);
+    // T-4411: aboard a Chrysler test car, the movement keys are its throttle and brake.
+    const wheel = transitRide.aboard ? contextCity.fairTransit?.drive?.(intent) : null;
+    if (wheel?.say) hud.say(wheel.say);
+    if (wheel) intent.forward = intent.strafe = 0;
     if (api.ferrisRide?.active) {
       const near = api.ferrisRide.nearWheel();
       if (!near || intent.flying || (!gateOpen && !viewIsOwn())) {

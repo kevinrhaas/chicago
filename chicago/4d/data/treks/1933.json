@@ -337,7 +337,7 @@
           "task": "Find the alligator wrestling",
           "moment": {
             "kind": "learn",
-            "text": "Across from the Lincoln Group, the Florida Show's thatched front advertised ALLIGATOR WRESTLING. Its Seminole village was on the Midway too.",
+            "text": "Behind the thatched front that shouts ALLIGATOR WRESTLING, stands ring a tank where daring youths dive in and wrestle the alligators. Its Seminole village was on the Midway too.",
             "evidence": [
               "alligators",
               "florida-show"
@@ -1103,15 +1103,27 @@
           "label": "The Chrysler Motors Building",
           "task": "Find Chrysler's lofty pylons",
           "moment": {
-            "kind": "learn",
-            "text": "Chrysler's building rises just north of Travel and Transport, all lofty pylons.",
-            "evidence": [
-              "chrysler"
+            "kind": "choose",
+            "prompt": "Behind Chrysler's pylons, sedans are driven hard round a quarter-mile test track and over its hump.",
+            "choices": [
+              {
+                "id": "ride",
+                "label": "Ride a lap of the track",
+                "seconds": 25,
+                "item": "A Plymouth test-track card",
+                "text": "The driver takes the turns fast and the sedan bounds over the hump."
+              },
+              {
+                "id": "on",
+                "label": "Watch from the terrace",
+                "text": "A sedan comes off the hump with all four wheels in the air."
+              }
             ]
           },
           "text": "The Chrysler Motors Building, its pylons in a ring.",
           "evidence": [
-            "chrysler"
+            "chrysler",
+            "test-track"
           ]
         },
         {
@@ -1260,6 +1272,15 @@
           ],
           "text": "The Royal Scot, crack train of the London, Midland and Scottish Railway, was shown with the American railroads' engines.",
           "locator": "Official Guide, pp. 49–50."
+        },
+        {
+          "id": "test-track",
+          "confidence": "attested",
+          "sources": [
+            "macs_motor_city_chrysler_1933"
+          ],
+          "text": "A quarter-mile test track beside the Chrysler building, with drivers showing the 1933 Plymouth six times a day.",
+          "locator": "Mac's Motor City Garage, on a 1933 film."
         }
       ]
     }

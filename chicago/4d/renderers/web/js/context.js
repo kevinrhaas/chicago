@@ -500,6 +500,12 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       }
       const { addNash1933 } = await import('./nash-1933.js');
       southern.push(addNash1933(result, ground, confidence, detail, flags));
+    } else {
+      // T-4412: the 1893 Midway's Ice Railway and Captive Balloon run as fair services.
+      for (const {service, meshes, record} of result.services) {
+        registerService(service);
+        for (const piece of meshes) result.pieces.push({piece, pick: () => record});
+      }
     }
     for (const { piece, pick } of result.pieces) {
       out.group.add(piece);
@@ -654,6 +660,11 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       before?.(dt, camera, windMps);
       for (const { glints } of boats.pieces) glints.update(dt, camera);
     };
+  }
+  if (!out.fairTransit && services.size) {
+    // T-4412: boarded from their platforms like the 1933 rides (fair-transit-1933.js).
+    const {fairTransit1933} = await import('./fair-transit-1933.js');
+    out.fairTransit = fairTransit1933([...services]);
   }
   if (smallCraft && water) {
     const {reflectFairBoats} = await import('./fair-hull-reflections.js');

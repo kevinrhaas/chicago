@@ -30,6 +30,10 @@ Across the drive at x 5047–5135, y 6231–6268, Sanborn draws a narrow structu
 
 The reconstruction provisionally identifies that narrow structure as the Florida Show entrance. The cards show thatch with horizontal bindings and a ragged fringe, two smaller canopies, a rail, a flag and a raised board reading FLORIDA SHOW above ALLIGATOR WRESTLING. The measured street width in the trace is 13.26 m. Scaling the roof against it gives an estimated 2.65 m eave and 5.81 m ridge. The cards give no side elevation or paint colors. Two palms take their positions from the front view. The open bleachers are omitted. The other three drive stalls retain generic counters and estimated finishes.
 
+## The Florida Show's stands and tank (T-4411)
+
+Behind the front, the Sanborn U of stands (sheet 3) is open to the east round an arena about 12 by 14 m. The guide's Midway page ([p. 123](https://archive.org/details/officialguideboo00centu/page/n134/mode/1up)) has "daring youths dive into tanks and wrestle with alligators". The model draws nine rows a bank, each 0.85 m deep and 0.33 m high so a visitor can climb them, a sand arena with a board fence, a raised tank and five alligators on a jointed spine (`florida-arena-1933.js`). Rows, tank and animals are reconstructed (L-1933-florida-arena-4411). No wrestler or Seminole village is drawn: no source here shows either.
+
 ## Review views
 
 Positions are metres east and north of the model origin. Use a 1.65 m eye above the district datum and an aspect ratio of 1.6. Angles are degrees, with positive pitch upward.

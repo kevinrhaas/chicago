@@ -87,7 +87,12 @@ export function fairTransit1933(services, reduce = reducedMotion) {
       e:c.body?.e ?? c.e,n:c.body?.n ?? c.n,heading:c.travel ?? c.heading,colour:linesByMode[c.word][1],
     }));
   }
-  return {services,places,boardable,prepare,seat,release,update,map,movers,
+  // T-4411: a car the visitor may drive (the Chrysler test track) takes the
+  // movement keys as its throttle and brake. Null where the car has none.
+  function drive(intent) {
+    return active?.line.drive ? active.line.drive(active.id,intent) : null;
+  }
+  return {services,places,boardable,prepare,seat,release,update,map,movers,drive,
     hold(id,on) { if (id===active?.id) active.line.hold(id,on); }};
 }
 
