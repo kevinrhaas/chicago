@@ -213,8 +213,11 @@ export async function mountFairPeople1933({humans,ground,detail}){
 // Kevin, 2026-12-17 ("1933 people are a different blocky model, move to the
 // main real people model"): the same July outings and posts, walked and
 // stood by the shared crowd (crowd.js) on the portable people the 1893 fair
-// uses. Clothes are borrowed from the 1904 summer wardrobe, as 1893 borrows
-// them; no resident's name or story travels with a dress. LIBERTIES.md.
+// uses. The bodies are the 1904 summer wardrobe's, as 1893 borrows them, and
+// are dressed for 1933 at load (2026-12-18: skirts to the calf, lounge suits,
+// felts and boaters, the women's own colours and small hats: human-hem.js,
+// human-menswear.js, human-wear-1933.js); no resident's name or story travels
+// with a dress. LIBERTIES.md L-1933-fair-people-dress.
 const suit1933='glessner_john_j_1904', day1933='glessner_frances_m_1904';
 const blouse1933='nelson_christine_1904_errand', worker1933='anonymous_working_driver_1904';
 const men1933=[[suit1933,'corwith_charles_r'],[suit1933,'jones_fernando'],[suit1933,'mcbean_a_j_f'],

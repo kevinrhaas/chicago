@@ -22,6 +22,7 @@
  */
 
 import { tailorDress } from './human-menswear.js';
+import { dress1933, MODERN_FROM } from './human-wear-1933.js';
 
 const SHIRT_OAT = Object.freeze([0.42, 0.395, 0.34]);
 const SHIRT_GREY = Object.freeze([0.3, 0.3, 0.29]);
@@ -260,9 +261,15 @@ export function wornDress(recorded, actor = null) {
   if (worn?.hat && a.wear_hat === false) { worn = { ...worn }; delete worn.hat; }
   // T-3553 (the owner, 2026-11-29: "everyone looks so the same"): a man's own suit dealt over it
   // (human-menswear.js); a dress chosen by name (`wear`, `look`) is worn as chosen.
-  const chosen = !!recorded && (recorded.wear !== undefined || recorded.look !== undefined || /portrait/.test(recorded.worn ?? '')) || !!a.look;
-  return fatigueShades(tailorDress(mergeDress(worn, recorded), { key: a.dress_of ?? actor?.personId ?? actor?.id ?? '',
-    asset: a.asset_id ?? recorded?.asset ?? null, year: actor?.instance?.scene ?? null, chosen }), a.dress_of ?? actor?.personId ?? actor?.id ?? '');
+  // 2026-12-18 (the owner: "the people walking around in 1933 are not in 1933 period clothing"):
+  // from MODERN_FROM a body of 1904 lends only its cut; a record's own dress, words or portrait
+  // do not carry the year over, and only a dress chosen for the figure itself (`look`) is kept.
+  const year = actor?.instance?.scene ?? null, modern = Number(year) >= MODERN_FROM;
+  const chosen = modern ? !!a.look : !!recorded && (recorded.wear !== undefined || recorded.look !== undefined || /portrait/.test(recorded.worn ?? '')) || !!a.look;
+  const key = a.dress_of ?? actor?.personId ?? actor?.id ?? '', asset = a.asset_id ?? recorded?.asset ?? null;
+  let dress = tailorDress(mergeDress(worn, recorded), { key, asset, year, chosen });
+  if (modern && !a.look) dress = dress1933(dress, { key, asset, year });
+  return fatigueShades(dress, key);
 }
 
 /**
