@@ -91,11 +91,19 @@ jobs:
       - name: Wait for the batch (polls the bucket every minute, 5 h 40 min at most)
         env:
           OUT: ${{ steps.vm.outputs.out }}
+          NAME: ${{ steps.vm.outputs.name }}
+          ZONE: ${{ steps.vm.outputs.zone }}
         run: |
           for i in $(seq 1 340); do
             s=$(gcloud storage cat "$OUT/STATUS" 2>/dev/null || echo starting)
             echo "$(date -u +%H:%M) $s $(gcloud storage ls "$OUT/*.glb" 2>/dev/null | wc -l) pieces"
             case "$s" in done) exit 0;; failed) gcloud storage cat "$OUT/machine.log" | tail -80; exit 1;; esac
+            # Spot machines can be taken back at any time (run 50354171180 waited 4 h on one gone in
+            # its first half hour): stop waiting once it no longer exists.
+            if ! gcloud compute instances describe "$NAME" --zone "$ZONE" --format='value(status)' >/dev/null 2>&1; then
+              sleep 30; [ "$(gcloud storage cat "$OUT/STATUS" 2>/dev/null)" = done ] && exit 0
+              echo "::error::the Spot machine was reclaimed by Google; dispatch the workflow again"; exit 1
+            fi
             sleep 60
           done
           echo "::error::the batch did not finish in 5 h 40 min; polishing what is in the bucket"; exit 1
