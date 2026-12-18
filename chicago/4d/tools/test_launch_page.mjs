@@ -404,17 +404,19 @@ if (process.argv.includes('--browser')) {
       await p.waitForTimeout(400);
       const fit = await p.evaluate(() => {
         const r = (s) => document.querySelector(s).getBoundingClientRect();
-        const tiles = [...document.querySelectorAll('.year-tile:not([data-state="IN DEVELOPMENT"])')].map((t) => t.getBoundingClientRect());
+        // Owner, 2026-12-18: date order holds on phones too, and 1904 may sit below the first screen there.
+        // The first two rows (1812, 1835, 1871, 1893) must still show without scrolling.
+        const tiles = [...document.querySelectorAll('.year-tile')].slice(0, 4).map((t) => t.getBoundingClientRect());
         return { account: Math.round(r('#account-open').right), brand: Math.round(r('.brand').right), tools: Math.round(r('.topbar-tools').left),
           rail: Math.round(Math.max(...tiles.map((t) => t.bottom)) - Math.min(...tiles.map((t) => t.top))), wide: document.documentElement.scrollWidth - innerWidth,
           bottom: Math.round(Math.max(...tiles.map((t) => t.bottom))) };
       });
       check(fit.account <= width && fit.brand <= fit.tools && fit.wide <= 1, `${width} px: the header does not fit (${JSON.stringify(fit)})`);
-      check(fit.rail <= 780 * 0.6, `${width} px: the four years take ${fit.rail} px, more than about half a screen`);
-      check(fit.bottom <= 780, `${width} px: the last year ends at ${fit.bottom} px, below the first screen (780)`);
+      check(fit.rail <= 780 * 0.6, `${width} px: the first four years take ${fit.rail} px, more than about half a screen`);
+      check(fit.bottom <= 780, `${width} px: the fourth year ends at ${fit.bottom} px, below the first screen (780)`);
       await c.close();
     }
-    console.log('PASS launch page in the browser, phone widths: the header fits at 360 and 390 px, and all four years show on the first screen');
+    console.log('PASS launch page in the browser, phone widths: the header fits at 360 and 390 px, and the first four years show on the first screen');
     // T-3912: a site link (/4d/#1904) arrives with that year chosen and its ways in open, nothing
     // launched, and the hash gone from the address.
     for (const [name, viewport, phone] of [['desktop', { width: 1280, height: 800 }, false], ['phone', { width: 390, height: 780 }, true]]) {
