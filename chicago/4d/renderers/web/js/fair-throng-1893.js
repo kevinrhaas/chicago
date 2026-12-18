@@ -310,7 +310,7 @@ export function createFairThrong({ doc, day, hour, standable = null }) {
       const w = paving.at(e, n) * densityAt(e, n);
       if (!(keep * most < w * perM2) || solids.blocks(e, n)) continue;
       const p = person(`fair1893-crowd-${cx}.${cy}.${k}`, e, n, stream(hash(`p:${day}:${cx},${cy}:${k}`)));
-      p.rank = (k + 0.5) / cell.tries;
+      p.dealt01 = (k + 0.5) / cell.tries;
       cell.people.push(p);
       stats.people++;
     }
@@ -325,13 +325,13 @@ export function createFairThrong({ doc, day, hour, standable = null }) {
     const child = party && rnd() < 0.35;
     const sex = rnd() < 0.5 ? 'f' : 'm';
     const [asset, dress] = sex === 'f' ? WOMEN[Math.floor(rnd() * WOMEN.length)] : MEN[Math.floor(rnd() * MEN.length)];
-    return { id, e, n, asset, dress, role: 'visitor', rank: x, here: rnd(), pace: 0.82 + 0.42 * rnd(), phase: rnd(),
+    return { id, e, n, asset, dress, role: 'visitor', dealt01: x, here: rnd(), pace: 0.82 + 0.42 * rnd(), phase: rnd(),
       party, companion: party ? (child ? (rnd() < 0.5 ? BOY : GIRL) : (sex === 'f' ? MEN : WOMEN)[Math.floor(rnd() * 5)]) : null,
       heading: rnd() * 360, path: undefined };
   }
   function guard(id, e, n, rnd) {
     // About two in five at a post, the rest on rounds at a steady pace.
-    return { id, e, n, asset: SUIT, dress: null, role: 'guard', wear: 'guard_1893', rank: rnd(), here: 0, pace: 0.95 + 0.15 * rnd(),
+    return { id, e, n, asset: SUIT, dress: null, role: 'guard', wear: 'guard_1893', dealt01: rnd(), here: 0, pace: 0.95 + 0.15 * rnd(),
       phase: rnd(), post: rnd() < 0.4, heading: rnd() * 360, path: undefined };
   }
 
@@ -405,11 +405,11 @@ export function createFairThrong({ doc, day, hour, standable = null }) {
         if (share > 0) {
           deal(cell, upto);
           for (const p of cell.people) {
-            if (p.rank >= upto) break;
+            if (p.dealt01 >= upto) break;
             // Here at this hour, by their own place in the day's arrivals; listed past RICH by rank.
             if (!(p.here < share)) continue;
             const d = Math.hypot(p.e - v.e, p.n - v.n);
-            if (d > within || (d > rich && !(p.rank < (rich / d) ** 2))) continue;
+            if (d > within || (d > rich && !(p.dealt01 < (rich / d) ** 2))) continue;
             out.push(...rows(p, d, minute));
           }
         }
