@@ -237,8 +237,12 @@ export function approaches(rail,ground,confidence,detail) {
     [koss,'chicago_downtown_survey_1933','chicagology_plymouth_old_st_marys','jevne_almini_1866_plymouth_congregational_plate'],true);
 
   id='ic_coaches_1933';
-  for(const [segment,track,n,start] of [[1,1,5,20],[1,5,4,44],[6,1,8,19],[6,3,7,30],[6,6,6,22]]) {
-    const group=1, row=rail.groups[group];
+  // [group, segment, track, cars, start]. Groups 2, 3, 11 and 12 were added
+  // by T-4399 where the reconstructed track groups lie clear of each other.
+  for(const [group,segment,track,n,start] of [[1,1,1,5,20],[1,1,5,4,44],[1,6,1,8,19],[1,6,3,7,30],[1,6,6,6,22],
+    [1,0,2,10,20],[1,0,6,9,40],[2,1,1,6,175],[2,1,5,6,170],[2,1,8,5,190],[3,1,1,7,20],[3,1,3,6,40],
+    [11,1,0,6,30],[12,1,3,5,40]]) {
+    const row=rail.groups[group];
     along(group,segment,(track+.5-row.count/2)*rail.pitch_m);
     const z=.087+.003*group+rail.rail_m[1],pitch=23.4;
     solid(start+n*pitch/2,0,n*pitch,3.23,z+4.43);
@@ -273,7 +277,7 @@ export function approaches(rail,ground,confidence,detail) {
       if(!light)for(let j=-5;j<=5;j++)block(x+j*1.78,0,z+4.37,.46,.49,.06,steel);
     }
   }
-  finish('Illinois Central passenger yard','The left edge of the 1933 panorama shows parallel cuts of passenger cars with raised roofs and repeated roof vents. These five rows stand on reconstructed sidings. Their car counts, lengths, paint and precise locations are estimates.',rail.source_ids);
+  finish('Illinois Central passenger yard','The left edge of the 1933 panorama shows parallel cuts of passenger cars with raised roofs and repeated roof vents. These fourteen cuts stand on reconstructed sidings. Their car counts, lengths, paint and precise locations are estimates.',rail.source_ids);
 
   id='ic_platform_1933';
   const h=along(0,6,14.74);
@@ -294,19 +298,6 @@ export function approaches(rail,ground,confidence,detail) {
   }
   finish('Illinois Central · 18th Street platforms','The guide describes trains stopping beside the fair. The 18th Street crossing in the Koss photograph has a low, sheltered platform immediately to the south. This reconstructed platform follows the available space beside the tracks. Its width, height and roof spans are estimates.',[...rail.source_ids,guide]);
 
-  id='ic_parking_1933';
-  along(0,5,0);
-  block(100,41,0,127,42,.047,0x857a66);
-  for(let row=0;row<6;row++) {
-    const y=25+Math.floor(row/2)*13.2+(row%2)*5.4;
-    for(let k=0;k<34;k++) {
-      if((k*7+row*3)%19===0 || k===17)continue;
-      const x=45+k*3.24+.11*Math.cos(k*21+row);
-      const s=row%2?1:-1;
-      const paint=[0x2c3533,0x252629,0x634337,0x4b4840,0x2e3543,0x665c45][(k+row*5)%6];
-      parkedCar({block,solid,quad,pos,light},x,y,s,paint);
-    }
-  }
-  finish('Fair parking · 16th to 18th Streets','The official guide puts a lot for about 7,000 cars here, east of the Illinois Central. Koss shows rows divided by clear aisles. This small portion represents the arrangement. Car styles, colors and occupancy are estimates.',[koss,guide]);
+  // The parking fields themselves are built in edges-1933.js (T-4399).
   return {pieces,footprints,decks};
 }

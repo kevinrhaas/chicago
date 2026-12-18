@@ -62,3 +62,9 @@ Morning visitors arrive at 9 a.m. in the model. Most leave by 10 p.m. A few Midw
 The movement comes from the walk clip of the project's anonymous portable driver. Only the joint motion carries across years. The heads, summer clothes, gestures and uniforms are new for July 1933. No named 1904 resident is present. The two detail levels use the same positions and roles. Reduced motion stills the figures.
 
 Run `node tools/test_fair_people_1933.mjs` to check the animated figures, wardrobe, shifts, time changes and reduced motion. The two linked staff studies describe their separate counter and doorway checks.
+
+## A July Saturday (T-4403)
+
+July 1, 1933 was a Saturday. On June 27 the gate counted 82,432, "the lowest figure since June 12", and the week to July 8 "averaged considerably over 100,000 a day" ([The Billboard, July 8 and July 15, 1933](../../../../data/sources/billboard_fair_attendance_july_1933.json)). [Lohr, p. 184](https://archive.org/details/fairmanagement00lohrrich/page/184/mode/1up), planned for a peak on the grounds of about 60 per cent of the day's attendance, and says the estimate held. So tens of thousands of people were on the grounds that morning.
+
+The model cannot draw that many. Its crowd draws at most 560 people within 320 m on Light and 1,560 within 600 m on Full. The fair now has 4,853 people in all (from 1,053): every surveyed circuit carries a walker every 7 to 11 m of its loop, and `tools/fair_crowd_1933.mjs` lays 306 more circuits on the walks of the fourteen areas that were thinnest. Around the Hall of Science court, the Midway, the Court of States and the south lawns there are now 400 to 850 people within 320 m, enough to fill those limits. The extra routes pass the same clearance test as the surveyed ones. They are reconstructions (L-1933-saturday-crowd).

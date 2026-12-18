@@ -1,0 +1,21 @@
+{
+  "id": "commons_quinn_chapel_2013",
+  "type": "photograph",
+  "citation": "Wikimedia Commons, File:Quinn Chapel of the A.M.E. Church (10564193663).jpg, north-west view from Wabash and 24th.",
+  "author": "Wikimedia Commons contributor (Flickr import, as credited)",
+  "date": "2013",
+  "describes_date": "1892 fabric",
+  "url": "https://commons.wikimedia.org/wiki/File:Quinn_Chapel_of_the_A.M.E._Church_(10564193663).jpg",
+  "locator": "Whole image.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "cross_check",
+  "note": "Read 2026-12-18. Grey rusticated stone; the taller north-west belfry tower with a slate pyramid roof and cross; the west gable with its big arched window group; the shorter south-west tower; slate roofs with dormers on the 24th Street side.",
+  "what_it_supplies": [
+    "Massing, roof forms, stone colour."
+  ],
+  "what_it_does_not_supply": [
+    "A 1933 photograph."
+  ],
+  "verified": true
+}

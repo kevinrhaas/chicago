@@ -526,5 +526,6 @@ export function lagoonBoats(ground,confidence,detail,flags) {
   confidence?.patch(material);
   const fairService=launchService(boats);
   const update=(dt=0)=>{if(!dt||!reducedMotion())fairService.update(dt);};
-  return {pieces,rails,decks,update,fairService};
+  // T-4413 boats: lagoon-helm-1933.js takes these at the helm.
+  return {pieces,rails,decks,update,fairService,boats};
 }
