@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3932, ts: '2026-12-18T00:01:21.856Z', date: 'Dec 17, 2026, 6:01 PM CT', title: 'Years in date order on the launcher', kind: 'improvement',
+    items: [
+      'The launcher lists 1893 before 1904, so every year reads in date order: 1812, 1835, 1871, 1893, 1904, 1933.',
+    ] },
   { v: 3931, ts: '2026-12-17T20:37:55.871Z', date: 'Dec 17, 2026, 2:37 PM CT', title: 'No pause when new people walk into view', kind: 'fix',
     items: [
       'On slower PCs, a coachman or carriage coming into view no longer stops your walk.',
