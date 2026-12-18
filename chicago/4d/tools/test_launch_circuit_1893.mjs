@@ -155,6 +155,15 @@ const fl = nav.obstacles.find((o) => o.kind === 'float');
 const fe0 = fl.pts.reduce((a, p) => a + p[0], 0) / fl.pts.length, fn0 = fl.pts.reduce((a, p) => a + p[1], 0) / fl.pts.length;
 assert.equal(blockedAt(nav, craft, fe0, fn0, 0, { ground: craft.bed, depth: false }), 'the landing float');
 assert.equal(blockedAt(nav, craft, 4400, -11000, 0, { ground: craft.bed }), 'aground on the bank');
+// at the wheel the Nearby menu lists her own thing: Hand her back to the pilot, then Go ashore
+launches.connect({ pilot: () => pilot, ride: () => null, say: () => {}, source: () => transit });
+launches.observe(boat.pose.e, boat.pose.n);
+const { nearbyRide } = await import(new URL('js/nearby-menu.js', base));
+const things = new Map([[launches.thing.id, launches.thing]]);
+const helmThing = nearbyRide({ pilot }, { get: (id) => things.get(id) ?? null });
+assert.equal(helmThing, launches.thing, 'at the wheel, the Nearby menu lists the launch');
+assert.equal(helmThing.state, 'aboard');
+assert.deepEqual(helmThing.actions.aboard.map((a) => a.label), ['Hand her back to the pilot', 'Go ashore']);
 // hand her back: her pilot takes her back to the circuit
 boat.handback = true;
 pilot.leave({ land: false });

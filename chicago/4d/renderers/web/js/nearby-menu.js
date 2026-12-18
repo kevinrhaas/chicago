@@ -123,6 +123,8 @@ export function nearbyRide(api, interactions) {
   const boat = api.pilot?.craft;
   if (!boat) return null;
   if (boat.layer === 'fleet') return interactions.get('fleet:helm');
+  // T-4407: an 1893 electric launch: Hand her back to the pilot, or Go ashore
+  if (boat.layer === 'fair-launch') return interactions.get('fair-launch:helm');
   return interactions.get(boat.layer === 'crossings' ? `boat:${boat.id}` : `vessel:${boat.id}`);
 }
 
