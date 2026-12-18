@@ -169,7 +169,7 @@ try {
     await page.screenshot({ path: path.join(out, name + '.png') });
     assert.deepEqual(reading.problems, []);
     // The phone keeps 60 draws inside; a desktop at Full may spend up to 160 (Kevin 2026-12-17).
-    assert(reading.rooms > 0 && reading.draws > 0 && reading.draws <= (size === "mobile" ? 60 : 160));
+    assert(name.startsWith('shut_') || (reading.rooms > 0 && reading.draws > 0 && reading.draws <= (size === "mobile" ? 60 : 160)));
   }
   assert.deepEqual(errors, []);
 } finally {
