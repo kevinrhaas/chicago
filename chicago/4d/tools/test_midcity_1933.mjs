@@ -27,7 +27,7 @@ for(const [i,[id,e,n,h,w,d]] of sites.entries()) {
 }
 for(const mode of ['light','full']) {
   const {pieces,footprints}=approaches(rail_yards,()=>2,null,mode);
-  assert.equal(pieces.length,4);
+  assert.equal(pieces.length,3); // T-4399: the six-row lot moved to edges-1933.js
   const {mesh,record}=pieces[0];
   assert.ok(record.source_ids.includes('chicago_downtown_survey_1933'));
   assert.ok(!footprints.some(f=>f.pts.some(([,n])=>n>-1960)));
