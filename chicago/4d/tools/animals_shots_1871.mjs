@@ -26,7 +26,7 @@ async function loadPlaywright() {
 }
 const { chromium } = await loadPlaywright();
 
-const FLAGS = new Set(['--viewport', '--detail', '--stands', '--label', '--season', '--fire', '--probe']);
+const FLAGS = new Set(['--viewport', '--detail', '--stands', '--label', '--season', '--fire', '--probe', '--pair']);
 const argv = process.argv.slice(2);
 const positional = [];
 const flags = {};
@@ -40,6 +40,9 @@ const LABEL = flags['--label'] ?? 'after';
 const DETAIL = flags['--detail'] ?? 'full';
 const SEASON = flags['--season'] ?? null;
 const FIRE = flags['--fire'] ?? null;
+// --pair 1: at each stand, a shot with the animals' layer hidden (labelled before) and one with it
+// shown (after), from the same load and camera: the before of a stand added after the change.
+const PAIR = flags['--pair'] === '1';
 // --probe 'x,y;x,y': after each shot, name what the screen pixels show (a raycast into the
 // drawn scene), to identify an unexplained mark without guessing from its colour.
 const PROBE = flags['--probe'] ? flags['--probe'].split(';').map((p) => p.split(',').map(Number)) : null;
@@ -57,6 +60,8 @@ const STANDS = [
   { name: 'oleary-barn', eye: [-306, -1938, 8.5], target: [-319, -1935, 0.5], hour: '17:45' },
   // The O'Leary barn at nine, when the fire jaunt's first stop stands before it.
   { name: 'oleary-barn-fire', eye: [-313, -1950, 3], target: [-319, -1930, 2], hour: '21:00' },
+  // The O'Leary yard from above Dalton's cottage, by day: the herd between the cottage and the barn.
+  { name: 'oleary-yard', eye: [-309, -1953, 15], target: [-319.5, -1937, 0.5], hour: '11:00' },
 ];
 const only = flags['--stands'] ? new Set(flags['--stands'].split(',')) : null;
 const shots = only ? STANDS.filter((s) => only.has(s.name)) : STANDS;
@@ -147,6 +152,13 @@ for (const vp of WANT_VP) {
         signs: cc.signs ?? null, farSigns: cc.farSigns ?? null, animals: api.townAnimals?.stats ?? null };
     });
     const file = path.join(OUT, `${t.name}-${vp}-${LABEL}.jpg`);
+    if (PAIR) {
+      await page.evaluate(() => { const g = window.__chicago4d.townAnimals?.group; if (g) g.visible = false; });
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: path.join(OUT, `${t.name}-${vp}-before.jpg`), type: 'jpeg', quality: 86, timeout: 240000 });
+      await page.evaluate(() => { const g = window.__chicago4d.townAnimals?.group; if (g) g.visible = true; });
+      await page.waitForTimeout(800);
+    }
     await page.screenshot({ path: file, type: 'jpeg', quality: 86, timeout: 240000 });
     if (PROBE) stats.probe = await page.evaluate(async (pts) => {
       const THREE = await import('three');
