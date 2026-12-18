@@ -552,6 +552,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       out.census.triangles += (mesh.geometry.index ?? mesh.geometry.getAttribute('position')).count/3 * (mesh.count ?? 1);
     }
     footprints.push(...rail.footprints);
+    for (const {mesh,site} of rail.picks ?? []) pickable.set(mesh,site);
   }
   let landing;
   if (historic) {
@@ -1196,6 +1197,12 @@ export async function createContext({
     // Filter before building meshes, hit targets, walking obstacles or maps.
     // Leave the independently drawn streets, walkways and trees intact.
     doc = { ...doc, prairie_houses: doc.prairie_houses.filter(site => !placedModels.has(site.id)) };
+  }
+  if (sceneId === '1893' && doc.fair_districts?.length) {
+    // T-4398: a record the fair calendar dates (Cold Storage, burned 10 July) is left out on a
+    // day it was not there, before any mesh, wall, card or map mark is made of it.
+    const { districtsOn } = await import('./fair-calendar-1893.js');
+    doc = { ...doc, fair_districts: districtsOn(doc.fair_districts) };
   }
   out.doc = doc;
   if (doc.kind === 'fair_neighborhood') return fairNeighborhood(out, terrain, confidence, detail);

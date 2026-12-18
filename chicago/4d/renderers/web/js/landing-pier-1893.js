@@ -8,6 +8,8 @@ import { lettering } from './fair-signs-1893.js';
 import { flagPanels } from './roof-cloth-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
 import { lakeTraffic } from './fair-boats-1893.js';
+import { onView } from './fair-calendar-1893.js';
+import { VIKING, VIKING_SITE, vikingGeometry } from './viking-1893.js';
 
 const axis=Math.atan2(.397,.9178), cos=Math.cos(axis), sin=Math.sin(axis);
 const e0=5378.69,n0=-11874.615;
@@ -24,7 +26,7 @@ function site(id,label,note,x,z) {
 const pier=site('great_landing_pier','Great Landing Pier',
   'Steamers brought visitors from downtown to this broad timber pier beside the Casino. The official directory gives a width of 250 feet. The shelters, ticket offices, wire barriers and chairs follow plates 82 and 83 of Official Views. Their spacing, colors and the pile layout are estimates.',65,0);
 const walk=site('moving_sidewalk','Moving Sidewalk',
-  'A rider stepped onto a slow outer platform, then took a seat on an inner one traveling six miles an hour. The fair president reported construction delays until July. The opening day is uncertain, so the platforms stand still in this July 1 view.',0,0);
+  'A rider stepped onto a slow outer platform, then took a seat on an inner one traveling six miles an hour. The fair president reported construction delays until July. The opening day is uncertain, so the platforms stand still.',0,0);
 
 // Timber is aligned across the pier. Stagger the board ends and keep the
 // weathering, nails and kerfs in mipmaps instead of drawing thousands of seams.
@@ -501,6 +503,22 @@ export function createLandingPier(detail,confidence) {
     const m=attach(surface.geometry(),owner,level,axis,[e0,n0],surface.material);
     m.castShadow=surface===shed;
   }
-  const update=lakeTraffic({attach,light,en,flag,text,axis,water});
+  const traffic=lakeTraffic({attach,light,en,flag,text,axis,water});
+  // T-4398: the Viking at anchor off the paved shore (plate 70), on the days the calendar draws it.
+  let viking=null;
+  if(onView('viking_ship')) {
+    viking=attach(vikingGeometry(light),{...VIKING_SITE,e:VIKING.e,n:VIKING.n},water,
+      Math.PI/2-VIKING.bearing*pi/180,[VIKING.e,VIKING.n]);
+    viking.castShadow=!light;
+  }
+  let t=0;
+  const update=dt=>{
+    traffic(dt);
+    if(!viking||!(dt>0)) return;
+    t+=Math.min(dt,.2);
+    viking.position.y=water+.03*Math.sin(t*.93);
+    viking.rotation.order='YXZ';
+    viking.rotation.z=.012*Math.sin(t*.93+1.1);
+  };
   return {pieces,decks,footprints,sites,update};
 }

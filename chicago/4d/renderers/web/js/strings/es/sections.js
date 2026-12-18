@@ -1347,7 +1347,14 @@ export default {
   "placeBarn": "el establo de los O'Leary, calle DeKoven",
   "placeCourt": "la plaza del Palacio de Justicia",
   "placeHere": "donde estás",
-  "loading": "Cargando el incendio…"
+  "loading": "Cargando el incendio…",
+  "fairDay": "Día de la feria",
+  "fairPick": "Elige un día de la feria, del 1 de mayo al 30 de octubre de 1893",
+  "fairBack": "El día anterior",
+  "fairOn": "El día siguiente",
+  "fairLeave": "¿Dejar {from} por {to}?",
+  "fairRebuild": "La feria se monta de nuevo para ese día.",
+  "fairGoing": "Montando la feria…"
  },
  "guideme": {
   "chip": "Guía",

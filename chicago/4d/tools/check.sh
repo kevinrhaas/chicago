@@ -5312,6 +5312,8 @@ step "Wooded Island planting stays on dry ground and clear of walking routes (T-
   node tools/test_wooded_island_1893.mjs
 step "The north inlet lighthouse and life-saving station meet their shore (T-4265)" \
   node tools/test_north_inlet_1893.mjs
+step "The 1893 fair day: 8 July by default, any open day by choice, dated trains, Viking and Cold Storage (T-4398)" \
+  node tools/test_fair_day_1893.mjs
 step "The 1893 stock yards retain their walking lanes and intact Cold Storage exterior (T-4265)" \
   node tools/test_stock_yards_1893.mjs
 

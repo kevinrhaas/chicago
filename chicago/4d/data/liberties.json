@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1528,
+  "count": 1529,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -98152,6 +98152,40 @@
         }
       ],
       "work_refs": []
+    },
+    {
+      "id": "L-1893-fair-day",
+      "title": "The fair's day, its calendar, the express trains and the early Viking",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Open the 1893 fair on Saturday 8 July 1893 and let the visitor pick any day it was open, 1 May to 30 October. Draw the dated changes from one calendar (the walkthrough's fair calendar 1893 code): Cold Storage stands through 10 July and is gone after; three Illinois Central express trains stand at the Terminal Station's sheds from 3 July; the Viking lies at anchor off the paved shore from 8 July."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-18 (\"default to a day with everything active and cold storage exists and all exists and also let visitor change day\"; \"Include the Viking ship on July 8 as a liberty\"). Report of the President (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…), printed p. 140 for the express trains \"soon after July 1st\", pp. 226 and 269 for attendance, pp. 258–260 for the special days. The Cold Storage fire photographs dated 10 July (Chicagology). Official Views, plate 70, for the Viking at its berth; Chicago Tribune via Chicagology for its welcome on 12 July."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The fair's buildings, grounds and people are still the ones checked against 1 July; only the calendar's entries change with the day, and every other opening, closing and removal over the season is not drawn. The express trains' first day (3 July, the first weekday after 1 July), their tracks, number, engines, cars and paint. The Viking is shown four days before it arrived; its berth, rigging, sail size, colors and carving. The burnt Cold Storage's ruin and the clearing of its site are not drawn. A picked day reloads the fair."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Replace the express trains' first day with a dated notice or timetable, and their consist with a photograph of the Terminal Station in service. Draw further openings and removals (the movable sidewalk in July, the caravels, the livestock show) as dated entries in the same calendar."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4398"
+      ]
     },
     {
       "id": "L-kinzie-house-1812-2497",

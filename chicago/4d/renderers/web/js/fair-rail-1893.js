@@ -8,6 +8,8 @@ import { terminalSheds } from './terminal-sheds-1893.js';
 import { intramural } from './intramural-1893.js';
 import { GAUGE_HALF, coachGeometry, coachMidGeometry, wheelsetGeometry } from './train-stock-1871.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { onView } from './fair-calendar-1893.js';
+import { icExpress } from './ic-express-1893.js';
 
 // Reuse the ASCE 1893 section and tie dimensions from data/railway/1904_spec.json.
 // Gauge is between the inner faces of the heads, as in railway.js, laySection.
@@ -585,6 +587,10 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
       display.castShadow=!light;
     }
   }
+  // T-4398: the Illinois Central's express trains, on the fair days they came in (fair-calendar-1893.js).
+  const express=onView('ic_express_terminal')?icExpress({lines:doc.fair_rail.lines,path,light,confidence,
+    seatY:(p,i)=>ground(p.e,p.n)+.115+(i%5)*.004+H,footprint}):{meshes:[],picks:[]};
+  meshes.push(...express.meshes);
   add(g.geometry(),'structure');
   for (const [kind,skin] of [['stone',wall],['ballast',ballast],['open',open]]) {
     const map=surface(kind,light);
@@ -594,5 +600,5 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
     confidence?.patch(material);
     add(skin.geometry(),kind,material);
   }
-  return {meshes,footprints,decks,electric};
+  return {meshes,footprints,decks,electric,picks:express.picks};
 }
