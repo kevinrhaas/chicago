@@ -51,20 +51,20 @@ mkdirSync(OUT, { recursive: true });
 const STANDS = [
   // D1: the Lind Block, Randolph and Market, from over the Randolph Street bridge approach to the south-east.
   { name: 'lind-block', eye: [125, -300, 28], target: [45, -200, 10] },
-  // D2: Hooley's Opera House, 87-89 Clark, from the Court House square.
-  { name: 'hooleys', eye: [548, -312, 16], target: [598, -340, 9] },
+  // D2: Hooley's Opera House, 87-89 Clark, from Clark Street to the north.
+  { name: 'hooleys', eye: [578, -296, 12], target: [600, -336, 8] },
   // D3: the Exchange Bank Building, Lake and Clark, from the north-east.
   { name: 'exchange-bank', eye: [612, -82, 26], target: [552, -140, 10] },
-  // D3: the Union National Bank Building, LaSalle and Washington, from the north-east.
-  { name: 'union-national', eye: [492, -362, 26], target: [432, -420, 10] },
-  // D3: the State Savings Institution ("Bee Hive"), 80-82 LaSalle, from the Court House square.
-  { name: 'bee-hive', eye: [492, -318, 16], target: [446, -334, 8] },
+  // D3: the Union National Bank Building, LaSalle and Washington, from LaSalle Street to the south.
+  { name: 'union-national', eye: [458, -470, 16], target: [432, -414, 9] },
+  // D3: the State Savings Institution ("Bee Hive"), 80-82 LaSalle, from LaSalle Street to the north.
+  { name: 'bee-hive', eye: [458, -292, 12], target: [442, -333, 7] },
   // D3: the Republic Life Building, 159-163 LaSalle, from across the street.
   { name: 'republic-life', eye: [428, -596, 20], target: [474, -622, 11] },
   // D3: Culver, Page & Hoyne, 118-120 Monroe.
-  { name: 'culver-page-hoyne', eye: [640, -646, 22], target: [600, -683, 8] },
-  // D7: Clark Street's named blocks south of Washington, from the street.
-  { name: 'clark-blocks', eye: [570, -420, 14], target: [592, -520, 9] },
+  { name: 'culver-page-hoyne', eye: [583, -668, 12], target: [605, -694, 8] },
+  // D7: LaSalle Street's named blocks south of Washington (Oriental, Mercantile, Gallup), from the street.
+  { name: 'lasalle-blocks', eye: [459, -405, 12], target: [449, -470, 10] },
 ];
 const only = flags['--stands'] ? new Set(flags['--stands'].split(',')) : null;
 const shots = only ? STANDS.filter((s) => only.has(s.name)) : STANDS;

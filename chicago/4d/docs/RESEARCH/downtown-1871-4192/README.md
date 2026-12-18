@@ -14,8 +14,9 @@ are cropped into `data/sources/assets/landmarks_1871_t4192/` (README there), one
 | D3 Bee Hive | `bee_hive_bank_1871`, the State Savings Institution, 80-82 La Salle, Andreas p. 628. |
 | D3 Republic Life | `republic_life_building_1871`, 159-163 La Salle, Andreas p. 637. |
 | D3 Culver, Page & Hoyne | `culver_page_hoyne_building_1871`, 118-120 Monroe (the even side taken as the south), Andreas p. 487. |
-| D7 named blocks | `tools/build_1871_block_names.py` reads the rest of the city record's "Public halls, blocks and buildings" (Edwards pp. 54-55) that stand on the shop faces: 14 named blocks become 58. Each is read off the page images (Internet Archive leaves n45, n46) where the scan garbles it. A front's card now names its block (`block_name`). |
+| D7 named blocks | `tools/build_1871_block_names.py` reads the rest of the city record's "Public halls, blocks and buildings" (Edwards pp. 54-55) that stand on the shop faces: 14 named blocks become 63 with the hotels below. Each is read off the page images (Internet Archive leaves n45, n46) where the scan garbles it. A front's card now names its block (`block_name`). |
 | D4/D5 halls | the halls in the list that stand on the faces are lettered with the blocks: Harmony Hall (48 Clark), Odd Fellows' Hall (114 Randolph), Jackson Hall (45 La Salle), the Firemen's Benevolent Association Hall (Dearborn between Randolph and Washington). |
+| D8 small hotels | Anderson's European Hotel (147-151 Dearborn), Burke's European (140-142 Madison), Central House (182 Randolph), the City Hotel (Lake, south-east corner of State) and the European Hotel (State, south-west corner of Lake), from the classified "Hotels" (Edwards p. 1030, read off leaf n1027), lettered on their fronts. Hutchinson's European Hotel is left out (its corner of State and Monroe unread); the large hotels already stand as structures or named fronts. |
 | D9 newspapers | the Staats Zeitung Building (Madison between Dearborn and Clark) is lettered; the Chicago Times and Tribune buildings already stand as structures. |
 
 ## Noted only
@@ -29,9 +30,9 @@ are cropped into `data/sources/assets/landmarks_1871_t4192/` (README there), one
   stands as a research landmark (Metropolitan Hall).
 - **Walsh's store** (Andreas p. 53) is a one-storey store at Madison and Custom House Place from before
   1871; by 1871 Walsh managed the Western News Co. and Reynolds' Block stood on the corner (now lettered).
-- **Library rooms (D4), private baths (D6), bank and telegraph offices (D9), small hotels (D8)**: not
-  lettered in this round; they are upstairs rooms or small houses whose fronts the directory places only
-  by number, and the shop faces' boards already carry the firms the directory numbers.
+- **Library rooms (D4), private baths (D6), bank and telegraph offices (D9)**: not lettered in this
+  round; they are upstairs rooms the directory places only by number, and the shop faces' boards already
+  carry the firms the directory numbers.
 - **City-record entries left out**: those off the shop faces (Monroe, South Water, Fifth Avenue, the
   West and North Divisions; Fenian Hall and McKee's Building stand just beyond them), those the entry
   does not put on a corner or number (Light Guard Hall "State, cor. Randolph", Masonic Temple

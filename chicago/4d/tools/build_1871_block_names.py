@@ -120,7 +120,16 @@ CITY_RECORD = [{"name": "Larmon Block", "line": 7250, "loc": "Clark, ne. cor. Wa
                {"name": "Smith & Nixon's Block", "line": 7390, "reads": "NIXON'S   BLOCK", "loc": "Washington, sw. cor. Clark."},
                {"name": "Staats Zeitung Building", "line": 7395, "reads": "STAATS  ZEITUNG  BUILDING", "loc": "South side Madison, bet. Dearborn and Clark."},
                {"name": "Stone's Building", "line": 7400, "reads": "STONE'S  BUILDING", "loc": "South side Madison, bet. Clark and LaSalle."},
-               {"name": "Warner's Block", "line": 7429, "reads": "WARNER'S  BLOCK", "loc": "123 and 125 Randolph."}]
+               {"name": "Warner's Block", "line": 7429, "reads": "WARNER'S  BLOCK", "loc": "123 and 125 Randolph."},
+               # T-4192 (D8): the small hotels of the classified list's "Hotels" (p. 1030, Internet Archive leaf
+               # n1027, read off the page image) that stand on the faces, their names on their fronts. The
+               # large hotels are structures of their own or named fronts; Hutchinson's European Hotel ("State,
+               # n?. cor. Monroe") is left out, its corner unread.
+               {"name": "Anderson's European Hotel", "line": 272061, "reads": "ANDERSON'S  EUROPEAN  HO-", "loc": "147 to 151 Dearborn."},
+               {"name": "Burke's European", "line": 272087, "reads": "European,  M.   Burke", "loc": "140 and 142 Madison."},
+               {"name": "Central House", "line": 272092, "reads": "Central  House", "loc": "182 Randolph."},
+               {"name": "City Hotel", "line": 272096, "reads": "City  Hotel", "loc": "Lake, se. cor. State."},
+               {"name": "European Hotel", "line": 272126, "reads": "Hotel,  U.    Rohrbach", "loc": "State, sw. cor. Lake."}]
 # T-4192: city-record entries drawn as structures of their own (data/structures), under the name the
 # record prints; landmark() reads only the research landmarks.
 DRAWN = {"Exchange Bank Building": "exchange_bank_building_1871", "Union Building": "union_national_bank_building_1871",
