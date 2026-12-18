@@ -45082,6 +45082,1622 @@
    "burned_1871": true
   },
   {
+   "id": "couch_tomb_railing_north_1871",
+   "name": "The Couch tomb's iron railing, north side",
+   "kind": "massing",
+   "kind_words": "A tomb's iron railing",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4194",
+   "liberty": "L-1871-markets-parks-4194",
+   "at": {
+    "local": [
+     549.2,
+     2937.75
+    ],
+    "bearing": 0.0,
+    "basis": "round the Couch tomb, a step and a half out from its footing, the gate in the middle of its front"
+   },
+   "where": "round the Couch tomb in the old City Cemetery",
+   "form": {
+    "rail_fences": [
+     {
+      "line": [
+       [
+        -0.75,
+        0.0
+       ],
+       [
+        -4.15,
+        0.0
+       ]
+      ],
+      "post_m": 1.25,
+      "post": [
+       0.06,
+       1.05
+      ],
+      "boards": [
+       [
+        0.15,
+        0.05
+       ],
+       [
+        0.95,
+        0.05
+       ]
+      ],
+      "board_t": 0.04,
+      "mat": "iron_dark"
+     },
+     {
+      "line": [
+       [
+        0.75,
+        0.0
+       ],
+       [
+        4.15,
+        0.0
+       ]
+      ],
+      "post_m": 1.25,
+      "post": [
+       0.06,
+       1.05
+      ],
+      "boards": [
+       [
+        0.15,
+        0.05
+       ],
+       [
+        0.95,
+        0.05
+       ]
+      ],
+      "board_t": 0.04,
+      "mat": "iron_dark"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "northwestern_hidden_truths_couch_tomb",
+     "locator": "the photograph of the tomb's front: the low iron fence round it, today a replica of the original lost in 1911-29"
+    },
+    {
+     "id": "hmdb_10664_couch_tomb",
+     "locator": "the photographs of the tomb and its fence"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A low iron railing round the tomb, as the replica of the original stands today; its posts, rails and height are this project's (L-1871-markets-parks-4194)."
+  },
+  {
+   "id": "couch_tomb_railing_south_1871",
+   "name": "The Couch tomb's iron railing, south side",
+   "kind": "massing",
+   "kind_words": "A tomb's iron railing",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4194",
+   "liberty": "L-1871-markets-parks-4194",
+   "at": {
+    "local": [
+     549.2,
+     2928.65
+    ],
+    "bearing": 0.0,
+    "basis": "round the Couch tomb, a step and a half out from its footing, the gate in the middle of its front"
+   },
+   "where": "round the Couch tomb in the old City Cemetery",
+   "form": {
+    "rail_fences": [
+     {
+      "line": [
+       [
+        -4.15,
+        0.0
+       ],
+       [
+        4.15,
+        0.0
+       ]
+      ],
+      "post_m": 1.25,
+      "post": [
+       0.06,
+       1.05
+      ],
+      "boards": [
+       [
+        0.15,
+        0.05
+       ],
+       [
+        0.95,
+        0.05
+       ]
+      ],
+      "board_t": 0.04,
+      "mat": "iron_dark"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "northwestern_hidden_truths_couch_tomb",
+     "locator": "the photograph of the tomb's front: the low iron fence round it, today a replica of the original lost in 1911-29"
+    },
+    {
+     "id": "hmdb_10664_couch_tomb",
+     "locator": "the photographs of the tomb and its fence"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A low iron railing round the tomb, as the replica of the original stands today; its posts, rails and height are this project's (L-1871-markets-parks-4194)."
+  },
+  {
+   "id": "couch_tomb_railing_west_1871",
+   "name": "The Couch tomb's iron railing, west side",
+   "kind": "massing",
+   "kind_words": "A tomb's iron railing",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4194",
+   "liberty": "L-1871-markets-parks-4194",
+   "at": {
+    "local": [
+     545.05,
+     2933.2
+    ],
+    "bearing": 0.0,
+    "basis": "round the Couch tomb, a step and a half out from its footing, the gate in the middle of its front"
+   },
+   "where": "round the Couch tomb in the old City Cemetery",
+   "form": {
+    "rail_fences": [
+     {
+      "line": [
+       [
+        0.0,
+        -4.45
+       ],
+       [
+        0.0,
+        4.45
+       ]
+      ],
+      "post_m": 1.25,
+      "post": [
+       0.06,
+       1.05
+      ],
+      "boards": [
+       [
+        0.15,
+        0.05
+       ],
+       [
+        0.95,
+        0.05
+       ]
+      ],
+      "board_t": 0.04,
+      "mat": "iron_dark"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "northwestern_hidden_truths_couch_tomb",
+     "locator": "the photograph of the tomb's front: the low iron fence round it, today a replica of the original lost in 1911-29"
+    },
+    {
+     "id": "hmdb_10664_couch_tomb",
+     "locator": "the photographs of the tomb and its fence"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A low iron railing round the tomb, as the replica of the original stands today; its posts, rails and height are this project's (L-1871-markets-parks-4194)."
+  },
+  {
+   "id": "couch_tomb_railing_east_1871",
+   "name": "The Couch tomb's iron railing, east side",
+   "kind": "massing",
+   "kind_words": "A tomb's iron railing",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4194",
+   "liberty": "L-1871-markets-parks-4194",
+   "at": {
+    "local": [
+     553.35,
+     2933.2
+    ],
+    "bearing": 0.0,
+    "basis": "round the Couch tomb, a step and a half out from its footing, the gate in the middle of its front"
+   },
+   "where": "round the Couch tomb in the old City Cemetery",
+   "form": {
+    "rail_fences": [
+     {
+      "line": [
+       [
+        0.0,
+        -4.45
+       ],
+       [
+        0.0,
+        4.45
+       ]
+      ],
+      "post_m": 1.25,
+      "post": [
+       0.06,
+       1.05
+      ],
+      "boards": [
+       [
+        0.15,
+        0.05
+       ],
+       [
+        0.95,
+        0.05
+       ]
+      ],
+      "board_t": 0.04,
+      "mat": "iron_dark"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "northwestern_hidden_truths_couch_tomb",
+     "locator": "the photograph of the tomb's front: the low iron fence round it, today a replica of the original lost in 1911-29"
+    },
+    {
+     "id": "hmdb_10664_couch_tomb",
+     "locator": "the photographs of the tomb and its fence"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A low iron railing round the tomb, as the replica of the original stands today; its posts, rails and height are this project's (L-1871-markets-parks-4194)."
+  },
+  {
+   "id": "doolittle_dry_dock_1871",
+   "name": "E. M. Doolittle's dry dock, Charles Street",
+   "kind": "massing",
+   "kind_words": "A ship yard's dry dock and shops",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4194",
+   "liberty": "L-1871-markets-parks-4194",
+   "at": {
+    "local": [
+     6.8,
+     -1235.57
+    ],
+    "bearing": 77.3,
+    "basis": "on the South Branch's west bank behind the plan's quays between Van Buren and Harrison streets, where Charles Street ran along the river; the dock opens to the river at the quays' inland edge"
+   },
+   "where": "on Charles Street, the South Branch's west bank between Van Buren and Harrison streets",
+   "form": {
+    "parts": [
+     [
+      "box",
+      -7.35,
+      0.0,
+      0.0,
+      0.7,
+      0.45,
+      64.0,
+      "timber_pier"
+     ],
+     [
+      "box",
+      7.35,
+      0.0,
+      0.0,
+      0.7,
+      0.45,
+      64.0,
+      "timber_pier"
+     ],
+     [
+      "box",
+      0.0,
+      -32.35,
+      0.0,
+      15.4,
+      0.45,
+      0.7,
+      "timber_pier"
+     ],
+     [
+      "box",
+      17.0,
+      -16.0,
+      0.0,
+      10.0,
+      4.4,
+      22.0,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      17.0,
+      -16.0,
+      4.4,
+      10.8,
+      2.6,
+      22.8,
+      "roof_weathered"
+     ],
+     [
+      "box",
+      -13.5,
+      -20.0,
+      0.0,
+      5.0,
+      1.5,
+      14.0,
+      "lumber_pile"
+     ],
+     [
+      "box",
+      -13.5,
+      -1.0,
+      0.0,
+      5.0,
+      1.1,
+      12.0,
+      "lumber_pile"
+     ],
+     [
+      "box",
+      15.5,
+      6.0,
+      0.0,
+      6.0,
+      1.3,
+      10.0,
+      "lumber_pile"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "Ship Yards: 'Doolittle E. M., Charles, bet. Van Buren and Harrison'; alphabetical list: 'Doolittle Edgar M. dry dock, 64 W. Charles'; streets: 'CHARLES, fr. W. Van Buren se. to Harrison, W. D.'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "vol. 2, ship-building (p. 74): the yards at work 1858-71, Doolittle & Miller among them"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the South Branch's west bank between Van Buren and Harrison streets"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A dry dock cut into the bank, 64 m long and 14 m wide inside its timber copings, flooded and shut at the quay; a shop and stacks of timber beside it. No picture of the yard was found: its plan, size and buildings are this project's (L-1871-markets-parks-4194)."
+  },
+  {
+   "id": "miller_bros_ship_yard_1871",
+   "name": "Miller Brothers' ship yard, North Branch",
+   "kind": "massing",
+   "kind_words": "A ship yard's ways and shops",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4194",
+   "liberty": "L-1871-markets-parks-4194",
+   "at": {
+    "local": [
+     -858.41,
+     1340.3
+    ],
+    "bearing": 193.9,
+    "basis": "on the North Branch's north bank at North Halsted Street, west of the bridge, behind the plan's quays; which corner of the crossing is this project's"
+   },
+   "where": "on the North Branch at North Halsted Street",
+   "form": {
+    "parts": [
+     [
+      "box",
+      -9.6,
+      0.5,
+      0.0,
+      0.4,
+      0.3,
+      39.0,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -6.4,
+      0.5,
+      0.0,
+      0.4,
+      0.3,
+      39.0,
+      "timber_slide"
+     ],
+     [
+      "box",
+      8.4,
+      0.5,
+      0.0,
+      0.4,
+      0.3,
+      39.0,
+      "timber_slide"
+     ],
+     [
+      "box",
+      11.6,
+      0.5,
+      0.0,
+      0.4,
+      0.3,
+      39.0,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      -1.0,
+      0.85,
+      0.35,
+      0.35,
+      30.0,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      13.8,
+      1.2,
+      0.35,
+      4.0,
+      0.4,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      -15.8,
+      1.2,
+      0.35,
+      3.8000000000000003,
+      0.4,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      -14.695652173913043,
+      1.7843478260869565,
+      1.2696750638252672,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.634837531912634,
+      -14.695652173913043,
+      1.7843478260869565,
+      0.2,
+      2.615652173913044,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -7.365162468087366,
+      -14.695652173913043,
+      1.7843478260869565,
+      0.2,
+      2.615652173913044,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      -13.391304347826086,
+      1.728695652173913,
+      2.4021508034833516,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -9.201075401741676,
+      -13.391304347826086,
+      1.728695652173913,
+      0.2,
+      2.671304347826087,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -6.798924598258324,
+      -13.391304347826086,
+      1.728695652173913,
+      0.2,
+      2.671304347826087,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      -12.08695652173913,
+      1.6730434782608696,
+      3.400149809180797,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -9.700074904590398,
+      -12.08695652173913,
+      1.6730434782608696,
+      0.2,
+      2.7269565217391305,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -6.299925095409602,
+      -12.08695652173913,
+      1.6730434782608696,
+      0.2,
+      2.7269565217391305,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      -10.782608695652174,
+      1.617391304347826,
+      4.26663536754134,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -10.13331768377067,
+      -10.782608695652174,
+      1.617391304347826,
+      0.2,
+      2.7826086956521743,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -5.86668231622933,
+      -10.782608695652174,
+      1.617391304347826,
+      0.2,
+      2.7826086956521743,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      -9.478260869565219,
+      1.5617391304347827,
+      5.004865512348086,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -10.502432756174043,
+      -9.478260869565219,
+      1.5617391304347827,
+      0.2,
+      2.8382608695652176,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -5.497567243825957,
+      -9.478260869565219,
+      1.5617391304347827,
+      0.2,
+      2.8382608695652176,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      -8.173913043478262,
+      1.5060869565217392,
+      5.61846876560869,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -10.809234382804345,
+      -8.173913043478262,
+      1.5060869565217392,
+      0.2,
+      2.8939130434782614,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -5.190765617195655,
+      -8.173913043478262,
+      1.5060869565217392,
+      0.2,
+      2.8939130434782614,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      -6.869565217391305,
+      1.4504347826086956,
+      6.1115554624031,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -11.05577773120155,
+      -6.869565217391305,
+      1.4504347826086956,
+      0.2,
+      2.9495652173913047,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -4.94422226879845,
+      -6.869565217391305,
+      1.4504347826086956,
+      0.2,
+      2.9495652173913047,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      -5.565217391304348,
+      1.394782608695652,
+      6.48889222348239,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -11.244446111741194,
+      -5.565217391304348,
+      1.394782608695652,
+      0.2,
+      3.005217391304348,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -4.755553888258805,
+      -5.565217391304348,
+      1.394782608695652,
+      0.2,
+      3.005217391304348,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      -4.260869565217391,
+      1.3391304347826087,
+      6.756201622897773,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -11.378100811448887,
+      -4.260869565217391,
+      1.3391304347826087,
+      0.2,
+      3.0608695652173914,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -4.621899188551113,
+      -4.260869565217391,
+      1.3391304347826087,
+      0.2,
+      3.0608695652173914,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      -2.9565217391304355,
+      1.2834782608695652,
+      6.920756516039124,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -11.460378258019562,
+      -2.9565217391304355,
+      1.2834782608695652,
+      0.2,
+      3.116521739130435,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -4.539621741980438,
+      -2.9565217391304355,
+      1.2834782608695652,
+      0.2,
+      3.116521739130435,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      -1.6521739130434785,
+      1.2278260869565216,
+      6.992931995769547,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -11.496465997884773,
+      -1.6521739130434785,
+      1.2278260869565216,
+      0.2,
+      3.172173913043479,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -4.503534002115226,
+      -1.6521739130434785,
+      1.2278260869565216,
+      0.2,
+      3.172173913043479,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      -0.3478260869565215,
+      1.2278260869565216,
+      6.992931995769547,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -11.496465997884773,
+      -0.3478260869565215,
+      1.2278260869565216,
+      0.2,
+      3.172173913043479,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -4.503534002115226,
+      -0.3478260869565215,
+      1.2278260869565216,
+      0.2,
+      3.172173913043479,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      0.9565217391304337,
+      1.2834782608695652,
+      6.920756516039125,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -11.460378258019563,
+      0.9565217391304337,
+      1.2834782608695652,
+      0.2,
+      3.116521739130435,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -4.539621741980437,
+      0.9565217391304337,
+      1.2834782608695652,
+      0.2,
+      3.116521739130435,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      2.2608695652173907,
+      1.3391304347826087,
+      6.756201622897773,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -11.378100811448887,
+      2.2608695652173907,
+      1.3391304347826087,
+      0.2,
+      3.0608695652173914,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -4.621899188551113,
+      2.2608695652173907,
+      1.3391304347826087,
+      0.2,
+      3.0608695652173914,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      3.5652173913043477,
+      1.394782608695652,
+      6.48889222348239,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -11.244446111741194,
+      3.5652173913043477,
+      1.394782608695652,
+      0.2,
+      3.005217391304348,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -4.755553888258805,
+      3.5652173913043477,
+      1.394782608695652,
+      0.2,
+      3.005217391304348,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      4.869565217391305,
+      1.4504347826086956,
+      6.1115554624031,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -11.05577773120155,
+      4.869565217391305,
+      1.4504347826086956,
+      0.2,
+      2.9495652173913047,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -4.94422226879845,
+      4.869565217391305,
+      1.4504347826086956,
+      0.2,
+      2.9495652173913047,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      6.173913043478262,
+      1.5060869565217392,
+      5.61846876560869,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -10.809234382804345,
+      6.173913043478262,
+      1.5060869565217392,
+      0.2,
+      2.8939130434782614,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -5.190765617195655,
+      6.173913043478262,
+      1.5060869565217392,
+      0.2,
+      2.8939130434782614,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      7.478260869565219,
+      1.5617391304347827,
+      5.004865512348086,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -10.502432756174043,
+      7.478260869565219,
+      1.5617391304347827,
+      0.2,
+      2.8382608695652176,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -5.497567243825957,
+      7.478260869565219,
+      1.5617391304347827,
+      0.2,
+      2.8382608695652176,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      8.782608695652176,
+      1.617391304347826,
+      4.26663536754134,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -10.13331768377067,
+      8.782608695652176,
+      1.617391304347826,
+      0.2,
+      2.7826086956521743,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -5.86668231622933,
+      8.782608695652176,
+      1.617391304347826,
+      0.2,
+      2.7826086956521743,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      10.086956521739129,
+      1.6730434782608696,
+      3.400149809180798,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -9.700074904590398,
+      10.086956521739129,
+      1.6730434782608696,
+      0.2,
+      2.7269565217391305,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -6.299925095409601,
+      10.086956521739129,
+      1.6730434782608696,
+      0.2,
+      2.7269565217391305,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      11.391304347826086,
+      1.728695652173913,
+      2.4021508034833516,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -9.201075401741676,
+      11.391304347826086,
+      1.728695652173913,
+      0.2,
+      2.671304347826087,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -6.798924598258324,
+      11.391304347826086,
+      1.728695652173913,
+      0.2,
+      2.671304347826087,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      12.695652173913043,
+      1.7843478260869565,
+      1.2696750638252672,
+      0.22,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.634837531912634,
+      12.695652173913043,
+      1.7843478260869565,
+      0.2,
+      2.615652173913044,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -7.365162468087366,
+      12.695652173913043,
+      1.7843478260869565,
+      0.2,
+      2.615652173913044,
+      0.2,
+      "timber_slide"
+     ],
+     [
+      "box",
+      -8.0,
+      -13.5,
+      0.0,
+      1.4,
+      0.85,
+      0.5,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -8.0,
+      -11.0,
+      0.0,
+      1.4,
+      0.85,
+      0.5,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -8.0,
+      -8.5,
+      0.0,
+      1.4,
+      0.85,
+      0.5,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -8.0,
+      -6.0,
+      0.0,
+      1.4,
+      0.85,
+      0.5,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -8.0,
+      -3.5,
+      0.0,
+      1.4,
+      0.85,
+      0.5,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -8.0,
+      -1.0,
+      0.0,
+      1.4,
+      0.85,
+      0.5,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -8.0,
+      1.5,
+      0.0,
+      1.4,
+      0.85,
+      0.5,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -8.0,
+      4.0,
+      0.0,
+      1.4,
+      0.85,
+      0.5,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -8.0,
+      6.5,
+      0.0,
+      1.4,
+      0.85,
+      0.5,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -8.0,
+      9.0,
+      0.0,
+      1.4,
+      0.85,
+      0.5,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -8.0,
+      11.5,
+      0.0,
+      1.4,
+      0.85,
+      0.5,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -12.6,
+      -11.0,
+      0.0,
+      0.25,
+      2.64,
+      0.25,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -3.4000000000000004,
+      -11.0,
+      0.0,
+      0.25,
+      2.64,
+      0.25,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -12.6,
+      -4.333333333333334,
+      0.0,
+      0.25,
+      2.64,
+      0.25,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -3.4000000000000004,
+      -4.333333333333334,
+      0.0,
+      0.25,
+      2.64,
+      0.25,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -12.6,
+      2.3333333333333335,
+      0.0,
+      0.25,
+      2.64,
+      0.25,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -3.4000000000000004,
+      2.3333333333333335,
+      0.0,
+      0.25,
+      2.64,
+      0.25,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -12.6,
+      9.0,
+      0.0,
+      0.25,
+      2.64,
+      0.25,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -3.4000000000000004,
+      9.0,
+      0.0,
+      0.25,
+      2.64,
+      0.25,
+      "timber_grey"
+     ],
+     [
+      "box",
+      -17.0,
+      -11.0,
+      0.0,
+      10.0,
+      4.6,
+      16.0,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      -17.0,
+      -11.0,
+      4.6,
+      10.8,
+      2.8,
+      16.8,
+      "roof_weathered"
+     ],
+     [
+      "box",
+      18.0,
+      -14.0,
+      0.0,
+      8.0,
+      3.2,
+      10.0,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      18.0,
+      -14.0,
+      3.2,
+      8.6,
+      1.8,
+      10.6,
+      "roof_weathered"
+     ],
+     [
+      "box",
+      18.5,
+      6.0,
+      0.0,
+      6.0,
+      1.6,
+      14.0,
+      "lumber_pile"
+     ],
+     [
+      "box",
+      1.0,
+      -16.5,
+      0.0,
+      12.0,
+      1.3,
+      4.0,
+      "lumber_pile"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "Ship Yards: 'Miller Bros. N. Branch, cor. N. Halsted'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "vol. 2, ship-building (p. 74): Miller Brothers among the yards at work 1858-71; the tugs launched from the yard of Miller & Hood"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the North Branch at the North Halsted Street bridge"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "Two launching ways running down to the quay, a vessel in frame on the stocks of one, the shop, a steam-box shed and stacked timber. No picture of the yard was found; its plan and every part are this project's (L-1871-markets-parks-4194); the vessel is drawn in frame, unplanked, its size a lake tug's or schooner's."
+  },
+  {
+   "id": "catholic_cemetery_fence_west_1871",
+   "name": "The Catholic Cemetery's fence, North Dearborn Street side",
+   "kind": "massing",
+   "kind_words": "A park's board fence",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4194",
+   "liberty": "L-1871-markets-parks-4194",
+   "at": {
+    "local": [
+     675.85,
+     2522.9
+    ],
+    "bearing": 0.0,
+    "basis": "on the park's edge inside the street's walk, open at the corners"
+   },
+   "where": "along the North Dearborn Street side of The Catholic Cemetery",
+   "form": {
+    "rail_fences": [
+     {
+      "line": [
+       [
+        2.45,
+        -175.9
+       ],
+       [
+        0.05,
+        -3.2
+       ],
+       [
+        -1.15,
+        75.5
+       ]
+      ],
+      "post_m": 2.44,
+      "post": [
+       0.14,
+       1.2
+      ],
+      "boards": [
+       [
+        0.35,
+        0.18
+       ],
+       [
+        0.95,
+        0.18
+       ]
+      ],
+      "board_t": 0.05,
+      "mat": "frame_white"
+     },
+     {
+      "line": [
+       [
+        -1.15,
+        78.7
+       ],
+       [
+        -2.45,
+        175.9
+       ]
+      ],
+      "post_m": 2.44,
+      "post": [
+       0.14,
+       1.2
+      ],
+      "boards": [
+       [
+        0.35,
+        0.18
+       ],
+       [
+        0.95,
+        0.18
+       ]
+      ],
+      "board_t": 0.05,
+      "mat": "frame_white"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City and County Record, Cemeteries: 'CATHOLIC — On North side, bet. Schiller and North av. Office, 15 East Madison. T. D. Guinea, supt.'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "CATHOLIC CEMETERY lettered between Schiller Street and North Avenue, Dearborn Street to the lake"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "the fire narrative: William H. Clarke's residence 'on Dearborn Street, fronting the Catholic Cemetery on the lake shore, and about two blocks south of the old Chicago Cemetery'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A board fence along the cemetery's street fronts, posts eight feet apart with two boards, a gate where the path goes in; no source read describes it, so it is this project's (L-1871-markets-parks-4194)."
+  },
+  {
+   "id": "catholic_cemetery_fence_south_1871",
+   "name": "The Catholic Cemetery's fence, Schiller Street side",
+   "kind": "massing",
+   "kind_words": "A park's board fence",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4194",
+   "liberty": "L-1871-markets-parks-4194",
+   "at": {
+    "local": [
+     792.75,
+     2346.6
+    ],
+    "bearing": 0.0,
+    "basis": "on the park's edge inside the street's walk, open at the corners"
+   },
+   "where": "along the Schiller Street side of The Catholic Cemetery",
+   "form": {
+    "rail_fences": [
+     {
+      "line": [
+       [
+        -112.25,
+        0.0
+       ],
+       [
+        112.25,
+        0.0
+       ]
+      ],
+      "post_m": 2.44,
+      "post": [
+       0.14,
+       1.2
+      ],
+      "boards": [
+       [
+        0.35,
+        0.18
+       ],
+       [
+        0.95,
+        0.18
+       ]
+      ],
+      "board_t": 0.05,
+      "mat": "frame_white"
+     }
+    ]
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City and County Record, Cemeteries: 'CATHOLIC — On North side, bet. Schiller and North av. Office, 15 East Madison. T. D. Guinea, supt.'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "CATHOLIC CEMETERY lettered between Schiller Street and North Avenue, Dearborn Street to the lake"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "the fire narrative: William H. Clarke's residence 'on Dearborn Street, fronting the Catholic Cemetery on the lake shore, and about two blocks south of the old Chicago Cemetery'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A board fence along the cemetery's street fronts, posts eight feet apart with two boards, a gate where the path goes in; no source read describes it, so it is this project's (L-1871-markets-parks-4194)."
+  },
+  {
    "id": "house_of_the_good_shepherd_1871",
    "name": "House of the Good Shepherd",
    "kind": "massing",
@@ -45575,6 +47191,12 @@
    "jitter": 0.06,
    "layer": 2,
    "what": "a footbridge's deck over a park's pond"
+  },
+  "dock_basin": {
+   "hex": "#3b4848",
+   "jitter": 0.04,
+   "layer": 2,
+   "what": "a dry dock's basin, flooded: still water between timber walls"
   }
  },
  "grounds": [
@@ -58869,6 +60491,248 @@
    "note": "The park's place and state are from the sources; the layout of its walks and drives is traced where a plan or view gives it (Jefferson Park, Lincoln Park) and otherwise this project's.",
    "ticket": "T-4169",
    "liberty": "L-1871-outskirts-4169"
+  },
+  {
+   "id": "doolittle_dry_dock_ground_1871",
+   "name": "E. M. Doolittle's dry dock",
+   "years": [
+    "1871"
+   ],
+   "kind": "dock",
+   "polys": [
+    {
+     "kind": "dock",
+     "pts": [
+      [
+       -29.62,
+       -1226.35
+      ],
+      [
+       -20.83,
+       -1265.37
+      ],
+      [
+       43.07,
+       -1250.97
+      ],
+      [
+       34.28,
+       -1211.95
+      ]
+     ]
+    },
+    {
+     "kind": "dock_basin",
+     "pts": [
+      [
+       -25.96,
+       -1235.77
+      ],
+      [
+       -22.88,
+       -1249.43
+      ],
+      [
+       39.55,
+       -1235.36
+      ],
+      [
+       36.48,
+       -1221.7
+      ]
+     ]
+    }
+   ],
+   "clears": true,
+   "where": "on Charles Street, the South Branch's west bank between Van Buren and Harrison streets",
+   "surface": "trodden earth, chips and planking round a flooded dock",
+   "says": "Edgar M. Doolittle's dry dock at 64 West Charles Street, the South Branch's west bank: a ship yard where vessels were taken out of the water for repair.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "reconstructed",
+   "placed_by": "on the South Branch's west bank behind the plan's quays between Van Buren and Harrison streets, where Charles Street ran along the river; the dock opens to the river at the quays' inland edge",
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "Ship Yards: 'Doolittle E. M., Charles, bet. Van Buren and Harrison'; alphabetical list: 'Doolittle Edgar M. dry dock, 64 W. Charles'; streets: 'CHARLES, fr. W. Van Buren se. to Harrison, W. D.'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "vol. 2, ship-building (p. 74): the yards at work 1858-71, Doolittle & Miller among them"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the South Branch's west bank between Van Buren and Harrison streets"
+    }
+   ],
+   "note": "The dock's plan and size are this project's (L-1871-markets-parks-4194).",
+   "ticket": "T-4194",
+   "liberty": "L-1871-markets-parks-4194"
+  },
+  {
+   "id": "miller_bros_ship_yard_ground_1871",
+   "name": "Miller Brothers' ship yard",
+   "years": [
+    "1871"
+   ],
+   "kind": "dock",
+   "polys": [
+    {
+     "kind": "lumber",
+     "pts": [
+      [
+       -831.28,
+       1354.19
+      ],
+      [
+       -875.93,
+       1365.24
+      ],
+      [
+       -885.54,
+       1326.42
+      ],
+      [
+       -840.89,
+       1315.36
+      ]
+     ]
+    }
+   ],
+   "clears": true,
+   "where": "on the North Branch at North Halsted Street",
+   "surface": "chips, bark and trodden earth round the ways",
+   "says": "Miller Brothers' ship yard on the North Branch at North Halsted Street, where lake tugs and schooners were built.",
+   "grade": "documented",
+   "position_grade": "reconstructed",
+   "surface_grade": "reconstructed",
+   "placed_by": "on the North Branch's north bank at North Halsted Street, west of the bridge, behind the plan's quays; which corner of the crossing is this project's",
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "Ship Yards: 'Miller Bros. N. Branch, cor. N. Halsted'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "vol. 2, ship-building (p. 74): Miller Brothers among the yards at work 1858-71; the tugs launched from the yard of Miller & Hood"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "the North Branch at the North Halsted Street bridge"
+    }
+   ],
+   "note": "The yard's corner of the crossing, its plan and size are this project's (L-1871-markets-parks-4194).",
+   "ticket": "T-4194",
+   "liberty": "L-1871-markets-parks-4194"
+  },
+  {
+   "id": "catholic_cemetery_ground_1871",
+   "name": "The Catholic Cemetery",
+   "years": [
+    "1871"
+   ],
+   "kind": "park_grass",
+   "polys": [
+    {
+     "kind": "park_grass",
+     "pts": [
+      [
+       678.6,
+       2346.3
+      ],
+      [
+       910.0,
+       2346.3
+      ],
+      [
+       851.0,
+       2655.0
+      ],
+      [
+       804.0,
+       2662.0
+      ],
+      [
+       804.0,
+       2699.5
+      ],
+      [
+       673.1,
+       2699.5
+      ],
+      [
+       675.9,
+       2519.7
+      ]
+     ]
+    },
+    {
+     "kind": "park_path",
+     "pts": [
+      [
+       674.0,
+       2601.0
+      ],
+      [
+       760.5,
+       2601.0
+      ],
+      [
+       760.5,
+       2599.0
+      ],
+      [
+       674.0,
+       2599.0
+      ]
+     ]
+    },
+    {
+     "kind": "park_path",
+     "pts": [
+      [
+       760.4,
+       2601.1
+      ],
+      [
+       801.1,
+       2560.4
+      ],
+      [
+       799.6,
+       2558.9
+      ],
+      [
+       758.9,
+       2599.6
+      ]
+     ]
+    }
+   ],
+   "where": "between North Dearborn Street's east walk, Schiller Street's north walk, the 1870 plan's shore and North Avenue's line, the Lake Hospital's ground at the north-east corner left out",
+   "surface": "rough grass over the graves, a path trodden in from Dearborn Street",
+   "says": "The old Catholic Cemetery on the lake shore, between Schiller Street and North Avenue from Dearborn Street to the lake, south of the City Cemetery. Burials there had stopped and its dead were being moved to Calvary; houses on Dearborn Street faced it across the street.",
+   "grade": "documented",
+   "position_grade": "inferred",
+   "surface_grade": "reconstructed",
+   "placed_by": "between North Dearborn Street's east walk, Schiller Street's north walk, the 1870 plan's shore and North Avenue's line, the Lake Hospital's ground at the north-east corner left out",
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City and County Record, Cemeteries: 'CATHOLIC — On North side, bet. Schiller and North av. Office, 15 East Madison. T. D. Guinea, supt.'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "CATHOLIC CEMETERY lettered between Schiller Street and North Avenue, Dearborn Street to the lake"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "the fire narrative: William H. Clarke's residence 'on Dearborn Street, fronting the Catholic Cemetery on the lake shore, and about two blocks south of the old Chicago Cemetery'"
+    }
+   ],
+   "note": "The park's place and state are from the sources; the layout of its walks and drives is traced where a plan or view gives it (Jefferson Park, Lincoln Park) and otherwise this project's.",
+   "ticket": "T-4194",
+   "liberty": "L-1871-markets-parks-4194"
   }
  ]
 }

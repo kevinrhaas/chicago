@@ -1,0 +1,14 @@
+{
+ "what": "The width of West Randolph Street between Desplaines and Halsted streets, read as the distance between today's building lines facing each other across it (T-4194, the Haymarket).",
+ "source": "osm_randolph_haymarket_2026",
+ "method": "OpenStreetMap building outlines along the stretch (Overpass, 2026-12-18), projected to UTM 16N and the scene's local frame (data/datum.json); at each easting the nearest building edge north and south of the street's centreline (N -251) is taken.",
+ "readings": [
+  {"e_local_m": -560, "north_line_n_m": -228.1, "south_line_n_m": -272.9, "width_m": 44.8},
+  {"e_local_m": -580, "north_line_n_m": -227.8, "south_line_n_m": -273.0, "width_m": 45.1}
+ ],
+ "north_line": "The north building line holds at N -226.8 to -228.1 from E -560 to E -760 (the extract has no south-side building facing it west of E -580: open lots and parking).",
+ "drawn": {"between_building_lines_m": 45.0, "roadway_m": 36.6, "walk_m": 4.2, "centre_n_m": -251.0,
+           "note": "The widened stretch is drawn 45 m between its building lines, its two walks 4.2 m each (the street's own walk width), so the roadway is 36.6 m; the 1871 kerb lines inside it are reconstructed (L-1871-markets-parks-4194)."},
+ "caveat": "A modern measure. No source found gives the 1850 widening's width in feet; the district's surviving building lines are read as the old market street's.",
+ "ticket": "T-4194"
+}
