@@ -1,0 +1,21 @@
+{
+  "id": "commons_chicago_bee_2007",
+  "type": "photograph",
+  "citation": "Wikimedia Commons, Files: 20070601 Chicago Bee Building (3).JPG (State Street elevation), 20070601 Chicago Bee Building.JPG (doorway) and 20070601 Chicago Bee Building (2).JPG (brick annex).",
+  "author": "Wikimedia Commons contributor (as credited on the file pages)",
+  "date": "2007-06-01",
+  "describes_date": "1931 fabric",
+  "url": "https://commons.wikimedia.org/wiki/File:20070601_Chicago_Bee_Building_(3).JPG",
+  "locator": "File (3): the whole State Street front and the brick annex to its right. First file: a doorway in black glazed terra cotta with gold sunburst panels and gold reeds. File (2): the plain brick annex with the library sign.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "cross_check",
+  "note": "Read 2026-12-18. The front is pale green glazed terra cotta with darker green ornamental panels and reeded pilasters, two floors of paired black-framed windows over a black terra-cotta band trimmed in gold above the shop windows, and a stepped parapet raised at both ends and highest in the middle. A plainer two-storey red-brick building with a later library sign stands at the south end of the same footprint; its 1933 state is not known.",
+  "what_it_supplies": [
+    "The whole street elevation: colours, bay rhythm, parapet profile; the black and gold base."
+  ],
+  "what_it_does_not_supply": [
+    "A 1933 photograph; the date of the brick annex."
+  ],
+  "verified": true
+}

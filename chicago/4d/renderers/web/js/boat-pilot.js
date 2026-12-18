@@ -20,10 +20,17 @@
  * back takes way off her (held, she goes astern), sideways is the helm. Look stays the
  * visitor's; the view turns with the boat. Go ashore puts the visitor down on the nearest
  * dry ground or deck, or, out on the lake, has a boat row them in.
+ *
+ * T-4413 (Kevin, 2026-12-18: "everything you could board or drive you should be able to do both",
+ * "Or just ride if there is a captain also"): a CRAFT may carry its own `rules` ({ nav(), ground(e,
+ * n), hulls() }) where its water is not the scene's vessels file (the 1933 lagoons); and `ride(craft,
+ * plan)` takes her with her captain at the helm (boat-captain.js): he sails the plan, the visitor
+ * stands at her `seat` (or beside the helm) and looks about, and `takeHelm()` hands the helm over.
  */
 import { bearingToYaw } from './angles.js';
 import { createDriveView } from './drive-view.js';
 import { createBoardWay, hullKeys, toFrame, eyeTo, eyeOf, bearingTo } from './board-way.js';
+import { createCaptain } from './boat-captain.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -99,7 +106,9 @@ export function blockedAt(nav, craft, e, n, bearing, { ground, hulls = () => [],
       || [lines.keel, ...lines.sides].some(([a, b]) => pts.some((p, i) => segsCross(a, b, p, pts[(i + 1) % pts.length])));
     if (hit) {
       return { pier: 'the pier', wharf: 'a wharf', drawbridge: 'the draw is down', bridge: 'the bridge is too low for her masts', raft_bridge: 'the raft bridge',
-        swing_bridge: 'the bridge is closed', swing_bridge_moving: 'the bridge is swinging' }[o.kind] ?? 'something in the way';
+        swing_bridge: 'the bridge is closed', swing_bridge_moving: 'the bridge is swinging',
+        // T-4413: a fixed footbridge over a fair lagoon, too low to pass under but at its launch opening
+        low_bridge: 'the bridge is too low to pass under', landing: 'a boat landing' }[o.kind] ?? 'something in the way';
     }
   }
   for (const h of hulls()) {
@@ -118,9 +127,15 @@ export function blockedAt(nav, craft, e, n, bearing, { ground, hulls = () => [],
  *   (craft, aboard) · say (text) · reducedMotion () => true when a change of view is not glided (Settings › Look › Motion when not given)
  *   · now () => seconds, the way aboard's clock (a test's; performance.now when not given)
  */
-export function createBoatPilot({ nav = () => null, ground, hulls = () => [], standable = () => false, onBoard = () => {}, say = () => {},
+export function createBoatPilot({ nav: sceneNav = () => null, ground: sceneGround, hulls: sceneHulls = () => [], standable = () => false, onBoard = () => {}, say = () => {},
   reducedMotion, now } = {}) {
   let craft = null, cruise = 0, astern = false, rudder = 0, speed = 0, blocked = null, lastBearing = null;
+  // T-4413: her own water's rules while she is held, where she brings them; the scene's otherwise.
+  const nav = () => (craft?.rules?.nav ? craft.rules.nav() : sceneNav());
+  const ground = (e, n) => (craft?.rules?.ground ? craft.rules.ground(e, n) : sceneGround?.(e, n));
+  const hulls = () => (craft?.rules?.hulls ? craft.rules.hulls() : sceneHulls());
+  // T-4413: her captain while he sails her (boat-captain.js), and the walk to the helm when he hands it over.
+  let captain = null, handOver = false;
   let landing = null;
   // T-3553 (Kevin, 2026-12-11: "all of them should have a boarding and deboarding animation not just
   // flash jump and you are driving"): taking a boat, the eye walks to her side, over the rail and to
@@ -141,13 +156,34 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
     cycleView() { return craft && !boardWay.active ? eye.cycle() : null; },
     /** T-3553: true while the eye goes aboard to the helm or ashore. */
     get stepping() { return !!(stepOn || stepping || boardWay.active); },
+    /** T-4413: true while her captain sails her and the visitor rides. */
+    get captained() { return !!captain; },
+    /** T-4413: 'under way', 'alongside' (being laid at her berth) or 'moored'; null at the visitor's helm. */
+    get captainPhase() { return captain?.phase ?? null; },
+
+    /**
+     * T-4413: aboard as a passenger: her captain sails `plan` (boat-captain.js loopPlan or
+     * outAndBackPlan). False if a boat is already held or there is no plan.
+     */
+    ride(c, plan) {
+      if (craft || !c || !plan?.pts?.length) return false;
+      if (!pilot.take(c)) return false;
+      captain = createCaptain(plan, c);
+      return true;
+    },
+    /** T-4413: the captain hands the visitor the helm; the eye walks from her deck to it. */
+    takeHelm() {
+      if (!craft || !captain) return false;
+      captain = null; handOver = true;
+      return true;
+    },
 
     /** Aboard and at the helm. False if a boat is already held. */
     take(c) {
       if (craft || !c) return false;
       craft = c;
       cruise = 0; astern = false; rudder = 0; speed = 0; blocked = null; lastBearing = null;
-      eye.reset();
+      eye.reset(); captain = null; handOver = false;
       stepOn = boardWay.moves; stepping = null; landing = null; boardedFrom = null; boardWay.cancel();
       try { c.begin(); } catch { /* the layer keeps the boat as it was */ }
       onBoard(c, true);
@@ -160,6 +196,8 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
      */
     drive(intent) {
       if (!craft || !intent) return false;
+      // T-4413: her captain has the helm: the keys move nobody; the visitor looks about.
+      if (captain) { intent.forward = 0; intent.strafe = 0; intent.rise = 0; intent.sprint = false; return true; }
       const f = clamp(intent.forward ?? 0, -1, 1), s = clamp(intent.strafe ?? 0, -1, 1);
       const push = Math.hypot(f, s);
       const along = push > 0.15 && Math.abs(f) >= Math.abs(s) - 1e-9;
@@ -178,6 +216,16 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
     update(dt) {
       if (!craft) return;
       dt = Math.min(Math.max(dt, 0), 0.1);
+      if (captain) {
+        // T-4413: the captain sets the helm a visitor would; laying her alongside, he puts her there.
+        const cmd = captain.steer(craft.pose, speed, blocked, dt);
+        if (cmd.glide) {
+          speed = cmd.done ? 0 : 0.3; cruise = 0; astern = false; rudder = 0; blocked = null;
+          craft.move(cmd.glide, { speed, rudder: 0 });
+          return;
+        }
+        cruise = cmd.cruise; astern = cmd.astern; rudder = cmd.rudder;
+      }
       const rules = nav();
       const k = rules?.kinds?.[craft.kind] ?? DEFAULT_KIND;
       const max = k.max_speed_m_s;
@@ -199,7 +247,7 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
       // Whatever stops her takes her way off; turning where she lies is still allowed if that is clear.
       const turnBlocked = dB ? blockedAt(rules, craft, p.e, p.n, nb, ask) : 'still';
       craft.move({ e: p.e, n: p.n, bearing: turnBlocked ? p.bearing : nb }, { speed: 0, rudder });
-      if (why !== blocked) say(`Held: ${why}`);
+      if (why !== blocked && !captain) say(`Held: ${why}`);
       blocked = why;
       speed = 0; cruise = 0; astern = false;
     },
@@ -232,7 +280,9 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
       }
       if (!craft) return false;
       if (s.flying) { pilot.leave({ land: false }); return false; }
-      const p = craft.pose, h = craft.helm ?? { x: 0, y: 1.6, z: 0 };
+      const p = craft.pose, helm = craft.helm ?? { x: 0, y: 1.6, z: 0 };
+      // T-4413: riding, the visitor stands at her passenger place (beside her helm when she names none).
+      const h = captain ? (craft.seat ?? { x: helm.x - Math.min(2, (craft.length ?? 6) * 0.12), y: helm.y, z: helm.z ? -helm.z : -Math.min(0.7, (craft.beam ?? 2) * 0.25) }) : helm;
       const b = p.bearing * DEG, fe = Math.sin(b), fn = Math.cos(b);
       const water = p.y ?? 0;
       const seat = { e: p.e + fe * h.x + fn * h.z, n: p.n + fn * h.x - fe * h.z, y: water + h.y };
@@ -252,6 +302,12 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
           boardedFrom = far ? null : { e: from.e, n: from.n };
           boardWay.begin({ dir: 'on', from, frame: fr, seatEye: seat, endBearing: p.bearing, eyeH, ground: floorAt, nodes: [...nodes, 'seat'] });
         }
+      }
+      if (handOver) {
+        // T-4413: handed the helm, the visitor walks along her deck to it.
+        handOver = false;
+        const from = eyeOf(walker);
+        if (from && boardWay.moves) boardWay.begin({ dir: 'on', from, frame: fr, seatEye: seat, endBearing: p.bearing, eyeH, ground: floorAt, nodes: ['seat'] });
       }
       if (boardWay.active) {
         const q = boardWay.place(fr, seat);
@@ -311,7 +367,7 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
             deckEye: (c.helm ?? { y: 1.6 }).y, begun: false };
         }
       }
-      stepOn = false; boardWay.cancel();
+      stepOn = false; boardWay.cancel(); captain = null; handOver = false;
       craft = null; speed = 0; cruise = 0; rudder = 0; blocked = null; lastBearing = null;
       eye.reset();
       try { c.end(); } catch { /* the layer takes her back as she lies */ }

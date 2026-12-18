@@ -86,7 +86,18 @@ def later_source(value, target):
 
 def check_site(year, site, target):
     key, label = site["id"], site["label"]
-    if year == "1933" and key in OFFSITE_1933:
+    if year == "1933" and site.get("custom") == "south_side_landmark":
+        # T-4401. City landmarks outside the fair, dated by their National
+        # Register forms; the photographs of surviving fabric are later.
+        from south_landmarks_1933 import BUILT
+        if BUILT.get(key, 9999) > target.year:
+            raise ValueError(f"{key}: no construction date before {target}")
+        for source in site["source_ids"]:
+            if not read(f"sources/{source}.json").get("verified"):
+                raise ValueError(f"{key}: unverified source {source}")
+        if key == "victory_monument_1933" and max(p["height_m"] for p in site["parts"]) > 9:
+            raise ValueError("The Victory Monument's soldier was added in 1936")
+    elif year == "1933" and key in OFFSITE_1933:
         if site["confidence"] != "reconstructed" or set(site["source_ids"]) != set(OFFSITE_1933[key]):
             raise ValueError(f"{key}: review the neighbourhood reconstruction and its sources")
         for source, edition in OFFSITE_1933[key].items():

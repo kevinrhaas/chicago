@@ -502,5 +502,6 @@ export function createLandingPier(detail,confidence) {
     m.castShadow=surface===shed;
   }
   const update=lakeTraffic({attach,light,en,flag,text,axis,water});
-  return {pieces,decks,footprints,sites,update};
+  // T-4413 boats: the lagoon boats, for fair-boats-helm-1893.js
+  return {pieces,decks,footprints,sites,update,boats:update.boats??[]};
 }

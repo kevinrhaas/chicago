@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { rideBatch, rideCycle } from './midway-service-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
+import { PACES, speedStep, controlWords, standHere } from './land-drive-1933.js';
 
 const tau=2*Math.PI, radius=6, straight=10, half=straight+Math.PI*radius;
 const origin=(x,z)=>[2360+.8*x+.6*z,-3277+.6*x-.8*z];
@@ -161,9 +162,12 @@ export function addIslandRailway(api) {
   const mat=new THREE.Matrix4(),base=new THREE.Matrix4(),spin=new THREE.Matrix4();
   const dwell=10, duration=29, period=dwell+duration;
   let time=0,held=false;
+  // T-4413 land: the visitor on the engineer's seat at the back of the locomotive ({ d, speed })
+  let driven=null;
+  const lap=2*half;
   function pose() {
     const {angle,omega}=rideCycle(Math.max(0,time-dwell),duration,1);
-    const distance=angle*2*half/tau;
+    const distance=driven?driven.d:angle*2*half/tau;
     // Sixty complete wheel revolutions per lap, no snap on return.
     const phase=-distance/wheel;
     spin.makeRotationZ(phase);
@@ -195,25 +199,64 @@ export function addIslandRailway(api) {
         mat.makeTranslation(j?axle:-axle,railTop+wheel,0).multiply(spin).premultiply(base);
         rims.setMatrixAt(i*2+j,mat);
       }
+      if(i===0 && driven) {
+        // the engineer sits astride the tender's front, behind the cab, the controls under his hands
+        car.e=e-.62*Math.cos(yaw); car.n=n-.62*Math.sin(yaw);
+        car.y=y+floor+.05;
+        car.heading=(450-yaw*360/tau)%360;
+      }
       if(i===2) {
         car.body.e=e; car.body.n=n; car.body.y=y+floor;
-        car.e=e+.236*Math.cos(yaw); car.n=n+.236*Math.sin(yaw);
-        car.y=y+floor;
-        car.heading=(450-yaw*360/tau)%360;
-        car.speed=omega*2*half/tau;
-        car.stop=time<dwell?stop:null;
+        if(!driven) {
+          car.e=e+.236*Math.cos(yaw); car.n=n+.236*Math.sin(yaw);
+          car.y=y+floor;
+          car.heading=(450-yaw*360/tau)%360;
+        }
+        car.speed=driven?Math.abs(driven.speed):omega*2*half/tau;
+        const home=((distance%lap)+lap)%lap;
+        car.stop=driven?(car.speed<.05?(Math.min(home,lap-home)<.8?stop:standHere(car.id,...track(s,1.5))):null):time<dwell?stop:null;
       }
     }
     for(const mesh of meshes)mesh.instanceMatrix.needsUpdate=true;
   }
   pose();
   const cars=[car];
+  // T-4413 land: the engineer's seat. Round the oval at a walk or a trot, backing too; handed back,
+  // the engineer finishes the lap from where she stands and the next round leaves on time.
+  const driver={
+    controls:key=>key===car.id?controlWords('engine'):null,
+    take(key) {
+      if(key!==car.id)return false;
+      const {angle}=rideCycle(Math.max(0,time-dwell),duration,1);
+      driven={d:angle*lap/tau,speed:car.speed??0,back:0};
+      held=false;pose();
+      return true;
+    },
+    drive(key,ctl,dt) {
+      if(key!==car.id||!driven)return null;
+      driven.d+=speedStep(driven,ctl,PACES.miniature,dt);
+      pose();
+      return {speed:driven.speed,held:null};
+    },
+    give(key) {
+      if(key!==car.id||!driven)return;
+      const d=((driven.d%lap)+lap)%lap;
+      driven=null;
+      if(Math.min(d,lap-d)<.8)time=0;
+      else {
+        let lo=0,hi=duration;
+        for(let k=0;k<40;k++){const m=(lo+hi)/2;if(rideCycle(m,duration,1).angle*lap/tau<d)lo=m;else hi=m;}
+        time=dwell+(lo+hi)/2;
+      }
+      pose();
+    },
+  };
   const service={
-    stops:[stop],cars:()=>cars,
-    waitFor(key) {if(key===stop.id && !held && !car.stop){time=0;pose();}},
-    hold(key,on) {if(key===car.id)held=!!on&&!!car.stop;},
+    stops:[stop],cars:()=>cars,driver,
+    waitFor(key) {if(key===stop.id && !held && !driven && !car.stop){time=0;pose();}},
+    hold(key,on) {if(key===car.id)held=!!on&&!!car.stop&&!driven;},
     update(dt) {
-      if(held || !Number.isFinite(dt) || dt<=0)return;
+      if(held || driven || !Number.isFinite(dt) || dt<=0)return;
       const old=time;
       time=(time+dt)%period;
       if(old>=dwell || time>=dwell)pose();

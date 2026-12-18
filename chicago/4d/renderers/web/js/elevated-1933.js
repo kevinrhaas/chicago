@@ -2,6 +2,7 @@
  * July equipment limits and estimated station arrangements in RAIL-SERVICE.md.
  * X is east. Z increases south, i.e. minus project northing. */
 import {shop,trip} from './rail-kit-1933.js';
+import {PACES,speedStep,controlWords} from './land-drive-1933.js';
 
 const stations=[
   [923,2137,'12th','Roosevelt Road','ROOSEVELT ROAD'],
@@ -392,6 +393,10 @@ export function buildElevated1933(ground,confidence,detail){
   const {legs,cycle}=schedule(stops);
   const opening=1.125;
   let time=legs[2].start+opening,held=null,current=[];
+  // T-4413 land: the visitor at one local's controller ({ i, leg, z, speed, back }), and how far
+  // each local's place on the shared clock was moved when it was handed back
+  let driven=null;
+  const shift=[0,0];
   function place(mesh,z,s){
     const a=road(z-4.743,s),b=road(z+4.743,s);
     mesh.position.set((a+b)/2,base+rail,z);
@@ -399,12 +404,19 @@ export function buildElevated1933(ground,confidence,detail){
     mesh.updateMatrixWorld();
   }
   function pose([motor,trailer,...gates],i){
-    const t=(time+i*cycle/2)%cycle;
-    const leg=legs.findLast(l=>t>=l.start);
-    const {side:s,stop,dwell}=leg;
+    const t=((time+i*cycle/2+shift[i])%cycle+cycle)%cycle;
+    const mine=driven?.i===i;
+    const leg=mine?driven.leg:legs.findLast(l=>t>=l.start);
+    const {side:s,dwell}=leg;
+    let {stop}=leg;
     const elapsed=t-leg.start;
-    const [z,speed]=elapsed<=dwell?[leg.z,0]:leg.run.at(elapsed-dwell);
-    const slide=stop?Math.max(0,Math.min(1,elapsed/opening,(dwell-elapsed)/opening)):0;
+    let [z,speed]=elapsed<=dwell?[leg.z,0]:leg.run.at(elapsed-dwell);
+    let slide=stop?Math.max(0,Math.min(1,elapsed/opening,(dwell-elapsed)/opening)):0;
+    if(mine){
+      z=driven.z;speed=Math.abs(driven.speed);
+      const at=speed<.05?[leg,driven.nextLeg].find(l=>l.stop&&Math.abs(l.z-z)<1.5):null;
+      stop=at?.stop??null;slide=at?1:0;
+    }
     place(motor,z,s);
     place(trailer,z-length,s);
     for(let j=0;j<gates.length;j++){
@@ -418,8 +430,19 @@ export function buildElevated1933(ground,confidence,detail){
     const angle=motor.rotation.y,c=Math.cos(angle),sine=Math.sin(angle);
     const x=motor.position.x,heading=180-angle*180/Math.PI;
     // Walk to the opposite side of the vestibule while turning back.
-    const u=stop?1:Math.min(1,elapsed/dwell);
+    const u=stop||mine?1:Math.min(1,elapsed/dwell);
     const lateral=.848*s*(2*u*u*(3-2*u)-1);
+    if(mine){
+      // the motorman's cab at the leading end: the motor car's going south, the trailer's north
+      const south=driven.way>0,zc=south?z+length/2-1.2:z-1.5*length+1.2;
+      const heading2=south?heading:(heading+180)%360;
+      return {
+        id:'crt_local_'+i,name:'South Side Elevated',word:'elevated train',speed,
+        stop:slide===1?stop:null,nextStop:driven.nextLeg.stop??leg.next,halfWidth:half,seated:false,
+        e:road(zc,s),n:-zc,y:base+platform,heading:heading2,travel:heading2,
+        body:{e:(x+trailer.position.x)/2,n:-z+length/2,y:base+rail,length:length*2},height:roof-floor
+      };
+    }
     return {
       id:'crt_local_'+i,name:'South Side Elevated',word:'elevated train',speed,
       stop:slide===1?stop:null,nextStop:leg.next,halfWidth:half,seated:false,
@@ -432,13 +455,64 @@ export function buildElevated1933(ground,confidence,detail){
     if(dt>0&&Number.isFinite(dt)&&!held)time=(time+dt)%cycle;
     current=trains.map(pose);
   }
+  // T-4413 land: the controller of a South Side local. She runs on the way her run is headed, to
+  // its next call at most; standing there, at a station the doors open, and opened up again she
+  // goes on into the next run (at the end pockets, back the other way). Handed back, her place on
+  // the line's clock is moved to where she stands, so the time-table goes on from there.
+  const nextOf=leg=>legs[(legs.indexOf(leg)+1)%legs.length];
+  const wayOf=leg=>Math.sign(nextOf(leg).z-leg.z)||1;
+  const driver={
+    controls:id=>current.some(c=>c.id===id)?controlWords('controller'):null,
+    take(id){
+      const i=current.findIndex(c=>c.id===id);
+      if(i<0)return false;
+      const t=((time+i*cycle/2+shift[i])%cycle+cycle)%cycle;
+      const leg=legs.findLast(l=>t>=l.start),el=t-leg.start;
+      const z=el<=leg.dwell?leg.z:leg.run.at(el-leg.dwell)[0];
+      driven={i,leg,nextLeg:nextOf(leg),way:wayOf(leg),z,speed:current[i].speed,back:0};
+      if(held===id)held=null;
+      update();
+      return true;
+    },
+    drive(id,ctl,dt){
+      if(!driven||current[driven.i]?.id!==id)return null;
+      let room=Math.abs(driven.nextLeg.z-driven.z);
+      if(room<.05&&Math.abs(driven.speed)<.05&&ctl?.throttle>.12){
+        // on into the next run (a reversal at the pockets)
+        driven.leg=driven.nextLeg;driven.nextLeg=nextOf(driven.leg);driven.way=wayOf(driven.leg);driven.z=driven.leg.z;
+        room=Math.abs(driven.nextLeg.z-driven.z);
+      }
+      const ds=speedStep(driven,ctl,PACES.electric,dt,room,0);
+      driven.z+=ds*driven.way;
+      update();
+      const call=driven.nextLeg.stop?'the station':'the end of the line';
+      return {speed:driven.speed,held:ctl?.throttle>.12&&room<1?call:null};
+    },
+    give(id){
+      if(!driven||current[driven.i]?.id!==id)return;
+      const {i,z}=driven;
+      let {leg}=driven;
+      if(Math.abs(driven.nextLeg.z-z)<1.5)leg=driven.nextLeg;
+      let t=leg.start+leg.dwell*(leg===driven.leg&&Math.abs(leg.z-z)<1.5?.5:1);
+      if(Math.abs(leg.z-z)>=1.5){
+        let lo=0,hi=leg.run.duration;
+        const w=wayOf(leg);
+        for(let k=0;k<40;k++){const m=(lo+hi)/2;if((leg.run.at(m)[0]-z)*w<0)lo=m;else hi=m;}
+        t=leg.start+leg.dwell+(lo+hi)/2;
+      } else t=leg.start+opening+.001;
+      shift[i]=((t-time-i*cycle/2)%cycle+cycle)%cycle;
+      driven=null;
+      update();
+    },
+  };
   function waitFor(id){
     const leg=legs.find(l=>l.stop?.id===id);
-    if(held||!leg)return false;
+    if(held||driven||!leg)return false;
     if(!current.some(c=>c.stop?.id===id)){
       const target=leg.start+opening+.001;
-      const delta=(target-time+cycle)%cycle;
-      time=(time+delta%(cycle/2))%cycle;
+      // the local nearest to calling there (T-4413 land: each with its own place on the clock)
+      const delta=Math.min(...[0,1].map(i=>((target-time-i*cycle/2-shift[i])%cycle+cycle)%cycle));
+      time=(time+delta)%cycle;
       update();
     }
     return true;
@@ -448,7 +522,7 @@ export function buildElevated1933(ground,confidence,detail){
   pts.push([axis(last+door),-last-door]);
   const routes=[{word:'elevated train',name:'South Side Elevated',pts}];
   update();
-  meshes[0].fairService={stops,decks,footprints,routes,cars:()=>current,update,waitFor,
+  meshes[0].fairService={stops,decks,footprints,routes,cars:()=>current,update,waitFor,driver,
     hold(id,on){if(!on&&held===id)held=null;else if(on&&current.some(c=>c.id===id&&c.stop))held=id;}};
   return meshes;
 }

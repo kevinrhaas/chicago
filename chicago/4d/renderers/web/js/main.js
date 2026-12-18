@@ -3910,6 +3910,8 @@ async function boot() {
   /** T-3627: what a boat asks before the helm is loaded: nobody at it, and taking her loads it. */
   const helmUnloaded = Object.freeze({ active: false, craft: null,
     take: (craft) => { api.loadPilot().then((helm) => helm.take(craft), () => hud.say('The helm could not be loaded just now')); return true; },
+    // T-4413 boats: riding with her captain loads the helm the same way
+    ride: (craft, plan) => { api.loadPilot().then((helm) => helm.ride(craft, plan), () => hud.say('The helm could not be loaded just now')); return true; },
     leave: () => false });
   const crossings = await createCrossings({
     dataBase: layerBase('crossings'), terrain, confidence, problems: layerProblems('crossings'),
@@ -3975,6 +3977,25 @@ async function boot() {
   api.loadPilot = () => pilotLoad ??= import('./boat-pilot.js')
     .then(({ createBoatPilot }) => (api.pilot = createBoatPilot(pilotOptions)))
     .catch((error) => { pilotLoad = null; throw error; });
+  // T-4413 boats: the 1933 lagoon launches and the Water Gate gondola at the visitor's helm, beside their Board.
+  if (contextCity?.lagoonBoats1933) {
+    try {
+      const { createLagoonHelm } = await import('./lagoon-helm-1933.js');
+      api.lagoonHelm = createLagoonHelm({ lagoon: () => contextCity?.lagoonBoats1933 ?? null, terrain, water: terrain.waterY ?? -0.589,
+        decks: () => decks, pilot: () => api.pilot ?? helmUnloaded,
+        busy: () => (api.transitRide?.aboard ? 'Get off first' : null) });
+      interactions.add(api.lagoonHelm.thing);
+    } catch (error) { problems.push(`lagoon helm: ${error.message}`); }
+  }
+  // T-4413 boats: the 1893 lagoon boats, at the helm or ridden with their boatman (fair-boats-helm-1893.js).
+  if (contextCity?.fairBoats1893?.length) {
+    try {
+      const { createFairBoatsHelm1893 } = await import('./fair-boats-helm-1893.js');
+      api.fairBoatsHelm = createFairBoatsHelm1893({ boats: () => contextCity?.fairBoats1893 ?? [], terrain, decks: () => decks,
+        pilot: () => api.pilot ?? helmUnloaded, busy: () => (api.transitRide?.aboard ? 'Get off first' : null) });
+      interactions.add(api.fairBoatsHelm.thing);
+    } catch (error) { problems.push(`fair boats helm: ${error.message}`); }
+  }
   // T-3332 — the town by night: lit windows (buildings.js patches the glass) and the
   // lamps outside, from data/night_lights/<scene>.json. Hidden, and free, by day.
   const nightLights = await createNightLights({
@@ -4630,6 +4651,7 @@ async function boot() {
         scene3d.add(contextCity.group);
         scene3d.remove(previous.group);
         api.contextCity = contextCity;
+        contextCity.cityTraffic?.setBlockers?.(cityTrafficBlockers);
         if (previous.fairTransit) {
           // Switching detail replaces all the vehicles. Return any passenger
           // to a public landing before dropping the old meshes and decks.
@@ -5559,12 +5581,16 @@ async function boot() {
         standable: (e, n) => figureGround(e, n) - (fairFooting?.(contextCity, e, n) ?? terrain.surfaceHeight(e, n)) < 0.5 })
       : null;
     api.fairThrong = fairThrong;
+    // T-4404: the South Side's own people on the walks, at the shop doors, corners and houses.
+    const cityPeople = daysScene === '1933' && contextCity?.cityTraffic
+      ? (await import('./city-people-1933.js')).createCityPeople1933(sunHour, contextCity.cityTraffic) : null;
     api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene,
-      heightAt: figureGround, assetIds: [...new Set([...fairPeople.assetIds, ...(fairThrong?.assetIds ?? [])])],
+      heightAt: figureGround, assetIds: [...new Set([...fairPeople.assetIds, ...(fairThrong?.assetIds ?? []), ...(cityPeople?.assetIds ?? [])])],
       problems: layerProblems('context'),
       engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) });
     api.crowd.addSource(fairPeople);
     if (fairThrong) api.crowd.addSource(fairThrong);
+    if (cityPeople) { api.crowd.addSource(cityPeople); api.cityPeople = cityPeople; }
     scene3d.add(api.crowd.group);
   }
   // T-3504 (owner, 2026-11-08: "two people occupying the same space? Prevent that"): every year's
@@ -5574,8 +5600,19 @@ async function boot() {
   // horses overall"): every year's horse teams, horse cars, omnibuses, hacks and riders, once a
   // frame (team-bodies.js). People on foot wait for one going by (humans.js keepOff, crowd.js
   // solid, as for a train), step out of its way, and walk round one standing (human-spacing.js).
+  // T-4404: who 1933's cars and streetcars stop for: the visitor on foot and the people near them.
+  function cityTrafficBlockers() {
+    const st = walker?.state, out = [];
+    if (!st) return out;
+    if (!st.flying && !api.transitRide?.aboard) out.push({ e: st.e, n: st.n }); // T-4413 land: aboard, the vehicle itself is in the way
+    for (const p of api.crowd?.near?.(st.e, st.n, 160) ?? []) out.push(p);
+    return out;
+  }
   api.teamBodies = createTeamBodies({ sources: () => [...(api.townTransport?.bodies?.() ?? []),
-    ...(api.horseRailway?.bodies?.() ?? []), ...(api.riding?.bodies?.() ?? [])] });
+    ...(api.horseRailway?.bodies?.() ?? []), ...(api.riding?.bodies?.() ?? []),
+    ...(api.contextCity?.cityTraffic?.bodies?.() ?? [])] });   // T-4404: 1933's cars and streetcars
+  // T-4404: and the cars and streetcars stop for the people (and the visitor) in their way.
+  api.contextCity?.cityTraffic?.setBlockers?.(cityTrafficBlockers);
   const keepOffWay = (e, n) => !!api.trains1871?.trainAt?.(e, n, TRAIN_KEEP_OFF_M) || api.teamBodies.at(e, n);
   keepOffWay.step = (e, n, fe, fn) => {
     const train = (x, y) => !!api.trains1871?.trainAt?.(x, y, TRAIN_KEEP_OFF_M);
@@ -5660,7 +5697,8 @@ async function boot() {
   const transitRide = createTransitRide({
     // The steam trains are boarded, ridden and driven by train-ride-1871.js (T-3945) once it is up;
     // this one boards them only until then, and the horse cars and omnibuses always.
-    sources: () => [api.trainRide ? null : api.trains1871, api.horseRailway, contextCity.fairTransit].filter((x) => typeof x?.boardable === 'function'),
+    sources: () => [api.trainRide ? null : api.trains1871, api.horseRailway, contextCity.fairTransit,
+      contextCity.cityTraffic?.ride].filter((x) => typeof x?.boardable === 'function'), // T-4413 land: 1933's streetcars and cars
     say: (text) => hud.say(text),
     standable: (e, n) => (api.router?.built ? !api.router.blockedAt(e, n) : true),
     groundAt: (e, n) => terrain.surfaceHeight(e, n), // T-4118: the views from behind and above stay over the street
@@ -10970,9 +11008,25 @@ async function boot() {
     const state = { kind: 'ride', verb: t('hud.transit.riding'), dest: a.name, destTitle: a.name,
       note: stop?.note ?? '', stop: stop?.button ?? t('hud.transit.getOff'),
       view: driveViewKey({ cam: transitRide, seat: a.seated ? 'seat' : 'platform' }) }; // T-4118
-    const key = JSON.stringify(state);
+    // T-4413 land: at the wheel, the controller or the handle: the speed, what holds it, the keys
+    const dv = transitRide.drive;
+    if (dv) {
+      const touch = backends.name === 'touch' || (backends.name === 'none' && coarse);
+      const notes = [t('hud.transit.speed', { mph: Math.round(Math.abs(dv.speed) * 2.23694) })];
+      if (dv.held) notes.push(t('hud.transit.held', { why: dv.held }));
+      notes.push(t(`hud.transit.${touch ? 'stick' : 'keys'}${dv.steers ? '' : 'Track'}`));
+      Object.assign(state, { verb: dv.verb ?? t('hud.train.driving'), note: notes.join(' · '), stop: t('hud.transit.getOff'),
+        view: driveViewKey({ cam: transitRide, seat: dv.seat ?? 'cab' }) });
+    }
+    // T-4413 land: the bar's own Take the wheel / Hand back the wheel, beside Get off
+    const offer = dv ? { id: 'hand-back', label: dv.back } : transitRide.controls ? { id: 'drive', label: transitRide.controls.label } : null;
+    const key = JSON.stringify([state, offer]);
     if (key === transitPainted) return;
     transitPainted = key;
+    state.rideActions = offer?.label ? [{ ...offer, press() { // T-4413 land
+      const result = interactions.act(transitRide.thing.id, offer.id);
+      if (!result?.ok && result?.why) hud.say(result.why);
+    } }] : [];
     hud.travelBanner(state);
   }
   /** T-3978: is the car Board would take under the click (ndc) or the crosshair? */
@@ -11054,12 +11108,14 @@ async function boot() {
     const c = helm.craft;
     const touch = backends.name === 'touch' || (backends.name === 'none' && coarse);
     const notes = [];
-    if (helm.blocked) notes.push(t('hud.pilot.held', { why: helm.blocked }));
+    const phase = helm.captainPhase; // T-4413 boats: riding while her captain sails her
+    if (phase === 'alongside' || phase === 'moored') notes.push(t(`hud.pilot.${phase}`));
+    else if (helm.blocked && !phase) notes.push(t('hud.pilot.held', { why: helm.blocked }));
     else notes.push(t('hud.pilot.speed', { knots: (Math.abs(helm.speed) * 1.944).toFixed(1) }));
-    notes.push(t(touch ? 'hud.pilot.stick' : 'hud.pilot.keys'));
-    const verb = c.kind === 'bark_canoe' || c.kind === 'dugout' ? 'hud.pilot.paddle'
-      : c.kind === 'rowboat' || c.kind === 'skiff' || c.kind === 'bateau' ? 'hud.pilot.oars' : 'hud.pilot.helm';
-    const state = { kind: 'ride', verb: t(verb), dest: c.name, destTitle: c.name, note: notes.join(' · '), stop: t('hud.pilot.ashore'),
+    notes.push(t(phase ? (touch ? 'hud.pilot.captain.touch' : 'hud.pilot.captain') : touch ? 'hud.pilot.stick' : 'hud.pilot.keys'));
+    const verb = phase ? 'hud.pilot.riding' : c.kind === 'bark_canoe' || c.kind === 'dugout' ? 'hud.pilot.paddle'
+      : c.kind === 'rowboat' || c.kind === 'skiff' || c.kind === 'bateau' || c.kind === 'gondola' ? 'hud.pilot.oars' : 'hud.pilot.helm';
+    const state = { kind: 'ride', verb: t(verb), dest: c.short || c.name, destTitle: c.name, note: notes.join(' · '), stop: t('hud.pilot.ashore'), // T-4413 boats: short on a phone
       view: driveViewKey({ cam: helm, seat: 'helm' }) }; // T-4118
     const key = JSON.stringify(state);
     if (key === pilotPainted && (pilotPaintAt += elapsed) < .5) return;
@@ -12109,7 +12165,7 @@ async function boot() {
     if (transitRide.aboard && (travel.state.phase !== 'idle' || follow.active)) transitRide.leave('travel', { land: false });
     // The touch stick writes the intent only when the thumb moves, so the walk is kept from it
     // for this frame and it is put back after: a thumb held to the side keeps the team turning.
-    const heldStick = (teamRide?.actor || api.trainRide?.active) && backends.name === 'touch'
+    const heldStick = (teamRide?.actor || api.trainRide?.active || transitRide.driving) && backends.name === 'touch' // T-4413 land
       ? { forward: intent.forward, strafe: intent.strafe, sprint: intent.sprint } : null;
     teamRide?.drive(intent);
     // T-3612: at the helm, a Go to or a walk with someone puts the visitor ashore; else the keys steer.
@@ -12122,6 +12178,8 @@ async function boot() {
     // else the movement keys are the throttle and brake in the cab (or nothing).
     if (api.trainRide?.active && (travel.state.phase !== 'idle' || follow.active)) api.trainRide.release('travel', true);
     api.trainRide?.drive(intent);
+    // T-4413 land: at the wheel or the controller of what the visitor rides, the keys drive it
+    transitRide.steer(intent, visualDt);
     if (api.ferrisRide?.active) {
       const near = api.ferrisRide.nearWheel();
       if (!near || intent.flying || (!gateOpen && !viewIsOwn())) {
@@ -12153,6 +12211,8 @@ async function boot() {
     // T-3612: the boat at the visitor's helm makes her way, the vessels sail and ride the water,
     // and the eye goes with the helm.
     api.pilot?.update(visualDt);
+    api.lagoonHelm?.update(visualDt, camera); // T-4413 boats
+    api.fairBoatsHelm?.update(visualDt, camera); // T-4413 boats
     vessels.update(visualDt, camera);
     // T-3887: the tunnels' lamps, the shafts' cages and the tunnel railway's car.
     api.tunnels1871?.update(visualDt, camera);
