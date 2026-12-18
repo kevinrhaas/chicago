@@ -1,0 +1,719 @@
+{
+ "schema": "interior-plan/1",
+ "building": "oleary_cottage_1871",
+ "year": 1871,
+ "kit": "landmark",
+ "library": "rooms-1871",
+ "label": "The O'Leary cottages",
+ "note": "The two frame cottages at 137 DeKoven Street, 'one behind the other and practically attached': the McLaughlins' in front, entered from the street, the O'Learys' behind, entered from the yard. Andreas (vol. 2, pp. 707-708) gives who lived where; the rooms, their partitions and furniture are reconstructed. See L-1871-fire-places-interiors-4093.",
+ "grade": "reconstructed",
+ "sources": [
+  "andreas_1885_v2",
+  "loc_cph_3b04891_oleary_cottage"
+ ],
+ "footprint": {
+  "width_m": 5.46,
+  "depth_m": 10.36,
+  "eave_m": 3.6,
+  "parts": [
+   {
+    "id": "front",
+    "polygon": [
+     [
+      -2.58,
+      -5.18
+     ],
+     [
+      2.58,
+      -5.18
+     ],
+     [
+      2.58,
+      -1.22
+     ],
+     [
+      -2.58,
+      -1.22
+     ]
+    ]
+   },
+   {
+    "id": "rear",
+    "polygon": [
+     [
+      -2.73,
+      -0.58
+     ],
+     [
+      2.73,
+      -0.58
+     ],
+     [
+      2.73,
+      5.18
+     ],
+     [
+      -2.73,
+      5.18
+     ]
+    ]
+   }
+  ]
+ },
+ "walk_cell_m": 0.1,
+ "levels": [
+  {
+   "index": 0,
+   "floor_m": 0.6,
+   "height_m": 3
+  }
+ ],
+ "rooms": [
+  {
+   "id": "front_room",
+   "level": 0,
+   "kind": "kitchen",
+   "label": "The McLaughlins' front room",
+   "polygon": [
+    [
+     -0.2,
+     -5.18
+    ],
+    [
+     2.58,
+     -5.18
+    ],
+    [
+     2.58,
+     -1.22
+    ],
+    [
+     -0.2,
+     -1.22
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 2.7
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2",
+    "loc_cph_3b04891_oleary_cottage"
+   ]
+  },
+  {
+   "id": "front_bedroom",
+   "level": 0,
+   "kind": "chamber",
+   "label": "The McLaughlins' bedroom",
+   "polygon": [
+    [
+     -2.58,
+     -5.18
+    ],
+    [
+     -0.2,
+     -5.18
+    ],
+    [
+     -0.2,
+     -1.22
+    ],
+    [
+     -2.58,
+     -1.22
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 2.7
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2"
+   ]
+  },
+  {
+   "id": "rear_kitchen",
+   "level": 0,
+   "kind": "kitchen",
+   "label": "The O'Learys' kitchen",
+   "polygon": [
+    [
+     -2.73,
+     1.6
+    ],
+    [
+     2.73,
+     1.6
+    ],
+    [
+     2.73,
+     5.18
+    ],
+    [
+     -2.73,
+     5.18
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 2.3
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2",
+    "loc_cph_3b04891_oleary_cottage"
+   ]
+  },
+  {
+   "id": "rear_bedroom",
+   "level": 0,
+   "kind": "chamber",
+   "label": "The O'Learys' bedroom",
+   "polygon": [
+    [
+     -2.73,
+     -0.58
+    ],
+    [
+     2.73,
+     -0.58
+    ],
+    [
+     2.73,
+     1.6
+    ],
+    [
+     -2.73,
+     1.6
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 2.3
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2"
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "id": "p1",
+   "kind": "doorway",
+   "rooms": [
+    "front_room",
+    "front_bedroom"
+   ],
+   "edge": [
+    [
+     -0.2,
+     -2.6
+    ],
+    [
+     -0.2,
+     -1.8
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p2",
+   "kind": "doorway",
+   "rooms": [
+    "rear_kitchen",
+    "rear_bedroom"
+   ],
+   "edge": [
+    [
+     0.4,
+     1.6
+    ],
+    [
+     1.2,
+     1.6
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p3",
+   "kind": "street_door",
+   "rooms": [
+    "front_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     1.9,
+     -5.18
+    ],
+    [
+     1,
+     -5.18
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.05,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_cph_3b04891_oleary_cottage"
+   ]
+  },
+  {
+   "id": "p4",
+   "kind": "window",
+   "rooms": [
+    "front_bedroom",
+    "outside"
+   ],
+   "edge": [
+    [
+     -0.675,
+     -5.18
+    ],
+    [
+     -1.425,
+     -5.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_cph_3b04891_oleary_cottage"
+   ]
+  },
+  {
+   "id": "p5",
+   "kind": "window",
+   "rooms": [
+    "front_bedroom",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.58,
+     -3.575
+    ],
+    [
+     -2.58,
+     -2.825
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_cph_3b04891_oleary_cottage"
+   ]
+  },
+  {
+   "id": "p6",
+   "kind": "window",
+   "rooms": [
+    "front_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     2.58,
+     -2.825
+    ],
+    [
+     2.58,
+     -3.575
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_cph_3b04891_oleary_cottage"
+   ]
+  },
+  {
+   "id": "p7",
+   "kind": "window",
+   "rooms": [
+    "rear_bedroom",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.73,
+     0.325
+    ],
+    [
+     -2.73,
+     1.075
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_cph_3b04891_oleary_cottage"
+   ]
+  },
+  {
+   "id": "p8",
+   "kind": "street_door",
+   "rooms": [
+    "rear_kitchen",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.73,
+     3.25
+    ],
+    [
+     -2.73,
+     4.15
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.05,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_cph_3b04891_oleary_cottage"
+   ]
+  },
+  {
+   "id": "p9",
+   "kind": "window",
+   "rooms": [
+    "rear_kitchen",
+    "outside"
+   ],
+   "edge": [
+    [
+     -0.375,
+     5.18
+    ],
+    [
+     0.375,
+     5.18
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_cph_3b04891_oleary_cottage"
+   ]
+  },
+  {
+   "id": "p10",
+   "kind": "window",
+   "rooms": [
+    "rear_kitchen",
+    "outside"
+   ],
+   "edge": [
+    [
+     2.73,
+     2.675
+    ],
+    [
+     2.73,
+     1.925
+    ]
+   ],
+   "sill_m": 0.8,
+   "head_m": 2.15,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_cph_3b04891_oleary_cottage"
+   ]
+  }
+ ],
+ "stairs": [],
+ "lamps": [
+  {
+   "id": "gas_1",
+   "room": "front_room",
+   "kind": "oil_lamp_bracket",
+   "fixed": true,
+   "at": [
+    1.19,
+    2.5,
+    -3.2
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_2",
+   "room": "front_bedroom",
+   "kind": "oil_lamp_bracket",
+   "fixed": true,
+   "at": [
+    -1.39,
+    2.5,
+    -3.2
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_3",
+   "room": "rear_kitchen",
+   "kind": "oil_lamp_bracket",
+   "fixed": true,
+   "at": [
+    -1.365,
+    2.1,
+    3.39
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_4",
+   "room": "rear_kitchen",
+   "kind": "oil_lamp_bracket",
+   "fixed": true,
+   "at": [
+    1.365,
+    2.1,
+    3.39
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_5",
+   "room": "rear_bedroom",
+   "kind": "oil_lamp_bracket",
+   "fixed": true,
+   "at": [
+    -1.365,
+    2.1,
+    0.51
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_6",
+   "room": "rear_bedroom",
+   "kind": "oil_lamp_bracket",
+   "fixed": true,
+   "at": [
+    1.365,
+    2.1,
+    0.51
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "slots": [],
+ "fittings": [],
+ "seats": [
+  {
+   "id": "mclaughlin_bed",
+   "room": "front_bedroom",
+   "group": "authored",
+   "piece": "bedstead",
+   "anchor": "centre",
+   "at": [
+    -1.86,
+    -2.2
+   ],
+   "floor_m": 0.6,
+   "facing_deg": 180,
+   "footprint": [
+    1.35,
+    1.9
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "bed"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  }
+ ],
+ "stoop": [
+  {
+   "kind": "landing",
+   "side": "front",
+   "y": 0.6,
+   "pts": [
+    [
+     1.95,
+     -5.18
+    ],
+    [
+     0.95,
+     -5.18
+    ],
+    [
+     0.95,
+     -5.82
+    ],
+    [
+     1.95,
+     -5.82
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.4,
+   "pts": [
+    [
+     1.95,
+     -5.82
+    ],
+    [
+     0.95,
+     -5.82
+    ],
+    [
+     0.95,
+     -6.14
+    ],
+    [
+     1.95,
+     -6.14
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.2,
+   "pts": [
+    [
+     1.95,
+     -6.14
+    ],
+    [
+     0.95,
+     -6.14
+    ],
+    [
+     0.95,
+     -6.46
+    ],
+    [
+     1.95,
+     -6.46
+    ]
+   ]
+  },
+  {
+   "kind": "landing",
+   "side": "front",
+   "y": 0.6,
+   "pts": [
+    [
+     -2.73,
+     3.2
+    ],
+    [
+     -2.73,
+     4.2
+    ],
+    [
+     -3.37,
+     4.2
+    ],
+    [
+     -3.37,
+     3.2
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.4,
+   "pts": [
+    [
+     -3.37,
+     3.2
+    ],
+    [
+     -3.37,
+     4.2
+    ],
+    [
+     -3.69,
+     4.2
+    ],
+    [
+     -3.69,
+     3.2
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.2,
+   "pts": [
+    [
+     -3.69,
+     3.2
+    ],
+    [
+     -3.69,
+     4.2
+    ],
+    [
+     -4.01,
+     4.2
+    ],
+    [
+     -4.01,
+     3.2
+    ]
+   ]
+  }
+ ]
+}
