@@ -16,6 +16,9 @@ W=/opt/ai3d; mkdir -p $W; cd $W
 md run_trellis > run_trellis.py; md jobs > jobs.json
 for i in $(seq 1 30); do nvidia-smi && break; sleep 10; done
 if [ ! -f /opt/ai3d/.installed ]; then
+  # Headers TRELLIS.2's wheels build against (pillow-simd needs zlib and jpeg; OpenCV needs libGL).
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -q && apt-get install -y -q build-essential ninja-build git zlib1g-dev libjpeg-dev libpng-dev libgl1 libglib2.0-0 libeigen3-dev
   # Deep Learning VM images carry a CUDA 12 toolkit; TRELLIS.2's setup builds its extensions
   # against it. Conda comes with older images; Miniforge is installed where it is missing.
   export CUDA_HOME=${CUDA_HOME:-$(ls -d /usr/local/cuda-12* 2>/dev/null | sort -V | tail -1)}
