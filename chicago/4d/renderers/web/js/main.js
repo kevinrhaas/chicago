@@ -2078,11 +2078,11 @@ function fairHeard1893() {
   } catch { /* a layer being replaced is heard on the next read */ }
   const now = performance.now() / 1000, launches = [];
   for (const l of ctx.fairLaunches ?? []) {
-    const p = new THREE.Vector3(...l.at).applyMatrix4(l.mesh.matrixWorld);
+    const at = new THREE.Vector3(...l.at).applyMatrix4(l.mesh.matrixWorld);
     const last = launchTrack.get(l), dt = last ? now - last.t : 0;
-    const speed = last && dt > .05 ? p.distanceTo(last.p) / dt : last?.speed ?? 0;
-    if (!last || dt > .05) launchTrack.set(l, { p, t: now, speed: speed < 20 ? speed : 0 });
-    launches.push({ x: p.x, y: p.y, z: p.z, speed: launchTrack.get(l).speed });
+    const speed = last && dt > .05 ? at.distanceTo(last.at) / dt : last?.speed ?? 0;
+    if (!last || dt > .05) launchTrack.set(l, { at, t: now, speed: speed < 20 ? speed : 0 });
+    launches.push({ x: at.x, y: at.y, z: at.z, speed: launchTrack.get(l).speed });
   }
   return { doc: ctx.doc, people, near, launches };
 }
