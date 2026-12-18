@@ -97187,6 +97187,48 @@
       ]
     },
     {
+      "id": "L-1871-ball-players-4175",
+      "title": "The two nines at play on the White Stockings' game days, 1871",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Kevin, 2026-12-18 (\"We should add the ball players\"), for this work P6: \"White Stockings ball players on game days: both nines in 1871 uniforms, underhand pitching, no mound, batting, fielding, running, an umpire, innings looping, the crowd reacting to hits; built on the people rigs, never from primitives\". On each home date the two nines come in through the grounds' gate from half past two, each to its bench, and from the game's start until five past five play an inning over and over: the White Stockings in the field and the visitors at bat, then the other way about (the walkthrough's ball game 1871 code, the ball games 1871 data `players`). Every player and the umpire is a figure on the people rigs; the bat and the ball are held in the hand."
+        },
+        {
+          "label": "What is read, not invented",
+          "text": "the visitors on each date (Baseball-Reference's schedule); the 1871 rules (The Base-Ball Guide for 1871: Rules and Regulations of the Game of Base-Ball…): bases ninety feet apart, the pitcher between his lines at 45 and 51 feet with no mound, the ball delivered underhand with a straight arm, the bat's size, three out and the sides change; each club's uniform as the papers of 1871 describe it (the threads of our game_* sources, which quote them): the White Stockings' blue knee breeches and white stockings in the spring and white throughout with a red string at the stockings from July; Boston's red stockings; the Olympics', Cleveland's and the Athletics' blue; the Mutuals' green; the Kekiongas' red stockings and checked caps."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every play (a ground ball, a single, a long hit with a run home, a fly caught, three strikes), the order and how the inning runs; where each fielder stands; that the catcher stands well back and the umpire beside the first-base line; the players' hours; Rockford's 1871 uniform (its 1870 green); every shade of cloth, the breeches' cut, the caps, Boston's belt (Kaese, 1954); the umpire's dress; the few spectators before the stand who cheer the home nine's hits and runs; every face and body."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "the players are not named (no roster by position was read); the clubs' lettering and monograms (Boston's red \"Boston\", the Mutuals' \"M\", the Kekiongas' \"K\"); the waiting side stands by its bench rather than sitting on it; a bat dropped by a runner is not left on the ground; the crowd layer's spectators do not move at a hit, only the few staged before the stand; no sound of bat, ball or crowd."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a box score or Tribune account of an 1871 game at the grounds for the plays and the order; a picture of a game there."
+        },
+        {
+          "label": "Review",
+          "text": "node the ball game 1871 test; walk to the ball grounds at half past three on 29 September 1871, and on 16 May."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18 (T-4175)."
+        }
+      ],
+      "work_refs": [
+        "T-4175"
+      ]
+    },
+    {
       "id": "L-planting-detail",
       "title": "Leaves, flowers and light across the six landscapes",
       "section": "per_subject",
