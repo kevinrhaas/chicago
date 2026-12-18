@@ -30,7 +30,13 @@ if [ ! -f /opt/ai3d/.installed ]; then
   git clone -b main --recursive https://github.com/microsoft/TRELLIS.2.git
   cd TRELLIS.2
   source /opt/conda/etc/profile.d/conda.sh
-  . ./setup.sh --new-env --basic --flash-attn --nvdiffrast --nvdiffrec --cumesh --o-voxel --flexgemm
+  # Its CUDA extensions import torch while they build, so pip must not build them in isolation
+  # (PIP_NO_BUILD_ISOLATION=0 is pip's spelling of --no-build-isolation); flash-attn comes as
+  # its released wheel for torch 2.6 / CUDA 12 / Python 3.10 rather than an hour's compile.
+  export PIP_NO_BUILD_ISOLATION=0 MAX_JOBS=4 CONDA_ALWAYS_YES=true
+  . ./setup.sh --new-env
+  pip install "https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.3/flash_attn-2.7.3+cu12torch2.6cxx11abiFALSE-cp310-cp310-linux_x86_64.whl"
+  . ./setup.sh --basic --nvdiffrast --nvdiffrec --cumesh --o-voxel --flexgemm
   conda activate trellis2
   pip install "rembg[gpu]" scipy
   touch /opt/ai3d/.installed
