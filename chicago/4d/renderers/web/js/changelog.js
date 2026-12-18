@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3936, ts: '2026-12-18T17:02:08.184Z', date: 'Dec 18, 2026, 11:02 AM CT', title: 'Walk into the 1871 Court House and Chamber of Commerce', kind: 'feature',
+    items: [
+      'Climb the Court House steps to the Circuit Court and its 40-foot dome.',
+      'Climb from the Chamber of Commerce vestibule to the Board of Trade\'s frescoed hall and gallery.',
+    ] },
   { v: 3935, ts: '2026-12-18T14:56:46.110Z', date: 'Dec 18, 2026, 8:56 AM CT', title: '1893\'s two Irish villages named apart and Mrs. Hart\'s rebuilt', kind: 'improvement',
     items: [
       'Mrs. Hart\'s Donegal village gains its painted-roof range, stepped battlements, lantern and boards from the photographs.',
