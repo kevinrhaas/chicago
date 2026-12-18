@@ -35,6 +35,7 @@ if [ ! -f /opt/ai3d/.installed ]; then
   # its released wheel for torch 2.6 / CUDA 12 / Python 3.10 rather than an hour's compile.
   export PIP_NO_BUILD_ISOLATION=0 MAX_JOBS=4 CONDA_ALWAYS_YES=true
   . ./setup.sh --new-env
+  pip install pybind11 setuptools wheel ninja packaging cmake scikit-build-core cython numpy   # build deps, no isolation
   pip install "https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.3/flash_attn-2.7.3+cu12torch2.6cxx11abiFALSE-cp310-cp310-linux_x86_64.whl"
   . ./setup.sh --basic --nvdiffrast --nvdiffrec --cumesh --o-voxel --flexgemm
   conda activate trellis2
