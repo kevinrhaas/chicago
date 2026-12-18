@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3933, ts: '2026-12-18T02:38:52.409Z', date: 'Dec 17, 2026, 8:38 PM CT', title: '1933 fairgoers dress for 1933', kind: 'improvement',
+    items: [
+      'Every 1933 fairgoer now wears the fair\'s own clothing study: their colours, prints, hats or bare heads, and jackets or shirtsleeves.',
+      'Women\'s skirts stop at mid-calf; men wear lounge suits with felts, boaters and cloth caps, or walk in their shirtsleeves.',
+    ] },
   { v: 3932, ts: '2026-12-18T00:01:21.856Z', date: 'Dec 17, 2026, 6:01 PM CT', title: 'Years in date order on the launcher', kind: 'improvement',
     items: [
       'The launcher lists 1893 before 1904, so every year reads in date order: 1812, 1835, 1871, 1893, 1904, 1933.',
