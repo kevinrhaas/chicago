@@ -48,6 +48,8 @@ const CALICO = Object.freeze([0.09, 0.12, 0.19]);
 const MADDER = Object.freeze([0.15, 0.045, 0.04]);
 const BUTTERNUT = Object.freeze([0.2, 0.13, 0.07]);
 const GUARD_BLUE = Object.freeze([0.2, 0.27, 0.4]);
+/** T-4415: the Columbian Roller Chair Company's "light-blue uniform and cap" (Report, p. 313). */
+const CHAIR_BLUE = Object.freeze([0.36, 0.5, 0.72]);
 
 const cap = (rgb) => Object.freeze({ kind: 'cap', rgb: rgb === TWEED ? CAP_TWEED : rgb });
 // T-3830: a fireman's red flannel shirt (fresh, and washed and smoked), and his helmet.
@@ -141,6 +143,20 @@ export const WEARS = Object.freeze({
       colours: Object.freeze({ garment_outer__frock_coat_black: GUARD_BLUE, garment_upper__shirt_linen_1904: LINEN,
         garment_lower__trousers_grey_1904: GUARD_BLUE, footwear__black_boots: BOOT }),
       hat: Object.freeze({ kind: 'cap', rgb: GUARD_BLUE, crown_m: 0.06, brim_m: 0.045, puff: 0.02 }),
+    }),
+    looks: Object.freeze([]),
+  }),
+  // T-4415: a rolling chair's attendant (the Columbian Roller Chair Company's college men), on
+  // the same body as the Guard: a light-blue short coat, trousers and cap (Report, printed
+  // p. 313). The shade is reconstructed (L-1893-rolling-chairs).
+  chair_1893: Object.freeze({
+    label: 'Rolling chair attendant',
+    worn: 'The Roller Chair Company\'s light-blue uniform and cap.',
+    base: Object.freeze({
+      hide: Object.freeze(['frock_coat_skirts', 'four_in_hand_tie', 'headwear_derby']),
+      colours: Object.freeze({ garment_outer__frock_coat_black: CHAIR_BLUE, garment_upper__shirt_linen_1904: LINEN,
+        garment_lower__trousers_grey_1904: CHAIR_BLUE, footwear__black_boots: BOOT }),
+      hat: Object.freeze({ kind: 'cap', rgb: CHAIR_BLUE, crown_m: 0.05, brim_m: 0.04, puff: 0.04 }),
     }),
     looks: Object.freeze([]),
   }),

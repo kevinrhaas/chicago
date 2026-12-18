@@ -30,15 +30,21 @@ export const CAP = Object.freeze({ seated: 640, standing: 64 });
 
 const V = () => new THREE.Vector3();
 
-/** Pose a loaded figure and write its skin into static geometry, grouped by material. */
-export function bakeFigure(gltf, clip, seated) {
+/**
+ * Pose a loaded figure and write its skin into static geometry, grouped by material.
+ * T-4415 (the rolling chairs' attendants): standing, `opts.clip` at `opts.time` s in place of the
+ * idle, `opts.dress(root)` dresses the clone before it is posed and `opts.pose(root)` bends it
+ * after (both before the skin is written).
+ */
+export function bakeFigure(gltf, clip, seated, opts = {}) {
   const root = cloneSkinned(gltf.scene);
   root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.set(1, 1, 1);
   root.updateMatrixWorld(true);
+  opts.dress?.(root);
   const mixer = new THREE.AnimationMixer(root);
   const idle = gltf.animations?.find((c) => c.name === 'idle') ?? gltf.animations?.[0];
-  const use = seated ? clip : idle;
-  if (use) { const a = mixer.clipAction(use); a.play(); mixer.setTime(seated ? 0 : 0.5); }
+  const use = seated ? clip : opts.clip ?? idle;
+  if (use) { const a = mixer.clipAction(use); a.play(); mixer.setTime(opts.time ?? (seated ? 0 : 0.5)); }
   root.updateMatrixWorld(true);
   if (seated) {
     // the cab's pose with the knees bent further (60°, not 30°): a bench's height, feet on the floor
@@ -46,6 +52,7 @@ export function bakeFigure(gltf, clip, seated) {
     seat.apply();
     root.updateMatrixWorld(true);
   }
+  if (opts.pose) { opts.pose(root); root.updateMatrixWorld(true); }
   const parts = new Map(); // material -> { pos, nor, uv, idx }
   const v = V(), n = V(), nm = new THREE.Matrix3();
   root.traverse((o) => {
