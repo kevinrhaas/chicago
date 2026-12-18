@@ -38,6 +38,11 @@ export const WEAPON_KINDS = Object.freeze(['none', 'tomahawk', 'club', 'knife', 
 export const FIGHT_ACTS = Object.freeze(['strike', 'stab', 'fire', 'aim', 'lower', 'struck']);
 /** T-3553, the burning of the fort: what a torch does (put to a wall, and held there). Not a blow. */
 export const TORCH_ACTS = Object.freeze(['kindle']);
+/** T-4175 (P6): what a ball player holds (a bat, the ball) and does with it, for the White
+ *  Stockings' game days (ball-game-1871.js), not a fight: a bat swung at the pitch, the ball pitched
+ *  underhand as the 1871 rules have it, thrown, and caught bare-handed. */
+export const BALL_KINDS = Object.freeze(['bat', 'ball']);
+export const BALL_ACTS = Object.freeze(['pitch', 'swing', 'throw', 'catch', 'cheer']);
 const TWO_HANDED = new Set(['musket', 'rifle']);
 /** Where the right fist closes on a long gun: the small of the stock, metres from the butt plate. */
 export const STOCK_WRIST_M = 0.35;
@@ -60,6 +65,8 @@ function mat(name) {
       iron: { color: 0x4a4b4e, roughness: 0.42, metalness: 0.75 },
       edge: { color: 0x9a9da1, roughness: 0.28, metalness: 0.85 },
       brass: { color: 0x9b7b3a, roughness: 0.4, metalness: 0.8 },
+      ash: { color: 0xb08d5e, roughness: 0.62, metalness: 0 },
+      hide: { color: 0xe6e0d2, roughness: 0.7, metalness: 0 },
     }[name];
     const m = new THREE.MeshStandardMaterial(def);
     m.name = `fight_${name}`;
@@ -142,6 +149,22 @@ const BUILD = {
   },
   // A firebrand (the burning of the fort, 16 August 1812): a split pine stick, the fist a third of
   // the way up, a head of bark and pitch bound on its end; the flame is drawn at `tip` (fort-fire.js).
+  // T-4175: a bat of the 1871 rules ("must be round ... not exceed two and a half inches in diameter
+  // ... nor forty-two inches in length"): ash, a thin handle to a long barrel; the fist 0.08 m up.
+  bat() {
+    const g = new THREE.Group();
+    g.add(mesh(new THREE.CylinderGeometry(0.014, 0.012, 0.36, 8), 'ash', [0, 0.1, 0]));
+    g.add(mesh(new THREE.CylinderGeometry(0.031, 0.015, 0.7, 10), 'ash', [0, 0.63, 0]));
+    g.add(mesh(new THREE.SphereGeometry(0.031, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), 'ash', [0, 0.98, 0]));
+    g.add(mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.012, 8), 'ash', [0, -0.08, 0]));
+    return g;
+  },
+  // ... and the ball, nine to nine and a quarter inches round: in the fingers, before the palm.
+  ball() {
+    const g = new THREE.Group();
+    g.add(mesh(new THREE.SphereGeometry(0.037, 12, 9), 'hide', [0, 0.02, 0.035]));
+    return g;
+  },
   torch() {
     const g = new THREE.Group();
     g.add(mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.66, 7), 'wood', [0, 0.12, 0]));
@@ -190,6 +213,10 @@ const READY = {
 READY.rifle = READY.musket;
 // A torch carried up before the body, its head above the shoulder, clear of the face.
 READY.torch = R([0.04, -0.2, 0.3], [0.1, 0.85, 0.5], [1, 0, 0], [-0.9, -0.5, -0.1]);
+// T-4175: a striker at the plate, the bat up off his right shoulder, both hands together on its
+// handle (the left below the right: `choke`); the ball held before the waist.
+READY.bat = { r: R([0.12, -0.08, 0.14], [-0.25, 0.78, -0.57], [1, 0, 0], [-0.9, -0.5, -0.2]), l: 'choke' };
+READY.ball = R([0.06, -0.42, 0.24], [0, 1, 0], [0, 1, 0], [-0.9, -0.5, -0.1]);
 
 const AIMED = {
   // The arm out straight at the shoulder's height, the pistol level.
@@ -266,6 +293,70 @@ export const MOTIONS = Object.freeze({
     ],
     hit: 0.6,
   },
+  // T-4175 (P6). The pitch, as the 1871 rules have it: "delivered with a straight arm swinging
+  // perpendicularly to the side of the pitcher's body", the hand below the hip: back, and through,
+  // the ball let go before the hip (`release`), the arm on up after it.
+  pitch: {
+    for: ['ball'],
+    keys: () => [
+      { t: 0, r: READY.ball },
+      { t: 0.25, r: R([0.02, -0.5, 0.16], [0, 1, 0], [0, 1, 0], [-0.95, -0.3, 0]) },
+      { t: 0.55, r: R([-0.02, -0.56, -0.36], [0, 0.5, -0.86], [0, 0.6, 0.8], [-0.95, -0.2, 0]) },
+      { t: 0.85, r: R([0.0, -0.5, 0.4], [0, 0.6, 0.8], [0, 0.4, -0.9], [-0.95, -0.2, 0]) },
+      { t: 1.05, r: R([0.02, -0.12, 0.58], [0, 0.9, 0.4], [0, 0, -1], [-0.95, -0.3, 0]) },
+      { t: 1.7, r: READY.ball },
+    ],
+    release: 0.85,
+  },
+  // The striker's swing: the bat brought round level from off the shoulder, through the pitch at
+  // the front of the plate (`hit`), and over to the left shoulder; then back up.
+  swing: {
+    for: ['bat'],
+    keys: () => [
+      { t: 0, r: READY.bat.r, l: 'choke' },
+      { t: 0.3, r: R([0.04, -0.02, 0.06], [-0.12, 0.82, -0.56], [1, 0, 0], [-0.9, -0.5, -0.2]), l: 'choke' },
+      { t: 0.5, r: R([0.18, -0.28, 0.26], [-0.78, 0.2, 0.6], [1, 0, 0], [-0.9, -0.4, 0.1]), l: 'choke' },
+      { t: 0.6, r: R([0.3, -0.34, 0.36], [0.05, 0.08, 1], [0.3, 1, 0], [-0.9, -0.3, 0.2]), l: 'choke' },
+      { t: 0.72, r: R([0.44, -0.22, 0.2], [0.85, 0.2, -0.4], [0, 1, 0], [-0.7, -0.2, 0.5]), l: 'choke' },
+      { t: 1.0, r: R([0.42, 0.04, -0.02], [0.2, 0.35, -0.9], [-0.3, 0.5, 0], [-0.5, 0.2, 0.6]), l: 'choke' },
+      { t: 1.8, r: READY.bat.r, l: 'choke' },
+    ],
+    hit: 0.6,
+  },
+  // A fielder's throw: the ball back behind the head, over and out ahead (`release`), the arm down after it.
+  throw: {
+    for: ['ball'],
+    keys: () => [
+      { t: 0, r: READY.ball },
+      { t: 0.32, r: R([-0.12, 0.16, -0.22], [0, 0.6, -0.8], [1, 0, 0], [-0.8, 0.3, -0.3]) },
+      { t: 0.55, r: R([0.04, 0.12, 0.46], [0, 0.9, 0.4], [0, 0, 1], [-0.85, 0.1, 0.2]) },
+      { t: 0.8, r: R([0.16, -0.36, 0.42], [0, 0.4, 0.9], [0, 0, 1], [-0.9, -0.3, 0.1]) },
+      { t: 1.3, r: READY.ball },
+    ],
+    release: 0.55,
+  },
+  // The catch, bare-handed: both hands out before the chest, palms to the ball, and in to the
+  // body with it.
+  catch: {
+    for: null,
+    keys: () => [
+      { t: 0, r: null, l: null },
+      { t: 0.25, r: R([0.12, -0.22, 0.4], [0, 1, 0], [0.55, 0.2, 0.8], [-0.9, -0.4, 0]), l: R([-0.12, -0.22, 0.4], [0, 1, 0], [-0.55, 0.2, 0.8], [0.9, -0.4, 0]) },
+      { t: 0.55, r: R([0.08, -0.34, 0.26], [0, 1, 0], [0.55, 0.2, 0.8], [-0.9, -0.4, 0]), l: R([-0.08, -0.34, 0.26], [0, 1, 0], [-0.55, 0.2, 0.8], [0.9, -0.4, 0]) },
+      { t: 0.9, r: R([0.08, -0.34, 0.26], [0, 1, 0], [0.55, 0.2, 0.8], [-0.9, -0.4, 0]), l: R([-0.08, -0.34, 0.26], [0, 1, 0], [-0.55, 0.2, 0.8], [0.9, -0.4, 0]) },
+    ],
+    empty: true,
+  },
+  // A spectator's cheer at a hit or a run home (ball-game-1871.js): both arms up over the head,
+  // twice, and down.
+  cheer: {
+    for: null,
+    keys: () => {
+      const up = (y) => ({ r: R([0.1, y, 0.12], [0, 1, 0], [0, 0, 1], [-0.9, -0.3, -0.2]), l: R([-0.1, y, 0.12], [0, 1, 0], [0, 0, 1], [0.9, -0.3, -0.2]) });
+      return [{ t: 0, r: null, l: null }, { t: 0.35, ...up(0.62) }, { t: 0.75, ...up(0.36) }, { t: 1.1, ...up(0.64) }, { t: 1.6, ...up(0.4) }, { t: 2.2, ...up(0.4) }];
+    },
+    empty: true,
+  },
   // Back down to the ready.
   lower: {
     for: ['pistol', 'musket', 'rifle', 'tomahawk', 'club', 'knife'],
@@ -289,6 +380,14 @@ function foreGrip(r, rShoulder, lShoulder) {
   const axis = v3(r.axis).normalize();
   const at = v3(r.at).add(rShoulder).addScaledVector(axis, FORE_GRIP_M).add(new THREE.Vector3(0, -0.03, 0)).sub(lShoulder);
   return { at: at.toArray(), axis: r.axis, palm: [0, 1, 0], pole: [0.9, -0.5, -0.1] };
+}
+
+/** T-4175: a bat's handle in both hands: the left fist just below the right, on the same axis. */
+const CHOKE_M = 0.085;
+function handleGrip(r, rShoulder, lShoulder) {
+  const axis = v3(r.axis).normalize();
+  const at = v3(r.at).add(rShoulder).addScaledVector(axis, -CHOKE_M).sub(lShoulder);
+  return { at: at.toArray(), axis: r.axis, palm: r.palm.map((x, i) => (i === 0 ? -x : x)), pole: [0.9, -0.4, 0.1] };
 }
 
 function lerpKey(a, b, k) {
@@ -315,6 +414,7 @@ export function fightTargets({ arm = 'none', act = null, t = 0, from = null } = 
     const k = b === a || b.t <= a.t ? 1 : smooth((t - a.t) / (b.t - a.t));
     r = lerpKey(a.r, b.r, t >= b.t ? 1 : k);
     if (a.l === 'fore' || b.l === 'fore') l = 'fore';
+    else if (a.l === 'choke' || b.l === 'choke') l = 'choke';
     else l = lerpKey(a.l, b.l, t >= b.t ? 1 : k);
     if (t >= keys[keys.length - 1].t && !motion.hold && act !== 'struck') r = keys[keys.length - 1].r;
   } else if (READY[arm]) {
@@ -323,6 +423,7 @@ export function fightTargets({ arm = 'none', act = null, t = 0, from = null } = 
   }
   if (r && r.r) r = r.r; // a two-handed ready
   if (l === 'fore') l = r ? foreGrip(r, sh.r, sh.l) : null;
+  if (l === 'choke') l = r ? handleGrip(r, sh.r, sh.l) : null;
   if (!r && !l) return null;
   return { r, l, empty: !!motion?.empty };
 }
@@ -333,6 +434,12 @@ export function motionLength(act, arm) {
   if (!m) return 0;
   const keys = m.keys(arm, null);
   return keys[keys.length - 1].t;
+}
+
+/** T-4175: when a motion lets the ball go (null for one that does not). */
+export function releaseTime(act) {
+  const m = MOTIONS[act];
+  return Number.isFinite(m?.release) ? m.release : null;
 }
 
 /** When a motion's shot goes off (null for one that does not shoot). */
