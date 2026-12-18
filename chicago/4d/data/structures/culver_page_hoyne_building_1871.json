@@ -36,8 +36,8 @@
    "build_note": "Built T-4192 (2026-12-18) on the landmark_1871 archetype from Andreas's engraving.",
    "history": "Culver, Page, Hoyne & Co. were stationers, printers and blank-book makers, and the American Insurance Company kept rooms upstairs. Their narrow stone front burned in the Great Fire.",
    "position": {
-    "utm_e": 447672.798,
-    "utm_n": 4636686.574,
+    "utm_e": 447703.798,
+    "utm_n": 4636686.977,
     "rotation_deg": 0.0,
     "symbolic_location": "118 and 120 Monroe Street, between Dearborn and Clark.",
     "confidence": "inferred",
@@ -45,7 +45,7 @@
      "edwards_chicago_directory_1871",
      "mitchell_1870_chicago_map"
     ],
-    "note": "'CULVER, PAGE, HOYNE & CO. 118 and 120 Monroe' (Edwards 1871, classified). Monroe Street's old numbers have no anchor in the directory signs' numbering; they are spaced as Madison Street's (Dearborn at 90, Clark at 125), the even numbers on the south side as on Madison, Washington and Randolph, so the side and the place along the face are inferred. The footprint's origin is local E 600.10 N -709.23.",
+    "note": "'CULVER, PAGE, HOYNE & CO. 118 and 120 Monroe' (Edwards 1871, classified). Monroe Street's old numbers have no anchor in the directory signs' numbering; they are spaced as Madison Street's (Dearborn at 90, Clark at 125), the even numbers on the south side as on Madison, Washington and Randolph, so the side and the place along the face are inferred. The footprint's origin is local E 631.10 N -708.82.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or number the directory gives; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."

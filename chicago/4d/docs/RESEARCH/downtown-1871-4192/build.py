@@ -586,6 +586,10 @@ def culver_page_hoyne():
     ke, kn = place.corner("Clark", "Monroe", "s")
     t = (119 - 90) / (125 - 90)
     fe, fn = de + (ke - de) * t, dn + (kn - dn) * t
+    # The spacing puts 118-120 within 26 m of Clark, where the town's Clark Street corner lots run
+    # back ~34 m along Monroe; the building stands just east of their rear lines instead, so no corner
+    # row is cut through (tools/check_1871_filler_overlaps.py). Its number on the street stays as read.
+    fe += 31.0
     mn, mhw = place.ew_info(fe, fn)
     rot = 0.0
     W, D = 10.0, 26.0

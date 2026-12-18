@@ -62,7 +62,7 @@ const STANDS = [
   // D3: the Republic Life Building, 159-163 LaSalle, from across the street.
   { name: 'republic-life', eye: [428, -596, 20], target: [474, -622, 11] },
   // D3: Culver, Page & Hoyne, 118-120 Monroe.
-  { name: 'culver-page-hoyne', eye: [583, -668, 12], target: [605, -694, 8] },
+  { name: 'culver-page-hoyne', eye: [614, -668, 12], target: [636, -694, 8] },
   // D7: LaSalle Street's named blocks south of Washington (Oriental, Mercantile, Gallup), from the street.
   { name: 'lasalle-blocks', eye: [459, -405, 12], target: [449, -470, 10] },
 ];
