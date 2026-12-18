@@ -394,7 +394,6 @@
    "name": "Grace Church (Episcopal)",
    "kind": "church",
    "years": [
-    "1871",
     "1904"
    ],
    "at": {
@@ -430,7 +429,8 @@
    "grade": "documented",
    "position_grade": "documented",
    "form_grade": "reconstructed",
-   "form_note": "Of Athens (Joliet) stone, in the Gothic of the thirteenth century (Andreas)."
+   "form_note": "Of Athens (Joliet) stone, in the Gothic of the thirteenth century (Andreas).",
+   "note": "Withdrawn from 1871 by T-4193 (2026-12-18): the church is built as its own structure, data/structures/grace_episcopal_church_1871.json, to Andreas's engraving (vol. 2, p. 411); this generic massing still stands for 1904."
   },
   {
    "id": "st_peters_clark_polk_1871",
@@ -45080,6 +45080,304 @@
    "form_note": "The yard's water tank, drawn as the Illinois Central yard's (T-3888): a round timber tub hooped with iron on a trestle of posts, its spout swung out over the track.",
    "note": "The tank's place and form are reconstructed.",
    "burned_1871": true
+  },
+  {
+   "id": "house_of_the_good_shepherd_1871",
+   "name": "House of the Good Shepherd",
+   "kind": "massing",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "n",
+    "ns": "Sedgwick",
+    "ew": "Division",
+    "corner": "ne",
+    "bearing": 90.0,
+    "along_n_m": 26.0
+   },
+   "where": "E. side Sedgwick, near Division",
+   "form": {
+    "parts": [
+     [
+      "box",
+      0,
+      0,
+      0,
+      12,
+      10,
+      20,
+      "brick"
+     ],
+     [
+      "gable",
+      0,
+      0,
+      10,
+      12,
+      4,
+      20,
+      "slate"
+     ],
+     [
+      "box",
+      0,
+      -8,
+      14,
+      1.2,
+      2.2,
+      1.2,
+      "brick"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of Catholic convents (front matter; Internet Archive OCR text line 4835): 'HOUSE OF THE GOOD SHEPHERD - E. side Sedgwick, near Division'"
+    },
+    {
+     "id": "andreas_1886_v3",
+     "locator": "vol. 3, 'The House of the Good Shepherd': the Sisters came in 1858; 'In 1869, a brick edifice was erected. The great fire of 1871 left their home in ruins'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "Drawn as a plain house of three storeys under a gable, the form T-4007 gave the period's convent houses; nothing of this one's form is sourced.",
+   "note": "East side of Sedgwick Street a little north of Division Street (Edwards); 26 m north of the corner is this project's choice. Andreas (vol. 3) puts the order's 1869 brick edifice on its 'original site, at the corner of North Market and Hill streets', which the directory lists as the Sisters' convent (sisters_of_the_good_shepherd_convent_1871, already drawn); the house on Sedgwick is the directory's second listing.",
+   "ticket": "T-4193",
+   "liberty": "L-1871-institutions-4193",
+   "kind_words": "A convent",
+   "burned_1871": true
+  },
+  {
+   "id": "redemptorist_fathers_convent_1871",
+   "name": "Convent of the Redemptorist Fathers (St. Michael's)",
+   "kind": "massing",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -150.4,
+     2905.0
+    ],
+    "basis": "on Church Street's west side behind st_michaels_church_1871, the church the Redemptorists served",
+    "beside": "st_michaels_church_1871",
+    "bearing": 0.0
+   },
+   "where": "No. 190 Church",
+   "form": {
+    "parts": [
+     [
+      "box",
+      0,
+      0,
+      0,
+      12,
+      10,
+      20,
+      "brick"
+     ],
+     [
+      "gable",
+      0,
+      0,
+      10,
+      12,
+      4,
+      20,
+      "slate"
+     ],
+     [
+      "box",
+      0,
+      -8,
+      14,
+      1.2,
+      2.2,
+      1.2,
+      "brick"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of Catholic convents (front matter; Internet Archive OCR text line 4846): 'CONVENT OF THE REDEMPTORIST FATHERS - No. 190 Church'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "vol. 2, p. 391: 'The Redemptorist Fathers arrived in 1860, and organized the German Congregation of St. Michael's'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "Drawn as a plain house of three storeys under a gable, the form T-4007 gave the period's convent houses; nothing of this one's form is sourced.",
+   "note": "No. 190 Church Street (Edwards): the scene's numbering model for Church Street is its division's pooled rate and does not reach this far north, so the house is set on Church Street's west side behind St. Michael's, the Redemptorists' church (Andreas), at the church's own latitude; this project's choice.",
+   "ticket": "T-4193",
+   "liberty": "L-1871-institutions-4193",
+   "kind_words": "A convent",
+   "burned_1871": true
+  },
+  {
+   "id": "st_bridgets_bridgeport_1871",
+   "name": "St. Bridget's Church (Catholic), Bridgeport",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -1393.96,
+     -4770.65
+    ],
+    "bearing": 327.55,
+    "basis": "on Archer Road's north-west side where its school's number, No. 698, falls by the scene's old-numbering model"
+   },
+   "where": "Archer av. cor. Church place, Bridgeport",
+   "form": {
+    "size": "medium",
+    "mat": "brick"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of Roman Catholic churches (front matter; Internet Archive OCR text line 4763): 'ST. BRIDGET'S - Archer av. cor. Church place, Bridgeport. Rev. John H. Grogan'"
+    },
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "'Schools Independent of the Board of Education' (djvu.txt line 5494): 'ST. BRIDGET'S CATHOLIC SCHOOL - 698 Archer'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "Drawn in the medium class, of brick: the class and material are this project's reading of a Bridgeport parish of 1871, not a description of the building.",
+   "note": "Church Place ('fr. Fuller to Archer av.', Edwards' street guide) is not drawn on the 1870 plan; the church is set on Archer Road where its school's number falls by the scene's numbering model (Archer Road numbered at its division's pooled rate, reconstructed), on the road's north-west side, this project's choice.",
+   "ticket": "T-4193",
+   "liberty": "L-1871-institutions-4193"
+  },
+  {
+   "id": "all_saints_episcopal_1871",
+   "name": "All Saints Church (Episcopal)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "w",
+    "ns": "Carpenter",
+    "ew": "Fourth",
+    "corner": "nw"
+   },
+   "where": "Cor. of Carpenter and Fourth",
+   "form": {
+    "size": "small",
+    "mat": "frame_white",
+    "roof_mat": "roof_dark",
+    "front": "e"
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of Episcopal churches (front matter; Internet Archive OCR text line 4197): 'ALL SAINTS - Cor. of Carpenter and Fourth, Rev. James Greene, rector'"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "vol. 2, p. 413: All Saints 'organized only shortly prior to 1871'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "form_note": "Drawn in the small class, of frame: a parish organized shortly before 1871 (Andreas); the class and material are this project's reading.",
+   "note": "The directory names the corner, not which of its four; the north-west is this project's choice.",
+   "ticket": "T-4193",
+   "liberty": "L-1871-institutions-4193"
+  },
+  {
+   "id": "shields_mission_1871",
+   "name": "Shields' Mission (Baptist)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "division": "s",
+    "ns": "Wentworth",
+    "ew": "Twenty-sixth",
+    "corner": "sw"
+   },
+   "where": "26th and Wentworth av.",
+   "form": {
+    "size": "small",
+    "mat": "frame_white",
+    "roof_mat": "roof_dark",
+    "front": "e",
+    "tower": "belfry",
+    "tower_h": 10,
+    "spire_h": 3,
+    "tower_s": 2.6
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of Baptist churches and missions (front matter; Internet Archive OCR text line 3937): 'SHIELDS' MISSION - Sustained by the First Baptist Church, 26th and Wentworth av.'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "documented",
+   "form_grade": "reconstructed",
+   "form_note": "A mission chapel drawn small, of frame, with a low belfry: this project's reading of a mission a congregation sustained, not a description.",
+   "note": "The directory names the crossing, not which of its four corners; the south-west is this project's choice.",
+   "ticket": "T-4193",
+   "liberty": "L-1871-institutions-4193"
+  },
+  {
+   "id": "simpson_chapel_1871",
+   "name": "Simpson Chapel (Methodist)",
+   "kind": "church",
+   "years": [
+    "1871"
+   ],
+   "at": {
+    "local": [
+     -1643.29,
+     -4813.45
+    ],
+    "bearing": 57.67,
+    "basis": "on Bonfield Street's east side, the street the source names; its place along the street reconstructed"
+   },
+   "where": "Bonfield, near C. & A. R. R. crossing",
+   "form": {
+    "size": "small",
+    "mat": "frame_white",
+    "roof_mat": "roof_dark",
+    "tower": "belfry",
+    "tower_h": 10,
+    "spire_h": 3,
+    "tower_s": 2.6
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the directory's list of Methodist churches (front matter; Internet Archive OCR text line 4404): 'SIMPSON CHAPEL - Bonfield, near C. & A. R. R. crossing'"
+    },
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "the street guide (djvu.txt line 7686): 'BONFIELD, fr. Archer av. n. to Hickory, S. D.'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "reconstructed",
+   "form_grade": "reconstructed",
+   "form_note": "A chapel drawn small, of frame, with a low belfry: this project's reading, not a description.",
+   "note": "Bonfield Street ran from Archer Avenue north to Hickory Street (Edwards' street guide), two short blocks; the railroad crossing it names is not drawn on the 1870 plan, so the chapel is set on the street's east side a little under halfway north from Archer, this project's choice.",
+   "ticket": "T-4193",
+   "liberty": "L-1871-institutions-4193"
   }
  ],
  "ground_ticket": "T-3871",

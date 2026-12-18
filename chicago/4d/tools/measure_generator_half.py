@@ -797,8 +797,11 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # 1673 -> 1687 on 2026-12-18 (T-4192): the Lind Block, Hooley's Opera House, the Exchange
 # Bank, the Union National Bank, the Bee Hive, Republic Life and Culver, Page & Hoyne's
 # building, seven 1871 landmarks with their phone twins.
+# 1687 -> 1701 on 2026-12-18 (T-4193): the Home for the Friendless, the Chicago and Baptist
+# theological seminaries, Dearborn Seminary, St. Agatha's and the Chicago Academy, and Grace
+# Church (Episcopal), seven 1871 landmarks with their phone twins.
 STATED = {
-    "assets": 1687,
+    "assets": 1701,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

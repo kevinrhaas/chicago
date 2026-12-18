@@ -280,7 +280,14 @@
     "bee_hive_bank_1871",
     "republic_life_building_1871",
     "culver_page_hoyne_building_1871",
-    "hooleys_opera_house_1871"
+    "hooleys_opera_house_1871",
+    "home_for_the_friendless_1871",
+    "chicago_theological_seminary_1871",
+    "baptist_theological_seminary_1871",
+    "dearborn_seminary_1871",
+    "st_agatha_academy_1871",
+    "chicago_academy_1871",
+    "grace_episcopal_church_1871"
   ],
   "lighting": {
     "local_time": "16:00",
