@@ -2,6 +2,8 @@
 // Reconstructed outings on surveyed walks and courts. See VISITORS.md.
 // Each axis gives a location and two turn centres in metres east and north.
 // The clearance test checks both sides of the loop against the rendered fair.
+// T-4403: fair-crowd-1933.js adds generated circuits for a July Saturday.
+import {saturdayAxes1933} from './fair-crowd-1933.js';
 const axes = [
   ["Shedd Aquarium entrance terrace",1919.26,-2092.35,1941.16,-2079.74],
   ["Shedd Aquarium entrance terrace",1889.5,-2136.22,1889.5,-2111.2],
@@ -298,14 +300,19 @@ function circuit(e,n,x,y) {
   return path;
 }
 
-export function fairCircuits1933(){
+export function fairCircuits1933({saturday=true}={}){
   const people=[];
-  for(const [i,[site,e,n,x,y]] of axes.entries()){
+  const all=saturday?axes.concat(saturdayAxes1933):axes;
+  for(const [i,[site,e,n,x,y]] of all.entries()){
     const path=circuit(e,n,x,y);
     // Keep a common pace on each circuit so nobody can catch the
     // person in front, even during a stop to admire an exhibit.
     const length=Math.hypot(x-e,y-n);
-    const count=Math.min(5,1+Math.floor(length/20));
+    // T-4403, a July Saturday: one walker every 7 to 11 m of the loop
+    // (VISITORS.md, "A July Saturday"). The survey-only reading keeps the
+    // original spacing of one per 20 m of axis, at most five.
+    const gap=7+4*((i*.618034)%1);
+    const count=saturday?Math.min(14,Math.max(1,Math.round((2*length+5.65)/gap))):Math.min(5,1+Math.floor(length/20));
     for(let j=0;j<count;j++){
       const phase=((i*.618034+.15)%1+j)/count;
       people.push({
