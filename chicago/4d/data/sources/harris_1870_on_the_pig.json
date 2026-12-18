@@ -1,0 +1,24 @@
+{
+  "id": "harris_1870_on_the_pig",
+  "type": "book",
+  "citation": "Joseph Harris, Harris on the Pig: Breeding, Rearing, Management, and Improvement. New York: Orange Judd and Company, 1870.",
+  "author": "Joseph Harris",
+  "date": "1870",
+  "describes_date": "pigs of the 1860s",
+  "repository": "Library of Congress, digitized by the Internet Archive (identifier harrisonpigbreed01harr)",
+  "url": "https://archive.org/details/harrisonpigbreed01harr",
+  "locator": "p. 43, Fig. 4, 'Original Old English Pig' (from Sidney's Youatt); p. 49, Fig. 8, 'Berkshire Pig' and Fig. 9, 'Hampshire Pig' (leaves n48 and n54 of the scan).",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States in 1870; public domain by age. The Internet Archive's record: 'The Library of Congress is unaware of any copyright restrictions for this item.' No page image is committed; the engravings were read for proportions only.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-3553 P11) from the Internet Archive's page images of pp. 43-49 and the book's OCR text; figure numbers and captions checked on the printed pages.",
+  "what_it_supplies": [
+    "Period side views of the common and improved hog: the long low body, arched back, short legs, long snout, ears and curled tail; the Berkshire's black coat with white points and the spotted sow and pigs of Fig. 8."
+  ],
+  "what_it_does_not_supply": [
+    "Any Chicago pig, its breed or number; any pen's occupants."
+  ],
+  "note": "T-3553 P11: the shape the 1871 town's pigs are built to. Coats (black with white points, white, sandy, spotted) and sizes are reconstructed."
+}

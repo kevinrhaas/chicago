@@ -24,7 +24,7 @@
     "areas_registered": 33,
     "fit_controls": 192,
     "footprints_read": 396,
-    "footprints_matched": 7
+    "footprints_matched": 8
   },
   "sheets": [
     {
@@ -2777,7 +2777,7 @@
         "note": "The sheet notes that Randolph, Washington and Madison Streets are 80 ft wide but drawn narrower to save room, so north-south distances on it are shortened."
       },
       "footprints_read": 186,
-      "footprints_matched": 2
+      "footprints_matched": 3
     },
     {
       "sheet": 10,

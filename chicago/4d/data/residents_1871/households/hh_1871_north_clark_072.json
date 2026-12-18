@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_072",
  "scene": "1871",
- "name": "The Hosmer household at 318 N. LaSalle",
+ "name": "The Kuhn household at 212 Erie",
  "head": "hh_1871_north_clark_072_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0141_014_s_11",
+   "place_or_structure_id": "context1871_core_0071_015_n_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Joseph Hosmer at 318 N. LaSalle (p. 447); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jacob Kuhn at 212 Erie (p. 525); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 447",
-   "claim": "The head of the household as the alphabetical directory prints them: Hosmer Joseph, salesman, Pratt, Wentworth & Co, r. 318 N. LaSalle. The rest of the household is reconstructed."
+   "locator": "p. 525",
+   "claim": "The head of the household as the alphabetical directory prints them: Kuhn Jacob, agent, r. 212 Erie. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_072_1",
-   "name": "Joseph Hosmer",
+   "name": "Jacob Kuhn",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "salesman",
+    "value": "agent",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 447."
+    "note": "As Edwards' 1871 directory prints the calling, p. 525."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 447: printed 'Hosmer Joseph', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 525: printed 'Kuhn Jacob', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 447)",
+     "value": "As Edwards' 1871 directory prints it (p. 525)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "318 N. LaSalle",
+     "value": "212 Erie",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Salesman",
+     "value": "Agent",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A hardware and stove store at 200 Lake",
+     "value": "An office at 176 Ohio",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 447",
-     "claim": "Hosmer Joseph, salesman, Pratt, Wentworth & Co, r. 318 N. LaSalle"
+     "locator": "p. 525",
+     "claim": "Kuhn Jacob, agent, r. 212 Erie"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Joseph Hosmer, salesman, living at 318 N. LaSalle (p. 447). He was born about 1820 in Bavaria and came to Chicago about 1853. He works as a salesman, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a hardware and stove store at 200 Lake. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Jacob Kuhn, agent, living at 212 Erie (p. 525). He was born about 1820 in Bavaria and came to Chicago about 1853. He works as a agent, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at an office at 176 Ohio. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_072_2",
-   "name": "Louise Hosmer",
+   "name": "Louise Kuhn",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1822 in Bavaria and came to Chicago about 1853. She keeps house for her husband Joseph and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1822 in Bavaria and came to Chicago about 1853. She keeps house for her husband Jacob and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_072_3",
-   "name": "Emilie Hosmer",
+   "name": "Emilie Kuhn",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_north_clark_072_4",
-   "name": "Anton Hosmer",
+   "name": "Anton Kuhn",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -371,7 +371,7 @@
   },
   {
    "id": "hh_1871_north_clark_072_5",
-   "name": "Wilhelmina Hosmer",
+   "name": "Wilhelmina Kuhn",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

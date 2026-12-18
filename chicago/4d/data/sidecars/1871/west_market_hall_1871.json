@@ -1,0 +1,408 @@
+{
+  "id": "west_market_hall_1871",
+  "phase": "market_hall_1850_1871",
+  "name": "West Market Hall, Randolph Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/west_market_hall_1871__market_hall_1850_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1850-01-01",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+      "chicago_landmarks_fulton_randolph_2015"
+    ],
+    "note": "Built in 1850; the scene's phase ends with the fire, which it survived."
+  },
+  "change_note": "",
+  "history": "The West Side's market house stood in the middle of Randolph Street, the street widened round it into the Haymarket, where farmers sold hay and produce from their wagons. Its upper hall held meetings and the first evening schools; the Second Precinct's police kept the west end.",
+  "placement": {
+    "local_e": -568.0,
+    "local_n": -256.9,
+    "rotation_deg": 0.0,
+    "position_confidence": "attested",
+    "position_sources": [
+      "chicago_landmarks_fulton_randolph_2015",
+      "andreas_1885_v2",
+      "palmatary_1857_chicago_view"
+    ],
+    "position_note": "Built 'in the middle of Randolph Street west of Desplaines Street', the street widened for it (the designation report, pp. 4, 8); 'West Market-Hall, on West Randolph Street, between Desplaines and Union streets' (Andreas vol. 2, the evening schools). Set on the widened street's crown, its east end a little west of the Desplaines Street corner, as Palmatary draws it just past the corner. The footprint's origin is local E -568.00 N -256.90.",
+    "symbolic_location": "In the middle of West Randolph Street, west of Desplaines Street.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        24.4,
+        0
+      ],
+      [
+        24.4,
+        12.2
+      ],
+      [
+        0,
+        12.2
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "chicago_landmarks_fulton_randolph_2015",
+      "palmatary_1857_chicago_view"
+    ],
+    "note": "24.4 m long (the State Street hall's eighty feet) by 12.2 m, reconstructed (L-1871-markets-parks-4194)."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "chicago_landmarks_fulton_randolph_2015"
+          ],
+          "note": "West of the river and north of the fire's path: the hall survived the fire and was torn down about a year later (the designation report, p. 9)."
+        },
+        "blocks": [
+          {
+            "name": "the market hall",
+            "box": [
+              0.0,
+              0.0,
+              24.4,
+              12.2
+            ],
+            "storeys": [
+              4.6,
+              4.2
+            ],
+            "wall": "brick_red",
+            "water_table": 0.4,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "light",
+              "proj": 0.4,
+              "material": "wood_trim"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 3.6,
+              "eave": 0.45,
+              "covering": "shingle",
+              "ridge": "x"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    1.7,
+                    4.7,
+                    7.7,
+                    10.7,
+                    13.7,
+                    16.7,
+                    19.7,
+                    22.7
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 3.3,
+                    "sill": 0.3,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.4,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    1.7,
+                    4.7,
+                    7.7,
+                    10.7,
+                    13.7,
+                    16.7,
+                    19.7,
+                    22.7
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.9,
+                    "h": 3.3,
+                    "sill": 0.3,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.4,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    2.4,
+                    6.1,
+                    9.8
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.6,
+                    "h": 3.1,
+                    "sill": 0.5,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.2,
+                    "h": 2.6,
+                    "sill": 0.9,
+                    "hood": "arch"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      1
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 2.6,
+                    "h": 3.8,
+                    "sill": 0.0
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "at": [
+                    2.4,
+                    6.1,
+                    9.8
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.2,
+                    "h": 2.4,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.4,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      1
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_flat",
+                    "w": 1.4,
+                    "h": 2.8,
+                    "sill": 0.0
+                  }
+                ]
+              }
+            },
+            "confidence": "inferred",
+            "sources": [
+              "palmatary_1857_chicago_view",
+              "chicago_landmarks_fulton_randolph_2015",
+              "andreas_1885_v2"
+            ],
+            "note": "The market hall standing in the middle of the street: two storeys of red brick under a gabled roof, its gable end to the east, as Palmatary's 1857 view draws it (key 19). Its ground storey opens to the street in round-arched bays, the market's stalls, as the period's market halls did; its upper storey is the public hall (political meetings, the Wide Awakes in 1860, the evening schools of 1856). The length is the State Street hall's eighty feet; width, bays and colour are reconstructed (L-1871-markets-parks-4194)."
+          }
+        ],
+        "towers": [
+          {
+            "name": "the bell tower",
+            "at": [
+              22.0,
+              6.1
+            ],
+            "z0": 8.8,
+            "plan": "square",
+            "wall": "clapboard",
+            "stages": [
+              {
+                "w": 3.0,
+                "h": 4.0
+              },
+              {
+                "w": 2.6,
+                "h": 2.6,
+                "openings": {
+                  "kind": "round",
+                  "w": 0.9,
+                  "h": 1.7,
+                  "sill": 0.5,
+                  "louvre": true
+                },
+                "cornice_proj": 0.25
+              }
+            ],
+            "cap": {
+              "kind": "dome",
+              "h": 2.0,
+              "covering": "tin"
+            },
+            "finial": 1.0,
+            "confidence": "inferred",
+            "sources": [
+              "palmatary_1857_chicago_view",
+              "chicago_landmarks_fulton_randolph_2015"
+            ],
+            "note": "The bell tower over the east end, a square belfry on the ridge under a small dome with a finial, as Palmatary draws it; its size is read against the hall in that view and reconstructed."
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "E",
+            "s0": 4.5,
+            "s1": 7.7,
+            "n": 1,
+            "confidence": "reconstructed",
+            "sources": [
+              "palmatary_1857_chicago_view",
+              "chicago_landmarks_fulton_randolph_2015",
+              "andreas_1885_v2"
+            ],
+            "note": "A step up to the east doors (reconstructed)."
+          }
+        ],
+        "note": "The West Market Hall in the middle of the widened Randolph Street, as Palmatary's view of 1857 draws it (two storeys, gable to the east, a bell tower) and the city's designation report describes it.",
+        "sources": [
+          "palmatary_1857_chicago_view",
+          "chicago_landmarks_fulton_randolph_2015",
+          "andreas_1885_v2"
+        ]
+      },
+      "confidence": "inferred",
+      "sources": [
+        "palmatary_1857_chicago_view",
+        "chicago_landmarks_fulton_randolph_2015",
+        "andreas_1885_v2"
+      ],
+      "note": "The West Market Hall in the middle of the widened Randolph Street, as Palmatary's view of 1857 draws it (two storeys, gable to the east, a bell tower) and the city's designation report describes it."
+    },
+    "function": {
+      "value": "market_hall",
+      "confidence": "attested",
+      "sources": [
+        "chicago_landmarks_fulton_randolph_2015",
+        "andreas_1885_v2"
+      ],
+      "note": "A city market hall, its upper storey a public hall; the Second Precinct Station at its west end (Andreas vol. 2, police)."
+    },
+    "built": {
+      "value": 1850,
+      "confidence": "attested",
+      "sources": [
+        "chicago_landmarks_fulton_randolph_2015"
+      ],
+      "note": "Built in 1850 (the designation report, p. 8)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "chicago_landmarks_fulton_randolph_2015",
+      "citation": "Commission on Chicago Landmarks. Fulton-Randolph Market District: Final Landmark Designation Report. City of Chicago, Department of Planning and Development, Historic Preservation Division; adopted by the City Council May 13, 2015.",
+      "url": "https://www.chicago.gov/content/dam/city/depts/zlup/Historic_Preservation/Publications/Final_Designation_Report.pdf",
+      "archived_url": "",
+      "tier": 4,
+      "tier_label": "later scholarship",
+      "what_it_supplies": [
+        "the West Market Hall's year (1850), its place in the middle of Randolph Street west of Desplaines, its bell tower, its upper-floor hall and police station, and its survival of the fire",
+        "the widening of Randolph Street from Desplaines to Halsted and its use as the Haymarket after an 1860 ordinance, farmers selling from wagons in the street"
+      ],
+      "what_it_does_not_supply": [
+        "the hall's measured size, or the widened street's width",
+        "the number of wagons in the street on a given day"
+      ]
+    },
+    {
+      "source_id": "palmatary_1857_chicago_view",
+      "citation": "J. T. Palmatary. Chicago. Braunhold & Sonne, 1857. Library of Congress 75693204.",
+      "url": "https://www.loc.gov/item/75693204/",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Court House Square round the 1853 Court House before the wings finished in 1870: walks through the lawn to the doors, trees in clumps about the lawn, the fence round the square."
+      ],
+      "what_it_does_not_supply": [
+        "The square's 1871 layout after the wings took its east and west ends; measured positions, widths or the number of trees."
+      ]
+    }
+  ],
+  "research_note": "WEST MARKET HALL, built by T-4194 for the 1871 scene. The city built four market halls in 1848-50; the West Market Hall stood in the middle of Randolph Street west of Desplaines Street, where the street was widened for it from Desplaines to Halsted, and by an 1860 ordinance that widened street became the city's hay market, the Haymarket (City of Chicago, Fulton-Randolph Market District designation report, 2015, pp. 4, 8-9). Andreas puts the Second Precinct Station 'at the west end of West Market Hall, Randolph Street' and the city's first evening schools in it in 1856. Palmatary's 1857 view draws it (key 19): two storeys of brick, its gable to the east and a bell tower. It survived the fire and was torn down about a year after.",
+  "research_doc": "",
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/west_market_hall_1871__market_hall_1850_1871.light.glb"
+  }
+}

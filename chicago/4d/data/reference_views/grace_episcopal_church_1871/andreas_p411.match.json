@@ -1,0 +1,29 @@
+{
+  "structure_id": "grace_episcopal_church_1871",
+  "view": "andreas_p411",
+  "glb": "assets/gltf/grace_episcopal_church_1871__church_1869_1871.glb",
+  "glb_sha256": "3fb71e07c095a331bf04fce586c51d821d8036867694b0fbec785fbf7f64209d",
+  "camera_sha256": "3f50cdd8450639057864c0da6e35e5564ed4c871c9521ab696e7a851a30d35d0",
+  "photo_sha256": "07af26c79efe9e2b837f7ebb23e253fceb148b2b3d761db4b1c96db7eaeb2022",
+  "side_by_side": "docs/RESEARCH/photo-match/grace_episcopal_church_1871/andreas_p411-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The front's gable, its apex and the north-west corner's pinnacle, the long north side's six bays of lancets under six gablets, the gabled porch with its pointed doorway, the lancet beside it, the rose window at the gable's foot, the tower at the far corner with its belfry, corner pinnacles and tall octagonal spire stand where the engraving puts them through the solved camera.",
+      "status": "fixed"
+    },
+    {
+      "what": "The rose's tracery and its carved ring, the buttresses' set-offs and gabled tops, the porch's and tower's crockets and the tower's lucarnes are simpler than the engraving's; the rose is a twelve-sided light in a pale ring.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The small light near the gable's apex and the chimneys over the roof are not built.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The three-storey house beside the church on the north, the row of houses on the south, the trees and the fence are the engraving's street, not this record; the town's own lots and fillers stand there in the scene.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}
