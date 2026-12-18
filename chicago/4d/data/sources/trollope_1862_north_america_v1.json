@@ -1,0 +1,28 @@
+{
+  "id": "trollope_1862_north_america_v1",
+  "type": "book",
+  "citation": "Anthony Trollope, North America, vol. 1 (London: Chapman and Hall, 1862), chapter XI. Project Gutenberg eBook #1865.",
+  "author": "Anthony Trollope",
+  "date": "1862",
+  "describes_date": "October 1861",
+  "repository": "Project Gutenberg",
+  "url": "https://www.gutenberg.org/ebooks/1865",
+  "locator": "Chapter XI: his visit to the granaries and elevators of Chicago and Buffalo in October 1861 ('I went down to the granaries, and climbed up into the elevators'), and the description of an elevator's working that follows ('An elevator is as ugly a monster as has been yet produced').",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1862; public domain. Cited in words.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-4093) from the Project Gutenberg plain text of volume 1.",
+  "note": "An eyewitness of Chicago's and Buffalo's elevators ten years before the fire. His close account of the working is written at Buffalo, of an elevator serving vessels; he says the Chicago elevators work the same way, from the railway vans as well as the vessels.",
+  "what_it_supplies": [
+    "the grain carried up in buckets on a band inside a wooden trunk divided in two, full going up and empty coming down",
+    "the grain run into a measure of forty bushels and weighed, the figures marked before the porter's eye, the porter working the shoot's door with a finger, the teller writing the figure down",
+    "the grain spouted down from the measure toward the bins or the vessel",
+    "bins by the score on the top storeys, and the work going on day and night"
+  ],
+  "what_it_does_not_supply": [
+    "the Galena elevator itself",
+    "the size or place of any floor, leg, scale or spout in a Chicago elevator"
+  ]
+}

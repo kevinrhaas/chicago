@@ -547,6 +547,12 @@ test('fitted hotel carpet follows each parlor on its own floor', async () => {
 for (const [name, id, hall, must] of [
   ['Court House', 'cook_county_court_house_1871', 'circuit_court', ['main_hall', 'upper_hall', 'circuit_court', 'third_hall']],
   ['Chamber of Commerce', 'chamber_of_commerce_1871', 'exchange', ['vestibule', 'lobby', 'exchange', 'gallery']],
+  // T-4093: the Water Works' engine room and its gallery, the elevator's floors up to its cupola,
+  // the O'Leary cottages (each by its own door) and the barn
+  ['Water Works', 'chicago_pumping_station_1871', 'engine_room', ['entrance', 'engine_room', 'gallery_s', 'gallery_n', 'drafting', 'boilers_north']],
+  ['Galena elevator', 'galena_elevator_1871', 'working_floor', ['working_floor', 'stair_1', 'stair_2', 'scale_floor', 'garner_floor', 'engine_house']],
+  ["O'Leary cottages", 'oleary_cottage_1871', 'front_room', ['front_room', 'front_bedroom', 'rear_kitchen', 'rear_bedroom']],
+  ["O'Leary barn", 'oleary_barn_1871', 'stable', ['stable']],
 ]) {
   test(`walk into the ${name}, climb to its great room and draw each room`, async (t) => {
     const row = landmarks.find(l => l.id === id);
