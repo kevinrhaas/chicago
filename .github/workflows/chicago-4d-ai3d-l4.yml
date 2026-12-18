@@ -27,7 +27,6 @@ permissions:
 env:
   PROJECT: chicago-stream
   BUCKET: gs://chicago-stream-ai3d
-  IMAGE_FAMILY: common-cu124-ubuntu-2204-py310
   IMAGE_PROJECT: deeplearning-platform-release
 
 jobs:
@@ -58,12 +57,17 @@ jobs:
         run: |
           gcloud config set project "$PROJECT"
           gcloud storage buckets describe "$BUCKET" >/dev/null 2>&1 || gcloud storage buckets create "$BUCKET" --location=us-central1
+          # The newest Deep Learning VM family with CUDA 12 on Ubuntu 22.04 (names move with each release).
+          fam=$(gcloud compute images list --project "$IMAGE_PROJECT" --no-standard-images \
+                --filter="family~^common-cu12[0-9]*-ubuntu-2204" --format="value(family)" | sort -uV | tail -1)
+          [ -n "$fam" ] || { echo "::error::no common-cu12*-ubuntu-2204 image family in $IMAGE_PROJECT"; exit 1; }
+          echo "image family: $fam"
           name="ai3d-$GITHUB_RUN_ID"; out="$BUCKET/$GITHUB_RUN_ID"
           echo "name=$name" >> "$GITHUB_OUTPUT"; echo "out=$out" >> "$GITHUB_OUTPUT"
           for zone in us-central1-a us-central1-b us-central1-c; do
             if gcloud compute instances create "$name" --zone "$zone" --machine-type g2-standard-4 \
                  --provisioning-model SPOT --instance-termination-action DELETE --max-run-duration 3h \
-                 --maintenance-policy TERMINATE --image-family "$IMAGE_FAMILY" --image-project "$IMAGE_PROJECT" \
+                 --maintenance-policy TERMINATE --image-family "$fam" --image-project "$IMAGE_PROJECT" \
                  --boot-disk-size 200GB --scopes cloud-platform --labels purpose=ai3d \
                  --metadata "results=$out,install-nvidia-driver=True" \
                  --metadata-from-file startup-script=machine.sh,run_trellis=run_trellis.py,jobs=jobs.json; then
@@ -102,5 +106,5 @@ jobs:
           git add --sparse "$dest"
           git diff --cached --quiet || { git commit -q -m "ai3d L4 batch: pieces from run $GITHUB_RUN_ID"; git pull -q --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"; }
       - name: Delete the machine
-        if: always() && steps.vm.outputs.name != ''
+        if: always() && steps.vm.outputs.zone != ''
         run: gcloud compute instances delete "${{ steps.vm.outputs.name }}" --zone "${{ steps.vm.outputs.zone }}" --quiet || true

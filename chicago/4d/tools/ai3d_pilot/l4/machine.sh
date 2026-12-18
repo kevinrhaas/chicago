@@ -16,8 +16,14 @@ W=/opt/ai3d; mkdir -p $W; cd $W
 md run_trellis > run_trellis.py; md jobs > jobs.json
 for i in $(seq 1 30); do nvidia-smi && break; sleep 10; done
 if [ ! -f /opt/ai3d/.installed ]; then
-  # Deep Learning VM images carry conda and CUDA 12.4; TRELLIS.2's setup builds its extensions.
-  export CUDA_HOME=${CUDA_HOME:-/usr/local/cuda-12.4}
+  # Deep Learning VM images carry a CUDA 12 toolkit; TRELLIS.2's setup builds its extensions
+  # against it. Conda comes with older images; Miniforge is installed where it is missing.
+  export CUDA_HOME=${CUDA_HOME:-$(ls -d /usr/local/cuda-12* 2>/dev/null | sort -V | tail -1)}
+  export PATH=$CUDA_HOME/bin:$PATH
+  if [ ! -f /opt/conda/etc/profile.d/conda.sh ]; then
+    curl -fsSL -o /tmp/mf.sh https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
+    bash /tmp/mf.sh -b -p /opt/conda
+  fi
   git clone -b main --recursive https://github.com/microsoft/TRELLIS.2.git
   cd TRELLIS.2
   source /opt/conda/etc/profile.d/conda.sh
@@ -28,6 +34,7 @@ if [ ! -f /opt/ai3d/.installed ]; then
   cd $W
 fi
 source /opt/conda/etc/profile.d/conda.sh; conda activate trellis2
+export CUDA_HOME=${CUDA_HOME:-$(ls -d /usr/local/cuda-12* 2>/dev/null | sort -V | tail -1)}
 mark running
 cd $W/TRELLIS.2 && python $W/run_trellis.py $W/jobs.json $W/out
 gcloud storage cp -r $W/out/* "$OUT/"
