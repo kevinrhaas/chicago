@@ -15,7 +15,7 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0146_l_037",
+   "place_or_structure_id": "context1871_core_0108_009_s_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
@@ -115,7 +115,7 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 10 Madison",
+     "value": "A bank at 162 LaSalle",
      "grade": "reconstructed"
     }
    ],
@@ -132,7 +132,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Jennie Keyes living at 119 Lake (p. 503). She was born about 1825 in County Tipperary, Ireland and came to Chicago about 1860. On a working day she leaves home in the morning for work at an office at 10 Madison. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Jennie Keyes living at 119 Lake (p. 503). She was born about 1825 in County Tipperary, Ireland and came to Chicago about 1860. On a working day she leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Holy Family."
     ]
    }
   }

@@ -1,0 +1,338 @@
+{
+  "id": "culver_page_hoyne_building_1871",
+  "phase": "building_by_1871",
+  "name": "Culver, Page, Hoyne & Co.'s building, 118-120 Monroe Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/culver_page_hoyne_building_1871__building_by_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1868-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "Standing in Edwards' 1871 directory; burned in the fire. When the firm moved in is not read."
+  },
+  "change_note": "",
+  "history": "Culver, Page, Hoyne & Co. were stationers, printers and blank-book makers, and the American Insurance Company kept rooms upstairs. Their narrow stone front burned in the Great Fire.",
+  "placement": {
+    "local_e": 631.098,
+    "local_n": -708.823,
+    "rotation_deg": 0.0,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "'CULVER, PAGE, HOYNE & CO. 118 and 120 Monroe' (Edwards 1871, classified). Monroe Street's old numbers have no anchor in the directory signs' numbering; they are spaced as Madison Street's (Dearborn at 90, Clark at 125), the even numbers on the south side as on Madison, Washington and Randolph, so the side and the place along the face are inferred. The footprint's origin is local E 631.10 N -708.82.",
+    "symbolic_location": "118 and 120 Monroe Street, between Dearborn and Clark.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        10.0,
+        0
+      ],
+      [
+        10.0,
+        26.0
+      ],
+      [
+        0,
+        26.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_culver_page_hoyne_building_plate"
+    ],
+    "note": "10.0 m on Monroe Street (two of the directory's numbers) by 26.0 m deep, reconstructed (L-1871-downtown-4192)."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Monroe Street between Dearborn and Clark burned; that its walls stood is reconstructed."
+        },
+        "blocks": [
+          {
+            "name": "the building",
+            "box": [
+              0.0,
+              0.0,
+              10.0,
+              26.0
+            ],
+            "storeys": [
+              4.6,
+              3.8,
+              3.6,
+              3.5,
+              3.3
+            ],
+            "wall": "limestone_pale",
+            "belts": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "water_table": 0.3,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.8,
+              "brackets": 0.5
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    1.75,
+                    5.0,
+                    8.25
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 2.6,
+                    "h": 3.6,
+                    "sill": 0.3,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.8,
+                    "h": 2.5,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.8,
+                    "h": 2.5,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.8,
+                    "h": 2.5,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.8,
+                    "h": 2.5,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.3,
+                    "w": 0.55,
+                    "proj": 0.15
+                  },
+                  {
+                    "s": 3.4,
+                    "w": 0.55,
+                    "proj": 0.15
+                  },
+                  {
+                    "s": 6.6,
+                    "w": 0.55,
+                    "proj": 0.15
+                  },
+                  {
+                    "s": 9.7,
+                    "w": 0.55,
+                    "proj": 0.15
+                  }
+                ]
+              },
+              "E": "blank",
+              "W": "blank",
+              "S": "blank"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "A narrow front of five storeys in pale stone, three bays of paired round-arched windows between pilasters over a shop storey of iron columns, a bracketed cornice and a cresting with a carved crown over the middle, as Andreas's engraving 'CULVER, PAGE AND HOYNE'S BUILDING, from a lithograph' draws it (vol. 2, p. 487). Sizes read from the bays; the stone's colour reconstructed."
+          }
+        ],
+        "sheet": "culver_page_hoyne_building_1871",
+        "lettered": [
+          {
+            "board": "culver",
+            "block": 0,
+            "face": "N",
+            "s0": 0.4,
+            "s1": 9.6,
+            "z": [
+              4.1,
+              4.55
+            ],
+            "d": 0.05,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "'CULVER, PAGE, HOYNE & CO.' over the shop storey, as the engraving letters it; face and colours reconstructed (L-1871-downtown-4192)."
+          },
+          {
+            "board": "american",
+            "block": 0,
+            "face": "N",
+            "s0": 0.4,
+            "s1": 9.6,
+            "z": [
+              8.05,
+              8.45
+            ],
+            "d": 0.05,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_culver_page_hoyne_building_plate"
+            ],
+            "note": "'AMERICAN INSURANCE COMPANY' across the front between the first and second upper storeys, as the engraving letters it; face and colours reconstructed (L-1871-downtown-4192)."
+          }
+        ],
+        "note": "Built to Andreas's engraving of Culver, Page, Hoyne & Co.'s building (vol. 2, p. 487), the stationers, printers and blank-book makers at 118 and 120 Monroe Street (Edwards 1871).",
+        "sources": [
+          "andreas_1885_v2_culver_page_hoyne_building_plate",
+          "andreas_1885_v2",
+          "edwards_chicago_directory_1871"
+        ]
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_culver_page_hoyne_building_plate",
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "Built to Andreas's engraving of Culver, Page, Hoyne & Co.'s building (vol. 2, p. 487), the stationers, printers and blank-book makers at 118 and 120 Monroe Street (Edwards 1871)."
+    },
+    "function": {
+      "value": "store",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2_culver_page_hoyne_building_plate"
+      ],
+      "note": "Stationers, printers and blank-book makers (Edwards 1871, classified)."
+    },
+    "built": {
+      "value": 1868,
+      "confidence": "reconstructed",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Its year is not read; standing by 1871."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_culver_page_hoyne_building_plate",
+      "citation": "Wood engraving 'CULVER, PAGE AND HOYNE'S BUILDING. From a lithograph.' in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 487.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the front, its storeys and bays",
+        "the lettering"
+      ],
+      "what_it_does_not_supply": [
+        "dimensions",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "CULVER, PAGE, HOYNE & CO.'S BUILDING, built by T-4192 for the 1871 scene: the stationers' and printers' house at 118 and 120 Monroe Street (Edwards 1871). Andreas engraves it 'from a lithograph' (vol. 2, p. 487): a narrow five-storey stone front of paired arched windows, the firm's name over the shop storey and the American Insurance Company's across the first upper floor. It burned in the fire.",
+  "research_doc": "",
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/culver_page_hoyne_building_1871__building_by_1871.light.glb"
+  }
+}

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_002",
  "scene": "1871",
- "name": "The Clark household at 52 Eldridge ct.",
+ "name": "The Cummins household at 49 Eldridge ct.",
  "head": "hh_1871_south_wabash_002_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0066_001_n_03",
+   "place_or_structure_id": "context1871_core_0066_001_s_04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Clark at 52 Eldridge ct. (p. 203); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Cummins at 49 Eldridge ct. (p. 239); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 203",
-   "claim": "The head of the household as the alphabetical directory prints them: Clark William, carpenter, r. 52 Eldridge ct.. The rest of the household is reconstructed."
+   "locator": "p. 239",
+   "claim": "The head of the household as the alphabetical directory prints them: Cummins John, bookkeeper, r. 49 Eldridge ct.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_002_1",
-   "name": "William Clark",
+   "name": "John Cummins",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "carpenter",
+    "value": "bookkeeper",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 203."
+    "note": "As Edwards' 1871 directory prints the calling, p. 239."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 203: printed 'Clark William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 239: printed 'Cummins John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 203)",
+     "value": "As Edwards' 1871 directory prints it (p. 239)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "52 Eldridge ct.",
+     "value": "49 Eldridge ct.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Carpenter",
+     "value": "Bookkeeper",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A frame building going up on the South Side near Clark Street",
+     "value": "A bank at 162 LaSalle",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 203",
-     "claim": "Clark William, carpenter, r. 52 Eldridge ct."
+     "locator": "p. 239",
+     "claim": "Cummins John, bookkeeper, r. 49 Eldridge ct."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Clark, carpenter, living at 52 Eldridge ct. (p. 203). He was born about 1840 in Michigan and came to Chicago about 1853. He works as a carpenter, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a frame building going up on the South Side near Clark Street. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Cummins, bookkeeper, living at 49 Eldridge ct. (p. 239). He was born about 1840 in Michigan and came to Chicago about 1853. He works as a bookkeeper, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_002_2",
-   "name": "Clara Clark",
+   "name": "Clara Cummins",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1848 in Michigan and came to Chicago about 1853. She keeps house for her husband William and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1848 in Michigan and came to Chicago about 1853. She keeps house for her husband John and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_002_3",
-   "name": "Abby Clark",
+   "name": "Abby Cummins",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

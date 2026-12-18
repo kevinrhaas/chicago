@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_103",
  "scene": "1871",
- "name": "The Baer household at 267 Rush",
+ "name": "The Miller household at 383 N. Wells",
  "head": "hh_1871_north_clark_103_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0167_012_s_08",
+   "place_or_structure_id": "context1871_core_0149_019_n_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Jacob F. Baer at 267 Rush (p. 91); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John C. Miller at 383 N. Wells (p. 630); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 91",
-   "claim": "The head of the household as the alphabetical directory prints them: Baer Jacob F., (Baer & Bro.l, r. 267 Rush. The rest of the household is reconstructed."
+   "locator": "p. 630",
+   "claim": "The head of the household as the alphabetical directory prints them: Miller John C., paper boxes, 17 Clark, r. 383 N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_103_1",
-   "name": "Jacob F. Baer",
+   "name": "John C. Miller",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 91: printed 'Baer Jacob F.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 630: printed 'Miller John C.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 91)",
+     "value": "As Edwards' 1871 directory prints it (p. 630)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "267 Rush",
+     "value": "383 N. Wells",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 162 LaSalle",
-     "grade": "reconstructed"
+     "value": "17 Clark",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 91",
-     "claim": "Baer Jacob F., (Baer & Bro.l, r. 267 Rush"
+     "locator": "p. 630",
+     "claim": "Miller John C., paper boxes, 17 Clark, r. 383 N. Wells"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Jacob F. Baer living at 267 Rush (p. 91). He was born about 1843 in Baden and came to Chicago about 1851. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints John C. Miller living at 383 N. Wells (p. 630). He was born about 1843 in Baden and came to Chicago about 1851. On a working day he leaves home in the morning for work at 17 Clark (the directory prints it). The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_103_2",
-   "name": "Margaretha Baer",
+   "name": "Margaretha Miller",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1847 in Baden and came to Chicago about 1851. She keeps house for her husband Jacob and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a store on Dearborn Street and along the street. The family's church is St. Michael's."
+     "She was born about 1847 in Baden and came to Chicago about 1851. She keeps house for her husband John and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a store on Dearborn Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_103_3",
-   "name": "Peter Baer",
+   "name": "Peter Miller",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +281,7 @@
   },
   {
    "id": "hh_1871_north_clark_103_4",
-   "name": "Sophia Baer",
+   "name": "Sophia Miller",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +355,7 @@
   },
   {
    "id": "hh_1871_north_clark_103_5",
-   "name": "Heinrich Baer",
+   "name": "Heinrich Miller",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

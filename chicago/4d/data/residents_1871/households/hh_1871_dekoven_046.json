@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_046",
  "scene": "1871",
- "name": "George Lynch's lodging at 368 W. Taylor",
+ "name": "Michael Scully's lodging at 429 S. Jefferson",
  "head": "hh_1871_dekoven_046_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0668_035_n_22",
+   "place_or_structure_id": "context1871_core_0184_020_s_08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Lynch at 368 W. Taylor (p. 569); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Scully at 429 S. Jefferson (p. 807); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 569",
-   "claim": "The head of the household as the alphabetical directory prints them: Lynch George, porter, r. 368 W. Taylor. The rest of the household is reconstructed."
+   "locator": "p. 807",
+   "claim": "The head of the household as the alphabetical directory prints them: Scully Michael, laborer, r. 429 S. Jefferson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_046_1",
-   "name": "George Lynch",
+   "name": "Michael Scully",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "porter",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 569."
+    "note": "As Edwards' 1871 directory prints the calling, p. 807."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 569: printed 'Lynch George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 807: printed 'Scully Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 569)",
+     "value": "As Edwards' 1871 directory prints it (p. 807)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "368 W. Taylor",
+     "value": "429 S. Jefferson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Porter",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on South Water Street, where its dray stands",
+     "value": "Armour, Dole & Co.'s Elevator (C., B. & Q. Elevator A)",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 569",
-     "claim": "Lynch George, porter, r. 368 W. Taylor"
+     "locator": "p. 807",
+     "claim": "Scully Michael, laborer, r. 429 S. Jefferson"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Lynch, porter, living at 368 W. Taylor (p. 569). He was born about 1843 in County Limerick, Ireland and came to Chicago about 1847. He works as a porter, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Scully, laborer, living at 429 S. Jefferson (p. 807). He was born about 1843 in County Limerick, Ireland and came to Chicago about 1847. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at Armour, Dole & Co.'s Elevator (C., B. & Q. Elevator A). The family's church is Holy Family."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_044",
  "scene": "1871",
- "name": "The Fitzpatrick household at 377 W. 12th",
+ "name": "The Doyle household at 353 S. Clinton",
  "head": "hh_1871_dekoven_044_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0241_009_s_07",
+   "place_or_structure_id": "context1871_core_0177_015_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Fitzpatrick at 377 W. 12th (p. 320); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Dennis Doyle at 353 S. Clinton (p. 274); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 320",
-   "claim": "The head of the household as the alphabetical directory prints them: Fitzpatrick Michael, stonecutter, r. 377 W. 12th. The rest of the household is reconstructed."
+   "locator": "p. 274",
+   "claim": "The head of the household as the alphabetical directory prints them: Doyle Dennis, blacksmith, r. 353 S. Clinton. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_044_1",
-   "name": "Michael Fitzpatrick",
+   "name": "Dennis Doyle",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "stonecutter",
+    "value": "blacksmith",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 320."
+    "note": "As Edwards' 1871 directory prints the calling, p. 274."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 320: printed 'Fitzpatrick Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 274: printed 'Doyle Dennis', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 320)",
+     "value": "As Edwards' 1871 directory prints it (p. 274)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "377 W. 12th",
+     "value": "353 S. Clinton",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Stonecutter",
+     "value": "Blacksmith",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A smithy at 203 S. Jefferson",
+     "value": "A smithy at 304 S. Canal",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 320",
-     "claim": "Fitzpatrick Michael, stonecutter, r. 377 W. 12th"
+     "locator": "p. 274",
+     "claim": "Doyle Dennis, blacksmith, r. 353 S. Clinton"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Fitzpatrick, stonecutter, living at 377 W. 12th (p. 320). He was born about 1832 in County Kerry, Ireland and came to Chicago about 1849. He works as a stonecutter, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a smithy at 203 S. Jefferson. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Dennis Doyle, blacksmith, living at 353 S. Clinton (p. 274). He was born about 1832 in County Kerry, Ireland and came to Chicago about 1849. He works as a blacksmith, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a smithy at 304 S. Canal. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_044_2",
-   "name": "Alice Fitzpatrick",
+   "name": "Alice Doyle",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1836 in County Kerry, Ireland and came to Chicago about 1849. She keeps house for her husband Michael and their family on the West Side near DeKoven Street. The family's church is Holy Family."
+     "She was born about 1836 in County Kerry, Ireland and came to Chicago about 1849. She keeps house for her husband Dennis and their family on the West Side near DeKoven Street. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_044_3",
-   "name": "Thomas Fitzpatrick",
+   "name": "Thomas Doyle",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_dekoven_044_4",
-   "name": "Honora Fitzpatrick",
+   "name": "Honora Doyle",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

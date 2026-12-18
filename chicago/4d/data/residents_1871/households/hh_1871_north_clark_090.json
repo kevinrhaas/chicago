@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_090",
  "scene": "1871",
- "name": "The Hiller household at 305 Chicago av.",
+ "name": "The Jansen household at 116 Superior",
  "head": "hh_1871_north_clark_090_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0051_011_s_03",
+   "place_or_structure_id": "context1871_core_0194_014_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Gustave Hiller at 305 Chicago av. (p. 431); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Christian Jansen at 116 Superior (p. 468); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 431",
-   "claim": "The head of the household as the alphabetical directory prints them: Hiller Gustave, bookkeeper Henry Greenebaum & Co, r. 305 Chicago av.. The rest of the household is reconstructed."
+   "locator": "p. 468",
+   "claim": "The head of the household as the alphabetical directory prints them: Jansen Christian, watchmaker, r. 116 Superior. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_090_1",
-   "name": "Gustave Hiller",
+   "name": "Christian Jansen",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "bookkeeper",
+    "value": "watchmaker",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 431."
+    "note": "As Edwards' 1871 directory prints the calling, p. 468."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 431: printed 'Hiller Gustave', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 468: printed 'Jansen Christian', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 431)",
+     "value": "As Edwards' 1871 directory prints it (p. 468)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "305 Chicago av.",
+     "value": "116 Superior",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Bookkeeper",
+     "value": "Watchmaker",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 60 N. Clark",
+     "value": "A jeweller's at 87 Franklin",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 431",
-     "claim": "Hiller Gustave, bookkeeper Henry Greenebaum & Co, r. 305 Chicago av."
+     "locator": "p. 468",
+     "claim": "Jansen Christian, watchmaker, r. 116 Superior"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Gustave Hiller, bookkeeper, living at 305 Chicago av. (p. 431). He was born about 1831 in Norway and came to Chicago about 1862. He works as a bookkeeper, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a bank at 60 N. Clark. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Christian Jansen, watchmaker, living at 116 Superior (p. 468). He was born about 1831 in Norway and came to Chicago about 1862. He works as a watchmaker, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a jeweller's at 87 Franklin. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_090_2",
-   "name": "Karen Hiller",
+   "name": "Karen Jansen",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1837 in Norway and came to Chicago about 1862. She keeps house for her husband Gustave and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Our Saviour's."
+     "She was born about 1837 in Norway and came to Chicago about 1862. She keeps house for her husband Christian and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_090_3",
-   "name": "Johanna Hiller",
+   "name": "Johanna Jansen",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_north_clark_090_4",
-   "name": "Lars Hiller",
+   "name": "Lars Jansen",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -371,7 +371,7 @@
   },
   {
    "id": "hh_1871_north_clark_090_5",
-   "name": "Halvor Hiller",
+   "name": "Halvor Jansen",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

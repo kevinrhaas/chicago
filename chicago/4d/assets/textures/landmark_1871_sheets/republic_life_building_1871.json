@@ -1,0 +1,22 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/republic_life_building_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "republic_life_building_1871.jpg",
+ "px": [
+  1024,
+  256
+ ],
+ "boards": {
+  "republic_insurance": [
+   0.004395,
+   0.017578,
+   0.409668,
+   0.107422
+  ],
+  "republic_life": [
+   0.418457,
+   0.017578,
+   0.831543,
+   0.107422
+  ]
+ }
+}

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_009",
  "scene": "1871",
- "name": "The Wagner household at 602 State",
+ "name": "The Schall household at 182 W. 12th",
  "head": "hh_1871_twelfth_street_009_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_011_s_12",
+   "place_or_structure_id": "context1871_core_0202_007_s_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Wagner at 602 State (p. 915); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Julius Schall at 182 W. 12th (p. 789); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 915",
-   "claim": "The head of the household as the alphabetical directory prints them: Wagner George, blacksmith, r. 602 State. The rest of the household is reconstructed."
+   "locator": "p. 789",
+   "claim": "The head of the household as the alphabetical directory prints them: Schall Julius, carver, r. 182 W. 12th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_009_1",
-   "name": "George Wagner",
+   "name": "Julius Schall",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "blacksmith",
+    "value": "carver",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 915."
+    "note": "As Edwards' 1871 directory prints the calling, p. 789."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 915: printed 'Wagner George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 789: printed 'Schall Julius', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 915)",
+     "value": "As Edwards' 1871 directory prints it (p. 789)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "602 State",
+     "value": "182 W. 12th",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Blacksmith",
+     "value": "Carver",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A smithy at 203 S. Jefferson",
+     "value": "A smithy at 542 S. Canal",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 915",
-     "claim": "Wagner George, blacksmith, r. 602 State"
+     "locator": "p. 789",
+     "claim": "Schall Julius, carver, r. 182 W. 12th"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Wagner, blacksmith, living at 602 State (p. 915). He was born about 1836 in Baden and came to Chicago about 1862. He works as a blacksmith, and the household lives on the South Side near Twelfth and State streets. On a working day he leaves home in the morning for work at a smithy at 203 S. Jefferson. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Julius Schall, carver, living at 182 W. 12th (p. 789). He was born about 1836 in Baden and came to Chicago about 1862. He works as a carver, and the household lives on the South Side near Twelfth and State streets. On a working day he leaves home in the morning for work at a smithy at 542 S. Canal. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_009_2",
-   "name": "Bertha Wagner",
+   "name": "Bertha Schall",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1842 in Baden and came to Chicago about 1862. She keeps house for her husband George and their family on the South Side near Twelfth and State streets. The family's church is St. Michael's."
+     "She was born about 1842 in Baden and came to Chicago about 1862. She keeps house for her husband Julius and their family on the South Side near Twelfth and State streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_009_3",
-   "name": "Anton Wagner",
+   "name": "Anton Schall",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

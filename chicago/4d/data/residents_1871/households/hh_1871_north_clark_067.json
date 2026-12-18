@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_067",
  "scene": "1871",
- "name": "The Clarke household at 370 N. LaSalle",
+ "name": "The Weber household at 293 Huron",
  "head": "hh_1871_north_clark_067_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0141_016_s_16",
+   "place_or_structure_id": "context1871_core_0095_010_n_14",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George C. Clarke at 370 N. LaSalle (p. 203); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George W. Weber at 293 Huron (p. 930); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 203",
-   "claim": "The head of the household as the alphabetical directory prints them: Clarke George C., (George C. Clarke & Co.), r. 370 N. LaSalle. The rest of the household is reconstructed."
+   "locator": "p. 930",
+   "claim": "The head of the household as the alphabetical directory prints them: Weber George W., (T. B. Weber & Co.), r. 293 Huron. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_067_1",
-   "name": "George C. Clarke",
+   "name": "George W. Weber",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 203: printed 'Clarke George C.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 930: printed 'Weber George W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 203)",
+     "value": "As Edwards' 1871 directory prints it (p. 930)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "370 N. LaSalle",
+     "value": "293 Huron",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 15 N. May",
+     "value": "An office at 150 Pine",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 203",
-     "claim": "Clarke George C., (George C. Clarke & Co.), r. 370 N. LaSalle"
+     "locator": "p. 930",
+     "claim": "Weber George W., (T. B. Weber & Co.), r. 293 Huron"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George C. Clarke living at 370 N. LaSalle (p. 203). He was born about 1826 in the Rhine Province of Prussia and came to Chicago about 1864. On a working day he leaves home in the morning for work at an office at 15 N. May. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints George W. Weber living at 293 Huron (p. 930). He was born about 1826 in the Rhine Province of Prussia and came to Chicago about 1864. On a working day he leaves home in the morning for work at an office at 150 Pine. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_067_2",
-   "name": "Bertha Clarke",
+   "name": "Bertha Weber",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,7 +207,7 @@
   },
   {
    "id": "hh_1871_north_clark_067_3",
-   "name": "Barbara Clarke",
+   "name": "Barbara Weber",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +276,7 @@
   },
   {
    "id": "hh_1871_north_clark_067_4",
-   "name": "Conrad Clarke",
+   "name": "Conrad Weber",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -360,7 +360,7 @@
   },
   {
    "id": "hh_1871_north_clark_067_5",
-   "name": "August Clarke",
+   "name": "August Weber",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -517,7 +517,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1848 in County Kilkenny, Ireland. She is the hired girl of the Clarke household, living in, and has Sunday afternoons to herself."
+     "She was born about 1848 in County Kilkenny, Ireland. She is the hired girl of the Weber household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

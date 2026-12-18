@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_039",
  "scene": "1871",
- "name": "The Block household at 457 Clark",
+ "name": "The Allen household at 385 Clark",
  "head": "hh_1871_south_wabash_039_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s17_t0193",
+   "place_or_structure_id": "context1871_core_0052_023_n_r12",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Solomon Block at 457 Clark (p. 129); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles A. Allen at 385 Clark (p. 73); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 129",
-   "claim": "The head of the household as the alphabetical directory prints them: Block Solomon, (Block & Co.\\, r. 457 Clark. The rest of the household is reconstructed."
+   "locator": "p. 73",
+   "claim": "The head of the household as the alphabetical directory prints them: Allen Charles A., pastry cook, r. 385 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_039_1",
-   "name": "Solomon Block",
+   "name": "Charles A. Allen",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,7 +58,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -70,23 +70,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 129: printed 'Block Solomon', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 73: printed 'Allen Charles A.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 129)",
+     "value": "As Edwards' 1871 directory prints it (p. 73)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "457 Clark",
+     "value": "385 Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -102,18 +102,13 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A bank at 162 LaSalle",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 129",
-     "claim": "Block Solomon, (Block & Co.\\, r. 457 Clark"
+     "locator": "p. 73",
+     "claim": "Allen Charles A., pastry cook, r. 385 Clark"
     }
    ],
    "history": {
@@ -122,13 +117,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Solomon Block living at 457 Clark (p. 129). He was born about 1833 in Michigan. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Charles A. Allen living at 385 Clark (p. 73). He was born about 1833 in Michigan. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_039_2",
-   "name": "Julia Block",
+   "name": "Julia Allen",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +191,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1833 in Michigan. She keeps house for her husband Solomon and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a jeweller's on State Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1833 in Michigan. She keeps house for her husband Charles and their family on the South Side near Wabash and Michigan avenues. On a weekday afternoon she goes down town to the stores, to a jeweller's on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_039_3",
-   "name": "Lyman Block",
+   "name": "Lyman Allen",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +281,7 @@
   },
   {
    "id": "hh_1871_south_wabash_039_4",
-   "name": "Thomas Block",
+   "name": "Thomas Allen",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -370,7 +365,7 @@
   },
   {
    "id": "hh_1871_south_wabash_039_5",
-   "name": "Horace Block",
+   "name": "Horace Allen",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -439,85 +434,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1859 in Michigan."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_south_wabash_039_9",
-   "name": "Gunhild Thompson",
-   "relationship": "servant",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "19-19",
-    "low": 19,
-    "high": 19,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "servant",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Scandinavian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 19",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Norway",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Scandinavian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Servant",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1852 in Norway. She is the hired girl of the Block household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

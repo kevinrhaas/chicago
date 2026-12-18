@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_036",
  "scene": "1871",
- "name": "The Shumway household at 536 W. Monroe",
+ "name": "The Williamson household at 462 W. Randolph",
  "head": "hh_1871_union_park_036_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0663_009_s_15",
+   "place_or_structure_id": "context1871_curve_5693_r_175",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry J. Shumway at 536 W. Monroe (p. 823); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Williamson at 462 W. Randolph (p. 955); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 823",
-   "claim": "The head of the household as the alphabetical directory prints them: Shumway Henry J., grocer, r. 536 W. Monroe. The rest of the household is reconstructed."
+   "locator": "p. 955",
+   "claim": "The head of the household as the alphabetical directory prints them: Williamson William, clerk Deusmore & Field, r. 462 W. Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_036_1",
-   "name": "Henry J. Shumway",
+   "name": "William Williamson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "grocer",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 823."
+    "note": "As Edwards' 1871 directory prints the calling, p. 955."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 823: printed 'Shumway Henry J.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 955: printed 'Williamson William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 823)",
+     "value": "As Edwards' 1871 directory prints it (p. 955)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "536 W. Monroe",
+     "value": "462 W. Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Grocer",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A grocery at 331 W. Lake",
+     "value": "A commission house at 251 Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 823",
-     "claim": "Shumway Henry J., grocer, r. 536 W. Monroe"
+     "locator": "p. 955",
+     "claim": "Williamson William, clerk Deusmore & Field, r. 462 W. Randolph"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry J. Shumway, grocer, living at 536 W. Monroe (p. 823). He was born about 1827 in New Hampshire and came to Chicago about 1864. He works as a grocer, and the household lives on the West Side near Union Park. On a working day he leaves home in the morning for work at a grocery at 331 W. Lake. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Williamson, clerk, living at 462 W. Randolph (p. 955). He was born about 1827 in New Hampshire and came to Chicago about 1864. He works as a clerk, and the household lives on the West Side near Union Park. On a working day he leaves home in the morning for work at a commission house at 251 Lake. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_036_2",
-   "name": "Mary Shumway",
+   "name": "Mary Williamson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in New Hampshire and came to Chicago about 1864. She keeps house for her husband Henry and their family on the West Side near Union Park. The family's church is Second Presbyterian."
+     "She was born about 1829 in New Hampshire and came to Chicago about 1864. She keeps house for her husband William and their family on the West Side near Union Park. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_036_3",
-   "name": "Henry Shumway",
+   "name": "Henry Williamson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_union_park_036_4",
-   "name": "Silas Shumway",
+   "name": "Silas Williamson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -381,7 +381,7 @@
   },
   {
    "id": "hh_1871_union_park_036_5",
-   "name": "Helen Shumway",
+   "name": "Helen Williamson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

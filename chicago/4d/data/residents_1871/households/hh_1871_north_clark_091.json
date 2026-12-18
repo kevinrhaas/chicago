@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_091",
  "scene": "1871",
- "name": "The Barry household at 248 N. Market",
+ "name": "The Ludwiir household at 418 N. State",
  "head": "hh_1871_north_clark_091_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0142_015_n_08",
+   "place_or_structure_id": "context1871_core_0143_031_s_10",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Barry at 248 N. Market (p. 101); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Ludwiir at 418 N. State (p. 565); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 101",
-   "claim": "The head of the household as the alphabetical directory prints them: Barry Michael, laborer, r. 248 N. Market. The rest of the household is reconstructed."
+   "locator": "p. 565",
+   "claim": "The head of the household as the alphabetical directory prints them: Ludwiir Michael, cooper, r. 418 N. State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_091_1",
-   "name": "Michael Barry",
+   "name": "Michael Ludwiir",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "cooper",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 101."
+    "note": "As Edwards' 1871 directory prints the calling, p. 565."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 101: printed 'Barry Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 565: printed 'Ludwiir Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 101)",
+     "value": "As Edwards' 1871 directory prints it (p. 565)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "248 N. Market",
+     "value": "418 N. State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Cooper",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "The Pittsburgh, Cincinnati & St. Louis freight depot",
+     "value": "A manufacturer's shop at 499 Milwaukee av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 101",
-     "claim": "Barry Michael, laborer, r. 248 N. Market"
+     "locator": "p. 565",
+     "claim": "Ludwiir Michael, cooper, r. 418 N. State"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Barry, laborer, living at 248 N. Market (p. 101). He was born about 1835 in County Limerick, Ireland and came to Chicago about 1855. He works as a laborer, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at the Pittsburgh, Cincinnati & St. Louis freight depot. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Ludwiir, cooper, living at 418 N. State (p. 565). He was born about 1835 in County Limerick, Ireland and came to Chicago about 1855. He works as a cooper, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a manufacturer's shop at 499 Milwaukee av.. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_091_2",
-   "name": "Ellen Barry",
+   "name": "Ellen Ludwiir",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -218,7 +218,7 @@
   },
   {
    "id": "hh_1871_north_clark_091_3",
-   "name": "James Barry",
+   "name": "James Ludwiir",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_north_clark_091_4",
-   "name": "Bernard Barry",
+   "name": "Bernard Ludwiir",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

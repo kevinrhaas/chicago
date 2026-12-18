@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_08_006",
  "scene": "1871",
- "name": "The Rust household at 90 Oak",
+ "name": "The Coffev household at 12 Granger",
  "head": "hh_1871_city_08_006_1",
  "division": "city_08",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0189_r_007",
+   "place_or_structure_id": "context1871_curve_5330_r_021",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Elizabeth C. Rust at 90 Oak (p. 776); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Catherine Coffev at 12 Granger (p. 209); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 776",
-   "claim": "The head of the household as the alphabetical directory prints them: Rust Elizabeth C. Miss, priu. LaSalle st. Primary School, r. 90 Oak. The rest of the household is reconstructed."
+   "locator": "p. 209",
+   "claim": "The head of the household as the alphabetical directory prints them: Coffev Catherine, no calling printed, r. 12 Granger. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_08_006_1",
-   "name": "Elizabeth C. Rust",
+   "name": "Catherine Coffev",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 776: printed 'Rust Elizabeth C. Miss', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 209: printed 'Coffev Catherine', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 776)",
+     "value": "As Edwards' 1871 directory prints it (p. 209)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "90 Oak",
+     "value": "12 Granger",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 776",
-     "claim": "Rust Elizabeth C. Miss, priu. LaSalle st. Primary School, r. 90 Oak"
+     "locator": "p. 209",
+     "claim": "Coffev Catherine, no calling printed, r. 12 Granger"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Elizabeth C. Rust living at 90 Oak (p. 776). She was born about 1808 in Scotland and came to Chicago about 1859. The family's church is St. James's."
+     "Edwards' 1871 directory prints Catherine Coffev living at 12 Granger (p. 209). She was born about 1808 in Scotland and came to Chicago about 1859. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_city_08_006_3",
-   "name": "Jane Rust",
+   "name": "Jane Coffev",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

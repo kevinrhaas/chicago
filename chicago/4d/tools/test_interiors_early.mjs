@@ -347,19 +347,19 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // slips' docks and their yards take the generic buildings that stood on them (6 shops, 6 houses,
     // 36 works fewer);
     // the rest are planned as they were.
-    // T-4183: the town drawn to the 1868-9 Sanborn sheets (buildings redrawn, added and taken
-    // off: 266 shops, 99 sampled houses, 27 works more), and a dog-leg's flights say which way
-    // they climb, its floors' rooms opening one to the next (shops and houses).
     // T-4079: the works' rooms of work (liveries, smithies, hay lofts, hoist floors, factory
     // floors and boiler rooms) moved the works' plans; the shops and houses are as they were.
     // T-4167: Pine Street drawn through the works, named buildings set back off the walks and the
     // horse-car barns re-lay the generic buildings round them (13 shops, 3 houses more, 17 works fewer).
-    '1871 shops': [9799, '0dd16ccf4632835170e8021dab9d89d8b4bacc4f443ddc2d3bb8768f1e9b05c9'],
+    // T-4192..T-4195: the missing places (Lind Block, named blocks, the Home for the Friendless,
+    // seminaries, West Market Hall, Clarke and Bellinger houses...) take the generic buildings
+    // that stood on their ground (22 shops, 8 houses, 8 works fewer).
+    '1871 shops': [9511, 'cc751c24a20a120e8b8a6c5e6329e84a459be4a5dd8e90cc6c8b8461ee16bfad'],
     // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
     // a servant's room or a water closet; a house without an ell is planned byte for byte as before.
     // T-4080: closets, chimney breasts, coves and double parlours' archways and sliding doors
     // in about 2,800 of these houses (counted before T-4169), from their own seed
-    '1871 houses': [5038, 'ca15ca9d84b006a2028ac8049169dc509feb50608407b53c47e71c1a8803c2a2'],
-    '1871 works': [9919, '206abc394d652c9804906e9bcef2a0b675540243657c8b07ac3fe75fa9d0ec3b'],
+    '1871 houses': [4931, '77bda7e3baa6399b879289f8382541a4c0c1fff80b395014be151440d3298b09'],
+    '1871 works': [9884, '30a6f11b9f486e2994525e05370846fbf669ca9d65a662e1ad52b829296416f8'],
   });
 });

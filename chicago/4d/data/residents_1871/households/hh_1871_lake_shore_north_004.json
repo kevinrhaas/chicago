@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_shore_north_004",
  "scene": "1871",
- "name": "The Garrity household at Ohio",
+ "name": "The Jackson household at Ohio",
  "head": "hh_1871_lake_shore_north_004_1",
  "division": "lake_shore_north",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0155_041_n_04",
+   "place_or_structure_id": "context1871_core_0155_016_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Garrity at Ohio (p. 347); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edward Jackson at Ohio (p. 464); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 347",
-   "claim": "The head of the household as the alphabetical directory prints them: Garrity James, mason, r. Ohio. The rest of the household is reconstructed."
+   "locator": "p. 464",
+   "claim": "The head of the household as the alphabetical directory prints them: Jackson Edward, clerk, r. Ohio. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_shore_north_004_1",
-   "name": "James Garrity",
+   "name": "Edward Jackson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "mason",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 347."
+    "note": "As Edwards' 1871 directory prints the calling, p. 464."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,12 +81,12 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 347: printed 'Garrity James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 464: printed 'Jackson Edward', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 347)",
+     "value": "As Edwards' 1871 directory prints it (p. 464)",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Mason",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A brick building going up on the North Side near the Water Works",
+     "value": "A commission house at 374 N. Clark",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 347",
-     "claim": "Garrity James, mason, r. Ohio"
+     "locator": "p. 464",
+     "claim": "Jackson Edward, clerk, r. Ohio"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Garrity, mason, living at Ohio (p. 347). He was born about 1839 in Scotland and came to Chicago about 1855. He works as a mason, and the household lives on the North Side near the lake shore. On a working day he leaves home in the morning for work at a brick building going up on the North Side near the Water Works. The family's church is St. James's."
+     "Edwards' 1871 directory prints Edward Jackson, clerk, living at Ohio (p. 464). He was born about 1839 in Scotland and came to Chicago about 1855. He works as a clerk, and the household lives on the North Side near the lake shore. On a working day he leaves home in the morning for work at a commission house at 374 N. Clark. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_004_2",
-   "name": "Margaret Garrity",
+   "name": "Margaret Jackson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1842 in Scotland and came to Chicago about 1855. She keeps house for her husband James and their family on the North Side near the lake shore. The family's church is St. James's."
+     "She was born about 1842 in Scotland and came to Chicago about 1855. She keeps house for her husband Edward and their family on the North Side near the lake shore. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_004_3",
-   "name": "James Garrity",
+   "name": "James Jackson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_lake_shore_north_004_4",
-   "name": "Jane Garrity",
+   "name": "Jane Jackson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

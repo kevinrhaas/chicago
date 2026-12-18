@@ -1,0 +1,46 @@
+{
+ "_doc": "Written by tools/paint_landmark_sheets.py from data/landmarks/sheets/lind_block_1871.json: each board's UV rectangle [u0, v0, u1, v1] in the sheet (glTF's, v down from the top).",
+ "sheet": "lind_block_1871.jpg",
+ "px": [
+  1024,
+  256
+ ],
+ "boards": {
+  "coffees_e": [
+   0.246582,
+   0.166016,
+   0.753418,
+   0.248047
+  ],
+  "grocery_s": [
+   0.184082,
+   0.017578,
+   0.41748,
+   0.123047
+  ],
+  "hall_pavilion": [
+   0.004395,
+   0.017578,
+   0.175293,
+   0.130859
+  ],
+  "pianos_e": [
+   0.004395,
+   0.306641,
+   0.440918,
+   0.388672
+  ],
+  "wholesale_grocery_e": [
+   0.42627,
+   0.017578,
+   0.940918,
+   0.123047
+  ],
+  "wholesale_s": [
+   0.004395,
+   0.166016,
+   0.237793,
+   0.271484
+  ]
+ }
+}
