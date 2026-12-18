@@ -7,13 +7,16 @@ import path from 'node:path';
 const [reqFile, out] = process.argv.slice(2);
 const req = JSON.parse(fs.readFileSync(reqFile, 'utf8'));
 const dir = path.dirname(reqFile);
-// fal list prices, 2026-12 (fal model pages): TRELLIS.2 up to $0.35 at 1536; Tripo P2 standard textures $1.10
-const PRICE = {'fal-ai/trellis-2': 0.35, 'tripo3d/p2/image-to-3d': 1.10};
+// fal list prices, 2026-12 (fal model pages): TRELLIS.2 $0.25 / $0.30 / $0.35 at 512 / 1024 / 1536;
+// Tripo P2 with standard textures $1.10.
+const TRELLIS_USD = {'512': 0.25, '1024': 0.30, '1536': 0.35};
+const price = j => j.model === 'fal-ai/trellis-2' ? TRELLIS_USD[String({...INPUT[j.model], ...(j.input || {})}.resolution)]
+  : j.model === 'tripo3d/p2/image-to-3d' ? 1.10 : undefined;
 const INPUT = {
   'fal-ai/trellis-2': {resolution: '1024', texture_size: '2048', decimation_target: 60000},
   'tripo3d/p2/image-to-3d': {texture: true, pbr: true, texture_quality: 'standard', face_limit: 25000},
 };
-const cost = req.jobs.reduce((s, j) => s + (PRICE[j.model] ?? Infinity), 0);
+const cost = req.jobs.reduce((s, j) => s + (price(j) ?? Infinity), 0);
 console.log(`jobs ${req.jobs.length}, list price $${cost.toFixed(2)}, cap $${req.max_usd}`);
 if (!(cost <= req.max_usd)) { console.error('over the cap; nothing made'); process.exit(2); }
 const key = process.env.FAL_KEY;
@@ -40,7 +43,7 @@ async function run(job) {
   const glb = Buffer.from(await (await fetch(file.url)).arrayBuffer());
   fs.writeFileSync(path.join(out, job.name + '.glb'), glb);
   if (res.rendered_image?.url) fs.writeFileSync(path.join(out, job.name + '-preview.webp'), Buffer.from(await (await fetch(res.rendered_image.url)).arrayBuffer()));
-  receipt.push({name: job.name, model: job.model, request_id: sub.request_id, seconds: Math.round((Date.now() - t0) / 1000), bytes: glb.length, list_usd: PRICE[job.model]});
+  receipt.push({name: job.name, model: job.model, request_id: sub.request_id, seconds: Math.round((Date.now() - t0) / 1000), bytes: glb.length, list_usd: price(job)});
   console.log(`${job.name}: ${glb.length} bytes in ${Math.round((Date.now() - t0) / 1000)} s`);
 }
 const results = await Promise.allSettled(req.jobs.map(run));

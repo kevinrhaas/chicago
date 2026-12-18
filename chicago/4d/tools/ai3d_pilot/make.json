@@ -1,5 +1,6 @@
 {
   "max_usd": 5,
+  "request": 2,
   "jobs": [
     {"name": "steam_fire_engine-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/steam_fire_engine_loc_3a14660.jpg"},
     {"name": "horse_car-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/horse_car_hartford_loc_3a44724.jpg"},
