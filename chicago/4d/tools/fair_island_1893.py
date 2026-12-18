@@ -134,3 +134,155 @@ def island_planting(context, water):
                   rng.uniform(.44, .72), round(-degrees(a)) % 360,
                   rng.choice(['#f6d693', '#d18697', '#a985be', '#efead5']))
     return rows
+
+
+# T-4417. Olmsted to the American Institute of Architects (1893): the lagoon
+# shores were to carry "willows, chiefly of the shrubby sorts" and "flags,
+# cat-tails, rushes"; "Altogether, we have planted on the shores of the
+# lagoons one hundred thousand small willows". Only the island had them in
+# the model. These rough boxes take in the natural banks of North Pond, the
+# Lagoon and South Pond. The Grand Basin, the canals and the lake keep their
+# formal or open edges. Clumps, runs and gaps are reconstructions
+# (L-1893-lagoon-banks-4417).
+BANK_ZONES = [
+    [(4190, -10750), (4625, -10750), (4625, -11120), (4190, -11120)],    # North Pond
+    [(4355, -11075), (4720, -11075), (4720, -11800), (4355, -11800)],    # the Lagoon
+    [(5255, -12075), (5475, -12075), (5475, -12475), (5255, -12475)],    # South Pond
+]
+CROSSINGS = ROOT / 'renderers/web/js'
+
+
+def bridge_ends():
+    import re
+    ends = []
+    for name in ('island-crossings-1893.js', 'fair-crossings-1893.js'):
+        text = (CROSSINGS / name).read_text()
+        for a, b in re.findall(r'a: \[([-\d., ]+)\], b: \[([-\d., ]+)\]', text):
+            ends.extend(tuple(map(float, p.split(','))) for p in (a, b))
+    return ends
+
+
+def crossing_bands():
+    """Each island bridge's deck line at its full width, as the island test
+    measures it (a plant's spread must clear half the width)."""
+    import re
+    text = (CROSSINGS / 'island-crossings-1893.js').read_text()
+    return [(LineString([tuple(map(float, a.split(','))), tuple(map(float, b.split(',')))]), float(w))
+            for a, b, w in re.findall(r'a: \[([-\d., ]+)\], b: \[([-\d., ]+)\],\s*width: ([\d.]+)', text)]
+
+
+def lagoon_banks(context, water, planted):
+    wet = unary_union([shape(f['geometry']) for f in water['features']])
+    scene = read(ROOT / 'data/scenes/1893.json')
+    anchor = next(a for a in scene['anchors'] if a['id'] == 'wooded_island')
+    stop = Point(anchor['local_e'], anchor['local_n'])
+    zones = prep(unary_union([Polygon(z) for z in BANK_ZONES]))
+    keep = [Point(s['local_e'], s['local_n']).buffer(6) for s in [scene['spawn'], *scene['anchors']]]
+    for district in ('honor', 'north', 'midway'):
+        for path in read(TRACES / f'{district}-walks.json')['features']:
+            keep.append(Polygon(path['polygon']) if 'polygon' in path else
+                        LineString(path['line']).buffer(path['width_m']/2))
+    for d in context['fair_districts']:
+        for building in d['buildings']:
+            keep.extend(Polygon(p['pts']).buffer(2.5) for p in building['parts'])
+    keep.extend(Polygon(p['pts']).buffer(2.5) for p in context['fair_landmark']['footprints'])
+    keep.extend(Point(e, n).buffer(7) for e, n in bridge_ends())
+    keep.extend(Point(b['e'], b['n']).buffer(16) for b in context['fair_boats'])
+    keep.extend(outline(k, e, n, h, y, w, d).buffer(.4) for k, e, n, h, y, _, w, d in context['fair_furnishings']
+                if k not in ('deciduous', 'shrub', 'willow', 'rush'))
+    clear = prep(unary_union(keep))
+    roots = [(e, n, h*(.28 if k in ('willow', 'rush') else .39)) for k, e, n, h, *_ in planted
+             if k in ('deciduous', 'shrub', 'willow', 'rush')]
+    near = {}
+    for e, n, r in roots:
+        near.setdefault((int(e//10), int(n//10)), []).append((e, n, r))
+    # Wooded Island's own ring is planted above.
+    rings = [ring for poly in getattr(wet, 'geoms', [wet])
+             for ring in (poly.exterior, *(r for r in poly.interiors if not Polygon(r).contains(stop)))]
+    rng = Random(18930501)
+    rows = []
+
+    def place(kind, e, n, h, yaw):
+        e, n, h = round(e, 2), round(n, 2), round(h, 2)
+        p = Point(e, n)
+        # Small new willows: crowns about three quarters of their height across.
+        span = (.75 if kind == 'willow' else .9)*h
+        if wet.distance(p) < .58 or wet.contains(p) or clear.intersects(p.buffer(span+.32)):
+            return
+        radius = h*.28
+        for i in range(int(e//10)-1, int(e//10)+2):
+            for j in range(int(n//10)-1, int(n//10)+2):
+                if any((e-x)**2+(n-y)**2 < (r+radius)**2 for x, y, r in near.get((i, j), ())):
+                    return
+        rows.append([kind, e, n, h, yaw, None, 0, 0])
+        near.setdefault((int(e//10), int(n//10)), []).append((e, n, radius))
+
+    for ring in rings:
+        s = rng.uniform(0, 9)
+        while s < ring.length:
+            run = rng.uniform(7, 24)
+            if zones.contains(ring.interpolate(s)):
+                for kind, step, inset, height in [('willow', 2.1, (.9, 3.4), (.9, 2.4)),
+                                                  ('rush', .8, (.45, 1.5), (.7, 1.4))]:
+                    for j in range(int(run / step)):
+                        t = s + (j+rng.random()) * step
+                        p, q = ring.interpolate(t), ring.interpolate(t+1)
+                        a = atan2(q.y-p.y, q.x-p.x)
+                        offset = rng.uniform(*inset)
+                        # Step onto the dry side, whichever way the ring winds.
+                        for turn in (tau/4, -tau/4):
+                            x, y = p.x+offset*cos(a+turn), p.y+offset*sin(a+turn)
+                            if not wet.contains(Point(x, y)):
+                                break
+                        place(kind, x, y, rng.uniform(*height),
+                              round(180-degrees(a+turn)+rng.uniform(-28, 28)) % 360)
+            s += run + rng.uniform(4, 16)
+    return rows
+
+
+def island_groves(context, water, planted):
+    """Kevin 2026-12-18: "Wooded Island is sparse." Official Views plates 54
+    and 57 show the island's banks and groves as massed foliage. Thicken the
+    groves and understory with a separate seed, leaving the existing beds,
+    walks and view lines in place (L-1893-lagoon-banks-4417)."""
+    island, clear, views = garden_plan(context, water)
+    spec = read(ROOT / 'data/terrain/epochs' / context['terrain_epoch'] / 'terrain_spec.json')
+    level = spec['reconstruction']['bank_transition_m'] + spec['grid']['cell_m']
+    beds = [outline(k, e, n, h, y, w, d) for k, e, n, h, y, _, w, d in planted
+            if k == 'flowerbed' and island.contains(Point(e, n))]
+    garden = prep(island.difference(unary_union([clear, *beds])))
+    crossings = crossing_bands()
+    trees = [(e, n, h) for k, e, n, h, *_ in planted if k == 'deciduous' and island.contains(Point(e, n))]
+    roots = [(e, n, h*.55 if k == 'shrub' else .55) for k, e, n, h, *_ in planted
+             if island.contains(Point(e, n))]
+    rng = Random(18930718)
+    rows = []
+    west, south, east, north = island.bounds
+    for _ in range(520):
+        e0, n0 = rng.uniform(west, east), rng.uniform(south, north)
+        if not garden.contains(Point(e0, n0)):
+            continue
+        for j in range(9):
+            a, r = j*2.4 + rng.random(), rng.uniform(1, 11)
+            tree = j < 4
+            e, n = round(e0+r*cos(a), 2), round(n0+r*sin(a), 2)
+            h = round(rng.uniform(8.5, 16) if tree else rng.uniform(.8, 2.4), 2)
+            p = Point(e, n)
+            foot = p.buffer(1 if tree else h)
+            if not garden.contains(foot.buffer(.32)) or island.exterior.distance(p) < level:
+                continue
+            if h > 1.4 and views.intersects(foot):
+                continue
+            spread = .75 if tree else h
+            if any(line.distance(p) <= w/2 + spread + .3 for line, w in crossings):
+                continue
+            if tree and any(hypot(e-x, n-y) < .30*(h+height) for x, y, height in trees):
+                continue
+            radius = .6 if tree else h*.39
+            if any((e-x)**2+(n-y)**2 < (q+radius)**2 for x, y, q in roots):
+                continue
+            rows.append(['deciduous' if tree else 'shrub', e, n, h, rng.randrange(360), None, 0, 0])
+            roots.append((e, n, radius))
+            if tree:
+                trees.append((e, n, h))
+    return rows

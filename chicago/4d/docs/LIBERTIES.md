@@ -51045,4 +51045,26 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **What is reconstructed:** The driver's place: the Greyhound's wheel in the tractor's cab; the Cermak coach's wheel at its left front; the motorman's place at the leading cab of an Illinois Central suburban pair or a South Side Elevated local; the motorman's platform of a streetcar; the engineer's seat of the miniature locomotive; the pusher's place behind a roller chair and the puller's in a rickshaw's shafts; the driver's seat of a parked car or truck. Paces and brakes are chosen, not measured: a Greyhound 4.5 m/s (7.5 hurried); a city coach 8; a car 9 and a truck 7; a streetcar 7.6; the electric trains 14 (16.5, their schedule limit, hurried); the miniature 2.2; a roller chair 1.1; a rickshaw 1.3 or 3.2 m/s. The buses may wander across their paving, and the trains, streetcars, chairs and rickshaws keep their track or route while the visitor sets only their speed; a parked car is steered freely on the South Side's carriageways, never onto a walk or into a building, person or vehicle. Getting off, each vehicle goes back to its own driver and its round; between stations on the viaduct or embankment the motorman takes the train on to the next station. A car left in a lane is returned to its kerb once nobody is looking. While the eye is inside a car, truck or streetcar, everything above its belt line is left off, because those bodies have no interior. Streetcars are boarded and left at corners; a car or truck is boarded at a crossing and ridden beside its driver; the official vehicles on Leif Eriksen Drive are not boarded. The Sky Ride, Flying Turns and Midway rides offer no controls, since their cars carry none in this model.
 **How to resolve:** Dated operating and staffing records for each service would replace the paces and the driver's places.
 **Ticket:** T-4413.
+### L-1893-walk-surfaces-4417 — Which fair walk had which surface
+**Decision:** Lay the 1893 courts and basin terraces in smooth sheet asphalt, the avenues and the whole Midway in macadam, the garden walks and building aprons in gravel, the gutter border in brick and the neighbourhood's sidewalks in plank. Wear the turf to earth where two walks meet at an angle.
+**Evidence:** [Higinbotham, Report of the President](https://archive.org/details/reportofpresiden00worluoft/page/n215/mode/1up) lists the grounds' roads and walks as "beach, brick, asphalt, plank, macadam" over 255.88 acres, and calls the macadam roads "suitable only for pedestrians and light traffic" ([leaf 200](https://archive.org/details/reportofpresiden00worluoft/page/n200/mode/1up)). Official Views plates 15, 23 and 26 show broad, smooth, pale surfaces without slab joints. See [GROUND.md](RESEARCH/worlds-fairs/1893/GROUND.md).
+**What is reconstructed:** Which walk had which of the five materials; colours, patching, stone size and board widths; the 2.4 m corner closing that finds the worn corners. No source maps the materials walk by walk.
+**How to resolve:** A paving plan, a contract list or a dated close photograph of a named walk would fix its material.
+**Ticket:** T-4417.
+**Recorded:** 2026-12-18.
+
+### L-1893-lagoon-banks-4417 — Willows and rushes on the lagoon shores
+**Decision:** Plant the natural banks of North Pond, the Lagoon and South Pond with small shrubby willows and clumps of rushes in irregular runs with open water views between, as on Wooded Island; thicken the island's groves and understory.
+**Evidence:** Olmsted's 1893 report to the American Institute of Architects: shores of "willows, chiefly of the shrubby sorts" and "flags, cat-tails, rushes", and "Altogether, we have planted on the shores of the lagoons one hundred thousand small willows". Official Views plates 54 and 57 show the island's massed foliage.
+**What is reconstructed:** Every clump's place, height and spacing, the run and gap lengths, and the zones drawn round the natural banks. The Grand Basin, the canals and the lake shore are left as they were. The model draws about 3,000 clumps, not 100,000 plants.
+**How to resolve:** A dated photograph of a named stretch of bank, or Olmsted's planting lists, would fix it.
+**Ticket:** T-4417.
+**Recorded:** 2026-12-18.
+
+### L-1893-woodlawn-lots-4417 — Fences, dooryards and yard trees in Woodlawn
+**Decision:** Give each dwelling outside the fair its lot: a picket fence (an iron railing at the brick flats) at the sidewalk with a gap at the front walk, a board fence down one side to the back yard, a bare kitchen dooryard behind the house, and in some yards a tree or a pair of shrubs. The sidewalks and front walks are plank, the service lanes earth.
+**Evidence:** The 1895 Sanborn Woodlawn sheets give the lots, houses and rear buildings already drawn. Higinbotham's list includes plank walks; the Stony Island survey records plank walks outside the gates.
+**What is reconstructed:** Every fence, its style, height and paint, every gate gap, dooryard, yard tree and shrub. Sanborn sheets do not draw fences.
+**How to resolve:** Dated photographs of named Woodlawn or Hyde Park streets in 1893.
+**Ticket:** T-4417.
 **Recorded:** 2026-12-18.
