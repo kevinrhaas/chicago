@@ -245,6 +245,9 @@ export function drawSears(record,datum,bottom,api) {
   const frame=facadeFrame(datum,api), word=signWriter(datum,api);
   const parts=record.parts;
   const dark='#3b393c', metal='#bfc8c5';
+  // T-4402. Guide p. 196 gives Sears "Gray and blue"; the View Book plate
+  // (leaf 22) shows the tall tower panel in deep blue, not black.
+  const towerBlue='#2b4878', towerJoint='#223a63';
   // Surfaces of revolution for the two low wing ends and the tower cap.
   function turned(e,n,profile,cap) {
     const count=light ? 16 : 32;
@@ -355,13 +358,13 @@ export function drawSears(record,datum,bottom,api) {
     if(!light) {
       for(let k=1;k<20;k++) {
         const y=base+(sill-base)*k/20;
-        panel(left,right,low,y-.015,dark,0);
-        panel(left,right,y-.015,y,'#2f3033',0);
+        panel(left,right,low,y-.015,towerBlue,0);
+        panel(left,right,y-.015,y,towerJoint,0);
         low=y;
       }
       for(const x of [left,right])ledge(x-.023,x+.023,base,rim,bronze,.083);
     }
-    panel(left,right,low,rim,dark,0);
+    panel(left,right,low,rim,towerBlue,0);
     ledge(left,right,sill-.062,sill,bronze,.12);
     for (const [l,r] of [[0,left],[right,w]]) {
       panel(l,r,base,rim,tower.wall,0);
