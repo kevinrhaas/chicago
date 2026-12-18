@@ -94,15 +94,16 @@ jobs:
         env:
           OUT: ${{ steps.vm.outputs.out }}
         run: |
-          pip install -q trimesh numpy scipy
+          pip install -q trimesh numpy scipy pillow
           raw="$RUNNER_TEMP/raw"; mkdir -p "$raw"; gcloud storage cp -r "$OUT/*" "$raw/"
           dest=tools/ai3d_pilot/out/l4-$GITHUB_RUN_ID; mkdir -p "$dest"
-          cp "$raw"/receipt.json "$raw"/*-cutout.png "$dest"/ 2>/dev/null || true
+          cp "$raw"/receipt.json "$dest"/   # cut-outs stay in the bucket: the inputs are in the repo
           node -e '
             const r = require(process.argv[1]);
-            for (const j of r) if (!j.error) console.log(j.name + " " + (j.height_m || 1));
-          ' "$raw/receipt.json" | while read -r n h; do
-            bash tools/ai3d_pilot/polish.sh "$raw/$n.glb" "$dest/$n.glb" "$h"
+            const METAL = /stove|sewing_machine|safe|scales|anvil|lathe|engine|boiler|press|kettle/;
+            for (const j of r) if (!j.error) console.log(j.name + " " + (j.height_m || 1) + " " + (METAL.test(j.kind || j.name) ? 1 : ""));
+          ' "$raw/receipt.json" | while read -r n h metal; do
+            METAL=$metal bash tools/ai3d_pilot/polish.sh "$raw/$n.glb" "$dest/$n.glb" "$h"
           done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
