@@ -1374,6 +1374,50 @@
    "plan_note": "The O'Leary lot as T-3689 builds it on the 1871 plan's DeKoven Street (data/structures/oleary_cottage_1871.json, oleary_barn_1871.json): the plan, a tracing of Mitchell's 1870 map, has DeKoven Street about 35 m north of where the modern controls put it here, so the fire starts in the barn the scene stands."
   },
   {
+   "id": "bellinger_cottage",
+   "label": "Policeman Bellinger's cottage, Lincoln Place",
+   "lat": 41.9206,
+   "lon": -87.6379,
+   "r_m": 12,
+   "grade": "attested",
+   "sources": [
+    "andreas_1885_v2",
+    "colbert_chamberlin_1871_great_conflagration"
+   ],
+   "locator": "Andreas p. 759: 'A small frame house on Lincoln Place, about midway between Sophia Street and Webster Avenue, was saved by its owner'; Colbert and Chamberlin p. 349: 'the house of a policeman named Bellinger ... was saved by dint of much exertion on the part of its occupant'.",
+   "plan_local": [
+    -125.3,
+    3757.1
+   ],
+   "plan_note": "The cottage as T-4195 builds it on the 1871 plan's Church Street (Lincoln Place) at the surviving house's lot, 2121 North Hudson Street (data/structures/bellinger_cottage_1871.json); the lat/lon is that modern address.",
+   "local": [
+    -125.3,
+    3757.1
+   ]
+  },
+  {
+   "id": "mccagg_conservatory",
+   "label": "E. B. McCagg's west conservatory, by LaSalle Street",
+   "lat": 41.9006,
+   "lon": -87.6338,
+   "r_m": 14,
+   "grade": "attested",
+   "sources": [
+    "colbert_chamberlin_1871_great_conflagration",
+    "andreas_1885_v2_mccagg_ruins_plate"
+   ],
+   "locator": "Colbert and Chamberlin p. 349: 'one of the elegant conservatories of Mr. E. B. McCagg, directly west of Mr. Ogden's house, and close upon Lasalle Street, went through the fire without the cracking of a glass'; Andreas p. 752, 'Ruins of E. B. McCagg's residence; with unburned conservatory'.",
+   "plan_local": [
+    460.0,
+    1488.2
+   ],
+   "plan_note": "The conservatory as T-4195 builds it (data/landmarks/research.json mccagg_conservatory_1871) at the west end of McCagg's grounds on the 1871 plan, west of M. D. Ogden's house; the lat/lon is a modern pointer to the same spot.",
+   "local": [
+    460.0,
+    1488.2
+   ]
+  },
+  {
    "id": "lind_block",
    "label": "The Lind Block, Randolph and Market Streets",
    "r_m": 25,
@@ -1409,7 +1453,8 @@
   "armour_dole_elevator_1871",
   "wabash_avenue_methodist_church_1871",
   "newberry_school_1871",
-  "lind_block_1871"
+  "lind_block_1871",
+  "bellinger_cottage_1871"
  ],
  "structures": {
   "st_michaels_church_1871": {

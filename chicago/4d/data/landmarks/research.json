@@ -45082,6 +45082,454 @@
    "burned_1871": true
   },
   {
+   "id": "wb_ogden_house_1871",
+   "name": "William B. Ogden's house",
+   "kind": "massing",
+   "kind_words": "A house in its grounds",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4195",
+   "liberty": "L-1871-houses-4195",
+   "at": {
+    "local": [
+     988.88,
+     768.22
+    ],
+    "bearing": 359.32,
+    "basis": "in the block bounded by Erie, Ontario, Rush and Cass streets, its grounds the whole block inside the walks"
+   },
+   "where": "the block bounded by Erie, Ontario, Rush and Cass streets, the house fronting Ontario Street",
+   "form": {
+    "parts": [
+     [
+      "box",
+      0,
+      -6.0,
+      0,
+      18.0,
+      8.4,
+      14.0,
+      "frame_white"
+     ],
+     [
+      "pyramid",
+      0,
+      -6.0,
+      8.4,
+      18.8,
+      3.4,
+      14.8,
+      "roof_dark"
+     ],
+     [
+      "box",
+      0,
+      -14.6,
+      0,
+      8.0,
+      6.4,
+      3.2,
+      "frame_white"
+     ],
+     [
+      "gable",
+      0,
+      -14.6,
+      6.4,
+      8.4,
+      1.8,
+      3.4,
+      "roof_dark"
+     ],
+     [
+      "box",
+      -30.0,
+      22.0,
+      0,
+      10.0,
+      5.0,
+      14.0,
+      "timber_grey"
+     ],
+     [
+      "gable",
+      -30.0,
+      22.0,
+      5.0,
+      10.0,
+      2.8,
+      14.0,
+      "roof_dark"
+     ],
+     [
+      "box",
+      0,
+      33.93,
+      0,
+      90.67,
+      1.5,
+      0.15,
+      "frame_white"
+     ],
+     [
+      "box",
+      -45.26,
+      0,
+      0,
+      0.15,
+      1.5,
+      68.01,
+      "frame_white"
+     ],
+     [
+      "box",
+      45.26,
+      0,
+      0,
+      0.15,
+      1.5,
+      68.01,
+      "frame_white"
+     ],
+     [
+      "box",
+      -23.67,
+      -33.93,
+      0,
+      43.33,
+      1.5,
+      0.15,
+      "frame_white"
+     ],
+     [
+      "box",
+      23.67,
+      -33.93,
+      0,
+      43.33,
+      1.5,
+      0.15,
+      "frame_white"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "andreas_1885_v2",
+     "locator": "vol. 2, pp. 743-744, Arnold's narrative: 'the Newberry Block, with only one house, in front, and the Ogden Block, with only one house, to the right, directly in the pathway of the flames'; vol. 1, Van Osdel's life: in 1836 he came to Chicago through William B. Ogden 'and the following year designed and erected for Mr. Ogden the residence on Ontario Street'"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 259 (Arnold's narrative, as Andreas); and the chapter's 'the Newberry, the Ogden (Wm. B.), and the Arnold places, with the famous McCagg place, on North Clark Street ... occupied territory which alone was worth at least a quarter of a million to each place'"
+    },
+    {
+     "id": "habs_clarke_house_il_135_drawings",
+     "locator": "data pages: Ogden's house, designed by John M. Van Osdel and built in 1836-37, one of the two most pretentious houses of the town with the Clarke house"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A large two-storey frame house with a pedimented porch toward Ontario Street, its barn behind, the whole block fenced round; no picture of the house was found and the forms are this project's.",
+   "note": "The sources put Ogden's house on Ontario Street and his grounds on a block of their own with only the one house, beside Arnold's block (Erie, Huron, Pine and Rush). The block bounded by Erie, Ontario, Rush and Cass is the one that answers both; no source read prints the four streets, so the block is inferred. Edwards' directory of 1871 lists no house for Ogden himself, who lived in New York by then.",
+   "burned_1871": true
+  },
+  {
+   "id": "mccagg_house_1871",
+   "name": "E. B. McCagg's house",
+   "kind": "massing",
+   "kind_words": "A house in its grounds",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4195",
+   "liberty": "L-1871-houses-4195",
+   "at": {
+    "local": [
+     509.07,
+     1484.0
+    ],
+    "bearing": 359.01,
+    "basis": "on the west side of Clark Street, between the line of Whiting Street and Oak Street, opposite M. D. Ogden's block"
+   },
+   "where": "North Clark Street, west side, from the line of Whiting Street to Oak Street, its grounds reaching back toward LaSalle Street",
+   "form": {
+    "parts": [
+     [
+      "box",
+      -12.15,
+      2.0,
+      0,
+      20.0,
+      11.5,
+      16.0,
+      "brick"
+     ],
+     [
+      "gable",
+      -12.15,
+      2.0,
+      11.5,
+      20.0,
+      4.6,
+      16.0,
+      "slate"
+     ],
+     [
+      "box",
+      -12.15,
+      -8.6,
+      0,
+      9.0,
+      13.5,
+      5.2,
+      "brick"
+     ],
+     [
+      "gable",
+      -12.15,
+      -8.6,
+      13.5,
+      9.0,
+      3.6,
+      5.2,
+      "slate"
+     ],
+     [
+      "box",
+      -19.15,
+      2.0,
+      15.0,
+      1.0,
+      3.2,
+      1.6,
+      "brick_dark"
+     ],
+     [
+      "box",
+      -5.15,
+      2.0,
+      15.0,
+      1.0,
+      3.2,
+      1.6,
+      "brick_dark"
+     ],
+     [
+      "box",
+      11.85,
+      14.0,
+      0,
+      14.0,
+      3.6,
+      6.0,
+      "glass_dark"
+     ],
+     [
+      "gable",
+      11.85,
+      14.0,
+      3.6,
+      14.0,
+      1.4,
+      6.0,
+      "glass_dark"
+     ],
+     [
+      "box",
+      37.68,
+      -19.0,
+      0,
+      0.15,
+      1.5,
+      34.0,
+      "frame_white"
+     ],
+     [
+      "box",
+      37.68,
+      19.0,
+      0,
+      0.15,
+      1.5,
+      34.0,
+      "frame_white"
+     ],
+     [
+      "box",
+      0,
+      35.92,
+      0,
+      75.5,
+      1.5,
+      0.15,
+      "frame_white"
+     ],
+     [
+      "box",
+      0,
+      -35.92,
+      0,
+      75.5,
+      1.5,
+      0.15,
+      "frame_white"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "'McCagg Ezra B. (Scammon, McCagg & Fuller), r. 299 N. Clark'"
+    },
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 349: 'one of the elegant conservatories of Mr. E. B. McCagg, directly west of Mr. Ogden's house, and close upon Lasalle Street, went through the fire without the cracking of a glass ... while the other green-house to the leeward, and the mansion, in the center of the spacious grounds ... were consumed'; and 'the famous McCagg place, on North Clark Street'"
+    },
+    {
+     "id": "andreas_1885_v2_mccagg_ruins_plate",
+     "locator": "p. 752, 'RUINS OF E. B. MCCAGG'S RESIDENCE; WITH UNBURNED CONSERVATORY'"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A large brick house of two and a half storeys with gables and chimneys, as the ruins Andreas engraves stand; the leeward greenhouse towards Clark Street; the grounds fenced. Sizes, the plan of the grounds and the materials are this project's.",
+   "note": "The house stood 'in the center of the spacious grounds', directly west of Mahlon D. Ogden's house, the grounds reaching to LaSalle Street (Colbert and Chamberlin); Edwards puts McCagg at 299 North Clark. The grounds are drawn from the line of Whiting Street to Oak Street, opposite Ogden's block; their south side is inferred. The conservatory that survived is drawn on its own (mccagg_conservatory_1871).",
+   "burned_1871": true
+  },
+  {
+   "id": "mccagg_conservatory_1871",
+   "name": "E. B. McCagg's conservatory",
+   "kind": "massing",
+   "kind_words": "A conservatory in a house's grounds",
+   "years": [
+    "1871"
+   ],
+   "ticket": "T-4195",
+   "liberty": "L-1871-houses-4195",
+   "at": {
+    "local": [
+     459.32,
+     1484.0
+    ],
+    "bearing": 359.01,
+    "basis": "the west end of McCagg's grounds, on LaSalle Street, directly west of M. D. Ogden's house"
+   },
+   "where": "the west end of E. B. McCagg's grounds, close upon LaSalle Street",
+   "form": {
+    "parts": [
+     [
+      "box",
+      1.0,
+      4.0,
+      0,
+      6.0,
+      3.2,
+      26.0,
+      "glass_dark"
+     ],
+     [
+      "gable",
+      1.0,
+      4.0,
+      3.2,
+      6.0,
+      1.3,
+      26.0,
+      "glass_dark"
+     ],
+     [
+      "box",
+      1.0,
+      4.0,
+      0,
+      7.5,
+      4.6,
+      7.5,
+      "glass_dark"
+     ],
+     [
+      "pyramid",
+      1.0,
+      4.0,
+      4.6,
+      7.5,
+      2.4,
+      7.5,
+      "glass_dark"
+     ],
+     [
+      "box",
+      1.0,
+      -6.0,
+      0,
+      6.6,
+      0.6,
+      1.2,
+      "brick"
+     ],
+     [
+      "cylinder",
+      5.0,
+      15.0,
+      0,
+      0.9,
+      7.5,
+      0.9,
+      "brick_dark"
+     ],
+     [
+      "box",
+      -11.62,
+      0,
+      0,
+      0.15,
+      1.5,
+      71.99,
+      "frame_white"
+     ],
+     [
+      "box",
+      0,
+      35.92,
+      0,
+      23.4,
+      1.5,
+      0.15,
+      "frame_white"
+     ],
+     [
+      "box",
+      0,
+      -35.92,
+      0,
+      23.4,
+      1.5,
+      0.15,
+      "frame_white"
+     ]
+    ]
+   },
+   "sources": [
+    {
+     "id": "colbert_chamberlin_1871_great_conflagration",
+     "locator": "p. 349: 'one of the elegant conservatories of Mr. E. B. McCagg, directly west of Mr. Ogden's house, and close upon Lasalle Street, went through the fire without the cracking of a glass or the withering of a leaf'"
+    },
+    {
+     "id": "andreas_1885_v2_mccagg_ruins_plate",
+     "locator": "p. 752, 'RUINS OF E. B. MCCAGG'S RESIDENCE; WITH UNBURNED CONSERVATORY': the long glass house with a raised middle and a chimney stack, standing whole beside the ruins"
+    }
+   ],
+   "grade": "documented",
+   "position_grade": "inferred",
+   "form_grade": "reconstructed",
+   "form_note": "A long glass house with a raised middle and a stove's stack, as Andreas engraves it standing after the fire; its size and its line along LaSalle Street are this project's.",
+   "note": "It survived the fire whole while the house and the other greenhouse burned (Colbert and Chamberlin, p. 349); data/fire/1871.json spares it.",
+   "burned_1871": false
+  },
+  {
    "id": "couch_tomb_railing_north_1871",
    "name": "The Couch tomb's iron railing, north side",
    "kind": "massing",
