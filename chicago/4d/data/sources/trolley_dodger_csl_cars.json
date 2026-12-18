@@ -1,0 +1,24 @@
+{
+  "id": "trolley_dodger_csl_cars",
+  "type": "website",
+  "citation": "The Trolley Dodger, \"CSL by the Numbers\" (posts tagged CSL), thetrolleydodger.com.",
+  "author": "David Sadowski",
+  "date": "accessed 2026-12-18",
+  "describes_date": "1914-1958",
+  "repository": "thetrolleydodger.com",
+  "url": "https://thetrolleydodger.com/tag/csl/page/13/",
+  "locator": "'The cars were not painted red and cream until the early 1920s when CSL adopted that color scheme'; the Nearside cars (5704 rebuilt for one-man/two-man service in 1933), the 1929 Sedans (100 cars by Brill, Cummings and CSL) and the Big Pullmans.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-4404) through a fetch of the tag page.",
+  "what_it_supplies": [
+    "the Surface Lines' red and cream livery from the early 1920s",
+    "the families of double-truck cars in service around 1933"
+  ],
+  "what_it_does_not_supply": [
+    "which car family ran on each South Side line in July 1933",
+    "measured drawings of any car"
+  ]
+}
