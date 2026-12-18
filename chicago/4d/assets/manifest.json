@@ -349,6 +349,27 @@
       "phase_id": "bank_1868_1871",
       "structure_id": "bee_hive_bank_1871"
     },
+    "bellinger_cottage_1871__cottage_by_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 230380,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "7b23642d619823ef1814f7ef77d0465d8259e379e316a30c53b31d6a842e41b6",
+      "kind": "generated",
+      "phase_id": "cottage_by_1871",
+      "structure_id": "bellinger_cottage_1871"
+    },
+    "bellinger_cottage_1871__cottage_by_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 194888,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "7b23642d619823ef1814f7ef77d0465d8259e379e316a30c53b31d6a842e41b6",
+      "kind": "generated",
+      "phase_id": "cottage_by_1871",
+      "structure_id": "bellinger_cottage_1871"
+    },
     "bennett_stable_1871__stable_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -1013,6 +1034,27 @@
       "kind": "generated",
       "phase_id": "jail_1871",
       "structure_id": "city_bridewell_1871"
+    },
+    "clarke_house_1871__house_1836_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 666312,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "74fdf420a3a6349f41b9908c572eb732e614a5c35833bfbd35c4a436126cb42b",
+      "kind": "generated",
+      "phase_id": "house_1836_1871",
+      "structure_id": "clarke_house_1871"
+    },
+    "clarke_house_1871__house_1836_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 597912,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "74fdf420a3a6349f41b9908c572eb732e614a5c35833bfbd35c4a436126cb42b",
+      "kind": "generated",
+      "phase_id": "house_1836_1871",
+      "structure_id": "clarke_house_1871"
     },
     "clarke_school_1871__school_1871.glb": {
       "archetype": "landmark_1871",

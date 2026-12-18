@@ -800,8 +800,12 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # 1687 -> 1701 on 2026-12-18 (T-4193): the Home for the Friendless, the Chicago and Baptist
 # theological seminaries, Dearborn Seminary, St. Agatha's and the Chicago Academy, and Grace
 # Church (Episcopal), seven 1871 landmarks with their phone twins.
+# 1701 -> 1709 on 2026-12-18 (T-4194): West Market Hall, the Couch tomb, the Catholic Cemetery's
+# graves and the Washington Skating Park hall, four 1871 landmarks with their phone twins.
+# 1709 -> 1713 on 2026-12-18 (T-4195): the Clarke house and Bellinger's cottage, two 1871
+# landmarks with their phone twins.
 STATED = {
-    "assets": 1701,
+    "assets": 1713,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,
