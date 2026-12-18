@@ -63,5 +63,6 @@ for job in jobs:
     except Exception as e:  # one bad piece never sinks the batch
         receipt.append({'name': job['name'], 'error': str(e)[:400]})
     print(receipt[-1], flush=True)
+    json.dump(receipt, open(os.path.join(out, 'receipt.json'), 'w'), indent=2)   # so far, for a cut-short batch
     torch.cuda.empty_cache()
 json.dump(receipt, open(os.path.join(out, 'receipt.json'), 'w'), indent=2)

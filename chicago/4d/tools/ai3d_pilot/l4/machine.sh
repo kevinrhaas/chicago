@@ -55,7 +55,11 @@ HF_TOKEN=$(gcloud storage cat "$OUT/hf_token" 2>/dev/null || true); export HF_TO
 gcloud storage rm -q "$OUT/hf_token" >/dev/null 2>&1 || true
 set -x
 mark running
+# Pieces go to the bucket as they are made, so a batch cut short by the run limit keeps its work.
+mkdir -p $W/out; ( while sleep 120; do gcloud storage rsync -q $W/out "$OUT/" >/dev/null 2>&1 || true; done ) &
+SYNC=$!
 cd $W/TRELLIS.2 && PYTHONPATH=$W/TRELLIS.2 python $W/run_trellis.py $W/jobs.json $W/out
+kill $SYNC || true
 gcloud storage cp -r $W/out/* "$OUT/"
 gcloud storage cp /var/log/ai3d.log "$OUT/machine.log"
 mark done

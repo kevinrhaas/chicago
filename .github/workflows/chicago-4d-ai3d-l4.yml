@@ -33,7 +33,7 @@ env:
 jobs:
   batch:
     runs-on: ubuntu-latest
-    timeout-minutes: 270
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
         with:
@@ -79,7 +79,7 @@ jobs:
                       northamerica-northeast2-a northamerica-northeast2-b northamerica-northeast1-b northamerica-northeast1-c \
                       us-west1-a us-west1-b us-west1-c us-west4-a us-west4-c; do
             if gcloud compute instances create "$name" --zone "$zone" --machine-type g2-standard-4 \
-                 --provisioning-model SPOT --instance-termination-action DELETE --max-run-duration 4h \
+                 --provisioning-model SPOT --instance-termination-action DELETE --max-run-duration 6h \
                  --maintenance-policy TERMINATE --image-family "$fam" --image-project "$IMAGE_PROJECT" \
                  --boot-disk-size 200GB --scopes cloud-platform --labels purpose=ai3d \
                  --metadata "results=$out,install-nvidia-driver=True" \
@@ -88,18 +88,19 @@ jobs:
             fi
           done
           echo "::error::No Spot L4 free in any of our zones (or cloud play holds the one GPU). Try again later."; exit 1
-      - name: Wait for the batch (polls the bucket every minute, 4 h at most)
+      - name: Wait for the batch (polls the bucket every minute, 5 h 40 min at most)
         env:
           OUT: ${{ steps.vm.outputs.out }}
         run: |
-          for i in $(seq 1 240); do
+          for i in $(seq 1 340); do
             s=$(gcloud storage cat "$OUT/STATUS" 2>/dev/null || echo starting)
-            echo "$(date -u +%H:%M) $s"
+            echo "$(date -u +%H:%M) $s $(gcloud storage ls "$OUT/*.glb" 2>/dev/null | wc -l) pieces"
             case "$s" in done) exit 0;; failed) gcloud storage cat "$OUT/machine.log" | tail -80; exit 1;; esac
             sleep 60
           done
-          echo "::error::the batch did not finish in 4 h"; exit 1
+          echo "::error::the batch did not finish in 5 h 40 min; polishing what is in the bucket"; exit 1
       - name: Polish and keep on the branch
+        if: ${{ !cancelled() && steps.vm.outcome == 'success' }}
         working-directory: chicago/4d
         env:
           OUT: ${{ steps.vm.outputs.out }}
@@ -107,12 +108,14 @@ jobs:
           pip install -q trimesh numpy scipy pillow
           raw="$RUNNER_TEMP/raw"; mkdir -p "$raw"; gcloud storage cp -r "$OUT/*" "$raw/"
           dest=tools/ai3d_pilot/out/l4-$GITHUB_RUN_ID; mkdir -p "$dest"
+          [ -f "$raw/receipt.json" ] || { echo "no pieces made"; exit 0; }
           cp "$raw"/receipt.json "$dest"/   # cut-outs stay in the bucket: the inputs are in the repo
           node -e '
             const r = require(process.argv[1]);
             const METAL = /stove|sewing_machine|safe|scales|anvil|lathe|engine|boiler|press|kettle/;
             for (const j of r) if (!j.error) console.log(j.name + " " + (j.height_m || 1) + " " + (METAL.test(j.kind || j.name) ? 1 : ""));
           ' "$raw/receipt.json" | while read -r n h metal; do
+            [ -f "$raw/$n.glb" ] || continue
             METAL=$metal bash tools/ai3d_pilot/polish.sh "$raw/$n.glb" "$dest/$n.glb" "$h"
           done
           git config user.name "github-actions[bot]"
