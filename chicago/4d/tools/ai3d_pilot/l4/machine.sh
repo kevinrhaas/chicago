@@ -47,6 +47,13 @@ source /opt/conda/etc/profile.d/conda.sh; conda activate trellis2
 export CUDA_HOME=${CUDA_HOME:-$(ls -d /usr/local/cuda-12* 2>/dev/null | sort -V | tail -1)}
 # try 7 was OOM-killed loading the weights: g2-standard-4 has 16 GB of RAM. Swap covers the load peak.
 if ! swapon --show | grep -q /swapfile; then fallocate -l 40G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile; fi
+# TRELLIS.2 conditions on DINOv3, a gated Hugging Face repo: the workflow leaves a read token
+# (secret HF_TOKEN, an account that accepted Meta's DINOv3 licence) beside the results; it is
+# read without tracing and removed from the bucket at once.
+set +x
+HF_TOKEN=$(gcloud storage cat "$OUT/hf_token" 2>/dev/null || true); export HF_TOKEN
+gcloud storage rm -q "$OUT/hf_token" >/dev/null 2>&1 || true
+set -x
 mark running
 cd $W/TRELLIS.2 && PYTHONPATH=$W/TRELLIS.2 python $W/run_trellis.py $W/jobs.json $W/out
 gcloud storage cp -r $W/out/* "$OUT/"

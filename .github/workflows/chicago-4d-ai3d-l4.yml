@@ -8,7 +8,8 @@ name: Chicago 4D — AI 3D batch on our own Spot L4 (TRELLIS.2)
 # The project's quota is one GPU, shared with cloud play: a batch waits rather than take a
 # player's machine (it is refused at create when one is running).
 #
-# NEEDS the repository secret GCP_STREAM_KEY: a JSON key for a chicago-stream service account
+# NEEDS the repository secret HF_TOKEN (Hugging Face read token; that account must have
+# accepted the DINOv3 licence TRELLIS.2 conditions on) and GCP_STREAM_KEY: a JSON key for a chicago-stream service account
 # that may create and delete Compute instances and write a Cloud Storage bucket.
 on:
   push:
@@ -54,7 +55,10 @@ jobs:
       - name: Start the machine
         id: vm
         working-directory: chicago/4d/tools/ai3d_pilot/l4
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
+          if [ -z "$HF_TOKEN" ]; then echo "::error::The L4 batch needs the repository secret HF_TOKEN: a Hugging Face read token from an account that accepted the DINOv3 licence (huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m)."; exit 1; fi
           gcloud config set project "$PROJECT"
           gcloud storage buckets describe "$BUCKET" >/dev/null 2>&1 || gcloud storage buckets create "$BUCKET" --location=us-central1
           # The newest Deep Learning VM family with CUDA 12 on Ubuntu 22.04 (names move with each release).
@@ -64,6 +68,7 @@ jobs:
           echo "image family: $fam"
           name="ai3d-$GITHUB_RUN_ID"; out="$BUCKET/$GITHUB_RUN_ID"
           echo "name=$name" >> "$GITHUB_OUTPUT"; echo "out=$out" >> "$GITHUB_OUTPUT"
+          printf %s "$HF_TOKEN" | gcloud storage cp - "$out/hf_token" >/dev/null
           # Cloud play's L4 zones, nearest first (tools/stream/starter/lib.mjs ZONES); Spot L4s come and go.
           for zone in us-central1-a us-central1-b us-central1-c us-east4-a us-east4-c us-east1-b us-east1-c us-east1-d \
                       northamerica-northeast2-a northamerica-northeast2-b northamerica-northeast1-b northamerica-northeast1-c \
