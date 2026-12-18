@@ -145,6 +145,12 @@
       "asset": "gltf/armour_dole_elevator_1871__elevator_1871.glb"
     },
     {
+      "id": "baptist_theological_seminary_1871",
+      "name": "Baptist Theological Seminary, Rhodes Avenue",
+      "sidecar": "sidecars/1871/baptist_theological_seminary_1871.json",
+      "asset": "gltf/baptist_theological_seminary_1871__school_1871.glb"
+    },
+    {
       "id": "batehams_match_factory_1871",
       "name": "The match factory behind Bateham's mills",
       "sidecar": "sidecars/1871/batehams_match_factory_1871.json",
@@ -167,6 +173,18 @@
       "name": "Bateham's yard: kindling wood and furniture lumber",
       "sidecar": "sidecars/1871/batehams_yard_1871.json",
       "asset": "gltf/batehams_yard_1871__yard_1871.glb"
+    },
+    {
+      "id": "bee_hive_bank_1871",
+      "name": "The State Savings Institution (the \"Bee Hive\"), 80-82 LaSalle Street",
+      "sidecar": "sidecars/1871/bee_hive_bank_1871.json",
+      "asset": "gltf/bee_hive_bank_1871__bank_1868_1871.glb"
+    },
+    {
+      "id": "bellinger_cottage_1871",
+      "name": "Policeman Bellinger's cottage, Lincoln Place",
+      "sidecar": "sidecars/1871/bellinger_cottage_1871.json",
+      "asset": "gltf/bellinger_cottage_1871__cottage_by_1871.glb"
     },
     {
       "id": "bennett_stable_1871",
@@ -223,6 +241,12 @@
       "asset": "gltf/carpenter_school_1871__school_1871.glb"
     },
     {
+      "id": "catholic_cemetery_1871",
+      "name": "The old Catholic Cemetery, North Side",
+      "sidecar": "sidecars/1871/catholic_cemetery_1871.json",
+      "asset": "gltf/catholic_cemetery_1871__graves_1871.glb"
+    },
+    {
       "id": "cemetery_dead_house_1871",
       "name": "The cemetery's dead-house",
       "sidecar": "sidecars/1871/cemetery_dead_house_1871.json",
@@ -259,6 +283,12 @@
       "asset": "gltf/chamber_of_commerce_1871__chamber_1865_1871.glb"
     },
     {
+      "id": "chicago_academy_1871",
+      "name": "Chicago Academy, Eighteenth Street",
+      "sidecar": "sidecars/1871/chicago_academy_1871.json",
+      "asset": "gltf/chicago_academy_1871__school_1871.glb"
+    },
+    {
       "id": "chicago_city_railway_barn_1871",
       "name": "Chicago City Railway car barn, State and Twentieth Streets",
       "sidecar": "sidecars/1871/chicago_city_railway_barn_1871.json",
@@ -283,6 +313,12 @@
       "asset": "gltf/chicago_pumping_station_1871__works_1869_1871.glb"
     },
     {
+      "id": "chicago_theological_seminary_1871",
+      "name": "Chicago Theological Seminary, Ashland and Warren Avenues",
+      "sidecar": "sidecars/1871/chicago_theological_seminary_1871.json",
+      "asset": "gltf/chicago_theological_seminary_1871__school_1871.glb"
+    },
+    {
       "id": "chicago_times_building_1871",
       "name": "The Chicago Times building, Dearborn Street",
       "sidecar": "sidecars/1871/chicago_times_building_1871.json",
@@ -305,6 +341,12 @@
       "name": "City Bridewell, Fifth Avenue and Polk Street",
       "sidecar": "sidecars/1871/city_bridewell_1871.json",
       "asset": "gltf/city_bridewell_1871__jail_1871.glb"
+    },
+    {
+      "id": "clarke_house_1871",
+      "name": "The Clarke house, Michigan Avenue near Sixteenth Street",
+      "sidecar": "sidecars/1871/clarke_house_1871.json",
+      "asset": "gltf/clarke_house_1871__house_1836_1871.glb"
     },
     {
       "id": "clarke_school_1871",
@@ -361,6 +403,12 @@
       "asset": "gltf/cottage_grove_school_1871__school_1871.glb"
     },
     {
+      "id": "couch_tomb_1871",
+      "name": "The Couch tomb, City Cemetery",
+      "sidecar": "sidecars/1871/couch_tomb_1871.json",
+      "asset": "gltf/couch_tomb_1871__tomb_1858_1871.glb"
+    },
+    {
       "id": "court_house_square_1871",
       "name": "Court House Square",
       "sidecar": "sidecars/1871/court_house_square_1871.json",
@@ -389,6 +437,12 @@
       "name": "Brick block west of Crosby's Opera House, Washington Street",
       "sidecar": "sidecars/1871/crosbys_west_neighbour_1871.json",
       "asset": "gltf/crosbys_west_neighbour_1871__block_1865_1871.glb"
+    },
+    {
+      "id": "culver_page_hoyne_building_1871",
+      "name": "Culver, Page, Hoyne & Co.'s building, 118-120 Monroe Street",
+      "sidecar": "sidecars/1871/culver_page_hoyne_building_1871.json",
+      "asset": "gltf/culver_page_hoyne_building_1871__building_by_1871.glb"
     },
     {
       "id": "dalton_cottage_1871",
@@ -425,6 +479,12 @@
       "name": "Corner block, Dearborn and Randolph Streets (57 to 63 Dearborn)",
       "sidecar": "sidecars/1871/dearborn_randolph_corner_1871.json",
       "asset": "gltf/dearborn_randolph_corner_1871__block_1866_1871.glb"
+    },
+    {
+      "id": "dearborn_seminary_1871",
+      "name": "Dearborn Seminary, Wabash Avenue and Twenty-second Street",
+      "sidecar": "sidecars/1871/dearborn_seminary_1871.json",
+      "asset": "gltf/dearborn_seminary_1871__school_1871.glb"
     },
     {
       "id": "dore_school_1871",
@@ -491,6 +551,12 @@
       "name": "Erring Woman's Refuge, Indiana Avenue and Thirty-first",
       "sidecar": "sidecars/1871/erring_womans_refuge_1871.json",
       "asset": "gltf/erring_womans_refuge_1871__asylum_1871.glb"
+    },
+    {
+      "id": "exchange_bank_building_1871",
+      "name": "The Exchange Bank Building, Lake and Clark Streets",
+      "sidecar": "sidecars/1871/exchange_bank_building_1871.json",
+      "asset": "gltf/exchange_bank_building_1871__bank_building_by_1871.glb"
     },
     {
       "id": "eye_ear_infirmary_1871",
@@ -601,6 +667,12 @@
       "asset": "gltf/gillett_stable_1871__stable_1871.glb"
     },
     {
+      "id": "grace_episcopal_church_1871",
+      "name": "Grace Church (Episcopal), Wabash Avenue near Fourteenth Street",
+      "sidecar": "sidecars/1871/grace_episcopal_church_1871.json",
+      "asset": "gltf/grace_episcopal_church_1871__church_1869_1871.glb"
+    },
+    {
       "id": "grace_methodist_church_1871",
       "name": "Grace Methodist Episcopal Church, La Salle Street and Chicago Avenue",
       "sidecar": "sidecars/1871/grace_methodist_church_1871.json",
@@ -709,10 +781,22 @@
       "asset": "gltf/holy_name_school_1871__school_1871.glb"
     },
     {
+      "id": "home_for_the_friendless_1871",
+      "name": "Chicago Home for the Friendless, Wabash Avenue",
+      "sidecar": "sidecars/1871/home_for_the_friendless_1871.json",
+      "asset": "gltf/home_for_the_friendless_1871__asylum_1871.glb"
+    },
+    {
       "id": "honore_block_1871",
       "name": "The Honoré Block, Dearborn and Monroe Streets",
       "sidecar": "sidecars/1871/honore_block_1871.json",
       "asset": "gltf/honore_block_1871__block_1871.glb"
+    },
+    {
+      "id": "hooleys_opera_house_1871",
+      "name": "Hooley's Opera House (the old Bryan Hall), Clark Street",
+      "sidecar": "sidecars/1871/hooleys_opera_house_1871.json",
+      "asset": "gltf/hooleys_opera_house_1871__opera_house_1871.glb"
     },
     {
       "id": "hose_elevator_house_1871",
@@ -833,6 +917,12 @@
       "name": "Lincoln Street Primary School",
       "sidecar": "sidecars/1871/lincoln_street_primary_1871.json",
       "asset": "gltf/lincoln_street_primary_1871__school_1871.glb"
+    },
+    {
+      "id": "lind_block_1871",
+      "name": "The Lind Block, Randolph and Market Streets",
+      "sidecar": "sidecars/1871/lind_block_1871.json",
+      "asset": "gltf/lind_block_1871__block_by_1871.glb"
     },
     {
       "id": "lingle_stable_1871",
@@ -1159,6 +1249,12 @@
       "asset": "gltf/rehm_engine_house_1871__engine_house_1871.glb"
     },
     {
+      "id": "republic_life_building_1871",
+      "name": "The Republic Life Building, 159-163 LaSalle Street",
+      "sidecar": "sidecars/1871/republic_life_building_1871.json",
+      "asset": "gltf/republic_life_building_1871__office_building_1871.glb"
+    },
+    {
       "id": "rescue_hook_ladder_1871",
       "name": "Rescue Hook and Ladder House, Chicago Avenue",
       "sidecar": "sidecars/1871/rescue_hook_ladder_1871.json",
@@ -1295,6 +1391,12 @@
       "name": "South Branch Police Sub-Station, Archer Avenue",
       "sidecar": "sidecars/1871/south_branch_police_station_1871.json",
       "asset": "gltf/south_branch_police_station_1871__police_station_1871.glb"
+    },
+    {
+      "id": "st_agatha_academy_1871",
+      "name": "Academy of St. Agatha (Sisters of Mercy), Michigan Avenue",
+      "sidecar": "sidecars/1871/st_agatha_academy_1871.json",
+      "asset": "gltf/st_agatha_academy_1871__school_1871.glb"
     },
     {
       "id": "st_boniface_school_1871",
@@ -1555,6 +1657,12 @@
       "asset": "gltf/trinity_west_neighbour_1871__block_by_1871.glb"
     },
     {
+      "id": "union_national_bank_building_1871",
+      "name": "The Union National Bank Building, LaSalle and Washington Streets",
+      "sidecar": "sidecars/1871/union_national_bank_building_1871.json",
+      "asset": "gltf/union_national_bank_building_1871__bank_building_by_1871.glb"
+    },
+    {
       "id": "union_park_congregational_church_1871",
       "name": "Union Park Congregational Church, Ashland Avenue and Washington Street",
       "sidecar": "sidecars/1871/union_park_congregational_church_1871.json",
@@ -1621,6 +1729,12 @@
       "asset": "gltf/washington_school_1871__school_1871.glb"
     },
     {
+      "id": "washington_skating_park_hall_1871",
+      "name": "Washington Skating Park Hall, West Randolph Street",
+      "sidecar": "sidecars/1871/washington_skating_park_hall_1871.json",
+      "asset": "gltf/washington_skating_park_hall_1871__hall_by_1871.glb"
+    },
+    {
       "id": "washington_square_1871",
       "name": "Washington Square",
       "sidecar": "sidecars/1871/washington_square_1871.json",
@@ -1661,6 +1775,12 @@
       "name": "West Division Railway car barn, West Madison Street at the city limits",
       "sidecar": "sidecars/1871/west_division_railway_barn_1871.json",
       "asset": "gltf/west_division_railway_barn_1871__stable_1871.glb"
+    },
+    {
+      "id": "west_market_hall_1871",
+      "name": "West Market Hall, Randolph Street",
+      "sidecar": "sidecars/1871/west_market_hall_1871.json",
+      "asset": "gltf/west_market_hall_1871__market_hall_1850_1871.glb"
     },
     {
       "id": "wheeler_elevator_franklin_1871",

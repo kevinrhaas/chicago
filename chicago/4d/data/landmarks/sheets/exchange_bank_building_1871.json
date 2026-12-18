@@ -1,0 +1,46 @@
+{
+ "_doc": "T-4192. The lettering on The Exchange Bank Building, Lake and Clark Streets: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/exchange_bank_building_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "exchange_bank_building_1871",
+ "px_per_m": 40,
+ "sheet_px": [
+  1024,
+  256
+ ],
+ "grade": "attested",
+ "liberty": "L-1871-downtown-4192",
+ "note": "The words and their places are read from Andreas's engraving (for Hooley's, the house's name from the directory and Andreas's text); the letters' face and colours are reconstructed, the grounds matched to the walls.",
+ "boards": {
+  "exchange_bank": {
+   "w_m": 10.0,
+   "h_m": 0.5,
+   "ground": "#d9d2c0",
+   "letter": "#2b221a",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "EXCHANGE  BANK",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  },
+  "tinkham": {
+   "w_m": 10.0,
+   "h_m": 0.5,
+   "ground": "#d9d2c0",
+   "letter": "#2b221a",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "E. I. TINKHAM & CO.",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  }
+ }
+}

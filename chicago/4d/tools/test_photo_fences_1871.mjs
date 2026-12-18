@@ -15,7 +15,8 @@ globalThis.document = {createElement: () => ({getContext: () => ctx})};
 const T = await import('three');
 const {createLots1871, REACH} = await import('../renderers/web/js/lots-1871.js');
 const doc = JSON.parse(await readFile(new URL('../data/lots/1871.json', import.meta.url)));
-const picket = 'context1871_core_0184_017_s_01', iron = 'context1871_core_0240_008_n_03';
+// The picket lot moved from 0184_017_s_01 when T-4195's Clarke/Bellinger regen gave that lot a household and a board fence (2026-12-18).
+const picket = 'context1871_core_0184_032_s_05', iron = 'context1871_core_0240_008_n_03';
 
 // Isolate the paired front runs and walk from other objects in the same batch.
 function entry(id) {
