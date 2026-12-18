@@ -1,8 +1,25 @@
 {
-  "max_usd": 2.0,
-  "request": 6,
-  "note": "1871 AI-drawn references (owner 2026-12-18, card 'AI-drawn reference, marked reconstructed'): one catalogue-style picture per piece no museum holds, 68 x $0.025. Not evidence; each becomes a reconstructed piece.",
-  "dest": "inputs/1871/ai/drawn",
-  "prompts": {"file": "inputs/1871/ai/prompts.json", "model": "fal-ai/flux/dev", "seed": 1871},
-  "jobs": []
+ "max_usd": 0.5,
+ "request": 7,
+ "note": "1871 AI-drawn references, redraw of 11 the review turned down (extra objects, garbled lettering, wrong object or later form), clearer descriptions.",
+ "dest": "inputs/1871/ai/drawn_r2",
+ "prompts": {
+  "file": "inputs/1871/ai/prompts.json",
+  "model": "fal-ai/flux/dev",
+  "seed": 7,
+  "only": [
+   "office_chair",
+   "forge",
+   "safe",
+   "spittoon",
+   "umbrella_stand",
+   "hand_truck",
+   "platform_scale",
+   "kettle",
+   "steam_engine",
+   "washbasin",
+   "hoist_crab"
+  ]
+ },
+ "jobs": []
 }
