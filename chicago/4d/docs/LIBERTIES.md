@@ -50872,3 +50872,27 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Model 1933 summer dresses, men's lounge suits and hats as their own bodies from dated photographs of the fair's crowds, and draw the crowd's middle-distance hats from them (at middle distance a put-by hat is drawn in the new hat's colour on the old hat's shape).
 **Ticket:** none (Kevin's "Chicago This Week", 2026-12-17; the project thread, 2026-12-18).
 **Recorded:** 2026-12-17; dressed for 1933 2026-12-18, in the fair's clothing study the same day.
+
+### L-1893-walk-surfaces-4417 — Which fair walk had which surface
+**Decision:** Lay the 1893 courts and basin terraces in smooth sheet asphalt, the avenues and the whole Midway in macadam, the garden walks and building aprons in gravel, the gutter border in brick and the neighbourhood's sidewalks in plank. Wear the turf to earth where two walks meet at an angle.
+**Evidence:** [Higinbotham, Report of the President](https://archive.org/details/reportofpresiden00worluoft/page/n215/mode/1up) lists the grounds' roads and walks as "beach, brick, asphalt, plank, macadam" over 255.88 acres, and calls the macadam roads "suitable only for pedestrians and light traffic" ([leaf 200](https://archive.org/details/reportofpresiden00worluoft/page/n200/mode/1up)). Official Views plates 15, 23 and 26 show broad, smooth, pale surfaces without slab joints. See [GROUND.md](RESEARCH/worlds-fairs/1893/GROUND.md).
+**What is reconstructed:** Which walk had which of the five materials; colours, patching, stone size and board widths; the 2.4 m corner closing that finds the worn corners. No source maps the materials walk by walk.
+**How to resolve:** A paving plan, a contract list or a dated close photograph of a named walk would fix its material.
+**Ticket:** T-4417.
+**Recorded:** 2026-12-18.
+
+### L-1893-lagoon-banks-4417 — Willows and rushes on the lagoon shores
+**Decision:** Plant the natural banks of North Pond, the Lagoon and South Pond with small shrubby willows and clumps of rushes in irregular runs with open water views between, as on Wooded Island; thicken the island's groves and understory.
+**Evidence:** Olmsted's 1893 report to the American Institute of Architects: shores of "willows, chiefly of the shrubby sorts" and "flags, cat-tails, rushes", and "Altogether, we have planted on the shores of the lagoons one hundred thousand small willows". Official Views plates 54 and 57 show the island's massed foliage.
+**What is reconstructed:** Every clump's place, height and spacing, the run and gap lengths, and the zones drawn round the natural banks. The Grand Basin, the canals and the lake shore are left as they were. The model draws about 3,000 clumps, not 100,000 plants.
+**How to resolve:** A dated photograph of a named stretch of bank, or Olmsted's planting lists, would fix it.
+**Ticket:** T-4417.
+**Recorded:** 2026-12-18.
+
+### L-1893-woodlawn-lots-4417 — Fences, dooryards and yard trees in Woodlawn
+**Decision:** Give each dwelling outside the fair its lot: a picket fence (an iron railing at the brick flats) at the sidewalk with a gap at the front walk, a board fence down one side to the back yard, a bare kitchen dooryard behind the house, and in some yards a tree or a pair of shrubs. The sidewalks and front walks are plank, the service lanes earth.
+**Evidence:** The 1895 Sanborn Woodlawn sheets give the lots, houses and rear buildings already drawn. Higinbotham's list includes plank walks; the Stony Island survey records plank walks outside the gates.
+**What is reconstructed:** Every fence, its style, height and paint, every gate gap, dooryard, yard tree and shrub. Sanborn sheets do not draw fences.
+**How to resolve:** Dated photographs of named Woodlawn or Hyde Park streets in 1893.
+**Ticket:** T-4417.
+**Recorded:** 2026-12-18.
