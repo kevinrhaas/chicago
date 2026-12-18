@@ -22,11 +22,43 @@
     "glessner_house": "pre-v4"
   },
   "spawn": {
-    "local_e": 2047.66,
-    "local_n": -3003.34,
-    "yaw_deg": 234
+    "local_e": 1977,
+    "local_n": -2195,
+    "yaw_deg": 180
+  },
+  "roam_starts": {
+    "default": "start_north_entrance",
+    "ids": [
+      "start_north_entrance",
+      "start_avenue_of_flags",
+      "jaunt_hall_of_science_court",
+      "jaunt_sky_ride_west",
+      "jaunt_adler_approach",
+      "jaunt_house_of_tomorrow_view",
+      "jaunt_travel_and_transport_view"
+    ]
   },
   "anchors": [
+    {
+      "id": "start_north_entrance",
+      "label": "The North Entrance, between its blue and red pylons",
+      "short": "North Entrance",
+      "glyph": "gate",
+      "local_e": 1977,
+      "local_n": -2195,
+      "yaw_deg": 180,
+      "pitch_deg": 3
+    },
+    {
+      "id": "start_avenue_of_flags",
+      "label": "The Avenue of Flags, inside the North Entrance plaza",
+      "short": "Avenue of Flags",
+      "glyph": "street",
+      "local_e": 1985,
+      "local_n": -2265,
+      "yaw_deg": 180,
+      "pitch_deg": 4
+    },
     {
       "id": "mainland_lagoon_bank",
       "label": "Mainland lagoon bank",
@@ -108,5 +140,5 @@
       "yaw_deg": 289
     }
   ],
-  "note": "Start in the Hall of Science court and explore the 1933 terrain from Roosevelt Road to Oakwood Boulevard. Evidence shows the period maps and the working July lake stage."
+  "note": "Start at the North Entrance between its blue and red pylons (T-4405) and explore the 1933 terrain from Roosevelt Road to Oakwood Boulevard. Evidence shows the period maps and the working July lake stage."
 }
