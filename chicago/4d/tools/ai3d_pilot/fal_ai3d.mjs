@@ -34,7 +34,7 @@ const receipt = [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function run(job) {
   const img = fs.readFileSync(path.join(dir, job.image));
-  const body = {...INPUT[job.model], ...(job.input || {}), [IMAGE_FIELD[job.model] || 'image_url']: 'data:image/jpeg;base64,' + img.toString('base64')};
+  const body = {...INPUT[job.model], ...(job.input || {}), [IMAGE_FIELD[job.model] || 'image_url']: (job.image.endsWith('.png') ? 'data:image/png;base64,' : 'data:image/jpeg;base64,') + img.toString('base64')};
   const t0 = Date.now();
   const sub = await (await fetch(`https://queue.fal.run/${job.model}`, {method: 'POST', headers: H, body: JSON.stringify(body)})).json();
   if (!sub.request_id) throw Error(`${job.name}: submit failed ${JSON.stringify(sub).slice(0, 400)}`);

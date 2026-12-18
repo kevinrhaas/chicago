@@ -1,8 +1,12 @@
 {
-  "max_usd": 1.5,
-  "request": 4,
-  "note": "Hunyuan 3D v3.6 on the fire engine (owner's card pick 2026-12-18); judging only",
+  "max_usd": 1.6,
+  "request": 5,
+  "note": "Furniture pilot (owner 2026-12-18): five CC0 museum pieces, background cut out, TRELLIS.2",
   "jobs": [
-    {"name": "steam_fire_engine-hunyuan36", "model": "hunyuan-3d/v3.6/image-to-3d", "image": "inputs/steam_fire_engine_loc_3a14660.jpg"}
+    {"name": "side_chair-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/furniture/side_chair_meeks_aic_36520.png"},
+    {"name": "sofa-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/furniture/sofa_meeks_aic_36230.png"},
+    {"name": "center_table-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/furniture/center_table_hutchings_aic_102294.png"},
+    {"name": "lamp-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/furniture/lamp_sandwich_aic_131880.png"},
+    {"name": "stove-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/furniture/stove_wilson_met_3834.png"}
   ]
 }
