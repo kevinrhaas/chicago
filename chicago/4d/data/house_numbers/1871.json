@@ -37,7 +37,7 @@
    "white_block": 4,
    "white_roman": 1
   },
-  "skipped": 265
+  "skipped": 267
  },
  "numbers": [
   {
@@ -210,6 +210,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "bellinger_cottage_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "bennett_stable_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -299,6 +303,10 @@
   },
   {
    "structure": "city_bridewell_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "clarke_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
