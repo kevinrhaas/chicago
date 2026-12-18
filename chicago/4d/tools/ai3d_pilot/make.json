@@ -1,10 +1,8 @@
 {
   "max_usd": 1.5,
-  "request": 3,
-  "note": "Hunyuan3D 2.1 side by side (owner 2026-12-17 'Sure'); judging only, its licence excludes the EU, UK and South Korea",
+  "request": 4,
+  "note": "Hunyuan 3D v3.6 on the fire engine (owner's card pick 2026-12-18); judging only",
   "jobs": [
-    {"name": "steam_fire_engine-hunyuan21", "model": "fal-ai/hunyuan3d-v21", "image": "inputs/steam_fire_engine_loc_3a14660.jpg"},
-    {"name": "horse_car-hunyuan21", "model": "fal-ai/hunyuan3d-v21", "image": "inputs/horse_car_hartford_loc_3a44724.jpg"},
-    {"name": "brougham-hunyuan21", "model": "fal-ai/hunyuan3d-v21", "image": "inputs/brougham_highsmith_69901.jpg"}
+    {"name": "steam_fire_engine-hunyuan36", "model": "hunyuan-3d/v3.6/image-to-3d", "image": "inputs/steam_fire_engine_loc_3a14660.jpg"}
   ]
 }

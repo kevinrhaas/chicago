@@ -13,11 +13,14 @@ const TRELLIS_USD = {'512': 0.25, '1024': 0.30, '1536': 0.35};
 const price = j => j.model === 'fal-ai/trellis-2' ? TRELLIS_USD[String({...INPUT[j.model], ...(j.input || {})}.resolution)]
   : j.model === 'tripo3d/p2/image-to-3d' ? 1.10
   // Hunyuan3D 2.1: fal's page gives no figure; its 2.0 page says $0.16 white mesh, textured 3x.
-  : j.model === 'fal-ai/hunyuan3d-v21' ? 0.48 : undefined;
+  : j.model === 'fal-ai/hunyuan3d-v21' ? 0.48
+  // Hunyuan 3D v3.6 (fal page 2026-12): $1.40 textured from one image.
+  : j.model === 'hunyuan-3d/v3.6/image-to-3d' ? 1.40 : undefined;
 const INPUT = {
   'fal-ai/trellis-2': {resolution: '1024', texture_size: '2048', decimation_target: 60000},
   'tripo3d/p2/image-to-3d': {texture: true, pbr: true, texture_quality: 'standard', face_limit: 25000},
   'fal-ai/hunyuan3d-v21': {textured_mesh: true},
+  'hunyuan-3d/v3.6/image-to-3d': {generate_type: 'Normal', enable_pbr: true, face_count: 60000, texture_resolution: '2k'},
 };
 const IMAGE_FIELD = {'fal-ai/hunyuan3d-v21': 'input_image_url'};
 const cost = req.jobs.reduce((s, j) => s + (price(j) ?? Infinity), 0);
