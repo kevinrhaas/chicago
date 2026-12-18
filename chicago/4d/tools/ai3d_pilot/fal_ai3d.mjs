@@ -1,0 +1,48 @@
+// AI 3D pilot (owner, 2026-12-17, "Both pilots"): one image -> one GLB through fal's queue,
+// TRELLIS.2 and Tripo P2 side by side. Pilot tooling only; nothing it makes ships in the town.
+//   FAL_KEY=… node tools/ai3d_pilot/fal_ai3d.mjs tools/ai3d_pilot/make.json <outdir>
+// Refuses a request whose list price would pass make.json's max_usd.
+import fs from 'node:fs';
+import path from 'node:path';
+const [reqFile, out] = process.argv.slice(2);
+const req = JSON.parse(fs.readFileSync(reqFile, 'utf8'));
+const dir = path.dirname(reqFile);
+// fal list prices, 2026-12 (fal model pages): TRELLIS.2 up to $0.35 at 1536; Tripo P2 standard textures $1.10
+const PRICE = {'fal-ai/trellis-2': 0.35, 'tripo3d/p2/image-to-3d': 1.10};
+const INPUT = {
+  'fal-ai/trellis-2': {resolution: '1024', texture_size: '2048', decimation_target: 60000},
+  'tripo3d/p2/image-to-3d': {texture: true, pbr: true, texture_quality: 'standard', face_limit: 25000},
+};
+const cost = req.jobs.reduce((s, j) => s + (PRICE[j.model] ?? Infinity), 0);
+console.log(`jobs ${req.jobs.length}, list price $${cost.toFixed(2)}, cap $${req.max_usd}`);
+if (!(cost <= req.max_usd)) { console.error('over the cap; nothing made'); process.exit(2); }
+const key = process.env.FAL_KEY;
+if (!key) { console.error('FAL_KEY is not set'); process.exit(2); }
+fs.mkdirSync(out, {recursive: true});
+const H = {Authorization: `Key ${key}`, 'Content-Type': 'application/json'};
+const receipt = [];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function run(job) {
+  const img = fs.readFileSync(path.join(dir, job.image));
+  const body = {...INPUT[job.model], ...(job.input || {}), image_url: 'data:image/jpeg;base64,' + img.toString('base64')};
+  const t0 = Date.now();
+  const sub = await (await fetch(`https://queue.fal.run/${job.model}`, {method: 'POST', headers: H, body: JSON.stringify(body)})).json();
+  if (!sub.request_id) throw Error(`${job.name}: submit failed ${JSON.stringify(sub).slice(0, 400)}`);
+  for (;;) {
+    await sleep(5000);
+    const st = await (await fetch(sub.status_url, {headers: H})).json();
+    if (st.status === 'COMPLETED') break;
+    if (Date.now() - t0 > 15 * 60e3) throw Error(`${job.name}: timed out`);
+  }
+  const res = await (await fetch(sub.response_url, {headers: H})).json();
+  const file = res.model_glb || res.model_mesh || res.model_urls?.glb;
+  if (!file?.url) throw Error(`${job.name}: no model in ${JSON.stringify(res).slice(0, 400)}`);
+  const glb = Buffer.from(await (await fetch(file.url)).arrayBuffer());
+  fs.writeFileSync(path.join(out, job.name + '.glb'), glb);
+  if (res.rendered_image?.url) fs.writeFileSync(path.join(out, job.name + '-preview.webp'), Buffer.from(await (await fetch(res.rendered_image.url)).arrayBuffer()));
+  receipt.push({name: job.name, model: job.model, request_id: sub.request_id, seconds: Math.round((Date.now() - t0) / 1000), bytes: glb.length, list_usd: PRICE[job.model]});
+  console.log(`${job.name}: ${glb.length} bytes in ${Math.round((Date.now() - t0) / 1000)} s`);
+}
+const results = await Promise.allSettled(req.jobs.map(run));
+results.forEach((r, i) => { if (r.status === 'rejected') { console.error(String(r.reason)); receipt.push({name: req.jobs[i].name, error: String(r.reason).slice(0, 300)}); } });
+fs.writeFileSync(path.join(out, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');
