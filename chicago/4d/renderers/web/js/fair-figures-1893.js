@@ -31,7 +31,7 @@ export const CAP = Object.freeze({ seated: 640, standing: 64 });
 const V = () => new THREE.Vector3();
 
 /** Pose a loaded figure and write its skin into static geometry, grouped by material. */
-function bakeFigure(gltf, clip, seated) {
+export function bakeFigure(gltf, clip, seated) {
   const root = cloneSkinned(gltf.scene);
   root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.set(1, 1, 1);
   root.updateMatrixWorld(true);
@@ -41,7 +41,8 @@ function bakeFigure(gltf, clip, seated) {
   if (use) { const a = mixer.clipAction(use); a.play(); mixer.setTime(seated ? 0 : 0.5); }
   root.updateMatrixWorld(true);
   if (seated) {
-    const seat = seatInCab(root, { ...CAB_SEAT_POSE, hide: null }, root);
+    // the cab's pose with the knees bent further (60°, not 30°): a bench's height, feet on the floor
+    const seat = seatInCab(root, { ...CAB_SEAT_POSE, bends: CAB_SEAT_POSE.bends.map(([b, d, a]) => [b, /^calf_/.test(b) ? 60 : d, a]), hide: null }, root);
     seat.apply();
     root.updateMatrixWorld(true);
   }
@@ -76,7 +77,6 @@ function bakeFigure(gltf, clip, seated) {
     if (index) for (let i = 0; i < index.count; i++) part.idx.push(base + index.getX(i));
     else for (let i = 0; i < P.count; i++) part.idx.push(base + i);
   });
-  mixer.stopAllAction();
   // One geometry, one group a material.
   const pos = [], nor = [], uv = [], idx = [], groups = [], materials = [];
   for (const [mat, part] of parts) {
@@ -98,8 +98,10 @@ function bakeFigure(gltf, clip, seated) {
   // Where the figure meets its seat or the ground: seated, the underside and the back of the
   // seat (the lowest and the rearmost points within 16 cm of the hips' height and middle);
   // standing, the soles.
+  // (read while the clip still holds the pose: stopping the mixer puts every bone back at rest)
   const hips = [];
   root.traverse((o) => { if (o.isBone && /^thigh_[lr]$/.test(o.name)) hips.push(o.getWorldPosition(V())); });
+  mixer.stopAllAction();
   let fit = { x: 0, y: 0, z: 0 };
   if (seated && hips.length === 2) {
     const hy = (hips[0].y + hips[1].y) / 2, hz = (hips[0].z + hips[1].z) / 2;
