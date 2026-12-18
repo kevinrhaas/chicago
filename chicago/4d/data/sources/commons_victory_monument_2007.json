@@ -1,0 +1,21 @@
+{
+  "id": "commons_victory_monument_2007",
+  "type": "photograph",
+  "citation": "Wikimedia Commons, File:Victory Monument Chicago 2.jpg.",
+  "author": "Wikimedia Commons contributor (as credited)",
+  "date": "c. 2009",
+  "describes_date": "1928 pylon with 1936 figure",
+  "url": "https://commons.wikimedia.org/wiki/File:Victory_Monument_Chicago_2.jpg",
+  "locator": "Whole image.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "cross_check",
+  "note": "Read 2026-12-18. Round white granite drum on a two-step round base, fluted pilasters between deep niches holding dark bronze figures (soldier, mother, Columbia), an eagle, a carved frieze and moulded cap; the later bronze soldier stands on top.",
+  "what_it_supplies": [
+    "Proportions of base, drum and cap; colours."
+  ],
+  "what_it_does_not_supply": [
+    "Measured size."
+  ],
+  "verified": true
+}

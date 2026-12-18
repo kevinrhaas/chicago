@@ -8,7 +8,11 @@ from shapely.prepared import prep
 from fair_districts import DIRECTORIES, ROOT, read
 
 KINDS = set('elm deciduous poplar conifer cypress palm shrub hedge flowerbed planter urn globe cluster lantern '
-            'standard flag us_flag avenue_flag banner bench kiosk awning parasol pool speaker balustrade rope bandstand lido lido_floor lido_wall'.split())
+            'standard flag us_flag avenue_flag banner bench kiosk awning parasol pool speaker balustrade rope bandstand lido lido_floor lido_wall '
+            'umbrella chair table drinking can'.split())
+# T-4403: furniture on the open lawns, in a register of its own beside the three surveys.
+EXTRA_REGISTERS = {'1933': ('lawns',)}
+LAWN = {'umbrella', 'chair', 'table', 'drinking', 'can'}
 BEDS = {'hedge', 'flowerbed', 'pool', 'balustrade', 'rope', 'lido', 'lido_floor', 'lido_wall'}
 
 
@@ -19,6 +23,10 @@ def outline(kind, e, n, height, yaw, width, depth):
         width = depth = height*1.02
     elif kind == 'bench':
         width, depth = 1.90, .60
+    elif kind == 'table':
+        width, depth = height*2.44, height*2.16
+    elif kind == 'drinking':
+        width = depth = height*1.8
     elif kind not in BEDS:
         return Point(e, n).buffer(.18, quad_segs=2)
     return rotate(box(e-width/2, n-depth/2, e+width/2, n+depth/2), -yaw)
@@ -39,7 +47,7 @@ def compile_planting(year, context, water):
     reserved = prep(unary_union(obstacles))
     result, seen, solids = [], set(), []
     terraces, tables = [], []
-    for name in DIRECTORIES[year]:
+    for name in (*DIRECTORIES[year], *EXTRA_REGISTERS.get(year, ())):
         doc = read(source / (name + '-details.json'))
         if not doc['notes'] or not doc['sites'] or not doc['references']:
             raise ValueError(f'Empty photograph survey for {name}')
@@ -52,7 +60,7 @@ def compile_planting(year, context, water):
             color = item.get('color')
             w, d = (item[k] for k in ('width','depth')) if kind in BEDS else (0, 0)
             key = (kind, e, n)
-            if (kind not in KINDS or (kind.startswith('lido') and year!='1933') or key in seen or not 0 <= item['ref'] < len(doc['references'])
+            if (kind not in KINDS or (kind.startswith('lido') and year!='1933') or (kind in LAWN and year!='1933') or key in seen or not 0 <= item['ref'] < len(doc['references'])
                     or not all(isfinite(x) for x in (e,n,h,yaw,w,d)) or not 0 < h < 60
                     or (color and not re.fullmatch(r'#[a-fA-F0-9]{6}', color))
                     or (kind in BEDS and min(w,d) <= 0)):
@@ -65,7 +73,7 @@ def compile_planting(year, context, water):
                 tables.append(foot)
             if reserved.intersects(foot) or any(p.distance(foot)<.7 for p in stops):
                 raise ValueError(f'Furnishing obstructs a building, water or a visitor stop: {key}')
-            if kind in {'bandstand','balustrade','kiosk','awning','pool','lido','lido_wall'}:
+            if kind in {'bandstand','balustrade','kiosk','awning','pool','lido','lido_wall','table','drinking'}:
                 if any(other.intersection(foot).area>.05 for other in solids):
                     raise ValueError(f'Overlapping stands or rails at {key}')
                 solids.append(foot)

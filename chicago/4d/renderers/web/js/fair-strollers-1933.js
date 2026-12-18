@@ -270,7 +270,8 @@ const waiting = [
   ["lagoon_gate","Electrical Building Water Gate","f",2293.25,-3130.02,311,3.3163],
 ];
 
-export function fairStrollers1933() {
+// Pass {saturday:false} for the surveyed outings alone (tools/fair_crowd_1933.mjs).
+export function fairStrollers1933(options) {
   const people=[];
   for(const [i,[site,party,phase,speed,lane]] of outings.entries()){
     const [e,n]=lane[0], [x,y]=lane.at(-1);
@@ -293,5 +294,5 @@ export function fairStrollers1933() {
   for(const [i,[stop,site,sex,e,n,yaw,dy]] of waiting.entries()){
     people.push({id:'waiting_1933_'+i,site,stop,action:'idle',role:'visitor',sex,e,n,yaw,dy});
   }
-  return people.concat(fairCircuits1933());
+  return people.concat(fairCircuits1933({saturday:options?.saturday!==false}));
 }

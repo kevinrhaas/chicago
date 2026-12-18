@@ -121,4 +121,6 @@ def install(context):
     south["buildings"].extend(sites)
     context["source_ids"] = sorted(set(context["source_ids"]).union(*(s["source_ids"] for s in sites)))
     # Reserve the open courts, as well as the building fabric, against infill.
-    return unary_union([unary_union([Polygon(p["pts"]) for p in s["parts"]]).convex_hull for s in sites])
+    courts = unary_union([unary_union([Polygon(p["pts"]) for p in s["parts"]]).convex_hull for s in sites])
+    import south_landmarks_1933  # T-4401: photographed South Side landmarks.
+    return unary_union([courts, south_landmarks_1933.install(context)])

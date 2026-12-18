@@ -29,7 +29,8 @@ def check():
         for a, b in zip(runs[::2], runs[1::2]):
             assert 0 <= a < b <= END
             ink[y, a:b] = True
-    west = [m for m in group["masses"] if m["e"] < boundary]
+    # T-4400 lot buildings ("kit") are checked by test_south_fabric_1933.py.
+    west = [m for m in group["masses"] if m["e"] < boundary and not m.get("kit")]
     assert len(west) > 400 and {m["style"] for m in west} == {0, 1, 2, 3}
     assert len(json.dumps({"background_massing": {"masses": west}}, indent=2)) < 100000
     plans = []

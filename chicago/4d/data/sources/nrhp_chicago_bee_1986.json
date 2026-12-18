@@ -1,0 +1,21 @@
+{
+  "id": "nrhp_chicago_bee_1986",
+  "type": "legal",
+  "citation": "National Register of Historic Places Inventory–Nomination Form, Chicago Bee Building, 3647–55 S. State Street (Black Metropolis Thematic Resources).",
+  "author": "National Park Service / Illinois Historic Preservation Agency",
+  "date": "1986",
+  "describes_date": "1929–1986",
+  "url": "https://archive.org/download/NationalRegisterNominationsForChicago/ChicagoBeeBldgNrNom_djvu.txt",
+  "locator": "Description and continuation sheet.",
+  "tier": 3,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "note": "Built 1929–31 by Z. Erol Smith for Anthony Overton's newspaper the Chicago Bee; three-storey concrete-framed building fronted with glazed terra cotta in four colours; stores on the ground floor, offices and apartments above. After the Douglass National Bank failed in 1932 the Overton company moved in with the Bee.",
+  "what_it_supplies": [
+    "Date, storeys, glazed terra-cotta front, uses."
+  ],
+  "what_it_does_not_supply": [
+    "The colour layout of the front."
+  ],
+  "verified": true
+}

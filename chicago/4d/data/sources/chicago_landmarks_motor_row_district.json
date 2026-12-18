@@ -1,0 +1,21 @@
+{
+  "id": "chicago_landmarks_motor_row_district",
+  "type": "article",
+  "citation": "Commission on Chicago Landmarks. Motor Row District: Landmark Designation Report. City of Chicago, Department of Planning and Development, 2000.",
+  "author": "Commission on Chicago Landmarks",
+  "date": "2000",
+  "repository": "City of Chicago",
+  "url": "https://www.chicago.gov/content/dam/city/depts/zlup/Historic_Preservation/Publications/Motor_Row_District.pdf",
+  "locator": "District description: 1444-2412 S. Michigan Avenue; period of significance 1905-1936.",
+  "tier": 3,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-18.",
+  "what_it_supplies": [
+    "Automobile showrooms built 'right up to the property lines, with no front- or side-yard setbacks', mostly one to three storeys, with large display windows, brick with stone trim or white terra cotta."
+  ],
+  "what_it_does_not_supply": [
+    "The occupant or exact front of any one showroom in July 1933."
+  ]
+}

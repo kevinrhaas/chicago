@@ -1,0 +1,22 @@
+{
+  "id": "commons_eighth_regiment_armory_1915",
+  "type": "photograph",
+  "citation": "Chicago Daily News photograph, 'Eighth Regiment Armory', 25 June 1915, via Wikimedia Commons, File:Eighth_Regiment_Armory.jpg.",
+  "author": "Chicago Daily News",
+  "date": "1915-06-25",
+  "describes_date": "1915",
+  "url": "https://commons.wikimedia.org/wiki/File:Eighth_Regiment_Armory.jpg",
+  "locator": "Whole image (480 px surrogate): the Giles Avenue front with its crenellated towers and arched entrance at left, the tall, plain south gable end of the drill hall with an iron fire escape at right.",
+  "tier": 3,
+  "rights_status": "public_domain",
+  "rights_note": "Commons marks it public domain in the United States (published before 1930).",
+  "asset_use": "cross_check",
+  "note": "Read 2026-12-18. Shows the newly finished armory: a three-storey brick front with two limestone bands, round-arched ground-floor openings, a central arched entrance between short crenellated towers, crenellated corner towers, and, close behind its south end, the taller, almost windowless gable end of the drill hall in pale brick with two pilasters.",
+  "what_it_supplies": [
+    "Massing of front block and drill hall, tower and entrance arrangement."
+  ],
+  "what_it_does_not_supply": [
+    "Exact dimensions; how far north the drill hall runs; the plan of the rooms beside it."
+  ],
+  "verified": true
+}

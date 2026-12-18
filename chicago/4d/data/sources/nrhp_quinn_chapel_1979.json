@@ -1,0 +1,21 @@
+{
+  "id": "nrhp_quinn_chapel_1979",
+  "type": "legal",
+  "citation": "National Register of Historic Places Inventory–Nomination Form, Quinn Chapel of the A.M.E. Church, 2401 S. Wabash Avenue.",
+  "author": "National Park Service / Illinois Department of Conservation",
+  "date": "1979",
+  "describes_date": "1891–1979",
+  "url": "https://archive.org/download/NationalRegisterNominationsForChicago/QuinnChapelA.m.e.ChurchNrNom_djvu.txt",
+  "locator": "Item 7, description.",
+  "tier": 3,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "note": "Brick and rusticated grey-stone church facing west on Wabash, virtually unchanged since 1891 (Henry F. Starbuck). Latin-cross plan; central projecting front gable with five colonnaded windows under one arched window and five lancets in a stone arch; two square towers with hipped roofs, the north-west one taller with a four-arched belfry; gabled porches with arched doors; on 24th Street four buttresses, five windows with lancets above, and five roof dormers.",
+  "what_it_supplies": [
+    "Plan, tower arrangement, openings and roof."
+  ],
+  "what_it_does_not_supply": [
+    "Heights."
+  ],
+  "verified": true
+}
