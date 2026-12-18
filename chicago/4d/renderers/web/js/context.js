@@ -542,6 +542,15 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     }
     out.updateBasin = basin.update;
   }
+  // T-4416: the 1893 illumination after dark (arc posts, cornice and dome lamps, the Basin's lamp
+  // line, the Midway's fronts, the searchlights); hidden by day, so the day frame is unchanged.
+  if (historic && out.doc.fair_districts?.length) {
+    const { createFairIllumination1893 } = await import('./fair-lighting-1893.js');
+    const lights = createFairIllumination1893({ doc: out.doc, ground, detail, confidence,
+      bridgeLamps: crossings?.lamps ?? [] });
+    for (const mesh of lights.meshes) out.group.add(mesh);
+    out.illumination = lights;
+  }
   if (out.doc.fair_rail) {
     const { fairRail } = await import('./fair-rail-1893.js');
     const rail = fairRail(out.doc,ground,detail,confidence,footprints);
@@ -641,6 +650,9 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const { inlandBoats } = await import('./water-transport-1893.js');
     const boats = inlandBoats(out.doc.fair_boats, out.doc.fair_basin.water_m, detail, confidence);
     smallCraft = boats.pieces;
+    // T-4416: the launches, heard while under way (fair-audio-1893.js launch-hum).
+    out.fairLaunches = boats.pieces.filter(({ site }) => site.kind === 'launch')
+      .map(({ mesh, site }) => ({ mesh, at: [site.e, out.doc.fair_basin.water_m + .6, -site.n] }));
     for (const { mesh, site, glints } of boats.pieces) {
       out.group.add(mesh, glints.mesh);
       meshes.push(mesh, glints.mesh);
