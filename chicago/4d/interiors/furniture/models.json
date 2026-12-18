@@ -5807,6 +5807,15 @@
    "reference": "trades_type"
   }
  },
+ "authored_kinds": {
+  "walnut_counter": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, Field, Leiter & Co.'s black walnut counters (Chicago Tribune, 1868).",
+  "walnut_shelves": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, Field, Leiter & Co.'s walnut shelving (Chicago Tribune, 1868).",
+  "walnut_low_shelves": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, Field, Leiter & Co.'s low walnut shelving (Chicago Tribune, 1868).",
+  "dress_goods_navy": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
+  "dress_goods_claret": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
+  "dress_goods_brown": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
+  "dress_goods_grey": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed."
+ },
  "kinds": {
   "almanac": [
    {
@@ -8155,6 +8164,147 @@
      1904
     ],
     "model": "letter_case"
+   }
+  ],
+  "walnut_counter": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "shop_counter",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.46,
+       0.31,
+       0.22
+      ]
+     },
+     "top": {
+      "material": "pine_boards",
+      "tint": [
+       0.46,
+       0.31,
+       0.22
+      ]
+     }
+    }
+   }
+  ],
+  "walnut_shelves": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "wall_shelves",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.46,
+       0.31,
+       0.22
+      ]
+     }
+    }
+   }
+  ],
+  "walnut_low_shelves": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "stock_shelves",
+    "materials": {
+     "body": {
+      "material": "pine_boards",
+      "tint": [
+       0.46,
+       0.31,
+       0.22
+      ]
+     }
+    }
+   }
+  ],
+  "dress_goods_navy": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "cloth_bolts",
+    "materials": {
+     "body": {
+      "wants": "cotton_muslin",
+      "colour": [
+       0.2,
+       0.22,
+       0.34
+      ]
+     }
+    }
+   }
+  ],
+  "dress_goods_claret": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "cloth_bolts",
+    "materials": {
+     "body": {
+      "wants": "cotton_muslin",
+      "colour": [
+       0.44,
+       0.14,
+       0.16
+      ]
+     }
+    }
+   }
+  ],
+  "dress_goods_brown": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "cloth_bolts",
+    "materials": {
+     "body": {
+      "wants": "cotton_muslin",
+      "colour": [
+       0.42,
+       0.3,
+       0.2
+      ]
+     }
+    }
+   }
+  ],
+  "dress_goods_grey": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "cloth_bolts",
+    "materials": {
+     "body": {
+      "wants": "cotton_muslin",
+      "colour": [
+       0.5,
+       0.48,
+       0.45
+      ]
+     }
+    }
    }
   ]
  }
