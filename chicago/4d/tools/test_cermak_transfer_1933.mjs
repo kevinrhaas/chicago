@@ -64,7 +64,11 @@ for(const detail of ['full','light']){
         &&Math.abs(dx*u+dy*v)<5.2+a*Math.abs(u)+b*Math.abs(v)
         &&Math.abs(dx*v-dy*u)<1.3+a*Math.abs(v)+b*Math.abs(u);
     }
-    for(const m of blockers)assert.ok(!touches(m.e,m.n,m.w/2,m.d/2),'building '+location);
+    // Half extents of each (possibly rotated, T-4400) plan in east and north.
+    for(const m of blockers){
+      const t=m.bearing_deg*Math.PI/180,s=Math.abs(Math.sin(t)),c=Math.abs(Math.cos(t));
+      assert.ok(!touches(m.e,m.n,s*m.d/2+c*m.w/2,c*m.d/2+s*m.w/2),'building '+location);
+    }
     for(const [,x,y] of trees)assert.ok(!touches(x,y,.2,.2),'tree '+location);
     for(const [x,y] of result.footprints[0].pts){
       pos.set(x,y,0);

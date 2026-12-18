@@ -50895,3 +50895,165 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Model 1933 summer dresses, men's lounge suits and hats as their own bodies from dated photographs of the fair's crowds, and draw the crowd's middle-distance hats from them (at middle distance a put-by hat is drawn in the new hat's colour on the old hat's shape).
 **Ticket:** none (Kevin's "Chicago This Week", 2026-12-17; the project thread, 2026-12-18).
 **Recorded:** 2026-12-17; dressed for 1933 2026-12-18, in the fair's clothing study the same day.
+
+### L-1933-fair-parking-fields-4399 — Parking fields along the fair's west edge
+
+**Decision:** Fill the ground east of the Illinois Central from 16th to about 27th Street with two crushed-stone parking fields of parked cars in rows, with pay booths, lamp standards and a tall pylon.
+**Evidence:** The 1933 guide names the lot and its capacity, about 7,000 cars between 16th and 18th Streets. The April 1933 Sanborn plan marks two entrances from the Inner Drive, near 19th and 25th Streets, and writes "parking space beyond" off the sheet. The Koss panorama shows dense rows on both sides of the 18th Street bridge, with aisles, lamp poles and a tall pale pylon. Sources: century_of_progress_1933_official_guide (pp. 142–143, 180); sanborn_1933_century_progress (images 2–3); koss_century_progress_panorama_1933. See [the notes on the fair's west edge](RESEARCH/worlds-fairs/1933/EDGES.md).
+**What is reconstructed:** The extent and row layout, the surface, how full each field is (82% and 60%), the count of about 5,200 cars, their colours, the pay booths, the lamp standards and the form and height of the pylon. No source gives the layout, count or colours. The second field, from 23rd to 27th Street, rests only on the plan's second entrance; the guide does not name it.
+**How to resolve:** A dated aerial or a parking plan of the 1933 lots, or ground photographs of the fields on a summer weekend.
+**Ticket:** T-4399.
+**Recorded:** 2026-12-18.
+
+### L-1933-fair-fence-and-inner-drive-4399 — The fair's west fence and the Inner Drive
+
+**Decision:** Run a steel fence of alternating cream and slate blue-grey panels along the fair's west side, with the Inner Drive beside it outside the fence.
+**Evidence:** The April 1933 plan draws a STEEL FENCE along the whole west side and an INNER DRIVE beside it. The Koss and Kaufmann & Fabry panoramas show the boundary as a long low wall of alternating light and dark panels. Neither gives dimensions, and the photographs carry no colour. Sources: sanborn_1933_century_progress (images 2–4); koss_century_progress_panorama_1933; kaufmann_fabry_century_progress_panorama_1933.
+**What is reconstructed:** The fence's height (2.25 m panels on 2.55 m posts), its 3 m panel width and its two colours. Where the traced fence line falls on an existing paved walk, it is set back by up to 6 m. The Inner Drive's single 14 m carriageway 3 m outside the fence, its asphalt surface and its end at 27th Street are also ours.
+**How to resolve:** A dimensioned fence detail or a colour view of the boundary, and a survey or plan of the Inner Drive.
+**Ticket:** T-4399.
+**Recorded:** 2026-12-18.
+
+### L-1933-18th-street-footbridge-4399 — The 18th Street footbridge over the tracks
+
+**Decision:** Carry a lattice footbridge from 18th Street and Calumet Avenue over the Illinois Central to the parking field beside the drive, with stairs down to the 18th Street platform.
+**Evidence:** The Koss panorama labels the bridge and shows a thin lattice span on open cross-braced bents, with stairs to low platform shelters. The guide says suburban trains stopped near bridges across the tracks to every entrance. No plan or dimensions were found. Sources: koss_century_progress_panorama_1933; century_of_progress_1933_official_guide (p. 143).
+**What is reconstructed:** The bridge's exact line, its deck height of 7.3 m above the highest ground under it, its 3.6 m width, the lattice panels, and where the bents stand (placed in gaps of the reconstructed track layout, leaving one 67 m span). The three stairs, west, east and south to the 18th Street platform, are also ours.
+**How to resolve:** A railroad or city plan of the 18th Street footbridge, or photographs that show its bents and stairs.
+**Ticket:** T-4399.
+**Recorded:** 2026-12-18.
+
+### L-1933-south-fabric — South Side lots, houses, shops, yards and alleys
+
+**Decision:** Build the South Side blocks of the 1933 scene, from Roosevelt Road to 39th Street and from State Street to the Illinois Central, as 25 ft lots along a middle alley. Fill them with brick and greystone flats, row houses, frame cottages and corner and main-street shops, with porches, fences, sheds and parkway elms. The Prairie Avenue district north of Cermak Road and east of Michigan Avenue is left as it was.
+**Evidence:** The 1926 USGS survey shows where lots were built. The 29 November 1938 aerial shows about one lot in seven vacant. Surviving houses of 1886–1903 in the City's building footprints give sizes and storeys. The Motor Row designation report gives lot-line showrooms from 14th to 24th Street, and the Black Metropolis nomination gives store-and-apartment buildings on State Street from 35th to 39th. The owner listed the main streets. Kit heights, roof mix and colours follow L-context-city-2477. Sources: ilhap_cook_1938_bwq_8_55; city_chicago_building_footprints_south_side_sample; chicago_landmarks_motor_row_district; nrhp_black_metropolis_thematic_1986; usgs_jackson_park_quadrangle_1929. See [the notes on the South Side fabric](RESEARCH/worlds-fairs/1933/SOUTH-FABRIC.md).
+**What is reconstructed:** Every individual building. The lots are 25 ft (7.62 m) along the long block sides with a 16 ft (4.88 m) alley. Two- and three-flats are 6.6–7.1 m wide and 16–21 m deep. Row houses come in runs of three to six fronts. Frame cottages are 6.1–6.5 m wide, one or two storeys and gabled. Shops of one to four storeys stand at the lot line on State, Cottage Grove, 31st, 35th, Cermak and 22nd, Michigan north of about 25th (Motor Row) and Indiana's corners, and about 30% of corners hold a store. Lots are 95% built where the survey inks the lot front and 72% elsewhere. Heights, roofs, colours, porches and stoops, stacked rear porches, board fences, garages and sheds on about 58% of alley ends, vacancies and the parkway elms about every second lot south of 23rd Street are all invented within those bounds. In all, 1,970 generic survey rectangles were replaced by 2,302 lot buildings.
+**How to resolve:** A registered Sanborn sheet of the 1920s or 1930s for a block, or a rectified 1938 aerial.
+**Ticket:** T-4400.
+**Recorded:** 2026-12-18.
+
+### L-1933-approach-sidewalks-4400 — Sidewalks on the city's approaches to the fair
+
+**Decision:** Extend the walks of L-1933-fair-neighborhood-routes: the 1.9 m sidewalks on both sides of the street grid now also run along Roosevelt Road west of the grid, Cermak Road east of Michigan Avenue, 23rd Street, the 30th, 31st and 32nd Street approaches, Cottage Grove Avenue and the Oakwood and 39th Street approach. This adds to that entry and does not replace it.
+**Evidence:** The streets themselves are those of L-1933-fair-neighborhood-routes, from the 1926 USGS survey and the April 1933 Sanborn plan. No source gives the sidewalk widths.
+**What is reconstructed:** The 1.9 m width, the same as the rest of the grid, and where each walk stops: 12 m short of the railway.
+**How to resolve:** Dated street photographs or city paving records for these approaches.
+**Ticket:** T-4400.
+**Recorded:** 2026-12-18.
+
+### L-1933-south-landmarks-4401 — Seven South Side landmarks
+
+**Decision:** Stand seven named South Side buildings on 1 July 1933: the Lakeside Press Calumet plant, the Eighth Regiment Armory, the Overton Hygienic Building, the Chicago Bee Building, Quinn Chapel, Olivet Baptist Church and the Victory Monument.
+**Evidence:** The 1933 review found no named buildings on the South Side around the fair, and the owner asked for these landmarks from their photographs. Their plans are the City's modern building footprints; their forms come from National Register nominations and photographs. Sources: chicago_building_footprints_2026; nrhp_calumet_plant_donnelley_1983; commons_calumet_plant_photos_2008; chicagology_donnelley_aerial_1935; nrhp_eighth_regiment_armory_1986; commons_eighth_regiment_armory_1915; nrhp_overton_hygienic_1986; commons_overton_hygienic_2008; nrhp_chicago_bee_1986; commons_chicago_bee_2007; nrhp_quinn_chapel_1979; commons_quinn_chapel_2013; negro_in_chicago_1922_olivet; preservation_chicago_olivet; nrhp_victory_sculpture_1986; commons_victory_monument_2007. See [the notes on the South Side landmarks](RESEARCH/worlds-fairs/1933/SOUTH-LANDMARKS.md).
+**What is reconstructed:** Heights come from storey counts and photographs, not measured drawings: the Lakeside Press 37.5 m to its parapet with a 62 m tower; the armory front 15.6 m and its drill hall 17 m to the eaves under a 6 m roof; the Overton 17 m; the Bee 13.2 m; Quinn Chapel a 10.5 m eave with towers of 34 m and 24 m; Olivet a 13 m eave and a 48.8 m spire (Preservation Chicago's "about 160 ft"); the Victory Monument's drum 8.8 m. Bays and windows are simplified to a regular rhythm. The Bee's brick annex at the south end is inferred from the footprint alone. The armory uses the whole modern footprint, which may include later work; its drill hall, brick front range, offices and north–south ridge are read from the 1915 photograph and the nomination. Olivet's spire is shown as in the 1922 plate, since no date for its removal was found. The Victory Monument stands 17 m west of the single drawn South Park roadway, and its figure of 1936 is omitted. Three plans shift 2–3.5 m to clear the drawn streets: Quinn Chapel east, the Overton north, and the Lakeside Press clipped to its block. The Lakeside Press's green window sash is today's colour; its 1933 colour is not documented.
+**How to resolve:** Measured drawings or dated 1930s photographs of each building, and a dated record of Olivet's spire and the armory's additions.
+**Ticket:** T-4401.
+**Recorded:** 2026-12-18.
+
+### L-1933-urban-placement-4402 — Where each of Urban's colours goes on a wall
+
+**Decision:** Place the colours the 1933 guide names for each building on particular walls and bands: General Exhibits' rear gallery orange with a black base, turquoise coping, a yellow line and upright seams about every 6 m; Agriculture's east side blue with a black base, red line and white band; the Electrical group's west halls red (one black) with black or yellow trim; Chrysler's low halls with a yellow cornice and pilasters; Home Planning Hall white with orange trim; Sears light grey with a deep blue tower panel; and Administration's entrance block silver.
+**Evidence:** The 1933 Official Guide names each building's colours but not where each goes or its exact shade. The View Book plates give the arrangement only loosely, and some are artists' drawings. For General Exhibits the Kaufmann & Fabry panorama shows a dark rear. Sources: century_of_progress_1933_official_guide (printed pp. 20 and 23, and the "Time Saving Trips" pp. 196, 204, 208, 213, 223 and 224); century_of_progress_1933_official_view_book (leaves 22, 25, 61, 64 and 65); kaufmann_fabry_century_progress_panorama_1933. See [the notes on Urban's colours](RESEARCH/worlds-fairs/1933/COLOURS.md).
+**What is reconstructed:** Which wall and band carries each named colour, and every exact shade. Only colours the guide names for that building are used, and each wall follows the View Book plate where there is one. On General Exhibits orange was chosen over black for the rear field: both print dark in the panorama, and black read as a featureless slab in shade.
+**How to resolve:** A 1933 colour photograph or dated colour postcard of each wall, or Urban's colour schedule.
+**Ticket:** T-4402.
+**Recorded:** 2026-12-18.
+
+### L-1933-roof-gravel-4402 — Tar-and-gravel tones on unrecorded flat roofs
+
+**Decision:** Give the fair's flat roofs that had one placeholder grey one of five tar-and-gravel greys, chosen per building.
+**Evidence:** One uniform grey read as unfinished. The guide records a roof finish only for Agriculture and for Travel and Transport (silver), and those keep their reading (century_of_progress_1933_official_guide, pp. 208 and 221). No source gives the other roofs' tones.
+**What is reconstructed:** The five neutral greys and which roof gets which. No colour beyond the tar-and-gravel kind is invented.
+**How to resolve:** 1933 aerial photographs read for roof tone.
+**Ticket:** T-4402.
+**Recorded:** 2026-12-18.
+
+### L-1933-roof-ventilators-4402 — Ventilators and fan housings on the windowless halls
+
+**Decision:** Set galvanised mushroom ventilators, and on the largest roofs a louvred fan housing, on the flat roofs of the fair's windowless halls.
+**Evidence:** The Official Guide calls the buildings "windowless", with "controlled, filtered ventilation" (p. 23), and says Sears "has a circulating air plant" (p. 101). The flat roofs had no equipment. Source: century_of_progress_1933_official_guide (printed pp. 23 and 101). The form, count and placement of the equipment come from no source.
+**What is reconstructed:** Ventilators stand only on roof parts over 320 m² and at least 4.5 m high, on a 15–19 m grid aligned with the longest wall, at most 16 to a roof part. Each roof part over 1,500 m² also gets one louvred fan housing (3.4 × 2.3 × 1.9 m). All of it stays inside the roof outline and at least 2.4 m from the edge, off walkable terraces and pitched roofs. None is drawn at the Light detail level.
+**How to resolve:** 1933 aerial photographs that show the actual rooftop plant.
+**Ticket:** T-4402.
+**Recorded:** 2026-12-18.
+
+### L-1933-lawn-furniture — Seats, umbrellas, stands, fountains and cans on the open lawns
+
+**Decision:** Furnish the fair's open lawns with 429 pieces: 21 giant umbrellas, each over a ring of up to eight benches (166 benches); 126 folding chairs in four colours; 37 picnic tables; 32 refreshment stands (22 kiosks and 10 striped awnings) in short rows along the walks; 7 round drinking fountains; 27 waste cans; and 13 low flower beds beside some umbrella groups.
+**Evidence:** The owner found the fair had "so many open areas". The guide and Lohr record these things across the grounds but give no plan of them. Only the Northerly Island picnic grounds have a stated place, "a large area just south and east of the U.S. Government building ... on the lake front" (guide p. 145; p. 136). Lohr describes the umbrellas (p. 94: a pipe ring on a centre column, guyed, with gay covers and room for eight benches), about 400 stands "usually in grouped shopping centers" (pp. 165–166), 30 circular fountains (p. 248) and waste cans (p. 263). The guide speaks of "thousands of gayly colored chairs and benches, scattered throughout the grounds" (p. 145). Sources: century_of_progress_1933_official_guide (printed pp. 136, 145, 185, 188); lohr_fair_management_sky_ride (pp. 94, 165–166, 248, 263); century_progress_visitor_guide_june_1933 (p. 8); kaufmann_fabry_century_progress_panorama_1933. See [the notes on the lawns](RESEARCH/worlds-fairs/1933/LAWNS.md).
+**What is reconstructed:** Every site, every colour, the count in each group, and the forms of the chairs, tables, fountains and cans. The umbrellas' 4.6 m height and 8.5 m spread are estimates. The kiosk and awning forms are the existing ones, and no operator is assigned. The model now has about 125 stands in all, against Lohr's 400. Every piece sits on lawn that is open in the model, clear of walks, buildings, water, stops and walking parties. The lawn south of the Horticultural Building is left open because the Kaufmann & Fabry panorama shows the Pabst Blue Ribbon Casino and its neighbours there, not yet built.
+**How to resolve:** The guide's fold-out map read for concession sites, dated 1933 aerials or ground photographs of the lawns, or the fair's concession plan.
+**Ticket:** T-4403.
+**Recorded:** 2026-12-18.
+
+### L-1933-saturday-crowd — The July Saturday crowd on the walks
+
+**Decision:** Add 306 walking circuits in 14 zones where the fair was thinnest, and walk more people on every circuit: one every 7 to 11 m of loop, up to 14, in place of one per 20 m, up to 5. The fair now has 4,853 people in all, up from 1,053, with 4,394 on circuits.
+**Evidence:** The owner asked for the density of a July Saturday. The Billboard of July 8, 1933 gives 82,432 on June 27 as the "lowest figure since June 12", and its July 15 issue says the week to July 8 "averaged considerably over 100,000 a day". Lohr (p. 184) puts the most people on the grounds at one time on a normal day at about 60% of the day's attendance. So tens of thousands were on the grounds on the morning of Saturday, July 1. Source: lohr_fair_management_sky_ride (p. 184); The Billboard, July 8 and July 15, 1933. See [the visitor notes](RESEARCH/worlds-fairs/1933/VISITORS.md).
+**What is reconstructed:** The routes, parties, phases and pace. No individual is identified. What a device can draw limits the crowd, not the evidence: at most 560 people within 320 m on Light and 1,560 within 600 m on Full, nearest first. The new density reaches those limits across most of the fair.
+**How to resolve:** The fair's daily gate count for July 1, 1933 and its hourly entry figures.
+**Ticket:** T-4403.
+**Recorded:** 2026-12-18.
+
+### L-1933-city-traffic — Cars and trucks on the South Side streets
+
+**Decision:** Drive and park cars and trucks on the South Side streets west of the Illinois Central, and run service vehicles only on Leif Eriksen Drive.
+**Evidence:** No count, census or photograph of these streets on 1 July 1933 was found. The Official Guide admits no vehicles to the grounds "except official ones" and sends motorists to lots outside, so Leif Eriksen Drive carries only service trucks and cars. Sources: usgs_jackson_park_quadrangle_1929 (the streets); century_of_progress_1933_official_guide (pp. 142–143). See [the notes on city traffic](RESEARCH/worlds-fairs/1933/CITY-TRAFFIC.md).
+**What is reconstructed:** The models (sedans and coupes like the Model A, and a Model AA stake truck), colours, number and spacing: one moving vehicle about every 190 m of lane on through streets and every 380 m elsewhere, 16% of them trucks. The cars parked at the kerb, more on the shopping streets and none within 12 m of a crossing. The rules of the road: keep right, cross streets give way to through streets and streetcars, a turning vehicle has the crossing to itself, cars turn round where a street ends, and every vehicle stops for people in its lane. The speeds, about 10 m/s and 4–5 m/s on Leif Eriksen Drive. The drivers, each a seated figure.
+**How to resolve:** A 1933 traffic count or dated street photographs of these blocks.
+**Ticket:** T-4404.
+**Recorded:** 2026-12-18.
+
+### L-1933-csl-streetcars-4404 — Surface Lines streetcars and their wires
+
+**Decision:** Run red and cream Chicago Surface Lines streetcars on the lines of the 1933 map, under overhead wire, stopping at every crossing.
+**Evidence:** The 1933 Surface Lines map and the route histories give the streets. The Trolley Dodger gives the livery of the early 1920s and the car families in service. The guide names the 22nd Street line and the 7c fare. Neither gives the car type on each line, the headways or the stopping places. Sources: csl_routes_1933_chicagorailfan; trolley_dodger_csl_cars; century_of_progress_1933_official_guide (p. 143).
+**What is reconstructed:** The car is a generic double-truck, two-man car, 14.8 m long, with a monitor roof and one raised trolley pole; it is no particular class. The number of cars (about one every 420 m of track each way), a near-side stop of 6–16 s at every crossing, and a turn-back by crossover at the edge of the modelled city after a 25–45 s stand. The contact wire at 5.6 m, span wires at 6.15 m and poles every 36 m at 6.7 m from the centreline. The line where a route leaves the modelled city. No car runs on Wabash Avenue, because the 1933 map draws no line there.
+**How to resolve:** Surface Lines car assignment and schedule records for 1933, and dated photographs of these lines.
+**Ticket:** T-4404.
+**Recorded:** 2026-12-18.
+
+### L-1933-city-people — People on the South Side streets
+
+**Decision:** Put about 1,100 people out on the South Side streets: walking the blocks there and back, standing at shop doors, waiting at streetcar corners and standing in front of houses.
+**Evidence:** The 1930 census gives each area's make-up, not who was on a given block at a given hour. Dress follows the fair's own 1933 clothing study (see L-1933-fair-people-dress). Sources: encyclopedia_chicago_douglas_near_south_1930; century_of_progress_1933_official_guide. See [the notes on city traffic and people](RESEARCH/worlds-fairs/1933/CITY-TRAFFIC.md).
+**What is reconstructed:** Every person's place, number, path, pace and hours out, with more people out on the warm evening. People stand in front of houses in place of porches and stoops. Sex, age and dress (a man in a suit or in shirtsleeves, a woman in a day dress or a blouse and skirt, a child) are dealt, not recorded. Each person's complexion and hair colour is drawn from the 1930 census shares of their area, split at 26th Street: north of it 74.4% white, 23.8% Black and 1.9% other; in Douglas, south of it, 11.0% white, 88.8% Black and 0.2% other.
+**How to resolve:** Dated street photographs of these blocks in the summer of 1933.
+**Ticket:** T-4404.
+**Recorded:** 2026-12-18.
+
+### L-captain-ride-4413 — Riding aboard while her own crew works her
+
+**Decision:** Let a visitor ride aboard a crewed boat while her master takes her on a short trip, and take the helm at any time.
+**Evidence:** The owner asked on 2026-12-18 that anything a visitor can board or drive be both boardable and drivable, "Or just ride if there is a captain also". No source describes a master taking a passenger on a trip like these, and none is claimed. The boats keep their own liberties (L-vessels-3612, L-fleet-1871-3877, L-fleet-helm-1871-3553, L-fleet-sidewheelers-1871-4145, L-1812-crossing-boats-3510, L-1933-fair-transit, L-1933-riding-views) and their own sources: chicago_american_1835 (June 20 and July 4, 1835), andreas_1885_v2 and the 1871 fleet's, and flinn_1893_official_guide for the 1893 boats.
+**What is reconstructed:** Who will take you: only a hull with a crew aboard. That means the 1835 schooners in their sailing hours (06:00–19:30), not the rowboats, canoes or mackinaw; the 1871 river fleet except the canal boats, and not at night; and the six 1893 lagoon boats, whose boatman is not drawn. The 1812 vessels carry no crew, so they offer the helm only; the 1812 crossing boats already carry a visitor across. Where she goes: a vessel with a mapped round (the 1835 harbour loop, the 1871 tug and offing rounds) goes round it; any other is taken out along the widest water within 200–260 m (220 m in the 1871 river), turned where there is room or backed out, and brought back to her berth. That course is computed, not recorded. A hull against a quay is first warped off sideways, up to 16 m. A trip that stops making progress for 45 s is ended by bringing her home along her wake at a walking pace, and a hull that cannot get clear of a crowded quay is refused in her master's words. Where the rider stands: beside the helm by default; on an 1871 tug's foredeck; on the roof of an 1871 propeller, side-wheeler or canal boat; at the deck end of an 1871 schooner or bark; on an 1893 launch's after seats.
+**How to resolve:** A dated account of a passenger trip aboard one of these vessels would replace the computed course and the rider's place.
+**Ticket:** T-4413.
+**Recorded:** 2026-12-18.
+
+### L-lagoon-helm-1933-4413 — Taking the helm of a 1933 lagoon launch or gondola
+
+**Decision:** Let a visitor take the helm of a 1933 lagoon launch or the gondola while she lies at a landing, and steer her about the lagoon.
+**Evidence:** The owner's request of 2026-12-18 recorded in L-captain-ride-4413. No source describes a visitor steering these boats, and none is claimed. The boats themselves keep L-1933-fair-transit and L-1933-riding-views. Sources: century_of_progress_1933_official_guide (the lagoon launches and gondolas); sanborn_1933_century_progress (the bridges).
+**What is reconstructed:** How she handles is chosen, not measured: a launch at up to 3.4 m/s, turning 24° a second and drawing 0.55 m; the gondola rowed at up to 1.5 m/s, turning 16° a second and drawing 0.3 m. The helmsman's eye is 1.8 m over the water behind the launch's wheel, and 2.2 m over the gondola's after deck. She is stopped by the lagoon's banks and bed, the expedition ship at its berth, the other launches, and any bridge or landing deck lower than 2.6 m over the water; she passes Science Bridge only by its launch opening. She is offered only at a landing, never under way. While the visitor holds her, her timetable slot is kept without a boat drawn and the others keep their times. Left anywhere, she stays until nobody is within 170 m, then rejoins her slot.
+**How to resolve:** Operating records of the lagoon launches would replace the handling figures.
+**Ticket:** T-4413.
+**Recorded:** 2026-12-18.
+
+### L-fair-boats-helm-1893-4413 — Taking the wheel of an 1893 lagoon boat
+
+**Decision:** Let a visitor take the wheel, oar or tiller of the six 1893 lagoon boats, or ride with their pilot.
+**Evidence:** The owner's request of 2026-12-18 recorded in L-captain-ride-4413. No source describes a visitor steering these boats, and none is claimed. Source: flinn_1893_official_guide (the Electric Launch and Navigation Company's launches; gondolas hired by the hour).
+**What is reconstructed:** How they handle is chosen, not measured: an electric launch at up to 2.6 m/s, a gondola rowed at 1.4 m/s, and the sailing boat and the Japanese boat at 1.5–1.6 m/s. They are stopped by the Jackson Park lagoon's banks and bed, the landing piers, and the fair's bridges where a deck stands lower than the boat needs; the sailing boat passes only a bridge her mast clears. Each is steered bow first, with the bow where the pier study puts it. Riding, the pilot or gondolier is implied, not drawn. A boat left anywhere goes back to her own berth once nobody is within 200 m.
+**How to resolve:** Operating records of the 1893 lagoon boats would replace the handling figures.
+**Ticket:** T-4413.
+**Recorded:** 2026-12-18.
+
+### L-1933-land-drive-4413 — Riding and driving the 1933 land vehicles
+
+**Decision:** Let a visitor take the controls of the 1933 buses, coaches, trains, streetcars, the miniature railroad, roller chairs, rickshaws and parked cars and trucks, or ride beside the driver. Taking the controls is play, never a claim about anyone's journey or about who was allowed to drive what.
+**Evidence:** The owner's request of 2026-12-18 recorded in L-captain-ride-4413. No source describes a visitor driving any of these, and none is claimed. The vehicles keep their own liberties (L-1933-city-traffic, L-1933-csl-streetcars-4404, L-1933-fair-transit, L-1933-riding-views) and their own sources: century_of_progress_1933_official_guide, csl_routes_1933_chicagorailfan, trolley_dodger_csl_cars, crt_worlds_fair_service_1933, irm_twin_coach_1932.
+**What is reconstructed:** The driver's place: the Greyhound's wheel in the tractor's cab; the Cermak coach's wheel at its left front; the motorman's place at the leading cab of an Illinois Central suburban pair or a South Side Elevated local; the motorman's platform of a streetcar; the engineer's seat of the miniature locomotive; the pusher's place behind a roller chair and the puller's in a rickshaw's shafts; the driver's seat of a parked car or truck. Paces and brakes are chosen, not measured: a Greyhound 4.5 m/s (7.5 hurried); a city coach 8; a car 9 and a truck 7; a streetcar 7.6; the electric trains 14 (16.5, their schedule limit, hurried); the miniature 2.2; a roller chair 1.1; a rickshaw 1.3 or 3.2 m/s. The buses may wander across their paving, and the trains, streetcars, chairs and rickshaws keep their track or route while the visitor sets only their speed; a parked car is steered freely on the South Side's carriageways, never onto a walk or into a building, person or vehicle. Getting off, each vehicle goes back to its own driver and its round; between stations on the viaduct or embankment the motorman takes the train on to the next station. A car left in a lane is returned to its kerb once nobody is looking. While the eye is inside a car, truck or streetcar, everything above its belt line is left off, because those bodies have no interior. Streetcars are boarded and left at corners; a car or truck is boarded at a crossing and ridden beside its driver; the official vehicles on Leif Eriksen Drive are not boarded. The Sky Ride, Flying Turns and Midway rides offer no controls, since their cars carry none in this model.
+**How to resolve:** Dated operating and staffing records for each service would replace the paces and the driver's places.
+**Ticket:** T-4413.
+**Recorded:** 2026-12-18.
