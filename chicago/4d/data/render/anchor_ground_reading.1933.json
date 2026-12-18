@@ -5,7 +5,7 @@
   "epoch": "e1933_burnham_park",
   "box_local_enu_m": {
     "e": [
-      1100,
+      800,
       3620
     ],
     "n": [
@@ -16,6 +16,32 @@
   "water_surface_m": -0.589,
   "margin_scan_max_m": 400,
   "anchors": [
+    {
+      "id": "start_north_entrance",
+      "local_e": 1977,
+      "local_n": -2195,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 2.411,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 45,
+      "inside_a_roof": null
+    },
+    {
+      "id": "start_avenue_of_flags",
+      "local_e": 1985,
+      "local_n": -2265,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 2.411,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 55,
+      "inside_a_roof": null
+    },
     {
       "id": "mainland_lagoon_bank",
       "local_e": 2054.85,
@@ -148,7 +174,7 @@
     }
   ],
   "totals": {
-    "anchors": 10,
+    "anchors": 12,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,
