@@ -16,14 +16,61 @@
 // (the page's materialFor), copied once a class with vertex colours on, so a texture bound to a
 // class is the furniture's too.
 
-import { buildModel, drawsInView, DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor, CONTACT } from './models.mjs';
+import { buildModel, drawsInView, DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor, CONTACT, classesOf, tintOf } from './models.mjs';
 
 export { DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor };
 
-/** The page's model kit: shared geometry, built on demand. */
-export function createModelKit(THREE, kit) {
+/**
+ * The page's model kit: shared geometry, built on demand.
+ *
+ * A generated piece (models.json model `glb`: { file, source }, the period-furniture collection,
+ * 2026-12-18) is drawn from its GLB where the page hands in `generated` ({ base: the URL its
+ * files are under, load(url) -> Promise of a glTF (GLTFLoader's answer), on() -> whether this
+ * device draws them }). preload(ids) fetches the GLBs of the models a building holds before it is
+ * installed, so furnitureOf stays synchronous; a model whose GLB is not there (not loaded, failed,
+ * a phone) keeps its procedural model, which is always built, so nothing is ever missing.
+ */
+/** How far past its procedural model's footprint a generated piece may reach, scaled to its height. */
+export const FIT_SPILL = 1.15;
+
+export function createModelKit(THREE, kit, generated = null) {
   const geos = new Map();   // model id -> Map cls -> BufferGeometry
-  let bytes = 0, triangles = 0;
+  const glbs = new Map();   // model id -> Promise, then { geometry, material, triangles, bytes } or null
+  let bytes = 0, triangles = 0, glbBytes = 0, glbTriangles = 0;
+  const drawsGenerated = () => !!generated && (typeof generated.on !== 'function' || generated.on());
+  // one geometry and one material out of the GLB's scene, normalised to the model's size box
+  // (x across, y up from 0, z from back to the front at +z), so the plan's matrices place it as
+  // they place the procedural model; its own proportions kept
+  function fromGltf(gltf, spec) {
+    const meshes = [];
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
+    if (meshes.length !== 1) throw new Error(`a generated piece holds ${meshes.length} meshes, not one`);
+    const m = meshes[0], geometry = m.geometry.clone().applyMatrix4(m.matrixWorld);
+    geometry.computeBoundingBox();
+    const b = geometry.boundingBox, ext = new THREE.Vector3().subVectors(b.max, b.min);
+    const [nw, nh, nd] = spec.size;
+    geometry.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
+    // one scale, never squashed: the model's height, unless that would take it more than FIT_SPILL
+    // past the model's footprint (the plan clears that footprint for it)
+    const k = Math.min(nh / ext.y, FIT_SPILL * nw / ext.x, FIT_SPILL * nd / ext.z);
+    geometry.scale(k, k, k);
+    geometry.deleteAttribute('color');
+    geometry.computeBoundingSphere();
+    geometry.name = `interior_generated:${spec.glb.file}`;
+    geometry.userData.sharedKit = true;
+    const material = m.material.clone();
+    material.name = `interior_generated:${spec.glb.file}`;
+    material.vertexColors = false;
+    let tb = 0;
+    for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) {
+      const t = material[k];
+      if (t?.image?.width) tb += t.image.width * t.image.height * 4 * 4 / 3;   // RGBA8 with its mips
+    }
+    const ab = Object.values(geometry.attributes).reduce((a, x) => a + x.array.byteLength, 0) + (geometry.index?.array.byteLength ?? 0);
+    const tris = (geometry.index ? geometry.index.count : geometry.attributes.position.count) / 3;
+    return { geometry, material, triangles: tris, bytes: ab + tb, top: k * ext.y, companions: new Map() };
+  }
   function geometryOf(id, cls) {
     if (!geos.has(id)) {
       const m = buildModel(kit, id), out = new Map();
@@ -44,13 +91,52 @@ export function createModelKit(THREE, kit) {
     }
     return geos.get(id).get(cls) ?? null;
   }
+  /** Fetch the GLBs of these model ids (those that have one), once each; never rejects. */
+  function preload(ids) {
+    if (!drawsGenerated()) return Promise.resolve();
+    const wait = [];
+    for (const id of ids ?? []) {
+      const spec = kit.models[id];
+      if (!spec?.glb?.file) continue;
+      if (!glbs.has(id)) {
+        const url = new URL(spec.glb.file, generated.base).href;
+        glbs.set(id, Promise.resolve().then(() => generated.load(url)).then((gltf) => {
+          const g = fromGltf(gltf, spec);
+          glbBytes += g.bytes; glbTriangles += g.triangles;
+          glbs.set(id, g);
+          return g;
+        }).catch((error) => {
+          generated.problems?.push(`interior generated piece ${id}: ${error?.message ?? error}`);
+          glbs.set(id, null);
+          return null;
+        }));
+      }
+      const v = glbs.get(id);
+      if (v && typeof v.then === 'function') wait.push(v);
+    }
+    return Promise.all(wait).then(() => undefined);
+  }
+  /** The loaded GLB of a model ({ geometry, material }), or null: drawn procedurally. */
+  function generatedOf(id) {
+    const v = glbs.get(id);
+    return v && typeof v.then !== 'function' && drawsGenerated() ? v : null;
+  }
   return {
-    kit, geometryOf,
+    kit, geometryOf, preload, generatedOf,
     /** What the models built so far hold (CPU; the GPU holds as much again once drawn). */
     get bytes() { return bytes; },
     get models() { return geos.size; },
     get triangles() { return triangles; },
-    dispose() { for (const m of geos.values()) for (const g of m.values()) g.dispose(); geos.clear(); bytes = 0; triangles = 0; },
+    /** What the generated pieces loaded so far hold: { models, bytes (GPU, textures with mips), triangles }. */
+    get generated() { return { models: [...glbs.values()].filter((v) => v && typeof v.then !== 'function').length, bytes: glbBytes, triangles: glbTriangles }; },
+    dispose() {
+      for (const m of geos.values()) for (const g of m.values()) g.dispose();
+      for (const v of glbs.values()) if (v && typeof v.then !== 'function') {
+        v.geometry.dispose(); v.material.dispose();
+        for (const g of v.companions.values()) g?.dispose();
+      }
+      geos.clear(); glbs.clear(); bytes = 0; triangles = 0; glbBytes = 0; glbTriangles = 0;
+    },
   };
 }
 
@@ -80,22 +166,57 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
     return own.get(cls);
   };
   const colour = new THREE.Color();
+  // a generated piece is one draw (its first class's), its own geometry and textured material,
+  // untinted unless its kit entry asks (`glb.tint`); its model's other class draws are not made
+  const firstOf = new Map();
+  inst.draws.forEach((d, k) => { if (!firstOf.has(d.model)) firstOf.set(d.model, k); });
+  const genOf = (d, k) => (modelKit.generatedOf ? modelKit.generatedOf(d.model) : null) && firstOf.get(d.model) === k ? modelKit.generatedOf(d.model) : null;
   const meshes = inst.draws.map((d, k) => {
-    const geo = modelKit.geometryOf(d.model, d.cls);
+    const gen = genOf(d, k), off = !gen && !!modelKit.generatedOf?.(d.model);
+    const geo = gen ? gen.geometry : modelKit.geometryOf(d.model, d.cls);
     const n = d.instances.length;
-    const mesh = new THREE.InstancedMesh(geo, materialOf(d.cls), n);
+    const mesh = new THREE.InstancedMesh(geo, gen ? gen.material : materialOf(d.cls), n);
     mesh.name = `interior_furniture:${d.model}:${d.cls}`;
     mesh.renderOrder = renderOrder;
     mesh.castShadow = false; mesh.receiveShadow = true;
     mesh.frustumCulled = false;   // the rooms' portals cull it (cells.mjs); its bounds move as the view packs it
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    const tinted = !gen || !!modelKit.kit.models[d.model]?.glb?.tint;
     for (let j = 0; j < n; j++) {
       const t = d.tints.subarray(j * 3, j * 3 + 3);
-      mesh.setColorAt(j, colour.setRGB(t[0], t[1], t[2]));
+      mesh.setColorAt(j, tinted ? colour.setRGB(t[0], t[1], t[2]) : colour.setRGB(1, 1, 1));
     }
-    mesh.userData.furniture = { draw: k, model: d.model, cls: d.cls, shown: null };
+    mesh.userData.furniture = { draw: k, model: d.model, cls: d.cls, shown: null, generated: !!gen, off, tinted };
     pack(mesh, d, null);
     return mesh;
+  });
+  // a generated piece's procedural companions (models.json glb.with: a stove's pipe and hearth
+  // plate), drawn on its instances with their own classes' tints from the kit
+  inst.draws.forEach((d, k) => {
+    const gen = genOf(d, k), withId = gen ? modelKit.kit.models[d.model]?.glb?.with : null;
+    if (!withId) return;
+    for (const [cls] of classesOf(modelKit.kit, withId)) {
+      // the companion as built for the procedural model's height, set down (or up) to the GLB's own top
+      if (!gen.companions.has(cls)) {
+        const base = modelKit.geometryOf(withId, cls);
+        const g = base?.clone().translate(0, gen.top - modelKit.kit.models[withId].size[1], 0) ?? null;
+        if (g) { g.userData.sharedKit = true; g.name = `${base.name}:on_generated`; }
+        gen.companions.set(cls, g);
+      }
+      const geo = gen.companions.get(cls);
+      if (!geo) continue;
+      const n = d.instances.length, mesh = new THREE.InstancedMesh(geo, materialOf(cls), n);
+      mesh.name = `interior_furniture:${withId}:${cls}`;
+      mesh.renderOrder = renderOrder;
+      mesh.castShadow = false; mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      const t = tintOf(modelKit.kit, withId, cls, classesOf(modelKit.kit, withId).get(cls), null);
+      for (let j = 0; j < n; j++) mesh.setColorAt(j, colour.setRGB(t[0], t[1], t[2]));
+      mesh.userData.furniture = { draw: k, model: withId, cls, shown: null, generated: false, off: false, tinted: false, companion: true };
+      pack(mesh, d, null);
+      meshes.push(mesh);
+    }
   });
   // the instances of the rooms in `rooms` (null: all) to the front, matrix and tint alike
   function pack(mesh, d, rooms) {
@@ -105,7 +226,7 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
       const i = d.instances[j];
       if (rooms && !rooms.has(inst.instances.room[i])) continue;
       im.set(inst.instances.matrix.subarray(i * 16, i * 16 + 16), n * 16);
-      if (ic) ic.set(d.tints.subarray(j * 3, j * 3 + 3), n * 3);
+      if (ic && mesh.userData.furniture?.tinted !== false) ic.set(d.tints.subarray(j * 3, j * 3 + 3), n * 3);
       n++;
     }
     mesh.count = n;
@@ -133,14 +254,14 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
       for (const mesh of meshes) {
         const u = mesh.userData.furniture;
         if (key !== lastRooms) u.shown = pack(mesh, inst.draws[u.draw], rooms);
-        mesh.visible = on.has(u.draw) && u.shown > 0;
+        mesh.visible = !u.off && on.has(u.draw) && u.shown > 0;
       }
       if (contact) contact.mesh.visible = patches > 0;
       lastRooms = key;
       return on.size + (patches > 0 ? 1 : 0);
     },
     dispose() {
-      for (const mesh of meshes) mesh.dispose();   // its instance buffers; the geometry is the kit's
+      for (const mesh of meshes) mesh.dispose();   // its instance buffers; the geometry (and a generated piece's material) is the kit's
       for (const m of own.values()) m.dispose();
       own.clear();
       contact?.dispose();

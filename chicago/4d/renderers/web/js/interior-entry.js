@@ -196,10 +196,12 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
  *                                authored rooms are prepared and entered as a generated building's
  * @param {(cuts)=>void} [o.shellCut] T-4086: the held landmarks' shells cut round a visitor inside
  *                                (buildings.js setShellCut), each { e, n, axis, hw, hd, y0, y1 }
+ * @param {object} [o.generated]  the period-furniture collection (2026-12-18): { base, load(url), on() }
+ *                                (furniture-draw.mjs createModelKit); without it every piece is procedural
  */
 export function createInteriorEntry({ THREE, scene, walker, contextCity, interactions = null, world = null, prior = null,
   libs, ground = null, groundCut = null, problems = [], prepare = null, street = null, fire = null, landmarks = [], shellCut = null,
-  drawsInside = null }) {
+  drawsInside = null, generated = null }) {
   const { door: D, batched: B, kit, library } = libs;
   const C = libs.cells ?? null;        // T-4069: portal culling (cells.mjs); without it every room is drawn
   const city = typeof contextCity === 'function' ? contextCity : () => contextCity;
@@ -222,7 +224,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   // T-4116: the shared model kit (built a model at a time as buildings need them), when the libs carry the kits
   const FD = libs.furniture && libs.kits ? libs.furniture : null;
   let modelKit = null;
-  const modelKitOf = () => (modelKit ??= FD.createModelKit(THREE, libs.kits.models));
+  const modelKitOf = () => (modelKit ??= FD.createModelKit(THREE, libs.kits.models, generated ? { problems, ...generated } : null));
   // T-4094: the people of the building the visitor is in or at (usePeople, once main.js has the town's days)
   let people = null;
   const eyeAt = THREE?.Vector3 ? new THREE.Vector3() : null;
@@ -367,7 +369,11 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     const promise = Promise.resolve().then(async () => {
       const payload = r.landmark ? { authored: await planOf(r) } : { business: businessFor(r) };
       if (disposed) return;
-      return run({ building, template, library, kits: FD ? libs.kits : null, ...payload });
+      const res = await run({ building, template, library, kits: FD ? libs.kits : null, ...payload });
+      // the generated pieces its rooms hold, fetched before it is installed (they fall back to the
+      // procedural models on their own: this never fails the building)
+      if (res?.ok && FD && generated && res.furniture?.models?.length) await modelKitOf().preload(res.furniture.models);
+      return res;
     });
     pending = { id: r.id, promise };
     promise.then((res) => {

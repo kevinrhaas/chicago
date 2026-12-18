@@ -5805,6 +5805,170 @@
     }
    },
    "reference": "trades_type"
+  },
+  "parlor_chair_g1871": {
+   "family": "chair",
+   "size": [
+    0.6,
+    0.95,
+    0.6
+   ],
+   "params": {
+    "style": "parlour",
+    "seat_h": 0.44,
+    "upholstered": true
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "upholstery"
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1871/parlor_chair_aic36520.glb",
+    "source": "aic:36520",
+    "credit": "Side Chair, John and Joseph W. Meeks Company, New York, 1856-65 (Art Institute of Chicago 1971.442, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)"
+   }
+  },
+  "sofa_g1871": {
+   "family": "seat",
+   "size": [
+    1.9,
+    0.95,
+    0.8
+   ],
+   "params": {
+    "style": "sofa",
+    "seat_h": 0.44
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "upholstery"
+    }
+   },
+   "reference": "hall_1840",
+   "glb": {
+    "file": "1871/sofa_aic36230.glb",
+    "source": "aic:36230",
+    "credit": "Sofa, John and Joseph W. Meeks Company, New York, 1856-65 (Art Institute of Chicago 1971.343, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)"
+   }
+  },
+  "center_table_g1871": {
+   "family": "table",
+   "size": [
+    1.0,
+    0.75,
+    1.0
+   ],
+   "params": {
+    "legs": "pedestal",
+    "round": true,
+    "feet": 4
+   },
+   "materials": {
+    "top": {
+     "wants": "marble"
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1871/center_table_aic102294.glb",
+    "source": "aic:102294",
+    "credit": "Center Table, Edward W. Hutchings, New York, 1869 (Art Institute of Chicago 1984.238, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)"
+   }
+  },
+  "parlor_stove_g1871": {
+   "family": "stove",
+   "size": [
+    0.6,
+    1.2,
+    0.6
+   ],
+   "params": {
+    "style": "parlour",
+    "legs": 0.12,
+    "pipe": 1.0,
+    "hearth_plate": true
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "plate": {
+     "material": "cast_iron",
+     "tint": [
+      0.6,
+      0.6,
+      0.6
+     ]
+    }
+   },
+   "reference": "beecher_1869",
+   "glb": {
+    "file": "1871/parlor_stove_met3834.glb",
+    "source": "met:3834",
+    "credit": "Stove, American, 1800-1900 (Metropolitan Museum of Art 48.158.1, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "with": "parlor_stove_pipe"
+   }
+  },
+  "parlor_stove_pipe": {
+   "family": "stove",
+   "size": [
+    0.6,
+    1.2,
+    0.6
+   ],
+   "params": {
+    "style": "fittings",
+    "legs": 0.12,
+    "pipe": 1.0,
+    "hearth_plate": false
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "beecher_1869",
+   "note": "A generated parlour stove's pipe (models.json glb.with), set on the GLB's own top: its body is the GLB's."
   }
  },
  "kinds": {
@@ -6089,6 +6253,20 @@
    {
     "years": [
      1830,
+     1859
+    ],
+    "model": "center_table"
+   },
+   {
+    "years": [
+     1860,
+     1880
+    ],
+    "model": "center_table_g1871"
+   },
+   {
+    "years": [
+     1881,
      1904
     ],
     "model": "center_table"
@@ -7147,6 +7325,26 @@
    {
     "years": [
      1840,
+     1859
+    ],
+    "model": "parlor_chair",
+    "hotel": {
+     "model": "hotel_side_chair"
+    }
+   },
+   {
+    "years": [
+     1860,
+     1880
+    ],
+    "model": "parlor_chair_g1871",
+    "hotel": {
+     "model": "hotel_side_chair"
+    }
+   },
+   {
+    "years": [
+     1881,
      1904
     ],
     "model": "parlor_chair",
@@ -7159,6 +7357,20 @@
    {
     "years": [
      1840,
+     1859
+    ],
+    "model": "parlor_stove"
+   },
+   {
+    "years": [
+     1860,
+     1880
+    ],
+    "model": "parlor_stove_g1871"
+   },
+   {
+    "years": [
+     1881,
      1904
     ],
     "model": "parlor_stove"
@@ -7593,6 +7805,26 @@
    {
     "years": [
      1820,
+     1859
+    ],
+    "model": "sofa",
+    "hotel": {
+     "model": "hotel_sofa"
+    }
+   },
+   {
+    "years": [
+     1860,
+     1880
+    ],
+    "model": "sofa_g1871",
+    "hotel": {
+     "model": "hotel_sofa"
+    }
+   },
+   {
+    "years": [
+     1881,
      1904
     ],
     "model": "sofa",

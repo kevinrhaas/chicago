@@ -99,7 +99,8 @@ test('every model builds low-poly, in the library\'s classes, its materials by n
       else assert.ok(mk.materials_wanted[s.wants]?.colour, `${id}.${role}: wanted ${s.wants} has no colour`);
     }
   }
-  assert.ok(Object.values(mk.models).length < 212, 'fewer models than kinds: the families are shared');
+  // a generated piece (`glb`) copies its procedural model's spec as its fallback, and its companion (glb.with): not counted
+  assert.ok(Object.entries(mk.models).filter(([id, m]) => !m.glb && !Object.values(mk.models).some((g) => g.glb?.with === id)).length < 212, 'fewer models than kinds: the families are shared');
 });
 
 test('a kind re-tints a part, never moves it, and a dressing piece is of the material its kit names', () => {
@@ -126,6 +127,21 @@ test('a kind re-tints a part, never moves it, and a dressing piece is of the mat
   }
 });
 
+test('every generated piece has its GLB, its source and credit, and a procedural fallback that builds', () => {
+  const gen = Object.entries(mk.models).filter(([, m]) => m.glb);
+  for (const [id, m] of gen) {
+    const file = path.join(ROOT, 'interiors/furniture/generated', m.glb.file);
+    assert.ok(fs.existsSync(file), `${id}: ${m.glb.file} is missing`);
+    const bytes = fs.statSync(file).size;
+    assert.ok(bytes <= 1.5 * MiB, `${id}: ${bytes} bytes, over the 1.5 MiB a piece`);
+    assert.equal(fs.readFileSync(file).subarray(0, 4).toString(), 'glTF', `${id}: not a GLB`);
+    assert.match(m.glb.source, /^(aic|met|si|reconstructed):/, `${id}: its source`);
+    assert.ok(m.glb.credit?.length > 10, `${id}: its credit`);
+    assert.ok(built.get(id)?.triangles > 0, `${id}: its procedural fallback`);
+    assert.ok(Object.values(mk.kinds).some((es) => es.some((e) => e.model === id)), `${id}: no kind draws it`);
+  }
+});
+
 test('1871 hotels share shaped suites without changing placements or ordinary rooms', () => {
   const kinds = ['parlor_chair', 'sofa', 'settee', 'easy_chair', 'leather_chair'];
   const slots = kinds.map((piece, i) => {
@@ -137,8 +153,10 @@ test('1871 hotels share shaped suites without changing placements or ordinary ro
   const suite = place(1871, 'hotel_parlor');
   assert.deepEqual(suite.instances.kind, kinds);
   assert.deepEqual(ids(suite), ['hotel_side_chair', 'hotel_sofa', 'hotel_sofa', 'hotel_armchair', 'hotel_armchair']);
-  assert.deepEqual(ids(place(1871, 'auditorium')), kinds);
-  assert.deepEqual(ids(place(1871, 'parlor')), kinds);
+  // ordinary rooms keep the period kit's own models for 1871 (some of them generated pieces, 2026-12-18)
+  const standard = kinds.map((k) => M.modelFor(mk, k, 1871).id);
+  assert.deepEqual(ids(place(1871, 'auditorium')), standard);
+  assert.deepEqual(ids(place(1871, 'parlor')), standard);
   assert.deepEqual(ids(place(1904, 'hotel_parlor')), kinds);
   for (const id of suite.models) {
     const { size: [w, h, d], parts, triangles } = built.get(id);

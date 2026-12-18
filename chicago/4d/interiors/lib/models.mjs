@@ -568,7 +568,10 @@ export const FAMILIES = {
   stove(B, [w, h, d], p) {
     const style = p.style ?? 'box', legH = p.legs ?? 0.18, pipe = p.pipe ?? 0.9, pr = p.pipe_r ?? 0.065;
     B.as('iron', () => {
-      if (style === 'parlour' || style === 'laundry' || style === 'furnace_round') {
+      if (style === 'fittings') {
+        // only its pipe: drawn with a generated stove (models.json glb.with), whose own body comes
+        // from its GLB (furniture-draw.mjs sets the pipe on the GLB's top)
+      } else if (style === 'parlour' || style === 'laundry' || style === 'furnace_round') {
         const r = Math.min(w, d) / 2 * 0.85, base = style === 'furnace_round' ? 0 : legH;
         if (base) for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; B.rod([Math.sin(a) * r * 0.8, 0, Math.cos(a) * r * 0.8], [Math.sin(a) * r * 0.7, base, Math.cos(a) * r * 0.7], 0.02, 4); }
         const top = style === 'furnace_round' ? h * 0.8 : h * 0.86;
