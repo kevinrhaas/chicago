@@ -1822,6 +1822,50 @@ mobile all palmer` walks in and records those rooms for visual review.
 Use `sherman` or `tremont` for the others. Replace `all` with room ids
 separated by commas for another look at the same camera positions.
 
+## The First National Bank and Field, Leiter & Co. in 1871 (T-4091)
+
+| Place | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| First National Bank | the cut-off corner of State and Washington, up thirteen steps | 4 | 0 | Into the banking room on its marble floor, the public's side before the iron and marble counter, the tellers' and bookkeepers' desks behind; the president's room, the vault with its great safe and the cashier's room across the back. |
+| Field, Leiter & Co. | State Street (the middle bay) or Washington Street | 9 | 1 | Down the aisles between the walnut counters and their shelving, through the railing's gate into the carpeted cloak room, the elevator engines and the stairway at the back; up to the second floor's goods tables and the wholesale, heads' and private offices. |
+
+The plans are written by `interiors/lib/commerce-1871.mjs`; `interiors/lib/commerce-decor.mjs`
+draws the bank's counter (iron front in panels, marble top, screen with a brass-framed wicket to
+each teller), the store's iron columns, the cloak room's walnut railing and the goods
+elevator's cage. The bank's floor is a marble pattern (`hotel-patterns.mjs` scheme
+`first_national_bank_1871`, room kind `banking_room`).
+
+A door off the plan's front (the bank's door is on the diagonal corner face) is found by the
+walk test and the shot tool as the plan's only street door, and walked to along its own normal.
+The exterior's steps can now stand on a tower's face (`steps` with `tower` and `face`,
+`landmark_1871.py tower_face_frame`).
+
+The Water Works' brass bands and the elevator's brass fittings were drawn in a material the
+batches do not carry, and were dropped; they are now the pale plaster tinted brass.
+
+See L-1871-bank-field-leiter-interiors-4091.
+
+## The Second Presbyterian Church and St. Michael's in 1871 (T-4092)
+
+| Place | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| Second Presbyterian | any of the three Wabash Avenue doors | 11 | 2 | Through the vestibule under the organ gallery into the body of the church, its pews under the galleries' iron columns, to the pulpit's platform and the session room behind; up a stair under either side gallery to the galleries, the organ and choir gallery and the lecture room. |
+| St. Michael's | up five steps to the middle door | 8 | 0 | Through the vestibule under the loft into the nave between its columns, down the aisles to the side altars, through the altar rail's gate to the high altar and the sacristies either side. |
+
+The plans are written by `interiors/lib/church-1871.mjs`; `interiors/lib/church-decor.mjs`
+draws the galleries' panelled fronts and columns, the organ cases, the pulpit's platform and
+screen, the windows' coloured glass (drawn in the reveal behind each window's own glass),
+St. Michael's clustered columns, its vault (a pointed barrel over the nave with its ribs), the
+loft's front and organ, the altars and retables, the rail, pulpit, font and bell ropes, and the
+chandeliers' frames over their gas pendants. The pews are `walnut_pew` and `oak_pew`, kinds
+only these plans place (`models.json` `authored_kinds`).
+
+Seen from inside a landmark, a street tree's outer sprays stood in its galleries: the walk
+trees' crown fit (`lay_1871_street_furniture.py`) now gives a walkable landmark's walls the
+crown's full reach, which set four trees smaller and left one out.
+
+See L-1871-church-naves-interiors-4092.
+
 ## The Water Works, the Galena elevator and the O'Leary cottage and barn in 1871 (T-4093)
 
 | Place | Entrance | Rooms | Flights | Route |

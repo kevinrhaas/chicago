@@ -1020,8 +1020,12 @@
             "face": "N",
             "s0": 4.3,
             "s1": 7.1,
-            "n": 4,
-            "material": "stone_trim"
+            "n": 5,
+            "rise": 0.2,
+            "tread": 0.32,
+            "material": "stone_trim",
+            "confidence": "reconstructed",
+            "note": "T-4092: five steps of 0.2 m, so the flight reaches the door's sill on the 1.0 m plinth, where the church's floor stands; the engraving of the ruins does not show the steps' number."
           }
         ],
         "note": "Read off the engraving of the ruins in Andreas (vol. 2, p. 405) and his 200 by 80 feet."

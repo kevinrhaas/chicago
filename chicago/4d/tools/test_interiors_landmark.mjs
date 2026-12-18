@@ -130,14 +130,24 @@ test('reject a different building or a plan that would not fit its walls', () =>
 
 const dt = 1 / 60;
 
-function setup({ record, sidecar, plan, startX = 0, prepare }) {
+function inPoly([x, z], poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, zi] = poly[i], [xj, zj] = poly[j];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+  }
+  return c;
+}
+
+function setup({ record, sidecar, plan, startX = 0, start = null, prepare }) {
   const { id } = record;
   const frame = door.contextFrame(record);
   const camera = new THREE.PerspectiveCamera(70, 390 / 780, 0.1, 3000);
   const terrain = { walkHeight: () => frame.y, surfaceHeight: () => frame.y, isWater: () => false };
   const footprints = footprintsFrom(new Map([[id, { id, sidecar }]]));
   assert.equal(footprints.length, 1);
-  const [e, n] = door.toWorld(frame, startX, -record.depth_m / 2 - 4);
+  // T-4091: a door off the front (the bank's cut-off corner) starts the walker before it
+  const [e, n] = door.toWorld(frame, ...(start ?? [startX, -record.depth_m / 2 - 4]));
   const spawn = { local_e: e, local_n: n };
   const walker = createWalker({ camera, terrain, footprints, spawn });
   walker.teleport(spawn);
@@ -165,7 +175,8 @@ function setup({ record, sidecar, plan, startX = 0, prepare }) {
     entry.update(dt);
     return door.toPlan(frame, s.e, s.n)[1];
   };
-  return { camera, walker, interactions, entry, shells, problems, advance };
+  const at = () => door.toPlan(frame, walker.state.e, walker.state.n);
+  return { camera, walker, interactions, entry, shells, problems, advance, at };
 }
 
 function checkPatterns(x, finishes) {
@@ -553,6 +564,14 @@ for (const [name, id, hall, must] of [
   ['Galena elevator', 'galena_elevator_1871', 'working_floor', ['working_floor', 'stair_1', 'stair_2', 'scale_floor', 'garner_floor', 'engine_house']],
   ["O'Leary cottages", 'oleary_cottage_1871', 'front_room', ['front_room', 'front_bedroom', 'rear_kitchen', 'rear_bedroom']],
   ["O'Leary barn", 'oleary_barn_1871', 'stable', ['stable']],
+  // T-4091: the bank up its corner steps to the banking room and the vault; Field, Leiter & Co.'s
+  // salesroom, the cloak room through its railing's gate, and the second floor by the stairway
+  ['First National Bank', 'first_national_bank_1871', 'banking_room', ['banking_room', 'president', 'vault', 'cashier']],
+  ['Field, Leiter & Co.', 'field_leiter_1871', 'sales_floor', ['sales_floor', 'cloak_room', 'elevator_engines', 'stair_hall', 'second_floor', 'private_office']],
+  // T-4092: the Second Presbyterian's body under its galleries, up the stairs to the galleries
+  // and the lecture room; St. Michael's nave, its aisles, the sanctuary and the sacristies
+  ['Second Presbyterian', 'second_presbyterian_church_1871', 'church', ['vestibule', 'church', 'under_west', 'under_south', 'under_north', 'session_room', 'gallery_west', 'gallery_south', 'gallery_north', 'lecture_room']],
+  ["St. Michael's", 'st_michaels_church_1871', 'nave', ['vestibule', 'nave', 'west_aisle', 'east_aisle', 'sanctuary', 'sacristy_west', 'sacristy_east', 'tower_base']],
 ]) {
   test(`walk into the ${name}, climb to its great room and draw each room`, async (t) => {
     const row = landmarks.find(l => l.id === id);
@@ -565,22 +584,29 @@ for (const [name, id, hall, must] of [
     const doors = plan.portals.filter(p => p.kind === 'street_door');
     assert.ok(doors.length > 0);
     for (const p of doors) close(p.sill_m, 0);
+    // the main door: on the front, nearest its middle; else (the bank's corner) the only one
     const main = doors.filter(p => p.edge.every(([, z]) => Math.abs(z - front) < 0.001))
-      .sort((a, b) => Math.abs(mid(a)) - Math.abs(mid(b)))[0];
+      .sort((a, b) => Math.abs(mid(a)) - Math.abs(mid(b)))[0] ?? (doors.length === 1 ? doors[0] : null);
     assert.ok(main, 'street entrance on the main front');
-    const startX = mid(main);
-    const { camera, interactions, entry, walker, problems, advance } = setup({ record, sidecar, plan, startX });
+    // walk square to the door: from its middle m along n, the normal into its room
+    const m = [mid(main), mid(main, 1)], dx = main.edge[1][0] - main.edge[0][0], dz = main.edge[1][1] - main.edge[0][1];
+    const L = Math.hypot(dx, dz), own = plan.rooms.find(r => r.id === main.rooms.find(q => q !== 'outside'));
+    let n = [-dz / L, dx / L];
+    if (!inPoly([m[0] + n[0] * 0.5, m[1] + n[1] * 0.5], own.polygon)) n = [-n[0], -n[1]];
+    const pt = (d) => [m[0] + n[0] * d, m[1] + n[1] * d];
+    const { camera, interactions, entry, walker, problems, advance, at } = setup({ record, sidecar, plan, start: pt(-(4 + (plan.stoop?.length ?? 0) * 0.3)) });
+    const depth = (px, pz) => { advance(px, pz); const [qx, qz] = at(); return (qx - m[0]) * n[0] + (qz - m[1]) * n[1]; };
     t.after(() => entry.dispose());
     await entry.pending;
     assert.deepEqual(problems, []);
     const x = entry.entries.get(id);
     assert.ok(x?.graph);
-    assert.ok(advance(startX, front + 1) < front, 'closed door blocks passage');
+    assert.ok(depth(...pt(1)) < 0, 'closed door blocks passage');
     assert.ok(interactions.act(entry.doors().find(d => d.portal === main.id).id).ok);
     for (let k = 0; k < 120; k++) interactions.update(dt);
-    assert.ok(advance(startX, front + 2.5) > front + 1.5, 'walk in from the street');
+    assert.ok(depth(...pt(2.5)) > 1.5, 'walk in from the street');
     assert.ok(cells.roomIds(x.graph, x.view.rooms).has(main.rooms.find(r => r !== 'outside')));
-    assert.ok(advance(startX, front - 6) < front - 5, 'walk back out');
+    assert.ok(depth(...pt(-6)) < -5, 'walk back out');
 
     checkLighting(x, entry, plan);
     const { bake, furniture } = x.res;
