@@ -679,6 +679,10 @@ async function places1933(ground) {
     e18th_flats_1933: 'East 18th Street', mercy_hospital_1933: 'Prairie Avenue at 26th Street',
     soldiers_home_1933: 'East 35th Street', calumet_factory_1933: 'Calumet Avenue at 21st Street',
     cullerton_block_1933: 'Prairie Avenue and Cullerton Street',
+    lakeside_press_1933: 'Calumet Avenue at 22nd Street', quinn_chapel_1933: 'Wabash Avenue at 24th Street',
+    olivet_baptist_1933: 'South Park Way at 31st Street', eighth_regiment_armory_1933: 'Giles Avenue at 35th Street',
+    victory_monument_1933: 'South Park Way at 35th Street', overton_hygienic_1933: 'State Street at 36th Street',
+    chicago_bee_1933: 'State Street at 36th Place',
   };
   const entries = ctx.fair_districts.flatMap(d => d.buildings.map(b => ({ ...b, sub: district[b.id] ?? d.label })));
   // The adopted houses have a single ground plan. Edge 1 is the +X

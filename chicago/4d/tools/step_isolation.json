@@ -4183,6 +4183,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/edges_1933.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/elevators_1871.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -4220,6 +4224,10 @@
       "wrote_ignored": []
     },
     "tools/face_library.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/fair_crowd_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6066,6 +6074,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_boat_captain.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_boot_forecast.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6310,6 +6322,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_edges_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_enclosure_points.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6327,6 +6343,10 @@
       "wrote_ignored": []
     },
     "tools/test_facade_board_faces.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_boats_helm_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7426,11 +7446,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_lagoon_helm_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_lagoon_temples_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_lagoon_views_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_land_drive_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8130,11 +8158,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_south_fabric_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_south_fronts_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_south_fronts_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_south_landmarks_1933.py": {
       "wrote": [],
       "wrote_ignored": []
     },
