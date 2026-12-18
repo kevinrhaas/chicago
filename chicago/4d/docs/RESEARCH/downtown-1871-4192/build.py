@@ -103,6 +103,16 @@ def position(e, n, rot, where, conf, sources, note, reason=PLAN_REASON):
     }
 
 
+
+def plat_refusal(street, depth, side, effect):
+    """The position.note paragraph that argues a lap of the 1835 plat corridor (measure_corridor_intrusion)."""
+    return (f" IT LAPS THE 1835 PLAT'S {street.upper()} STREET BY ABOUT {depth} m, AND THAT IS REFUSED IN WRITING, NOT "
+            f"REPAIRED (T-4192; tools/corridor_intrusion_baseline.json `refused`). The corridor is derived from the 1835 "
+            f"street control, whose {street} Street in the original town lies {side} of the 1871 plan's, its edge reaching "
+            f"past the plan's building line; the 1871 scene draws the plan's street, and moving the building {depth} m west to "
+            f"clear the older line would {effect}.")
+
+
 def record(sid, name, function, built, research_note, phase):
     return {"id": sid, "name": name, "archetype": "landmark_1871", "function": function, "built": built,
             "research_note": research_note, "phases": [phase]}
@@ -308,7 +318,7 @@ def exchange_bank():
     }
     pos = position(e0, n0, rot, "South-west corner of Lake and Clark Streets.", "attested", [EDWARDS, MITCHELL],
                    "'EXCHANGE BANK BUILDING— Lake, sw. cor. Clark' (Edwards 1871, public halls, blocks and buildings). Set "
-                   "on the corner's building lines.")
+                   "on the corner's building lines." + plat_refusal("Clark", 3.6, "west", "take it off the corner and leave it standing back from the walk its Lake Street neighbours front"))
     phase = {
         "id": "bank_building_by_1871",
         "documented_range": {"from": "1862-01-01", "to": "1871-10-09", "confidence": "inferred", "sources": [ANDREAS, EDWARDS],
@@ -383,7 +393,7 @@ def union_national():
     pos = position(e0, n0, rot, "South-west corner of LaSalle and Washington Streets.", "attested", [EDWARDS, UNION_PLATE, MITCHELL],
                    "'Union National Bank ... LaSalle, cor. Washington' (Edwards 1871, banks); 'UNION BUILDING— LaSalle, sw. "
                    "cor. Washington' (public halls, blocks and buildings); the engraving's caption names the corner. Set on "
-                   "the corner's building lines, its long front on Washington Street.")
+                   "the corner's building lines, its long front on Washington Street." + plat_refusal("LaSalle", 10.2, "west", "take it off the corner and leave its Washington Street front ten metres short of the walk"))
     phase = {
         "id": "bank_building_by_1871",
         "documented_range": {"from": "1867-01-01", "to": "1871-10-09", "confidence": "inferred", "sources": [ANDREAS, EDWARDS],
@@ -460,7 +470,7 @@ def bee_hive():
                    "'THE STATE SAVINGS INSTITUTION, John C. Haines, pres. N. B. Kidder, cash. 80 and 82 LaSalle' (Edwards "
                    "1871, banks for savings); '1868-69: No. 80-82 LaSalle Street' (Andreas vol. 2, p. 628). Set at the "
                    "numbers' share of the block face (the directory signs' numbering, data/context/1871/directory_fronts.json), "
-                   "its front on LaSalle Street's west line; the place along the face is inferred.")
+                   "its front on LaSalle Street's west line; the place along the face is inferred." + plat_refusal("LaSalle", 7.9, "west", "leave it standing back from the walk its neighbours on the Court House face front"))
     phase = {
         "id": "bank_1868_1871",
         "documented_range": {"from": "1868-01-01", "to": "1871-10-09", "confidence": "attested", "sources": [ANDREAS, EDWARDS],

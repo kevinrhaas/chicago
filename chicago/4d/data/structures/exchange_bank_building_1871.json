@@ -45,7 +45,7 @@
      "edwards_chicago_directory_1871",
      "mitchell_1870_chicago_map"
     ],
-    "note": "'EXCHANGE BANK BUILDING— Lake, sw. cor. Clark' (Edwards 1871, public halls, blocks and buildings). Set on the corner's building lines. The footprint's origin is local E 548.84 N -155.71.",
+    "note": "'EXCHANGE BANK BUILDING— Lake, sw. cor. Clark' (Edwards 1871, public halls, blocks and buildings). Set on the corner's building lines. IT LAPS THE 1835 PLAT'S CLARK STREET BY ABOUT 3.6 m, AND THAT IS REFUSED IN WRITING, NOT REPAIRED (T-4192; tools/corridor_intrusion_baseline.json `refused`). The corridor is derived from the 1835 street control, whose Clark Street in the original town lies west of the 1871 plan's, its edge reaching past the plan's building line; the 1871 scene draws the plan's street, and moving the building 3.6 m west to clear the older line would take it off the corner and leave it standing back from the walk its Lake Street neighbours front. The footprint's origin is local E 548.84 N -155.71.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or number the directory gives; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."

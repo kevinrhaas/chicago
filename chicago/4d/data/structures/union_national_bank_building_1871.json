@@ -46,7 +46,7 @@
      "andreas_1885_v2_union_national_bank_building_plate",
      "mitchell_1870_chicago_map"
     ],
-    "note": "'Union National Bank ... LaSalle, cor. Washington' (Edwards 1871, banks); 'UNION BUILDING— LaSalle, sw. cor. Washington' (public halls, blocks and buildings); the engraving's caption names the corner. Set on the corner's building lines, its long front on Washington Street. The footprint's origin is local E 405.99 N -425.49.",
+    "note": "'Union National Bank ... LaSalle, cor. Washington' (Edwards 1871, banks); 'UNION BUILDING— LaSalle, sw. cor. Washington' (public halls, blocks and buildings); the engraving's caption names the corner. Set on the corner's building lines, its long front on Washington Street. IT LAPS THE 1835 PLAT'S LASALLE STREET BY ABOUT 10.2 m, AND THAT IS REFUSED IN WRITING, NOT REPAIRED (T-4192; tools/corridor_intrusion_baseline.json `refused`). The corridor is derived from the 1835 street control, whose LaSalle Street in the original town lies west of the 1871 plan's, its edge reaching past the plan's building line; the 1871 scene draws the plan's street, and moving the building 10.2 m west to clear the older line would take it off the corner and leave its Washington Street front ten metres short of the walk. The footprint's origin is local E 405.99 N -425.49.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or number the directory gives; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
