@@ -1,0 +1,18 @@
+{
+  "id": "preservation_chicago_olivet",
+  "type": "website",
+  "citation": "Preservation Chicago, 'Olivet Baptist Church'.",
+  "url": "https://www.preservationchicago.org/olivet-baptist-church/",
+  "locator": "History section.",
+  "tier": 5,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "note": "Built 1874–76 as First Baptist Church by Wilcox and Miller; rusticated Joliet limestone with sandstone trim; the faceted steeple rose about 160 feet and was later demolished (no date given).",
+  "what_it_supplies": [
+    "Steeple height (about 160 ft), materials."
+  ],
+  "what_it_does_not_supply": [
+    "The steeple's removal date."
+  ],
+  "verified": true
+}

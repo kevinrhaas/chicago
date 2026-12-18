@@ -1,0 +1,21 @@
+{
+  "id": "nrhp_overton_hygienic_1986",
+  "type": "legal",
+  "citation": "National Register of Historic Places Inventory–Nomination Form, Overton Hygienic Building (Overton Hygienic/Douglass National Bank Building), 3619–27 S. State Street (Black Metropolis Thematic Resources).",
+  "author": "National Park Service / Illinois Historic Preservation Agency",
+  "date": "1986",
+  "describes_date": "1922–1986",
+  "url": "https://archive.org/download/NationalRegisterNominationsForChicago/OvertonHygienicNrNom_djvu.txt",
+  "locator": "Description and continuation sheets.",
+  "tier": 3,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "note": "Built 1922–23 by Z. Erol Smith for Anthony Overton; four-storey reinforced-concrete building faced with yellow-brown wire-cut brick and white terra-cotta trim, planned for six storeys. Housed the Douglass National Bank (failed 1932) and the Overton Hygienic Manufacturing Company.",
+  "what_it_supplies": [
+    "Date, storeys, materials and tenants."
+  ],
+  "what_it_does_not_supply": [
+    "Dimensions."
+  ],
+  "verified": true
+}

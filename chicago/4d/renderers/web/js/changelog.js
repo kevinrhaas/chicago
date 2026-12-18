@@ -1,4 +1,63 @@
 export const CHANGELOG = [ // newest first
+  { v: 3946, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: 'Drive the 1933 buses, trains, streetcars and parked cars', kind: 'feature',
+    items: [
+      'Aboard a Greyhound, the Cermak coach, an Illinois Central or L train, or the miniature train, take the wheel or the controller.',
+      'Push a roller chair or pull a rickshaw yourself; the Sky Ride stays ride-only.',
+      'Board a South Side streetcar at a corner, ride or drive it, ride beside a motorist, or drive a parked car.',
+    ] },
+  { v: 3945, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: 'Steer the fair\'s launches, or ride while the captain steers', kind: 'feature',
+    items: [
+      'At a 1933 lagoon landing, take the helm of a launch or the gondola beside Board.',
+      'In 1835 and 1871, ride aboard while a vessel\'s crew sails her out and back.',
+      'On the 1893 lagoon, steer a launch, gondola or sailing boat, or ride with her pilot.',
+    ] },
+  { v: 3944, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: '1933 opens at the fair\'s North Entrance', kind: 'feature',
+    items: [
+      'Free roam in 1933 now starts between the North Entrance\'s blue and red pylons, with the Sky Ride beyond.',
+      'Home\'s Starting at choice lists seven fair places, from the Avenue of Flags to Travel and Transport.',
+    ] },
+  { v: 3943, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: 'Streetcars, cars and neighbours on the 1933 South Side', kind: 'feature',
+    items: [
+      'Red and cream streetcars run under wires on State, Indiana, Cottage Grove, Cermak, 26th, 31st and 35th.',
+      'Cars and trucks drive and park on the streets; service trucks use Leif Eriksen Drive.',
+      'Neighbours in summer clothes walk the blocks and wait at car stops, shops and houses.',
+    ] },
+  { v: 3942, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: '1933 fair lawns furnished and the Saturday crowd filled in', kind: 'feature',
+    items: [
+      'Giant striped umbrellas with benches, coloured chairs and rows of refreshment stands stand on the open lawns.',
+      'Picnic tables, drinking fountains and waste cans fill the lakeside picnic grounds on Northerly Island.',
+      'About four times as many visitors walk the fair\'s promenades on the July Saturday.',
+    ] },
+  { v: 3941, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: '1933 fair halls take Joseph Urban\'s guide colours', kind: 'improvement',
+    items: [
+      'Sears\' tower panel is blue on grey walls; the Administration entrance is silver.',
+      'The Electrical Building\'s lagoon halls are red, Agriculture\'s east side blue, black, red and white.',
+      'General Exhibits\' long back wall is banded and seamed, and flat roofs carry ventilators.',
+    ] },
+  { v: 3940, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: '1933 South Side landmarks built from their photographs', kind: 'feature',
+    items: [
+      'The Lakeside Press plant and its tower stand at 22nd and Calumet.',
+      'In Bronzeville: the Eighth Regiment Armory, Victory Monument, Overton Hygienic and Chicago Bee buildings.',
+      'Quinn Chapel at 24th and Wabash and Olivet Baptist at 31st and South Park; click any for its history.',
+    ] },
+  { v: 3939, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: '1933 South Side blocks filled with houses, flats and shops', kind: 'improvement',
+    items: [
+      'Two-flats, greystones, row houses and frame cottages stand on 25-foot lots, many with porches and pitched roofs.',
+      'Shops on State, 31st, 35th and Cermak and Motor Row\'s showrooms meet the sidewalk.',
+      'Alleys, fenced back yards, garages and parkway elms; 31st and Cermak have sidewalks on both sides.',
+    ] },
+  { v: 3938, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: '1933 fair edge: parking fields, fence and 18th Street bridge', kind: 'improvement',
+    items: [
+      'Thousands of parked cars fill the fair\'s lots between the railway and the fair from 16th to 27th Streets.',
+      'The fair\'s long two-tone boundary fence and the Inner Drive now run from Soldier Field to 31st Street.',
+      'A lattice footbridge carries 18th Street over the tracks, with stairs to the fair platform.',
+    ] },
+  { v: 3937, ts: '2026-12-18T18:26:38.590Z', date: 'Dec 18, 2026, 12:26 PM CT', title: 'Walk into the Water Works, an elevator and O\'Leary\'s barn', kind: 'feature',
+    items: [
+      'Watch the four pumping engines from the Water Works gallery.',
+      'Climb the Galena elevator from its working floor to the scales in the cupola.',
+      'Step into the O\'Leary cottages and the barn where the fire began.',
+    ] },
   { v: 3936, ts: '2026-12-18T17:02:08.184Z', date: 'Dec 18, 2026, 11:02 AM CT', title: 'Walk into the 1871 Court House and Chamber of Commerce', kind: 'feature',
     items: [
       'Climb the Court House steps to the Circuit Court and its 40-foot dome.',

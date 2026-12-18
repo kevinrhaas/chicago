@@ -2804,6 +2804,13 @@
       "measured": "2026-12-17",
       "finding": "Reproduces: a bare write on the working tree rewrote data/transport/parked/placements.json with identical bytes (sha256 ffba4949 both runs) and changed no other committed byte; a deliberately perturbed output (alley_stand_1871_01 bearing 89.9 -> 12.3) failed --check, and the bare write repaired it byte-exact.",
       "placed": "Reads data/transport/parked/placements.json's own 1871 hack-stand team (written by town_people_1871.py's chain) and the 1871 alley lines; it rewrites only its alley_stand_1871_* rows in the same file, so it must follow every other writer of placements.json. Ordering against those writers is its own measured pass."
+    },
+    "edges_1933.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-18",
+      "finding": "Reproduces: a bare run rewrote renderers/web/js/edges-1933-data.js byte for byte (same md5) and changed no other file. The --check gate wrote nothing.",
+      "placed": "Reads data/context/1933.json (build_fair_context_1933.py) and data/traces/century_progress_1933/edges_inputs.json; it must follow the 1933 context build. Its slot in the manifest order is not yet measured (T-4399)."
     }
   }
 }

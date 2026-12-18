@@ -2,6 +2,7 @@
 // and the distinction between the rentals and the two suggested outings.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { PACES, speedStep, controlWords, standHere } from './land-drive-1933.js';
 
 const pi=Math.PI, steel=0xb6b5a8, enamel=0x223142, rubber=0x201e20, brass=0xb77d39;
 const rearAxle=.27;
@@ -246,10 +247,20 @@ function hire(ride,{body,wheels},ground) {
   const car={id,name,word,seated:true,halfWidth:rickshaw?.575:.46,height:rickshaw?1.21:1.55,
     body:{length:rickshaw?2.23:1.16}};
   let end=0, clock=0, held=false, hired=false, last=0;
+  // T-4413 land: the visitor at the handle or in the shafts ({ s, speed, back }), where the chair
+  // is along its outing (`at`), and an outing its pusher finishes after the visitor got down
+  let driven=null, at=0, returning=false;
   function place(s,speed) {
     const {e,n,yaw}=frame(end,s), y=ground(e,n)+(rickshaw?.082:.06);
     const heading=(yaw*180/pi+720)%360, center=rickshaw?.65:.15;
-    Object.assign(car,{e,n,y,speed,heading,travel:heading,stop:speed?null:stops[end],nextStop:stops[1-end]});
+    at=s;
+    Object.assign(car,{e,n,y,speed,heading,travel:heading,stop:speed?null:stops[end],nextStop:stops[1-end],seated:true});
+    if(driven) {
+      // the pusher's place behind the chair's handle; the puller's between the rickshaw's shafts
+      const k=rickshaw?2.05:-.95, fe=Math.sin(yaw), fn=Math.cos(yaw);
+      Object.assign(car,{e:e+fe*k,n:n+fn*k,y:ground(e+fe*k,n+fn*k),seated:false,
+        stop:Math.abs(speed)>.05?null:s<.4?stops[end]:s>distance-.4?stops[1-end]:standHere(id,e+fn*1.3,n-fe*1.3)});
+    }
     Object.assign(car.body,{e:e+Math.sin(yaw)*center,n:n+Math.cos(yaw)*center,y});
     body.position.set(e,y,-n);
     body.rotation.y=-yaw;
@@ -280,15 +291,42 @@ function hire(ride,{body,wheels},ground) {
     hold(key,on) { if(key===id) held=on; },
     riding(key,on) {
       if(key!==id)return;
-      hired=on;
+      // T-4413 land: left out on the promenade, its pusher takes it on to the end of its outing
+      if(!on && at>.4 && at<distance-.4) { hired=true; returning=true; return; }
+      hired=on; returning=false;
       if(!on)park(end);
     },
+    // T-4413 land: the visitor pushes the chair (or pulls the rickshaw) along its outing, at a walk
+    // (the rickshaw at a run, with Shift); at the far end it turns about for the way back.
+    driver:{
+      controls:key=>key===id?controlWords(rickshaw?'pull':'push'):null,
+      take(key) {
+        if(key!==id)return false;
+        driven={s:at,speed:car.speed??0,back:0};held=false;returning=false;
+        place(at,driven.speed);
+        return true;
+      },
+      drive(key,ctl,dt) {
+        if(key!==id||!driven)return null;
+        if(driven.s>distance-.02&&Math.abs(driven.speed)<.05&&ctl?.throttle>.12){place(distance,0);park(1-end);driven.s=0;}
+        driven.s+=speedStep(driven,ctl,rickshaw?PACES.pulled:PACES.walked,dt,distance-driven.s,driven.s);
+        place(driven.s,driven.speed);
+        return {speed:driven.speed,held:null};
+      },
+      give(key) {
+        if(key!==id||!driven)return;
+        const s=driven.s;
+        driven=null;
+        clock=dwell+Math.max(0,Math.min(duration,s/cruise+ramp/2));
+        place(s,s<.4?0:.001);
+      },
+    },
     update(dt) {
-      if(!hired || held || !(dt>0))return;
+      if(!hired || held || driven || !(dt>0))return;
       clock+=dt;
       if(clock<=dwell)return;
       const t=clock-dwell;
-      if(t>=duration){place(distance,0);park(1-end);return;}
+      if(t>=duration){place(distance,0);park(1-end);if(returning){returning=false;hired=false;}return;}
       const speed=cruise*Math.min(t/ramp,1,(duration-t)/ramp);
       const s=t<ramp?.5*t*speed:t>duration-ramp?distance-.5*(duration-t)*speed:cruise*(t-ramp/2);
       place(s,speed);

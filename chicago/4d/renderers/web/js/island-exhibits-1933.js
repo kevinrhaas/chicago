@@ -160,7 +160,16 @@ function agriculture({parts},datum,bottom,api) {
   shell(api,datum,{...plinth,wall:lagoon},bottom,(a,b,i)=>{
     const face=frame(a,b), {w,panel,ledge}=face;
     const gallery=[13,16,20,26,30,36,37,39,43,47,51].includes(i);
-    if (i>=30) panel(0,w,0,h,warm,.024);
+    // T-4402. Guide p. 208: "east side, blue, black, red, white". Faces 37
+    // onward look east. Keep the blue wall, with a black base, a red line
+    // and a white band under the coping. The band heights are estimates.
+    const east=i>=37;
+    if (i>=30 && !east) panel(0,w,0,h,warm,.024);
+    if (east) {
+      panel(0,w,0,.55,'#232528',.026);
+      panel(0,w,h-.78,h-.64,scarlet,.03);
+      panel(0,w,h-.64,h-.1,milk,.03);
+    }
     if (gallery) {
       const bays=Math.max(2,Math.round(w/4.1));
       panel(.08,w-.08,.19,2.22,dark,.04);
