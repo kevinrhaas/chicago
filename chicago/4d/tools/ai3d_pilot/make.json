@@ -1,12 +1,8 @@
 {
-  "max_usd": 1.6,
-  "request": 5,
-  "note": "Furniture pilot (owner 2026-12-18): five CC0 museum pieces, background cut out, TRELLIS.2",
-  "jobs": [
-    {"name": "side_chair-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/furniture/side_chair_meeks_aic_36520.png"},
-    {"name": "sofa-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/furniture/sofa_meeks_aic_36230.png"},
-    {"name": "center_table-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/furniture/center_table_hutchings_aic_102294.png"},
-    {"name": "lamp-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/furniture/lamp_sandwich_aic_131880.png"},
-    {"name": "stove-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/furniture/stove_wilson_met_3834.png"}
-  ]
+  "max_usd": 2.0,
+  "request": 6,
+  "note": "1871 AI-drawn references (owner 2026-12-18, card 'AI-drawn reference, marked reconstructed'): one catalogue-style picture per piece no museum holds, 68 x $0.025. Not evidence; each becomes a reconstructed piece.",
+  "dest": "inputs/1871/ai/drawn",
+  "prompts": {"file": "inputs/1871/ai/prompts.json", "model": "fal-ai/flux/dev", "seed": 1871},
+  "jobs": []
 }
