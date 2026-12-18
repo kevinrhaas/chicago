@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_02_006",
  "scene": "1871",
- "name": "The Foster household at 114 Hubbard",
+ "name": "The Johnson household at 396 W. Indiana",
  "head": "hh_1871_city_02_006_1",
  "division": "city_02",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0484_008_s_05",
+   "place_or_structure_id": "context1871_core_0656_002_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John A. Foster at 114 Hubbard (p. 329); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Johnson at 396 W. Indiana (p. 475); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 329",
-   "claim": "The head of the household as the alphabetical directory prints them: Foster John A., shippingclk. Armstrong & Co, r. 114 Hubbard. The rest of the household is reconstructed."
+   "locator": "p. 475",
+   "claim": "The head of the household as the alphabetical directory prints them: Johnson John, lumber, r. 396 W. Indiana. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_02_006_1",
-   "name": "John A. Foster",
+   "name": "John Johnson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "shippingclk",
+    "value": "lumber",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 329."
+    "note": "As Edwards' 1871 directory prints the calling, p. 475."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 329: printed 'Foster John A.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 475: printed 'Johnson John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 329)",
+     "value": "As Edwards' 1871 directory prints it (p. 475)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "114 Hubbard",
+     "value": "396 W. Indiana",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Shippingclk",
+     "value": "Lumber",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A flour and feed store at 57 W. Lake",
+     "value": "Chapin & Foss's lumber yard",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 329",
-     "claim": "Foster John A., shippingclk. Armstrong & Co, r. 114 Hubbard"
+     "locator": "p. 475",
+     "claim": "Johnson John, lumber, r. 396 W. Indiana"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John A. Foster, shippingclk, living at 114 Hubbard (p. 329). He was born about 1838 in Canada West and came to Chicago about 1851. He works as a shippingclk, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a flour and feed store at 57 W. Lake. The family's church is St. James's."
+     "Edwards' 1871 directory prints John Johnson, lumber, living at 396 W. Indiana (p. 475). He was born about 1838 in Canada West and came to Chicago about 1851. He works as a lumber, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at Chapin & Foss's lumber yard. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_city_02_006_2",
-   "name": "Agnes Foster",
+   "name": "Agnes Johnson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -218,7 +218,7 @@
   },
   {
    "id": "hh_1871_city_02_006_3",
-   "name": "Thomas Foster",
+   "name": "Thomas Johnson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_city_02_006_4",
-   "name": "William Foster",
+   "name": "William Johnson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_city_02_006_5",
-   "name": "James Foster",
+   "name": "James Johnson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

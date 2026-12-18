@@ -1,0 +1,46 @@
+{
+ "_doc": "T-4192. The lettering on The Republic Life Building, 159-163 LaSalle Street: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/republic_life_building_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "republic_life_building_1871",
+ "px_per_m": 40,
+ "sheet_px": [
+  1024,
+  256
+ ],
+ "grade": "attested",
+ "liberty": "L-1871-downtown-4192",
+ "note": "The words and their places are read from Andreas's engraving (for Hooley's, the house's name from the directory and Andreas's text); the letters' face and colours are reconstructed, the grounds matched to the walls.",
+ "boards": {
+  "republic_insurance": {
+   "w_m": 10.4,
+   "h_m": 0.6,
+   "ground": "#d9d2c0",
+   "letter": "#2b221a",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "REPUBLIC  INSURANCE  CO.",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  },
+  "republic_life": {
+   "w_m": 10.6,
+   "h_m": 0.6,
+   "ground": "#d9d2c0",
+   "letter": "#2b221a",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "REPUBLIC  LIFE  INS.  CO.",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  }
+ }
+}

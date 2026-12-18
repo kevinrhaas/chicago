@@ -189,6 +189,15 @@ const advertRecord=cityContextCard(cardRow,{}, {},multiTenantPlan,'wall');
 assert.equal(new Set([streetRecord.id,officeRecord.id,advertRecord.id]).size,3,'Navigator must not cache different tenants under one selection ID');
 assert.equal(cityContextCard(cardRow,{}, {},multiTenantPlan,'upper').id,officeRecord.id,'repeat inspection retains its selection identity');
 console.log('PASS T-3968 actual batched sign selection, upstairs/wall titles, burnt sign exclusion and landmark identity');
+// T-4192: a front lettered with its block's name says which block, from the directory's line.
+const blockRec={id:'oriental_building',name:'Oriental Building',lettering:'ORIENTAL BUILDING',placed_by:'between',source_id:'edwards_chicago_directory_1871',
+  listing:{page:55,line:7340,text:'ORIENTAL BUILDING— West side LaSalle, bet.'}};
+const blockCard=cityContextCard(cardRow,{}, {}, {trade:'CROCKERY',block:blockRec,signs:[{kind:'fascia'},{kind:'block'}]}).sidecar.attributes;
+assert.equal(blockCard.block_name.value,'Oriental Building');assert.equal(blockCard.block_name.confidence,'attested');
+assert.match(blockCard.block_name.note,/inferred/);assert.deepEqual(blockCard.block_name.sources,['edwards_chicago_directory_1871']);
+assert.equal(cityContextCard(cardRow,{}, {}, {trade:'CROCKERY',block:blockRec,signs:[{kind:'fascia'}]}).sidecar.attributes.block_name,undefined,'an unlettered block name is not shown');
+assert.equal(cityContextRenderedPlan({block:blockRec,signs:[{kind:'fascia'}]},new Set(['fascia'])).block,null);
+console.log('PASS T-4192 a block name lettered on the front is on its card, with its directory line');
 
 const planned={firm,upper,advertiser:firm,trade:'HATS',signs:[{kind:'fascia'},{kind:'upper'},{kind:'wall'},{kind:'frieze',landmark:true}]};
 assert.equal(cityContextRenderedPlan(planned,new Set()),null,'undrawn plans are not visible businesses');

@@ -209,7 +209,8 @@ export function cityContextRenderedPlan(plan, kinds) {
   const street=signs.some(s=>!s.landmark && s.kind!=='upper' && s.kind!=='wall');
   return {...plan,signs,firm:street ? plan.firm : null,trade:street ? plan.trade : null,
     upper:signs.some(s=>s.kind==='upper') ? plan.upper : null,
-    advertiser:signs.some(s=>s.kind==='wall') ? plan.advertiser : null};
+    advertiser:signs.some(s=>s.kind==='wall') ? plan.advertiser : null,
+    block:signs.some(s=>s.kind==='block') ? plan.block ?? null : null};
 }
 /**
  * T-4007: a filler's occupancy (data/context/1871/occupancy.json, tools/build_1871_occupancy.py),
@@ -511,6 +512,12 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
     firmAttrs.advertiser=listed(sign.advertiser,'Business named in reconstructed wall advertisement');
     firmAttrs.advertisement_place={value:'Reconstructed advertisement',confidence:'reconstructed',sources:[source],
       note:'The advertisement may name a nearby business. It does not establish that this business occupied this building.'};
+  }
+  // T-4192: the block's name lettered across its front (data/context/1871/block_names.json).
+  if (sign?.block && sign.signs?.some(s=>s.kind==='block')) {
+    const b=sign.block, said=b.listing ? `Edwards 1871: “${b.listing.read_as ?? b.listing.text}”` : (b.locator ?? '');
+    firmAttrs.block_name={value:b.name,confidence:'attested',sources:[b.source_id],
+      note:`${said}. Which front of the block face it was is ${b.placed_by==='photograph'?'the photograph’s':'inferred'} (by its ${b.placed_by}); the lettering’s form is reconstructed (L-1871-block-names).`};
   }
   if (sign?.signs?.length) {
     firmAttrs.signs={value:sign.signs.map(x=>SIGN_WORDS[x.kind] ?? x.kind).join('; '),confidence:'reconstructed',sources:[],

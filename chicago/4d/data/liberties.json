@@ -54,6 +54,10 @@
       "name": "2115 Prairie Avenue: the brick stable on the alley"
     },
     {
+      "id": "baptist_theological_seminary_1871",
+      "name": "Baptist Theological Seminary, Rhodes Avenue"
+    },
+    {
       "id": "batehams_match_factory_1871",
       "name": "The match factory behind Bateham's mills"
     },
@@ -80,6 +84,14 @@
     {
       "id": "beaubien_trading_post",
       "name": "Col. Jean Baptiste Beaubien's Trading Post"
+    },
+    {
+      "id": "bee_hive_bank_1871",
+      "name": "The State Savings Institution (the \"Bee Hive\"), 80-82 LaSalle Street"
+    },
+    {
+      "id": "bellinger_cottage_1871",
+      "name": "Policeman Bellinger's cottage, Lincoln Place"
     },
     {
       "id": "bennett_stable_1871",
@@ -150,6 +162,10 @@
       "name": "Philo Carpenter's South Water Street Store"
     },
     {
+      "id": "catholic_cemetery_1871",
+      "name": "The old Catholic Cemetery, North Side"
+    },
+    {
       "id": "cemetery_dead_house_1871",
       "name": "The cemetery's dead-house"
     },
@@ -172,6 +188,10 @@
     {
       "id": "chappel_infant_school",
       "name": "Eliza Chappel's infant school"
+    },
+    {
+      "id": "chicago_academy_1871",
+      "name": "Chicago Academy, Eighteenth Street"
     },
     {
       "id": "chicago_american_office",
@@ -206,6 +226,10 @@
       "name": "The Water Works engine house (W. W. Boyington, 1869), Pine Street at Chicago Avenue"
     },
     {
+      "id": "chicago_theological_seminary_1871",
+      "name": "Chicago Theological Seminary, Ashland and Warren Avenues"
+    },
+    {
       "id": "chicago_times_building_1871",
       "name": "The Chicago Times building, Dearborn Street"
     },
@@ -216,6 +240,10 @@
     {
       "id": "city_bridewell_1871",
       "name": "City Bridewell, Fifth Avenue and Polk Street"
+    },
+    {
+      "id": "clarke_house_1871",
+      "name": "The Clarke house, Michigan Avenue near Sixteenth Street"
     },
     {
       "id": "clarke_school_1871",
@@ -282,6 +310,10 @@
       "name": "Cottage Grove School, Douglas Avenue"
     },
     {
+      "id": "couch_tomb_1871",
+      "name": "The Couch tomb, City Cemetery"
+    },
+    {
       "id": "council_house",
       "name": "Council House"
     },
@@ -310,6 +342,10 @@
       "name": "Brick block west of Crosby's Opera House, Washington Street"
     },
     {
+      "id": "culver_page_hoyne_building_1871",
+      "name": "Culver, Page, Hoyne & Co.'s building, 118-120 Monroe Street"
+    },
+    {
       "id": "dalton_cottage_1871",
       "name": "Dalton's cottage, 135 DeKoven Street"
     },
@@ -332,6 +368,10 @@
     {
       "id": "dearborn_randolph_corner_1871",
       "name": "Corner block, Dearborn and Randolph Streets (57 to 63 Dearborn)"
+    },
+    {
+      "id": "dearborn_seminary_1871",
+      "name": "Dearborn Seminary, Wabash Avenue and Twenty-second Street"
     },
     {
       "id": "dearborn_street_drawbridge",
@@ -436,6 +476,10 @@
     {
       "id": "estray_pen",
       "name": "Estray pen"
+    },
+    {
+      "id": "exchange_bank_building_1871",
+      "name": "The Exchange Bank Building, Lake and Clark Streets"
     },
     {
       "id": "exchange_coffee_house",
@@ -778,6 +822,10 @@
       "name": "S. B. Cobb's Saddle, Harness and Trunk Manufactory"
     },
     {
+      "id": "grace_episcopal_church_1871",
+      "name": "Grace Church (Episcopal), Wabash Avenue near Fourteenth Street"
+    },
+    {
       "id": "grace_methodist_church_1871",
       "name": "Grace Methodist Episcopal Church, La Salle Street and Chicago Avenue"
     },
@@ -902,8 +950,16 @@
       "name": "Holy Name School, Huron Street"
     },
     {
+      "id": "home_for_the_friendless_1871",
+      "name": "Chicago Home for the Friendless, Wabash Avenue"
+    },
+    {
       "id": "honore_block_1871",
       "name": "The Honoré Block, Dearborn and Monroe Streets"
+    },
+    {
+      "id": "hooleys_opera_house_1871",
+      "name": "Hooley's Opera House (the old Bryan Hall), Clark Street"
     },
     {
       "id": "hose_elevator_house_1871",
@@ -1980,6 +2036,10 @@
     {
       "id": "lincoln_street_primary_1871",
       "name": "Lincoln Street Primary School"
+    },
+    {
+      "id": "lind_block_1871",
+      "name": "The Lind Block, Randolph and Market Streets"
     },
     {
       "id": "lingle_stable_1871",
@@ -4086,6 +4146,10 @@
       "name": "2013 Prairie Avenue — William H. Reid house (Beers, Clay & Dutton, 1894)"
     },
     {
+      "id": "republic_life_building_1871",
+      "name": "The Republic Life Building, 159-163 LaSalle Street"
+    },
+    {
       "id": "rescue_hook_ladder_1871",
       "name": "Rescue Hook and Ladder House, Chicago Avenue"
     },
@@ -4268,6 +4332,10 @@
     {
       "id": "spalding_house_1637_prairie_coach_house",
       "name": "1637 Prairie Avenue: the two-storey brick stable by the tracks"
+    },
+    {
+      "id": "st_agatha_academy_1871",
+      "name": "Academy of St. Agatha (Sisters of Mercy), Michigan Avenue"
     },
     {
       "id": "st_boniface_school_1871",
@@ -4490,6 +4558,10 @@
       "name": "2140 Prairie Avenue: the brick stable standing free in the yard"
     },
     {
+      "id": "union_national_bank_building_1871",
+      "name": "The Union National Bank Building, LaSalle and Washington Streets"
+    },
+    {
       "id": "union_park_congregational_church_1871",
       "name": "Union Park Congregational Church, Ashland Avenue and Washington Street"
     },
@@ -4546,6 +4618,10 @@
       "name": "Washington School, Morgan Street"
     },
     {
+      "id": "washington_skating_park_hall_1871",
+      "name": "Washington Skating Park Hall, West Randolph Street"
+    },
+    {
       "id": "washington_square_1871",
       "name": "Washington Square"
     },
@@ -4580,6 +4656,10 @@
     {
       "id": "west_division_railway_barn_1871",
       "name": "West Division Railway car barn, West Madison Street at the city limits"
+    },
+    {
+      "id": "west_market_hall_1871",
+      "name": "West Market Hall, Randolph Street"
     },
     {
       "id": "western_hotel",
@@ -98367,6 +98447,452 @@
         }
       ],
       "work_refs": []
+    },
+    {
+      "id": "L-1871-downtown-4192",
+      "title": "The Lind Block, Hooley's Opera House and five banks and office blocks of 1871 from Andreas's engravings, and the city record's named blocks and halls on their fronts",
+      "section": "per_subject",
+      "subjects": [
+        "bee_hive_bank_1871",
+        "culver_page_hoyne_building_1871",
+        "exchange_bank_building_1871",
+        "hooleys_opera_house_1871",
+        "lind_block_1871",
+        "republic_life_building_1871",
+        "union_national_bank_building_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "bee_hive_bank_1871",
+          "phase": "bank_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "culver_page_hoyne_building_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "culver_page_hoyne_building_1871",
+          "phase": "building_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "exchange_bank_building_1871",
+          "phase": "bank_building_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "hooleys_opera_house_1871",
+          "phase": "opera_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "hooleys_opera_house_1871",
+          "phase": "opera_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "lind_block_1871",
+          "phase": "block_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "republic_life_building_1871",
+          "phase": "office_building_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "union_national_bank_building_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "union_national_bank_building_1871",
+          "phase": "bank_building_by_1871",
+          "aspect": "footprint"
+        }
+      ],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-14, filing the missing 1871 places as grouped pieces of work (\"File all five groups\";, the downtown group). The Lind Block at the north-west corner of Randolph and Market Streets is built standing through the fire: it is one of the fire's survivors (the 1871 fire data `survivors`) with a spared ring at its middle, so the after-fire walk finds it whole. The Exchange Bank Building, the Union National Bank Building, the State Savings Institution's \"Bee Hive\" banking house, the Republic Life Building, Culver, Page, Hoyne & Co.'s building and Hooley's Opera House are built where the 1871 directory and Andreas put them, each on the 1871 plan's building lines, and the generated fronts under them give way. The rest of the city record's list of public halls, blocks and buildings that stand on the shop faces round the jaunt stops is lettered on its fronts as “The 1871 business blocks' names lettered across their fronts, and the shops' awnings to the photograph of Dearborn Street” letters the others (the 1871 block names generator), with the small hotels of the directory's classified \"Hotels\" (p. 1030) that stand there, and a front's card names its block."
+        },
+        {
+          "label": "Not invented",
+          "text": "the places: Lind's Block, Randolph, north-west corner of Market; the Exchange Bank Building, Lake, south-west corner of Clark; the Union Building, La Salle, south-west corner of Washington; Hooley's Opera House, 89 South Clark (the city record of Edwards' 1871 directory, pp. 54-55); the State Savings Institution at 80 and 82 La Salle, the Republic Life Building at 159 to 163 La Salle, Culver, Page, Hoyne & Co. at 118 and 120 Monroe (Andreas vol. 2 and the directory's body). What the engravings show (Andreas vol. 2, pp. 753, 619, 620, 628, 637 and 487): each front's storeys, bays, window heads, pavilions, mansard, steps and the names lettered on them; the Lind Block standing after the fire (\"Lind's Block remained, a monument to its own isolation\", p. 754). Hooley's opened on 2 January 1871 in the old Bryan Hall (Andreas). Each named block's name and where its entry puts it, read off the page images of pp. 54-55 and 1030 where the scanned text garbles a letter or a number (each such entry keeps the line as scanned and the reading beside it, read as)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every footprint's depth, and its width where no number or corner fixes it; every colour and material the black-and-white engravings cannot give; Hooley's Opera House's whole front, for no picture of it was found (a three-storey brick front with a tall hall storey and its name over the door); which corner of Monroe and its numbers' side Culver, Page, Hoyne & Co. stood on (the even numbers taken as the south side); the Union National Bank Building's rear block; the letters' faces on every lettered board. For the named blocks, the front each is lettered on: the corner front the entry names, the front at its number's share of the face, or a front about the middle of a face it is between the ends of; a corner block whose street has no face here (Monroe) wears its name on the cross street's front, and of the Fullerton Block and King's Block, both printed at Washington's north-west corner of Dearborn, the Fullerton Block is set on the Dearborn Street front."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "the Second and Fifth National Banks, the Insurance Building, the Lakeside Building, Pullman's offices and Fisk's building, which Andreas shows only in ruins; Blaney Hall, which he shows only within; Walsh's store, whose engraving is of a store of before 1871; the city record's halls and blocks off the shop faces."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of Clark Street opposite the Court House showing Hooley's front; a Sanborn-type plan of these blocks for the footprints; a picture of the Second or Fifth National Bank before the fire."
+        },
+        {
+          "label": "Covers",
+          "text": "`lind_block_1871.block_by_1871.footprint`, `exchange_bank_building_1871.bank_building_by_1871.footprint`, `union_national_bank_building_1871.bank_building_by_1871.footprint`, `bee_hive_bank_1871.bank_1868_1871.footprint`, `republic_life_building_1871.office_building_1871.footprint`, `culver_page_hoyne_building_1871.building_by_1871.footprint`, `hooleys_opera_house_1871.opera_house_1871.footprint`, `hooleys_opera_house_1871.opera_house_1871.form.composition`, `union_national_bank_building_1871.built`, `culver_page_hoyne_building_1871.built`."
+        },
+        {
+          "label": "Review",
+          "text": "node the downtown shots 1871 tool../../site <out> --label after, and with `--fire 1871-10-11T10:00 --stands lind-block` for the block after the fire; python3 the 1871 block names generator --check."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18 (T-4192)."
+        }
+      ],
+      "work_refs": [
+        "T-4192"
+      ]
+    },
+    {
+      "id": "L-1871-institutions-4193",
+      "title": "The 1871 Home for the Friendless, the seminaries and academies, two convents, Grace Church from Andreas's engraving and five small churches and missions",
+      "section": "per_subject",
+      "subjects": [
+        "baptist_theological_seminary_1871",
+        "chicago_academy_1871",
+        "chicago_theological_seminary_1871",
+        "dearborn_seminary_1871",
+        "grace_episcopal_church_1871",
+        "home_for_the_friendless_1871",
+        "st_agatha_academy_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "baptist_theological_seminary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "baptist_theological_seminary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "baptist_theological_seminary_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_academy_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_academy_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_academy_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_theological_seminary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "chicago_theological_seminary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_seminary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "dearborn_seminary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "grace_episcopal_church_1871",
+          "phase": "church_1869_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "home_for_the_friendless_1871",
+          "phase": "asylum_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "home_for_the_friendless_1871",
+          "phase": "asylum_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "home_for_the_friendless_1871",
+          "phase": "asylum_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_agatha_academy_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "st_agatha_academy_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        }
+      ],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-14, on the 1871 missing-places audit (\"tell me if anything at all is missing\"), then on the leftovers: seminaries and nunneries, the churches drawn as massing only."
+        },
+        {
+          "label": "Not invented",
+          "text": "the places, as Edwards's 1871 directory and Andreas name them: the Home for the Friendless at 911 Wabash Avenue (Edwards); the Chicago Theological Seminary at Warren and Ashland Avenues and the Baptist Theological Seminary beside the University (Andreas vol. 2, pp. 432 and 438; Edwards); Dearborn Seminary moved in September 1871 to the Follansbee house at Wabash Avenue and Twenty-second Street (Edwards's inset); St. Agatha's Academy on Michigan Avenue and the Chicago Academy on Eighteenth Street (Edwards); the House of the Good Shepherd on Sedgwick Street near Division and the Redemptorist Fathers at 190 Church Street beside St. Michael's (Edwards); St. Bridget's on Archer Avenue at Church Place, All Saints' at Carpenter and Fourth Streets, the Shields mission at Twenty-sixth and Wentworth and Simpson chapel on Bonfield Street (Edwards; Andreas vol. 2, p. 413). Grace Church's front, rose window, porch, long side of six gabled bays, corner pinnacle and south-west tower and spire (Andreas's engraving, vol. 2, p. 411), its Athens stone walls and its place 'a short distance south of Fourteenth Street' (Andreas vol. 2, p. 410)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every form but Grace Church's (no picture of any was found): the period's types at each use's size, after earlier work's forms (the structures data and the research notes on institutions 1871); every footprint's size and its place along its street where the source gives only the street or the corner (Dearborn Seminary at the south-east corner by the directory's torn number; St. Agatha's between Twenty-fifth and Twenty-sixth; the Baptist seminary west of the lattice street that stands for Rhodes Avenue; the Chicago Academy at No. 11 by the numbering model; the Home for the Friendless moved 40 m south off Twenty-third Street's crossing); the Chicago Academy's building date (the directory of 1871 is its first word of it); the convents' and small churches' massing, heights and towers. For Grace Church: the front taken 20 m wide, which sets the scale every other measure is read through; the side of Wabash Avenue (the east, after 's research placement) and the distance south of Fourteenth Street (25 m); the south side and east end, the roofs' slate, the rose's panel and the tracery simplified."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a Rascher atlas sheet or Sanborn-type plan of 1869-71 for these blocks would fix the footprints and places; a picture of any of them would replace its form; for Grace Church, a lot number or plat of its Wabash Avenue lot would fix its side and place, and a measured width its scale."
+        },
+        {
+          "label": "Covers",
+          "text": "`home_for_the_friendless_1871.asylum_1871.footprint`, `home_for_the_friendless_1871.asylum_1871.form.composition`, `chicago_theological_seminary_1871.school_1871.footprint`, `chicago_theological_seminary_1871.school_1871.form.composition`, `baptist_theological_seminary_1871.school_1871.footprint`, `baptist_theological_seminary_1871.school_1871.form.composition`, `dearborn_seminary_1871.school_1871.footprint`, `dearborn_seminary_1871.school_1871.form.composition`, `st_agatha_academy_1871.school_1871.footprint`, `st_agatha_academy_1871.school_1871.form.composition`, `chicago_academy_1871.school_1871.footprint`, `chicago_academy_1871.school_1871.form.composition`, `grace_episcopal_church_1871.church_1869_1871.footprint`, `home_for_the_friendless_1871.asylum_1871.position`, `baptist_theological_seminary_1871.school_1871.position`, `chicago_academy_1871.built`."
+        },
+        {
+          "label": "Review",
+          "text": "the andreas p411 match data; in 1871 stand on Wabash Avenue a little south of Fourteenth Street and look south-east, at Warren and Ashland Avenues, and on Sedgwick Street at Division."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18 (T-4193)."
+        }
+      ],
+      "work_refs": [
+        "T-4193",
+        "T-4007",
+        "T-3955"
+      ]
+    },
+    {
+      "id": "L-1871-markets-parks-4194",
+      "title": "The West Market Hall and the Haymarket, the Couch tomb, the old Catholic Cemetery, Washington Skating Park Hall, and Doolittle's and Miller Brothers' ship yards",
+      "section": "per_subject",
+      "subjects": [
+        "catholic_cemetery_1871",
+        "couch_tomb_1871",
+        "washington_skating_park_hall_1871",
+        "west_market_hall_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "catholic_cemetery_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "catholic_cemetery_1871",
+          "phase": "graves_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "catholic_cemetery_1871",
+          "phase": "graves_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "couch_tomb_1871",
+          "phase": "tomb_1858_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_skating_park_hall_1871",
+          "phase": "hall_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "washington_skating_park_hall_1871",
+          "phase": "hall_by_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "west_market_hall_1871",
+          "phase": "market_hall_1850_1871",
+          "aspect": "footprint"
+        }
+      ],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-14, filing the missing 1871 places by decision card (\"File the missing 1871 places as grouped pieces of work?\" → \"File all five groups\"); this is this work, the markets, parks and places to play."
+        },
+        {
+          "label": "Not invented",
+          "text": "the West Market Hall built in 1850 in the middle of Randolph Street west of Desplaines, the street widened for it from Desplaines to Halsted and made the city's hay market by an 1860 ordinance, farmers selling from their wagons in the street, the hall torn down about a year after the fire (City of Chicago, Fulton-Randolph Market District designation report, pp. 4, 8-9); its two storeys, gable to the east and bell tower (Palmatary's 1857 view, key 19); its upper hall's evening schools of 1856 and the Second Precinct Station at its west end (Andreas vol. 2). The Couch tomb's place, year, architect and weight (Chicago Park District; HMDB) and its form (today's photographs; the tomb is unchanged since 1858). The Catholic Cemetery \"On North side, bet. Schiller and North av.\" (Edwards 1871), lettered by Mitchell's 1870 map from Dearborn Street to the lake, faced by houses on Dearborn Street (Andreas's fire narrative). Washington Skating Park Hall at \"W. Randolph se. cor. Sheldon\" (Edwards 1871, public halls). E. M. Doolittle's dry dock at 64 West Charles Street, between Van Buren and Harrison on the South Branch, and Miller Bros.' ship yard on the North Branch at North Halsted (Edwards 1871)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the widened street's width, 36.6 m, read off the building lines that face each other across West Randolph Street today (OpenStreetMap, OpenStreetMap contributors. Building outlines along West Randolph Street…); the hall's size (the State Street hall's eighty feet long), its bays, round-arched stall openings, colours and its tower's size; how the Randolph Street horse cars passed the hall (here their two tracks part round it and close up beyond); the farmers' wagons, thirteen in two rows in the street west of Union Street, drawn empty, with no hay load or weigh scale. The Couch tomb's measurements and its iron railing's form (today's is a replica). The Catholic Cemetery's bounds against the shore and the Lake Hospital, its board fence, its path and its trees, and its graves: one patch by Dearborn Street, the rows, the gaps left by the removals to Calvary, every marker's kind, size and place, and no crosses (the marker kit has none). Washington Skating Park Hall's whole form, a two-storey frame hall, and its size; its skating ground is not drawn. Both ship yards' plans: the dry dock's size (64 by 14 m), its flooded basin shut at the quay, the shops and timber stacks; Miller Brothers' corner of the crossing (the north-west), its two launching ways and the vessel in frame on its stocks."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a plat or a photograph of the Haymarket before 1872 would fix the street's width, the hall's size and the rails' way round it; a plan of the Catholic Cemetery or its removal records would place its graves; a view of the West Side skating park or of the two yards would replace their forms."
+        },
+        {
+          "label": "Covers",
+          "text": "`west_market_hall_1871.market_hall_1850_1871.footprint`, `couch_tomb_1871.tomb_1858_1871.footprint`, `catholic_cemetery_1871.graves_1871.footprint`, `catholic_cemetery_1871.graves_1871.form.composition`, `washington_skating_park_hall_1871.hall_by_1871.footprint`, `washington_skating_park_hall_1871.hall_by_1871.form.composition`, `catholic_cemetery_1871.built`."
+        },
+        {
+          "label": "Review",
+          "text": "node the markets parks shots 1871 tool../../site <out> --label after; at 16:00 on 8 October 1871 stand at Randolph and Desplaines streets and look west."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18 (T-4194)."
+        }
+      ],
+      "work_refs": [
+        "T-4194"
+      ]
+    },
+    {
+      "id": "L-1871-houses-4195",
+      "title": "The Clarke house, Policeman Bellinger's cottage, E. B. McCagg's place and W. B. Ogden's house built from the HABS survey, Andreas, Colbert and Chamberlin and Edwards",
+      "section": "per_subject",
+      "subjects": [
+        "bellinger_cottage_1871",
+        "clarke_house_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "bellinger_cottage_1871",
+          "phase": "cottage_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "clarke_house_1871",
+          "phase": "house_1836_1871",
+          "aspect": "footprint"
+        }
+      ],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner's list of the 1871 places still missing: the Clarke house on Michigan Avenue, the Bellinger cottage on the North Side, the McCormick and McCagg houses, and W. B. Ogden's house, each at its sourced site, the fire's survivors standing in the after-fire roam."
+        },
+        {
+          "label": "Not invented",
+          "text": "the Clarke house's form, measured by the Historic American Buildings Survey (HABS IL-135: plan, storey, eave, pediment and ridge heights, the five-bay fronts, the gable ends, cupola and chimneys) and its front portico, in HABS's copy of a photograph at its first site; that it stood on Michigan Avenue near Sixteenth Street until 1872. Bellinger's 'small frame house on Lincoln Place, about midway between Sophia Street and Webster Avenue', its shingles and cellar, the vacant lots beside it and how he saved it (Andreas vol. 2, p. 759; Colbert and Chamberlin, p. 349; Edwards 1871, '17 Lincoln pl.'). McCagg's house 'in the center of the spacious grounds', directly west of M. D. Ogden's house and reaching to LaSalle Street, the west conservatory that survived whole and the leeward greenhouse that burned (Colbert and Chamberlin, p. 349; Andreas's engraving of the ruins, p. 752). Ogden's residence on Ontario Street and his block 'with only one house' beside Arnold's (Andreas vol. 2, pp. 743-744; Van Osdel's life)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the Clarke house's place along Michigan Avenue (45 m south of Sixteenth Street), its lot, its rear portico (HABS records that there was one; no picture shows it), the porticoes' steps and the colours of its trim. Bellinger's cottage's whole form (no picture of it in 1871 was found: a one-and-a-half-storey frame cottage on a raised basement, built in the form of the house that stands there today), its place at the modern lot where Andreas says 'about midway', and its lot. McCagg's house and greenhouses' forms, sizes and materials past what the engraving of the ruins shows, the extent of his grounds (the line of Whiting Street to Oak Street) and their fence. W. B. Ogden's whole house, barn and fence (no picture was found), and his block, inferred as Erie, Ontario, Rush and Cass Streets from the texts."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a lot-numbered atlas of 1869-71 or a pre-fire photograph of any of the four places; for Bellinger's cottage, the Chicago Landmarks designation report's account of the house's alterations; for Ogden's, a view of the house on Ontario Street. Cyrus H. McCormick's house is not drawn: no source read gives where it stood in 1871 (the exclusions record Cyrus H. McCormick's house)."
+        },
+        {
+          "label": "Covers",
+          "text": "`clarke_house_1871.house_1836_1871.footprint`, `bellinger_cottage_1871.cottage_by_1871.footprint`."
+        },
+        {
+          "label": "Review",
+          "text": "the research notes on houses 1871; the research data (records with `\"liberty\": \"“The Clarke house, Policeman Bellinger's cottage, E. B. McCagg's place and W. B. Ogden's house built from the HABS survey, Andreas, Colbert and Chamberlin and Edwards”\"`); at 16:00 on 8 October 1871 stand on Michigan Avenue south of Sixteenth Street and look north-east; in the after-fire roam, walk up Lincoln Place north of Sophia Street."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18 (T-4195)."
+        }
+      ],
+      "work_refs": [
+        "T-4195"
+      ]
+    },
+    {
+      "id": "L-1871-town-animals-3553",
+      "title": "The 1871 town's cows, pigs, hens, dogs and cats",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Put one cow at each cow shed the lots lay (out at its door where there is clear ground, in the shed where there is none), two pigs (a shoat in some) in each pig pen, a few hens about each coop or in its run, and a modest number of dogs and cats in the yards, on the back steps and on the walks. The O'Learys' five cows and a calf stand in the yard between their cottage and their barn by day."
+        },
+        {
+          "label": "Evidence",
+          "text": "Colbert and Chamberlin, *Chicago and the Great Conflagration* (1871), p. 226: the blocks north of DeKoven Street \"thickly studded with one-story frame dwellings, cow-stables, pig-sties, corn-cribs, sheds\". The O'Learys' affidavit (Andreas vol. 2, p. 708): \"they had five cows, a horse and wagon\"; she \"milked her cows at 4:30 p.m. and 5 a.m.\"; the barn \"contained several cows, a calf and a horse\"; Sullivan saved only \"a half-burned calf\" (p. 709). The look of each kind is drawn from period engravings: Allen, *American Cattle* (1868), Plate 21, the short-horn milch cow; Harris, *Harris on the Pig* (1870), Figs. 4, 8 and 9; Browne, *The American Poultry Yard* (1855), the Dorking and the Dominique; Youatt, *The Dog* (1871), the sheep-dog and drover's dog; Currier's *The Favorite Cat* for the grey tabby."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every animal but the O'Learys' cows and calf, and where all of them stand. The numbers per shed, pen and coop, the shares of lots with a dog or cat, the coats, the gaits, the hours they are out (cows 05:30-19:00 and hens 06:00-18:30; out of sight in their sheds, barn and coops otherwise, so none is drawn at the fire's hour) and the herd standing in the yard by day. The bodies are lofted shapes measured off the engravings, not models of the engraved animals. No horse is added here (the lots' rigs and the stables carry the horses)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Replace counts with a ward's or a block's count of livestock if one is found, and move the herd where a source says where the O'Learys' cows stood by day."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-3553"
+      ]
     },
     {
       "id": "L-1933-fair-parking-fields-4399",
