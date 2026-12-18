@@ -11,11 +11,15 @@ const dir = path.dirname(reqFile);
 // Tripo P2 with standard textures $1.10.
 const TRELLIS_USD = {'512': 0.25, '1024': 0.30, '1536': 0.35};
 const price = j => j.model === 'fal-ai/trellis-2' ? TRELLIS_USD[String({...INPUT[j.model], ...(j.input || {})}.resolution)]
-  : j.model === 'tripo3d/p2/image-to-3d' ? 1.10 : undefined;
+  : j.model === 'tripo3d/p2/image-to-3d' ? 1.10
+  // Hunyuan3D 2.1: fal's page gives no figure; its 2.0 page says $0.16 white mesh, textured 3x.
+  : j.model === 'fal-ai/hunyuan3d-v21' ? 0.48 : undefined;
 const INPUT = {
   'fal-ai/trellis-2': {resolution: '1024', texture_size: '2048', decimation_target: 60000},
   'tripo3d/p2/image-to-3d': {texture: true, pbr: true, texture_quality: 'standard', face_limit: 25000},
+  'fal-ai/hunyuan3d-v21': {textured_mesh: true},
 };
+const IMAGE_FIELD = {'fal-ai/hunyuan3d-v21': 'input_image_url'};
 const cost = req.jobs.reduce((s, j) => s + (price(j) ?? Infinity), 0);
 console.log(`jobs ${req.jobs.length}, list price $${cost.toFixed(2)}, cap $${req.max_usd}`);
 if (!(cost <= req.max_usd)) { console.error('over the cap; nothing made'); process.exit(2); }
@@ -27,7 +31,7 @@ const receipt = [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function run(job) {
   const img = fs.readFileSync(path.join(dir, job.image));
-  const body = {...INPUT[job.model], ...(job.input || {}), image_url: 'data:image/jpeg;base64,' + img.toString('base64')};
+  const body = {...INPUT[job.model], ...(job.input || {}), [IMAGE_FIELD[job.model] || 'image_url']: 'data:image/jpeg;base64,' + img.toString('base64')};
   const t0 = Date.now();
   const sub = await (await fetch(`https://queue.fal.run/${job.model}`, {method: 'POST', headers: H, body: JSON.stringify(body)})).json();
   if (!sub.request_id) throw Error(`${job.name}: submit failed ${JSON.stringify(sub).slice(0, 400)}`);

@@ -1,14 +1,10 @@
 {
-  "max_usd": 5,
-  "request": 2,
+  "max_usd": 1.5,
+  "request": 3,
+  "note": "Hunyuan3D 2.1 side by side (owner 2026-12-17 'Sure'); judging only, its licence excludes the EU, UK and South Korea",
   "jobs": [
-    {"name": "steam_fire_engine-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/steam_fire_engine_loc_3a14660.jpg"},
-    {"name": "horse_car-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/horse_car_hartford_loc_3a44724.jpg"},
-    {"name": "brougham-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/brougham_highsmith_69901.jpg"},
-    {"name": "water_tower-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/water_tower_habs_il1041_01.jpg"},
-    {"name": "crosbys_opera_house-trellis2", "model": "fal-ai/trellis-2", "image": "inputs/crosbys_opera_house_carbutt_139_crop.jpg"},
-    {"name": "steam_fire_engine-tripo_p2", "model": "tripo3d/p2/image-to-3d", "image": "inputs/steam_fire_engine_loc_3a14660.jpg"},
-    {"name": "horse_car-tripo_p2", "model": "tripo3d/p2/image-to-3d", "image": "inputs/horse_car_hartford_loc_3a44724.jpg"},
-    {"name": "brougham-tripo_p2", "model": "tripo3d/p2/image-to-3d", "image": "inputs/brougham_highsmith_69901.jpg"}
+    {"name": "steam_fire_engine-hunyuan21", "model": "fal-ai/hunyuan3d-v21", "image": "inputs/steam_fire_engine_loc_3a14660.jpg"},
+    {"name": "horse_car-hunyuan21", "model": "fal-ai/hunyuan3d-v21", "image": "inputs/horse_car_hartford_loc_3a44724.jpg"},
+    {"name": "brougham-hunyuan21", "model": "fal-ai/hunyuan3d-v21", "image": "inputs/brougham_highsmith_69901.jpg"}
   ]
 }
