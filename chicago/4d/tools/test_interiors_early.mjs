@@ -347,16 +347,19 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // slips' docks and their yards take the generic buildings that stood on them (6 shops, 6 houses,
     // 36 works fewer);
     // the rest are planned as they were.
+    // T-4183: the town drawn to the 1868-9 Sanborn sheets (buildings redrawn, added and taken
+    // off: 266 shops, 99 sampled houses, 27 works more), and a dog-leg's flights say which way
+    // they climb, its floors' rooms opening one to the next (shops and houses).
     // T-4079: the works' rooms of work (liveries, smithies, hay lofts, hoist floors, factory
     // floors and boiler rooms) moved the works' plans; the shops and houses are as they were.
     // T-4167: Pine Street drawn through the works, named buildings set back off the walks and the
     // horse-car barns re-lay the generic buildings round them (13 shops, 3 houses more, 17 works fewer).
-    '1871 shops': [9533, '285dc0e36270ec307d455306a45386889864805dc1c396d50f4cff444aff0687'],
+    '1871 shops': [9799, '0dd16ccf4632835170e8021dab9d89d8b4bacc4f443ddc2d3bb8768f1e9b05c9'],
     // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
     // a servant's room or a water closet; a house without an ell is planned byte for byte as before.
     // T-4080: closets, chimney breasts, coves and double parlours' archways and sliding doors
     // in about 2,800 of these houses (counted before T-4169), from their own seed
-    '1871 houses': [4939, '185802eb8365a25e5088465ec97f5d7b3192e1ba4693d6dd29deb923aabdb926'],
-    '1871 works': [9892, 'df7b4f793f4c2660a686f34257953d3809395543b16e363acabe75f30ca2906b'],
+    '1871 houses': [5038, 'ca15ca9d84b006a2028ac8049169dc509feb50608407b53c47e71c1a8803c2a2'],
+    '1871 works': [9919, '206abc394d652c9804906e9bcef2a0b675540243657c8b07ac3fe75fa9d0ec3b'],
   });
 });

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_031",
  "scene": "1871",
- "name": "The Lord household at 67 State",
+ "name": "The Feeney household at 112 Adams",
  "head": "hh_1871_state_madison_031_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_037_n_r03",
+   "place_or_structure_id": "context1871_core_0040_021_s_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Lord at 67 State (p. 562); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John H. Feeney at 112 Adams (p. 309); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 562",
-   "claim": "The head of the household as the alphabetical directory prints them: Lord John, wks. P. Parmelee &• Co, r. 67 State. The rest of the household is reconstructed."
+   "locator": "p. 309",
+   "claim": "The head of the household as the alphabetical directory prints them: Feeney John H., stereotvper, Marder, Lusc & Co, r. 112 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_031_1",
-   "name": "John Lord",
+   "name": "John H. Feeney",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 562: printed 'Lord John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 309: printed 'Feeney John H.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 562)",
+     "value": "As Edwards' 1871 directory prints it (p. 309)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "67 State",
+     "value": "112 Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 562",
-     "claim": "Lord John, wks. P. Parmelee &• Co, r. 67 State"
+     "locator": "p. 309",
+     "claim": "Feeney John H., stereotvper, Marder, Lusc & Co, r. 112 Adams"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Lord living at 67 State (p. 562). He was born about 1845 in Ohio and came to Chicago about 1859. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John H. Feeney living at 112 Adams (p. 309). He was born about 1845 in Ohio and came to Chicago about 1859. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_031_2",
-   "name": "Clara Lord",
+   "name": "Clara Feeney",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [

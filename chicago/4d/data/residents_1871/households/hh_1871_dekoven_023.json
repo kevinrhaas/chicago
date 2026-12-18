@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_023",
  "scene": "1871",
- "name": "Mrs. Riinnev Bush's lodging at 572 S. Canal",
+ "name": "Mrs. Elizabeth Casey's lodging at 29 O'Brien",
  "head": "hh_1871_dekoven_023_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0176_021_s_r13",
+   "place_or_structure_id": "context1871_core_0150_000_s_14",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Riinnev Bush at 572 S. Canal (p. 171); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Elizabeth Casey at 29 O'Brien (p. 188); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 171",
-   "claim": "The head of the household as the alphabetical directory prints them: Bush Riinnev Mrs, no calling printed, r. 572 S. Canal. The rest of the household is reconstructed."
+   "locator": "p. 188",
+   "claim": "The head of the household as the alphabetical directory prints them: Casey Elizabeth Mrs, no calling printed, r. 29 O'Brien. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_023_1",
-   "name": "Mrs. Riinnev Bush",
+   "name": "Mrs. Elizabeth Casey",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 171: printed 'Bush Riinnev Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 188: printed 'Casey Elizabeth Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 171)",
+     "value": "As Edwards' 1871 directory prints it (p. 188)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "572 S. Canal",
+     "value": "29 O'Brien",
      "grade": "attested"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 171",
-     "claim": "Bush Riinnev Mrs, no calling printed, r. 572 S. Canal"
+     "locator": "p. 188",
+     "claim": "Casey Elizabeth Mrs, no calling printed, r. 29 O'Brien"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Riinnev Bush living at 572 S. Canal (p. 171). She was born about 1847 in Bohemia and came to Chicago about 1854. The family's church is St. Wenceslaus."
+     "Edwards' 1871 directory prints Mrs. Elizabeth Casey living at 29 O'Brien (p. 188). She was born about 1847 in Bohemia and came to Chicago about 1854. The family's church is St. Wenceslaus."
     ]
    }
   }

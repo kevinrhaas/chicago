@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_02_004",
  "scene": "1871",
- "name": "The Anderson household at 114 Carroll",
+ "name": "The Vanallen household at rear 264 Hubbard",
  "head": "hh_1871_city_02_004_1",
  "division": "city_02",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0433_004_s_06",
+   "place_or_structure_id": "context1871_core_0484_003_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Anderson at 114 Carroll (p. 78); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Vanallen at rear 264 Hubbard (p. 906); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 78",
-   "claim": "The head of the household as the alphabetical directory prints them: Anderson Charles, teamster, r. 114 Carroll. The rest of the household is reconstructed."
+   "locator": "p. 906",
+   "claim": "The head of the household as the alphabetical directory prints them: Vanallen James, ti'am-ter, r. rear 264 Hubbard. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_02_004_1",
-   "name": "Charles Anderson",
+   "name": "James Vanallen",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,18 +58,12 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
-   "occupation": {
-    "value": "teamster",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 78."
-   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 78: printed 'Anderson Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 906: printed 'Vanallen James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 78)",
+     "value": "As Edwards' 1871 directory prints it (p. 906)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "114 Carroll",
+     "value": "rear 264 Hubbard",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Teamster",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -118,18 +107,13 @@
      "label": "Community",
      "value": "British and Canadian (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A yard at 14 Chicago av.",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 78",
-     "claim": "Anderson Charles, teamster, r. 114 Carroll"
+     "locator": "p. 906",
+     "claim": "Vanallen James, ti'am-ter, r. rear 264 Hubbard"
     }
    ],
    "history": {
@@ -138,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Anderson, teamster, living at 114 Carroll (p. 78). He was born about 1814 in Canada West and came to Chicago about 1861. He works as a teamster, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a yard at 14 Chicago av.. The family's church is St. James's."
+     "Edwards' 1871 directory prints James Vanallen living at rear 264 Hubbard (p. 906). He was born about 1814 in Canada West and came to Chicago about 1861. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_city_02_004_2",
-   "name": "Ellen Anderson",
+   "name": "Ellen Vanallen",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1821 in Canada West and came to Chicago about 1861. She keeps house for her husband Charles and their family in the city's outer streets. The family's church is St. James's."
+     "She was born about 1821 in Canada West and came to Chicago about 1861. She keeps house for her husband James and their family in the city's outer streets. The family's church is St. James's."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_09_004",
  "scene": "1871",
- "name": "The Mooney household at 4 Scott",
+ "name": "The Brand household at 30 Cedar",
  "head": "hh_1871_city_09_004_1",
  "division": "city_09",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0345_000_n_02",
+   "place_or_structure_id": "context1871_core_0049_000_n_15",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Mooney at 4 Scott (p. 639); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Brand at 30 Cedar (p. 144); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 639",
-   "claim": "The head of the household as the alphabetical directory prints them: Mooney Michael, no calling printed, r. 4 Scott. The rest of the household is reconstructed."
+   "locator": "p. 144",
+   "claim": "The head of the household as the alphabetical directory prints them: Brand Michael, (BuschA Brand), r. 30 Cedar. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_09_004_1",
-   "name": "Michael Mooney",
+   "name": "Michael Brand",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 639: printed 'Mooney Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 144: printed 'Brand Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 639)",
+     "value": "As Edwards' 1871 directory prints it (p. 144)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "4 Scott",
+     "value": "30 Cedar",
      "grade": "attested"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "Irish (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An office at 112 Illinois",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 639",
-     "claim": "Mooney Michael, no calling printed, r. 4 Scott"
+     "locator": "p. 144",
+     "claim": "Brand Michael, (BuschA Brand), r. 30 Cedar"
     }
    ],
    "history": {
@@ -122,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Mooney living at 4 Scott (p. 639). He was born about 1839 in County Kerry, Ireland and came to Chicago about 1868. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Brand living at 30 Cedar (p. 144). He was born about 1839 in County Kerry, Ireland and came to Chicago about 1868. On a working day he leaves home in the morning for work at an office at 112 Illinois. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_09_004_2",
-   "name": "Hannah Mooney",
+   "name": "Hannah Brand",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +207,7 @@
   },
   {
    "id": "hh_1871_city_09_004_3",
-   "name": "Thomas Mooney",
+   "name": "Thomas Brand",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +281,7 @@
   },
   {
    "id": "hh_1871_city_09_004_4",
-   "name": "Ellen Mooney",
+   "name": "Ellen Brand",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -350,7 +355,7 @@
   },
   {
    "id": "hh_1871_city_09_004_5",
-   "name": "Johanna Mooney",
+   "name": "Johanna Brand",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

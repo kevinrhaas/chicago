@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_103",
  "scene": "1871",
- "name": "The Miller household at 144 N. Clark",
+ "name": "The Meyer household at N. Wells",
  "head": "hh_1871_north_clark_103_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0133_007_n_r03",
+   "place_or_structure_id": "context1871_core_0149_017_n_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Miller at 144 N. Clark (p. 628); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank Meyer at N. Wells (p. 624); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 628",
-   "claim": "The head of the household as the alphabetical directory prints them: Miller Charles, waiter, Matteson House, r. 144 N. Clark. The rest of the household is reconstructed."
+   "locator": "p. 624",
+   "claim": "The head of the household as the alphabetical directory prints them: Meyer Frank, no calling printed, r. N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_103_1",
-   "name": "Charles Miller",
+   "name": "Frank Meyer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 28,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "waiter",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 628."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 628: printed 'Miller Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 624: printed 'Meyer Frank', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 628)",
+     "value": "As Edwards' 1871 directory prints it (p. 624)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "144 N. Clark",
+     "value": "N. Wells",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Waiter",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 628",
-     "claim": "Miller Charles, waiter, Matteson House, r. 144 N. Clark"
+     "locator": "p. 624",
+     "claim": "Meyer Frank, no calling printed, r. N. Wells"
     }
    ],
    "history": {
@@ -133,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Miller, waiter, living at 144 N. Clark (p. 628). He was born about 1843 in Baden and came to Chicago about 1851. He works as a waiter, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Frank Meyer living at N. Wells (p. 624). He was born about 1843 in Baden and came to Chicago about 1851. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_103_2",
-   "name": "Margaretha Miller",
+   "name": "Margaretha Meyer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1847 in Baden and came to Chicago about 1851. She keeps house for her husband Charles and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a store on Dearborn Street and along the street. The family's church is St. Michael's."
+     "She was born about 1847 in Baden and came to Chicago about 1851. She keeps house for her husband Frank and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a store on Dearborn Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_103_3",
-   "name": "Peter Miller",
+   "name": "Peter Meyer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +276,7 @@
   },
   {
    "id": "hh_1871_north_clark_103_4",
-   "name": "Sophia Miller",
+   "name": "Sophia Meyer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -361,7 +350,7 @@
   },
   {
    "id": "hh_1871_north_clark_103_5",
-   "name": "Heinrich Miller",
+   "name": "Heinrich Meyer",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

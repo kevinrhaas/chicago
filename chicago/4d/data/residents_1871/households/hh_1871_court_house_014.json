@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_014",
  "scene": "1871",
- "name": "The Weir household at 47 Clark",
+ "name": "The Price household at 114 LaSalle",
  "head": "hh_1871_court_house_014_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_040_n_r06",
+   "place_or_structure_id": "context1871_core_0107_006_s_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Weir at 47 Clark (p. 933); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edward T. Price at 114 LaSalle (p. 729); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 933",
-   "claim": "The head of the household as the alphabetical directory prints them: Weir Charles, bell boy, r. 47 Clark. The rest of the household is reconstructed."
+   "locator": "p. 729",
+   "claim": "The head of the household as the alphabetical directory prints them: Price Edward T., advocate and proctor in admiralty room 8. Pardee's bldg, r. 114 LaSalle. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_014_1",
-   "name": "Charles Weir",
+   "name": "Edward T. Price",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 933: printed 'Weir Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 729: printed 'Price Edward T.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 933)",
+     "value": "As Edwards' 1871 directory prints it (p. 729)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "47 Clark",
+     "value": "114 LaSalle",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 933",
-     "claim": "Weir Charles, bell boy, r. 47 Clark"
+     "locator": "p. 729",
+     "claim": "Price Edward T., advocate and proctor in admiralty room 8. Pardee's bldg, r. 114 LaSalle"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Weir living at 47 Clark (p. 933). He was born about 1815 in Ohio and came to Chicago about 1860. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Edward T. Price living at 114 LaSalle (p. 729). He was born about 1815 in Ohio and came to Chicago about 1860. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_014_2",
-   "name": "Jane Weir",
+   "name": "Jane Price",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1817 in Ohio and came to Chicago about 1860. She keeps house for her husband Charles and their family near the Court House square. The family's church is Second Presbyterian."
+     "She was born about 1817 in Ohio and came to Chicago about 1860. She keeps house for her husband Edward and their family near the Court House square. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_014_3",
-   "name": "Louisa Weir",
+   "name": "Louisa Price",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +271,7 @@
   },
   {
    "id": "hh_1871_court_house_014_4",
-   "name": "George Weir",
+   "name": "George Price",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +355,7 @@
   },
   {
    "id": "hh_1871_court_house_014_5",
-   "name": "Daniel Weir",
+   "name": "Daniel Price",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

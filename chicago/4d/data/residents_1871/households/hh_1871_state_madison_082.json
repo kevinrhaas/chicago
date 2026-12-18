@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_082",
  "scene": "1871",
- "name": "The Jewell household at 78 Adams",
+ "name": "The Finney household at 182 Dearborn",
  "head": "hh_1871_state_madison_082_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_002_n_r05",
+   "place_or_structure_id": "context1871_core_0059_003_s_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Jewell at 78 Adams (p. 471); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William H. Finney at 182 Dearborn (p. 315); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 471",
-   "claim": "The head of the household as the alphabetical directory prints them: Jewell Charles, irrocer, r. 78 Adams. The rest of the household is reconstructed."
+   "locator": "p. 315",
+   "claim": "The head of the household as the alphabetical directory prints them: Finney William H, no calling printed, r. 182 Dearborn. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_082_1",
-   "name": "Charles Jewell",
+   "name": "William H. Finney",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 471: printed 'Jewell Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 315: printed 'Finney William H', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 471)",
+     "value": "As Edwards' 1871 directory prints it (p. 315)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "78 Adams",
+     "value": "182 Dearborn",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 471",
-     "claim": "Jewell Charles, irrocer, r. 78 Adams"
+     "locator": "p. 315",
+     "claim": "Finney William H, no calling printed, r. 182 Dearborn"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Jewell living at 78 Adams (p. 471). He was born about 1834 in Scotland and came to Chicago about 1861. The family's church is St. James's."
+     "Edwards' 1871 directory prints William H. Finney living at 182 Dearborn (p. 315). He was born about 1834 in Scotland and came to Chicago about 1861. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_082_2",
-   "name": "Christina Jewell",
+   "name": "Christina Finney",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in Scotland and came to Chicago about 1861. She keeps house for her husband Charles and their family in the blocks about State and Madison streets. The family's church is St. James's."
+     "She was born about 1834 in Scotland and came to Chicago about 1861. She keeps house for her husband William and their family in the blocks about State and Madison streets. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_082_3",
-   "name": "James Jewell",
+   "name": "James Finney",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +286,7 @@
   },
   {
    "id": "hh_1871_state_madison_082_4",
-   "name": "Alexander Jewell",
+   "name": "Alexander Finney",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -370,7 +370,7 @@
   },
   {
    "id": "hh_1871_state_madison_082_5",
-   "name": "Mary Jewell",
+   "name": "Mary Finney",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

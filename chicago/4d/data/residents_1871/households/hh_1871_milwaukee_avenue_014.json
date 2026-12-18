@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_014",
  "scene": "1871",
- "name": "The Olson household at 210 N. Union",
+ "name": "The Williams household at 22 W. Erie",
  "head": "hh_1871_milwaukee_avenue_014_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0145_016_n_02",
+   "place_or_structure_id": "context1871_core_0220_000_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Andrew Olson at 210 N. Union (p. 690); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Williams at 22 W. Erie (p. 954); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 690",
-   "claim": "The head of the household as the alphabetical directory prints them: Olson Andrew, janitor. Culver, Page, Hoyne & Co, r. 210 N. Union. The rest of the household is reconstructed."
+   "locator": "p. 954",
+   "claim": "The head of the household as the alphabetical directory prints them: Williams William, baker, C. L. Woodman, r. 22 W. Erie. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_014_1",
-   "name": "Andrew Olson",
+   "name": "William Williams",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "janitor",
+    "value": "baker",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 690."
+    "note": "As Edwards' 1871 directory prints the calling, p. 954."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 690: printed 'Olson Andrew', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 954: printed 'Williams William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 690)",
+     "value": "As Edwards' 1871 directory prints it (p. 954)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "210 N. Union",
+     "value": "22 W. Erie",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Janitor",
+     "value": "Baker",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Culver, Page, Hoyne & Co, 118 Monroe",
-     "grade": "reconstructed"
+     "value": "C. L. Woodman, 156 Dearborn",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 690",
-     "claim": "Olson Andrew, janitor. Culver, Page, Hoyne & Co, r. 210 N. Union"
+     "locator": "p. 954",
+     "claim": "Williams William, baker, C. L. Woodman, r. 22 W. Erie"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Andrew Olson, janitor, living at 210 N. Union (p. 690). He was born about 1844 in Maine and came to Chicago about 1846. He works as a janitor, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at Culver, Page, Hoyne & Co, 118 Monroe (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Williams, baker, living at 22 W. Erie (p. 954). He was born about 1844 in Maine and came to Chicago about 1846. He works as a baker, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at C. L. Woodman, 156 Dearborn (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_014_2",
-   "name": "Helen Olson",
+   "name": "Helen Williams",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1849 in Maine and came to Chicago about 1846. She keeps house for her husband Andrew and their family on the West Side near Milwaukee Avenue. The family's church is Second Presbyterian."
+     "She was born about 1849 in Maine and came to Chicago about 1846. She keeps house for her husband William and their family on the West Side near Milwaukee Avenue. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_014_3",
-   "name": "Edwin Olson",
+   "name": "Edwin Williams",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

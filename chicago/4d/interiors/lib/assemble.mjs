@@ -423,6 +423,8 @@ export function flightDirection(stair, below, above, others = null) {
     const foot = s > 0 ? lo : hi, head = s > 0 ? hi : lo;
     return { head: reach(above.polygon, at(head), dirV(s)), foot: reach(below.polygon, at(foot), dirV(-s)) };
   };
+  // a plan may say which way a flight climbs (`climbs`, a plan direction: a dog-leg's, T-4183)
+  if (Array.isArray(stair.climbs)) return { alongX, box, dir: Math.sign(alongX ? stair.climbs[0] : stair.climbs[1]) || 1 };
   const up = landing(1), down = landing(-1);
   let dir = down.head > up.head + 1e-6 || (Math.abs(down.head - up.head) <= 1e-6 && down.foot > up.foot + 1e-6) ? -1 : 1;
   if (others) {

@@ -236,6 +236,13 @@ export function occupancyOf(occ, id) {
 }
 
 const OCC_SOURCE = 'edwards_chicago_directory_1871';
+const SANBORN_SOURCE = 'sanborn_1868_9_chicago_insurance_map';
+const SANBORN_SKIP = new Set(['co','son','sons','bro','bros','house','block','hall','mill','mills','works','elevator','the','and',
+  'planing','carriage','factory','distillery','pork','boiler','shop','millstone','rope','moulding','manuf','company']);
+/** T-4183: the proper words of a firm's name, lower case (tools/check_1871_sanborn_names.py words()). */
+export function sanbornWords(name) {
+  return new Set((String(name ?? '').match(/[A-Z][a-z]+/g) ?? []).map(w=>w.toLowerCase()).filter(w=>w.length>2 && !SANBORN_SKIP.has(w)));
+}
 /** T-4014: the household's source, so the card names it by its title (data/sources/ipums_usa_full_count_1870.json). */
 const HOUSEHOLD_CITATION = { source_id: 'ipums_usa_full_count_1870', tier: 1,
   citation: 'IPUMS Ancestry Full Count Data, Version 4.0: the 1870 census of population, counts of Chicago households (Minneapolis, MN: IPUMS, 2024)',
@@ -526,6 +533,26 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
     wallAttrs.street_wall={value:r.wall.profile ? `${wp?.label ?? r.wall.profile}: ${r.t.storeys} storeys, ${({round:'round-headed',segmental:'segmental-headed',hood:'corniced'})[r.wall.heads] ?? ''} windows${r.wall.mansard ? ', a mansard' : ''}` : 'restyled to its street',
       confidence:'reconstructed',sources:wp?.sources ?? [],note:`${wp?.note ?? ''} A generated front given its street's storeys and style${r.row?.added ? ', added where the block face had only side walls and gaps' : ''} (L-1871-street-walls).`.trim()};
   }
+  // T-4183: a building drawn to its traced outline on the 1868-9 Sanborn atlas, and the name
+  // the sheet prints on it, set against the directory's listings at this building.
+  const sbAttrs={}, cols=Object.fromEntries((doc.fields?.buildings ?? []).map((k,i)=>[k,i]));
+  const rowOf=k=>Array.isArray(r.row) ? (cols[k]==null ? null : r.row[cols[k]]) : r.row?.[k] ?? null;
+  const outline=rowOf('sanborn');
+  if (typeof outline==='string') {
+    const sheet=/^s(\d+)_/.exec(outline)?.[1] ?? '?', storeys=rowOf('sheet_storeys');
+    sbAttrs.sanborn_sheet={value:`Drawn to its outline on the 1868-9 Sanborn insurance atlas, sheet ${sheet}${storeys!=null ? `, which marks ${storeys} ${storeys===1 ? 'storey' : 'storeys'}` : ''}`,
+      confidence:'inferred',sources:[SANBORN_SOURCE],
+      note:`The sheet was surveyed two to three years before October 1871, so its footprint${storeys!=null ? ' and storeys are' : ' is'} inferred for the scene, fitted onto the block the drawn streets leave (L-1871-sanborn-drawn-4183; outline ${outline}).`};
+    const printed=rowOf('sanborn_name');
+    if (printed) {
+      const want=sanbornWords(printed);
+      const listed=[...(occ?.listings ?? []),...(occ?.upstairs ?? [])];
+      const same=want.size ? listed.find(l=>[...want].every(w=>sanbornWords(l.name).has(w))) : null;
+      sbAttrs.sanborn_name={value:printed,confidence:'attested',sources:[SANBORN_SOURCE],
+        note:same ? `Printed on the sheet. Edwards' 1871 directory lists ${same.name} at this building (${same.address}, p. ${same.page}), which agrees.`
+          : `Printed on the sheet, two to three years before the scene. ${listed.length ? `The directory listing placed on this building is ${listed[0].name}; ` : ''}where Edwards' 1871 directory lists the name, data/traces/sanborn_1868_9/names_1871.json gives its address. Neither source overwrites the other.`};
+    }
+  }
   // T-4007: the building's occupancy. A front the directory signs letter with a firm keeps its
   // firm alone (T-3803); a front with only a sign's generic trade takes a listing, never an estimate.
   const occAttrs=(!sign?.firm && occ && !(sign?.trade && occ.kind!=='L')) ? occupancyAttrs(occ,r) : {};
@@ -534,18 +561,19 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
   // T-4014: the house's people, by the directory.
   const resAttrs=res ? residentsAttrs(res) : {};
   const libs1=Object.keys(resAttrs).length ? [...libs0,'L-1871-residents-4014'] : libs0;
-  const libs=r.wall ? [...libs1,'L-1871-street-walls','L-1871-side-walls-3843'] : libs1;
+  const libs2=r.wall ? [...libs1,'L-1871-street-walls','L-1871-side-walls-3843'] : libs1;
+  const libs=Object.keys(sbAttrs).length ? [...libs2,'L-1871-sanborn-drawn-4183'] : libs2;
   const occTitle=occAttrs.occupant ? (occ.listings[0]?.name ?? null) : occAttrs.upstairs_offices ? occ.upstairs[0]?.name
     : occAttrs.use ? `${occ.trade} — estimated` : null;
   const businessTitle=sign?.firm ? sign.firm.name : sign?.trade || occTitle || null;
   const name=selectedKind==='wall' && sign?.advertiser ? `${sign.advertiser.name} — wall advertisement`
     : selectedKind==='upper' && sign?.upper ? `${sign.upper.name} — upstairs business`
     : selectedKind && selectedKind!=='landmark' && businessTitle ? businessTitle
-    : wb?.name ?? businessTitle ?? (res?.length ? `Home of ${personDisplayName(res[0].name)}${res.length > 1 ? ` and ${res.length - 1} ${res.length > 2 ? 'others' : 'other'}` : ''}` : r.t.name);
+    : wb?.name ?? businessTitle ?? sbAttrs.sanborn_name?.value ?? (res?.length ? `Home of ${personDisplayName(res[0].name)}${res.length > 1 ? ` and ${res.length - 1} ${res.length > 2 ? 'others' : 'other'}` : ''}` : r.t.name);
   return {id,libertyIds:libs,sidecar:{name,phase:null,
     change_note:`A reconstructed ${r.t.name.toLowerCase()} in ${district.name ?? r.district}. Its footprint, height, facade and exact position are context choices, not an identified historical parcel.`,
     placement:{symbolic_location:district.name ?? r.district,position_confidence:'reconstructed',position_sources:district.sources ?? [],position_note:district.note ?? doc.source_limit ?? 'District-scale reconstruction from the pre-fire city evidence.'},
-    attributes:{...wallAttrs,...firmAttrs,...occAttrs,...resAttrs,form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},
+    attributes:{...wallAttrs,...sbAttrs,...firmAttrs,...occAttrs,...resAttrs,form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},
     citations:[...(doc.citations ?? definition.citations ?? []),...(resAttrs.household ? [HOUSEHOLD_CITATION] : []),...firmCitations],research_note:'The whole-city context is a liberty recorded in the project’s liberties register. Named, documented structures can replace these forms as research and modelling continue.'}};
 }
 

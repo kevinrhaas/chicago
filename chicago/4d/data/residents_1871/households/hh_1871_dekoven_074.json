@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_074",
  "scene": "1871",
- "name": "The Burke household at DeKoven",
+ "name": "The Hogan household at 536 S. Jefferson",
  "head": "hh_1871_dekoven_074_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0058_000_n_10",
+   "place_or_structure_id": "context1871_core_0184_016_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Burke at DeKoven (p. 166); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edward Hogan at 536 S. Jefferson (p. 437); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 166",
-   "claim": "The head of the household as the alphabetical directory prints them: Burke James, laborer, r. DeKoven. The rest of the household is reconstructed."
+   "locator": "p. 437",
+   "claim": "The head of the household as the alphabetical directory prints them: Hogan Edward, laborer, r. 536 S. Jefferson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_074_1",
-   "name": "James Burke",
+   "name": "Edward Hogan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 166."
+    "note": "As Edwards' 1871 directory prints the calling, p. 437."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 166: printed 'Burke James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 437: printed 'Hogan Edward', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 166)",
+     "value": "As Edwards' 1871 directory prints it (p. 437)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "DeKoven",
+     "value": "536 S. Jefferson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Armour, Dole & Co.'s Elevator (C., B. & Q. Elevator A)",
+     "value": "Stevens & Barker's elevator",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 166",
-     "claim": "Burke James, laborer, r. DeKoven"
+     "locator": "p. 437",
+     "claim": "Hogan Edward, laborer, r. 536 S. Jefferson"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Burke, laborer, living at DeKoven (p. 166). He was born about 1845 in County Kilkenny, Ireland and came to Chicago about 1862. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at Armour, Dole & Co.'s Elevator (C., B. & Q. Elevator A). The family's church is Holy Family."
+     "Edwards' 1871 directory prints Edward Hogan, laborer, living at 536 S. Jefferson (p. 437). He was born about 1845 in County Kilkenny, Ireland and came to Chicago about 1862. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at Stevens & Barker's elevator. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_074_2",
-   "name": "Julia Burke",
+   "name": "Julia Hogan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1849 in County Kilkenny, Ireland and came to Chicago about 1862. She keeps house for her husband James and their family on the West Side near DeKoven Street. The family's church is Holy Family."
+     "She was born about 1849 in County Kilkenny, Ireland and came to Chicago about 1862. She keeps house for her husband Edward and their family on the West Side near DeKoven Street. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_074_3",
-   "name": "Ellen Burke",
+   "name": "Ellen Hogan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -365,7 +365,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1845 in County Donegal, Ireland. He boards with the Burke household and works as a fireman."
+     "He was born about 1845 in County Donegal, Ireland. He boards with the Hogan household and works as a fireman."
     ]
    }
   }

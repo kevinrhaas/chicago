@@ -5419,6 +5419,15 @@ step "No 1871 filler building stands more than half a metre inside a landmark or
   python3 -I tools/check_1871_filler_overlaps.py
 selftest "The filler-overlap check refuses what it is for: a row reaching into a landmark is dropped, two fronts crossing in a plus are refused, a row touching a landmark's line is kept" \
   python3 -I tools/check_1871_filler_overlaps.py --self-test
+# T-4183 (the owner, 2026-12-13: "just make sure you don't start needing to shift things to block
+# roads or rails or walkways etc"): no more filler buildings on a carriageway, walk, crossing,
+# bridge deck, quay or track than dev had when the town was drawn to the Sanborn sheets.
+step "No more 1871 filler buildings stand on a street, walk, crossing, deck, quay or track than dev had (T-4183)" \
+  python3 -I tools/check_1871_buildings_off_ways.py
+selftest "The ways check counts a building on a road, a deck or by a track, and not one touching a walk's edge" \
+  python3 -I tools/check_1871_buildings_off_ways.py --self-test
+step "The names the 1868-9 Sanborn sheets print on 1871 buildings are looked up in Edwards 1871 as the town places it (T-4183)" \
+  python3 -I tools/check_1871_sanborn_names.py --check
 
 # T-4167 (Kevin's leftovers list, 2026-12-12). Named 1871 buildings stand off the walks and
 # roadways the 1871 plan draws (each refusal written in the tool), and the THEN line's old

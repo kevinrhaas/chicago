@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_canal_street_020",
  "scene": "1871",
- "name": "The Werner household at 151 Market",
+ "name": "The Warner household at 151 Market",
  "head": "hh_1871_canal_street_020_1",
  "division": "canal_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0119_005_s_r05",
+   "place_or_structure_id": "context1871_core_0119_005_s_r06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Werner at 151 Market (p. 938); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George Warner at 151 Market (p. 925); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 938",
-   "claim": "The head of the household as the alphabetical directory prints them: Werner George, no calling printed, r. 151 Market. The rest of the household is reconstructed."
+   "locator": "p. 925",
+   "claim": "The head of the household as the alphabetical directory prints them: Warner George, special policeman. Am. Emigrant Co, r. 151 Market. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_canal_street_020_1",
-   "name": "George Werner",
+   "name": "George Warner",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,12 +75,12 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 938: printed 'Werner George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 925: printed 'Warner George', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 938)",
+     "value": "As Edwards' 1871 directory prints it (p. 925)",
      "grade": "attested"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A beat by the North Branch near Kinzie Street",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 938",
-     "claim": "Werner George, no calling printed, r. 151 Market"
+     "locator": "p. 925",
+     "claim": "Warner George, special policeman. Am. Emigrant Co, r. 151 Market"
     }
    ],
    "history": {
@@ -122,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Werner living at 151 Market (p. 938). He was born about 1813 in Mecklenburg and came to Chicago about 1853. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints George Warner living at 151 Market (p. 925). He was born about 1813 in Mecklenburg and came to Chicago about 1853. On a working day he walks his beat, a beat by the North Branch near Kinzie Street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_canal_street_020_2",
-   "name": "Bertha Werner",
+   "name": "Bertha Warner",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +207,7 @@
   },
   {
    "id": "hh_1871_canal_street_020_3",
-   "name": "Heinrich Werner",
+   "name": "Heinrich Warner",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +291,7 @@
   },
   {
    "id": "hh_1871_canal_street_020_4",
-   "name": "Elisabeth Werner",
+   "name": "Elisabeth Warner",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +360,7 @@
   },
   {
    "id": "hh_1871_canal_street_020_5",
-   "name": "Anna Werner",
+   "name": "Anna Warner",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_123",
  "scene": "1871",
- "name": "Solomon Mandel's lodging at ws. State, bet. Monroe and Adam",
+ "name": "William C. Gould's lodging at 102 Michigan av.",
  "head": "hh_1871_state_madison_123_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_033_n_r02",
+   "place_or_structure_id": "context1871_michigan_0125_102",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Solomon Mandel at ws. State, bet. Monroe and Adam (p. 604); the drawn home there: Near the cross street the book prints ('nr.'), on the side it names; how near is not printed (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William C. Gould at 102 Michigan av. (p. 367); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 604",
-   "claim": "The head of the household as the alphabetical directory prints them: Mandel Solomon, bookkeeper, r. ws. State, bet. Monroe and Adam. The rest of the household is reconstructed."
+   "locator": "p. 367",
+   "claim": "The head of the household as the alphabetical directory prints them: Gould William C., clerk, r. 102 Michigan av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_123_1",
-   "name": "Solomon Mandel",
+   "name": "William C. Gould",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "bookkeeper",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 604."
+    "note": "As Edwards' 1871 directory prints the calling, p. 367."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,27 +76,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 604: printed 'Mandel Solomon', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 367: printed 'Gould William C.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 604)",
+     "value": "As Edwards' 1871 directory prints it (p. 367)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "ws. State, bet. Monroe and Adam",
+     "value": "102 Michigan av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Near the cross street the book prints ('nr.'), on the side it names; how near is not printed",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Bookkeeper",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 46 N. Halsted",
+     "value": "A clothing store at 5 Kinzie",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 604",
-     "claim": "Mandel Solomon, bookkeeper, r. ws. State, bet. Monroe and Adam"
+     "locator": "p. 367",
+     "claim": "Gould William C., clerk, r. 102 Michigan av."
     }
    ],
    "history": {
@@ -133,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Solomon Mandel, bookkeeper, living at ws. State, bet. Monroe and Adam (p. 604). He was born about 1848 in Massachusetts. He works as a bookkeeper, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at an office at 46 N. Halsted. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William C. Gould, clerk, living at 102 Michigan av. (p. 367). He was born about 1848 in Massachusetts. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a clothing store at 5 Kinzie. The family's church is Second Presbyterian."
     ]
    }
   }

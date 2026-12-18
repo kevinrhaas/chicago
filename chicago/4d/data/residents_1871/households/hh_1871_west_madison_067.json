@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_067",
  "scene": "1871",
- "name": "James Rutherford's lodging at 72 W. Lake",
+ "name": "Edward Bangs's lodging at 185 W. Jackson",
  "head": "hh_1871_west_madison_067_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0228_004_s_r06",
+   "place_or_structure_id": "context1871_core_0226_012_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Rutherford at 72 W. Lake (p. 776); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Edward Bangs at 185 W. Jackson (p. 95); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 776",
-   "claim": "The head of the household as the alphabetical directory prints them: Rutherford James, salesman, W. R. Wood, r. 72 W. Lake. The rest of the household is reconstructed."
+   "locator": "p. 95",
+   "claim": "The head of the household as the alphabetical directory prints them: Bangs Edward, tinsmith, Bangs Bros, r. 185 W. Jackson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_067_1",
-   "name": "James Rutherford",
+   "name": "Edward Bangs",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "salesman",
+    "value": "tinsmith",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 776."
+    "note": "As Edwards' 1871 directory prints the calling, p. 95."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 776: printed 'Rutherford James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 95: printed 'Bangs Edward', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 776)",
+     "value": "As Edwards' 1871 directory prints it (p. 95)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "72 W. Lake",
+     "value": "185 W. Jackson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Salesman",
+     "value": "Tinsmith",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "W. R. Wood, 34 Washington",
+     "value": "Bangs Bros, 156 State",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 776",
-     "claim": "Rutherford James, salesman, W. R. Wood, r. 72 W. Lake"
+     "locator": "p. 95",
+     "claim": "Bangs Edward, tinsmith, Bangs Bros, r. 185 W. Jackson"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Rutherford, salesman, living at 72 W. Lake (p. 776). He was born about 1847 in England and came to Chicago about 1853. He works as a salesman, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at W. R. Wood, 34 Washington (the directory prints it). The family's church is St. James's."
+     "Edwards' 1871 directory prints Edward Bangs, tinsmith, living at 185 W. Jackson (p. 95). He was born about 1847 in England and came to Chicago about 1853. He works as a tinsmith, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at Bangs Bros, 156 State (the directory prints it). The family's church is St. James's."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_022",
  "scene": "1871",
- "name": "Joseph S. Austin's lodging at 140 Wabash av.",
+ "name": "William Hopper's lodging at 168 Clark",
  "head": "hh_1871_state_madison_022_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0209_024_s_r05",
+   "place_or_structure_id": "context1871_core_0052_032_s_r01",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Joseph S. Austin at 140 Wabash av. (p. 88); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Hopper at 168 Clark (p. 445); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 88",
-   "claim": "The head of the household as the alphabetical directory prints them: Austin Joseph S., clerk Wobster Bros, r. 140 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 445",
+   "claim": "The head of the household as the alphabetical directory prints them: Hopper William, printer, r. 168 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_022_1",
-   "name": "Joseph S. Austin",
+   "name": "William Hopper",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "printer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 88."
+    "note": "As Edwards' 1871 directory prints the calling, p. 445."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 88: printed 'Austin Joseph S.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 445: printed 'Hopper William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 88)",
+     "value": "As Edwards' 1871 directory prints it (p. 445)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "140 Wabash av.",
+     "value": "168 Clark",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Printer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A clothing store at 70 Michigan",
+     "value": "Works at 5 Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 88",
-     "claim": "Austin Joseph S., clerk Wobster Bros, r. 140 Wabash av."
+     "locator": "p. 445",
+     "claim": "Hopper William, printer, r. 168 Clark"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Joseph S. Austin, clerk, living at 140 Wabash av. (p. 88). He was born about 1842 in Ohio and came to Chicago about 1849. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a clothing store at 70 Michigan. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Hopper, printer, living at 168 Clark (p. 445). He was born about 1842 in Ohio and came to Chicago about 1849. He works as a printer, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at works at 5 Lake. The family's church is Second Presbyterian."
     ]
    }
   }

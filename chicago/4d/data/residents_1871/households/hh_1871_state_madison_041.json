@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_041",
  "scene": "1871",
- "name": "The Hart household at rear 88 Monroe",
+ "name": "The Burroughs household at 161 Adams",
  "head": "hh_1871_state_madison_041_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0130_015_s_r01",
+   "place_or_structure_id": "context1871_core_0040_022_s_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mary Hart at rear 88 Monroe (p. 405); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Mary Burroughs at 161 Adams (p. 170); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 405",
-   "claim": "The head of the household as the alphabetical directory prints them: Hart Mary, Mr^, r. rear 88 Monroe. The rest of the household is reconstructed."
+   "locator": "p. 170",
+   "claim": "The head of the household as the alphabetical directory prints them: Burroughs Mary Mrs, no calling printed, r. 161 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_041_1",
-   "name": "Mary Hart",
+   "name": "Mrs. Mary Burroughs",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 405: printed 'Hart Mary', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 170: printed 'Burroughs Mary Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 405)",
+     "value": "As Edwards' 1871 directory prints it (p. 170)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "rear 88 Monroe",
+     "value": "161 Adams",
      "grade": "attested"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 405",
-     "claim": "Hart Mary, Mr^, r. rear 88 Monroe"
+     "locator": "p. 170",
+     "claim": "Burroughs Mary Mrs, no calling printed, r. 161 Adams"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mary Hart living at rear 88 Monroe (p. 405). She was born about 1808 in New Hampshire and came to Chicago about 1869. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Mrs. Mary Burroughs living at 161 Adams (p. 170). She was born about 1808 in New Hampshire and came to Chicago about 1869. The family's church is Second Presbyterian."
     ]
    }
   }

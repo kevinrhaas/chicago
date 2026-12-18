@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_091",
  "scene": "1871",
- "name": "James Gordon's lodging at 83 S. Jefferson",
+ "name": "John P. Hart's lodging at 194 S. Jefferson",
  "head": "hh_1871_west_madison_091_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0184_037_n_02",
+   "place_or_structure_id": "context1871_core_0184_032_s_15",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Gordon at 83 S. Jefferson (p. 365); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John P. Hart at 194 S. Jefferson (p. 405); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 365",
-   "claim": "The head of the household as the alphabetical directory prints them: Gordon James, (Gordon Bros.), r. 83 S. Jefferson. The rest of the household is reconstructed."
+   "locator": "p. 405",
+   "claim": "The head of the household as the alphabetical directory prints them: Hart John P., gen. ticket agent 60 5lh av, r. 194 S. Jefferson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_091_1",
-   "name": "James Gordon",
+   "name": "John P. Hart",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 365: printed 'Gordon James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 405: printed 'Hart John P.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 365)",
+     "value": "As Edwards' 1871 directory prints it (p. 405)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "83 S. Jefferson",
+     "value": "194 S. Jefferson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 550 Fulton",
+     "value": "An office at 10 Madison",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 365",
-     "claim": "Gordon James, (Gordon Bros.), r. 83 S. Jefferson"
+     "locator": "p. 405",
+     "claim": "Hart John P., gen. ticket agent 60 5lh av, r. 194 S. Jefferson"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Gordon living at 83 S. Jefferson (p. 365). He was born about 1851 in New York and came to Chicago about 1859. On a working day he leaves home in the morning for work at an office at 550 Fulton. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John P. Hart living at 194 S. Jefferson (p. 405). He was born about 1851 in New York and came to Chicago about 1859. On a working day he leaves home in the morning for work at an office at 10 Madison. The family's church is Second Presbyterian."
     ]
    }
   }

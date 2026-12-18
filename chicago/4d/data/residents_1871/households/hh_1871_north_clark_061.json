@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_061",
  "scene": "1871",
- "name": "The Pender household at 314 N. State",
+ "name": "The Swartz household at N. Wells",
  "head": "hh_1871_north_clark_061_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0143_027_s_03",
+   "place_or_structure_id": "context1871_core_0149_016_n_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Peter Pender at 314 N. State (p. 708); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frederick Swartz at N. Wells (p. 872); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 708",
-   "claim": "The head of the household as the alphabetical directory prints them: Pender Peter, (Pender & Shuiner), r. 314 N. State. The rest of the household is reconstructed."
+   "locator": "p. 872",
+   "claim": "The head of the household as the alphabetical directory prints them: Swartz Frederick, (Swartz & Breitung), r. N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_061_1",
-   "name": "Peter Pender",
+   "name": "Frederick Swartz",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 708: printed 'Pender Peter', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 872: printed 'Swartz Frederick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 708)",
+     "value": "As Edwards' 1871 directory prints it (p. 872)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "314 N. State",
+     "value": "N. Wells",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 150 Pine",
+     "value": "An office at 344 W. Harrison",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 708",
-     "claim": "Pender Peter, (Pender & Shuiner), r. 314 N. State"
+     "locator": "p. 872",
+     "claim": "Swartz Frederick, (Swartz & Breitung), r. N. Wells"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Peter Pender living at 314 N. State (p. 708). He was born about 1828 in Westphalia and came to Chicago about 1864. On a working day he leaves home in the morning for work at an office at 150 Pine. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Frederick Swartz living at N. Wells (p. 872). He was born about 1828 in Westphalia and came to Chicago about 1864. On a working day he leaves home in the morning for work at an office at 344 W. Harrison. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_061_2",
-   "name": "Dorothea Pender",
+   "name": "Dorothea Swartz",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1833 in Westphalia and came to Chicago about 1864. She keeps house for her husband Peter and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a shop on Washington Street and along the street. The family's church is St. Michael's."
+     "She was born about 1833 in Westphalia and came to Chicago about 1864. She keeps house for her husband Frederick and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a shop on Washington Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_061_3",
-   "name": "Catharina Pender",
+   "name": "Catharina Swartz",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +276,7 @@
   },
   {
    "id": "hh_1871_north_clark_061_4",
-   "name": "Magdalena Pender",
+   "name": "Magdalena Swartz",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -418,7 +418,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1849 in County Mayo, Ireland. She is the hired girl of the Pender household, living in, and has Sunday afternoons to herself."
+     "She was born about 1849 in County Mayo, Ireland. She is the hired girl of the Swartz household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_039",
  "scene": "1871",
- "name": "James B. Spatiord's lodging at ws. Madison",
+ "name": "William Y. Daniels's lodging at 112 Michigan av.",
  "head": "hh_1871_state_madison_039_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0116_006_s_r05",
+   "place_or_structure_id": "context1871_michigan_0125_092",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James B. Spatiord at ws. Madison (p. 843); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Y. Daniels at 112 Michigan av. (p. 246); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 843",
-   "claim": "The head of the household as the alphabetical directory prints them: Spatiord James B., ( Spafford & Co.), r. ws. Madison. The rest of the household is reconstructed."
+   "locator": "p. 246",
+   "claim": "The head of the household as the alphabetical directory prints them: Daniels William Y., genl. railway ticket egt. 60 Clark, and cigars and tobacco 9, r. 112 Michigan av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_039_1",
-   "name": "James B. Spatiord",
+   "name": "William Y. Daniels",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,7 +58,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -70,23 +70,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 843: printed 'Spatiord James B.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 246: printed 'Daniels William Y.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 843)",
+     "value": "As Edwards' 1871 directory prints it (p. 246)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "ws. Madison",
+     "value": "112 Michigan av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -105,15 +105,15 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 162 LaSalle",
-     "grade": "reconstructed"
+     "value": "60 Clark",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 843",
-     "claim": "Spatiord James B., ( Spafford & Co.), r. ws. Madison"
+     "locator": "p. 246",
+     "claim": "Daniels William Y., genl. railway ticket egt. 60 Clark, and cigars and tobacco 9, r. 112 Michigan av."
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James B. Spatiord living at ws. Madison (p. 843). He was born about 1844 in New York. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Y. Daniels living at 112 Michigan av. (p. 246). He was born about 1844 in New York. On a working day he leaves home in the morning for work at 60 Clark (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   }

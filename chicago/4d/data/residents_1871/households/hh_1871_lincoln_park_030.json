@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_030",
  "scene": "1871",
- "name": "The Dixon household at N. Franklin",
+ "name": "The Jacob household at 44 Loewe",
  "head": "hh_1871_lincoln_park_030_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0329_004_s_02",
+   "place_or_structure_id": "context1871_core_0321_010_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Dixon at N. Franklin (p. 264); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Jacob at 44 Loewe (p. 465); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 264",
-   "claim": "The head of the household as the alphabetical directory prints them: Dixon John, showcascmkr. Vredenburgh & Co, r. N. Franklin. The rest of the household is reconstructed."
+   "locator": "p. 465",
+   "claim": "The head of the household as the alphabetical directory prints them: Jacob John, no calling printed, r. 44 Loewe. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_030_1",
-   "name": "John Dixon",
+   "name": "John Jacob",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,22 +70,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 264: printed 'Dixon John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 465: printed 'Jacob John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 264)",
+     "value": "As Edwards' 1871 directory prints it (p. 465)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "N. Franklin",
+     "value": "44 Loewe",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -107,8 +107,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 264",
-     "claim": "Dixon John, showcascmkr. Vredenburgh & Co, r. N. Franklin"
+     "locator": "p. 465",
+     "claim": "Jacob John, no calling printed, r. 44 Loewe"
     }
    ],
    "history": {
@@ -117,13 +117,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Dixon living at N. Franklin (p. 264). He was born about 1835 in Maine. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Jacob living at 44 Loewe (p. 465). He was born about 1835 in Maine. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_030_2",
-   "name": "Caroline Dixon",
+   "name": "Caroline Jacob",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -197,7 +197,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_030_3",
-   "name": "Henry Dixon",
+   "name": "Henry Jacob",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +271,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_030_4",
-   "name": "Samuel Dixon",
+   "name": "Samuel Jacob",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -345,7 +345,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_030_5",
-   "name": "Silas Dixon",
+   "name": "Silas Jacob",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
