@@ -794,8 +794,11 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # Railway's car barns, two 1871 landmarks with their phone twins.
 # 1667 -> 1673 on 2026-12-14 (T-4175): Standard Hall, the Lull & Holmes planing mill
 # and the Union Rolling Mill, three 1871 landmarks with their phone twins.
+# 1673 -> 1687 on 2026-12-18 (T-4192): the Lind Block, Hooley's Opera House, the Exchange
+# Bank, the Union National Bank, the Bee Hive, Republic Life and Culver, Page & Hoyne's
+# building, seven 1871 landmarks with their phone twins.
 STATED = {
-    "assets": 1673,
+    "assets": 1687,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

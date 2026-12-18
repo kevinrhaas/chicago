@@ -1,0 +1,327 @@
+{
+ "id": "exchange_bank_building_1871",
+ "name": "The Exchange Bank Building, Lake and Clark Streets",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "bank",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2_exchange_bank_building_plate"
+  ],
+  "note": "'Exchange Bank Building' (Edwards 1871); the engraving letters 'EXCHANGE BANK' and the bankers E. I. Tinkham & Co."
+ },
+ "built": {
+  "value": 1861,
+  "confidence": "inferred",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "Bankers' offices are listed in it in 1862-63 (Andreas vol. 2); the year it was built is not read."
+ },
+ "research_note": "THE EXCHANGE BANK BUILDING, built by T-4192 for the 1871 scene: 'Lake, sw. cor. Clark' (Edwards 1871). Andreas engraves it (vol. 2, p. 619): six storeys of coursed stone over a basement of shops, nine bays on its long front and five on its short, a deep bracketed cornice, the bank's arched entrance up steps, 'EXCHANGE BANK' and the bankers 'E. I. TINKHAM & CO.' lettered over the ground storey. It burned in the fire.",
+ "phases": [
+  {
+   "id": "bank_building_by_1871",
+   "documented_range": {
+    "from": "1862-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "Bankers had offices in the Exchange Bank Building in 1862-63 (Andreas vol. 2's list of private bankers); standing in Edwards' 1871 directory; burned in the fire."
+   },
+   "build_note": "Built T-4192 (2026-12-18) on the landmark_1871 archetype from Andreas's engraving.",
+   "history": "The Exchange Bank Building stood at the corner of Lake and Clark, among the banks and wholesale houses of the old business street. Bankers and brokers kept its offices. It burned in the Great Fire.",
+   "position": {
+    "utm_e": 447621.536,
+    "utm_n": 4637240.091,
+    "rotation_deg": 359.06,
+    "symbolic_location": "South-west corner of Lake and Clark Streets.",
+    "confidence": "attested",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "'EXCHANGE BANK BUILDING— Lake, sw. cor. Clark' (Edwards 1871, public halls, blocks and buildings). Set on the corner's building lines. The footprint's origin is local E 548.84 N -155.71.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or number the directory gives; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      17.5,
+      0
+     ],
+     [
+      17.5,
+      30.0
+     ],
+     [
+      0,
+      30.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2_exchange_bank_building_plate"
+    ],
+    "note": "17.5 m on Lake Street by 30.0 m on Clark Street, read from the engraving's five and nine bays (L-1871-downtown-4192)."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "In the burnt district at Lake and Clark Streets; that its stone walls stood is reconstructed."
+      },
+      "blocks": [
+       {
+        "name": "the bank building",
+        "box": [
+         0.0,
+         0.0,
+         17.5,
+         30.0
+        ],
+        "storeys": [
+         1.5,
+         4.3,
+         3.9,
+         3.6,
+         3.5,
+         3.4
+        ],
+        "wall": "limestone_pale",
+        "belts": [
+         1,
+         2
+        ],
+        "water_table": 0.4,
+        "quoins": true,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 1.0,
+         "brackets": 0.6
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "n": 9,
+           "margin": 1.8
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.3,
+            "h": 0.9,
+            "sill": 0.35,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.35,
+            "h": 2.9,
+            "sill": 0.4,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.2,
+            "h": 2.6,
+            "sill": 0.7,
+            "hood": "segment"
+           },
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 2.4,
+            "sill": 0.7,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.15,
+            "h": 2.3,
+            "sill": 0.7,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.1,
+            "h": 2.1,
+            "sill": 0.65,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             4
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "door_round",
+            "w": 2.4,
+            "h": 3.9,
+            "sill": 0.0
+           },
+           {
+            "bays": [
+             4
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "blank"
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 5,
+           "margin": 1.7
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.3,
+            "h": 0.9,
+            "sill": 0.35,
+            "hood": "none"
+           },
+           {
+            "kind": "flat",
+            "w": 1.35,
+            "h": 2.9,
+            "sill": 0.4,
+            "hood": "cornice"
+           },
+           {
+            "kind": "segment",
+            "w": 1.2,
+            "h": 2.6,
+            "sill": 0.7,
+            "hood": "segment"
+           },
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 2.4,
+            "sill": 0.7,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.15,
+            "h": 2.3,
+            "sill": 0.7,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.1,
+            "h": 2.1,
+            "sill": 0.65,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "S": "blank",
+         "W": "blank"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "Six storeys of coursed stone, a half-sunk basement of shops under a raised ground storey, flat-headed windows under cornice hoods and arched ones on the first upper storey, a deep bracketed cornice with a panelled frieze, nine bays on the long front and five on the short, the arched entrance up steps in the middle of the long front, as Andreas's engraving 'EXCHANGE BANK BUILDING' draws it (vol. 2, p. 619). Sizes read from the bays; the stone's colour reconstructed."
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 13.6,
+        "s1": 16.4,
+        "n": 5,
+        "confidence": "inferred",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "The steps up to the raised entrance (their rise reconstructed)."
+       }
+      ],
+      "sheet": "exchange_bank_building_1871",
+      "lettered": [
+       {
+        "board": "exchange_bank",
+        "block": 0,
+        "face": "E",
+        "s0": 17.4,
+        "s1": 27.4,
+        "z": [
+         5.25,
+         5.75
+        ],
+        "d": 0.05,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "'EXCHANGE BANK' over the ground storey south of the entrance, as the engraving letters it; face and colours reconstructed (L-1871-downtown-4192)."
+       },
+       {
+        "board": "tinkham",
+        "block": 0,
+        "face": "E",
+        "s0": 2.4,
+        "s1": 12.4,
+        "z": [
+         5.25,
+         5.75
+        ],
+        "d": 0.05,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_exchange_bank_building_plate"
+        ],
+        "note": "'E. I. TINKHAM & CO.' over the ground storey north of the entrance, as the engraving letters it; face and colours reconstructed (L-1871-downtown-4192)."
+       }
+      ],
+      "note": "Built to Andreas's engraving of the Exchange Bank Building (vol. 2, p. 619). Which front is which is read from the view: the corner nearest the eye taken as Lake and Clark, the long front with the bank's entrance on Clark Street (inferred).",
+      "sources": [
+       "andreas_1885_v2_exchange_bank_building_plate",
+       "andreas_1885_v2",
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "inferred",
+     "sources": [
+      "andreas_1885_v2_exchange_bank_building_plate",
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "Built to Andreas's engraving of the Exchange Bank Building (vol. 2, p. 619). Which front is which is read from the view: the corner nearest the eye taken as Lake and Clark, the long front with the bank's entrance on Clark Street (inferred)."
+    }
+   }
+  }
+ ]
+}

@@ -273,7 +273,14 @@
     "trinity_east_neighbour_1871",
     "standard_club_house_1871",
     "lull_holmes_planing_mill_1871",
-    "union_rolling_mill_1871"
+    "union_rolling_mill_1871",
+    "lind_block_1871",
+    "exchange_bank_building_1871",
+    "union_national_bank_building_1871",
+    "bee_hive_bank_1871",
+    "republic_life_building_1871",
+    "culver_page_hoyne_building_1871",
+    "hooleys_opera_house_1871"
   ],
   "lighting": {
     "local_time": "16:00",

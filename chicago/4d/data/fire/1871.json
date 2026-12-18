@@ -1372,6 +1372,26 @@
     -1949.4
    ],
    "plan_note": "The O'Leary lot as T-3689 builds it on the 1871 plan's DeKoven Street (data/structures/oleary_cottage_1871.json, oleary_barn_1871.json): the plan, a tracing of Mitchell's 1870 map, has DeKoven Street about 35 m north of where the modern controls put it here, so the fire starts in the barn the scene stands."
+  },
+  {
+   "id": "lind_block",
+   "label": "The Lind Block, Randolph and Market Streets",
+   "r_m": 25,
+   "grade": "attested",
+   "sources": [
+    "andreas_1885_v2",
+    "andreas_1885_v2_lind_block_plate"
+   ],
+   "locator": "p. 754: 'Lind's Block remained, a monument to its own isolation'; p. 753, the engraving 'LIND BLOCK, CORNER RANDOLPH AND MARKET STREETS', drawn standing after the fire.",
+   "plan_local": [
+    50.3,
+    -215.4
+   ],
+   "plan_note": "The block as T-4192 builds it on the 1871 plan's north-west corner of Randolph and Market Streets (data/structures/lind_block_1871.json): the ring is its middle, 25 m about, to its corners, so the ground under it keeps unburnt; no other building of the 1871 town stands within 45 m of it.",
+   "local": [
+    50.3,
+    -215.4
+   ]
   }
  ],
  "survivors": [
@@ -1388,7 +1408,8 @@
   "rock_island_elevator_b_1871",
   "armour_dole_elevator_1871",
   "wabash_avenue_methodist_church_1871",
-  "newberry_school_1871"
+  "newberry_school_1871",
+  "lind_block_1871"
  ],
  "structures": {
   "st_michaels_church_1871": {

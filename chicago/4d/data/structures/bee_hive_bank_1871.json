@@ -1,0 +1,359 @@
+{
+ "id": "bee_hive_bank_1871",
+ "name": "The State Savings Institution (the \"Bee Hive\"), 80-82 LaSalle Street",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "bank",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871",
+   "andreas_1885_v2"
+  ],
+  "note": "The State Savings Institution (Edwards 1871), engraved by Andreas as the '\"Bee Hive\" Bank'."
+ },
+ "built": {
+  "value": 1868,
+  "confidence": "inferred",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "The bank moved to 80-82 LaSalle in 1868 (Andreas vol. 2, p. 628); whether it built the house then is not read."
+ },
+ "research_note": "THE STATE SAVINGS INSTITUTION, the \"BEE HIVE\", built by T-4192 for the 1871 scene: the savings bank at 80 and 82 LaSalle Street (Edwards 1871; Andreas vol. 2, p. 628, from 1868), across LaSalle from the Court House square. Andreas engraves its banking house (p. 628): a two-storey stone front of three bays, a door up steps at each end, 'SAVINGS INSTITUTION' lettered over the middle windows. It burned in the fire.",
+ "phases": [
+  {
+   "id": "bank_1868_1871",
+   "documented_range": {
+    "from": "1868-01-01",
+    "to": "1871-10-09",
+    "confidence": "attested",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "At 80-82 LaSalle from 1868 (Andreas vol. 2, p. 628) to the fire; after it the bank opened on Madison Street near Market (Special Directory of 12 December 1871, in Andreas)."
+   },
+   "build_note": "Built T-4192 (2026-12-18) on the landmark_1871 archetype from Andreas's engraving.",
+   "history": "The State Savings Institution took deposits from working people, and the town called its busy banking house on LaSalle Street the Bee Hive. It burned in the Great Fire.",
+   "position": {
+    "utm_e": 447506.454,
+    "utm_n": 4637050.797,
+    "rotation_deg": 359.35,
+    "symbolic_location": "80 and 82 LaSalle Street, its west side between Randolph and Washington, facing the Court House square.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "andreas_1885_v2",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "'THE STATE SAVINGS INSTITUTION, John C. Haines, pres. N. B. Kidder, cash. 80 and 82 LaSalle' (Edwards 1871, banks for savings); '1868-69: No. 80-82 LaSalle Street' (Andreas vol. 2, p. 628). Set at the numbers' share of the block face (the directory signs' numbering, data/context/1871/directory_fronts.json), its front on LaSalle Street's west line; the place along the face is inferred. The footprint's origin is local E 433.75 N -345.00.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or number the directory gives; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      12.4,
+      0
+     ],
+     [
+      12.4,
+      24.0
+     ],
+     [
+      0,
+      24.0
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "andreas_1885_v2_bee_hive_bank_plate"
+    ],
+    "note": "12.4 m on LaSalle Street (two of the directory's numbers) by 24.0 m deep, reconstructed (L-1871-downtown-4192)."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "fire": {
+       "fate": "burned",
+       "left": "walls",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "On LaSalle Street in the burnt district; that its stone front stood is reconstructed."
+      },
+      "blocks": [
+       {
+        "name": "the bank",
+        "box": [
+         0.0,
+         0.0,
+         12.4,
+         24.0
+        ],
+        "storeys": [
+         5.6,
+         5.0
+        ],
+        "wall": "limestone_pale",
+        "water_table": 0.5,
+        "cornice": {
+         "kind": "bracketed",
+         "proj": 0.6,
+         "brackets": 0.45
+        },
+        "roof": {
+         "kind": "flat",
+         "covering": "tin"
+        },
+        "faces": {
+         "E": {
+          "bays": {
+           "at": [
+            2.0,
+            4.9,
+            6.2,
+            7.5,
+            10.4
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 0.9,
+            "h": 3.2,
+            "sill": 1.2,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 0.95,
+            "h": 2.9,
+            "sill": 1.0,
+            "hood": "arch"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             0,
+             4
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_round",
+            "w": 1.7,
+            "h": 4.1,
+            "sill": 0.0
+           },
+           {
+            "bays": [
+             0,
+             4
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "round",
+            "w": 1.1,
+            "h": 3.0,
+            "sill": 1.0
+           },
+           {
+            "bays": [
+             2
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "blank"
+           },
+           {
+            "bays": [
+             1,
+             3
+            ],
+            "storeys": [
+             1
+            ],
+            "kind": "round",
+            "w": 0.95,
+            "h": 3.0,
+            "sill": 1.0
+           }
+          ],
+          "pilasters": [
+           {
+            "s": 0.3,
+            "w": 0.6,
+            "proj": 0.2
+           },
+           {
+            "s": 3.4,
+            "w": 0.6,
+            "proj": 0.2
+           },
+           {
+            "s": 9.0,
+            "w": 0.6,
+            "proj": 0.2
+           },
+           {
+            "s": 12.1,
+            "w": 0.6,
+            "proj": 0.2
+           }
+          ]
+         },
+         "N": {
+          "bays": {
+           "n": 6,
+           "margin": 3.0
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.6,
+            "sill": 1.0,
+            "hood": "cornice"
+           },
+           {
+            "kind": "flat",
+            "w": 1.0,
+            "h": 2.4,
+            "sill": 1.0,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "S": "blank",
+         "W": "blank"
+        },
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "A two-storey stone front of three bays between pilasters: an arched door up steps at each end of the ground storey and three arched windows between them under a lettered band, one arched window over each door and a pair over the middle above, a cornice and a panelled parapet with chimneys behind, the side walls of brick, as Andreas's engraving '\"BEE HIVE\" BANK' draws it (vol. 2, p. 628). Sizes read from the doors' height; the stone's colour reconstructed."
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         11.200000000000001,
+         2.0
+        ],
+        "w": 0.8,
+        "d": 0.9,
+        "z0": 10.6,
+        "h": 2.0,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "The chimneys over the front and side walls the engraving draws."
+       },
+       {
+        "at": [
+         11.200000000000001,
+         22.0
+        ],
+        "w": 0.8,
+        "d": 0.9,
+        "z0": 10.6,
+        "h": 2.0,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "As above."
+       },
+       {
+        "at": [
+         2.0,
+         1.0
+        ],
+        "w": 0.8,
+        "d": 0.9,
+        "z0": 10.6,
+        "h": 2.2,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "As above."
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 1.1,
+        "s1": 2.9,
+        "n": 4,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "Steps up to each door, as the engraving draws them (rise reconstructed)."
+       },
+       {
+        "block": 0,
+        "face": "E",
+        "s0": 9.5,
+        "s1": 11.3,
+        "n": 4,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "As above."
+       }
+      ],
+      "sheet": "bee_hive_bank_1871",
+      "lettered": [
+       {
+        "board": "savings_institution",
+        "block": 0,
+        "face": "E",
+        "s0": 3.9,
+        "s1": 8.5,
+        "z": [
+         4.85,
+         5.35
+        ],
+        "d": 0.05,
+        "confidence": "attested",
+        "sources": [
+         "andreas_1885_v2_bee_hive_bank_plate"
+        ],
+        "note": "'SAVINGS INSTITUTION' on the band over the middle windows, as the engraving letters it there; face and colours reconstructed (L-1871-downtown-4192)."
+       }
+      ],
+      "note": "Built to Andreas's engraving of the State Savings Institution's banking house, the \"Bee Hive\" (vol. 2, p. 628), at 80 and 82 LaSalle Street, its address from 1868 (Andreas) and in Edwards' 1871 directory.",
+      "sources": [
+       "andreas_1885_v2_bee_hive_bank_plate",
+       "andreas_1885_v2",
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "inferred",
+     "sources": [
+      "andreas_1885_v2_bee_hive_bank_plate",
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "Built to Andreas's engraving of the State Savings Institution's banking house, the \"Bee Hive\" (vol. 2, p. 628), at 80 and 82 LaSalle Street, its address from 1868 (Andreas) and in Edwards' 1871 directory."
+    }
+   }
+  }
+ ]
+}

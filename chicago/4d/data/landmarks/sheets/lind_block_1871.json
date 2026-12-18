@@ -1,0 +1,110 @@
+{
+ "_doc": "T-4192. The lettering on The Lind Block, Randolph and Market Streets: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/lind_block_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "lind_block_1871",
+ "px_per_m": 40,
+ "sheet_px": [
+  1024,
+  256
+ ],
+ "grade": "attested",
+ "liberty": "L-1871-downtown-4192",
+ "note": "The words and their places are read from Andreas's engraving (for Hooley's, the house's name from the directory and Andreas's text); the letters' face and colours are reconstructed, the grounds matched to the walls.",
+ "boards": {
+  "hall_pavilion": {
+   "w_m": 4.4,
+   "h_m": 0.75,
+   "ground": "#d9d2c0",
+   "letter": "#2b221a",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "Z. M. HALL",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  },
+  "wholesale_s": {
+   "w_m": 6.0,
+   "h_m": 0.7,
+   "ground": "#5a2f24",
+   "letter": "#efe4cc",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "WHOLESALE",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  },
+  "grocery_s": {
+   "w_m": 6.0,
+   "h_m": 0.7,
+   "ground": "#5a2f24",
+   "letter": "#efe4cc",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "GROCERY.",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  },
+  "wholesale_grocery_e": {
+   "w_m": 13.2,
+   "h_m": 0.7,
+   "ground": "#5a2f24",
+   "letter": "#efe4cc",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "WHOLESALE  GROCERY",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  },
+  "coffees_e": {
+   "w_m": 13.0,
+   "h_m": 0.55,
+   "ground": "#5a2f24",
+   "letter": "#efe4cc",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "Z. M. HALL.  259   COFFEES, TEAS & GROCERIES",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  },
+  "pianos_e": {
+   "w_m": 11.2,
+   "h_m": 0.55,
+   "ground": "#5a2f24",
+   "letter": "#efe4cc",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "PIANO  FORTE  MANUFACTORY",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  }
+ }
+}
