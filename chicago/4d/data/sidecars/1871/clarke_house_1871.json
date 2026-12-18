@@ -22,7 +22,7 @@
     "note": "Built in 1836 for Henry B. Clarke; it stood at Michigan Avenue until it was sold to John Chrimes and moved in 1872 (HABS IL-135 data pages). The phase ends with the scene."
   },
   "change_note": "",
-  "history": "Henry B. Clarke built this house in 1836 on the open prairie south of the town. By 1871 the city had grown out round it on Michigan Avenue. The fire never reached it. A year later it was moved south, and it still stands.",
+  "history": "Henry B. Clarke built this house in 1836 on the open prairie south of the town. By 1871 the city had grown round it on Michigan Avenue, and the fire never reached it. A year later it was moved south, and it still stands.",
   "placement": {
     "local_e": 1150.1,
     "local_n": -3015.0,
@@ -731,15 +731,13 @@
         "note": "Built to the Historic American Buildings Survey's measured drawings of the house (HABS IL-135, 1934-35) and its copy of a photograph taken at the first site, Michigan Avenue near Sixteenth Street: a frame Greek Revival house on a brick basement, its gable ends north and south, a pedimented portico on each long front and a cupola on the ridge. HABS drew the house after it was moved and its porticoes taken off; the porticoes are put back from the photograph and the survey's own account. The colours of the shutters and trim are reconstructed.",
         "sources": [
           "habs_clarke_house_il_135_drawings",
-          "habs_clarke_house_il_135_photo_1",
-          "commission_chicago_landmarks_clarke_house"
+          "habs_clarke_house_il_135_photo_1"
         ]
       },
       "confidence": "attested",
       "sources": [
         "habs_clarke_house_il_135_drawings",
-        "habs_clarke_house_il_135_photo_1",
-        "commission_chicago_landmarks_clarke_house"
+        "habs_clarke_house_il_135_photo_1"
       ],
       "note": "Built to the Historic American Buildings Survey's measured drawings of the house (HABS IL-135, 1934-35) and its copy of a photograph taken at the first site, Michigan Avenue near Sixteenth Street: a frame Greek Revival house on a brick basement, its gable ends north and south, a pedimented portico on each long front and a cupola on the ridge. HABS drew the house after it was moved and its porticoes taken off; the porticoes are put back from the photograph and the survey's own account. The colours of the shutters and trim are reconstructed."
     },

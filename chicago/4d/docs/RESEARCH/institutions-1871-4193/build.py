@@ -127,6 +127,13 @@ CS.form = form
 CS.research_note = research_note
 
 
+SEAT = {
+    "home_for_the_friendless_1871": (9.71, 0.60, "No. 911 falls on the Twenty-third Street crossing, so the house is carried "
+                                     "south along the avenue, where the plan's east building line of Wabash Avenue lies "
+                                     "9.7 m further east than at the number's point; its front is set on that line."),
+}
+
+
 def structure_records(probe):
     from build_1871_street_walls import landmark_polys, inside
     lms = [(lid, P) for lid, P in landmark_polys()]
@@ -143,6 +150,20 @@ def structure_records(probe):
                 t.append("road")
             return t
         rec, (e, n, rot, poly, nudge) = CS.record(site, trouble)
+        if site["id"] in SEAT:
+            # carried along the street off a crossing, the house stands where the plan's building line lies
+            # further out than at the number's point: set its front on the line there
+            # (tools/seat_1871_structures_off_streets.py measures the step)
+            de, dn, why = SEAT[site["id"]]
+            e, n = e + de, n + dn
+            pos = rec["phases"][0]["position"]
+            pos["utm_e"] = round(pos["utm_e"] + de, 3)
+            pos["utm_n"] = round(pos["utm_n"] + dn, 3)
+            pos["note"] = pos["note"].replace(" Its middle stands at", f" {why} Its middle stands at")
+            import re
+            pos["note"] = re.sub(r"stands at local E (-?[0-9.]+) N (-?[0-9.]+)",
+                                 lambda m: f"stands at local E {float(m.group(1)) + de:.1f} N {float(m.group(2)) + dn:.1f}",
+                                 pos["note"])
         comp = rec["phases"][0]["form"]["composition"]["value"]
         comp["note"] = comp["note"].replace("(forms.py)", "(docs/RESEARCH/institutions-1871-4193)")
         rec["phases"][0]["build_note"] = "Built T-4193 (2026-12-18) on the landmark_1871 archetype; no picture found, form reconstructed."

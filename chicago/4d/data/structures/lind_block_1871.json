@@ -36,8 +36,8 @@
    "build_note": "Built T-4192 (2026-12-18) on the landmark_1871 archetype from Andreas's engraving.",
    "history": "Sylvester Lind built this block on the ground of his old lumber yard, by the Randolph Street bridge. Wholesale grocers, a piano factory and a job printer kept its floors. On the night of the fire the buildings round it burned, but the Lind Block, alone on its strip by the river, came through.",
    "position": {
-    "utm_e": 447110.946,
-    "utm_n": 4637158.493,
+    "utm_e": 447110.446,
+    "utm_n": 4637158.593,
     "rotation_deg": 4.39,
     "symbolic_location": "North-west corner of Randolph and Market Streets, on the fractional block between Lake, Randolph, Market and the South Branch.",
     "confidence": "attested",
@@ -46,7 +46,7 @@
      "andreas_1885_v2",
      "mitchell_1870_chicago_map"
     ],
-    "note": "'LIND'S BLOCK— Randolph, nw. cor. Market' (Edwards 1871, City and County Record, public halls, blocks and buildings); 'the Lind Block, on the corner of Randolph and Market streets' (Andreas). Set on the corner's building lines: its long front on Market Street's west line, its short front on Randolph's north line. The footprint's origin is local E 38.25 N -237.31.",
+    "note": "'LIND'S BLOCK— Randolph, nw. cor. Market' (Edwards 1871, City and County Record, public halls, blocks and buildings); 'the Lind Block, on the corner of Randolph and Market streets' (Andreas). Set on the corner's building lines: its long front on Market Street's west line, its short front on Randolph's north line. The footprint's origin is local E 37.75 N -237.21.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner or number the directory gives; no platted corner or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."

@@ -154,6 +154,10 @@ def lind_block():
     rot = place.tilt_ns(71.2, -230.0)
     W, D = 20.6, 46.0
     corner_e, corner_n = me - mhw - SETBACK, rn + rhw + SETBACK
+    # Market Street's walk widens a little north of Randolph on the plan; the front is set 0.5 m further
+    # west so it stands on the building line there too (tools/seat_1871_structures_off_streets.py).
+    corner_e -= 0.5
+    corner_n += 0.1
     e0, n0 = origin_for(corner_e, corner_n, W, 0.0, rot)
     src = [LIND_PLATE]
     storeys = [4.6, 3.9, 3.7, 3.6, 3.0]

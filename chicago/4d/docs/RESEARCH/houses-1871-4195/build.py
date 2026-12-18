@@ -201,7 +201,7 @@ def clarke_house():
                 "pedimented portico on each long front and a cupola on the ridge. HABS drew the house after it "
                 "was moved and its porticoes taken off; the porticoes are put back from the photograph and the "
                 "survey's own account. The colours of the shutters and trim are reconstructed.",
-        "sources": [HABS, HABS_PHOTO, CCL],
+        "sources": [HABS, HABS_PHOTO],
     }
     poly = [[0.0, 0.0], [LOT_W, 0.0], [LOT_W, LOT_D], [0.0, LOT_D]]
     pos = position(e0, n0, rot, "East side of Michigan Avenue, about 45 m south of Sixteenth Street, set back in its grounds.",
@@ -219,7 +219,7 @@ def clarke_house():
                                      "the scene."},
         "build_note": "Built T-4195 (2026-12-18) on the landmark_1871 archetype from the HABS drawings and photograph.",
         "history": "Henry B. Clarke built this house in 1836 on the open prairie south of the town. By 1871 the "
-                   "city had grown out round it on Michigan Avenue. The fire never reached it. A year later it "
+                   "city had grown round it on Michigan Avenue, and the fire never reached it. A year later it "
                    "was moved south, and it still stands.",
         "position": pos,
         "footprint": {"polygon": poly, "confidence": "reconstructed", "sources": [HABS],
@@ -305,8 +305,7 @@ def bellinger_cottage():
         "build_note": "Built T-4195 (2026-12-18) on the landmark_1871 archetype, its form reconstructed.",
         "history": "Richard Bellinger, a policeman, lived in this little frame house on Lincoln Place. When the "
                    "fire came he tore up the wooden walks and covered the house with blankets and carpets, wet "
-                   "with cider from his cellar when the water gave out. It was one of the very few buildings in "
-                   "the burnt North Side left standing, and it stands still.",
+                   "with cider when the water gave out. It was one of the few North Side houses left standing.",
         "position": pos,
         "footprint": {"polygon": [[0.0, 0.0], [LOT_W, 0.0], [LOT_W, LOT_D], [0.0, LOT_D]],
                       "confidence": "reconstructed", "sources": [ANDREAS],

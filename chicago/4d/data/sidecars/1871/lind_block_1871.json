@@ -25,8 +25,8 @@
   "change_note": "",
   "history": "Sylvester Lind built this block on the ground of his old lumber yard, by the Randolph Street bridge. Wholesale grocers, a piano factory and a job printer kept its floors. On the night of the fire the buildings round it burned, but the Lind Block, alone on its strip by the river, came through.",
   "placement": {
-    "local_e": 38.246,
-    "local_n": -237.307,
+    "local_e": 37.746,
+    "local_n": -237.207,
     "rotation_deg": 4.39,
     "position_confidence": "attested",
     "position_sources": [
@@ -34,7 +34,7 @@
       "andreas_1885_v2",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "'LIND'S BLOCK— Randolph, nw. cor. Market' (Edwards 1871, City and County Record, public halls, blocks and buildings); 'the Lind Block, on the corner of Randolph and Market streets' (Andreas). Set on the corner's building lines: its long front on Market Street's west line, its short front on Randolph's north line. The footprint's origin is local E 38.25 N -237.31.",
+    "position_note": "'LIND'S BLOCK— Randolph, nw. cor. Market' (Edwards 1871, City and County Record, public halls, blocks and buildings); 'the Lind Block, on the corner of Randolph and Market streets' (Andreas). Set on the corner's building lines: its long front on Market Street's west line, its short front on Randolph's north line. The footprint's origin is local E 37.75 N -237.21.",
     "symbolic_location": "North-west corner of Randolph and Market Streets, on the fractional block between Lake, Randolph, Market and the South Branch.",
     "uncertainty_m": 20,
     "placement_provisional": false,

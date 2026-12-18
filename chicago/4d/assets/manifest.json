@@ -201,7 +201,7 @@
       "baked_ao": false,
       "bytes": 1254208,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "9cb4f0c55d92a1267240b5213a529e86ecdc2a1d1199f9a018f77041a7da3f4e",
+      "inputs_sha256": "925c411c97842c1c28504f544024ed593a1733708aeb5037ab3e93024ade1ebf",
       "kind": "generated",
       "phase_id": "school_1871",
       "structure_id": "baptist_theological_seminary_1871"
@@ -212,7 +212,7 @@
       "bytes": 967520,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "9cb4f0c55d92a1267240b5213a529e86ecdc2a1d1199f9a018f77041a7da3f4e",
+      "inputs_sha256": "925c411c97842c1c28504f544024ed593a1733708aeb5037ab3e93024ade1ebf",
       "kind": "generated",
       "phase_id": "school_1871",
       "structure_id": "baptist_theological_seminary_1871"
@@ -638,7 +638,7 @@
       "baked_ao": false,
       "bytes": 1681668,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "c9b032b22253cbbbde1c301ebcd8d1237d0e10747d99b4429ba549d0a6e80201",
+      "inputs_sha256": "72130c9d968cd28f08c26eb92377a6b5add1ab39cf270882b729fc4b57863c1d",
       "kind": "generated",
       "phase_id": "graves_1871",
       "structure_id": "catholic_cemetery_1871"
@@ -649,7 +649,7 @@
       "bytes": 1560372,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "c9b032b22253cbbbde1c301ebcd8d1237d0e10747d99b4429ba549d0a6e80201",
+      "inputs_sha256": "72130c9d968cd28f08c26eb92377a6b5add1ab39cf270882b729fc4b57863c1d",
       "kind": "generated",
       "phase_id": "graves_1871",
       "structure_id": "catholic_cemetery_1871"
@@ -794,7 +794,7 @@
       "baked_ao": false,
       "bytes": 745208,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "fbf35274f0f1cc7d8be004303148dc1fc5401d743c04611e725f11c90b35aaeb",
+      "inputs_sha256": "02735c7df92c464aa42202f1de55cd9bc184e3202a46b2593bae1e9e19ea7ad8",
       "kind": "generated",
       "phase_id": "school_1871",
       "structure_id": "chicago_academy_1871"
@@ -805,7 +805,7 @@
       "bytes": 623624,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "fbf35274f0f1cc7d8be004303148dc1fc5401d743c04611e725f11c90b35aaeb",
+      "inputs_sha256": "02735c7df92c464aa42202f1de55cd9bc184e3202a46b2593bae1e9e19ea7ad8",
       "kind": "generated",
       "phase_id": "school_1871",
       "structure_id": "chicago_academy_1871"
@@ -935,7 +935,7 @@
       "baked_ao": false,
       "bytes": 1456148,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "830440a5a4dca6b29bf6693e003661f5f2f51141d02ee1991614c01b0e44c88e",
+      "inputs_sha256": "274a92c61e41e7241a56501324fefd0e70afd63b5d7417d829f397024e1a2fd2",
       "kind": "generated",
       "phase_id": "school_1871",
       "structure_id": "chicago_theological_seminary_1871"
@@ -946,7 +946,7 @@
       "bytes": 1088508,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "830440a5a4dca6b29bf6693e003661f5f2f51141d02ee1991614c01b0e44c88e",
+      "inputs_sha256": "274a92c61e41e7241a56501324fefd0e70afd63b5d7417d829f397024e1a2fd2",
       "kind": "generated",
       "phase_id": "school_1871",
       "structure_id": "chicago_theological_seminary_1871"
@@ -1040,7 +1040,7 @@
       "baked_ao": false,
       "bytes": 666312,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "74fdf420a3a6349f41b9908c572eb732e614a5c35833bfbd35c4a436126cb42b",
+      "inputs_sha256": "8357189b3fd0331e308639295f512a8e1aa3d3d66c4f7dee39487c70d6375ad5",
       "kind": "generated",
       "phase_id": "house_1836_1871",
       "structure_id": "clarke_house_1871"
@@ -1051,7 +1051,7 @@
       "bytes": 597912,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "74fdf420a3a6349f41b9908c572eb732e614a5c35833bfbd35c4a436126cb42b",
+      "inputs_sha256": "8357189b3fd0331e308639295f512a8e1aa3d3d66c4f7dee39487c70d6375ad5",
       "kind": "generated",
       "phase_id": "house_1836_1871",
       "structure_id": "clarke_house_1871"
@@ -1307,7 +1307,7 @@
       "baked_ao": false,
       "bytes": 953728,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "0cf5de78f01bb80bb3728e8a3b804f291f8ec206a9e3cdc18c661d6d7ac9f527",
+      "inputs_sha256": "cd567e6cc23e9028db79e7fd90d7f578005ea030f7d3e5f238d0609e5d16b020",
       "kind": "generated",
       "phase_id": "tomb_1858_1871",
       "structure_id": "couch_tomb_1871"
@@ -1318,7 +1318,7 @@
       "bytes": 953744,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "0cf5de78f01bb80bb3728e8a3b804f291f8ec206a9e3cdc18c661d6d7ac9f527",
+      "inputs_sha256": "cd567e6cc23e9028db79e7fd90d7f578005ea030f7d3e5f238d0609e5d16b020",
       "kind": "generated",
       "phase_id": "tomb_1858_1871",
       "structure_id": "couch_tomb_1871"
@@ -1598,7 +1598,7 @@
       "baked_ao": false,
       "bytes": 817052,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "26349bfb59243dbdfd41973b383597f03fa70021305238de100e9b5e066b1b99",
+      "inputs_sha256": "cb1afb24bcbcace92739ecb09d6254fed4107738cfca0a53853710d3c23ddf75",
       "kind": "generated",
       "phase_id": "school_1871",
       "structure_id": "dearborn_seminary_1871"
@@ -1609,7 +1609,7 @@
       "bytes": 672688,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "26349bfb59243dbdfd41973b383597f03fa70021305238de100e9b5e066b1b99",
+      "inputs_sha256": "cb1afb24bcbcace92739ecb09d6254fed4107738cfca0a53853710d3c23ddf75",
       "kind": "generated",
       "phase_id": "school_1871",
       "structure_id": "dearborn_seminary_1871"
@@ -3055,7 +3055,7 @@
       "baked_ao": false,
       "bytes": 912628,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "6a0fb01db950ea78fbc5b19c866f3450a7899c20d90ce19b7899bbef553ed21e",
+      "inputs_sha256": "d26d5c3e896967996e9d6addd83f608c0b2cd8df07f6596917bdb1cedd893d17",
       "kind": "generated",
       "phase_id": "church_1869_1871",
       "structure_id": "grace_episcopal_church_1871"
@@ -3066,7 +3066,7 @@
       "bytes": 890628,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "6a0fb01db950ea78fbc5b19c866f3450a7899c20d90ce19b7899bbef553ed21e",
+      "inputs_sha256": "d26d5c3e896967996e9d6addd83f608c0b2cd8df07f6596917bdb1cedd893d17",
       "kind": "generated",
       "phase_id": "church_1869_1871",
       "structure_id": "grace_episcopal_church_1871"
@@ -3588,7 +3588,7 @@
       "baked_ao": false,
       "bytes": 1150016,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "de0d4dc88bfd9b1987a998605923bb608ca1e021348cfa31155434185a43a28d",
+      "inputs_sha256": "cabbd4641b48de924bf7d6c9547d1ad1f0ff68825f52e0e10389d838d2905a7f",
       "kind": "generated",
       "phase_id": "asylum_1871",
       "structure_id": "home_for_the_friendless_1871"
@@ -3599,7 +3599,7 @@
       "bytes": 887056,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "de0d4dc88bfd9b1987a998605923bb608ca1e021348cfa31155434185a43a28d",
+      "inputs_sha256": "cabbd4641b48de924bf7d6c9547d1ad1f0ff68825f52e0e10389d838d2905a7f",
       "kind": "generated",
       "phase_id": "asylum_1871",
       "structure_id": "home_for_the_friendless_1871"
@@ -14597,7 +14597,7 @@
       "baked_ao": false,
       "bytes": 961680,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "8d1a4e685ab1cdefe6e52c8411f25caf5d8da8eb430e73a9ca62ee3c55260dd5",
+      "inputs_sha256": "78f9b4d59521094aecbf50db0d28374e78b0c300df06811aac6bbdefc9ba9b48",
       "kind": "generated",
       "phase_id": "school_1871",
       "structure_id": "st_agatha_academy_1871"
@@ -14608,7 +14608,7 @@
       "bytes": 772392,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "8d1a4e685ab1cdefe6e52c8411f25caf5d8da8eb430e73a9ca62ee3c55260dd5",
+      "inputs_sha256": "78f9b4d59521094aecbf50db0d28374e78b0c300df06811aac6bbdefc9ba9b48",
       "kind": "generated",
       "phase_id": "school_1871",
       "structure_id": "st_agatha_academy_1871"
@@ -15444,7 +15444,7 @@
       "baked_ao": false,
       "bytes": 21190464,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "a352dc303588f9a01976e0f1d971f08a8f5cb82b86ec51be3ea049219e94ae83",
+      "inputs_sha256": "d60441e9f22e214a361b3660b51b22d2b2cc8715df7853eaf30055e2353ed00a",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
@@ -16042,7 +16042,7 @@
       "baked_ao": false,
       "bytes": 406508,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "8147eb98fa1e05844ba2b640279459f6c14edd4251b575f150d4bfae8fb0506d",
+      "inputs_sha256": "d9c330aec95b7f5ebb74b384da72caca28084b3d2d8a77d343a2f03978586f7d",
       "kind": "generated",
       "phase_id": "hall_by_1871",
       "structure_id": "washington_skating_park_hall_1871"
@@ -16053,7 +16053,7 @@
       "bytes": 347468,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "8147eb98fa1e05844ba2b640279459f6c14edd4251b575f150d4bfae8fb0506d",
+      "inputs_sha256": "d9c330aec95b7f5ebb74b384da72caca28084b3d2d8a77d343a2f03978586f7d",
       "kind": "generated",
       "phase_id": "hall_by_1871",
       "structure_id": "washington_skating_park_hall_1871"
@@ -16155,7 +16155,7 @@
       "baked_ao": false,
       "bytes": 1780,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "a352dc303588f9a01976e0f1d971f08a8f5cb82b86ec51be3ea049219e94ae83",
+      "inputs_sha256": "d60441e9f22e214a361b3660b51b22d2b2cc8715df7853eaf30055e2353ed00a",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
@@ -16290,7 +16290,7 @@
       "baked_ao": false,
       "bytes": 731052,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "a3fa17839b454406191e68062b8d73c89ba1d7368ccf59a223c5358aeee07e44",
+      "inputs_sha256": "31156a61f87924ea3d5cfc1e674cc2805f22f32b4a4838b09efb2c8183decf28",
       "kind": "generated",
       "phase_id": "market_hall_1850_1871",
       "structure_id": "west_market_hall_1871"
@@ -16301,7 +16301,7 @@
       "bytes": 636488,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "a3fa17839b454406191e68062b8d73c89ba1d7368ccf59a223c5358aeee07e44",
+      "inputs_sha256": "31156a61f87924ea3d5cfc1e674cc2805f22f32b4a4838b09efb2c8183decf28",
       "kind": "generated",
       "phase_id": "market_hall_1850_1871",
       "structure_id": "west_market_hall_1871"

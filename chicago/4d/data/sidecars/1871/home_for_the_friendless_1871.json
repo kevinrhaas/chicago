@@ -24,15 +24,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 1030.882,
-    "local_n": -4012.732,
+    "local_e": 1040.592,
+    "local_n": -4012.132,
     "rotation_deg": 86.44,
     "position_confidence": "reconstructed",
     "position_sources": [
       "edwards_chicago_directory_1871",
       "andreas_1885_v2"
     ],
-    "position_note": "'HOME FOR THE FRIENDLESS - No 911 Wabash av.' (Edwards 1871). Set where No. 911 falls on Wabash Avenue's east side (the odd side, as the directory's numbers run) by the scene's own model of the old numbering (data/context/1871/street_numbering.json): the model's last anchor on the avenue is No. 579 near Fourteenth Street, so No. 911 is carried on past it at the avenue's own spacing, and its place along the block is reconstructed. Slid 40 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E 1030.9 N -4012.7, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'HOME FOR THE FRIENDLESS - No 911 Wabash av.' (Edwards 1871). Set where No. 911 falls on Wabash Avenue's east side (the odd side, as the directory's numbers run) by the scene's own model of the old numbering (data/context/1871/street_numbering.json): the model's last anchor on the avenue is No. 579 near Fourteenth Street, so No. 911 is carried on past it at the avenue's own spacing, and its place along the block is reconstructed. Slid 40 m along the street from the spot the address gives, to clear a lane or a building already standing there. No. 911 falls on the Twenty-third Street crossing, so the house is carried south along the avenue, where the plan's east building line of Wabash Avenue lies 9.7 m further east than at the number's point; its front is set on that line. Its middle stands at local E 1040.6 N -4012.1, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "East side of Wabash Avenue, at old No. 911, south of Twenty-second Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,
