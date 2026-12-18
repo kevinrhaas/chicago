@@ -1,5 +1,5 @@
 // Capture a landmark from the published tree. Usage after tools/publish.sh:
-// node tools/shoot_landmark_interior_1871.mjs OUT [mobile|desktop] [parquet,box,...] [palmer|sherman|tremont]
+// node tools/shoot_landmark_interior_1871.mjs OUT [mobile|desktop] [parquet,box,...] [palmer|sherman|tremont|<landmark id>]
 // For a hotel, use room ids or "all" for a view in every room.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -15,7 +15,8 @@ const [out, size = 'mobile', names, hotel] = process.argv.slice(2);
 assert(out && ['desktop', 'mobile'].includes(size), 'supply OUT and optionally desktop or mobile');
 fs.mkdirSync(out, { recursive: true });
 const viewport = size === 'desktop' ? { width: 1280, height: 800 } : { width: 390, height: 780 };
-const id = hotel ? hotel + '_house_1871' : 'crosbys_opera_house_1871';
+// T-4090: a whole landmark id (cook_county_court_house_1871, chamber_of_commerce_1871) is taken as it is.
+const id = hotel ? (hotel.endsWith('_1871') ? hotel : hotel + '_house_1871') : 'crosbys_opera_house_1871';
 // Camera and target in plan metres, then floor height and pitch.
 let shots = {
   parquet: [0, 0, 0, 13, 0, 13],
@@ -51,7 +52,9 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 let browser;
 try {
   browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE, args: ['--enable-unsafe-swiftshader'] });
-  const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+  // T-4090: the phone views are a phone's (a coarse pointer gives the page the phone's 60 draws inside)
+  const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce',
+    ...(size === 'mobile' ? { isMobile: true, hasTouch: true } : {}) });
   // The narration host accepts the public app origin only, as in smoke_renderer.
   const origin = 'http://127.0.0.1:' + server.address().port;
   await standInNarrationIndex(page.context(), { origin });
@@ -81,7 +84,9 @@ try {
     const mid = p => (p.edge[0][0] + p.edge[1][0]) / 2;
     const main = plan.portals.filter(p => p.kind === 'street_door' && Math.abs(p.edge[0][1] + row.d / 2) < 0.001)
       .sort((a, b) => Math.abs(mid(a)) - Math.abs(mid(b)))[0];
-    const f = D.contextFrame(row.landmark), [e, n] = D.toWorld(f, mid(main), -row.d / 2 - 1.5);
+    // start on the street beyond any flight up to the door (T-4090: the Court House's portico)
+    const out = Math.max(1.5, ...(plan.stoop ?? []).flatMap(t => t.pts.map(([, z]) => -row.d / 2 - z + 1)));
+    const f = D.contextFrame(row.landmark), [e, n] = D.toWorld(f, mid(main), -row.d / 2 - out);
     const [te, tn] = D.toWorld(f, mid(main), 0);
     a.walker.teleport({ local_e: e, local_n: n, yaw_deg: Math.atan2(te - e, tn - n) * 180 / Math.PI });
     const start = performance.now();
@@ -92,9 +97,10 @@ try {
     }
     const door = ie.doors().find(d => d.building === id && d.portal === main.id);
     if (!a.interactions.act(door.id, 'open').ok) throw Error('Door failed to open');
+    window.__shootDoor = door.id;
     for (let i = 0; i < 30; ++i) a.interactions.update(0.1);
     const intent = { forward: 1, strafe: 0, sprint: false, flying: false, yawDelta: 0, pitchDelta: 0, clearLook() {} };
-    for (let i = 0; i < 30; i++) a.walker.update(0.16 / a.walkBudget.speed, intent);
+    for (let i = 0; i < 30 + Math.ceil(out / 0.16); i++) a.walker.update(0.16 / a.walkBudget.speed, intent);
     const s = a.walker.state, entry = ie.entries.get(id);
     if (!D.inRoom(entry.res, entry.frame, s.e, s.n, s.groundY)) throw Error('Could not walk in');
     for (let el = a.renderer.domElement; el && el !== document.body; el = el.parentElement)
@@ -107,6 +113,7 @@ try {
     const { seen } = reach(bake);
     return Object.fromEntries(plan.rooms.map((r, i) => {
       const l = bake.layers.find(l => l.level === r.level), free = seen.get(l.key);
+      const fl = l.floor_m - (r.sunk_m > 0 ? r.sunk_m : 0);   // a sunk room stands on its own floor (T-4090)
       const [tx, tz] = [0, 1].map(axis => {
         const a = r.polygon.map(p => p[axis]);
         return (Math.min(...a) + Math.max(...a)) / 2;
@@ -114,11 +121,11 @@ try {
       const [cx, cz] = r.polygon[0];
       let best = Infinity, view;
       for (let j = 0; j < l.room.length; ++j) {
-        if (!free[j] || l.room[j] !== i || Math.abs(l.h[j] - l.floor_m) > 0.001) continue;
+        if (!free[j] || l.room[j] !== i || Math.abs(l.h[j] - fl) > 0.001) continue;
         const x = bake.x0 + (j % bake.columns + 0.5) * bake.cell;
         const z = bake.z0 + (Math.floor(j / bake.columns) + 0.5) * bake.cell;
         const d = Math.hypot(x - 0.75 * cx - 0.25 * tx, z - 0.75 * cz - 0.25 * tz);
-        if (d < best) { best = d; view = [x, z, tx, tz, l.floor_m, -6]; }
+        if (d < best) { best = d; view = [x, z, tx, tz, fl, -6]; }
       }
       if (!view) throw Error('No camera floor in ' + r.id);
       return [r.id, view];
@@ -139,9 +146,11 @@ try {
   console.log('House lit');
   for (const name of names && names !== 'all' ? names.split(',') : Object.keys(shots)) {
     assert(Object.hasOwn(shots, name), name);
-    const reading = await page.evaluate(async ({ id, shot: [x, z, tx, tz, floor, pitch] }) => {
+    const reading = await page.evaluate(async ({ id, name, shot: [x, z, tx, tz, floor, pitch] }) => {
       const a = window.__chicago4d, ie = a.interiorEntry, entry = ie.entries.get(id);
       const D = await import(new URL('../interiors/lib/door.mjs', location.href));
+      // a view named shut_* is taken with the street door shut, as the street saw it before (T-4090)
+      if (name.startsWith('shut_')) { a.interactions.act(window.__shootDoor, 'close'); for (let i = 0; i < 30; ++i) a.interactions.update(0.1); }
       const [e, n] = D.toWorld(entry.frame, x, z), [te, tn] = D.toWorld(entry.frame, tx, tz);
       a.walker.state.groundY = entry.frame.y + floor;
       a.walker.teleport({ local_e: e, local_n: n, yaw_deg: Math.atan2(te - e, tn - n) * 180 / Math.PI, pitch_deg: pitch });
@@ -155,7 +164,7 @@ try {
       a.renderer.getContext().finish();
       await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
       return { rooms: entry.view.rooms.size, draws: ie.census.drawnMax, problems: a.problems.filter(p => /interior/i.test(p)) };
-    }, { id, shot: shots[name] });
+    }, { id, name, shot: shots[name] });
     console.log(name, reading);
     await page.screenshot({ path: path.join(out, name + '.png') });
     assert.deepEqual(reading.problems, []);

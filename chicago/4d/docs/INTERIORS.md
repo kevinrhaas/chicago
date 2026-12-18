@@ -1822,6 +1822,28 @@ mobile all palmer` walks in and records those rooms for visual review.
 Use `sherman` or `tremont` for the others. Replace `all` with room ids
 separated by commas for another look at the same camera positions.
 
+## The Court House and the Chamber of Commerce in 1871 (T-4090)
+
+| Building | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| Court House | Washington Street (south portico) or Randolph (north) | 30 | 2 | Up the portico's flight to the principal hall, up the broad stair to the second story, east to the Circuit Court under its dome. The north stair climbs to the third story's halls. |
+| Chamber of Commerce | Washington Street at LaSalle | 21 | 4 | Through the street doors onto the sunk vestibule, up its steps to the entrance hall, up either north stairway to the Board of Trade's hall. The south stair climbs to the gallery. |
+
+The plans are written by `interiors/lib/civic-1871.mjs` and registered with a
+plan `box` (`landmark.mjs planBox`): the Court House plan covers only the 1853
+house and its porticos, not the 1870 wings round it. `interiors/lib/civic-decor.mjs`
+draws the court room's flat ceiling, its dome of 78 panels in six rings of
+thirteen, the 10-foot light and the eight iron columns, and the exchange hall's
+frieze, dado, coffered ceiling and gallery front.
+
+A room may now stand sunk below its level (`sunk_m`, T-4100) and assemble.mjs
+draws its floor and its steps; the Chamber's vestibule uses this, sunk to the head
+of the exterior flight so the street doors open onto it level.
+
+The Court House's court room has no outside window: the wings cover the old
+house's east and west faces. Its daylight comes only from the dome's light.
+See L-1871-court-chamber-interiors-4090.
+
 ## Crosby’s Opera House on October 8, 1871 (T-4086)
 
 Enter through the central Washington Street door. The hall leads to a foyer and the
