@@ -9,7 +9,7 @@
  *
  * What is printed (Higinbotham, Report of the President, 1898; docs/RESEARCH/worlds-fairs/1893/
  * ATTENDANCE.md has the pages):
- *  - the gate receipts of each month (printed p. 351 of the treasurer's account), at 50 cents a
+ *  - the gate receipts of each month (the auditor's report, Appendix C, printed p. 341), at 50 cents a
  *    paid admission; scaled by one factor so the season's sum is the report's 21,477,212 paid (a
  *    child paid 25 cents, so receipts / 0.5 counts a little short);
  *  - named days: 1 July 106,032; 3 July 105,977; Monday 31 July 71,138; the Monday after, 90,354;
@@ -19,8 +19,9 @@
  *    150,000 on the last four of October;
  *  - the gates shut on the Sundays before 28 May and on Sunday 23 July.
  * Opening day (137,557) and the Infanta's day, 8 June (169,000), are Bancroft's (The Book of the
- * Fair, ch. 27). The Fourth of July is 283,273 (printed p. 384; p. 226 prints 383,273, which
- * Bancroft's "330,000 visitors" with passes does not fit).
+ * Fair, ch. 27). The Fourth of July is 283,273 paid (printed p. 384; p. 226 prints 383,273): with
+ * the free admissions added in the season's share that is about 341,000 on the grounds, as
+ * Bancroft's "330,000 visitors" (and the 330,542 often quoted) has it; 383,273 paid would not fit.
  *
  * What is ours (liberty L-1893-fair-crowd): every other day is its month's remainder shared out by
  * weekday (the report's own words: Monday "a fair index", rising to Thursday, Friday lower, the
@@ -32,7 +33,7 @@
 export const SEASON_PAID = 21477212;
 /** Actual free admissions (return checks taken off) per paid admission, the season's. */
 export const FREE_SHARE = 4355932 / SEASON_PAID;
-/** Gate receipts by month, dollars (Report, treasurer's account). */
+/** Gate receipts by month, dollars (Report, the auditor's report, Appendix C, printed p. 341). */
 export const GATE_RECEIPTS = Object.freeze({
   '05': 583031.25, '06': 1256180.00, '07': 1325376.75, '08': 1694518.00, '09': 2263038.25, '10': 3213921.50,
 });
@@ -171,14 +172,3 @@ export function crowdAt(day, h) {
  * buildings they slept in and guarded. Out of doors on posts and rounds: ours, a tenth of the line.
  */
 export const GUARDS_OUT = 170;
-/**
- * Rolling chairs on the walks: 2,200 chairs, 794,100 hires in the season (printed p. 312), about
- * 3.7 hires a hundred paid admissions; an hour's hire is the most bought (75 cents), so the chairs
- * out at an hour are about the day's hires over the fair's twelve busiest hours. Ours.
- */
-export const CHAIR_HIRES = 794100 / SEASON_PAID;
-export function chairsOut(day, h) {
-  const { paid } = crowdAt(day, h);
-  const out = paid * CHAIR_HIRES / 12 * (presenceAt(h) / PEAK_PRESENCE);
-  return Math.min(2200, Math.round(out * 0.7)); // most of an hour's ride is out of doors
-}

@@ -48,7 +48,6 @@ const CALICO = Object.freeze([0.09, 0.12, 0.19]);
 const MADDER = Object.freeze([0.15, 0.045, 0.04]);
 const BUTTERNUT = Object.freeze([0.2, 0.13, 0.07]);
 const GUARD_BLUE = Object.freeze([0.2, 0.27, 0.4]);
-const CHAIR_BLUE = Object.freeze([0.3, 0.38, 0.52]);
 
 const cap = (rgb) => Object.freeze({ kind: 'cap', rgb: rgb === TWEED ? CAP_TWEED : rgb });
 // T-3830: a fireman's red flannel shirt (fresh, and washed and smoked), and his helmet.
@@ -132,28 +131,16 @@ export const WEARS = Object.freeze({
 
   // T-4415: the Columbian Guard of the 1893 fair, on the 1904 gentleman's body with the frock
   // coat's skirts, the tie and the derby set aside: a short coat and trousers in the Guard's light
-  // blue (Official Directory, p. 196) and a cap of the same. And the Columbian Roller Chair
-  // Company's attendants, "a light-blue uniform and cap" (Report of the President, printed p. 312),
-  // in a paler blue. Shades and cut are reconstructed (L-1893-fair-crowd).
+  // blue (Official Directory, p. 196) and a cap of the same. Shade and cut are reconstructed
+  // (L-1893-fair-crowd).
   guard_1893: Object.freeze({
     label: 'Columbian Guard',
-    worn: 'The Columbian Guard\'s light blue coat and trousers, and a cap.',
+    worn: 'The Columbian Guard\'s light blue braided tunic, trousers and kepi.',
     base: Object.freeze({
       hide: Object.freeze(['frock_coat_skirts', 'four_in_hand_tie', 'headwear_derby']),
       colours: Object.freeze({ garment_outer__frock_coat_black: GUARD_BLUE, garment_upper__shirt_linen_1904: LINEN,
         garment_lower__trousers_grey_1904: GUARD_BLUE, footwear__black_boots: BOOT }),
       hat: Object.freeze({ kind: 'cap', rgb: GUARD_BLUE, crown_m: 0.06, brim_m: 0.045, puff: 0.02 }),
-    }),
-    looks: Object.freeze([]),
-  }),
-  chair_1893: Object.freeze({
-    label: 'Rolling chair attendant',
-    worn: 'The Roller Chair Company\'s light-blue uniform and cap.',
-    base: Object.freeze({
-      hide: Object.freeze(['frock_coat_skirts', 'four_in_hand_tie', 'headwear_derby']),
-      colours: Object.freeze({ garment_outer__frock_coat_black: CHAIR_BLUE, garment_upper__shirt_linen_1904: LINEN,
-        garment_lower__trousers_grey_1904: CHAIR_BLUE, footwear__black_boots: BOOT }),
-      hat: Object.freeze({ kind: 'cap', rgb: CHAIR_BLUE, crown_m: 0.05, brim_m: 0.04, puff: 0.04 }),
     }),
     looks: Object.freeze([]),
   }),

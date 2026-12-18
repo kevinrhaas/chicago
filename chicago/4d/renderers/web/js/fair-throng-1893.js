@@ -260,7 +260,8 @@ export function createFairThrong({ doc, day, hour, standable = null }) {
       if (!best || score > best.score) {
         // Their place lies somewhere along the stretch, not always at its middle.
         const b = Math.min(back, Math.max(len - fwd, len * rnd()));
-        best = { score, ue, un, b, f: len - b };
+        // Both ends on steps the run checked.
+        best = { score, ue, un, b: Math.floor(b / STEP_M + 1e-9) * STEP_M, f: Math.floor((len - b) / STEP_M + 1e-9) * STEP_M };
       }
     }
     if (!best) return null;
@@ -350,7 +351,7 @@ export function createFairThrong({ doc, day, hour, standable = null }) {
         // Side by side, a little to the right, on a stretch of its own that keeps to the paving.
         const L = Math.hypot(c - a, e - b) || 1, re = (e - b) / L * 0.72, rn = -(c - a) / L * 0.72;
         const side = [[a + re, b + rn], [c + re, e + rn]];
-        const clear = (() => { for (let s = 0; s <= 1; s += STEP_M / L) { const x = side[0][0] + (side[1][0] - side[0][0]) * s, y = side[0][1] + (side[1][1] - side[0][1]) * s;
+        const clear = (() => { for (let k = 0, K = Math.ceil(L / STEP_M); k <= K; k++) { const s = Math.min(1, k / K), x = side[0][0] + (side[1][0] - side[0][0]) * s, y = side[0][1] + (side[1][1] - side[0][1]) * s;
           if (!insideFair(x, y) || !paving.at(x, y) || solids.blocks(x, y)) return false; } return true; })();
         if (clear) out.push(row(`${p.id}-with`, p.companion[0], p.companion[1], { ...walk, path: side, returnPath: [side[1], side[0]],
           at: { ...walk.at, e: side[0][0], n: side[0][1] } }));
