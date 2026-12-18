@@ -5316,6 +5316,10 @@ step "The 1893 fair day: 8 July by default, any open day by choice, dated trains
   node tools/test_fair_day_1893.mjs
 step "Every 1893 fair walk ends at a walk, building or bridge; the South Inlet bridge stands (T-4406)" \
   python3 tools/test_fair_walk_ends_1893.py
+step "The 1893 launch circuit stays in deep water, clear of banks and moored craft, under every bridge (T-4407)" \
+  python3 tools/lay_launch_circuit_1893.py --check
+step "The 1893 electric launches run their circuit, carry riders and can be driven and handed back (T-4407)" \
+  node tools/test_launch_circuit_1893.mjs
 step "The 1893 stock yards retain their walking lanes and intact Cold Storage exterior (T-4265)" \
   node tools/test_stock_yards_1893.mjs
 

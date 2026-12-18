@@ -642,18 +642,33 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const { inlandBoats } = await import('./water-transport-1893.js');
     const boats = inlandBoats(out.doc.fair_boats, out.doc.fair_basin.water_m, detail, confidence);
     smallCraft = boats.pieces;
-    for (const { mesh, site, glints } of boats.pieces) {
-      out.group.add(mesh, glints.mesh);
-      meshes.push(mesh, glints.mesh);
+    for (const { mesh, site, glints, wake, landing } of boats.pieces) {
+      out.group.add(mesh, glints.mesh, wake.mesh);
+      meshes.push(mesh, glints.mesh, wake.mesh);
       pickable.set(mesh, site);
-      out.census.triangles += (mesh.geometry.index.count + glints.mesh.geometry.attributes.position.count) / 3;
+      out.census.triangles += (mesh.geometry.index.count + glints.mesh.geometry.attributes.position.count
+        + wake.mesh.geometry.attributes.position.count) / 3;
+      if (landing) {
+        out.group.add(landing);
+        meshes.push(landing);
+        pickable.set(landing, site);
+        out.census.triangles += landing.geometry.index.count / 3;
+      }
     }
     (out.decks ??= []).push(...boats.decks);
     footprints.push(...boats.footprints);
+    // T-4407: the electric launches run Flinn's circuit, and are ridden and driven (launch-circuit-1893.js).
+    const { launchCircuit1893 } = await import('./launch-circuit-1893.js');
+    const { fairTransit1933 } = await import('./fair-transit-1933.js');
+    const { INLAND_CRAFT_1893 } = await import('./fair-boats-1893.js');
+    out.launches = launchCircuit1893({ pieces: boats.pieces, level: out.doc.fair_basin.water_m, decks: boats.decks, ground,
+      craft: [...out.doc.fair_boats.filter(s => s.kind !== 'launch').map(s => ({ id: s.id, e: s.e, n: s.n, bearing: s.heading, length: s.length_m, beam: s.width_m })),
+        ...INLAND_CRAFT_1893] });
+    out.fairTransit = fairTransit1933([out.launches.line], undefined, { year: '1893' });
     const before = out.update;
     out.update = (dt, camera, windMps) => {
       before?.(dt, camera, windMps);
-      for (const { glints } of boats.pieces) glints.update(dt, camera);
+      for (const { glints, wake } of boats.pieces) { glints.update(dt, camera); if (wake.mesh.visible) wake.update(dt, camera); }
     };
   }
   if (smallCraft && water) {

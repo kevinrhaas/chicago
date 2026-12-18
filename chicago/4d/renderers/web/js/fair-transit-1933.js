@@ -7,18 +7,19 @@ const degrees = 180 / Math.PI;
 const transfer = (car,stop) => Math.abs(car.y - (stop.y ?? car.y)) > 3
   || Math.hypot(car.e - stop.e, car.n - stop.n) > 8;
 
-export function fairTransit1933(services, reduce = reducedMotion) {
+// T-4407: the 1893 fair's electric launches ride the same way, under their own year's stop ids.
+export function fairTransit1933(services, reduce = reducedMotion, { year = '1933' } = {}) {
   const stations = [], places = [];
   let active = null;
   for (const line of services) {
     const cars = line.cars();
     for (const stop of line.stops) {
       const car = cars.find(c => parked(c,stop)) ?? cars.find(c=>c.nextStop?.id===stop.id) ?? cars[0];
-      const id = 'stop:1933:' + stop.id;
+      const id = 'stop:' + year + ':' + stop.id;
       const yaw = parked(car,stop) ? Math.atan2(car.e-stop.e,car.n-stop.n)*degrees : 0;
       stations.push({id,line,stop,word:car.word});
       places.push({id,platformY:car.word==='elevated train'?stop.y:undefined,e:stop.e,n:stop.n,yaw_deg:stop.yaw_deg ?? yaw,label:stop.name,
-        sub:car.word+' · Interact to board',from:'transit:1933'});
+        sub:car.word+' · Interact to board',from:'transit:'+year});
     }
   }
 
@@ -70,6 +71,14 @@ export function fairTransit1933(services, reduce = reducedMotion) {
     return {...car,stop,y:car.y+active.rise,transfer:stop && transfer(car,stop),
       body:car.body ?? {e:car.e,n:car.n,y:car.y,length:5}};
   }
+  // T-4407: a passenger where they stand: the visitor handed a launch's wheel back to her pilot.
+  function seatAboard(car) {
+    const line = services.find(l => l.owns ? l.owns(car.id) : l.cars().some(c => c.id === car.id));
+    if (!line) return null;
+    active = {line,id:car.id,rise:0};
+    line.riding?.(car.id,true);
+    return {...car,kind:'fair',transfer:false};
+  }
   function release(id) {
     if (id !== active?.id) return;
     active.line.hold(id,false);
@@ -87,7 +96,7 @@ export function fairTransit1933(services, reduce = reducedMotion) {
       e:c.body?.e ?? c.e,n:c.body?.n ?? c.n,heading:c.travel ?? c.heading,colour:linesByMode[c.word][1],
     }));
   }
-  return {services,places,boardable,prepare,seat,release,update,map,movers,
+  return {services,places,boardable,prepare,seat,seatAboard,release,update,map,movers,
     hold(id,on) { if (id===active?.id) active.line.hold(id,on); }};
 }
 
@@ -100,6 +109,7 @@ const linesByMode = {
   'bus': ['Greyhound', '#ffc650'],
   'transfer bus': ['Cermak transfer', '#ffae84'],
   'launch': ['Lagoon shuttle', '#77daf5'],
+  'electric launch': ['Electric launches', '#77daf5'],
   'gondola': ['Gondola', '#deb583'],
   'roller chair': ['Roller chair', '#eba4c6'],
   'rickshaw': ['Rickshaw', '#d0dd8a'],

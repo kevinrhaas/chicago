@@ -50865,3 +50865,11 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Replace a join or stair path where a plate or plan shows the walk there, and the bridge's form with a photograph of it.
 **Ticket:** T-4406.
 **Recorded:** 2026-12-18.
+
+### L-1893-launch-circuit — The electric launches' circuit, pace and wheel
+**Decision:** Run the five 1893 electric launches round a laid 3.8 km loop through the West Lagoon, North Pond, East Lagoon, North Canal and Grand Basin, at 2.2 m/s, 45 m apart, calling 30 seconds at the Horticulture and Woman's Building landings, one launch at a time where the loop passes the same water twice. Visitors ride from either landing, or take the wheel anywhere on the inland water (the two lake gates barred), then hand her back to her pilot. Raise six island bridges so the awning clears (Illinois, Marine Café, Fisheries 2.6 m; Ho-o-den 2.7 m; Rose Garden 1.9 m; Camp North 1.85 m), and move the gondola in the North Pond channel into the pond.
+**Evidence:** Flinn 1893 p. 20 (an hour-long circuit through the lagoons, basin and North Pond; fares); Higinbotham pp. 313-314 (launches kept off the lake); Kevin, 2026-12-18 ("everything you could board or drive you should be able to do both"; "Or just ride if there is a captain also"; "make sure we have and ad drive and ride the electric launches").
+**What is reconstructed:** The loop's line, the launches' speed, spacing and dwell, the one-way narrows, the helm and the visitor's control, the hand-back, and every bridge rise above. The loop takes about half an hour, not Flinn's hour, because the scene has two landings. Where the bed is shallow (the Rose Garden neck) a hull's side comes within about 0.25 m of the reconstructed bed.
+**How to resolve:** Re-lay the loop where a plan, view or timetable shows the launches' track or other landings; replace a bridge's rise with a measured drawing or photograph of it.
+**Ticket:** T-4407.
+**Recorded:** 2026-12-18.

@@ -4003,10 +4003,13 @@ async function boot() {
     if (api.router?.built) return !api.router.blockedAt(e, n);
     return !footprints.some((f) => insideDeck(e, n, f.pts));
   };
+  // T-4407: a craft that carries its own water (the 1893 fair's launches, on the lagoons' level and
+  // kept off the lake) answers for it; every other boat reads the scene's vessels.
+  const heldCraft = () => api.pilot?.craft ?? null;
   const pilotOptions = {
-    nav: () => vessels.nav,
-    ground: (e, n) => vessels.bed(e, n),
-    hulls: () => vessels.hulls().concat(crossings.hulls?.() ?? []),
+    nav: () => heldCraft()?.nav?.() ?? vessels.nav,
+    ground: (e, n) => (heldCraft()?.bed ?? vessels.bed)(e, n),
+    hulls: () => heldCraft()?.hulls?.() ?? vessels.hulls().concat(crossings.hulls?.() ?? []),
     standable: standableAt,
     onBoard: (craft, on) => {
       if (!on) return;
@@ -4676,6 +4679,12 @@ async function boot() {
         scene3d.add(contextCity.group);
         scene3d.remove(previous.group);
         api.contextCity = contextCity;
+        if (previous.launches) {
+          // T-4407: the launches are drawn again too; a visitor at one's wheel steps off where they stand.
+          if (api.pilot?.craft?.layer === 'fair-launch') api.pilot.leave({ land: false });
+          interactions.remove(previous.launches.thing.id);
+          api.wireLaunches?.(contextCity);
+        }
         if (previous.fairTransit) {
           // Switching detail replaces all the vehicles. Return any passenger
           // to a public landing before dropping the old meshes and decks.
@@ -5715,6 +5724,16 @@ async function boot() {
   });
   interactions.add(transitRide.thing);
   api.transitRide = transitRide;
+  // T-4407: the 1893 electric launches: Take the wheel at any of them, from a float, a bank or a seat
+  // (launch-circuit-1893.js); a landing's Board is the fair stop above.
+  api.wireLaunches = (city) => {
+    const launches = city?.launches;
+    if (!launches) return;
+    launches.connect({ pilot: () => api.pilot ?? helmUnloaded, ride: () => api.transitRide, say: (text) => hud.say(text),
+      source: () => api.contextCity?.fairTransit ?? null });
+    interactions.add(launches.thing);
+  };
+  api.wireLaunches(contextCity);
   api.transitUnderAim = (point = null) => transitUnderAim(point);
 
   // Read only the small route table at boot. Actual occupied assets and full
@@ -8121,7 +8140,7 @@ async function boot() {
         else open();
       } });
     }
-    if (resolved.from === 'transit:1933') {
+    if (resolved.from === 'transit:1933' || resolved.from === 'transit:1893') {
       return travel.go(resolved, { onArrive: () => {
         // The street router finds a nearby approach. A platform may lie
         // above it, with a public street on the level below.
@@ -12130,6 +12149,7 @@ async function boot() {
     // T-3978: Board follows the nearest moving car (or Get off, aboard).
     contextCity.fairTransit?.update(visualDt);
     transitRide.aim(walker.state.e, walker.state.n, { groundY:walker.state.groundY, onFoot: !walker.state.flying && !api.trainRide?.active && !api.townTransport?.ride?.actor && !api.pilot?.active && !api.riding?.active });
+    contextCity.launches?.observe(walker.state.e, walker.state.n);
     interactions.update(frameDt);
     // The inspect KEY toggles: the reach that opened the card also closes it
     // (T-0108). Since T-2954 a click or tap on the scene does too: an open card

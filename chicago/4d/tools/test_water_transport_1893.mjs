@@ -34,9 +34,10 @@ const down=new T.Vector3(0,-1,0);
 const move={forward:1,strafe:0,flying:false,yawDelta:0,pitchDelta:0,clearLook(){}};
 // Use the actual world-space bounds, including the whole float and wakes.
 // The enclosing circle overestimates the clearance required at oblique angles.
-function envelope(mesh, ripples) {
+function envelope(mesh, ripples, float) {
   const box=new T.Box3().setFromObject(mesh,true);
   if(ripples) box.expandByObject(ripples,true);
+  if(float) box.expandByObject(float,true);
   const center=box.getCenter(new T.Vector3());
   const size=box.getSize(new T.Vector3());
   return {name:mesh.name, center:center.setY(0), radius:.5*Math.hypot(size.x,size.z)+.25};
@@ -88,7 +89,10 @@ for(const detail of ['full','light']) {
     const mesh=city.group.getObjectByName('context:fair:boat:'+id);
     assert.equal(city.fairRecord(id)?.sidecar.name,site.label,id+' in Inspect');
     const glints=city.group.getObjectByName(mesh.name+':ripples');
-    const area=envelope(mesh,glints);
+    // T-4407: a hull is placed by its mesh; a landing's float and piles are a mesh of their own.
+    const float=city.group.getObjectByName('context:fair:landing:'+id);
+    assert.equal(!!float,!!landing,id+' landing mesh');
+    const area=envelope(mesh,glints,float);
     for(const other of occupied) {
       const gap=area.center.distanceTo(other.center)-area.radius-other.radius;
       assert.ok(gap>5,id+' too near '+other.name);
@@ -106,7 +110,7 @@ for(const detail of ['full','light']) {
     assert.ok(mesh.geometry.attributes._confidence.array.every(c=>c===1));
     assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
     assert.ok(terrain.isWater(e,n),id);
-    const ray=(x,y,z)=>new T.Raycaster(new T.Vector3(x,y,-z),down).intersectObject(mesh)[0]?.point.y;
+    const ray=(x,y,z)=>new T.Raycaster(new T.Vector3(x,y,-z),down).intersectObjects(float?[mesh,float]:[mesh])[0]?.point.y;
     const canopy=site.kind==='launch'?2.77:1.76;
     assert.ok(Math.abs(ray(e,10,n)-lake-canopy)<.01,'passenger shelter '+id);
     assert.ok(Math.abs(ray(e,lake+.7,n)-lake-.16)<.01,'inset floor '+id);
@@ -139,9 +143,11 @@ for(const detail of ['full','light']) {
     camera.position.set(e,2,-n);
     city.update(.5,camera);
     assert.notDeepEqual(a.array,original);
+    const v=new T.Vector3();
     for(let i=0;i<a.count;i++) {
-      assert.ok(terrain.isWater(a.getX(i),-a.getZ(i)),id+' bank');
-      assert.ok(a.getY(i)>lake&&a.getY(i)<lake+.03,id+' surface');
+      v.fromBufferAttribute(a,i).applyMatrix4(glints.matrixWorld);
+      assert.ok(terrain.isWater(v.x,-v.z),id+' bank');
+      assert.ok(v.y>lake&&v.y<lake+.03,id+' surface');
     }
     if(!landing) continue;
     for(const z of [.38,.85,1.32]) {

@@ -232,6 +232,21 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
         button: thing.actions.on[0].label,
       };
     },
+    /**
+     * T-4407: already aboard and now a passenger, with no step on: the visitor handed a launch's
+     * wheel back to her pilot (launch-circuit-1893.js). `source.seatAboard(car)` takes the car.
+     */
+    seatAboard(source, car) {
+      if (riding || !source?.seatAboard) return false;
+      const c = source.seatAboard(car);
+      if (!c) return false;
+      riding = { source, id: c.id, name: c.name, word: c.word, kind: c.kind, lastHeading: null, last: source.seat(c.id), u: null, travel: null,
+        stepOn: false, held: true, faceSeat: false };
+      stepping = null; landing = null; boardWay.cancel();
+      thing.state = 'on'; thing.name = c.name;
+      onBoard(true, riding);
+      return true;
+    },
     /** T-4118: the next view (V, the bar's view key); null unless aboard. */
     cycleView() { return riding ? cam.cycle() : null; },
     get target() { return target ? { id: target.car.id, name: target.car.name, kind: target.car.kind } : null; },

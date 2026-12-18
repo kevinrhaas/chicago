@@ -7,7 +7,7 @@ The [transport register](../../../../../data/traces/fairgrounds/1893/water-trans
 * In [Higinbotham, pp. 223–224](https://archive.org/details/reportofpresiden00worluoft/page/223/mode/2up), the executive officers of state commissions describe the existing electric launches and gondolas in a statement signed in late June. This puts both types of service before the July 1 scene date. The report records total ridership and the separation of inland, gondola and lake services on [pp. 313–314](https://archive.org/details/reportofpresiden00worluoft/page/313/mode/2up). The storage-battery boats stayed off Lake Michigan.
 * [Flinn, p. 20](https://archive.org/details/officialguidetow00flin/page/20/mode/2up) describes an hour-long circuit through the lagoons, basin and North Pond. The fare was 50 cents round trip and 25 cents from Fisheries to Agriculture. The same page gives 50 cents for a gondola round trip. [Page 169](https://archive.org/details/officialguidetow00flin/page/169/mode/2up) distinguishes the 40 local boats, 20 express boats and steam launches. The scene samples the service and makes no claim about the number of boats simultaneously in use.
 * [Official Views 52](https://www.gutenberg.org/files/22847/22847-h/images/052.jpg) and [67](https://www.gutenberg.org/files/22847/22847-h/images/067.jpg) guide the narrow raised ends and passenger cover of the gondolas and the long awnings over the launches. The modeled lengths of 10.8 and 14.8 m are estimates for these ten craft. Colours, rail profiles, seats and ropes are interpretations.
-* Individual positions, directions of travel and July 1 departures remain unresolved. The boats represent a moment in time. Ripples and short wakes vary with time near the camera. Reflections use the existing water renderer. There is no animated schedule or simulated boarding.
+* Individual positions, directions of travel and July 1 departures remain unresolved. The gondolas and the other inland craft stay where they are drawn. Since T-4407 the five launches run a reconstructed circuit (below). Ripples and short wakes vary with time near the camera. Reflections use the existing water renderer.
 
 ## Two west-bank landings
 
@@ -17,6 +17,14 @@ At the Woman’s Building, [p. 123](https://archive.org/details/officialguidetow
 
 Both slips have reconstructed 3 by 18 m floats, supporting piles, bollards, mooring lines and a painted fare board. The guide establishes the fare and locations at the buildings. These sources do not identify precise berth corners, sign designs or the craft present at either landing on July 1. The Palace of Fine Arts landing requires a separate reconciliation with the monumental stairs.
 
+## The launch circuit (T-4407)
+
+Flinn's hour-long circuit through the lagoons, basin and North Pond (p. 20) is the only route evidence. No source draws the launches' track. [tools/lay_launch_circuit_1893.py](../../../../tools/lay_launch_circuit_1893.py) lays a reconstructed loop on the scene's water mask and lagoon bed. It runs 3.8 km: from the Woman's Building landing up the West Lagoon, round the North Pond, down the East Lagoon and the North Canal, round the Grand Basin, back past the Wooded Island and through the Horticulture landing. It keeps at least 3.5 m from a bank, in at least 0.68 m of water, and goes straight through every bridge. The two gates to the lake stay shut: the report keeps the storage-battery boats off Lake Michigan.
+
+The five launches run it at 2.2 m/s (about 5 mph), call at both landings for 30 seconds and keep 45 m apart. Where the loop passes the same water twice, in the North Pond channel and the basin, one launch goes through at a time. A visitor can board at either landing and ride with the pilot, take the wheel and steer anywhere on the inland water, then hand her back to her pilot or go ashore. Speed, dwell, spacing, helm, the visitor's control and the loop's line are reconstructions, recorded as [L-1893-launch-circuit](../../../LIBERTIES.md). At this pace the loop takes about half an hour, shorter than Flinn's hour, because the scene has two landings, not his several.
+
+To clear a launch's awning, six of the island bridges rise more than their earlier estimates: Illinois, the Marine Café and Fisheries spans to 2.6 m over the water, the Ho-o-den bridge to 2.7 m, and the Rose Garden and Camp North spans to 1.9 m. No source gives these rises. The gondola once drawn in the North Pond channel now lies inside the pond.
+
 ## Checks
 
 Run from the 4D directory.
@@ -25,8 +33,12 @@ Run from the 4D directory.
 python3 tools/build_fair_context_1893.py --check
 node tools/test_water_transport_1893.mjs
 node tools/test_fair_crossings_1893.mjs
+python3 tools/lay_launch_circuit_1893.py --check
+node tools/test_launch_circuit_1893.mjs
 ```
 
 The compiler checks the hull, wake and float outlines against the water mask, the other registered berths and the basin monuments. The water transport test loads the full scene at both detail settings. It encloses each rendered hull, wake and boarding platform in a circle with 25 cm of extra room for motion. Each of the ten circles must clear every other boat by at least 5 m and stay at least 5 m outside the twelve bridge widths. These conservative checks use the bridge axes from the scene and the world positions of the seven vessels in the pier study.
 
 At each landing the walker starts on dry ground. It descends onto the float and returns along the centre line and two paths offset 62 cm to either side. Downward rays check the walkable surfaces, cabin floors and shelter heights. The test also compares near and distant ripple updates. To test a separately compiled context, pass its filename to the water transport test.
+
+The launch test checks the awning under every bridge on the loop, runs two and a half hours of service (every launch afloat, apart, lapping and calling at both landings), rides from Horticulture to the Woman's Building, drives a launch, finds the lake gates and floats barred, and sees her back on the circuit after a hand-back and after the visitor walks away.
