@@ -60,6 +60,8 @@ const STANDS = [
   { name: 'oleary-barn', eye: [-306, -1938, 8.5], target: [-319, -1935, 0.5], hour: '17:45' },
   // The O'Leary barn at nine, when the fire jaunt's first stop stands before it.
   { name: 'oleary-barn-fire', eye: [-313, -1950, 3], target: [-319, -1930, 2], hour: '21:00' },
+  // The same block from over the alley, looking into the yards: the cow by its shed, a cat, the pig pen, a coop's hens.
+  { name: 'west-block-yards', eye: [-386, -1858, 9], target: [-398, -1843, 0], hour: '11:00' },
   // The O'Leary yard from above Dalton's cottage, by day: the herd between the cottage and the barn.
   { name: 'oleary-yard', eye: [-309, -1953, 15], target: [-319.5, -1937, 0.5], hour: '11:00' },
 ];
