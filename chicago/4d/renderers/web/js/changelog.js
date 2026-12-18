@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3935, ts: '2026-12-18T14:56:46.110Z', date: 'Dec 18, 2026, 8:56 AM CT', title: '1893\'s two Irish villages named apart and Mrs. Hart\'s rebuilt', kind: 'improvement',
+    items: [
+      'Mrs. Hart\'s Donegal village gains its painted-roof range, stepped battlements, lantern and boards from the photographs.',
+      'Lady Aberdeen\'s gate now stands east of Blarney Castle, as photographed, with her own signs and the cigar stand.',
+    ] },
   { v: 3934, ts: '2026-12-18T03:38:22.037Z', date: 'Dec 17, 2026, 9:38 PM CT', title: 'A share link that plays just the trailer', kind: 'feature',
     items: [
       'chicago.polecat.live/trailer/ plays the trailer full screen on phones and computers, and always the current cut.',
