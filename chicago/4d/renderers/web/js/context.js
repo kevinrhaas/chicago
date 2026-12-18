@@ -652,13 +652,19 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const eye = { e: 0, n: 0 };
     out.placeFairFigures = (camera) => {
       if (camera?.position) { eye.e = camera.position.x; eye.n = -camera.position.z; }
-      const seated = [], standing = [];
+      const seated = [], standing = [], walking = [], rising = [];
       for (const run of fairRuns) {
         seated.push(...(run.riders?.(eye, reach) ?? []));
         standing.push(...(run.crews?.(eye, reach) ?? []));
+        // T-4414: those waiting on the platforms, and riders stepping off and on
+        standing.push(...(run.waiting?.(eye, reach) ?? []));
+        walking.push(...(run.walkers?.(eye, reach) ?? []));
+        rising.push(...(run.rising?.(eye, reach) ?? []));
       }
       figures.place('seated', seated);
       figures.place('standing', standing);
+      figures.place('walking', walking);
+      figures.place('rising', rising);
     };
   }
   const wind = historic ? await import('./fair-wind-1893.js') : null;

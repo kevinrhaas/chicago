@@ -50893,6 +50893,14 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **Ticket:** T-4414.
 **Recorded:** 2026-12-18.
 
+### L-1893-intramural-riders-4414 — Intramural riders stepping off and on at the stations
+**Decision:** At every Intramural stop the train's platform-side gates slide open; riders rise and step off one at a time, the one nearest the gate first, and people waiting on the platform step on and take the farthest seat they can reach; the gates close and the train goes when they are done. Nobody is made or taken away: those waiting are the people earlier trains set down, and anyone who gets off stays on that platform for a later train. The platform's iron rail along the track edge, drawn while the trains stood still, is gone so riders can cross.
+**Evidence:** Kevin, 2026-12-18 ("Go for it", to riders getting on and off at each station) and his standing rule that people never pop in or out of sight (2026-11-29). The cars' sliding side gates and cross benches are the scene's own (intramural-train-1893.js, after the Electrical Review, 9 September 1893, pp. 35–36).
+**What is reconstructed:** That all the platform-side gates open at once, how far they slide, who gets off and on and how many (at most two each way at a gate), where people wait, the walking pace, the rise from the bench, that the train waits for the last rider, and the open platform edge. People who get off do not yet go down the stairs into the fair.
+**How to resolve:** Photographs of an Intramural station with a train standing, and an account of the line's platform working.
+**Ticket:** T-4414.
+**Recorded:** 2026-12-18.
+
 ### L-1871-downtown-4192 — The Lind Block, Hooley's Opera House and five banks and office blocks of 1871 from Andreas's engravings, and the city record's named blocks and halls on their fronts
 
 **Decision:** the owner, 2026-12-14, filing the missing 1871 places as grouped tickets ("File all five groups"; T-4192, the downtown group). The Lind Block at the north-west corner of Randolph and Market Streets is built standing through the fire: it is one of the fire's survivors (`data/fire/1871.json` `survivors`) with a spared ring at its middle, so the after-fire walk finds it whole. The Exchange Bank Building, the Union National Bank Building, the State Savings Institution's "Bee Hive" banking house, the Republic Life Building, Culver, Page, Hoyne & Co.'s building and Hooley's Opera House are built where the 1871 directory and Andreas put them, each on the 1871 plan's building lines, and the generated fronts under them give way. The rest of the city record's list of public halls, blocks and buildings that stand on the shop faces round the jaunt stops is lettered on its fronts as L-1871-block-names letters the others (`tools/build_1871_block_names.py`), with the small hotels of the directory's classified "Hotels" (p. 1030) that stand there, and a front's card names its block.

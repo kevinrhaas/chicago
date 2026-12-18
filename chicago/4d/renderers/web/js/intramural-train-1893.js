@@ -16,6 +16,23 @@ export const BENCHES=Object.freeze((()=>{
   for(let i=-3;i<=3;i++) for(const a of sides) out.push(Object.freeze({z:i*step+(step/2-.289)*a,face:-a}));
   return out;
 })());
+/** T-4414: the bays (car frame z of each gate, seven a car), the gate's half opening, where its
+ * leaf runs (x, outside the side) and how far it slides back. */
+export const BAY_STEP=12.32/7, BAYS=Object.freeze([-3,-2,-1,0,1,2,3].map(i=>i*BAY_STEP));
+export const GATE_HALF=.283, GATE_X=1.334, GATE_TRAVEL=.58;
+/**
+ * One sliding gate's leaf at the origin (T-4414), its face on x: a framed oak panel with its
+ * two brass handles. Placed at (GATE_X, 0, bay z + open * GATE_TRAVEL) on the platform side.
+ */
+export function drawGateLeaf(g,light) {
+  const {box,rod}=g;
+  box([0,1.528,0],[.026,.868,.566],body);
+  box([.012,1.532,0],[.012,.705,.453],oak);
+  if(light) return;
+  box([-.012,1.532,0],[.012,.705,.453],oak);
+  for(const h of [1.656,1.852]) box([.02,h,.169],[.01,.056,.082],brass);
+  rod([.032,1.656,.169],[.032,1.852,.169],.023,.023,brass,5,true);
+}
 /** T-4414: the wheels' radius and where each car's axles stand (car frame, +z leads). */
 export const WHEEL_R=.407;
 export const axlesOf=motor=>{
@@ -47,7 +64,7 @@ export function drawWheelset(g,light) {
  * leading car, the motorman's platform at +z) or 'trailer'. `wheels: false` leaves the wheelsets
  * to drawWheelset.
  */
-export function drawTrain(g,light,{car=null,wheels=true}={}) {
+export function drawTrain(g,light,{car=null,wheels=true,gates=true}={}) {
   const {box,rod,quad,tri}=g;
   const floor=1.055, sill=1.992, rail=3.395;
   let center;
@@ -200,22 +217,35 @@ export function drawTrain(g,light,{car=null,wheels=true}={}) {
     for(const a of sides) {
       bench(z+(step/2-.289)*a,a);
       const w=step-.063;
-      panel(1.269*a,z,w,floor,sill,body);
-      panel(1.236*a,z,w,floor,sill,dark);
-      panel(1.283*a,z,w,1.88,sill,pine);
-      panel(1.288*a,z,w,1.127,1.154,brass);
+      // T-4414: without `gates` the platform side (+x) is left open where each gate stands,
+      // its leaf drawn apart (drawGateLeaf) to slide back while the train stands.
+      const open=!gates && a>0;
+      const side=(x,w,y,h,c)=>{
+        if(!open) return panel(x,z,w,y,h,c);
+        const r=(w/2-GATE_HALF)/2, c0=(w/2+GATE_HALF)/2;
+        for(const s of sides) panel(x,z+s*c0,2*r,y,h,c);
+      };
+      side(1.269*a,w,floor,sill,body);
+      side(1.236*a,w,floor,sill,dark);
+      side(1.283*a,w,1.88,sill,pine);
+      side(1.288*a,w,1.127,1.154,brass);
       const x=a*1.298;
       rect(a*1.238,2.172,z-step/2,.118,2.247,.109,dark);
-      rect(a*1.246,sill,z,.109,.075,w,oak);
+      if(open) for(const s of sides) rect(a*1.246,sill,z+s*(w/2+GATE_HALF)/2,.109,.075,w/2-GATE_HALF,oak);
+      else rect(a*1.246,sill,z,.109,.075,w,oak);
       if(light) {
-        panel(x,z,.551,1.096,1.949,dark);
-        panel(1.306*a,z,.467,1.152,1.863,oak);
+        if(!open) {
+          panel(x,z,.551,1.096,1.949,dark);
+          panel(1.306*a,z,.467,1.152,1.863,oak);
+        }
         for(const q of sides) panel(x,z+q*step*.324,.443,1.224,1.818,oak);
         continue;
       }
       // Recessed margins and projecting handles show each sliding gate.
-      panel(x,z,.566,1.094,1.962,shadow);
-      panel(1.306*a,z,.453,1.18,1.885,oak);
+      if(!open) {
+        panel(x,z,.566,1.094,1.962,shadow);
+        panel(1.306*a,z,.453,1.18,1.885,oak);
+      }
       for(const s of sides) {
         const d=z+s*.275;
         rect(x,1.517,d,.041,.85,.059,edge);
@@ -224,8 +254,10 @@ export function drawTrain(g,light,{car=null,wheels=true}={}) {
         panel(a*1.288,z+s*step*.414,.033,1.141,1.881,dark);
         rect(a*1.255,3.224,z+s*step*.412,.142,.145,.151,oak);
       }
-      for(const h of [1.656,1.852]) panel(a*1.313,z+.169,.082,h-.028,h+.028,brass);
-      bar([a*1.326,1.656,z+.169],[a*1.326,1.852,z+.169],.023,brass,5,true);
+      if(!open) {
+        for(const h of [1.656,1.852]) panel(a*1.313,z+.169,.082,h-.028,h+.028,brass);
+        bar([a*1.326,1.656,z+.169],[a*1.326,1.852,z+.169],.023,brass,5,true);
+      }
       // White incandescent bulbs high on both sides of the open car.
       rect(a*1.12,3.298,z,.15,.078,.126,brass);
       g.lathe(p(a*1.11,3.13,z),[[0,0],[.051,.064],[.116,.042],[.15,.043]],glass,5);
