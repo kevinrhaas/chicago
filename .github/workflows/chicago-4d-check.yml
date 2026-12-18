@@ -156,15 +156,93 @@ jobs:
           "${{ github.event.pull_request.base.sha }}"
           "${{ github.event.pull_request.head.sha }}"
 
+  # T-4151 — BILL'S BROWSER, ON EVERY PR (owner, 2026-12-11: catch 32-bit browser problems
+  # while building, so the release check's 32-bit pass is easy). Bill Tyre's PC runs the
+  # 32-bit edition of Chrome, whose tab has about 3.5 GB of addresses in all; 1904 died
+  # there while every gate here was green (T-4132), because the room a 32-bit tab sets
+  # aside is invisible to a 64-bit browser. tools/measure_browser_room.mjs loads 1904 and
+  # 1871 as that browser (its Client Hints, a real 1,078 MB script allowance, a ledger of
+  # every thread and WebAssembly heap priced from the owner's test PC, the renderer's
+  # committed peak) against tools/browser_room_ceilings.json, after proving it can go red
+  # on the T-4132 transcoder. ONE job beside the eight parts, not one per year, so a PR
+  # pays one more runner: about 10 minutes, inside the parts' own wall time.
+  browser-room:
+    name: 32-bit browser room
+    # Pinned like the memory gate: Playwright 1.56.1 cannot install chromium on
+    # ubuntu-26.04 (tools/check_runner_images.py, T-3169).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            chicago/4d/tools
+
+      # Publish reads the app, two sibling browsers and the production site; the
+      # research archives under docs/ are not needed to load a year (as the memory gate).
+      - name: Materialize the complete native publication inputs
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          import os, subprocess
+          names = subprocess.check_output([
+              'git', 'ls-tree', '-z', '-d', '--name-only', 'HEAD:chicago/4d'
+          ]).split(b'\0')
+          directories = {name for name in names if name}
+          if not {b'assets', b'data', b'generators', b'tools', b'renderers'} <= directories:
+              raise SystemExit('Native publication directories cannot be established')
+          paths = ['.github', 'chicago/4d/docs/RESEARCH/glessner-v4-recovery',
+                   'chicago/pre_fire_v1', 'chicago/prairie_1904_v1', 'site']
+          paths += ['chicago/4d/' + os.fsdecode(name)
+                    for name in sorted(directories) if name != b'docs']
+          subprocess.run(['git', 'sparse-checkout', 'set', '--cone', *paths], check=True)
+          PYTHON
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright
+        run: |
+          set -e
+          npm install -g playwright@1.56.1
+          node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
+
+      - name: Publish the mirror the check loads (site/4d/ is generated)
+        working-directory: chicago/4d
+        run: bash tools/publish.sh
+
+      # First the gate shown able to go red: 1904 with the transcoder as it was before
+      # T-4132 must fail on the room it asks for, inside about a minute.
+      - name: Self-test — the T-4132 transcoder goes red
+        working-directory: chicago/4d
+        run: node tools/measure_browser_room.mjs --self-test --json browser-room-self-test.json
+
+      - name: Load 1904 and 1871 as the 32-bit edition of Chrome
+        working-directory: chicago/4d
+        run: node tools/measure_browser_room.mjs --gate --year 1904,1871 --json browser-room.json
+
+      - name: Keep the reading
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-room
+          path: chicago/4d/browser-room*.json
+          if-no-files-found: ignore
+
   # Preserve the required check context. A failed, cancelled or skipped matrix
   # must fail this job rather than leave a skipped check looking mergeable.
   gate:
     name: gate
-    needs: check-part
+    # T-4151: the 32-bit browser room is part of the gate, as the eight parts are.
+    needs: [check-part, browser-room]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - name: Require every native part to pass
+      - name: Require every native part and the 32-bit browser room to pass
         env:
           PARTS_RESULT: ${{ needs.check-part.result }}
-        run: test "$PARTS_RESULT" = success
+          ROOM_RESULT: ${{ needs.browser-room.result }}
+        run: test "$PARTS_RESULT" = success && test "$ROOM_RESULT" = success
