@@ -64,7 +64,10 @@ jobs:
           echo "image family: $fam"
           name="ai3d-$GITHUB_RUN_ID"; out="$BUCKET/$GITHUB_RUN_ID"
           echo "name=$name" >> "$GITHUB_OUTPUT"; echo "out=$out" >> "$GITHUB_OUTPUT"
-          for zone in us-central1-a us-central1-b us-central1-c; do
+          # Cloud play's L4 zones, nearest first (tools/stream/starter/lib.mjs ZONES); Spot L4s come and go.
+          for zone in us-central1-a us-central1-b us-central1-c us-east4-a us-east4-c us-east1-b us-east1-c us-east1-d \
+                      northamerica-northeast2-a northamerica-northeast2-b northamerica-northeast1-b northamerica-northeast1-c \
+                      us-west1-a us-west1-b us-west1-c us-west4-a us-west4-c; do
             if gcloud compute instances create "$name" --zone "$zone" --machine-type g2-standard-4 \
                  --provisioning-model SPOT --instance-termination-action DELETE --max-run-duration 3h \
                  --maintenance-policy TERMINATE --image-family "$fam" --image-project "$IMAGE_PROJECT" \
@@ -74,7 +77,7 @@ jobs:
               echo "zone=$zone" >> "$GITHUB_OUTPUT"; exit 0
             fi
           done
-          echo "::error::No Spot L4 free in us-central1 (or cloud play holds the one GPU). Try again later."; exit 1
+          echo "::error::No Spot L4 free in any of our zones (or cloud play holds the one GPU). Try again later."; exit 1
       - name: Wait for the batch (polls the bucket every minute, 3 h at most)
         env:
           OUT: ${{ steps.vm.outputs.out }}
