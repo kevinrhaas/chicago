@@ -24,6 +24,10 @@ on:
         description: Report what would be promoted, then stop
         type: boolean
         default: false
+      skip_browser_room:
+        description: Promote without the 32-bit browser check (owner's override, T-4151)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -37,7 +41,82 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # T-4151 — THE 32-BIT BROWSER CHECK, BEFORE ANYTHING MOVES (owner, 2026-12-11: "make sure
+  # we put the browser testing we did as part of the preprod release"). Bill Tyre's PC runs
+  # the 32-bit edition of Chrome, and 1904 died there on 2026-12-10 while every gate was
+  # green (T-4132). Every year is loaded from dev as that browser
+  # (tools/measure_browser_room.mjs: its Client Hints, a real 1,078 MB script allowance, the
+  # room every thread and WebAssembly heap would take, the renderer's committed peak) against
+  # tools/browser_room_ceilings.json; the dev gate already ran 1904 and 1871 on every PR, so
+  # this should be green. A red stops the promotion before the merge, a dry run included.
+  # The real 32-bit Chrome pass on the owner's test PC is the other half of the release
+  # check (chicago/4d/docs/RELEASE-CHECK.md); `skip_browser_room` is the owner's override.
+  browser-room:
+    name: 32-bit browser room ${{ matrix.year }}
+    if: ${{ !inputs.skip_browser_room }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        year: ['1812', '1835', '1871', '1893', '1904', '1933']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            chicago/4d/tools
+
+      - name: Materialize the complete native publication inputs
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          import os, subprocess
+          names = subprocess.check_output([
+              'git', 'ls-tree', '-z', '-d', '--name-only', 'HEAD:chicago/4d'
+          ]).split(b'\0')
+          directories = {name for name in names if name}
+          if not {b'assets', b'data', b'generators', b'tools', b'renderers'} <= directories:
+              raise SystemExit('Native publication directories cannot be established')
+          paths = ['.github', 'chicago/4d/docs/RESEARCH/glessner-v4-recovery',
+                   'chicago/pre_fire_v1', 'chicago/prairie_1904_v1', 'site']
+          paths += ['chicago/4d/' + os.fsdecode(name)
+                    for name in sorted(directories) if name != b'docs']
+          subprocess.run(['git', 'sparse-checkout', 'set', '--cone', *paths], check=True)
+          PYTHON
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright
+        run: |
+          set -e
+          npm install -g playwright@1.56.1
+          node "$(npm root -g)/playwright/cli.js" install --with-deps chromium
+
+      - name: Publish dev's mirror
+        working-directory: chicago/4d
+        run: bash tools/publish.sh
+
+      - name: Load ${{ matrix.year }} as the 32-bit edition of Chrome
+        working-directory: chicago/4d
+        run: node tools/measure_browser_room.mjs --gate --year ${{ matrix.year }} --json browser-room-${{ matrix.year }}.json
+
+      - name: Keep the reading
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-room-${{ matrix.year }}
+          path: chicago/4d/browser-room-${{ matrix.year }}.json
+          if-no-files-found: ignore
+
   promote:
+    needs: browser-room
+    # Runs when the 32-bit check passed, or when the owner skipped it on purpose.
+    if: ${{ !cancelled() && (needs.browser-room.result == 'success' || (inputs.skip_browser_room && needs.browser-room.result == 'skipped')) }}
     runs-on: ubuntu-latest
     # 30, not 15. A promotion that dies in checkout is not a safe no-op to shrug
     # at: it leaves main un-promoted while the log says "in progress", and the
