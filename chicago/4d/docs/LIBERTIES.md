@@ -50857,3 +50857,11 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Replace the express trains' first day with a dated notice or timetable, and their consist with a photograph of the Terminal Station in service. Draw further openings and removals (the movable sidewalk in July, the caravels, the livestock show) as dated entries in the same calendar.
 **Ticket:** T-4398.
 **Recorded:** 2026-12-18.
+
+### L-1893-walk-joins — Walks that join up, the South Inlet bridge and paths to stairs
+**Decision:** Carry thirteen fair walks that stopped on lawn on to the nearest walk or doorway; lay a 3 m path from sixteen stair feet (Intramural stations, Colorado, Canada) to the nearest walk; build a timber bridge over the neck between the South Pond and the South Inlet. A gate step (tools/test_fair_walk_ends_1893.py) lists any walk end that meets nothing.
+**Evidence:** Kevin, 2026-12-18 ("stairs to ordinary grass"; "odd sidewalk"; "there should be a crossing of the water there a bridge or something"; "an odd sidewalk running parallel but ending"). The Union News plan (union_news_jackson_park_1893) draws the South Inlet bridge from Agriculture's east corner walk to the La Rábida and Krupp strip.
+**What is reconstructed:** Every join's line and width, each stair path, and the bridge's timber form, height, width and rails; the plan gives the bridge's place and rough width only. Twelve gate approaches still stop at the fence until the streets outside are drawn (T-4408).
+**How to resolve:** Replace a join or stair path where a plate or plan shows the walk there, and the bridge's form with a photograph of it.
+**Ticket:** T-4406.
+**Recorded:** 2026-12-18.

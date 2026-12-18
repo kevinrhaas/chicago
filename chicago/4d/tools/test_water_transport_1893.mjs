@@ -58,7 +58,7 @@ for(const detail of ['full','light']) {
   walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
   const others=city.group.children.filter(m=>/^context:fair:lake:(lagoon_|christopher_columbus)/.test(m.name));
   assert.equal(others.length,7,'six lagoon boats and the lake steamer');
-  assert.equal(crossings.length,12);
+  assert.equal(crossings.length,13); // T-4406 adds the South Inlet bridge
   // The pier study holds the other four launches and gondolas in local
   // coordinates with the bow on -X. Test both drawing conventions.
   for(const boat of others) {
