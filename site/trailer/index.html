@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trailer — 4D Chicago</title>
+<meta name="description" content="The 4D Chicago trailer: walk, ride and drive through Chicago in 1812, 1835, 1871, 1893, 1904 and 1933, rebuilt from the records.">
+<meta name="theme-color" content="#0A1426">
+<meta property="og:title" content="4D Chicago · trailer">
+<meta property="og:description" content="Walk, ride and drive through Chicago in 1812, 1835, 1871, 1893, 1904 and 1933, rebuilt from the records.">
+<meta property="og:type" content="video.other">
+<meta property="og:url" content="https://chicago.polecat.live/trailer/">
+<meta property="og:image" content="https://chicago.polecat.live/media/films/reel.jpg">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%230A1426' stroke='%238CF5A8'/%3E%3Cpath d='M30 20H20L10 10M20 20L10 30' fill='none' stroke='%238CF5A8' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  /* A page for one film, to share as a link (the owner, 2026-12-18: "a good link just for the
+     trailer someone can stream ... under the polecat url"). The MP4 itself lives on the media
+     host (js/films.js, site_films_ingest.mjs); this page always plays the current cut. */
+  html, body { margin: 0; height: 100%; background: #05080f; color: #e9eef6; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; min-height: 100dvh; }
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  video { display: block; width: 100%; max-height: calc(100dvh - 56px); aspect-ratio: 16 / 9; background: #000 center / contain no-repeat url(../media/films/reel.jpg); }
+  footer { display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  footer b { letter-spacing: .08em; font-weight: 600; }
+  footer b i { font-style: normal; color: #8cf5a8; }
+  a { color: #8cf5a8; text-decoration: none; }
+  a:hover, a:focus-visible { text-decoration: underline; }
+  .play { color: #05080f; background: #8cf5a8; border-radius: 999px; padding: 7px 16px; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <video id="trailer" controls playsinline preload="metadata" poster="../media/films/reel.jpg" aria-label="The 4D Chicago trailer">
+    <p>Your browser cannot play this video. <a id="direct" href="../">Watch it on the home page</a>.</p>
+  </video>
+</main>
+<footer>
+  <b>CHICAGO <i>4D</i></b>
+  <a class="play" href="../4d/">Play it</a>
+  <a href="../">About 4D Chicago</a>
+</footer>
+<script src="../js/films.js"></script>
+<script>
+  (function () {
+    var F = window.CHICAGO_FILMS || { files: {} };
+    var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:';
+    var name = F.files && F.files.reel;
+    if (!name) return;
+    var src = (local && F.localBase ? F.localBase : F.base) + name;
+    var v = document.getElementById('trailer');
+    v.src = src;
+    var d = document.getElementById('direct');
+    if (d) d.href = src;
+  })();
+</script>
+</body>
+</html>
