@@ -1861,6 +1861,50 @@ mobile all palmer` walks in and records those rooms for visual review.
 Use `sherman` or `tremont` for the others. Replace `all` with room ids
 separated by commas for another look at the same camera positions.
 
+## The Water Works, the Galena elevator and the O'Leary cottage and barn in 1871 (T-4093)
+
+| Place | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| Water Works engine house | Pine Street, the pavilion's centre door | 17 | 2 | Through the entrance to the aisle under the gallery's arcade, among the four beam engines; either front-corner stair climbs to the gallery that runs round the whole engine room. Boiler rooms behind, offices and drafting room in the front's two storeys. |
+| Galena elevator | the car doors on the track side | 7 | 4 | Onto the working floor among the legs' boots and the bin hoppers, up the stair between the bins (three flights with landings) to the scale floor in the cupola, one more flight to the garner floor. The engine house opens off the working floor. |
+| O'Leary cottages | DeKoven Street, up the stoop | 4 | 0 | The McLaughlins' front room and bedroom; the O'Learys' kitchen and bedroom behind, up their own stoop. |
+| O'Leary barn | the south door | 1 | 0 | Four cow stalls along one wall, the horse's stall, the feed bin, hay, and the ladder to the loft. |
+
+The plans are written by `interiors/lib/works-1871.mjs`; `interiors/lib/works-decor.mjs`
+draws the beam engines (bed, cylinder, columns, beam, flywheel, pump rods), the gallery's
+rail over each void, the elevator's posts, hoppers, leg boots and trunks, the scale floor's
+measure, scale beam and figure board, the garner floor's leg heads and belts, and the barn's
+loft ladder and hay. The engine room is one room two levels high; the galleries look into it
+through void openings.
+
+A narrow room in a large or tall building can fall between the light probes' grid; such a
+room now takes the nearest probe that stands in a wall or in a well-covered room, moved to
+the room's inside (`light.mjs probeLayout`).
+
+See L-1871-fire-places-interiors-4093.
+
+## The Court House and the Chamber of Commerce in 1871 (T-4090)
+
+| Building | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| Court House | Washington Street (south portico) or Randolph (north) | 30 | 2 | Up the portico's flight to the principal hall, up the broad stair to the second story, east to the Circuit Court under its dome. The north stair climbs to the third story's halls. |
+| Chamber of Commerce | Washington Street at LaSalle | 21 | 4 | Through the street doors onto the sunk vestibule, up its steps to the entrance hall, up either north stairway to the Board of Trade's hall. The south stair climbs to the gallery. |
+
+The plans are written by `interiors/lib/civic-1871.mjs` and registered with a
+plan `box` (`landmark.mjs planBox`): the Court House plan covers only the 1853
+house and its porticos, not the 1870 wings round it. `interiors/lib/civic-decor.mjs`
+draws the court room's flat ceiling, its dome of 78 panels in six rings of
+thirteen, the 10-foot light and the eight iron columns, and the exchange hall's
+frieze, dado, coffered ceiling and gallery front.
+
+A room may now stand sunk below its level (`sunk_m`, T-4100) and assemble.mjs
+draws its floor and its steps; the Chamber's vestibule uses this, sunk to the head
+of the exterior flight so the street doors open onto it level.
+
+The Court House's court room has no outside window: the wings cover the old
+house's east and west faces. Its daylight comes only from the dome's light.
+See L-1871-court-chamber-interiors-4090.
+
 ## Crosby’s Opera House on October 8, 1871 (T-4086)
 
 Enter through the central Washington Street door. The hall leads to a foyer and the

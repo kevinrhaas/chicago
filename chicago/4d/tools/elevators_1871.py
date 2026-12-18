@@ -122,6 +122,10 @@ ELEVATORS = [
         "picture": CARBUTT,
         "size_note": "Its long side and cupola are Carbutt's photograph's (the brick body to its moulded eave, the cupola set on it along most of its length, small shuttered windows in staggered pairs); its 80 by 150 feet are reconstructed from its 450,000 bushels.",
         "where": "On the river lots between North Water Street and the river, between Wells and LaSalle streets, on the North-Western's (the old Galena road's) track east of its Wells Street depot.",
+        # T-4093: the bank falls 1.47 m from the track to the river face under its walls; bedded at
+        # its lowest corner the car doors stood half in the ground and could not be walked into.
+        "underpinning": {"kind": "fieldstone", "sill_clear_m": 0.05, "confidence": "reconstructed",
+                         "note": "T-4093. The committed 1871 ground stands at 3.20 m along the track and falls to 1.73 m at the river face under the elevator's walls, so bedded at its lowest corner, as every building is, its car doors stood 1.47 m in the ground on the track side. An elevator's working floor was level with the car floors' siding and its river face stood on the dock wall; the sill is carried 0.05 m over the highest ground on stone down to the river side's foot. The stone is reconstructed: no picture shows the elevator's foot."},
         "pos_grade": "reconstructed",
         "pos_note": "Andreas puts it on North Water Street on the Galena road's track (vol. 2, p. 374). Carbutt photographed the North-Western's elevator from that track looking west to the railway's passenger depot, with no other elevator between them; it is set as the westernmost of the North Water Street pair, on the river lots between Wells and LaSalle streets, with Munger & Armour's next east between LaSalle and Clark (their order is otherwise unrecorded). Mitchell's 1870 map letters 'Elevator' on the river lots from Wells Street east toward Clark (data/traces/mitchell_1870_reprojection.json); nothing places an elevator at the foot of Dearborn Street, where Andreas has the Adams Mills (vol. 2, p. 333). Moved by T-3946 from east of LaSalle Street, where its first draft stood on LaSalle's line to the river.",
         "identify": "The photograph's caption calls it the C. & N. W. R. R.'s elevator, beside the railway's passenger depot; of the two elevators Andreas puts on that track, the Galena elevator is the one that bore the road's name. That it is this one and not Munger & Armour's is inferred.",
@@ -581,6 +585,7 @@ def record(e, rivers, datum):
                              "The engraving draws the gable ends in horizontal boards; the boarding's grey and the shingles are reconstructed. No iron cladding is attested for any elevator before the fire."),
                     "geometry": "simplified"},
             },
+            **({"underpinning": e["underpinning"]} if e.get("underpinning") else {}),
             "build_note": f"Built {TICKET} (2026-12-01): the elevator stands in the 1871 scene on the landmark_1871 archetype, replacing T-3859's primitive massing (data/landmarks/research.json, withdrawn).",
         }],
     }

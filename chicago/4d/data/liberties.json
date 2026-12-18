@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1529,
+  "count": 1531,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -96802,6 +96802,103 @@
       ]
     },
     {
+      "id": "L-1871-fire-places-interiors-4093",
+      "title": "Inside the Water Works, the Galena elevator and the O'Leary cottage and barn",
+      "section": "per_subject",
+      "subjects": [
+        "galena_elevator_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "galena_elevator_1871",
+          "phase": "elevator_1871",
+          "aspect": "underpinning"
+        }
+      ],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Walk three places of the Great Fire as they stood on the evening of October 8, 1871: the Water Works' engine house on Pine Street with its four engines, the Galena elevator on the North Branch, and the O'Leary cottages and barn on DeKoven Street. The pump wells under the engine room and the elevator's bins are not entered."
+        },
+        {
+          "label": "What is attested",
+          "text": "Andreas (vol. 2, pp. 69-70) gives the engine room of 142 by 60 feet and 36 feet in the clear, the two-storey centre of the front with the main entrance, a reception room and the engineers' offices below and drafting and sleeping rooms above, a gallery midway between floor and ceiling round the whole interior from which the engines could be watched, the boiler rooms behind, and the engines: two of the old works, Quintard's of 1867 and a fourth from Pittsburgh nearly ready in 1871. Trollope (North America, vol. 1, ch. XI) describes an elevator's working in October 1861: buckets on a band in a divided wooden trunk, a forty-bushel measure weighed before the porter, the teller writing the figure, and spouts to the bins or the vessel. Andreas (vol. 2, pp. 707-708) gives the barn of wood, 16 by 20 feet and 14 feet high, its loft lately filled with hay, several cows, a calf and a horse, and the two households in the front and rear houses."
+        },
+        {
+          "label": "What is inferred",
+          "text": "The gallery runs on all four sides at the height of the front's second floor, joined to the floor by two stairs at the front corners. The elevator's car doors open onto a working floor with the legs' boots, and its scales and garners stand in the cupola, as Trollope's elevator worked."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The engines' form, size and places (beam engines drawn after the type, not after drawings of these engines), the arcade under the gallery, partitions, the boilers, the elevator's floor heights, posts, bins, legs, scales, spouts, stair and line shafting, the cottages' rooms, the barn's stalls and loft ladder, all furniture, colours and lamp positions, and the stone underpinning that carries the Galena elevator's walls 0.05 m over the track-side ground (the bank falls 1.47 m to the river under them, and bedded at its lowest corner the car doors stood half in the ground)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A plan or interior view of the engine house, a drawing of the Pittsburgh or Quintard engine, a section of a Chicago elevator of the 1860s, or a description of the O'Leary houses' rooms."
+        },
+        {
+          "label": "Covers",
+          "text": "`galena_elevator_1871.elevator_1871.underpinning`."
+        },
+        {
+          "label": "Review",
+          "text": "Enter the Water Works from Pine Street, go up to the gallery and look down on the engines. Enter the Galena elevator from the track side and climb to the scale floor. Step into the O'Leary barn and look along the stalls."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4093"
+      ]
+    },
+    {
+      "id": "L-1871-court-chamber-interiors-4090",
+      "title": "Inside the Court House and the Chamber of Commerce",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Walk the 1853 Court House between its 1870 wings, entered up either portico, and the Chamber of Commerce from Washington Street, as they stood on October 8, 1871. Only the old house of the Court House is planned; the city and county wings, the basement jail and the cupola stair are not entered."
+        },
+        {
+          "label": "What is attested",
+          "text": "The Chicago Tribune of January 25, 1853 gives the second-story court room of 56 by 70 feet, its dome 40 feet across rising to 35 feet over the floor on eight iron columns, 78 stucco panels and a 10-foot light, the petit jury rooms, judges' chamber and grand jury room, and a main hall with two flights of stairs. The Tribune of February 24, 1870 gives which offices stood in each half of the old building after the wings. Andreas (vol. 2) gives the Chamber's 16-foot corridor, iron stairways, the Board of Trade hall of 143 by 87 feet and 45 feet high, the dais at the north end, the gallery across the south end, the frescoes and ten reflectors."
+        },
+        {
+          "label": "What is inferred",
+          "text": "The Circuit Court room is the 1853 court room, kept \"as now\" in 1870, fitted to the old house east of the hall; its dome rises into the third story. The Chamber's street doors open at the head of the exterior steps, so the vestibule is sunk to them and climbs to the entrance hall."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Partitions, room sizes not given, both stairs' positions (the Court House's two flights are drawn as one broad flight), furniture, the spectators' pews, panel layout and mouldings of the dome, the columns' profile, the frescoes' subjects (drawn as plain coloured panels), the coffered ceiling, all colours, the Superior Court's chamber on the third story, and the lamp positions."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A floor plan or section of either building, a photograph or print of the court room or the exchange hall, or a description of the frescoes' subjects."
+        },
+        {
+          "label": "Review",
+          "text": "Climb the south portico on Washington Street to the main hall, go up the stair to the Circuit Court and look up into the dome. At the Chamber of Commerce, climb from the vestibule to the exchange hall and look south to the gallery."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4090"
+      ]
+    },
+    {
       "id": "L-1871-hotel-public-rooms-4088",
       "title": "Guests at the Palmer, Sherman and Tremont houses",
       "section": "per_subject",
@@ -98022,6 +98119,40 @@
       ]
     },
     {
+      "id": "L-1893-irish-villages",
+      "title": "The two Irish villages' fronts",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Name the two villages by their own photographed boards (Mrs. Hart's, Lady Aberdeen's). Build Mrs. Hart's long painted-roof range east of the Drogheda gate, and put Lady Aberdeen's Cashel gate toward the east end of lot 34 with Blarney Castle and the cigar and cider stands to its west, as plate 93 and Laird leaf 165 show."
+        },
+        {
+          "label": "Evidence",
+          "text": "Two Irish concessions (the project's notes on irish midway): Official Views plates 93 and 95, Laird & Lee leaves 165 and 188, Shepp pp. 486-489, Flinn pp. 23 and 25, Cameron pp. 647-653, the Union News plan."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The range's depth, west door, second chimney and slate banding; the lettering style and the size of every board; the reading of the plan's projection in front of lot 34 as the cigar and cider stands, and their plan, counters and roof; the gate's exact distance from the east end; moving the porch cottage north and dropping one east-side workshop at Mrs. Hart's to make room for the range."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated plan of either concession, a view of Mrs. Hart's range from the garden side, or a view along the front of lot 34 from the east would fix the positions."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4397"
+      ]
+    },
+    {
       "id": "L-1893-state-walks",
       "title": "State building details and summer planting",
       "section": "per_subject",
@@ -98152,49 +98283,6 @@
         }
       ],
       "work_refs": []
-    },
-    {
-      "id": "L-1871-sanborn-drawn-4183",
-      "title": "The 1871 town drawn to the traced outlines of the 1868-9 Sanborn atlas: footprints, storeys and construction moved, buildings added and cleared",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-18",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "the owner, 2026-12-13, on this work: draw the town to the traced sheets, *\"just make sure you don't start needing to shift things to block roads or rails or walkways etc\"* and *\"Unless it's more sensible to move the street but I think that would be rare\"*. the sanborn draw 1871 generator (called from the city 1871 emit generator lay sanborn) moves each block's traced outlines together onto the block the drawn streets and walks leave, redraws the town building each outline falls on to the outline's rectangle, adds the outlines the town lacked from the kit, and clears the lots the sheet draws empty or with another building. No street is moved."
-        },
-        {
-          "label": "What is attested",
-          "text": "each outline's shape, construction (the key's colours), storeys where a figure is legible, and any printed name, on the sheet (D.A. Sanborn, C.E. Insurance Map of Chicago, 1868-9, read in, the tracings data)."
-        },
-        {
-          "label": "What is inferred",
-          "text": "that a building the sheet draws in 1868-9 stood in October 1871; each block's place, its outlines moved by one shift onto the drawn block (median 2.2 m, at most 25 m; a sheet's blocks share a correction where their shifts agree); which town building an outline is."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "each drawn building as the rectangle of its outline facing its street (the largest rectangle inside an outline that fills its rectangle poorly), its kit form, roof and eave; an outline smaller than the generated rooms plan in grown to 4.8 by 8.5 m (12 m under a half storey over two, 10.5 m at four storeys, 17 m for a works) back into its lot, its front line kept (1,147 buildings); a rectangle that laps a neighbour by up to 1.5 m on the town's lattice cut back to its wall (513); a half storey no kit form draws built at the whole storeys below. A building drawn to an outline stands at a named street's walk edge where the sheet puts it, as the attached rows do (the city 1871 check), not the generated free lot's 5 m margin. Left as the town drew them: 1,595 outlines in blocks whose streets and outlines disagree by more than a shift explains (most on sheet 14, then 9, 5, 18 and 17), 4,885 outbuildings under 40 m2 (the lots layer's sheds and privies), outlines larger than a kit building is drawn (24 by 40 m: 164 town footprints kept, 75 not added), irregular outlines that may close round several buildings, institutions and named structures, buildings named by id elsewhere (their footprint and form kept), and outlines that would stand on a way, off the town's ground or in a building the town keeps. the drawn 1871 data lists every outline's outcome."
-        },
-        {
-          "label": "How to resolve",
-          "text": "re-register the sheets whose blocks do not fit (more controls, or the streets redrawn where the sheet is right); read the sheets' street numbers to place each building by its number."
-        },
-        {
-          "label": "Review",
-          "text": "python3 -I the 1871 buildings off ways check, python3 -I the 1871 sanborn names check --check, node --test the interiors sanborn lift test, the drawn 1871 data."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-18 (T-4183)."
-        }
-      ],
-      "work_refs": [
-        "T-4183",
-        "T-4182"
-      ]
     },
     {
       "id": "L-kinzie-house-1812-2497",
