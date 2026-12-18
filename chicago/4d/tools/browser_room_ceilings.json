@@ -66,10 +66,10 @@
       ]
     },
     "1893": {
-      "committed_peak_bytes": 1153433600,
-      "committed_reading_bytes": 1095761920,
+      "committed_peak_bytes": 2333081600,
+      "committed_reading_bytes": 2221932544,
       "committed_reading_mb": [
-        1045
+        2119
       ],
       "reserved_mb": 325,
       "reserved_reading_mb": 289,
@@ -77,7 +77,12 @@
       "threads_reading": 3,
       "ready_s": [
         8
-      ]
+      ],
+      "raised_by": {
+        "on": "2026-12-18",
+        "run": "promote run 50214561350 (dev 36bc9d75d)",
+        "note": "the fair now has its people on real figure rigs, dressed, at every hour (2026-12-17/18 fair-people work, PRs 3019 and 3027); the old reading 1045 MB was taken on 2026-12-11 with the fair nearly empty. New reading 2119 MB at 11.3 s, ceiling by the rule 2225 MiB (was 1100). Still far under 1904's committed ceiling, which the 32-bit test PC loads with room (pc_anchor)."
+      }
     },
     "1904": {
       "committed_peak_bytes": 3093299200,
@@ -98,10 +103,10 @@
       ]
     },
     "1933": {
-      "committed_peak_bytes": 1441792000,
-      "committed_reading_bytes": 1353711616,
+      "committed_peak_bytes": 1887436800,
+      "committed_reading_bytes": 1777336320,
       "committed_reading_mb": [
-        1291
+        1695
       ],
       "reserved_mb": 325,
       "reserved_reading_mb": 289,
@@ -109,7 +114,12 @@
       "threads_reading": 3,
       "ready_s": [
         9
-      ]
+      ],
+      "raised_by": {
+        "on": "2026-12-18",
+        "run": "promote run 50214561350 (dev 36bc9d75d)",
+        "note": "the fair now has its people on real figure rigs, dressed, at every hour (2026-12-17/18 fair-people work, PRs 3019 and 3027); the old reading 1291 MB was taken on 2026-12-11 with the fair nearly empty. New reading 1695 MB at 35.1 s, ceiling by the rule 1800 MiB (was 1375). Still far under 1904's committed ceiling, which the 32-bit test PC loads with room (pc_anchor)."
+      }
     }
   }
 }
