@@ -97,12 +97,19 @@ try {
   for (let j = 0; j < 30 && !((await car())?.speed > 5); j++) { await frames(20); await settle(200); }
   report.riding = await car();
   await shot('05-riding');
-  // Take the wheel: forward held.
+  // Take the wheel (Interact > Take the wheel, transit-ride.js T-4413), then forward held.
+  report.offer = await page.evaluate(() => window.__chicago4d.transitRide.controls);
+  report.took = await page.evaluate(() => window.__chicago4d.transitRide.takeControls());
+  await frames(10); await settle(300);
   await hold('w', 20);
+  report.drive = await page.evaluate(() => window.__chicago4d.transitRide.drive);
   report.driving = await car();
   await shot('06-driving');
   await hold('s', 25);
   report.braked = await car();
+  report.handedBack = await page.evaluate(() => window.__chicago4d.transitRide.handBack());
+  await frames(10); await settle(300);
+  report.afterHandBack = await car();
   // The Florida Show: the stands and the tank from the arena's open side.
   await page.evaluate(() => { const t = window.__chicago4d.transitRide; if (t?.aboard) t.leave?.('travel', { land: false }); });
   await settle(500); await frames(10);

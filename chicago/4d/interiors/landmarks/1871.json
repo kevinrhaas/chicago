@@ -26,6 +26,78 @@
    "front": "W",
    "wall_m": 0.32,
    "plan": "tremont_house_1871.plan.json"
+  },
+  {
+   "id": "cook_county_court_house_1871",
+   "front": "S",
+   "wall_m": 0.32,
+   "box": [
+    29.38,
+    0,
+    59.86,
+    39.62
+   ],
+   "plan": "cook_county_court_house_1871.plan.json"
+  },
+  {
+   "id": "chamber_of_commerce_1871",
+   "front": "N",
+   "wall_m": 0.32,
+   "box": [
+    0,
+    0,
+    28.35,
+    55.77
+   ],
+   "plan": "chamber_of_commerce_1871.plan.json"
+  },
+  {
+   "id": "chicago_pumping_station_1871",
+   "front": "S",
+   "wall_m": 0.32,
+   "box": [
+    0,
+    -1.2,
+    43.28,
+    30.49
+   ],
+   "plan": "chicago_pumping_station_1871.plan.json"
+  },
+  {
+   "id": "galena_elevator_1871",
+   "front": "E",
+   "wall_m": 0.32,
+   "box": [
+    0,
+    -10,
+    24.38,
+    45.72
+   ],
+   "plan": "galena_elevator_1871.plan.json"
+  },
+  {
+   "id": "oleary_cottage_1871",
+   "front": "S",
+   "wall_m": 0.32,
+   "box": [
+    0,
+    0,
+    6.1,
+    11
+   ],
+   "plan": "oleary_cottage_1871.plan.json"
+  },
+  {
+   "id": "oleary_barn_1871",
+   "front": "S",
+   "wall_m": 0.32,
+   "box": [
+    0,
+    0,
+    4.88,
+    6.1
+   ],
+   "plan": "oleary_barn_1871.plan.json"
   }
  ]
 }

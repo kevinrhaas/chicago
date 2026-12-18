@@ -251,7 +251,7 @@ function iceTrains(record,base,light,at) {
   const trains=[0,1].map(i=>({i,s:i?ICE.front+loop/2:ICE.front,v:i?6:0,phase:i?'coast':'dwell',clock:ICE.dwell_s,
     car:{id:'ice_railway_train_'+(i+1),name:'Toboggan train · Ice Railway',word:'ice sled',halfWidth:.45,height:1,
       seated:true,nextStop:stop,stop:null,speed:0,body:{e:0,n:0,y:0,length:train}}}));
-  let held=null, aboard=null, driven=false, input=0, said=null;
+  let held=null, aboard=null, driven=false, input=0;
   const p={}, m=new THREE.Matrix4(), e3=new THREE.Euler(), v3=new THREE.Vector3(), q3=new THREE.Quaternion(), one=new THREE.Vector3(1,1,1);
   function place(k) {
     for(let j=0;j<ICE.sleds;j++){
@@ -309,7 +309,6 @@ function iceTrains(record,base,light,at) {
         k.v=Math.max(0,k.v);
         if(left<.3 || left>loop-2){
           k.s=ICE.front;k.v=0;k.phase='dwell';k.clock=ICE.dwell_s;
-          if(mine && driven){driven=false;said='The brakeman takes the brake back';}
           continue;
         }
       }
@@ -336,19 +335,28 @@ function iceTrains(record,base,light,at) {
     },
     riding(id,on){
       if(!trains.some(t=>t.car.id===id))return;
-      if(on){aboard=id;driven=false;said='Ride with the brakeman, or pull back to take the brake';
+      if(on){aboard=id;driven=false;
         const k=trains.find(t=>t.car.id===id);if(k.phase==='dwell')k.clock=Math.max(k.clock,6);}
       else if(aboard===id){aboard=null;driven=false;input=0;}
     },
-    /** Aboard, pulling back works the brake; the brakeman keeps it otherwise. */
-    drive(id,intent){
-      if(id!==aboard || held===id)return null;
-      const k=trains.find(t=>t.car.id===id);
-      const f=Number.isFinite(intent?.forward) ? Math.max(-1,Math.min(1,intent.forward)) : 0;
-      if(!driven && f<-.2 && k.phase==='coast'){driven=true;said='You have the brake · back to slow, let go to run';}
-      input=driven ? f : 0;
-      const say=said;said=null;
-      return {driving:driven,mph:Math.round(k.v*MPH),say};
+    /** The brake (fair-transit-1933.js `line.driver`, T-4413): Take the brake, and pulling back
+     *  slows the train; the cable and gravity do the rest. Hand back and the brakeman has it. */
+    driver:{
+      controls(id){
+        return id===aboard ? {label:'Take the brake',back:'Hand back the brake',seat:'brake',verb:'Braking',
+          said:'You have the brake · back to slow, let go to run',gave:'The brakeman takes the brake back'} : null;
+      },
+      take(id){if(id!==aboard)return false;driven=true;input=0;if(held===id)held=null;return true;},
+      give(id){if(id===aboard){driven=false;input=0;}},
+      drive(id,ctl){
+        if(id!==aboard || !driven)return null;
+        const k=trains.find(t=>t.car.id===id);
+        input=Number.isFinite(ctl?.throttle) ? Math.max(-1,Math.min(1,ctl.throttle)) : 0;
+        // Getting off from the brake: a sled is never pulled up on the trestle; the brakeman
+        // takes it back at once and the rider steps off at the platform.
+        if(ctl?.noBack){input=0;return {speed:0,held:null};}
+        return {speed:k.v,held:null,mph:Math.round(k.v*MPH)};
+      },
     },
     update(dt){
       if(!Number.isFinite(dt) || dt<=0)return;
@@ -473,7 +481,7 @@ function balloonFlight(record,light,at,deckY) {
   const stop={id:'captive_balloon',name:'Captive Balloon',e:at.e,n:at.n,y:at.y,yaw_deg:0};
   const car={id:'captive_balloon_car',name:'Captive balloon · the car',word:'balloon',halfWidth:BALLOON.car_r,height:1.3,
     seated:false,nextStop:stop,stop,speed:0,body:{e:ce,n:cn,y:deckY,length:2*BALLOON.car_r}};
-  let phase='dwell', clock=BALLOON.dwell_s, lift=0, v=0, held=false, aboard=false, driven=false, input=0, idle=0, said=null, t=0;
+  let phase='dwell', clock=BALLOON.dwell_s, lift=0, v=0, held=false, aboard=false, driven=false, input=0, t=0;
   function place() {
     const sway=lift>2 ? Math.min(1,lift/60) : 0;
     const lean=.03*sway*Math.sin(t*.21), lean2=.02*sway*Math.sin(t*.13+1);
@@ -504,8 +512,6 @@ function balloonFlight(record,light,at,deckY) {
       v+=Math.max(-.6*dt,Math.min(.6*dt,want-v));
       lift=Math.max(0,Math.min(BALLOON.top_m,lift+v*dt));
       if(lift<=0 || lift>=BALLOON.top_m)v=0;
-      idle=lift<=0 && Math.abs(input)<.1 ? idle+dt : 0;
-      if(idle>4){driven=false;phase='dwell';clock=BALLOON.dwell_s;said='The aeronaut takes the winch back';}
       return;
     }
     if(phase==='dwell'){clock=Math.max(0,clock-dt);if(clock<=0)phase='up';return;}
@@ -529,17 +535,28 @@ function balloonFlight(record,light,at,deckY) {
     riding(id,on){
       if(id!==car.id)return;
       aboard=!!on;
-      if(on){clock=Math.max(clock,8);said='Rise with the aeronaut, or move forward to call the winch yourself';}
+      if(on)clock=Math.max(clock,8);
       else{driven=false;input=0;}
     },
-    /** Aboard, forward winds the balloon up and back winds it down. */
-    drive(id,intent){
-      if(id!==car.id || held || !aboard)return null;
-      const f=Number.isFinite(intent?.forward) ? Math.max(-1,Math.min(1,intent.forward)) : 0;
-      if(!driven && Math.abs(f)>.2 && !(f<0 && lift<=0)){driven=true;idle=0;said='You signal the winch · forward to rise, back to come down';}
-      input=driven ? f : 0;
-      const say=said;said=null;
-      return {driving:driven,mph:Math.round(Math.abs(v)*MPH),feet:Math.round(lift*3.28084),say};
+    /** The winch (fair-transit-1933.js `line.driver`, T-4413): Work the winch, and forward lets the
+     *  balloon up, back winds it down. Hand back and the aeronaut finishes the ascent. */
+    driver:{
+      controls(id){
+        return id===car.id && aboard ? {label:'Work the winch',back:'Hand back the winch',seat:'winch',verb:'Winding',
+          said:'You signal the winch · forward to rise, back to come down',gave:'The aeronaut takes the winch back'} : null;
+      },
+      take(id){if(id!==car.id)return false;held=false;driven=true;input=0;return true;},
+      give(id){
+        if(id!==car.id || !driven)return;
+        driven=false;input=0;
+        if(lift>.01){phase='down';v=Math.min(v,0);} else {phase='dwell';clock=BALLOON.dwell_s;}
+      },
+      drive(id,ctl){
+        if(id!==car.id || !driven)return null;
+        input=Number.isFinite(ctl?.throttle) ? Math.max(-1,Math.min(1,ctl.throttle)) : 0;
+        if(ctl?.noBack && lift>.01){input=0;return {speed:0,held:null};}
+        return {speed:Math.abs(v),held:null,feet:Math.round(lift*3.28084)};
+      },
     },
     update(dt){
       if(!Number.isFinite(dt) || dt<=0)return;

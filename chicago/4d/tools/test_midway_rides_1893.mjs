@@ -66,15 +66,23 @@ for(const [name,{fn,id,box}] of Object.entries(rides)) {
   assert.ok(car,'a train waits at the platform');
   assert.ok(Math.hypot(car.e-s.stops[0].e,car.n-s.stops[0].n)<8,'the seat is in reach of the platform');
   s.hold(car.id,true);s.riding(car.id,true);s.hold(car.id,false);
-  const said=[]; let home=false;
+  // The driver's place (fair-transit-1933.js line.driver, T-4413): offered, taken, driven, given back.
+  const d=s.driver, offer=d.controls(car.id);
+  assert.ok(offer && /brake/.test(offer.label) && /brakeman/.test(offer.gave),'the brake is offered: '+JSON.stringify(offer));
+  assert.ok(d.take(car.id)!==false,'the visitor takes the brake');
+  let home=false, slowed=false;
   for(let i=0;i<3000;i++){
-    const r=s.drive(car.id,{forward:car.speed>5?-1:0});
-    if(r?.say)said.push(r.say);
+    const r=d.drive(car.id,{throttle:car.speed>5?-1:0,steer:0},.1);
+    assert.ok(r && Number.isFinite(r.speed),'the brake answers with the speed');
+    if(car.speed>5)slowed=true;
     s.update(.1);
     if(i>300&&car.stop){home=true;break;}
   }
-  assert.ok(home,'the ride comes back to the platform');
-  assert.ok(said.some(x=>/take the brake/.test(x)) && said.some(x=>/You have the brake/.test(x)),said.join(' / '));
+  assert.ok(home && slowed,'braked round and back to the platform');
+  // Getting off from the brake between stations: the brakeman takes it at once (speed 0).
+  assert.equal(d.drive(car.id,{throttle:-1,noBack:true},.1).speed,0);
+  d.give(car.id);
+  assert.equal(d.drive(car.id,{throttle:1},.1),null,'handed back, the keys no longer work it');
   assert.ok(ICE_RAILWAY.loop_m>255 && ICE_RAILWAY.loop_m<275,'about 875 ft of track');
 }
 // The Captive Balloon: up to 1,493 ft and down; the winch at the visitor's call.
@@ -87,11 +95,15 @@ for(const [name,{fn,id,box}] of Object.entries(rides)) {
   s.waitFor('captive_balloon');
   assert.ok(car.stop && Math.hypot(car.e-s.stops[0].e,car.n-s.stops[0].n)<8);
   s.hold(car.id,true);s.riding(car.id,true);s.hold(car.id,false);
-  for(let i=0;i<600;i++){s.drive(car.id,{forward:1});s.update(.1);}
+  const d=s.driver, offer=d.controls(car.id);
+  assert.ok(offer && /winch/.test(offer.label) && /aeronaut/.test(offer.gave),'the winch is offered: '+JSON.stringify(offer));
+  assert.ok(d.take(car.id)!==false,'the visitor takes the winch');
+  for(let i=0;i<600;i++){d.drive(car.id,{throttle:1},.1);s.update(.1);}
   assert.ok(car.body.y>150,'forward winds it up: '+car.body.y.toFixed(0));
-  const said=[];
-  for(let i=0;i<1500;i++){const r=s.drive(car.id,{forward:i<1400?-1:0});if(r?.say)said.push(r.say);s.update(.1);}
-  assert.ok(car.stop,'back winds it down to the platform');
-  assert.ok(said.some(x=>/takes the winch back/.test(x)),said.join(' / '));
+  for(let i=0;i<200;i++){d.drive(car.id,{throttle:-1},.1);s.update(.1);}
+  const part=car.body.y;
+  d.give(car.id);
+  for(let i=0;i<3000&&!car.stop;i++)s.update(.1);
+  assert.ok(part>1 && car.stop,'handed back aloft, the aeronaut brings it down to the platform');
 }
 console.log('midway rides 1893: Ice Railway and Captive Balloon in their lots, running, boardable and driveable');

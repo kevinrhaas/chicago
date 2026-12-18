@@ -8,6 +8,7 @@
 // reconstructed play: docs/LIBERTIES.md L-1933-chrysler-track-4411.
 import * as THREE from 'three';
 import { parkedCar } from './approaches-1933.js';
+import { controlWords } from './land-drive-1933.js';
 
 // Centreline of the oval in local metres, traced off the Sanborn sheet:
 // the north and south turn centres and the turn radius. The band is 8 m.
@@ -218,7 +219,7 @@ function testCars(record,base,light) {
     {s:stopS-2*lap/3,v:TEST_TRACK.crew_m_s,lat:inner,spin:0}];
   const rider=cars[0];
   let phase='dwell', clock=TEST_TRACK.dwell_s, laps=0, held=false, aboard=false;
-  let driven=false, wanted=0, input=0, idle=0, said=null;
+  let driven=false, wanted=0, input=0;
   const at={}, ahead={}, behind={}, m=new THREE.Matrix4(), w=new THREE.Matrix4(), spin=new THREE.Matrix4();
   const wheelsAt=[[-.86,1.43],[.86,1.43],[-.86,-1.43],[.86,-1.43]];
 
@@ -279,10 +280,6 @@ function testCars(record,base,light) {
         // The car keeps its lane; above the turn's speed it slows itself.
         const cap=trackAt(k.s,at).turn ? TEST_TRACK.turn_m_s*1.25 : TEST_TRACK.drive_max_m_s;
         advance(k,dt,Math.min(wanted,cap));
-        idle=wanted<.05 && k.v<.05 ? idle+dt : 0;
-        if(idle>TEST_TRACK.rest_s){
-          driven=false;phase='return';said='The driver takes the wheel back';
-        }
         continue;
       }
       if(phase==='dwell'){
@@ -318,20 +315,28 @@ function testCars(record,base,light) {
       if(id!==ride.id)return;
       aboard=!!on;
       if(!on){driven=false;wanted=input=0;if(phase!=='dwell')phase='return';}
-      else {clock=Math.max(clock,6);said='Ride along, or move forward to take the wheel';}
+      else clock=Math.max(clock,6);
     },
-    /** Aboard, the movement keys are the throttle and the brake. */
-    drive(id,intent){
-      if(id!==ride.id || held)return null;
-      const f=Number.isFinite(intent?.forward) ? Math.max(-1,Math.min(1,intent.forward)) : 0;
-      if(!driven && f>.2){
-        driven=true;wanted=Math.max(rider.v,2);idle=0;
+    /** The driver's place (fair-transit-1933.js `line.driver`, T-4413): Take the wheel, and the
+     *  movement keys are the throttle and the brake; Hand back and the driver takes it to the pit. */
+    driver:{
+      controls(id){return id===ride.id && aboard ? {...controlWords('wheel'),steers:false,said:'You have the wheel · forward for faster, back to slow and brake'} : null;},
+      take(id){
+        if(id!==ride.id)return false;
+        held=false;driven=true;wanted=rider.v;input=0;
         if(phase!=='run'){phase='run';laps=0;}
-        said='You have the wheel · forward for faster, back to slow and brake';
-      }
-      input=driven ? f : 0;
-      const say=said;said=null;
-      return {driving:driven,mph:Math.round(rider.v*MPH),say};
+        return true;
+      },
+      give(id){
+        if(id!==ride.id || !driven)return;
+        driven=false;wanted=input=0;
+        if(phase!=='dwell')phase='return';
+      },
+      drive(id,ctl){
+        if(id!==ride.id || !driven)return null;
+        input=Number.isFinite(ctl?.throttle) ? Math.max(-1,Math.min(1,ctl.throttle)) : 0;
+        return {speed:rider.v,held:null,mph:Math.round(rider.v*MPH)};
+      },
     },
     update(dt){
       if(!Number.isFinite(dt) || dt<=0)return;

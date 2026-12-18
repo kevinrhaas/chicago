@@ -1,0 +1,237 @@
+{
+ "_doc": "Footprints of the South Side landmarks modelled separately for 1933 (T-4401). tools/south_fabric_1933.py keeps each one and a 2.5 m margin free of generated houses, shops, yards and alleys. Copied from the landmark worker's reservation list; positions and sizes are theirs, with their basis.",
+ "sites": [
+  {
+   "id": "lakeside_press_1933",
+   "label": "R. R. Donnelley & Sons, Lakeside Press Calumet plant",
+   "e": 1605.9,
+   "n": -3679.5,
+   "w": 115.4,
+   "d": 135.6,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1549.12,
+     -3747.37
+    ],
+    [
+     1548.18,
+     -3612.43
+    ],
+    [
+     1627.19,
+     -3611.68
+    ],
+    [
+     1662.37,
+     -3722.84
+    ],
+    [
+     1663.8,
+     -3744.61
+    ],
+    [
+     1642.28,
+     -3745.2
+    ]
+   ],
+   "basis": "Footprints bldg 838359 clipped to the drawn block (Calumet, 21st, Cermak); use pts, not the bounding box"
+  },
+  {
+   "id": "eighth_regiment_armory_1933",
+   "label": "Eighth Regiment Armory",
+   "e": 1530.1,
+   "n": -6273.0,
+   "w": 43.8,
+   "d": 81.4,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1508.2,
+     -6313.7
+    ],
+    [
+     1508.2,
+     -6232.3
+    ],
+    [
+     1552.0,
+     -6232.3
+    ],
+    [
+     1552.0,
+     -6313.7
+    ]
+   ],
+   "basis": "Footprints bldg 417715 (includes later rear additions; 1933 extent narrower)"
+  },
+  {
+   "id": "overton_hygienic_1933",
+   "label": "Overton Hygienic Building",
+   "e": 928.0,
+   "n": -6414.6,
+   "w": 27.5,
+   "d": 45.4,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     914.3,
+     -6437.3
+    ],
+    [
+     914.3,
+     -6391.9
+    ],
+    [
+     941.8,
+     -6391.9
+    ],
+    [
+     941.8,
+     -6437.3
+    ]
+   ],
+   "basis": "Footprints bldg 419128, shifted 4 m south off the drawn 36th Street"
+  },
+  {
+   "id": "chicago_bee_1933",
+   "label": "Chicago Bee Building",
+   "e": 937.1,
+   "n": -6518.7,
+   "w": 43.4,
+   "d": 36.6,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     915.95,
+     -6536.99
+    ],
+    [
+     915.35,
+     -6500.64
+    ],
+    [
+     932.85,
+     -6500.39
+    ],
+    [
+     958.47,
+     -6516.53
+    ],
+    [
+     958.8,
+     -6536.41
+    ]
+   ],
+   "basis": "Footprints bldg 420309"
+  },
+  {
+   "id": "quinn_chapel_1933",
+   "label": "Quinn Chapel A.M.E. Church",
+   "e": 1039.7,
+   "n": -4187.5,
+   "w": 41.7,
+   "d": 28.8,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1020.23,
+     -4201.9
+    ],
+    [
+     1018.8,
+     -4183.72
+    ],
+    [
+     1018.8,
+     -4173.1
+    ],
+    [
+     1060.5,
+     -4173.1
+    ],
+    [
+     1060.5,
+     -4201.9
+    ]
+   ],
+   "basis": "City Building Footprints bldg 882027, shifted +2 m east to clear the drawn Wabash ribbon"
+  },
+  {
+   "id": "olivet_baptist_1933",
+   "label": "Olivet Baptist Church",
+   "e": 1731.1,
+   "n": -5402.8,
+   "w": 55.0,
+   "d": 38.8,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1703.6,
+     -5422.2
+    ],
+    [
+     1703.6,
+     -5383.4
+    ],
+    [
+     1715.03,
+     -5383.4
+    ],
+    [
+     1758.6,
+     -5384.26
+    ],
+    [
+     1758.6,
+     -5422.2
+    ]
+   ],
+   "basis": "Footprints bldg 855875"
+  },
+  {
+   "id": "victory_monument_1933",
+   "label": "Victory Monument",
+   "e": 1690.0,
+   "n": -6212.0,
+   "w": 12.2,
+   "d": 12.2,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1690.0,
+     -6218.35
+    ],
+    [
+     1685.51,
+     -6216.49
+    ],
+    [
+     1683.65,
+     -6212.0
+    ],
+    [
+     1685.51,
+     -6207.51
+    ],
+    [
+     1690.0,
+     -6205.65
+    ],
+    [
+     1694.49,
+     -6207.51
+    ],
+    [
+     1696.35,
+     -6212.0
+    ],
+    [
+     1694.49,
+     -6216.49
+    ]
+   ],
+   "basis": "Boulevard median south of 35th; real centreline ~1683, placed 17 m west of the drawn South Park ribbon. Estimate"
+  }
+ ]
+}

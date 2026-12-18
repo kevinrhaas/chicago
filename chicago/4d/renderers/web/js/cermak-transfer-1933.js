@@ -3,6 +3,7 @@
  * and the limits of the period vehicle comparison. */
 import {shop} from './rail-kit-1933.js';
 import {Vector2} from 'three';
+import {PACES,speedStep,laneStep,laneHome,controlWords,standHere} from './land-drive-1933.js';
 
 const red=0x983622, deep=0x571f18, cream=0xeddab4, ebony=0x262731,
   silver=0xbcb5a4, brass=0xb78744, seat=0x4c372c, rubber=0x18171b;
@@ -192,10 +193,14 @@ export function addCermakTransfer(result,ground,confidence,detail){
     stop:stops[0],nextStop:stops[1],speed:0};
   const footprint={id:id+':0',moving:true,pts:Array.from({length:4},()=>[0,0])};
   let s=0,travelled=0,next=1,dwell=15,held=false;
+  // T-4413 land: the visitor at the wheel (`driven`), and where across the street it has taken her
+  let driven=null,lane=null;
   const turn=t=>Math.asin(Math.sin(line.yaw(t+3)-line.yaw(t-3)));
   function pose(){
-    const p=line.point(s),base=ground(p.x,-p.y)+.05,yaw=line.yaw(s);
-    const u=Math.sin(yaw),v=Math.cos(yaw);
+    const q=line.point(s),yaw=line.yaw(s)-(lane?.swing ?? 0)*Math.PI/180;
+    const u=Math.sin(yaw),v=Math.cos(yaw),y0=Math.sin(line.yaw(s)),v0=Math.cos(line.yaw(s));
+    // lane.lat: metres to the left of her own lane (T-4413 land)
+    const p=lane?{x:q.x-lane.lat*v0,y:q.y-lane.lat*y0}:q,base=ground(p.x,-p.y)+.05;
     const at=(lateral,forward)=>[p.x+lateral*v+forward*u,-p.y-lateral*u+forward*v];
     const [bus]=pieces;
     bus.position.set(p.x,base,p.y);
@@ -216,14 +221,16 @@ export function addCermakTransfer(result,ground,confidence,detail){
       leaf.position.set(e,base,-n);
       leaf.rotation.y=-yaw+side*(i%2?-1:1)*angle;
     }
-    [car.e,car.n]=at(.815,2.95);
-    car.y=base+.823;
+    [car.e,car.n]=driven?at(-.62,3.95):at(.815,2.95);
+    car.y=base+(driven?.84:.823);
     car.body.e=p.x;car.body.n=-p.y;car.body.y=base;
     car.travel=car.heading=(yaw*180/Math.PI+360)%360;
     footprint.top=base+3;
     for(let i=0;i<4;i++)footprint.pts[i]=at(i<2?-1.25:1.25,(i===1||i===2?1:-1)*length/2);
   }
   function tick(dt){
+    if(driven)return;
+    if(lane&&car.speed>.3&&laneHome(lane,dt))lane=null;
     if(dwell>0){dwell=Math.max(0,dwell-dt);return;}
     const left=(line.stops[next]-s+metres)%metres;
     const bend=Math.max(Math.abs(turn(s)),Math.abs(turn(s+6)),Math.abs(turn(s+12)));
@@ -241,8 +248,42 @@ export function addCermakTransfer(result,ground,confidence,detail){
   const pts=Array.from({length:segments+1},(_,i)=>{
     const p=line.point(metres*i/segments);return [p.x,-p.y];
   });
-  pieces[0].fairService={stops,routes:[{name,word,pts}],cars:()=>[car],
-    hold(key,on){if(key===id){held=!!(on&&car.stop);pose();}},
+  // T-4413 land: the wheel of the transfer coach, along her streets and across them; handed
+  // back, her driver takes her on to her next stop and her shuttle goes on from there.
+  const ahead=t=>(t-s+metres)%metres;
+  const nextOf=()=>ahead(line.stops[0])>.5&&(ahead(line.stops[0])<ahead(line.stops[1])||ahead(line.stops[1])<=.5)?0:1;
+  const driver={
+    controls:key=>key===id?controlWords('wheel'):null,
+    take(key){
+      if(key!==id)return false;
+      driven={speed:car.speed,back:0};lane??={lat:0,swing:0};held=false;dwell=0;
+      pose();
+      return true;
+    },
+    drive(key,ctl,dt){
+      if(key!==id||!driven)return null;
+      const ds=speedStep(driven,ctl,PACES.coach,dt);
+      const held=laneStep(lane,ctl?.steer,ds,dt,-.9,3.1);
+      s=(s+ds+metres)%metres;travelled+=ds;
+      next=nextOf();car.nextStop=stops[next];
+      car.speed=Math.abs(driven.speed);car.stop=null;
+      if(car.speed<.05){
+        const i=[0,1].find(k=>Math.min(ahead(line.stops[k]),metres-ahead(line.stops[k]))<4);
+        if(i!==undefined)car.stop=stops[i];
+        else{const p=line.point(s+step),yaw=line.yaw(s);car.stop=standHere(id,p.x+(1.9-lane.lat)*Math.cos(yaw),-p.y-(1.9-lane.lat)*Math.sin(yaw));}
+      }
+      pose();
+      return {speed:driven.speed,held};
+    },
+    give(key){
+      if(key!==id||!driven)return;
+      car.speed=Math.max(0,driven.speed);driven=null;
+      next=nextOf();car.nextStop=stops[next];car.stop=null;dwell=0;
+      pose();
+    },
+  };
+  pieces[0].fairService={stops,routes:[{name,word,pts}],cars:()=>[car],driver,
+    hold(key,on){if(key===id){held=!!(on&&car.stop&&!driven);pose();}},
     update(dt){
       if(held||!Number.isFinite(dt)||dt<=0)return;
       while(dt>0){const t=Math.min(.1,dt);tick(t);dt-=t;}

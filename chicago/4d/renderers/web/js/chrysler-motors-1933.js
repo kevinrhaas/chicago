@@ -22,8 +22,10 @@ export function drawChrysler(record, datum, bottom, api) {
 
   // The north showroom and the long viewing terrace retain their April
   // outlines. A two-rail parapet on the gallery faces the demonstration field.
+  // T-4402. Guide p. 223 gives Chrysler "white and yellow": the cornice
+  // and pilasters of the low halls take the yellow. The shade is estimated.
   for (const part of [parts[0], parts[1], parts[3]]) {
-    draw({...part, wall:porcelain, roof, accent:warm},datum,bottom);
+    draw({...part, wall:porcelain, roof, accent:'#e6c45a'},datum,bottom);
   }
   // The Maya Temple view shows names wrapped around the northern drum.
   // Lay the strokes along its traced facets, including letters across a seam.

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Check surface links and station access on the South Side elevated."""
 import json
+from math import cos, radians, sin
 from collections import defaultdict
 from pathlib import Path
 
-from shapely.geometry import LineString, Point, box
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +51,11 @@ for m in context["background_massing"]["masses"]:
     e, n, w, d = (m[k] for k in ("e", "n", "w", "d"))
     if e-w/2 > walks.bounds[2]:
         continue
-    assert not walks.intersects(box(e-w/2, n-d/2, e+w/2, n+d/2)), (e, n)
+    # Rotated lot buildings (T-4400) are tested on their own corners.
+    t = radians(m["bearing_deg"])
+    u, v = (sin(t), cos(t)), (cos(t), -sin(t))
+    plan = Polygon([(e + a*u[0]*d/2 + b*v[0]*w/2, n + a*u[1]*d/2 + b*v[1]*w/2)
+                    for a, b in ((1, 1), (1, -1), (-1, -1), (-1, 1))])
+    assert not walks.intersects(plan), (e, n)
 print(len(links), "roads,", round(grid.length), "metres connected,",
       len(stations)*2, "elevated stair approaches")

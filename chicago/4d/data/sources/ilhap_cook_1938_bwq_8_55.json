@@ -1,0 +1,27 @@
+{
+  "id": "ilhap_cook_1938_bwq_8_55",
+  "type": "photograph",
+  "citation": "Illinois Historical Aerial Photography, Cook County, flight line 12, frame BWQ-8-55, flown 29 November 1938. Agricultural Adjustment Administration survey, scanned by the University of Illinois Library and Illinois State Geological Survey.",
+  "author": "U.S. Department of Agriculture, Agricultural Adjustment Administration",
+  "date": "1938-11-29",
+  "describes_date": "1938-11-29",
+  "repository": "Illinois State Geological Survey Clearinghouse / University of Illinois Library",
+  "url": "https://clearinghouse.isgs.illinois.edu/webdocs/ilhap/county/j_cook.html",
+  "archived_url": "https://clearinghouse.isgs.illinois.edu/webdocs/ilhap/county/data/cook/flight12/0bwq08055.jpg",
+  "locator": "Frame 0bwq08055, photo centre near 31st Street and Prairie Avenue (index point file cook_pts). Covers roughly 18th to 47th Streets from Halsted to the lake.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Federal government aerial photography, distributed without restriction by the Illinois clearinghouse.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Viewed the full 5511 x 6892 scan on 2026-12-18. Not registered to the scene; read for the block pattern only.",
+  "what_it_supplies": [
+    "Blocks east of State Street built up with narrow two- and three-storey houses and flats on most lots, five years after the fair.",
+    "Alleys down the middle of the long north-south blocks, with small yard buildings along them.",
+    "Scattered vacant lots and a few cleared blocks."
+  ],
+  "what_it_does_not_supply": [
+    "Any individual building's outline, height or appearance in July 1933.",
+    "Registration to the model; the frame is unrectified."
+  ]
+}
