@@ -46,7 +46,7 @@ fi
 source /opt/conda/etc/profile.d/conda.sh; conda activate trellis2
 export CUDA_HOME=${CUDA_HOME:-$(ls -d /usr/local/cuda-12* 2>/dev/null | sort -V | tail -1)}
 mark running
-cd $W/TRELLIS.2 && python $W/run_trellis.py $W/jobs.json $W/out
+cd $W/TRELLIS.2 && PYTHONPATH=$W/TRELLIS.2 python $W/run_trellis.py $W/jobs.json $W/out
 gcloud storage cp -r $W/out/* "$OUT/"
 gcloud storage cp /var/log/ai3d.log "$OUT/machine.log"
 mark done
