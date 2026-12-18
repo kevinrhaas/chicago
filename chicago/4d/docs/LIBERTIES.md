@@ -50818,6 +50818,18 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **Ticket:** T-4385.
 **Recorded:** 2026-12-16.
 
+
+### L-1893-irish-villages — The two Irish villages' fronts (T-4397)
+**Decision:** Name the two villages by their own photographed boards (Mrs. Hart's, Lady Aberdeen's). Build Mrs. Hart's long painted-roof range east of the Drogheda gate, and put Lady Aberdeen's Cashel gate toward the east end of lot 34 with Blarney Castle and the cigar and cider stands to its west, as plate 93 and Laird leaf 165 show.
+
+**Evidence:** [Two Irish concessions](RESEARCH/worlds-fairs/1893/IRISH-MIDWAY.md): Official Views plates 93 and 95, Laird & Lee leaves 165 and 188, Shepp pp. 486-489, Flinn pp. 23 and 25, Cameron pp. 647-653, the Union News plan.
+
+**What is reconstructed:** The range's depth, west door, second chimney and slate banding; the lettering style and the size of every board; the reading of the plan's projection in front of lot 34 as the cigar and cider stands, and their plan, counters and roof; the gate's exact distance from the east end; moving the porch cottage north and dropping one east-side workshop at Mrs. Hart's to make room for the range.
+
+**How to resolve:** A dated plan of either concession, a view of Mrs. Hart's range from the garden side, or a view along the front of lot 34 from the east would fix the positions.
+
+**Recorded:** 2026-12-18.
+
 ### L-1893-state-walks — State building details and summer planting
 **Decision:** Use the visible bays and entrances in the state photographs to refine the five buildings on their existing lots. Keep the planting clear of the walks.
 **Evidence:** [The state grounds from the public walks](RESEARCH/worlds-fairs/1893/STATE-WALKS.md) brings together the views of New York, Washington, Michigan, Ohio and Iowa and the planting photographs.
