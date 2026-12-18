@@ -1,0 +1,42 @@
+[
+  {
+    "name": "sofa-trellis2",
+    "model": "fal-ai/trellis-2",
+    "request_id": "01a28759-f1f7-7722-ba3c-7625030783d6",
+    "seconds": 72,
+    "bytes": 3470388,
+    "list_usd": 0.3
+  },
+  {
+    "name": "lamp-trellis2",
+    "model": "fal-ai/trellis-2",
+    "request_id": "01a28759-f1fc-7382-9b94-cb1265bc86b2",
+    "seconds": 88,
+    "bytes": 4614884,
+    "list_usd": 0.3
+  },
+  {
+    "name": "side_chair-trellis2",
+    "model": "fal-ai/trellis-2",
+    "request_id": "01a28759-f1e8-7c10-9f19-a0f7b8b1678b",
+    "seconds": 98,
+    "bytes": 3412504,
+    "list_usd": 0.3
+  },
+  {
+    "name": "stove-trellis2",
+    "model": "fal-ai/trellis-2",
+    "request_id": "01a28759-f20c-7f01-ba08-96869c637660",
+    "seconds": 103,
+    "bytes": 3331932,
+    "list_usd": 0.3
+  },
+  {
+    "name": "center_table-trellis2",
+    "model": "fal-ai/trellis-2",
+    "request_id": "01a28759-f204-7f30-a27e-33851aa0b1ad",
+    "seconds": 123,
+    "bytes": 3567116,
+    "list_usd": 0.3
+  }
+]

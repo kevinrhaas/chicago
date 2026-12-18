@@ -66,4 +66,4 @@ jobs:
           git add --sparse "$dest"
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git commit -q -m "ai3d pilot: models from run $GITHUB_RUN_ID"
-          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+          git pull -q --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
