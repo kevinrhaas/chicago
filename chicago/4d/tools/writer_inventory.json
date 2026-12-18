@@ -360,6 +360,13 @@
       "finding": "Reproduces: run bare on a clean tree it rewrote its one output, data/context/1904.json, byte for byte and moved nothing else; --check and --self-test write nothing in-tree (tools/measure_step_isolation.mjs --tool).",
       "placed": "not yet — measured to reproduce. It reads the committed Sanborn rasters, Robinson's 1886 plate 10 (T-2491) and their GCP fits, the school section's corner GCPs, data/street_grid/1904.json (tools/trace_prairie_1904_grid.py) and the e1871 heightfield, and nothing reads its output but the renderer, so it belongs after the grid; the manifest's order is its own measured pass, so it is not appended blind (T-2477)."
     },
+    "lay_launch_circuit_1893.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-18",
+      "finding": "Reproduces: a bare run on a clean tree rewrote renderers/web/js/launch-circuit-1893-route.js with the same SHA-256 (6b9897e4ad3c89ae9df9afeccbeb585019810683d38a3d8f186f889069d3ed83) and left the working tree unchanged against the index (T-4407).",
+      "placed": "Reads data/context/1893.json (fair_boats, landings), the 1893 heightfield and the lagoon water mask, so it must follow build_fair_context_1893.py; nothing reads its output but the browser, so its slot after that stage is still to be settled."
+    },
     "build_fair_context_1893.py": {
       "placement": "manifest",
       "write_mode": "(bare)",
