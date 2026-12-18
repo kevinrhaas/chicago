@@ -121,7 +121,7 @@ export function intramuralRun({ main, north, south, stations, light, material, g
   for (let i = 0; i < TRAINS; i++) {
     const list = [];
     for (let c = 0; c < CARS; c++) BENCHES.forEach((b, k) => SEAT_X.forEach((x, j) => {
-      if (c === VISITOR_CAR && b === visitorBench && j >= 2) return;
+      if (c === VISITOR_CAR && b === visitorBench && j < 2) return; // local x = -SEAT_X: the left, as seatOf
       if (seeded(i, c * 64 + k, j) < 0.3) list.push({ c, x, z: b.z, face: b.face, i: Math.floor(seeded(j, k, c + i * 7) * 997) });
     }));
     seatsOf.push(list);
@@ -181,7 +181,7 @@ export function intramuralRun({ main, north, south, stations, light, material, g
       body: { e: f.e, n: f.n, y: f.y, length: trainLength }, height: 2.4,
     };
   }
-  let current = line.trains.map(record);
+  let current = [];
   const service = {
     stops: line.stops,
     routes: [],
@@ -195,6 +195,7 @@ export function intramuralRun({ main, north, south, stations, light, material, g
     throttle(id, f) { line.throttle(index(id), f); },
   };
   place();
+  current = line.trains.map(record);
 
   /** Riders this frame: [{ m, i }], car-local seats carried by each car's frame. */
   const riderPool = [], crewPool = [];

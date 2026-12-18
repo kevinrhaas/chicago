@@ -321,9 +321,11 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const { createSouthStation } = await import('./south-station-1893.js');
     const { createSouthWalks } = await import('./south-walks-1893.js');
     const { createCongressTerminal } = await import('./congress-terminal-1893.js');
+    let downtownTransit = null;
     for (const result of [
       createCentralElevators(out.doc.central_elevators ?? [], ground, confidence, detail),
-      createDowntownTransit(out.doc.downtown_transit, ground, confidence, detail),
+      downtownTransit = createDowntownTransit(out.doc.downtown_transit, ground, confidence, detail,
+        (out.doc.batches ?? []).filter((b) => /^downtown_(main_)?streets$|^south_crossings$/.test(b.id)).flatMap((b) => b.rows)),
       createCongressTerminal(out.doc.congress_terminal, ground, confidence, detail),
       createSouthFronts(out.doc.south_fronts ?? [], ground, confidence, detail),
       createSouthStation(out.doc.south_station, ground, confidence, detail),
@@ -347,6 +349,11 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       }
       footprints.push(...result.footprints);
       (out.decks ??= []).push(...result.decks);
+    }
+    // T-4414: downtown's cable trains run, boarded at the corners.
+    if (downtownTransit?.cable) {
+      registerService(downtownTransit.cable.service);
+      fairRuns.push(downtownTransit.cable);
     }
   }
   const approachSites=[];
@@ -545,7 +552,11 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   }
   if (out.doc.fair_rail) {
     const { fairRail } = await import('./fair-rail-1893.js');
-    const rail = fairRail(out.doc,ground,detail,confidence,footprints);
+    // T-4414: the IC's express trains came into the Terminal Station from 3 July (the fair
+    // calendar's day; without the calendar the fair is its checked day, 1 July, and they do not).
+    let icRunning = false;
+    try { icRunning = (await import('./fair-calendar-1893.js')).onView('ic_express_terminal'); } catch { icRunning = false; }
+    const rail = fairRail(out.doc,ground,detail,confidence,footprints,{icRunning});
     (out.decks ??= []).push(...rail.decks);
     for (const mesh of rail.meshes) {
       out.group.add(mesh);
@@ -557,6 +568,15 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     if (rail.electric?.run) {
       registerService(rail.electric.run.service);
       fairRuns.push(rail.electric.run);
+    }
+    // T-4414: and the Alley L's trains run into the fair terminal over the Annex.
+    if (rail.alley) {
+      registerService(rail.alley.service);
+      fairRuns.push(rail.alley);
+    }
+    if (rail.terminal) {
+      if (rail.terminal.service.stops.length) registerService(rail.terminal.service);
+      fairRuns.push(rail.terminal);
     }
   }
   let landing;
@@ -586,7 +606,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       fairRuns.push(run);
     }
   }
-  if (historic && fairRuns.length) {
+  if (fairRuns.length) {
     const { createFairFigures } = await import('./fair-figures-1893.js');
     const figures = createFairFigures({ parent: out.group, light: detail === 'light' });
     out.fairFigures = figures;
@@ -695,7 +715,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       for (const { glints } of boats.pieces) glints.update(dt, camera);
     };
   }
-  if (historic && services.size) {
+  if ((historic || fairRuns.length) && services.size) {
     // T-4414: 1893's trains on the same boarding, riding and driving layer as 1933's.
     const {fairTransit1933} = await import('./fair-transit-1933.js');
     out.fairTransit = fairTransit1933([...services], undefined, { year:'1893', base:() => out.transitMap?.() });

@@ -73,7 +73,7 @@ export function loopLine({ length, stops, trains = 4, train = 57, cruise = 10, a
     if (t.driven) {
       want = t.throttle > 0 ? cruise * t.throttle : 0;
       if (t.throttle < 0) want = 0;
-      if (t.at && t.v > STAND_M_S) t.at = null;
+      if (t.at && t.v > STAND_M_S) { t.left = t.at; t.at = null; }
     } else {
       const stop = order[t.next];
       const d = ahead(t.u, stop.u);
@@ -140,17 +140,19 @@ export function stubLine({ length, stops, train = 60, cruise = 9, accel = 0.5, b
   phase = 0, margin = 2 }) {
   const order = [...stops].sort((a, b) => a.s - b.s);
   // s: the buffer-side end of the train; the train covers [s - train, s].
-  const t = { s: -1, dir: 0, v: 0, dwell: 0, at: null, held: false, driven: false, throttle: 0, away: 0, roll: 0, gone: true };
+  const t = { s: -1, dir: 0, v: 0, dwell: 0, at: null, left: null, held: false, driven: false, throttle: 0, away: 0, roll: 0, gone: true };
   const cycleGuess = () => 2 * (length / cruise + 30) + order.reduce((a, s) => a + (s.dwell ?? dwell), 0) + away;
-  function enter() { t.gone = false; t.dir = 1; t.s = 0; t.v = cruise * 0.8; t.at = null; t.dwell = 0; }
+  function enter() { t.gone = false; t.dir = 1; t.s = 0; t.v = cruise * 0.8; t.at = null; t.dwell = 0; t.left = null; }
+  // the next stop ahead, never the one just left; a stop a little behind still counts, so a
+  // train that crept past its mark in a sub-step still stands at it
   function nextStop() {
-    if (t.dir > 0) return order.find((s) => s.s > t.s + AT_STOP_M) ?? null;
-    // going out, the leading end (s - train) stops at the stop's out mark
+    if (t.dir > 0) return order.find((s) => s !== t.left && s.s > t.s - AT_STOP_M) ?? null;
+    // going out, the train's buffer-side end stops at the stop's out mark
     for (let k = order.length - 1; k >= 0; k--) {
       const o = order[k];
-      if (o.end) continue;
+      if (o.end || o === t.left) continue;
       const mark = o.out ?? o.s;
-      if (mark < t.s - AT_STOP_M) return { ...o, s: mark, of: o };
+      if (mark < t.s + AT_STOP_M) return { ...o, s: mark, of: o };
     }
     return null;
   }
@@ -165,6 +167,7 @@ export function stubLine({ length, stops, train = 60, cruise = 9, accel = 0.5, b
       if (!t.held) t.dwell -= dt;
       if (t.dwell > 0 || t.held) { t.v = 0; return; }
       const wasEnd = t.at.end;
+      t.left = t.at;
       t.at = null;
       if (wasEnd) t.dir = -1;
       t.v = 0;
@@ -173,15 +176,13 @@ export function stubLine({ length, stops, train = 60, cruise = 9, accel = 0.5, b
     // never past the buffer, never past the end of the drawn track while someone drives
     const toBuffer = length - margin - t.s, toEdge = t.s - train - 0;
     if (t.driven) {
-      want = t.throttle > 0 ? cruise * t.throttle : 0;
-      if (t.throttle < 0 && t.v <= STAND_M_S) {
-        // held from a stand: back the other way
-        t.dir = -t.dir || -1;
-        want = 0;
-        t.throttle = 0;
-      }
+      // the throttle's sign is the way to go: + toward the buffer (engine first), - backing out.
+      // Against the way it rolls it brakes; from a stand it reverses.
+      const way = Math.sign(t.throttle);
+      if (way && way !== t.dir && t.v <= STAND_M_S) t.dir = way;
+      want = way && way === t.dir ? cruise * Math.abs(t.throttle) : 0;
       limit = stopping(t.dir > 0 ? toBuffer : toEdge, brake);
-      if (t.at && t.v > STAND_M_S) t.at = null;
+      if (t.at && t.v > STAND_M_S) { t.left = t.at; t.at = null; }
     } else {
       const stop = nextStop();
       if (stop) {
@@ -198,7 +199,8 @@ export function stubLine({ length, stops, train = 60, cruise = 9, accel = 0.5, b
     const rate = want > t.v ? accel : brake;
     t.v = t.v + clamp(want - t.v, -rate * dt, rate * dt);
     if (t.v < 0.02 && want <= 0) t.v = 0;
-    t.s += t.dir * t.v * dt; t.roll += t.v * dt;
+    // roll signed: positive toward the buffer, so a train backing out turns its wheels back
+    t.s += t.dir * t.v * dt; t.roll += t.dir * t.v * dt;
     if (t.driven && t.v <= STAND_M_S) {
       const near = order.find((o) => Math.abs((t.dir > 0 ? o.s : (o.out ?? o.s)) - t.s) < DRIVEN_STOP_M);
       t.at = near ?? null;

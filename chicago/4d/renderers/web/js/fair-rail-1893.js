@@ -6,6 +6,8 @@ import { sculpture } from './basin-mesh.js';
 import { vanderbilt } from './vanderbilt-1893.js';
 import { terminalSheds } from './terminal-sheds-1893.js';
 import { intramural } from './intramural-1893.js';
+import { alleyRun } from './alley-run-1893.js';
+import { icTerminalRun } from './ic-terminal-run-1893.js';
 import { GAUGE_HALF, coachGeometry, coachMidGeometry, wheelsetGeometry } from './train-stock-1871.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -132,7 +134,7 @@ function span(g,a,b,x0,x1,y0,y1,color) {
   g.quad(a(x1,y0),a(x1,y1),b(x1,y1),b(x1,y0),color);
 }
 
-export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
+export function fairRail(doc,ground,detail,confidence,districtFootprints=[],{icRunning=true}={}) {
   const light=detail==='light', meshes=[], footprints=[], decks=[];
   const g=sculpture(), wall=sheet(), ballast=sheet(), open=sheet();
   const batch=id=>doc.batches.find(b=>b.id===id).rows;
@@ -339,11 +341,18 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
     // below it. Only the canopy posts above this floor block the visitor.
     const floor={id:'rail:station-concourse',pts:plan(0,25.3,0,depth),y:base+deck+.01};
     decks.push(floor);
+    // T-4414: the two side platforms are open from the concourse now the trains run: walked
+    // onto from its floor, never off their edges.
+    const sidePlatforms=sides.map(sign=>({id:'rail:station-platform:'+(sign>0?'south':'north'),
+      pts:plan(sign*4.92,3.38,-canopyLength,.3),y:base+deck+.01,noFall:true}));
+    decks.push(...sidePlatforms);
     for (const fp of districtFootprints) {
       if (!fp.id.startsWith('transportation_annex:')) continue;
       // Keep the Annex solid everywhere except the guarded floor above it.
       (fp.passages??=[]).push({kind:'concourse',floor:floor.y,clear:4,
         pts:floor.pts,lane:floor.pts,walls:[],centre:en(at(0,depth/2,deck))});
+      sidePlatforms.forEach((d,k)=>fp.passages.push({kind:'concourse',floor:d.y,clear:4,
+        pts:d.pts,lane:d.pts,walls:[],centre:en(at(sides[k]*4.92,-canopyLength/2,deck))}));
     }
     box(0,depth/2,deck-.60,25,depth,1.20,IRON);
     // Deck boards across the joists. The Jackson Park station photograph
@@ -405,7 +414,8 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
       for (const h of [.52,1.04]) rod([x0,s,deck+h],[x1,s,deck+h],.065,paint);
       solid('concourse-rail',(x0+x1)/2,x1-x0,s-.18,s+.18,deck+1.08);
     }
-    guard(-12.4,12.4,.22);
+    // T-4414: open where the two platforms meet the concourse
+    guard(-12.4,-6.61,.22); guard(-3.23,3.23,.22); guard(6.61,12.4,.22);
     let edge=-12.4;
     for (const x of flights) {
       guard(edge,x-w/2,depth);
@@ -494,6 +504,12 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
   }
   const addMesh=mesh=>{ meshes.push(mesh); return mesh; };
   const electric=doc.intramural && intramural({doc,ground,light,base,add,addMesh,material:solids,roadbed,span,H,footprints,decks,districtFootprints});
+  // T-4414: the Alley L's trains run in over the Annex and back out.
+  const alley=alleyRun({el,railAt:s=>elBed(s)+H,spacing,material:solids,light});
+  for (const mesh of alley.meshes) addMesh(mesh);
+  // T-4414: and the Illinois Central's trains into the Terminal Station, from 3 July.
+  const terminal=icTerminalRun({lines:doc.fair_rail.lines,path,ground,H,light,running:icRunning});
+  for (const mesh of terminal.meshes) addMesh(mesh);
   const sheds=terminalSheds(doc.fair_rail,{path,pt,span,footprint,footprints,decks,ground,light});
   for (const fp of footprints) {
     if (/^rail:(umbrella-post|stop-block|intramural-post):/.test(fp.id)) fp.clearAbove=true;
@@ -595,5 +611,5 @@ export function fairRail(doc,ground,detail,confidence,districtFootprints=[]) {
     confidence?.patch(material);
     add(skin.geometry(),kind,material);
   }
-  return {meshes,footprints,decks,electric};
+  return {meshes,footprints,decks,electric,alley,terminal};
 }

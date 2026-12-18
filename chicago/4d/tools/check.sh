@@ -5295,6 +5295,8 @@ step "Congress Street terminal stairs meet both platforms (T-4262)" \
   node tools/test_congress_terminal_1893.mjs
 step "The downtown river bridges and cable lines connect with the July streets (T-4262)" \
   node tools/test_downtown_transit_1893.mjs
+step "1893 trains and the Moving Sidewalk run: board, ride, drive, never through one another (T-4414)" \
+  node tools/test_fair_rail_runs_1893.mjs
 step "The two dated Illinois Central grain elevators clear the 1893 harbor slips (T-4262)" \
   node tools/test_central_elevators_1893.mjs
 step "Thirty-six state and territorial buildings retain distinct, sourced elevations (T-4260)" \
