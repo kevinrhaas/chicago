@@ -1845,6 +1845,26 @@ batches do not carry, and were dropped; they are now the pale plaster tinted bra
 
 See L-1871-bank-field-leiter-interiors-4091.
 
+## Crosby's art gallery, studios and offices in 1871 (T-4087)
+
+| Floor | Rooms | What stands in them |
+| --- | --- | --- |
+| Second (over the shops) | the offices at either end | desks and chairs, a standing desk, a safe, a letter press, a bookcase, a settee, a hat stand |
+| Third | the office hall, three front offices (the middle one the Opera House's own), the offices at either end | desks and chairs, a centre table, a safe, a letter press and a bookcase in each |
+| Top | the gallery hall, Atkins's art gallery (Sheahan's 30 by 60 feet, on the front), Gookins's studio (west), Highwood's studio (east) | walls hung close, settees, the dealer's desk; settees and two easels under a laylight; easels, a model stand, stacked canvases, a screen, a paint table and a couch |
+
+The plan is in `crosbys()` (`tools/build_landmark_interiors_1871.mjs`); offices are the
+landmark-only kind `let_office`, which places only its stove and leaves the rest to the plan.
+`interiors/lib/crosby-rooms-decor.mjs` draws the gallery's wall cloth, dado, picture rail,
+laylight and pictures, and the studios' easels, model stand, canvases, palette and screen.
+
+The critic's round 1 on the phone views gave 4.54 (gallery 4.69, studios 4.63, front offices
+4.13, end offices 4.50); one fix round followed (the wall cloth and dado, larger pictures with a
+mass of trees in each landscape, the two studios laid out differently, and the gallery cut to
+Sheahan's 30 by 60 feet behind a hall), with no second grade.
+
+See L-1871-crosbys-upper-rooms-4087.
+
 ## The Second Presbyterian Church and St. Michael's in 1871 (T-4092)
 
 | Place | Entrance | Rooms | Flights | Route |

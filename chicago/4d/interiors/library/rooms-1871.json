@@ -683,6 +683,21 @@
       "sources": [],
       "note": "T-4087: Crosby's art gallery, its pictures hung close on the walls; benches down the middle."
     },
+    "let_office": {
+      "landmark_only": true,
+      "label": "Offices",
+      "levels": "upper",
+      "area_m2": [6, 200],
+      "min_width_m": 2.2,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.2, 0.6] },
+      "furnishing": ["stove"],
+      "lamps": [{ "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.04 }],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4087: offices let over a landmark's front; desks, safes and presses are placed by the authored plan."
+    },
     "studio": {
       "landmark_only": true,
       "label": "Studio",

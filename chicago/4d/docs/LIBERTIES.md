@@ -50513,6 +50513,16 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **Review:** Climb the bank's corner steps and look across the counter to the tellers' desks and the vault. Enter Field, Leiter & Co. from State Street, walk down the aisles to the cloak room's gate, and climb the stairway at the back to the second floor.
 **Recorded:** 2026-12-18.
 
+### L-1871-crosbys-upper-rooms-4087 — Crosby's art gallery, studios and offices
+**Decision:** Furnish the upper front rooms of Crosby's Opera House as they stood on October 8, 1871: the offices over the saloon, split along a hall behind them, the offices at either end on the second and third floors, and on the top floor Atkins's art gallery over the middle of the front, a hall from the stairs and a painter's studio at either end.
+**What is attested:** Sheahan (March 1866) gives four shops, offices on the second and third floors, and studios and a 30 by 60 foot gallery on the fourth. Andreas (vol. 2, p. 559) puts Mr. Atkins's gallery "for the exhibition and sale of paintings" in the Opera House until the fire, and (p. 603) "a large number of paintings and pieces of sculpture" in the building's art gallery; pp. 560-561 put C. Highwood's studio there (the second opened in the building) and J. F. Gookins's, "where the great fire found him".
+**What is inferred:** The gallery is laid 60 feet along the Washington Street front and 30 deep, lit by its middle windows; Highwood's studio is given the east end because Gookins's is given the west, which no source settles; the middle office over the saloon is labelled the Opera House's own.
+**What is reconstructed:** The office hall and the partitions between the windows; every desk, chair, safe, letter press, bookcase, settee and hat stand; the hall from the stairs to the gallery and the pictures hung in it; the gallery's red wall cloth, walnut dado, picture rail, laylight and settees, and every picture's size, frame and subject (tonal landscapes and seascapes, without figures); the studios' easels, model stands, stacked canvases, screens, paint tables and couches. The sculpture Andreas mentions is not drawn.
+**How to resolve:** An interior view of the gallery or a studio, an Atkins catalogue or advertisement, or a directory list of the Opera House's tenants for 1871.
+**Ticket:** T-4087.
+**Review:** Climb either stair from the foyer to the top floor, cross the hall and walk through its arch into the gallery; turn into either studio from its stair landing; on the floor below, walk the office hall into the three front offices.
+**Recorded:** 2026-12-18.
+
 ### L-1871-church-naves-interiors-4092 — Inside the Second Presbyterian Church and St. Michael's
 
 **Decision:** Walk the Second Presbyterian Church at Wabash Avenue and Washington Street, entered by any of its three Wabash Avenue doors, and St. Michael's Church on North Avenue, entered up the steps to its middle door, as they stood on October 8, 1871. The Second Presbyterian's tower above its base, and St. Michael's tower, choir loft and roof spaces, are not entered.

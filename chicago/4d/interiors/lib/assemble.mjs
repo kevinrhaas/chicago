@@ -29,6 +29,7 @@ import { houseFinish, housePatterns, PATTERN, REPEAT_M } from './crosby-patterns
 import { hotelFinish, hotelPatterns, hotelStairFinish } from './hotel-patterns.mjs';
 import { gasoliers } from './lamp-draw.mjs';
 import { drawCrosbyDecor } from './crosby-decor.mjs';
+import { drawCrosbyRoomsDecor } from './crosby-rooms-decor.mjs';
 import { drawCivicDecor } from './civic-decor.mjs';
 import { drawWorksDecor } from './works-decor.mjs';
 import { drawCommerceDecor } from './commerce-decor.mjs';
@@ -789,6 +790,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     if (r.platform) drawStage(B, r, y0, TAG);
     const finish = hotel ? hotelFinish(r) : crosby && houseFinish(r);
     if (crosby) drawCrosbyDecor(B, plan, r, TAG);
+    if (crosby) drawCrosbyRoomsDecor(B, plan, r, TAG);
     drawCivicDecor(B, plan, r, TAG);
     drawWorksDecor(B, plan, r, TAG);
     drawCommerceDecor(B, plan, r, TAG);

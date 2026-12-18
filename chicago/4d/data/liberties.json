@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1551,
+  "count": 1552,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -96841,6 +96841,48 @@
       ],
       "work_refs": [
         "T-4091"
+      ]
+    },
+    {
+      "id": "L-1871-crosbys-upper-rooms-4087",
+      "title": "Crosby's art gallery, studios and offices",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Furnish the upper front rooms of Crosby's Opera House as they stood on October 8, 1871: the offices over the saloon, split along a hall behind them, the offices at either end on the second and third floors, and on the top floor Atkins's art gallery over the middle of the front, a hall from the stairs and a painter's studio at either end."
+        },
+        {
+          "label": "What is attested",
+          "text": "Sheahan (March 1866) gives four shops, offices on the second and third floors, and studios and a 30 by 60 foot gallery on the fourth. Andreas (vol. 2, p. 559) puts Mr. Atkins's gallery \"for the exhibition and sale of paintings\" in the Opera House until the fire, and (p. 603) \"a large number of paintings and pieces of sculpture\" in the building's art gallery; pp. 560-561 put C. Highwood's studio there (the second opened in the building) and J. F. Gookins's, \"where the great fire found him\"."
+        },
+        {
+          "label": "What is inferred",
+          "text": "The gallery is laid 60 feet along the Washington Street front and 30 deep, lit by its middle windows; Highwood's studio is given the east end because Gookins's is given the west, which no source settles; the middle office over the saloon is labelled the Opera House's own."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The office hall and the partitions between the windows; every desk, chair, safe, letter press, bookcase, settee and hat stand; the hall from the stairs to the gallery and the pictures hung in it; the gallery's red wall cloth, walnut dado, picture rail, laylight and settees, and every picture's size, frame and subject (tonal landscapes and seascapes, without figures); the studios' easels, model stands, stacked canvases, screens, paint tables and couches. The sculpture Andreas mentions is not drawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "An interior view of the gallery or a studio, an Atkins catalogue or advertisement, or a directory list of the Opera House's tenants for 1871."
+        },
+        {
+          "label": "Review",
+          "text": "Climb either stair from the foyer to the top floor, cross the hall and walk through its arch into the gallery; turn into either studio from its stair landing; on the floor below, walk the office hall into the three front offices."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4087"
       ]
     },
     {

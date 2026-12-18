@@ -217,6 +217,7 @@
     "theatre_saloon": "best_room",
     "picture_gallery": "best_room",
     "studio": "workroom",
+    "let_office": "office",
     "public_corridor": "office_hall",
     "court_room": "audience",
     "judges_room": "office",
