@@ -10,8 +10,26 @@
   "source_limit": "Ruger's contemporary bird's-eye lithograph supports a varied low-rise city with frame dwellings, masonry business blocks and industrial buildings. Colbert and Chamberlin (1871, pp. 146-147) report a spring 1868 enumeration of 35,654 wooden buildings to 3,712 of brick and stone, so frame forms dominate outside the business centre. Neither source establishes these footprints, storey heights, window patterns, colours or individual addresses. Pre-fire stereographs of Lake, State and Clark streets (NYPL Dennis collection, Carbutt's Views of Chicago) show the business streets built wall to wall in Italianate and commercial-palace fronts of brick, pale stone and painted brick, with cast-iron storefronts, signboards, awnings, hooded and arched windows and bracketed cornices, and North Side houses behind fenced yards with stoops; they inform these period forms, not any generated front. Every kit dimension and facade is a bounded reconstruction, and no template represents a named building.",
   "license": "Original procedural geometry and drawn openings, project license. Wall, roof and detail-ring surfaces are derived from CC0 1.0 photo-scans (Poly Haven and ambientCG, listed in textures/photo_1871_cc0, T-3951); the detail ring's trim is the project's own K02 dressed stone. No other third-party image pixels are embedded or sampled.",
   "coordinates": "Y up; footprint centred at origin; width +X; front -Z; base Y=0; bearing clockwise from grid north",
-  "input_sha256": "66f9378b57d235358dcfe53f884a60617c0eea65e4c42521c3f6d088ddbfd6bc",
+  "input_sha256": "6131b97eac703f0741205cc4b565f6119b6307af5d9be48276360f8cd9c5a612",
   "citations": [
+    {
+      "source_id": "aic_198675_carbutt_river_from_rush_street_bridge",
+      "citation": "J. Carbutt, '188.—Chicago River from Rush Street Bridge', from the series Views of Chicago, albumen stereograph. The Art Institute of Chicago, Gift of Harold Allen, object 198675.",
+      "url": "https://www.artic.edu/artworks/198675",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Rush Street bridge's iron lattice railing and its gas lamps",
+        "a small gabled board tender's house by the roadway",
+        "the river crowded with schooners at the docks"
+      ],
+      "what_it_does_not_supply": [
+        "the bridge's truss form",
+        "measured dimensions",
+        "colour"
+      ]
+    },
     {
       "source_id": "chicago_evening_post_1869_city_limits",
       "citation": "A New Map of Chicago. Chicago Evening Post, April 9, 1869. Reproduced with publication attribution on Chicagology, Ward Map – 2 February 1869.",
@@ -76,6 +94,22 @@
       ],
       "what_it_does_not_supply": [
         "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "loc_pga_08309_whitefield_rush_street_bridge_1861",
+      "citation": "E. Whitefield, 'View of Rush St. Bridge &c. from Norton's Block River St.', E. Whitefield's Views of Chicago (Chicago: E. Whitefield, at Rufus Blanchard's, c1861). Lithograph. Library of Congress Prints and Photographs Division, LC-DIG-pga-08309.",
+      "url": "https://www.loc.gov/item/93506173/",
+      "archived_url": "",
+      "tier": 2,
+      "tier_label": "near-primary recollection",
+      "what_it_supplies": [
+        "a low iron lattice swing truss with flat chords and raked end posts",
+        "the river's brick warehouses and their stacks, drawn"
+      ],
+      "what_it_does_not_supply": [
+        "the 1871 Rush Street bridge",
+        "measured proportions (a drawing)"
       ]
     },
     {
@@ -175,8 +209,8 @@
       ]
     }
   ],
-  "asset_sha256": "152d7b5de7515fb3c493f3ae6dc88962d2ccdc8aa90e4d9e07dd3fafc57f41bf",
-  "asset_bytes": 3195552,
+  "asset_sha256": "6221531b34432b2df66aad80fcab46a5d1863c67501ad12f6ae4ae730aece613",
+  "asset_bytes": 3243856,
   "templates": [
     {
       "id": "timber_cottage",
@@ -904,8 +938,8 @@
         "far": "warehouse__far"
       },
       "triangles": {
-        "near": 292,
-        "far": 20
+        "near": 472,
+        "far": 18
       },
       "variants": [
         {
@@ -931,8 +965,8 @@
             "far": "warehouse.narrow__far"
           },
           "triangles": {
-            "near": 244,
-            "far": 20
+            "near": 360,
+            "far": 18
           }
         }
       ]
@@ -955,8 +989,8 @@
         "far": "factory__far"
       },
       "triangles": {
-        "near": 294,
-        "far": 30
+        "near": 466,
+        "far": 28
       },
       "variants": [
         {
@@ -982,8 +1016,8 @@
             "far": "factory.narrow__far"
           },
           "triangles": {
-            "near": 246,
-            "far": 30
+            "near": 354,
+            "far": 28
           }
         }
       ]

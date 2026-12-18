@@ -1,0 +1,143 @@
+route,side,cross,along_m,offset_m,width_m,depth_m,kind,stories,number,sheet,locator,note,profile
+woodlawn_north,W,57th_st,-123.1,24.6,11.4,16.8,house,2,5734,7,,Detached masonry with attic (alternate 5720),brick-attic
+woodlawn_north,W,57th_st,-137.9,29.6,11.9,22.6,house,3,5740,7,,Detached masonry,brick
+woodlawn_north,W,57th_st,-183.7,27.2,11.5,23.1,house,2,5760,7,,Detached masonry with attic,brick-attic
+woodlawn_north,W,59th_st,105.1,26.4,9.5,20.1,house,2,5828,7,,Detached masonry with attic,brick-attic
+kimbark_north,W,57th_st,-22.2,23.2,14.9,16.5,house,2,5700,7,,Frame with attic,frame
+kimbark_north,W,57th_st,-49.2,22.6,5.7,20.1,house,2,5714,7,,Attached masonry,brick-row
+kimbark_north,W,57th_st,-55.3,22.6,6.1,20.1,house,2,5716,7,,Attached masonry,brick-row
+kimbark_north,W,57th_st,-62.0,22.6,7.0,20.1,house,2,5718,7,,Attached masonry,brick-row
+kimbark_north,W,57th_st,-72.1,23.6,10.4,20.2,house,2,5722,7,,Frame with projecting bay,frame-bay
+kimbark_north,W,57th_st,-117.6,23.1,8.4,19.1,house,2,5734,7,"Blue Book p. 136, OCR line 19503",Frame,frame
+kimbark_north,W,57th_st,-160.6,26.8,10.8,15.4,house,2,5748,7,,Frame with projecting bay,frame-bay
+kimbark_north,W,57th_st,-182.1,26.0,12.2,16.1,house,2,5756,7,,Frame,frame
+kimbark_north,E,57th_st,-62.5,27.1,6.5,13.8,house,2,5717,8,,Frame,frame
+kimbark_north,E,57th_st,-81.6,27.7,6.4,11.8,cottage,1,5723,8,,Low frame,frame
+kimbark_north,E,57th_st,-91.3,19.9,8.1,14.7,house,2,5727,8,,Frame with projecting bay,frame-bay
+kimbark_north,E,57th_st,-100.8,19.1,8.1,13.1,house,2,5729,8,"Blue Book p. 136, OCR line 19470",Frame with projecting bay,frame-bay
+kimbark_north,E,57th_st,-110.9,18.8,7.7,15.7,house,2,5733,8,"Blue Book p. 136, OCR line 19471",Frame,frame
+kimbark_north,E,57th_st,-121.4,19.6,7.1,14.1,house,2,5737,8,,Frame with projecting bay,frame-bay
+kimbark_north,E,57th_st,-131.7,18.8,8.0,15.7,house,2,5739,8,,Frame with projecting bay,frame-bay
+kimbark_north,E,57th_st,-142.6,19.4,7.0,16.8,house,2,5743,8,,Frame,frame
+kimbark_north,E,59th_st,111.5,29.5,7.2,27.1,flat,4,5825,8,,Attached masonry (The Rivera),brick-row
+kimbark_north,E,59th_st,104.0,29.5,7.4,27.1,flat,4,5827,8,,Attached masonry (The Rivera),brick-row
+kimbark_north,E,59th_st,76.8,22.9,13.1,21.4,house,2,5837,8,,Frame with brick veneer,frame
+monroe_north,W,57th_st,-18.0,23.2,11.7,17.1,house,2,5700,8,"Blue Book p. 162, OCR line 23908",Frame with projecting bay and attic,frame-bay
+monroe_north,W,57th_st,-35.5,23.3,8.1,16.7,house,2,5708,8,"Blue Book p. 162, OCR line 23912",Frame with attic,frame
+monroe_north,W,57th_st,-47.3,23.5,7.5,17.4,house,2,5712,8,"Blue Book p. 162, OCR line 23914",Frame with attic,frame
+monroe_north,W,57th_st,-59.5,20.7,6.2,11.8,house,2,5714,8,,Frame,frame
+monroe_north,W,57th_st,-74.3,23.3,5.1,11.5,house,2,5720,8,,Frame in attached group,frame-row
+monroe_north,W,57th_st,-79.5,23.3,5.0,11.5,house,2,5722,8,,Frame in attached group,frame-row
+monroe_north,W,57th_st,-84.5,23.3,4.8,11.5,house,2,5724,8,,Frame in attached group,frame-row
+monroe_north,W,57th_st,-93.9,28.1,9.7,21.2,house,2,5726,8,"Blue Book p. 162, OCR line 23916",Frame with projecting bay,frame-bay
+monroe_north,W,57th_st,-109.0,26.2,8.5,21.9,house,2,5730,8,"Blue Book p. 162, OCR line 23920",Frame with projecting bay,frame-bay
+monroe_north,W,57th_st,-119.6,25.7,9.1,17.5,house,2,5732,8,,Detached masonry with attic,brick-attic
+monroe_north,W,57th_st,-130.0,28.1,7.4,23.6,flat,3,5738,8,,Attached masonry (Normandie),brick-row
+monroe_north,W,57th_st,-137.4,28.1,7.1,23.6,flat,3,5740,8,,Attached masonry (Normandie),brick-row
+monroe_north,W,57th_st,-144.7,30.6,7.2,29.1,flat,3,5742,8,,Attached masonry,brick-row
+monroe_north,W,57th_st,-152.3,30.6,7.5,29.1,flat,3,5744,8,,Attached masonry,brick-row
+monroe_north,W,57th_st,-159.5,30.0,5.7,18.9,house,2,5748,8,"Blue Book p. 162, OCR line 23922",Frame with attic,frame
+monroe_north,W,57th_st,-167.5,24.3,6.7,16.4,cottage,1,5752,8,"Blue Book p. 162, OCR line 23924",Low frame with attic,frame
+monroe_north,W,57th_st,-175.3,25.0,6.5,18.1,house,2,5754,8,,Frame with attic,frame
+monroe_north,W,57th_st,-182.5,25.5,7.7,19.1,house,2,5756,8,,Frame,frame
+monroe_north,E,57th_st,-43.5,30.4,8.0,29.5,flat,3,5715,8,,Attached masonry,brick-row
+monroe_north,E,57th_st,-51.5,30.4,7.7,29.5,flat,3,5717,8,,Attached masonry,brick-row
+monroe_north,E,57th_st,-60.4,26.3,6.7,20.4,house,3,5719,8,,Detached masonry,brick
+monroe_north,E,57th_st,-70.1,27.2,7.7,19.9,house,2,5721,8,,Detached masonry with attic,brick-attic
+monroe_north,E,57th_st,-79.5,26.3,7.8,19.9,house,3,5723,8,,Detached masonry,brick
+monroe_north,E,57th_st,-88.2,26.9,6.8,19.7,house,2,5725,8,,Detached masonry with attic,brick-attic
+monroe_north,E,57th_st,-98.1,27.2,7.5,19.7,house,3,5727,8,,Detached masonry,brick
+monroe_north,E,57th_st,-106.5,26.6,7.2,20.2,house,2,5729,8,,Detached masonry with attic,brick-attic
+monroe_north,E,57th_st,-115.8,26.7,7.0,19.8,house,3,5731,8,,Detached masonry,brick
+monroe_north,E,57th_st,-124.8,26.2,6.7,17.9,house,2,5733,8,,Detached masonry with attic,brick-attic
+monroe_north,E,57th_st,-134.5,27.1,7.5,20.2,house,3,5735,8,,Detached masonry,brick
+monroe_north,E,57th_st,-143.2,27.3,6.5,19.7,house,2,5737,8,,Detached masonry with attic,brick-attic
+monroe_north,E,57th_st,-152.3,22.5,7.5,26.8,flat,3,5741,8,,Detached masonry,brick
+monroe_north,E,59th_st,138.1,25.1,14.5,18.5,house,2,5813,8,"Blue Book p. 162, OCR line 23893",Frame with projecting bay and attic,frame-bay
+monroe_north,E,59th_st,98.9,28.3,8.5,20.9,house,2,5831,8,"Blue Book p. 162, OCR line 23899",Frame with attic in attached group,frame-row
+monroe_north,E,59th_st,90.2,28.3,8.5,20.9,house,2,5833,8,"Blue Book p. 162, OCR line 23901",Frame with attic in attached group,frame-row
+madison_north,W,57th_st,-31.3,24.9,11.8,16.1,house,2,5704,8,"Blue Book p. 147, OCR line 21296",Detached masonry,brick
+madison_north,W,57th_st,-45.5,22.6,6.5,16.1,house,2,5708,8,"Blue Book p. 147, OCR line 21299",Frame with attic in attached group,frame-row
+madison_north,W,57th_st,-52.0,22.6,6.1,16.1,house,2,5710,8,"Blue Book p. 147, OCR line 21302",Frame with attic in attached group,frame-row
+madison_north,W,57th_st,-76.8,35.0,16.2,23.6,house,2,5714,8,"Blue Book p. 147, OCR line 21303",Frame with projecting bay,frame-bay
+madison_north,W,57th_st,-106.7,27.4,7.2,25.5,house,2,5720,8,"Blue Book p. 147, OCR line 21305",Attached masonry,brick-row
+madison_north,W,57th_st,-114.2,22.6,7.4,14.2,house,2,5722,8,,Attached masonry,brick-row
+madison_north,W,57th_st,-121.8,22.6,7.5,14.2,house,2,5724,8,"Blue Book p. 148, OCR line 21363",Attached masonry,brick-row
+madison_north,W,57th_st,-129.4,22.6,7.4,14.2,house,2,5726,8,"Blue Book p. 148, OCR line 21367",Attached masonry,brick-row
+madison_north,W,57th_st,-136.9,22.6,7.4,14.2,house,2,5728,8,"Blue Book p. 148, OCR line 21369",Attached masonry,brick-row
+madison_north,W,57th_st,-144.3,25.2,7.0,21.4,house,2,5730,8,"Blue Book p. 148, OCR line 21373",Attached masonry,brick-row
+madison_north,W,57th_st,-152.3,21.4,7.2,14.5,house,2,5746,8,"Blue Book p. 148, OCR line 21383",Attached masonry,brick-row
+madison_north,W,57th_st,-159.7,21.4,7.2,14.5,house,2,5748,8,"Blue Book p. 148, OCR line 21386",Attached masonry,brick-row
+madison_north,W,57th_st,-167.1,25.8,6.1,21.1,house,3,5750,8,"Blue Book p. 148, OCR line 21388",Attached masonry,brick-row
+madison_north,W,57th_st,-173.1,25.8,5.7,21.1,house,3,5752,8,,Attached masonry,brick-row
+madison_north,W,57th_st,-181.5,21.4,10.1,19.2,house,2,5756,8,"Blue Book p. 148, OCR line 21389",Frame,frame
+madison_north,E,57th_st,-33.9,22.4,7.2,25.1,flat,4,5711,9,,Detached masonry,brick
+madison_north,E,57th_st,-40.7,22.4,5.5,25.1,flat,4,5713,9,,Attached masonry,brick-row
+madison_north,E,57th_st,-47.0,22.4,7.0,25.1,flat,4,5715,9,,Attached masonry,brick-row
+madison_north,E,57th_st,-54.8,25.4,6.8,29.9,flat,4,5717,9,,Attached masonry,brick-row
+madison_north,E,57th_st,-62.0,25.4,7.2,29.9,flat,4,5719,9,,Attached masonry,brick-row
+madison_north,E,57th_st,-85.0,28.5,6.1,18.6,house,2,5727,9,,Attached masonry with attic,brick-row-attic
+madison_north,E,57th_st,-91.5,28.5,6.6,18.6,house,2,5729,9,"Blue Book p. 148, OCR line 21336",Attached masonry with attic,brick-row-attic
+madison_north,E,57th_st,-99.9,28.5,6.6,20.2,house,2,5731,9,"Blue Book p. 148, OCR line 21337",Attached masonry with attic,brick-row-attic
+madison_north,E,57th_st,-106.6,28.5,6.6,20.2,house,2,5733,9,"Blue Book p. 148, OCR line 21338",Attached masonry with attic,brick-row-attic
+madison_north,E,57th_st,-115.3,28.7,6.7,19.6,house,2,5735,9,"Blue Book p. 148, OCR line 21339",Attached masonry with attic,brick-row-attic
+madison_north,E,57th_st,-122.3,28.7,7.0,19.6,house,2,5737,9,"Blue Book p. 148, OCR line 21340",Attached masonry with attic,brick-row-attic
+madison_north,E,57th_st,-131.2,26.9,6.4,18.8,house,2,5743,9,"Blue Book p. 148, OCR line 21341",Attached masonry with attic,brick-row-attic
+madison_north,E,57th_st,-137.6,26.9,6.0,18.8,house,2,5745,9,"Blue Book p. 148, OCR line 21343",Attached masonry with attic,brick-row-attic
+madison_north,E,57th_st,-145.9,27.8,6.4,16.3,house,2,5747,9,"Blue Book p. 148, OCR line 21346",Attached masonry with attic,brick-row-attic
+madison_north,E,57th_st,-152.1,27.8,5.7,16.3,house,2,5749,9,"Blue Book p. 148, OCR line 21347",Attached masonry with attic,brick-row-attic
+madison_north,E,57th_st,-158.8,30.3,4.5,21.7,house,2,5751,9,"Blue Book p. 148, OCR line 21348",Attached masonry,brick-row
+madison_north,E,57th_st,-163.6,30.3,4.8,21.7,house,2,5753,9,"Blue Book p. 148, OCR line 21353",Attached masonry,brick-row
+madison_north,E,57th_st,-168.6,30.3,4.9,21.7,house,2,5755,9,"Blue Book p. 148, OCR line 21357",Attached masonry,brick-row
+madison_north,E,57th_st,-173.5,30.3,4.6,21.7,house,3,5757,9,,Attached masonry,brick-row
+madison_north,E,57th_st,-178.3,30.3,4.5,21.7,house,3,5759,9,"Blue Book p. 148, OCR line 21398",Attached masonry,brick-row
+madison_north,E,57th_st,-183.2,30.3,5.1,21.7,house,3,5761,9,,Attached masonry,brick-row
+madison_north,E,57th_st,-191.2,23.3,10.4,16.0,flat,3,5763,9,"Blue Book p. 148, OCR line 21401",Detached masonry,brick
+madison_north,E,59th_st,185.6,22.1,6.4,12.1,house,2,5801,9,,Frame,frame
+madison_north,E,59th_st,177.8,22.8,6.6,17.3,house,2,5803,9,"Blue Book p. 148, OCR line 21402",Frame in attached group,frame-row
+madison_north,E,59th_st,170.9,22.8,6.8,17.3,house,2,5805,9,,Frame in attached group,frame-row
+madison_north,E,59th_st,163.5,22.3,5.4,14.3,house,2,5807,9,"Blue Book p. 148, OCR line 21403",Frame,frame
+madison_north,E,59th_st,142.4,27.2,6.4,17.6,house,2,5815,9,"Blue Book p. 148, OCR line 21404",Frame with attic in attached group,frame-row
+madison_north,E,59th_st,136.0,27.2,6.2,17.6,house,2,5817,9,"Blue Book p. 148, OCR line 21405",Frame with attic in attached group,frame-row
+madison_north,E,59th_st,125.7,27.3,7.1,17.0,house,2,5821,9,"Blue Book p. 148, OCR line 21408",Frame,frame
+madison_north,E,59th_st,100.5,28.3,5.5,17.6,house,2,5831,9,,Attached masonry,brick-row
+madison_north,E,59th_st,94.8,28.3,5.5,17.6,house,2,5833,9,"Blue Book p. 148, OCR line 21412",Attached masonry,brick-row
+madison_north,E,59th_st,85.7,31.7,7.2,23.5,house,2,5835,9,"Blue Book p. 148, OCR line 21413",Frame,frame
+madison_north,E,59th_st,70.3,26.5,6.8,12.6,house,2,5841,9,"Blue Book p. 148, OCR line 21418",Frame,frame
+madison_north,E,59th_st,57.1,30.5,8.1,19.9,house,2,5845,9,"Blue Book p. 148, OCR line 21419",Frame with projecting bay and attic,frame-bay
+washington_north,W,57th_st,-54.9,31.9,7.1,28.9,flat,4,5714,9,"Blue Book p. 207, OCR line 31128",Attached masonry (Harvard),brick-row
+washington_north,W,57th_st,-62.3,31.9,7.2,28.9,flat,4,5716,9,,Attached masonry (Harvard),brick-row
+washington_north,W,57th_st,-70.8,28.2,5.9,19.9,house,2,5720,9,"Blue Book p. 207, OCR line 31132",Frame with attic in attached group above masonry base,frame-row
+washington_north,W,57th_st,-76.7,28.2,5.6,19.9,house,2,5722,9,"Blue Book p. 207, OCR line 31138",Frame with attic in attached group above masonry base,frame-row
+washington_north,W,57th_st,-83.5,29.6,5.3,22.0,house,3,5724,9,,Detached masonry,brick
+washington_north,W,57th_st,-91.9,35.2,10.9,19.2,house,3,5726,9,"Blue Book p. 207, OCR line 31144",Frame with projecting bay over stone basement,frame-bay
+washington_north,W,57th_st,-102.3,29.7,5.9,21.8,house,3,5732,9,,Attached masonry,brick-row
+washington_north,W,57th_st,-108.0,29.7,5.2,21.8,house,3,5734,9,,Attached masonry,brick-row
+washington_north,W,57th_st,-115.3,30.0,7.0,24.8,house,2,5736,9,"Blue Book p. 207, OCR line 31152",Attached masonry with attic,brick-row-attic
+washington_north,W,57th_st,-122.5,30.0,7.0,24.8,house,2,5738,9,"Blue Book p. 207, OCR line 31079",Attached masonry with attic,brick-row-attic
+washington_north,W,57th_st,-136.2,27.4,8.9,15.9,house,2,5744,9,"Blue Book p. 207, OCR line 31080",Frame with projecting bay,frame-bay
+washington_north,W,57th_st,-151.7,26.4,10.9,11.0,house,2,5748,9,"Blue Book p. 207, OCR line 31081",Frame with projecting bay,frame-bay
+washington_north,W,57th_st,-162.7,29.5,7.1,15.6,house,2,5752,9,"Blue Book p. 207, OCR line 31082",Frame in attached group,frame-row
+washington_north,W,57th_st,-168.9,29.5,5.1,15.6,house,2,5754,9,,Frame in attached group,frame-row
+washington_north,W,57th_st,-190.6,25.1,7.2,15.9,house,2,5758,9,"Blue Book p. 207, OCR line 31085",Frame,frame
+washington_north,E,57th_st,-85.2,29.5,7.4,16.8,house,2,5725,9,"Blue Book p. 206, OCR line 30992",Frame with attic,frame
+washington_north,E,57th_st,-96.3,32.5,5.9,23.1,flat,3,5729,9,"Blue Book p. 206, OCR line 30993",Attached masonry (use inferred),brick-row
+washington_north,E,57th_st,-102.8,32.5,6.8,23.1,flat,3,5731,9,"Blue Book p. 206, OCR line 30994",Attached masonry (use inferred),brick-row
+washington_north,E,57th_st,-115.4,30.8,9.9,19.9,house,2,5735,9,"Blue Book p. 206, OCR line 30995",Frame with projecting bay and attic,frame-bay
+washington_north,E,57th_st,-132.0,26.3,7.4,15.6,house,2,5739,9,"Blue Book p. 206, OCR line 30997",Frame with attic,frame
+washington_north,E,57th_st,-145.3,29.3,6.8,20.7,house,2,5743,9,,Attached masonry,brick-row
+washington_north,E,57th_st,-152.7,29.3,7.7,20.7,house,2,5745,9,,Attached masonry,brick-row
+washington_north,E,57th_st,-188.3,26.7,8.5,18.5,house,2,5761,9,"Blue Book p. 206, OCR line 31000",Frame with projecting bay and attic,frame-bay
+washington_north,W,59th_st,186.0,22.0,5.9,14.9,house,2,5800,9,"Blue Book p. 207, OCR line 31088",Frame,frame
+washington_north,W,59th_st,171.2,25.9,6.0,20.7,house,2,5806,9,,Attached masonry with attic,brick-row-attic
+washington_north,W,59th_st,165.0,25.9,6.0,20.7,house,2,5808,9,,Attached masonry with attic,brick-row-attic
+washington_north,W,59th_st,153.4,24.7,12.4,17.6,house,2,5810,9,"Blue Book p. 207, OCR line 31089",Detached masonry with attic,brick-attic
+washington_north,W,59th_st,139.7,24.9,8.2,15.7,house,2,5816,9,"Blue Book p. 207, OCR line 31091",Frame with projecting bay,frame-bay
+washington_north,W,59th_st,126.4,25.2,10.0,19.2,house,2,5822,9,"Blue Book p. 207, OCR line 31094",Frame with projecting bay and attic,frame-bay
+washington_north,W,59th_st,112.0,25.7,9.8,22.0,house,2,5826,9,"Blue Book p. 207, OCR line 31096",Frame with projecting bay and attic,frame-bay
+washington_north,E,59th_st,164.5,25.0,8.2,15.6,house,2,5809,9,"Blue Book p. 206, OCR line 31001",Frame with projecting bay and attic,frame-bay
+washington_north,E,59th_st,153.0,27.3,7.7,16.5,house,2,5813,9,"Blue Book p. 206, OCR line 31004",Frame,frame
+washington_north,E,59th_st,112.0,27.7,9.3,20.1,house,2,5827,9,"Blue Book p. 206, OCR line 31006",Frame with projecting bay and attic,frame-bay
+washington_north,E,59th_st,98.1,29.3,9.8,22.0,house,2,5831,9,"Blue Book p. 206, OCR line 31007",Detached masonry with attic,brick-attic
+washington_north,E,59th_st,85.4,26.8,8.5,19.5,house,2,5837,9,"Blue Book p. 207, OCR line 31074",Frame with projecting bay and attic,frame-bay
+washington_north,E,59th_st,36.1,29.9,14.3,24.3,house,2,5859,9,"Blue Book p. 207, OCR line 31075",Frame with projecting bay and attic above masonry base,frame-bay

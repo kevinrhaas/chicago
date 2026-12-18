@@ -1,0 +1,55 @@
+street,side,from_street,to_street,section,pattern,note
+State,W,Congress,Harrison,32,8:0:open 54:4:store 60:2:store 66:3:store 79:4:store 100:3:store,Block 137 south part. Northern limit estimated opposite Congress.
+State,E,Congress,Harrison,9,10:2:store 40:3:store 55:4:store 60:3:store 75:4:store 89:4:hotel 100:4:store,Block 11. Commercial wall including theatres and hotel. Theatre heights estimated.
+Wabash,W,Congress,Harrison,9,10:0:open 20:2:store 50:3:store 60:0:open 70:3:store 80:0:open 100:6:store,Block 11. Breaks between groups and tall south end.
+Wabash,E,Congress,Harrison,9,40:0:open 60:4:store 80:6:store 90:2:store 100:4:store,Block 12. North lots unfilled.
+Michigan,W,Congress,Harrison,9,14:3:house 20:0:open 39:3:house 42:0:open 59:4:house 77:3:house 84:0:open 95:4:house 100:3:house,Block 12. Earlier north group superseded by Auditorium Extension and wing.
+Michigan,E,Congress,Harrison,9,100:0:open,Lake Park.
+State,E,Harrison,Hubbard,11,20:2:store 30:4:store 40:3:store 50:4:store 86:3:store 100:4:store,Block 14. Continuous frontage with lower Harrison corner.
+Wabash,W,Harrison,Hubbard,11,30:4:store 50:3:store 67:2:store 100:0:open,Block 14. Southern third open.
+Wabash,E,Harrison,Hubbard,11,20:4:store 30:5:store 40:1:store 100:3:store,Block 13. Low bay interrupts tall northern group.
+Michigan,W,Harrison,Hubbard,11,9:4:house 20:3:house 30:0:open 40:2:house 42:0:open 50:2:house 61:0:open 71:2:house 80:0:open 94:2:house 100:0:open,Block 13. Maison du Lac corner then spaced houses.
+Michigan,E,Harrison,Hubbard,11,100:0:open,Lake Park.
+State,E,Hubbard,Peck,11,10:3:store 40:4:store 100:3:store,Block 15. Long three-storey south group.
+Wabash,W,Hubbard,Peck,11,39:3:store 80:0:open 90:2:house 100:3:house,Block 15. Panorama hall envelope estimated at north and vacant lots farther south.
+Wabash,E,Hubbard,Peck,11,31:3:store 36:3:house 55:2:house 60:0:open 79:5:store 90:3:house 100:0:open,Block 16. Opposite panorama hall envelope estimated. Opening near Peck.
+Michigan,W,Hubbard,Peck,11,6:2:house 12:4:house 20:3:house 22:0:open 39:2:house 43:0:open 47:2:house 50:0:open 69:3:house 73:0:open 78:3:house 90:2:house 96:3:house 100:0:open,Block 16. Mostly narrow domestic frontages.
+Michigan,E,Hubbard,Peck,11,100:0:open,Lake Park.
+State,W,Harrison,Hubbard,26,11:4:store 21:1:store 63:3:store 68:2:store 74:3:store 79:4:store 94:3:store 100:4:hotel,Blocks 136 and 135. Hotel Dearborn extends across projected Hubbard.
+State,W,Hubbard,Peck,26,62:3:store 67:4:store 78:0:open 100:3:store,Blocks 135 and 134. Leave Polk mouth open.
+State,W,Peck,Eldridge,26,4:3:store 33:2:store 51:3:store 62:4:store 77:3:store 82:1:store 94:3:store 100:2:store,Blocks 134 and 133. Mixed low fronts.
+State,E,Peck,Eldridge,11,20:6:store 45:3:store 48:1:store 60:3:store 65:1:store 75:4:store 85:3:store 100:2:store,Block 18. Six-storey north end then shorter bays. South heights partly estimated.
+Wabash,W,Peck,Eldridge,11,30:0:open 40:1:store 50:0:open 60:3:store 75:0:open 88:4:store 100:3:house,Block 18. Small low isolated front north of 461. South group faces Eldridge too.
+Wabash,E,Peck,Eldridge,11,27:0:open 33:3:house 50:0:open 80:3:house 90:4:store 100:2:house,Block 17. One detached house on mostly vacant north half.
+Michigan,W,Peck,Eldridge,11,15:6:house 25:3:house 28:0:open 40:4:house 50:3:house 53:0:open 68:3:house 74:0:open 86:3:house 91:0:open 100:3:house,Block 17. Tall corner building and detached houses south of 287.
+Michigan,E,Peck,Eldridge,11,100:0:open,Lake Park.
+State,W,Eldridge,Harmon,26,8:4:store 13:3:store 33:1:store 39:2:store 49:0:open 75:4:store 100:0:open,Blocks 133 and 132. Break for Taylor then two tall lots before long gap.
+State,E,Eldridge,Harmon,11,10:3:store 20:4:store 50:3:store 55:1:store 60:2:store 70:5:store 90:3:store 100:4:store,Block 19. Narrow bays between longer commercial fronts.
+Wabash,W,Eldridge,Harmon,11,46:2:house 50:0:open 65:2:house 70:0:open 80:2:house 90:3:house 100:2:house,Block 19. Predominantly two-storey with small breaks.
+Wabash,E,Eldridge,Harmon,11,20:4:office 54:2:house 100:3:house,Block 20. St Mary’s church envelope estimated at north then domestic frontages.
+Michigan,W,Eldridge,Harmon,11,31:2:house 35:0:open 43:2:house 56:0:open 64:2:house 67:0:open 100:3:house,Block 20. Gap between 303 and 306 then attached group south.
+Michigan,E,Eldridge,Harmon,11,100:0:open,Lake Park.
+State,W,Harmon,Twelfth,26,12:4:store 85:0:open 89:3:store 100:0:open,Block 131 and part of 132. Four storeys just south of Taylor and a small frontage near Twelfth.
+State,E,Harmon,Twelfth,11,14:3:store 21:2:store 35:1:store 42:0:open 56:1:store 70:4:store 74:2:store 77:1:store 100:3:store,Block 22. Low northern group with gap and shallow centre frontage.
+Wabash,W,Harmon,Twelfth,11,7:0:open 21:3:house 35:2:house 49:3:house 62:2:house 69:4:store 73:2:house 76:1:store 100:2:house,Block 22. Residential forms interrupted by four-storey 559.
+Wabash,E,Harmon,Twelfth,11,9:1:store 13:2:house 23:3:house 34:5:store 48:2:store 54:3:store 57:0:open 77:3:house 100:1:store,Block 21. Low southern group near Twelfth.
+Michigan,W,Harmon,Twelfth,11,13:7:industry 34:3:house 41:2:house 60:3:house 74:2:house 83:7:hotel 91:5:house 100:4:office,Block 21. Tall north and south groups including Glencoe and Chicago Manual Training School. Bordeaux at 339 from the 1893 guide.
+Michigan,E,Harmon,Twelfth,11,65:0:open 78:2:house 88:0:open 94:3:house 100:2:house,Block 23. Park Place return then opening before 350 and 352 Michigan. All set back.
+State,W,Twelfth,Thirteenth,24,4:3:store 100:1:industry,Three-storey north corner then long Atchison Topeka and Santa Fe freight house. Thirteenth projected.
+State,E,Twelfth,Thirteenth,13,8:0:open 28:4:store 32:1:store 36:0:open 54:3:store 57:1:store 62:3:store 66:1:store 70:2:store 74:0:open 78:2:store 83:0:open 100:2:store,Blocks 3 and 4. Viaduct at north and gaps on lots 9 and 11.
+Wabash,W,Twelfth,Thirteenth,13,10:0:open 14:6:hotel 19:4:store 35:2:house 44:1:store 53:3:house 57:2:house 79:3:house 83:4:store 88:3:house 100:1:industry,Blocks 3 and 4. Elevated station reserved at north. Low south end.
+Wabash,E,Twelfth,Thirteenth,13,16:3:house 20:2:house 24:4:store 40:3:store 45:2:store 58:3:house 71:4:house 91:3:house 100:2:house,Blocks 2 and 5. Broad commercial forms then narrower houses.
+Michigan,W,Twelfth,Thirteenth,13,16:3:house 18:0:open 22:3:house 25:0:open 41:3:house 45:0:open 53:3:house 55:0:open 61:3:house 65:0:open 70:2:house 83:3:house 87:2:house 91:0:open 100:3:house,Blocks 2 and 5. Detached north fronts and a denser group toward Thirteenth.
+Michigan,E,Twelfth,Thirteenth,13,13:7:hotel 17:3:house 23:2:house 36:3:house 40:2:house 44:3:house 46:0:open 100:3:house,Blocks 1 and 6. Hotel Imperial height from the guide and long three-storey house row.
+State,W,Thirteenth,Fourteenth,24,100:0:open,Unfilled frontage south of Santa Fe freight house. Thirteenth projected.
+State,E,Thirteenth,Fourteenth,13,43:3:store 64:2:store 68:1:store 75:4:store 82:0:open 86:3:store 91:4:store 96:3:store 100:2:store,Blocks 9 and 10. Gap south of 1341.
+Wabash,W,Thirteenth,Fourteenth,13,9:3:house 21:2:house 26:3:house 34:4:store 38:0:open 42:2:house 47:1:store 100:3:house,Blocks 9 and 10. Gap at lot 20 then continuous three-storey southern group.
+Wabash,E,Thirteenth,Fourteenth,13,4:2:house 9:0:open 18:2:house 26:1:store 31:0:open 40:2:house 47:1:industry 60:2:house 74:0:open 83:2:store 87:3:house 100:4:house,Blocks 8 and 11. Middle break at lots 2 to 4 then taller row near Fourteenth.
+Michigan,W,Thirteenth,Fourteenth,13,14:2:house 20:3:house 27:0:open 33:3:house 46:2:house 68:3:house 72:0:open 82:3:house 100:0:open,Blocks 8 and 11. Rear structures only at southern corner.
+Michigan,E,Thirteenth,Fourteenth,13,17:3:house 22:4:house 26:3:house 34:2:house 38:3:house 46:2:house 100:3:house,Blocks 7 and 12. Narrow house fronts opposite the open corner. Waterworks behind on Indiana.
+State,W,Fourteenth,Sixteenth,24,26:1:industry 56:0:open 60:2:house 63:1:house 70:1:industry 76:0:open 85:2:store 90:0:open 100:2:industry,Santa Fe freight shed and yards north of Fifteenth. White Lead Works and rail crossing to south. Four-storey mass well back from State excluded.
+State,E,Fourteenth,Sixteenth,13,4:2:store 8:1:store 12:0:open 16:3:office 18:2:store 23:3:store 28:4:store 39:3:store 42:0:open 50:2:store 54:1:store 58:0:open 64:6:store 70:2:store 80:3:store 82:2:store 84:4:store 89:0:open 91:2:store 93:1:store 98:2:store 100:3:store,Railroad Chapel then tall commercial groups. Gap at lot 6 north of crossing and lower fronts near Sixteenth.
+Wabash,W,Fourteenth,Sixteenth,13,7:3:house 10:2:house 13:5:hotel 15:3:house 23:4:store 28:3:house 34:2:house 37:3:store 40:1:store 42:2:store 44:3:store 46:0:open 55:4:office 58:3:store 63:2:house 66:3:house 69:4:store 81:2:house 84:3:house 89:0:open 100:3:industry,Haven School near midpoint. Railway opening then long three-storey frontage.
+Wabash,E,Fourteenth,Sixteenth,13,5:4:office 13:2:house 17:3:house 19:2:house 21:0:open 23:2:house 26:0:open 28:2:house 30:0:open 37:4:office 39:0:open 49:4:office 58:0:open 69:2:house 73:0:open 84:2:house 89:0:open 100:1:industry,Church heights estimated. Libby Prison set back at midblock then lots 7 to 10 open. Low sheds south of rail.
+Michigan,W,Fourteenth,Sixteenth,13,15:3:house 20:2:house 22:3:house 26:4:house 30:3:house 32:0:open 35:3:house 37:0:open 39:3:house 41:2:house 43:4:house 47:3:house 49:0:open 51:2:house 57:3:house 60:2:house 64:3:house 69:4:house 72:0:open 75:2:house 79:3:house 84:2:house 100:0:open,Trenton and Oxford among domestic groups. Railway crossing and burned First Infantry Armory site kept clear.
+Michigan,E,Fourteenth,Sixteenth,13,4:2:house 7:3:house 13:2:house 15:3:house 17:2:house 26:6:house 28:0:open 35:3:house 37:0:open 42:4:office 44:2:house 52:3:house 54:0:open 62:3:house 64:2:house 66:0:open 73:3:house 75:2:house 77:0:open 79:2:house 81:3:house 84:2:house 89:0:open 90:2:house 92:4:house 93:2:house 100:3:house,Six-storey group near hospital. Synagogue height estimated. Rail crossing north of block 31.

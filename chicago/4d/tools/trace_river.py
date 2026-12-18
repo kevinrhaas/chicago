@@ -5,7 +5,9 @@ The river geometry in `data/terrain/epochs/e1834_harbor_cut/` is not a shape
 someone drew by eye — it is the output of this computation, whose inputs are the
 committed ground control (`data/traces/gcp/wright_1834_gcps.json`), the committed
 datum (`data/datum.json`), and one IIIF region of the BPL master scan whose
-sha256 is recorded in the output. Re-running it reproduces the GeoJSON.
+sha256 is recorded in the output. Re-running it reproduces the GeoJSON — with the
+owner's T-1630 recut of the south bank below the bend laid over the trace from its
+record (`lay_recorded_recut`), since that ruling is not in the ink (T-4135).
 
     python3 tools/trace_river.py            re-trace and write the GeoJSON
     python3 tools/trace_river.py --check    re-trace and diff against what is committed
@@ -777,6 +779,54 @@ def check_properties() -> int:
     return 0
 
 
+def lay_recorded_recut(doc) -> int:
+    """Lay the owner's T-1630 ruling over a fresh trace, so re-running reproduces the river.
+
+    T-1630 (2026-09-26) moved the south bank below the bend onto Hathaway's line by the
+    two sheets' measured disagreement — a ruling laid OVER the trace, applied once by
+    `read_south_bank_swell_1834.py`, with Wright's as-traced line set aside in
+    `data/traces/south_bank_swell_1834.json`. It landed while BPL served the forks region
+    re-encoded and this tool declined to run, so the tool never learned of it. On
+    2026-12-10 BPL served the pinned bytes again (T-4135), this tool ran, and it wrote
+    Wright's line back over the ruling: three bank stations, 5-11 m north, in the bank and
+    in the water polygon. A lap would have committed that.
+
+    The rule is the swell reader's own (`recut_shift`, the same reach and northing band),
+    so there is one definition of the ruling. Each moved vertex must first BE the set-aside
+    vertex: a trace that no longer draws the line the ruling was laid over has moved under
+    it, and shifting a different line by the same amounts is not the ruling — refuse.
+    """
+    import read_south_bank_swell_1834 as swell  # noqa: PLC0415
+
+    rec = json.loads(swell.OUT.read_text())
+    if "recut" not in rec:
+        return 0
+    aside = {round(e, 2): n for e, n in swell._recut_vertices(rec)}
+    o_e, o_n = swell._datum()
+    lo, hi = swell.RECUT_SHIFT_ANCHORS[0][0], swell.RECUT_SHIFT_ANCHORS[-1][0]
+    moved = 0
+    for f in doc["features"]:
+        g = f["geometry"]
+        rings = ([g["coordinates"]] if g["type"] == "LineString"
+                 else g["coordinates"] if g["type"] == "Polygon" else [])
+        for ring in rings:
+            for c in ring:
+                e, n = round(c[0] - o_e, 2), round(c[1] - o_n, 2)
+                if not (lo <= e <= hi) or not (12.0 <= n <= 80.0):
+                    continue
+                sh = swell.recut_shift(e)
+                if sh <= 0.0:
+                    continue
+                if e not in aside or abs(aside[e] - n) > swell.RECUT_VERTEX_TOL_M:
+                    die(f"REFUSING: the trace draws the bank at local ({e}, {n}), which is not "
+                        f"a vertex T-1630's recut was laid over (set-aside: "
+                        f"{aside.get(e, 'none at this easting')}). The trace has moved under "
+                        f"the owner's ruling; re-read it deliberately, not from a lap.")
+                c[1] = round(o_n + n - sh, 2)
+                moved += 1
+    return moved
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -939,6 +989,10 @@ def main() -> int:
             },
         }],
     }
+
+    laid = lay_recorded_recut(river_fc)
+    if laid:
+        print(f"laid the T-1630 recut over the trace: {laid} vertex writes")
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     wrote = []

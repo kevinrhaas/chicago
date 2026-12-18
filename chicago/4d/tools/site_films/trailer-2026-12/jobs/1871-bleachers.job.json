@@ -1,0 +1,41 @@
+{
+ "id": "1871-bleachers",
+ "seconds": 4.0,
+ "fps": 24,
+ "settle": 16,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "state": "aaWarm, Sep 29 at 15:20",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1871/bleachers.json)",
+ "setup": "api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm};",
+ "keys": [
+  {
+   "e": 1139.0,
+   "n": -360.0,
+   "alt": 8.0,
+   "yaw": 66.0,
+   "pitch": -18.0
+  },
+  {
+   "e": 1142.0,
+   "n": -358.0,
+   "alt": 11.0,
+   "yaw": 67.0,
+   "pitch": -21.0
+  },
+  {
+   "e": 1146.0,
+   "n": -355.0,
+   "alt": 18.0,
+   "yaw": 69.0,
+   "pitch": -22.0
+  },
+  {
+   "e": 1152.0,
+   "n": -352.0,
+   "alt": 32.0,
+   "yaw": 74.0,
+   "pitch": -23.0
+  }
+ ]
+}

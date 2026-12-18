@@ -1,0 +1,27 @@
+{
+  "id": "loc_cph_3b04876_washington_lasalle_ruins",
+  "type": "photograph",
+  "citation": "Melander & Henderson, 'Northwest corner Washington and LaSalle Sts.', stereograph No. 7 of Views of Chicago Ruins, Great Fire of October 1871. Library of Congress Prints and Photographs Division, LC-USZ62-57045 (cph 3b04876).",
+  "author": "Melander & Henderson, photographers and publishers (the card's mount)",
+  "date": "[October-November 1871] (after the fire)",
+  "describes_date": "1871, just after the fire of 8-9 October",
+  "repository": "Library of Congress, Prints and Photographs Division (LOT 12054). Not committed: read for the look of the ruins, not traced.",
+  "url": "https://www.loc.gov/item/2004682764/",
+  "locator": "Either half of the card: two men stand on a heap of broken stone at the corner; behind them a stone front broken off ragged at its second and third storeys, its arched openings empty to the sky; a taller front standing to its cornice at left; a telegraph pole; the burnt blocks beyond as broken walls with no roofs.",
+  "tier": 1,
+  "rights_status": "no_known_restrictions",
+  "rights_note": "The Library of Congress: 'No known restrictions on publication.' A photograph published in 1871.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-11 (T-4150) from the Library's 640 x 333 px reference JPEG of the whole card (tile.loc.gov service/pnp/cph/3b00000/3b04000/3b04800/3b04876r.jpg).",
+  "note": "Monochrome. The walls stand in their own pale stone, smoked; the broken tops ragged, stepping down from the corner.",
+  "what_it_supplies": [
+    "walls broken off ragged at different heights, one front standing whole to its cornice beside them",
+    "the ruins' openings empty to the sky",
+    "the heap of broken stone and brick over the lot"
+  ],
+  "what_it_does_not_supply": [
+    "colour",
+    "which buildings stood at the corner"
+  ]
+}

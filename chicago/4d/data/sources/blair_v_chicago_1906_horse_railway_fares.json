@@ -1,0 +1,27 @@
+{
+ "id": "blair_v_chicago_1906_horse_railway_fares",
+ "type": "legal",
+ "citation": "Blair v. City of Chicago, 201 U.S. 400 (1906), Statement of the Case, footnote 1: the pertinent parts of the Chicago common council's ordinance of 16 August 1858 granting Henry Fuller, Franklin Parmalee and Liberty Bigelow the right to lay horse railways in the city's streets, and of the Illinois acts of 14 February 1859, 21 February 1861 and 6 February 1865. United States Reports, vol. 201 (October Term, 1905).",
+ "author": "Supreme Court of the United States (the opinion); the Chicago common council and the Illinois General Assembly (the texts it prints)",
+ "date": "1906-03-12",
+ "describes_date": "1858-1865 (the ordinance and the acts under which Chicago's horse railways ran in 1871)",
+ "repository": "U.S. Government Publishing Office, govinfo.gov, United States Reports vol. 201, USREPORTS-201-400.pdf",
+ "url": "https://www.govinfo.gov/content/pkg/USREPORTS-201/pdf/USREPORTS-201-400.pdf",
+ "locator": "Footnote 1 beginning on p. 410 ('Ordinance of August 16, 1858'), its Sec. 6: 'The rate of fare for any distance shall not exceed five cents, [except] when cars or carriages shall be chartered for a specific purpose.' The act of 6 February 1865 printed in the same note reserves to the common council or the General Assembly the power to modify or repeal 'any contract hereafter made by the common council of the city of Chicago, with either of the corporations referred to in this act, for a higher rate of fare than five cents'; the Court's opinion restates it as the reservation 'of the right to charge a higher rate than five cents'.",
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "A work of the United States government (the Court's opinion and the public laws it prints), in the public domain. Text only; no asset is derived from it and no copy is committed.",
+ "asset_use": "text_only",
+ "verified": true,
+ "access_notes": "Read 2026-12-12 (T-4170) from the GPO PDF, sha256 427d33512be8996425d91cb96683079da9e0680f6e7d7e1c8c596c24e1fee111, by its text layer (the scan's OCR drops a few initials at the column edge: 'Sec.' reads 'e c .'). The bracketed '[except]' stands for a word the scan's edge cuts off.",
+ "note": "Read for the Pack's 1871 horse-car fare (T-4170, the leftover L6 of T-4118). The 1858 ordinance granted the lines the Chicago City Railway ran (State Street, Cottage Grove, Archer Road, Madison Street); the 1865 act names all three horse-railway corporations and keeps five cents as the fare a contract could not raise without the council's or the State's leave. So a horse-car ride in 1871 cost at most five cents, paid aboard. Whether the companies also sold paper tickets in 1871, and in what form, this source does not say.",
+ "what_it_supplies": [
+  "the horse railways' fare: 'The rate of fare for any distance shall not exceed five cents' (ordinance of 16 August 1858, Sec. 6)",
+  "that five cents still bounded the fare under the act of 6 February 1865, which reached all three Chicago horse-railway corporations"
+ ],
+ "what_it_does_not_supply": [
+  "a ticket or token of 1871, its look or its printing",
+  "the omnibus fare (Parmelee's omnibuses ran under no horse-railway grant)",
+  "who took the fare (the conductor) or how it was carried"
+ ]
+}

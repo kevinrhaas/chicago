@@ -1,0 +1,27 @@
+{
+ "id": "1871-wood",
+ "seconds": 0.5,
+ "fps": 24,
+ "settle": 6,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "state": "10:40 after slew",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1871/wood.json)",
+ "setup": "api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm};",
+ "keys": [
+  {
+   "e": -166.0,
+   "n": -1554.0,
+   "alt": 23.0,
+   "yaw": 347.0,
+   "pitch": -19.0
+  },
+  {
+   "e": -164.0,
+   "n": -1552.0,
+   "alt": 23.0,
+   "yaw": 347.0,
+   "pitch": -19.0
+  }
+ ]
+}

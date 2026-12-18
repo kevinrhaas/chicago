@@ -77,14 +77,18 @@
     "division": "south",
     "text": "A. D. Titsworth, Engine House, Dearborn St.",
     "streets": null,
-    "djvu_line": 2377
+    "djvu_line": 2377,
+    "structure": "titsworth_engine_house_1871",
+    "street": "Dearborn Street"
    },
    {
     "box": 9,
     "division": "south",
     "text": "Long John Engine House, LaSalle street",
     "streets": null,
-    "djvu_line": 2379
+    "djvu_line": 2379,
+    "structure": "long_john_engine_house_1871",
+    "street": "LaSalle Street"
    },
    {
     "box": 10,
@@ -181,7 +185,9 @@
     "division": "south",
     "text": "J. B. Rice Engine House, State street",
     "streets": null,
-    "djvu_line": 2398
+    "djvu_line": 2398,
+    "structure": "rice_engine_house_1871",
+    "street": "State Street"
    },
    {
     "box": 23,
@@ -258,14 +264,18 @@
     "division": "south",
     "text": "Indiana avenue, near Ill. C. R. R. roundhouse",
     "streets": null,
-    "djvu_line": 2420
+    "djvu_line": 2420,
+    "structure": "ic_round_house_1871",
+    "street": "Indiana Avenue"
    },
    {
     "box": 32,
     "division": "south",
     "text": "Haven School, Wabash avenue",
     "streets": null,
-    "djvu_line": 2422
+    "djvu_line": 2422,
+    "structure": "haven_school_1871",
+    "street": "Wabash Avenue"
    },
    {
     "box": 34,
@@ -382,7 +392,9 @@
     "division": "south",
     "text": "F. C. Sherman Engine House, Cottage Grove avenue",
     "streets": null,
-    "djvu_line": 2445
+    "djvu_line": 2445,
+    "structure": "sherman_engine_house_1871",
+    "street": "Cottage Grove Avenue"
    },
    {
     "box": 48,
@@ -647,7 +659,9 @@
     "division": "west",
     "text": "Wm. James Engine House, Chicago avenue",
     "streets": null,
-    "djvu_line": 2492
+    "djvu_line": 2492,
+    "structure": "wm_james_engine_house_1871",
+    "street": "West Chicago Avenue"
    },
    {
     "box": 235,
@@ -788,7 +802,9 @@
     "division": "west",
     "text": "T. B. Brown engine house, Lake street, near Jefferson",
     "streets": null,
-    "djvu_line": 2522
+    "djvu_line": 2522,
+    "structure": "tb_brown_engine_house_1871",
+    "street": "West Lake Street"
    },
    {
     "box": 256,
@@ -1093,7 +1109,9 @@
     "division": "west",
     "text": "Little Giant Engine House, Maxwell street",
     "streets": null,
-    "djvu_line": 2591
+    "djvu_line": 2591,
+    "structure": "little_giant_engine_house_1871",
+    "street": "Maxwell Street"
    },
    {
     "box": 312,
@@ -1297,14 +1315,18 @@
     "division": "north",
     "text": "North Market Hall",
     "streets": null,
-    "djvu_line": 2631
+    "djvu_line": 2631,
+    "structure": "north_market_hall_1871",
+    "street": "Michigan Street"
    },
    {
     "box": 128,
     "division": "north",
     "text": "A. C. Coventry Engine House, Michigan street",
     "streets": null,
-    "djvu_line": 2633
+    "djvu_line": 2633,
+    "structure": "coventry_engine_house_1871",
+    "street": "Michigan Street"
    },
    {
     "box": 131,
@@ -1361,7 +1383,9 @@
     "division": "north",
     "text": "Fred. Gund Engine House, N. Dearborn street",
     "streets": null,
-    "djvu_line": 2645
+    "djvu_line": 2645,
+    "structure": "gund_engine_house_1871",
+    "street": "North Dearborn Street"
    },
    {
     "box": 138,
@@ -1547,7 +1571,9 @@
     "division": "north",
     "text": "Jacob Rehm Engine House, Larrabee street",
     "streets": null,
-    "djvu_line": 2681
+    "djvu_line": 2681,
+    "structure": "rehm_engine_house_1871",
+    "street": "Larrabee Street"
    },
    {
     "box": 164,

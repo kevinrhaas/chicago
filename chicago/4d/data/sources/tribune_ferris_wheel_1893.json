@@ -1,0 +1,29 @@
+{
+  "id": "tribune_ferris_wheel_1893",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, June 18, 1893, account of the Ferris Wheel on the Midway Plaisance. Reproduced by Chicagology with a Scientific American view dated July 1, 1893.",
+  "author": "Chicago Tribune",
+  "date": "1893-06-18",
+  "repository": "Chicagology, Columbian Exposition series, Ferris Wheel",
+  "url": "https://chicagology.com/columbiaexpo/fair007/",
+  "locator": "June 18 article, site paragraph preceding How the Wheel Is Made, then How the Wheel Is Made, How Passengers Are Carried, Foundations of Concrete and Steel and the paragraph beginning The wheel points east and west. How to Get on Board and the Scientific American addition of July 1, including the inauguration. The uncredited lead paragraph on Chicagology summarizes the two-turn sequence.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "The newspaper account and Scientific American engraving were published in the United States in 1893. Only numerical readings and original geometry are used. No reproduction or modern editorial material ships.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "Central placement on the Midway, the wheel extending east and west between towers on the north and south",
+    "The 250-foot wheel, 140-foot support towers, inner and outer crowns, axle, hubs, rods and truss framing",
+    "Thirty-six enclosed cars at equal intervals, each 27 by 13 by 9 feet with windows",
+    "The July 1 Scientific American account reports the June 21 inauguration, paired north and south platforms serving six cars at a time, six loading stops, a fifty-cent ride of two revolutions and an expected twenty minutes per turn",
+    "The introductory account on Chicagology describes six stops on the first revolution and none on the second. This differs from the June proposal for six stops on every revolution.",
+    "Six railed loading platforms on each side at differing heights, boarding to the north and exits to the south",
+    "Engine sunk under the eastern half, paired nine-foot sprockets and drive chains"
+  ],
+  "what_it_does_not_supply": [
+    "A surveyed site coordinate or measured paint colors",
+    "Exact platform footprints, measured stop times, July 1 dispatch records or detailed engineering sections"
+  ],
+  "access_notes": "Read the period account in transcription and inspected the reproduced views on December 13, 2026. The article also gives a circumference that does not equal pi times the printed diameter. The model uses the stated diameter and support height."
+}

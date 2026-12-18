@@ -27,8 +27,8 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 933.58,
-    "local_n": -1222.81,
+    "local_e": 933.575,
+    "local_n": -1222.549,
     "rotation_deg": 0.0,
     "position_confidence": "inferred",
     "position_sources": [
@@ -38,7 +38,7 @@
       "davis_harpers_1871_birds_eye_view",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "The texts give the block - 'a lot on Wabash Avenue, between Van Buren and Congress streets' (Andreas vol. 1, p. 301), 'Wabash av. bet. Congress and Van Buren' (the 1871 directory) - and the directory has the Sunday school meeting 'in the chapel on Congress, rear of church', so the church holds the Congress Street end of the lot. The west side is read from Davis, who draws the pinnacled tower on the avenue's far side looking west, with the nave running back behind it, and from the engraving, which shows the front on the street, its tall tower at the near (south) corner. The church's front is set on the avenue's west building line and its south side on Congress Street's north building line, both from the 1871 scene's streets. A massing block in data/landmarks/research.json had it mid-block with a tall spire.",
+    "position_note": "The texts give the block - 'a lot on Wabash Avenue, between Van Buren and Congress streets' (Andreas vol. 1, p. 301), 'Wabash av. bet. Congress and Van Buren' (the 1871 directory) - and the directory has the Sunday school meeting 'in the chapel on Congress, rear of church', so the church holds the Congress Street end of the lot. The west side is read from Davis, who draws the pinnacled tower on the avenue's far side looking west, with the nave running back behind it, and from the engraving, which shows the front on the street, its tall tower at the near (south) corner. The church's front is set on the avenue's west building line and its south side on Congress Street's north building line, both from the 1871 scene's streets. A massing block in data/landmarks/research.json had it mid-block with a tall spire. T-4167 (Kevin, 2026-12-12): moved 0.3 m (-0.0 E, +0.3 N), unturned, to stand on the building line of Congress Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "West side of Wabash Avenue between Van Buren and Congress Streets, at the Congress Street corner, fronting east",
     "uncertainty_m": 20,
     "placement_provisional": false,
@@ -950,7 +950,8 @@
       "tier_label": "near-primary recollection",
       "what_it_supplies": [
         "the main tower's octagonal belfry and its crown of eight pinnacles",
-        "a photograph of the front, to check the engraving against"
+        "a photograph of the front, to check the engraving against",
+        "the house next north of the church: its gable end, porch, shuttered upper windows and attic lights (T-4160)"
       ],
       "what_it_does_not_supply": [
         "dimensions",

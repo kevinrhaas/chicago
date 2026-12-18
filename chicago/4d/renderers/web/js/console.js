@@ -24,6 +24,8 @@ import control from './console-control.js';
 import costs from './console-costs.js';
 import archive from './console-archive.js';
 import downloads from './console-downloads.js';
+// Archive and unarchive in the lists (owner, 2026-12-11): markers only; nothing is deleted.
+import archived, { isArchived, openOnly, sideOf, viewOf, viewSwitch, archiveButton, archiveAllButton, archivedNote } from './console-archived.js';
 import { SIGN_IN } from './sign-in-config.js';
 import { configured, signedInUser } from './sign-in.js';
 import { listVisitors, listVisits, listMessages, listBugs, getBug } from './visitor-store.js';
@@ -51,6 +53,8 @@ const S = {
   visitors: null, visits: null, access: null, waitlist: null, messages: null, bugs: null,
   cloud: null, sessions: null, month: '', health: null, why: {}, loadedAt: 0,
   peopleFilter: params.get('filter') || 'all', peopleQ: '', inboxKind: 'all',
+  // Archived rows (console-archived.js): the markers read, and each list's Open / Archived view.
+  archived: null, archView: {},
   // Live / Dev / Both, at the top of every page (remembered in this browser; Live by default).
   site: readSite(), surface: 'all', raw: {},
 };
@@ -63,6 +67,9 @@ function scopedPeople() {
   return S.surface === 'all' && S.site === 'both' ? people : people.filter(person => person.visitor);
 }
 const token = () => S.account?.idToken();
+/** The state as Overview and the badges count it: archived reports and messages left out. */
+const openState = () => ({ ...S, bugs: openOnly(S, 'bugs', S.bugs), messages: openOnly(S, 'messages', S.messages) });
+const personId = p => p.uid || p.email || '';
 
 // ---- sections -----------------------------------------------------------------------------
 const SECTIONS = [
@@ -84,7 +91,7 @@ const SECTIONS = [
 // subs: { key }, load?(ctx), demo?(ctx), personExtras?(ctx, p), attention?(ctx), tiles?(ctx)
 // (Overview stat tiles after phase 1's) }. A section
 // goes in the rail after the key it names.
-const PHASES = [control, costs, archive, downloads];
+const PHASES = [archived, control, costs, archive, downloads];
 for (const ph of PHASES) for (const sec of ph.sections || []) {
   const at = SECTIONS.findIndex(x => x.key === sec.after);
   SECTIONS.splice(at < 0 ? SECTIONS.length - 2 : at + 1, 0, { key: sec.key, label: sec.label, icon: sec.icon });
@@ -162,7 +169,7 @@ async function runHealth() {
 // ---- views --------------------------------------------------------------------------------
 const VIEWS = {
   overview() {
-    const o = overview(S);
+    const o = overview(openState());
     const go = (k, q) => () => nav(k, q);
     const tiles = el('div', { class: 'grid stats ov' }, [
       stat({ k: 'People', v: o.people ?? '—', d: o.people == null ? 'visitor list unavailable' : `${o.newWeek} new this week`, go: go('people') }),
@@ -218,7 +225,8 @@ const VIEWS = {
 
   people() {
     if (!S.visitors && !S.access) return [card('People', unreadable(S.why.visitors))];
-    const people = scopedPeople();
+    const side = sideOf(S, 'people', scopedPeople(), p => isArchived(S, 'people', personId(p)));
+    const people = side.shown;
     const counts = { all: people.length, cloud: 0, admin: 0, waiting: 0, invited: 0 };
     for (const k of ['cloud', 'admin', 'waiting', 'invited']) counts[k] = filterPeople(people, { filter: k }).length;
     const shown = filterPeople(people, { filter: S.peopleFilter, q: S.peopleQ });
@@ -226,38 +234,47 @@ const VIEWS = {
     const pills = el('div', { class: 'shell-pills' }, PILLS.map(([k, label]) => el('button', { class: `pill ${S.peopleFilter === k ? 'on' : ''}`, type: 'button', 'aria-pressed': String(S.peopleFilter === k), html: `${label} <b>${counts[k]}</b>`, onclick: () => { S.peopleFilter = k; render(); } })));
     const search = el('input', { class: 'input search', type: 'search', placeholder: 'Find by email, name or note', 'aria-label': 'Find people', value: S.peopleQ });
     search.oninput = () => { S.peopleQ = search.value; const at = search.selectionStart; render(); const s = view.querySelector('input.search'); s?.focus(); s?.setSelectionRange(at, at); };
-    const tools = el('div', { class: 'toolbar' }, [search, btn('Add person', { kind: 'primary', ic: 'plus', onclick: () => addPerson() }), btn('CSV', { ic: 'download', onclick: () => exportList('people', shown) })]);
+    const tools = el('div', { class: 'toolbar' }, [search, viewSwitch(ctx, 'people', side), btn('Add person', { kind: 'primary', ic: 'plus', onclick: () => addPerson() }), btn('CSV', { ic: 'download', onclick: () => exportList('people', shown) })]);
     const rows = shown.map(p => {
       const tr = el('tr', { class: 'clickable', tabindex: '0' });
       const who = el('td', { class: 'who' }, [h('b', null, p.email || p.name || p.uid), p.name && p.email ? h('small', 'muted', p.name) : null, h('small', 'muted sm-only', p.lastSeen ? `last seen ${when(p.lastSeen)}` : 'not signed in yet')]);
-      tr.append(who, el('td', { class: 'rights' }, rightChips(p)), h('td', 'hide-sm', methodLabel(p.method)), h('td', 'hide-sm', p.lastSeen ? when(p.lastSeen) : '—'), h('td', 'num hide-sm', p.visitor && p.visits != null ? String(p.visits) : '—'), h('td', 'hide-sm', p.years.join(', ') || '—'));
+      tr.append(who, el('td', { class: 'rights' }, rightChips(p)), h('td', 'hide-sm', methodLabel(p.method)), h('td', 'hide-sm', p.lastSeen ? when(p.lastSeen) : '—'), h('td', 'num hide-sm', p.visitor && p.visits != null ? String(p.visits) : '—'), h('td', 'hide-sm', p.years.join(', ') || '—'), el('td', { class: 'acts' }, [archiveButton(ctx, 'people', personId(p), { compact: true })]));
       tr.onclick = () => personPanel(p); tr.onkeydown = e => { if (e.key === 'Enter') personPanel(p); };
       return tr;
     });
-    const head = [{ label: 'Person' }, { label: 'Rights' }, { label: 'Signed in with', cls: 'hide-sm' }, { label: 'Last seen', cls: 'hide-sm' }, { label: 'Entries · 30 days', cls: 'num hide-sm' }, { label: 'Years', cls: 'hide-sm' }];
+    const head = [{ label: 'Person' }, { label: 'Rights' }, { label: 'Signed in with', cls: 'hide-sm' }, { label: 'Last seen', cls: 'hide-sm' }, { label: 'Entries · 30 days', cls: 'num hide-sm' }, { label: 'Years', cls: 'hide-sm' }, { label: '' }];
     const notes = [];
+    if (viewOf(S, 'people') === 'archived') notes.push(h('p', 'note', 'Archived people are left out of this list and its counts. Their rights, waitlist place and entries are unchanged.'), archivedNote(ctx));
     if (S.why.visitors === 'denied') notes.push(h('p', 'note', 'This account cannot read visitor records. Rights and waitlist records are shown.'));
     else if (S.why.visitors) notes.push(h('p', 'note', 'Visitor records failed to load. Use the refresh button to try again.'));
     if (S.why.access) notes.push(h('p', 'note', 'This account cannot read rights (admins only).'));
-    return [card(null, [pills, tools, ...notes, table(head, rows, { empty: 'Nobody matches.' })])];
+    return [card(null, [pills, tools, ...notes.filter(Boolean), table(head, rows, { empty: viewOf(S, 'people') === 'archived' ? 'Nobody is archived.' : 'Nobody matches.' })])];
   },
 
   inbox() {
-    const items = [];
-    for (const m of S.messages || []) items.push({ type: 'message', at: m.at, m });
-    for (const b of S.bugs || []) items.push({ type: b.kind === 'crash' || b.kind === 'machine' ? 'crash' : 'bug', at: b.at, b });
-    items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    const all = [];
+    for (const m of S.messages || []) all.push({ type: 'message', list: 'messages', id: m.id, at: m.at, m });
+    for (const b of S.bugs || []) all.push({ type: b.kind === 'crash' || b.kind === 'machine' ? 'crash' : 'bug', list: 'bugs', id: b.id, at: b.at, b });
+    all.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    // Open / Archived first, then the kind: the pills count what this side holds.
+    const side = sideOf(S, 'inbox', all, i => isArchived(S, i.list, i.id));
+    const items = side.shown;
     const KINDS = [['all', 'Everything'], ['message', 'Messages'], ['bug', 'Bug reports'], ['crash', 'Crashes']];
     const count = k => items.filter(i => k === 'all' || i.type === k).length;
     const pills = el('div', { class: 'shell-pills' }, KINDS.map(([k, label]) => el('button', { class: `pill ${S.inboxKind === k ? 'on' : ''}`, type: 'button', 'aria-pressed': String(S.inboxKind === k), html: `${label} <b>${count(k)}</b>`, onclick: () => { S.inboxKind = k; render(); } })));
     const shown = items.filter(i => S.inboxKind === 'all' || i.type === S.inboxKind);
     const list = el('ol', { class: 'inbox' }, shown.map(i => (i.type === 'message' ? messageItem(i.m) : bugItem(i.b))));
+    const archivedView = viewOf(S, 'inbox') === 'archived';
+    const bulk = !archivedView && shown.length > 1
+      ? archiveAllButton(ctx, [['bugs', shown.filter(i => i.list === 'bugs').map(i => i.id)], ['messages', shown.filter(i => i.list === 'messages').map(i => i.id)]], { noun: 'messages and reports' })
+      : null;
     const notes = [];
     if (S.messages === null) notes.push(h('p', 'note', S.why.messages === 'denied' ? 'Only the owner reads contact messages.' : 'Contact messages could not be read.'));
     if (S.bugs === null) notes.push(h('p', 'note', S.why.bugs === 'denied' ? 'Only the owner reads bug reports.' : 'Bug reports could not be read.'));
-    if (!shown.length) list.append(h('li', 'empty muted', 'Nothing here.'));
+    if (archivedView) notes.push(h('p', 'note', 'Archived messages and reports are left out of the inbox, Overview and the badge. Unarchive puts one back.'), archivedNote(ctx));
+    if (!shown.length) list.append(h('li', 'empty muted', archivedView ? 'Nothing is archived.' : 'Nothing here.'));
     if (S.messages?.length && S.site !== 'both') notes.push(h('p', 'note', 'Contact messages come from the public site and show on every setting of Live / Dev / Both.'));
-    return [card(null, [el('div', { class: 'toolbar' }, [pills]), ...notes, list])];
+    return [card(null, [el('div', { class: 'toolbar inbox-tools' }, [pills, el('span', { class: 'sp' }), bulk, viewSwitch(ctx, 'inbox', side)].filter(Boolean)), ...notes.filter(Boolean), list])];
   },
 
   cloud() {
@@ -277,11 +294,13 @@ const VIEWS = {
     ].filter(Boolean) });
     if (!r) return [stateCard, card('Sessions', unreadable(S.why.sessions))];
     const t = r.totals || {};
-    const rows = r.rows || [];
+    // Totals and cost stay the starter's: archiving a session only files its row away.
+    const sideS = sideOf(S, 'sessions', r.rows || [], x => isArchived(S, 'sessions', x.name));
+    const rows = sideS.shown;
     const tiles = el('div', { class: 'grid stats' }, [
       stat({ k: 'Live now', v: String(t.live ?? 0), d: t.live ? 'a machine is running' : 'no machine running', tone: t.live ? 'tone-live' : '' }),
       stat({ k: 'Sessions', v: String(t.sessions ?? 0), d: `${t.people ?? 0} ${t.people === 1 ? 'person' : 'people'}` }),
-      stat({ k: 'Machine time', v: minutes(t.hours || 0), d: rows.length ? `${minutes((t.hours || 0) / rows.length)} a session on average` : 'none yet' }),
+      stat({ k: 'Machine time', v: minutes(t.hours || 0), d: (r.rows || []).length ? `${minutes((t.hours || 0) / r.rows.length)} a session on average` : 'none yet' }),
       stat({ k: 'Estimated cost', v: dollars(t.dollars), d: `of the $${t.cap ?? 90} the starter allows a month`, meter: t.cap ? (t.dollars || 0) / t.cap : 0, tone: t.cap && t.dollars / t.cap > 0.75 ? 'tone-warn' : '' }),
     ]);
     const byUid = new Map((S.visitors || []).map(v => [v.id, v]));
@@ -294,15 +313,16 @@ const VIEWS = {
       } else end.textContent = ENDED_WORDS[x.ended] || 'Ended';
       tr.append(h('td', 'who', sessionWho(x, byUid)), h('td', null, x.year || '—'), h('td', null, when(x.start)), h('td', 'hide-sm', x.waitSeconds == null ? '—' : `${x.waitSeconds} s`),
         h('td', null, minutes(x.hours)), h('td', 'hide-sm', x.connectedMinutes == null ? '—' : `${x.connectedMinutes} min`), end,
-        el('td', { class: 'hide-sm', title: x.zone || null, text: `${String(x.gpu || 'l4').toUpperCase()} · ${x.spot ? 'Spot' : 'on demand'}` }), h('td', 'num', dollars(x.cost)));
+        el('td', { class: 'hide-sm', title: x.zone || null, text: `${String(x.gpu || 'l4').toUpperCase()} · ${x.spot ? 'Spot' : 'on demand'}` }), h('td', 'num', dollars(x.cost)),
+        el('td', { class: 'acts' }, x.live ? [] : [archiveButton(ctx, 'sessions', x.name, { compact: true })]));
       return tr;
     });
-    const head = [{ label: 'Who' }, { label: 'Year' }, { label: 'Started' }, { label: 'Waited', cls: 'hide-sm' }, { label: 'Length' }, { label: 'Connected', cls: 'hide-sm' }, { label: 'Ended' }, { label: 'Machine', cls: 'hide-sm' }, { label: 'Cost', cls: 'num' }];
+    const head = [{ label: 'Who' }, { label: 'Year' }, { label: 'Started' }, { label: 'Waited', cls: 'hide-sm' }, { label: 'Length' }, { label: 'Connected', cls: 'hide-sm' }, { label: 'Ended' }, { label: 'Machine', cls: 'hide-sm' }, { label: 'Cost', cls: 'num' }, { label: '' }];
     const rate = t.rates?.spot ?? 0.75;
     return [stateCard, tiles,
-      card('Sessions', [table(head, trs, { empty: 'No cloud sessions this month.' }),
+      card('Sessions', [viewOf(S, 'sessions') === 'archived' ? archivedNote(ctx) : null, table(head, trs, { empty: viewOf(S, 'sessions') === 'archived' ? 'No session this month is archived.' : 'No cloud sessions this month.' }),
         h('p', 'note', `Cost is the starter’s estimate at $${rate.toFixed(2)} an hour on Spot (the machine and the streamed picture). Google’s bill is the final word, and the $${t.budget ?? 100} budget alert stops every machine.`)],
-      { actions: [sel, btn('CSV', { ic: 'download', onclick: () => exportList('sessions', rows) })] })];
+      { actions: [viewSwitch(ctx, 'sessions', sideS), sel, btn('CSV', { ic: 'download', onclick: () => exportList('sessions', rows) })] })];
   },
 
   export() {
@@ -341,7 +361,9 @@ for (const ph of PHASES) for (const [k, fn] of Object.entries(ph.views || {})) V
 function messageItem(m) {
   const li = el('li', { class: 'inbox-item k-message' });
   const mail = m.email ? el('a', { href: `mailto:${m.email}?subject=${encodeURIComponent('Re: 4D Chicago — ' + (m.topic || 'your message'))}`, text: m.email }) : h('span', null, '—');
-  li.append(el('div', { class: 'meta' }, [h('span', 'chip k-message', 'Message'), h('b', null, m.name || '—'), mail, h('span', null, m.topic || ''), h('span', 'muted', when(m.at))]), h('p', 'body', m.message || ''));
+  li.append(el('div', { class: 'meta' }, [h('span', 'chip k-message', 'Message'), h('b', null, m.name || '—'), mail, h('span', null, m.topic || ''), h('span', 'muted', when(m.at))]), h('p', 'body', m.message || ''),
+    el('div', { class: 'meta' }, [archiveButton(ctx, 'messages', m.id)]));
+  if (isArchived(S, 'messages', m.id)) li.classList.add('is-archived');
   return li;
 }
 const KIND_WORDS = { bug: 'Bug report', crash: 'Crash', context: 'Display reset', error: 'Error', machine: 'Cloud machine lost' };
@@ -371,7 +393,8 @@ function bugItem(b) {
     } catch (err) { more.querySelector('span').textContent = 'Details'; toast('Could not open the report', { kind: 'error', body: err.message }); }
     finally { more.disabled = false; }
   };
-  kit.append(more);
+  kit.append(more, archiveButton(ctx, 'bugs', b.id));
+  if (isArchived(S, 'bugs', b.id)) li.classList.add('is-archived');
   li.append(el('div', { class: 'meta' }, [h('span', `chip k-${b.kind || 'bug'}`, KIND_WORDS[b.kind] || 'Report'), who, h('span', null, [b.year, b.site, b.place].filter(Boolean).join(' · ')), h('span', 'muted', when(b.at))]),
     h('p', 'body', b.comment || '—'), kit, detail);
   return li;
@@ -401,6 +424,9 @@ function personPanel(p) {
   const sess = (S.sessions?.rows || []).filter(x => p.uid && x.uid === p.uid);
   if (sess.length) body.append(el('section', { class: 'panel-sec' }, [h('h3', null, `Cloud sessions this month · ${sess.length}`), el('ul', { class: 'mini' }, sess.map(x => h('li', null, `${x.year} · ${when(x.start)} · ${minutes(x.hours)} · ${dollars(x.cost)}`)))]));
   for (const ph of PHASES) { const extra = ph.personExtras?.(ctx, p); if (extra) body.append(extra); }
+  body.append(el('section', { class: 'panel-sec' }, [h('h3', null, 'Archive'),
+    h('p', 'muted', isArchived(S, 'people', personId(p)) ? 'Archived: left out of the People list until Archived is chosen there.' : 'Archive files this person out of the People list. Nothing about them changes.'),
+    el('div', { class: 'row-btns' }, [archiveButton(ctx, 'people', personId(p))])]));
   rightPanel({ title: p.email || p.name || 'Person', body });
 }
 
@@ -505,7 +531,7 @@ function exportJson(key, rows) {
 // ---- frame --------------------------------------------------------------------------------
 function paintBadges() {
   if (!shell) return;
-  const o = overview(S);
+  const o = overview(openState());
   shell.setBadge('people', o.waiting || 0);
   shell.setBadge('inbox', (o.bugsWeek || 0) + (o.messagesWeek || 0), o.crashesWeek ? 'danger' : undefined);
   shell.setBadge('health', o.health?.bad.length || 0, 'danger');
@@ -601,7 +627,7 @@ async function main() {
   document.body.replaceChildren();
   buildShell();
   const bug = params.get('bug');
-  if (bug) { S.inboxKind = 'all'; nav('inbox'); const row = document.getElementById(`bug-${bug}`); row?.scrollIntoView({ block: 'start' }); row?.querySelector('.btn')?.click(); }
+  if (bug) { S.inboxKind = 'all'; if (isArchived(S, 'bugs', bug)) S.archView.inbox = 'archived'; nav('inbox'); const row = document.getElementById(`bug-${bug}`); row?.scrollIntoView({ block: 'start' }); row?.querySelector('.btn')?.click(); }
   else nav((location.hash || '').slice(1) || 'overview');
   window.addEventListener('hashchange', () => { const k = location.hash.slice(1); if (k && k !== current) nav(k); });
 }

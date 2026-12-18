@@ -46,7 +46,7 @@ html[data-nearby] .quick-column { top:calc(50% - 40px); transform:none; }
 .nearby-title { flex:1 1 auto; min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   font:var(--display-weight, 600) 14px/1.2 var(--font-display, var(--font-body, system-ui, sans-serif)); }
 .nearby-rows { display:flex; flex-direction:column; gap:4px; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
-.nearby-row { display:flex; align-items:center; gap:8px; width:100%; min-height:36px; padding:4px 8px; box-sizing:border-box;
+.nearby-row { display:flex; flex:none; align-items:center; gap:8px; width:100%; min-height:36px; padding:4px 8px; box-sizing:border-box;
   border:1px solid var(--edge); border-radius:var(--r-control, 8px); background:transparent; color:var(--ink); text-align:start;
   font:500 13px/1.25 var(--font-body, system-ui, sans-serif); cursor:pointer; }
 .nearby-row:hover { background:color-mix(in srgb, var(--accent) 12%, transparent); }

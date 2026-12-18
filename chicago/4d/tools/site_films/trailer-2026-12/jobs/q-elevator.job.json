@@ -1,0 +1,55 @@
+{
+ "id": "q-elevator",
+ "seconds": 3,
+ "fps": 24,
+ "settle": 24,
+ "path": "spline",
+ "ease_ends": 0.25,
+ "keys": [
+  {
+   "t": 0.0,
+   "e": 443.0,
+   "n": 43.42,
+   "alt": 6.0,
+   "look": [
+    403,
+    112.7,
+    12
+   ]
+  },
+  {
+   "t": 0.3333,
+   "e": 422.5,
+   "n": 39.93,
+   "alt": 6.67,
+   "look": [
+    403,
+    112.7,
+    12
+   ]
+  },
+  {
+   "t": 0.6667,
+   "e": 403.0,
+   "n": 42.03,
+   "alt": 7.33,
+   "look": [
+    403,
+    112.7,
+    12
+   ]
+  },
+  {
+   "t": 1.0,
+   "e": 385.92,
+   "n": 48.95,
+   "alt": 8.0,
+   "look": [
+    403,
+    112.7,
+    12
+   ]
+  }
+ ],
+ "setup": "window.__absBase=null; api.camera.clearViewOffset?.(); await api.timeOfDay.set('11:00',{date:'1871-10-08'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:2,weatherWindFrom:225}); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true);\napi.setFly(true); api.walker.teleport({local_e:443.000000,local_n:43.420000,altitude_m:6.000000,yaw_deg:-30.000728,pitch_deg:0}); for(let i=0;i<6;i++) api.step(); api.weather.refresh();\n{ const end=performance.now()+5000; while(performance.now()<end){ api.step(); await new Promise(r=>setTimeout(r,0)); } } api.weather.refresh(); for(let i=0;i<4;i++) api.step();\nreturn {t: api.timeOfDay.current.hhmm, ultra: api.ultraState.drawn, sm: api.ultraState.shadowMap, w: api.weather.current.key}"
+}

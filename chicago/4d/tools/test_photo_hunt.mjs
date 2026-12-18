@@ -7,7 +7,7 @@ import { HUNT_PHOTOS, HUNT_STORAGE_KEY, HUNT_SETS, HUNT_MAX_EYE_M, huntSet, hunt
 import { createDestinations } from '../renderers/web/js/destinations.js';
 import { spotTarget } from '../renderers/web/js/photos-tab.js';
 
-const root = path.resolve(new URL('..', import.meta.url).pathname);
+const root = path.resolve(import.meta.dirname, '..');
 const docs = JSON.parse(execFileSync('python3', ['-c',
   'import sys,json;sys.path.insert(0,"tools");import compile_pictures as p;print(json.dumps(p.add_place_names(p.derive(*p.read_tree()),p.load_json(p.PLACE_NAMES))))'], { cwd: root, maxBuffer: 64 * 1024 * 1024 }));
 function catalogue(year) {

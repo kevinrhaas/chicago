@@ -89,7 +89,19 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # T-4058, T-4059, T-4063 (2026-12-08): the interiors' records (the household and builder's
 # guides, the Sanborn 1868-9 atlas, the Landmarks reports and the material scans) read 414 692
 # on dev's 412 000; 420 000, the compressed first-open limit unchanged, nothing cut.
-INDEX_BUDGET = 420_000
+# T-4158 (2026-12-11): the 1871 downtown greenery's nine records (six Newberry photographs of
+# Wabash Avenue's churches, Trinity and the Drake Block, Cook's view from the dome, two CHM prints)
+# read 420 568 on dev's 420 000; 428 000, the compressed first-open limit unchanged, nothing cut.
+# T-4199 (2026-12-14): the two fairs' combined register of period references
+# reaches 428 399 bytes. Keep the full citations and the 120 KB compressed limit.
+# T-4175 (2026-12-14): the mill and relief-office sources together with the
+# new fair photographs take 437 436 raw bytes. Keep every citation and allow
+# the next 4 KB increment. The 120 KB compressed first-open limit still applies.
+# T-4266, T-4267: combine the 1893 and 1933 directory, photographic
+# and cartographic references. Keep the 120 KB compressed first-open cap.
+# T-4271: The three added Prairie Avenue references bring the combined
+# index to 464,846 bytes. Retain the compressed first-open limit of 120 KB.
+INDEX_BUDGET = 468_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}
@@ -354,6 +366,20 @@ class Compiler:
                 continue
             self.record('context', 'context', f'context/{s}', row, 'other_scene',
                         grade='reconstructed', elsewhere=(s,))
+            # Date reviews include sites left empty or awaiting proof. Give
+            # those decisions a source trail even when there is no mesh.
+            review = read(data / 'traces' / 'structure_history' / f'{s}.json')
+            if review and review['as_of'] == o['target'].isoformat():
+                for key, decision in review['evidence'].items():
+                    self.record('structure history', 'decision', key, decision,
+                                'other_scene', 'survival', elsewhere=(s,))
+            # Indexed exterior loans have their own evidence. Their 1904
+            # occupancy and source phase do not establish a July 1893 use.
+            index = read(data / 'sidecars' / s / 'index.json', {})
+            for model in index.get('context_models', []):
+                self.record('context', 'context', f'context/{s}',
+                            dict(source_ids=model['citation_ids']), 'other_scene',
+                            f"context_models[{model['id']}]", grade='reconstructed', elsewhere=(s,))
             if row.get('kind') == 'city_context_1871':
                 kit_path = row.get('kit_definition')
                 if kit_path is None:
@@ -513,7 +539,10 @@ class Compiler:
             # Full, unabridged citation/link/limits live beside the edges, fetched on demand.
             index.append(dict(source_id=sid, citation=self.say(citation['citation']), type=source.get('type'),
                               date=source.get('date'), tier=source.get('tier'), use=uses[0] if uses else 'unused',
-                              counts=counts, has_archive_link=bool(source.get('archived_url'))))
+                              counts=counts))
+            # A missing flag means false. Keep the actual links in the detail records.
+            if source.get('archived_url'):
+                index[-1]['has_archive_link'] = True
             outputs[f'{sid}.json'] = packed(self.reader_detail(citation, uses, edges))
         outputs['index.json'] = packed({'schema_version': 1, 'scene': '1835', 'sources': index})
         size = len(outputs['index.json'].encode())

@@ -40,6 +40,7 @@ import { groupOf } from '../interiors/lib/furnish.mjs';
 import { familyOf } from '../interiors/lib/dress.mjs';
 import { prepareEntry } from '../interiors/lib/door.mjs';
 import { cellGraph, visibleRooms, drawnOf } from '../interiors/lib/cells.mjs';
+import { asPlaced } from '../interiors/lib/critic.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
@@ -49,6 +50,7 @@ const fk = read('interiors/furniture/period-kit.json');
 const dk = read('interiors/furniture/dressing-kit.json');
 const library = read('interiors/materials/library.json');
 const libraries = Object.fromEntries(YEARS.map((y) => [y, read(`interiors/library/rooms-${y}.json`)]));
+const trades = { 1871: read('interiors/library/trades-1871.json') };   // T-4083: the business placer's recipes
 const sourceIds = new Set(fs.readdirSync(path.join(ROOT, 'data/sources')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)));
 const CLASSES = new Set([...library.materials.map((m) => m.id), M.STAND_IN]);
 const MiB = 1048576;
@@ -64,7 +66,7 @@ const EYE_M = 1.68;                   // travel-settings.js WALK.eyeHeight
 const built = M.buildKit(mk);
 
 test('every kind the kits place has a model in every year it is placed', () => {
-  const placed = M.kindsPlaced({ periodKit: fk, dressingKit: dk, libraries, groupOf, familyOf });
+  const placed = M.kindsPlaced({ periodKit: fk, dressingKit: dk, libraries, groupOf, familyOf, trades });
   const all = [...fk.pieces, ...dk.pieces].map((p) => p.id);
   assert.deepEqual(all.filter((k) => !mk.kinds[k]), [], 'kinds with no entry in the model kit');
   assert.deepEqual(Object.keys(mk.kinds).filter((k) => !all.includes(k)), [], 'entries for kinds the kits do not hold');
@@ -101,7 +103,7 @@ test('every model builds low-poly, in the library\'s classes, its materials by n
 });
 
 test('a kind re-tints a part, never moves it, and a dressing piece is of the material its kit names', () => {
-  for (const [kind, entries] of Object.entries(mk.kinds)) for (const e of entries) {
+  for (const [kind, entries] of Object.entries(mk.kinds)) for (const e of entries.flatMap(e => e.hotel ? [e, e.hotel] : [e])) {
     const classes = M.classesOf(mk, e.model);
     for (const [cls, roles] of classes) {
       const tints = new Set();
@@ -114,7 +116,7 @@ test('a kind re-tints a part, never moves it, and a dressing piece is of the mat
       assert.ok(tints.size <= 1, `${kind}: the roles of ${cls} tinted unalike`);
     }
   }
-  for (const p of dk.pieces) for (const e of mk.kinds[p.id]) {
+  for (const p of dk.pieces) for (const e of mk.kinds[p.id].flatMap(e => e.hotel ? [e, e.hotel] : [e])) {
     const roles = Object.keys(mk.models[e.model].materials);
     const body = M.partMaterial(mk, e.model, roles.includes('body') ? 'body' : roles[0], e);
     // T-4115 names the dressing's materials in the library (its dressing arrays), which the page does not
@@ -122,6 +124,54 @@ test('a kind re-tints a part, never moves it, and a dressing piece is of the mat
     if (p.material) assert.equal(body.cls === M.STAND_IN ? body.wants : body.cls, p.material, `${p.id}: the kit names ${p.material}`);
     else assert.ok(p.wants.includes(body.wants), `${p.id}: the kit wants ${p.wants}, its model ${body.wants ?? body.cls}`);
   }
+});
+
+test('1871 hotels share shaped suites without changing placements or ordinary rooms', () => {
+  const kinds = ['parlor_chair', 'sofa', 'settee', 'easy_chair', 'leather_chair'];
+  const slots = kinds.map((piece, i) => {
+    const [w, h, d] = mk.models[piece].size;
+    return { piece, room: 'r', at: [i * 3, 0], footprint: [w, d], height_m: h };
+  });
+  const place = (year, kind) => M.instancesOf({ year, slots, levels: [{ floor_m: 0 }], rooms: [{ id: 'r', kind, level: 0 }] }, mk);
+  const ids = ({ instances, models }) => Array.from(instances.model, i => models[i]);
+  const suite = place(1871, 'hotel_parlor');
+  assert.deepEqual(suite.instances.kind, kinds);
+  assert.deepEqual(ids(suite), ['hotel_side_chair', 'hotel_sofa', 'hotel_sofa', 'hotel_armchair', 'hotel_armchair']);
+  assert.deepEqual(ids(place(1871, 'auditorium')), kinds);
+  assert.deepEqual(ids(place(1871, 'parlor')), kinds);
+  assert.deepEqual(ids(place(1904, 'hotel_parlor')), kinds);
+  for (const id of suite.models) {
+    const { size: [w, h, d], parts, triangles } = built.get(id);
+    assert.ok(triangles <= 400, id);
+    assert.equal(parts.length, 2, 'frame and fabric');
+    const fabric = parts.find(p => p.cls === M.STAND_IN);
+    assert.ok(fabric.roles.includes('cover') && fabric.roles.includes('welt'));
+    assert.ok(fabric.normal.some(n => Math.abs(n) > 0.1 && Math.abs(n) < 0.9), 'shaped upholstery');
+    for (const { position } of parts) for (let j = 0; j < position.length; j += 3) {
+      assert.ok(Math.abs(position[j]) <= w / 2 && Math.abs(position[j + 2]) <= d / 2, id + ' footprint');
+      assert.ok(position[j + 1] >= 0 && position[j + 1] <= h, id + ' height');
+    }
+  }
+  for (const draw of suite.draws.filter(d => d.stand_in && d.instances.length === 2)) {
+    assert.notDeepEqual(draw.tints.slice(0, 3), draw.tints.slice(3), draw.model + ' variants');
+  }
+});
+
+test('hotel reading room books sit on exposed boards and dining crockery uses the serving profile', () => {
+  const { models, instances } = M.instancesOf({
+    year: 1871, levels: [{ floor_m: 0 }],
+    rooms: [{ id: 'r', kind: 'hotel_parlor', level: 0 }, { id: 'd', kind: 'hotel_dining', level: 0 }],
+    slots: [{ id: 'case', room: 'r', piece: 'bookcase', footprint: [2, 0.4], at: [0, 0], height_m: 2 }],
+    fittings: [
+      { room: 'r', piece: 'books', layer: 'small', footprint: [0.4, 0.2], at: [0, 0], on: 'case', base_m: 0.8, height_m: 0.25 },
+      { room: 'd', piece: 'crockery', layer: 'small', footprint: [0.5, 0.25], at: [5, 0], base_m: 0.78, height_m: 0.2 },
+    ],
+  }, mk);
+  assert.deepEqual(Array.from(instances.model, i => models[i]), ['wall_shelves', 'books', 'hotel_dishes']);
+  const boardY = instances.matrix[16 + 13] / instances.matrix[5];
+  assert.ok(built.get('wall_shelves').parts[0].position.some((y, i) => i % 3 === 1 && Math.abs(y - boardY) < 1e-5));
+  assert.equal(mk.models.hotel_dishes.params.profile, 'compote');
+  assert.ok(built.get('hotel_dishes').triangles < built.get('crockery').triangles);
 });
 
 test('every model is checked against a period reference recorded with it', () => {
@@ -147,7 +197,10 @@ test('the whole kit, with the materials\' textures, inside the phone\'s 40 MiB',
 // --- the slice, as the page prepares it ----------------------------------------------------
 const kit1871 = read('data/context/1871/kit.json');
 const context = read('data/context/1871.json');
-const buildings = context.buildings ?? context;
+// T-4075: the slice as the town places it (its street restyles it to a five-storey commercial_5:
+// critic.mjs asPlaced), as the page and the critic plan it.
+const buildings = (context.buildings ?? context).map((b) => (b.id === 'context1871_core_0108_006_n_r03'
+  ? asPlaced(b, read('data/context/1871/street_walls.json')) : b));
 const kits = { period: fk, dressing: dk, models: mk };
 let slice = null;
 function prepared() {
@@ -229,11 +282,41 @@ test('the page\'s module: an instanced draw a (model, class), the kit shared and
   for (const m of a.meshes) if (m.visible) count += m.count;
   const want = res.furniture.draws.reduce((n, d) => n + [...d.instances].filter((i) => room.has(res.furniture.instances.room[i])).length, 0);
   assert.equal(count, want, 'the room\'s pieces drawn');
-  assert.equal(a.meshes.filter((m) => m.visible).length, made);
+  assert.equal(a.meshes.filter((m) => m.visible).length + (a.contact?.visible ? 1 : 0), made);
+  // T-4075: what stands on the room's floor has its soft patch under it, drawn as one more draw
+  const patched = [...res.furniture.contact.room].filter((r) => room.has(r)).length;
+  assert.ok(res.furniture.contact.room.length > 0, 'the slice has pieces standing on its floors');
+  assert.equal(a.contact.count, patched);
+  assert.equal(a.contact.visible, patched > 0);
+  assert.ok(!a.contact.material.depthWrite && a.contact.material.transparent);
   assert.ok(a.show(new Set(res.plan.rooms.map((_, i) => i)), [0, 1.7, 0], 5) <= 5, 'within the allowance');
+  // the patch is darkest over the piece and gone at its rim
+  const { contactAlpha } = await import(pathToFileURL(path.join(ROOT, 'interiors/lib/furniture-draw.mjs')).href);
+  const { CONTACT } = await import(pathToFileURL(path.join(ROOT, 'interiors/lib/models.mjs')).href);
+  assert.ok(Math.abs(contactAlpha(0.5, 0.5) - CONTACT.strength) < 1e-9);
+  assert.equal(contactAlpha(0, 0.5), 0);
+  assert.ok(contactAlpha(0.1, 0.5) > 0 && contactAlpha(0.1, 0.5) < CONTACT.strength);
+  // a piece hung on a wall, or set on a shelf or table, has no patch
+  const floorOnly = res.furniture.contact.matrix.length / 16;
+  assert.ok(floorOnly < res.furniture.instances.room.length, 'not every piece stands on the floor');
   let disposed = 0;
   for (const m of a.meshes) m.geometry.addEventListener('dispose', () => disposed++);
   a.dispose();
   assert.equal(disposed, 0, 'a building let go leaves the kit\'s geometry');
-  b.dispose(); modelKit.dispose();
+  b.dispose();
+  // T-4075: a class the materials library surfaces (white, its albedo drawn by the patch) keeps the
+  // patch on its furniture, so the furniture is the class's texture and not white
+  const patch = () => {};
+  const surfaced = (id) => {
+    const m = materialFor(id);
+    if (!m.interiorSurface) { m.interiorSurface = { cls: id, key: `k-${id}`, patch }; m.onBeforeCompile = patch; m.customProgramCacheKey = () => `k-${id}`; }
+    return m;
+  };
+  const c = furnitureOf(THREE, modelKit, res.furniture, surfaced);
+  for (const m of c.meshes) {
+    assert.equal(m.material.interiorSurface?.cls, m.userData.furniture.cls, `${m.name} keeps its class's surface`);
+    assert.equal(m.material.onBeforeCompile, patch);
+    assert.equal(m.material.customProgramCacheKey(), `k-${m.userData.furniture.cls}`);
+  }
+  c.dispose(); modelKit.dispose();
 });

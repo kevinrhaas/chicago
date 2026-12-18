@@ -32,11 +32,15 @@
 
 import { bakeWalk, reach, CLEAR_M } from './walk.mjs';
 import { PORTALS } from './plan.mjs';
+import { wallFaceInset, SKIRTING } from './assemble.mjs';
 import { area, signedArea, onSegment, strictlyInside, interiorPoint } from './geometry.mjs';
 import { hashSeed, rng } from './generate.mjs';
 
 export const FURNISH = 'furnish/1';
 const WALK = 1, BLOCK = 2;
+// Partitions have no thickness. A furniture back flush with one face
+// flickers through the other when both rooms are visible through a door.
+const WALL_GAP_M = 0.005;
 const STEP = 0.2;            // candidate spacing along a wall or over a floor
 const WINDOW_M = 0.3;        // no piece taller than a window's sill stands nearer it than this
 const SURFACE = 'surface';   // a piece a lamp may stand on
@@ -123,8 +127,8 @@ export function furnishPlan(plan, opts) {
       const r = byId.get(id);
       if (!r) continue;
       const li = layerIx.get(keyOf(r)), n = inward(r, ...edgeOf(r, p.edge) ?? [a, b]);
-      const D = hoist ? hoistClear : doorClear;
-      mark(keep[li], rectCells(bake, [mid[0] + n[0] * D / 2, mid[1] + n[1] * D / 2], u, len + 0.3, D));
+      const { depth: D, width: W } = doorKeep(p, len, rules, hoist ? hoistClear : doorClear);
+      mark(keep[li], rectCells(bake, [mid[0] + n[0] * D / 2, mid[1] + n[1] * D / 2], u, W, D));
     }
   }
   const fClear = rules.flight_clear_m ?? 1.0, fSide = rules.flight_side_m ?? 0.3;
@@ -134,7 +138,9 @@ export function furnishPlan(plan, opts) {
     const box = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
     const { alongX, dir } = f.profile;
     for (const [key, end] of [[f.from, -dir], [f.to, dir]]) {
-      const b = [box[0] - fSide, box[1] - fSide, box[2] + fSide, box[3] + fSide];
+      // Allow circulation beside the balustrade on a hotel's upper landing.
+      const gap = key === f.to && byId.get(s.to.room)?.kind.startsWith('hotel_') ? fClear : fSide;
+      const b = [box[0] - gap, box[1] - gap, box[2] + gap, box[3] + gap];
       if (alongX) { if (end > 0) b[2] = box[2] + fClear; else b[0] = box[0] - fClear; }
       else if (end > 0) b[3] = box[3] + fClear; else b[1] = box[1] - fClear;
       const li = layerIx.get(key);
@@ -230,12 +236,26 @@ export function furnishPlan(plan, opts) {
         } else {
           for (let t = run.s0 + gap + w / 2; t <= run.s1 - gap - w / 2 + 1e-9; t += STEP) ts.push(t);
         }
-        const dd = anchor === 'hung' ? 0.02 : d;
+        // Measure to the back of the actual piece, including hung pieces.
+        // Floor furniture also clears the baseboard and any inset party wall.
+        const face = wallFaceInset(plan, r, run.edge);
+        const back = Math.max(offset, face + (anchor === 'hung' ? 0 : SKIRTING.proud_m) + WALL_GAP_M);
+        // If the foot of a bed would close the aisle across a narrow room,
+        // put its long side along this wall. Keep its own width and facing axes
+        // together so the model, dressing and walk grid agree on the rotation.
+        if (piece.category === 'Beds' && r.polygon.every(([x, z]) =>
+          (x - run.a[0]) * run.n[0] + (z - run.a[1]) * run.n[1] < back + d + 2 * CLEAR_M)) {
+          for (let t = run.s0 + back + d / 2; t <= run.s1 - back - d / 2 + 1e-9; t += STEP) {
+            const at = [run.a[0] + run.u[0] * t + run.n[0] * (back + w / 2), run.a[1] + run.u[1] * t + run.n[1] * (back + w / 2)];
+            out.push({ at, u: run.n, n: run.u, w, d, edge: run.edge, s: [t - d / 2, t + d / 2], score: run.s1 - run.s0 });
+          }
+          continue;
+        }
         for (const t of ts) {
-          const at = [run.a[0] + run.u[0] * t + run.n[0] * (offset + dd / 2), run.a[1] + run.u[1] * t + run.n[1] * (offset + dd / 2)];
+          const at = [run.a[0] + run.u[0] * t + run.n[0] * (back + d / 2), run.a[1] + run.u[1] * t + run.n[1] * (back + d / 2)];
           // a piece stood off its wall (a stove) keeps the gap behind it clear; a counter's is its aisle
           const full = offset > 0 && !piece.end_gap_m
-            ? { at: [run.a[0] + run.u[0] * t + run.n[0] * (offset + dd) / 2, run.a[1] + run.u[1] * t + run.n[1] * (offset + dd) / 2], d: offset + dd } : null;
+            ? { at: [run.a[0] + run.u[0] * t + run.n[0] * (back + d) / 2, run.a[1] + run.u[1] * t + run.n[1] * (back + d) / 2], d: back + d } : null;
           out.push({ at, u: run.u, n: run.n, w, d, full, edge: run.edge, s: [t - w / 2, t + w / 2], score: run.s1 - run.s0 });
         }
       }
@@ -285,9 +305,9 @@ export function furnishPlan(plan, opts) {
     return out;
   }
 
-  function place(r, li, group, entry, i) {
+  function place(r, li, group, entry, i, position = null) {
     const piece = pieces.get(entry.piece);
-    let cands = piece.anchor === 'around' ? aroundCandidates(r, piece) : candidates(r, piece);
+    let cands = position ? [position] : piece.anchor === 'around' ? aroundCandidates(r, piece) : candidates(r, piece);
     let anchor = piece.anchor;
     if (piece.anchor === 'around' && !cands?.length) { cands = candidates(r, { ...piece, anchor: 'wall' }); anchor = 'wall'; }
     if (piece.anchor === 'corner' && !cands.length) { cands = candidates(r, { ...piece, anchor: 'wall' }); anchor = 'wall'; }
@@ -305,6 +325,11 @@ export function furnishPlan(plan, opts) {
         // and behind it: as much of its length as lies along the preferred piece's
         for (const [e, sp] of spans) if (e === c.edge && c.s) c.key += 10 * Math.max(0, Math.min(c.s[1], sp[1]) - Math.max(c.s[0], sp[0]));
       }
+    }
+    // T-4080: a stove or a hearth stands before its room's chimney breast (shapes.mjs)
+    if (r.chimney && piece.tags?.some((t) => HEARTH_TAGS.has(t))) {
+      const e = edgeIndex(r, r.chimney.edge);
+      for (const c of cands) if (c.edge === e) c.key += 1000;
     }
     cands.sort((a, b) => b.key - a.key);
     const flat = !(piece.height > 0.03);
@@ -388,13 +413,58 @@ export function furnishPlan(plan, opts) {
 
   const report = { rooms: rooms.length, furnished: 0, fallback: [], unfurnished: [], dropped: [], missing: [] };
   const own = new Map(rooms.map((r) => [r.id, []]));
+  // T-4088: lay out a hotel dining room in rows. Place the chairs with each
+  // table so they face it. The normal clearance, door, flight and reach checks
+  // apply to every piece. The room's long axis runs along the tables.
+  function diningSets(r, li) {
+    const [table] = groupOf(kit, plan.year, r.kind, 'dining_table');
+    const [chair] = groupOf(kit, plan.year, r.kind, 'dining_chairs');
+    const [w, d] = pieces.get(table.piece).footprint;
+    const extent = [0, 1].map(i => {
+      const coords = r.polygon.map(p => p[i]);
+      return Math.max(...coords) - Math.min(...coords);
+    });
+    const across = extent[0] >= extent[1];
+    const u = across ? [1, 0] : [0, 1], n = [-u[1], u[0]];
+    // Allow a chair on either side of a 1.2 m aisle.
+    const gap = 2 * pieces.get(chair.piece).footprint[1] + 1.2;
+    const axes = extent.map((length, i) => {
+      const pitch = (i === 0 ? across : !across) ? w + gap : d + gap;
+      const count = Math.max(1, Math.floor(length / pitch));
+      const lo = Math.min(...r.polygon.map(p => p[i]));
+      return Array.from({ length: count }, (_, j) => lo + length * (j + 0.5) / count);
+    });
+    const mine = own.get(r.id);
+    function put(group, entry, position) {
+      const slot = place(r, li, group, entry, mine.filter(s => s.piece === entry.piece).length, position);
+      if (!slot) return false;
+      mine.push(slot);
+      hold(li, slot);
+      return true;
+    }
+    for (const x of axes[0]) for (const z of axes[1]) {
+      if (!put('dining_table', table, { at: [x, z], u, n, w, d, score: 0 })) continue;
+      for (let i = 0; i < chair.n; i++) if (!put('dining_chairs', chair)) break;
+    }
+  }
+
+  // T-4086: authored seats and platforms occupy their rooms already. A loose
+  // chair from the library (or the fallback) could block an aisle or sit below a stage.
+  const fixed = new Set(plan.seats?.map(s => s.room));
   for (const r of rooms) {
+    if (r.platform) fixed.add(r.id);
+    if (fixed.has(r.id)) continue;
     const li = layerIx.get(keyOf(r));
     if (li === undefined) continue;
     const kind = library.kinds[r.kind];
     const area_m2 = area(r.polygon);
-    for (const g of kind?.furnishing ?? []) {
-      const entries = groupOf(kit, plan.year, r.kind, g);
+    // T-4083: a room put to a business's use (business.mjs placeBusiness) takes its trade's groups
+    for (const g of r.use?.furnishing ?? kind?.furnishing ?? []) {
+      if (r.kind === 'hotel_dining' && !r.use) {
+        if (g === 'dining_table') { diningSets(r, li); continue; }
+        if (g === 'dining_chairs') continue;
+      }
+      const entries = groupOf(kit, plan.year, r.use ? null : r.kind, g);
       if (!entries) { missing.add(g); continue; }
       for (const e of entries) {
         const count = e.n ?? Math.max(e.min ?? 1, Math.min(e.max ?? 99, Math.round(area_m2 * e.per_m2)));
@@ -434,6 +504,7 @@ export function furnishPlan(plan, opts) {
   }
   for (const r of rooms) {
     const li = layerIx.get(keyOf(r));
+    if (fixed.has(r.id)) { report.furnished++; continue; }
     if (li !== undefined && !own.get(r.id).length) {
       const s = place(r, li, 'fallback', { piece: kit.fallback }, 0);
       if (s) { own.get(r.id).push(s); report.fallback.push(r.id); }
@@ -480,7 +551,7 @@ export function spreadLamps(plan, slots, ctx) {
   for (const l of plan.lamps ?? []) (byRoom.get(l.room) ?? byRoom.set(l.room, []).get(l.room)).push(l);
   for (const [rid, ls] of byRoom) {
     const r = ctx.byId.get(rid);
-    if (!r) { out.push(...ls.map((l) => ({ ...l }))); continue; }
+    if (!r || ls.every((l) => l.fixed)) { out.push(...ls.map((l) => ({ ...l }))); continue; }
     const mine = slots.filter((s) => s.room === rid);
     const placed = new Map();
     const kindOf = (l) => (l.kind === 'hearth_fire' ? 'hearth' : /pendant|chandelier|drop/.test(l.kind) ? 'hung'
@@ -584,6 +655,19 @@ export function holdFurniture(bake, plan) {
     }
   }
   return { ...bake, layers };
+}
+
+/**
+ * T-4075: the floor kept clear inside a door, { depth, width }. A street door keeps an aisle
+ * (Kevin, 2026-12-11: a bench stood across the shop door): STREET_DOOR_KEEP deep and wider than
+ * the door by its `extra_m`; any other walked door `clear` deep and 0.3 m wider.
+ */
+export const STREET_DOOR_KEEP = { depth_m: 2.4, extra_m: 0.8 };
+export function doorKeep(p, len, rules = {}, clear = rules.door_clear_m ?? 1.0) {
+  if (p.kind === 'street_door') {
+    return { depth: rules.street_door_clear_m ?? STREET_DOOR_KEEP.depth_m, width: len + (rules.street_door_extra_m ?? STREET_DOOR_KEEP.extra_m) };
+  }
+  return { depth: clear, width: len + 0.3 };
 }
 
 /** The cells a slot's footprint covers in a bake (for tests and the door transition). */

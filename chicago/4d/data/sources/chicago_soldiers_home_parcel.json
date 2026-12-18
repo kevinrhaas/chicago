@@ -1,0 +1,11 @@
+{
+  "id": "chicago_soldiers_home_parcel",
+  "type": "dataset",
+  "tier": 4,
+  "verified": true,
+  "rights_status": "check_required",
+  "asset_use": "orientation",
+  "citation": "City of Chicago, Individual Landmarks, Soldiers’ Home.",
+  "url": "https://data.cityofchicago.org/resource/uct4-hrvh.json",
+  "locator": "L- 26, 739 E 35th St. Designated April 16, 1996. The property frontage locates the historic parcel."
+}

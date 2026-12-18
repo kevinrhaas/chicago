@@ -432,6 +432,100 @@ PARKS.append({
 GROUNDS.append({"park": "wicker_park", "polys": [{"kind": "park_grass", "pts": rp(wk)}] + [{"kind": "park_path", "pts": rp(q)} for q in wk_path],
                 "surface": "prairie grass, a trodden path across"})
 
+# ---- T-4169 (owner, 2026-12-12, the leftovers of T-3985): the Douglas neighbourhood's parks south of
+# the 1870 map's frame. Groveland and Woodland Parks were the two residential parks Douglas's 1855 plat
+# laid out across Cottage Grove Avenue from the University, each an oval green inside a carriage loop
+# with the houses round it; the loops still stand (today's East Groveland Park and East Woodland Park,
+# OpenStreetMap ways 151464419 and 167540514). Andreas (vol. 2, pp. 105-106) bounds the Douglas tomb's
+# grounds 'On the north, two hundred and sixty feet, Woodland Park'. The scene has no Cottage Grove
+# Avenue south of Thirty-first Street: its University stands on the reconstructed grid's street
+# (T-3888), some 125-165 m east of the real avenue, so the two parks are set across that street from
+# it, each green's west end as far from the street as the real green's is from the avenue, with their
+# real sizes and their real north-south places (the tomb, set at its real place, keeps Woodland Park on
+# its north as Andreas has it).
+TICKET_4169, LIBERTY_4169 = 'T-4169', 'L-1871-outskirts-4169'
+S['eoc_douglas'] = {"id": "encyclopedia_of_chicago_douglas",
+                    "locator": "after the Civil War 'wealthy citizens ... lived in Groveland Park and Woodland Park'"}
+S['andreas_tomb'] = {"id": "andreas_1885_v2",
+                     "locator": "pp. 105-106: the tomb's grounds bounded 'On the north, two hundred and sixty feet, Woodland Park'"}
+S['osm'] = {"id": "osm_streets_2026", "locator": "the loops of East Groveland Park and East Woodland Park round their greens today"}
+S['cpd_ellis'] = {"id": "chicago_park_district_ellis_park_history",
+                  "locator": "'History': Samuel Ellis's 1855 gift of a wedge-shaped parcel, about three acres, improved only in 1906"}
+
+
+def oval_park(pid, name, c, rx, ry, trees_n, says, placed_by, extra_sources):
+    green = ring(c, 0, 40, rx=rx - 7.0, ry=ry - 7.0)
+    outer = ring(c, 0, 40, rx=rx, ry=ry)
+    loop = ring(c, 0, 40, rx=rx - 3.5, ry=ry - 3.5)
+    drive = stroke(loop + [loop[0]], 5.0)
+    oaks = scatter(pid, green, trees_n, 9.0, [], edge=3.0, young=0.15)
+    PARKS.append({
+        "id": pid, "name": name, "polygon": rp(outer),
+        "placed_by": placed_by, "state": "a private green inside a gravelled carriage loop, its houses round it, an oak grove kept on it",
+        "sources": [S['eoc_douglas'], S['osm']] + extra_sources, "says": says,
+        "trees": [[r1(e), r1(n), k] for e, n, k in oaks],
+        "tree_note": "The Douglas estate was called Oakenwald for its oaks, and the greens were laid out in that grove; "
+                     "how many trees stood on the green in 1871, and where, are this project's.",
+        "ticket": TICKET_4169, "liberty": LIBERTY_4169,
+    })
+    GROUNDS.append({"park": pid, "polys": [{"kind": "park_grass", "pts": rp(green)}] + [{"kind": "drive", "pts": rp(q)} for q in drive],
+                    "surface": "a lawn under oaks inside a gravelled carriage loop"})
+
+
+oval_park("groveland_park", "Groveland Park", (2413.0, -5910.0), 89.0, 28.0, 34,
+          "One of the two private residential parks Stephen A. Douglas's 1855 plat laid out on his Oakenwald land across "
+          "Cottage Grove Avenue from the University: an oval green in a carriage loop, the houses facing it; after the war "
+          "'wealthy citizens ... lived in Groveland Park and Woodland Park'.",
+          "across the scene's street from the University's grounds, as the real green lay across Cottage Grove Avenue from the University, "
+          "its size and its north-south place those of today's loop (East Groveland Park)", [])
+oval_park("woodland_park", "Woodland Park", (2395.0, -6058.0), 70.0, 24.0, 22,
+          "The second of Douglas's two residential parks, south of Groveland Park: an oval green in a carriage loop. Andreas "
+          "bounds the Douglas tomb's grounds 'On the north, two hundred and sixty feet, Woodland Park'.",
+          "across the scene's street from the University's grounds, north of the Douglas tomb as Andreas bounds it, its size "
+          "and its north-south place those of today's loop (East Woodland Park)", [S['andreas_tomb']])
+
+# ---- Ellis Park: Samuel Ellis's 1855 gift to the city, a wedge of about three acres, left
+# unimproved until 1906. It lay at Cottage Grove Avenue and Thirty-seventh Street, inside the south
+# end of today's (enlarged, 1962) park; the scene's grid street stands on the real avenue's line
+# here, so the wedge is set on that street's west side, its point to the north.
+el = [(2305.5, -6418.0), (2306.5, -6534.0), (2178.0, -6534.0)]
+el_path = stroke([(2300.0, -6532.0), (2262.0, -6480.0), (2296.0, -6430.0)], 1.8)
+PARKS.append({
+    "id": "ellis_park", "name": "Ellis Park", "polygon": rp(el),
+    "placed_by": "on the west side of the scene's grid street where it runs on Cottage Grove Avenue's line, its base on the grid's street "
+                 "at Thirty-seventh Street and its point to the north; the wedge's bounds in 1871 are this project's",
+    "state": "a wedge of public ground given in 1855, unimproved",
+    "sources": [S['cpd_ellis'], S['osm']],
+    "says": "In 1855 Samuel Ellis, subdividing his land between Thirty-first and Thirty-ninth Streets, gave the city a wedge-shaped "
+            "parcel of about three acres for a park. Nothing was done to it until the Special Park Commission reclaimed it in 1906.",
+    "trees": [],
+    "tree_note": "Unimproved in 1871: no trees are drawn.",
+    "ticket": TICKET_4169, "liberty": LIBERTY_4169,
+})
+GROUNDS.append({"park": "ellis_park", "polys": [{"kind": "park_grass", "pts": rp(el)}] + [{"kind": "park_path", "pts": rp(q)} for q in el_path],
+                "surface": "rough grass, a path trodden across"})
+
+# ---- The Douglas tomb's ground: the State's plot round the tomb, which Andreas bounds by Woodland Park
+# on the north and Douglas Avenue (Thirty-fifth Street) on the south. No house stood on it; in the scene
+# it runs from the street's walk north to Woodland Park's loop, between the grid street the parks face
+# and the shore side, and its trodden path runs from the street to the door on the tomb's west face.
+tg = [(2330.0, -6131.0), (2465.0, -6131.0), (2465.0, -6084.5), (2330.0, -6084.5)]
+tg_path = stroke([(2366.0, -6131.0), (2384.0, -6106.0), (2394.5, -6099.0)], 2.0)   # to the sepulchre's door, on its west face
+PARKS.append({
+    "id": "douglas_tomb_ground", "name": "The Douglas tomb's ground", "polygon": rp(tg),
+    "placed_by": "round the tomb, from the scene's street at Thirty-fifth Street north to Woodland Park; its east and west "
+                 "ends and its size, smaller than Andreas's 402 by 300 feet, are this project's",
+    "state": "the State's ground round the unfinished tomb, open grass",
+    "sources": [S['andreas_tomb'], {"id": "andreas_1885_v2", "locator": "pp. 105-106: 'on the south, four hundred and two feet, Douglas Avenue (or Thirty-fifth Street)'"}],
+    "says": "The ground the State bought round Stephen A. Douglas's grave, where his tomb was begun in 1866; in 1871 only its base "
+            "and sepulchre stood, the column and statue raised in 1878-81.",
+    "trees": [],
+    "tree_note": "No tree is drawn on the tomb's ground; what grew there in 1871 is not recorded.",
+    "ticket": TICKET_4169, "liberty": LIBERTY_4169,
+})
+GROUNDS.append({"park": "douglas_tomb_ground", "polys": [{"kind": "park_grass", "pts": rp(tg)}] + [{"kind": "park_path", "pts": rp(q)} for q in tg_path],
+                "surface": "open grass round the tomb, a path trodden from the street to its door"})
+
 # ---- Lincoln Park: the 1870 plan's lakes and drives, Webster Avenue to the Milliman tract, on the
 # map's outline; north of Webster the ground added in 1869 is open.
 # plan px (x, y, 1) -> local (e, n): least squares on Clark at Wisconsin, Centre and Sophia, Franklin at Wisconsin, Wells at North
@@ -544,7 +638,7 @@ def ground_record(g):
         "placed_by": p['placed_by'], "sources": p['sources'],
         "note": "The park's place and state are from the sources; the layout of its walks and drives is traced where a plan or view "
                 "gives it (Jefferson Park, Lincoln Park) and otherwise this project's.",
-        "ticket": TICKET, "liberty": LIBERTY,
+        "ticket": p.get("ticket", TICKET), "liberty": p.get("liberty", LIBERTY),
     }
 
 
@@ -581,7 +675,8 @@ if __name__ == '__main__':
            "parks": []}
     trees = {"kind": "parks_1871_trees", "ticket": TICKET, "liberty": LIBERTY, "generated_by": doc["generated_by"],
              "note": "Each park's trees [e, n, kind], drawn by tools/lay_1871_street_furniture.py (park_trees_1871) with the park's card.",
-             "parks": [{"id": p["id"], "name": p["name"], "sources": p["sources"], "tree_note": p["tree_note"], "trees": p["trees"]} for p in PARKS]}
+             "parks": [{"id": p["id"], "name": p["name"], "sources": p["sources"], "tree_note": p["tree_note"], "trees": p["trees"],
+                        **({"liberty": p["liberty"]} if p.get("liberty") else {})} for p in PARKS]}
     for p in PARKS:
         rec = {k: v for k, v in p.items() if k not in ("trees", "tree_note")}
         if p.get('cut_streets'):
@@ -590,10 +685,15 @@ if __name__ == '__main__':
     R = json.loads(RES.read_text())
     R['ground_kinds'].update(KINDS)
     grounds = [ground_record(g) for g in GROUNDS]
-    gids = {g['id'] for g in grounds}
-    R['grounds'] = [g for g in R['grounds'] if g['id'] not in gids] + grounds
-    fids = {f['id'] for f in fence_recs}
-    R['landmarks'] = [L for L in R['landmarks'] if L['id'] not in fids] + fence_recs
+
+    def merge(have, recs):
+        # T-4169: a record already in the file is rewritten where it stands and a new one is added at the
+        # end, so a re-run moves nothing it does not change.
+        byid = {r['id']: r for r in recs}
+        out = [byid.pop(r['id'], r) for r in have]
+        return out + [r for r in recs if r['id'] in byid]
+    R['grounds'] = merge(R['grounds'], grounds)
+    R['landmarks'] = merge(R['landmarks'], fence_recs)
     for p in doc['parks']:
         print(f"{p['id']:18} trees {len(next(t for t in trees['parks'] if t['id'] == p['id'])['trees']):4}  polys {len(next(g for g in grounds if g['id'].startswith(p['id']))['polys'])}")
     print('fences', len(fence_recs))

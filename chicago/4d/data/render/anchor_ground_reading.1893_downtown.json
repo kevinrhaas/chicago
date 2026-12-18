@@ -9,7 +9,7 @@
       2206
     ],
     "n": [
-      -1300,
+      -4148,
       344
     ]
   },
@@ -26,7 +26,7 @@
       "dry": true,
       "stands_on": null,
       "deck_m": null,
-      "margin_m": 68,
+      "margin_m": 228,
       "inside_a_roof": null
     },
     {
@@ -54,14 +54,157 @@
       "deck_m": null,
       "margin_m": 108,
       "inside_a_roof": null
+    },
+    {
+      "id": "prairie_1800",
+      "local_e": 1402.08,
+      "local_n": -3229,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.232,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 172,
+      "inside_a_roof": null
+    },
+    {
+      "id": "prairie_2100",
+      "local_e": 1406.03,
+      "local_n": -3629,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.232,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 280,
+      "inside_a_roof": null
+    },
+    {
+      "id": "central_station_approach",
+      "local_e": 1224,
+      "local_n": -1974,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.232,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 104,
+      "inside_a_roof": null
+    },
+    {
+      "id": "wabash_eldridge",
+      "local_e": 985.7,
+      "local_n": -1772,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.222,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 336,
+      "inside_a_roof": null
+    },
+    {
+      "id": "state_cable",
+      "local_e": 832,
+      "local_n": -747,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.114,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 184,
+      "inside_a_roof": null
+    },
+    {
+      "id": "prairie_alley",
+      "local_e": 1473.55,
+      "local_n": -3594,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.232,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 204,
+      "inside_a_roof": null
+    },
+    {
+      "id": "indiana_hospital",
+      "local_e": 1266.4,
+      "local_n": -2581.7,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.232,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 216,
+      "inside_a_roof": null
+    },
+    {
+      "id": "south_water_michigan",
+      "local_e": 1112,
+      "local_n": 14,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.302,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 180,
+      "inside_a_roof": null
+    },
+    {
+      "id": "venetian_washington",
+      "local_e": 870,
+      "local_n": -375,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.312,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 224,
+      "inside_a_roof": null
+    },
+    {
+      "id": "haven_school",
+      "local_e": 1004.25,
+      "local_n": -2751.7,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.232,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 356,
+      "inside_a_roof": null
+    },
+    {
+      "id": "carleton_flats",
+      "local_e": 1230,
+      "local_n": -3203,
+      "aerial": false,
+      "inside": true,
+      "ground_m": 4.232,
+      "dry": true,
+      "stands_on": null,
+      "deck_m": null,
+      "margin_m": 328,
+      "inside_a_roof": null
     }
   ],
   "totals": {
-    "anchors": 3,
+    "anchors": 14,
     "outside_the_box": 0,
     "wet": 0,
     "in_a_roof": 0,
     "on_a_deck": 0,
-    "southernmost_n": -1235.04
+    "southernmost_n": -3629
   }
 }

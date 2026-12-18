@@ -36,9 +36,11 @@ import { GRADES, PORTALS } from '../interiors/lib/plan.mjs';
 import { anachronisms } from '../interiors/lib/anachronism.mjs';
 import { furnishPlan, holdFurniture, slotCells } from '../interiors/lib/furnish.mjs';
 import { dressPlan, familyOf, holdDressing, LAYERS, PLACES } from '../interiors/lib/dress.mjs';
-import { sightline } from '../interiors/lib/critic.mjs';
+import { instancesOf } from '../interiors/lib/models.mjs';
+import { asPlaced, sightline } from '../interiors/lib/critic.mjs';
 import { bakeWalk, reach } from '../interiors/lib/walk.mjs';
 import { onSegment, strictlyInside } from '../interiors/lib/geometry.mjs';
+import { wallFaceInset } from '../interiors/lib/assemble.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
@@ -56,7 +58,10 @@ const anchors = read('interiors/critic/anchors-1871.json');
 
 const kit1871 = read('data/context/1871/kit.json');
 const context = read('data/context/1871.json');
-const buildings = context.buildings ?? context;
+// T-4075: the slice as the town places it (its street restyles it to a five-storey commercial_5:
+// critic.mjs asPlaced), as the page and the critic plan it.
+const buildings = (context.buildings ?? context).map((b) => (b.id === 'context1871_core_0108_006_n_r03'
+  ? asPlaced(b, read('data/context/1871/street_walls.json')) : b));
 const template = (id) => kit1871.templates.find((t) => t.id === id);
 function plan1871(b) {
   const t = template(b.kit);
@@ -123,6 +128,11 @@ function faultsOf(plan, d, opts = {}) {
       const ends = [[back[0] - u[0] * f.footprint[0] / 2, back[1] - u[1] * f.footprint[0] / 2], [back[0] + u[0] * f.footprint[0] / 2, back[1] + u[1] * f.footprint[0] / 2]];
       const edge = r.polygon.map((p, i) => [p, r.polygon[(i + 1) % r.polygon.length]]).find(([p, q]) => ends.every((e) => onSegment(e, p, q, 0.06)));
       if (!edge) { F.push(tag(`fitting ${f.id} hangs on no wall of ${r.id}`)); continue; }
+      // T-4075: its back stands clear in front of the wall's drawn face (a party wall's is inset),
+      // never inside the wall or in its plane, where the two flicker
+      const off = (f.at[0] - edge[0][0]) * n[0] + (f.at[1] - edge[0][1]) * n[1] - f.footprint[1] / 2;
+      const face = wallFaceInset(plan, r, r.polygon.indexOf(edge[0]));
+      if (off < face + 0.002) F.push(tag(`fitting ${f.id} (${f.piece}) sits ${((face - off) * 1000).toFixed(1)} mm into its wall's face`));
       for (const pt of plan.portals) {
         if (pt.kind === 'blind' || !pt.rooms.includes(r.id) || !(onSegment(pt.edge[0], ...edge, 0.02) && onSegment(pt.edge[1], ...edge, 0.02))) continue;
         const t = (p) => (p[0] - edge[0][0]) * u[0] + (p[1] - edge[0][1]) * u[1];
@@ -218,8 +228,21 @@ test('the kit: every room kind has a family, every piece a layer, a place, a gra
       }
     }
   }
+  // a trade's dressing (T-4083) dresses a shop's rooms by the business that keeps them
+  const byTrade = new Set();
+  for (const y of YEARS) {
+    const tf = path.join(ROOT, `interiors/library/trades-${y}.json`);
+    if (!fs.existsSync(tf)) continue;
+    const t = JSON.parse(fs.readFileSync(tf, 'utf8'));
+    for (const r of [...Object.values(t.trades).flatMap((x) => Object.values(x.rooms)), ...Object.values(t.above).flatMap((a) => [a.first, a.rest]).filter(Boolean)]) {
+      if (!r.dressing) continue;
+      assert.ok(dk.families[r.dressing], `${y} trades: no dressing family ${r.dressing}`);
+      byTrade.add(r.dressing);
+      for (const e of dk.families[r.dressing]) { assert.ok(pieces.get(e.piece), `${r.dressing}: piece ${e.piece}`); used.add(e.piece); }
+    }
+  }
   assert.deepEqual(dk.pieces.filter((p) => !used.has(p.id)).map((p) => p.id), [], 'pieces no room uses');
-  assert.deepEqual(Object.keys(dk.families).filter((f) => !Object.values(dk.kinds).includes(f) && !Object.values(dk.by_year).some((m) => Object.values(m).includes(f))), [], 'families no kind uses');
+  assert.deepEqual(Object.keys(dk.families).filter((f) => !byTrade.has(f) && !Object.values(dk.kinds).includes(f) && !Object.values(dk.by_year).some((m) => Object.values(m).includes(f))), [], 'families no kind uses');
 });
 
 test('the slice: every room dressed in all four layers, the rooms the critic anchors see among them', () => {
@@ -241,6 +264,19 @@ test('the slice: every room dressed in all four layers, the rooms the critic anc
   assert.ok(sales.some((f) => f.piece === 'shelf_goods' && d.plan.slots.find((s) => s.id === f.on)?.piece === 'wall_shelves'), 'goods on the sales room shelves');
   assert.ok(sales.some((f) => f.piece === 'coir_mat'), 'a mat inside the street door');
   assert.ok(sales.some((f) => f.piece === 'path_wear'), 'its boards worn from the door');
+  // T-4075: the shelves stocked at more than one height, each thing standing on one of the
+  // shelving's own boards (models.mjs instancesOf), not between them
+  const onShelves = sales.filter((f) => d.plan.slots.find((s) => s.id === f.on)?.piece === 'wall_shelves');
+  assert.ok(onShelves.length >= 10, `${onShelves.length} things on the sales room's shelves`);
+  assert.ok(new Set(onShelves.map((f) => f.base_m)).size >= 2, 'stocked at more than one height');
+  const mk = read('interiors/furniture/models.json'), inst = instancesOf(d.plan, mk), ws = mk.models.wall_shelves;
+  for (const fi of onShelves) {
+    const k = d.plan.slots.length + d.plan.fittings.indexOf(fi), y = inst.instances.matrix[k * 16 + 13] - fi.floor_m;
+    const host = d.plan.slots.find((s) => s.id === fi.on), sy = host.height_m / ws.size[1], n = ws.params.shelves, foot = ws.params.foot ?? 0.08;
+    const tops = Array.from({ length: n }, (_, j) => (foot + j * (ws.size[1] - foot - 0.03) / (n - 1) + 0.022) * sy);
+    assert.ok(tops.some((t) => Math.abs(t - y) < 1e-4), `${fi.id} stands at ${y.toFixed(3)} m, on no board`);
+    assert.ok(y <= fi.base_m + 0.05, `${fi.id} raised over the height asked`);
+  }
   // furniture, lamps and the walk are the furnished plan's: dressing adds only fittings
   const f = furnishPlan(plan, { library: lib[1871], kit: fk, template: form });
   assert.equal(JSON.stringify(d.plan.slots), JSON.stringify(f.plan.slots));

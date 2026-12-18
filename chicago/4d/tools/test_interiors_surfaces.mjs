@@ -95,7 +95,7 @@ test('the shader samples base colour, roughness and normal from the class\'s lay
   const lit = standardShader();
   batch.material.onBeforeCompile(lit);
   assert.match(lit.fragmentShader, /uIMBase/);
-  assert.match(lit.fragmentShader, /ipIrradiance\( ipP, ipN, ipRoom \)/);
+  assert.match(lit.fragmentShader, /ipIrradiance\( ipP, ipN, ipNg, ipRoom \)/);
   assert.equal(lit.uniforms.uIMLayer.value, manifest.layers.indexOf('brick'));
   assert.ok(lit.uniforms.uIPGrid, 'and the probe grid\'s uniforms');
   // a material the library does not draw is left as it was

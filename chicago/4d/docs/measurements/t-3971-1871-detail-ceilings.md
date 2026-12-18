@@ -47,3 +47,24 @@ Balanced); weak computers such as integrated-GPU desktops Balanced; other
 computers Full. A Balanced raise reaches the integrated-GPU class, so its frame
 rate in 1871 should be read on that class of machine.
 
+
+## Raised again, 2026-12-11 (T-4010, owner card)
+
+Kevin chose "Raise to 5.615M / 4.59M" on 2026-12-11. Since 2026-12-03, 1871 has grown
+(every building type, 25 ft lots, the Dec 9 world fixes), and the sign check's named
+stand is now Northwestern Publishing Co. (106 Randolph). From there, the camera looks
+south down Clark Street. `tools/smoke_1871_business_inspect.mjs desktop` read the stand
+at dev 2cced95cb plus the T-4010 far twin:
+
+| tier | viewport | triangles | stand |
+|---|---|---:|---|
+| full | desktop 1280x800 | 5,593,156 | named (Northwestern Publishing Co.) |
+| balanced | desktop 1280x800 | 4,570,083 | named (Northwestern Publishing Co.) |
+| light | desktop 1280x800 | 1,254,541 | far fascia, the same front (1,327,714 before the T-4010 far twin) |
+
+Every other stand, desktop and phone, read under the old ceilings. The rule is the same:
+the highest reading plus the tier's margin, rounded up to 5,000.
+
+- Full: 5,593,156 + 18,059 = 5,611,215 -> **5,615,000**
+- Balanced: 4,570,083 + 16,806 = 4,586,889 -> **4,590,000**
+- Light: unchanged, 1,305,000. Every sign stand now reads under it, desktop and phone.

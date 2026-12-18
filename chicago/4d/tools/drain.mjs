@@ -94,7 +94,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = import.meta.dirname;
 const APP_REL = 'chicago/4d';                         // the app, from the repo root
 const CHECKOUT = path.resolve(HERE, '..', '..', '..'); // the repository this file lives in
 

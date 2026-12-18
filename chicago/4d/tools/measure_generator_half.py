@@ -785,8 +785,17 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # downtown and shared fair emitters, with the city Mesh methods and palette.
 # 1389 -> 1645 on 2026-12-10 (T-4009): each of the 256 1871 landmarks gains its phone
 # twin, `<name>.light.glb`, from the same emitter and record; restaling on no shared row.
+# 1645 -> 1649 on 2026-12-12 (T-4160): Fassett's gallery and the house beside First
+# Presbyterian, two 1871 landmarks with their phone twins on the same archetype.
+# 1649 -> 1663 on 2026-12-12 (T-4166): the Adams House, Grace Methodist Church, the KAM
+# synagogue, the North Side gas works, the Great Central's passenger house and Trinity
+# Church's two neighbours, seven 1871 landmarks with their phone twins.
+# 1663 -> 1667 on 2026-12-13 (T-4167): the Chicago City Railway's and the West Division
+# Railway's car barns, two 1871 landmarks with their phone twins.
+# 1667 -> 1673 on 2026-12-14 (T-4175): Standard Hall, the Lull & Holmes planing mill
+# and the Union Rolling Mill, three 1871 landmarks with their phone twins.
 STATED = {
-    "assets": 1645,
+    "assets": 1673,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

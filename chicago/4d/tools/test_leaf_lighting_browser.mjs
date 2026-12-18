@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-const root = path.resolve(new URL('..', import.meta.url).pathname);
+const root = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const server = http.createServer((req, res) => {
@@ -35,7 +36,7 @@ try {
     const { patchTreeWind } = await import('/js/tree-surface.js');
     const { LEAF_SKY } = await import('/js/time-of-day.js');
     const { buildTreeTemplate } = await import('/js/tree-model.js');
-    const { TreeInstances } = await import('/js/tree-instances.js');
+    const { TreeInstances, stemOf } = await import('/js/tree-instances.js');
     const geometry = [];
     const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
     const identical = (a, b) => ['wood', 'leaves'].every(k =>
@@ -49,7 +50,10 @@ try {
       const coarseFull = buildTreeTemplate(spec, 3747, 'mid', { coarse: true, fullSprays: true });
       const bare = buildTreeTemplate(spec, 3747, 'near', { leafCover: 0 });
       const bareFull = buildTreeTemplate(spec, 3747, 'near', { leafCover: 0, fullSprays: true });
-      geometry.push({ speciesId, coarseUnchanged: identical(coarse, coarseFull), bareUnchanged: identical(bare, bareFull),
+      const rooted = buildTreeTemplate(spec, 3747, 'near', { leafCover: 0, fullSprays: true, rootLimit: 1.25 });
+      const rootFaces = (rooted.wood.index.count - bareFull.wood.index.count) / 3;
+      rooted.wood.dispose(); rooted.leaves.dispose();
+      geometry.push({ speciesId, rootFaces, coarseUnchanged: identical(coarse, coarseFull), bareUnchanged: identical(bare, bareFull),
         heightUnchanged: base.height === full.height && base.crownR === full.crownR && base.trunkR === full.trunkR,
         baseTriangles: (base.wood.index.count + base.leaves.index.count) / 3,
         fullTriangles: (full.wood.index.count + full.leaves.index.count) / 3 });
@@ -69,11 +73,79 @@ try {
     rig.settle();
     const midTriangles = rig.stats.triangles;
     const ranges = { closeTriangles, nearTriangles, midTriangles, transitioning, settled: rig.stats.fading, draws: rig.stats.drawCalls };
-    rig.dispose(); woodMat.dispose(); leafMat.dispose();
+    rig.dispose();
     const renderer = new THREE.WebGLRenderer();
     renderer.shadowMap.enabled = true;
     renderer.setSize(64, 64);
     const target = new THREE.WebGLRenderTarget(64, 64);
+    // The outer 1871 streets. Exercise the actual instanced silhouette
+    // shader from street level, above and at the winter hand-off.
+    const { createStreetCanopy } = await import('/js/street-canopy.js');
+    for (const leafCover of [0,1]) {
+      const spec = {speciesId:'ulmus_americana',arch:'ulmus_americana_vase',form:'gallery',h:[20,20]};
+      const far = buildTreeTemplate(spec,3747,'far',{leafCover});
+      const distant = buildTreeTemplate(spec,3747,'distant',{leafCover,skeleton:far.skeleton});
+      const canopy = createStreetCanopy({rows:[{e:0,n:0,y:0,scale:1}],spec,
+        templates:[{H:20,levels:{far,distant}}], materials:{woodMat,leafMat},
+        rings:{far:120},reach:2000,blobM:500});
+      const sky = new THREE.Scene();
+      sky.add(canopy.group,new THREE.AmbientLight(0xffffff,5));
+      const eye = new THREE.OrthographicCamera(-16,16,16,-16,.1,2200);
+      const data = new Uint8Array(64*64*4);
+      renderer.setRenderTarget(target);
+      for(const [x,y,z] of [[0,2,750],[750,2,0],[0,680,740],[0,1500,600],...(leafCover ? [] : [[0,2,350]])]) {
+        eye.position.set(x,y,z);
+        eye.lookAt(0,10,0);
+        canopy.update(eye.position);
+        renderer.render(sky,eye);
+        renderer.readRenderTargetPixels(target,0,0,64,64,data);
+        const lit=data.filter((v,i)=>i%4===1 && v>0).length;
+        if (lit<20 || lit>1800) throw Error('missing or solid street crown '+JSON.stringify({leafCover,x,y,z,lit}));
+      }
+      // T-4381. Straddle every former bearing switch, the wrap and both
+      // elevation switches. Compare the actual rendered silhouette. An
+      // infinitesimal eye movement must not replace an entire branch.
+      const turn=stemOf(spec,0,0,1).turn;
+      const sample=(angle,el,r=780)=>{
+        const a=angle+turn;
+        eye.position.set(r*Math.sin(a),11+r*Math.tan(el),r*Math.cos(a));
+        eye.lookAt(0,11,0);
+        canopy.update(eye.position);
+        renderer.render(sky,eye);
+        renderer.readRenderTargetPixels(target,0,0,64,64,data);
+        const mask=data.filter((v,i)=>i%4===1).map(v=>Number(v>0));
+        if(mask.reduce((a,b)=>a+b,0)<20) throw Error('empty atlas during orbit');
+        return mask;
+      };
+      const compare=(a,b)=>{
+        const changed=a.reduce((n,v,i)=>n+(v!==b[i]),0);
+        if (changed>6) throw Error('discontinuous street crown: '+changed+' changed pixels');
+      };
+      const step=Math.PI/4, delta=.0001;
+      for(let i=0;i<8;i++) {
+        const angle=(i+.5)*step;
+        compare(sample(angle-delta,0),sample(angle+delta,0));
+        if (leafCover) {
+          // Between the far and skyline rings the old street draw
+          // omitted all wood. At two pixels per metre the first
+          // four metres of trunk must remain narrow and connected.
+          const mask=sample(angle,0,350);
+          for (let y=11;y<18;y++) {
+            const width=mask.slice(y*64,(y+1)*64).reduce((a,b)=>a+b,0);
+            if (width<1 || width>3) throw Error('street scaffold width '+JSON.stringify({angle,y,width}));
+          }
+        }
+      }
+      compare(sample(-delta,0),sample(delta,0));
+      for (const elevation of [.5,1,1.5]) {
+        // Correct for the instance width jitter in the local view vector.
+        const angle=Math.atan(Math.tan(step*elevation)*(.92+.16*stemOf(spec,0,0,1).pick));
+        compare(sample(.2,angle-delta),sample(.2,angle+delta));
+      }
+      canopy.dispose();
+      for (const t of [far,distant]) { t.leaves.dispose(); t.wood.dispose(); }
+    }
+    woodMat.dispose(); leafMat.dispose();
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 20);
     camera.position.z = 3;
     const scene = new THREE.Scene();
@@ -205,6 +277,61 @@ try {
     woodySun.shadow.map?.dispose(); woodyPoint.shadow.map?.dispose();
     applySeasonLook('summer');
     LEAF_SKY.value = 0.22;
+    // T-4345. Only the elm mass tile is opaque. Both sides of a fork
+    // must find it, without drawing the adjacent tiles in the shadow.
+    const { patchBlade, patchTufts } = await import('/js/leaf-soft.js');
+    const distant = buildTreeTemplate({speciesId:'ulmus_americana_vase',form:'gallery',h:[20,20]},0,'distant');
+    const texels = new Uint8Array(4*6*4);
+    const tile = 4*(4*4+1); // elm mass, column one and second row from the top
+    texels.fill(255,tile,tile+4);
+    const cutout = new THREE.DataTexture(texels,4,6);
+    cutout.needsUpdate = true;
+    const foliage = new THREE.Scene();
+    const eye = new THREE.OrthographicCamera(-14,14,14,-14,.1,100);
+    eye.position.set(0,12,35);
+    const mesh = new THREE.Mesh(distant.leaves,null);
+    foliage.add(mesh);
+    const mask = (Material, patch) => {
+      const m = new Material({ map:cutout, alphaTest:.5, side:THREE.DoubleSide });
+      if (m.isMeshStandardMaterial) m.bumpMap = cutout;
+      // Supply the point light normally bound by WebGLShadowMap.
+      if (m.isMeshDistanceMaterial) renderer.properties.get(m).light = woodyPoint;
+      patch(m);
+      mesh.material = m;
+      renderer.setRenderTarget(target);
+      renderer.render(foliage,eye);
+      renderer.readRenderTargetPixels(target,0,0,64,64,pixels);
+      m.dispose();
+      return pixels.filter((_,i)=>i%4===3);
+    };
+    renderer.setClearColor(0,0);
+    const visible = mask(THREE.MeshStandardMaterial,patchBlade);
+    if (!visible.some(a=>a) || !visible.some(a=>!a) || !same(visible,mask(THREE.MeshStandardMaterial,patchTufts))
+        || !same(visible,mask(THREE.MeshDepthMaterial,patchTufts))) {
+      throw Error('distant canopy and shadow must read the same elm leaf silhouette');
+    }
+    // Look squarely at each blade in turn. The stem must cross
+    // every row up to the blade, with clear space either side.
+    const bladePlane = mesh.geometry = new THREE.PlaneGeometry(28,28);
+    mesh.position.y = eye.position.y;
+    for (let family=1;family<=8;family++) {
+      const uv = bladePlane.attributes.uv;
+      for (let i=0;i<4;i++) uv.setX(i,(i%2)-2*family);
+      uv.needsUpdate = true;
+      const blade = mask(THREE.MeshStandardMaterial,patchBlade);
+      const shadow = mask(THREE.MeshDepthMaterial,patchBlade);
+      const point = mask(THREE.MeshDistanceMaterial,patchBlade);
+      if (!same(blade,shadow) || !same(blade.map(Boolean),point.map(Boolean))) {
+        throw Error('leaf and stalk shadow mismatch for family '+family);
+      }
+      const width = y => blade.slice(64*y,64*(y+1)).filter(Boolean).length;
+      for (let y=0;y<=17;y++) {
+        if (!width(y)) throw Error('detached leaf '+family+' at row '+y);
+      }
+      if (width(2)>8 || width(20)<16) throw Error('missing petiole or blade '+family);
+    }
+    bladePlane.dispose();
+    cutout.dispose(); distant.wood.dispose(); distant.leaves.dispose();
     const runnable = renderer.info.programs.every(p => p.diagnostics?.runnable !== false);
     renderer.dispose(); target.dispose();
     return { rows, runnable, geometry, ranges, vineBack, vineShadow, vineNight,
@@ -220,6 +347,7 @@ try {
   assert(rows.runnable && !errors.length, errors.join('\n'));
   for (const g of rows.geometry) {
     assert(g.coarseUnchanged && g.bareUnchanged && g.heightUnchanged, JSON.stringify(g));
+    assert(g.rootFaces > 0 && g.rootFaces <= 96, 'bounded root detail survives winter');
     assert(g.fullTriangles > g.baseTriangles, 'Full carries additional close sprays');
   }
   assert(rows.ranges.closeTriangles > rows.ranges.nearTriangles && rows.ranges.nearTriangles > rows.ranges.midTriangles);

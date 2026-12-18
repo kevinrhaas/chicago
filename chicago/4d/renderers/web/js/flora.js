@@ -47,8 +47,10 @@
  */
 
 import * as THREE from 'three';
+import { WET_UNIFORMS } from './rain-wet.js';
 import { onDaylight } from './time-of-day.js';
 import { GUST_GLSL, uGustClock, uTownWind, townWindScene } from './wind-gust.js';
+import { WILD_PETAL_VERTEX, WILD_PETAL_SURFACE } from './wild-flowers.js';
 import { seasonUniforms } from './season.js';
 // The shrub archetype's LAYOUT, in a module that imports nothing, so
 // `tools/measure_spray_grain.mjs` can measure the grain without a browser and
@@ -61,6 +63,8 @@ import { GROUND_WET, GROUND_FLOOR, GROUND_TRODDEN, GROUND_KEEP, GROUND_TRACK, GR
   VERGE_KEEP_SHARE, vergeBand, footprintCircles, circleGrid, onFloor, groundAnswers, trackHeld } from './flora-ground.js';
 import { vergeRecords } from './street-verge.js';
 import { FIELD_TABLE_TURF, FIELD_TABLE_CEILING, slotPoint } from './jobs/zone-kernel.js';
+import { swardAtlas, matFamily, swardFamily } from './flora-sward.js';
+import { PASSAGE_GLSL, uPlantPassage } from './plant-passage.js';
 import { foliageAtlas, foliageFamily } from './foliage-atlas.js';
 // T-2085: which community is short turf, and the box its extent can reach.
 import { isTurfCommunity, extentBounds } from './turf-tile.js';
@@ -1352,7 +1356,9 @@ export async function createFlora({
   // extra draw call. Alpha is clipped before lighting and still writes depth.
   const foliage = foliageAtlas();
   uniforms.uChiFoliage = { value: foliage };
-  disposables.push(foliage);
+  const sward = swardAtlas();
+  uniforms.uChiSward = { value: sward };
+  disposables.push(foliage, sward);
   const bladeMat = plantMaterial({ uniforms, billboard: false });
   const cardMat = plantMaterial({ uniforms, billboard: true, membrane: 0.30 });
   // Camera-facing clump cards retain both sides in one transparent ghost draw.
@@ -1369,7 +1375,8 @@ export async function createFlora({
 
   // ---- the layers -------------------------------------------------------- //
 
-  const nearTuft = () => tuftGeometry(9, quality === 'light' ? 2 : 4);
+  // 35 individual blade faces and 24 supporting the tillers, 18+8 on Light.
+  const nearTuft = () => quality === 'light' ? tuftGeometry(6, 2, 4) : tuftGeometry(7, 3, 9);
   // T-2716. The near ring's tufts are drawn from the shader wherever the page
   // can render the deal pass's float targets (WebGL2 with float colour
   // buffers); the CPU walk then deals into a sink that only counts, for the
@@ -1425,7 +1432,9 @@ export async function createFlora({
   // T-2035. Persistent, rooted versions of the SAME near and mid slots.
   // The close representation refines a clump already present in the scene.
   // Reuse placement RNGs, not a second population or a raised canopy sheet.
-  const nearCarry = instSet('flora-near-carry', tuftGeometry(9, quality === 'light' ? 1 : 2),
+  // Carry a subset of the same basal fans through the handover, at the old
+  // cost of six or nine triangles. No extra roots or distance bands.
+  const nearCarry = instSet('flora-near-carry', quality === 'light' ? tuftGeometry(2, 1, 2) : tuftGeometry(3, 1, 3),
     bladeMat, quality === 'light' ? 12000 : quality === 'balanced' ? 22000 : 40000);
   const midCarry = instSet('flora-mid-carry', cardGeometry(7, [0, 3, 6]), cardMat,
     quality === 'light' ? 16000 : quality === 'balanced' ? 24000 : 32000);
@@ -1434,6 +1443,9 @@ export async function createFlora({
     ...Object.values(heads)];
   for (const s of sets) {
     if (!s.mesh.isObject3D) continue;
+    // Re-use the shadow already cast by the tree or fence overhead. No
+    // blade is added to the shadow pass and Light keeps its old cost.
+    s.mesh.receiveShadow = quality !== 'light' && s !== farSet && s !== farShrubSet;
     group.add(s.mesh);
     disposables.push(s.mesh.geometry);
   }
@@ -1639,6 +1651,8 @@ export async function createFlora({
     };
     nearest(tab);
     const pass = {
+      uSwardRows: { value: table.items.length
+        ? Float32Array.from(table.items, ({sp}) => sp.sward) : new Float32Array(1) },
       uTarget: { value: new THREE.Vector2(W, H) },
       uFieldClass: { value: null }, uFieldHeight: { value: null },
       uFieldOrigin: { value: new THREE.Vector2() }, uFieldTexel: { value: FIELD_SPEC.texel },
@@ -1652,7 +1666,7 @@ export async function createFlora({
       uNearSalt: { value: [...HANDOVER_SALT] },
     };
     const passMat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: pass,
-      ...nearPassShaders({ lattice: LATTICE_GLSL, field: FIELD_GLSL, deal: DEAL_GLSL }) });
+      ...nearPassShaders({ rows: table.items.length, lattice: LATTICE_GLSL, field: FIELD_GLSL, deal: DEAL_GLSL }) });
     const passGeo = new THREE.BufferGeometry();
     passGeo.setAttribute('position', new THREE.BufferAttribute(new Uint8Array(max * 3), 3));
     const points = new THREE.Points(passGeo, passMat);
@@ -1914,7 +1928,7 @@ export async function createFlora({
     mesh.name = 'flora-near-gpu';
     mesh.frustumCulled = false;
     mesh.castShadow = false;
-    mesh.receiveShadow = false;
+    mesh.receiveShadow = quality !== 'light';
     mesh.renderOrder = -3;
     mesh.visible = false;
     group.add(mesh);
@@ -2742,7 +2756,7 @@ export async function createFlora({
           _rec[0] = b3[o]; _rec[1] = b3[o + 1]; _rec[2] = b3[o + 2]; _rec[3] = b3[o + 3];
           record.ring(_rec);
           record.push(b0[o], b0[o + 1], -b0[o + 2], b1[o + 3], b1[o], b1[o + 1], b1[o + 2],
-            b2[o], b2[o + 1], b2[o + 2], b2[o + 3]);
+            b2[o], b2[o + 1], b2[o + 2], b2[o + 3], 0, 0, 0, (b0[o+3] % 1)*16-2);
         }
         stats.readBacks++;
       }
@@ -3868,7 +3882,11 @@ export async function createFlora({
     set.ring(ring);
     out.code = NEAR_DEAL.placed;
     out.y = y;
-    out.h = placeGraminoid(set, sp, e, y, n, rng);
+    // The CPU walk has no neighbouring field texels. Use the same street's
+    // trodden band on the held slot without another track search per blade.
+    const flags = heldFlags(e, n);
+    const margin = (flags < 0 ? vergeBand(verge(e, n)) : flags) & GROUND_TRODDEN;
+    out.h = placeGraminoid(set, sp, e, y, n, rng, margin !== 0);
     return ring;
   }
   const _nearDealt = { code: 0, zone: null, sp: null, y: 0, h: 0, wet: false };
@@ -5666,8 +5684,10 @@ function compileZones({ index, files }, terrain, problems, stats) {
       const built = buildSpecies(sp, palette, problems, entry.id);
       if (!built) continue;
       stats.species++;
-      if (isGrass) graminoids.push(built);
-      else if (built.form === 'shrub_low') shrubs.push(built);
+      if (isGrass) {
+        built.sward = swardFamily(sp, entry.zone);
+        graminoids.push(built);
+      } else if (built.form === 'shrub_low') shrubs.push(built);
       else forbs.push(built);
     }
 
@@ -7546,19 +7566,20 @@ function vigourTone(vig) {
   return 0.86 + 0.28 * (1 - vig);
 }
 
-function tint(sp, u, v) {
+// T-4381. All five placement routines pass RGB scalars to push before
+// dealing another slot. Reuse the three doubles across a moving pass.
+// Sample the patch once per plant, at the same point in its RNG stream.
+const slotTint = new Float64Array(3);
+function tint(sp, u, v, tone) {
   // Two greens per species, plus a small tonal jitter: the bar photographs show
   // several distinct greens within a metre, and one flat green reads as carpet.
   const t = u * u;
   const k = 0.82 + v * 0.40;
-  return [
-    (sp.base[0] * (1 - t) + sp.alt[0] * t) * k,
-    (sp.base[1] * (1 - t) + sp.alt[1] * t) * k,
-    (sp.base[2] * (1 - t) + sp.alt[2] * t) * k,
-  ];
+  for (let i=0;i<3;i++) slotTint[i]=(sp.base[i]*(1-t)+sp.alt[i]*t)*k*tone;
+  return slotTint;
 }
 
-function placeGraminoid(set, sp, e, y, n, rng) {
+function placeGraminoid(set, sp, e, y, n, rng, verge = false) {
   // Where in the record's own range this tuft stands is about a third its own
   // draw and two thirds its stand's vigour (T-1825). The range is the
   // record's, untouched: the field only decides which tufts sit high in it and
@@ -7575,20 +7596,23 @@ function placeGraminoid(set, sp, e, y, n, rng) {
   // splaying 1.1 m against a recorded 0.5-0.9.
   const spread = (sp.width ? mid(sp.width) : h * sp.shape.spread) * (0.78 + rng() * 0.5);
   const tone = patchOf(e, n) * vigourTone(vig);
-  const c = tint(sp, rng(), rng()).map((x) => x * tone);
+  const c = tint(sp, rng(), rng(), tone);
   // A minority of dead thatch from last year's growth, at the base of the
   // clump. Kept a minority on purpose: a straw-coloured sward is October. Still
   // 7 % over the field, but gathered into the thin stands (0 % at full vigour,
   // 14 % at none), which is where litter shows through a July canopy.
   const dry = rng() < 0.14 * (1 - vig);
-  const col = dry
-    ? [c[0] * 0.6 + sp.dry[0] * 0.5, c[1] * 0.6 + sp.dry[1] * 0.45, c[2] * 0.6 + sp.dry[2] * 0.5]
-    : c;
+  if (dry) {
+    c[0] = c[0] * 0.6 + sp.dry[0] * 0.5;
+    c[1] = c[1] * 0.6 + sp.dry[1] * 0.45;
+    c[2] = c[2] * 0.6 + sp.dry[2] * 0.5;
+  }
   // The height is returned, and it is the height the HEAD must be hung off:
   // a zero says the cap was reached and nothing was drawn here, so nothing may
   // be hung off it either.
   return set.push(e, y, n, rng() * Math.PI * 2, h, spread,
-    sp.shape.arch * (0.7 + rng() * 0.7), col[0], col[1], col[2], sp.conf) ? h : 0;
+    sp.shape.arch * (0.7 + rng() * 0.7), c[0], c[1], c[2], sp.conf, 0, 0, 0,
+    (sp.sward ?? matFamily(sp)) + (verge ? .25 : 0)) ? h : 0;
 }
 
 /** T-2894: `tone` is the stand's, when the GPU's deal brought it (flora-gpu-mid.js);
@@ -7602,7 +7626,7 @@ function placeCard(set, sp, zone, e, y, n, rng, tone = patchOf(e, n) * vigourTon
   // The stand's tone, not its height (T-1825): the mid ring's OUTER edge is the
   // boundary the sward's reach is read off (part 11), so the cards' heights
   // stay exactly as drawn and only the near tufts stand taller or lower.
-  const c = tint(sp, rng(), rng()).map((x) => x * tone);
+  const c = tint(sp, rng(), rng(), tone);
   // Mid-distance clumps carry a little of the zone's own mean, so the sea reads
   // as one community rather than as a spray of unrelated colours.
   const m = zone.matColor;
@@ -7629,7 +7653,7 @@ function placeFarCard(set, sp, zone, e, y, n, rng, band) {
   const plantH = sp.height[0] + (sp.height[1] - sp.height[0]) * u;
   const h = plantH * band.lift;
   const w = band.wide[0] + (band.wide[1] - band.wide[0]) * rng();
-  const c = tint(sp, rng(), rng()).map((x) => x * patchOf(e, n));
+  const c = tint(sp, rng(), rng(), patchOf(e, n));
   const m = zone.matColor;
   // The PLANT's height is returned, not the card's. `band.lift` widens and
   // lifts an aggregate so it reads as several metres of matrix rather than one
@@ -7659,7 +7683,7 @@ function placeForb(set, sp, e, y, n, rng) {
   const spread = rosette
     ? THREE.MathUtils.clamp((sp.width ? mid(sp.width) * 0.5 : h * 0.18), 0.05, 0.55)
     : THREE.MathUtils.clamp(sp.width ? mid(sp.width) * 0.45 : h * 0.26, 0.07, 0.40);
-  const c = tint(sp, rng() * 0.6, rng()).map((x) => x * patchOf(e, n));
+  const c = tint(sp, rng() * 0.6, rng(), patchOf(e, n));
   return set.push(e, y, n, rng() * Math.PI * 2, h, spread, 0.1 + rng() * 0.2,
     c[0], c[1], c[2], sp.conf, 0, 0, 0, foliageFamily(sp.id)) ? h : 0;
 }
@@ -7690,7 +7714,7 @@ function placeShrub(set, sp, e, y, n, rng) {
   const h = sp.height[0] + (sp.height[1] - sp.height[0]) * rng();
   const spread = THREE.MathUtils.clamp(
     sp.width ? mid(sp.width) * 0.5 : h * 0.45, 0.30, 1.75);
-  const c = tint(sp, rng() * 0.6, rng()).map((x) => x * patchOf(e, n));
+  const c = tint(sp, rng() * 0.6, rng(), patchOf(e, n));
   return set.push(e, y, n, rng() * Math.PI * 2, h, spread, 0.04 + rng() * 0.08,
     c[0], c[1], c[2], sp.conf, 0, 0, 0, foliageFamily(sp.id)) ? h : 0;
 }
@@ -7726,6 +7750,7 @@ function maybeHead(heads, sp, e, y, n, rng, plantH, ring) {
   const tilt = sp.head.tilt;
   const top = plantH * sp.head.frac;
   const reach = PEDUNCLE[sp.head.kind] ?? 1.5;
+  const scape = FORB_FORMS.has(sp.form) && sp.form !== 'shrub_low';
   for (let i = 0; i < many; i++) {
     const size = sp.head.size[0] + (sp.head.size[1] - sp.head.size[0]) * rng();
     const lean = tilt[0] + (tilt[1] - tilt[0]) * rng();
@@ -7763,6 +7788,9 @@ function maybeHead(heads, sp, e, y, n, rng, plantH, ring) {
       // inflorescences ring its stem instead of all leaning one way.
       a,
       foot,
+      // Only a forb has a single scape. Pass the height of this joint
+      // in the head's unused atlas slot so it can lean with that scape.
+      scape ? foot : 0,
     )) {
       // T-0214. The set is full and this plant loses the rest of its
       // inflorescences. Say how many, so the shortfall is a number with a name
@@ -7822,7 +7850,7 @@ function vert(g, x, y, z, nx, ny, nz, r, gg, b, dx, dz, sx = 0, sy = 0, sz = 0) 
 }
 
 /** Tapered twig, with its root and tip attached to the shrub scaffold. */
-function branchlet(g, from, to, width, dx, dz) {
+function branchlet(g, from, to, width, dx, dz, anchor) {
   const row = [];
   const tangent = to.map((v, i) => v - from[i]);
   const normal = new THREE.Vector3(-dx * tangent[1],
@@ -7831,7 +7859,7 @@ function branchlet(g, from, to, width, dx, dz) {
     for (const side of [-1, 1]) {
       const v = vert(g, point[0] - dz * width * scale * side, point[1],
         point[2] + dx * width * scale * side, normal.x, normal.y, normal.z,
-        0.48, 0.48, 0.48, dx, dz);
+        0.48, 0.48, 0.48, point === from ? anchor[0] : dx, point === from ? anchor[1] : dz);
       botany(g, v, 0, 0, -1);
       row.push(v);
     }
@@ -7934,30 +7962,41 @@ function cardShade(t) { return 0.22 + 0.62 * t; }
  * equal straps at full height reads as reeds in a pond; a real grass clump is
  * mostly leaf near the soil with a few shoots reaching the top of the sward.
  */
-function tuftGeometry(blades = 12, segments = 2) {
+function tuftGeometry(blades = 12, steps = 2, shoots = 0) {
   const g = emptyGeo();
   const rng = rngFrom(0x1835f10a);
+  // Give each pair of leaves a shared tiller within the recorded clump.
+  // The first stands on the culm, the others run along a short, uneven
+  // rhizome. Keep this independent of the seeded lengths and sunflecks.
+  const shoot = rngFrom(0xbc120d);
+  let rootX = 0, rootZ = 0;
   for (let b = 0; b < blades; b++) {
+    if (b && b % 2 === 0) {
+      rootX = (b % 4 ? 1 : -1) * (.07+.14*shoot());
+      rootZ = .19*(shoot()-.5);
+    }
+    const segments = steps;
     // Half the blades are basal. They sprawl outward at a low angle, which is
     // where ground cover is cheapest to buy: a leaf lying over the soil hides
     // far more of it per triangle than one standing up in the air, and a real
     // grass clump is mostly leaf near the ground anyway.
     const basal = b < Math.round(blades / 2);
-    const phi = (b / blades) * Math.PI * 2 + rng() * 0.9;
+    const phi = Math.floor(b/2)*2.4 + (b%2)*Math.PI + rng()*.9;
+    const bend = (shoot()-.5)*.57;
     const dx = Math.sin(phi);
     const dz = Math.cos(phi);
     // Lengths biased short: many leaves, few culms.
     const len = basal ? 0.24 + rng() * 0.34 : 0.40 + 0.60 * rng() ** 0.8;
-    // Real half-widths, in metres: a coarse basal leaf is 3-6 cm across, a
-    // culm leaf 1.5-3 cm. These are no longer multiplied by the clump spread.
-    const wide = (basal ? 0.020 + rng() * 0.016 : 0.008 + rng() * 0.010);
+    // Half-widths in metres, independent of species spread.
+    const wide = basal ? 0.008 + rng() * 0.009 : 0.006 + rng() * 0.006;
     const lean = basal ? 0.52 + rng() * 0.44 : 0.14 + rng() * 0.26;
     const tone = 0.86 + rng() * 0.30;
     // Is THIS blade in a sunfleck? Decided once per blade, at the height its
     // tip reaches, so the lit leaves are scattered through the depth of the
     // stand instead of banded across the top of it. Nothing shades the topmost
     // leaves of a canopy, which is why fleckTop is essentially 1.
-    const uTip = Math.min(1, (len * (1 - lean * 0.62)) / 0.92);
+    const sag = basal ? .78 : .59;
+    const uTip = Math.min(1, (len * (1 - lean * sag)) / 0.92);
     const fleck = rng() < CANOPY.fleckFloor + (CANOPY.fleckTop - CANOPY.fleckFloor) * uTip
       ? CANOPY.fleckGain[0] + (CANOPY.fleckGain[1] - CANOPY.fleckGain[0]) * rng()
       : 0;
@@ -7975,21 +8014,28 @@ function tuftGeometry(blades = 12, segments = 2) {
       // A grass leaf ARCHES: it rises, slows, and its tip falls away. Without
       // the droop term the tuft is a spray of straight straps and reads as a
       // yucca, which is what the first pass looked like.
-      const y = len * (t - lean * 0.62 * t * t);
-      const out = lean * t * t;
-      const cx = dx * out;
-      const cz = dz * out;
+      // Basal blades can crest before the last joint. Each blade also
+      // turns across its own bearing on the way to its tip.
+      const y = len * (t - lean * sag * t*t*t);
+      const out = lean * t*t;
+      const cross = bend*t*(1-t);
+      const cx = rootX + dx*out + dz*cross;
+      const cz = rootZ + dz*out - dx*cross;
       // The blade's own frame at this station: tangent along it, width across
       // it, normal off its face — the normal is DERIVED from the arch instead
       // of asserted, so the vertical base of a blade presents a vertical face
       // and its drooping tip presents its face to the sky, which is what puts
       // a 70-degree sun on the top of the sward and nothing on its floor.
-      const tx = dx * 2 * lean * t;
-      const ty = len * (1 - 1.24 * lean * t);
-      const tz = dz * 2 * lean * t;
-      let wx = dz;
-      let wy = 0;
-      let wz = -dx;
+      const tx = dx * 2 * lean * t + dz*bend*(1-2*t);
+      const ty = len * (1 - 3*sag*lean*t*t);
+      const tz = dz * 2 * lean * t - dx*bend*(1-2*t);
+      // Remove the component along the bent tangent before rolling.
+      const slope = (dz*tx-dx*tz)/(tx*tx+ty*ty+tz*tz);
+      let wx = dz - slope*tx;
+      let wy = -slope*ty;
+      let wz = -dx - slope*tz;
+      const wl = Math.hypot(wx,wy,wz);
+      wx /= wl; wy /= wl; wz /= wl;
       let nx = -dx * ty;
       let ny = dx * tx + dz * tz;
       let nz = -dz * ty;
@@ -8018,13 +8064,52 @@ function tuftGeometry(blades = 12, segments = 2) {
       const c = vert(g, cx, y, cz, nx2, ny2, nz2, k, k, k, dx, dz, px, py, pz);
       botany(g, a, 0, t, 3); botany(g, c, 1, t, 3);
       if (prev) {
-        g.idx.push(prev[0], prev[1], a);
+        // The face normal is tangent × width. Match the winding to it,
+        // so the sun sees the top of the arch as the upper surface.
+        g.idx.push(prev[0], a, prev[1]);
         // At t=1 the two tip vertices coincide: half-width is exactly zero.
         // Their second triangle has no area under any instance transform or
         // wind phase. Keep every vertex/attribute and omit only that empty draw.
-        if (s < segments) g.idx.push(prev[1], c, a);
+        if (s < segments) g.idx.push(prev[1], a, c);
       }
       prev = [a, c];
+    }
+  }
+  // Cross the lower mats with upright groups. Their offset root lines
+  // have different widths and lean across one another, breaking up the
+  // regular star of equal spokes around a shared station.
+  const rand = rngFrom(0xa71835);
+  // Independent of ribbon count so the carry retains the same shoots.
+  const runner = rngFrom(0x4be9a4);
+  for (let i = 0; i < shoots; i++) {
+    const phi = i * 2.399963 + .45 * rand();
+    const x = Math.sin(phi), z = Math.cos(phi);
+    const low = i % 2 === 0;
+    const h = low ? .36 + .19*rand() : .61 + .28*rand();
+    const radius = low ? .66 + .23*rand() : .14 + .22*rand();
+    const w = (low ? .55 : .39) + .25*rand();
+    const tilt = rand()*.58 - .29;
+    const along = low ? -.29+.37*runner() : .21*(runner()-.5);
+    const offset = .39*(runner()-.5);
+    const twist = .29*(runner()-.5);
+    const stepsUp = i < 3 && steps === 3 ? 2 : 1;
+    const kind = 3.125 + (i % 4) / 16;
+    for (let j = 0; j <= stepsUp; j++) {
+      const t = j / stepsUp;
+      const out = along + radius*t*t;
+      const y = h * t * (1 + (low ? 1.15 : .42)*(1-t));
+      const slope = (.28+1.35*t) * radius;
+      const norm = Math.hypot(h,slope);
+      const k = .31 + .57*y;
+      const start = g.n;
+      for (const side of [-1,1]) {
+        const across = offset + side*w*(.79+.21*t) + tilt*t;
+        const rise = y*(1+side*twist*t);
+        const v = vert(g, x*out+z*across, rise, z*out-x*across,
+          -x*h/norm, slope/norm, -z*h/norm, k,k,k,x,z);
+        botany(g,v, .5+.5*side, t,kind);
+      }
+      if (j) g.idx.push(start-2,start,start-1,start-1,start,start+1);
     }
   }
   return finishGeo(g, 'flora-tuft');
@@ -8051,37 +8136,44 @@ function cardGeometry(columns = 7, selected = null) {
     const tip = (rng() - 0.5) * 0.40 * top;
     const k0 = cardShade(0);
     const k1 = cardShade(top) * (0.86 + rng() * 0.30);
-    const a = vert(g, cx - w0, 0, 0, 0, 0.90, 0.44, k0, k0, k0, 0, 0);
-    const b = vert(g, cx + w0, 0, 0, 0, 0.90, 0.44, k0, k0, k0, 0, 0);
-    const c = vert(g, cx + tip - w0 * 0.14, top, 0, 0, 0.90, 0.44, k1, k1, k1, 0, 0);
-    const d = vert(g, cx + tip + w0 * 0.14, top, 0, 0, 0.90, 0.44, k1, k1, k1, 0, 0);
-    // Each support column resolves into three fine curved blades. The
-    // physical envelope, instance census and two-triangle budget stay fixed.
-    botany(g, a, 0, 0, 4); botany(g, b, 1, 0, 4);
-    botany(g, c, 0, 1, 4); botany(g, d, 1, 1, 4);
-    if (!selected || selected.includes(i)) g.idx.push(a, b, c, b, d, c);
+    // A tapered triangle has the same projected area as the previous
+    // trapezoid (the two half-widths were w0 and .14*w0). Preserve every
+    // column and tip. The shader unpacks its narrowing local coordinates.
+    const w = w0 * 1.14;
+    const a = vert(g, cx - w, 0, 0, 0, 0.90, 0.44, k0, k0, k0, 0, 0);
+    const b = vert(g, cx + w, 0, 0, 0, 0.90, 0.44, k0, k0, k0, 0, 0);
+    const c = vert(g, cx + tip, top, 0, 0, 0.90, 0.44, k1, k1, k1, 0, 0);
+    botany(g, a, 0, 0, 4); botany(g, b, 1, 0, 4); botany(g, c, .5, 1, 4);
+    if (!selected || selected.includes(i)) g.idx.push(a, b, c);
   }
   return finishGeo(g, 'flora-card');
 }
 
-/** A forb: one stem, four leaves. The flower is a separate archetype. */
+/** Two crossed strips taper around a shared stem axis. The face
+ * normals roll across each strip instead of pointing straight up. */
+function scapeStem(g, angle, radius, k0, k1) {
+  for (const phi of [angle,angle + Math.PI / 2]) {
+    const dx = Math.sin(phi), dz = Math.cos(phi);
+    const i = g.n;
+    for (const y of [0,1]) {
+      const k = y ? k1 : k0;
+      for (const side of [-1,1]) {
+        const w = side * radius * (y ? .68 : 1);
+        vert(g, dx*w, y, dz*w, -.8*dz+.6*side*dx, 0, .8*dx+.6*side*dz,
+          k, k, k, 0, 0);
+      }
+    }
+    g.idx.push(i, i+1, i+2, i+1, i+3, i+2);
+  }
+}
+
+/** A forb: one stem, four leaf stations. The flower is a separate archetype. */
 function forbGeometry(segments = 1) {
   const g = emptyGeo();
   const rng = rngFrom(0x7c0ffee1);
-  const w = 0.012;
-  for (const ang of [0, Math.PI / 2]) {
-    const dx = Math.sin(ang) * w;
-    const dz = Math.cos(ang) * w;
-    const k0 = shade(0.15);
-    const k1 = shade(0.95);
-    const a = vert(g, -dx, 0, -dz, 0, 1, 0, k0, k0, k0, 0, 0);
-    const b = vert(g, dx, 0, dz, 0, 1, 0, k0, k0, k0, 0, 0);
-    const c = vert(g, -dx, 1, -dz, 0, 1, 0, k1, k1, k1, 0, 0);
-    const d = vert(g, dx, 1, dz, 0, 1, 0, k1, k1, k1, 0, 0);
-    g.idx.push(a, b, c, b, d, c);
-  }
+  scapeStem(g, 0, .012, shade(.15), shade(.95));
   for (let i = 0; i < 4; i++) {
-    const y = 0.22 + i * 0.17;
+    const y = [0.21,0.35,0.56,0.74][i];
     const phi = i * 1.9 + rng();
     const len = 0.42 - i * 0.055;
     const wide = 0.150 - i * 0.020;
@@ -8091,9 +8183,9 @@ function forbGeometry(segments = 1) {
       const angle = phi + (side < 0 ? Math.PI : 0);
       const dx = Math.sin(angle), dz = Math.cos(angle);
       const reach = len * (side < 0 ? 0.65 : 1);
-      const rise = reach * 0.26;
+      const rise = reach * (.045 + .095*i + (side < 0 ? .09 : 0));
       curvedLeaf(g, { base: [0, y, 0], dx, dz, len: reach, wide,
-        rise, curl: reach * 0.10, segments,
+        rise, curl: reach * (.16-.02*i), segments,
         k0: shade(y * 0.8), k1: shade(Math.min(1, y + 0.2)) });
     }
   }
@@ -8258,15 +8350,14 @@ function panicleGeometry() {
  */
 function rayGeometry(droop) {
   const g = emptyGeo();
-  // Enough rays that they OVERLAP into a disc with a toothed rim. Nine spokes
-  // radiating off a small centre reads as a spider, not a flower, and at nine
-  // centimetres on a prairie-dock scape it was a yellow star in the sky.
-  const rays = 14;
+  // Nine broad folded rays keep the toothed rim within the original 28
+  // triangles, with slightly different reach and droop around the head.
+  const rays = 9;
   const coneY = droop ? 0.20 : 0.09;
   const tipY = droop ? -0.24 : 0.015;
   const disc = [];
   const rim = droop ? 0.30 : 0.34;
-  const c0 = vert(g, 0, coneY, 0, 0, 1, 0, 0.55, 0.55, 0.55, 0, 0);
+  const c0 = vert(g, 0, coneY, 0, 0, 1, 0, 0.69, 0.36, 0.13, 0, 0);
   for (let i = 0; i < rays; i++) {
     const a = (i / rays) * Math.PI * 2;
     disc.push(vert(g, Math.sin(a) * rim, coneY * 0.35, Math.cos(a) * rim,
@@ -8283,9 +8374,14 @@ function rayGeometry(droop) {
     const nz = droop ? dz * 0.45 : dz * 0.16;
     const b = disc[i];
     const c = disc[(i + 1) % rays];
-    const d = vert(g, dx * 0.50, tipY, dz * 0.50, nx, 0.90, nz, 1.18, 1.18, 1.18, 0, 0);
-    g.idx.push(b, c, d);
+    const radius = .484 + .016*Math.sin(4.9*i);
+    const y = tipY+.04*Math.cos(2.4*i);
+    const d = vert(g, dx*radius-dz*.086, y, dz*radius+dx*.086, nx, .9,nz, 1.15,1.1,1.08,0,0);
+    const e = vert(g, dx*radius+dz*.084, y+.037, dz*radius-dx*.084, nx,.87,nz, 1.21,1.18,1.16,0,0);
+    g.idx.push(b,d,c,c,d,e);
   }
+  // Local coordinates survive yaw and cupping. Never fold the stalk.
+  for (let i=0; i<g.n; i++) botany(g,i,g.pos[3*i],g.pos[3*i+2],9);
   peduncle(g, droop ? PEDUNCLE.raydroop : PEDUNCLE.ray, 0.020);
   return finishGeo(g, droop ? 'flora-head-raydroop' : 'flora-head-ray');
 }
@@ -8439,17 +8535,7 @@ function rosetteGeometry(segments = 1) {
   const g = emptyGeo();
   const rng = rngFrom(0x51190010);
   // The scape: bare, thin, and the full height of the plant.
-  for (const ang of [0.3, 0.3 + Math.PI / 2]) {
-    const dx = Math.sin(ang) * 0.010;
-    const dz = Math.cos(ang) * 0.010;
-    const k0 = shade(0.10);
-    const k1 = shade(0.98);
-    const a = vert(g, -dx, 0, -dz, dz, 0.3, -dx, k0, k0, k0, 0, 0);
-    const b = vert(g, dx, 0, dz, dz, 0.3, -dx, k0, k0, k0, 0, 0);
-    const c = vert(g, -dx, 1, -dz, dz, 0.3, -dx, k1, k1, k1, 0, 0);
-    const d = vert(g, dx, 1, dz, dz, 0.3, -dx, k1, k1, k1, 0, 0);
-    g.idx.push(a, b, c, b, d, c);
-  }
+  scapeStem(g, .3, .010, shade(.10), shade(.98));
   // Five huge paddle leaves, rising out of the crown and arching back down.
   // Their SPAN is in the archetype's own units and is scaled by the rosette's
   // recorded radius; their rise is a small fraction of the plant's height, so a
@@ -8537,24 +8623,24 @@ function shrubGeometry(grain = SHRUB_GRAIN, name = 'flora-shrub', reach = 1, seg
   // by preference. `SHRUB_GRAIN` in `shrub-grain.js` carries the answer and the
   // reasoning; the shading is all that is left here.
   for (const [sprayIndex, p] of sprays.entries()) {
-    if (segments > 1) {
-      // Attach every sampled shoot to its nearest main stem. The old spray
-      // envelope contained disconnected green plates; removing those plates
-      // must reveal actual woody structure, not leaves suspended in space.
-      const rootH = p.top * 0.62;
-      let closest = stems[0], distance = Infinity;
-      for (const stem of stems) {
-        const t = Math.min(1, rootH / stem.top);
-        const d = Math.hypot(stem.dx * stem.lean * t - p.dx * p.lean,
-          stem.dz * stem.lean * t - p.dz * p.lean);
-        if (d < distance) { distance = d; closest = stem; }
-      }
-      const t = Math.min(1, rootH / closest.top);
-      const from = [closest.dx * closest.lean * t, rootH,
-        closest.dz * closest.lean * t];
-      const to = [p.dx * p.lean, p.top, p.dz * p.lean];
-      branchlet(g, fit(from), fit(to), 0.0042 * reach, p.dx, p.dz);
+    // Connect each shoot to a leader. The two-triangle light and far
+    // supports have no separate branchlets. In the leafless months their
+    // lower edge becomes the attachment itself. Match the arch interpolated
+    // along the straight leader, including on its shorter stems.
+    const rootH = p.top * .62;
+    let closest = stems[0], distance = Infinity;
+    for (const stem of stems) {
+      const t = Math.min(1, rootH / stem.top);
+      const d = Math.hypot(stem.dx * stem.lean * t - p.dx * p.lean,
+        stem.dz * stem.lean * t - p.dz * p.lean);
+      if (d < distance) { distance = d; closest = stem; }
     }
+    const join = Math.min(1, rootH / closest.top);
+    const from = fit([closest.dx * closest.lean * join, closest.top * join,
+      closest.dz * closest.lean * join]);
+    const to = fit([p.dx * p.lean, p.top, p.dz * p.lean]);
+    const anchor = [closest.dx / join, closest.dz / join];
+    if (segments > 1) branchlet(g, from, to, .0042 * reach, p.dx, p.dz, anchor);
     const k0 = shade(0.24 + p.top * 0.30);
     const k1 = shade(Math.min(1, 0.58 + p.top * 0.40));
     const [p0, p1, p2, p3] = p.corners.map(fit);
@@ -8572,14 +8658,30 @@ function shrubGeometry(grain = SHRUB_GRAIN, name = 'flora-shrub', reach = 1, seg
       for (let side = 0; side < 2; side++) {
         const start = side ? p1 : p0, end = side ? p3 : p2;
         const x = start[0] + (end[0] - start[0]) * t;
-        const y = start[1] + (end[1] - start[1]) * t + bulge;
+        const middle = start[1] + (end[1] - start[1]) * t + bulge;
+        // Opposite sides roll about the shoot. Keep the tip below the
+        // recorded crown, with no roll at the woody attachment.
+        const roll = .029 * Math.sin(sprayIndex*2.39996) * t;
+        const y = middle + (side ? 1 : -1)*roll;
         const z = start[2] + (end[2] - start[2]) * t;
         const slope = bend * Math.PI * Math.cos(t * Math.PI);
         const n = new THREE.Vector3(-p.dx * (p.rise + slope), p.len,
           -p.dz * (p.rise + slope)).normalize();
-        const v = vert(g, x, y, z, n.x, n.y, n.z,
-          k * 0.98, k, k * 0.96, p.dx, p.dz);
+        // For a spray only, aSide.xyz holds a second position in the same
+        // frame: the twig inside its leaves. A slightly kinked taper keeps
+        // the crown legible when bare, without a second winter draw.
+        const base = segments === 1 && j === 0;
+        const r = (side ? 1 : -1) * (.0036 - .0024*t) * reach;
+        const twigX = base ? from[0] : to[0] + p.dx*p.len*t*reach;
+        const twigZ = base ? from[2] : to[2] + p.dz*p.len*t*reach;
+        const tilt = roll / p.half;
+        const v = vert(g, x, Math.min(1,y), z, n.x+p.dz*tilt, n.y, n.z-p.dx*tilt,
+          k * 0.98, k, k * 0.96, base ? anchor[0] : p.dx, base ? anchor[1] : p.dz,
+          twigX - p.dz*r, base ? from[1] : middle - .56*bulge, twigZ + p.dx*r);
         botany(g, v, side, t, 2);
+        // A shoot cohort in the unused fraction of kind 2. Both edges and
+        // all levels of detail must agree, even when the base changes axis.
+        g.side[4*v+3] += sprayIndex / 256;
         row.push(v);
       }
       if (previous && sprayIndex % sprayStride === 0) g.idx.push(previous[0], row[0], previous[1],
@@ -8651,15 +8753,29 @@ function plantMaterial({ uniforms, billboard = false, membrane = 1.0, gpuNear = 
       uChiSunCol: uniforms.uChiSunCol,
       uChiSky: uniforms.uChiSky,
       uChiFoliage: uniforms.uChiFoliage,
+      uChiSward: uniforms.uChiSward ?? uniforms.uChiFoliage,
       uChiSpring: seasonUniforms.uChiSpringView,
+      uPlantPassage,
+      uBladeWilt: seasonUniforms.uChiWilt ?? { value: 0 },
+      uBladeDry: seasonUniforms.uChiDry,
+      uBladeSnow: seasonUniforms.uChiSnow,
+      uChiPlantDay: seasonUniforms.uChiPlantDay,
+      uBladeFlowers: seasonUniforms.uChiBloom,
+      uBladeWeather: WET_UNIFORMS.chiWetP,
     });
     if (gpuNear) Object.assign(shader.uniforms, gpuNear.uniforms);
     shader.vertexShader = `
+uniform float uChiPlantDay, uChiSpring;
+varying vec2 vWildStage;
+uniform float uBladeDry, uBladeSnow;
+uniform float uBladeWilt;
+${PASSAGE_GLSL}
+uniform vec4 uBladeWeather;
 attribute vec4 aDir;        // xy blade azimuth, zw local botanical UV
-attribute float aChiFamily; // atlas row selected from the species id
+attribute float aChiFamily; // leaf atlas row, sward family, or head joint height
 varying vec3 vChiBotany;
 varying float vChiFamily;
-attribute vec4 aSide;       // xyz offset in metres, w botanical surface kind
+attribute vec4 aSide;       // xyz offset in metres or dormant twig, w surface kind
 attribute vec4 aFlora;      // height, spread, arch, yaw
 attribute vec4 aChiRing;    // fade ring: outer, band, inner, innerBand
 uniform float uChiTime;
@@ -8690,7 +8806,13 @@ varying float vChiDither;   // this plant's own phase on the ordered dither
 vec3 chiInst = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
 float chiPh = dot(chiInst.xz, uChiWind) * uChiWaveK + uChiTime;
 float chiGust = (0.62 + 0.38 * sin(chiPh * 0.31 + 1.7)) * chiTownGust(chiInst);
-float chiPlantWind = uChiSway * chiGust * sin(chiPh);
+// Uneven tips tremble inside a moving gust. Keep the displacement and
+// derivative together so the fine glint follows each bent blade.
+float chiRipples = sin(chiPh*2.0+dot(chiInst.xz,vec2(2.3,1.1))
+  + (aSide.w > 2.5 && aSide.w < 3.5 ? dot(aDir.xy,vec2(2.4,1.7)) : 0.));
+// A distant forb and its support card share the same tilt as a near scape.
+bool scape = aSide.w == 0. || aSide.w == 1. || aSide.w == 4.;
+float chiPlantWind = uChiSway * chiGust * (.87*sin(chiPh)+.13*chiRipples);
 {
   float cy = cos(aFlora.w), sy = sin(aFlora.w);
   ${billboard ? /* glsl */`
@@ -8700,7 +8822,7 @@ float chiPlantWind = uChiSway * chiGust * sin(chiPh);
   float t = clamp(position.y, 0.0, 1.0);
   float dt = step(0.0,position.y)*(1.0-step(1.0,position.y));
   vec3 speciesScale = max(vec3(aFlora.y, aFlora.x, aFlora.y), vec3(0.001));
-  if (aSide.w > 2.5 && aSide.w < 3.5) {
+  if (aSide.w > 2.5 && aSide.w < 3.05) {
     // A grass ribbon's width is in metres AFTER species scale. Transform its
     // length tangent and keep that physical width, rather than widening it.
     vec3 width = aSide.xyz;
@@ -8720,10 +8842,11 @@ float chiPlantWind = uChiSway * chiGust * sin(chiPh);
   } else {
     // Inverse transpose of the arch, species scale, yaw and wind shear.
     // This changes light on the folded leaf; its outline and motion stay put.
-    objectNormal.y -= 2.0*aFlora.z*t*dt*dot(objectNormal.xz,aDir.xy);
+    float archScale = aSide.w == 1. ? aDir.w*aDir.w : 1.;
+    objectNormal.y -= 2.0*aFlora.z*t*dt*archScale*dot(objectNormal.xz,aDir.xy);
     objectNormal /= speciesScale;
     objectNormal.xz = vec2(objectNormal.x*cy+objectNormal.z*sy,-objectNormal.x*sy+objectNormal.z*cy);
-    objectNormal.y -= 2.0*t*chiPlantWind*dt*dot(objectNormal.xz,uChiWind);
+    if (!scape) objectNormal.y -= 2.0*t*chiPlantWind*dt*dot(objectNormal.xz,uChiWind);
   }
   `}
 }
@@ -8734,6 +8857,55 @@ float chiPlantWind = uChiSway * chiGust * sin(chiPh);
   vChiBotany = vec3(aDir.zw, aSide.w);
   vChiFamily = aChiFamily;
   vec3 chiInst = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
+${WILD_PETAL_VERTEX}
+  // Reconstructed understory calendar. Stagger emergence and leaf fall by
+  // plant and shoot. Use the same cohort at every distance and on rebuild.
+  float chiRest = 1.-smoothstep(72.,136.,uChiPlantDay)
+    + smoothstep(244.,321.,uChiPlantDay);
+  bool chiShoot = aSide.w >= 2. && aSide.w < 2.5;
+  if (chiShoot) vChiBotany.z = 2.;
+  if (chiShoot && aChiFamily != 5.) {
+    // Juniper is evergreen. Other shrubs retain attached woody shoots.
+    float cohort = fract(.382*aFlora.w + .618034*(aSide.w-2.)*256.);
+    float cover = 1.-smoothstep(.06+.67*cohort,.30+.67*cohort,chiRest);
+    transformed = mix(aSide.xyz,transformed,cover);
+    #ifdef USE_COLOR
+      vColor.rgb *= mix(vec3(.83,.8,.76),vec3(1.17,1.2,1.24),cohort);
+    #endif
+    if (cover < .055) {
+      vChiBotany.z = -1.;
+      #ifdef USE_COLOR
+        vColor.rgb = vec3(.78);
+      #endif
+    }
+  } else if (aSide.w == 1.) {
+    // The dry scape remains under the head. Fold and lose the soft leaves.
+    float cohort = fract(.47*aFlora.w + dot(aDir.xy,vec2(.92,1.63)));
+    float blade = 1.-smoothstep(.08+.42*cohort,.40+.46*cohort,chiRest);
+    // Low leaves hang below the young upright pairs. Each lamina
+    // folds from the petiole and keeps the same joint on the stalk.
+    // Basal rosettes already have their own arch just above the soil.
+    float rise = smoothstep(.13,.75,position.y);
+    float age = (.042*cohort-.025)+.044*rise-.08*(chiRest+uBladeWilt);
+    float raised = step(.14,position.y);
+    transformed.y += age*aDir.w*aDir.w*raised;
+    transformed.xz *= blade*(1.+raised*(.25*cohort-.16));
+    transformed.y *= 1.-.26*(1.-blade)*aDir.w;
+    if (blade < .02) transformed = vec3(0.);
+  } else if (aSide.w > 4.5) {
+    // Spent seed heads weather down on their own axes. Their attachment and
+    // the peduncle below remain at the original stem station.
+    float husk = vWildStage.y * (.27+.45*chiRest);
+    transformed.xz *= 1.-husk*(.68+.21*sin(aFlora.w));
+  }
+  #ifdef USE_COLOR
+    if (aSide.w < -1.5) vColor.rgb *= mix(vec3(1.),vec3(1.59,.72,1.12),chiRest);
+    if (aSide.w == 0. || (aSide.w >= 3. && aSide.w < 4.5)) {
+      // Retain the species' tonal variation beneath the straw.
+      float dryLight = dot(vColor.rgb,vec3(.23,.65,.12));
+      vColor.rgb = mix(vColor.rgb,dryLight*vec3(1.62,1.13,.71),chiRest*.89);
+    }
+  #endif
   float chiT = clamp(transformed.y, 0.0, 1.0);
   // The ring ramp, measured from where the camera IS this frame. It used to be
   // baked into the height on the CPU, where it could only change when the
@@ -8775,11 +8947,109 @@ float chiPlantWind = uChiSway * chiGust * sin(chiPh);
   // phase) is still uniform on [0,1), so the expected coverage is unchanged.
   vChiDither = fract(sin(dot(floor(chiInst.xz * 64.0), vec2(12.9898, 78.233))) * 43758.5453);
   // Arch each blade outward along its own azimuth, in nominal space.
-  transformed.xz += aDir.xy * (aFlora.z * chiT * chiT);
+  // Keep a forb leaf on the scape at its own base (local t = 0).
+  float arch = aSide.w == 1. ? chiT*aDir.w : chiT;
+  transformed.xz += aDir.xy * (aFlora.z * arch * arch);
   // Scale: height from the record, spread from the archetype's own proportions.
   transformed.y *= aFlora.x;
   transformed.xz *= aFlora.y;
-  transformed += aSide.xyz;
+  if (!chiShoot) transformed += aSide.xyz;
+  // Before flowering, the leaves lie closer to the crown and each
+  // stem bolts in its own week. Heads are withheld during this pass.
+  if (uChiSpring > .5 && (aSide.w == 0. || aSide.w == 1.)) {
+    float start = 79.+23.*vChiDither;
+    float growth = .24+.76*smoothstep(start,start+49.,uChiPlantDay);
+    transformed.y *= growth;
+    objectNormal.y /= growth;
+  }
+  // Reuse the same stand on individual ribbons and on basal sprays.
+  // A tuft stands on its original station and leaves space for others
+  // as its older blades lie down. Leave the separate seed stalk alone.
+  float stand = .5;
+  float weave = .5;
+  float swath = 0.;
+  float family = floor(aChiFamily);
+  float verge = fract(aChiFamily)*4.;
+  if (aSide.w >= 3. && aSide.w < 3.5) {
+    weave = fract(vChiDither+dot(aDir.xy,vec2(.71,.84)));
+    swath = sin(dot(chiInst.xz,vec2(1.29,-.62)) + sin(dot(chiInst.xz,vec2(.86,2.12))));
+    stand = clamp(.24 + .34*swath + .42*vChiDither
+      + .22*smoothstep(.18,1.2,aFlora.x),0.,1.);
+  }
+  if (aSide.w > 3.05 && aSide.w < 3.5) {
+    float f = floor((aSide.w-3.125)*16.+.5);
+    float low = 1.-mod(f,2.);
+    vChiFamily = family;
+    if (family < 0.) {
+      // The community's own creeping weeds hug the shoulder of a path.
+      transformed.xz = position.xz * ((.58+.25*stand+.11*verge)*aFlora.y);
+    } else {
+      float sand = float(family == 4.);
+      float wet = float(family == 1. || family == 2.);
+      float shortGrass = float(family == 5.);
+      // Rank growth and open stretches have different footprints. A
+      // worn margin can still be crossed by tips, never by new roots.
+      float spread = .50 + .073*shortGrass + .07*wet - .19*sand + .1*swath;
+      float reach = max(0.,spread-.62*aFlora.y);
+      transformed.xz += position.xz*(low+.38*(1.-low))*reach;
+      // Tall groups stand at different points along the runner. Low
+      // blades cross its axis so the clump has no obvious radial hub.
+      transformed.xz += (1.-low)*vec2(.53*weave-.265,.16*aDir.x)
+        * min(.42,spread);
+      transformed.xz *= (1.08-.2*stand)*(1.-.51*verge);
+      // Each shoot catches a different amount of light. A sheltered shoot
+      // beneath a broad neighbour reaches up from the otherwise open skirt.
+      float lift = dot(aDir.xy,vec2(cos(aFlora.w),sin(aFlora.w)));
+      transformed.y *= min(1.06,.57+.55*stand+.14*wet)
+        * (1.+low*(.12+.31*lift)) * (.64+.54*weave);
+      // Crossing shoots seldom share a bearing at the
+      // tip. A low leaf turns outward across an opening beside a taller one.
+      transformed.xz *= 1.-.12*low*lift + low*.21*(weave-.5);
+      transformed.xz += vec2(-aDir.y,aDir.x)*(weave-.5)*aDir.w*aDir.w
+        * (.23*low+.06)*(1.-.62*verge);
+      transformed.y *= 1.+low*(aDir.z-.5)*(.52*weave-.28);
+      // Older leaves trail into the spaces between crowns. Extend
+      // only their blades, on prairie, wet grass and untrampled lots.
+      // Tussocks, dune, litter and the whole worn edge stay compact.
+      if (low > .5 && verge == 0. && (family < 2. || family == 5.)) {
+        // Short stands send out the longest runners. Spread across
+        // them as well as along them without changing the root line.
+        float shortStand = 1.-smoothstep(.26,.85,aFlora.x);
+        float run = (.18+.19*weave+.055*swath)*aDir.w;
+        transformed.xz += aDir.xy*run*(.51+.59*shortStand);
+        transformed.xz += vec2(-aDir.y,aDir.x)*run
+          * ((.5-weave)*1.1+(aDir.z-.5)*shortStand);
+        transformed.y *= 1.+(.81-.62*weave)*aDir.w*shortStand;
+      }
+      // A sedge fountain stands up at its crown and falls away at its skirt.
+      if (family == 2.) transformed.xz *= mix(.75,1.17,low);
+      if (low > .5 && family == 3. && (f == 2. || stand < .38)) {
+        // Decaying leaves and a broken fork, stationary under the sedge.
+        float free = 1.-smoothstep(weave*.87,weave*.87+.38,uBladeSnow);
+        transformed.y = .046*chiT*free;
+        transformed.xz = position.xz*(.23+.24*stand)*free;
+        objectNormal = vec3(0.,1.,0.);
+        chiPlantWind = 0.;
+        vChiFamily = 6.;
+      } else if (low > .5 && (f == 0. || verge > .5)) {
+        vChiFamily = 7.;
+      }
+      #ifdef USE_COLOR
+        vColor.rgb *= mix(vec3(1.13,.95,.82),vec3(.74,.93,.99),stand)
+          * mix(vec3(1.),vec3(1.29,1.04,.84),sand);
+      #endif
+    }
+    // A flattened rim in the existing clump. No root on a travelled surface.
+    transformed.y *= 1.-.66*verge;
+    // The basal skirt mats against the soil ahead of the taller culms.
+    // Clover and knotweed die back to the crown. Litter already lies flat.
+    if (vChiFamily != 6.) {
+      transformed.y *= 1.-chiRest*(family < 0. ? .91 : .52+.31*low-.28*stand);
+      transformed.xz *= 1.-chiRest*(family < 0. ? .73 : .13+.38*low);
+    }
+    // The buried fraction is also shielded from wind and passing feet.
+    chiT = min(chiT,max(0.,transformed.y)/max(aFlora.x,.001));
+  }
   // ...and nothing scales it by the ramp. See \`vChiFade\` above: a plant is
   // drawn at its own height or it is not drawn.
   transformed *= step(1e-4, chiFade);
@@ -8798,12 +9068,80 @@ float chiPlantWind = uChiSway * chiGust * sin(chiPh);
                        -transformed.x * chiSy + transformed.z * chiCy);
   `}
   ${/* glsl */`
+  if (aSide.w == 3. && family >= 0.) {
+    // Sheltered culms stay upright through winter. Other stems lodge
+    // together in swathes, some as early as autumn in exposed sand.
+    float exposure = 1.-stand;
+    float wet = float(family==1. || family==2.);
+    float stress = uBladeDry*(1.-.65*wet)*(family==4. ? .46 : .26);
+    float frail = clamp(.16+.49*exposure+.42*weave-.12*wet,0.,1.);
+    float lay = clamp((.10+stress+.72*chiRest+.25*uBladeSnow)*frail
+      +.08*exposure+.44*verge,0.,.87);
+    // Static windrows do not swivel when a gust changes direction.
+    // Each ribbon has a separate inclination, shared by both edges.
+    vec2 sweep = vec2(.48+.22*stand,.56-stand)*lay*(1.-.64*verge);
+    float height = 1.-lay;
+    transformed.xz += sweep*transformed.y;
+    transformed.y *= height;
+    objectNormal.y = (objectNormal.y-dot(sweep,objectNormal.xz))/height;
+    chiT *= height;
+    #ifdef USE_COLOR
+      vColor.rgb *= mix(vec3(1.),vec3(1.27,.95,.68),lay);
+    #endif
+  }
+  // Neighboring tillers lie over together. The permanent lean belongs
+  // to this patch of ground, independently of the live breeze below.
+  if (aSide.w >= 3. && aSide.w < 3.5 && family >= 0. && vChiFamily != 6.) {
+    vec2 lay = vec2(.47+.35*swath,swath-.35) * (1.-.57*verge)
+      * (.33+.51*chiRest+.22*weave) * (family == 2. ? .42 : 1.);
+    transformed.xz += lay*transformed.y;
+    objectNormal.y -= dot(lay,objectNormal.xz);
+    // Low leaves dry first. Old stems collect in last year's windrows.
+    #ifdef USE_COLOR
+      float old = smoothstep(.59,.91, .62*weave+.38*(1.-stand)+.17*chiRest);
+      vColor.rgb *= mix(vec3(1.),vec3(1.54,.94,.59),old);
+    #endif
+  }
   // Wind, in world space, after the plant has been turned: a travelling wave
   // across the field plus a slow gust, both fixed at the base and free at the
   // tip. This is the "wind-combed" reading the sources give the wet prairie.
-  transformed.xz += uChiWind
+  // The factor 1/join in the woody anchor above also applies to the
+  // wind shear so the twig cannot pull away from a moving leader.
+  if (aSide.w == -1. || chiShoot) chiPlantWind *= max(1.,length(aDir.xy));
+  // A two-vertex scape tilts as a whole. Each head starts on the same
+  // line at its stored joint, even under wind or a winter load. Its own
+  // peduncle can sway above it. Instance matrices carry pure rotations
+  // and translations, so a row-vector product inverts the local tilt.
+  if (!scape) transformed.xz += uChiWind
     * (chiPlantWind * chiT * chiT * aFlora.x);
+  if (scape || ((aSide.w > 4.5 || aSide.w == -2.) && aChiFamily > 0.)) {
+    vec2 rake = vec2(vChiDither-.37,fract(5.7*vChiDither)-.5)
+      * (.19+.43*chiRest) + uChiWind*chiPlantWind;
+    if (scape) {
+      transformed.xz += rake*transformed.y;
+      objectNormal.y -= dot(objectNormal.xz,rake);
+    } else {
+      transformed += (vec3(rake.x,0.,rake.y)*mat3(instanceMatrix))*aChiFamily;
+    }
+  }
   `}
+  // Bend grass blades, leaving the stalk of an independently
+  // instanced flower in contact with the flower.
+  if (aSide.w>2.5 && aSide.w<3.5) {
+    float load = .18*uBladeDry + .32*uBladeSnow + .075*uBladeWeather.x + .21*uBladeWilt;
+    if (chiD < 12. && vChiFamily != 6. && chiFade > .0001) {
+      vec3 pressure = chiPassage(chiInst) * (chiT*(1.-smoothstep(9.,12.,chiD)));
+      pressure.y = max(-.56*transformed.y,pressure.y);
+      transformed += pressure;
+    }
+    transformed.y -= load*chiT*chiT*max(0.,transformed.y);
+    // Sink the base into variable snow cover. A buried blade meets
+    // the snow surface where its arch crosses it, even on level ground.
+    float depth = uBladeSnow*(.009+.051*(1.-stand)+.009*weave);
+    transformed.y -= depth;
+  }
+  // A mat has leafy stems only. Suppress the individual grass culms.
+  if (aChiFamily < -.5 && aSide.w == 3.) transformed = vec3(0.);
   // The world-space frame the sun terms need, built HERE rather than read off
   // three's vNormal: <defaultnormal_vertex> has already run by this point, so
   // three's normal never sees the billboard turn above, and the instance
@@ -8848,8 +9186,10 @@ gl_Position = projectionMatrix * mvPosition;
 uniform vec3 uChiSun;
 uniform vec3 uChiSunCol;
 uniform vec3 uChiSky;
-uniform sampler2D uChiFoliage;
-uniform float uChiSpring;
+uniform sampler2D uChiFoliage, uChiSward;
+varying vec2 vWildStage;
+uniform float uChiSpring, uBladeFlowers, uBladeSnow;
+uniform vec4 uBladeWeather;
 varying vec3 vChiBotany;
 varying float vChiFamily;
 varying vec3 vChiNW;
@@ -8917,27 +9257,73 @@ if (vChiBotany.z > 0.5 && vChiBotany.z < 2.5) {
   float chiClip = mix(abs(vChiFamily - 5.0) < 0.1 ? 0.15 : 0.35,
     0.08, smoothstep(0.04, 0.25, chiFootprint));
   if (chiTexel.a < chiClip) discard;
-  chiLeafSurface = chiTexel.rgb;
-} else if (vChiBotany.z > 2.5 && vChiBotany.z < 3.5) {
+  // Resolving the cuticle from the painted blade keeps the normal detail
+  // in register with the midrib and margins, including bent silhouettes.
+  vec3 dx=dFdx(vChiPW), dy=dFdy(vChiPW);
+  vec3 tx=cross(dy,chiRoundedN), ty=cross(chiRoundedN,dx);
+  float det=dot(dx,tx);
+  vec3 ridge=dFdx(chiTexel.g)*tx + dFdy(chiTexel.g)*ty;
+  float detail=1.-smoothstep(.008,.065,chiFootprint);
+  chiRoundedN=normalize(chiRoundedN-sign(det)*.003*detail*ridge/max(abs(det),1.e-8));
+  float thin=smoothstep(.095,.71,chiTexel.g);
+  chiLeafSurface=chiTexel.rgb*mix(vec3(.81,.90,.84),vec3(1.19,1.07,1.),thin);
+} else if (vChiBotany.z > 3.05 && vChiBotany.z < 3.5) {
+  // A single mipmapped lookup keeps the blades separated close to the
+  // eye, and resolves their combined coverage at carry distances.
+  float tile = floor((vChiBotany.z - 3.125)*16. + .5);
+  tile = vChiFamily < -.5 ? 3.-vChiFamily : vChiFamily > 5.5 ? vChiFamily
+    : mod(tile+floor(vChiDither*4.),4.);
+  vec2 uv = (vec2(mod(tile,4.),floor(tile/4.)) + .01 + .98*vChiBotany.xy)/vec2(4.,2.);
+  vec4 stem = texture2D(uChiSward,uv);
+  float distant = smoothstep(.012,.12,max(fwidth(uv.x),fwidth(uv.y)));
+  if (stem.a < mix(.46,.25,distant)) discard;
+  vec2 lean = vec2(chiRoundedN.z,-chiRoundedN.x);
+  chiRoundedN.xz += lean*(stem.b-.5)*.90;
+  chiRoundedN = normalize(chiRoundedN);
+  // Dry stems cluster within a fan and collect low between its neighbours.
+  // The main seasonal and weather passes still apply to the whole clump.
+  float litter = stem.g * (1.-.56*vChiBotany.y);
+  float exposed = smoothstep(.04,.72,vChiBotany.y);
+  chiLeafSurface = (.40+stem.r) * (.77+.24*exposed)
+    * mix(vec3(1.),vec3(1.43,1.06,.81),litter);
+  if (vChiFamily < -.5) chiLeafSurface *= vec3(.77,.84,.86);
+  else if (vChiFamily > 6.5) chiLeafSurface *= vec3(.91,.89,.75);
+  else if (vChiFamily > 5.5) chiLeafSurface = vec3(1.28,.88,.68)*(.4+stem.r);
+  // A wet, occluded root line anchors each clump to the ground.
+  chiLeafSurface *= mix(.68-.16*uBladeWeather.x,1.,smoothstep(.01,.25,vChiBotany.y));
+} else if (vChiBotany.z > 2.5 && vChiBotany.z < 3.05) {
   // Longitudinal ridges at leaf scale, faded when smaller than a pixel.
   float chiRidges = sin(vChiBotany.x * 94.248);
   float chiResolvable = 1.0 - smoothstep(0.012, 0.05, fwidth(vChiBotany.x));
-  chiLeafSurface *= 0.94 + 0.055 * chiRidges * chiResolvable;
+  float edge=abs(vChiBotany.x*2.-1.);
+  float keel=1.-smoothstep(.01,.1,edge);
+  // A pale rolled margin, an off-centre folding crease, and straw
+  // tips. The roll follows the existing twisted ribbon's frame.
+  float tip = smoothstep(.73,1.,vChiBotany.y);
+  float fold = smoothstep(.37,.85,edge);
+  vec3 across = normalize(dFdx(vChiPW)*dFdx(vChiBotany.x)+dFdy(vChiPW)*dFdy(vChiBotany.x)+vec3(1e-9));
+  chiRoundedN = normalize(chiRoundedN + across*(vChiBotany.x-.5)*(.32+.5*fold)*chiResolvable);
+  chiLeafSurface *= .84 + (.062*chiRidges+.22*keel+.18*fold)*chiResolvable;
+  chiLeafSurface *= mix(vec3(1.),vec3(1.28,.92,.59),tip*.54);
 } else if (vChiBotany.z > 3.5 && vChiBotany.z < 4.5) {
   // Three stems inside each mid/far support column, with narrow rooted bases
   // and unequal, curving tips. Derivative width keeps subpixel distant blades
   // from disappearing without returning a solid close-up rectangle.
   float chiBladeEdge = 1.0;
-  float chiPixel = min(0.16, 0.35 * fwidth(vChiBotany.x));
+  float bladeX = .5+(vChiBotany.x-.5)/max(.001,1.-vChiBotany.y);
+  float chiPixel = min(0.16, 0.35 * fwidth(bladeX));
   for (int i = 0; i < 3; i++) {
     float j = float(i);
-    float top = i == 1 ? 1.0 : (i == 0 ? 0.89 : 0.76);
+    // One tall blade retains the recorded extent. Neighbours vary
+    // across the patch without changing shape as the camera turns.
+    float turn = fract(vChiDither*3.71+j*.38);
+    float top = i == 1 ? 1.0 : .71+.23*turn;
     float t = vChiBotany.y / top;
     float centre = (j + 0.5) / 3.0
-      + 0.085 * sin(t * 3.14159 + j * 2.1) * t * t;
+      + .11 * sin(t * 3.14159 + j * 2.1 + turn*2.) * t * t;
     float halfWidth = 0.13 * pow(max(0.0, 1.0 - t), 0.55)
       * smoothstep(0.0, 0.08, t);
-    float edge = abs(vChiBotany.x - centre) - max(halfWidth, chiPixel);
+    float edge = abs(bladeX - centre) - max(halfWidth, chiPixel);
     if (t <= 1.0) chiBladeEdge = min(chiBladeEdge, edge);
   }
   if (chiBladeEdge > 0.0) discard;
@@ -8964,8 +9350,15 @@ if (vChiBotany.z > 0.5 && vChiBotany.z < 2.5) {
   float grain = max(0.0, 1.0 - dot(fract(floret) - 0.5, fract(floret) - 0.5) * 3.3);
   float resolved = 1.0 - smoothstep(0.035, 0.12,
     max(fwidth(vChiBotany.x), fwidth(vChiBotany.y)));
-  chiLeafSurface *= mix(0.96, 0.81 + 0.19 * grain, resolved);
+  vec2 cell=fract(floret)-.5;
+  float petals=cos(5.*atan(cell.y,cell.x)+floor(floret.y));
+  float disc=1.-smoothstep(.09,.21,length(cell));
+  float rim=smoothstep(.33,.49,length(cell)-.075*petals);
+  vec3 colour=mix(vec3(.83+.33*grain+.08*petals-.27*rim),vec3(1.25,.86,.45),disc);
+  chiLeafSurface *= mix(vec3(.96),colour,resolved);
+  chiLeafSurface *= mix(vec3(.83,.61,.34),vec3(1.),uBladeFlowers);
 }
+${WILD_PETAL_SURFACE}
 
 `).replace('#include <color_fragment>', /* glsl */`
 // Set stem albedo BEFORE color_fragment, where confidence.patch applies
@@ -8979,7 +9372,7 @@ if (vChiBotany.z < -1.5) {
 #include <color_fragment>
 `).replace('#include <normal_fragment_begin>', /* glsl */`
 #include <normal_fragment_begin>
-if (vChiBotany.z > 4.5 && vChiBotany.z < 5.5) {
+if ((vChiBotany.z > .5 && vChiBotany.z < 3.5) || (vChiBotany.z > 4.5 && vChiBotany.z < 5.5)) {
   normal = normalize(mat3(viewMatrix) * chiRoundedN);
 }
 `).replace('#include <opaque_fragment>', /* glsl */`
@@ -9013,6 +9406,9 @@ if (vChiBotany.z > 4.5 && vChiBotany.z < 5.5) {
   // clump at twenty metres is a dark green mass in every one of the bar
   // photographs.
   float chiOpen = pow(clamp(vChiLit, 0.0, 2.30), 2.0) * ${f(membrane)};
+  if (vChiBotany.z > 3.05 && vChiBotany.z < 3.5) chiOpen *= .68;
+  if (vChiBotany.z>8.5) chiOpen *= 1.+2.4*smoothstep(.29,.46,length(vChiBotany.xy))
+    *vWildStage.x*(1.-vWildStage.y);
   vec3 chiFilter = chiHue
     * vec3(${f(LEAF.tint[0])}, ${f(LEAF.tint[1])}, ${f(LEAF.tint[2])}) * chiOpen;
   vec3 chiExtra = uChiSunCol * (
@@ -9020,11 +9416,17 @@ if (vChiBotany.z > 4.5 && vChiBotany.z < 5.5) {
     + ${f(LEAF.scatter)} * max(chiNL, 0.0)                              // and around it
   ) * chiFilter;
   chiExtra += uChiSky * (${f(LEAF.skyTransmit)} * chiFilter);
+  // A little diffuse skylight returns from neighbouring blades.
+  // Deep roots and dry litter receive very little of this bounce.
+  if (vChiBotany.z >= 3. && vChiBotany.z < 3.5 && vChiFamily >= 0. && vChiFamily != 6.) {
+    chiExtra += vec3(.073,.054,.035)*uChiSky*chiHue*min(.47,vChiLit);
+  }
 
   // The cuticle: a waxy film over the leaf, so a narrow lobe at a dielectric
   // F0 with the Fresnel edge that makes a grazing blade flare.
   vec3 chiH = normalize(uChiSun + chiV);
-  float chiSpec = pow(max(dot(chiN, chiH), 0.0), ${f(LEAF.gloss)});
+  float bead = uBladeWeather.x * max(chiN.y,0.);
+  float chiSpec = pow(max(dot(chiN, chiH), 0.0), ${f(LEAF.gloss)}*(1.+.65*bead))*(1.+1.3*bead);
   float chiF = ${f(LEAF.f0)} + ${f(1 - LEAF.f0)}
     * pow(1.0 - clamp(dot(chiV, chiH), 0.0, 1.0), 5.0);
   chiExtra += uChiSunCol
@@ -9037,6 +9439,11 @@ if (vChiBotany.z > 4.5 && vChiBotany.z < 5.5) {
   outgoingLight = outgoingLight * chiLeafSurface
     + chiExtra * step(-0.5, vChiBotany.z) * mix(1.0, 0.68, chiBroad)
       * (1.0 - 0.88 * step(4.5, vChiBotany.z)) * chiLeafSurface;
+  // Cuticle and backlight must lose chlorophyll along with the blade.
+  if (vChiBotany.z >= 3. && vChiBotany.z < 4.5) {
+    float straw = dot(outgoingLight,vec3(.23,.65,.12));
+    outgoingLight = mix(outgoingLight,straw*vec3(1.43,.95,.54),uBladeSnow*.89);
+  }
 }
 #include <opaque_fragment>
 `);
@@ -9064,7 +9471,7 @@ if (vChiBotany.z > 4.5 && vChiBotany.z < 5.5) {
       shader.vertexShader = gpuNear.glsl + v;
     };
   }
-  mat.customProgramCacheKey = () => `flora-botanical-4-${billboard}-${membrane}${gpuNear ? '-gpu-near' : ''}`;
+  mat.customProgramCacheKey = () => `flora-botanical-8-${billboard}-${membrane}${gpuNear ? '-gpu-near' : ''}`;
   mat.needsUpdate = true;
   return mat;
 }

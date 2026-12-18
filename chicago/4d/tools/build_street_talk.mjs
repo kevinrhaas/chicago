@@ -164,7 +164,10 @@ export function readTeller(row) {
  *  a child, or nobody's kind). */
 export function voiceOf(teller, rules = VOICES) {
   if (!teller || teller.roles.includes('toddler') || (teller.age != null && teller.age < 4)) return null;
-  const child = teller.roles.some((r) => CHILD.includes(r)) || (teller.age != null && teller.age < 16);
+  // 1812's voices were cast by role alone: its tellers carry an age only since 2026-12-11, for the
+  // tales' wife gate (build_tales.py WED_AGE), and a girl voiced by it would want new recordings.
+  const child = teller.roles.some((r) => CHILD.includes(r))
+    || (rules !== VOICES_1812 && teller.age != null && teller.age < 16);
   for (const v of rules) {
     if (!!v.child !== child) continue;
     if (v.sex !== teller.sex || (v.roles && !teller.roles.some((r) => v.roles.includes(r)))) continue;

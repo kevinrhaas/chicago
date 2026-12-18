@@ -35,7 +35,14 @@ const WATER_Y = 0;
 const CREW_NEAR_M = { full: 170, balanced: 140, light: 110 };
 const CREW_CAP = { full: 14, balanced: 10, light: 6 };
 /** Rope and ratlines are drawn this near; past it a hairline is noise. */
-const DETAIL_NEAR_M = 220;
+// Rigging fades out between these distances (T-4176: Kevin saw the 1835 ropes pop on in a fly-over;
+// they were switched on whole at 220 m). Full inside FADE_IN, gone past FADE_OUT.
+const DETAIL_FADE_IN_M = 170;
+const DETAIL_FADE_OUT_M = 300;
+const ropeFade = (d) => {
+  const t = Math.max(0, Math.min(1, (DETAIL_FADE_OUT_M - d) / (DETAIL_FADE_OUT_M - DETAIL_FADE_IN_M)));
+  return Math.round(t * t * (3 - 2 * t) * 64) / 64;   // smoothstep, in 1/64 steps so a still boat is not re-set every frame
+};
 /** A boat the visitor left goes home once they are this far off, or out of sight and half as far. */
 const HOME_FAR_M = 380;
 /** Open water kept round a moored boat, past her ends and sides, where the reeds do not grow. */
@@ -151,7 +158,7 @@ function cardRecordFor(v, ctx) {
 export async function createVessels({
   dataBase, sceneId, terrain, confidence = null, problems = [], detail = 'full', coarse = false,
   humans = null, getPeople = null, hour = () => null, season = () => 'summer', pilot = () => null,
-  date = () => null, fire = () => null, city = () => null, people = () => null, rail = () => null,
+  date = () => null, fire = () => null, city = () => null, people = () => null, rail = () => null, horse = () => null,
 } = {}) {
   const group = new THREE.Group();
   group.name = 'vessels';
@@ -174,7 +181,7 @@ export async function createVessels({
   // T-3877: the 1871 port's crowd of hulls is a fleet, drawn as instances (fleet.js).
   if (doc.kind === 'fleet') {
     const { createFleet } = await import('./fleet.js');
-    return createFleet({ doc, terrain, confidence, problems, detail, coarse, hour, season, fire, city, people, pilot, rail }, out);
+    return createFleet({ doc, terrain, confidence, problems, detail, coarse, hour, season, fire, city, people, pilot, rail, horse }, out);
   }
   out.nav = doc.navigation ?? null;
   const route = doc.routes?.harbour_loop ?? null;
@@ -200,7 +207,7 @@ export async function createVessels({
       L: rec.hull.length_m, B: rec.hull.beam_m, T: rec.hull.draft_m,
       pose: { e: b.e, n: b.n, bearing: b.bearing, roll: 0, pitch: 0, y: WATER_Y },
       state: rec.mode, s: 0, speed: 0, crew: [], crewKey: '', present: true,
-      seed: (rec.look?.seed ?? 1) * 0.37, trim: null, sails: null, detailNear: true,
+      seed: (rec.look?.seed ?? 1) * 0.37, trim: null, sails: null, detailNear: 1,
     };
     if (rec.mode === 'circuit' && route) {
       v.restS = route.length_m * (rec.circuit.rest_index / route.points.length);
@@ -334,14 +341,15 @@ export async function createVessels({
             return null;
           },
           steps: [
-            { label: schooner ? 'Hailing her: a boat puts you aboard' : 'Stepping in', seconds: schooner ? 1.6 : 1.0, run: (t) => { if (t >= 1) pilot()?.take(craftOf(v)); } },
+            // T-3553: the step lasts while the eye goes aboard to her helm (boat-pilot.js, board-way.js)
+            { label: schooner ? 'Hailing her: a boat puts you aboard' : 'Stepping in', run: (t) => { if (t === 0) pilot()?.take(craftOf(v)); }, until: () => !pilot()?.stepping, timeout: 8 },
           ],
         }],
         // At her helm, the key puts the visitor ashore (the travel bar's Go ashore does the same).
         aboard: [{
           id: 'ashore', label: 'Go ashore', said: () => 'Ashore',
           refuse: () => (pilot()?.craft?.id === v.id ? null : 'Not aboard'),
-          steps: [{ label: 'Going ashore', seconds: 0.4, run: (t) => { if (t >= 1) pilot()?.leave(); } }],
+          steps: [{ label: 'Going ashore', run: (t) => { if (t === 0) pilot()?.leave(); }, until: () => !pilot()?.stepping, timeout: 8 }],
         }],
       },
     };
@@ -599,7 +607,7 @@ export async function createVessels({
       sail(v, dt, day, pilotNow);
       if (v.state === 'sailing') sailing++;
       const trim = sailsFor(v, sea);
-      const near = Math.hypot(v.pose.e - ce, v.pose.n - cn) < DETAIL_NEAR_M;
+      const near = ropeFade(Math.hypot(v.pose.e - ce, v.pose.n - cn));
       if (near !== v.detailNear) { v.detailNear = near; v.model.setDetail(near); }
       ride(v, trim ?? (v.sails?.startsWith('set') ? trimFor(v.pose.bearing, windFrom) : null));
       if (v.model.stroke) v.model.stroke((clock * 0.55) % 1, v.state === 'piloted' && Math.abs(v.speed) > 0.1);

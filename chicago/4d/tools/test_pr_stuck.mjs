@@ -32,7 +32,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const SH = path.resolve(path.dirname(new URL(import.meta.url).pathname),
+const SH = path.resolve(import.meta.dirname,
                         '..', '..', '..', '.github', 'steward', 'pr-stuck.sh');
 
 let failures = 0;
@@ -620,7 +620,7 @@ const unstable = (over = {}) => ({
  *     which is when it is needed. The steward-branch push is the loop's own
  *     heartbeat and is what makes this fire during a jam. */
 {
-  const wf = path.resolve(path.dirname(new URL(import.meta.url).pathname),
+  const wf = path.resolve(import.meta.dirname,
                           '..', '..', '..', '.github', 'workflows', 'chicago-4d-pr-stuck.yml');
   const y = readFileSync(wf, 'utf8');
   check('the sweep runs on a steward-branch push, not only on a push to dev',
@@ -642,7 +642,7 @@ const unstable = (over = {}) => ({
  *     T-1368 must not reach for that filter, and this is the guard that says so.
  */
 {
-  const gate = path.resolve(path.dirname(new URL(import.meta.url).pathname),
+  const gate = path.resolve(import.meta.dirname,
                             '..', '..', '..', '.github', 'workflows', 'chicago-4d-check.yml');
   const y = readFileSync(gate, 'utf8');
   check('the gate still triggers on pushes to dev and main only (T-1288)',

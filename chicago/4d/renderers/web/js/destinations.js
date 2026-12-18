@@ -5,7 +5,7 @@
 import { directorySearchTerms } from './directory-businesses-1871.js';
 import { displayName, searchTerms } from './display-name.js';
 import { KINDS, placeKind, structureGrade } from './place-kinds.js';
-import { spotTarget, yearLabel, captionOf, creditOf } from './photos-tab.js';
+import { spotTarget, yearLabel, captionOf, creditOf, comparisonNote } from './photos-tab.js';
 
 export const normal = value => String(value ?? '').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const words = value => String(value ?? '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
@@ -155,7 +155,7 @@ function ownsPicture(p, sid, name) {
 export const isStop = (p) => /^stop:/.test(String(p?.id ?? '')) || /^Railway station\b/.test(String(p?.sub ?? ''));
 
 export function createDestinations({ scene, index, registry, people, positionOf, businesses = null,
-  directoryRows = [], standFor = null, router = null, terrain = null, places = null } = {}) {
+  directoryRows = [], standFor = null, router = null, terrain = null, places = null, exhibitRecord = null } = {}) {
   const targets = [];
   const titleOf = id => registry?.has?.(id) ? displayName(registry.get(id)?.sidecar ?? {}, id).title : null;
   const position = id => {
@@ -274,12 +274,17 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     const thumb = (file) => { try { return base && file ? new URL(file, base).href : null; } catch { return null; } };
     const found = new Map();
     for (const [sid, list] of Object.entries(doc.by_structure)) {
-      const place = structureAt(sid);
-      const placement = registry?.get(sid)?.sidecar?.placement;
-      if (!place || !placement) continue;
+      const exhibit = exhibitRecord?.(sid)?.sidecar;
+      const place = structureAt(sid) ?? (exhibit ? { label: exhibit.name } : null);
+      const placement = registry?.get(sid)?.sidecar?.placement ?? exhibit?.placement;
+      // 1933 fair buildings live in the context mesh. Their fitted cameras
+      // are already in scene coordinates, independent of a house placement.
+      const fair = doc.scene === '1933' && !!doc.names?.[sid];
+      if ((!place || !placement) && !fair) continue;
       const name = doc.names?.[sid] || shortTitle(place.label);
       for (const p of Array.isArray(list) ? list : []) {
         if (!p?.held || !creditOf(p)) continue;
+        if (p.spot?.frame === 'scene' && !fair) continue;
         const spot = spotTarget(p, placement);
         if (!spot) continue;
         const own = ownsPicture(p, sid, name);
@@ -301,10 +306,10 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     for (const { p, sid, place, name, spot } of found.values()) {
       const year = yearLabel(p), caption = captionOf(p).replace(/\.$/, '');
       const row = { kind: 'photo', group: 'photos', id: p.id, of: sid, label: `${name} · ${year}`,
-        sub: caption, credit: shortCredit(creditOf(p)), thumb: thumb(p.held.t), picture: p,
-        address: place.address, owner: place.owner, presence: null,
+        sub: [comparisonNote(p), caption].filter(Boolean).join(' · '), credit: shortCredit(creditOf(p)), thumb: thumb(p.held.t), picture: p,
+        address: place?.address, owner: place?.owner, presence: null,
         e: spot.e, n: spot.n, local_e: spot.e, local_n: spot.n, yaw_deg: spot.yaw, pitch_deg: spot.pitch,
-        search: normal([name, place.label, year, caption, creditOf(p), p.title, 'photo view'].filter(Boolean).join(' ')) };
+        search: normal([name, place?.label, year, caption, creditOf(p), p.title, 'photo view'].filter(Boolean).join(' ')) };
       targets.push(row); keyed.set(`photo:${p.id}`, row); n++;
     }
     return n;
@@ -336,7 +341,10 @@ export function createDestinations({ scene, index, registry, people, positionOf,
     }
     if (t.kind === 'place' || t.directory) {
       if (t.directory && !router?.blockedAt) return null;
-      const open = openNear(t.e, t.n, !!t.directory);
+      if (t.from === 'transit:1933' && Number.isFinite(t.platformY)) {
+        return { ...t, standOff:{e:t.e,n:t.n,y:t.platformY}, structureId:null, limit:null };
+      }
+      const open = openNear(t.e, t.n, !!t.directory || t.from?.startsWith('fair:'));
       if (!open) return null;
       const y = terrain?.surfaceHeight(open.e, open.n);
       return { ...t, e: open.e, n: open.n, local_e: open.e, local_n: open.n,

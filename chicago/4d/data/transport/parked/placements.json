@@ -800,6 +800,1956 @@
         "note": "C. R. Clark's pre-fire photograph of the Union Depot shows wagons standing in the street before its long front: a canvas-topped van, open wagons and a dray. This is the project's photographic farm-box wagon standing in for one of them, at a stand chosen here at the Canal Street kerb. Its form is the 1835 type's, a stand-in; maker, owner, load and team are not identified, and it is reconstructed."
       },
       {
+        "id": "rail_yard_wagon_1871_01",
+        "model": "farm_box_w01",
+        "name": "A dray at the North-Western's freight house (stand-in)",
+        "belongs_to": null,
+        "location": "the North-Western's depot grounds, at the freight house's team platform",
+        "at_local_enu_m": [
+          200.0,
+          143.6
+        ],
+        "bearing_deg": 0.0,
+        "source_ids": [
+          "vose_1857_handbook_railroad_construction"
+        ],
+        "liberty": "L-1871-rail-yards-4139",
+        "note": "A dray backed up to the freight house's team platform to take or leave its goods: the freight yard's daily work. This is the project's photographed farm-box wagon standing in for it, without its team; the stand, the wagon and its load are reconstructed (T-4139, L-1871-rail-yards-4139)."
+      },
+      {
+        "id": "rail_yard_wagon_1871_02",
+        "model": "farm_box_w01",
+        "name": "A dray at the North-Western's freight house (stand-in)",
+        "belongs_to": null,
+        "location": "the North-Western's depot grounds, at the freight house's team platform",
+        "at_local_enu_m": [
+          237.0,
+          143.6
+        ],
+        "bearing_deg": 2.0,
+        "source_ids": [
+          "vose_1857_handbook_railroad_construction"
+        ],
+        "liberty": "L-1871-rail-yards-4139",
+        "note": "A dray backed up to the freight house's team platform to take or leave its goods: the freight yard's daily work. This is the project's photographed farm-box wagon standing in for it, without its team; the stand, the wagon and its load are reconstructed (T-4139, L-1871-rail-yards-4139)."
+      },
+      {
+        "id": "rail_yard_wagon_1871_03",
+        "model": "farm_box_w01",
+        "name": "A dray at the North-Western's freight house (stand-in)",
+        "belongs_to": null,
+        "location": "the North-Western's depot grounds, at the freight house's team platform",
+        "at_local_enu_m": [
+          271.0,
+          143.8
+        ],
+        "bearing_deg": 358.0,
+        "source_ids": [
+          "vose_1857_handbook_railroad_construction"
+        ],
+        "liberty": "L-1871-rail-yards-4139",
+        "note": "A dray backed up to the freight house's team platform to take or leave its goods: the freight yard's daily work. This is the project's photographed farm-box wagon standing in for it, without its team; the stand, the wagon and its load are reconstructed (T-4139, L-1871-rail-yards-4139)."
+      },
+      {
+        "id": "rail_yard_wagon_1871_04",
+        "model": "farm_box_w01",
+        "name": "A dray at the Michigan Southern's freight house (stand-in)",
+        "belongs_to": null,
+        "location": "Sherman Street, backed up to the Polk Street freight house's team platform",
+        "at_local_enu_m": [
+          428.6,
+          -1446.0
+        ],
+        "bearing_deg": 90.0,
+        "source_ids": [
+          "vose_1857_handbook_railroad_construction"
+        ],
+        "liberty": "L-1871-rail-yards-4139",
+        "note": "A dray backed up to the freight house's team platform to take or leave its goods: the freight yard's daily work. This is the project's photographed farm-box wagon standing in for it, without its team; the stand, the wagon and its load are reconstructed (T-4139, L-1871-rail-yards-4139)."
+      },
+      {
+        "id": "rail_yard_wagon_1871_05",
+        "model": "farm_box_w01",
+        "name": "A dray at the Michigan Southern's freight house (stand-in)",
+        "belongs_to": null,
+        "location": "Sherman Street, backed up to the Polk Street freight house's team platform",
+        "at_local_enu_m": [
+          428.6,
+          -1528.0
+        ],
+        "bearing_deg": 90.0,
+        "source_ids": [
+          "vose_1857_handbook_railroad_construction"
+        ],
+        "liberty": "L-1871-rail-yards-4139",
+        "note": "A dray backed up to the freight house's team platform to take or leave its goods: the freight yard's daily work. This is the project's photographed farm-box wagon standing in for it, without its team; the stand, the wagon and its load are reconstructed (T-4139, L-1871-rail-yards-4139)."
+      },
+      {
+        "id": "rail_yard_wagon_1871_06",
+        "model": "farm_box_w01",
+        "name": "A wagon at the Michigan Southern's team track (stand-in)",
+        "belongs_to": null,
+        "location": "the freight yard west of the tracks, Harrison Street to Polk",
+        "at_local_enu_m": [
+          381.0,
+          -1500.0
+        ],
+        "bearing_deg": 180.0,
+        "source_ids": [
+          "vose_1857_handbook_railroad_construction"
+        ],
+        "liberty": "L-1871-rail-yards-4139",
+        "note": "A dray backed up to the freight house's team platform to take or leave its goods: the freight yard's daily work. This is the project's photographed farm-box wagon standing in for it, without its team; the stand, the wagon and its load are reconstructed (T-4139, L-1871-rail-yards-4139)."
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_01",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Benton Place, at a back door",
+        "at_local_enu_m": [
+          908.87,
+          -184.67
+        ],
+        "bearing_deg": 89.9,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_02",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Benton Place, at a back door",
+        "at_local_enu_m": [
+          1001.73,
+          -186.31
+        ],
+        "bearing_deg": 89.5,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_03",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Calhoun Place, at a back door",
+        "at_local_enu_m": [
+          274.19,
+          -460.6
+        ],
+        "bearing_deg": 270.0,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_04",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Calhoun Place, at a back door",
+        "at_local_enu_m": [
+          390.05,
+          -465.05
+        ],
+        "bearing_deg": 90.5,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_05",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Calhoun Place, at a back door",
+        "at_local_enu_m": [
+          538.18,
+          -463.53
+        ],
+        "bearing_deg": 270.6,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_06",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Calhoun Place, at a back door",
+        "at_local_enu_m": [
+          652.52,
+          -463.54
+        ],
+        "bearing_deg": 269.7,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_07",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Couch Place, at a back door",
+        "at_local_enu_m": [
+          289.1,
+          -183.55
+        ],
+        "bearing_deg": 90.0,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_08",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Couch Place, at a back door",
+        "at_local_enu_m": [
+          417.18,
+          -185.17
+        ],
+        "bearing_deg": 90.4,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_09",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Couch Place, at a back door",
+        "at_local_enu_m": [
+          776.52,
+          -184.98
+        ],
+        "bearing_deg": 89.9,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_10",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Court House Place, at a back door",
+        "at_local_enu_m": [
+          234.83,
+          -317.38
+        ],
+        "bearing_deg": 270.1,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_11",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Court House Place, at a back door",
+        "at_local_enu_m": [
+          379.37,
+          -320.38
+        ],
+        "bearing_deg": 270.4,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_12",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Haddock Place, at a back door",
+        "at_local_enu_m": [
+          295.66,
+          -49.82
+        ],
+        "bearing_deg": 270.7,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_13",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Haddock Place, at a back door",
+        "at_local_enu_m": [
+          905.64,
+          -54.77
+        ],
+        "bearing_deg": 90.5,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_14",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Haddock Place, at a back door",
+        "at_local_enu_m": [
+          1006.07,
+          -55.35
+        ],
+        "bearing_deg": 90.1,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_15",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Marble Place, at a back door",
+        "at_local_enu_m": [
+          631.05,
+          -741.84
+        ],
+        "bearing_deg": 269.3,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_16",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "Marble Place, at a back door",
+        "at_local_enu_m": [
+          787.5,
+          -740.67
+        ],
+        "bearing_deg": 269.9,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_17",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "An alley behind the business fronts, at a back door",
+        "at_local_enu_m": [
+          1043.94,
+          -469.12
+        ],
+        "bearing_deg": 359.7,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_18",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "An alley behind the business fronts, at a back door",
+        "at_local_enu_m": [
+          1042.43,
+          -323.46
+        ],
+        "bearing_deg": 179.3,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_19",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "An alley behind the business fronts, at a back door",
+        "at_local_enu_m": [
+          1050.3,
+          -32.22
+        ],
+        "bearing_deg": 358.8,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_20",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "An alley behind the business fronts, at a back door",
+        "at_local_enu_m": [
+          1051.64,
+          -213.15
+        ],
+        "bearing_deg": 180.4,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_21",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "An alley behind the business fronts, at a back door",
+        "at_local_enu_m": [
+          906.65,
+          -479.95
+        ],
+        "bearing_deg": 359.5,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_22",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "An alley behind the business fronts, at a back door",
+        "at_local_enu_m": [
+          503.88,
+          -1016.81
+        ],
+        "bearing_deg": 358.4,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_23",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "An alley behind the business fronts, at a back door",
+        "at_local_enu_m": [
+          296.33,
+          -603.89
+        ],
+        "bearing_deg": 269.7,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
+        "model": "farm_box_w01",
+        "belongs_to": null,
+        "id": "alley_stand_1871_24",
+        "name": "A wagon at a back door (stand-in)",
+        "location": "An alley behind the business fronts, at a back door",
+        "at_local_enu_m": [
+          400.86,
+          -608.38
+        ],
+        "bearing_deg": 91.7,
+        "source_ids": [],
+        "liberty": "L-1871-alley-stands",
+        "note": "A wagon and its team standing in the alley at a store's back door, where goods came and went off the street. The project's photographed farm-box wagon and standing team; the alley, the door and the hour are reconstructed (L-1871-alley-stands).",
+        "reach_m": 40,
+        "light_model": true,
+        "stationary_team": {
+          "schema": "chicago4d_parked_draft_team_v1",
+          "horse_appearance": {
+            "recipe_file": "transport/horse-coats.json",
+            "scene": "1871",
+            "grade": "reconstructed",
+            "liberty": "L-1871-alley-stands"
+          },
+          "driver_present": false,
+          "reins_mode": "unheld",
+          "pole_node": "vehicle_tongue",
+          "horse_offset_m": [
+            0,
+            0,
+            3.4987
+          ],
+          "team_half_spacing_m": 0.65,
+          "liberty": "L-1871-alley-stands",
+          "horse": {
+            "file": "transport/driven/horse-current26-inplace-full.glb",
+            "sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+            "material_variant": "organic_dielectric_v1",
+            "appearance_grade": "reconstructed",
+            "support_domain": {
+              "certificate_file": "transport/driven/current26-hoof-support-domain.json",
+              "certificate_sha256": "425d1c15c7869638a4c6f7b950cb38a9208faf9eb381476d77749b60f4fa7817",
+              "model_sha256": "ad9dc060f8630d0de04fef97d716e8c82be3ac8bf070684e78107720c5221ec6",
+              "half_width_m": 0.35,
+              "half_length_m": 0.595
+            },
+            "idle_clip": "sevket_reconstructed_quiet_head_neck_idle_v1",
+            "contact_file": "transport/parked/glessner-team-hoof-contacts.json",
+            "contact_sha256": "154c1a8c2f72bd99fdcb0ec1c0d33190d9ed43c42d1f709e896f54fbcc6ace64"
+          },
+          "vehicles": {
+            "near": {
+              "file": "transport/farm-box-master/farm-box-near.glb",
+              "sha256": "a1e8365d6369c417f86afda3a316d54a1a8b8591e729d6f23d2f7d75244bbf8d"
+            },
+            "light": {
+              "file": "transport/farm-box-master/farm-box-mid.glb",
+              "sha256": "6a5fa3f484afbed41d05f055858df57a8163b19ff0057e292449c51ccb360b36"
+            }
+          },
+          "hitch": {
+            "vehicle_binding": "farm_box_w01",
+            "web_assets": true,
+            "reins_mode": "unheld",
+            "harness_file": "transport/driven-hitch/current26-collar-girth-v2.glb",
+            "harness_sha256": "53510c461d5d1f1cd43f8fb407ab95dfb585f303d52a0f891742f8acebf27dba",
+            "units_file": "transport/driven-hitch/connection-units-v1.glb",
+            "units_sha256": "394675f76a75f511558077bae88104b5c0a490b571bcfc1441d8815bc30d3632",
+            "bindings_file": "transport/driven/hitch-bindings-v2.json",
+            "bindings_sha256": "8ec2be9da95ab9b9d24730fe824ea451675038d1fe3f5c81fc950a799c9b4604"
+          },
+          "idle_phase_fractions": [
+            0.0,
+            0.375
+          ]
+        }
+      },
+      {
         "model": "farm_box_w01",
         "belongs_to": null,
         "id": "dray_stand_1871_01",

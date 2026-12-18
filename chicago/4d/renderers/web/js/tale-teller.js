@@ -72,6 +72,7 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
     find: (id) => { card.close(); find(id); },
     another: () => { if (asked) void tell(asked); },
     closed: hush,
+    readFull: String(scene) === '1904',
     said,
   });
   const asks = createAsks({ scene, load: () => tales.load(), date, ...(storage !== undefined ? { storage } : {}) });
@@ -97,13 +98,29 @@ export function createTaleTeller({ interactions, scene, base, date = () => null,
       manner: mannerOf(lib, persona, `${personId}:${got.tale.id}`) });
     return got;
   }
-  /** Tell me your story (Kevin 2026-12-09): their own life, cut from the scene's segments
-   *  (tales.js lifeOf); one with none yet tells a story of their times, and says so. */
+  /** Tell me your story (Kevin 2026-12-09): their own life. Kevin 2026-12-11 (Dr. William Dunne,
+   *  then Delia Drew: "it seemed more like it was a generic story"): told from their own record
+   *  first, with the scene's segments for colour (life-story.js), wherever the scene's library
+   *  files lives (`life_classes`, 1871); in other years from the record's facts alone (T-4172),
+   *  or else cut from the segments alone (tales.js lifeOf).
+   *  Only someone with no record and no segments tells a story of their times, and says so. */
   async function life(thing) {
     const personId = idOf(thing);
     let lib = null;
     try { lib = await tales.load(); } catch { say('Stories could not be loaded just now'); return null; }
-    const own = lifeOf(lib, personId, date());
+    let own = null;
+    if (record) {
+      const [{ lifeStory }, model] = await Promise.all([import('./life-story.js'), Promise.resolve(record(personId)).catch(() => null)]);
+      own = lifeStory(lib, model, { date: date(), sex: sexOf(thing) });
+      // T-4172 (L18): every year's people tell their own record too, where the record says where they come from and at least two
+      // things more; a thinner record, as before.
+      // T-4186: 1812's named people in their own words, its camp people from their histories, and
+      // 1835's households from their roots (where they came from, when and why).
+      if (!lib?.life_classes?.work && !own?.enough) own = null;
+    }
+    // T-4185: a figure of the crowd, from its stand-in's kind of life.
+    if (!own && /^extra:/.test(personId)) own = (await import('./life-story.js')).extraLife(lib, personId, { date: date() });
+    own ??= lifeOf(lib, personId, date());
     if (!own) {
       const got = await tell(thing);
       if (got) say(`${thing.name || 'They'} would rather tell you a story of the town`);

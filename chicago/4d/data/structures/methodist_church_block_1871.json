@@ -33,8 +33,8 @@
         "note": "Dedicated 28 April 1859; burned 9 October 1871 (Andreas vol. 2, p. 424)."
       },
       "position": {
-        "utm_e": 447666.54,
-        "utm_n": 4636961.26,
+        "utm_e": 447667.068,
+        "utm_n": 4636961.273,
         "rotation_deg": 0.0,
         "symbolic_location": "South-east corner of Clark and Washington Streets",
         "confidence": "inferred",
@@ -43,7 +43,7 @@
           "andreas_1885_v2",
           "mitchell_1870_chicago_map"
         ],
-        "note": "The 1871 directory gives 'Clark, se. cor. Washington'; the block is set on Clark Street's east and Washington Street's south building lines from the 1871 scene's streets. Its fronts' lengths (100 ft on Clark, 80 on Washington) are reconstructed from the engraving's bays. REFUSED, NOT REPAIRED (tools/corridor_intrusion_baseline.json): the 1835 plat's Washington Street, derived from the street control, reaches 0.95 m south of the 1871 plan's south building line here; the block keeps the plan's line its neighbours front, since moving it a metre south would set it back from the walk the scene draws.",
+        "note": "The 1871 directory gives 'Clark, se. cor. Washington'; the block is set on Clark Street's east and Washington Street's south building lines from the 1871 scene's streets. Its fronts' lengths (100 ft on Clark, 80 on Washington) are reconstructed from the engraving's bays. REFUSED, NOT REPAIRED (tools/corridor_intrusion_baseline.json): the 1835 plat's Washington Street, derived from the street control, reaches 0.95 m south of the 1871 plan's south building line here; the block keeps the plan's line its neighbours front, since moving it a metre south would set it back from the walk the scene draws. T-4167 (Kevin, 2026-12-12): moved 0.5 m (+0.5 E, +0.0 N), unturned, to stand on the building line of Clark Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
         "derivation": {
           "method": "not_derivable",
           "reason": "Set on the 1871 scene's own street lines (data/context/1871.json, the city context traced from Mitchell's 1870 map) at the corner or block face the texts name; no traced footprint of this building is in data/traces."

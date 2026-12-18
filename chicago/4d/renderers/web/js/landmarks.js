@@ -29,7 +29,10 @@ import { weather } from './weathering.js';
 import { WATER_Y } from './terrain.js';
 import { buildDress } from './landmark-dress.js';
 import { openingParts, archOutline } from './landmark-openings.js';
+import { churchLights, OPENING_PALETTE, WALL_MATS } from './landmark-openings.js';
 import { buildDockHeaps } from './dock-heaps-1871.js';
+import { HEAP, HEAP_PHOTO_BASE, heapRandom, lumberLifts, patchHeapSurface } from './heap-surfaces-1871.js';
+import { pondMaterial, POND } from './ponds-1871.js';
 import { patchPhotoSurface, PHOTO_LAYER } from './photo-surfaces-1871.js';
 import { resolveBases } from './scene-loader.js';
 import { createCheckpoint } from './boot-phases.js';
@@ -82,6 +85,12 @@ function faces(shape, w, h, d, segs, under = false) {
       { n: [0, 0, -1], p: [[-x, 0, -z], [x, 0, -z], [0, h, -z]] },
       { n: [0, 0, 1], p: [[x, 0, z], [-x, 0, z], [0, h, z]] },
     ];
+  }
+  if (shape === 'gable_in') {
+    // T-4184: an open shed's roof, seen from under it as well: the gable's two slopes, each with
+    // its face turned in (the boards' underside), and no ends (the shed's own boarded gables)
+    const out = faces('gable', w, h, d, segs).slice(0, 2);
+    return [...out, ...out.map((f) => ({ n: f.n.map((c) => -c), p: [...f.p].reverse() }))];
   }
   if (shape === 'pyramid') {
     const top = [0, h, 0];
@@ -212,10 +221,6 @@ const LANDMARK_REACH_RISE = 20;   // and this much further for every metre the e
 const VIEW_PAD_M = 8;             // T-4001: a cell's box padded this much before it is held to the view (the eye has moved for the frame)
 const GROUND_FINE_M = 10;          // the finest a triangle is cut where ground and water meet
 const GROUND_BEND_M = 0.08;
-// T-3915: a triangle the terrain stands more than this over is halved, down to GROUND_RISE_FINE_M;
-// what is left lifts it (with a pad for the terrain mesh's own diagonal, within 2.5 cm of bilinear)
-const GROUND_RISE_SPLIT_M = 0.05;
-const GROUND_RISE_FINE_M = 4;
 /** T-3951: an edge with water this near either side of it is a shore edge, and does not fray. */
 const SHORE_EDGE_REACH_M = 3;
 // T-3951: how far off a ground's edge another ground must lie for the edge to be covered, not frayed
@@ -229,11 +234,173 @@ const GROUND_CEILING_GAP_M = 0.004;
 const GROUND_CEILING_FINE_M = 4;
 const GROUND_CEILING_SPAN_M = 0.15;
 const GROUND_CEILING_BANK_M = 1.5;
+/** T-4147: a triangle the terrain bends more than this inside is cut along the terrain's lines and
+ *  laid on it (conform in groundSoup); a flatter one is lifted by its rise and this pad. */
+const GROUND_CONFORM_M = 0.02;
+const GROUND_CONFORM_PAD_M = 0.004;
 const GROUND_RISE_PAD_M = 0.025;        // a triangle is halved where the ground leaves its plane by more
 const GROUND_SNOW_KIND = 0.55;
 const BANK_TOP_Y = 2.9;            // T-3894: a bank's ground starts to darken below this height
 const SHORE_Y_M = -0.1;            // terrain.js SHORE_Y: the water's face
 const BANK_DARK = 0.42;            // how much darker it is at the water's edge     // about an alley's: trodden, yet white between the tracks
+
+/**
+ * T-4155 (the owner, 2026-12-11, 1871 over the Illinois Central's yard from Lake Street: "some
+ * pixley flickering on the rail area on the left and a square area on the right ... when you
+ * walk or fly"). NO GROUND LIES DOUBLED. Two drawn ground polygons that overlap were both laid,
+ * at one height, in the one depth-writing draw: the yard's cinders over the made land's fill
+ * (8,400 m2 on the breakwater, 4,700 on the depot ground), Randolph Street's road over the depot
+ * ground (the square by the ball ground), the rail beds over the docks, the stock yards' tracks
+ * over their trodden ground, dock pieces over each other: 145 pairs of differing colour in 1871,
+ * five in 1904. Their triangles cross each other by millimetres, so which colour showed was
+ * the depth buffer's rounding, pixel by pixel, and it changed as the eye moved. A layer step
+ * (GROUND_LAYER_M) holds only near the eye, never at a yard's width away.
+ *
+ * So where two drawn polygons overlap, the one ON TOP (the higher lift, then the later ground in
+ * the file, then the later polygon in its ground) is laid whole and the one under it is laid
+ * with that area cut out: one ground at every spot. Only the upper's SOLID triangles cut (all
+ * three corners unfaded), so a feathered upper still frays over the ground under it.
+ * tools/test_ground_overlaps.mjs holds it for every scene's grounds.
+ */
+const OVERLAP_MIN_M2 = 0.005;      // two polygons overlapping by less are taken as touching
+const CUT_SLIVER_M2 = 1e-4;        // a cut-off piece smaller than this is not laid
+const CUT_CELL_M = 32;
+const CUT_TOUCH_M = 1e-4;         // a piece this near an edge of the ground over it only touches it
+const triArea2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+function polyArea(P) {
+  let s = 0;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) s += P[j][0] * P[i][1] - P[i][0] * P[j][1];
+  return s / 2;
+}
+/** A convex (e, n) polygon cut by the line p→q: the part on its left (`keepLeft`) or right. */
+function clipHalf(P, p, q, keepLeft) {
+  const out = [];
+  const side = (x) => { const s = (q[0] - p[0]) * (x[1] - p[1]) - (q[1] - p[1]) * (x[0] - p[0]); return keepLeft ? s : -s; };
+  for (let i = 0; i < P.length; i++) {
+    const A = P[i]; const B = P[(i + 1) % P.length];
+    const sa = side(A); const sb = side(B);
+    if (sa >= 0) out.push(A);
+    if ((sa >= 0) !== (sb >= 0)) { const t = sa / (sa - sb); out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); }
+  }
+  return out.length >= 3 ? out : [];
+}
+/** The part of convex polygon P (counter-clockwise) inside triangle U (counter-clockwise). */
+function clipToTri(P, U) {
+  let R = P;
+  for (let k = 0; k < 3 && R.length; k++) R = clipHalf(R, U[k], U[(k + 1) % 3], true);
+  return R;
+}
+/**
+ * Convex polygon P less triangle U, as convex pieces (both counter-clockwise in e, n). P is kept
+ * whole where U only touches it, so neighbours that share an edge are never cut into slivers.
+ */
+export function cutConvex(P, U) {
+  // the quick answers first: P wholly outside one of U's edges (or on it, as a neighbour sharing
+  // an edge is, within CUT_TOUCH_M), or wholly inside U
+  let inside = true;
+  for (let k = 0; k < 3; k++) {
+    const p = U[k]; const q = U[(k + 1) % 3];
+    const tol = CUT_TOUCH_M * Math.hypot(q[0] - p[0], q[1] - p[1]);
+    let out = true;
+    for (const x of P) {
+      const sd = (q[0] - p[0]) * (x[1] - p[1]) - (q[1] - p[1]) * (x[0] - p[0]);
+      if (sd > tol) out = false;
+      if (sd < 0) inside = false;
+    }
+    if (out) return [P];
+  }
+  if (inside) return [];
+  // ... or U wholly outside one of P's edges
+  for (let k = 0; k < P.length; k++) {
+    const p = P[k]; const q = P[(k + 1) % P.length];
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (!(len > 1e-9)) continue;   // a clipped piece can repeat a corner
+    const tol = CUT_TOUCH_M * len;
+    if (U.every((x) => (q[0] - p[0]) * (x[1] - p[1]) - (q[1] - p[1]) * (x[0] - p[0]) <= tol)) return [P];
+  }
+  if (polyArea(clipToTri(P, U)) < CUT_SLIVER_M2) return [P];
+  const out = []; let rest = P;
+  for (let k = 0; k < 3 && rest.length; k++) {
+    const outside = clipHalf(rest, U[k], U[(k + 1) % 3], false);
+    if (polyArea(outside) >= CUT_SLIVER_M2) out.push(outside);
+    rest = clipHalf(rest, U[k], U[(k + 1) % 3], true);
+  }
+  return out;
+}
+/** A drawn polygon's own triangles in (e, n), counter-clockwise, as the ground lays them. */
+function planTriangles(pts) {
+  const tris = [];
+  for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(pts.map(([e, n]) => new THREE.Vector2(e, n)), [])) {
+    const A = pts[i]; let B = pts[j]; let C = pts[k];
+    if (triArea2(A, B, C) < 0) [B, C] = [C, B];
+    tris.push([A, B, C]);
+  }
+  return tris;
+}
+/**
+ * Every drawn ground polygon of a scene with its rank, and for each the polygons over it that
+ * overlap it by OVERLAP_MIN_M2 or more (`under[k]`: indices of the polygons that cut polygon k).
+ * Exported for tools/test_ground_overlaps.mjs.
+ */
+export function groundOverlaps(doc) {
+  const kinds = doc.ground_kinds ?? {};
+  const polys = [];
+  (doc.grounds ?? []).forEach((g, gi) => {
+    const baseLift = g.lift_m > 0 ? g.lift_m : GROUND_LIFT_M;
+    (g.polys ?? []).forEach((poly, pi) => {
+      const kind = kinds[poly.kind] ?? {};
+      if (kind.draw === false) return;
+      const pts = (poly.pts ?? []).slice();
+      if (pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
+      if (pts.length < 3) return;
+      const lift = baseLift + Math.min(2, kind.layer ?? 0) * GROUND_LAYER_M + (Number.isFinite(poly.lift) ? poly.lift : 0);
+      const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]);
+      polys.push({ poly, g, gi, pi, lift, pts, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], tris: null });
+    });
+  });
+  const above = (A, B) => (A.lift !== B.lift ? A.lift > B.lift : A.gi !== B.gi ? A.gi > B.gi : A.pi > B.pi);
+  const cells = new Map();
+  polys.forEach((P, k) => {
+    for (let i = Math.floor(P.box[0] / COVER_CELL_M); i <= Math.floor(P.box[2] / COVER_CELL_M); i++) {
+      for (let j = Math.floor(P.box[1] / COVER_CELL_M); j <= Math.floor(P.box[3] / COVER_CELL_M); j++) {
+        const key = i * 1048576 + j; let cell = cells.get(key);
+        if (!cell) cells.set(key, cell = []);
+        cell.push(k);
+      }
+    }
+  });
+  const under = polys.map(() => []);
+  const seen = new Set();
+  const trisOf = (P) => (P.tris ??= planTriangles(P.pts));
+  const overlapArea = (A, B, enough) => {
+    let s = 0;
+    for (const t of trisOf(A)) {
+      const tb = [Math.min(t[0][0], t[1][0], t[2][0]), Math.min(t[0][1], t[1][1], t[2][1]), Math.max(t[0][0], t[1][0], t[2][0]), Math.max(t[0][1], t[1][1], t[2][1])];
+      if (tb[2] <= B.box[0] || tb[0] >= B.box[2] || tb[3] <= B.box[1] || tb[1] >= B.box[3]) continue;
+      for (const u of trisOf(B)) {
+        if (Math.max(u[0][0], u[1][0], u[2][0]) <= tb[0] || Math.min(u[0][0], u[1][0], u[2][0]) >= tb[2]
+          || Math.max(u[0][1], u[1][1], u[2][1]) <= tb[1] || Math.min(u[0][1], u[1][1], u[2][1]) >= tb[3]) continue;
+        s += polyArea(clipToTri(t, u));
+        if (s >= enough) return s;
+      }
+    }
+    return s;
+  };
+  for (const cell of cells.values()) {
+    for (let x = 0; x < cell.length; x++) for (let y = x + 1; y < cell.length; y++) {
+      const a = cell[x]; const b = cell[y];
+      const key = a < b ? a * 1048576 + b : b * 1048576 + a;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const A = polys[a]; const B = polys[b];
+      if (A.box[2] <= B.box[0] || B.box[2] <= A.box[0] || A.box[3] <= B.box[1] || B.box[3] <= A.box[1]) continue;
+      if (overlapArea(A, B, OVERLAP_MIN_M2) < OVERLAP_MIN_M2) continue;
+      if (above(A, B)) under[b].push(a); else under[a].push(b);
+    }
+  }
+  for (const P of polys) P.tris = null;
+  return { polys, under };
+}
 
 function hash2(e, n) {
   const v = Math.sin(e * 12.9898 + n * 78.233) * 43758.5453;
@@ -251,12 +418,16 @@ function heightOf(terrain, doc) {
   return (e, n) => (terrain.inBounds(e, n) ? terrain.surfaceHeight(e, n) : beyond);
 }
 
+/** T-4184: a `walk_parts` part whose foot stands this high is overhead: the walker goes under it. */
+const WALK_UNDER_M = 2.4;
+
 /** A `walk_parts` landmark's parts that stand over knee height, each as a plan polygon in (e, n). */
 function partSolids(L) {
   const t = (L.bearing * Math.PI) / 180;
   const u = [Math.sin(t), Math.cos(t)]; const v = [u[1], -u[0]];
   const at = (x, z) => [L.e + x * v[0] + z * u[0], L.n + x * v[1] + z * u[1]];
-  return L.parts.filter((p) => p[3] + p[5] > 0.8).map(([, dx, dz, , w, , d], k) => ({
+  // T-4184: a part whose foot is over a head (an open shed's roof, its tie beams) is walked under
+  return L.parts.filter((p) => p[3] + p[5] > 0.8 && p[3] < WALK_UNDER_M).map(([, dx, dz, , w, , d], k) => ({
     id: `landmark:${L.id}:${k}`, landmark: true,
     pts: [at(dx - w / 2, dz - d / 2), at(dx + w / 2, dz - d / 2), at(dx + w / 2, dz + d / 2), at(dx - w / 2, dz + d / 2)],
   }));
@@ -270,6 +441,7 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
   let curLayer = PHOTO_LAYER.dirt;
   const kinds = doc.ground_kinds ?? {};
   const h = heightOf(terrain, doc);
+  const hField = h;
   const wet = (e, n) => (terrain.isWater ? terrain.isWater(e, n) : h(e, n) < 0);
   // A ground with `feather_m` fades out over that width inside its dry edges: the vertex's
   // alpha is how far in it stands, and the shader breaks the ground up against the noise there,
@@ -318,6 +490,31 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
   // between the lines of its grid, so its highest points over a plane are at the triangle's corners
   // (0 there), the grid's nodes inside it and where its edges cross a grid line; those are sampled.
   const grid = terrain.grid ?? null;
+  // T-4107: the grid's nodes are asked for again and again (every sample on a triangle reads the
+  // four round it, and neighbouring triangles share them), so each node's height is read once.
+  // The same (E0, N0) is passed as before, so the answers are the same numbers.
+  const nodeHeights = new Map();
+  const hNode = (x, y) => {
+    const key = x * 4194304 + y;
+    let v = nodeHeights.get(key);
+    if (v === undefined) { v = h(grid.originE + x * grid.cellM, grid.originN + y * grid.cellM); nodeHeights.set(key, v); }
+    return v;
+  };
+  // T-4147 (the owner's 1871 walk, 2026-12-11, the Sands: "sharp dark creases and seams in the
+  // sand"): the height the ground is laid on. The terrain DRAWN is the field's samples cut into
+  // triangles along one diagonal of each cell or the other (see rise, below), so the ground follows
+  // the higher of the two cuts. That height is continuous, and it is linear inside each quarter of a
+  // cell (the four triangles both diagonals make): a ground piece that lies inside one quarter and
+  // is laid on it at its corners lies on it everywhere, and two pieces that meet agree along their
+  // whole edge, whether or not their corners do.
+  const hTop = grid && grid.cellM > 0 ? (e, n) => {
+    const gx = (e - grid.originE) / grid.cellM; const gy = (n - grid.originN) / grid.cellM;
+    const x0 = Math.floor(gx); const y0 = Math.floor(gy); const fx = gx - x0; const fy = gy - y0;
+    const h00 = hNode(x0, y0); const h10 = hNode(x0 + 1, y0); const h01 = hNode(x0, y0 + 1); const h11 = hNode(x0 + 1, y0 + 1);
+    const p = fx + fy <= 1 ? h00 + (h10 - h00) * fx + (h01 - h00) * fy : h11 + (h01 - h11) * (1 - fx) + (h10 - h11) * (1 - fy);
+    const q = fx >= fy ? h00 + (h10 - h00) * fx + (h11 - h10) * fy : h00 + (h01 - h00) * fy + (h11 - h01) * fx;
+    return Math.max(p, q);
+  } : h;
   // (`ys`, T-3951: the corners' heights, when the triangle is laid other than on the field)
   const rise = (a, b, c, ys = null) => {
     if (!grid || !(grid.cellM > 0)) return 0;
@@ -341,8 +538,7 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
     const hUp = (e, n) => {
       const gx = (e - oe) / cm; const gy = (n - on) / cm;
       const x0 = Math.floor(gx); const y0 = Math.floor(gy); const fx = gx - x0; const fy = gy - y0;
-      const E0 = oe + x0 * cm; const N0 = on + y0 * cm;
-      const h00 = h(E0, N0); const h10 = h(E0 + cm, N0); const h01 = h(E0, N0 + cm); const h11 = h(E0 + cm, N0 + cm);
+      const h00 = hNode(x0, y0); const h10 = hNode(x0 + 1, y0); const h01 = hNode(x0, y0 + 1); const h11 = hNode(x0 + 1, y0 + 1);
       const p = fx + fy <= 1 ? h00 + (h10 - h00) * fx + (h01 - h00) * fy : h11 + (h01 - h11) * (1 - fx) + (h10 - h11) * (1 - fy);
       const q = fx >= fy ? h00 + (h10 - h00) * fx + (h11 - h10) * fy : h00 + (h01 - h00) * fy + (h11 - h01) * fx;
       return Math.max(p, q, h(e, n));
@@ -455,30 +651,110 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
   let holding = false;
   const held = (y, ground) => (holding && ground < ceiling && y > ceiling ? ceiling : y);
   let lift = GROUND_LIFT_M; let wetBank = false;   // T-3874: a poly may lie over another (a pen's floor on its yard)
-  const emit = (a, b, c, rgb, jit, up = 0) => {
+  // (`hs`, `fs`, T-4155: a piece of a triangle cut round a ground over it gives its corners' heights
+  // and fades in the whole triangle's plane, so the piece lies and frays exactly as the triangle would)
+  const emit = (a, b, c, rgb, jit, up = 0, hs = null, fs = null) => {
+    const h = hs ? (e, n) => (e === a[0] && n === a[1] ? hs[0] : e === b[0] && n === b[1] ? hs[1] : hs[2]) : hField;
     // T-3951: at the shore a yard's ground is laid with stone, as the made land's edges were
     const kindLayer = curLayer;
-    holding = ceiling !== null && (Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) >= ceiling - GROUND_CEILING_SPAN_M
+    holding = ceiling !== null && (Math.min(hTop(a[0], a[1]), hTop(b[0], b[1]), hTop(c[0], c[1])) >= ceiling - GROUND_CEILING_SPAN_M
       || Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1]), Math.hypot(a[0] - c[0], a[1] - c[1])) <= GROUND_CEILING_BANK_M);
     // a bank's triangle is held only where, held, it still lies over the bank's top
-    if (holding && up > 0 && Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) < ceiling - GROUND_CEILING_SPAN_M) {
-      const ys = [a, b, c].map(([e, n]) => held(h(e, n) + up + lift, h(e, n)) - lift);
+    if (holding && up > 0 && Math.min(hTop(a[0], a[1]), hTop(b[0], b[1]), hTop(c[0], c[1])) < ceiling - GROUND_CEILING_SPAN_M) {
+      const ys = [a, b, c].map(([e, n]) => held(hTop(e, n) + up + lift, hTop(e, n)) - lift);
       if (rise(a, b, c, ys) > 0) holding = false;
     }
-    if (!wetBank && kindLayer !== PHOTO_LAYER.boards && Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) < WATER_Y + SHORE_STONE_Y) curLayer = PHOTO_LAYER.riprap;
+    if (!wetBank && kindLayer !== POND && kindLayer !== PHOTO_LAYER.boards && Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1]))
+      < WATER_Y + SHORE_STONE_Y * shoreStoneReach((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3)) curLayer = PHOTO_LAYER.riprap;
     for (const [e, n] of [a, b, c]) {
-      const y = h(e, n) + up;
+      const y = (hs ? h(e, n) : hTop(e, n)) + up;   // T-4155: a cut piece lies in its triangle's plane
       let k = 1 + (hash2(e, n) - 0.5) * 2 * jit;
       // T-3894: a riverbank's ground darkens down the bank's slope to the water, wet and dirty
       if (wetBank) k *= 1 - BANK_DARK * Math.max(0, Math.min(1, (BANK_TOP_Y - y) / (BANK_TOP_Y - SHORE_Y_M)));
       pos.push(e, held(y + lift, y - up), -n);
       col.push(Math.min(255, Math.round(rgb.r * 255 * k)), Math.min(255, Math.round(rgb.g * 255 * k)), Math.min(255, Math.round(rgb.b * 255 * k)),
-        Math.round(fadeAt(e, n) * 255));
-      lay.push(curLayer);
+        fs ? fs[e === a[0] && n === a[1] ? 0 : e === b[0] && n === b[1] ? 1 : 2] : Math.round(fadeAt(e, n) * 255));
+      // T-4388: pond cells reuse the signed photo byte for distance to shore.
+      lay.push(curLayer === POND ? POND - Math.min(120, Math.round(16 * edgeDist(e, n, 8))) : curLayer);
     }
     curLayer = kindLayer;
   };
+  // T-4147: a triangle cut by the terrain grid's lines and both its diagonals into pieces that each
+  // lie in one quarter of a cell, every piece fanned into triangles and laid on hTop at its corners.
+  const conform = (a, b, c, rgb, jit) => {
+    const cm = grid.cellM; const oe = grid.originE; const on = grid.originN;
+    const fams = [
+      (p) => (p[0] - oe) / cm, (p) => (p[1] - on) / cm,
+      (p) => (p[0] - oe) / cm + (p[1] - on) / cm, (p) => (p[0] - oe) / cm - (p[1] - on) / cm,
+    ];
+    const area = (P) => { let s2 = 0; for (let i = 0; i < P.length; i++) { const p = P[i]; const q = P[(i + 1) % P.length]; s2 += p[0] * q[1] - q[0] * p[1]; } return s2 / 2; };
+    let polys = [[a, b, c]];
+    for (const f of fams) {
+      const next = [];
+      for (const poly of polys) {
+        const vals = poly.map(f);
+        const lo = Math.min(...vals); const hi = Math.max(...vals);
+        let pieces = [poly];
+        for (let k = Math.floor(lo) + 1; k < hi; k++) {
+          const cut = [];
+          for (const pc of pieces) {
+            const g = pc.map((p) => f(p) - k);
+            if (g.every((x) => x >= 0) || g.every((x) => x <= 0)) { cut.push(pc); continue; }
+            const A = []; const B = [];
+            for (let i = 0; i < pc.length; i++) {
+              const j = (i + 1) % pc.length; const p = pc[i]; const q = pc[j];
+              if (g[i] <= 0) A.push(p);
+              if (g[i] >= 0) B.push(p);
+              if ((g[i] < 0 && g[j] > 0) || (g[i] > 0 && g[j] < 0)) {
+                const t = g[i] / (g[i] - g[j]);
+                const x = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+                A.push(x); B.push(x);
+              }
+            }
+            if (A.length >= 3 && area(A) > 1e-4) cut.push(A);
+            if (B.length >= 3 && area(B) > 1e-4) cut.push(B);
+          }
+          pieces = cut;
+        }
+        for (const pc of pieces) next.push(pc);
+      }
+      polys = next;
+    }
+    // a piece reaching over the streets' top is halved as refine halves one (each half stays in its
+    // quarter, so it still lies on the terrain), until emit can hold it under the street
+    const lay = (A, B, C, depth) => {
+      if (ceiling !== null && depth < 24) {
+        const d0 = Math.hypot(B[0] - A[0], B[1] - A[1]); const d1 = Math.hypot(C[0] - B[0], C[1] - B[1]); const d2 = Math.hypot(A[0] - C[0], A[1] - C[1]);
+        const L = Math.max(d0, d1, d2);
+        const ys = [hTop(A[0], A[1]), hTop(B[0], B[1]), hTop(C[0], C[1])];
+        if (L > (Math.min(...ys) >= ceiling - GROUND_CEILING_SPAN_M ? GROUND_CEILING_FINE_M : GROUND_CEILING_BANK_M)
+          && Math.max(...ys) + lift - ceiling > GROUND_RISE_PAD_M / 2) {
+          if (L === d0) { const q = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]; lay(A, q, C, depth + 1); lay(q, B, C, depth + 1); }
+          else if (L === d1) { const q = [(B[0] + C[0]) / 2, (B[1] + C[1]) / 2]; lay(A, B, q, depth + 1); lay(A, q, C, depth + 1); }
+          else { const q = [(C[0] + A[0]) / 2, (C[1] + A[1]) / 2]; lay(A, B, q, depth + 1); lay(q, B, C, depth + 1); }
+          return;
+        }
+      }
+      layCut(A, B, C, rgb, jit, 0); // T-4155 cut round overlapping ground, as refine lays its pieces
+    };
+    for (const P of polys) for (let i = 1; i < P.length - 1; i++) lay(P[0], P[i], P[i + 1], 0);
+  };
+  // T-4155: the solid triangles over the polygon being laid (entries with their boxes), narrowed
+  // to each triangle's box as it is halved, so a small piece asks only the few over it
+  let cutList = null;
   const refine = (a, b, c, rgb, jit, depth) => {
+    const saved = cutList;
+    if (cutList && cutList.length > 4) {
+      const e0 = Math.min(a[0], b[0], c[0]); const e1 = Math.max(a[0], b[0], c[0]);
+      const n0 = Math.min(a[1], b[1], c[1]); const n1 = Math.max(a[1], b[1], c[1]);
+      const near = [];
+      for (const x of cutList) if (x.e1 > e0 && x.e0 < e1 && x.n1 > n0 && x.n0 < n1) near.push(x);
+      cutList = near.length ? near : null;
+    }
+    refineBody(a, b, c, rgb, jit, depth);
+    cutList = saved;
+  };
+  const refineBody = (a, b, c, rgb, jit, depth) => {
     const d0 = Math.hypot(b[0] - a[0], b[1] - a[1]); const d1 = Math.hypot(c[0] - b[0], c[1] - b[1]); const d2 = Math.hypot(a[0] - c[0], a[1] - c[1]);
     const L = Math.max(d0, d1, d2);
     const wa = wet(a[0], a[1]); const wb = wet(b[0], b[1]); const wc = wet(c[0], c[1]);
@@ -489,7 +765,9 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
     // inside a feathered band the triangles are cut to a third of its width, so the fade is a ramp
     const near = feather + L / 2;
     const fraying = feather > 0 && L > feather / 3 && Math.min(edgeDist(a[0], a[1], near), edgeDist(b[0], b[1], near), edgeDist(c[0], c[1], near), edgeDist(m[0], m[1], near)) < near;
-    if (depth < 18 && (L > edgeM || ((mixed || bend) && L > GROUND_FINE_M) || fraying)) {
+    // Sample the shallow margin closely. The center can use the usual long triangles.
+    const shoal = curLayer === POND && L > 3 && edgeDist(m[0], m[1], 4 + .67 * L) < 4 + .67 * L;
+    if (depth < 18 && (shoal || L > edgeM || ((mixed || bend) && L > GROUND_FINE_M) || fraying)) {
       // halve along the longest edge
       if (L === d0) { const q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; refine(a, q, c, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
       else if (L === d1) { const q = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(a, q, c, rgb, jit, depth + 1); }
@@ -507,61 +785,173 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
     // and its grass broke through the ground in long shards (the owner, 2026-11-30, Lake Park's
     // fill: "look how rough this is jagged peeking"). Halve while it stands well over, then lift
     // the triangle by what is left, so the ground lies over the terrain everywhere.
-    const over = rise(a, b, c);
-    if (over > GROUND_RISE_SPLIT_M && L > GROUND_RISE_FINE_M && depth < 18) {
-      if (L === d0) { const q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; refine(a, q, c, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
-      else if (L === d1) { const q = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(a, q, c, rgb, jit, depth + 1); }
-      else { const q = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
-      return;
-    }
-    const up = over > 0 ? over + GROUND_RISE_PAD_M : 0;
+    // T-4147: where the terrain bends inside the triangle, the triangle is cut along the terrain's own
+    // lines and laid on it (conform), not halved and lifted: each halved piece was lifted by its OWN
+    // rise, so two neighbours on a bank stood centimetres to decimetres apart, and looking down the
+    // bank the grass under the ground showed through the step in long dark strips (the Sands).
+    const over = rise(a, b, c, [hTop(a[0], a[1]), hTop(b[0], b[1]), hTop(c[0], c[1])]);
+    if (over > GROUND_CONFORM_M && grid && grid.cellM > 0) { conform(a, b, c, rgb, jit); return; }
+    const up = over > 0 ? over + GROUND_CONFORM_PAD_M : 0;
     if (ceiling !== null && up > 0 && depth < 24
-      && L > (Math.min(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) >= ceiling - GROUND_CEILING_SPAN_M ? GROUND_CEILING_FINE_M : GROUND_CEILING_BANK_M)
-      && Math.max(h(a[0], a[1]), h(b[0], b[1]), h(c[0], c[1])) + up + lift - ceiling > GROUND_RISE_PAD_M / 2) {
+      && L > (Math.min(hTop(a[0], a[1]), hTop(b[0], b[1]), hTop(c[0], c[1])) >= ceiling - GROUND_CEILING_SPAN_M ? GROUND_CEILING_FINE_M : GROUND_CEILING_BANK_M)
+      && Math.max(hTop(a[0], a[1]), hTop(b[0], b[1]), hTop(c[0], c[1])) + up + lift - ceiling > GROUND_RISE_PAD_M / 2) {
       if (L === d0) { const q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; refine(a, q, c, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
       else if (L === d1) { const q = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(a, q, c, rgb, jit, depth + 1); }
       else { const q = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2]; refine(a, b, q, rgb, jit, depth + 1); refine(q, b, c, rgb, jit, depth + 1); }
       return;
     }
-    emit(a, b, c, rgb, jit, up);
+    layCut(a, b, c, rgb, jit, up);
   };
-  for (const g of doc.grounds ?? []) {
-    const first = pos.length / 9;
-    const baseLift = g.lift_m > 0 ? g.lift_m : GROUND_LIFT_M;
-    wetBank = !!g.wet_bank;
-    for (const poly of g.polys ?? []) {
-      const kind = kinds[poly.kind] ?? { hex: '#6f6455', jitter: 0.08 };
-      // T-3915: a kind that is the terrain's own grass (`draw: false`, a park's lawn) marks where the
-      // ground is and lays nothing: the terrain's textured sward is the better grass
-      if (kind.draw === false) continue;
-      // a kind that is the land's own worn face (`fade: false`) keeps its colour in a faded
-      // scene, so the faded yard meets the grass through it rather than at a pale line
-      const rgb = colourOfHex(kind.hex, kind.fade === false);
-      curLayer = groundPhotoLayer(poly.kind);
-      // T-3874: a poly may carry its own lift over the ground and its own feather (the stock
-      // yards' worn halo fades; the pens' floors on it do not)
-      // T-3888: a ground kind may draw a layer over the others (the infield over the turf, a path
-      // over the cinders), each layer GROUND_LAYER_M higher
-      lift = baseLift + Math.min(2, kind.layer ?? 0) * GROUND_LAYER_M + (Number.isFinite(poly.lift) ? poly.lift : 0);
-      feather = Number.isFinite(poly.feather) ? poly.feather : g.feather_m > 0 ? g.feather_m : 0;
-      const pts = poly.pts.slice();
-      if (pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
-      if (pts.length < 3) continue;
-      // an edge a polygon shares with the next piece of the same ground (`seams`) does not fray
-      const seams = new Set(poly.seams ?? []);
-      fadeEdges = feather > 0 ? pts.map((p, i) => [p, pts[(i + 1) % pts.length], i])
-        .filter(([a, b, i]) => !seams.has(i) && !atShore(a, b) && !covered(poly, pts, a, b)).map(([a, b]) => [a, b]) : [];
-      indexEdges();
-      const contour = pts.map(([e, n]) => new THREE.Vector2(e, n));
-      for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(contour, [])) {
-        // wound counter-clockwise in (e, n), which seen from above is the face looking up
-        const A = pts[i]; let B = pts[j]; let C = pts[k];
-        if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) < 0) [B, C] = [C, B];
-        refine(A, B, C, rgb, kind.jitter ?? 0.08, 0);
-        yield;
+  // T-4155: a triangle of a polygon with ground over it is laid cut round that ground's solid triangles
+  let cutBy = null;
+  const layCut = (a, b, c, rgb, jit, up) => {
+    let near = null;
+    if (cutList) {
+      const e0 = Math.min(a[0], b[0], c[0]); const e1 = Math.max(a[0], b[0], c[0]);
+      const n0 = Math.min(a[1], b[1], c[1]); const n1 = Math.max(a[1], b[1], c[1]);
+      near = [];
+      for (const x of cutList) if (x.e1 > e0 && x.e0 < e1 && x.n1 > n0 && x.n0 < n1) near.push(x.U);
+    }
+    if (!near?.length) { emit(a, b, c, rgb, jit, up); return; }
+    const T = [a, b, c];
+    let pieces = [T];
+    for (const U of near) {
+      pieces = pieces.flatMap((P) => cutConvex(P, U));
+      if (!pieces.length) return;
+    }
+    if (pieces.length === 1 && pieces[0] === T) { emit(a, b, c, rgb, jit, up); return; }
+    const ha = hTop(a[0], a[1]); const hb = hTop(b[0], b[1]); const hc = hTop(c[0], c[1]);
+    const det = triArea2(a, b, c);
+    // a piece of a fraying triangle frays as it did, and is never taken for solid ground
+    const fa = Math.round(fadeAt(a[0], a[1]) * 255); const fb = Math.round(fadeAt(b[0], b[1]) * 255); const fc = Math.round(fadeAt(c[0], c[1]) * 255);
+    const fMax = fa === 255 && fb === 255 && fc === 255 ? 255 : 254;
+    const at = (p, x, y, z) => {
+      const u = triArea2(p, b, c) / det; const v = triArea2(a, p, c) / det;
+      return x * u + y * v + z * (1 - u - v);
+    };
+    const fadeOf = (p) => Math.max(0, Math.min(fMax, Math.round(at(p, fa, fb, fc))));
+    for (const P of pieces) for (let k = 1; k < P.length - 1; k++) {
+      const A = P[0]; const B = P[k]; const C = P[k + 1];
+      if (!(triArea2(A, B, C) > 1e-6)) continue;
+      emit(A, B, C, rgb, jit, up, [at(A, ha, hb, hc), at(B, ha, hb, hc), at(C, ha, hb, hc)], [fadeOf(A), fadeOf(B), fadeOf(C)]);
+    }
+  };
+  // Laid highest first (the rank `groundOverlaps` gives: lift, then ground, then polygon), so a
+  // polygon's cutters are all down before it is laid. One draw with no doubled ground draws the
+  // same picture in any order; `ranges` still names each triangle's ground for the pick.
+  const overlaps = groundOverlaps(doc);
+  const cutters = new Set(overlaps.under.flat());
+  const solid = new Map();   // CUT_CELL_M cell -> [[triangle, cutter index]]
+  const keep = (k, start) => {
+    for (let t = start; t < pos.length / 9; t++) {
+      if (col[t * 12 + 3] !== 255 || col[t * 12 + 7] !== 255 || col[t * 12 + 11] !== 255) continue;
+      const U = [[pos[t * 9], -pos[t * 9 + 2]], [pos[t * 9 + 3], -pos[t * 9 + 5]], [pos[t * 9 + 6], -pos[t * 9 + 8]]];
+      if (!(triArea2(U[0], U[1], U[2]) > 1e-6)) continue;
+      const i0 = Math.floor(Math.min(U[0][0], U[1][0], U[2][0]) / CUT_CELL_M); const i1 = Math.floor(Math.max(U[0][0], U[1][0], U[2][0]) / CUT_CELL_M);
+      const j0 = Math.floor(Math.min(U[0][1], U[1][1], U[2][1]) / CUT_CELL_M); const j1 = Math.floor(Math.max(U[0][1], U[1][1], U[2][1]) / CUT_CELL_M);
+      const entry = { U, k, e0: Math.min(U[0][0], U[1][0], U[2][0]), e1: Math.max(U[0][0], U[1][0], U[2][0]),
+        n0: Math.min(U[0][1], U[1][1], U[2][1]), n1: Math.max(U[0][1], U[1][1], U[2][1]) };
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+        const key = i * 1048576 + j; let cell = solid.get(key);
+        if (!cell) solid.set(key, cell = []);
+        cell.push(entry);
       }
     }
-    if (pos.length / 9 > first) ranges.push({ first, count: pos.length / 9 - first, ground: g });
+  };
+  // the solid triangles over one polygon, gathered once for it and binned finer where many
+  const cutterOf = (over, box) => {
+    const mine = new Set(over);
+    const cand = new Set();
+    for (let i = Math.floor(box[0] / CUT_CELL_M); i <= Math.floor(box[2] / CUT_CELL_M); i++) {
+      for (let j = Math.floor(box[1] / CUT_CELL_M); j <= Math.floor(box[3] / CUT_CELL_M); j++) {
+        for (const x of solid.get(i * 1048576 + j) ?? []) {
+          if (mine.has(x.k) && x.e1 > box[0] && x.e0 < box[2] && x.n1 > box[1] && x.n0 < box[3]) cand.add(x);
+        }
+      }
+    }
+    if (!cand.size) return null;
+    const all = [...cand];
+    const C = 8;
+    const bins = all.length > 24 ? new Map() : null;
+    if (bins) for (const x of all) {
+      for (let i = Math.floor(x.e0 / C); i <= Math.floor(x.e1 / C); i++) for (let j = Math.floor(x.n0 / C); j <= Math.floor(x.n1 / C); j++) {
+        const key = i * 1048576 + j; let l = bins.get(key); if (!l) bins.set(key, l = []); l.push(x);
+      }
+    }
+    return (a, b, c) => {
+      const e0 = Math.min(a[0], b[0], c[0]); const e1 = Math.max(a[0], b[0], c[0]);
+      const n0 = Math.min(a[1], b[1], c[1]); const n1 = Math.max(a[1], b[1], c[1]);
+      const hit = (x) => x.e1 > e0 && x.e0 < e1 && x.n1 > n0 && x.n0 < n1;
+      if (!bins) return all.filter(hit);
+      const out = new Set();
+      for (let i = Math.floor(e0 / C); i <= Math.floor(e1 / C); i++) for (let j = Math.floor(n0 / C); j <= Math.floor(n1 / C); j++) {
+        for (const x of bins.get(i * 1048576 + j) ?? []) if (hit(x)) out.add(x);
+      }
+      return [...out];
+    };
+  };
+  const rankOrder = overlaps.polys.map((P, k) => k).sort((x, y) => {
+    const A = overlaps.polys[x]; const B = overlaps.polys[y];
+    return B.lift - A.lift || B.gi - A.gi || B.pi - A.pi;
+  });
+  for (const k of rankOrder) {
+    const P = overlaps.polys[k];
+    const start = pos.length / 9;
+    wetBank = !!P.g.wet_bank;
+    cutBy = overlaps.under[k].length ? cutterOf(overlaps.under[k], P.box) : null;
+    yield* layPoly(P.g, P.poly);
+    cutBy = null;
+    const end = pos.length / 9;
+    if (end > start) {
+      // a ground's triangles in one range or several (a pick reads the ground of any of them)
+      const last = ranges[ranges.length - 1];
+      if (last?.ground === P.g && last.first + last.count === start) last.count += end - start;
+      else ranges.push({ first: start, count: end - start, ground: P.g });
+    }
+    if (cutters.has(k)) keep(k, start);
+  }
+  // T-4155: one polygon of a ground, laid as it always was (its lift, feather and frayed edges)
+  function* layPoly(g, poly) {
+    const baseLift = g.lift_m > 0 ? g.lift_m : GROUND_LIFT_M;
+    const kind = kinds[poly.kind] ?? { hex: '#6f6455', jitter: 0.08 };
+    // T-3915: a kind that is the terrain's own grass (`draw: false`, a park's lawn) marks where the
+    // ground is and lays nothing: the terrain's textured sward is the better grass
+    if (kind.draw === false) return;
+    // a kind that is the land's own worn face (`fade: false`) keeps its colour in a faded
+    // scene, so the faded yard meets the grass through it rather than at a pale line
+    const rgb = colourOfHex(kind.hex, kind.fade === false);
+    curLayer = doc.scene === '1871' && poly.kind === 'pond' ? POND
+      : doc.scene === '1871' && poly.kind === 'bridge' ? PHOTO_LAYER.boards : groundPhotoLayer(poly.kind);
+    // T-3874: a poly may carry its own lift over the ground and its own feather (the stock
+    // yards' worn halo fades; the pens' floors on it do not)
+    // T-3888: a ground kind may draw a layer over the others (the infield over the turf, a path
+    // over the cinders), each layer GROUND_LAYER_M higher
+    lift = baseLift + Math.min(2, kind.layer ?? 0) * GROUND_LAYER_M + (Number.isFinite(poly.lift) ? poly.lift : 0);
+    feather = Number.isFinite(poly.feather) ? poly.feather : g.feather_m > 0 ? g.feather_m : 0;
+    const pts = poly.pts.slice();
+    if (pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
+    if (pts.length < 3) return;
+    // an edge a polygon shares with the next piece of the same ground (`seams`) does not fray
+    const seams = new Set(poly.seams ?? []);
+    fadeEdges = feather > 0 ? pts.map((p, i) => [p, pts[(i + 1) % pts.length], i])
+      .filter(([a, b, i]) => !seams.has(i) && !atShore(a, b) && !covered(poly, pts, a, b)).map(([a, b]) => [a, b]) : [];
+    if (curLayer === POND) {
+      // Use the traced banks, including Union Park's island. Bridges are not banks.
+      fadeEdges = [poly, ...g.polys.filter(p => p.kind === 'island')].flatMap(({ pts }) =>
+        pts.map((a, i) => [a, pts[(i + 1) % pts.length]]));
+    }
+    indexEdges();
+    const contour = pts.map(([e, n]) => new THREE.Vector2(e, n));
+    const polyCut = cutBy;
+    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(contour, [])) {
+      // wound counter-clockwise in (e, n), which seen from above is the face looking up
+      const A = pts[i]; let B = pts[j]; let C = pts[k];
+      if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) < 0) [B, C] = [C, B];
+      if (polyCut) { const near = polyCut(A, B, C); cutList = near.length ? near : null; }
+      refine(A, B, C, rgb, kind.jitter ?? 0.08, 0);
+      cutList = null;
+      yield;
+    }
   }
   // a straight strip of ground of one colour, in pieces that follow the ground, `off` to the
   // right of the run; pieces with a foot in the water are left out
@@ -581,7 +971,7 @@ function* groundSoup(doc, terrain, colourOfHex, edgeM, streetTopY = null) {
         const ccw = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) >= 0;
         for (const [e, n] of ccw ? [A, B, C] : [A, C, B]) {
           const k2 = 1 + (hash2(e, n) - 0.5) * 0.12;
-          wpos.push(e, h(e, n) + lift, -n);
+          wpos.push(e, hTop(e, n) + lift, -n);
           wcol.push(Math.min(255, Math.round(rgb.r * 255 * k2)), Math.min(255, Math.round(rgb.g * 255 * k2)), Math.min(255, Math.round(rgb.b * 255 * k2)), 255);
         }
       }
@@ -627,6 +1017,15 @@ const GROUND_PHOTO = {
 };
 /** Below this height over the water a ground's triangle is the shore's edge: fill and stone. */
 const SHORE_STONE_Y = 1.2;
+/** T-4147 (the owner's 1871 walk, the Lake Park lagoon's "ruled edge"): the stone's top wanders
+ *  along the shore, as tipped stone and fill lie, instead of following one contour: the height it
+ *  reaches is SHORE_STONE_Y scaled by a smooth noise of the place, 0.35 to 1.45 of it, over ~9 m. */
+function shoreStoneReach(e, n) {
+  const x = e / 9; const y = n / 9; const i = Math.floor(x); const j = Math.floor(y);
+  const fx = x - i; const fy = y - j; const u = fx * fx * (3 - 2 * fx); const v = fy * fy * (3 - 2 * fy);
+  const a = hash2(i, j); const b = hash2(i + 1, j); const c = hash2(i, j + 1); const d = hash2(i + 1, j + 1);
+  return 0.35 + 1.1 * (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v);
+}
 function groundPhotoLayer(kind) { return PHOTO_LAYER[GROUND_PHOTO[kind] ?? 'dirt']; }
 function massPhotoLayer(mat) {
   if (!mat || mat.startsWith('stock') || mat.startsWith('glass')) return -1;
@@ -789,6 +1188,7 @@ function groundMaterial(confidence, ways = false, detail = 'full', muddy = false
     shader.vertexShader = 'varying vec2 vChiYardXZ;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\n  vChiYardXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
     shader.fragmentShader = `varying vec2 vChiYardXZ;
+float chiYardWet = 0.0;
 float chiYardHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float chiYardNoise(vec2 p) {
   vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
@@ -809,12 +1209,56 @@ float chiYardNoise(vec2 p) {
       if (diffuseColor.a < chiFray * 0.3) discard;
       float chiRut = chiYardNoise(vec2(vChiYardXZ.x * 0.35, vChiYardXZ.y * 2.2));
       diffuseColor.rgb = vec3(0.165, 0.12, 0.078) * (0.7 + 0.6 * chiYard) * (0.55 + 0.9 * chiMud) * (0.85 + 0.3 * chiRut);
+      // T-4138: warm and gritty, trodden earth, not a smooth dark sheet (it read as fresh asphalt)
+      diffuseColor.rgb *= vec3(1.45, 1.15, 0.88) * clamp(1.0 + (photoHeight - 0.5) * 1.4, 0.5, 1.6);
       photoLayerK = -1.0;
+    }
+    // T-4138 (the owner's 1871 walk, 2026-12-11: the North-Western yard "is fresh grey asphalt", the
+    // Great Central's ground "as smooth as a car park"): a yard's cinders are black-brown, not a
+    // neutral grey, with the ballast's stones in them, coal spilled in drifts, old ties thrown down
+    // and the stains of dried puddles; the made land round the depots is warm packed earth under its
+    // cinders. In the plane of the ground, world metres; nothing new is drawn or fetched.
+    bool chiCinders = photoLayerK > 7.5 && photoLayerK < 8.5, chiFill = photoLayerK > 8.5 && photoLayerK < 9.5;
+    if (chiCinders || chiFill) {
+      vec2 chiW = vChiYardXZ;
+      // a coal heap's spread (#2f2d2b) stays coal black: only the cinder grounds take this
+      float chiCinder = 1.0;
+      #ifdef USE_COLOR
+        if (chiCinders) chiCinder = smoothstep(0.035, 0.05, dot(vColor.rgb, vec3(0.2126, 0.7152, 0.0722)));
+      #endif
+      // the made land takes the yard's litter more thinly than a cinder yard does
+      float chiK = chiCinders ? 1.0 : 0.6;
+      vec3 chiWas = diffuseColor.rgb;
+      diffuseColor.rgb *= chiCinders ? vec3(1.12, 0.84, 0.62) : vec3(1.32, 1.0, 0.7);
+      float chiBallast = smoothstep(0.62, 0.8, chiYardNoise(chiW * 3.1 + 7.3));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.15, 0.11) * (0.7 + 0.6 * chiYardNoise(chiW * 9.0)), chiBallast * 0.55 * chiK);
+      float chiCoal = smoothstep(0.66, 0.74, chiYardNoise(chiW * 0.16 + 2.9) * 0.55 + chiYardNoise(chiW * 1.1) * 0.3 + chiYardNoise(chiW * 4.0) * 0.15);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.016, 0.014, 0.013), chiCoal * 0.85 * chiK);
+      float chiPuddle = smoothstep(0.7, 0.78, chiYardNoise(chiW * 0.045 + 5.3) * 0.8 + chiYardNoise(chiW * 0.4) * 0.2);
+      diffuseColor.rgb *= 1.0 - 0.38 * chiPuddle;
+      chiYardWet = max(chiPuddle * 0.6, chiCoal * 0.35 * chiK);
+      // a tie thrown down here and there: one cell in nine, 2.6 m by 0.22 m, at its own angle
+      vec2 chiCell = floor(chiW / 7.0);
+      float chiPick = chiYardHash(chiCell + 41.7);
+      if (chiPick < 0.11 * chiK) {
+        float chiA = chiYardHash(chiCell + 3.3) * 3.14159;
+        vec2 chiC = (chiCell + 0.25 + 0.5 * vec2(chiYardHash(chiCell + 9.1), chiYardHash(chiCell + 17.9))) * 7.0;
+        vec2 chiD = chiW - chiC;
+        vec2 chiT = vec2(dot(chiD, vec2(cos(chiA), sin(chiA))), dot(chiD, vec2(-sin(chiA), cos(chiA))));
+        float chiTie = (1.0 - smoothstep(1.25, 1.32, abs(chiT.x))) * (1.0 - smoothstep(0.1, 0.13, abs(chiT.y)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.06, 0.04) * (0.75 + 0.5 * chiYardNoise(vec2(chiT.x * 6.0, chiT.y * 40.0))), chiTie);
+      }
+      diffuseColor.rgb = mix(chiWas, diffuseColor.rgb, chiCinder);
+      chiYardWet *= chiCinder;
     }` : 'if (diffuseColor.a < 0.999 && diffuseColor.a < chiFray) discard;'}
     diffuseColor.a = 1.0;
   }`);
+    if (muddy) {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+  roughnessFactor = mix(roughnessFactor, 0.55, chiYardWet);`);
+    }
   };
-  material.customProgramCacheKey = () => `chicago4d-context-grounds${muddy ? ':muddy-4025' : ''}`;
+  material.customProgramCacheKey = () => `chicago4d-context-grounds${muddy ? ':muddy-4025:yards-4138' : ''}`;
   // T-3951: the yard's own photographed dirt or planking, a little larger than on a wall
   patchPhotoSurface(material, { assetBase: photoAssetBase(), scale: 1.6, bump: detail !== 'light', soot: false });
   confidence?.patch(material);
@@ -876,7 +1320,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   const segs = CYL_SEGMENTS[detail] ?? 12;
   const colour = new Map();
   const colourOf = (mat, jitter) => {
-    const hex = doc.materials?.[mat]?.hex ?? '#9a9a9a';
+    const hex = doc.materials?.[mat]?.hex ?? OPENING_PALETTE[mat] ?? '#9a9a9a';
     if (!doc.fade || !fade) {
       if (!colour.has(mat)) colour.set(mat, hexRGB(hex));
       return colour.get(mat);
@@ -913,13 +1357,25 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       for (const m of dressed.meshes) { m.userData.landmarkRecord = L; dressMeshes.push(m); }
       dressCensus.push({ id: L.id, ...dressed.census });
     }
-    const emit = (A, p, thin) => {
+    // `shade` darkens the part's colour; `layerOf(face)` gives a face its own surface (T-4136)
+    const emit = (A, p, thin, { shade = 1, layerOf = null } = {}) => {
       const [shape, dx, dz, y0, w, h, d, mat] = p;
       const c = colourOf(mat, jitter);
-      const cr = Math.min(255, Math.round(c.r * 255)); const cg = Math.min(255, Math.round(c.g * 255)); const cb = Math.min(255, Math.round(c.b * 255));
-      const photo = massPhotoLayer(mat);
+      const cr = Math.min(255, Math.round(c.r * 255 * shade)); const cg = Math.min(255, Math.round(c.g * 255 * shade)); const cb = Math.min(255, Math.round(c.b * 255 * shade));
+      const photoOf = massPhotoLayer(mat);
+      // T-4147 (the owner's 1871 walk, St. James' on Prairie Avenue): a gable's end is the wall it
+      // stands on carried up to the ridge, not the roof's dark; drawn in the roof's colour it read as
+      // a black hole under the eaves. The wall is the box of a wall material right under the gable.
+      const gableWall = shape === 'gable' && !thin ? (L.parts ?? []).find((q) => q[0] === 'box' && WALL_MATS.has(q[7])
+        && Math.abs(q[1] - dx) < 0.05 && Math.abs(q[2] - dz) < 0.05 && Math.abs(q[3] + q[5] - y0) < 0.05
+        && q[4] >= w - 0.05 && q[6] >= d - 0.05) : null;
+      const wc = gableWall ? colourOf(gableWall[7], jitter) : null;
       const { pos: P, nor: N, col: C, idx: I, lay: Y } = A;
       for (const f of (thin ? thinFaces(w, h, d, shape) : faces(shape, w, h, d, segs, shape === 'box' && y0 > 0.25))) {
+        const end = wc && f.p.length === 3;
+        const fr = end ? Math.min(255, Math.round(wc.r * 255)) : cr; const fg = end ? Math.min(255, Math.round(wc.g * 255)) : cg;
+        const photo = layerOf ? layerOf(f) : photoOf;   // T-4136: a face may carry its own surface
+        const fb = end ? Math.min(255, Math.round(wc.b * 255)) : cb; const fp = end ? massPhotoLayer(gableWall[7]) : photo;
         const v0 = P.length / 3;
         // the builder's frame (x across = v, z along = u) into world (x = e, z = -n)
         const wn = [f.n[0] * v[0] + f.n[2] * u[0], f.n[1], -(f.n[0] * v[1] + f.n[2] * u[1])];
@@ -927,8 +1383,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
           const lx = px + dx; const lz = pz + dz;
           P.push(L.e + lx * v[0] + lz * u[0], base + y0 + py, -(L.n + lx * v[1] + lz * u[1]));
           N.push(wn[0], wn[1], wn[2]);
-          C.push(cr, cg, cb);
-          Y.push(photo);
+          C.push(fr, fg, fb);
+          Y.push(fp);
         }
         // a fan, wound counter-clockwise as seen from outside (the frame change mirrors it)
         for (let k = 1; k < f.p.length - 1; k++) {
@@ -940,10 +1396,82 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
         }
       }
     };
-    for (const p of dressed ? [] : L.parts) {
+    // T-4136: a lumber yard's pile (build_landmarks.py `lumber_pile`, boards along the part's d):
+    // its lifts of boards on a core in from its faces, the stickers' gaps between them
+    // (heap-surfaces-1871.js), the sides the boards' edges, the ends their sawn ends
+    const pileFace = (f) => HEAP_PHOTO_BASE + (f.n[1] > 0.5 ? HEAP.lumberTop : Math.abs(f.n[2]) > 0.5 ? HEAP.lumberEnd : HEAP.lumberSide);
+    const emitLumberPile = (p, seed) => {
+      const [, dx, dz, y0, w, h, d, mat] = p;
+      const r = heapRandom(seed);
+      for (const [x, y, z, lw, lh, ld, core] of lumberLifts(r, w, h, d, detail === 'light')) {
+        emit(main, ['box', dx + x, dz + z, y0 + y, lw, lh, ld, mat], false, { shade: core ? 0.5 : 0.84 + r() * 0.26, layerOf: pileFace });
+      }
+    };
+    // T-4139: a freight house's sliding door (build_landmarks.py `timber_slide`, one part a leaf):
+    // its three rails on the leaf's outer face, across its thin side (left off at Light)
+    const emitSlideRails = (p) => {
+      const [, dx, dz, y0, w, h, d] = p;
+      for (const y of [y0 + 0.3, y0 + h * 0.5 - 0.08, y0 + h - 0.35]) {
+        if (w <= d) emit(main, ['box', dx + (Math.sign(dx) || 1) * (w / 2 + 0.025), dz, y, 0.05, 0.16, d - 0.1, 'timber_grey'], false);
+        else emit(main, ['box', dx, dz + (Math.sign(dz) || 1) * (d / 2 + 0.025), y, w - 0.1, 0.16, 0.05, 'timber_grey'], false);
+      }
+    };
+    // T-4139: a freight house's long-wall door track (build_landmarks.py `iron_slide_track`, one part a
+    // wall): a sliding plank door hung on it over each opening on its face (the house's tall
+    // `glass_dark` boxes under the track), shut over two in three and run back along the wall
+    // beside the third, toward the next opening
+    const hangSlides = (p) => {
+      const [, tx, tz, ty, , , td] = p;
+      const side = Math.sign(tx) || 1;
+      const ops = L.parts.filter((q) => q[0] === 'box' && q[7] === 'glass_dark' && q[5] >= 1.5 && q[4] < q[6]
+        && Math.abs(q[1] - tx) < 0.4 && Math.abs(q[2] - tz) <= td / 2 && Math.abs(q[3] + q[5] - ty) < 0.6)
+        .sort((u, v) => u[2] - v[2]);
+      ops.forEach(([, ox, oz, oy, , oh, ow], k) => {
+        const next = ops[k + 1] ?? ops[k - 1];
+        const pitch = next ? Math.abs(next[2] - oz) : ow * 2 + 0.3;
+        const open = k % 3 === (side > 0 ? 1 : 2);
+        const leaf = ['box', ox + side * 0.11, oz + (open ? Math.min(ow * 0.95, pitch - ow - 0.3) : 0), oy - 0.05, 0.08, oh + 0.1, ow + 0.16, 'timber_slide'];
+        emit(main, leaf, false);
+        if (detail !== 'light') emitSlideRails(leaf);
+      });
+    };
+    // T-4139: the goods on a freight house's platform (build_landmarks.py `stock_goods`, one part a
+    // platform: the strip its goods may stand in): lots of crates and cases, barrels, sacks or bales,
+    // a few goods a metre apart with room to work between, set out from the band's own seed. A
+    // `stock` part, so Light leaves it off with the yards' stock.
+    const emitGoods = (p, seed) => {
+      const [, dx, dz, y0, w, , d] = p;
+      const r = heapRandom(seed);
+      const span = Math.max(0, w - 0.9);
+      for (let z = dz - d / 2 + r() * 6; z < dz + d / 2;) {
+        const n = 2 + Math.floor(r() * 4); const kind = r();
+        for (let k = 0; k < n && z + k <= dz + d / 2 + 2; k++) {
+          const x = dx + (r() - 0.5) * span; const zz = z + k;
+          if (kind < 0.4) {
+            const s = 0.7 + r() * 0.3;
+            emit(main, ['box', x, zz, y0, s, s * (0.6 + r() * 0.5), s * 0.9, 'lumber'], false);
+            if (r() < 0.5) emit(main, ['box', x, zz, y0 + s * 0.8, s * 0.8, s * 0.5, s * 0.7, 'lumber'], false);
+          } else if (kind < 0.7) {
+            emit(main, ['cylinder', x, zz, y0, 0.62, 0.86, 0.62, 'stock_brown'], false);
+            if (r() < 0.35) emit(main, ['cylinder', x, zz + 0.05, y0 + 0.86, 0.62, 0.86, 0.62, 'stock_brown'], false);
+          } else if (kind < 0.88) {
+            for (let j = 0, m = 1 + Math.floor(r() * 3); j < m; j++) emit(main, ['box', x, zz, y0 + j * 0.32, 0.62, 0.32, 0.92, 'stock_white'], false);
+          } else emit(main, ['box', x, zz, y0, 0.9, 0.85, 1.25, 'stock_roan'], false);
+        }
+        z += n + 5 + r() * 9;
+      }
+    };
+    // T-4147: a church's own window slots are drawn as its lancets (landmark-openings.js), not as slots
+    const lit = dressed ? null : new Set(churchLights(L).map((c) => c.index));
+    for (const [pi, p] of (dressed ? [] : L.parts).entries()) {
+      if (lit.has(pi)) continue;
       const [shape, , , y0, w, h, d, mat] = p;
       if (detail === 'light' && mat.startsWith('stock')) continue;   // T-3874: the yards' stock, a far speck on a weak machine
       if (shape === 'box' && w * d > 90 && (!body || y0 + h > body.top)) body = { top: y0 + h, mat };
+      if (mat === 'lumber_pile' && shape === 'box') { emitLumberPile(p, `${L.id}:${pi}`); continue; }
+      if (mat === 'stock_goods' && shape === 'box') { emitGoods(p, `${L.id}:${pi}`); continue; }
+      if (mat === 'timber_slide' && shape === 'box' && detail !== 'light') emitSlideRails(p);
+      if (mat === 'iron_slide_track' && shape === 'box') hangSlides(p);
       emit(main, p, false);
     }
     // Kevin 2026-12-06: the walls' windows, doors and trim (landmark-openings.js), in their own cells
@@ -973,7 +1501,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   // The ground in GROUND_CELL_M cells, one mesh each (the owner's phone, 2026-12-01: 1871 drew all
   // ~900k ground triangles every frame, behind the eye too). Each cell's triangles keep their order and
   // carry their ground (`groundOf`), so a pick finds its record as before; the picture is unchanged.
-  const groundMeshes = []; const groundGeos = []; let groundMat = null;
+  const groundMeshes = []; const groundGeos = []; let groundMat = null, pondMat = null;
   const lightCells = detail === 'light' && doc.scene === '1871'; const viewCells = [];   // T-4001
   if (soup.pos.length) {
     groundMat = groundMaterial(confidence, false, detail, doc.scene === '1871');
@@ -986,7 +1514,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     const cellM = lightCells ? GROUND_CELL_LIGHT_M : GROUND_CELL_M;
     for (let t = 0; t < tris; t++) {
       const o = t * 9;
-      const key = `${Math.floor((soup.pos[o] + soup.pos[o + 3] + soup.pos[o + 6]) / 3 / cellM)},${Math.floor((soup.pos[o + 2] + soup.pos[o + 5] + soup.pos[o + 8]) / 3 / cellM)}`;
+      const key = `${Math.floor((soup.pos[o] + soup.pos[o + 3] + soup.pos[o + 6]) / 3 / cellM)},${Math.floor((soup.pos[o + 2] + soup.pos[o + 5] + soup.pos[o + 8]) / 3 / cellM)}`
+        + (soup.lay[t * 3] <= POND ? ':pond' : '');
       let list = cells.get(key); if (!list) cells.set(key, list = []);
       list.push(t);
       if ((t & 4095) === 4095) yield;
@@ -1004,7 +1533,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       // T-4001: the fire never touches the grounds and their pick reads only triangles, so a
       // phone keeps just positions and indices once uploaded (upload-release.js)
       geo.userData.releaseKeep = ['position', 'index'];
-      const mesh = new THREE.Mesh(geo, groundMat);
+      const mat = key.endsWith(':pond') ? (pondMat ??= pondMaterial(terrain, confidence, detail)) : groundMat;
+      const mesh = new THREE.Mesh(geo, mat);
       mesh.name = `grounds:${doc.scene}:${key}`;
       mesh.castShadow = false; mesh.receiveShadow = true;
       mesh.renderOrder = GROUND_RENDER_ORDER;
@@ -1013,7 +1543,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
       yield;
     }
   }
-  const groundGeo = { dispose: () => { for (const g of groundGeos) g.dispose(); } };
+  const groundGeo = { dispose: () => { for (const g of groundGeos) g.dispose(); pondMat?.dispose(); } };
   let waysMesh = null; let waysGeo = null; let waysMat = null;
   if (soup.wpos.length) {
     waysGeo = indexedGround(soup.wpos, soup.wcol, new Float32Array(soup.wpos.length / 3).fill(PHOTO_LAYER.dirt));
@@ -1049,7 +1579,7 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     for (const c of parts) { group.add(c); if (parts.length > 1) { viewCells.push(c); heapCells.push(c); } }
   }
   const out = {
-    group, rows, census: { landmarks: kept.length, dropped, triangles: idx.length / 3, ground_triangles: groundTriangles, grounds: soup.ranges.length, dressed: dressCensus },
+    group, rows, census: { landmarks: kept.length, dropped, triangles: idx.length / 3, ground_triangles: groundTriangles, grounds: new Set(soup.ranges.map((r) => r.ground)).size, dressed: dressCensus },
     footprints: kept.map((L) => ({ id: `landmark:${L.id}`, pts: L.pts, landmark: true })),
     // What the walker meets: a landmark's whole footprint, or for one marked `walk_parts` (a row of
     // back yards, a fence with gates) each part of it that stands over knee height, so its gates
@@ -1059,7 +1589,13 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     // T-3879: a ground marked `clears` (a depot's yard, its line through the lots) takes the
     // context city's generic stand-ins off it, as a landmark's footprint does; it is not solid
     clears: (doc.grounds ?? []).filter((g) => g.clears)
-      .flatMap((g) => g.polys.map((p, k) => ({ id: `ground:${g.id}:${k}`, pts: p.pts, ground: true }))),
+      // T-4139: a ground whose `clears_pts` outlines the part of it that clears (its street front keeps its houses)
+      .flatMap((g) => (g.clears_pts ? [{ id: `ground:${g.id}:clears`, pts: g.clears_pts, ground: true }]
+        : g.polys.map((p, k) => ({ id: `ground:${g.id}:${k}`, pts: p.pts, ground: true })))),
+    // T-4140: the grass a city kept watered (a park's lawn, a square's): a ground kind marked
+    // `watered`, whose outlines the terrain keeps greener through a drought (terrain.js setWatered)
+    watered: () => (doc.grounds ?? []).flatMap((g) => (g.polys ?? [])
+      .filter((p) => doc.ground_kinds?.[p.kind]?.watered && p.pts?.length >= 3).map((p) => p.pts)),
     skyline: () => rows.map((r) => ({ pts: r.pts, top: r.base + r.landmark.top + 1 })),
     pickAt: () => null,
     dispose: () => { groundGeo?.dispose(); groundMat?.dispose(); waysGeo?.dispose(); waysMat?.dispose(); group.clear(); },
@@ -1140,6 +1676,8 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.95, metalness: 0, name: 'context-landmarks' });
   // T-3951: brick, stone, boards, shingle, slate and iron photographed in each face's own plane
   patchPhotoSurface(material, { assetBase: photoAssetBase(), bump: detail !== 'light' });
+  // T-4136: the lumber yards' piles wear their boards (a face's photo layer past HEAP_PHOTO_BASE)
+  patchHeapSurface(material, { fromPhoto: true, bump: detail !== 'light' });
   // T-3994: wear over the photographed surface, so a painted shed, a water tank or a watchman's
   // box is not one clean colour (blotched grime, rain streaks, faded paint, rust on the iron)
   weather(material, 'structure');
@@ -1232,6 +1770,9 @@ function* buildLandmarks({ doc, terrain, footprints = [], confidence = null, fad
     openingTris += tris;
   }
   oArr.pos = oArr.nor = oArr.col = oArr.idx = oArr.lay = null;
+  // T-4163: and the masses' working arrays, plain JS numbers too (about 31 MB of an 1871 desktop's
+  // script heap): the closures below share this scope, so without this they outlived the build.
+  pos.length = 0; nor.length = 0; col.length = 0; idx.length = 0; lay.length = 0;
   out.census.openingCells = openingMeshes.length;
   out.census.openingTriangles = openingTris;
   out.pickAt = (ndc, camera) => {

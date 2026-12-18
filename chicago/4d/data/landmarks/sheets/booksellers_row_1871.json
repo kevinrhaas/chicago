@@ -1,0 +1,109 @@
+{
+ "_doc": "T-4159. Painted signs for booksellers_row_1871: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/booksellers_row_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "booksellers_row_1871",
+ "px_per_m": 56,
+ "sheet_px": [
+  2048,
+  512
+ ],
+ "grade": "attested",
+ "liberty": "L-1871-booksellers-row-signs-T-4159",
+ "note": "The Western News Company's name painted on the row's bare south wall under the wall head, '121 & 123 STATE STREET. / THE WESTERN NEWS COMPANY / BOOKSELLERS & STATIONERS', and the four lettered boards on the State Street front, as Andreas's engraving draws them (vol. 2, p. 484). The engraving shows only the wall's first letters ('THE WEST', 'BOOKSELLERS S'); the rest of each line is the firm's own name and trade as its front board and the 1871 directory give them. The words and the signs' places are read from the engraving; the faces, the colours and the whitewashed ground are reconstructed.",
+ "boards": {
+  "south_wall": {
+   "w_m": 46.0,
+   "h_m": 6.3,
+   "ground": "#d3cab6",
+   "letter": "#1f1b18",
+   "seams_m": 0,
+   "margin_m": 0.06,
+   "border": false,
+   "brick": {
+    "course_m": 0.075,
+    "mortar": "#5e4a3c",
+    "show": 0.32,
+    "bleed": "#8a4634"
+   },
+   "lines": [
+    {
+     "text": "121 & 123 STATE STREET.",
+     "face": "roman",
+     "size": 0.17
+    },
+    {
+     "text": "THE WESTERN NEWS COMPANY",
+     "face": "fat",
+     "size": 0.5
+    },
+    {
+     "text": "BOOKSELLERS & STATIONERS",
+     "face": "roman",
+     "size": 0.2
+    }
+   ],
+   "px_per_m": 44,
+   "align": "left",
+   "indent_m": 0.4
+  },
+  "western_news_fascia": {
+   "w_m": 17.7,
+   "h_m": 0.7,
+   "ground": "#1c1a18",
+   "letter": "#e6dabd",
+   "seams_m": 0,
+   "margin_m": 0.04,
+   "lines": [
+    {
+     "text": "121   THE WESTERN NEWS COMPANY   123",
+     "face": "egyptian",
+     "size": 0.95
+    }
+   ]
+  },
+  "dental_depot": {
+   "w_m": 17.7,
+   "h_m": 0.5,
+   "ground": "#1c1a18",
+   "letter": "#e6dabd",
+   "seams_m": 0,
+   "margin_m": 0.04,
+   "lines": [
+    {
+     "text": "121   S. S. WHITE DENTAL DEPOT   123",
+     "face": "egyptian",
+     "size": 0.95
+    }
+   ]
+  },
+  "griggs_fascia": {
+   "w_m": 17.9,
+   "h_m": 0.7,
+   "ground": "#1c1a18",
+   "letter": "#e6dabd",
+   "seams_m": 0,
+   "margin_m": 0.04,
+   "lines": [
+    {
+     "text": "BOOKSELLERS & STATIONERS   119",
+     "face": "egyptian",
+     "size": 0.95
+    }
+   ]
+  },
+  "keen_cooke_fascia": {
+   "w_m": 17.7,
+   "h_m": 0.7,
+   "ground": "#1c1a18",
+   "letter": "#e6dabd",
+   "seams_m": 0,
+   "margin_m": 0.04,
+   "lines": [
+    {
+     "text": "STATIONERS & BINDERS",
+     "face": "egyptian",
+     "size": 0.95
+    }
+   ]
+  }
+ }
+}

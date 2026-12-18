@@ -2,7 +2,7 @@
  "structure_id": "booksellers_row_1871",
  "view": "andreas_p484",
  "glb": "assets/gltf/booksellers_row_1871__row_1869_1871.glb",
- "glb_sha256": "c82d00d381af8729d8b997fb6e3a9277b23dc9cd5d6d00aae0bb8474e9462ebe",
+ "glb_sha256": "9f634512a0adbaff5298a7c6d8e7ae4789b1b27ca59a7937d6511ed8b18bb1ee",
  "camera_sha256": "6ab79a6686cda73b5390e779ecb2373e5dbc2a849408bebdabf348e47cecf21e",
  "photo_sha256": "07c349b86702bd3c1397fbe72b8c43ca7dfb61a4321e365b1167fc01cf39b794",
  "side_by_side": "docs/RESEARCH/photo-match/booksellers_row_1871/andreas_p484-side-by-side.jpg",
@@ -21,9 +21,13 @@
    "status": "within tolerance"
   },
   {
-   "what": "The lettered signs ('THE WESTERN NEWS COMPANY', 'S. S. WHITE DENTAL DEPOT', the painted south wall) are not drawn; the south wall's brick reads dark in the render's shadow",
+   "what": "The lettered signs: the Western News Company's name painted on the bare south wall under its head ('121 & 123 STATE STREET.', 'THE WEST…', 'BOOKSELLERS S…'), '121 THE WESTERN NEWS COMPANY 123' over the south shop fronts, '121 S. S. WHITE DENTAL DEPOT 123' over the second storey and 'BOOKSELLERS & STATIONERS 119' over the middle fronts, where the engraving letters them (T-4159)",
+   "status": "fixed"
+  },
+  {
+   "what": "The wall's name is painted on a whitewashed ground with the brick showing through, where the engraving draws dark letters on the brick itself; the lines past the engraving's frame and the north board's last word ('BINDERS') are read, not seen (L-1871-booksellers-row-signs-T-4159)",
    "status": "within tolerance"
   }
  ],
- "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+ "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
 }

@@ -1,0 +1,25 @@
+{
+ "id": "newberry_clark_drake_block_prefire",
+ "type": "photograph",
+ "citation": "C. R. Clark, photograph, 'Chicago pre-fire: Drake Block' (1860s). The Newberry Library, NBY 1528.",
+ "author": "C. R. Clark",
+ "date": "1860/1869",
+ "describes_date": "the street before the fire (1860s)",
+ "url": "https://commons.wikimedia.org/wiki/File:Chicago_pre-fire,_Drake_Block_(NBY_1528).jpg",
+ "repository": "Wikimedia Commons, file 'Chicago pre-fire, Drake Block (NBY 1528).jpg', the Newberry Library's digitised copy (Chicago pre-fire photographs, NBY 1528).",
+ "locator": "The whole card: the six-storey Drake Block at the corner of Wabash Avenue and Washington Street, both fronts, a stone walk and the roadway before it, a gas lamp; no tree before its fronts.",
+ "access_notes": "Read 2026-12-11 (T-4158) as the Commons 1920 px copy; not committed (read for what stands along the walks, no camera solved).",
+ "note": "A photograph of the 1860s; the card's own number and title are printed on its mount.",
+ "what_it_supplies": [
+  "the Drake Block's walks without street trees"
+ ],
+ "what_it_does_not_supply": [
+  "colour",
+  "the date within the 1860s"
+ ],
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "The Newberry Library 'makes its collections available for any lawful purpose, commercial or non-commercial, without licensing or permission fees to the library'; a photograph of the 1860s, public domain by age; Commons marks it public domain.",
+ "asset_use": "cross_check",
+ "verified": true
+}

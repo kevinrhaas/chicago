@@ -1,0 +1,27 @@
+{
+ "id": "newberry_clark_wabash_north_from_harrison",
+ "type": "photograph",
+ "citation": "C. R. Clark, photograph, 'Chicago pre-fire: Wabash Ave. North from Harrison St.' (1860s). The Newberry Library, NBY 1275.",
+ "author": "C. R. Clark",
+ "date": "1860/1869",
+ "describes_date": "the street before the fire (1860s)",
+ "url": "https://commons.wikimedia.org/wiki/File:Chicago_pre-fire,_Wabash_Ave._North_from_Harrison_St._(NBY_1275).jpg",
+ "repository": "Wikimedia Commons, file 'Chicago pre-fire, Wabash Ave. North from Harrison St. (NBY 1275).jpg', the Newberry Library's digitised copy (Chicago pre-fire photographs, NBY 1275).",
+ "locator": "The whole card (mount: 'No. 91 Wabash Ave. north from Harrison St.'): looking north up the avenue from Harrison Street, the Wabash Avenue Methodist Church on the west corner behind its iron fence, houses beyond it among tall trees, First Presbyterian's towers in the distance; on the east side a file of grown trees along the walk, a boxed post in the foreground.",
+ "access_notes": "Read 2026-12-11 (T-4158) as the Commons 1920 px copy; not committed (read for what stands along the walks, no camera solved).",
+ "note": "A photograph of the 1860s; the card's own number and title are printed on its mount.",
+ "what_it_supplies": [
+  "trees along both walks of Wabash Avenue north of Harrison Street",
+  "the grown trees among the houses on the avenue's west side"
+ ],
+ "what_it_does_not_supply": [
+  "the kind of tree",
+  "the date within the 1860s",
+  "colour"
+ ],
+ "tier": 1,
+ "rights_status": "public_domain",
+ "rights_note": "The Newberry Library 'makes its collections available for any lawful purpose, commercial or non-commercial, without licensing or permission fees to the library'; a photograph of the 1860s, public domain by age; Commons marks it public domain.",
+ "asset_use": "cross_check",
+ "verified": true
+}

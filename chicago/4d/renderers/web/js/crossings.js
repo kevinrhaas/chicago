@@ -1352,7 +1352,8 @@ export async function createCrossings({
         if (out.riding && out.riding !== entry) return 'Already in a boat';
         return null;
       },
-      steps: [{ label: 'Stepping in', seconds: 1.2, run: (t) => { if (t >= 1) pilot()?.take(craftFor(entry)); } }],
+      // T-3553: the step lasts while the eye steps in to her seat (boat-pilot.js, board-way.js)
+      steps: [{ label: 'Stepping in', run: (t) => { if (t === 0) pilot()?.take(craftFor(entry)); }, until: () => !pilot()?.stepping, timeout: 8 }],
     };
   }
 
@@ -1421,6 +1422,13 @@ export async function createCrossings({
   const thingOf = (entry) => thingFor.get(entry);
   for (const entry of out.boats) {
     const { boat } = entry;
+    const banks = {
+      a: [crossAction(entry, 'a', 'b'), pilotAction(entry)],
+      b: [crossAction(entry, 'b', 'a'), pilotAction(entry)],
+    };
+    const ashore = { id: 'ashore', label: 'Go ashore',
+      refuse: () => piloted === entry ? null : 'Not aboard',
+      steps: [{ label: 'Going ashore', run(t) { if (t === 0) pilot()?.leave(); }, until: () => !pilot()?.stepping, timeout: 8 }] };
     const thing = {
       id: `boat:${boat.id}`,
       name: boat.name,
@@ -1429,10 +1437,7 @@ export async function createCrossings({
       state: entry.bank,
       at: [...boat.banks[entry.bank].stand],
       reach: Math.max(4.5, boat.hull.length_m / 2 + 2.5),
-      actions: {
-        a: [crossAction(entry, 'a', 'b'), pilotAction(entry)],
-        b: [crossAction(entry, 'b', 'a'), pilotAction(entry)],
-      },
+      get actions() { return piloted === entry ? { a: [ashore], b: [ashore] } : banks; },
     };
     // Reach is measured from the boat's bow end, between the stand and the hull.
     const bowAt = (bank) => {

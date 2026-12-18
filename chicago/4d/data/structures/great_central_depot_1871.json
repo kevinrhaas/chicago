@@ -19,7 +19,7 @@
   ],
   "note": "Standing in the 1863 stereograph; 1856 is the opening year the secondary accounts give (Wikipedia, read for it but not cited as a source: its rights are unresolved)."
  },
- "research_note": "THE GREAT CENTRAL DEPOT, built by T-3944 for the 1871 scene to the 1863 stereograph of its south front (Library of Congress LC-DIG-stereo-1s01449, Corlies) and Kurz's 1866 view of the depot grounds (LC-USZ62-1394): the pale stone screen across the south end with its three round arches over the tracks, the stepped gable rising to a raised centre bay with three small round-headed windows under a little pitched roof, a round-headed window over each side arch and three over the centre one, and the square pavilion with a low hipped roof at the screen's west end; behind it the long wooden train shed. The shed's width (166 ft) and height (36 ft), its wooden structure under a Howe-truss roof and the three masonry arches fronting it are read from Wikipedia's account; its length is the depot ground's, the arched roof and its smoke lantern are this project's (Kurz draws a long dark roof, not its profile). It replaces T-3888's massing (data/landmarks/research.json great_central_depot_1871), which gives way to it. Andreas also draws the depot from the lake in 1868 (vol. 2, p. 128; andreas_1885_v2_great_central_depot_1868_plate, found by T-4024).",
+ "research_note": "THE GREAT CENTRAL DEPOT, built by T-3944 for the 1871 scene to the 1863 stereograph of its south front (Library of Congress LC-DIG-stereo-1s01449, Corlies) and Kurz's 1866 view of the depot grounds (LC-USZ62-1394): the pale stone screen across the south end with its three round arches over the tracks, the stepped gable rising to a raised centre bay with three small round-headed windows under a little pitched roof, a round-headed window over each side arch and three over the centre one, and the square pavilion with a low hipped roof at the screen's west end; behind it the long wooden train shed. The shed's width (166 ft) and height (36 ft), its wooden structure under a Howe-truss roof and the three masonry arches fronting it are read from Wikipedia's account; its length is the depot ground's, the arched roof and its smoke lantern are this project's (Kurz draws a long dark roof, not its profile). It replaces T-3888's massing (data/landmarks/research.json great_central_depot_1871), which gives way to it. Andreas also draws the depot from the lake in 1868 (vol. 2, p. 128; andreas_1885_v2_great_central_depot_1868_plate, found by T-4024). T-4166 (2026-12-12) added the square tower Davis's view draws at the shed's north-east corner, and the passenger house with its spired tower and its lettering GREAT CENTRAL DEPOT west of the shed as its own record (great_central_depot_passenger_house_1871), from Davis's view and Andreas's 1868 view from the lake (vol. 2, p. 128).",
  "phases": [
   {
    "id": "depot_1856_1871",
@@ -138,7 +138,7 @@
           },
           "storeys": [
            {
-            "kind": "door_round",
+            "kind": "open_round",
             "w": 11.5,
             "h": 9.6,
             "sill": 0.0,
@@ -178,7 +178,14 @@
          "E": "blank",
          "W": "blank"
         },
-        "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
+        "note": "Read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width.",
+        "inner": {
+         "faces": [
+          "S"
+         ],
+         "thick": 1.2,
+         "wall": "limestone_pale"
+        }
        },
        {
         "name": "a step of the front's stepped gable",
@@ -605,6 +612,14 @@
          },
          "S": "none",
          "N": "none"
+        },
+        "inner": {
+         "faces": [
+          "E",
+          "W"
+         ],
+         "thick": 0.3,
+         "wall": "boards"
         }
        },
        {
@@ -693,6 +708,15 @@
            }
           ]
          }
+        },
+        "inner": {
+         "faces": [
+          "E",
+          "W",
+          "N"
+         ],
+         "thick": 0.3,
+         "wall": "boards"
         }
        }
       ],
@@ -2210,7 +2234,146 @@
         "confidence": "reconstructed"
        }
       ],
-      "note": "The front and shed as the 1863 stereograph and Kurz's 1866 view show them; every size read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width."
+      "note": "The front and shed as the 1863 stereograph and Kurz's 1866 view show them; every size read by eye off the 1863 stereograph of the south front (Corlies, LC-DIG-stereo-1s01449), scaled against the shed's 166 ft width.",
+      "passages": [
+       {
+        "kind": "train shed",
+        "polygon": [
+         [
+          0.3,
+          1.2
+         ],
+         [
+          2.65,
+          1.2
+         ],
+         [
+          2.65,
+          -0.6
+         ],
+         [
+          14.15,
+          -0.6
+         ],
+         [
+          14.15,
+          1.2
+         ],
+         [
+          18.8,
+          1.2
+         ],
+         [
+          18.8,
+          -0.6
+         ],
+         [
+          31.8,
+          -0.6
+         ],
+         [
+          31.8,
+          1.2
+         ],
+         [
+          36.45,
+          1.2
+         ],
+         [
+          36.45,
+          -0.6
+         ],
+         [
+          47.95,
+          -0.6
+         ],
+         [
+          47.95,
+          1.2
+         ],
+         [
+          50.3,
+          1.2
+         ],
+         [
+          50.3,
+          148.5
+         ],
+         [
+          0.3,
+          148.5
+         ]
+        ],
+        "open_edges": [
+         [
+          2,
+          3
+         ],
+         [
+          6,
+          7
+         ],
+         [
+          10,
+          11
+         ]
+        ],
+        "clear_m": 9.2,
+        "note": "T-4157: the shed floor inside its board walls, entered through the three open track arches of the stone front, and stopping short of the north wall, whose doors led on to the passenger rooms; clear to the wall head (9.5 m) less a margin. Walking in is how the scene is visited, not a claim about who could."
+       }
+      ],
+      "towers": [
+       {
+        "name": "the north-east corner tower",
+        "at": [
+         48.1,
+         147.5
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone_pale",
+        "stages": [
+         {
+          "w": 5.0,
+          "h": 13.0,
+          "openings": [
+           {
+            "kind": "round",
+            "w": 1.0,
+            "h": 2.4,
+            "sill": 9.4,
+            "faces": [
+             0,
+             1,
+             2,
+             3
+            ]
+           }
+          ],
+          "cornice_proj": 0.25
+         },
+         {
+          "w": 4.6,
+          "h": 5.2,
+          "openings": {
+           "kind": "round",
+           "w": 1.0,
+           "h": 2.6,
+           "sill": 1.4
+          },
+          "cornice_proj": 0.4
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "inferred",
+        "sources": [
+         "davis_harpers_1871_birds_eye_view"
+        ],
+        "note": "T-4166: the square tower Davis's view of October 1871 draws at the train shed's north end on the lake side, standing above the shed's roof with rows of small windows; its height and windows are read off his drawing against the shed, inferred. Davis draws a second tower at the shed's south-east corner; the 1863 stereograph and Andreas's 1868 view of the stone front both show that corner plain, so it is not built (the photograph wins)."
+       }
+      ]
      },
      "confidence": "reconstructed",
      "sources": [

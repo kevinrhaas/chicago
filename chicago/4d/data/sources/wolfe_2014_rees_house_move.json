@@ -1,0 +1,21 @@
+{
+  "id": "wolfe_2014_rees_house_move",
+  "type": "website",
+  "citation": "Wolfe House Movers, Historic Rees House Relocation, Chicago, Illinois.",
+  "date": "2014-12",
+  "describes_date": "1888 and 2014",
+  "url": "https://www.wolfehousebuildingmovers.com/project/rees-house-chicago/",
+  "locator": "December 2014 project summary, first three paragraphs.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Historical references only. No source images or text reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read the cited page and section for the standing or loss evidence.",
+  "what_it_supplies": [
+    "The 1888 house and surviving double-height coach house moved roughly 400 feet up Prairie in 2014. The house measured 25 by 97 by 61 feet and the coach house 25 by 35 feet."
+  ],
+  "what_it_does_not_supply": [
+    "A measured survey of the property on July 1, 1933."
+  ]
+}

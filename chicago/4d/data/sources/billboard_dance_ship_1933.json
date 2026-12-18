@@ -1,0 +1,23 @@
+{
+  "id": "billboard_dance_ship_1933",
+  "type": "newspaper",
+  "citation": "The Billboard, vol. 45, June 24, 1933, p. 31, July 1, p. 17, and July 8, p. 17. Century of Progress and the Texas Guinan engagement.",
+  "author": "The Billboard",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "Internet Archive, The Billboard",
+  "url": "https://archive.org/details/sim_billboard_1933-06-24_45_25/page/n30/mode/1up",
+  "locator": "June 24, column on the Dance Ship. July 1, Guinan at Dance Ship, https://archive.org/details/sim_billboard_1933-07-01_45_26/page/n16/mode/1up. July 8, Texas Guinan Crew Opens at Chi Fair, https://archive.org/details/sim_billboard_1933-07-08_45_27/page/n16/mode/1up",
+  "tier": 1,
+  "rights_status": "check_required",
+  "rights_note": "Used for historical facts only. No scans included.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Compared the three 1933 notices. The proposed Schlitz Schooner name in the July 1 story was conditional.",
+  "what_it_supplies": [
+    "Open upper and enclosed lower deck. Texas Guinan and manager Jonas Perlberg connect the Dance Ship and Pirate Ship names. The July opening account describes lights strung high above the ship."
+  ],
+  "what_it_does_not_supply": [
+    "An elevation, a fixed banner position, the number or exact positions of lamps or a complete history of names used at this concession."
+  ]
+}

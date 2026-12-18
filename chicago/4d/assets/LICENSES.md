@@ -1371,6 +1371,15 @@ a claim that the plate approval covers later photographs.
 
 Glessner T-2228 entrance-section update (2026-10-16): generated geometry additionally cites public-domain Richardson office doorway23A, `artic_glessner_sheet_23a_entrance_detail`, corroborated by U.S. Government HABS IL-1015 sheet5. No photographic or drawing pixels are embedded in the asset; exact relief dimensions remain reconstructed.
 
+## textures/trees/bark_grain.webp
+
+Rob Tuytel, [Bark Brown 02](https://polyhaven.com/a/bark_brown_02), Poly Haven,
+[CC0 1.0](https://polyhaven.com/license). Local WebP of the
+[1K diffuse map](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_diff_1k.jpg)
+(MD5 6669cca520594bdca19f94084984ab72), encoded with
+`cwebp -resize 512 512 -q 86`. Used for small-scale surface variation only.
+No historical identification is implied.
+
 ## textures/trees/ — the grown trees' leaf and bark atlases (T-2743)
 
 textures/trees/leaf_atlas.webp
@@ -2918,6 +2927,10 @@ audio/evidence/church-bell-proxy.json
 | `audio/originals/intake/71778_706955-hq.mp3` | Bidone — https://freesound.org/people/Bidone/sounds/71778/ | CC0-1.0 |
 | `audio/originals/intake/438640_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/438640/ | CC0-1.0 |
 | `audio/originals/intake/493558_10345385-hq.mp3` | Engineer_815 — https://freesound.org/people/Engineer_815/sounds/493558/ | CC0-1.0 |
+| `audio/originals/intake/692937_4452941-hq.mp3` | robindouglasjohnson — https://freesound.org/people/robindouglasjohnson/sounds/692937/ | CC0-1.0 |
+| `audio/originals/intake/483323_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/483323/ | CC0-1.0 |
+| `audio/originals/intake/489515_9265419-hq.mp3` | vquesada — https://freesound.org/people/vquesada/sounds/489515/ | CC0-1.0 |
+| `audio/originals/intake/558413_5454234-hq.mp3` | guyburns — https://freesound.org/people/guyburns/sounds/558413/ | CC0-1.0 |
 
 Project-authored evidence metadata:
 
@@ -2935,6 +2948,43 @@ audio/evidence/engine-chuff-1871.json
 audio/evidence/engine-whistle-1871.json
 audio/evidence/engine-cock-1871.json
 audio/evidence/engine-valve-1871.json
+audio/evidence/steamer-pump-1871.json
+audio/evidence/steamer-whistle-1871.json
+audio/evidence/fire-timber-1871.json
+audio/evidence/town-bell-1871.json
+audio/evidence/salvage-shovel-1871.json
+```
+
+Rain and thunder, every year (T-4161):
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/405630_5923045-hq.mp3` | Anthousai — https://freesound.org/people/Anthousai/sounds/405630/ | CC0-1.0 |
+| `audio/originals/intake/446753_1790434-hq.mp3` | BlueDelta — https://freesound.org/people/BlueDelta/sounds/446753/ | CC0-1.0 |
+| `audio/originals/intake/194364_1985044-hq.mp3` | Dave Welsh — https://freesound.org/people/Dave%20Welsh/sounds/194364/ | CC0-1.0 |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/rain-weather.json
+audio/evidence/thunder-strike.json
+audio/evidence/thunder-clap.json
+```
+
+1871 room tone recordings (T-4172):
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/42139_317797-hq.mp3` | fauxpress — https://freesound.org/people/fauxpress/sounds/42139/ | CC0-1.0 |
+| `audio/originals/intake/611001_10727842-hq.mp3` | crowcountingman — https://freesound.org/people/crowcountingman/sounds/611001/ | CC0-1.0 |
+| `audio/originals/intake/531429_2061858-hq.mp3` | Garuda1982 — https://freesound.org/people/Garuda1982/sounds/531429/ | CC0-1.0 |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/room-clock-1871.json
+audio/evidence/room-stove-1871.json
+audio/evidence/room-stable-1871.json
 ```
 
 
@@ -3764,6 +3814,12 @@ humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.json
 
 `textures/landmark_1871_sheets/methodist_church_block_1871.jpg` / `textures/landmark_1871_sheets/methodist_church_block_1871.json` (T-4024): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/methodist_church_block_1871.json` (the First Methodist Episcopal Church's sign on the Methodist Church Block). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from Andreas's engraving (vol. 2, p. 423); the face and colours are reconstructed (L-1871-picture-hunt-T-4024).
 
+`textures/landmark_1871_sheets/fassetts_art_gallery_1871.jpg` / `textures/landmark_1871_sheets/fassetts_art_gallery_1871.json` (T-4160): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/fassetts_art_gallery_1871.json` (the sign on the roof studio of Fassett's Art and Photograph Gallery, its scalloped crest and its painted side panel). Lettering in the project's period sign fonts, flat paint and drawn scrolls; no third-party image pixels are embedded or sampled. The words and layout are read from C. R. Clark's photograph of St. Paul's Church (Newberry NBY 1421); faces and colours are reconstructed (L-1871-fassetts-gallery-4160).
+
+`textures/landmark_1871_sheets/adams_house_1871.jpg` / `textures/landmark_1871_sheets/adams_house_1871.json` (T-4166): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/adams_house_1871.json` (the Adams House's names on its two fronts and the railroad ticket office's board). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from the engraving in Andreas's History of Chicago (vol. 2, p. 504); faces and colours are reconstructed (L-1871-missing-buildings-4166).
+
+`textures/landmark_1871_sheets/great_central_depot_passenger_house_1871.jpg` / `textures/landmark_1871_sheets/great_central_depot_passenger_house_1871.json` (T-4166): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/great_central_depot_passenger_house_1871.json` (the GREAT CENTRAL DEPOT board on the passenger house). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from Davis's bird's-eye view (Harper's Weekly, 21 October 1871); face and colours are reconstructed (L-1871-missing-buildings-4166).
+
 `textures/landmark_1871_sheets/briggs_house_1871.jpg` / `textures/landmark_1871_sheets/briggs_house_1871.json` (T-4024): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/briggs_house_1871.json` (the Briggs House's name on its two fronts). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from Kurz's lithograph (Chicago Illustrated, July 1866); the face and colours are reconstructed (L-1871-picture-hunt-T-4024).
 
 `textures/landmark_1871_sheets/mercy_hospital_1871.jpg` / `textures/landmark_1871_sheets/mercy_hospital_1871.json` (T-4024): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/mercy_hospital_1871.json` (Mercy Hospital's name on two of its walls). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from Andreas's engraving (vol. 2, p. 537); the face and colours are reconstructed (L-1871-picture-hunt-T-4024).
@@ -3771,6 +3827,10 @@ humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.json
 `textures/landmark_1871_sheets/haven_school_1871.jpg` / `textures/landmark_1871_sheets/haven_school_1871.json` (T-4024): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/haven_school_1871.json` (the Haven School's name in its pavilion's gable). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from Andreas's engraving (vol. 2, p. 107); the face and colours are reconstructed (L-1871-picture-hunt-T-4024).
 
 `textures/landmark_1871_sheets/wrights_stable_1871.jpg` / `textures/landmark_1871_sheets/wrights_stable_1871.json` (T-4024): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/wrights_stable_1871.json` (Wright's livery stable's sign-board and the owners' name on its side). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from Andreas's engraving (vol. 2, p. 740); the face and colours are reconstructed (L-1871-picture-hunt-T-4024).
+
+`textures/landmark_1871_sheets/booksellers_row_1871.jpg` / `textures/landmark_1871_sheets/booksellers_row_1871.json` (T-4159): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/booksellers_row_1871.json` (the Western News Company's name painted on Booksellers' Row's south wall, over brick courses drawn by the painter, and the four shop boards on its State Street front). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The words are read from Andreas's engraving (vol. 2, p. 484), the last board's from the directory; the faces and colours are reconstructed (L-1871-booksellers-row-signs-T-4159).
+
+`textures/landmark_1871_sheets/washington_street_block_east_of_field_leiter_1871.jpg` / `textures/landmark_1871_sheets/washington_street_block_east_of_field_leiter_1871.json` (T-4159): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/washington_street_block_east_of_field_leiter_1871.json` (the board over the block's Washington Street front). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The engraving's board is illegible, so the words are reconstructed from Edwards's 1871 directory (A. R. Wing, real estate, at No. 35) (L-1871-booksellers-row-signs-T-4159).
 
 ## CC0 photo-scanned ground sets — `textures/cc0_ambientcg/`
 
@@ -3858,6 +3918,10 @@ textures/photo_1871_cc0/limestone_ashlar/limestone_ashlar_basecolor.jpg
 textures/photo_1871_cc0/limestone_ashlar/limestone_ashlar_normal_gl.jpg
 textures/photo_1871_cc0/limestone_ashlar/limestone_ashlar_roughness.jpg
 textures/photo_1871_cc0/limestone_ashlar/material.json
+textures/photo_1871_cc0/limestone_ashlar_pale/limestone_ashlar_pale_basecolor.jpg
+textures/photo_1871_cc0/limestone_ashlar_pale/limestone_ashlar_pale_normal_gl.jpg
+textures/photo_1871_cc0/limestone_ashlar_pale/limestone_ashlar_pale_roughness.jpg
+textures/photo_1871_cc0/limestone_ashlar_pale/material.json
 textures/photo_1871_cc0/limestone_sooted/limestone_sooted_basecolor.jpg
 textures/photo_1871_cc0/limestone_sooted/limestone_sooted_normal_gl.jpg
 textures/photo_1871_cc0/limestone_sooted/limestone_sooted_roughness.jpg

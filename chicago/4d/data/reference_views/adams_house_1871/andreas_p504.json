@@ -1,0 +1,13 @@
+{
+ "structure_id": "adams_house_1871",
+ "scene": "1871",
+ "source_id": "andreas_1885_v2_adams_house_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4166/andreas_1885_v2_p504_adams_house.jpg",
+ "image_px": [1044, 1118],
+ "principal_px": [522.0, 813.9],
+ "focal_px": 1181.3,
+ "eye": [-15.7, -27.82, 1.7],
+ "yaw_deg": 41.76,
+ "sky": "overcast",
+ "solve": "Fitted by T-4166 to Andreas's engraving 'ADAMS HOUSE.' (vol. 2, p. 504), cropped from the Internet Archive's page image (historyofchicago02andr, leaf n517) and committed at 1044 x 1118 px. The view is from across Lake Street south-west of the corner, looking north-east. A level camera with its eye fixed at 1.7 m and its principal point on the crop's centre column was solved by least squares on nine points: the corner's foot, belt over the shop storey and cornice top; the same two heights where the pale corner section meets the darker front; the Lake Street front's east end and the Michigan Avenue front's north end at the belt and cornice. The hotel's size was searched with the camera (Lake Street front 40-52 m, Michigan Avenue front 16-30 m, cornice top 18-26 m): the least residual came at 42 m, 17 m and 20 m, and the Michigan Avenue front is taken at 20 m for its seven bays (2.9 m each). Residuals up to 29 px (the section line's cornice and the north end's cornice, both drawn soft). UNCERTAINTY: high; the engraving is drawn, not photographed, and its sizes are read through it. It is a black-and-white engraving; the light is read as overcast (no cast shadows drawn)."
+}

@@ -122,6 +122,39 @@ ok('the tab shows the held, credited pictures by date, the best 12 by date, and 
   assert.deepEqual(photosTab(fixture, 'nobody', 1904), { count: 0, all: [], best: [], links: [] });
 });
 
+ok('fair photos use the recorded scene position and credit the estimate without a registry placement', () => {
+  const p = { id: 'fair', kind: 'PHOTO', caption: 'Visitors at the entrance.', years: [1933, 1933],
+    holder: 'The archive', held: { t: 'small.jpg', f: 'large.jpg' },
+    spot: { frame: 'scene', u: 2234, v: -4483, bearing: -132, pitch: 10 } };
+  const target = { e: 2234, n: -4483, yaw: 228, pitch: 10 };
+  assert.deepEqual(spotTarget(p, null), target);
+  assert.deepEqual(spotTarget(p, { local_e: 1050, local_n: -400, rotation_deg: 90 }), target);
+  const doc = fakeDoc(), pane = doc.createElement('section');
+  let arrived = null;
+  const pics = { image_store: { base_url: 'https://store.test/' }, by_structure: { booth: [p] } };
+  renderPhotos(pane, { doc: pics, id: 'booth', sceneYear: 1933, featured: 'fair',
+    onSpot: pic => { arrived = spotTarget(pic, null); } });
+  assert.equal(cls(pane, 'ph-hero-k')[0].textContent, 'Estimated viewpoint');
+  assert.equal(cls(pane, 'ph-cap')[0].textContent, p.caption);
+  assert.equal(cls(pane, 'ph-item')[0].textContent.includes('Estimated viewpoint'), true);
+  cls(pane, 'ph-spot')[0].click();
+  assert.deepEqual(arrived, target);
+});
+
+ok('an offset comparison discloses the distance on the tile, action and arrival', () => {
+  const p = { id: 'hall', kind: 'PHOTO', exhibit_caption: 'General view', years: [1893, 1893],
+    holder: 'The archive', held: { t: 'small.jpg', f: 'large.jpg' },
+    spot: { u: -41.6, v: .12, bearing: 84, pitch: 3, closer_m: 6 } };
+  const doc = fakeDoc(), pane = doc.createElement('section');
+  const pics = { image_store: { base_url: 'https://store.test/' }, by_structure: { hall: [p] } };
+  renderPhotos(pane, { doc: pics, id: 'hall', sceneYear: 1893, featured: 'hall', onSpot() {} });
+  assert.match(cls(pane, 'ph-hero-k')[0].textContent, /6 m closer/);
+  assert.match(cls(pane, 'ph-item')[0].textContent, /6 m closer/);
+  const button = cls(pane, 'ph-spot')[0];
+  assert.equal(button.textContent, 'Compare views');
+  assert.match(button.getAttribute('aria-label'), /6 m closer.*General view/);
+});
+
 // ---- the tab drawn ---------------------------------------------------------------------------
 ok('the pane draws 12 tiles with year, caption and credit; All N shows every one; From this spot only on a spot', () => {
   const doc = fakeDoc();

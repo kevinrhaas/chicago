@@ -114,6 +114,32 @@ TREE_END_CLEAR_M = 9.0        # clear of the corner
 TREE_REACH_M = 3200.0         # from State and Madison: the residential streets a visitor walks to
 STATE_MADISON = (837.9, -525.7)
 HOUSE_DISTRICTS = ("south_residential", "north_residential", "west_residential", "mixed_neighborhood")
+# T-4158 (owner, 2026-12-11: "very little greenery downtown, is that correct? ... if there are some trees
+# and bushes ... please add, like around churches ... if it makes sense source wise"). The pictures
+# leave the business core bare (Davis 1871, the views from the Court House dome, the Lake, State and
+# Clark Street photographs), but show Wabash Avenue planted: Cook's view from the dome c. 1862 sees
+# "broad stretches of lovely green, due to tree-lined Wabash and Michigan Avenues", and Clark's
+# photographs of the 1860s show trees in boxes before the churches on both walks (Wabash north from
+# Harrison, First Presbyterian, St. Paul's, Second Presbyterian). The core's rule passes the
+# avenue's west walk over for the jobbing houses the scene stands on it, which Cook also records
+# ("Wabash and Michigan Avenues were diverting ... a goodly part of the wholesale and jobbing trade").
+# So a face named here is planted by the same rule within its span (n metres, south to north), but no
+# tree stands before a shop row's front (its awning) or before a front named in BARE_FRONTS.
+ATTESTED_FACES = (
+    # Wabash Avenue's west walk, Washington Street to Congress (south of Congress it is planted already)
+    {"street": "Wabash Avenue", "side": 1, "n": (-1236.0, -400.0)},
+    # both walks before Second Presbyterian, the north-east corner of Washington Street (NBY 1537: young
+    # trees along its Wabash walk and a grown tree across the avenue)
+    {"street": "Wabash Avenue", "side": -1, "n": (-386.0, -336.0)},
+    {"street": "Wabash Avenue", "side": 1, "n": (-386.0, -336.0)},
+)
+ATTESTED_SOURCES = ["cook_1910_bygone_days_view_from_dome", "newberry_clark_wabash_north_from_harrison",
+                    "newberry_clark_first_presbyterian_wabash", "newberry_clark_st_pauls_universalist",
+                    "newberry_clark_second_presbyterian_prefire"]
+# Clark's photograph of the Drake Block (NBY 1528), at the south-east corner of Wabash and Washington,
+# shows its Wabash front with no tree before it.
+BARE_FRONTS = ("drake_block_1871",)
+BARE_FRONT_PAD_M = 2.0        # along the walk past the front's ends
 # T-3885 (owner, 2026-11-29, against Davis's 1871 and Ruger's 1868 bird's-eye views, which draw the
 # North and West Sides as streets lined with trees): the house streets beyond the core polygon
 # are planted by the same rule, one file a side in boxes at the kerb, a share of the places empty
@@ -218,6 +244,10 @@ def ground_trees():
     ch_trees, ch_card = court_house_square_trees()
     trees += ch_trees
     cards[COURT_HOUSE_SQUARE["id"]] = ch_card
+    for g in CHURCH_GROUNDS:
+        cg_trees, cg_card = court_house_square_trees(g)
+        trees += cg_trees
+        cards[g["id"]] = cg_card
     pk_trees, pk_cards = park_trees_1871()
     trees += pk_trees
     cards.update(pk_cards)
@@ -248,7 +278,7 @@ def park_trees_1871():
                           "scale": r2((0.6 if young else 0.95) + phase("sc" + key) * 0.35)})
         cards[p["id"]] = {"name": f"A tree of {p['name']}", "note": p["tree_note"], "structure": None,
                           "sources": [s["id"] for s in p["sources"]], "tier": "attested", "position_tier": "reconstructed",
-                          "liberty": doc["liberty"], "trees": len(p["trees"])}
+                          "liberty": p.get("liberty", doc["liberty"]), "trees": len(p["trees"])}
     return trees, cards
 
 
@@ -283,9 +313,37 @@ COURT_HOUSE_SQUARE = {
     "tier": "attested", "position_tier": "reconstructed", "liberty": "L-1871-court-house-square-walks"}
 
 
-def court_house_square_trees():
-    """Court House Square's trees (COURT_HOUSE_SQUARE), placed in the square's own frame."""
-    g = COURT_HOUSE_SQUARE
+# T-4158 (owner, 2026-12-11, "around churches"): Trinity Church's yard. Its plate in Chicago Illustrated
+# (1866) draws the church on the south side of Jackson Street with an open fenced lot on its east; the
+# Chicago History Museum's photograph of about 1870 (ICHi-64361) shows grown trees in the yard behind a
+# board fence on the church's side of Jackson Street, Clark's card (NBY 1692) trees on either hand of the
+# church, and Bardwell's photograph of the ruins (ICHi-63815) the trees standing dead beside the walls
+# after the fire, so they stood in October 1871. Spots in the church's own frame (u east from its
+# south-west corner, v north; the structure trinity_episcopal_church_1871): two in the yard west of the
+# church, the rest in the lot east of it, clear of the sheds at its back.
+CHURCH_GROUNDS = (
+    {"id": "trinity_churchyard", "structure": "trinity_episcopal_church_1871", "y_m": 3.2,
+     "trees": ((-4.5, 40.0, "mature"), (-13.0, 41.0, "mature"),
+               (29.5, 40.5, "mature"), (39.5, 39.0, "mature"), (48.0, 41.0, "mature"),
+               (30.0, 28.0, "mature"), (41.0, 28.5, "young"), (43.0, 21.0, "mature")),
+     "name": "A tree of Trinity Church's yard",
+     "note": "The Chicago Illustrated plate of Trinity Church (1866) draws an open fenced lot on the church's east; "
+             "a photograph of about 1870 in the Chicago History Museum (ICHi-64361) shows grown trees behind a board "
+             "fence on the church's side of Jackson Street, Clark's photograph (Newberry, NBY 1692) trees on either "
+             "hand of the church, and Bardwell's photograph of the ruins (ICHi-63815) trees standing dead beside its "
+             "walls after the fire. How many there were, each tree's spot and the kind it is drawn as (the street "
+             "trees' elm) are this project's.",
+     "sources": ["jevne_almini_1866_trinity_church_plate", "chm_ichi64361_trinity_church_c1870",
+                 "newberry_clark_trinity_church_prefire",
+                 "chm_ichi63815_bardwell_trinity_ruins"],
+     "tier": "attested", "position_tier": "reconstructed", "liberty": "L-1871-downtown-greenery-4158"},
+)
+
+
+def court_house_square_trees(g=None):
+    """Court House Square's trees (COURT_HOUSE_SQUARE), or a church's yard (CHURCH_GROUNDS), placed in
+    the ground's own frame."""
+    g = g or COURT_HOUSE_SQUARE
     side = json.loads((SIDECARS / f"{g['structure']}.json").read_text())["placement"]
     th = math.radians(side.get("rotation_deg", 0))
     c, s = math.cos(th), math.sin(th)
@@ -390,17 +448,28 @@ def lake_park_trees():
 #: a car's width and a little: the owner found a tree on the line where it crosses Harrison Street.
 TRACK_TREE_CLEAR_M = 2.2
 #: T-3996: a lamp, post or hydrant keeps this far (plus its own radius) from a track's centreline.
+#: T-4152: the lamps and the telegraph poles too (they had kept their places for the street signs
+#: and wires; the North Water Street engine ran through four of them).
 TRACK_ITEM_CLEAR_M = 1.6
+#: A gas lamp's post and lantern, for its clearance from a track (m).
+LAMP_R_M = 0.2
+RAIL = None
 
 
 def track_bins_1871():
-    """The laid tracks' centreline segments, binned by 50 m (none while the railway is not laid)."""
+    """The laid tracks' centreline segments, binned by 50 m (none while the railway is not laid),
+    and (T-4152) the switching runs' own track where the railway lays none (data/transport/
+    trains_1871.json `locals`: the North Water Street engine's plain track on to the river's bend,
+    where Kevin, 2026-12-11, found the lamps it ran into)."""
     path = ROOT / "data/railway/1871.json"
     bins = defaultdict(list)
     if not path.exists():
         return bins
-    for t in json.loads(path.read_text())["tracks"]:
-        P = t["centreline_local_m"]
+    lines = [t["centreline_local_m"] for t in json.loads(path.read_text())["tracks"]]
+    trains = ROOT / "data/transport/trains_1871.json"
+    if trains.exists():
+        lines += [l["pts"] for l in json.loads(trains.read_text()).get("locals", []) if len(l.get("pts", [])) >= 2]
+    for P in lines:
         for a, b in zip(P, P[1:]):
             for i in range(int(min(a[0], b[0]) // 50) - 1, int(max(a[0], b[0]) // 50) + 2):
                 for j in range(int(min(a[1], b[1]) // 50) - 1, int(max(a[1], b[1]) // 50) + 2):
@@ -416,6 +485,18 @@ def on_track(bins, e, n, clear=TRACK_TREE_CLEAR_M) -> bool:
         if math.hypot(e - a[0] - dx * f, n - a[1] - dy * f) < clear:
             return True
     return False
+
+
+#: Each standing kind's radius for its clearance from a track (flush plates and cellar doors lie flat).
+ITEM_R_M = {"gas_lamp": LAMP_R_M, "utility_pole": 0.2, "hitching_post": 0.0, "fire_hydrant": 0.15,
+            "fire_alarm_box": 0.15, "barrel": 0.3, "packing_case": 0.35, "crate": 0.3, "sack": 0.25,
+            "carriage_block": 0.4, "barber_pole": 0.1}
+
+
+def items_on_track(items, bins) -> list:
+    """T-4152: every standing item nearer a track's centreline than TRACK_ITEM_CLEAR_M and its radius."""
+    return [f"{it['id']} ({it['kind']}) at ({it['e']}, {it['n']}), {it.get('where', '')}" for it in items
+            if it["kind"] in ITEM_R_M and on_track(bins, it["e"], it["n"], TRACK_ITEM_CLEAR_M + ITEM_R_M[it["kind"]] - 1e-6)]
 
 
 def phase(text: str) -> float:
@@ -508,6 +589,8 @@ def lay_telegraph(walks, names, shop, near_taken, solids):
     keeps off every building (check_1871_wires.Solids, the same solids the gate reads). A pole no
     span reaches is not set up; each line's end poles are dead ends, raked back against the pull
     and guyed to an anchor beyond them. Returns (pole items, wires)."""
+    global RAIL
+    RAIL = track_bins_1871()
     half_arm = 2.2 / 2 + wire_check.BAND_PAD_M + 0.1
     by_street = defaultdict(list)
     for w in walks:
@@ -542,6 +625,8 @@ def lay_telegraph(walks, names, shop, near_taken, solids):
                         continue
                     p = w.at(t, POLE_KERB_INSET_M)
                     if near_taken(p, CLEAR_M) or solids.at(p, wire_check.POLE_R_M + 0.1):
+                        continue
+                    if on_track(RAIL, p[0], p[1], TRACK_ITEM_CLEAR_M + wire_check.POLE_R_M):   # T-4152
                         continue
                     cands.append((p, w, t))
                     return p
@@ -601,7 +686,8 @@ def lay_telegraph(walks, names, shop, near_taken, solids):
                         for lead in GUY_LEADS_M:
                             g = (p[0] + u[0] * lead, p[1] + u[1] * lead)
                             mid = (p[0] + u[0] * lead * 0.6, p[1] + u[1] * lead * 0.6)
-                            if not solids.across(p, g, 0.3) and not near_taken(g, 0.7) and not near_taken(mid, 0.5):
+                            if (not solids.across(p, g, 0.3) and not near_taken(g, 0.7) and not near_taken(mid, 0.5)
+                                    and not on_track(RAIL, g[0], g[1], TRACK_ITEM_CLEAR_M)):   # T-4152: no guy anchor on a track
                                 got = g
                                 break
                         if got:
@@ -662,6 +748,9 @@ def build() -> dict:
         if s.get("name"):
             names[s["street_id"]] = s["name"]
     walks = [Walk(s) for s in ctx["walk_surfaces"] if s["kind"] == "walk"]
+    # T-4167: every walk of the drawn city, for the directory's fire-alarm stations and listed
+    # hydrants out past the core (the West, South and North-west streets T-4015..T-4017 drew).
+    all_walks = sorted((w for w in walks if w.L > 2), key=lambda w: w.id)
     walks = [w for w in walks if w.L > 2 and inside(((w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2), core)]
     walks.sort(key=lambda w: w.id)
     # The attached shop rows, by 50 m cell, for "does this walk front shops".
@@ -735,6 +824,7 @@ def build() -> dict:
     street_half = {s["street_id"]: s["width_m"] / 2 + s["walk_m"] for s in ctx["streets"]}
 
     # 1. Corner lamps: at each walk end that stops at a named junction, one per corner.
+    rail = track_bins_1871()
     corner_pts = []
     for w in walks:
         reach = street_half.get(w.run, 10) + CORNER_REACH_M + 8
@@ -748,6 +838,14 @@ def build() -> dict:
             p = w.at(t, LAMP_KERB_INSET_M)
             if any(math.hypot(q[0] - p[0], q[1] - p[1]) < CORNER_MERGE_M for q in corner_pts):
                 continue
+            # T-4152 (Kevin, 2026-12-11: "lamp posts in the middle of the train tracks ... and we run
+            # into them"): a corner lamp on a track goes further back from the corner, or is not set up
+            if on_track(rail, p[0], p[1], TRACK_ITEM_CLEAR_M + LAMP_R_M):
+                back = 1 if end == "a" else -1
+                p = next((q for q in (w.at(t + back * k, LAMP_KERB_INSET_M) for k in (1.5, 3, 4.5, 6) if 0 < t + back * k < w.L)
+                          if not on_track(rail, q[0], q[1], TRACK_ITEM_CLEAR_M + LAMP_R_M)), None)
+                if p is None:
+                    continue
             corner_pts.append(p)
             put({"id": f"lamp.corner.{w.id}.{end}", "kind": "gas_lamp", "e": r2(p[0]), "n": r2(p[1]),
                  "y_m": w.y, "heading_deg": r2(w.heading), "place": "corner",
@@ -765,7 +863,7 @@ def build() -> dict:
         while t < w.L - 10:
             if t > 10:
                 p = w.at(t, LAMP_KERB_INSET_M)
-                if not near_taken(p, 12):
+                if not near_taken(p, 12) and not on_track(rail, p[0], p[1], TRACK_ITEM_CLEAR_M + LAMP_R_M):
                     put({"id": f"lamp.walk.{w.id}.{int(t)}", "kind": "gas_lamp", "e": r2(p[0]), "n": r2(p[1]),
                          "y_m": w.y, "heading_deg": r2(w.heading), "place": "walk",
                          "where": f"on the walk of {names.get(w.run, 'a business street')}", "face": w.id,
@@ -826,9 +924,10 @@ def build() -> dict:
 
     # 4b. T-3805: the street dress round the jaunt stops (fire-alarm boxes, hydrants, goods ...).
     posts = [(it["e"], it["n"], {"gas_lamp": 0.15, "utility_pole": 0.2, "hitching_post": 0.08}[it["kind"]]) for it in items]
-    dress, unplaced, radial, fronts, landmarks = build_dress(ctx, walks, names, street_half, posts, core, solids)
-    bad = check_dress(dress, ctx, walks, fronts, landmarks, posts)
-    LAST.update(dress=[dict(it) for it in dress], ctx=ctx, walks=walks, fronts=fronts, landmarks=landmarks, posts=posts)
+    dress, unplaced, radial, fronts, landmarks = build_dress(ctx, walks, names, street_half, posts, core, solids, all_walks)
+    bad = check_dress(dress, ctx, all_walks, fronts, landmarks, posts)
+    LAST.update(dress=[dict(it) for it in dress], ctx=ctx, walks=walks, fronts=fronts, landmarks=landmarks, posts=posts,
+                dress_walks=all_walks)   # T-4167: alarm boxes may stand on any drawn walk
     if bad:
         raise SystemExit("FURNITURE CHECK refuses the laying:\n  " + "\n  ".join(bad[:40]))
 
@@ -846,8 +945,10 @@ def build() -> dict:
     wcell = wall_index()
     fitted = {"shrunk": 0, "wall_moved": 0, "wall_dropped": 0}
 
+    yards = rail_yards()
+
     def tree_blocked(w, t, p, want=1.0, hk=1.0):
-        if tree_in_way(w, t, ways) or on_crossing(p, TREE_BOX_R_M, ccell):
+        if tree_in_way(w, t, ways) or on_crossing(p, TREE_BOX_R_M, ccell) or in_yard(p, yards):
             return True
         if crown_fit(p, want, wcell, hk, TREE_WALL_CLEAR_M + 0.03) < min(want, TREE_FIT_MIN + 0.01):
             return "wall"
@@ -855,19 +956,70 @@ def build() -> dict:
                    for i in range(int(p[0] // 5) - 1, int(p[0] // 5) + 2)
                    for j in range(int(p[1] // 5) - 1, int(p[1] // 5) + 2) for q in scell[(i, j)])
 
+    # T-4158: the faces the pictures show planted (ATTESTED_FACES), and the fronts they show bare.
+    def attested_span(w):
+        if names.get(w.run) is None:
+            return None
+        for f in ATTESTED_FACES:
+            if names.get(w.run) != f["street"] or w.side != f["side"]:
+                continue
+            ts = [t for t in (k * 0.5 for k in range(int(w.L * 2) + 1))
+                  if f["n"][0] <= w.a[1] + w.un * t <= f["n"][1]]
+            if ts:
+                return (min(ts), max(ts))
+        return None
+    bare_polys = [lm["pts"] for lm in landmarks if lm["id"] in BARE_FRONTS]
+    shop_rects = []
+    for b in ctx["buildings"]:
+        if b.get("row") != "attached":
+            continue
+        rb = math.radians(b["bearing_deg"])
+        out, along = (math.sin(rb), math.cos(rb)), (math.cos(rb), -math.sin(rb))
+        corners = [(b["e"] + along[0] * x + out[0] * z, b["n"] + along[1] * x + out[1] * z)
+                   for x, z in ((-b["width_m"] / 2, -b["depth_m"] / 2), (b["width_m"] / 2, -b["depth_m"] / 2),
+                                (b["width_m"] / 2, b["depth_m"] / 2), (-b["width_m"] / 2, b["depth_m"] / 2))]
+        # city-context.js drops a row a landmark's footprint overlaps (a church stands there instead)
+        if any(inside((b["e"], b["n"]), lm["pts"]) or any(inside(c, lm["pts"]) for c in corners) for lm in landmarks):
+            continue
+        shop_rects.append(corners)
+    srcell = defaultdict(list)
+    for r in shop_rects:
+        for i in {int(c[0] // 40) for c in r}:
+            for j in {int(c[1] // 40) for c in r}:
+                srcell[(i, j)].append(r)
+
+    def before_front(w, t, polys):
+        """Is the front behind the walk at `t` (1 m in past its back edge) one of `polys`, or within
+        BARE_FRONT_PAD_M of one along the walk?"""
+        for dt in (-BARE_FRONT_PAD_M, 0.0, BARE_FRONT_PAD_M):
+            q = w.at(t + dt, w.w + 1.0)
+            if any(inside(q, p) for p in (polys(q) if callable(polys) else polys)):
+                return True
+        return False
+
+    def shop_polys(q):
+        return srcell[(int(q[0] // 40), int(q[1] // 40))]
+
     trees = []
     moved = dropped = 0
+    attested_n = 0
     for w in walks:
         mid = ((w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2)
-        if shop[w.id] is not None or math.hypot(mid[0] - STATE_MADISON[0], mid[1] - STATE_MADISON[1]) > TREE_REACH_M:
-            continue
-        if house_district(mid) not in HOUSE_DISTRICTS:
-            continue
+        span = attested_span(w)
+        if span is None:
+            if shop[w.id] is not None or math.hypot(mid[0] - STATE_MADISON[0], mid[1] - STATE_MADISON[1]) > TREE_REACH_M:
+                continue
+            if house_district(mid) not in HOUSE_DISTRICTS:
+                continue
         t = TREE_END_CLEAR_M + TREE_SPACING_M * phase("tree" + w.id)
         k = 0
         while t < w.L - TREE_END_CLEAR_M:
             key = f"{w.id}#{k}"
             u = phase("gap" + key)
+            if span is not None and (not span[0] <= t <= span[1] or before_front(w, t, shop_polys)):
+                u = -1.0
+            if bare_polys and u >= TREE_GAP_SHARE and before_front(w, t, bare_polys):
+                u = -1.0
             if u >= TREE_GAP_SHARE:
                 tt = t + (phase("jit" + key) - 0.5) * 1.2
                 p = w.at(tt, TREE_KERB_INSET_M)
@@ -896,8 +1048,10 @@ def build() -> dict:
                                   "kind": "young" if young or sc < 0.7 else "mature", "variant": int(phase("var" + key) * 12) % 12,
                                   "yaw_deg": r2(phase("yaw" + key) * 360),
                                   "scale": sc})
+                    attested_n += span is not None
             t += TREE_SPACING_M
             k += 1
+    LAST.update(trees_attested_faces=attested_n)
     # T-3885: the house streets beyond the core's planting, by the same rule (box, spacing, clearances):
     # those outside the core polygon, and those inside it the core's rule passed over (beyond its
     # reach, or with no house within 30 m of the walk's middle: a long face of half-built lots).
@@ -911,7 +1065,7 @@ def build() -> dict:
     oways = house_ways(ctx, outer_walks, landmarks)
 
     def outer_blocked(w, t, p, want=1.0, hk=1.0):
-        if tree_in_way(w, t, oways) or on_crossing(p, TREE_BOX_R_M, ccell):
+        if tree_in_way(w, t, oways) or on_crossing(p, TREE_BOX_R_M, ccell) or in_yard(p, yards):
             return True
         if crown_fit(p, want, wcell, hk, TREE_WALL_CLEAR_M + 0.03) < min(want, TREE_FIT_MIN + 0.01):
             return "wall"
@@ -1002,6 +1156,17 @@ def build() -> dict:
                             "picture names the kind. Every street tree is drawn as the American elm the 1904 layer grows."},
         "placement": {"tier": "reconstructed", "liberty": LIBERTY, "spacing_ft": 30, "variants": 12,
                       "note": f"On the house streets within about {TREE_REACH_M / 1000:.1f} km of State and Madison: one file a side at about 30 ft, {TREE_KERB_INSET_M} m in from the kerb, clear of the corners, with about one place in three empty and one tree in five young, as a city planting its streets for twenty years would show; each box clear of the houses' doors, gates and steps, the board crossings, the corners and the posts (T-3740); each trunk at least {TREE_WALL_CLEAR_M} m from any wall, and a tree before a front set close to its walk planted smaller so its crown keeps out of the storeys above, else moved along the walk, else left out (T-4117). Reconstructed."},
+        "attested_faces": {
+            "ticket": "T-4158", "liberty": "L-1871-downtown-greenery-4158", "trees": LAST["trees_attested_faces"],
+            "faces": [dict(f) for f in ATTESTED_FACES], "bare_fronts": list(BARE_FRONTS),
+            "sources": ATTESTED_SOURCES + ["newberry_clark_drake_block_prefire"],
+            "note": "The business core stands bare, as the views from the Court House dome and the street photographs "
+                    "show it. Wabash Avenue was tree-lined (Cook's view from the dome, c. 1862), and Clark's photographs "
+                    "of the 1860s show young trees in boxes before its churches on both walks; so the avenue's west walk "
+                    "from Washington to Congress Street and both walks before Second Presbyterian are planted by the "
+                    "house streets' rule where no shop front stands behind the walk (most of the west side was jobbing "
+                    "houses by 1871, as Cook also records), and the Drake Block's front, bare in Clark's photograph, "
+                    "has no tree. Each tree's spot is this project's."},
         "summary": {"trees": len(trees), "young": sum(1 for t in trees if t["kind"] == "young"),
                     "ground_trees": len(grounds_trees), "outer_trees": len(outer),
                     "outer_young": sum(1 for t in outer if t["young"])},
@@ -1128,7 +1293,8 @@ def build() -> dict:
             "hitching_post": {"liberty": LIBERTY, "note": f"Along the walks that front shop rows, about every {HITCH_SPACING_M} m at the kerb, clear of the lamps and poles. Reconstructed."},
             **dress_placement(),
         },
-        "wire_model": {"sag_frac": 0.014,
+        "wire_model": {"sag_frac": 0.022,
+                       "sag_note": "T-4142: a span sags about 2.2% of its length (0.9 m in a 40 m span), slack iron line on a warm October afternoon, so it reads as hung wire and not a rod. Reconstructed (L-1871-wire-draw-4142): no source on disk gives a Chicago line's sag; 0.014 before read as straight bars.",
                        "liberty": TELE_LIBERTY,
                        "guy": {"grade": "reconstructed", "liberty": TELE_LIBERTY,
                                "note": "A line's last pole is held against the pull of its wires by a guy (a stay) from under its top crossarm down to an anchor in the walk beyond it, and stands raked a little back against the pull, as linemen set a dead end. No picture here shows one; the practice is the trade's (T-3951)."},
@@ -1267,6 +1433,24 @@ def walk_local(w, p):
     t = dx * w.ue + dy * w.un
     off = dx * -w.un + dy * w.ue
     return t, w.w / 2 + w.side * off
+
+
+def rail_yards():
+    """T-4139: the grounds that clear the city off them (a depot's yard; data/landmarks/1871.json
+    `clears`, or the part `clears_pts` outlines): no street tree stands in one, where its tracks
+    cross the street and no house fronts the walk."""
+    doc = json.loads(LANDMARKS_1871.read_text())
+    out = []
+    for g in doc.get("grounds", []):
+        if g.get("clears_pts"):
+            out.append([tuple(q) for q in g["clears_pts"]])
+        elif g.get("clears"):
+            out += [[tuple(q) for q in poly["pts"]] for poly in g.get("polys", [])]
+    return out
+
+
+def in_yard(p, yards):
+    return any(inside(p, poly) for poly in yards)
 
 
 def landmark_footprints():
@@ -1617,7 +1801,7 @@ def check_trees(trees, walks, ways, ccell, solid):
 def junction_index(ctx, core):
     by = defaultdict(list)
     for j in ctx["junctions"]:
-        if inside((j[0], j[1]), core):
+        if core is None or inside((j[0], j[1]), core):
             by[frozenset((j[2], j[3]))].append(j)
     return by
 
@@ -1631,6 +1815,21 @@ NAME_ALT = {"Market Street": ("Market Street", "South Market Street"), "Halsted 
             "Indiana Street": ("Indiana Street", "North Indiana Street"), "Erie Street": ("Erie Street", "North Erie Street")}
 
 
+def short_name(name):
+    """A street's name without the division's prefix ("West Madison Street" -> "Madison Street")."""
+    if not name:
+        return name
+    for p in ("North ", "South ", "West ", "East "):
+        if name.startswith(p) and name != "North Avenue":
+            name = name[len(p):]
+    return SHORT_ALT.get(name, name)
+
+
+# T-4167: names the directory prints one way and the 1871 plan another.
+SHORT_ALT = {"Paulina Street": "Pauline Street", "Centre Avenue": "Centre Avenue", "Center Avenue": "Centre Avenue",
+             "Centre Street": "Center Street", "Canalport Avenue": "Canal Port Avenue"}
+
+
 def find_junction(jidx, streets, division):
     a, b = streets
     for x in NAME_ALT.get(a, (a,)):
@@ -1638,6 +1837,14 @@ def find_junction(jidx, streets, division):
             js = [j for j in jidx.get(frozenset((x, y)), []) if DIVISION_OK[division](j[0], j[1])]
             if js:
                 return js[0]
+    # T-4167: out past the core the plan prefixes a street with its division ("North Robey Street");
+    # match on the bare names, inside the station's division.
+    want = frozenset((short_name(a), short_name(b)))
+    if len(want) == 2:
+        js = sorted((j for k, v in jidx.items() if frozenset(short_name(x) for x in k) == want for j in v
+                     if DIVISION_OK[division](j[0], j[1])), key=lambda j: (j[0], j[1]))
+        if js:
+            return js[0]
     return None
 
 
@@ -1664,7 +1871,7 @@ def corner_walks(walks_by_cell, J, quad, names, street_half):
     return out
 
 
-def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
+def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None, all_walks=None):
     rings = json.loads(RINGS.read_text())["rings"]
     rec = json.loads(RECORDS.read_text())
     landmarks = landmark_footprints()
@@ -1674,6 +1881,15 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
     for w in walks:
         for p in (w.a, w.b):
             walks_by_cell[(int(p[0] // 40), int(p[1] // 40))].append(w)
+    # T-4167: the directory's fire-alarm stations and the Board's listed hydrants are looked for
+    # over the whole drawn city (its junctions and walks), not only the core round the stops;
+    # everything else the dress lays stays round the stops.
+    all_walks = all_walks or walks
+    jidx_all = junction_index(ctx, None)
+    cells_all = defaultdict(list)
+    for w in all_walks:
+        for p in (w.a, w.b):
+            cells_all[(int(p[0] // 40), int(p[1] // 40))].append(w)
     items, unplaced = [], []
     pts = list(taken_pts)          # every placed post and item: [(e, n, r)]
     grid = defaultdict(list)
@@ -1708,10 +1924,19 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
     def near_landmark(p, reach=3.0):
         return any(poly_dist(p, lm["pts"]) < reach for lm in landmarks)
 
-    def at_corner(J, quad, prefer, inset, t_from, r, kind):
+    drawn = {short_name(n) for n in names.values()}
+
+    def no_corner_why(streets):
+        # T-4167: say which of the two the 1871 plan lacks, or that it draws both but not their corner.
+        gone = [n for n in streets if short_name(n) not in drawn]
+        if gone:
+            return "the 1871 plan does not draw " + " or ".join(gone)
+        return f"the 1871 plan draws {streets[0]} and {streets[1]} but not their corner"
+
+    def at_corner(J, quad, prefer, inset, t_from, r, kind, cells=None):
         """A kerb spot on a walk ending at J's `quad` corner, `t_from` back from the corner, clear."""
-        cands = corner_walks(walks_by_cell, J, quad, names, street_half)
-        cands.sort(key=lambda c: (c[3] != prefer, c[0]))
+        cands = corner_walks(cells or walks_by_cell, J, quad, names, street_half)
+        cands.sort(key=lambda c: (short_name(c[3]) != short_name(prefer), c[0]))
         for _, w, t_end, _name in cands:
             for step in range(8):
                 dt = t_from + 0.7 * step
@@ -1732,7 +1957,8 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
             got = None
             if lm:
                 c = (sum(q[0] for q in lm["pts"]) / len(lm["pts"]), sum(q[1] for q in lm["pts"]) / len(lm["pts"]))
-                cands = sorted((abs(walk_local(w, c)[1] - w.w / 2), w) for w in walks if names.get(w.run) == st["street"]
+                cands = sorted((abs(walk_local(w, c)[1] - w.w / 2), w) for w in all_walks
+                               if short_name(names.get(w.run)) == short_name(st["street"])
                                and 0 < walk_local(w, c)[0] < w.L and abs(walk_local(w, c)[1]) < 60)
                 for _, w in cands[:1]:
                     t0 = walk_local(w, c)[0]
@@ -1756,15 +1982,16 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
         if not st.get("streets"):
             unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": "the station is a building, not a corner"})
             continue
-        J = find_junction(jidx, st["streets"], st["division"])
+        J = find_junction(jidx, st["streets"], st["division"]) or find_junction(jidx_all, st["streets"], st["division"])
         if not J:
-            unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": "the corner is not in the drawn city's named grid"})
+            unplaced.append({"kind": "fire_alarm_box", "box": st["box"], "why": no_corner_why(st["streets"])})
             continue
         quads = ["NE", "SW", "NW", "SE"]
         q0 = quads.index(st["corner"]) if st.get("corner") else int(phase(f"box{st['box']}") * 4)
         got = None
         for qi in range(4):
-            got = at_corner(J, quads[(q0 + qi) % 4], st["streets"][0], 0.42, 3.4, DRESS_R["fire_alarm_box"], "fire_alarm_box")
+            got = at_corner(J, quads[(q0 + qi) % 4], st["streets"][0], 0.42, 3.4, DRESS_R["fire_alarm_box"], "fire_alarm_box",
+                            cells_all)
             if got:
                 break
         if not got:
@@ -1783,11 +2010,11 @@ def build_dress(ctx, walks, names, street_half, taken_pts, core, solids=None):
     hy = rec["hydrants"]
     listed_at = []
     for k, h in enumerate(hy["listed"]):
-        J = find_junction(jidx, h["streets"], h["division"])
+        J = find_junction(jidx, h["streets"], h["division"]) or find_junction(jidx_all, h["streets"], h["division"])
         if not J:
-            unplaced.append({"kind": "fire_hydrant", "text": h["text"], "why": "the corner is not in the drawn city's named grid"})
+            unplaced.append({"kind": "fire_hydrant", "text": h["text"], "why": no_corner_why(h["streets"])})
             continue
-        got = at_corner(J, h["corner"], h["streets"][0], 0.4, 2.3, DRESS_R["fire_hydrant"], "fire_hydrant")
+        got = at_corner(J, h["corner"], h["streets"][0], 0.4, 2.3, DRESS_R["fire_hydrant"], "fire_hydrant", cells_all)
         if not got:
             unplaced.append({"kind": "fire_hydrant", "text": h["text"], "why": "no clear kerb at the corner"})
             continue
@@ -2281,7 +2508,7 @@ def self_test() -> int:
     two posts in one spot."""
     build()
     L = LAST
-    good = check_dress(L["dress"], L["ctx"], L["walks"], L["fronts"], L["landmarks"], L["posts"])
+    good = check_dress(L["dress"], L["ctx"], L["dress_walks"], L["fronts"], L["landmarks"], L["posts"])
     fails = 0
     if good:
         print("FAIL the committed laying is not clean:", good[:3])
@@ -2302,11 +2529,16 @@ def self_test() -> int:
         "two boxes in one spot": ("against", [dict(box), dict(box, id="t.twin")]),
     }
     for what, (why, its) in cases.items():
-        bad = check_dress(its, L["ctx"], L["walks"], L["fronts"], L["landmarks"], L["posts"])
+        bad = check_dress(its, L["ctx"], L["dress_walks"], L["fronts"], L["landmarks"], L["posts"])
         hit = [b for b in bad if why in b]
         print(f"   {what}: {'refused' if hit else 'FAIL — not refused for it'} {hit[:1] or bad[:1]}")
         fails += 0 if hit else 1
-    print("SELF-TEST PASS: the furniture check refuses all five" if not fails else f"SELF-TEST FAIL ({fails})")
+    # T-4152: a lamp where the North Water Street engine runs (its track's centreline) is refused.
+    lamp_on = [{"id": "t.rail", "kind": "gas_lamp", "e": 904.14, "n": 196.4, "where": "on the North Water Street track"}]
+    hit = items_on_track(lamp_on, track_bins_1871())
+    print(f"   a lamp on the North Water Street track: {'refused' if hit else 'FAIL — not refused for it'}")
+    fails += 0 if hit else 1
+    print("SELF-TEST PASS: the furniture check refuses all six" if not fails else f"SELF-TEST FAIL ({fails})")
     return (1 if fails else 0) | tree_self_test()
 
 
@@ -2384,6 +2616,13 @@ def main() -> int:
     bad = wire_check.check(doc, wire_check.Solids())
     if bad:
         print("WIRE CHECK refuses the laying:\n  " + "\n  ".join(bad[:40]))
+        return 1
+    # T-4152 (Kevin, 2026-12-11, riding the North Water Street engine: "lamp posts in the middle of
+    # the train tracks ... and we run into them"): nothing standing on the walks stands on a track.
+    on_rails = items_on_track(doc["items"], track_bins_1871())
+    if on_rails:
+        print("TRACK CHECK refuses the laying: these stand on a railway track (within "
+              f"{TRACK_ITEM_CLEAR_M} m and their own radius of its centreline):\n  " + "\n  ".join(on_rails[:40]))
         return 1
     outs = ((OUT, encode(doc)), (TREES_OUT, encode(trees)))
     if args.check:

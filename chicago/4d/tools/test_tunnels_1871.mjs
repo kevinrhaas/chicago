@@ -71,6 +71,27 @@ for (const r of walk.rivers) {
   const [eo, no] = r.f.world((r.p0 + r.p1) / 2 - 40, 0);
   ok(walk.floorAt(eo, no, street) === null, `${name}: a visitor on the street over the covered way stays on the street`);
   ok(near(walk.floorAt(eo, no, street - 8), profileAt(r.t.profile, (r.p0 + r.p1) / 2 - 40), 0.01), `${name}: one below it walks the covered way's floor`);
+  // T-4153 (the owner, 2026-12-11: walking LaSalle Street toward the river "i mysterously dropped
+  // into the tunnel"): ground running low over the covered way (the river's bank, a dock, the water)
+  // is still the surface. Walked down a bank from the street to the water over the arch, every
+  // height on the way keeps the visitor on the ground under them; the ramp is the only way in.
+  {
+    const sMid = (r.p0 + r.p1) / 2, floorMid = profileAt(r.t.profile, sMid);
+    let fell = null;
+    for (let y = street; y >= -0.5; y -= 0.05) {
+      for (const x of [-3, 0, 3]) {
+        const [eb, nb] = r.f.world(sMid, x);
+        const f = walk.floorAt(eb, nb, y);
+        if (f !== null && fell === null) fell = { y, f };
+      }
+    }
+    ok(fell === null, `${name}: down the bank to the water over the covered way, never dropped into it${fell ? ` (at ${fell.y.toFixed(2)} m to ${fell.f.toFixed(2)} m)` : ''}`);
+    const [eb, nb] = r.f.world(sMid, 0);
+    ok(!walk.insideAt(eb, nb, 1.4 + 1.6, 1.6) && !walk.insideAt(eb, nb, 0 + 1.6, 1.6) && walk.insideAt(eb, nb, floorMid + 1.6, 1.6),
+      `${name}: on the bank over it the eye is outside the tunnel (the river's water still drawn); on its floor, inside`);
+    ok(near(walk.floorAt(eo, no, floorMid + 2), profileAt(r.t.profile, sMid - 40), 0.01) || floorMid + 2 >= street - 1.5,
+      `${name}: one standing under the crown still walks the covered way's floor`);
+  }
   // From the street beside the cut, the railing keeps the visitor out.
   const [es, ns] = r.f.world(r.p0 / 2, r.t.passage_w + 4), [et, nt] = r.f.world(r.p0 / 2, 0);
   const side = stroll(es, ns, (et - es) / 300, (nt - ns) / 300, 300, street + 0.15);
@@ -130,6 +151,34 @@ for (const r of walk.rivers) {
           }
         }
       }
+      // T-4172 (L15): the railing twists once the fire has passed it, and stands straight before.
+      {
+        const rail = layer.group.getObjectByName('tunnels-1871:railIron').geometry.getAttribute('position');
+        const straight = Float32Array.from(rail.array);
+        const moved = () => { let d = 0; for (let i = 0; i < rail.array.length; i++) d = Math.max(d, Math.abs(rail.array[i] - straight[i])); return d; };
+        ok(layer.stats.railRuns >= 4, `(${detail}) every open cut's railing is a run of its own (${layer.stats.railRuns})`);
+        layer.setClock({ minute: () => 100, catchAt: () => 200 });
+        layer.update(1.1, null);
+        ok(moved() === 0, `(${detail}) before the fire reaches a cut its railing stands straight`);
+        layer.setClock({ minute: () => 300, catchAt: () => 200 });
+        layer.update(1.1, null);
+        const bent = moved();
+        ok(bent > 0.05 && bent < 0.8 && layer.stats.railTwisted === layer.stats.railRuns, `(${detail}) after it, the railing is twisted (${bent.toFixed(2)} m at most)`);
+        layer.setClock({ minute: () => null });
+        layer.update(1.1, null);
+        ok(moved() === 0, `(${detail}) the fire put back, it stands straight again`);
+        // The keeper works and brands fall only on the fire night, from the fire map's hours at the shore.
+        const [b0, b1] = layer.brandHours(() => 200);
+        ok(b0 === 170 && b1 === 200 + 8 * 60, `(${detail}) brands come down on the crib from half an hour before the fire reaches the water works`);
+        layer.setClock({ minute: () => 400, catchAt: () => 200 });
+        layer.update(1.1, null);
+        ok(layer.keeperAtWork() && layer.group.getObjectByName('tunnels-1871:crib-brands').visible, `(${detail}) on the fire night the keeper is at work among the brands`);
+        layer.setClock({ minute: () => 1200, catchAt: () => 200 });
+        layer.update(1.1, null);
+        ok(!layer.keeperAtWork() && !layer.group.getObjectByName('tunnels-1871:crib-brands').visible, `(${detail}) by the next afternoon they are done`);
+        layer.setClock({ minute: () => null });
+        ok(!layer.keeperAtWork(), `(${detail}) and on any other night he stands by his door`);
+      }
       layer.dispose();
     }
   } finally {
@@ -147,6 +196,7 @@ const yMid = walk.floorAt(mid[0], mid[1], walk.lake.floor(1600));
 ok(near(yMid, walk.lake.floor(1600), 0.01), 'the Lake Tunnel has a floor two thirds of a mile out');
 ok(walk.eyeCap(mid[0], mid[1], yMid) <= lt.inside_h - 0.25, 'the eye stoops under the crown (5 ft 2 in inside)');
 ok(walk.floorAt(mid[0], mid[1], 3.2) === null, 'over the Lake Tunnel, at the surface, is not the tunnel');
+ok([0, -1, -2, -5, -10].every((y) => walk.floorAt(mid[0], mid[1], y) === null), 'nor from the water or the lake bed over it (T-4153)');
 const keyS = lt.keystone_s;
 ok(near(keyS, 1.5 * 1609.344, 2), 'the marble block is a mile and a half out');
 // Down the shore shaft by its cage, then the ride out and the cage up onto the crib.

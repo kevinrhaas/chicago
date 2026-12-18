@@ -341,7 +341,10 @@ WIDE_RANGE_YEARS = 12
 # of each of the 256 1871 landmarks (their web derivatives; the texture sheets they share with
 # the full models ship once). The PR's published tree read 781.18. 782 + 138.5 = 920.5 MiB,
 # 33 MiB under the deploy's 953.674 MiB limit. docs/SITE-BUDGET.md §25.
-SITE_BUDGET_MB = 782
+# 2026-12-12, 782 -> 790 MiB: the owner's card choice "Raise to 790 MB" for the evening's 1871
+# PRs (batch #2871 read 782.2; #2840, #2869, #2870 stood at the line on their own).
+# 790 + 138.5 = 928.5 MiB, 25 MiB under the deploy's 953.674 MiB limit. docs/SITE-BUDGET.md §26.
+SITE_BUDGET_MB = 790
 # Warn at 90 % of it. See run_site_check for why this band exists (T-0722).
 SITE_WARN_FRACTION = 0.90
 # Identical files smaller than this are not worth a merge refusal (T-0722).
@@ -2996,7 +2999,12 @@ def sidecar_shape() -> dict:
 
     shape: dict = {}
     for index in sorted((DATA / "sidecars").glob("*/index.json")):
-        listed = list(json.loads(index.read_text()).get("structures", []))
+        manifest = json.loads(index.read_text())
+        # The loader treats embedded context models as sidecars. Keep ordinary
+        # index metadata and the district's shared source table out of the union.
+        for model in manifest.get("context_models", []):
+            merge(shape, model)
+        listed = list(manifest.get("structures", []))
         versions_index = index.parent / "versions" / "index.json"
         if versions_index.is_file():
             versions = json.loads(versions_index.read_text()).get("structures", {})
@@ -7318,11 +7326,34 @@ def run_bake_reach_check(structures: dict, scenes: dict, rep: Report) -> None:
              + (f", {unreachable} the bake cannot reach" if unreachable else ""))
 
 
+def check_downtown_publication(site: Path, rep: Report) -> None:
+    """The connected district reuses web GLBs, including a versioned house.
+
+    pack_boot_sidecars checks each published index against its source. Check
+    reachability too, since a missing file never enters a mirror comparison.
+    """
+    district = "1893_downtown"
+    index = Path("sidecars") / district / "index.json"
+    if not (DATA / index).is_file():
+        return
+    source = json.loads((DATA / index).read_text())
+    data = site / "data"
+    for path in (index, Path("pictures") / f"{district}.json"):
+        if not (data / path).is_file():
+            rep.error("site", f"missing published data/{path}")
+    for row in source["structures"] + source.get("context_models", []):
+        asset = Path(row.get("asset") or "")
+        if (asset.parts[:1] != ("gltf",) or ".." in asset.parts
+                or asset.suffix != ".glb" or not (data / asset).is_file()):
+            rep.error("site", f"{district}/{row['id']}: missing published web asset data/{asset}")
+
+
 def run_site_check(rep: Report) -> None:
     site = ROOT.parent.parent / "site" / "4d"
     if not site.exists():
         rep.note("site check: nothing published yet")
         return
+    check_downtown_publication(site, rep)
     files = [p for p in site.rglob("*") if p.is_file()]
     total = sum(p.stat().st_size for p in files)
     mb = total / (1024 * 1024)

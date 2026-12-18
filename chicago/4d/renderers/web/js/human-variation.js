@@ -484,6 +484,20 @@ export function denseDelta(kit, variation, scope = 'full') {
   // the kit's vertex order and delta unit, on every scope (it is the face).
   const t = variation.trace;
   if (t?.vertices?.length) add({ count: t.vertices.length, index: t.vertices, delta: t.delta }, 1);
+  // The kit's engineering T-pose has elbows at |x| = .413 m and wrists at .649 m
+  // (hm08 prepared.json). These reference coordinates are independent of the wearer.
+  // A build target shifts an entire hand by up to several centimetres, but the
+  // finger hinges stay fixed. Fade the shared skin and garment field down the
+  // forearm, retaining each rig's own wrist, fingers and cuff fit at every LOD.
+  if (scope === 'full') {
+    for (let i = 0; i < D.length; i += 3) {
+      const x = Math.abs(kit.refs[i]);
+      if (x <= .44) continue;
+      if (x >= .62) { D[i] = D[i + 1] = D[i + 2] = 0; continue; }
+      const t = (.62 - x) / .18, w = t * t * (3 - 2 * t);
+      D[i] *= w; D[i + 1] *= w; D[i + 2] *= w;
+    }
+  }
   return D;
 }
 

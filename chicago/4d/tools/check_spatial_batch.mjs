@@ -228,6 +228,42 @@ assert.ok(bytesOf(spatialPieces(fixtures[2][1])).every((p) => p.index?.startsWit
   assert.deepEqual(pooled.userData.spatialBatch, sync.userData.spatialBatch);
   sync.dispose(); pooled.dispose(); material.dispose();
 }
+// T-4163 follow-up: spatialBatchAsync batches the PACKED partition (partitionTrianglesPacked,
+// batchPacked); every fixture's batch is the pieces' batch, array for array and piece for piece.
+{
+  const bytes = (a) => a ? `${a.constructor.name}:${Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64')}` : null;
+  const batchBytes = (b) => ({
+    attributes: Object.fromEntries(Object.entries(b.geometry.attributes).map(([n, a]) => [n, bytes(a.array)])),
+    index: bytes(b.geometry.index?.array ?? null),
+    info: b._geometryInfo.map(({ vertexStart, vertexCount, indexStart, indexCount, start, count }) =>
+      [vertexStart, vertexCount, indexStart, indexCount, start, count]),
+    userData: b.userData.spatialBatch,
+  });
+  for (const [name, g, cells] of fixtures) {
+    if (cells.cellM || cells.heightM) continue; // spatialBatchAsync cuts the ground's own 40 m cells
+    const material = new THREE.MeshBasicMaterial();
+    const sync = spatialBatch(g, material);
+    const packed = await spatialBatchAsync(g, material);
+    assert.deepEqual(batchBytes(packed), batchBytes(sync), `${name}: the packed partition's batch is the pieces' batch, byte for byte`);
+    sync.dispose(); packed.dispose(); material.dispose();
+  }
+  const { partitionTrianglesPacked } = await import(jobsURL + 'spatial-kernel.js');
+  for (const [name, g, cells] of fixtures) {
+    const want = referencePieces(g, cells);
+    const position = g.getAttribute('position');
+    const entries = Object.entries(g.attributes);
+    const p = partitionTrianglesPacked({ attributes: entries.map(([n, a]) => ({ name: n, array: a.array, itemSize: a.itemSize })),
+      positionAt: entries.findIndex(([n]) => n === 'position'), positionNormalized: position.normalized,
+      index: g.index?.array ?? null, count: g.index ? g.index.count : position.count, cellM: cells.cellM ?? 40, heightM: cells.heightM ?? Infinity });
+    assert.equal(p.cells, want.length, `${name}: as many packed pieces as pieces`);
+    want.forEach((piece, k) => {
+      const got = entries.map(([n, a], i) => Array.from(p.arrays[i].subarray(p.vStart[k] * a.itemSize, (p.vStart[k] + p.vCount[k]) * a.itemSize)));
+      assert.deepEqual(got, entries.map(([n]) => Array.from(piece.getAttribute(n).array)), `${name}: packed piece ${k}'s vertices`);
+      if (piece.index) assert.deepEqual(Array.from(p.index.subarray(p.iStart[k], p.iStart[k] + p.iCount[k])), Array.from(piece.index.array), `${name}: packed piece ${k}'s index`);
+    });
+  }
+  console.log('PASS packed partition: every fixture packs the reference pieces value for value, and its batch is the pieces\' batch byte for byte');
+}
 const { jobsState: nodeJobs } = await import(jobsURL + 'pool.js');
 assert.equal(nodeJobs.mode, 'main thread', 'with no Worker the pool runs on the main thread');
 assert.ok(nodeJobs.ran.sync >= fixtures.length + 1);

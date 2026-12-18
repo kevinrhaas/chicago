@@ -21,12 +21,14 @@ import { jauntsFollowFrom } from './getting-there.js';
 import { versionBadge } from './structure-versions.js';
 import { wireSettingsApp, wireSettingsTabs, SOUND_DEFAULTS, soundLevelsFrom, EXPERT_SETTINGS_TABS } from './settings-app.js';
 import { wireSettingsSearch } from './settings-search.js'; // T-4048
+import { letterKeysOn, onLetterKeysChange } from './letter-keys.js';
 import { storedPacing, storedAntialias, resolvePacing, autoAntialias, resolveSharpen } from './graphics-settings.js';
 import { t as str } from './strings/index.js';
 import './strings/hud.js';
 import './strings/bugs.js';
 import { languageRow } from './language.js';
 import { weatherGroup } from './weather-settings.js';
+import { cloudExpertRows } from './cloud-settings.js';
 import { WEATHER_DEFAULTS } from './weather.js';
 import { ringList, ringValue, ringSettings } from './instrument-ring.js';
 import { expertOn } from './researcher.js';
@@ -61,6 +63,8 @@ const DEFAULT_SETTINGS = {
   // T-4038: Sharpen when softer — '' = never chosen (graphics-settings.js SHARPEN_DEFAULT),
   // true or false the visitor's choice. Only acts on a frame drawn below the Sharpness above.
   sharpen: '',
+  // T-4174: Ultra (ultra.js) — false until the visitor picks it under Scene detail; Auto clears it.
+  ultra: false,
   // R-A1. The road-legibility aid is OFF by default and off is the frame that
   // shipped before it existed. It is a viewing accommodation, not an
   // alternative reconstruction — see streets.js § R-A1 and ROADMAP R-A1.
@@ -81,10 +85,14 @@ const DEFAULT_SETTINGS = {
   // 'centre' under the crosshair (T-2627's place), 'bottom' — and whether it 'fade's after a
   // few seconds (default, T-2736) or is 'always' shown while the building is in the reticle.
   lookTagPlace: 'right', lookTagHold: 'fade',
+  interactButton: 'right',
   // T-4034 (owner, 2026-12-06, after The Dark Mod's frob outline: "lets make that an option we
   // can turn on or off"): a fine light line round the door, gate, person or team Interact would
   // work now (use-outline.js); on by default, Settings › Show › On screen turns it off.
   useOutline: true,
+  // Kevin 2026-12-11: a gentle glow round the doors near you that open (use-outline.js
+  // createDoorGlow), so a visitor need not try every painted door; on by default.
+  doorGlow: true,
   // Kevin 2026-12-07: how the person picked by a click or a tap is shown — 'card' (their name
   // card marked, the default), 'person' (an outline round them), 'both' or 'none'.
   pickMark: 'card',
@@ -169,6 +177,10 @@ function readStored(key, fallback) {
 function store(key, value) {
   try { window.localStorage.setItem(key, value); } catch { /* private mode */ }
 }
+
+/** T-4188: a word in a ride's note that is a key on the keyboard. */
+const KEY_CAP = /^(?:[A-Z]|[A-Z]\/[A-Z]|Shift|Space|Esc|Enter|Tab|Ctrl|Alt|[↑↓←→](?:\/[↑↓←→])?)$/;
+const STOP_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h4a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 18 19h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/></svg>';
 
 export function createHud({
   root, destinations, scene, registry, intersections = [], people = null, positionOf = null, visitor = null,
@@ -626,11 +638,27 @@ export function createHud({
     // a phone running `light` must not display `Full`.
     // T-2547: after a crash the guard's step-down outranks the stored choice until
     // the visitor picks again, so show the level actually in force.
-    detail.value = (lowered?.detail ? '' : settings.detail) || resolvedDetail;
+    // T-4174: Ultra, the fourth choice, on a computer only (ultra.js ultraEligible; main.js sets
+    // device.ultraEligible). It is Full detail plus Ultra's light: stored as detail 'full' and
+    // ultra true, so every reader of the detail level sees Full, and Auto never picks it.
+    if (device?.ultraEligible && !detail.querySelector('option[value="ultra"]')) {
+      const opt = document.createElement('option');
+      opt.value = 'ultra';
+      opt.textContent = str('settings.graphics.ultra');
+      opt.title = str('settings.graphics.ultra.note');
+      detail.prepend(opt);
+    }
+    const shownDetail = (lowered?.detail ? '' : settings.detail) || resolvedDetail;
+    detail.value = shownDetail === 'full' && settings.ultra === true && device?.ultraEligible ? 'ultra' : shownDetail;
     detail.addEventListener('change', () => {
-      settings.detail = detail.value;
+      const ultra = detail.value === 'ultra';
+      settings.detail = ultra ? 'full' : detail.value;
       // T-3542: a pick of the visitor's own clears a level kept after a failed switch.
       delete settings.detailKept;
+      if ((settings.ultra === true) !== ultra) {
+        settings.ultra = ultra;
+        onSetting?.('ultra', ultra);
+      }
       onSetting?.('detail', settings.detail);
       store(SET_KEY, JSON.stringify(settings));
     });
@@ -812,6 +840,7 @@ export function createHud({
   wireToggle('s-today-view', 'todayView');
   wireToggle('s-look-tag', 'lookTag');
   wireToggle('s-use-outline', 'useOutline');
+  wireToggle('s-door-glow', 'doorGlow');
   wireToggle('s-name-cards', 'nameCards');
   // T-3939: Display › Map ring, the ring of keys round the map (js/instrument-ring.js): which keys,
   // in what order, and whether a key that only shows in some places dims there. Under Appearance,
@@ -834,6 +863,10 @@ export function createHud({
     save: () => store(SET_KEY, JSON.stringify(settings)) });
   cloudsRow();
   wireToggle('s-clouds', 'clouds');
+  // T-4162: Expert cloud cover, wisps and their share in the water, under Clouds in the sky.
+  let cloudView = null;
+  const cloudRows = cloudExpertRows({ doc, after: $('row-clouds')?.nextElementSibling ?? $('row-clouds'),
+    settings, onSetting, save: () => store(SET_KEY, JSON.stringify(settings)) });
   // The owner, 2026-11-17: which name cards, by grade, any mix of the three. Built here, not in
   // index.html: the page is copied to every year's door, and at 64 KiB a copy is a merge refusal
   // (validate.py SITE_DUPE_FLOOR, T-0722), which index.html had 40 bytes left before.
@@ -842,6 +875,23 @@ export function createHud({
   wireToggle('s-name-cards-inferred', 'nameCardsInferred');
   wireToggle('s-name-cards-reconstructed', 'nameCardsReconstructed');
   wireSelect('s-look-tag-place', 'lookTagPlace', 'right');
+  // Keep Nearby reachable without R. A temporary fallback must not overwrite a saved choice.
+  const interactButton = $('s-interact-button');
+  if (interactButton) {
+    if (isTouch) interactButton.querySelectorAll('[value="centre"], [value="hidden"]').forEach((option) => option.remove());
+    const hidden = interactButton.querySelector('[value="hidden"]');
+    function paintInteractButton() {
+      if (hidden) hidden.disabled = !letterKeysOn();
+      interactButton.value = settings.interactButton;
+      if (interactButton.selectedIndex < 0) interactButton.value = 'right';
+      if (hidden?.disabled && hidden.selected) interactButton.value = 'compact';
+      $('quick-column')?.setAttribute('data-interact-button', interactButton.value);
+    }
+    wireSelect('s-interact-button', 'interactButton', 'right');
+    interactButton.addEventListener('change', paintInteractButton);
+    if (hidden) onLetterKeysChange(paintInteractButton);
+    paintInteractButton();
+  }
   wireSelect('s-pick-mark', 'pickMark', 'card');
   wireSelect('s-look-tag-hold', 'lookTagHold', 'fade');
   // T-2741: the toggle names the scene's own year — "1904 / current street names" — not
@@ -1036,15 +1086,47 @@ export function createHud({
     if (dest) { dest.textContent = state.dest ?? ''; dest.title = state.destTitle ?? ''; }
     // T-3557: aboard a team the same bar says what the visitor is doing there (a short note in
     // place of the distance) and its key gets them down.
-    if (dist) dist.textContent = typeof state.note === 'string' ? state.note
-      : Number.isFinite(state.dist_m) ? formatDistance(state.dist_m, settings.units) : '';
+    // T-4188 (Kevin, 2026-12-13: "clean and technical"): a ride's keys are key caps, not a
+    // sentence; the words and their order are the string table's (kitNote, below).
+    if (dist) {
+      if (typeof state.note === 'string') kitNote(dist, state.note);
+      else dist.textContent = Number.isFinite(state.dist_m) ? formatDistance(state.dist_m, settings.units) : '';
+    }
     const stopKey = $('travel-stop');
-    if (stopKey) stopKey.textContent = state.stop ?? 'Stop';
+    if (stopKey) {
+      const word = state.stop ?? 'Stop';
+      if (stopKey.dataset.word !== word) {
+        stopKey.dataset.word = word;
+        stopKey.innerHTML = `${STOP_ICON}<span class="tb-stop-word"></span>`;
+        stopKey.querySelector('.tb-stop-word').textContent = word;
+      }
+    }
     paintViewKey(state.view ?? null, stopKey);
+    paintRideActions(state.rideActions ?? []);
     banner.dataset.kind = state.kind ?? 'travel';
     banner.removeAttribute('hidden');
   }
   $('travel-stop')?.addEventListener('click', () => onTravelStop?.());
+  /** A note's ' · ' parts, each a span; a key named in one (W, A/D, Shift, Esc…) is a key cap.
+   *  Its text reads exactly as the note did, separators included. */
+  function kitNote(el, note) {
+    if (el.dataset.note === note) return;
+    el.dataset.note = note; el.replaceChildren();
+    note.split(' · ').forEach((part, i) => {
+      if (i) { const sep = doc.createElement('span'); sep.className = 'tb-sep'; sep.textContent = ' · '; el.append(sep); }
+      const seg = doc.createElement('span'); seg.className = 'tb-seg';
+      let keyed = false;
+      for (const bit of part.split(/(\s+)/)) {
+        const m = /^([^\s:,]+)([:,]?)$/.exec(bit);
+        if (m && KEY_CAP.test(m[1])) {
+          const k = doc.createElement('kbd'); k.className = 'kit-key'; k.textContent = m[1];
+          seg.append(k); if (m[2]) seg.append(m[2]); keyed = true;
+        } else seg.append(bit);
+      }
+      if (keyed) seg.classList.add('tb-keys');
+      el.append(seg);
+    });
+  }
   // T-4118 (Kevin, 2026-12-09: "switch the camera ... for anything that you drive"): while driving,
   // the bar's view key steps the camera (the helm's, behind, overhead), as V does. `view` is
   // `{ label, title, press }`; made here on first use (index.html is at its byte floor).
@@ -1068,6 +1150,28 @@ export function createHud({
     viewKey.querySelector('.tb-view-word').textContent = view.label ?? '';
     viewKey.title = view.title ?? view.label ?? '';
     viewKey.setAttribute('aria-label', view.title ?? view.label ?? '');
+  }
+
+  // Keep the same buttons across the tracker's periodic repaints so a press or keyboard
+  // focus survives. Other travel modes clear the row.
+  let rideKeys = null, rideActions = [];
+  function paintRideActions(actions) {
+    const same = actions.length === rideActions.length && actions.every((a, i) => a.id === rideActions[i].id && a.label === rideActions[i].label);
+    rideActions = actions;
+    if (same) return;
+    if (!rideKeys) {
+      rideKeys = doc.createElement('div');
+      rideKeys.className = 'tb-actions';
+      banner.append(rideKeys);
+    }
+    rideKeys.replaceChildren(...actions.map(({ label }, i) => {
+      const key = doc.createElement('button');
+      key.type = 'button';
+      key.className = 'tb-view';
+      key.textContent = label;
+      key.addEventListener('click', () => rideActions[i]?.press());
+      return key;
+    }));
   }
 
   // ---- Go to ---------------------------------------------------------------
@@ -1111,7 +1215,13 @@ export function createHud({
     announceStructureVersion,
     settings,
     /** T-4035: bind Settings › Weather's status line to the live weather (weather-view.js). */
-    weatherStatus(view) { weatherRows?.paint(view); },
+    weatherStatus(view) {
+      weatherRows?.paint(view);
+      // T-4162: Auto's cover follows the weather's own.
+      if (view && view !== cloudView) { cloudView = view; view.onChange?.(() => cloudRows?.paint()); }
+    },
+    /** T-4162: bind Settings › Weather's Expert cloud rows to the live clouds (sky-clouds.js). */
+    cloudStatus(clouds) { cloudRows?.bind(clouds); },
     /** T-2656: the Settings app's rows (light or dark, Auto) for a test to read. */
     settingsApp,
     /** T-3563: the Settings card's tabs — `select('sound')`, `pane`, `paint()`. */

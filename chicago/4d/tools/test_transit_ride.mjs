@@ -6,7 +6,7 @@
 // with it; a fast train is neither boarded nor left.
 import assert from 'node:assert/strict';
 import { createInteractions } from '../renderers/web/js/interact.js';
-import { createTransitRide, flankOf, BOARD_REACH_M, BOARD_MAX_M_S } from '../renderers/web/js/transit-ride.js';
+import { createTransitRide, flankOf, BOARD_REACH_M, BOARD_MAX_M_S, STREET_CHASE_UP_M } from '../renderers/web/js/transit-ride.js';
 
 const checks = [];
 const check = (name, fn) => { fn(); checks.push(name); };
@@ -60,7 +60,8 @@ check('Board follows a moving car and is offered while its flank is in reach, th
 
 check('Board, ride (the eye on its seat, carried along), Get off beside it', () => {
   const line = fakeLine({ speed: 2 });
-  const ride = createTransitRide({ sources: [line] });
+  let clock = 0;
+  const ride = createTransitRide({ sources: [line], now: () => clock });
   const interactions = createInteractions();
   interactions.add(ride.thing);
   const walker = fakeWalker(2.5, 0);
@@ -69,14 +70,14 @@ check('Board, ride (the eye on its seat, carried along), Get off beside it', () 
   assert.equal(interactions.act(ride.thing, 'board').ok, true);
   interactions.update(0.1);
   assert.equal(ride.aboard?.id, 'omnibus:1');
-  for (let k = 0; k < 10; k++) { line.step(0.5); ride.aim(walker.state.e, walker.state.n); assert.equal(ride.hold(walker, { eyeHeight: 1.6 }), true); }
+  for (let k = 0; k < 10; k++) { clock += 0.5; line.step(0.5); ride.aim(walker.state.e, walker.state.n); assert.equal(ride.hold(walker, { eyeHeight: 1.6 }), true); interactions.update(0.5); }
   assert.ok(Math.abs(walker.state.n - (line.car.n - 2.5)) < 1e-9, 'the eye is on the back platform as the car goes');
   assert.ok(Math.abs(walker.state.eyeY - (0.7 + 1.6)) < 1e-9, 'at a standing eye over its deck');
   assert.equal(interactions.offer(ride.thing).label, 'Get off');
   assert.equal(interactions.act(ride.thing, 'alight').ok, true);
   interactions.update(0.1);
   assert.equal(ride.aboard, null);
-  ride.hold(walker, { eyeHeight: 1.6 });
+  for (let k = 0; k < 12 && ride.hold(walker, { eyeHeight: 1.6 }); k++) clock += 0.5;
   assert.ok(Math.abs(walker.state.e - line.car.e) > 1.5, 'set down beside it, clear of its side');
 });
 
@@ -84,14 +85,19 @@ check('a car that leaves (out of service, out past the city) sets the visitor do
   for (const how of ['leave', 'runOut']) {
     const line = fakeLine({ kind: 'train', speed: 4 });
     const said = [];
-    const ride = createTransitRide({ sources: [line], say: (s) => said.push(s) });
+    let clock = 0;
+    const ride = createTransitRide({ sources: [line], say: (s) => said.push(s), now: () => clock });
     const interactions = createInteractions(); interactions.add(ride.thing);
     const walker = fakeWalker(3, 0);
     ride.aim(3, 0); interactions.act(ride.thing, 'board'); interactions.update(0.1);
     ride.hold(walker, { eyeHeight: 1.6 });
+    clock += 5; ride.hold(walker, { eyeHeight: 1.6 });
     line[how]();
-    assert.equal(ride.hold(walker, { eyeHeight: 1.6 }), false);
+    // T-3553: the eye steps down off it (a moment), then the walk is the visitor's again
+    assert.equal(ride.hold(walker, { eyeHeight: 1.6 }), true, 'stepping down');
     assert.equal(ride.aboard, null, how);
+    clock += 5;
+    assert.equal(ride.hold(walker, { eyeHeight: 1.6 }), false, 'down');
     assert.ok(said.at(-1).includes('step down'), said.at(-1));
   }
 });
@@ -123,6 +129,89 @@ check('aboard, V steps the view: the platform, behind and above, overhead, never
   ride.hold(walker, W);
   assert.equal(walker.state.pitch, 0, 'off from above: looking level again');
   assert.equal(ride.view, 'helm', 'and the next ride starts on its seat');
+});
+
+check('over a bridge the view from behind hangs from the deck the car runs on, not the river under it, and passes under the trusses\' strut', () => {
+  // Kevin, 2026-12-11, on a N. Clark St. horse car over the Clark Street bridge, Behind: "we crossed a
+  // bridge and it got weird". The eye was hung from the ground under the car (the river) and sank
+  // under the deck among the piers.
+  const DECK = 3.27, RIVER = -3;
+  for (const length of [6.88, 30]) {
+    const line = fakeLine({ kind: 'horsecar', speed: 2.35 });
+    line.car.y = DECK;
+    const seat0 = line.seat;
+    line.seat = (id) => { const s = seat0(id); return s && { ...s, body: { e: line.car.e, n: line.car.n, y: DECK, length } }; };
+    const ride = createTransitRide({ sources: [line], reducedMotion: () => true, groundAt: () => RIVER });
+    const interactions = createInteractions(); interactions.add(ride.thing);
+    const walker = fakeWalker(2.5, 0), W = { eyeHeight: 1.6 };
+    ride.aim(2.5, 0); interactions.act(ride.thing, 'board'); interactions.update(0.1);
+    ride.hold(walker, W);
+    ride.cycleView();
+    for (let k = 0; k < 5; k++) { line.step(0.5); ride.hold(walker, W); }
+    const over = walker.state.eyeY - DECK;
+    assert.ok(over >= 3, `over the deck, not under it (${over.toFixed(2)} m over it)`);
+    assert.ok(over <= STREET_CHASE_UP_M + 1e-9, `and under the strut between the trusses, 5.2 m over the lowest deck (${over.toFixed(2)} m)`);
+    // looking down at the car, not at the river: the line of sight meets the deck's height near the car
+    const back = line.car.n - walker.state.n, drop = over / Math.tan(-walker.state.pitch);
+    assert.ok(Math.abs(drop - back) < back * 0.6, `looking at the car on the deck (meets the deck ${drop.toFixed(1)} m ahead, the car is ${back.toFixed(1)} m ahead)`);
+  }
+});
+
+check('on a double-ended car the view from behind follows the way it goes, and swings round after the team at a line end', () => {
+  // Kevin, 2026-12-11, State Street car: "since it goes back and forth there is no way to get the actual
+  // behind view, so you should be able to know which way the car is going". The body faces north all day;
+  // on its back leg it runs south, and "Behind" stood before the team looking back at the horse.
+  let t = 0;
+  const now = () => t;
+  const line = fakeLine({ kind: 'horsecar', speed: 2.35 });
+  let way = 180;   // going south, the body still facing north (heading 0)
+  line.step = (dt) => { line.car.n += (way === 180 ? -1 : 1) * line.car.speed * dt; };
+  const seat0 = line.seat;
+  line.seat = (id) => { const s = seat0(id); return s && { ...s, heading: 0, travel: way, body: { e: line.car.e, n: line.car.n, y: 0, length: 6.88 } }; };
+  const ride = createTransitRide({ sources: [line], reducedMotion: () => true, groundAt: () => 0, now });
+  const interactions = createInteractions(); interactions.add(ride.thing);
+  const walker = fakeWalker(2.5, 0), W = { eyeHeight: 1.6 };
+  ride.aim(2.5, 0); interactions.act(ride.thing, 'board'); interactions.update(0.1);
+  ride.hold(walker, W); ride.cycleView();
+  for (let k = 0; k < 20; k++) { t += 0.1; line.step(0.1); ride.hold(walker, W); }
+  assert.ok(walker.state.n > line.car.n + 8, `behind the way it goes (north of a car going south): eye n ${walker.state.n.toFixed(1)}, car n ${line.car.n.toFixed(1)}`);
+  // the line's end: the team goes round, the car sets off north
+  way = 0;
+  const seen = [];
+  for (let k = 0; k < 60; k++) { t += 0.05; line.step(0.05); ride.hold(walker, W); seen.push({ dn: walker.state.n - line.car.n, de: walker.state.e - line.car.e }); }
+  assert.ok(seen[0].dn > 6, `the first frame after the turn still stands behind where it was going (no jump): ${seen[0].dn.toFixed(1)}`);
+  assert.ok(seen.some((d) => Math.abs(d.dn) < 4 && Math.abs(d.de) > 6), 'it swings round beside the car rather than jumping through it');
+  assert.ok(seen.at(-1).dn < -8, `and ends behind the car going north: ${seen.at(-1).dn.toFixed(1)}`);
+});
+
+check('T-3553: getting on, the eye walks to the car\'s side and up its step onto the platform; getting off, down the step beside it', () => {
+  // Kevin, 2026-12-11: "all of them should have a boarding and deboarding animation not just flash jump and you are driving".
+  let clock = 0;
+  const line = fakeLine({ kind: 'horsecar', speed: 0 });
+  const ride = createTransitRide({ sources: [line], now: () => clock, groundAt: () => 0 });
+  const interactions = createInteractions(); interactions.add(ride.thing);
+  const walker = fakeWalker(4, -1), W = { eyeHeight: 1.6 };
+  walker.state.eyeY = 1.6;
+  ride.aim(4, -1); interactions.act(ride.thing, 'board'); interactions.update(0.1);
+  assert.equal(ride.stepping, true, 'the step is under way');
+  const path = [];
+  for (let k = 0; k < 60; k++) { ride.hold(walker, W); path.push({ e: walker.state.e, n: walker.state.n, y: walker.state.eyeY }); clock += 0.1; interactions.update(0.1); }
+  assert.ok(Math.hypot(path[0].e - 4, path[0].n + 1) < 0.05, 'the first frame is where the visitor stood: no jump');
+  const seatE = line.car.e + 0.3, seatN = line.car.n - line.car.length / 2;
+  assert.ok(path.slice(1).every((p, i) => Math.hypot(p.e - path[i].e, p.n - path[i].n) < 0.6 && Math.abs(p.y - path[i].y) < 0.4), 'no frame jumps more than a stride');
+  const atSide = path.findIndex((p) => p.e > 1.4 && p.e < 2 && Math.abs(p.y - 1.6) < 0.08);
+  const upStep = path.findIndex((p) => p.y > 1.8 && p.y < 2.2);
+  assert.ok(atSide >= 0 && upStep > atSide, `beside the car on the ground first, then up its step (${atSide}, ${upStep})`);
+  assert.ok(Math.hypot(path.at(-1).e - seatE, path.at(-1).n - seatN) < 1e-6 && Math.abs(path.at(-1).y - 2.3) < 1e-6, 'and on the platform at the end');
+  assert.equal(ride.stepping, false);
+  interactions.act(ride.thing, 'alight'); interactions.update(0.1);
+  const down = [];
+  for (let k = 0; k < 60; k++) { const held = ride.hold(walker, W); down.push({ e: walker.state.e, y: walker.state.eyeY, held }); clock += 0.1; }
+  assert.ok(down[0].held && Math.abs(down[0].y - 2.3) < 0.05, 'off: from the platform');
+  assert.ok(down.some((p) => p.held && p.y > 1.7 && p.y < 2.2), 'down the step');
+  const last = down.findLast((p) => p.held) ?? down[0];
+  assert.ok(Math.abs(last.y - 1.6) < 0.1 && Math.abs(walker.state.e - line.car.e) > 1.5, 'to the ground beside it');
+  assert.equal(down.at(-1).held, false, 'and the walk is theirs again');
 });
 
 check('a train faster than a crawl is not boarded, nor left; a horse car or an omnibus is, at its pace', () => {

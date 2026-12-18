@@ -1,0 +1,61 @@
+{
+ "id": "1893-ferris",
+ "seconds": 9,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.1,
+ "setup": "if (!api.walker.__absWrapped) { const orig = api.walker.teleport.bind(api.walker); api.walker.teleport = (p = {}) => { const r = orig(p); if (window.__absBase != null && p.altitude_m != null) { const s = api.walker.state; s.eyeY = window.__absBase + p.altitude_m; s.altitude = s.eyeY - s.groundY; api.walker.apply(); } return r; }; api.walker.__absWrapped = true; } window.__absBase=null; api.walker.teleport({local_e:3202,local_n:-11280,altitude_m:30}); const g0=api.walker.state.groundY; window.__absBase=g0; await api.timeOfDay.set('16:40'); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:3,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); window.__eyeAlt=()=>api.walker.state.altitude; return {g0, t: api.timeOfDay.current.hhmm, ultra: api.ultraState.drawn}",
+ "keys": [
+  {
+   "e": 3067.2,
+   "n": -11164.8,
+   "alt": 47,
+   "look": [
+    3202,
+    -11099,
+    44
+   ]
+  },
+  {
+   "e": 3079.1,
+   "n": -11185.0,
+   "alt": 48.5,
+   "look": [
+    3202,
+    -11099,
+    44
+   ]
+  },
+  {
+   "e": 3094.1,
+   "n": -11203.2,
+   "alt": 50,
+   "look": [
+    3202,
+    -11099,
+    44
+   ]
+  },
+  {
+   "e": 3111.7,
+   "n": -11218.8,
+   "alt": 51.5,
+   "look": [
+    3202,
+    -11099,
+    44
+   ]
+  },
+  {
+   "e": 3131.6,
+   "n": -11231.4,
+   "alt": 53,
+   "look": [
+    3202,
+    -11099,
+    44
+   ]
+  }
+ ]
+}

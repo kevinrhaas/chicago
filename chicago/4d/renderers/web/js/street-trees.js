@@ -39,6 +39,7 @@ import { TreeInstances, createGrownTreeMaterials } from './tree-instances.js';
 import { resolveBases } from './scene-loader.js';
 import { datedLeafColour } from './tree-phenology.js';
 import { createStreetCanopy, decodeOuter, DISTANT_REACH_M, BLOB_FROM_M } from './street-canopy.js';
+import { streetHabit1871 } from './street-trees-1871.js';
 
 export const STREET_TREE_MODES = ['summer', 'spring', 'fall', 'winter', 'hidden'];
 const PARKWAY_LIFT_M = 0.05;      // street-grid.js CLASSES.parkway.lift
@@ -471,7 +472,7 @@ function treeCard(t, doc) {
  */
 export async function createStreetTrees({
   dataBase, sceneId, terrain, confidence = null, problems = [], detail = 'full',
-  lowSpec = false, mode = 'summer', checkpoint = () => null, levelAt = null, contextTrees = null,
+  lowSpec = false, mode = 'summer', checkpoint = () => null, levelAt = null, contextTrees = null, footprints = [],
 } = {}) {
   // T-3732: the empty layer is built in inert-layers.js, the one source main.js stands in from.
   const out = inertStreetTrees({ mode, detail });
@@ -512,6 +513,15 @@ export async function createStreetTrees({
   };
   stats.young = trees.filter((t) => t.kind === 'young').length;
   const variants = Math.max(1, doc.placement?.variants ?? 12);
+  const jackson = String(doc.scene ?? sceneId) === '1893' ? await import('./fair-trees-1893.js') : null;
+  const fair = String(doc.scene ?? sceneId) === '1933' ? await import('./fair-trees-1933.js') : null;
+  // T-4179: the 1871 city's trees are a twenty-year planting: slimmer wood, its bark's ridges run
+  // along it, a mottled crown (street-trees-1871.js). Every other year as it was.
+  const habit = String(doc.scene ?? sceneId) === '1871' ? (s, m) => streetHabit1871(s, m) : (s) => s;
+  // T-4180 (visible): the habit read back by the critic's frames (tools/critic_looks.mjs), so a
+  // run shows whether the build it shot draws these trees; null in every other year.
+  stats.habit = String(doc.scene ?? sceneId) === '1871'
+    ? (({ woodK, barkRun, mottle }) => ({ woodK, barkRun, mottle: mottle?.k ?? 0 }))(habit(elmSpec('summer'), 'summer')) : null;
 
   /* ---- the material: the grown trees' own, so the two read as one wood --- */
   // T-2743: the elms are the American elm the 1835 timber grows from
@@ -571,12 +581,15 @@ export async function createStreetTrees({
         const nextContext = [], nextPlaced = [];
         let candidate = null, nextCanopies = [];
         if (wantMode !== 'hidden') {
-          const spec = elmSpec(wantMode, date);
+          const spec = habit(elmSpec(wantMode, date), wantMode);
           const LV = wantMode === 'winter' ? WINTER_LEVELS : STREET_LEVELS;
           const rings = LV[wantDetail] ?? LV.full;
           // A few crowns stand for the file; the context keeps its nominal dimensions.
-          const grown = new TreeInstances({ level: wantDetail, shadowM: rings.mid, name: 'street-trees',
-            variants: (count) => Math.max(1, Math.min(variants, 3, count)), levels: LV, fadeS: FADE_S,
+          const grown = new TreeInstances({ level: wantDetail, shadowM: rings.mid, name: 'street-trees', footprints, confidence,
+            waterAt: (e,n) => terrain.isWater?.(e,n),
+            // Fair furnishings already draw contact marks, including the raised cypress tubs.
+            groundAt: fair ? null : (e,n) => terrain.surfaceHeight(e,n)+(levelAt?.(e,n)??0),
+            variants: (count) => jackson ? 1 : Math.max(1, Math.min(variants, fair ? (count < 30 ? 1 : 2) : 3, count)), levels: LV, fadeS: FADE_S,
             castFar: true, cullPerM: wantDetail === 'light' ? LIGHT_CULL_PER_M : null });
           for (const p of placed) {
             const h = grown.add(specFor(p.t, wantMode, spec, date), p.t.e, p.y, -p.t.n, p.t.scale ?? 1,
@@ -585,10 +598,15 @@ export async function createStreetTrees({
           }
           // T-3760: an explicitly generic proxy, with the context record's own card.
           const contextSpec = { ...spec, speciesId: 'context_deciduous', common: 'Generic deciduous tree', h: [20, 20] };
+          const park = jackson?.fairCrowns1893(spec, FORMS.broad_head(wantMode, date),
+            outerSpec('populus_deltoides', wantMode, date), wantMode);
+          const canopy = fair?.fairCanopy(spec, outerSpec, wantMode, date);
           for (const t of background) {
             const y = t.y + (levelAt?.(t.e, t.n) ?? 0);
-            const h = grown.add(t.crownW ? contextSpec : spec, t.e, y, -t.n, t.h / ELM_MID_H,
-              { lodK: CONTEXT_LOD_K, crownW: t.crownW ?? null });
+            const crown = t.crownW && park ? park(t) : null;
+            const planting = canopy?.[t.fairKind];
+            const h = grown.add(crown?.spec ?? planting ?? (t.crownW ? contextSpec : spec), t.e, y, -t.n, t.h / ELM_MID_H,
+              { lodK: planting ? 1.24 : CONTEXT_LOD_K, crownW: crown?.crownW ?? t.crownW ?? null });
             if (t.id && typeof t.card === 'function') nextContext.push({ t, y, h });
           }
           // T-3885: the pool slots the outer streets' nearest trees are stood in, parked far off.
@@ -596,7 +614,7 @@ export async function createStreetTrees({
           const kinds = [];
           let slot0 = 0;
           for (const g of poolK ? outerKinds : []) {
-            const kSpec = outerSpec(g.id, wantMode, date);
+            const kSpec = habit(outerSpec(g.id, wantMode, date), wantMode);
             const k = Math.max(8, Math.round(poolK * g.rows.length / outer.length));
             for (let i = 0; i < k; i++) grown.add(kSpec, 1e5 + (slot0 + i) * 7, 0, 1e5, 1, { pool: true });
             kinds.push({ g, spec: kSpec, start: slot0, k });

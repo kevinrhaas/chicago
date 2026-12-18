@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_005",
  "scene": "1871",
- "name": "The Sampson household at 307 Clark",
+ "name": "The Richmond household at 393 4th av.",
  "head": "hh_1871_south_wabash_005_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_026_n_r03",
+   "place_or_structure_id": "context1871_core_0077_017_s_11",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Sampson at 307 Clark (p. 782); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph Richmond at 393 4th av. (p. 754); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 782",
-   "claim": "The head of the household as the alphabetical directory prints them: Sampson Charles, no calling printed, r. 307 Clark. The rest of the household is reconstructed."
+   "locator": "p. 754",
+   "claim": "The head of the household as the alphabetical directory prints them: Richmond Joseph, no calling printed, r. 393 4th av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_005_1",
-   "name": "Charles Sampson",
+   "name": "Joseph Richmond",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 782: printed 'Sampson Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 754: printed 'Richmond Joseph', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 782)",
+     "value": "As Edwards' 1871 directory prints it (p. 754)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "307 Clark",
+     "value": "393 4th av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 782",
-     "claim": "Sampson Charles, no calling printed, r. 307 Clark"
+     "locator": "p. 754",
+     "claim": "Richmond Joseph, no calling printed, r. 393 4th av."
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Sampson living at 307 Clark (p. 782). He was born about 1819 in Connecticut and came to Chicago about 1855. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Joseph Richmond living at 393 4th av. (p. 754). He was born about 1819 in Connecticut and came to Chicago about 1855. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_005_2",
-   "name": "Julia Sampson",
+   "name": "Julia Richmond",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1819 in Connecticut and came to Chicago about 1855. She keeps house for her husband Charles and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1819 in Connecticut and came to Chicago about 1855. She keeps house for her husband Joseph and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_005_3",
-   "name": "Frederick Sampson",
+   "name": "Frederick Richmond",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +286,7 @@
   },
   {
    "id": "hh_1871_south_wabash_005_4",
-   "name": "Elizabeth Sampson",
+   "name": "Elizabeth Richmond",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +355,7 @@
   },
   {
    "id": "hh_1871_south_wabash_005_5",
-   "name": "Walter Sampson",
+   "name": "Walter Richmond",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

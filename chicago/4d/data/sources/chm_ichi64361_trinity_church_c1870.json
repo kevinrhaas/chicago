@@ -1,0 +1,27 @@
+{
+ "id": "chm_ichi64361_trinity_church_c1870",
+ "type": "photograph",
+ "citation": "'Trinity Church before the Fire', photograph, ca. 1870. Chicago History Museum, ICHi-64361.",
+ "author": "Unknown photographer",
+ "date": "ca. 1870",
+ "describes_date": "ca. 1870",
+ "url": "https://www.greatchicagofire.org/item/ichi-64361/",
+ "repository": "Chicago History Museum; shown in The Great Chicago Fire and the Web of Memory.",
+ "locator": "The whole stereograph half: from Jackson Street west of the church, looking east along the street: the church's towered front beyond a brick block on the same side, a large tree and smaller ones behind a board fence before them, a file of grown trees in boxes along the opposite walk, a gas lamp.",
+ "access_notes": "Read 2026-12-11 (T-4158) on the Web of Memory item page; cited in text only.",
+ "note": "The Museum: 'All rights reserved by the CHM'.",
+ "what_it_supplies": [
+  "grown trees behind the board fence on the church's side of Jackson Street, about a year before the fire",
+  "a file of grown street trees along the north walk of Jackson Street"
+ ],
+ "what_it_does_not_supply": [
+  "how many trees",
+  "their spots",
+  "the kind of tree"
+ ],
+ "tier": 1,
+ "rights_status": "check_required",
+ "rights_note": "All rights reserved by the Chicago History Museum; cited in text only, no asset derived.",
+ "asset_use": "text_only",
+ "verified": true
+}

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // T-3866: kitchen rows and field crops share the town's gust. Flexibility is a
 // visual reconstruction: a low bend fixed at the soil, plus leaf-tip motion.
+import { seasonUniforms } from './season.js';
+import { PASSAGE_GLSL, uPlantPassage } from './plant-passage.js';
 import { GUST, GUST_GLSL, WIND_FRAME_GLSL, uGustClock, uTownWind } from './wind-gust.js';
 
 // The shared clock wraps after GUST.period. Whole cycles make position and
@@ -37,11 +39,15 @@ export function patchGardenWind(material, { leaves = false, flutter = { value: 1
   const priorKey = defaultKey ? String(prior) : material.customProgramCacheKey.bind(material);
   material.onBeforeCompile = (shader, renderer) => {
     prior?.call(material, shader, renderer);
+    shader.uniforms.uPlantPassage = uPlantPassage;
+    shader.uniforms.chiGardenWilt = seasonUniforms.uChiWilt;
     shader.uniforms.uGustClock = uGustClock;
     shader.uniforms.uTownWind = uTownWind; // T-4035: the weather's wind
     if (leaves) shader.uniforms.uGardenFlutter = flutter;
     shader.vertexShader = /* glsl */`
 attribute float aGardenWind;
+uniform float chiGardenWilt;
+${PASSAGE_GLSL}
 uniform float uGustClock;
 ${leaves ? 'uniform float uGardenFlutter;' : ''}
 ${GUST_GLSL}
@@ -78,13 +84,23 @@ vec3 chiGardenLocal(vec2 delta, mat4 frame) {
   ${leaves ? /* glsl */`
   if (uGardenFlutter > 0.5) {
     float tip = floor(aGardenWind * 0.5) / 127.0;
-    float phase = root.x * 1.7 + root.z * 1.3;
+    // Delay each free tip relative to its stem. Drier, drooping
+    // blades have less spring. Period and position still wrap together.
+    float phase = root.x * 1.7 + root.z * 1.3 + .63*position.y
+      - (.54+.43*chiGardenWilt)*tip;
     float flutter = (sin(uGustClock * ${radians[2]} + phase) - sin(phase))
-      * tip * 0.014 * chiTownGust(root);
+      * tip * 0.014 * chiTownGust(root)*(1.-.36*chiGardenWilt);
     delta += vec2(-chiWindDirection.y, chiWindDirection.x) * flutter;
   }
   ` : ''}
   transformed += chiGardenLocal(delta, frame);
+  // A low passing body brushes a flexible stalk. Taller foliage
+  // stays out of reach. Match the depth and distance passes.
+  vec3 p = (frame * vec4(position,1.)).xyz;
+  float weight = mod(aGardenWind,2.)*smoothstep(.0,.55,h)*(1.-smoothstep(.8,1.7,h));
+  if (weight>0. && distance(cameraPosition.xz,p.xz)<16.)
+    transformed += chiWindToLocal(chiPassage(p)*weight,mat3(frame));
+  ${leaves ? 'transformed.y -= .036*chiGardenWilt*h*floor(aGardenWind*.5)/127.;' : ''}
 }
 `);
   };

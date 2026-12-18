@@ -1,0 +1,27 @@
+{
+ "id": "1871-afire",
+ "seconds": 2.0,
+ "fps": 24,
+ "settle": 6,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "state": "Fire Oct 9, 05:49",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1871/afire.json)",
+ "setup": "await api.fire.set('1871-10-09T05:49');await (async (e,n,alt,yaw,pitch)=>{api.setFly(true);api.walker.teleport({local_e:e,local_n:n,altitude_m:alt,yaw_deg:yaw,pitch_deg:pitch});for(let i=0;i<48;i++){api.step();await new Promise(r=>setTimeout(r,24))}})(700,62,5,270,0);api.fire.warm(5);api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm};",
+ "keys": [
+  {
+   "e": 700.0,
+   "n": 62.0,
+   "alt": 5.0,
+   "yaw": 270.0,
+   "pitch": 0.0
+  },
+  {
+   "e": 685.0,
+   "n": 62.0,
+   "alt": 5.0,
+   "yaw": 270.0,
+   "pitch": 0.0
+  }
+ ]
+}

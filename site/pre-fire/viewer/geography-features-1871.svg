@@ -4,7 +4,7 @@
 <desc id="description">Source-pixel lines show watercourse centrelines, the outer lake edge, lagoon and park or cemetery outlines. Numbered circles mark retained bridge locations. These are generalized plan readings, not surveyed banks, bridge footprints or evidence of an exact October 1871 shoreline. The full original scan remains visible.</desc>
 <metadata id="provenance">{
   &quot;plan_path&quot;: &quot;chicago/4d/data/context/1871/plan.json&quot;,
-  &quot;plan_sha256&quot;: &quot;ee1322b7e750faae61fccffa00ff1641512d4a96c672c1b6cf7fbbc7caa80742&quot;,
+  &quot;plan_sha256&quot;: &quot;4456c0ba6b2fbf3d6337968b75de68d257c953e471d2732d632ccc8f4007c16e&quot;,
   &quot;raster_url&quot;: &quot;../maps/images/1870_mitchell_map.jpg&quot;,
   &quot;raster_sha256&quot;: &quot;7c9284f406e799c1e9968d737140218c089489bb7b1f3c7dcbeb5735b069219a&quot;,
   &quot;scene_date&quot;: &quot;1871-10-08&quot;,

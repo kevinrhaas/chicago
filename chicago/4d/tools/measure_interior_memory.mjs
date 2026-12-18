@@ -26,7 +26,7 @@
  *                 their own floors, looking as they look; a second and a half of frames for the
  *                 street's pictures to go or come back (T-4070), then read both ways.
  *   out again ... back at the street stand, the door left open, the pictures given back.
- *   control ..... the same build booted WITHOUT `?interiors=1`: spawn and the street stand, read
+ *   control ..... the same build booted with `?interiors=0` (on by default since 2026-12-11): spawn and the street stand, read
  *                 the same way. The difference is what the interiors cost with nothing entered.
  *
  * At every stand the interiors' own share is read three ways:
@@ -34,8 +34,9 @@
  *                 (each marked in its onBeforeRender and onAfterRender): draws (every multi-draw
  *                 entry a draw, as the driver sees it), GL calls (a multi-draw one call) and
  *                 triangles. On the phone also frames with every prepared building's rooms shown
- *                 less frames with them hidden, and the gate holds the larger. Counted at the GL
- *                 by an init script, as measure_pose_draws.mjs counts (T-2927), not by three.
+ *                 less frames with them hidden, read in pairs side by side (T-4126), and the
+ *                 gate holds the larger. Counted at the GL by an init script, as
+ *                 measure_pose_draws.mjs counts (T-2927), not by three.
  *   bytes ....... an inventory of each prepared building as the page holds it: the typed arrays
  *                 its plan, walk, mesh and light keep on the CPU (each buffer once), the GPU
  *                 bytes its batched meshes and their data textures upload, and the light's own
@@ -68,8 +69,8 @@
  * an anchor the eye cannot stand in, and on a page error. The whole tab's total is held by the
  * memory gate's own jobs; it is printed here beside its ceiling, not gated twice.
  *
- * The publish does not ship `interiors/` yet (it stays behind `?interiors=1` until T-4075's
- * sign-off), so this server answers `/interiors/` from the source tree when the mirror lacks it.
+ * The publish ships `interiors/` since T-4124; this server still answers `/interiors/` from the
+ * source tree when the mirror lacks it (a mirror from before then).
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -103,6 +104,9 @@ const STREET_M = 8;   // the street stand: this far out from the front door, loo
 //                       one of their meshes is being drawn: installProbe attribute), with no
 //                       hidden frames to subtract: the difference of shown and hidden frames
 //                       read noise both ways there (-13 to 38 draws) as the town kept streaming;
+//                       on the phone the shown and hidden frames are read in pairs and the
+//                       median pair's difference kept (T-4126: draws() in installProbe), five
+//                       pairs, so one pair the town disturbs does not decide it;
 //   standFrames ....... an anchor held 1.5 s and at least this many frames (the outlook and the
 //                       pictures go by the clock, visualDt; 20 frames is a phone's 1.5 s);
 //   hurryLight ........ the light baked and relit between frames by the probe, to the end the
@@ -112,7 +116,7 @@ const STREET_M = 8;   // the street stand: this far out from the front door, loo
 //                       (the phone's most added), the stair hall (the most rooms in view, the
 //                       most draws on the phone), the upper front (the most read inside on both);
 // and the control stands where the visit stood, as the phone's does (T-4114).
-const PACE_PHONE = { drawFrames: 3, hidden: true, standFrames: 20, outFrames: 0, prepTail: 10, letGoFrames: 10, hurryLight: false };
+const PACE_PHONE = { drawFrames: 5, hidden: true, standFrames: 20, outFrames: 0, prepTail: 10, letGoFrames: 10, hurryLight: false };
 const PACE_DESKTOP = { drawFrames: 1, hidden: false, standFrames: 4, outFrames: 3, prepTail: 2, letGoFrames: 2, hurryLight: true };
 const VIEWPORTS = [
   // T-4114: `sameStands` has the control stand where the visit stood (the street for as long as the
@@ -258,24 +262,40 @@ function installProbe() {
   /**
    * The median of `frames` frames with the prepared buildings shown and, with `hidden`, of as many
    * with them hidden; the interiors' own draws counted in the shown frames by attribution.
+   *
+   * T-4126: the shown and hidden frames are read in pairs, side by side (shown then hidden, then
+   * hidden then shown, and so on), and what the interiors add is the median of each pair's
+   * difference. Read as three shown frames and then three hidden, the town went on streaming
+   * between the two runs and the difference moved with it: 69 at one stand whose own draws were 39
+   * (+16,125 triangles), a stand apart from run to run. A pair is two frames apart, so what the
+   * town brings in or lets go between them is one frame's, and the order swaps each pair so a
+   * steady arrival or departure weighs on both sides alike.
    */
   async function draws({ frames = 3, hidden = true } = {}) {
     const med = (xs, k) => xs.map((x) => x[k]).sort((a, b) => a - b)[Math.floor(xs.length / 2)];
-    const shown = [], hid = [];
+    const shown = [], hid = [], diff = [];
     const gs = groups();
+    const show = (v) => { for (const g of gs) g.visible = v; };
+    const hiddenFrame = async () => { show(false); try { return await frameDraws(); } finally { show(true); } };
     attribute();
-    for (let i = 0; i < frames; i++) shown.push(await frameDraws());
-    if (hidden) {
-      for (const g of gs) g.visible = false;
-      try { for (let i = 0; i < frames; i++) hid.push(await frameDraws()); } finally { for (const g of gs) g.visible = true; }
-      await frame();
-    }
+    try {
+      for (let i = 0; i < frames; i++) {
+        if (!hidden) { shown.push(await frameDraws()); continue; }
+        let a, b;
+        if (i % 2 === 0) { a = await frameDraws(); b = await hiddenFrame(); }
+        else { b = await hiddenFrame(); a = await frameDraws(); }
+        shown.push(a); hid.push(b);
+        diff.push({ calls: a.calls - b.calls, draws: a.draws - b.draws, tris: a.tris - b.tris });
+      }
+    } finally { show(true); }
+    if (hidden) await frame();
     const s = { calls: med(shown, 'calls'), draws: med(shown, 'draws'), tris: med(shown, 'tris') };
     const h = hidden ? { calls: med(hid, 'calls'), draws: med(hid, 'draws'), tris: med(hid, 'tris') } : null;
     const own = { calls: med(shown, 'ownCalls'), draws: med(shown, 'ownDraws'), tris: med(shown, 'ownTris') };
     const st = api().stats?.() ?? {};
     const census = api().interiorEntry?.census ?? {};
-    return { frame: s, without: h, interior: h ? { calls: s.calls - h.calls, draws: s.draws - h.draws, tris: s.tris - h.tris } : null, own,
+    return { frame: s, without: h, interior: h ? { calls: med(diff, 'calls'), draws: med(diff, 'draws'), tris: med(diff, 'tris') } : null,
+      pairs: hidden ? diff.map((d) => d.draws) : null, own,
       page: { drawCalls: st.drawCalls ?? null, rendererCalls: st.rendererCalls ?? null, triangles: st.triangles ?? null, multiDraw: st.multiDraw ?? null },
       census: { drawnMax: census.drawnMax ?? null, street: census.street ? { ...census.street } : null } };
   }
@@ -415,7 +435,7 @@ async function boot(vp, interiors) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   const t0 = Date.now();
-  await page.goto(`http://127.0.0.1:${PORT}/1871/${interiors ? '?interiors=1' : ''}`, { waitUntil: 'load' });
+  await page.goto(`http://127.0.0.1:${PORT}/1871/${interiors ? '?interiors=1' : '?interiors=0'}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__chicago4d?.ready === true, null, { timeout: 600_000 });
   if (vp.tier) {
     const now = await page.evaluate(() => window.__chicago4d.detail);
@@ -466,7 +486,7 @@ async function readStand(page, cdp, label, { interiors, draws = interiors, pace 
   const r = { stand: label, settle, natural, gc, draws: d, inventory: inv, seconds: Math.round((Date.now() - t0) / 1000) };
   console.log(`  ${label}: natural ${line(natural)}; after GC ${line(gc)} [read in ${r.seconds} s, settled in ${(settle.ms / 1000).toFixed(0)} s]`);
   if (d) console.log(`    frame ${d.frame.draws} draws (${d.frame.calls} GL calls) ${d.frame.tris} triangles; the interiors' own ${d.own.draws} draws (${d.own.calls} calls) `
-    + `${d.own.tris} triangles${d.interior ? ` (shown less hidden: ${d.interior.draws} draws, ${d.interior.calls} calls, ${d.interior.tris} triangles)` : ''}; page meter ${d.page.drawCalls} draws, drawnMax ${d.census.drawnMax}`);
+    + `${d.own.tris} triangles${d.interior ? ` (shown less hidden, the median of pairs ${d.pairs.join(', ')}: ${d.interior.draws} draws, ${d.interior.calls} calls, ${d.interior.tris} triangles)` : ''}; page meter ${d.page.drawCalls} draws, drawnMax ${d.census.drawnMax}`);
   for (const x of inv ?? []) {
     console.log(`    ${x.id} (${x.kit}, ${x.rooms} rooms): ${KB(x.total)} KiB = CPU arrays ${KB(x.cpu.arrays)} + three's arrays ${KB(x.cpu.threeArrays)}`
       + ` + plan ${KB(x.cpu.planJsonChars)}K chars + GPU geometry ${KB(x.gpu.geometry)} + data textures ${KB(x.gpu.dataTextures)} + light ${KB(x.gpu.light)}${x.lit ? '' : ' (not lit yet)'}`);
@@ -598,7 +618,7 @@ for (const vp of VIEWPORTS) {
   console.log(`  the visit read in ${row.seconds.read} s`);
   await ctx.close();
   if (CONTROL) {
-    console.log(`/1871/ ${vp.label} (control, no ?interiors=1)`);
+    console.log(`/1871/?interiors=0 ${vp.label} (control, interiors off)`);
     const c = await boot(vp, false);
     try {
       const control = { stands: [], errors: c.errors, seconds: { boot: c.bootS } };

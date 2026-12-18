@@ -1,0 +1,24 @@
+{
+  "id": "century_of_progress_1933_pre_exposition_guide",
+  "type": "book",
+  "citation": "A Century of Progress. Official Book of the Fair. An Introduction to A Century of Progress International Exposition, Chicago, June 1–November 1, 1933. Chicago, 1933.",
+  "author": "A Century of Progress International Exposition",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "University of Illinois Urbana-Champaign, digitized by the Internet Archive",
+  "url": "https://archive.org/details/officialbookoffa00century",
+  "archived_url": "https://archive.org/download/officialbookoffa00century/officialbookoffa00century.pdf",
+  "locator": "Printed p. 3 identifies the pre-exposition guide. Printed pp. 47–48 (PDF 53–54) show the Dairy Building under construction and describe the proposed building.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "The University of Illinois copy is marked NOT_IN_COPYRIGHT in the Internet Archive metadata. No image is distributed from this volume.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read the photograph and text in the 112-page scan. PDF SHA-256 40af8ef0ff33f8bbffd6673917d2e2688f27195b90f97d8e63d32d5ab50788b4.",
+  "what_it_supplies": [
+    "An oblique construction photograph showing an exposed flight of steps along the gallery return, a taller shoulder, a stepped tower head, a slender pole and the faceted upper walls. The projected tower height was 69 feet."
+  ],
+  "what_it_does_not_supply": [
+    "An as-built survey. The later Official Guide gives 76 feet for the tower and 48 for the main building on printed p. 208."
+  ]
+}

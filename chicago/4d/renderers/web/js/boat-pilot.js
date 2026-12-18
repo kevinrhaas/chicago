@@ -23,6 +23,7 @@
  */
 import { bearingToYaw } from './angles.js';
 import { createDriveView } from './drive-view.js';
+import { createBoardWay, hullKeys, toFrame, eyeTo, eyeOf, bearingTo } from './board-way.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -115,11 +116,17 @@ export function blockedAt(nav, craft, e, n, bearing, { ground, hulls = () => [],
  *   nav () => the scene's navigation rules · ground (e, n) => bed height · hulls () => every
  *   hull on the water · standable (e, n) => true where the visitor can be put down · onBoard
  *   (craft, aboard) · say (text) · reducedMotion () => true when a change of view is not glided (Settings › Look › Motion when not given)
+ *   · now () => seconds, the way aboard's clock (a test's; performance.now when not given)
  */
 export function createBoatPilot({ nav = () => null, ground, hulls = () => [], standable = () => false, onBoard = () => {}, say = () => {},
-  reducedMotion } = {}) {
+  reducedMotion, now } = {}) {
   let craft = null, cruise = 0, astern = false, rudder = 0, speed = 0, blocked = null, lastBearing = null;
   let landing = null;
+  // T-3553 (Kevin, 2026-12-11: "all of them should have a boarding and deboarding animation not just
+  // flash jump and you are driving"): taking a boat, the eye walks to her side, over the rail and to
+  // the helm; going ashore, back over the rail to the spot on the bank or the deck (board-way.js).
+  const boardWay = createBoardWay({ ...(reducedMotion ? { reducedMotion } : {}), ...(now ? { now } : {}) });
+  let stepOn = false, stepping = null, boardedFrom = null;
   // T-4118: from the helm, from behind and above, or from overhead (drive-view.js); V steps through them.
   const eye = createDriveView({ reducedMotion });
   const pilot = {
@@ -131,7 +138,9 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
     /** T-4118: the view at the helm: 'helm', 'chase' or 'overhead'. */
     get view() { return eye.view; },
     /** T-4118: the next view (V, the bar's view key); null when no boat is held. */
-    cycleView() { return craft ? eye.cycle() : null; },
+    cycleView() { return craft && !boardWay.active ? eye.cycle() : null; },
+    /** T-3553: true while the eye goes aboard to the helm or ashore. */
+    get stepping() { return !!(stepOn || stepping || boardWay.active); },
 
     /** Aboard and at the helm. False if a boat is already held. */
     take(c) {
@@ -139,6 +148,7 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
       craft = c;
       cruise = 0; astern = false; rudder = 0; speed = 0; blocked = null; lastBearing = null;
       eye.reset();
+      stepOn = boardWay.moves; stepping = null; landing = null; boardedFrom = null; boardWay.cancel();
       try { c.begin(); } catch { /* the layer keeps the boat as it was */ }
       onBoard(c, true);
       return true;
@@ -198,6 +208,23 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
     hold(walker, WALK) {
       const s = walker?.state;
       if (!s) return false;
+      const eyeH = WALK?.eyeHeight ?? 1.6;
+      const floorAt = (e, n) => { const g = walker.surfaceAt?.(e, n); return Number.isFinite(g) ? g : ground?.(e, n); };
+      if (stepping && !craft) {
+        // T-3553: ashore: from the eye where it is, over her rail and down onto the bank or the deck.
+        const st = stepping;
+        if (!st.begun) {
+          st.begun = true;
+          const fr = st.frame, lf = toFrame(fr, st.to.e, st.to.n), g = floorAt(st.to.e, st.to.n);
+          const landEye = (Number.isFinite(g) ? g : fr.y) + eyeH;
+          boardWay.begin({ dir: 'off', from: eyeOf(walker), frame: fr, follow: false, eyeH, ground: floorAt,
+            nodes: [...hullKeys({ side: Math.sign(lf.r) || 1, beam: st.beam, f: clamp(lf.f, -st.length / 2 + 0.8, st.length / 2 - 0.8),
+              fromEye: landEye - fr.y, deckEye: st.deckEye }).reverse(), { e: st.to.e, n: st.to.n, y: landEye, bearing: bearingTo(st.to.e, st.to.n, fr.e, fr.n) }] });
+        }
+        const q = boardWay.place(null, null);
+        if (q) { eyeTo(walker, q, eyeH); if (!q.done) return true; }
+        stepping = null;
+      }
       if (landing && !craft) {
         const l = landing; landing = null;
         walker.teleport({ local_e: l.e, local_n: l.n, yaw_deg: walker.bearingDeg, pitch_deg: l.level ? 0 : s.pitch / DEG });
@@ -209,6 +236,27 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
       const b = p.bearing * DEG, fe = Math.sin(b), fn = Math.cos(b);
       const water = p.y ?? 0;
       const seat = { e: p.e + fe * h.x + fn * h.z, n: p.n + fn * h.x - fe * h.z, y: water + h.y };
+      // T-3553: taking her, the eye goes from where the visitor stood to her side, over the rail and
+      // to the helm; from a bank too far to step from (a schooner hailed in the stream) a boat puts
+      // them alongside first.
+      const fr = { e: p.e, n: p.n, y: water, bearing: p.bearing };
+      if (stepOn) {
+        stepOn = false;
+        const from = eyeOf(walker);
+        if (from) {
+          const lf = toFrame(fr, from.e, from.n), half = Math.max(0.3, (craft.beam ?? 2) / 2), L = craft.length ?? 6;
+          const fAt = clamp(lf.f, -L / 2 + 0.8, L / 2 - 0.8);
+          const far = Math.hypot(Math.max(0, Math.abs(lf.r) - half), Math.max(0, Math.abs(lf.f) - L / 2)) > 8;
+          const nodes = hullKeys({ side: Math.sign(lf.r) || 1, beam: craft.beam ?? 2, f: fAt, fromEye: far ? 0.9 : from.y - water, deckEye: h.y });
+          // where they stepped aboard is where they step off again, while she still lies there
+          boardedFrom = far ? null : { e: from.e, n: from.n };
+          boardWay.begin({ dir: 'on', from, frame: fr, seatEye: seat, endBearing: p.bearing, eyeH, ground: floorAt, nodes: [...nodes, 'seat'] });
+        }
+      }
+      if (boardWay.active) {
+        const q = boardWay.place(fr, seat);
+        if (q) { eyeTo(walker, q, eyeH); if (q.done) lastBearing = p.bearing; return true; }
+      }
       // T-4118: the view picked (the helm's, behind, overhead), never below the bank or the water.
       const floor = (fe2, fn2) => { const g = ground?.(fe2, fn2); return Number.isFinite(g) ? Math.max(water, g) : water; };
       const { e, n, y, pitch, above } = eye.place(seat, { e: p.e, n: p.n, y: water, bearing: p.bearing, length: craft.length }, { floor, pitch: s.pitch });
@@ -246,12 +294,24 @@ export function createBoatPilot({ nav = () => null, ground, hulls = () => [], st
           }
           return null;
         };
-        to = near(c.beam / 2 + 0.8, reach + c.length / 2, 1, 36);
+        // T-3553: back onto the quay or bank they stepped aboard from, while she still lies alongside it
+        if (boardedFrom && standable(boardedFrom.e, boardedFrom.n)) {
+          const lf = toFrame({ e: p.e, n: p.n, bearing: p.bearing }, boardedFrom.e, boardedFrom.n);
+          if (Math.abs(lf.r) - c.beam / 2 <= 6 && Math.abs(lf.f) - c.length / 2 <= 2) to = { ...boardedFrom, d: Math.hypot(boardedFrom.e - p.e, boardedFrom.n - p.n) };
+        }
+        to ??= near(c.beam / 2 + 0.8, reach + c.length / 2, 1, 36);
         if (!to) { to = near(reach + c.length / 2, 1600, 8, 48); far = !!to; }
         if (!to) { say('No shore to put you on'); return null; }
         // Ashore from the view behind or overhead, the visitor looks level again (T-4118).
         landing = { e: to.e, n: to.n, level: eye.view !== 'helm' };
+        // T-3553: and first the eye goes over her rail to it (hold); a boat rowing them in from afar does not.
+        if (!far && boardWay.moves) {
+          const p = c.pose;
+          stepping = { frame: { e: p.e, n: p.n, y: p.y ?? 0, bearing: p.bearing }, to, beam: c.beam ?? 2, length: c.length ?? 6,
+            deckEye: (c.helm ?? { y: 1.6 }).y, begun: false };
+        }
       }
+      stepOn = false; boardWay.cancel();
       craft = null; speed = 0; cruise = 0; rudder = 0; blocked = null; lastBearing = null;
       eye.reset();
       try { c.end(); } catch { /* the layer takes her back as she lies */ }

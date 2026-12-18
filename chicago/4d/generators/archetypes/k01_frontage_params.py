@@ -4643,6 +4643,47 @@ def _bays(entries, wall_len: dict, openings: list, structure_id: str, front_ston
                                  f"(at most 1.5), drop_m (0.05-0.6), out_m (0.05-0.5) and margin_m (0-0.5), "
                                  f"not {e['corbel_table']}")
             v["corbel_table"] = ct
+        # T-3801: a round tower's upper drum dressed under its raised entablature (2140 Prairie's
+        # in print B and the 1898 plate: engaged colonnettes hung from the corbel row to a string
+        # course, and courses round the drum), only under a frieze-raised moulded cornice
+        if "drum_dress" in e:
+            dd, bad = e["drum_dress"], None
+            ck, lk = {"at_m", "height_m", "proud_m"}, {"at_deg", "width_m", "out_m", "top_m", "foot_m",
+                                                         "capital_m", "drop_m"}
+            ev_ = v["overrides"].get("eaves", {})
+            fr_h = ev_.get("corbels_at_m")
+            if v["kind"] != "tower" or v["plan"].get("kind") != "circle" or fr_h is None:
+                bad = "stands on a round tower whose eaves name a frieze"
+            elif not isinstance(dd, dict) or not dd or set(dd) - {"courses", "colonnettes"}:
+                bad = "takes courses and/or colonnettes"
+            else:
+                out_dd = {}
+                cs = dd.get("courses", [])
+                if not isinstance(cs, list) or any(not isinstance(c, dict) or set(c) != ck for c in cs):
+                    bad = f"courses each take {sorted(ck)}"
+                else:
+                    out_dd["courses"] = [{k: float(c[k]) for k in sorted(ck)} for c in cs]
+                    if any(not (-4.0 <= c["at_m"] < 0.0 and 0.05 <= c["height_m"] <= 0.3
+                                and 0.03 <= c["proud_m"] <= 0.2) for c in out_dd["courses"]):
+                        bad = "courses stand 0-4 m under the wall head, 0.05-0.3 m high, 0.03-0.2 m proud"
+                cl = dd.get("colonnettes")
+                if bad is None and cl is not None:
+                    if not isinstance(cl, dict) or set(cl) != lk or not isinstance(cl["at_deg"], list) \
+                            or not cl["at_deg"]:
+                        bad = f"colonnettes take {sorted(lk)}"
+                    else:
+                        c2 = {k: float(cl[k]) for k in sorted(lk - {"at_deg"})}
+                        c2["at_deg"] = [float(a) for a in cl["at_deg"]]
+                        if not (0.08 <= c2["width_m"] <= 0.4 and 0.05 <= c2["out_m"] <= 0.3
+                                and -4.0 <= c2["foot_m"] < 0.0 and 0.0 <= c2["top_m"] <= float(fr_h)
+                                and 0.05 <= c2["capital_m"] <= 0.4 and 0.0 <= c2["drop_m"] <= 0.6):
+                            bad = ("colonnettes are 0.08-0.4 m wide, 0.05-0.3 m out, from 0-4 m under the "
+                                   "wall head up to the frieze's top at most, under a 0.05-0.4 m capital, "
+                                   "with a drop of 0-0.6 m")
+                        out_dd["colonnettes"] = c2
+            if bad:
+                raise ParamError(f"bays: {e['id']}'s drum_dress {bad}, not {e['drum_dress']}")
+            v["drum_dress"] = out_dd
         # T-2525: an iron balcony rail on a bow's eaves, round its plan from wall to wall;
         # T-2780: or a stone balustrade round a flat-topped canted bay's (1637's south bay);
         # T-2888: or an iron rail round a flat-topped projection's front and cheeks (1812's)
@@ -9195,7 +9236,7 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
         if not isinstance(cf, dict) or cf.get("kind") != "swept" \
                 or not {"kind", "head_m", "foot_m", "block_m"} <= set(cf) <= {"kind", "head_m", "foot_m", "block_m",
                                                                              "flare", "newel", "pierced", "arched",
-                                                                             "railed", "wing", "fall"} \
+                                                                             "railed", "wing", "fall", "door"} \
                 or "side_stoop" in door_kit_in or door_kit_in.get("cheeks") is False \
                 or any("parapet" not in t or "loggia" in t
                        for t in ([door_kit_in["terrace"]] if isinstance(door_kit_in.get("terrace"), dict)
@@ -9207,7 +9248,7 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
             raise ParamError("entrance_kit.cheek_form: head_m 0-0.6 m over the landing, foot_m 0.3-1.2 m over "
                              "grade, block_m 0.2-1.0 m")
         door_kit["cheek_form"] = {k: (v if k == "kind" else float(v)) for k, v in cf.items()
-                                  if k not in ("flare", "newel", "pierced", "arched", "railed", "wing", "fall")}
+                                  if k not in ("flare", "newel", "pierced", "arched", "railed", "wing", "fall", "door")}
         # T-3634: the sweep falls in one straight rake from the landing's level to the foot
         # block's top instead of the kit's reversed curve (2021's, the Chicagology photograph)
         if "fall" in cf:
@@ -9243,6 +9284,20 @@ def from_phase(phase: dict, record: dict | None = None) -> K01FrontageParams:
             door_kit["cheek_form"]["pierced"] = {"side": pc["side"], "count": int(pc["count"]),
                                                  "hole_m": [float(x) for x in pc["hole_m"]],
                                                  "under_m": float(pc["under_m"])}
+        # T-3791: a square-headed doorway from grade in one cheek's outer face beside the landing,
+        # a dark void behind it (2008 Calumet's south cheek, the 1883 Inland Architect plate); K07
+        # refuses it outside the landing's level stretch, over its cheek's top or deeper than the
+        # cheek, and beside a terrace, an arch, a wing or a rail on that side
+        if "door" in cf:
+            dc = cf["door"]
+            if not isinstance(dc, dict) or set(dc) != {"side", "out_m", "width_m", "head_m", "depth_m"} \
+                    or dc["side"] not in ("left", "right") or not 0.4 <= float(dc["width_m"]) <= 1.2 \
+                    or not 0.6 <= float(dc["head_m"]) <= 2.2 or not 0.05 <= float(dc["depth_m"]) <= 0.6 \
+                    or not 0.3 <= float(dc["out_m"]) <= 4.0:
+                raise ParamError("entrance_kit.cheek_form.door is {side, out_m 0.3-4.0 from the wall, width_m "
+                                 "0.4-1.2, head_m 0.6-2.2 over grade, depth_m 0.05-0.6 into the cheek}")
+            door_kit["cheek_form"]["door"] = {"side": dc["side"], **{k: float(dc[k]) for k in
+                                                                     ("out_m", "width_m", "head_m", "depth_m")}}
         # T-3562: one cheek carried on a pier and a rampant arch, the stoop open beneath its
         # landing and flight (1815's, the Chicagology oblique); K07 refuses it beside a flare,
         # a pierced cheek or a foot with no newel

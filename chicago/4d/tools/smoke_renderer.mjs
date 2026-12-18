@@ -121,7 +121,7 @@ import fs from 'node:fs';
 import { createAudioReplay, standInNarrationIndex } from './audio_smoke_replay.mjs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // The critic harness's PNG reader and its CIE L*, so a road's contrast is
 // measured on the same scale as everything else this project quotes.
@@ -147,7 +147,7 @@ async function loadPlaywright() {
   } catch {
     const root = (process.env.NODE_PATH
       || execSync('npm root -g', { encoding: 'utf8' })).trim().split(path.delimiter)[0];
-    ns = await import(path.join(root, 'playwright', 'index.js'));
+    ns = await import(pathToFileURL(path.join(root, 'playwright', 'index.js')).href);
   }
   // playwright is CommonJS; imported as ESM its exports land under .default
   return ns.chromium ? ns : ns.default;
@@ -999,7 +999,7 @@ async function roadContrast(page, station) {
   }, station);
 
   const shotR = await stillShot(page);
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const a = window.__chicago4d;
     a.__roadMarkers = [];
     a.streets.group.traverse((o) => {
@@ -1016,6 +1016,11 @@ async function roadContrast(page, station) {
       marker.polygonOffsetUnits = -32;
       o.material = marker;
     });
+    // The first draw of a new material can be deferred while its shader
+    // links (program-warm.js). The still camera then holds a markerless
+    // frame, even though the next pass with the very same markers draws.
+    // Link the test materials against the town's lights before that draw.
+    if (a.programWarm?.active) await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
     a.step();
   });
   const shotM = await stillShot(page);
@@ -1045,7 +1050,7 @@ async function roadContrast(page, station) {
   // DIAGNOSTIC PASS — the road painted at FULL opacity. A near band that still
   // scores flat here is not an alpha fault: it is the ribbon and the ground
   // sharing a lightness.
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const a = window.__chicago4d;
     a.streets.group.visible = true;
     a.__roadOpaque = [];
@@ -1063,6 +1068,8 @@ async function roadContrast(page, station) {
       o.material.depthWrite = true;
       o.material.needsUpdate = true;
     });
+    // The change to opaque selects another shader variant.
+    if (a.programWarm?.active) await a.renderer.compileAsync(a.streets.group, a.camera, a.scene3d);
     a.step();
   });
   const shotOP = await stillShot(page);
@@ -1555,10 +1562,10 @@ function signatureDistance(a, b) {
 /** Diagnostic bracket around the SAME capture, not another rendered frame.
  * Read before the baseline and after restoration; counters can identify a changed
  * scene, but a changed bracket alone does not attribute a pixel residual. */
-async function captureWithRestoreState(page, grid, when) {
+async function captureWithRestoreState(page, grid, when, settleMs = 60_000) {
   // T-3630: the pair's baseline holds the people out of frame (holdPairPeople).
   if (when === 'before') await holdPairPeople(page);
-  return page.evaluate(async ({ grid, when }) => {
+  return page.evaluate(async ({ grid, when, settleMs }) => {
     const a = window.__chicago4d;
     // SPDX-License-Identifier: GPL-3.0-or-later
     function sceneCaptureReady(state){
@@ -1639,14 +1646,14 @@ async function captureWithRestoreState(page, grid, when) {
       })();
       try {
         settleReceipt = await Promise.race([polling,new Promise((_,reject)=>{
-          timeout=setTimeout(()=>reject(Error('capture scene did not settle within 60s: '+JSON.stringify(last))),60000);
+          timeout=setTimeout(()=>reject(Error('capture scene did not settle within '+(settleMs / 1000)+'s: '+JSON.stringify(last))),settleMs);
         })]);
       } finally {cancelled = true;clearTimeout(timeout);}
     }
     const before = when === 'before' ? fingerprint() : null;
     const image = await a.capture(grid);
     return { image, state: when === 'before' ? before : fingerprint(), settle: settleReceipt };
-  }, { grid, when });
+  }, { grid, when, settleMs });
 }
 
 /** T-3630. THE PEOPLE ARE HELD OUT OF A HELD PAIR, NOT WAITED ON — the T-3613 rule.
@@ -1697,6 +1704,40 @@ async function settledBaseline(page, grid, what) {
   } catch (err) {
     console.log(`        ${what}: baseline taken unsettled — ${String(err?.message ?? err).slice(0, 4000)}`);
     return page.evaluate((g) => window.__chicago4d.capture(g), grid);
+  }
+}
+
+/** T-2035, T-4285. Thin rails and the grass behind them can cancel in the
+ * default 12×12 cells. Use the same finer grid for both views and require the
+ * original frame back so a change elsewhere in the scene can't pass the test.
+ * On the same phone frames the alley delta went from 0.271 to 0.407. */
+async function checkFenceVisibility(page, name, settleMs) {
+  const grid = 96;
+  await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
+  try {
+    const before = await captureWithRestoreState(page, grid, 'before', settleMs);
+    const hidden = await page.evaluate(async (size) => {
+      const { group } = window.__chicago4d.enclosures;
+      const visible = group.visible;
+      group.visible = false;
+      try {
+        return await window.__chicago4d.capture(size);
+      } finally {
+        group.visible = visible;
+      }
+    }, grid);
+    const after = await captureWithRestoreState(page, grid, 'after');
+    const delta = signatureDistance(before.image, hidden);
+    const restored = signatureDistance(before.image, after.image);
+    check(name,
+      delta.worst >= 6 && delta.mean >= 0.3
+        && restored.worst <= 1 && restored.mean <= 0.02,
+      `${grid}x${grid} cell delta mean ${delta.mean?.toFixed(3)}, worst ${delta.worst} `
+      + `(need mean>=0.3, worst>=6); restored mean ${restored.mean?.toFixed(3)}, `
+      + `worst ${restored.worst}; restore states ${JSON.stringify({ before: before.state, after: after.state })}`);
+  } finally {
+    await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
+    await letGoPairPeople(page);
   }
 }
 
@@ -2993,39 +3034,6 @@ for (const [label, viewport, touch] of [
     if (stageOn(1)) {
     inStageWork = true;
 
-    // --- the frame is multisampled, phone included (T-0157) ----------------
-    // `main.js` booted with `antialias: !coarse` from Milestone 0, so a touch
-    // device drew the whole town with no multisampling and its edges flipped
-    // whole. Measured at 390×780 on the published mirror by
-    // `tools/measure_phone_aa.mjs`: switching MSAA on takes every one of the 149
-    // pixels that were swapping surface outright under a 2 mm nudge — 25 aerial,
-    // 124 at Lake and Market — to ZERO, and the worst per-pixel movement from
-    // 105/140 to 28/37.
-    //
-    // This is asserted on the live CONTEXT rather than on a pixel count, and the
-    // measurement is why: the flicker COUNT goes UP when MSAA is switched on
-    // (1,056 → 2,482 aerial), because a partial resample touches more pixels
-    // than a whole flip does. Any gate written on the count would have to be
-    // written backwards.
-    //
-    // `antialias` is a context-creation attribute with no runtime handle, which
-    // is exactly what makes it worth a gate: the only way to lose it is a reboot
-    // with the flag off, and not one other check in this file would notice.
-    // `getContextAttributes()` alone will not do — it echoes what was ASKED for.
-    // `SAMPLES` is what the framebuffer actually has.
-    const multisample = await page.evaluate(() => {
-      const gl = window.__chicago4d.renderer.getContext();
-      return {
-        asked: gl.getContextAttributes().antialias,
-        samples: gl.getParameter(gl.SAMPLES),
-        coarse: window.matchMedia('(pointer: coarse)').matches,
-      };
-    });
-    check(`${label}: the frame is multisampled — the town's edges are resolved on a phone too`,
-      multisample.asked === true && multisample.samples >= 2,
-      `antialias=${multisample.asked} SAMPLES=${multisample.samples} `
-      + `pointer:coarse=${multisample.coarse}`);
-
     // --- the device profile chose this boot's defaults (T-2559) -------------
     // The owner, 2026-10-16: tap the device's own resources. device-profile.js
     // reads the platform, benchmarks a real GPU for at most a second, and picks a
@@ -3104,6 +3112,72 @@ for (const [label, viewport, touch] of [
         `${JSON.stringify({ ...got, stored: got.stored ? 'cached!' : null })}${ferrors.length ? ` errors: ${ferrors.join('; ')}` : ''}`);
     }
 
+    // --- the frame is multisampled, phone included (T-0157) ----------------
+    // `main.js` booted with `antialias: !coarse` from Milestone 0, so a touch
+    // device drew the whole town with no multisampling and its edges flipped
+    // whole. Measured at 390×780 on the published mirror by
+    // `tools/measure_phone_aa.mjs`: switching MSAA on takes every one of the 149
+    // pixels that were swapping surface outright under a 2 mm nudge — 25 aerial,
+    // 124 at Lake and Market — to ZERO, and the worst per-pixel movement from
+    // 105/140 to 28/37.
+    //
+    // This is asserted on the live CONTEXT rather than on a pixel count, and the
+    // measurement is why: the flicker COUNT goes UP when MSAA is switched on
+    // (1,056 → 2,482 aerial), because a partial resample touches more pixels
+    // than a whole flip does. Any gate written on the count would have to be
+    // written backwards.
+    //
+    // `antialias` is a context-creation attribute with no runtime handle, which
+    // is exactly what makes it worth a gate: the only way to lose it is a reboot
+    // with the flag off, and not one other check in this file would notice.
+    // `getContextAttributes()` alone will not do — it echoes what was ASKED for.
+    // `SAMPLES` is what the framebuffer actually has.
+    // T-3736: a weak desktop's Auto deliberately chooses Fast without MSAA.
+    // Check that default on the real context, then exercise the same full
+    // multisampling and Adaptive assertions on a separate visitor's settings.
+    let graphicsPage = page, graphicsContext = null;
+    const graphicsErrors = [];
+    if (!touch && await page.evaluate(() => window.__chicago4d.device.cls === 'weak')) {
+      // Scale starts at 1 until the first paced frame. Let the visitor's
+      // settings take effect before measuring the resting frame.
+      await page.waitForFunction(() => window.__chicago4d.governor.scale === 0.67,
+        null, { timeout: 10_000, polling: 100 }).catch(() => {});
+      const auto = await page.evaluate(() => {
+        const a = window.__chicago4d, gl = a.renderer.getContext();
+        return { weak: a.device.weakDesktop, asked: gl.getContextAttributes().antialias,
+          samples: gl.getParameter(gl.SAMPLES), ...a.governor };
+      });
+      check(`${label}: weak desktop Auto draws Fast without multisampling (T-3736)`,
+        auto.weak === true && auto.asked === false && auto.samples === 0 && auto.fast === true
+          && auto.mode === 'adaptive' && auto.moving === false && auto.scale === 0.67
+          && auto.pace === 1 && auto.fps === 60 && auto.shadowEvery === 2,
+        JSON.stringify(auto));
+      graphicsContext = await browser.newContext({ viewport, hasTouch: false, deviceScaleFactor: 1 });
+      graphicsPage = await graphicsContext.newPage();
+      graphicsPage.on('pageerror', e => graphicsErrors.push(String(e)));
+      await graphicsPage.addInitScript(() => {
+        localStorage.setItem('chicago4d.settings', JSON.stringify({ antialias: 'on', pacing: 'adaptive' }));
+      });
+      await graphicsPage.goto(base, { waitUntil: 'domcontentloaded' });
+      await bootReady(graphicsPage);
+      await graphicsPage.evaluate(() => {
+        const w = window.__chicago4d.welcome;
+        if (w?.state === 'welcome') w.enter('spawn');
+      });
+    }
+    const multisample = await graphicsPage.evaluate(() => {
+      const gl = window.__chicago4d.renderer.getContext();
+      return {
+        asked: gl.getContextAttributes().antialias,
+        samples: gl.getParameter(gl.SAMPLES),
+        coarse: window.matchMedia('(pointer: coarse)').matches,
+      };
+    });
+    check(`${label}: the frame is multisampled — the town's edges are resolved on a phone too`,
+      multisample.asked === true && multisample.samples >= 2,
+      `antialias=${multisample.asked} SAMPLES=${multisample.samples} `
+      + `pointer:coarse=${multisample.coarse}`);
+
     // --- the frame governor says what it is doing, and rests at the ceiling (T-2555)
     // The governor draws a MOVING frame at fewer pixels, or paced to 30, on a
     // device that cannot hold 60, and is neutral the moment the camera rests.
@@ -3111,7 +3185,7 @@ for (const [label, viewport, touch] of [
     // Sharpness ceiling with a shadow every frame, that Fixed and Adaptive both
     // reach the page and the Settings line, and that Settings' Frame pacing is
     // there with both choices.
-    const governor = await page.evaluate(async () => {
+    const governor = await graphicsPage.evaluate(async () => {
       const a = window.__chicago4d;
       const still = () => new Promise((r) => setTimeout(r, 400));
       await still();
@@ -3159,6 +3233,12 @@ for (const [label, viewport, touch] of [
       governor.fast?.on === true && governor.fast.shadowEvery === 2 && governor.fast.back === true
         && /standing and 55 % moving, the shadow every other frame/.test(governor.fast.line || ''),
       JSON.stringify(governor.fast));
+    if (graphicsContext) {
+      check(`${label}: explicit desktop graphics choices produce no page errors`,
+        graphicsErrors.length === 0, graphicsErrors.join('; '));
+      await graphicsContext.close();
+      await page.bringToFront();
+    }
 
     // --- the scene-detail ladder is a ladder, and every rung says what it is
     // --- for (T-0135, the owner's ruling of 2026-09-21) ---------------------
@@ -3391,28 +3471,7 @@ for (const [label, viewport, touch] of [
     await page.evaluate(() => window.__chicago4d.goToTarget(
       { kind: 'intersection', local_e: -127.7, local_n: -292 }));
     await page.waitForTimeout(350);
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
-    // T-2035: retain thin rails in the image measurement. At 12 x 12, dark
-    // rails and the now-continuous grass behind them cancel inside a cell:
-    // the unchanged phone view measures 0.271, although the fence is visible.
-    // 96 x 96 measures 0.319 from the SAME view. Finer cells reduce that
-    // cancellation; camera, scene, mean>=0.3 and worst>=6 remain unchanged.
-    // The restored frame is also checked, so unrelated movement cannot pass.
-    const { image: yardWith, state: yardStateBefore } = await captureWithRestoreState(page, 96, 'before');
-    await page.evaluate(() => { window.__chicago4d.enclosures.group.visible = false; });
-    const yardWithout = await page.evaluate(() => window.__chicago4d.capture(96));
-    await page.evaluate(() => { window.__chicago4d.enclosures.group.visible = true; });
-    const { image: yardRestored, state: yardStateAfter } = await captureWithRestoreState(page, 96, 'after');
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
-    await letGoPairPeople(page);
-    const dYard = signatureDistance(yardWith, yardWithout);
-    const dYardRestored = signatureDistance(yardWith, yardRestored);
-    check(`${label}: the yard fence reaches the screen from inside the yard`,
-      dYard.worst >= 6 && dYard.mean >= 0.3
-        && dYardRestored.worst <= 1 && dYardRestored.mean <= 0.02,
-      `96x96 cell delta mean ${dYard.mean?.toFixed(3)}, worst ${dYard.worst} `
-      + `(need mean>=0.3, worst>=6); restored mean ${dYardRestored.mean?.toFixed(3)}, `
-      + `worst ${dYardRestored.worst}; restore states ${JSON.stringify({ before: yardStateBefore, after: yardStateAfter })}`);
+    await checkFenceVisibility(page, `${label}: the yard fence reaches the screen from inside the yard`);
 
     // --- the town pound is a fence, not a box (T-0051) -----------------------
     //
@@ -3664,16 +3723,9 @@ for (const [label, viewport, touch] of [
       window.__chicago4d.walker.teleport({ local_e: 370, local_n: -323.3, yaw_deg: 90 });
     });
     await page.waitForTimeout(350);
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
-    const lotWith = await page.evaluate(() => window.__chicago4d.capture());
-    await page.evaluate(() => { window.__chicago4d.enclosures.group.visible = false; });
-    const lotWithout = await page.evaluate(() => window.__chicago4d.capture());
-    await page.evaluate(() => { window.__chicago4d.enclosures.group.visible = true; });
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
-    const dLot = signatureDistance(lotWith, lotWithout);
-    check(`${label}: the lot fences reach the screen from the alley they face`,
-      dLot.worst >= 6 && dLot.mean >= 0.3,
-      `cell delta mean ${dLot.mean?.toFixed(2)}, worst ${dLot.worst} (need worst>=6)`);
+    // On software GL the desktop can spend over a minute loading the alley
+    // and drawing four unchanged frames. Keep the same 120-frame limit.
+    await checkFenceVisibility(page, `${label}: the lot fences reach the screen from the alley they face`, 180_000);
 
     // --- the Sauganash's yard fence and its trees (T-0091) -------------------
     //
@@ -7273,8 +7325,13 @@ for (const [label, viewport, touch] of [
     // held to: stand on Lake Street where a traveller coming up to the hotel
     // stands, hold the clock so the grass cannot supply the difference, and ask
     // for worst >= 6 and mean >= 0.3.
+    // Hold the same eye and pitch. Due south clips the crossing on a phone.
+    // In sauganash_frontage.json the crossing meets the deck at E 102.62,
+    // N -120.57. Its west edge (E 102.01) bears 213.4° from this stand and
+    // the east post's outer cap (E 108.65, N -119.67) bears 166.1°. Centre
+    // between them on both screens and verify the framing on the actual lens.
     await page.evaluate(() => window.__chicago4d.walker.teleport(
-      { local_e: 107.0, local_n: -113.0, yaw_deg: 180, pitch_deg: -6 }));
+      { local_e: 107.0, local_n: -113.0, yaw_deg: 190, pitch_deg: -6 }));
     await page.waitForTimeout(350);
     await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
     const saugWith = await page.evaluate(() => window.__chicago4d.capture());
@@ -7327,6 +7384,19 @@ for (const [label, viewport, touch] of [
     // same held state — the clock is held, so nothing else moves).
     const drawnFrame = () => page.evaluate(() => window.__chicago4d.capture(1));
     await drawnFrame();
+    const saugFramed = await page.evaluate(() => {
+      const { camera, terrain, frontage } = window.__chicago4d;
+      const record = frontage.records.find(r => r.id === 'sauganash_frontage');
+      const crossing = record?.walks.find(w => w.kind === 'board_crossing');
+      if (!crossing || record.posts.length !== 2) return false;
+      const onScreen = ([e, n], width, rise) => [-1, 1].every(side => {
+        const y = terrain.surfaceHeight(e, n);
+        const p = camera.position.clone().set(e + side * width / 2, y + rise, -n).project(camera);
+        return Number.isFinite(y) && Math.abs(p.x) < 1 && Math.abs(p.y) < 1 && Math.abs(p.z) < 1;
+      });
+      return onScreen(crossing.centreline_local_enu_m[0], crossing.width_m, crossing.rise_m)
+        && record.posts.every(p => onScreen(p.at_local_enu_m, p.cap_square_m, p.post_height_m));
+    });
     const saugRgbWith = await colourCells();
     await page.evaluate(() => { window.__chicago4d.frontage.group.visible = false; });
     await drawnFrame();
@@ -7342,10 +7412,10 @@ for (const [label, viewport, touch] of [
       worst: Math.max(0, ...rgbDiffs),
     };
     check(`${label}: the Sauganash's walks and posts reach the screen from Lake Street`,
-      dSaugRgb.worst >= 6 && dSaugRgb.mean >= 0.3,
+      saugFramed && dSaugRgb.worst >= 6 && dSaugRgb.mean >= 0.3,
       `colour cell delta mean ${dSaugRgb.mean.toFixed(2)}, worst ${dSaugRgb.worst} `
       + `(need worst>=6, mean>=0.3); luminance alone ${dSaug.mean?.toFixed(2)}, `
-      + `worst ${dSaug.worst}`);
+      + `worst ${dSaug.worst}; crossing mouth and both post caps in frame: ${saugFramed}`, true);
 
     // A walk is the thing a visitor is standing ON when they reach this corner,
     // so aiming at it has to open the hotel. Asked of the LAYER for the same
@@ -10116,8 +10186,11 @@ for (const [label, viewport, touch] of [
         // and the next rename of the vocabulary cannot break it.
         grade: window.__chicago4d.registry.get('recon_1835_south_d3_001')
           ?.sidecar?.documented_range?.confidence,
+        // T-4165 (A2): the banner now says it in a visitor's words ("Reconstructed building.
+        // No record names this one or its lot."); the claim asked is unchanged: no record
+        // names this roof, and the card says it is a reconstruction.
         reconstructionFlag: recommendedFlags.some(
-          (t) => /anonymous/i.test(t) && /not an attested named building/i.test(t)),
+          (t) => /reconstructed building/i.test(t) && /no record names this one/i.test(t)),
         flagNamesTheGrade: recommendedFlags.some((t) => new RegExp(
           window.__chicago4d.registry.get('recon_1835_south_d3_001')
             ?.sidecar?.documented_range?.confidence ?? 'x', 'i').test(t)),
@@ -10625,32 +10698,37 @@ for (const [label, viewport, touch] of [
     // walking, the bridge deck, the budgets, life size, scene detail and the
     // chrome. The rest of T-0060's stage 2.
     //
-    // The one thing this cut inherits is a POSE. Everything above it framed the
-    // Sauganash to open its card, and the first check below picks whatever is
-    // down the crosshair and requires it to be that building. So the frame is
-    // re-taken here rather than assumed: in an unfiltered run it is the pose the
-    // camera is already in, and in a part-4 run it is the difference between
-    // measuring the Sauganash and measuring the prairie.
+    // Set the same Lake Street pose whether this part runs alone or follows
+    // the card checks. A resident in the foreground can be a valid target.
     if (stageOn(4)) {
     inStageWork = true;
     // The welcome deliberately disables every movement backend. Exercise
     // walking after entry, exactly as a visitor does, not behind the menu.
     await enterTown();
-    await page.evaluate(() => window.__chicago4d.frame('sauganash_hotel', 26));
-
-    // --- a raycast pick down the crosshair, not just by id ----------------
+    // T-4339: teleport changes the camera pose. Draw it before using the
+    // previous frame's screen-space labels or camera matrix to test a click.
     const rayPick = await page.evaluate(() => {
-      const hit = window.__chicago4d.pick();
-      return hit ? hit.id : null;
+      const a = window.__chicago4d;
+      // Aim at the upper facade, above the people who can legitimately
+      // receive a click at street level. Keep both pick paths active.
+      const target = a.framing('sauganash_hotel', { card: false });
+      // Use the Lake Street stand that faces the front walk in stage 2.
+      a.walker.teleport({ local_e: 107, local_n: -113, yaw_deg: 190, pitch_deg: 0 });
+      const { x, y, z } = target.aim;
+      a.walker.faceToward({ x, y: y + 0.16 * target.height, z }, { seconds: 0 });
+      a.step();
+      const building = a.buildings.pickAt(null, a.camera);
+      const hit = a.pick();
+      return { building: building?.id, selected: hit?.id, person: hit?.personId ?? hit?.actor?.id };
     });
     check(`${label}: raycast down the crosshair resolves a structure_id`,
-      rayPick === 'sauganash_hotel', `got ${rayPick}`);
+      rayPick.building === 'sauganash_hotel' && rayPick.selected === 'sauganash_hotel', JSON.stringify(rayPick));
 
     await page.evaluate(() => window.__chicago4d.popup.close());
 
-    // T-2627 (§10): the reticle resting on the Sauganash (26 m) shows the target tag — its
-    // name and distance — after the 400 ms dwell, with the quick column's Inspect key; a
-    // tap on the tag opens it. Polled on a clock: the probe answers from the render loop.
+    // T-2627 (§10): the reticle resting on the Sauganash from Lake Street shows
+    // its name and distance after the 400 ms dwell. A tap on the tag opens
+    // Inspect. The probe answers from the render loop.
     // T-2736: the tag now holds 3 s and fades, and on a runner where a frame takes seconds a
     // poll can miss the whole showing (dev, 2026-10-18: "shown":false with the Sauganash
     // current), or begin after it. So the tag is re-armed, and its own un-hiding is recorded
@@ -10750,12 +10828,29 @@ for (const [label, viewport, touch] of [
         for (const place of ['right', 'centre', 'bottom']) {
           pick('s-look-tag-place', place);
           await showAgain();
+          // The first-use tip stays until a user gesture or its deadline.
+          // Exercise both controls together even when software draws slowly.
+          if (place === 'bottom') {
+            api.roamTip.forget();
+            api.roamTip.show({ touch: api.controlBackend === 'touch' });
+          }
           const t = box(tag);
           const map = box(document.getElementById('overview-map'));
           const street = document.getElementById('street-readout');
           const quick = [...document.querySelectorAll('#quick-column > button')].filter((b) => !b.hidden).map(box);
           const at = tag.hidden ? null : document.elementFromPoint((t.l + t.r) / 2, (t.t + t.b) / 2);
-          out[place] = { shown: !tag.hidden, box: t, place: tag.dataset.place, parent: tag.parentElement?.id ?? null,
+          if (place === 'bottom') {
+            const tip = document.getElementById('roam-tip');
+            const r = box(tip);
+            const over = document.elementFromPoint((r.l + r.r) / 2, (r.t + r.b) / 2);
+            out.tipClear = !tip.hidden && !overlap(t, r) && tip.contains(over);
+            // The first pointerdown outside the tip hides it before pointerup.
+            // The tag has to stay under the pointer for that click to reach it.
+            api.roamTip.hide();
+            const after = box(tag);
+            out.tagStable = after.t === t.t && after.l === t.l && after.b === t.b && after.r === t.r;
+          }
+          out[place] = { hit: at?.id || at?.className || at?.tagName, shown: !tag.hidden, box: t, place: tag.dataset.place, parent: tag.parentElement?.id ?? null,
             inside: !!t && t.l >= 0 && t.t >= 0 && t.r <= W && t.b <= H, onTop: !!at && (at === tag || tag.contains(at)),
             clearOfMap: !overlap(t, map), clearOfQuick: quick.every((q) => !overlap(t, q)),
             underStreet: street.hidden || (box(street).b <= t.t + 1 && Math.abs(box(street).r - t.r) <= 1),
@@ -10784,7 +10879,7 @@ for (const [label, viewport, touch] of [
         places.defaults.place === 'right' && places.defaults.hold === 'fade'
         && okPlace(places.right) && places.right.parent === 'instrument-below' && places.right.clearOfMap && places.right.clearOfQuick && places.right.underStreet
         && okPlace(places.centre) && places.centre.place === 'centre' && places.centre.box.t > places.H * 0.45 && places.centre.box.t < places.H * 0.62
-        && okPlace(places.bottom) && places.bottom.parent === 'hud-bottom' && places.bottom.box.t > places.centre.box.b,
+        && places.tipClear && places.tagStable && okPlace(places.bottom) && places.bottom.parent === 'hud-bottom' && places.bottom.box.t > places.centre.box.b,
         JSON.stringify(places));
       check(`${label}: the look-at tag can be always shown, and fades after a few seconds by default (T-2942)`,
         places.always?.shown && places.always.stored === 'always' && places.fades === true && places.back, JSON.stringify({ always: places.always, fades: places.fades, fadeAfterMs: places.fadeAfterMs, back: places.back }));
@@ -11006,6 +11101,7 @@ for (const [label, viewport, touch] of [
     // <<< T-2641
 
     // --- walking ----------------------------------------------------------
+    await page.bringToFront(); // KeyW requests pointer lock on the active page.
     const before = await page.evaluate(() => ({ ...window.__chicago4d.player }));
     // Software rasterisation runs this scene at a handful of frames a second,
     // so give the walk a wall-clock window that survives it.
@@ -11711,7 +11807,20 @@ for (const [label, viewport, touch] of [
             // Compare the same scene state across all three forced draws.
             a.setAnimationHold(true);
             try {
+              // T-4339: holding the clock does not finish shader links. A draw
+              // skipped on entry can appear between the on/off/restore reads.
+              // Give the renderer a frame to link any deferred programs, then
+              // take all three readings synchronously, with no skipped draws.
+              const warm = a.programWarm.counters;
+              const deferred = () => warm.deferredDraws + (warm.shadowHeld ?? 0);
+              let before = deferred();
               a.step();
+              for (let i = 0; deferred() !== before; i++) {
+                if (i >= 120) throw Error('far merge: shader draws still deferred after 120 frames');
+                await new Promise(resolve => requestAnimationFrame(resolve));
+                before = deferred();
+                a.step();
+              }
               const on = a.stats();
               row.mergeClusters = a.farMerge.clusters;
               row.mergeMerged = a.farMerge.merged;
@@ -11721,6 +11830,7 @@ for (const [label, viewport, touch] of [
               a.setFarMerge(true);
               a.step();
               const again = a.stats();
+              if (deferred() !== before) throw Error('far merge: shader draw deferred during comparison');
               row.mergeTris = off.triangles - on.triangles;
               row.mergeCalls = off.drawCalls - on.drawCalls;
               row.mergeResidualTris = again.triangles - on.triangles;
@@ -13281,24 +13391,39 @@ for (const [label, viewport, touch] of [
       + `per texel (want ±${want.reachM} m over ${want.mapSize}² = `
       + `${(want.texelM * 100).toFixed(1)} cm)`);
 
-    // The 48² / >=4 calibration above names lake_market, not the welcome pose.
-    // Retake that declared view so a changed arrival composition cannot hide
-    // the distant casters this counterfactual measures. Current boot: worst 3;
-    // declared lake_market: worst 8, with exact restoration (390x780, C8057b7d6).
+    // T-4381. Keep the declared log-wing view and 48² calibration.
+    // Auto at 12:30 is overcast. On mobile its strongest edge varied
+    // between 3 and 4 even on dev, and read 3 with the revised canopy.
+    // Measure direct sunlight with constant weather on both sides of
+    // the pair. Leave the visitor's saved preferences untouched.
     const shadowPose = await page.evaluate(() => {
-      const anchor = window.__chicago4d.scene.anchors.find((a) => a.id === 'lake_market');
+      const anchor = window.__chicago4d.scene.anchors.find((a) => a.id === 'sauganash_wing');
       if (!anchor || ![anchor.local_e, anchor.local_n, anchor.yaw_deg].every(Number.isFinite)) {
-        throw new Error('shadow reach calibration requires the declared lake_market anchor');
+        throw new Error('shadow reach calibration requires the declared sauganash_wing anchor');
       }
       return { local_e: anchor.local_e, local_n: anchor.local_n, yaw_deg: anchor.yaw_deg,
         pitch_deg: 0, altitude_m: null };
     });
-    await page.evaluate((pose) => {
-      window.__chicago4d.walker.teleport(pose);
-      window.__chicago4d.step();
+    const priorSky = await page.evaluate((pose) => {
+      const a = window.__chicago4d, s = a.hud.settings;
+      const prior = { weather:s.weather, weatherCloud:s.weatherCloud,
+        weatherPrecip:s.weatherPrecip, key:a.weather.current.key };
+      Object.assign(s, { weather:'manual', weatherCloud:'clear', weatherPrecip:'none' });
+      a.weather.refresh();
+      a.walker.teleport(pose);
+      a.step();
+      a.setAnimationHold(true);
+      return prior;
     }, shadowPose);
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(true));
+    check(`${label}: shadow reach is measured in direct sun`, await page.evaluate(() => {
+      const w = window.__chicago4d.weather.current;
+      return w.cloud === 'clear' && w.precip === 'none';
+    }));
     const reachFull = await settledBaseline(page, ROAD_AID_GRID, 'shadow reach');
+    const heldReach = await page.evaluate((g) => window.__chicago4d.capture(g), ROAD_AID_GRID);
+    const heldDelta = signatureDistance(reachFull, heldReach);
+    check(`${label}: holding the shadow reach keeps the same frame`,
+      heldDelta.mean <= .1 && heldDelta.worst <= 3, JSON.stringify(heldDelta));
     const woundBack = await page.evaluate(() => window.__chicago4d.world.setShadowReach(60));
     const reachOld = await page.evaluate((g) => window.__chicago4d.capture(g), ROAD_AID_GRID);
     const dReach = signatureDistance(reachFull, reachOld);
@@ -13306,7 +13431,14 @@ for (const [label, viewport, touch] of [
       (m) => window.__chicago4d.world.setShadowReach(m), want.reachM);
     const reachBack = await page.evaluate((g) => window.__chicago4d.capture(g), ROAD_AID_GRID);
     const dReachBack = signatureDistance(reachFull, reachBack);
-    await page.evaluate(() => window.__chicago4d.setAnimationHold(false));
+    const restoredSky = await page.evaluate(({ key, ...settings }) => {
+      const a = window.__chicago4d;
+      Object.assign(a.hud.settings, settings);
+      a.weather.refresh();
+      a.setAnimationHold(false);
+      return a.weather.current.key === key;
+    }, priorSky);
+    check(`${label}: the shadow pair restores the walk's weather`, restoredSky);
     await letGoPairPeople(page);
 
     check(`${label}: the shadow reach reaches the render`,
@@ -16116,8 +16248,15 @@ for (const [label, viewport, touch] of [
       // app's Go to starts it in the town (welcome.enter → goToPick → goToTarget), which
       // pockets the device, and with it the Move section that was open.
       api.welcome.enter('structure', 'sauganash_hotel');
-      const st = api.travelState;
       const banner = document.getElementById('travel-banner');
+      // T-4164: a way not found within the frame is found off it, the banner saying so meanwhile;
+      // settle() finishes it here, as frames would.
+      if (api.travelState.phase === 'planning') {
+        out.planning = { verb: document.getElementById('travel-verb').textContent.trim(),
+          dest: document.getElementById('travel-dest').textContent.trim(), bannerHidden: banner.hasAttribute('hidden') };
+        await api.travel.settle();
+      }
+      const st = api.travelState;
       out.go = {
         phase: st.phase, mode: st.mode, dest_id: st.dest_id, dist_m: st.dist_m && +st.dist_m.toFixed(1),
         points: st.remaining_points, panelHidden: document.getElementById('panel').hasAttribute('hidden'),
@@ -16142,6 +16281,7 @@ for (const [label, viewport, touch] of [
       api.closeBuilding();
       api.goTo('south_water');
       api.goToTarget({ kind: 'structure', id: 'sauganash_hotel', label: 'Sauganash Hotel' });
+      api.travel.settle?.();   // T-4164: a way found off the frame, finished here as frames would
       for (let i = 0; i < 10; i++) { api.travel.update(1 / 30, api.intent); w.update(1 / 30, api.intent); api.travel.afterWalk(api.intent, 1 / 30); }
       const before = api.travelState.phase;
       api.intent.forward = 1;
@@ -16151,10 +16291,14 @@ for (const [label, viewport, touch] of [
       api.intent.clear();
       // A second ride, left running for the Stop button below.
       api.goToTarget({ kind: 'structure', id: 'sauganash_hotel', label: 'Sauganash Hotel' });
+      api.travel.settle?.();   // T-4164: a way found off the frame, finished here as frames would
       for (let i = 0; i < 10; i++) { api.travel.update(1 / 30, api.intent); w.update(1 / 30, api.intent); api.travel.afterWalk(api.intent, 1 / 30); }
       out.beforeStop = { phase: api.travelState.phase, bannerHidden: banner.hasAttribute('hidden') };
       return out;
     }, FRAMED);
+    if (ride.planning) check(`${label}: while the way to the Sauganash is found, the banner says so (T-4164)`,
+      !ride.planning.bannerHidden && ride.planning.verb === 'Finding the way to' && /Sauganash/.test(ride.planning.dest),
+      JSON.stringify(ride.planning));
     check(`${label}: choosing the Sauganash on foot starts a walk and says so`,
       ride.go.phase === 'travelling' && ride.go.mode === 'walk'
       && ride.go.dest_id === 'sauganash_hotel' && ride.go.dist_m > 100 && ride.go.points > 1
@@ -20910,8 +21054,10 @@ for (const [label, viewport, touch] of [
     // keystroke typed rather than fired.
     // T-3022: Go to takes the Navigator from Inspect, so what must not happen is E opening
     // or toggling anything: Go to stays the open app, and nothing is inspected.
+    // T-4134: since T-4118 (#2802) Go to is its own app on the rail, so the open app is
+    // 'goto', not 'jaunts' (the G-key check above already waits for 'goto').
     const typedE = await page.evaluate(() => ({
-      cardOpen: window.__chicago4d.navigator.app === 'jaunts' && !window.__chicago4d.inspecting,
+      cardOpen: window.__chicago4d.navigator.app === 'goto' && !window.__chicago4d.inspecting,
       typed: document.getElementById('welcome-search')?.value ?? '',
     }));
     await page.keyboard.press('Escape');
@@ -21591,7 +21737,22 @@ for (const [label, viewport, touch] of [
           for (let i = 0; i < 100 && !(document.getElementById('nav-app-inspect')?.dataset.structure === id
             && document.querySelector('#nav-app-inspect .insp-page')); i++) await new Promise((r) => setTimeout(r, 100));
           const pageEl = document.querySelector('#nav-app-inspect .insp-page');
-          const order = [...(pageEl?.children ?? [])].map((c) => [...c.classList].find((k) => k.startsWith('insp-')) ?? c.tagName);
+          // T-4395: the 1904 reading table can arrive before or after this sample.
+          // T-3645 inserts one age selector after the name. Check its controls
+          // before comparing the underlying M7 order, leaving any other node in it.
+          const children = [...(pageEl?.children ?? [])];
+          const row = children[3];
+          if (row?.matches('div.reading-tabs[role="tablist"]') && pageEl.querySelectorAll('.reading-tabs').length === 1) {
+            const [label, ...tabs] = row.children;
+            const ages = new Set(tabs.map((b) => b.dataset.readingAge));
+            if (label?.matches('span.reading-tabs-label') && tabs.length >= 2
+              && ages.size === tabs.length && ages.has(pageEl.dataset.readingAge)
+              && tabs.every((b) => b.matches('button.reading-tab[type="button"][role="tab"]') && b.dataset.readingAge
+                && b.getAttribute('aria-selected') === String(b.dataset.readingAge === pageEl.dataset.readingAge))) {
+              children.splice(3, 1);
+            }
+          }
+          const order = children.map((c) => [...c.classList].find((k) => k.startsWith('insp-')) ?? c.tagName);
           const sections = [...(pageEl?.querySelectorAll('.insp-sec .insp-h') ?? [])].map((h) => h.textContent.trim());
           const lines = [...(pageEl?.querySelectorAll('.insp-chip, .insp-key dd, .insp-person strong, .insp-look-item, .insp-fact') ?? [])];
           // textContent, not innerText: the address line is styled uppercase, and innerText returns
@@ -22450,12 +22611,12 @@ for (const [label, viewport, touch] of [
     // which lends the Welcome card's own list, and a Jaunt started there pockets the device.
     await p14.evaluate(() => window.__chicago4d.navigator.select('jaunts'));
     await until(() => !!document.getElementById('nav-app-jaunts')?.contains(document.getElementById('welcome-jaunts-content')));
-    await until(() => !!document.querySelector('[data-jaunt="new-in-chicago"] [data-action="start"]'));
-    await tap('[data-jaunt="new-in-chicago"] [data-action="start"]');
+    await until(() => !!document.querySelector('[data-jaunt="new-in-chicago-adults"] [data-action="start"]'));
+    await tap('[data-jaunt="new-in-chicago-adults"] [data-action="start"]');
     await atStop();
     const first = await jaunt();
     check(`${label}: a jaunt started from the menu stands at its first stop, Previous disabled`,
-      first.id === 'new-in-chicago' && first.stopIndex === 0
+      first.id === 'new-in-chicago-adults' && first.stopIndex === 0
       && await p14.locator('#jaunt-panel [data-action="prev"]').isDisabled(), JSON.stringify(first));
 
     // --- the card for this stop, and back to the same stop -------------------------
@@ -22563,12 +22724,12 @@ for (const [label, viewport, touch] of [
       endMs === null ? 'the menu was not showing when the click returned' : `${endMs.toFixed(1)} ms`, true);
 
     // --- a second jaunt, then Explore Myself clears it -----------------------------
-    await until(() => !!document.querySelector('[data-jaunt="taverns-of-chicago"] [data-action="start"]'));
-    await tap('[data-jaunt="taverns-of-chicago"] [data-action="start"]');
+    await until(() => !!document.querySelector('[data-jaunt="taverns-of-chicago-adults"] [data-action="start"]'));
+    await tap('[data-jaunt="taverns-of-chicago-adults"] [data-action="start"]');
     await atStop();
     const another = await jaunt();
     check(`${label}: a second jaunt starts at its own first stop`,
-      another.id === 'taverns-of-chicago' && another.stopIndex === 0, JSON.stringify(another));
+      another.id === 'taverns-of-chicago-adults' && another.stopIndex === 0, JSON.stringify(another));
     await tap('#jaunt-panel [data-action="menu"]');
     await until(() => window.__chicago4d.welcome.state === 'welcome'
       && window.__chicago4d.jaunts.state.phase === 'menu');

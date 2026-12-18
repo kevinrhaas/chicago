@@ -49,11 +49,11 @@
         0
       ],
       [
-        57.9,
+        51.7,
         0
       ],
       [
-        57.9,
+        51.7,
         56.15
       ],
       [
@@ -66,7 +66,7 @@
       "sheahan_upton_1871_great_conflagration",
       "andreas_1885_v2_davis_landmark_plates"
     ],
-    "note": "190 feet deep (Sheahan and Upton, p. 193); the front's length read through the engraving's camera (56 m, six lots of about 31 feet for 113 to 123)."
+    "note": "Sheahan and Upton (p. 193) give 190 feet deep, but the 1871 plan's alley behind the State Street lots runs 51.8 m back from the building line, so the stores stop short of it at 51.7 m (about 170 feet); the front's length read through the engraving's camera (56 m, six lots of about 31 feet for 113 to 123)."
   },
   "attributes": {
     "composition": {
@@ -197,7 +197,7 @@
             "box": [
               1.2,
               0,
-              57.9,
+              51.7,
               56.15
             ],
             "storeys": [
@@ -219,7 +219,7 @@
               "E": "blank"
             },
             "confidence": "reconstructed",
-            "note": "The stores' brick side and back walls, 190 feet deep (Sheahan and Upton, p. 193); the south wall is the bare one the engraving shows."
+            "note": "The stores' brick side and back walls, back to the alley behind the State Street lots (Sheahan and Upton's 190 feet would carry them 6 m into it); the south wall is the bare one the engraving shows."
           }
         ],
         "pediments": [
@@ -334,7 +334,99 @@
             "d": 1.2
           }
         ],
-        "note": "The front read off Andreas's engraving (vol. 2, p. 484), its north end at left and the bare south wall at right; 190 feet deep (Sheahan and Upton). The front's length read through its camera."
+        "note": "The front read off Andreas's engraving (vol. 2, p. 484), its north end at left and the bare south wall at right; 190 feet deep (Sheahan and Upton). The front's length read through its camera.",
+        "sheet": "booksellers_row_1871",
+        "lettered": [
+          {
+            "board": "south_wall",
+            "block": 1,
+            "face": "S",
+            "s0": 0.5,
+            "s1": 46.5,
+            "z": [
+              16.5,
+              22.8
+            ],
+            "d": 0.05,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "The Western News Company's name painted on the row's bare south wall under the wall head, '121 & 123 STATE STREET. / THE WESTERN NEWS COMPANY / BOOKSELLERS & STATIONERS', where the engraving draws it from the front corner back; the engraving's frame cuts the lines after 'THE WEST' and 'BOOKSELLERS S', so their ends are the firm's name and trade as its front board and the 1871 directory give them. The letters' face and the whitewashed ground under them are reconstructed (L-1871-booksellers-row-signs-T-4159)."
+          },
+          {
+            "board": "western_news_fascia",
+            "block": 0,
+            "face": "W",
+            "s0": 37.9,
+            "s1": 55.6,
+            "z": [
+              4.85,
+              5.55
+            ],
+            "d": 0.3,
+            "back": "wood_trim",
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "The board over the Western News Company's shop fronts at the south end, lettered '121 THE WESTERN NEWS COMPANY 123' as the engraving draws it; its colours are reconstructed (L-1871-booksellers-row-signs-T-4159)."
+          },
+          {
+            "board": "dental_depot",
+            "block": 0,
+            "face": "W",
+            "s0": 37.9,
+            "s1": 55.6,
+            "z": [
+              10.36,
+              10.86
+            ],
+            "d": 0.3,
+            "back": "wood_trim",
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "The board across the south front over the second storey's windows, lettered '121 S. S. WHITE DENTAL DEPOT 123' as the engraving draws it; its colours are reconstructed (L-1871-booksellers-row-signs-T-4159)."
+          },
+          {
+            "board": "griggs_fascia",
+            "block": 0,
+            "face": "W",
+            "s0": 19.1,
+            "s1": 37.0,
+            "z": [
+              4.85,
+              5.55
+            ],
+            "d": 0.3,
+            "back": "wood_trim",
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "The board over S. C. Griggs & Co.'s shop fronts, lettered 'BOOKSELLERS & STATIONERS 119' as the engraving draws it; its colours are reconstructed (L-1871-booksellers-row-signs-T-4159)."
+          },
+          {
+            "board": "keen_cooke_fascia",
+            "block": 0,
+            "face": "W",
+            "s0": 0.6,
+            "s1": 18.3,
+            "z": [
+              4.85,
+              5.55
+            ],
+            "d": 0.3,
+            "back": "wood_trim",
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2_davis_landmark_plates"
+            ],
+            "note": "The board over Keen & Cooke's shop fronts at the north end, where the engraving letters 'STATIONERS &' and a last word ending in '-ERS', read as BINDERS; that word is inferred (L-1871-booksellers-row-signs-T-4159)."
+          }
+        ]
       },
       "confidence": "inferred",
       "sources": [

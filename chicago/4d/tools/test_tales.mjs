@@ -222,6 +222,25 @@ const doc = { body: new Node('body'), createElement: (t) => new Node(t), listene
   ok(!ac.open && talking === false, 'X closes it and she stops talking');
 }
 
+// A life composed from May Howe's household has no prerecorded segments. In 1904
+// the story card must still send the visible words, without stage directions.
+{
+  const { personModel } = await import('../renderers/web/js/person-card.js');
+  const people = JSON.parse(fs.readFileSync(ROOT + 'data/sidecars/1904/people.json'));
+  const row = people.people.find(r => r.name === 'May Howe');
+  const household = JSON.parse(fs.readFileSync(ROOT + people.residents_root + '/' + row.file));
+  const model = personModel({ row, household, person: household.persons.find(p => p.id === row.id), sceneYear: 1900 });
+  const heard = [];
+  const teller = createTaleTeller({ interactions: createInteractions(), scene: '1904', doc, storage: null,
+    fetchJson: async () => libs['1904'], record: () => model, date: () => '1904-07-01',
+    voice: () => ({ speak: (id, texts, options) => heard.push({ id, texts, options }) }) });
+  const result = await teller.life({ personId: row.id, name: row.name });
+  teller.card.close();
+  ok(result.life && result.tale.text[0].includes('Ireland'), 'May tells her own story');
+  assert.deepEqual(heard[0].texts, result.tale.text);
+  ok(heard[0].options.readFull && heard[0].id === row.id, 'read May’s full life in 1904');
+}
+
 // ── Ask a question: the questions, the five, the personas ─────────────────────────────
 {
   const person = { id: 'person:x', kind: 'person' };
@@ -408,14 +427,17 @@ for (const scene of SCENES) {
 }
 
 // T-3553 (the owner 2026-12-09: nothing new is voiced before he approves a budget): an item marked
-// `voice: later` is never queued for recording.
+// `voice: later` is never queued for recording. (Kevin 2026-12-11, "Go for it!", released the 1871
+// crowd's stories and the life stories, so the mark is tried here on every queued 1871 item.)
 {
   const { talesToVoice } = await import('./narrate_jaunts.mjs');
   for (const scene of ['1871']) {
-    const lib = JSON.parse(fs.readFileSync(new URL(`../data/tales/${scene}.json`, import.meta.url)));
+    const lib0 = JSON.parse(fs.readFileSync(new URL(`../data/tales/${scene}.json`, import.meta.url)));
     const street = JSON.parse(fs.readFileSync(new URL(`../data/narration/street/${scene}.json`, import.meta.url)));
+    const before = new Set(talesToVoice(lib0, street).map((t) => t.item.split('.')[0]));
+    const lib = { ...lib0, tales: lib0.tales.map((x) => (before.has(x.id) ? { ...x, voice: 'later' } : x)), asks: lib0.asks.map((x) => (before.has(x.id) ? { ...x, voice: 'later' } : x)) };
     const held = new Set([...lib.tales, ...lib.asks].filter((x) => x.voice === 'later').map((x) => x.id));
-    ok(held.size >= 30, `${scene}: the crowd's new stories and questions wait to be voiced`);
+    ok(held.size >= 30, `${scene}: stories and questions to hold back`);
     const queued = talesToVoice(lib, street).filter((t) => held.has(t.item.split('.')[0]));
     ok(!queued.length, `${scene}: nothing marked voice: later is queued (${queued.slice(0, 3).map((t) => t.item).join(', ')})`);
   }
@@ -454,6 +476,208 @@ for (const scene of SCENES) {
   ok(ids.every((id) => lifeOf(lib, id, '1871-10-12') === null), '1871: after the fire nobody tells the hopes they had before it');
   const varied = new Set(ids.map((id) => lifeOf(lib, id, '1871-07-15').id));
   ok(varied.size >= 100, `1871: the stories vary (${varied.size} different ones)`);
+}
+
+
+// Kevin 2026-12-11: Nils Ward, a newsboy of 14 (1871), told "My wife makes him leave his boots on the
+// step". A grown life (a husband or wife of one's own, one's eldest) is never told by anyone under 16
+// (build_tales.py WED_AGE), and a carded youth draws no grown trade's stories.
+{
+  const WED = /\bmy (?:late )?(?:husband|wife)\b|\bthe wife\b|\bmy youngest\b|\bmy (?:eldest|own) (?:boy|girl|son|daughter)\b/i;
+  for (const scene of ['1812', '1835', '1871', '1904']) {
+    const lib = JSON.parse(fs.readFileSync(`${ROOT}data/tales/${scene}.json`, 'utf8'));
+    const items = [...lib.tales, ...Object.values(lib.personal ?? {}).flat(), ...lib.asks, ...Object.values(lib.personal_asks ?? {}).flat()];
+    for (const t of items) {
+      const words = [...(t.text ?? []), t.q ?? '', ...(t.a ?? []), ...(t.more ?? []).flatMap((m) => [m.q, ...m.a])].join(' ');
+      if (WED.test(words)) ok((t.age?.[0] ?? 0) >= 16, `${scene}: ${t.id} speaks of ${words.match(WED)[0]} and is told by nobody under 16`);
+    }
+  }
+  const l71 = JSON.parse(fs.readFileSync(`${ROOT}data/tales/1871.json`, 'utf8'));
+  const nils = 'hh_1871_milwaukee_avenue_031_5';
+  ok(readTeller(l71.tellers[nils]).roles.join() === 'youth', `1871: Nils Ward (newsboy, 14) is a youth (${l71.tellers[nils]})`);
+  const heard = {}, told = new Set();
+  for (let i = 0; i < 40; i += 1) {
+    const got = pickTale(l71, nils, heard, { date: '1871-07-15', random: seq(i + 3) });
+    told.add(got.tale.id); noteTold(heard, nils, got.tale.id);
+  }
+  ok(!told.has('s71-wm-stockyards') && !told.has('s71-wm-lumber') && told.has('s71-yo-papers'), `1871: Nils tells a newsboy's stories, never the yards or the lumber (${[...told]})`);
+  for (const [pid, row] of Object.entries(l71.tellers)) {
+    const who = readTeller(row);
+    if (who.age != null && who.age < 17 && !who.child) ok(!who.roles.some((r) => ['workman', 'tradesman', 'gentleman', 'woman', 'lady', 'driver'].includes(r)), `1871: ${pid} (${row}) takes no grown role`);
+  }
+}
+
+// Kevin 2026-12-11 (1871, Dr. William Dunne: "i asked him to tell me his story and it seemed more like it
+// was a generic story"; then Delia Drew, "her too"): everyone of 1871 with a record tells their OWN life,
+// from that record, never a town story; the library adds colour that fits their sex, age and life; and
+// a calling that names its place is not sent to work at a store (a physician "works at a store").
+{
+  const { personModel } = await import('../renderers/web/js/person-card.js');
+  const { lifeStory, lifeFacts } = await import('../renderers/web/js/life-story.js');
+  const lib = JSON.parse(fs.readFileSync(new URL('../data/tales/1871.json', import.meta.url)));
+  const rows = JSON.parse(fs.readFileSync(new URL('../data/sidecars/1871/people.json', import.meta.url))).people;
+  const bySeg = new Map(lib.life.map((x) => [x.id, x]));
+  const SELF_F = /\bmy (?:late )?husband\b|\bwhen I was a girl\b|\bI'm a widow\b/i;
+  const SELF_M = /\bmy (?:late )?wife\b|\bthe wife\b|\bwhen I was a (?:boy|lad)\b/i;
+  const bad = [], stores = [];
+  let told = 0, drawn = 0;
+  const files = new Map();
+  for (const row of rows) {
+    if (!files.has(row.file)) files.set(row.file, JSON.parse(fs.readFileSync(new URL(`../data/residents_1871/${row.file}`, import.meta.url))));
+    const household = files.get(row.file);
+    const person = household.persons.find((p) => p.id === row.id);
+    const model = personModel({ row, person, household, sceneYear: 1871 });
+    const story = lifeStory(lib, model, { date: '1871-07-15' });
+    if (!lib.tellers[row.id]) continue;   // nobody the town draws (a firm's partner, a baby in arms)
+    drawn++;
+    if (!story || story.text.length < 2) { bad.push(`${row.id}: no story of their own`); continue; }
+    told++;
+    const f = lifeFacts(model);
+    const text = story.text.join(' ');
+    if (f.born && !text.includes(f.born) && !f.bornHere && f.born !== 'Illinois') bad.push(`${row.id}: never says where they were born`);
+    if (f.sex === 'm' && SELF_F.test(text)) bad.push(`${row.id}, a man, speaks as a woman`);
+    if (f.sex === 'f' && SELF_M.test(text)) bad.push(`${row.id}, a woman, speaks as a man`);
+    if (f.age != null && f.age < 16 && /\bmy (?:wife|husband)\b/i.test(text)) bad.push(`${row.id}, a child, speaks of a spouse`);
+    for (const sid of story.segments) {
+      const seg = bySeg.get(sid);
+      if (seg.sex && seg.sex !== f.sex) bad.push(`${row.id} (${f.sex}) tells ${sid}`);
+      const [lo = null, hi = null] = seg.age ?? [];
+      if (f.age != null && ((lo != null && f.age < lo) || (hi != null && f.age > hi))) bad.push(`${row.id} (${f.age}) tells ${sid}`);
+    }
+    if (lifeStory(lib, model, { date: '1871-07-15' }).id !== story.id) bad.push(`${row.id} tells it differently twice`);
+    const after = lifeStory(lib, model, { date: '1871-10-12' });
+    if (!after || after.segments.some((sid) => bySeg.get(sid).slot === 'hopes')) bad.push(`${row.id}: after the fire, no story or the old hopes`);
+    if (/^(physician|lawyer|dentist|architect|editor|insurance agent|sailor|conductor|coachman|teacher|student)$/.test(f.callingKey)
+      && /\bstore\b|\bshop\b|jeweller|\bproduce house\b/i.test(f.worksAt)) stores.push(`${row.id} (${f.callingKey}) works at ${f.worksAt}`);
+  }
+  ok(drawn > 4000 && told === drawn, `1871: everyone the town draws tells their own story (${told} of ${drawn}; ${bad.slice(0, 3).join('; ')})`);
+  ok(!bad.length, `1871: every own story fits its teller (${bad.slice(0, 4).join('; ')})`);
+  ok(!stores.length, `1871: no calling that names its place works at a store (${stores.slice(0, 3).join('; ')})`);
+  // Dr. William Dunne's household is one the town draws only as the households fall (T-4169 drew
+  // him; T-4167's re-laid houses put another directory resident at his hub), so the pin is every
+  // physician of the directory the town draws: each tells his own birthplace, his calling and the
+  // number he practises or lives at, never a town story.
+  const doctors = rows.filter((r) => r.occupation === 'physician' && r.relationship === 'head' && r.grade === 'attested' && lib.tellers[r.id]);
+  const wrong = [];
+  for (const row of doctors) {
+    const hh = JSON.parse(fs.readFileSync(new URL(`../data/residents_1871/${row.file}`, import.meta.url)));
+    const model = personModel({ row, person: hh.persons.find((p) => p.id === row.id), household: hh, sceneYear: 1871 });
+    const f = lifeFacts(model);
+    const doc = lifeStory(lib, model, { date: '1871-07-15' });
+    if (!(doc.text[0].includes(f.born) && /physician/.test(doc.text[1]) && /\b\d+ (?:[NSEW]\. )?[A-Z0-9]/.test(doc.text.join(' ')))) wrong.push(`${row.id} ${row.name}`);
+  }
+  ok(doctors.length >= 3 && !wrong.length,
+    `1871: every drawn directory physician tells his own life: birthplace, calling, number (${doctors.length}; ${wrong.slice(0, 3).join('; ')})`);
+}
+
+// T-4172 (L18): every year's people tell their own record where it says where they come from and
+// two things more (tale-teller.js); 1835's age bands are no ages to tell; a woman named
+// by her husband is Mrs. and her surname; a coachman is not the one who minds the children.
+{
+  const path = await import('node:path');
+  const { personModel } = await import('../renderers/web/js/person-card.js');
+  const { lifeStory } = await import('../renderers/web/js/life-story.js');
+  const read = (p) => JSON.parse(fs.readFileSync(new URL(`../${p}`, import.meta.url)));
+  const storyOf = (year, civil, id) => {
+    const doc = read(`data/sidecars/${year}/people.json`);
+    const row = doc.people.find((r) => r.id === id);
+    const hh = read(path.posix.join(doc.residents_root ?? 'data/residents', row.file));
+    return lifeStory({}, personModel({ row, person: hh.persons.find((p) => p.id === id), household: hh, sceneYear: civil }), { date: `${year}-07-01` });
+  };
+  const doc = read('data/sidecars/1904/people.json');
+  let told = 0;
+  for (const row of doc.people) {
+    const hh = read(path.posix.join(doc.residents_root, row.file));
+    const s = lifeStory({}, personModel({ row, person: hh.persons.find((p) => p.id === row.id), household: hh, sceneYear: 1900 }), { date: '1904-07-01' });
+    if (s?.rooted && s.text.length >= 3) told++;
+    if (s) ok(!/_|none recorded|\bone years\b/.test(s.text.join(' ')), `1904 ${row.id}: said in words`);
+  }
+  ok(told >= 250, `1904: most people tell their own record (${told} of ${doc.people.length})`);
+  const j = storyOf('1904', 1900, 'glessner_john_j');
+  ok(j.rooted && /Zanesville/.test(j.text[0]) && /Frances/.test(j.text.join(' ')) && /1800 Prairie Avenue/.test(j.text.join(' ')), 'John J. Glessner: Zanesville, Frances, 1800 Prairie Avenue');
+  ok(!/Kate/.test(j.text.join(' ')), 'the Glessners keep one cook, not Kate Ryan');
+  const coach = storyOf('1904', 1900, 'pa1904_armour_mrs_philip_d_c1900_joseph_daniels').text.join(' ');
+  ok(/coachman/.test(coach) && !/mind them/.test(coach) && /Armours/.test(coach), 'a coachman works for the Armours and minds no children');
+  const keith = storyOf('1904', 1900, 'pa1904_keith_edson_jr_at_1906').text.join(' ');
+  ok(/my mother, Mrs\. Keith/.test(keith), `a mother named by her husband is Mrs. Keith (${keith.slice(0, 80)})`);
+  const chapin = storyOf('1835', 1835, 'rc_chapin_hannah').text.join(' ');
+  ok(!/years old|who is a baby/.test(chapin), '1835: an age band is no age to tell');
+}
+
+// T-4186 (Kevin 2026-12-13: "People in 1812 and 1835 still tell a town story, because their records
+// are too thin"): 1812's named people tell their written story in their own words, on the days it
+// holds; its camp people their reconstructed history in the first person; 1835's households where
+// they came from, when and why, their calling, family and side of the river.
+{
+  const path = await import('node:path');
+  const { personModel } = await import('../renderers/web/js/person-card.js');
+  const { lifeStory } = await import('../renderers/web/js/life-story.js');
+  const read = (p) => JSON.parse(fs.readFileSync(new URL(`../${p}`, import.meta.url)));
+  const own = read('data/residents_1812/own_words.json');
+  const stories = read('data/residents_1812/stories.json').stories;
+  ok(Object.keys(stories).every((id) => Array.isArray(own.words[id]) && own.words[id].length), '1812: every written story has its own words');
+  const tell = (year, civil, date) => {
+    const doc = read(`data/sidecars/${year}/people.json`);
+    const root = doc.residents_root ?? 'data/residents';
+    const words = year === '1812' ? own.words : {};
+    const out = new Map();
+    for (const row of doc.people) {
+      const hh = read(path.posix.join(root, row.file));
+      out.set(row.id, lifeStory({}, personModel({ row, person: hh.persons.find((p) => p.id === row.id), household: hh, sceneYear: civil, ownWords: words[row.id] }), { date }));
+    }
+    return out;
+  };
+  const y12 = tell('1812', 1812, '1812-08-14');
+  const told12 = [...y12.values()].filter((s) => s?.enough).length;
+  ok(told12 >= 820, `1812: nearly everyone tells their own story (${told12} of ${y12.size})`);
+  for (const [id, s] of y12) {
+    if (!s?.enough) continue;
+    const t = s.text.join(' ');
+    ok(!/\b(?:He|She) (?:is|came|has|hunts|knows|lives)\b|\bthis child\b|is put with|Governor Edwards described/.test(t), `1812 ${id}: told in the first person (${t.slice(0, 90)})`);
+    ok(!/made (?:his|her|my) mark|15 August|on the 15th|captiv|killed (?:him|her|me) /.test(t) || /Lalime/.test(t), `1812 ${id}: nothing of the days after the scene's (${t.slice(0, 90)})`);
+  }
+  const kinzie = (date) => tell('1812', 1812, date).get('kinzie_john_elder').text.join(' ');
+  ok(/Quebec in 1763/.test(kinzie('1812-08-14')) && /twelfth of August/.test(kinzie('1812-08-14')) && !/twelfth of August|Lalime/.test(kinzie('1812-06-01')),
+    'John Kinzie tells what had happened by the day asked: Lalime after 17 June, the council after 12 August');
+  const camp = y12.get('gathering_1812_south_west_005').text.join(' ');
+  ok(/^I'm six years old\. I am Potawatomi, and my family is of Main Poc's band/.test(camp) && /my father, Swims at Dusk/.test(camp), `a child of the camp tells their band and lodge (${camp.slice(0, 120)})`);
+  const y35 = tell('1835', 1835, '1835-07-01');
+  const told35 = [...y35.values()].filter((s) => s?.enough).length;
+  ok(told35 >= 3000, `1835: most people tell their own story (${told35} of ${y35.size})`);
+  const mulford = y35.get('mulford_e_h').text.join(' ');
+  ok(/^We came to Chicago from England in 1833\. What brought us here was a mechanic's trade/.test(mulford) && /watchmaker/.test(mulford) && /south side of the river/.test(mulford),
+    `E. H. Mulford: England in 1833 (a year the record reads), his trade, the south side (${mulford.slice(0, 100)})`);
+  const allen = y35.get('rc_allen_lieut_james_child_1').text.join(' ');
+  ok(/my father, Lieutenant Allen/.test(allen) && !/Lieut\./.test(allen), 'an officer the record names by his rank is said by it');
+  for (const [id, s] of y35) if (s?.enough) ok(!/\bfrom the? ?\.|\bfrom The\b|  |\.\./.test(s.text.join(' ')), `1835 ${id}: said cleanly (${s.text.join(' ').slice(0, 80)})`);
+  ok(/sleep in the barracks/.test(y35.get('rc_hastings_hiram').text.join(' ')) && /tent at the landing place/.test(y35.get('rc_chapin_alanson').text.join(' ')),
+    "1835's garrison and its strangers of the season say where they sleep");
+}
+
+// T-4185 (Kevin 2026-12-13: "Crowd extras still can't tell stories"): a figure of the crowd tells a
+// life from its stand-in's kind of life, the same each time, never the stand-in's own record.
+{
+  const { extraLife } = await import('../renderers/web/js/life-story.js');
+  const { extraId } = await import('../renderers/web/js/stand-ins.js');
+  const lib = JSON.parse(fs.readFileSync(new URL('../data/tales/1871.json', import.meta.url)));
+  let told = 0;
+  const seen = new Set();
+  for (let i = 0; i < 400; i++) {
+    const id = extraId(`k${i}`, ['hm08_man', 'hm08_woman', 'boy_1871', 'girl_1871'][i % 4]);
+    for (const date of ['1871-07-01', '1871-10-09', '1871-10-12']) {
+      const s = extraLife(lib, id, { date });
+      if (!s) continue;
+      told++;
+      seen.add(s.id);
+      ok(s.enough && s.text.length >= 1 && s.segments.every((sid) => lib.life.some((x) => x.id === sid)), `${id}: a life from the library's segments`);
+      ok(JSON.stringify(extraLife(lib, id, { date })) === JSON.stringify(s), `${id}: the same life each time`);
+      const kid = /^extra:[mf]c:/.test(id);
+      ok(!kid || !s.segments.some((sid) => /-(?:trade|labor|office|house|needle)$|wife|husband/.test(sid)), `${id}: a child tells no grown-up's work (${s.segments})`);
+    }
+  }
+  ok(told >= 1150, `crowd figures tell a life of their own (${told} of 1200)`);
+  ok(seen.size >= 40, `and not all the same one (${seen.size})`);
+  ok(extraLife(lib, 'hh_1871_someone', {}) === null, 'a carded person is never told as the crowd');
 }
 
 console.log(`test_tales: ${checks} checks passed`);

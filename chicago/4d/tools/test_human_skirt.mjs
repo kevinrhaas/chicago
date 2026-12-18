@@ -584,6 +584,28 @@ for (const [asset] of HANGING) {
   console.log(`${asset} [${HANGING.find(([a]) => a === asset)[1].join(', ')}]: standing exact; ${lines.join(', ')}; tubes on the legs: PASS`);
 }
 
+// T-4367. Equal acceleration on steady and uneven frames should produce
+// the same sway. Both paths use the same 120 Hz pendulum substeps.
+{
+  async function sway(intervals) {
+    const r = await rig('glessner_frances_m_1904', 0, 'idle', 0);
+    const sk = createHumanSkirt({ scene: r.scene });
+    let ticks = 0;
+    for (const step of [1, 1, ...intervals]) {
+      ticks += step;
+      r.root.position.z = 0.5 * (ticks / 120) ** 2;
+      r.root.updateMatrixWorld(true);
+      sk.apply(step / 120, { state: 'walking', root: r.root });
+    }
+    const tilt = sk.snapshot().sway_deg[0];
+    sk.dispose();
+    return tilt;
+  }
+  const even = await sway(Array(30).fill(1)), uneven = await sway(Array(6).fill([4, 1]).flat());
+  assert(Math.abs(even) > 1 && Math.abs(uneven - even) < 0.001, 'frame jitter should not tug the hem');
+  console.log('T-4367: steady and uneven sway (degrees)', even, uneven);
+}
+
 // 3. The baked walk clip, two cycles: legs inside, the hem one ring, the hem swings.
 for (const asset of ['glessner_frances_m_1904', 'williamson_mattie_1904_cook_study']) {
   const r = await rig(asset, 0, 'walk');

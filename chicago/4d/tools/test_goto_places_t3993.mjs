@@ -62,6 +62,80 @@ for (const sort of ['near', 'far', 'name', 'address', 'owner']) {
   assert.equal(d.search('', { kind: 'all', sort, visitor: { e: 0, n: 0 } }).length, places.places.length, `every place kept in the ${sort} order`);
 }
 
+// A photograph is optional at the 1933 fair. Every inspectable building
+// group, landmark and bridge has a Place even before Photos is opened.
+{
+  const ctx = json('data/context/1933.json');
+  const sites = [ctx.fair_landmark, ctx.north_bridge, ...ctx.lagoon_bridges,
+    ...ctx.fair_districts.flatMap(d => d.buildings), ...ctx.reused_structures];
+  const fair = json('data/goto/1933.json');
+  let flooded = null;
+  const terrain = { surfaceHeight: () => 3, isWater: (e, n) => !!flooded && Math.hypot(e - flooded.e, n - flooded.n) < 1.8 };
+  const d = createDestinations({ terrain, router, people: null, index: { intersections: [] },
+    registry: new Map(), scene: { id: '1933', anchors: [] }, places: fair });
+  assert(offeredKinds(d).some(([id]) => id === 'structure'), '1933 offers Places without a structure registry');
+  for (const kind of ['structure', 'all']) {
+    assert.deepEqual(d.search('', { kind }).map(t => t.id).sort(), sites.map(s => s.id).sort(), 'all fair sites once in ' + kind);
+  }
+  for (const site of sites) {
+    const t = d.byId('place', site.id);
+    assert.equal(t.from, 'fair:' + site.id);
+    assert.equal(t.label, site.label);
+    assert(t.sub && iconSvg(t.glyph) && iconSvg(t.glyph) !== eye, site.id + ' has a district and icon');
+    const r = d.resolve(t);
+    assert(r && r.standOff.e === t.e && r.standOff.n === t.n && !r.structureId, site.id + ' uses its fair stand');
+    const [e, n] = t.of;
+    const yaw = Math.atan2(e - t.e, n - t.n) * 180 / Math.PI;
+    assert(Math.hypot(e - t.e, n - t.n) > 1.2 && Math.abs((t.yaw_deg - yaw + 540) % 360 - 180) < 1 && Number.isFinite(t.pitch_deg),
+      site.id + ' faces its site from a distance');
+  }
+  for (const house of ctx.reused_structures) {
+    const address = house.label.split(' — ')[0];
+    assert(d.search(address, { kind: 'structure' }).some(t => t.id === house.id), address + ' is searchable');
+    const t = d.byId('place', house.id);
+    const [a, b] = house.pts.slice(1, 3);
+    const mid = a.map((x, i) => (x + b[i]) / 2);
+    assert(Math.hypot(t.of[0] - mid[0], t.of[1] - mid[1]) < .02, house.id + ' faces the center of the frontage');
+    const outward = (t.e - mid[0]) * (b[1] - a[1]) - (t.n - mid[1]) * (b[0] - a[0]);
+    if (['house_2011_prairie_coach_house', 'mayer_house_2009_prairie_coach_house',
+          'hanford_house_2008_calumet_coach_house'].includes(house.id)) {
+      assert.equal(t.glyph, 'stable');
+      assert(Math.abs(outward / Math.hypot(b[0]-a[0], b[1]-a[1]) - 4.6) < .02,
+        house.id + ' must stay in its own narrow yard or service lane');
+      continue;
+    }
+    assert(outward / Math.hypot(b[0] - a[0], b[1] - a[1]) > (t.glyph === 'stable' ? 9 : 19),
+      house.id + ' looks back at the facade from the opposite verge or stable yard');
+  }
+  const [wilson] = d.search('Snake Show', { kind: 'structure' });
+  assert.equal(wilson.id, 'midway_show_fronts');
+  assert.equal(d.search('Ripley', { kind: 'structure' })[0].id, wilson.id);
+  const screen = sites.find(s => s.id === wilson.id).parts[1].pts;
+  const center = screen[0].map((x, i) => (x + screen[3][i]) / 2);
+  assert(Math.hypot(center[0] - wilson.of[0], center[1] - wilson.of[1]) < .02,
+    'the visitor faces Wilson’s poles between the two shows');
+  for (const [id,part,edge] of [['lindy_loop_1933',1,0],['flying_turns_entrance',0,3],['illinois_host_house',0,8]]) {
+    const poly = sites.find(s => s.id === id).parts[part].pts;
+    const target = d.byId('place',id).of;
+    const midpoint = poly[edge].map((v,i) => (v+poly[(edge+1)%poly.length][i])/2);
+    assert(Math.hypot(midpoint[0]-target[0],midpoint[1]-target[1])<.02,id+' faces the visitor entrance');
+  }
+  const sid = 'carters_mystery_show';
+  const t = d.byId('place', sid);
+  const photo = { id: 'fair-shot', kind: 'PHOTO', creator: 'Photographer', years: [1933, 1933],
+    held: { t: 'thumb.jpg', f: 'print.jpg' }, spot: { frame: 'scene', u: 2234, v: -4483, bearing: 228, pitch: 10 } };
+  assert.equal(d.addPhotos({ scene: '1933', names: { [sid]: t.label }, by_structure: { [sid]: [photo] } }), 1);
+  assert.deepEqual(d.search('mystery', { kind: 'structure' }).map(t => t.id), [sid]);
+  assert.equal(d.search('', { kind: 'all' }).length, sites.length, 'a photograph is separate from its Place');
+  assert.equal(d.resolve(d.byId('photo', photo.id)).e, photo.spot.u);
+  assert.equal(d.resolve(t).e, t.e);
+  assert.notEqual(t.e, photo.spot.u, 'the visitor stand is independent of the fitted camera');
+  flooded = t;
+  const moved = d.resolve(t);
+  assert(moved && !terrain.isWater(moved.e, moved.n), 'a newly wet stand moves to open dry ground');
+  console.log(`test_goto_places_t3993: ${sites.length} 1933 fair sites, each listed and resolved independently of Photos`);
+}
+
 // ---- T-4118: every transit stop, under Stops ----------------------------------------------
 // Kevin, 2026-12-09: "I was trying to navigate to one of the marked chicago city railway stops at
 // the end of the line and could not find the line ... it would be good to have those stops for

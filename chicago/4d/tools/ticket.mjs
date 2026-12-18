@@ -299,7 +299,7 @@ const WORKABLE = ['open', 'claimed', 'review'];
 /* ---------------------------------------------------------------- parsing */
 
 function parseTicket(file) {
-  const src = readFileSync(file, 'utf8');
+  const src = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   const m = /^---\n([\s\S]*?)\n---\n?/.exec(src);
   if (!m) return { file, error: 'no front-matter fence' };
   const t = { file, body: src.slice(m[0].length) };
@@ -2232,10 +2232,13 @@ function generateBoard(tickets, parked = null, { write = true } = {}) {
   // Manager's 4D Board reads this file and a reader that has not been taught about
   // parked pull requests must go on working unchanged. Absent when nothing asked for
   // the list, so the file's shape still says whether the question was even put.
+  // Keep the timestamp on a separate line (boardBare), but omit the
+  // indentation copied to the app on every publish. Newlines inside JSON
+  // strings are escaped, so no space belonging to a ticket is removed.
   const json = JSON.stringify({ project: 'chicago-4d',
     generated_ct: at, tickets: strip,
     ...(parked === null ? {} : { parked: { ok: parked.ok, why: parked.why, pulls: parked.rows } }) },
-  null, 2) + '\n';
+  null, 2).replace(/^ +/gm, '') + '\n';
   if (!write) return { md, json };
   settle(BOARD, md);
   const wrote = settle(JSON_OUT, json);
@@ -2473,7 +2476,7 @@ function check(tickets) {
   const plan = generateBoard(tickets, null, { write: false });
   for (const [file, next] of [[BOARD, plan.md], [JSON_OUT, plan.json]]) {
     if (!existsSync(file)) continue;
-    const rel = path.relative(ROOT, file);
+    const rel = path.relative(ROOT, file).split(path.sep).join('/');
     let same;
     try {
       same = boardTicketsOnly(file, readFileSync(file, 'utf8')) === boardTicketsOnly(file, next);

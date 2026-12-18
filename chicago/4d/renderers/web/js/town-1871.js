@@ -225,12 +225,13 @@ const RING = Object.freeze({ seat_m: 0.62, most: 5, apart_m: 0.66, edge_m: 0.35,
  * Each household's children at play (the `child` routine) kneel round one ring on the walk before
  * their door, a seat's distance from its middle and turned to it, rather than each before the door
  * alone and all turned one way down the walk; five at most to a ring, the next ring a little along.
- * Their play stays at the ring (`front_end` is dropped, so their span plays at `front`).
+ * Their play stays at the ring (`front_end` is dropped, so their span plays at `front`). `ringed(home)`:
+ * whether that household's children kneel at their game (main.js passes human-tasks.js householdGame).
  */
-function ringChildren(entries, homes) {
+function ringChildren(entries, homes, ringed = () => true) {
   const kids = new Map();
   for (const entry of entries) {
-    if (entry?.routine !== 'child' || !entry.points || !homes.has(entry.home)) continue;
+    if (entry?.routine !== 'child' || !entry.points || !homes.has(entry.home) || !ringed(entry.home)) continue;
     if (!kids.has(entry.home)) kids.set(entry.home, []);
     kids.get(entry.home).push(entry);
   }
@@ -490,7 +491,9 @@ export function placeTown1871(inside, city, river = null) {
     entry.work_door = w.id;
   }
   // T-3553 (owner, 2026-12-09): a household's children kneel round one marbles ring before the door.
-  const rings = ringChildren(entries, homes);
+  // T-3553 (Kevin 2026-12-11): only the households whose children kneel at their game (`river.ringed`,
+  // human-tasks.js householdGame); the others' children skip and spin tops at their own places.
+  const rings = ringChildren(entries, homes, river?.ringed ?? undefined);
   // T-3553 (owner, 2026-12-09: a person "standing in a cart ... walked through it"): nobody's place is
   // in a standing vehicle or a pile of goods (the dock yards' drays stood where the river's hands
   // stack and truck the goods, and their places were found without them): each is moved out to the

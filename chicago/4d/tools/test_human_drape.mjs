@@ -151,7 +151,7 @@ function dress(scene, asset, round5) {
 }
 
 export const BODIES = [
-  ['glessner_john_j_1904', [0, 1, 2, 3]], ['glessner_frances_m_1904', [0, 2]], ['nelson_charles_1904_coachman', [0, 2]], ['reynolds_mary_1904_maid', [0, 2]],
+  ['glessner_john_j_1904', [0, 1, 2, 3]], ['glessner_frances_m_1904', [0, 1, 2]], ['nelson_charles_1904_coachman', [0, 2]], ['reynolds_mary_1904_maid', [0, 2]],
   ['anonymous_working_driver_1904', [0]], ['bardwell_otis_1835', [0]],
 ];
 export const POKE_KEEP = 1.0, POKE_SLACK = 40, STEP_MS = Number(process.env.DRAPE_STEP_MS ?? 300), LAPEL_ON_M = 0.012, SKIRT_KEEP = 0.9, APRON_KEEP = 0.95;
@@ -280,6 +280,69 @@ function pitFolds(scene, coatName) {
   return folds;
 }
 
+// T-4367: one continuous collar from the left leaf to the right. The notch
+// between lapel and collar stays open, but both shoulder seams must close,
+// including on the coarser levels. A joint shares its two ends in the index,
+// so the two edges cannot pull apart when the shoulders and neck turn.
+function checkCollarSeams(mesh, tag) {
+  const W = D.kit.weldMeshes([mesh]);
+  assert.equal(D.kit.loopsOf(W).length, 1, `${tag}: one continuous collar outline`);
+  const seen = new Set(), idx = mesh.geometry.index.array;
+  for (let i = 0; i < idx.length; i += 3) for (let k = 0; k < 3; k++) {
+    const a = idx[i + k], b = idx[i + (k + 1) % 3];
+    assert(!seen.has(a + ':' + b), `${tag}: adjacent faces wind consistently`);
+    seen.add(a + ':' + b);
+  }
+}
+
+// At the two nearest levels a turned edge must actually follow the neck.
+// The old open bands stood out almost as far at the top as at the foot
+// (6 mm difference for the maid, 15 mm for the labourer).
+function checkNeckband(scene, tag, match) {
+  const W = D.kit.weldMeshes([meshesOf(scene).find((m) => match.test(m.name))]);
+  const loops = D.kit.loopsOf(W);
+  assert.equal(loops.length, 2, `${tag}: both rims intact`);
+  const mean = (l, d) => l.reduce((s, g) => s + W.P[g * 3 + d], 0) / l.length;
+  const [top, foot] = loops.sort((a, b) => mean(b, 1) - mean(a, 1));
+  const x = mean(top, 0), z = mean(top, 2);
+  const radius = (l) => l.reduce((s, g) => s + Math.hypot(W.P[g * 3] - x, W.P[g * 3 + 2] - z), 0) / l.length;
+  const roll = radius(foot) - radius(top);
+  assert(roll > 0.018 && roll < 0.03, `${tag}: the rim turns in ${(roll * 1000).toFixed(1)} mm`);
+}
+
+// The arm used to carry up to 31% of the cloth at the V. That pulled
+// narrow points of the revers through the jacket as the arms came down.
+function checkNeckSupport(mesh, tag) {
+  const { skinIndex: si, skinWeight: sw } = mesh.geometry.attributes;
+  const W = D.kit.weldMeshes([mesh]), neck = joints(mesh).neck_01;
+  const sides = [0, 0]; let worst = 0;
+  for (let g = 0; g < W.G; g++) {
+    const x = W.P[g * 3], y = W.P[g * 3 + 1], z = W.P[g * 3 + 2];
+    if (Math.abs(x) > 0.070 || y < neck[1] - 0.060 || z < neck[2] + 0.035) continue;
+    sides[+(x > 0)]++;
+    for (const [, i] of W.members[g]) for (let k = 0; k < 4; k++) {
+      if (/^upperarm_/.test(mesh.skeleton.bones[si.getComponent(i, k)]?.name)) worst = Math.max(worst, sw.getComponent(i, k));
+    }
+  }
+  assert(sides.every(n => n >= 5), `${tag}: both sides of the neckline sampled`);
+  assert(worst <= 0.02, `${tag}: the arm pulls the front opening (${worst})`);
+}
+function checkCuffs(mesh, tag) {
+  const W = D.kit.weldMeshes([mesh]);
+  const loops = D.kit.loopsOf(W);
+  assert.equal(loops.length, 4, `${tag}: both cuffs have a top and bottom rim`);
+  const p = i => new THREE.Vector3().fromArray(W.P, i * 3);
+  for (const loop of loops) {
+    let worst = 0;
+    for (const g of loop) {
+      const [a, b] = W.edgeNb[g];
+      const d = p(b).sub(p(a)).normalize();
+      worst = Math.max(worst, p(g).sub(p(a)).cross(d).length());
+    }
+    assert(worst < 0.001, `${tag}: cuff corner ${(worst * 1000).toFixed(2)} mm off its local chord`);
+  }
+}
+
 const lines = [];
 let measured = 0;
 for (const [asset, lods] of BODIES) for (const lod of lods) {
@@ -303,6 +366,7 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
   let note = '';
   if (/glessner_john_j_1904/.test(asset)) {
     const body = meshesOf(after).find((m) => m.material?.name === 'skin'), J = joints(body), coat = meshesOf(after).find((m) => /frock_coat_body_lod\d+$/.test(m.name)), silk = meshesOf(after).find((m) => /four_in_hand_tie_lod\d+$/.test(m.name));
+    checkCollarSeams(meshesOf(after).find((m) => T.BACK_COLLAR.lapels.test(m.name)), tag);
     const cut = (trim.lapels ?? []).find((r) => r.mesh === silk.name);
     assert(cut && cut.points > 0, `${tag}: lapels cut again`);
     // The new lapels: the silk's last points before the buttons (at the near levels) and seams; on the coat's cloth.
@@ -314,6 +378,21 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
     const onCoat = rayGrid(Pc, coat.geometry.index.array);
     const cols = T.LAPEL.across.length, rolled = T.LAPEL.across.filter(([v]) => v < 0.05).length;
     const first = n - buttons - cut.points;
+    // T-4367. The old facing's turned edge used to survive in the silk tie
+    // as black shards across the collar. Only the recut facing should show.
+    const oldSilk = meshesOf(before).find((m) => m.name === silk.name);
+    const fit = before.userData.chicagoFrockCoat.find((r) => r.facing?.mesh === silk.name);
+    const end = oldSilk.geometry.attributes.position.count - (fit.buttons?.vertices ?? 0);
+    assert(!silk.geometry.index.array.some((i) => i >= end - fit.facing.vertices && i < end), `${tag}: old silk facing fully replaced`);
+    // The roll and the collar leaf meet at the same point on each side.
+    const leaves = meshesOf(after).find((m) => T.BACK_COLLAR.lapels.test(m.name)), Pl = bindPos(leaves);
+    const leafStart = Math.min(...leaves.geometry.index.array);
+    for (const side of [0, 1]) {
+      const i = first + ((side + 1) * (cut.rows + 1) - 1) * cols;
+      const j = leafStart + side * (T.LAPEL.rows[lod] - cut.rows + 1) * cols;
+      const gap = Math.hypot(...[0, 1, 2].map((d) => Ps[3 * i + d] - Pl[3 * j + d]));
+      assert(gap < 0.001, `${tag}: collar and facing meet (${(gap * 1000).toFixed(2)} mm)`);
+    }
     for (let i = first; i < n - buttons; i++) {
       // From in front, straight in: the coat's cloth within LAPEL_ON_M of the lapel's point
       // (all but the rolled front edge, which turns over the coat's own edge).
@@ -369,6 +448,9 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
   }
   if (/glessner_frances_m_1904/.test(asset)) {
     const body = meshesOf(after).find((m) => m.material?.name === 'skin'), J = joints(body), col = meshesOf(after).find((m) => /lady_shirtwaist_collar_lod\d+$/.test(m.name));
+    if (lod <= 1) for (const part of ['body', 'revers']) {
+      checkNeckSupport(meshesOf(after).find(m => m.name.endsWith(`_lady_jacket_${part}_lod${lod}`)), tag);
+    }
     const B = bindPos(body), si = body.geometry.attributes.skinIndex, sw = body.geometry.attributes.skinWeight, nk = J.neck_01, S = T.CHIN.sectors, low = new Array(S).fill(Infinity);
     const sec = (x, z) => Math.floor(((Math.atan2(x - nk[0], z - nk[2]) + Math.PI) / (2 * Math.PI)) * S) % S;
     for (let i = 0; i < B.length / 3; i++) { let best = 0, bw = -1; for (let k = 0; k < 4; k++) if (sw.getComponent(i, k) > bw) { bw = sw.getComponent(i, k); best = si.getComponent(i, k); } if (!/^(head|jaw)/.test(body.skeleton.bones[best]?.name ?? '') || Math.hypot(B[i * 3] - nk[0], B[i * 3 + 2] - nk[2]) > 0.11) continue; const k = sec(B[i * 3], B[i * 3 + 2]); low[k] = Math.min(low[k], B[i * 3 + 1]); }
@@ -387,12 +469,41 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
       assert(sourceSkin.geometry.index.array.some(i => nearKnee(sourceBind, i, knee)), `${tag}: export has skin on the knee`);
       assert(!body.geometry.index.array.some(i => nearKnee(B, i, knee)), `${tag}: hidden knee skin survives the cull`);
     }
+    // T-4393. Count pairs of adjacent coat faces folded over 120°
+    // near the shoulder at each of the four sampled walking poses.
+    if (lod <= 1) {
+      const folds = pitFolds(after, /_lady_jacket_body_lod[01]$/);
+      assert(folds !== null && folds <= 80, `${tag}: ${folds} sharp folds across both sleeve heads (previously 184)`);
+    }
     note = `collar top ${(under * 1000).toFixed(1)} mm under the chin`;
   }
   if (/reynolds_mary_1904_maid/.test(asset)) {
     assert((trim.rebuilt ?? []).some((r) => /collar/.test(r.mesh)), `${tag}: collar cut again`);
+    if (lod === 0) checkCuffs(meshesOf(after).find(m => m.name.endsWith('_white_cuffs_lod0')), tag);
+    if (lod <= 1) checkNeckband(after, tag, /_white_collar_lod/);
     const ruff = (trim.ruffled ?? [])[0];
     assert(ruff && ruff.points >= 2 * (T.RUFFLE.K[Math.min(lod, 3)] + 1) * (T.RUFFLE.rows[Math.min(lod, 3)] + 1), `${tag}: apron frills gathered again`);
+    // The mirrored gathers must both face out, with their sewn edge
+    // staying at the outer edge of the strap between the tapered ends.
+    const frill = meshesOf(after).find((m) => m.name === ruff.mesh);
+    const P = bindPos(frill), idx = frill.geometry.index.array;
+    const normals = vertexNormals(P, idx);
+    const K = T.RUFFLE.K[lod], cols = T.RUFFLE.rows[lod] + 1;
+    for (const side of [-1, 1]) {
+      const first = P.length / 3 - (side > 0 ? 2 : 1) * (K + 1) * cols;
+      let checked = 0, outward = 0;
+      for (let c = 0; c <= K; c++) {
+        const root = (first + c * cols) * 3;
+        if (c > K * T.RUFFLE.ends && c < K * (1 - T.RUFFLE.ends))
+          assert(P[root] * side > 0.1, `${tag}: frill ${side} drifts across its strap at ${c}`);
+        for (let i = root; i < root + 3 * cols; i += 3) {
+          if (Math.abs(P[i + 2]) < 0.085) continue;
+          checked++;
+          if (normals[i + 2] * P[i + 2] > 0) outward++;
+        }
+      }
+      assert(checked && outward > 0.95 * checked, `${tag}: frill ${side} has ${outward}/${checked} points facing out`);
+    }
     note = `collar cut again, frills gathered (${ruff.points} points)`;
   }
   if (/nelson_charles_1904_coachman/.test(asset)) {
@@ -413,6 +524,36 @@ for (const [asset, lods] of BODIES) for (const lod of lods) {
   }
   measured++;
   lines.push(`  ${tag.padEnd(40)} shows through ${String(p1).padStart(5)} (before ${String(p0).padStart(5)}), longest step ${longest.toFixed(0)} ms${note ? `, ${note}` : ''}`);
+}
+// Patrick's neckerchief is a separate, seam-split mesh. Both rims must
+// remain continuous when its UV islands are placed back on the same edge.
+{
+  const asset = 'mahoney_patrick_1835', scene = await load(asset, 0);
+  dress(scene, asset, true);
+  checkNeckband(scene, asset, /_neckerchief_red_lod/);
+  // With arms at rest the waistcoat used to pull the shirt as much
+  // as 7 mm through the braces. Sample both shoulders from above.
+  const mixer = new THREE.AnimationMixer(scene);
+  mixer.clipAction(clipsOf.get(scene).find((c) => c.name === 'idle')).play();
+  mixer.setTime(1); scene.updateMatrixWorld(true);
+  const cast = (pattern) => {
+    const m = meshesOf(scene).find((x) => pattern.test(x.name));
+    m.skeleton.update();
+    const P = posed(m), v = new THREE.Vector3();
+    for (let i = 0; i < P.length; i += 3) v.fromArray(P, i).applyMatrix4(m.bindMatrix).toArray(P, i);
+    return rayGrid(P, m.geometry.index.array);
+  };
+  const shirt = cast(/_shirt_full_sleeves_lod/), strap = cast(/_braces_lod/);
+  for (const side of [-1, 1]) {
+    let hits = 0, worst = 0;
+    for (let x = 0.05; x <= 0.155; x += 0.004) for (let z = -0.09; z <= 0.06; z += 0.004) {
+      const o = [side * x, 1.56, z], down = [0, -1, 0];
+      const a = strap(o, down, 0.165), b = shirt(o, down, 0.165);
+      if (!Number.isFinite(a + b)) continue;
+      hits++; worst = Math.max(worst, a - b);
+    }
+    assert(hits > 100 && worst < 0.0015, `${asset}: shirt through brace ${side} by ${(1000 * worst).toFixed(1)} mm in ${hits} samples`);
+  }
 }
 // The coachman's skirt, the fairing alone: points of a piece that is not the faired kind keep their cut.
 {

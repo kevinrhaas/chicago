@@ -1,0 +1,41 @@
+{
+ "id": "1835-tremont",
+ "seconds": 2.0,
+ "fps": 24,
+ "settle": 6,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "state": "09:00 morning",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1835/tremont.json)",
+ "setup": "api.timeOfDay.set('morning'); return api.timeOfDay.current; api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm};",
+ "keys": [
+  {
+   "e": 694.0,
+   "n": -108.0,
+   "alt": 16.0,
+   "yaw": 130.0,
+   "pitch": -17.0
+  },
+  {
+   "e": 701.0,
+   "n": -116.0,
+   "alt": 9.0,
+   "yaw": 131.0,
+   "pitch": -14.0
+  },
+  {
+   "e": 708.0,
+   "n": -120.0,
+   "alt": 4.0,
+   "yaw": 139.0,
+   "pitch": 1.0
+  },
+  {
+   "e": 715.0,
+   "n": -121.0,
+   "alt": 3.0,
+   "yaw": 160.0,
+   "pitch": 7.0
+  }
+ ]
+}

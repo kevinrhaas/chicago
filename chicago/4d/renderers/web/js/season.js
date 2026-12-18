@@ -16,7 +16,7 @@
  */
 
 import * as THREE from 'three';
-import { datedLeafColour } from './tree-phenology.js';
+import { recentGrowth, treeDay, datedLeafColour, droughtOn, groundCalendar } from './tree-phenology.js';
 
 export const SEASONS = ['summer', 'spring', 'fall', 'winter'];
 
@@ -90,6 +90,17 @@ export const seasonUniforms = {
   uChiTurn: { value: 0 },
   uChiStraw: { value: 0 },
   uChiBare: { value: 0 },
+  // T-4140: 0..1 a recorded drought on the day shown (tree-phenology.js DRY_SPELLS): the
+  // sward bleached to straw and worn to dust in patches, less so where it was watered.
+  uChiDry: { value: 0 },
+  uChiFrost: { value: 0 },
+  uChiDew: { value: 0 },
+  uChiBranchSnow: { value: 0 },
+  uChiPlantDay: { value: 182 },
+  uChiWilt: { value: 0 },
+  uChiGlaze: { value: 0 },
+  uChiBloom: { value: 1 },
+  uChiBeds: { value: 1 },
 };
 
 const LOOK = {
@@ -103,9 +114,17 @@ const LOOK = {
 /** Set the shared uniforms for a season. Returns the season actually applied. */
 export function applySeasonLook(season, date = null) {
   const s = SEASONS.includes(season) ? season : 'summer';
-  const l = LOOK[s];
+  const calendar = seasonForDate(date) === s ? groundCalendar(date) : null;
+  const l = { ...LOOK[s], ...calendar };
+  seasonUniforms.uChiPlantDay.value = treeDay(date) ?? ({spring:105, summer:182, fall:288, winter:15})[s];
+  seasonUniforms.uChiWilt.value = seasonUniforms.uChiGlaze.value = 0;
+  seasonUniforms.uChiDew.value = 0;
+  seasonUniforms.uChiFrost.value = l.frost ?? l.snow;
+  seasonUniforms.uChiBeds.value = l.beds ?? (s === 'winter' ? 0 : 1);
+  seasonUniforms.uChiBloom.value = l.bloom ?? (s === 'summer' ? 1 : 0);
   const leaf = datedLeafColour(s, date);
   seasonUniforms.uChiSnow.value = l.snow;
+  seasonUniforms.uChiBranchSnow.value = l.snow;
   seasonUniforms.uChiGreen.value.set(...l.green);
   seasonUniforms.uChiBrown.value = l.brown;
   seasonUniforms.uChiLitter.value = l.litter;
@@ -114,7 +133,42 @@ export function applySeasonLook(season, date = null) {
   seasonUniforms.uChiTurn.value = leaf?.turn ?? l.turn;
   seasonUniforms.uChiStraw.value = l.straw;
   seasonUniforms.uChiBare.value = l.bare;
+  // T-4140: only summer and fall show a dry spell's grass; spring's view is before it and
+  // winter's snow covers it (and neither view's day falls in one).
+  seasonUniforms.uChiDry.value = s === 'summer' || s === 'fall' ? droughtOn(date) : 0;
   return s;
+}
+
+// A cool calm morning can leave droplets or rime. A snow shower
+// dusts upper branches even before the seasonal ground cover builds up.
+// Keep the town snow and its historic weather records untouched.
+export function plantWeather(weather, hhmm, date = null) {
+  const g = recentGrowth(date);
+  const temperature = weather.tempF ?? 50;
+  const hour = Number(String(hhmm).slice(0,2)) + (Number(String(hhmm).slice(3,5)) || 0)/60;
+  const morning = Math.max(0,1-Math.abs(hour-6)/4);
+  const calm = Math.max(0,1-weather.windMps/7);
+  const moisture = g ? .55+.45*g.soil : 1;
+  const dew = weather.falling ? 0 : morning*calm*moisture*(1-seasonUniforms.uChiDry.value);
+  const dust = weather.falling && weather.precip === 'snow' ? weather.intensity : 0;
+  seasonUniforms.uChiDew.value = temperature>32 ? dew : 0;
+  seasonUniforms.uChiFrost.value = temperature<=32 ? Math.max(.18,morning*calm) : 0;
+  // Reconstruct the look at the selected instant. Scrubbing the calendar
+  // back to the same hour must not retain snow or stress from another year.
+  const sun = Math.max(0,1-Math.abs(hour-14)/6);
+  const warmth = Math.max(0,Math.min(1,(temperature-79)/17));
+  const water = Math.max(0,Math.min(1,weather.wet ?? 0));
+  const thaw = Math.max(0,Math.min(1,(temperature-32)/12));
+  const snow = seasonUniforms.uChiSnow.value;
+  // Rain retained in the soil buffers wilting. Hot, dry days leave a
+  // small afternoon droop even when the current air is cooler.
+  const stress = g ? Math.min(1, warmth*(1-.48*g.soil)
+    + Math.max(0,g.heat)*.4*(1-g.soil) + .24*seasonUniforms.uChiDry.value) : warmth;
+  seasonUniforms.uChiWilt.value = sun*stress*(1-water)*(1-snow);
+  seasonUniforms.uChiGlaze.value = Math.min(1, Math.max(0,(36-temperature)*.25))
+    * Math.max(water, snow*.36, dust*.28);
+  seasonUniforms.uChiBranchSnow.value = Math.max(
+    Math.max(snow, g ? g.snow*(.5+.5*g.frost) : 0)*(1-thaw*(.54+.46*sun)), dust);
 }
 
 /** Install the shared uniforms on a shader (inside an onBeforeCompile). */
@@ -133,6 +187,13 @@ uniform float uChiSpringView;
 uniform float uChiTurn;
 uniform float uChiStraw;
 uniform float uChiBare;
+uniform float uChiDry;
+// T-4140: 0..1 how much of the fragment is ground that is watered (a park, a square, a
+// garden), set by a layer that knows (terrain.js's watered mask) before it calls chiSeason.
+float chiSeasonWatered = 0.0;
+// T-4140: 1 where the fragment is the terrain's own sward (terrain.js sets it), whose grey-green
+// the hue tests below read as hardly grass at all.
+float chiSeasonSward = 0.0;
 float chiSeasonHash(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
   p3 += dot(p3, p3.yzx + 33.33);
@@ -149,12 +210,36 @@ float chiSeasonNoise(vec2 p) {
 vec3 chiSeason(vec3 c, vec2 xz, float kind, float up) {
   float chiFlat = smoothstep(0.7, 0.9, up);
   float grass = step(0.75, kind) * chiFlat * clamp((c.g - max(c.r, c.b)) / max(c.g, 0.001) * 5.0, 0.0, 1.0);
+  // T-4140: the sward the drought dries is any green over red, a blue-green prairie's too
+  // (the hue test above misses it); sand, earth, cinders and the sward's own straw are not.
+  float chiDryGrass = step(0.75, kind) * chiFlat * max(clamp((c.g - c.r) / max(c.g, 0.001) * 6.0, 0.0, 1.0),
+    chiSeasonSward * smoothstep(-0.06, 0.04, (c.g - c.r) / max(c.g, 0.001)));
   c = mix(c, c * uChiGreen, grass);
   float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  c = mix(c, vec3(luma) * vec3(1.42, 1.06, 0.58), uChiBrown * grass);
+  c = mix(c, vec3(luma) * vec3(1.42, 1.06, 0.58), uChiBrown * grass * (1.0 - 0.45 * chiSeasonWatered * uChiDry));
+  if (uChiDry > 0.0) {
+    // T-4140: a drought's sward. Open ground is bleached to straw and hay, dusty, and worn
+    // to bare earth in patches some metres across; a watered park keeps a duller green.
+    float chiDryN = chiSeasonNoise(xz * 0.11) * 0.55 + chiSeasonNoise(xz * 0.73 + 3.1) * 0.3
+                  + chiSeasonNoise(xz * 3.7 + 7.7) * 0.15;
+    vec3 chiHay = mix(vec3(0.52, 0.40, 0.20), vec3(0.58, 0.47, 0.27), chiDryN) * (0.62 + 1.1 * luma);
+    vec3 chiDust = vec3(0.44, 0.35, 0.24) * (0.75 + 0.5 * chiSeasonNoise(xz * 5.3));
+    vec3 chiDry = mix(chiHay, chiDust, smoothstep(0.6, 0.78, chiDryN) * 0.75 * (1.0 - chiSeasonWatered));
+    vec3 chiKept = vec3(luma) * vec3(1.12, 1.16, 0.74);  // a watered lawn: olive, dusty, still grass
+    chiDry = mix(chiDry, chiKept, chiSeasonWatered);
+    c = mix(c, chiDry, chiDryGrass * uChiDry * mix(0.92, 0.7, chiSeasonWatered));
+  }
   if (uChiLitter > 0.0 && kind > 0.75) {
     float lit = chiSeasonNoise(xz * 1.9) * 0.55 + chiSeasonNoise(xz * 7.3) * 0.45;
     float leaf = smoothstep(0.58, 0.66, lit) * uChiLitter * grass;
+    // Resolve individual curled blades inside a patch at walking distance.
+    vec2 grid = xz*7.;
+    float seed = chiSeasonHash(floor(grid));
+    float angle = 6.283*seed;
+    vec2 p = mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*(fract(grid)-.5);
+    float shape = abs(p.y)+p.x*p.x*1.75+.028*sin(29.*p.x);
+    float closeLeaf = (1.-smoothstep(.198,.224,shape))*step(.28,seed);
+    leaf *= mix(.25+.75*closeLeaf,1.,smoothstep(.08,.7,fwidth(grid.x)+fwidth(grid.y)));
     vec3 leafC = mix(vec3(0.46, 0.30, 0.05), vec3(0.24, 0.12, 0.04), chiSeasonNoise(xz * 21.0));
     c = mix(c, leafC, leaf);
   }
@@ -227,6 +312,9 @@ export const SEASON_FRAGMENT_APPLY = `
  * still share one.
  */
 const seasonPatched = new WeakSet();
+/** T-4107: whether a material already wears the season (or the foliage) patch, so a caller
+ *  collecting materials to re-key can leave it out rather than build its program twice. */
+export const isSeasonPatched = (material) => seasonPatched.has(material) || foliagePatched.has(material);
 const surfacePatchHooks = new WeakMap();
 const materialHooks = m => [m.onBeforeCompile,m.onBeforeRender,m.customProgramCacheKey];
 /** The season wrapper only adds varyings and changes albedo, never positions or
@@ -295,6 +383,8 @@ vec3 chiFoliage(vec3 c, vec2 xz, float role) {
     // Fall: which colour a crown turns is a matter of place (species and soil),
     // so the noise is coarse: a stand reads as one tree yellow, the next orange.
     float pick = chiSeasonNoise(xz * 0.045) * 0.7 + chiSeasonNoise(xz * 0.31) * 0.3;
+    // T-4140: a drought's leaves are dull and dusty before they turn.
+    c = mix(c, vec3(luma) * vec3(1.32, 1.10, 0.56), green * uChiDry * 0.35);
     vec3 turned = pick < 0.38 ? vec3(0.58, 0.40, 0.06)
       : pick < 0.58 ? vec3(0.55, 0.22, 0.05)
       : pick < 0.72 ? vec3(0.32, 0.15, 0.06)
@@ -307,7 +397,7 @@ vec3 chiFoliage(vec3 c, vec2 xz, float role) {
     float rus = smoothstep(0.45, 0.75, chiSeasonNoise(xz * 0.21));
     vec3 tawny = mix(vec3(luma) * vec3(1.40, 1.02, 0.56), vec3(luma) * vec3(1.55, 0.86, 0.52), rus);
     vec3 straw = vec3(0.42, 0.36, 0.24) * (0.55 + 1.5 * luma);
-    float dead = max(green, petal) * uChiStraw;
+    float dead = max(green, petal) * max(uChiStraw, 0.85 * uChiDry);
     c = mix(c, mix(tawny, straw, uChiBare), dead);
     c = mix(c, vec3(0.13, 0.09, 0.05), petal * uChiStraw * 0.8);
   } else if (role > 2.5) {
@@ -412,7 +502,7 @@ export function patchFoliage(material, role = FOLIAGE.leaf, { xz = null, evergre
   // (the grown trees' cedar scale and pine needle) leaves those texels as they are.
   const apply = role === FOLIAGE.vine ? vineApply(at)
     : Number.isFinite(evergreenBelowV)
-      ? `\n  #ifdef USE_MAP\n  if (vMapUv.y >= ${evergreenBelowV.toFixed(3)})\n  #endif\n${foliageApply(at)}`
+      ? `\n  #ifdef USE_MAP\n  if (vMapUv.x < 0. || vMapUv.y >= ${evergreenBelowV.toFixed(3)})\n  #endif\n${foliageApply(at)}`
       : foliageApply(at);
   material.onBeforeCompile = (shader, renderer) => {
     if (typeof prior === 'function') prior.call(material, shader, renderer);

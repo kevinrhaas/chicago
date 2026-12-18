@@ -26,8 +26,8 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 933.63,
-    "local_n": -1080.2,
+    "local_e": 933.625,
+    "local_n": -1079.961,
     "rotation_deg": 0.0,
     "position_confidence": "inferred",
     "position_sources": [
@@ -36,7 +36,7 @@
       "andreas_1885_v2",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "THE TEXTS DISAGREE ON THE CORNER. Sheahan's letterpress says 'the south-west corner of Wabash Avenue and Van Buren street'. The 1871 directory gives the church at 'Wabash av. nw. cor. Van Buren'; Andreas (vol. 2) has the Society buy, in May 1866, 'a lot on the corner of Wabash Avenue and Van Buren Street, adjoining the church-lot on the north', for the pastor's house, which the directory puts at 267 Wabash Avenue, an odd number and so on the avenue's west side north of Van Buren; and the plate draws the side along the cross street at the front's left hand, which, on a front facing east, is its south side. Three against one: the church is set on the north-west corner, its front on Wabash Avenue's west building line and its side on Van Buren Street's north building line, both from the 1871 plan. A massing block in data/landmarks/research.json had it on the south-east corner fronting west.",
+    "position_note": "THE TEXTS DISAGREE ON THE CORNER. Sheahan's letterpress says 'the south-west corner of Wabash Avenue and Van Buren street'. The 1871 directory gives the church at 'Wabash av. nw. cor. Van Buren'; Andreas (vol. 2) has the Society buy, in May 1866, 'a lot on the corner of Wabash Avenue and Van Buren Street, adjoining the church-lot on the north', for the pastor's house, which the directory puts at 267 Wabash Avenue, an odd number and so on the avenue's west side north of Van Buren; and the plate draws the side along the cross street at the front's left hand, which, on a front facing east, is its south side. Three against one: the church is set on the north-west corner, its front on Wabash Avenue's west building line and its side on Van Buren Street's north building line, both from the 1871 plan. A massing block in data/landmarks/research.json had it on the south-east corner fronting west. T-4167 (Kevin, 2026-12-12): moved 0.2 m (-0.0 E, +0.2 N), unturned, to stand on the building line of Van Buren Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "North-west corner of Wabash Avenue and Van Buren Street (Sheahan: 'south-west'; see the note)",
     "uncertainty_m": 20,
     "placement_provisional": false,

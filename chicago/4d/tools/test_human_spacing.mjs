@@ -41,6 +41,24 @@ function actor(id, e, n, extra = {}) {
 const at = (a) => ({ e: a.e + (a.spaceE ?? 0), n: a.n + (a.spaceN ?? 0) });
 const apart = (a, b) => Math.hypot(at(a).e - at(b).e, at(a).n - at(b).n);
 
+// A route walker passes a resident stopped beside a row of goods. The usual
+// right-hand pass is blocked. Neither the stander nor the stock should move.
+for (const stand of [true, false]) {
+  const resident = actor('resident', 0, 0, { root: { visible: true } });
+  const w = actor('walker:extra', -4, 0, { heading: 90, state: 'walking', crowdShown: true });
+  const goods = [-0.9, 0, 0.9].map((e) => ({ e, n: stand ? -1 : 0, r: 0.55 }));
+  const sp = createHumanSpacing({ humans: { actors: stand ? [resident] : [w] }, crowd: () => stand ? [w] : [], goods,
+    blockedAt: (e, n) => n < -0.7 });
+  for (let i = 0; i < 300; i++) {
+    w.e += 1.5 / 30;
+    sp.update(1 / 30);
+    if (stand) assert(apart(w, resident) >= MIN_M - 1e-6, 'passes the person in conversation');
+    for (const p of goods) assert(apart(w, p) >= p.r + BODY_R_M, 'clears the whole row of goods');
+  }
+  assert.deepEqual(at(resident), { e: 0, n: 0 });
+  assert.equal(at(w).n, 0, 'returns to the route');
+}
+
 // ── two on one point, not drawn: apart at once, the same way every load ──
 {
   const a = actor('hi_a', 10, 10), b = actor('hi_b', 10, 10);

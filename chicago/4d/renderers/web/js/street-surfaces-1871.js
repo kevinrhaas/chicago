@@ -59,6 +59,12 @@ import { onesAttribute } from './shared-ones.js';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
 import { resolveBases } from './scene-loader.js';
 import { splitLongEdges } from './split-long-edges.js';
+import { holdCutState, HOLD_CUT_MAX } from './city-weather-1871.js';
+import { seasonUniforms } from './season.js';
+import { puddleGround } from './rain-wet.js';
+import { grimeTexture as wearTile } from './weathering.js';
+
+const PUDDLE_KINDS = new Set(['dirt', 'samuels', 'yard', 'flags']);
 
 function rng(seed) {
   let s = seed >>> 0;
@@ -396,31 +402,78 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
     }
   } else if (kind === 'dirt') {
     // Packed earth; across (y) the tile spans 16 m centred on the street's line.
-    c.fillStyle = rgb(118, 98, 70); c.fillRect(0, 0, px, px);
-    blotsWrapped(c, 5000, 0.05 * s, () => rgb(124 + R() * 30, 104 + R() * 24, 74 + R() * 18), 0.3);
-    blotsWrapped(c, 40, 1.2 * s, rgb(92, 76, 54), 0.1, 3);  // damp ground and dried puddles, long with the street
-    blotsWrapped(c, 400, 0.12 * s, rgb(78, 64, 46), 0.12, 1.5); // hoof marks and droppings, mostly mid-lane
+    // T-4138 (the owner's 1871 walk, 2026-12-11: Dearborn, LaSalle and Van Buren "read as a
+    // smooth grey road surface with soft, paired ruts like car tyres"): the earth is the yellow
+    // clay and sand of a dry October (the summer of 1871 was a drought, T-4117), warm enough
+    // that it still reads brown in a building's blue shade, where the old tone (118, 98, 70)
+    // came out a cool grey; the ruts are iron tyres, narrow and many, a bundle of grooves a few
+    // centimetres wide down each wheel line rather than two soft curving bands; the middle of
+    // each lane, where the horses walk, is churned by hooves and dunged; dried puddle stains and
+    // pale dust towards the kerbs. ICHi-050225 (Dearborn north from Madison) is the target look.
+    c.fillStyle = rgb(204, 146, 94); c.fillRect(0, 0, px, px);
+    blotsWrapped(c, Math.round(5000 * area), 0.05 * s, () => rgb(188 + R() * 40, 132 + R() * 32, 84 + R() * 26), 0.3); // the earth's grain
+    blotsWrapped(c, 30, 1.4 * s, () => R() < 0.5 ? rgb(212, 178, 128) : rgb(170, 128, 84), 0.16, 3); // dust and darker clay, long with the street
+    blotsWrapped(c, 14, 0.9 * s, rgb(138, 102, 66), 0.16, 2.4); // dried puddle stains, smooth and dark
     const mid = px / 2;
-    for (const lane of [-4.6, -2.6, -0.95, 0.95, 2.6, 4.6]) { // wheel ruts, about 1.65 m gauge a lane
-      const y0 = mid + lane * s, phase = R() * Math.PI * 2;
-      for (let x = 0; x < px; x += 2) {
-        const wob = Math.sin((x / px) * Math.PI * 4 + phase) * 0.06 * s; // two whole waves: seamless along
-        c.globalAlpha = 0.45; c.fillStyle = rgb(80, 64, 46); c.fillRect(x, y0 + wob - 0.07 * s, 2, 0.14 * s);
-        c.globalAlpha = 0.25; c.fillStyle = rgb(146, 126, 96); c.fillRect(x, y0 + wob + 0.08 * s, 2, 0.06 * s); // the rut's lip
-        h.fillStyle = grey(70); h.fillRect(x, y0 + wob - 0.08 * s, 2, 0.16 * s);
+    // Pale dust drifts along the kerbs, where nothing wheels: 5.8 m out and beyond.
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 70; i++) {
+        const x = R() * px, y = mid + side * (5.8 + R() * 2.2) * s, r = (0.3 + R() * 0.9) * s;
+        wrapped(x, y, r * 2.5, (X, Y) => { c.globalAlpha = 0.14; c.fillStyle = rgb(218, 188, 140); c.beginPath(); c.ellipse(X, Y, r * 2.5, r * 0.6, 0, 0, Math.PI * 2); c.fill(); });
       }
       c.globalAlpha = 1;
     }
-    blotsWrapped(h, 1600, 0.06 * s, () => grey(100 + R() * 70), 0.5);
-    // T-3807: dung down the middle of each lane (between its ruts) and wet where it lay.
-    for (const lane of [-3.6, 0, 3.6]) {
-      for (let i = 0; i < 90; i++) {
-        const x = R() * px, y = mid + (lane + (R() - 0.5) * 0.9) * s;
-        const heap = R() < 0.35;
-        wrapped(x, y, 0.4 * s, (X, Y) => {
-          c.globalAlpha = heap ? 0.5 : 0.22; c.fillStyle = heap ? rgb(62, 48, 28) : rgb(84, 70, 46); // T-3951: softer, the photo detail carries the grit
-          const r = (heap ? 0.06 : 0.12 + R() * 0.2) * s;
-          c.beginPath(); c.ellipse(X, Y, r, r * 0.7, R(), 0, Math.PI * 2); c.fill();
+    // Two lanes each way, a wagon's wheels 1.52 m apart (a five-foot track) about each lane's line.
+    const lanes = [-4.4, -1.55, 1.55, 4.4];
+    for (const lane of lanes) {
+      // The lane's middle: hoof-churned, darker and broken, pocked with the prints of shod hooves.
+      for (let i = 0; i < Math.round(700 * Math.sqrt(area)); i++) {
+        const x = R() * px, y = mid + (lane + (R() - 0.5) * 0.95) * s, r = (0.04 + R() * 0.07) * s;
+        const dark = R() < 0.6;
+        wrapped(x, y, r, (X, Y) => {
+          c.globalAlpha = dark ? 0.3 : 0.22; c.fillStyle = dark ? rgb(122, 90, 58) : rgb(206, 170, 120);
+          c.beginPath(); c.ellipse(X, Y, r, r * 0.75, R() * Math.PI, 0, Math.PI * 2); c.fill();
+          h.globalAlpha = 0.6; h.fillStyle = dark ? grey(84) : grey(160);
+          h.beginPath(); h.ellipse(X, Y, r, r * 0.75, 0, 0, Math.PI * 2); h.fill(); h.globalAlpha = 1;
+        });
+      }
+      c.globalAlpha = 1;
+      // Iron tyres: each wheel line a bundle of narrow grooves, nearly straight, a few cm apart.
+      for (const wheel of [-0.76, 0.76]) {
+        const grooves = 5 + Math.floor(R() * 4);
+        for (let g = 0; g < grooves; g++) {
+          const y0 = mid + (lane + wheel + (R() - 0.5) * 0.3) * s, phase = R() * Math.PI * 2, amp = (0.015 + R() * 0.04) * s;
+          const w = Math.max(1, (0.025 + R() * 0.03) * s), a0 = 0.14 + R() * 0.2, deep = R() < 0.4;
+          const k1 = 2 + Math.floor(R() * 3), k2 = 5 + Math.floor(R() * 4), p1 = R() * 6.3, p2 = R() * 6.3;
+          for (let x = 0; x < px; x += 2) {
+            const u = (x / px) * Math.PI * 2;
+            const wob = Math.sin(u + phase) * amp + Math.sin(u * 3 + p2) * amp * 0.3; // whole waves: seamless along
+            // a groove comes and goes: wheels wander, and the next one fills what the last cut
+            const a = a0 * Math.max(0, Math.min(1, 0.45 + 0.7 * Math.sin(u * k1 + p1) * Math.sin(u * k2 + p2) + 0.25 * Math.sin(u * 11 + phase)));
+            if (a < 0.02) continue;
+            c.globalAlpha = a; c.fillStyle = deep ? rgb(104, 76, 48) : rgb(132, 100, 66); c.fillRect(x, y0 + wob - w / 2, 2, w);
+            c.globalAlpha = a * 0.6; c.fillStyle = rgb(214, 182, 134); c.fillRect(x, y0 + wob + w / 2, 2, Math.max(1, w * 0.5)); // the polished lip
+            h.fillStyle = grey(deep ? 64 : 96); h.fillRect(x, y0 + wob - w / 2, 2, w);
+          }
+        }
+      }
+      c.globalAlpha = 1;
+    }
+    blotsWrapped(h, Math.round(1600 * area), 0.06 * s, () => grey(100 + R() * 70), 0.5);
+    // T-3807: dung down the middle of each lane and wet where it lay; T-4138 droppings in clusters
+    // of balls, some fresh and dark, most dried pale and broken by wheels.
+    for (const lane of lanes) {
+      for (let i = 0; i < 26; i++) {
+        const x = R() * px, y = mid + (lane + (R() - 0.5) * 0.8) * s, fresh = R() < 0.35, n = 3 + Math.floor(R() * 5);
+        wrapped(x, y, 0.5 * s, (X, Y) => {
+          c.globalAlpha = 0.18; c.fillStyle = rgb(110, 84, 50); // the stain under it
+          c.beginPath(); c.ellipse(X, Y, 0.28 * s, 0.18 * s, R(), 0, Math.PI * 2); c.fill();
+          for (let k = 0; k < n; k++) {
+            const bx = X + (R() - 0.5) * 0.3 * s, by = Y + (R() - 0.5) * 0.2 * s, r = (0.025 + R() * 0.02) * s;
+            c.globalAlpha = fresh ? 0.75 : 0.5; c.fillStyle = fresh ? rgb(70, 54, 28) : rgb(124, 104, 66);
+            c.beginPath(); c.arc(bx, by, r, 0, Math.PI * 2); c.fill();
+            h.fillStyle = grey(190); h.beginPath(); h.arc(bx, by, r, 0, Math.PI * 2); h.fill();
+          }
         });
       }
       c.globalAlpha = 1;
@@ -468,40 +521,80 @@ export function paintSurface(kind, px = 512, doc = globalThis.document) {
     }
     blots(c, 300, 0.05 * s, rgb(96, 84, 66), 0.2);
   } else if (kind === 'flags') {
-    // Stone flags: big sawn slabs of the buff-grey Lemont and Joliet limestone the
-    // fronts are built of, laid in courses along the walk (x), each course one or
-    // two slabs across; mortar-dark joints, worn and stained.
-    c.fillStyle = rgb(78, 74, 66); c.fillRect(0, 0, px, px);
-    h.fillStyle = grey(50); h.fillRect(0, 0, px, px);
-    const joint = Math.max(1.5, 0.01 * s);
+    // Stone flags of the buff-grey Lemont and Joliet limestone the fronts are built of, laid in
+    // courses along the walk (x). T-4179 (the critic, 2026-12-12: "flagstone sidewalks too large
+    // and too clean"): a course is 0.55 to 1.0 m along and cut across into slabs of 0.5 to 1.1 m, so
+    // a walk is many stones, not a few slabs; each stone its own tone, a little hollowed and
+    // polished where the feet go, its arrises chipped and dark; the joints wide with dirt; the
+    // whole trodden with the street's mud, spat tobacco and the wet a sweeping leaves.
+    c.fillStyle = rgb(62, 56, 46); c.fillRect(0, 0, px, px);
+    h.fillStyle = grey(40); h.fillRect(0, 0, px, px);
+    // Recessed, dirt-filled joints catch a few flat seedlings. Use an
+    // independent stream so the flag sizes and chips never move.
+    const seams = [], pioneer = rng(187142);
+    const joint = Math.max(1.5, 0.014 * s);
     let x = 0; const lens = []; let total = 0;
-    while (total < px) { const l = (1.0 + R() * 0.8) * s; lens.push(l); total += l; }
+    while (total < px) { const l = (0.55 + R() * 0.45) * s; lens.push(l); total += l; }
     const scale = px / total;
     for (const l0 of lens) {
-      const l = l0 * scale, cuts = R() < 0.35 ? [0, (0.35 + R() * 0.3) * px, px] : [0, px];
+      const l = l0 * scale, cuts = [0];
+      while (cuts[cuts.length - 1] < px - 0.5 * s) cuts.push(cuts[cuts.length - 1] + (0.5 + R() * 0.6) * s);
+      cuts[cuts.length - 1] = px; // the last stone takes what is left of the course
       const shift = R() * px;
       for (let i = 0; i + 1 < cuts.length; i++) {
-        const k = 0.86 + R() * 0.2, warm = (R() - 0.4) * 14, y0 = cuts[i] + shift, y1 = cuts[i + 1] + shift;
+        const k = 0.74 + R() * 0.3, warm = (R() - 0.4) * 18, y0 = cuts[i] + shift, y1 = cuts[i + 1] + shift;
+        const tilt = (R() - 0.5) * 30; // a stone set a little high or low: its relief, and the dirt in its low side
+        const chips = [];
+        for (let q = 0, n = Math.floor(R() * 4); q < n; q++) chips.push([R(), R() < 0.5 ? 0 : 1, (0.012 + R() * 0.025) * s]);
         for (const off of [0, -px]) {
-          const Y0 = y0 + off + joint / 2, Y1 = y1 + off - joint / 2;
-          c.fillStyle = rgb(188 + warm, 172 + warm * 0.6, 142, k); c.fillRect(x + joint / 2, Y0, l - joint, Y1 - Y0);
-          c.fillStyle = rgb(120, 114, 100); c.globalAlpha = 0.18; // the arrises worn and dirty
-          c.fillRect(x + joint / 2, Y0, l - joint, 0.04 * s); c.fillRect(x + joint / 2, Y1 - 0.04 * s, l - joint, 0.04 * s);
+          const Y0 = y0 + off + joint / 2, Y1 = y1 + off - joint / 2, X0 = x + joint / 2, X1 = x + l - joint / 2;
+          c.fillStyle = rgb(176 + warm, 162 + warm * 0.6, 136, k); c.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
+          // the hollow the feet wore: paler and smoother in the stone's middle
+          c.fillStyle = rgb(196 + warm, 184 + warm * 0.6, 158, k); c.globalAlpha = 0.22;
+          c.beginPath(); c.ellipse((X0 + X1) / 2, (Y0 + Y1) / 2, (X1 - X0) * 0.34, (Y1 - Y0) * 0.34, 0, 0, Math.PI * 2); c.fill();
+          // the arrises worn, dirty and dark
+          c.fillStyle = rgb(70, 62, 50); c.globalAlpha = 0.32;
+          const e = 0.035 * s;
+          c.fillRect(X0, Y0, X1 - X0, e); c.fillRect(X0, Y1 - e, X1 - X0, e); c.fillRect(X0, Y0, e, Y1 - Y0); c.fillRect(X1 - e, Y0, e, Y1 - Y0);
           c.globalAlpha = 1;
-          h.fillStyle = grey(175); h.fillRect(x + joint / 2, Y0, l - joint, Y1 - Y0);
+          for (const [t, side, r] of chips) { // a chipped arris, filled with dirt
+            const cx = X0 + (X1 - X0) * t, cy = side ? Y1 : Y0;
+            c.fillStyle = rgb(92, 80, 64); c.globalAlpha = 0.7; c.beginPath(); c.ellipse(cx, cy, r * 1.6, r, 0, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+            h.fillStyle = grey(125); h.beginPath(); h.ellipse(cx, cy, r * 1.6, r, 0, 0, Math.PI * 2); h.fill();
+          }
+          const g = h.createLinearGradient(X0, 0, X1, 0);
+          g.addColorStop(0, grey(160 + tilt)); g.addColorStop(0.5, grey(178)); g.addColorStop(1, grey(160 - tilt));
+          h.fillStyle = g; h.fillRect(X0 + e, Y0 + e, X1 - X0 - 2 * e, Y1 - Y0 - 2 * e);
+          h.fillStyle = grey(150); h.globalAlpha = 0.5;
+          h.beginPath(); h.ellipse((X0 + X1) / 2, (Y0 + Y1) / 2, (X1 - X0) * 0.3, (Y1 - Y0) * 0.3, 0, 0, Math.PI * 2); h.fill(); h.globalAlpha = 1;
         }
-        if (R() < 0.18) { // a cracked slab
+        if (pioneer() < .27) seams.push([x + l*(.12 + pioneer()*.76), y0 % px]);
+        if (R() < 0.22) { // a cracked stone
           const cy = y0 + (y1 - y0) * (0.2 + R() * 0.6);
-          c.strokeStyle = rgb(70, 66, 58); c.globalAlpha = 0.7; c.lineWidth = Math.max(1, px / 600);
-          for (const off of [0, -px]) { c.beginPath(); c.moveTo(x + l * 0.1, cy + off); c.lineTo(x + l * 0.5, cy + off + (R() - 0.5) * 0.2 * s); c.lineTo(x + l * 0.9, cy + off + (R() - 0.5) * 0.3 * s); c.stroke(); }
+          c.strokeStyle = rgb(60, 54, 46); c.globalAlpha = 0.75; c.lineWidth = Math.max(1, px / 500);
+          for (const off of [0, -px]) { c.beginPath(); c.moveTo(x + l * 0.1, cy + off); c.lineTo(x + l * 0.5, cy + off + (R() - 0.5) * 0.15 * s); c.lineTo(x + l * 0.9, cy + off + (R() - 0.5) * 0.2 * s); c.stroke(); }
           c.globalAlpha = 1;
         }
       }
       x += l;
     }
-    blotsWrapped(c, Math.round(2600 * area), 0.01 * s, () => R() < 0.5 ? rgb(196, 188, 170) : rgb(130, 124, 110), 0.25); // the stone's grain
-    blotsWrapped(c, 26, 0.25 * s, rgb(110, 100, 84), 0.12, 1.5);  // trodden dirt and wet
-    blotsWrapped(c, 8, 0.12 * s, rgb(70, 64, 56), 0.2);           // spills and tobacco
+    blotsWrapped(c, Math.round(3000 * area), 0.01 * s, () => R() < 0.5 ? rgb(190, 182, 164) : rgb(118, 110, 96), 0.25); // the stone's grain
+    blotsWrapped(c, 60, 0.22 * s, () => R() < 0.6 ? rgb(104, 88, 66) : rgb(86, 80, 70), 0.2, 1.5); // trodden mud and wet
+    blotsWrapped(c, 22, 0.05 * s, rgb(64, 54, 42), 0.3);                                         // spat tobacco and spills
+    blotsWrapped(c, Math.round(900 * area), 0.008 * s, rgb(84, 72, 56), 0.4);                       // grit and straw dust
+    for (const [cx, cy] of seams) for (let i = 0; i < 6; i++) {
+      const a = i*2.4 + pioneer()*.55, r = s*(.009 + pioneer()*.015);
+      for (const offset of [-px, 0, px]) {
+        const y = cy + offset;
+        if (y < -2*r || y > px + 2*r) continue;
+        for (const pen of [c, h]) {
+          pen.fillStyle = pen === h ? grey(174) : i%2 ? rgb(91,102,47) : rgb(76,88,38);
+          pen.beginPath();
+          pen.ellipse(cx + Math.cos(a)*r*.81, y + Math.sin(a)*r*.81, r, r*.34, a, 0, Math.PI*2);
+          pen.fill();
+        }
+      }
+    }
   } else if (kind === 'yard') {
     // Trodden yard ground behind the fronts: earth, cinders and ash, wood chips and
     // straw, worn bare; a little grass only along the fences, which no tile knows.
@@ -545,7 +638,14 @@ export function paintGrime(px = 256, doc = globalThis.document) {
   const blot = (x, y, rx, ry, tone, alpha, rot = 0) => wrapped(x, y, Math.max(rx, ry), (X, Y) => {
     c.globalAlpha = alpha; c.fillStyle = tone; c.beginPath(); c.ellipse(X, Y, rx, ry, rot, 0, Math.PI * 2); c.fill();
   });
-  for (let i = 0; i < 90 * area; i++) blot(R() * W, R() * H, (1 + R() * 2) * s, (0.5 + R()) * s, grey(116 + R() * 26), 0.25);
+  for (let i = 0; i < 90 * area; i++) blot(R() * W, R() * H, (1 + R() * 2) * s, (0.5 + R()) * s, grey(108 + R() * 30), 0.3);
+  // T-4179: the street's mud lies along the gutters (the tile's edges, 4 m out from the line, are a kerb
+  // on a two-lane street) and in broad smears where wheels have carried it
+  for (let i = 0; i < 60 * area; i++) {
+    const y = (R() < 0.5 ? R() * 0.9 : GRIME.across - R() * 0.9) * s;
+    blot(R() * W, y, (0.6 + R() * 1.6) * s, (0.2 + R() * 0.4) * s, rgb(84, 70, 52), 0.3 + R() * 0.25);
+  }
+  for (let i = 0; i < 26 * area; i++) blot(R() * W, R() * H, (0.8 + R() * 2.2) * s, (0.3 + R() * 0.6) * s, rgb(92, 78, 58), 0.22, (R() - 0.5) * 0.3);
   const lanes = [2, 6]; // across, in metres from the tile's edge (the line is at 4)
   for (const lane of lanes) {
     for (const side of [-0.78, 0.78]) { // the wheel tracks: polished, with grit at their lips
@@ -553,13 +653,19 @@ export function paintGrime(px = 256, doc = globalThis.document) {
       for (let x = 0; x < W; x += 2) {
         const wob = Math.sin((x / W) * Math.PI * 6 + phase) * 0.1 * s;
         c.globalAlpha = 0.3; c.fillStyle = rgb(158, 154, 146); c.fillRect(x, y0 + wob - 0.12 * s, 2, 0.24 * s);
+        // T-4179: the track's hollow holds a line of mud and wet, its lips the grit thrown up
+        c.globalAlpha = 0.28; c.fillStyle = rgb(78, 64, 46); c.fillRect(x, y0 + wob - 0.035 * s, 2, 0.07 * s);
+        c.globalAlpha = 0.2; c.fillStyle = rgb(100, 86, 64); c.fillRect(x, y0 + wob + 0.12 * s, 2, 0.06 * s); c.fillRect(x, y0 + wob - 0.18 * s, 2, 0.06 * s);
       }
     }
-    for (let i = 0; i < 70 * area; i++) { // dung and wet down the horse path
+    for (let i = 0; i < 40 * area; i++) { // T-4179: the horse path's long brown stain, under the dung
+      blot(R() * W, (lane + (R() - 0.5) * 0.5) * s, (1.2 + R() * 2.5) * s, (0.25 + R() * 0.25) * s, rgb(96, 78, 50), 0.22);
+    }
+    for (let i = 0; i < 130 * area; i++) { // dung and wet down the horse path
       const x = R() * W, y = (lane + (R() - 0.5) * 0.9) * s;
       blot(x, y, (0.12 + R() * 0.35) * s, (0.08 + R() * 0.15) * s, R() < 0.65 ? rgb(96, 74, 42) : rgb(94, 90, 82), 0.4 + R() * 0.3, (R() - 0.5) * 0.5);
     }
-    for (let i = 0; i < 26 * area; i++) { // droppings, in little heaps
+    for (let i = 0; i < 48 * area; i++) { // droppings, in little heaps
       const x = R() * W, y = (lane + (R() - 0.5) * 0.6) * s;
       for (let j = 0; j < 3 + R() * 5; j++) blot(x + (R() - 0.5) * 0.18 * s, y + (R() - 0.5) * 0.14 * s, 0.035 * s, 0.03 * s, rgb(58, 46, 28), 0.85);
     }
@@ -569,7 +675,7 @@ export function paintGrime(px = 256, doc = globalThis.document) {
     wrapped(x, y, l, (X, Y) => { c.globalAlpha = 0.55; c.strokeStyle = rgb(196, 174, 112); c.lineWidth = Math.max(1, s * 0.012);
       c.beginPath(); c.moveTo(X, Y); c.lineTo(X + Math.cos(a) * l, Y + Math.sin(a) * l); c.stroke(); });
   }
-  for (let i = 0; i < 4; i++) { // worn-out patches mended with muck
+  for (let i = 0; i < 9; i++) { // worn-out patches mended with muck
     const x = R() * W, y = R() * H;
     for (let j = 0; j < 7; j++) blot(x + (R() - 0.5) * 0.9 * s, y + (R() - 0.5) * 0.6 * s, (0.2 + R() * 0.3) * s, (0.15 + R() * 0.2) * s, rgb(86, 70, 50), 0.6);
   }
@@ -598,6 +704,59 @@ function addGrime(material, grime, scale, offset, strength = 1) {
 }
 
 /**
+ * T-4179 (the critic, 2026-12-12: paving "too clean"): mud and dung laid in the ground's own plane,
+ * at the city's scale, over what the tiles already draw. The painted tiles repeat every 2 to 24 m;
+ * this reads the page's one wear tile (weathering.js grimeTexture: R blotches, G grain, A spots) at
+ * the world's east and north, twice, so a patch of mud tracked over the blocks, a crossing's planks
+ * trodden brown from the roadway, a stone walk's dirt and a dropping here and there never line up
+ * with a tile's edge. No texture, no attribute: two taps of a tile the page already holds.
+ * `mud` is the share of ground the mud may reach at its heaviest, `dung` the droppings', `dark`
+ * how dark and wet the mud is (0 dry dust, 1 black muck). Reconstructed (L-1871-street-dress-3807).
+ */
+export const GROUND_WEAR = Object.freeze({
+  woodblock: { mud: 0.75, dung: 0.8, dark: 0.6 },
+  samuels: { mud: 0.5, dung: 0.6, dark: 0.45 },
+  setts: { mud: 0.75, dung: 0.8, dark: 0.7 },
+  crossing: { mud: 0.95, dung: 0.45, dark: 0.65 },
+  plank: { mud: 0.6, dung: 0.12, dark: 0.5 },
+  flags: { mud: 0.55, dung: 0.1, dark: 0.42 },
+  kerb: { mud: 0.6, dung: 0, dark: 0.55 },
+});
+const glf = x => (Number.isInteger(x) ? `${x}.0` : String(x));
+export function addGroundWear(material, name) {
+  const w = GROUND_WEAR[name];
+  if (!w || !material || material.userData.groundWear) return material;
+  material.userData.groundWear = name;
+  const prior = material.onBeforeCompile;
+  const priorKey = Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey')
+    ? String(material.customProgramCacheKey()) : String(prior);
+  const tile = { value: wearTile() };
+  material.onBeforeCompile = function groundWear(shader, renderer) {
+    if (typeof prior === 'function') prior.call(this, shader, renderer);
+    if (!shader.fragmentShader.includes('#include <map_fragment>') || !shader.vertexShader.includes('#include <project_vertex>')) return;
+    shader.uniforms.uGwTile = tile;
+    shader.vertexShader = 'varying vec2 vGwP;\n' + shader.vertexShader.replace('#include <project_vertex>',
+      '#include <project_vertex>\n\tvGwP = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
+    shader.fragmentShader = 'uniform sampler2D uGwTile;\nvarying vec2 vGwP;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+	{
+		vec4 gwB = texture2D( uGwTile, vGwP * 0.043 );
+		vec4 gwF = texture2D( uGwTile, vGwP * 0.29 + 0.53 );
+		float gwMud = smoothstep( 0.44, 0.68, gwB.r * 0.62 + gwF.r * 0.38 ) * ${glf(w.mud)};
+		vec3 gwDry = vec3( 0.2, 0.15, 0.095 ), gwWet = vec3( 0.06, 0.045, 0.028 );
+		vec3 gwMudC = mix( gwDry, gwWet, clamp( ${glf(w.dark)} * ( 0.55 + 0.9 * ( gwF.g - 0.5 ) ) + 0.3 * ( gwB.g - 0.5 ), 0.0, 1.0 ) );
+		diffuseColor.rgb = mix( diffuseColor.rgb, gwMudC * ( 0.85 + 0.3 * gwF.b ), gwMud * ( 0.6 + 0.4 * gwF.g ) );
+		// a film of the street's dirt over all of it, thicker in broad patches
+		diffuseColor.rgb *= 1.0 - ${glf(w.dark)} * 0.32 * smoothstep( 0.3, 0.72, gwB.g );
+		float gwDung = smoothstep( 0.74, 0.84, gwF.a ) * smoothstep( 0.35, 0.65, gwB.b ) * ${glf(w.dung)};
+		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.05, 0.038, 0.02 ), gwDung );
+	}`);
+  };
+  material.customProgramCacheKey = () => `${priorKey}|ground-wear-4179:${name}`;
+  material.needsUpdate = true;
+  return material;
+}
+
+/**
  * T-3845: the yard ground over many blocks would otherwise read as one brown carpet
  * from above. A value noise of the ground's own position (the yard map's UV is in
  * 8 m tiles) lightens the trodden ways, darkens damp and ash, and lets a little
@@ -609,6 +768,34 @@ function addYardPatches(material, lots = null) {
     ? material.customProgramCacheKey() : String(prior ?? '');
   material.onBeforeCompile = function yardPatches(shader, renderer) {
     if (typeof prior === 'function') prior.call(this, shader, renderer);
+    // T-4075: the yard laid over the town's ground runs under the business blocks too, 12 mm up and
+    // pulled to the eye, so it drew over a held shop's ground-floor boards (the cream floor). While a
+    // building is held (city-weather-1871.js setHoldCut), the yard inside its walls is dropped.
+    shader.uniforms.uYdHold = holdCutState.quads; shader.uniforms.uYdHoldY = holdCutState.floors; shader.uniforms.uYdHoldN = holdCutState.count;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vYdW;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvYdW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', [
+        '#include <common>',
+        `uniform vec4 uYdHold[${HOLD_CUT_MAX * 2}]; uniform float uYdHoldY[${HOLD_CUT_MAX}]; uniform float uYdHoldN;`,
+        'varying vec3 vYdW;',
+      ].join('\n'))
+      .replace('#include <clipping_planes_fragment>', [
+        '#include <clipping_planes_fragment>',
+        'if ( uYdHoldN > 0.5 ) {',
+        `  for ( int i = 0; i < ${HOLD_CUT_MAX}; i ++ ) {`,
+        '    if ( float( i ) >= uYdHoldN ) break;',
+        '    if ( abs( vYdW.y - uYdHoldY[ i ] ) > 1.0 ) continue;',
+        '    vec4 a = uYdHold[ 2 * i ]; vec4 b = uYdHold[ 2 * i + 1 ]; vec2 q = vYdW.xz;',
+        '    float k1 = ( a.z - a.x ) * ( q.y - a.y ) - ( a.w - a.y ) * ( q.x - a.x );',
+        '    float k2 = ( b.x - a.z ) * ( q.y - a.w ) - ( b.y - a.w ) * ( q.x - a.z );',
+        '    float k3 = ( b.z - b.x ) * ( q.y - b.y ) - ( b.w - b.y ) * ( q.x - b.x );',
+        '    float k4 = ( a.x - b.z ) * ( q.y - b.w ) - ( a.y - b.w ) * ( q.x - b.z );',
+        '    if ( ( k1 >= 0.0 && k2 >= 0.0 && k3 >= 0.0 && k4 >= 0.0 ) || ( k1 <= 0.0 && k2 <= 0.0 && k3 <= 0.0 && k4 <= 0.0 ) ) discard;',
+        '  }',
+        '}',
+      ].join('\n'));
     if (lots) {
       Object.assign(shader.uniforms, lots);
       shader.vertexShader = shader.vertexShader
@@ -648,8 +835,18 @@ function addYardPatches(material, lots = null) {
         '      if ( ground > 2.5 ) lotTint *= vec3( 1.2, 1.12, 0.95 );', // sand and gravel
         '      diffuseColor.rgb *= mix( vec3( 1.0 ), lotTint, lfade );',
         '      if ( tone > 0.82 && ground < 1.5 ) yGrassAmount = mix( yGrassAmount, 0.7, lfade );', // a weedy lot
-        '      float bits = floor( lot.g * 255.0 / 16.0 + 0.5 );',
+        '      float sides = floor( lot.g*255.0+.5 ), bits = floor( sides/16.0 );',
         '      vec2 f = fract( lc ), w = vec2( 0.11 / yardLotCell );',
+        // A broken fringe of low leaves where feet seldom pass. The
+        // footprint sample is coarse, so keep the boundary irregular.
+        '      float walls = mod(sides,16.);',
+        '      if (walls>.5 && ground<1.5 && lfade>0.) {',
+        '        vec4 wall = mod(floor(walls / vec4(1.,2.,4.,8.)),2.);',
+        '        vec4 gaps = vec4(1.-f.x,f.x,1.-f.y,f.y)*yardLotCell;',
+        '        float edge = dot(wall,1.-smoothstep(vec4(.03),vec4(.42),gaps));',
+        '        float sprig = smoothstep(.41,.81,YN(yp*3.5))*smoothstep(.36,.67,yBig);',
+        '        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.076,.113,.032),min(1.,edge)*sprig*lfade);',
+        '      }',
         '      float fence = max( max( mod( bits, 2.0 ) * step( 1.0 - w.x, f.x ), mod( floor( bits / 2.0 ), 2.0 ) * step( f.x, w.x ) ),',
         '                         max( mod( floor( bits / 4.0 ), 2.0 ) * step( 1.0 - w.y, f.y ), floor( bits / 8.0 ) * step( f.y, w.y ) ) );',
         '      float shade = max( max( mod( bits, 2.0 ) * step( 1.0 - 4.0 * w.x, f.x ), mod( floor( bits / 2.0 ), 2.0 ) * step( f.x, 4.0 * w.x ) ),',
@@ -670,7 +867,7 @@ function addYardPatches(material, lots = null) {
       '#endif',
     ].join('\n'));
   };
-  material.customProgramCacheKey = () => `yard-3870:${lots ? 'lots' : 'plain'}|${priorKey}`;
+  material.customProgramCacheKey = () => `yard-3870-hold:${lots ? 'lots' : 'plain'}|${priorKey}`;
   material.needsUpdate = true;
 }
 
@@ -710,8 +907,10 @@ function dress(material, kind, tile) {
  * over the planks and the kerb boards. One texture fetch; until the tile arrives it is the
  * identity. A reconstruction of finish, not evidence (L-1871-photo-surfaces-3951).
  */
+// T-4138: the dirt's photographed grit at 0.5 (was 0.85), so the painted earth's ochre, hoof marks and
+// iron-tyre grooves read through it instead of a grey gravel close up.
 export const PHOTO_DETAIL = Object.freeze({
-  woodblock: ['dirt', 0.3], samuels: ['dirt', 0.25], dirt: ['dirt', 0.85], setts: ['dirt', 0.35],
+  woodblock: ['dirt', 0.3], samuels: ['dirt', 0.25], dirt: ['dirt', 0.5], setts: ['dirt', 0.35],
   plank: ['wood', 0.55], kerb: ['wood', 0.45, true], flags: ['dirt', 0.3], yard: ['dirt', 0.75],
 });
 const DETAIL_M = { dirt: 1.3, wood: 2.0 };
@@ -1025,6 +1224,7 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
     return grime;
   };
   let decals = 0;
+  const crossingMaterials = new Map();
   for (const mesh of meshes) {
     const material = mesh.material, kind = String(material?.name ?? '').replace(/^1871_/, '');
     if (!SURFACES[kind]) continue;
@@ -1036,9 +1236,24 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
       material.polygonOffset = true; material.polygonOffsetFactor = DECAL_OFFSET.factor; material.polygonOffsetUnits = DECAL_OFFSET.units;
       decals++;
     }
+    // T-4179: the plank crossings over the roadway are trodden brown with its mud, more than the walks
+    // that share their material: a copy of it of their own, with the same hooks laid again
+    if (kind === 'plank' && layers.includes('crossings') && !layers.includes('walks')) {
+      if (!crossingMaterials.has(material)) {
+        const copy = material.clone();
+        confidence?.patch?.(copy);
+        dress(copy, kind, tileTextures(kind, px, anisotropy, made, textures));
+        addGroundWear(copy, 'crossing');
+        materials.push(copy);
+        crossingMaterials.set(material, copy);
+      }
+      mesh.material = crossingMaterials.get(material);
+      continue;
+    }
     if (dressed.has(material)) continue;
     dress(material, kind, tileTextures(kind, px, anisotropy, made, textures));
     if (kind === 'woodblock' || kind === 'setts') addGrime(material, grimeTexture(), ...grimeTransform(kind));
+    addGroundWear(material, kind);
     dressed.add(material);
   }
   const road = heights.road ?? 3.23, ground = heights.ground ?? 3.2, walkY = heights.walk ?? 3.38;
@@ -1053,6 +1268,24 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
     dress(material, kind, tile);
     material.color.setRGB(tint, tint, tint);
     if (roughness != null) material.roughness = roughness;
+    // T-4161: the street's dirt, paving and yards hold standing water in the rain; planks and kerbs shed it.
+    if (PUDDLE_KINDS.has(kind)) puddleGround(material);
+    addGroundWear(material, kind);
+    if (kind === 'flags' && name !== '1871_kerbstone' || kind === 'yard') {
+      const prior = material.onBeforeCompile, key = material.customProgramCacheKey();
+      material.onBeforeCompile = function growth(shader, renderer) {
+        prior.call(this, shader, renderer);
+        shader.uniforms.chiJointDry = seasonUniforms.uChiDry;
+        shader.uniforms.chiJointStraw = seasonUniforms.uChiStraw;
+        shader.fragmentShader = 'uniform float chiJointDry, chiJointStraw;\n'
+          + shader.fragmentShader.replace('#include <color_fragment>', `
+          float jointGreen = smoothstep(.004,.018,diffuseColor.g-max(diffuseColor.r,diffuseColor.b));
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.g*vec3(1.13,.88,.46),
+            jointGreen*max(chiJointDry,chiJointStraw));
+          #include <color_fragment>`);
+      };
+      material.customProgramCacheKey = () => key+'|joint-growth';
+    }
     confidence?.patch?.(material);
     materials.push(material);
     return material;
@@ -1280,7 +1513,7 @@ export function dressStreetSurfaces(meshes, { walkSurfaces = [], heights = {}, d
  * in one texture. `uvs(positions)` gives each yard vertex its place in it (the Water Works'
  * ground, in no box, gets -1: graded ground, no lots); `mask(walkSurfaces)` takes the streets
  * and their walks out; `lay(footprints)` gives each cell to its building and returns the
- * texture. R: the lot's tone; G: its fence edges (E 1, W 2, N 4, S 8) x 16; B: its ground
+ * texture. R: the lot's tone; G: fence edges in the high nibble, adjacent foundations in the low (E 1, W 2, N 4, S 8); B: its ground
  * (0 common, 1 trodden earth, 2 cinders and ash, 3 sand and gravel) x 85; A: 255 in a lot.
  */
 function yardLotMap(cell) {
@@ -1421,7 +1654,17 @@ function yardLotMap(cell) {
         const k = owner[c]; if (!k || street[c]) continue;
         const h = tone[k - 1], pick = (h >>> 8) % 100;
         const ground = pick < 56 ? 1 : pick < 72 ? 2 : pick < 86 ? 3 : 1;
-        data[c * 4 + 1] = edges(c);
+        // Carry the footprint boundary already sampled by this lot.
+        // The same owner must occupy the adjacent footprint cell.
+        const i = c % W;
+        let wall = 0;
+        if (!fp[c]) {
+          if (i+1<W && fp[c+1]===k) wall |= 1;
+          if (i>0 && fp[c-1]===k) wall |= 2;
+          if (fp[c+W]===k) wall |= 4;
+          if (fp[c-W]===k) wall |= 8;
+        }
+        data[c * 4 + 1] = edges(c) | wall;
         data[c * 4] = h & 255; data[c * 4 + 2] = ground * 85; data[c * 4 + 3] = 255;
         census.cells++;
       }

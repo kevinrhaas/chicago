@@ -41,7 +41,8 @@ import { CELL_M, MAX_PIXELS as FAR_SHADOW_MAX_PIXELS, shadowTwin, twinReachM, dr
   SUN_CELL_M, groupTwin, rebaseGroupTwin,
   farShadowFromSearch } from './far-shadow.js';
 import { drawFarColourAsTwins, farColourFromSearch, MAX_PIXELS as FAR_COLOUR_MAX_PIXELS,
-  CELL_M as FAR_COLOUR_CELL_M, KEEP_RATIO as FAR_COLOUR_KEEP_RATIO, COARSE_CELL_M as FAR_COLOUR_COARSE_CELL_M } from './far-colour.js';
+  CELL_M as FAR_COLOUR_CELL_M, KEEP_RATIO as FAR_COLOUR_KEEP_RATIO, COARSE_CELL_M as FAR_COLOUR_COARSE_CELL_M,
+  FAR_CELL_M as FAR_COLOUR_FAR_CELL_M } from './far-colour.js';
 import { coalesceRuns, sortCellsByPiece, COALESCE_ON } from './batch-coalesce.js';
 import { skipSubPixelPieces, subPixelFromSearch, MAX_RADIUS_PIXELS as SUB_PIXEL_MAX_PIXELS } from './sub-pixel.js';
 import { rigidBoundsMaterial, installFrustumBoxCull } from './batch-frustum-box.js';
@@ -86,6 +87,12 @@ function packedConfidenceReader(scalar) {
 
 /** How the confidence view reads this batch's packed channel (T-2574). */
 const PACKED_CONFIDENCE = { read: SCALARS_GLSL.confidence, declare: SCALARS_GLSL.declare };
+
+/** Check the phase baked into the mesh. A reviewed loan has its own
+ * source phase even when the visitor sees an earlier reconstruction. */
+export function assetPhase(sidecar) {
+  return sidecar.model_reuse?.phase ?? sidecar.phase;
+}
 
 /** Walk up until something claims a structure_id. Returns null if nothing does. */
 export function structureIdOf(object) {
@@ -379,6 +386,61 @@ function perVertexScalars(material) {
 }
 
 /**
+ * T-4086: while the camera is inside a held landmark, discard the exterior window backing,
+ * glazing and door leaves inside the shell and up to 12 cm beyond. The plan stands 32 cm
+ * behind the façade and the glass 30 cm (landmark_1871.py opening_fill), so the stone stays.
+ * The two held entries (interior-entry.js HELD) share these uniforms across this scene's batches.
+ */
+const SHELL_CUT = { max: 2, grow_m: 0.12 };
+function createShellCut() {
+  const boxes = { value: Array.from({ length: SHELL_CUT.max * 2 }, () => new THREE.Vector4()) };
+  const count = { value: 0 };
+  function set(cuts = []) {
+    count.value = Math.min(cuts.length, SHELL_CUT.max);
+    for (let i = 0; i < count.value; ++i) {
+      const c = cuts[i];
+      // World x is east and z is south. Turn the plan's across-front axis with them.
+      boxes.value[2 * i].set(c.e, -c.n, c.axis[0], -c.axis[1]);
+      boxes.value[2 * i + 1].set(c.hw, c.hd, c.y0, c.y1);
+    }
+  }
+  function patch(material) {
+    const prior = material.onBeforeCompile, key = programKeyOf(material);
+    material.onBeforeCompile = (shader, renderer) => {
+      prior?.call(material, shader, renderer);
+      shader.uniforms.uLmCut = boxes;
+      shader.uniforms.uLmCutN = count;
+      shader.vertexShader = 'varying vec3 vLmW;\n' + shader.vertexShader
+        .replace('#include <project_vertex>', `#include <project_vertex>${SHELL_CUT_VERTEX}`);
+      shader.fragmentShader = `varying vec3 vLmW;\nuniform vec4 uLmCut[${SHELL_CUT.max * 2}];\nuniform int uLmCutN;\n`
+        + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${SHELL_CUT_FRAGMENT}`);
+    };
+    material.customProgramCacheKey = () => `chicago4d-landmarks|${key}`;
+  }
+  return { patch, set };
+}
+const SHELL_CUT_VERTEX = `
+  vec4 lmW = vec4( transformed, 1.0 );
+#ifdef USE_BATCHING
+  lmW = batchingMatrix * lmW;
+#endif
+#ifdef USE_INSTANCING
+  lmW = instanceMatrix * lmW;
+#endif
+  vLmW = ( modelMatrix * lmW ).xyz;`;
+const SHELL_CUT_FRAGMENT = `
+  for ( int i = 0; i < ${SHELL_CUT.max}; i ++ ) {
+    if ( i >= uLmCutN ) break;
+    vec4 lmA = uLmCut[ 2 * i ], lmB = uLmCut[ 2 * i + 1 ];
+    vec2 lmV = vec2( - lmA.w, lmA.z );
+    vec2 lmC = cameraPosition.xz - lmA.xy;
+    if ( abs( dot( lmC, lmA.zw ) ) > lmB.x || abs( dot( lmC, lmV ) ) > lmB.y || cameraPosition.y < lmB.z || cameraPosition.y > lmB.w ) continue;
+    vec2 lmP = vLmW.xz - lmA.xy;
+    if ( abs( dot( lmP, lmA.zw ) ) < lmB.x + ${SHELL_CUT.grow_m.toFixed(2)} && abs( dot( lmP, lmV ) ) < lmB.y + ${SHELL_CUT.grow_m.toFixed(2)}
+      && vLmW.y > lmB.z && vLmW.y < lmB.w ) discard;
+  }`;
+
+/**
  * Two materials that render identically should not cost two draw calls — and
  * NEITHER COLOUR NOR ROUGHNESS IS PART OF THE ANSWER, because both are carried
  * per vertex.
@@ -529,7 +591,8 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
   onProgress = () => {}, preserveMaterials = false, lowSpec = false, glass = DEFAULT_GLASS,
   spatialCells = null, collectViewBackings = false, shadowCasters = null,
   colourTwins = false, coarseTwins = false, farColourTier = null, farColourMaxPixels = FAR_COLOUR_MAX_PIXELS,
-  releaseSource = null }) {
+  releaseSource = null, landmarkInteriors = false }) {
+  const shellCut = landmarkInteriors ? createShellCut() : null;
   const group = new THREE.Group();
   group.name = 'structures';
   const problems = [];
@@ -670,7 +733,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
   // keeps each face's normal (far-colour.js). Cut only when `colourTwins` (a build for
   // a tier below `full`); drawn only while the tier says so (`farColourTier.on`).
   const farColour = { on: farColourFromSearch(globalThis.location?.search), maxPixels: farColourMaxPixels,
-    control: false, batches: [], twinTriangles: 0, coarseTriangles: 0, twinVertices: 0, buildMs: 0 };
+    control: false, batches: [], twinTriangles: 0, coarseTriangles: 0, farTriangles: 0, twinVertices: 0, buildMs: 0 };
   // T-3426: at `light`, a piece whose whole bounding sphere lands within a pixel of its
   // centre is not drawn in the colour pass (sub-pixel.js); every batch, whatever it holds.
   const subPixel = { on: subPixelFromSearch(globalThis.location?.search), maxPixels: SUB_PIXEL_MAX_PIXELS,
@@ -725,10 +788,10 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       problems.push(`${record.id}: no extras.structure_id anywhere in the GLB — `
         + 'identity fell back to the file it came from');
     }
-    if (node.userData?.phase_id && record.sidecar.phase
-        && node.userData.phase_id !== record.sidecar.phase) {
+    const expectedPhase = assetPhase(record.sidecar);
+    if (node.userData?.phase_id && expectedPhase && node.userData.phase_id !== expectedPhase) {
       problems.push(`${record.id}: GLB is phase '${node.userData.phase_id}' but the sidecar `
-        + `says '${record.sidecar.phase}' — the asset and the record disagree`);
+        + `says '${expectedPhase}' — the asset and the record disagree`);
     }
 
     const meshes = masonry.off ? collectMeshes(node) : masonryMeshes(collectMeshes(node), record.sidecar);
@@ -890,6 +953,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         // value is left where it is rather than whitened the way colour is:
         // it is a straight substitution, not a multiply, so the uniform is
         // simply never read once the patch is installed.
+        shellCut?.patch(material);
         perVertexScalars(material);
         confidence.patch(material, { packed: PACKED_CONFIDENCE });
         bucket = { material, entries: [], boundsRigid };
@@ -1240,12 +1304,21 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
           const scale = placements.get(e.record.id)?.getMaxScaleOnAxis?.() ?? 1;
           const t0 = performance.now();
           const twin = shadowTwin(e.geo, FAR_COLOUR_COARSE_CELL_M / (scale > 0 ? scale : 1), { byNormal: true, keepRatio: FAR_COLOUR_KEEP_RATIO, measureReach: coarseTwins });
+          // T-4010: and the farthest (far-colour.js FAR_CELL_M), where it keeps fewer than the coarse one
+          const far = shadowTwin(e.geo, FAR_COLOUR_FAR_CELL_M / (scale > 0 ? scale : 1), { byNormal: true, keepRatio: FAR_COLOUR_KEEP_RATIO, measureReach: coarseTwins });
           farColour.buildMs += performance.now() - t0;
-          if (!twin) continue;
-          farColour.coarseTriangles += twin.twinTriangles;
-          farColour.twinVertices += twin.geo.getAttribute('position').count;
-          twins.push({ ...e, geo: twin.geo, colourOf: e, colourReach: colourReach(e, twin, scale), coarse: true, saved: twin.triangles - twin.twinTriangles,
-            occludesView: false, planar: null });
+          if (twin) {
+            farColour.coarseTriangles += twin.twinTriangles;
+            farColour.twinVertices += twin.geo.getAttribute('position').count;
+            twins.push({ ...e, geo: twin.geo, colourOf: e, colourReach: colourReach(e, twin, scale), coarse: true, saved: twin.triangles - twin.twinTriangles,
+              occludesView: false, planar: null });
+          }
+          if (far && (!twin || far.twinTriangles < twin.twinTriangles)) {
+            farColour.farTriangles += far.twinTriangles;
+            farColour.twinVertices += far.geo.getAttribute('position').count;
+            twins.push({ ...e, geo: far.geo, colourOf: e, colourReach: colourReach(e, far, scale), far: true, saved: far.triangles - far.twinTriangles,
+              occludesView: false, planar: null });
+          }
         }
       }
       bucket.entries.push(...twins);
@@ -1468,7 +1541,13 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         if (twinInfo && 'boundingSphere' in twinInfo) {
           twinInfo.boundingSphere = batch.getBoundingSphereAt(batch.getGeometryIdAt(piece), new THREE.Sphere());
         }
-        if (entry.coarse) {
+        if (entry.far) {
+          // T-4010: the farthest twin joins its piece's pair, or makes one of its own
+          const far = { twin: instanceId, reachM: entry.colourReach ?? twinReachM(FAR_COLOUR_FAR_CELL_M), saved: entry.saved };
+          const pair = colourPairs.find((pp) => pp.piece === piece);
+          if (pair) pair.far = far;
+          else colourPairs.push({ piece, twin: null, reachM: Infinity, saved: 0, far });
+        } else if (entry.coarse) {
           // T-4001: the coarser twin joins its piece's pair, or makes one of its own
           const coarse = { twin: instanceId, reachM: entry.colourReach ?? twinReachM(FAR_COLOUR_COARSE_CELL_M), saved: entry.saved };
           const pair = colourPairs.find((pp) => pp.piece === piece);
@@ -1893,6 +1972,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       get saved() { return farColour.batches.reduce((n, b) => n + (b.state.saved ?? 0), 0); },
       get twinTriangles() { return farColour.twinTriangles; },
       get coarseTriangles() { return farColour.coarseTriangles; },
+      get farTriangles() { return farColour.farTriangles; },
       get twinVertices() { return farColour.twinVertices; },
       get buildMs() { return farColour.buildMs; },
       /** the on/off proof's positive control: the swapped pieces hidden, no twin drawn */
@@ -2050,6 +2130,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
      *  uniform dequantize scale; a point in the structure's frame goes through
      *  this one, a stored batch position through the instance matrix. */
     matrixOf(id) { return placements.get(id) ?? null; },
+    setShellCut: shellCut?.set,
     /** T-4030: every glazed structure standing: { id, matrix, min, max } (its frame and plan box). */
     glazed() {
       const out = [];

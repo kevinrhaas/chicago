@@ -2744,5 +2744,217 @@
    ],
    "appear": "1871-10-09T06:00"
   }
+ ],
+ "refuges": [
+  {
+   "id": "the_sands",
+   "label": "The vacant grounds on the lake shore north of the river, the Sands",
+   "local": [
+    [
+     1272.0,
+     545.0
+    ],
+    [
+     1660.0,
+     545.0
+    ],
+    [
+     1660.0,
+     990.0
+    ],
+    [
+     1272.0,
+     990.0
+    ]
+   ],
+   "per_m2": 0.016,
+   "look_deg": 225,
+   "hours": [
+    [
+     "1871-10-09T02:40",
+     0
+    ],
+    [
+     "1871-10-09T03:30",
+     0.55
+    ],
+    [
+     "1871-10-09T04:30",
+     1
+    ],
+    [
+     "1871-10-10T04:00",
+     1
+    ]
+   ],
+   "shore": {
+    "from": "1871-10-09T07:00",
+    "to": "1871-10-09T13:00",
+    "within_m": 9
+   },
+   "grade": "attested",
+   "sources": [
+    "andreas_1885_v2"
+   ],
+   "locator": "Andreas vol. 2, p. 744, Judge Lambert Tree: the vacant grounds on the shore of the lake 'from St. Clair Street to the lake, and from Superior to about Indiana or Illinois Street'; arriving 'between three and four o'clock' he 'found thousands of men, women and children ... who had already fled there for refuge'; 'soon after daylight' the household goods began to burn, 'An hour later' the lumber to the south was afire and 'Man and beast alike rushed to the water's edge'.",
+   "note": "That thousands were on these grounds from before four on Monday morning, and went down to the water's edge after daylight and stayed there 'several hours', is Tree's; how many are drawn (one to about sixty square metres of the open ground the scene draws there, between its buildings and off the water), where each stands, who carries what, the half hour before three they begin to come in and the hour (one in the afternoon) they are drawn back up the grounds are reconstructed (L-1871-fire-refuges-4149). The bounds are the four streets of the 1871 plan Tree names (St. Clair at e 1272, Superior at n 990, Indiana at n 545) to the shore."
+  },
+  {
+   "id": "lake_shore",
+   "label": "The beach along the North Division, from the Water Works to North Avenue",
+   "local": [
+    [
+     1210.0,
+     1250.0
+    ],
+    [
+     1300.0,
+     1250.0
+    ],
+    [
+     1160.0,
+     1450.0
+    ],
+    [
+     1090.0,
+     1700.0
+    ],
+    [
+     1040.0,
+     1950.0
+    ],
+    [
+     995.0,
+     2200.0
+    ],
+    [
+     950.0,
+     2450.0
+    ],
+    [
+     900.0,
+     2690.0
+    ],
+    [
+     800.0,
+     2690.0
+    ],
+    [
+     850.0,
+     2450.0
+    ],
+    [
+     895.0,
+     2200.0
+    ],
+    [
+     940.0,
+     1950.0
+    ],
+    [
+     990.0,
+     1700.0
+    ],
+    [
+     1050.0,
+     1450.0
+    ],
+    [
+     1130.0,
+     1250.0
+    ]
+   ],
+   "per_m2": 0.03,
+   "look_deg": 215,
+   "within_water_m": 25,
+   "hours": [
+    [
+     "1871-10-09T03:00",
+     0
+    ],
+    [
+     "1871-10-09T06:00",
+     0.4
+    ],
+    [
+     "1871-10-09T12:00",
+     0.8
+    ],
+    [
+     "1871-10-09T18:30",
+     1
+    ],
+    [
+     "1871-10-10T04:00",
+     1
+    ]
+   ],
+   "grade": "attested",
+   "sources": [
+    "sheahan_upton_1871_great_conflagration",
+    "colbert_chamberlin_1871_chicago_great_conflagration"
+   ],
+   "locator": "Sheahan and Upton pp. 113-114: 'Along the beach were judges, merchants, doctors, workingmen, women and children'; Colbert and Chamberlin p. 265: the refugees were at Lincoln Park and the old cemetery 'and along the Lake-shore Drive'.",
+   "note": "That the North Side's people crowded the beach is the accounts'; which stretch of it (the shore of the 1871 plan from north of the Water Works to North Avenue, the twenty-five metres above the water), how many are drawn, where each stands and what they hold, and the hours they come in (from three on Monday morning, the most by nightfall) are reconstructed (L-1871-fire-refuges-4149)."
+  },
+  {
+   "id": "lincoln_park",
+   "label": "Lincoln Park and the old City Cemetery",
+   "local": [
+    [
+     420.0,
+     2700.0
+    ],
+    [
+     920.0,
+     2700.0
+    ],
+    [
+     920.0,
+     3450.0
+    ],
+    [
+     420.0,
+     3450.0
+    ]
+   ],
+   "per_m2": 0.022,
+   "look_deg": 200,
+   "clear": [
+    [
+     468.0,
+     2830.0,
+     14.0
+    ]
+   ],
+   "hours": [
+    [
+     "1871-10-09T03:00",
+     0
+    ],
+    [
+     "1871-10-09T06:00",
+     0.3
+    ],
+    [
+     "1871-10-09T12:00",
+     0.7
+    ],
+    [
+     "1871-10-09T18:30",
+     1
+    ],
+    [
+     "1871-10-10T04:00",
+     1
+    ]
+   ],
+   "grade": "attested",
+   "sources": [
+    "colbert_chamberlin_1871_chicago_great_conflagration"
+   ],
+   "locator": "Colbert and Chamberlin pp. 265-266: the refugees at 'Lincoln Park and the old cemetery to the south of it'; 'By nightfall on Monday' some thirty thousand there.",
+   "note": "That the park and the cemetery filled through Monday, to some thirty thousand by nightfall, is the account's; the ground drawn (the park and cemetery of the 1871 plan between the lake and e 420, North Avenue to n 3450), how many of them are drawn (one to about forty-five square metres, the crowd's own share of them), where each stands, clear of the jaunt's stand and the goods, and the hours they come in (from three, the most by nightfall) are reconstructed (L-1871-fire-refuges-4149)."
+  }
  ]
 }

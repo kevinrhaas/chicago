@@ -107,11 +107,6 @@
      "label": "Work",
      "value": "Fireman",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A commission house on Fifth Avenue",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [],
@@ -121,7 +116,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1818 in County Cork, Ireland and came to Chicago about 1851. He works as a fireman, and the household lives on the South Side near Clark Street. On a working day he goes down town to a commission house on Fifth Avenue. The family's church is Holy Family."
+     "He was born about 1818 in County Cork, Ireland and came to Chicago about 1851. He works as a fireman, and the household lives on the South Side near Clark Street. The family's church is Holy Family."
     ]
    }
   },
@@ -564,7 +559,7 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on Lake Street, where its dray stands",
+     "value": "A commission house's door on South Water Street, where its dray stands",
      "grade": "reconstructed"
     }
    ],
@@ -575,7 +570,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1852 in County Mayo, Ireland. He boards with the Driscoll household and works as a teamster. On a working day he leaves home in the morning for work at a commission house's door on Lake Street, where its dray stands."
+     "He was born about 1852 in County Mayo, Ireland. He boards with the Driscoll household and works as a teamster. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands."
     ]
    }
   }

@@ -26,7 +26,7 @@ import { finishesOf } from '../interiors/lib/assemble.mjs';
 import { validatePlan } from '../interiors/lib/plan.mjs';
 import { strictlyInside } from '../interiors/lib/geometry.mjs';
 import {
-  AXES, AXIS_IDS, PROTOCOL, checkAnchors, checkReferences, anchorPose, sightline, blankScoresheet,
+  AXES, AXIS_IDS, PROTOCOL, asPlaced, checkAnchors, checkReferences, anchorPose, sightline, blankScoresheet,
   checkScoresheet, verdict, windowViews,
 } from '../interiors/lib/critic.mjs';
 
@@ -39,7 +39,9 @@ const buildings = context.buildings ?? context;
 const anchorsDoc = read('interiors/critic/anchors-1871.json');
 const references = read('interiors/critic/references-1871.json');
 
-const building = buildings.find((b) => b.id === anchorsDoc.building);
+// T-4075: the slice as the town places it (its street restyles it: street_walls.json `rows`)
+const walls = read('data/context/1871/street_walls.json');
+const building = asPlaced(buildings.find((b) => b.id === anchorsDoc.building), walls);
 const generated = building && generatePlan(building, kit.templates.find((t) => t.id === building.kit), library);
 const plan = generated?.plan;
 const planDigest = plan && crypto.createHash('sha256').update(JSON.stringify(plan)).digest('hex');
@@ -129,17 +131,17 @@ test('every window of the slice is seen from an anchor and reads alike from the 
   // a window no anchor sees, or one that reads otherwise inside than out, is refused
   const fewer = clone(anchorsDoc);
   fewer.anchors = fewer.anchors.filter((a) => a.id !== 'loft_second');
-  assert.match(checkAnchors(plan, fewer, references, { views }).errors.join('\n'), /window p28 \(f2_back\) is seen from no anchor/);
+  assert.match(checkAnchors(plan, fewer, references, { views }).errors.join('\n'), /window p64 \(f2_back\) is seen from no anchor/);
   const off = clone(views);
   off[0].inside.lights = [1, 1]; off[0].agree = false; off[0].differs = ['its lights are 2,1 outside, 1,1 inside'];
-  assert.match(checkAnchors(plan, anchorsDoc, references, { views: off }).errors.join('\n'), /window p13 \(g_sales\) reads differently/);
+  assert.match(checkAnchors(plan, anchorsDoc, references, { views: off }).errors.join('\n'), /window p29 \(g_sales\) reads differently/);
 });
 
 test('an anchor that cannot stand or sees nothing is refused, with a sentence naming it', () => {
   const cases = [
     [(a) => { a.at = [3.9, -13.6]; }, /from a wall/],
     [(a) => { a.at = [9, 0]; }, /is not inside room/],
-    [(a) => { a.room = 'g_sales'; a.at = [-3.5, 6]; }, /stands on flight s0/],
+    [(a) => { a.room = 'g_back_store'; a.kind = 'back_store'; a.at = [-3.5, 6]; }, /stands on flight s0/],
     [(a) => { a.at = [0, -14.0]; a.yaw_deg = 0; }, /looks at a wall 0\.86 m off/],
     [(a) => { a.kind = 'counting_room'; }, /place the anchor again/],
     [(a) => { a.references = ['no_such_reference']; }, /not in the reference set/],
@@ -159,12 +161,13 @@ test('an anchor that cannot stand or sees nothing is refused, with a sentence na
 });
 
 test('a closed door stops the view; an open one and sliding doors let it through', () => {
-  // f1_room2 looks toward the back through p6, which the plan shuts.
-  const shut = sightline(plan, 'f1_room2', [0.93, 5], 180);
+  // T-4075: the slice plans as the town places it, a five-storey block. f1_room1 looks toward
+  // the back through p7, which the plan shuts; the top floor's sliding doors (p27) stand open.
+  const shut = sightline(plan, 'f1_room1', [0.93, -8], 180);
   assert.equal(shut.ends, 'closed_door');
-  assert.deepEqual(shut.rooms, ['f1_room2']);
-  const through = sightline(plan, 'f2_room2', [0.93, 3], 0);
-  assert.deepEqual(through.rooms, ['f2_room2', 'f2_room1']);
+  assert.deepEqual(shut.rooms, ['f1_room1']);
+  const through = sightline(plan, 'f4_room2', [0.93, 0.3], 0);
+  assert.deepEqual(through.rooms, ['f4_room2', 'f4_room1']);
 });
 
 test('each anchor carries into the town inside the building, as the town places it', () => {

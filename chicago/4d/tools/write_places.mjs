@@ -154,7 +154,7 @@ function copyModel(src, dest, model, parts, integrity) {
 }
 
 function repositoryModelBase(src, models) {
-  const relative = path.relative(repository, src);
+  const relative = path.relative(repository, src).split(path.sep).join('/');
   if (!relative.startsWith('chicago/4d/places/packages/')) throw new Error('Repository models require a tracked Places package');
   const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repository, encoding: 'utf8' }).trim();
   const files = [...new Set(models.flatMap(({ model, parts }) => parts

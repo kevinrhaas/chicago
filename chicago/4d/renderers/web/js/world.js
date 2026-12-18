@@ -30,10 +30,14 @@ import {
   SKY_FLOOR_HORIZON, SKY_FLOOR_ZENITH, moonlitGrade,
 } from './time-of-day.js';
 import { createNightSky } from './night-sky.js';
+import { skyDirection as skyDirectionOf } from './sky-ephemeris.js';
+import { installRainWet } from './rain-wet.js';
 
 // T-3921: the clouds' shadows go into three's lit-material chunks before anything
 // compiles (sky-clouds.js installCloudShade; off until the clouds' first picture).
 installCloudShade();
+// T-4161: and the rain's wet, the same way (rain-wet.js; nothing until the town is wet).
+installRainWet();
 
 const DEG = Math.PI / 180;
 
@@ -68,6 +72,12 @@ const DEG = Math.PI / 180;
  * near the horizon. That is HORIZON_RESTORE below.
  */
 const SKY_EXPOSURE = 0.045;
+/**
+ * T-4180: the 1871 coal smoke's veil over the sky is the sky's own brightness times this, in the
+ * smoke's grey-brown: a pale, milky sky rather than a darker one. Reconstructed by eye
+ * (L-1871-city-weathering-4025), not measured.
+ */
+export const VEIL_LIFT = 1.15;
 
 /**
  * The calibrated exposure the whole scene is graded at, and the one number the
@@ -873,20 +883,42 @@ ${SKY_COMPOSITE_GLSL}
   // sampler render other scenes and never see it.
   sky.material.uniforms.uHazeBand = { value: 0 };
   sky.material.uniforms.uHazeColor = { value: new THREE.Vector3() };
+  // T-4180: and the 1871 coal smoke's veil over the whole dome (coal-smoke-1871.js), paler and
+  // greyer toward the horizon; 0 (nothing) in every other scene and from above the smoke.
+  sky.material.uniforms.uHazeVeil = { value: 0 };
+  // T-4180 (look check, 2026-12-14): the veil's own colour. Mixed toward the haze's colour the dome
+  // went DARKER and duller (the fog colour sits well under the sky's brightness: 0x6d6e72 at State
+  // and Madison), a deeper blue where the period's views show a pale, milky sky. So the veil takes
+  // the sky's own brightness, lifted a little (VEIL_LIFT), never under the haze's, in the smoke's
+  // grey-brown (`uVeilTint`, coal.tint scaled to unit luminance).
+  sky.material.uniforms.uVeilTint = { value: new THREE.Vector3(1, 1, 1) };
   sky.material.fragmentShader = sky.material.fragmentShader
-    .replace('uniform float time;', 'uniform float time;\n\t\tuniform float uHazeBand;\n\t\tuniform vec3 uHazeColor;')
+    .replace('uniform float time;', 'uniform float time;\n\t\tuniform float uHazeBand;\n\t\tuniform vec3 uHazeColor;\n\t\tuniform float uHazeVeil;\n\t\tuniform vec3 uVeilTint;')
     .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
-			if ( uHazeBand > 0.0 ) gl_FragColor.rgb = mix( gl_FragColor.rgb, uHazeColor, 1.0 - smoothstep( 0.0, uHazeBand, direction.y ) );`);
+			if ( uHazeBand > 0.0 ) gl_FragColor.rgb = mix( gl_FragColor.rgb, uHazeColor, 1.0 - smoothstep( 0.0, uHazeBand, direction.y ) );
+			if ( uHazeVeil > 0.0 ) {
+				const vec3 veilLuma = vec3( 0.2126, 0.7152, 0.0722 );
+				vec3 veilColor = uVeilTint * max( dot( gl_FragColor.rgb, veilLuma ) * ${VEIL_LIFT.toFixed(2)}, dot( uHazeColor, veilLuma ) );
+				gl_FragColor.rgb = mix( gl_FragColor.rgb, veilColor, uHazeVeil * ( 1.0 - 0.35 * smoothstep( 0.0, 0.7, direction.y ) ) );
+			}`);
   if (!sky.material.fragmentShader.includes('uHazeBand )')) problems.push('world: the sky\'s horizon haze could not be patched; from the air the plain ends in a step');
   const hazeRGB = new THREE.Color();
   sky.onBeforeRender = (r, drawn) => {
     const u = sky.material.uniforms;
-    if (drawn !== scene || !scene.fog || !(hazeBand > 0)) { u.uHazeBand.value = 0; return; }
-    u.uHazeBand.value = hazeBand;
+    const band = Math.max(hazeBand, coal.band);
+    if (drawn !== scene || !scene.fog || !(band > 0 || coal.veil > 0)) { u.uHazeBand.value = 0; u.uHazeVeil.value = 0; return; }
+    u.uHazeBand.value = band;
+    u.uHazeVeil.value = coal.veil;
+    if (coal.veil > 0) {
+      const [tr, tg, tb] = coal.tint, l = 0.2126 * tr + 0.7152 * tg + 0.0722 * tb || 1;
+      u.uVeilTint.value.set(tr / l, tg / l, tb / l);
+    }
     scene.fog.color.getRGB(hazeRGB, r.getRenderTarget() ? THREE.ColorManagement.workingColorSpace : r.outputColorSpace);
     u.uHazeColor.value.set(hazeRGB.r, hazeRGB.g, hazeRGB.b);
   };
   let hazeBand = 0;
+  // T-4180: the 1871 coal smoke in force (coal-smoke-1871.js smokeLook); identities elsewhere.
+  const coal = { k: 0, density: 0, tint: [1, 1, 1], tintK: 0, veil: 0, band: 0, sun: 1, fill: 1, shadow: 1 };
   sky.material.needsUpdate = true;
   scene.add(sky);
 
@@ -961,6 +993,7 @@ ${SKY_COMPOSITE_GLSL}
   // to the reach, which is why holding the texel size is what lets them stand.
   const baseMap = lowSpec ? 2048 : 4096;
   light.shadow.mapSize.setScalar(baseMap);
+  leanShadowColour(light.shadow);
   // -0.0004 and 0.045 m at 4096 over ±240 m; a lowSpec device's 2048 gets twice
   // both, and `setShadowRig` re-derives them for each tier's map (T-3054).
   Object.assign(light.shadow, shadowBiasFor((2 * half) / baseMap));
@@ -1103,6 +1136,17 @@ ${SKY_COMPOSITE_GLSL}
   // The density as installed; `setEyeAltitude` only ever thickens it from here.
   const hazeBaseDensity = scene.fog.density;
   let hazeAltStep = 0;
+  // T-4161: the haze in falling rain or snow, thicker by `density` and greyer by `grey` (0..1),
+  // and a lightning flash's share (0..1) of the sky's light, both 1/0 in dry weather.
+  const weatherHaze = { density: 1, grey: 0 };
+  let flash = 0;
+  const _hazeGrey = new THREE.Color();
+  // T-4180: the air's density (installed, from the air, in the weather) and the 1871 coal smoke's
+  // over it: two exp2 media are one of density sqrt(a^2 + b^2) (coal-smoke-1871.js).
+  const hazeDensityNow = () => {
+    const air = hazeBaseDensity * (1 + 0.6 * hazeAltStep) * weatherHaze.density;
+    return coal.density > 0 ? Math.hypot(air, coal.density) : air;
+  };
 
   // The haze COLOUR is not this constant for long: `aim()` below replaces it
   // every time the view turns far enough, with the colour this scene's own sky
@@ -1202,6 +1246,11 @@ ${SKY_COMPOSITE_GLSL}
   let indoorStops = null;
   const indoorExposure = () => (indoor > 0 ? 2 ** (indoor * (indoorStops ?? INDOOR_EXPOSURE_STOPS)) : 1);
   const indoorFill = () => (indoor > 0 ? 1 + (INDOOR_FILL - 1) * indoor : 1);
+  // T-4161: a lightning flash lights the town from the whole sky for a moment; by night it is
+  // most of the light there is, by day a lift a storm's gloom makes plain.
+  const flashLift = () => (flash > 0 ? 1 + flash * (2.5 + 14 * (grade?.night ?? 0)) : 1);
+  const envNow = () => ENV_INTENSITY * grade.envBoost * fillLift() * indoorFill() * flashLift() * coal.fill;
+  const skyNow = () => sceneSkyExposure * skyHold() * (flash > 0 ? 1 + flash * (1.5 + 8 * (grade?.night ?? 0)) : 1);
   const exposureNow = () => BASE_EXPOSURE * (2 ** (brightness * BRIGHT_EXPOSURE_SHARE)) * grade.adapt * indoorExposure();
   // T-3428: the aid's fill lift, and what the sky and the haze are scaled by so they
   // rise by the sky's share only (the exposure would otherwise carry them its whole
@@ -1225,7 +1274,10 @@ ${SKY_COMPOSITE_GLSL}
   };
   const _keyNight = new THREE.Vector3();
   const _keyMoon = new THREE.Vector3();
+  const _keyMoonSky = new THREE.Vector3();
   let moonNow = { share: 0, up: 0, moon: null };
+  // T-4180: the key's intensity before the coal smoke takes its share.
+  let keyIntensity = 0;
   function applyGrade() {
     // T-4032: the Moon where it stands at this date and hour, and its share of the night
     // (exactly gradeAt's numbers by day: time-of-day.js moonlitGrade).
@@ -1241,19 +1293,18 @@ ${SKY_COMPOSITE_GLSL}
       .lerp(new THREE.Vector3(...DUSK_SKY_ZENITH), grade.dusk).multiplyScalar(grade.moonSky);
     sky.material.uniforms.nightHorizon.value.set(...NIGHT_SKY_HORIZON)
       .lerp(new THREE.Vector3(...DUSK_SKY_HORIZON), grade.dusk).multiplyScalar(grade.moonSky);
-    scene.environmentIntensity = ENV_INTENSITY * grade.envBoost * fillLift() * indoorFill();
+    scene.environmentIntensity = envNow();
     sky.material.uniforms.lowSunSky.value = grade.lowSunSky;
     sky.material.uniforms.floorHorizon.value.set(...SKY_FLOOR_HORIZON).multiplyScalar(grade.skyFloor);
     sky.material.uniforms.floorZenith.value.set(...SKY_FLOOR_ZENITH).multiplyScalar(grade.skyFloor);
-    sky.material.uniforms.skyExposure.value = sceneSkyExposure * skyHold();
-    clouds?.setSun({ dir: skySun, elevDeg: sun.elevationDeg, date: sunDate, exposure: sceneSkyExposure });
+    sky.material.uniforms.skyExposure.value = skyNow();
     if (grade.sunK > 0) {
       // A sun on the horizon is held a degree up for the shadow map: a light from
       // under the ground plane would cast every shadow through it.
       keyElevation = Math.max(sun.elevationDeg, 1.0);
       sunDirection(sun.azimuthDeg, keyElevation, dir);
       light.color.copy(SUN_COLOR).lerp(lowSun, grade.warm);
-      light.intensity = SUN_INTENSITY * grade.sunK;
+      keyIntensity = SUN_INTENSITY * grade.sunK;
     } else {
       // T-4032: the night key comes from the Moon while it is up (held 3° up for the
       // shadow map, as the sun is held 1°), from the fixed sky key while it is down,
@@ -1266,8 +1317,22 @@ ${SKY_COMPOSITE_GLSL}
       dir.copy(_keyNight);
       keyElevation = Math.asin(Math.min(1, Math.max(-1, dir.y))) / DEG;
       light.color.copy(nightColor);
-      light.intensity = NIGHT_KEY * grade.nightK * grade.moonKey;
+      keyIntensity = NIGHT_KEY * grade.nightK * grade.moonKey;
     }
+    // T-4180: what of the key the 1871 coal smoke leaves (1 elsewhere)
+    light.intensity = keyIntensity * coal.sun;
+    // T-4162: the clouds take the Moon's light while it is up (sky-clouds.js lightNow), as
+    // strong against the noon sun as the night key is: a moonlit cloud is as bright as a
+    // moonlit wall.
+    const moonLit = moonNow.up > 0 && moonNow.moon && grade.sunK <= 0;
+    clouds?.setSun({
+      dir: skySun, elevDeg: sun.elevationDeg, date: sunDate, exposure: sceneSkyExposure,
+      moon: moonLit ? {
+        dir: _keyMoonSky.set(...skyDirectionOf(moonNow.moon.azimuthDeg, moonNow.moon.elevationDeg)),
+        elevDeg: moonNow.moon.elevationDeg, color: nightColor,
+        k: (NIGHT_KEY * grade.nightK * grade.moonKey * moonNow.up) / SUN_INTENSITY,
+      } : null,
+    });
     scene.userData.chiSkyFill = FILL_UP.map((v) => v * grade.fillK * fillLift());
     groundMat.color.copy(groundRadianceFor(keyElevation, grade.fillK));
     renderer.toneMappingExposure = exposureNow();
@@ -1311,13 +1376,70 @@ ${SKY_COMPOSITE_GLSL}
      */
     setEyeAltitude(m) {
       if (!scene.fog) return;
+      // Kevin 2026-12-17 ("occasional blue lines across the skyline", 1893 and 1933): in steps of
+      // 1/20 the band came on whole at about 55 m, a dark stripe over the horizon in one frame. Now
+      // in steps of 1/400 and from nothing, so it grows in as the eye rises and never snaps.
       const t = Math.min(1, Math.max(0, ((Number(m) || 0) - 30) / 270));
-      const a = Math.round(t * t * (3 - 2 * t) * 20) / 20;
+      const a = Math.round(t * t * (3 - 2 * t) * 400) / 400;
       if (a === hazeAltStep) return;
       hazeAltStep = a;
-      scene.fog.density = hazeBaseDensity * (1 + 0.6 * a);
-      hazeBand = a > 0 ? 0.012 + 0.09 * a : 0;
+      scene.fog.density = hazeDensityNow();
+      hazeBand = a > 0 ? 0.102 * Math.min(1, a * 8) * (0.12 + 0.88 * a) : 0;
     },
+    /**
+     * T-4161: falling rain or snow thickens the haze (`density`, a factor, 1 in dry weather) and
+     * greys it toward its own brightness (`grey`, 0..1), so the far town goes soft and colourless
+     * in a downpour or a snowfall. Written only when it changes.
+     */
+    setWeatherHaze({ density = 1, grey = 0 } = {}) {
+      const d = Math.max(1, Number(density) || 1), g = Math.min(1, Math.max(0, Number(grey) || 0));
+      if (d === weatherHaze.density && g === weatherHaze.grey) return false;
+      weatherHaze.density = d; weatherHaze.grey = g;
+      if (scene.fog) scene.fog.density = hazeDensityNow();
+      hazeSlot = -1;   // the next aim() writes the greyed colour
+      return true;
+    },
+    get weatherHaze() { return { ...weatherHaze }; },
+    /**
+     * T-4180: the 1871 coal smoke (coal-smoke-1871.js smokeLook): a second exp2 medium in the
+     * haze, its colour warmed to the smoke's, a veil and band over the sky, the sun's key dimmed
+     * and the sky's fill lifted, the shadow weakened. Written only when the look changes; null
+     * or k 0 restores every identity.
+     */
+    setCoalSmoke(look) {
+      const n = {
+        k: Number(look?.k) || 0, density: Math.max(0, Number(look?.density) || 0),
+        tint: Array.isArray(look?.tint) && look.tint.length === 3 ? look.tint.map(Number) : [1, 1, 1],
+        tintK: Math.min(1, Math.max(0, Number(look?.tintK) || 0)), veil: Math.min(1, Math.max(0, Number(look?.veil) || 0)),
+        band: Math.max(0, Number(look?.band) || 0), sun: Math.min(1, Math.max(0, Number(look?.sun ?? 1))),
+        fill: Math.max(1, Number(look?.fill ?? 1)), shadow: Math.min(1, Math.max(0, Number(look?.shadow ?? 1))),
+      };
+      if (!(n.k > 0)) Object.assign(n, { k: 0, density: 0, tintK: 0, veil: 0, band: 0, sun: 1, fill: 1, shadow: 1 });
+      if (['k', 'density', 'tintK', 'veil', 'band', 'sun', 'fill', 'shadow'].every((f) => n[f] === coal[f])
+        && n.tint.every((v, i) => v === coal.tint[i])) return false;
+      Object.assign(coal, n);
+      if (scene.fog) scene.fog.density = hazeDensityNow();
+      light.intensity = keyIntensity * coal.sun;
+      light.shadow.intensity = coal.shadow;
+      scene.environmentIntensity = envNow();
+      groundMat.color.copy(groundRadianceFor(keyElevation, grade.fillK));
+      hazeSlot = -1;   // the next aim() writes the smoke's colour
+      return true;
+    },
+    get coalSmoke() { return { ...coal, tint: coal.tint.slice() }; },
+    /**
+     * T-4161: a lightning flash, 0 (none) to 1 (a near strike): the sky's fill and the sky itself
+     * lifted for its moment (lightning.js drives the envelope). Two uniforms; cheap each frame.
+     */
+    setFlash(k) {
+      const f = Math.min(1, Math.max(0, Number(k) || 0));
+      if (f === flash) return f;
+      flash = f;
+      scene.environmentIntensity = envNow();
+      sky.material.uniforms.skyExposure.value = skyNow();
+      return f;
+    },
+    get flash() { return flash; },
     /**
      * Point the haze at the sky the visitor is looking at — T-1631, and see
      * HORIZON_RING above for why the fog cannot be one colour.
@@ -1343,6 +1465,16 @@ ${SKY_COMPOSITE_GLSL}
       if (slot === hazeSlot) return false;
       hazeSlot = slot;
       scene.fog.color.copy(ring[slot]).multiplyScalar(skyHold());
+      if (weatherHaze.grey > 0) {
+        // T-4161: rain or snow takes the colour out of the distance (a touch darker, too).
+        const l = 0.2126 * scene.fog.color.r + 0.7152 * scene.fog.color.g + 0.0722 * scene.fog.color.b;
+        scene.fog.color.lerp(_hazeGrey.setRGB(l * 0.94, l * 0.95, l * 0.97), weatherHaze.grey);
+      }
+      if (coal.tintK > 0) {
+        // T-4180: the 1871 coal smoke's warm grey-brown, at the sky's own brightness
+        const l = 0.2126 * scene.fog.color.r + 0.7152 * scene.fog.color.g + 0.0722 * scene.fog.color.b;
+        scene.fog.color.lerp(_hazeGrey.setRGB(l * coal.tint[0], l * coal.tint[1], l * coal.tint[2]), coal.tintK);
+      }
       return true;
     },
     /** The environment map this rig installed, and the fill it delivers. */
@@ -1390,12 +1522,19 @@ ${SKY_COMPOSITE_GLSL}
      * step costs is reach, and it costs it where the visitor asked for a
      * cheaper frame.
      *
+     * T-4174: `mapScale` is Ultra's (ultra.js ULTRA.shadowMapScale): the same reach on a
+     * finer map, held under the context's largest texture. Every tier below it passes 1.
+     *
      * @param {number} metres half-width of the box, in metres
+     * @param {number} [mapScale] the map against this tier's own, at the same reach
      * @returns {{reachM:number, mapSize:number, texelM:number}} what took effect
      */
-    setShadowRig(metres) {
+    setShadowRig(metres, mapScale = 1) {
       const r = Math.max(1, Number(metres) || 0);
-      const map = Math.max(512, Math.round(baseMap * (r / SHADOW_REACH_M)));
+      const scale = Number.isFinite(mapScale) && mapScale > 0 ? mapScale : 1;
+      const maxMap = renderer.capabilities?.maxTextureSize || 4096;
+      const map = Math.min(scale === 1 ? Infinity : maxMap,
+        Math.max(512, Math.round(baseMap * scale * (r / SHADOW_REACH_M))));
       cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r;
       cam.updateProjectionMatrix();
       if (map !== light.shadow.mapSize.x) {
@@ -1447,7 +1586,7 @@ ${SKY_COMPOSITE_GLSL}
       if (m === indoor) return m;
       indoor = m;
       renderer.toneMappingExposure = exposureNow();
-      scene.environmentIntensity = ENV_INTENSITY * grade.envBoost * fillLift() * indoorFill();
+      scene.environmentIntensity = envNow();
       return m;
     },
     get indoor() { return indoor; },
@@ -1598,4 +1737,33 @@ ${SKY_COMPOSITE_GLSL}
       sky.material.dispose();
     },
   };
+}
+
+/**
+ * T-4163 (the 1871 desktop memory row, 2026-12-12). THE SUN'S SHADOW MAP KEEPS NO COLOUR WORTH
+ * HAVING. three (0.185) makes a directional light's PCF map as a render target with a depth
+ * texture, which is all the lit shaders sample (`shadow.map.depthTexture || shadow.map.texture`),
+ * and with the render target's default RGBA8 colour texture beside it, the same size, which the
+ * shadow pass writes and nothing ever reads: 64 MB of GPU memory at a desktop's 4096², 16 MB at
+ * a phone's 2048². Each map three makes (at boot, and again whenever `setShadowRig` resizes it)
+ * is caught as it is assigned and its colour made one byte a texel (R8, colour-renderable in
+ * WebGL2): a quarter of the bytes, the depth and so every shadow unchanged. A VSM map (RG half
+ * float, which IS read) and a point light's cube are left as three makes them. `?lean-shadow=0`
+ * keeps three's own (the before).
+ */
+function leanShadowColour(shadow) {
+  try { if (new URLSearchParams(globalThis.location?.search ?? '').get('lean-shadow') === '0') return; } catch { /* no page */ }
+  let map = shadow.map ?? null;
+  Object.defineProperty(shadow, 'map', {
+    configurable: true, enumerable: true,
+    get() { return map; },
+    set(value) {
+      const t = value?.isWebGLRenderTarget && !value.isWebGLCubeRenderTarget ? value.texture : null;
+      if (t && t.format === THREE.RGBAFormat && t.type === THREE.UnsignedByteType) {
+        t.format = THREE.RedFormat;
+        t.generateMipmaps = false;
+      }
+      map = value;
+    },
+  });
 }

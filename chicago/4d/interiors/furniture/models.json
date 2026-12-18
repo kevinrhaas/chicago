@@ -481,6 +481,13 @@
    "what": "the plain forms of goods and stores",
    "opened": false
   },
+  "works_type": {
+   "title": "A works' and a smithy's plant of the type: a hand-fired boiler set in brick, a horizontal mill engine, line shafting on wall hangers, a belt-driven engine lathe, a smith's anvil on its block, a warehouse's hand crab (museum pieces of the type)",
+   "date": "1840s-1880s",
+   "kind": "museum pieces",
+   "what": "the plain forms of the steam plant, machines and hoisting gear of a works, a smithy and a warehouse",
+   "opened": false
+  },
   "textiles_type": {
    "title": "Household textiles and paper goods of the type: rugs, mats, a floorcloth, a runner, curtains and a shade, covers and towels, prints, notices, almanacs and maps",
    "date": "1800-1904",
@@ -2347,6 +2354,123 @@
    },
    "reference": "downing_1850"
   },
+  "hotel_armchair": {
+   "family": "hotel_seat",
+   "size": [
+    0.8,
+    0.9,
+    0.8
+   ],
+   "params": {
+    "style": "arm",
+    "seat_h": 0.42
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.72,
+      0.5,
+      0.37
+     ]
+    },
+    "cover": {
+     "wants": "leather",
+     "colour": [
+      0.445,
+      0.195,
+      0.12
+     ]
+    },
+    "welt": {
+     "wants": "upholstery",
+     "colour": [
+      0.745,
+      0.445,
+      0.295
+     ]
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "hotel_side_chair": {
+   "family": "hotel_seat",
+   "size": [
+    0.6,
+    0.95,
+    0.6
+   ],
+   "params": {
+    "style": "side",
+    "seat_h": 0.44
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.72,
+      0.5,
+      0.37
+     ]
+    },
+    "cover": {
+     "wants": "upholstery",
+     "colour": [
+      0.52,
+      0.155,
+      0.145
+     ]
+    },
+    "welt": {
+     "wants": "upholstery",
+     "colour": [
+      0.78,
+      0.55,
+      0.28
+     ]
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "hotel_sofa": {
+   "family": "hotel_seat",
+   "size": [
+    1.9,
+    0.95,
+    0.8
+   ],
+   "params": {
+    "style": "sofa",
+    "seat_h": 0.44
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.72,
+      0.5,
+      0.37
+     ]
+    },
+    "cover": {
+     "wants": "upholstery",
+     "colour": [
+      0.52,
+      0.155,
+      0.145
+     ]
+    },
+    "welt": {
+     "wants": "upholstery",
+     "colour": [
+      0.77,
+      0.545,
+      0.295
+     ]
+    }
+   },
+   "reference": "hall_1840"
+  },
   "parlor_chair": {
    "family": "chair",
    "size": [
@@ -3214,6 +3338,169 @@
     }
    },
    "reference": "trades_type"
+  },
+  "anvil": {
+   "family": "plant",
+   "size": [
+    0.8,
+    0.75,
+    0.4
+   ],
+   "params": {
+    "style": "anvil"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "block": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "works_type",
+   "note": "T-4079: a smith's anvil, its horn to one side, on a wooden block"
+  },
+  "boiler": {
+   "family": "plant",
+   "size": [
+    3.2,
+    2.1,
+    1.6
+   ],
+   "params": {
+    "style": "boiler"
+   },
+   "materials": {
+    "masonry": {
+     "material": "brick"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "works_type",
+   "note": "T-4079: a hand-fired boiler set in brick, its iron front and fire doors to the room, its shell's crown over the setting and the stack's foot behind"
+  },
+  "steam_engine": {
+   "family": "plant",
+   "size": [
+    2.4,
+    1.5,
+    1.0
+   ],
+   "params": {
+    "style": "engine"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "works_type",
+   "note": "T-4079: a horizontal mill engine on its bed: the cylinder, the rod and guides, and the flywheel on its shaft"
+  },
+  "lathe": {
+   "family": "plant",
+   "size": [
+    2.0,
+    2.4,
+    0.7
+   ],
+   "params": {
+    "style": "lathe"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "belt": {
+     "material": "leather"
+    }
+   },
+   "reference": "works_type",
+   "note": "T-4079: an engine lathe on its legs, its cone pulley belted up to the line shafting over it"
+  },
+  "line_shafting": {
+   "family": "plant",
+   "size": [
+    4.0,
+    0.4,
+    0.5
+   ],
+   "params": {
+    "style": "shafting"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "works_type",
+   "note": "T-4079: line shafting on wall hangers under the joists, its pulleys between them"
+  },
+  "hoist_crab": {
+   "family": "plant",
+   "size": [
+    1.2,
+    1.3,
+    0.8
+   ],
+   "params": {
+    "style": "crab"
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "rope": {
+     "wants": "rope"
+    }
+   },
+   "reference": "works_type",
+   "note": "T-4079: a hand crab, a geared winch on a timber frame, its rope wound on the drum"
   },
   "copper": {
    "family": "fireplace",
@@ -5013,6 +5300,38 @@
    "reference": "household_type",
    "note": "hardware, scale weights, bench tools: small iron things in a row"
   },
+  "tool_row": {
+   "family": "stack",
+   "size": [
+    0.55,
+    0.035,
+    0.28
+   ],
+   "params": {
+    "n": 5,
+    "tools": true
+   },
+   "materials": {
+    "body": {
+     "material": "cast_iron",
+     "tint": [
+      0.16,
+      0.16,
+      0.17
+     ]
+    },
+    "handle": {
+     "material": "grained_wood",
+     "tint": [
+      1.5,
+      1.3,
+      1.05
+     ]
+    }
+   },
+   "reference": "household_type",
+   "note": "T-4075: tools laid on a bench, wooden handles and iron heads (was iron_row's grey blocks)"
+  },
   "weights": {
    "family": "stack",
    "size": [
@@ -5049,6 +5368,30 @@
     }
    },
    "reference": "barracks"
+  },
+  "hotel_dishes": {
+   "family": "vessel",
+   "size": [
+    0.5,
+    0.2,
+    0.25
+   ],
+   "params": {
+    "profile": "compote",
+    "n": 2,
+    "seg": 8
+   },
+   "materials": {
+    "body": {
+     "wants": "earthenware",
+     "colour": [
+      0.94,
+      0.89,
+      0.77
+     ]
+    }
+   },
+   "reference": "household_type"
   },
   "crockery": {
    "family": "vessel",
@@ -5369,6 +5712,99 @@
     }
    },
    "reference": "household_type"
+  },
+  "bar_counter": {
+   "family": "carcase",
+   "size": [
+    3.6,
+    1.1,
+    0.7
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 2,
+    "cols": 6,
+    "top_t": 0.06,
+    "overhang": 0.05
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.62,
+      0.46,
+      0.36
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      0.55,
+      0.4,
+      0.32
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "back_bar": {
+   "family": "shelving",
+   "size": [
+    2.4,
+    2.4,
+    0.5
+   ],
+   "params": {
+    "shelves": 4,
+    "back": true,
+    "top": true,
+    "foot": 0.9
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.62,
+      0.46,
+      0.36
+     ]
+    }
+   },
+   "reference": "trades_type"
+  },
+  "chopping_block": {
+   "family": "table",
+   "size": [
+    0.8,
+    0.85,
+    0.8
+   ],
+   "params": {
+    "legs": "square",
+    "leg_t": 0.12,
+    "top_t": 0.4,
+    "overhang": 0.0,
+    "apron": 0.0
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.3,
+      1.18,
+      1.0
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.1,
+      0.98,
+      0.84
+     ]
+    }
+   },
+   "reference": "trades_type"
   }
  },
  "kinds": {
@@ -5492,7 +5928,7 @@
      1800,
      1904
     ],
-    "model": "iron_row"
+    "model": "tool_row"
    }
   ],
   "blanket": [
@@ -5515,7 +5951,20 @@
      1870,
      1904
     ],
-    "model": "bookcase"
+    "model": "bookcase",
+    "hotel": {
+     "model": "wall_shelves",
+     "materials": {
+      "body": {
+       "material": "pine_boards",
+       "tint": [
+        0.85,
+        0.59,
+        0.43
+       ]
+      }
+     }
+    }
    }
   ],
   "books": [
@@ -5838,7 +6287,10 @@
      1800,
      1904
     ],
-    "model": "crockery"
+    "model": "crockery",
+    "hotel": {
+     "model": "hotel_dishes"
+    }
    }
   ],
   "curtains": [
@@ -5956,7 +6408,28 @@
      1860,
      1904
     ],
-    "model": "easy_chair"
+    "model": "easy_chair",
+    "hotel": {
+     "model": "hotel_armchair",
+     "materials": {
+      "cover": {
+       "wants": "upholstery",
+       "colour": [
+        0.395,
+        0.345,
+        0.19
+       ]
+      },
+      "welt": {
+       "wants": "upholstery",
+       "colour": [
+        0.665,
+        0.745,
+        0.435
+       ]
+      }
+     }
+    }
    }
   ],
   "feed_bin": [
@@ -6053,6 +6526,60 @@
      1904
     ],
     "model": "forge"
+   }
+  ],
+  "anvil": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "anvil"
+   }
+  ],
+  "boiler": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "boiler"
+   }
+  ],
+  "steam_engine": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "steam_engine"
+   }
+  ],
+  "lathe": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "lathe"
+   }
+  ],
+  "line_shafting": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "line_shafting"
+   }
+  ],
+  "hoist_crab": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "hoist_crab"
    }
   ],
   "framed_print": [
@@ -6389,7 +6916,10 @@
      1870,
      1904
     ],
-    "model": "leather_chair"
+    "model": "leather_chair",
+    "hotel": {
+     "model": "hotel_armchair"
+    }
    }
   ],
   "ledger": [
@@ -6619,7 +7149,10 @@
      1840,
      1904
     ],
-    "model": "parlor_chair"
+    "model": "parlor_chair",
+    "hotel": {
+     "model": "hotel_side_chair"
+    }
    }
   ],
   "parlor_stove": [
@@ -6910,7 +7443,28 @@
      1830,
      1904
     ],
-    "model": "settee"
+    "model": "settee",
+    "hotel": {
+     "model": "hotel_sofa",
+     "materials": {
+      "cover": {
+       "wants": "upholstery",
+       "colour": [
+        0.405,
+        0.197,
+        0.185
+       ]
+      },
+      "welt": {
+       "wants": "upholstery",
+       "colour": [
+        0.605,
+        0.665,
+        0.365
+       ]
+      }
+     }
+    }
    }
   ],
   "settle": [
@@ -7041,7 +7595,10 @@
      1820,
      1904
     ],
-    "model": "sofa"
+    "model": "sofa",
+    "hotel": {
+     "model": "hotel_sofa"
+    }
    }
   ],
   "soot_stain": [
@@ -7301,7 +7858,7 @@
    {
     "years": [
      1800,
-     1850
+     1904
     ],
     "model": "trade_counter"
    }
@@ -7544,6 +8101,60 @@
      1904
     ],
     "model": "writing_shelf"
+   }
+  ],
+  "bar_counter": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "bar_counter"
+   }
+  ],
+  "back_bar": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "back_bar"
+   }
+  ],
+  "barber_chair": [
+   {
+    "years": [
+     1860,
+     1904
+    ],
+    "model": "leather_chair"
+   }
+  ],
+  "chopping_block": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "chopping_block"
+   }
+  ],
+  "meat_hooks": [
+   {
+    "years": [
+     1800,
+     1904
+    ],
+    "model": "peg_rail"
+   }
+  ],
+  "shoe_shelves": [
+   {
+    "years": [
+     1830,
+     1904
+    ],
+    "model": "letter_case"
    }
   ]
  }

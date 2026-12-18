@@ -1,0 +1,26 @@
+{
+  "id": "century_of_progress_1933_official_view_book",
+  "type": "book",
+  "citation": "Allen D. Albert. Official View Book, A Century of Progress Exposition. Chicago, R. H. Donnelley, 1933.",
+  "author": "Allen D. Albert",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "University of Connecticut Libraries, digitized by the Internet Archive",
+  "url": "https://archive.org/details/officialviewbook00cent",
+  "archived_url": "https://archive.org/download/officialviewbook00cent/officialviewbook00cent.pdf",
+  "locator": "PDF pages counted from 1. Title and foreword 7–8, note on artists’ drawings and colored photographs 11. Esplanade of Flags and plan 13–15, lagoon and exhibition buildings 16–25, Czechoslovakia, Italy and Sweden 26, Midway 32–37, automotive and transport displays 38–43, houses 46–47, historical groups 48–50, Enchanted Island 54–57, states and federal buildings 58–59, lakefront museums and food exhibits 63–65.",
+  "tier": 1,
+  "rights_status": "check_required",
+  "rights_note": "The foreword carries a 1933 copyright notice. Renewal status has not been established. Consulted for historical facts and visual comparison. No reproduction, texture or other image asset from the book is included.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Opened the 74-page PDF, SHA-256 87131c71113a62c35a95b68e8c8695dd1efe0a667a93367b21c5f0d935c7536f. Checked the title and the distinction on PDF page 11 between illustrations and colored photographs. Compared page 26 with the April plan and the Official Guide photographs on printed page 93.",
+  "what_it_supplies": [
+    "Period depictions of building silhouettes, signs, exterior colors and the surroundings of the fair, with captions by a member of the architectural commission.",
+    "A color comparison of the three pavilions near the southern end of the Avenue of Flags. The Italian tower caption gives 150 feet, a reading that needs checking against photographs."
+  ],
+  "what_it_does_not_supply": [
+    "Surveyed facade dimensions, paint specifications or confirmation of the precise state of construction on July 1.",
+    "An identification of every illustration as a photograph. The editors explicitly include artists’ drawings."
+  ]
+}

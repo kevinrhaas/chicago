@@ -180,16 +180,23 @@
     "sources": [
       "colbert_chamberlin_1871_great_conflagration",
       "andreas_1885_v2_downtown_plates",
-      "andreas_1886_v3"
+      "andreas_1886_v3",
+      "loc_cph_3b04890_court_house_ruins",
+      "loc_cph_3b04876_washington_lasalle_ruins",
+      "loc_cph_3b04887_field_leiter_ruins",
+      "loc_stereo_1s12374_water_works"
     ],
-    "locator": "Colbert and Chamberlin p. 389: the streets passable but strewn with fallen bricks and stones, fragments of tin roofs, telegraph wires and street-railway rails; p. 394: the South Division's burnt district 'strewn with valuable safes - two or three score to every block'. Andreas v2 p. 492: brick and stone heaps before the Tribune's walls. Andreas v3 p. 61: 'broken bricks, the curiously-twisted iron beams'.",
+    "locator": "Colbert and Chamberlin p. 389: the streets passable but strewn with fallen bricks and stones, fragments of tin roofs, telegraph wires and street-railway rails; p. 394: the South Division's burnt district 'strewn with valuable safes - two or three score to every block'. Andreas v2 p. 492: brick and stone heaps before the Tribune's walls. Andreas v3 p. 61: 'broken bricks, the curiously-twisted iron beams'. T-4150, the photographs of the days after: the Court House a roofless stone shell, every opening empty to the sky, the square before it low heaps of broken stone and brick with charred timbers across them (LC-USZ62-57059); at Washington and LaSalle a front broken off ragged at its second and third storeys beside one standing to its cornice, two men on the heap before it (LC-USZ62-57045); Field and Leiter's a field of rubble and fallen iron with lone wall fragments beyond (LC-USZ62-57056); the Water Works roofless (LC-DIG-stereo-1s12374).",
     "note": "Rubble heaps of the ruin's own brick or stone stand in each burnt-out stone or brick building (the whole footprint where the walls came down, a spill towards the street where they stand), with iron safes among them in the South Division. How big, where and how many are reconstructed. About one safe to each stone or brick ruin in the South Division (two or three score to a block of forty or fifty fronts).",
     "radius_m": {
       "full": 320,
       "balanced": 240,
       "light": 160
     },
-    "safes_per_ruin": 0.9
+    "safes_per_ruin": 0.9,
+    "shell_whole_share": 0.12,
+    "walls_fall_share": 0.45,
+    "shell_note": "T-4150: in the roam after the fire a stone or brick block stands whole to its eave in about one case in eight (the fire night's share is two in five), its walls are down to stumps over a heap in about nine in twenty (the night's three in ten), and the rest stand broken off ragged part way up; a named structure whose walls stood is a roofless shell broken off between half its eave and the eave. The shares are reconstructed, read off the photographs' proportions of whole fronts, broken fronts and rubble fields (none counts them); liberty L-1871-after-fire-ruins-4150."
   },
   "kerfoot": {
     "grade": "attested",

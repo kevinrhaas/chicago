@@ -23,14 +23,14 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 573.403,
-    "local_n": -1630.797,
+    "local_e": 573.427,
+    "local_n": -1634.326,
     "rotation_deg": 269.25,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871"
     ],
-    "position_note": "'St. Peter's - Clark, cor. Polk' (the directory). Which corner is reconstructed. Its middle stands at local E 573.4 N -1630.8, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'St. Peter's - Clark, cor. Polk' (the directory). Which corner is reconstructed. Its middle stands at local E 573.4 N -1630.8, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 3.5 m (+0.0 E, -3.5 N), unturned, to stand on the building line of Polk Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "Corner of Clark and Polk Streets.",
     "uncertainty_m": 20,
     "placement_provisional": false,

@@ -161,6 +161,17 @@ def main():
     # clipping. A walk overhanging a riverbank by metres must fail even if a
     # runtime floor callback would keep the visitor on the floating planks.
     surfaces=doc.get("walk_surfaces",[])
+    # T-4175: a long road can pass right through the works with both ends outside.
+    west,east,south,north=recipe.rolling_mill_bounds()
+    yard=[(west,south),(east,south),(east,north),(west,north)]
+    for surface in surfaces:
+        a,b=surface["a"],surface["b"]
+        half=surface["width_m"]/2
+        if (max(a[0],b[0])+half<west or min(a[0],b[0])-half>east or
+                max(a[1],b[1])+half<south or min(a[1],b[1])-half>north):
+            continue
+        check(recipe.deck_cut(a,b,half,yard) is None,
+              f"{surface['id']} runs into the Union Rolling Mill yard")
     # One road floor per drawn segment; walks are cut where they cross another
     # street's carriageway (T-3684), so a segment has zero or more walk pieces.
     roads_ids=[x["id"][:-5] for x in surfaces if x["kind"]=="road"]
@@ -245,6 +256,11 @@ def main():
     quays=[d for d in doc["walk_decks"] if d.get("kind")=="quay"]
     check(len(bridges)==len(doc["bridges"]) and len(bridges)+len(quays)==len(doc["walk_decks"]),"walk decks have missing or unknown kinds")
     check(bool(quays),"no quays have declared walk surfaces")
+    # T-4169: the emitter's lumber-yard boxes are research.json's lumber_district_yard_* landmarks.
+    research={l["id"]:l for l in json.loads((ROOT/"data/landmarks/research.json").read_text())["landmarks"]}
+    for y in plan.get("lumber_yards",[]):
+        l=research.get(y["landmark"])
+        check(bool(l) and l["at"].get("local")==y["at"] and l["form"].get("w")==y["w"] and l["form"].get("d")==y["d"],f"plan.json lumber_yards {y['landmark']} differs from its research.json landmark")
     road_ends=[]
     for x in surfaces:
         if x["kind"]=="road":road_ends+= [x["a"],x["b"]]

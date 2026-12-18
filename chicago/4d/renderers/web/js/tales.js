@@ -102,8 +102,14 @@ export function lifeOf(lib, personId, date = null) {
   if (!slots.length || classes.length !== slots.length) return null;
   const day = date ? String(date).slice(0, 10) : null;
   const picked = [];
+  // Only segments that suit the teller (2026-12-11: the library now holds women's and children's
+  // segments in the same classes as the men's), and none a slot's facts must come before (`bare`
+  // is said only where no facts are, life-story.js; here no facts are told, so it may be said).
+  const row = lib.tellers?.[personId];
+  const who = row ? readTeller(row) : null;
   for (const [i, slot] of slots.entries()) {
-    const fit = (lib.life ?? []).filter((s) => s.slot === slot && s.fits === classes[i] && inWindow(s, day));
+    const fit = (lib.life ?? []).filter((s) => s.slot === slot && s.fits === classes[i] && inWindow(s, day)
+      && (!who || suits(s, who)) && (!s.with || s.with.some((c) => classes.includes(c))));
     if (!fit.length) return null;
     picked.push(fit[hash(`${personId}:${slot}`) % fit.length]);
   }

@@ -810,6 +810,8 @@ const COVERAGE = [
   ['renderers/web/js/city-fire.js', NONE, 'the 1871 Great Fire as drawn: qa_city_fire_1871.mjs'],
   // T-3891: the burnt buildings coming down in pieces; city-fire.js alone imports it.
   ['renderers/web/js/fire-collapse.js', NONE, 'the burnt buildings coming down (T-3891): qa_city_fire_1871.mjs, qa_fire_collapse_t3891.mjs, test_fire_collapse.mjs'],
+  // T-4148: the Great Fire's smoke columns and burnt lots; city-fire.js alone imports it.
+  ['renderers/web/js/fire-front.js', NONE, 'the 1871 Great Fire\u2019s smoke columns and burnt ground (T-4148): qa_city_fire_1871.mjs'],
   ['renderers/web/js/fire-map.js', NONE, 'the 1871 Great Fire\u2019s map and clock: qa_city_fire_1871.mjs, fire_1871.py --check'],
   ['renderers/web/js/fire-mass.js', NONE, 'where a named structure\u2019s flames may stand (T-3802): qa_city_fire_1871.mjs --self-test'],
   ['renderers/web/js/fire-goods.js', NONE, 'the 1871 families\u2019 goods the fire burns (T-3751): qa_city_fire_1871.mjs, check_fire_jaunt.mjs'],
@@ -841,6 +843,7 @@ const COVERAGE = [
   // T-3945: the train ride is imported only once the 1871 trains are up (main.js, inside their 1871 mount);
   // tools/test_train_ride_1871.mjs (check.sh) boards, rides and drives one.
   ['renderers/web/js/train-ride-1871.js', NONE, 'boarding, riding and driving the 1871 trains: test_train_ride_1871.mjs'],
+  ['renderers/web/js/train-words-es.js', NONE, 'the 1871 trains named in Spanish (T-4170): test_train_ride_1871.mjs'],
   ['tools/loco_views_1871.mjs', NONE, 'the 1871 engine and cars against their reference angles (T-4121), a diagnostic'],
   ['tools/fleet_shots_1871.mjs', NONE, 'the 1871 hulls\u2019 before-and-after camera (T-3553), a diagnostic'],
   // T-3887: the 1871 river tunnels, the Lake Tunnel and the crib mount only in 1871 (main.js,

@@ -1,0 +1,30 @@
+{
+  "id": "loc_chicago_white_pages_1933_09_lyngd_z",
+  "type": "book",
+  "citation": "Illinois, White Pages, Chicago, September 1933, LYNGD through Z. U.S. Telephone Directory Collection, Library of Congress, usteledirec04777x.",
+  "date": "1933-09",
+  "describes_date": "September 1933 directory issue",
+  "repository": "Library of Congress, General Collections, U.S. Telephone Directory Collection",
+  "url": "https://www.loc.gov/item/usteledirec04777x/",
+  "locator": "Reel contents, scan 5. MERCY, p. 741 col. 5, scan 39. MIDLAND, p. 749 col. 5, scan 43. MONTI’S, p. 767 col. 5, scan 52. OTIS, p. 839 col. 5, scan 88. REST HAVEN, p. 922 col. 4, scan 131. SHINADLE, p. 1017 col. 1, scan 178. WESTERN, Bank Note & Engraving Co, p. 1184 col. 2, scan 264.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Factual findings only. No directory scans reproduced in the scene.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Located entries using the Library of Congress text derivative and read the printed columns directly on the digitized microfilm. Append ?sp=39, ?sp=43, ?sp=52, ?sp=88, ?sp=131, ?sp=178 or ?sp=264 to https://www.loc.gov/resource/gdcmassbookdig.usteledirec04777x/ to locate the respective two-page spreads.",
+  "what_it_supplies": [
+    "Mercy Hospital at 2537 Prairie Avenue, Mercy Club at 2525 Prairie Avenue, Mercy Clinic at 2526 Calumet Avenue and Mercy Free Dispensary at 2536 Calumet.",
+    "The Midland Press, publishers, at 1811 Prairie, CALumt-4528.",
+    "Monti’s Restaurant at 2018 Prairie Avenue, CALumt-1269.",
+    "The Otis residence listing at 2033 Prairie Avenue, CALumt-0500.",
+    "Rest Haven Convalescent Home at 1919 Prairie Avenue, VICtry-0404.",
+    "A residence listing under SHINADLE at 2035 Prairie Avenue, VICtry-2059.",
+    "Western Bank Note & Engraving Co at 118 East Cullerton Street, CALumt-1712."
+  ],
+  "what_it_does_not_supply": [
+    "The specific day on which each listing was current, including whether Monti’s had opened by July 1, 1933.",
+    "Evidence that the same earlier buildings or their unmodified exteriors remained at each address, or the exact location of a doorway or sign.",
+    "A date or explanation for the difference between the 1932 and 1933 street numbers for Mercy Free Dispensary."
+  ]
+}

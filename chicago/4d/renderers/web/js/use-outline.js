@@ -101,6 +101,11 @@ export function shownInScene(o) {
   return false;
 }
 
+/** Drawn now, or for an outline-only mark (hidden itself), its parent drawn now. */
+export function shownFor(o) {
+  return o?.userData?.outlineOnly ? !!o.parent && shownInScene(o.parent) : shownInScene(o);
+}
+
 /** Whether a mesh's own material draws it solid (no blend, no cut-out, no hidden write). */
 function solid(mesh) {
   const m = mesh.material;
@@ -121,6 +126,12 @@ function sizeOf(mesh) {
 export function outlineMeshes(roots, { max = MAX_PARTS, minShare = 0 } = {}) {
   const out = [];
   for (const root of roots) {
+    // A mark drawn only by the line (`userData.outlineOnly`, itself hidden): an interior's doorway,
+    // whose leaf the door's mask covers from the street (interior-entry.js).
+    if (root.userData?.outlineOnly) {
+      if (root.isMesh && shownFor(root) && root.geometry?.getAttribute?.('position') && root.geometry.getAttribute('normal')) out.push({ mesh: root, root, size: sizeOf(root) });
+      continue;
+    }
     if (!shownInScene(root)) continue;
     root.traverseVisible((o) => {
       if (!o.isMesh || o.isInstancedMesh || o.isBatchedMesh || !o.geometry?.getAttribute?.('position')) return;
@@ -284,8 +295,9 @@ const _box = new THREE.Box3();
  * @param {() => boolean} [o.enabled]             the setting, and on foot in the town
  * @param {() => number} [o.height]               the drawing buffer's height, for the line width
  * @param {number} [o.recheckS]                   how often a held thing's meshes are re-read (a LOD swap)
+ * @param {number} [o.peak]                       the line's full strength (1; a door's glow is fainter)
  */
-export function createUseOutline({ scene, current, enabled = () => true, height = () => 1080, recheckS = 0.25 } = {}) {
+export function createUseOutline({ scene, current, enabled = () => true, height = () => 1080, recheckS = 0.25, peak = 1 } = {}) {
   if (!scene || typeof current !== 'function') throw new Error('createUseOutline needs a scene and current()');
   const group = new THREE.Group();
   group.name = 'use-outline';
@@ -394,7 +406,7 @@ export function createUseOutline({ scene, current, enabled = () => true, height 
       const list = outlineMeshes(outlineRoots(thing), { minShare: mode === 'hull' ? HULL_MIN_SHARE : 0 });
       if (!sameList(list)) build(list);
     }
-    strength = Math.min(1, strength + (FADE_S > 0 ? dt / FADE_S : 1));
+    strength = Math.min(peak, strength + (FADE_S > 0 ? peak * dt / FADE_S : peak));
     const h = height();
     const width = lineWidthFor(h);
     let drawn = 0;
@@ -406,7 +418,7 @@ export function createUseOutline({ scene, current, enabled = () => true, height 
       // and three throws reading its count (the Mac reports of Dec 7-9). Follow the mesh, and
       // draw nothing for a geometry with no position.
       if (p.proxy.geometry !== p.src.geometry) p.proxy.geometry = p.src.geometry;
-      p.proxy.visible = shownInScene(p.src) && !!p.proxy.geometry?.attributes?.position;
+      p.proxy.visible = shownFor(p.src) && !!p.proxy.geometry?.attributes?.position;
       if (p.proxy.visible) drawn += 1;
       p.material.uniforms.strength.value = strength;
       p.material.uniforms.width.value = width;
@@ -432,5 +444,71 @@ export function createUseOutline({ scene, current, enabled = () => true, height 
       pool.length = 0;
       group.removeFromParent();
     },
+  };
+}
+
+/**
+ * THE DOORS YOU CAN OPEN (Kevin 2026-12-11: "something discrete marking the doors you can open so
+ * we don't just try random doors, like a gentle glow outline understated"; Settings › Display ›
+ * Nearby people, Glow on doors you can open, `doorGlow`, on by default, hud.js). The same line as
+ * above at GLOW_PEAK of its strength, on the shut doors and gates within GLOW_M that Interact can
+ * open (a thing that names what to outline), the nearest GLOW_MAX, and never the one the key names
+ * now, which has the full line. An interior's door is ready to open once it is prepared, 40 m out
+ * (interior-entry.js), so a door glows exactly when Open door will work on it.
+ */
+export const GLOW_M = 24;
+export const GLOW_MAX = 6;
+export const GLOW_PEAK = 0.4;
+
+/** The door and gate things to glow, nearest first: shut, idle, outlinable, within maxM of (e, n). */
+export function glowDoors(things, e, n, { exclude = null, maxM = GLOW_M, max = GLOW_MAX } = {}) {
+  const out = [];
+  for (const t of things ?? []) {
+    if (!t || t === exclude || (t.kind !== 'door' && t.kind !== 'gate') || typeof t.outline !== 'function' || !Array.isArray(t.at)) continue;
+    if (t.state !== 'closed' || t.running) continue;
+    const d = Math.hypot(t.at[0] - e, t.at[1] - n);
+    if (d <= maxM) out.push({ t, d });
+  }
+  return out.sort((a, b) => a.d - b.d).slice(0, max).map((x) => x.t);
+}
+
+/**
+ * @param {object} o
+ * @param {THREE.Object3D} o.scene
+ * @param {() => object[]} o.doors     the things to glow this frame (glowDoors)
+ * @param {() => boolean} [o.enabled]  the setting, and on foot in the town
+ * @param {() => number} [o.height]
+ */
+export function createDoorGlow({ scene, doors, enabled = () => true, height = () => 1080, peak = GLOW_PEAK, max = GLOW_MAX } = {}) {
+  if (!scene || typeof doors !== 'function') throw new Error('createDoorGlow needs a scene and doors()');
+  const live = new Map();    // thing id -> { target, outline }
+  const spare = [];          // outlines kept for the next door (their materials too)
+  let on = true;
+  function slot() {
+    const x = { target: null };
+    x.outline = createUseOutline({ scene, current: () => x.target, height, peak });
+    return x;
+  }
+  function update(dt = 0) {
+    const want = on && enabled() ? (doors() ?? []).slice(0, max) : [];
+    const ids = new Set(want.map((t) => t.id));
+    for (const [id, x] of live) {
+      if (ids.has(id)) continue;
+      x.target = null; x.outline.update(0); live.delete(id); spare.push(x);
+    }
+    for (const t of want) {
+      let x = live.get(t.id);
+      if (!x) { x = spare.pop() ?? slot(); live.set(t.id, x); }
+      x.target = t;
+      x.outline.update(dt);
+    }
+    return want.length;
+  }
+  return {
+    update,
+    setEnabled(value) { on = value !== false; if (!on) update(0); },
+    get enabled() { return on; },
+    state() { return { on, doors: [...live.keys()], draws: [...live.values()].reduce((s, x) => s + x.outline.state().draws, 0) }; },
+    dispose() { for (const x of [...live.values(), ...spare]) x.outline.dispose(); live.clear(); spare.length = 0; },
   };
 }

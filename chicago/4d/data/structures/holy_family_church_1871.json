@@ -37,8 +37,8 @@
    "build_note": "Built T-4005 (2026-12-04): replaces the landmark massing holy_family_twelfth_may in 1871 (kept for 1904); read off the Andreas engraving without its 1874 tower (no camera solved). Rebuilt T-4024 (2026-12-06) to the lithograph 'Jesuite Church' (loc_jevne_almini_jesuite_church_plate) through its solved camera (data/reference_views/holy_family_church_1871/): the twin-towered front it had before 1874.",
    "history": "Father Arnold Damen's Jesuit church, begun in 1857 on open prairie, became one of the largest congregations in the city. The fire of October 1871 started about a mile to its east and burned away from it.",
    "position": {
-    "utm_e": 445654.67,
-    "utm_n": 4635210.84,
+    "utm_e": 445654.355,
+    "utm_n": 4635231.812,
     "rotation_deg": 359.06,
     "symbolic_location": "North side of Twelfth Street at the north-east corner of May Street.",
     "confidence": "inferred",
@@ -47,7 +47,7 @@
      "andreas_1885_v2",
      "mitchell_1870_chicago_map"
     ],
-    "note": "'HOLY FAMILY- 12th, cor. May' (Edwards 1871); 'on Twelfth Street, between May Street and Blue Island Avenue' (Andreas vol. 2, p. 403). Its front 0.5 m inside Twelfth Street's north building line on the 1871 plan (20 m with 2.5 m walks); its west transept on May Street's east building line, May Street taken at 1132 west on the address grid between the plan's Halsted and Ashland lines (as tools/build_landmarks.py does) with a 66-ft street's half-width, the plan not drawing it. The footprint's origin is local E -1418.03 N -2184.96.",
+    "note": "'HOLY FAMILY- 12th, cor. May' (Edwards 1871); 'on Twelfth Street, between May Street and Blue Island Avenue' (Andreas vol. 2, p. 403). Its front 0.5 m inside Twelfth Street's north building line on the 1871 plan (20 m with 2.5 m walks); its west transept on May Street's east building line, May Street taken at 1132 west on the address grid between the plan's Halsted and Ashland lines (as tools/build_landmarks.py does) with a 66-ft street's half-width, the plan not drawing it. The footprint's origin is local E -1418.03 N -2184.96. T-4167 (Kevin, 2026-12-12): moved 21.0 m (-0.3 E, +21.0 N), unturned, to stand on the building line of West Twelfth Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 scene's street lines and the address grid at the corner the directory names; no traced footprint of the church is in data/traces."

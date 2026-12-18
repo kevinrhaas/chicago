@@ -21,7 +21,7 @@
  *                              colour and matrix only, written when a building's state moves.
  *   the fire as drawn          fort-fire.js's flames, smoke and sparks: near buildings burn at
  *                              every window and over the roof, farther ones as one flame each,
- *                              the far city in whole-block flames; a plume of big lit smoke
+ *                              the far city in whole-block flames; columns of smoke
  *                              puffs leaning down the gale, the ground glowing under the fires.
  *   the families' goods        T-3751: the furniture heaped on the open grounds the accounts fill
  *                              (fire-goods.js), each heap a small frame fire of its own.
@@ -38,9 +38,12 @@ import * as THREE from 'three';
 import { massOf, massEmitters, clearOf, boxPrisms, compositionPrisms } from './fire-mass.js';
 import { resolveBases } from './scene-loader.js';
 import { createFireFx } from './fort-fire.js';
+import { createSmokeColumns, createBurntGround, frontBudget } from './fire-front.js';
 import { onDaylight } from './time-of-day.js';
 import { createFireMap, burnState, blownState, minutesOf, isoOf, hash01 } from './fire-map.js';
 import { createFireGoods } from './fire-goods.js';
+import { buildGroundMap, setFireGround, patchFireGround, KIND as GROUND_KIND } from './fire-ground.js';
+import { createShellRubble } from './fire-shell-rubble.js';
 import { createCollapse, collapsePlan, progressOf, classifyKit, sectionsAlong, sectionOrder, stumpOf, seedOf, STEPS, SECTION_M, MODE } from './fire-collapse.js';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -64,10 +67,12 @@ function burntMult(kind, st, k) {
   const mult = kind === 'frame' ? CHAR[k] : lerp(SOOT[k], WEATHERED[k], 0.85 * (st.ash ?? 0));
   return lerp(1, mult, st.char);
 }
-/** T-3863: 2 a shell standing whole to its eave, 1 broken off below it (seeded by the building). */
-function shellOf(rec) { return hash01(`${rec.key}:shell`) < SHELL_WHOLE_SHARE ? 2 : 1; }
+/** T-3863: 2 a shell standing whole to its eave, 1 broken off below it (seeded by the building).
+ *  T-4150: the after-fire roam passes its own, smaller share (`setAfter`). */
+function shellOf(rec, share = SHELL_WHOLE_SHARE) { return hash01(`${rec.key}:shell`) < share ? 2 : 1; }
 /** T-3863: a frame heap's colour goes to the ashes' own grey, whatever its paint was. */
 function ashOver(kind, st, c, k) { return kind === 'frame' && st.ash > 0 ? lerp(c, ASH[k], 0.8 * st.ash) : c; }
+const TREE_WITH_M = 14;               // T-4149: a tree this near a named structure burns by its hour
 const TREE_BARE_MIN = 12;             // T-3751: minutes after the front before a tree's leaves are gone
 /** T-3869: the fire glow's light on the town at full strength (night, at the front). */
 const GLOW_K = 2.2;
@@ -78,13 +83,100 @@ export const SHELL_WHOLE_SHARE = 0.4;
 /** T-3863: the light a sooted wall gives back, as a share of what it would (lightest run, blackest):
  *  the colour multiplier alone leaves the sky's sheen, so a black wall still read mid-grey. */
 const SOOT_LIGHT = ['0.7', '0.3'];
+/** T-4149: a named shell whose walls stand breaks this many minutes after its rise is done
+ *  (half an hour or so after it is alight), and its walls stand to this share of their height. */
+export const BROKE_MIN = Object.freeze([24, 36]);
+export const SHELL_STANDS = Object.freeze([0.6, 0.86]);
 /** T-3863: a named building's burnt piece carries this alpha in its batch colour, so its shader
  *  (teachNamed) knows it is sooted; any other piece keeps 1. */
 export const SOOT_ALPHA = 0.999;
-const FIRE_UNIFORMS = { uFireTime: { value: 0 }, uFireGain: { value: 1 } };
+/**
+ * T-4150: in the after-fire roam a named structure whose walls stood (fate walls_stand, roof_burns)
+ * is a roofless shell, as the photographs of the days after show the Court House, the corner of
+ * Washington and LaSalle and the Water Works (loc_cph_3b04890_court_house_ruins,
+ * loc_cph_3b04876_washington_lasalle_ruins, loc_stereo_1s12374_water_works): no roof, nothing over
+ * the eave, no floor or ledge left lying in it, and its walls broken off ragged, section by
+ * section, between SHELL_NAMED_LOW of the eave and the eave itself, sloping from one to the next. A piece carries this in its
+ * batch colour's alpha, below 0.5 (an opaque piece's is 1, a sooted one's SOOT_ALPHA):
+ * (round(10 (ground + 50)) + 2000 round(10 eave)) / 4,000,000, exact in the float colour texture.
+ */
+export const SHELL_NAMED_LOW = 0.6;
+export function shellAlpha(groundY, eaveM) {
+  const g = Math.round(10 * (clamp(groundY, -49.9, 149.9) + 50)), e = Math.round(10 * clamp(eaveM, 1, 99));
+  return (g + 2000 * e) / 4000000;
+}
+/** The same, read back: { ground, eave } (the shader's arithmetic), or null for an alpha that is not a shell's. */
+export function shellOfAlpha(a) {
+  if (!(a >= 0 && a < 0.5)) return null;
+  const code = Math.floor(a * 4000000 + 0.5);
+  return { ground: (code % 2000) / 10 - 50, eave: Math.floor(code / 2000) / 10 };
+}
+/** T-4150: a shell's section, metres along the wall, and how far down its walls may break, both in the shader. */
+const SHELL_SECTION_M = 3.6;
+/** T-4150: an after-fire shell's inside faces, as a share of the light they would give back (soot and shadow). */
+const SHELL_INSIDE = '0.3';
+const FIRE_UNIFORMS = { uFireTime: { value: 0 }, uFireGain: { value: 1 }, uFireAfter: { value: 0 } };
+/**
+ * T-4150: the after-fire roam breaks a wall's top as the photographs show broken masonry, not in
+ * square steps a section wide: a section left higher than its neighbour slopes down to it over the
+ * outer part of its width, and every top is ragged by a brick course or two. GLSL; the arithmetic
+ * of a section's own top is COLLAPSE_CUT's (fire-collapse.js stumpOf, sectionOrder).
+ */
+const SECTION_TOP_GLSL = `
+float fireSectionTop(float mode, float P, float seedB, float part, float j, float eave) {
+  // T-4164: no branches (step/mix): with them, D3D's shader compiler ran out of stack on this.
+  float ord = 0.04 + 0.9 * (0.66 * fract(seedB * 7.31 + part * 0.381966) + 0.34 * fract(seedB * 13.7 + part * 0.7071 + j * 0.618034));
+  float jag = fract(seedB * 5.3 + part * 0.29 + j * 0.4142);
+  float low = mix(0.3 + 0.55 * jag, mix(eave * (0.1 + 0.25 * jag), eave * min(1.0, 0.42 + 0.4 * fract(seedB * 3.71) + 0.24 * jag), step(2.5, mode)), step(1.5, mode));
+  float broken = step(0.5, mode) * (1.0 - step(P, 0.0)) * (1.0 - step(P, ord));
+  return mix(eave, low, broken);
+}
+float fireRag(float along, float seed) { return 0.45 * fract(sin(floor(along / 0.4) * 91.37 + seed * 173.0) * 43758.5453); }`;
 
 /** T-3863: the named buildings' batch materials learn soot: a piece flagged by its colour's alpha
- *  (SOOT_ALPHA) loses the sky's sheen too, as the near kit's shells do. Nothing else changes. */
+ *  (SOOT_ALPHA) loses the sky's sheen too, as the near kit's shells do. T-4150: and a piece flagged
+ *  a shell (shellAlpha) is cut to its walls, broken off ragged, with nothing over them. */
+/** T-4150: the shell's GLSL (teachNamed): its varyings, the batch colour's alpha read as a shell
+ *  (shellAlpha) after the colour, its world place and normal, and the cut to its broken walls. */
+const SHELL_VARY = 'varying float vFireShell;\nvarying float vFireShellBase;\nvarying float vFireShellEave;\nvarying vec3 vFireShellW;\nvarying vec3 vFireShellN;';
+const SHELL_COLOR_VERTEX = `#include <color_vertex>
+        vFireShell = 0.0; vFireShellBase = 0.0; vFireShellEave = 0.0;
+        #ifdef USE_BATCHING_COLOR
+        {
+          float fsA = getBatchingColor( getIndirectIndex( gl_DrawID ) ).a;
+          if (fsA < 0.5) {
+            float fsCode = floor(fsA * 4000000.0 + 0.5);
+            vFireShell = 1.0; vFireShellBase = mod(fsCode, 2000.0) / 10.0 - 50.0; vFireShellEave = floor(fsCode / 2000.0) / 10.0;
+            vColor.a = ${SOOT_ALPHA.toFixed(4)};
+          }
+        }
+        #endif`;
+const SHELL_PROJECT_VERTEX = `#include <project_vertex>
+        {
+          #ifdef USE_BATCHING
+            mat4 fsM = modelMatrix * batchingMatrix;
+          #else
+            mat4 fsM = modelMatrix;
+          #endif
+          vFireShellW = (fsM * vec4(transformed, 1.0)).xyz;
+          vFireShellN = normalize(mat3(fsM) * normal);
+        }`;
+const SHELL_CUT_FRAGMENT = `#include <clipping_planes_fragment>
+        if (vFireShell > 0.5) {
+          float fsH = vFireShellW.y - vFireShellBase;
+          // The roof and all over the eave (cupolas, towers, domes) gone; no floor or ledge left lying.
+          if (fsH > vFireShellEave + 0.25) discard;
+          if (vFireShellN.y > 0.6 && fsH > 1.2) discard;
+          // The walls broken off ragged, a section at a time.
+          // Along whichever way the wall runs (x + z), a height a section, sloping down into a lower neighbour.
+          float fsS = (vFireShellW.x + vFireShellW.z) / ${SHELL_SECTION_M.toFixed(1)}, fsJ = floor(fsS), fsU = fsS - fsJ;
+          float fsHere = min(1.0, ${SHELL_NAMED_LOW.toFixed(2)} + ${(1.25 * (1 - SHELL_NAMED_LOW)).toFixed(3)} * fract(sin(fsJ * 12.9898 + vFireShellBase * 3.7) * 43758.5453));
+          float fsNbJ = fsU < 0.5 ? fsJ - 1.0 : fsJ + 1.0;
+          float fsNb = min(1.0, ${SHELL_NAMED_LOW.toFixed(2)} + ${(1.25 * (1 - SHELL_NAMED_LOW)).toFixed(3)} * fract(sin(fsNbJ * 12.9898 + vFireShellBase * 3.7) * 43758.5453));
+          float fsTop = vFireShellEave * mix(min(fsHere, fsNb), fsHere, smoothstep(0.0, 0.45, min(fsU, 1.0 - fsU)));
+          if (min(fsHere, fsNb) < 0.999) fsTop -= 0.45 * fract(sin(floor((vFireShellW.x + vFireShellW.z) / 0.4) * 91.37 + vFireShellBase * 17.0) * 43758.5453);
+          if (fsH > fsTop) discard;
+        }`;
 const patchedNamed = new WeakSet();
 function teachNamed(material) {
   if (!material || patchedNamed.has(material) || material.isShaderMaterial) return;
@@ -92,23 +184,78 @@ function teachNamed(material) {
   const prior = material.onBeforeCompile;
   material.onBeforeCompile = function cityFireNamed(shader, renderer) {
     if (typeof prior === 'function') prior.call(this, shader, renderer);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `#ifdef USE_BATCHING_COLOR
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${SHELL_VARY}`)
+      .replace('#include <color_vertex>', SHELL_COLOR_VERTEX)
+      .replace('#include <project_vertex>', SHELL_PROJECT_VERTEX);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${SHELL_VARY}`)
+      .replace('#include <clipping_planes_fragment>', SHELL_CUT_FRAGMENT)
+      // three defines USE_BATCHING_COLOR in the vertex shader only; the fragment shader of a batch
+      // with colours knows them by USE_COLOR_ALPHA (WebGLProgram's prefixFragment). Behind the
+      // first, this line never compiled in, and a burnt named building kept the sky's sheen at every
+      // distance (the owner, 2026-12-11: "the buildings were unburnt for a period of time").
+      .replace('#include <opaque_fragment>', `#ifdef USE_COLOR_ALPHA
         if (vColor.a < ${(1 + SOOT_ALPHA) / 2}) { outgoingLight *= ${SOOT_LIGHT[1]}; diffuseColor.a = 1.0; }
+        // T-4150: inside a shell, its walls' own soot and shadow.
+        if (vFireShell > 0.5 && !gl_FrontFacing) outgoingLight *= ${SHELL_INSIDE};
       #endif
       #include <opaque_fragment>`);
   };
   const priorKey = typeof material.customProgramCacheKey === 'function' ? material.customProgramCacheKey.bind(material) : () => '';
-  material.customProgramCacheKey = () => `${priorKey()}|city-fire-named-v1`;
+  material.customProgramCacheKey = () => `${priorKey()}|city-fire-named-v4`;
+  material.needsUpdate = true;
+}
+
+/** T-4171 (PR 2855's leftover: "burnt shells still cast a whole building's shadow"): the named
+ *  batches' shadow pass (buildings.js depthFor) reads the same shell flag from the batch colour's
+ *  alpha and makes the same cut, so a roofless shell throws only its broken walls' shadow. The
+ *  depth shader has no colour chunk, so the flag is read where the place is. */
+const SHELL_DEPTH_VERTEX = `#include <project_vertex>
+        vFireShell = 0.0; vFireShellBase = 0.0; vFireShellEave = 0.0;
+        #ifdef USE_BATCHING_COLOR
+        {
+          float fsA = getBatchingColor( getIndirectIndex( gl_DrawID ) ).a;
+          if (fsA < 0.5) {
+            float fsCode = floor(fsA * 4000000.0 + 0.5);
+            vFireShell = 1.0; vFireShellBase = mod(fsCode, 2000.0) / 10.0 - 50.0; vFireShellEave = floor(fsCode / 2000.0) / 10.0;
+          }
+        }
+        #endif
+        {
+          #ifdef USE_BATCHING
+            mat4 fsM = modelMatrix * batchingMatrix;
+          #else
+            mat4 fsM = modelMatrix;
+          #endif
+          vFireShellW = (fsM * vec4(transformed, 1.0)).xyz;
+          vFireShellN = normalize(mat3(fsM) * normal);
+        }`;
+function teachNamedDepth(material) {
+  if (!material || patchedNamed.has(material)) return;
+  patchedNamed.add(material);
+  const prior = material.onBeforeCompile;
+  material.onBeforeCompile = function cityFireNamedDepth(shader, renderer) {
+    if (typeof prior === 'function') prior.call(this, shader, renderer);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${SHELL_VARY}`)
+      .replace('#include <project_vertex>', SHELL_DEPTH_VERTEX);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${SHELL_VARY}`)
+      .replace('#include <clipping_planes_fragment>', SHELL_CUT_FRAGMENT);
+  };
+  const priorKey = typeof material.customProgramCacheKey === 'function' ? material.customProgramCacheKey.bind(material) : () => '';
+  material.customProgramCacheKey = () => `${priorKey()}|city-fire-named-depth-v1`;
   material.needsUpdate = true;
 }
 
 /** How much each detail tier draws. A phone keeps the whole fire, in fewer, larger pieces. */
 export function cityFireBudget(tier = 'full') {
   return tier === 'light'
-    ? { flames: 150, smoke: 150, sparks: 110, plume: 64, octaves: 3, spacing: 1.4, nearR: 130, midR: 560, perBuilding: 7, chimneys: 260, chimneyR: 260, cell: 160 }
+    ? { flames: 150, smoke: 150, sparks: 110, octaves: 3, spacing: 1.4, nearR: 130, midR: 560, perBuilding: 7, chimneys: 260, chimneyR: 260, cell: 160, layers: 2, halo: false }
     : tier === 'balanced'
-      ? { flames: 260, smoke: 260, sparks: 200, plume: 100, octaves: 4, spacing: 1.15, nearR: 190, midR: 760, perBuilding: 12, chimneys: 600, chimneyR: 420, cell: 130 }
-      : { flames: 360, smoke: 360, sparks: 300, plume: 140, octaves: 4, spacing: 1, nearR: 250, midR: 950, perBuilding: 18, chimneys: 1100, chimneyR: 560, cell: 110 };
+      ? { flames: 320, smoke: 260, sparks: 200, octaves: 4, spacing: 1.15, nearR: 190, midR: 760, perBuilding: 12, chimneys: 600, chimneyR: 420, cell: 130, layers: 3, halo: true }
+      : { flames: 480, smoke: 360, sparks: 300, octaves: 4, spacing: 1, nearR: 250, midR: 950, perBuilding: 18, chimneys: 1100, chimneyR: 560, cell: 110, layers: 3, halo: true };
 }
 
 /**
@@ -150,14 +297,20 @@ const COLLAPSE_CUT = `{
         }`;
 /** The near kit material learns the heat packed in each instance's colour (see `pack`). */
 const patched = new WeakSet();
+/** T-4164: the near materials taught, so a change of roam (setAfter) can rebuild their programs. */
+const nearTaught = new Set();
 function teachNear(material) {
   if (!material || patched.has(material)) return;
   patched.add(material);
+  nearTaught.add(material);
   const prior = material.onBeforeCompile;
   material.onBeforeCompile = function cityFireNear(shader, renderer) {
     if (typeof prior === 'function') prior.call(this, shader, renderer);
     shader.uniforms.uFireTime = FIRE_UNIFORMS.uFireTime;
     shader.uniforms.uFireGain = FIRE_UNIFORMS.uFireGain;
+    shader.uniforms.uFireAfter = FIRE_UNIFORMS.uFireAfter;
+    // T-4164: the after-fire roam's broken tops are their own program (see FIRE_AFTER below).
+    if (FIRE_UNIFORMS.uFireAfter.value > 0.5) shader.fragmentShader = '#define FIRE_AFTER\n' + shader.fragmentShader;
     shader.vertexShader = 'attribute float aFirePart;\nattribute vec3 aFireDetail;\n' + shader.vertexShader
       .replace('#include <common>', `#include <common>\nvarying float vFireHeat;\nvarying float vFireSeed;\nvarying float vFireY;
         ${COLLAPSE_VARYINGS}`)
@@ -188,7 +341,7 @@ function teachNear(material) {
           vFireSeed = fract(position.x * 0.0173 + position.z * 0.0071) * 6.2831;
         #endif`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform float uFireTime;\nuniform float uFireGain;\nvarying float vFireHeat;\nvarying float vFireSeed;\nvarying float vFireY;
+      .replace('#include <common>', `#include <common>\nuniform float uFireTime;\nuniform float uFireGain;\nuniform float uFireAfter;\nvarying float vFireHeat;\nvarying float vFireSeed;\nvarying float vFireY;\n#ifdef FIRE_AFTER\n${SECTION_TOP_GLSL}\n#endif
         ${COLLAPSE_VARYINGS}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float fireSootLight = 1.0;
@@ -206,6 +359,31 @@ function teachNear(material) {
           #endif
           if (shellOpen > 0.5 && mod(floor(floor(vFireG + 0.5) / 4.0), 2.0) > 0.5) discard;
           ${COLLAPSE_CUT}
+          // T-4150: after the fire, the broken tops slope and rag (SECTION_TOP_GLSL). T-4164: compiled
+          // only into the after-fire roam's own program (FIRE_AFTER): on the fire night its HLSL blew
+          // the GPU process's stack on the UHD 630 PC (D3D11, STATUS_STACK_OVERFLOW, every context
+          // lost), though a uniform kept it off; and it discards once, at the end.
+          #ifdef FIRE_AFTER
+          {
+            // Walls told apart (aFirePart 1-4) break along their own run; a kit whose walls are not
+            // (no aFirePart, far detail off) breaks along x + z by the same stumps, never to its eave,
+            // so its lid goes with its roof. T-4164: one pair of section tops for both, no nesting.
+            float faPart = floor(vFirePart + 0.5);
+            float faG = floor(vFireG + 0.5);
+            float faMode = mod(faG, 4.0), faP = floor(faG / 16.0) / ${STEPS}.0;
+            float faWalls = step(0.5, faPart) * step(faPart, 4.5);
+            float faKit = (1.0 - step(0.5, faPart)) * (1.0 - step(0.5, vFireDetail)) * step(0.5, mod(floor(faG / 8.0), 2.0)) * step(0.5, faMode) * (1.0 - step(faP, 0.0));
+            float faAlong = faWalls > 0.5 ? (faPart < 2.5 ? vFireLocal.z : vFireLocal.x) : vFireLocal.x + vFireLocal.z;
+            float faS = (faAlong + mix(128.0, 64.0, faWalls)) / ${SECTION_M}, faJ = floor(faS), faU = faS - faJ;
+            float faSec = mix(9.0, faPart, faWalls), faCap = mix(0.92 * vFireEave, 1.0e6, faWalls);
+            float faHere = min(fireSectionTop(faMode, faP, vFireSeedB, faSec, faJ, vFireEave), faCap);
+            float faNb = min(fireSectionTop(faMode, faP, vFireSeedB, faSec, faJ + (faU < 0.5 ? -1.0 : 1.0), vFireEave), faCap);
+            float faLow = min(faHere, faNb);
+            float faOn = faKit + faWalls * (1.0 - step(vFireEave - 0.01, faLow));
+            float faCut = mix(faLow, faHere, smoothstep(0.0, 0.45, min(faU, 1.0 - faU))) - fireRag(faAlong, vFireSeedB);
+            if (faOn > 0.5 && vFireLocal.y > faCut) discard;
+          }
+          #endif
           // The soot (the owner, 2026-11-29): on a burnt-out shell (its openings empty), black
           // tongues up the wall in narrow runs, heavier toward the broken top, where the flames came
           // out of the openings and over the cornice; between the runs a little of the wall's own
@@ -217,6 +395,8 @@ function teachNear(material) {
             diffuseColor.rgb *= mix(2.4, 0.45, sootK);
             // Soot is matte: the sky's sheen off the wall goes with it (see SOOT_LIGHT).
             fireSootLight = mix(${SOOT_LIGHT[0]}, ${SOOT_LIGHT[1]}, sootK);
+            // T-4150: the shell's inside (drawn in the after-fire roam, setAfter): sooted and in its own shadow.
+            if (!gl_FrontFacing) fireSootLight *= ${SHELL_INSIDE};
           }
         }
         if (vFireHeat > 0.001) {
@@ -234,7 +414,7 @@ function teachNear(material) {
       .replace('#include <opaque_fragment>', 'outgoingLight *= fireSootLight;\n#include <opaque_fragment>');
   };
   const priorKey = typeof material.customProgramCacheKey === 'function' ? material.customProgramCacheKey.bind(material) : () => '';
-  material.customProgramCacheKey = () => `${priorKey()}|city-fire-near-v6`;
+  material.customProgramCacheKey = () => `${priorKey()}|city-fire-near-v10${FIRE_UNIFORMS.uFireAfter.value > 0.5 ? '|after' : ''}`;
   // A kit the fire has not classified (or a tree) reads part 0: nothing of it is cut; T-3869: and
   // anything not a detail front reads no place on a stand-in.
   material.defaultAttributeValues = { ...(material.defaultAttributeValues ?? {}), aFirePart: [0], aFireDetail: [0, 0, 0] };
@@ -310,7 +490,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   const treeCatch = new Map();
   const kitCache = new WeakMap();
   // T-3891: the pieces that fall (fire-collapse.js), and what is heard of them (`heard().falls`).
-  let collapse = null, fallId = 0;
+  let collapse = null, fallId = 0, rubble = null;
   const falls = [], eye = new THREE.Vector3(Infinity, 0, Infinity);
   // T-3917: the flash of a powder blast (fire-map.js `blastAt`), drawn for the half second after it.
   const flashes = [], blasted = [];
@@ -320,11 +500,28 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     while (falls.length && (falls.length > 24 || now - falls[0].t > 4000)) falls.shift();
   };
   let minute = null, rate = 0, budget = cityFireBudget(tier()), budgetTier = tier();
-  let fx = null, plume = null, sky = null, lights = [], chimneys = null, goods = null, glowLight = null;
+  let fx = null, columns = null, ground = null, sky = null, lights = [], chimneys = null, goods = null, glowLight = null;
   let city = null, recs = [], nearEntries = [], farEntries = [], detailEntries = [], named = [], namedLayer = null;
   let active = [], stateClock = Infinity, lastMinute = null, visual = 0;
+  // T-4148: the detail tier's columns and lots (fire-front.js), and where the lots were last laid.
+  let front = frontBudget('full'), lotsAt = null;
   // T-3863: the cellars still burning in the days after (setCellars), or null: none.
   let cellars = null;
+  // T-4150: the ruins as the after-fire roam draws them (setAfter), or null: as the fire left them.
+  let after = null;
+  const nearMats = new Set(), namedMats = new Set();
+  /** The share of the stone and brick blocks whose walls came down (the fire's model; the after-fire roam's own). */
+  const wallsFallShare = () => after?.walls_fall_share ?? map.model.masonry?.walls_fall_share ?? 0.3;
+  /** The materials the ruins are drawn with take both faces in the after-fire roam (a shell's inside
+   *  shows through its openings and over its broken tops), except on `light`, which keeps its budget. */
+  function sideAll() {
+    const side = after && after.inside ? THREE.DoubleSide : THREE.FrontSide;
+    for (const m of [...nearMats, ...namedMats]) {
+      if (m.userData.cityFireSide === undefined) m.userData.cityFireSide = m.side;
+      const want = after && after.inside ? side : m.userData.cityFireSide;
+      if (m.side !== want) { m.side = want; m.needsUpdate = true; }
+    }
+  }
   function cellarSmoke(rec) {
     if (rec.cellar === undefined) rec.cellar = hash01(`${rec.key}:cellar`) < cellars.share;
     if (!rec.cellar) return 0;
@@ -344,7 +541,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     adapt = grade?.adapt ?? 1;
     const g = 1 / adapt ** 0.65;
     FIRE_UNIFORMS.uFireGain.value = g;
-    fx?.setGain(g); plume?.setGain(g);
+    fx?.setGain(g); columns?.setGain(g); ground?.setGain(g);
   });
 
   function build() {
@@ -352,10 +549,16 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     budget = cityFireBudget(budgetTier = tier());
     // The playtest of 2026-12-05 at the Court House: "no smoke or embers". An ember a street off
     // is a few centimetres at a hundred metres, under a pixel: held to two (points; no new draw).
-    fx = createFireFx(group, { budget, wind: windWorld, windMps: map.wind.mps * 0.5, sparkMinPx: 2 });
-    plume = createFireFx(group, { budget: { flames: 1, smoke: budget.plume, sparks: 1, octaves: 2, spacing: 1 }, wind: windWorld, windMps: map.wind.mps });
-    fx.group.name = 'city-fire:near'; plume.group.name = 'city-fire:plume';
-    const g = 1 / adapt ** 0.65; fx.setGain(g); plume.setGain(g);
+    // T-4148: each flame several sheets of fire (and, above a phone, the light it throws).
+    fx = createFireFx(group, { budget, wind: windWorld, windMps: map.wind.mps * 0.5, sparkMinPx: 2, layers: budget.layers, halo: budget.halo });
+    fx.group.name = 'city-fire:near';
+    // T-4148: the smoke goes up in columns bent down the gale (they replace the plume's big
+    // lit puffs, which read as round discs), and the burnt lots lie black behind the front.
+    front = frontBudget(budgetTier);
+    columns = createSmokeColumns(group, { budget: front, wind: windWorld });
+    ground = createBurntGround(group, { budget: front });
+    lotsAt = null;
+    const g = 1 / adapt ** 0.65; fx.setGain(g); columns.setGain(g); ground.setGain(g);
     sky = makeSkyGlow(); group.add(sky);
     // T-3869: the burning district's glow on everything facing it (St. Paul's at half past ten
     // was barely legible on a phone): one directional light from the fire, no shadow, its
@@ -377,6 +580,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     group.add(chimneys);
     try { goods = createFireGoods({ doc, map, parent: group, groundAt }); } catch (error) { goods = null; console.warn('[fire] goods', error); }
     collapse = createCollapse({ parent: group, fx, tier: () => budgetTier, onFall: heardFall });
+    // T-4149: what fell off the broken shells, at their feet.
+    rubble = createShellRubble({ parent: group, tier: () => budgetTier });
   }
 
   // ── the city's buildings ───────────────────────────────────────────────────────────────────
@@ -402,7 +607,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       const ridge = r.h * ((t.eave_m ?? r.h) + (t.rise_m ?? 0)) / (t.eave_m ?? r.h);
       rec = { key, e: r.e, n: r.n, x: r.e, z: -r.n, base: r.base, h: r.h, top: r.base + ridge, w: r.w, d: r.d,
         pts: r.pts ?? null, storeys: Math.max(1, t.storeys ?? Math.round(r.h / 3.6)), area: r.w * r.d,
-        kind: r.isTree ? 'tree' : kindOf(r), tc, wallsFall: hash01(`${key}:walls`) < (map.model.masonry?.walls_fall_share ?? 0.3),
+        kind: r.isTree ? 'tree' : kindOf(r), tc, wallsFall: hash01(`${key}:walls`) < wallsFallShare(),
         blast: r.isTree ? null : map.blastAt?.(key) ?? null, blown: false,
         st: null, code: -1, m: -1, emit: null, chimney: null };
       recs.push(rec);
@@ -419,7 +624,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     c.group.traverse((o) => {
       const tierName = o.userData?.contextTier;
       if (tierName === 'near' && o.isInstancedMesh && o.instanceColor && Array.isArray(o.userData.rows)) {
-        teachNear(o.material); teachDepth(o.customDepthMaterial);
+        teachNear(o.material); teachDepth(o.customDepthMaterial); if (o.material) nearMats.add(o.material);
         // T-3891: which wall, roof or chimney each of the kit's faces is (once a kit).
         const t0 = o.userData.rows[0]?.t, kit = t0 && !t0.vegetation ? kitParts(o.geometry, t0) : null;
         o.userData.rows.forEach((r, i) => {
@@ -448,6 +653,10 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       } else if (tierName === 'far' && o.isMesh && Array.isArray(o.userData.ranges)) {
         const index = o.geometry.index?.array, pos = o.geometry.getAttribute('position'), col = o.geometry.getAttribute('color');
         if (!index || !pos || !col) return;
+        // Kevin 2026-12-11: a burnt landmark keeps the fire's black past its weathering (fire-ground.js `ruin`)
+        // (T-4171: one-sided still in the after roam: drawn from both faces, a far ruin's walls showed
+        // their inside as a dark band over their broken tops from the air.)
+        if (/^landmark(s|-openings):/.test(o.name)) patchFireGround(o.material, GROUND_KIND.ruin);
         for (const range of o.userData.ranges) {
           const rec = recordOf(range.row, byRow);
           if (!rec) continue;
@@ -456,7 +665,23 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
           if (v1 < v0) continue;
           const y0 = new Float32Array(v1 - v0 + 1);
           for (let v = v0; v <= v1; v++) y0[v - v0] = pos.array[v * 3 + 1];
-          farEntries.push({ mesh: o, v0, v1, rec, y0, c0: col.array.slice(v0 * 3, v1 * 3 + 3), code: -1 });
+          // T-4150: which of its vertices are only its roof or lid (every triangle they make faces
+          // up), for the after-fire roam's ruins. Read off the triangles' positions: a phone's normals
+          // may be released once uploaded.
+          const up = new Uint8Array(v1 - v0 + 1).fill(1), P = pos.array;
+          for (let k = range.first * 3, end = (range.first + range.count) * 3; k < end; k += 3) {
+            const a = index[k] * 3, b = index[k + 1] * 3, c = index[k + 2] * 3;
+            const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2];
+            const wx = P[c] - P[a], wy = P[c + 1] - P[a + 1], wz = P[c + 2] - P[a + 2];
+            const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+            if (!(ny > 0.5 * Math.hypot(nx, ny, nz))) { up[index[k] - v0] = 0; up[index[k + 1] - v0] = 0; up[index[k + 2] - v0] = 0; }
+          }
+          // T-4171: a landmark's openings (their own mesh) break off where its walls do, at the walls'
+          // height, and a burnt shell's openings are empty (see the after cut). Its walls keep their
+          // own height: cut by its tallest part they stood over the named shell's broken walls.
+          let h0 = 0; for (const y of y0) h0 = Math.max(h0, y - rec.base);
+          if (!o.userData.openings) rec.farH0 = Math.max(rec.farH0 ?? 0, h0);
+          farEntries.push({ mesh: o, v0, v1, rec, y0, up, c0: col.array.slice(v0 * 3, v1 * 3 + 3), code: -1, h0, opening: !!o.userData.openings });
         }
       }
     });
@@ -535,7 +760,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     for (const batch of layer?.batches ?? []) {
       const idx = batch.userData?.batchIndex;
       if (!idx) continue;
-      for (const m of [].concat(batch.material)) if (!m?.transparent) teachNamed(m);
+      for (const m of [].concat(batch.material)) if (!m?.transparent) { teachNamed(m); namedMats.add(m); }
+      teachNamedDepth(batch.customDepthMaterial);
       for (let i = 0; i < idx.length; i++) {
         const id = idx[i];
         if (!id || map.fateOf(id) === 'survives') continue;
@@ -569,12 +795,15 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
         pts: [[bb.min.x, -bb.min.z], [bb.max.x, -bb.min.z], [bb.max.x, -bb.max.z], [bb.min.x, -bb.max.z]],
         storeys: Math.max(1, Math.round((mass ? mass.eave : H * 0.8) / 4)), area: mass ? mass.area : sx * sz, kind: fate === 'collapses' ? 'frame' : 'masonry', tc,
         wallsFall: false, st: null, code: -1, m: -1, emit: null, chimney: null };
-      named.push({ id, rec, pieces, ground: Math.max(bb.min.y, groundAt(cx, -cz) - 0.3), cx, cz, H });
+      const nbe = { id, rec, pieces, ground: Math.max(bb.min.y, groundAt(cx, -cz) - 0.3), cx, cz, H };
+      named.push(nbe);
       // T-3802: where the record carries its composition (blocks and towers), the mass is those
       // parts, not the pieces' boxes; it arrives a moment later and the flames are re-laid on it.
       compositionMass(id, groundAt(cx, -cz)).then((m) => {
         if (!m || rec.mass === m) return;
         rec.mass = m; rec.massFrom = 'composition'; rec.h = m.eave; rec.area = m.area; rec.storeys = Math.max(1, Math.round(m.eave / 4)); rec.emit = null;
+        // T-4150: an after-fire shell is cut to this eave, so it is posed again.
+        nbe.code = -1; if (after) lastMinute = null;
       });
       recs.push(rec);
     }
@@ -590,8 +819,18 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       for (const piece of nb.pieces) piece.at = p.fall_start_min + p.fall_min * (0.05 + 0.6 * (1 - piece.hfrac) + 0.3 * hash01(`${rec.key}:${piece.i}:at`));
       return nb.plan = { roof: p.fall_start_min, heap: p.fall_start_min + p.fall_min + 0.5 };
     }
-    const p = { roof_fall_min: 40, ...(map.model.masonry ?? {}) };
-    return nb.plan = { roof: p.roof_fall_min + 14 * h('roof'), heap: Infinity };
+    const p = { rise_min: 9, roof_fall_min: 40, ...(map.model.masonry ?? {}) };
+    const roof = p.roof_fall_min + 14 * h('roof');
+    if (rec.fate !== 'walls_stand') return nb.plan = { roof, heap: Infinity, broke: Infinity, stands: 1 };
+    // T-4149 (the owner's 1871 walk, 2026-12-11: Crosby's at three a whole black front; the
+    // acceptance: "A building whose burning_by time has passed shows as a smoking ruin with fallen
+    // pieces, not a whole black or lit volume"): a named shell whose walls stand loses its roof and
+    // the top of its walls together, half an hour or so after it is alight (BROKE_MIN), the walls
+    // left standing to a seeded share of their height (SHELL_STANDS), as the near kit's broken
+    // shells are (fire-collapse.js MODE.brokenShell). Its pieces are whole fronts, not sections, so
+    // the break is level, not ragged. Reconstructed (L-1871-collapse-3891).
+    const broke = Math.min(roof, p.rise_min + BROKE_MIN[0] + (BROKE_MIN[1] - BROKE_MIN[0]) * h('broke'));
+    return nb.plan = { roof: broke, heap: Infinity, broke, stands: SHELL_STANDS[0] + (SHELL_STANDS[1] - SHELL_STANDS[0]) * h('stands') };
   }
   /** A named piece seen to fall: high up it drops, at the foot it goes over away from the middle. */
   function spawnNamed(nb, p, color) {
@@ -631,7 +870,10 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
           col.r += 0.75 * em; col.g += 0.16 * em; col.b += 0.03 * em;
         }
         // T-3863: smoked black as far as charred (a masonry piece past half charred carries the soot flag).
-        p.batch.setColorAt(p.i, v4.set(col.r, col.g, col.b, nb.rec.kind === 'masonry' && charK > 0.5 ? SOOT_ALPHA : 1));
+        // T-4150: in the after-fire roam a structure whose walls stood is cut to a roofless, broken shell (shellAlpha).
+        const shell = after && nb.rec.fate !== 'collapses' && st.roof >= 0.999 && Math.max(st.heat, st.embers * 0.55) < 1 / 30;
+        p.batch.setColorAt(p.i, v4.set(col.r, col.g, col.b, shell ? shellAlpha(nb.ground, (nb.rec.mass?.base ?? nb.rec.base) + nb.rec.h - nb.ground)
+          : nb.rec.kind === 'masonry' && charK > 0.5 ? SOOT_ALPHA : 1));
       }
       // T-3863: burnt out and cold, its walls standing: the glass is gone from its windows.
       if (p.shellGone && nb.rec.fate !== 'collapses' && nb.rec.fate !== 'roof_burns' && st.roof >= 0.999
@@ -640,10 +882,16 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
         continue;
       }
       // T-3891: a piece stands until it falls (seen falling where the eye is near), and a
+      // (T-4150 with T-4149: after the fire only the shader's shell draws the ruin, so no piece is 'broken'.)
       // structure brought down settles, every piece, to a black heap where it stood.
       const state = nb.rec.fate === 'collapses' ? (m >= plan.heap ? 'heap' : m >= p.at ? 'gone' : 'stand')
-        : roofPiece && m >= plan.roof ? 'gone' : 'stand';
+        : roofPiece && m >= plan.roof ? 'gone' : !after && m >= plan.broke ? 'broken' : 'stand';
       if (state === p.k) continue;
+      // T-4149: seen breaking, the top of a front comes down off it.
+      if (spawn && state === 'broken' && p.k === 'stand' && !p.shellGone && p.box.max.y - nb.ground > 4) {
+        const top = nb.ground + (p.box.max.y - nb.ground) * plan.stands;
+        spawnNamed(nb, { ...p, box: { min: { x: p.box.min.x, y: top, z: p.box.min.z }, max: p.box.max } }, p.paint ? [col.r * 0.6, col.g * 0.6, col.b * 0.6] : [0.03, 0.025, 0.02]);
+      }
       if (spawn && state === 'gone' && p.k === 'stand') {
         spawnNamed(nb, p, p.paint ? [col.r * 0.6, col.g * 0.6, col.b * 0.6] : [0.03, 0.025, 0.02]);
         if (roofPiece && nb.rec.fate !== 'collapses') heardFall('whoosh', { x: nb.cx, y: (p.box.min.y + p.box.max.y) / 2, z: nb.cz }, 0.8);
@@ -651,18 +899,29 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       p.k = state;
       if (state === 'stand') { p.batch.setMatrixAt(p.i, p.matrix); continue; }
       if (state === 'gone') { p.batch.setMatrixAt(p.i, m4.makeScale(0, 0, 0)); continue; }
-      // The heap: crushed onto its sills where it stood. World metres about the foot, then into
-      // the batch's own frame.
+      // The heap: crushed onto its sills where it stood; T-4149: a broken shell, its walls broken
+      // off at `stands` of their height. World metres about the foot, then into the batch's own frame.
       m4.makeTranslation(-nb.cx, -nb.ground, -nb.cz)
-        .premultiply(s4.makeScale(1, 0.12, 1))
+        .premultiply(s4.makeScale(1, state === 'broken' ? plan.stands : 0.12, 1))
         .premultiply(s4.makeTranslation(nb.cx, nb.ground, nb.cz));
       if (!p.batch.matrixWorld.equals(IDENTITY)) m4.premultiply(s4.copy(p.batch.matrixWorld).invert()).multiply(p.batch.matrixWorld);
       p.batch.setMatrixAt(p.i, m4.multiply(p.matrix));
     }
+    // T-4149: a broken shell's fallen stone at its foot (fire-shell-rubble.js).
+    if (rubble && nb.rec.fate === 'walls_stand') {
+      const r = nb.rec;
+      rubble.set(nb.id, m >= plan.broke, { x0: r.x - r.w / 2, x1: r.x + r.w / 2, z0: r.z - r.d / 2, z1: r.z + r.d / 2 }, nb.ground);
+    }
   }
   function restoreNamed() {
     for (const nb of named) for (const p of nb.pieces) { p.batch.setMatrixAt(p.i, p.matrix); if (p.paint) p.batch.setColorAt(p.i, v4.set(p.paint.r, p.paint.g, p.paint.b, 1)); p.k = 'stand'; }
-    for (const nb of named) nb.rec.code = -1;
+    rubble?.clear();
+    // T-4149 (the owner's 1871 walk, 2026-12-11: St. Paul's whole beside its burnt trees, Field &
+    // Leiter's block lit behind the front): the pose kept is forgotten too. Only the record's code
+    // was cleared, so a fire put out and set again at the same minute (the roam opened afresh, a
+    // stop's hour set twice) found the structure's own code unchanged and never posed it again:
+    // every named building stood whole and unburnt until the clock moved its state.
+    for (const nb of named) { nb.rec.code = -1; nb.code = -1; }
   }
 
   // ── the state of every building at the fire time ──────────────────────────────────────────
@@ -675,7 +934,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   // ── T-3891: the collapse ──────────────────────────────────────────────────────────────────
   /** A building's fall (fire-collapse.js collapsePlan): its roof, its walls in order, its chimney. */
   function planOf(rec) {
-    return rec.cplan ??= collapsePlan(rec.kind, map.model, rec.key, { wallsFall: rec.wallsFall, shell: rec.kind === 'masonry' ? shellOf(rec) : 2 });
+    return rec.cplan ??= collapsePlan(rec.kind, map.model, rec.key, { wallsFall: rec.wallsFall, shell: rec.kind === 'masonry' ? shellOf(rec, after?.shell_whole_share ?? SHELL_WHOLE_SHARE) : 2 });
   }
   /** A frame house brought down is a heap about a metre high (its kit squashed to it). */
   const heapYs = (rec) => clamp(1 / Math.max(1, rec.top - rec.base), 0.06, 0.3);
@@ -854,19 +1113,32 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       if (en.code === en.rec.code) continue;
       en.code = en.rec.code; farDirty.add(en.mesh);
       const st = en.rec.st, pos = en.mesh.geometry.getAttribute('position').array, cl = en.mesh.geometry.getAttribute('color').array;
-      const ys = en.rec.kind === 'frame' ? 1 - (1 - heapYs(en.rec)) * st.fall : en.rec.kind === 'tree' ? 1 - st.fall : 1 - 0.68 * st.fall;
+      let ys = en.rec.kind === 'frame' ? 1 - (1 - heapYs(en.rec)) * st.fall : en.rec.kind === 'tree' ? 1 - st.fall : 1 - 0.68 * st.fall;
       const base = en.rec.base;
+      // T-4150: in the after-fire roam a stone or brick ruin of this tier (a whole box, a landmark
+      // among them) is not shrunk with its roof on: what stood over where its walls broke off comes
+      // down to that height, a little ragged, so its spire goes and its walls end broken; what faced
+      // up over it (its roof, or the lid it would make) lies on its floor, so it is open to the sky.
+      let cut = Infinity;
+      if (after && en.rec.kind === 'masonry' && st.roof >= 0.999) {
+        cut = (en.opening ? en.rec.farH0 ?? en.h0 : en.h0) * (0.42 + 0.3 * hash01(`${en.rec.key}:far-shell`)); ys = 1;
+      }
+      // T-4171 (T-4150's leftover, Smith & Nixon's Hall): a burnt-out shell's windows and doors are
+      // empty holes, their sashes, glass and leaves gone: black, not the sooted glass and frames.
+      const empty = en.opening && cut < Infinity;
       // A far building burning is lit from within: a little of the fire's colour in its paint.
       const hot = Math.max(st.heat, st.embers * 0.5) * (0.35 + 0.65 * night);
       for (let v = en.v0; v <= en.v1; v++) {
-        pos[v * 3 + 1] = base + (en.y0[v - en.v0] - base) * ys;
+        const h0 = (en.y0[v - en.v0] - base) * ys;
+        pos[v * 3 + 1] = base + (h0 <= cut ? h0 : en.up?.[v - en.v0] ? 0.3
+          : Math.min(h0, cut * (0.9 + 0.2 * hash01(`${en.rec.key}:far-rag:${v - en.v0}`))));
         const j = (v - en.v0) * 3;
         for (let k = 0; k < 3; k++) {
           // The far tier's colours are 0..255 bytes; the ashes' grey is linear 0..1.
           const charred = en.rec.kind === 'frame' && st.ash > 0
             ? lerp(en.c0[j + k] * burntMult('frame', st, k), 255 * Math.sqrt(ASH[k]), 0.8 * st.ash)
             : en.c0[j + k] * burntMult(en.rec.kind, st, k);
-          cl[v * 3 + k] = Math.round(clamp(lerp(charred, [255, 110, 40][k], hot * 0.6), 0, 255));
+          cl[v * 3 + k] = empty ? 0 : Math.round(clamp(lerp(charred, [255, 110, 40][k], hot * 0.6), 0, 255));
         }
       }
     }
@@ -997,39 +1269,59 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       roof.push({ x: e, z: -n, y: rec.base + rec.h * 0.97, w: Math.min(rec.w, rec.d) * 0.55 + 2, h: (rec.top - rec.base) * 0.55 + 3, lag: 0.25 + 0.6 * r(), seed: r() * 100, roof: true });
     }
     for (let i = wins.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [wins[i], wins[j]] = [wins[j], wins[i]]; }
-    const keep = Math.max(1, budget.perBuilding - roof.length);
+    // T-4148: a frame house's yard burns with it (its fences, sheds and woodpiles): low fires at two
+    // of its corners, out in the gaps between it and its neighbours.
+    const gap = [];
+    if (rec.kind === 'frame') {
+      const g = stream(`gap:${rec.key}`);
+      for (const k of [0, 2]) {
+        const [ce, cn] = pts[k], de = ce - rec.e, dn = cn - rec.n, L = Math.hypot(de, dn) || 1;
+        gap.push({ x: ce + de / L * 1.3, z: -(cn + dn / L * 1.3), y: rec.base, w: 2.4 + 1.4 * g(), h: 2.2 + 2.4 * g(), lag: 0.35 + 0.5 * g(), seed: g() * 100, roof: false });
+      }
+    }
+    const keep = Math.max(1, budget.perBuilding - roof.length - gap.length);
     const heap = [];
     for (let i = 0; i < 3; i++) {
       const u = 0.2 + 0.6 * r(), v = 0.2 + 0.6 * r();
       heap.push({ x: lerp(lerp(pts[0][0], pts[1][0], u), lerp(pts[3][0], pts[2][0], u), v), z: -lerp(lerp(pts[0][1], pts[1][1], u), lerp(pts[3][1], pts[2][1], u), v), seed: r() * 100 });
     }
-    rec.emit = { cap: budget.perBuilding, list: [...roof, ...wins.slice(0, keep)], heap, riseMin: rec.kind === 'frame' ? 5 : 9 };
+    rec.emit = { cap: budget.perBuilding, list: [...roof, ...gap, ...wins.slice(0, keep)], heap, riseMin: rec.kind === 'frame' ? 5 : 9 };
     return rec.emit;
   }
   function flick(seed) { return 0.86 + 0.14 * Math.sin(visual * 1.7 + seed) + 0.08 * Math.sin(visual * 4.3 + seed * 2.1); }
 
-  let smokeCarry = 0, plumeCarry = 0, sparkCarry = 0, midSparkCarry = 0;
+  let smokeCarry = 0, sparkCarry = 0, midSparkCarry = 0;
   function draw(dt, camera) {
-    fx.begin(); plume.begin();
+    fx.begin(); columns.begin();
     let flames = 0;
     const F = budget.flames;
     camera.getWorldPosition(cam); camera.getWorldDirection(fwd);
+    // T-4148 (the owner's walk at 02:30, 120 m over the Court House: "scattered small flames, not
+    // the solid sheet of fire the accounts describe"): from above the roofs a window's flame is a
+    // speck, so the ring that draws every window shrinks as the eye climbs, and the flames go to
+    // whole buildings and blocks alight instead.
+    const alt = Math.max(0, cam.y - groundAt(cam.x, -cam.z));
+    const lift = smooth((alt - 15) / 90), nearR = budget.nearR * lerp(1, 0.32, lift);
     const near = [], mid = [], cells = new Map();
     let heatSum = 0, cx = 0, cz = 0;
+    // A block alight far off, with its three biggest fires (where its flames stand).
+    const toCell = (rec) => {
+      const key = `${Math.floor(rec.x / budget.cell)},${Math.floor(rec.z / budget.cell)}`;
+      let c = cells.get(key);
+      if (!c) cells.set(key, c = { key, x: 0, z: 0, y: 0, top: 0, w: 0, heat: 0, n: 0, area: 0, reps: [] });
+      const w = rec.st.heat * rec.area;
+      c.x += rec.x * w; c.z += rec.z * w; c.y += rec.base * w; c.top = Math.max(c.top, rec.top - rec.base); c.w += w; c.heat += rec.st.heat; c.n++; c.area += rec.area;
+      c.reps.push(rec);
+      if (c.reps.length > 3) { c.reps.sort((a, b) => b.st.heat * b.area - a.st.heat * a.area); c.reps.length = 3; }
+    };
     for (const rec of active) {
       const d = Math.hypot(rec.x - cam.x, rec.z - cam.z);
       rec.dist = d;
       const glowing = rec.st.heat + rec.st.embers * 0.4;
       if (glowing > 0.02) { const w = glowing * Math.sqrt(rec.area); heatSum += w; cx += rec.x * w; cz += rec.z * w; }
-      if (d < budget.nearR) near.push(rec);
+      if (d < nearR) near.push(rec);
       else if (d < budget.midR) mid.push(rec);
-      if (d >= budget.midR * 0.8 && rec.st.heat > 0.04) {
-        const key = `${Math.floor(rec.x / budget.cell)},${Math.floor(rec.z / budget.cell)}`;
-        let c = cells.get(key);
-        if (!c) cells.set(key, c = { x: 0, z: 0, y: 0, top: 0, w: 0, heat: 0, n: 0, area: 0 });
-        const w = rec.st.heat * rec.area;
-        c.x += rec.x * w; c.z += rec.z * w; c.y += rec.base * w; c.top = Math.max(c.top, rec.top - rec.base); c.w += w; c.heat += rec.st.heat; c.n++; c.area += rec.area;
-      }
+      if (d >= budget.midR * 0.8 && rec.st.heat > 0.04) toCell(rec);
     }
     near.sort((a, b) => a.dist - b.dist);
     // T-3815: a burning load going by. Few flames, drawn first (it is in the scene the stop is about).
@@ -1037,8 +1329,9 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     for (const fn of alight) {
       let it = null;
       try { it = fn(); } catch { it = null; }
-      if (!it?.flames?.length) continue;
-      for (const f of it.flames) {
+      // T-4136: a thing may smoulder and smoke with no flame (a coal heap after the fire)
+      if (!it || (!it.flames?.length && !it.smoke)) continue;
+      for (const f of it.flames ?? []) {
         if (flames >= F * 0.1) break;
         fx.flame(f.x, f.y, f.z, f.w, f.h * flick(f.seed), f.heat ?? 0.8, f.seed);
         flames++;
@@ -1065,13 +1358,16 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     }
     const lightPick = [];
     // Near: every window and the roof, the nearest first.
+    // T-4148: from the air the near windows and the buildings a street off give up their share of the
+    // flames to the blocks alight beyond, so the whole front is drawn, not its nearest end.
+    const nearShare = lerp(0.72, 0.3, lift), midShare = lerp(0.86, 0.55, lift);
     for (const rec of near) {
-      if (flames >= F * 0.72) break;
+      if (flames >= F * nearShare) break;
       const st = rec.st, em = emittersOf(rec);
       if (st.heat > 0.02) {
         const down = rec.kind === 'frame' ? st.fall : 0;
         for (const e of em.list) {
-          if (flames >= F * 0.72) break;
+          if (flames >= F * nearShare) break;
           const I = st.heat * smooth((rec.m / em.riseMin - e.lag) / 0.5) * (1 - 0.8 * down);
           if (I <= 0.03) continue;
           const open = e.roof && rec.kind === 'masonry' ? 1 + 0.7 * st.roof : 1;
@@ -1083,7 +1379,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       }
       if (rec.kind === 'frame' && st.fall > 0.4 && st.embers > 0.08) {
         for (const h of em.heap) {
-          if (flames >= F * 0.75) break;
+          if (flames >= F * (nearShare + 0.03)) break;
           const I = st.embers * (0.6 + 0.4 * hash01(`${rec.key}:${h.seed}`));
           if (I < 0.1) continue;
           const hy = rec.named ? rec.base + (rec.top - rec.base) * 0.1 : rec.base + 0.1;
@@ -1097,13 +1393,15 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     // Farther: one flame over each building.
     mid.sort((a, b) => a.dist - b.dist);
     for (const rec of mid) {
-      if (flames >= F * 0.86) break;
       const st = rec.st;
       if (st.heat <= 0.05) continue;
+      // T-4148: past the budget a building alight joins its block's fire, never drops out of it.
+      if (flames >= F * midShare) { if (rec.dist < budget.midR * 0.8) toCell(rec); continue; }
       const down = rec.kind === 'frame' ? st.fall : 0;
       // A named structure's one flame stands on its main roofline, not halfway up its tower.
       const H = rec.mass ? rec.mass.eave : rec.top - rec.base;
-      fx.flame(rec.x, rec.base + H * 0.55 * (1 - 0.85 * down), rec.z, Math.max(rec.w, rec.d) * 0.9 + 2, (H * 0.9 + 4) * (0.5 + 0.5 * st.heat) * (1 - 0.5 * down) * flick(rec.tc),
+      // T-4148: seen from over the roofs, it stands on the roof, not half sunk in the building.
+      fx.flame(rec.x, rec.base + H * lerp(0.55, 0.92, lift) * (1 - 0.85 * down), rec.z, Math.max(rec.w, rec.d) * 0.9 + 2, (H * lerp(0.9, 0.7, lift) + 4) * (0.5 + 0.5 * st.heat) * (1 - 0.5 * down) * flick(rec.tc),
         0.6 + 0.5 * st.heat, (rec.tc * 7.13) % 97);
       flames++;
       if (rec.dist < budget.midR * 0.6) lightPick.push(rec);
@@ -1111,27 +1409,44 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     // The far city: whole blocks alight, the hottest and nearest first, none behind the eye.
     const far = [...cells.values()].map((c) => {
       const x = c.x / c.w, z = c.z / c.w, d = Math.hypot(x - cam.x, z - cam.z);
-      return { x, z, y: c.y / c.w, top: c.top, heat: c.heat / c.n, area: c.area, d, score: c.heat * Math.sqrt(c.area) / (d + 200) };
+      return { x, z, y: c.y / c.w, top: c.top, heat: c.heat / c.n, area: c.area, reps: c.reps, d, score: c.heat * Math.sqrt(c.area) / (d + 200) };
     }).filter((c) => (c.x - cam.x) * fwd.x + (c.z - cam.z) * fwd.z > -0.2 * c.d).sort((a, b) => b.score - a.score);
     for (const c of far) {
       if (flames >= F) break;
-      const big = clamp(c.d / 1500, 1, 2), w = clamp(Math.sqrt(c.area) * 0.75, 14, 110) * big;
-      fx.flame(c.x, c.y + c.top * 0.25, c.z, w, (c.top * 1.6 + w * 0.55) * (0.6 + 0.4 * c.heat), 0.65 + 0.5 * c.heat, (c.x * 0.37 + c.z * 0.11) % 97);
-      flames++;
+      const big = clamp(c.d / 1500, 1, 2);
+      // T-4148: a block alight is its fires side by side, each over its own building, not one
+      // flame at the block's middle with dark ground about it.
+      const reps = c.d < 2600 ? c.reps : [], k = Math.max(1, reps.length);
+      if (k < 2) {
+        const w = clamp(Math.sqrt(c.area) * 0.75, 14, 110) * big;
+        fx.flame(c.x, c.y + c.top * 0.25, c.z, w, (c.top * 1.6 + w * 0.55) * (0.6 + 0.4 * c.heat), 0.65 + 0.5 * c.heat, (c.x * 0.37 + c.z * 0.11) % 97);
+        flames++;
+        continue;
+      }
+      const w = clamp(Math.sqrt(c.area / k) * 0.85, 12, 80) * big;
+      for (const r of reps) {
+        if (flames >= F) break;
+        fx.flame(r.x, r.base + c.top * lerp(0.25, 0.85, lift), r.z, w, (c.top * 1.45 + w * 0.5) * (0.6 + 0.4 * r.st.heat), 0.65 + 0.5 * r.st.heat, (r.x * 0.37 + r.z * 0.11) % 97);
+        flames++;
+      }
     }
     // Smoke: thick and dark off the near fires, grey off the ruins; the budget shared by heat.
     const step = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.25) : 0;
     let want = 0;
     // T-3863: a cold ruin with its cellar still burning sends up a thin smoke by its own `smoke`.
     const smokeW = (st) => (0.25 * Math.min(1, st.smoke * 2) + 2.2 * st.heat + 0.6 * st.embers);
-    for (const rec of near) want += smokeW(rec.st) * Math.sqrt(rec.area) / 14;
-    const life = 22, cap = budget.smoke / life;
+    // T-4148: a street off and more, a fire's column is its smoke; its puffs, seen from there, are discs.
+    const puffW = (rec) => smokeW(rec.st) * Math.sqrt(rec.area) / 14 * (1 - 0.9 * smooth((rec.dist - 45) / 120));
+    for (const rec of near) want += puffW(rec);
+    // T-4148: the columns carry the smoke up; the puffs are its first billows off the roofs.
+    const life = 5, cap = budget.smoke / life;
     const scale = want > cap ? cap / want : 1;
-    smokeCarry += step * Math.min(want, cap);
+    // From the air the columns are the smoke; the roofs' first billows would be specks.
+    smokeCarry += step * Math.min(want, cap) * (1 - 0.85 * lift);
     while (smokeCarry >= 1 && near.length) {
       smokeCarry -= 1;
       let r = rnd() * want, pick = near[0];
-      for (const rec of near) { r -= smokeW(rec.st) * Math.sqrt(rec.area) / 14; if (r <= 0) { pick = rec; break; } }
+      for (const rec of near) { r -= puffW(rec); if (r <= 0) { pick = rec; break; } }
       const st = pick.st, H = pick.top - pick.base, down = pick.kind === 'frame' ? st.fall : 0;
       const u = rnd(), v = rnd(), pts = cornersOf(pick);
       const e = lerp(lerp(pts[0][0], pts[1][0], u), lerp(pts[3][0], pts[2][0], u), v), n = lerp(lerp(pts[0][1], pts[1][1], u), lerp(pts[3][1], pts[2][1], u), v);
@@ -1140,7 +1455,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       // more of them. A shed's or a barn's few puffs darken a roof's height above it: lit for 2.5 s
       // they rose as orange balls over the roofs with the flames hidden (phone playtest, DeKoven St).
       fx.smoke({ x: e, y: pick.base + H * (1 - 0.85 * down) + 1, z: -n }, { dark: st.heat > 0.1 ? 0.6 + 0.4 * st.heat : 0.25, glow: Math.min(1, st.heat + 0.4 * st.embers),
-        size: 2.5 + Math.sqrt(pick.area) * 0.12, up: 2.5 + 3.5 * st.heat, life, spread: Math.min(pick.w, pick.d) * 0.4, glowLife: 0.9 + 6.5 * st.heat * clamp(Math.sqrt(pick.area) / 25, 0, 1), thin: 0.025 });
+        size: 2.5 + Math.sqrt(pick.area) * 0.1, up: 2.5 + 3.5 * st.heat, life, spread: Math.min(pick.w, pick.d) * 0.4, glowLife: 0.9 + 3 * st.heat * clamp(Math.sqrt(pick.area) / 25, 0, 1), thin: 0.025 });
     }
     void scale;
     sparkCarry += step * Math.min(budget.sparks / 2.4, near.reduce((s, rec) => s + 6 * rec.st.heat, 0));
@@ -1159,25 +1474,60 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       const rec = hotMid[Math.floor(rnd() * hotMid.length)];
       fx.sparks({ x: rec.x + (rnd() - 0.5) * rec.w * 0.7, y: rec.top + 1, z: rec.z + (rnd() - 0.5) * rec.d * 0.7 }, 1, { up: 7 + 7 * rec.st.heat, spread: 4 });
     }
-    // The plume: great billows over the burning district, from the fires the eye is not among.
-    const sources = [];
-    let plumeWant = 0;
-    for (const c of [...cells.values()]) {
-      const x = c.x / c.w, z = c.z / c.w, s = c.heat * Math.sqrt(c.area);
-      sources.push({ x, z, y: c.y / c.w + c.top, s, heat: c.heat / c.n, area: c.area }); plumeWant += s;
+    // T-4148: the smoke's columns, bent down the gale: one over each building alight about the
+    // eye, one over each block alight farther off, a thin grey one off a ruin still smoking near
+    // by; the strongest kept, each faded in and out by its key (fire-front.js).
+    const lean = 0.85;
+    for (const list of [near, mid]) for (const rec of list) {
+      const st = rec.st, hot = st.heat, sm = Math.max(st.embers * 0.6, st.smoke * 0.35);
+      if (hot < 0.06 && (sm < 0.12 || rec.dist > 260)) continue;
+      const A = Math.sqrt(rec.area), down = rec.kind === 'frame' ? st.fall : 0;
+      const y = rec.base + (rec.mass ? rec.mass.eave : rec.top - rec.base) * (1 - 0.85 * down);
+      if (hot >= 0.06) {
+        const H = clamp(35 + A * 3.2, 40, 170) * (0.55 + 0.45 * hot), w0 = clamp(A * 0.55, 4, 28);
+        columns.column(`b:${rec.key}`, rec.x, y, rec.z, { height: H, w0, w1: w0 * 1.6 + H * 0.2, lean, dark: 0.75 + 0.25 * hot,
+          glow: Math.min(1, hot * 1.1 + 0.3 * st.embers), density: 0.5 + 0.45 * hot, score: hot * A / (rec.dist + 60) });
+      } else {
+        const H = clamp(20 + A * 1.5, 24, 70), w0 = clamp(A * 0.35, 3, 14);
+        columns.column(`b:${rec.key}`, rec.x, y, rec.z, { height: H, w0, w1: w0 * 1.8 + H * 0.2, lean: lean * 1.2, dark: 0.25,
+          glow: 0.4 * st.embers, density: 0.45 * sm, score: 0.25 * sm * A / (rec.dist + 60) });
+      }
     }
-    for (const rec of mid) if (rec.st.heat > 0.1) { const s = rec.st.heat * Math.sqrt(rec.area) * 0.6; sources.push({ x: rec.x, z: rec.z, y: rec.top, s, heat: rec.st.heat, area: rec.area * 2 }); plumeWant += s; }
-    plumeCarry += step * (sources.length ? budget.plume / 40 : 0);
-    while (plumeCarry >= 1 && sources.length) {
-      plumeCarry -= 1;
-      let r = rnd() * plumeWant, src = sources[0];
-      for (const s of sources) { r -= s.s; if (r <= 0) { src = s; break; } }
-      const d = Math.hypot(src.x - cam.x, src.z - cam.z);
-      // Far off, a plume is the fire's whole sign: its billows are drawn the larger the farther.
-      const size = clamp(16 + Math.sqrt(src.area) * 0.5, 16, 85) * clamp(d / 450, 0.35, 3.2);
-      plume.smoke({ x: src.x, y: src.y + 6, z: src.z }, { dark: 0.9, glow: 0.6 + 0.6 * src.heat, size, up: (7 + 4 * src.heat) * clamp(d / 900, 1, 2), life: 40, spread: size * 0.5, glowLife: 16, thin: 0.004 });
+    for (const c of cells.values()) {
+      const x = c.x / c.w, z = c.z / c.w, d = Math.hypot(x - cam.x, z - cam.z), heat = c.heat / c.n, A = Math.sqrt(c.area);
+      const H = clamp(100 + A * 1.0, 100, 320), w0 = clamp(A * 0.45, 16, 70);
+      columns.column(`c:${c.key}`, x, c.y / c.w + c.top, z, { height: H, w0, w1: w0 * 1.5 + H * 0.2, lean, dark: 0.9,
+        glow: 0.5 + 0.5 * heat, density: 0.6 + 0.3 * heat, score: 1.5 * heat * A / (d + 200) });
     }
-    fx.update(dt, camera); plume.update(dt, camera);
+    // T-4148: the burnt lots, black behind the front and glowing with their embers, laid again when
+    // the eye has walked a stretch or the clock has moved. In the days after, fire-ruins.js's own.
+    if (cellars) { if (ground.count) ground.clear(); lotsAt = null; }
+    else if (lotsAt === null || (lotsAt.x - cam.x) ** 2 + (lotsAt.z - cam.z) ** 2 > 900 || lotsAt.m !== Math.round(minute * 2) || lotsAt.lift !== Math.round(lift * 4)) {
+      lotsAt = { x: cam.x, z: cam.z, m: Math.round(minute * 2), lift: Math.round(lift * 4) };
+      const R2 = front.lotR ** 2, list = [];
+      for (const rec of recs) {
+        if (rec.kind === 'tree' || !rec.st || rec.m < 0 || !(rec.st.char > 0.05 || rec.st.heat > 0.08)) continue;
+        const d2 = (rec.x - cam.x) ** 2 + (rec.z - cam.z) ** 2;
+        if (d2 <= R2) list.push([d2, rec]);
+      }
+      list.sort((p, q) => p[0] - q[0]);
+      ground.begin();
+      for (const [, rec] of list) {
+        const pts = cornersOf(rec), st = rec.st;
+        let yaw = 0, sx = rec.w, sz = rec.d;
+        if (pts.length === 4) {
+          const de = pts[1][0] - pts[0][0], dn = pts[1][1] - pts[0][1];
+          yaw = Math.atan2(dn, de); sx = Math.hypot(de, dn); sz = Math.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1]);
+        }
+        // T-4171: from over the roofs the bed reaches across the streets to the next block's.
+        const bed = smooth((st.heat - 0.08) / 0.6);
+        const grow = 1.22, pad = 2 + bed * lerp(6, 20, lift);
+        if (!ground.lot(rec.x, rec.base, rec.z, sx * grow + pad, sz * grow + pad, yaw, st.char, Math.max(st.embers, st.heat * 0.6), st.ash ?? 0, hash01(rec.key) * 50, bed)) break;
+      }
+      ground.commit();
+    }
+    ground.update(step); ground.setEye(alt);
+    fx.update(dt, camera); columns.update(dt, camera);
     // The light: the strongest fires near the eye light the walls, the street and faces.
     lightPick.sort((a, b) => b.st.heat * Math.sqrt(b.area) / (b.dist + 25) ** 2 - a.st.heat * Math.sqrt(a.area) / (a.dist + 25) ** 2);
     const g = 1 / adapt ** 0.5;
@@ -1242,6 +1592,13 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
   }
 
   const listeners = new Set();
+  // The burnt district's streets (fire-ground.js): the minute the fire reached each 16 m of the
+  // district, read by the street materials, built once on the first fire time.
+  let groundMap;
+  const groundOf = () => {
+    if (groundMap === undefined) { try { groundMap = buildGroundMap(map); } catch (err) { console.warn('[fire] ground', err); groundMap = null; } }
+    return groundMap;
+  };
   const api = {
     /** T-3816: the burning district's light near the eye, 0..1 (strongest by night, near it). */
     get glow() { return minute === null ? 0 : glowNear; },
@@ -1271,8 +1628,9 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       if (m === null || m === undefined || !Number.isFinite(m)) {
         if (minute !== null) {
           minute = null;
+          setFireGround(null, null);
           restoreCity();
-          fx?.clear(); plume?.clear();
+          fx?.clear(); columns?.clear(); ground?.clear(); lotsAt = null;
           for (const l of lights) l.intensity = 0;
           if (glowLight) glowLight.intensity = 0;
           if (sky) sky.visible = false;
@@ -1287,10 +1645,12 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       build();
       group.visible = true;
       // A jump in the fire time (a new stop, a QA stand) starts the drawn fire afresh.
-      if (minute === null || Math.abs(m - minute) > 2) { fx.clear(); plume.clear(); collapse?.clear(); }
+      if (minute === null || Math.abs(m - minute) > 2) { fx.clear(); columns.clear(); collapse?.clear(); }
+      lotsAt = null;
       if (tier() !== budgetTier) api.retier();
-      bindCity(); bindNamed();
+      bindCity(); bindNamed(); if (after) sideAll();
       minute = m; stateClock = Infinity;
+      setFireGround(groundOf(), minute);
       stateAll(); lastMinute = minute;
       for (const fn of listeners) { try { fn(api.iso); } catch { /* the listener's own */ } }
       return api;
@@ -1303,6 +1663,39 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       if (minute !== null) { stateAll(); lastMinute = minute; }
       return !!cellars;
     },
+    /**
+     * T-4150: the after-fire roam's ruins as the photographs of the days after show them
+     * (data/fire/1871_after.json `ruins`: { shell_whole_share, walls_fall_share }), or null: the
+     * ruins as the night left them. On: a smaller share of the stone and brick blocks stands whole
+     * to its eave and a larger share is down to its stumps; the named structures whose walls stood
+     * are cut to roofless broken shells; every shell is drawn with its inside (not on `light`); and
+     * far off a ruin stands to its broken walls. The fire night (the Great Fire roam, its jaunt
+     * stops) never sets it.
+     */
+    setAfter(o) {
+      const next = o ? {
+        shell_whole_share: Number.isFinite(o.shell_whole_share) ? o.shell_whole_share : SHELL_WHOLE_SHARE,
+        walls_fall_share: Number.isFinite(o.walls_fall_share) ? o.walls_fall_share : null,
+        inside: tier() !== 'light',
+      } : null;
+      if (JSON.stringify(next) === JSON.stringify(after)) return !!after;
+      after = next;
+      FIRE_UNIFORMS.uFireAfter.value = after ? 1 : 0;
+      // T-4164: the broken tops are compiled into the after-fire roam's program only (FIRE_AFTER).
+      for (const m of nearTaught) m.needsUpdate = true;
+      for (const rec of recs) {
+        if (rec.kind !== 'tree' && !rec.named) rec.wallsFall = hash01(`${rec.key}:walls`) < wallsFallShare();
+        rec.cplan = null; rec.code = -1;
+      }
+      for (const en of nearEntries) { en.sections = null; en.code = -1; }
+      for (const en of farEntries) en.code = -1;
+      for (const en of detailEntries) en.code = -1;
+      for (const nb of named) nb.code = -1;
+      sideAll();
+      if (minute !== null) { stateAll(); lastMinute = minute; }
+      return !!after;
+    },
+    get after() { return !!after; },
     /**
      * T-3863: the burnt buildings within `radius` m of (e, n) at the fire time, nearest first, for
      * what lies in and about the ruins (fire-ruins.js): [{ key, kind, named, e, n, w, d, pts, base,
@@ -1338,7 +1731,18 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       if (minute === null) return false;
       const k = `${Math.round(e * 10)},${Math.round(n * 10)}`;
       let tc = treeCatch.get(k);
-      if (tc === undefined) { tc = map.catchAt(e, n, null); treeCatch.set(k, tc); }
+      if (tc === undefined) {
+        tc = map.catchAt(e, n, null);
+        // T-4149 (the owner's 1871 walk, 2026-12-11: "Trees burn with their buildings"): a tree by a
+        // named structure the accounts time (burning_by: Field, Leiter's at eight, St. Paul's at ten
+        // to ten) burns with it, not by the map's hour for its ground.
+        let best = TREE_WITH_M;
+        for (const nb of named) {
+          const r = nb.rec, de = Math.max(0, Math.abs(e - r.e) - r.w / 2), dn = Math.max(0, Math.abs(n - r.n) - r.d / 2), d = Math.hypot(de, dn);
+          if (d <= best && r.tc !== null && Number.isFinite(r.tc)) { best = d; tc = r.tc; }
+        }
+        treeCatch.set(k, tc);
+      }
       return tc !== null && minute - tc >= TREE_BARE_MIN;
     },
     /**
@@ -1369,6 +1773,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     catchTime(e, n) { const m = map.catchAt(e, n); return m === null ? null : isoOf(m); },
     /** T-3816: the minute (fire-map.js's clock) the fire reaches a place, or null where it never burned. */
     catchMinute(e, n) { return map.catchAt(e, n); },
+    /** The burnt district's ground (fire-ground.js buildGroundMap): its texture and box, or null. */
+    ground() { return groundOf(); },
     /** What the fire is doing at a place now: { phase, heat, ... } ('none' outside the district). */
     stateAt(e, n) {
       const tc = map.catchAt(e, n);
@@ -1458,7 +1864,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
     /** Rebuild the drawn fire for the current detail tier. */
     retier() {
       if (!fx) return;
-      fx.dispose(); plume.dispose(); fx = null; plume = null;
+      fx.dispose(); columns.dispose(); ground.dispose(); fx = null; columns = null; ground = null;
       for (const l of lights) l.removeFromParent();
       lights = [];
       glowLight?.target.removeFromParent(); glowLight?.removeFromParent(); glowLight = null;
@@ -1466,6 +1872,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       chimneys?.removeFromParent(); chimneys?.geometry.dispose(); chimneys?.material.dispose(); chimneys = null;
       goods?.dispose(); goods = null;
       collapse?.dispose(); collapse = null;
+      rubble?.dispose(); rubble = null;
       for (const rec of recs) rec.emit = null;
       build();
     },
@@ -1475,7 +1882,8 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       visual += step;
       FIRE_UNIFORMS.uFireTime.value = visual % 600;
       if (advance && rate > 0) minute += step * rate / 60;
-      if (context() !== city || buildings() !== namedLayer) { bindCity(); bindNamed(); lastMinute = null; }
+      setFireGround(groundOf(), minute);
+      if (context() !== city || buildings() !== namedLayer) { bindCity(); bindNamed(); if (after) sideAll(); lastMinute = null; }
       stateClock += step;
       if (lastMinute === null || (minute !== lastMinute && stateClock > 0.25)) {
         // T-3891: the pieces that fall are drawn as the clock runs on through them, not on a jump.
@@ -1486,6 +1894,7 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
       }
       if (camera) { draw(step, camera); placeChimneys(camera); }
       if (collapse) { collapse.setNight(night); collapse.update(step); }
+      if (rubble && camera) rubble.update(camera.getWorldPosition(eye));
     },
     /** Run the drawn fire on for `seconds` (the smoke and sparks fill in) without moving the fire time. */
     warm(seconds = 8, camera = null) {
@@ -1506,19 +1915,21 @@ export function createCityFire({ doc, parent, context = () => null, buildings = 
           // T-3802: how far its farthest flame stands clear of the structure (plan, and over the roof).
           let plan = 0, over = 0;
           if (nb.rec.mass) for (const e of emittersOf(nb.rec).list) { const c = clearOf(e, nb.rec.mass); plan = Math.max(plan, c.plan); over = Math.max(over, c.over); }
-          return { id: nb.id, tc: isoOf(nb.rec.tc), fate: nb.rec.fate, heat: +(nb.rec.st?.heat ?? 0).toFixed(2), mass: nb.rec.massFrom, clear: { plan: +plan.toFixed(2), over: +over.toFixed(2) } };
+          return { id: nb.id, tc: isoOf(nb.rec.tc), fate: nb.rec.fate, heat: +(nb.rec.st?.heat ?? 0).toFixed(2), mass: nb.rec.massFrom, clear: { plan: +plan.toFixed(2), over: +over.toFixed(2) },
+            // T-4150: its foot and the eave its shell is cut to (m), as the after-fire roam reads them.
+            ground: +nb.ground.toFixed(2), eave: +((nb.rec.mass?.base ?? nb.rec.base) + nb.rec.h - nb.ground).toFixed(2), H: +nb.H.toFixed(2) };
         }),
-        ...counts, active: active.length, ...(fx ? { fx: fx.counts, plume: plume.counts.smoke } : {}),
+        ...counts, active: active.length, ...(fx ? { fx: fx.counts, plume: columns.count, columns: columns.count, ground: ground.count } : {}),
         goods: goods?.counts() ?? null,
         lights: lights.filter((l) => l.visible && l.intensity > 0).length, chimneys: chimneys?.count ?? 0,
         collapse: collapse?.counts ?? null, falls: fallId, sky: sky?.visible ? +sky.material.uniforms.uK.value.toFixed(3) : 0 };
     },
     dispose() {
       api.set(null); unDaylight();
-      fx?.dispose(); plume?.dispose();
+      fx?.dispose(); columns?.dispose(); ground?.dispose();
       sky?.geometry.dispose(); sky?.material.dispose();
       chimneys?.geometry.dispose(); chimneys?.material.dispose();
-      goods?.dispose(); collapse?.dispose();
+      goods?.dispose(); collapse?.dispose(); rubble?.dispose();
       group.removeFromParent(); lightRig.removeFromParent();
     },
   };

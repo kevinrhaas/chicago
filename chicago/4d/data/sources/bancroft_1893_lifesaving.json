@@ -1,0 +1,23 @@
+{
+  "id": "bancroft_1893_lifesaving",
+  "type": "book",
+  "citation": "Hubert Howe Bancroft. The Book of the Fair. Chicago, The Bancroft Company, 1893. Section on the life-saving station and lighthouse.",
+  "author": "Hubert Howe Bancroft",
+  "date": "1893",
+  "repository": "Chicagology, Life Saving Station Exhibit and Lighthouse",
+  "url": "https://chicagology.com/columbiaexpo/fair091/",
+  "locator": "Excerpt headed The Book of the Fair, following the view of the Naval Observatory. First paragraph, near the end of the account of the life-saving station.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "The underlying 1893 text is public domain in the United States. Only factual observations are used. No images or text from the modern compilation are shipped.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "Steel framework and approximate 100-foot height of the lighthouse exhibit",
+    "Life boats in and in front of the station"
+  ],
+  "what_it_does_not_supply": [
+    "Engineering dimensions for tower members and lantern",
+    "A dated vessel inventory for July 1"
+  ]
+}

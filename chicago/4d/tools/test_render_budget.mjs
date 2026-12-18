@@ -128,6 +128,10 @@ check('T-3971: 1871 has its own Full and Balanced ceilings, priced from its own 
   // (T-3968 business-inspect evidence, nine heads) + each tier's standing margin, to 5,000.
   assert.equal(Math.ceil((4996189 + 18059) / 5000) * 5000, 5015000);
   assert.equal(Math.ceil((4242454 + 16806) / 5000) * 5000, 4260000);
+  // Raised 2026-12-11 (owner card, T-4010): 1871 grew; the Northwestern Publishing sign stand
+  // read 5,593,156 at Full and 4,570,083 at Balanced. Same rule, same margins.
+  assert.equal(Math.ceil((5593156 + 18059) / 5000) * 5000, 5615000);
+  assert.equal(Math.ceil((4570083 + 16806) / 5000) * 5000, 4590000);
   assert.deepEqual(Object.keys(YEAR_DETAIL_CEILINGS), ['1871']);
   const table = Object.freeze({
     full: Object.freeze({ triangles: 3630000, declared: 3630000, protects: 'p-full', measured: 'm', shadowReachM: 240 }),
@@ -137,8 +141,8 @@ check('T-3971: 1871 has its own Full and Balanced ceilings, priced from its own 
   for (const year of ['1812', '1835', '1904', 1835]) assert.equal(yearDetailLevels(table, year), table);
   for (const year of ['1871', 1871]) {
     const t = yearDetailLevels(table, year);
-    assert.equal(t.full.triangles, 5015000); assert.equal(t.full.declared, 5015000);
-    assert.equal(t.balanced.triangles, 4260000); assert.equal(t.balanced.declared, 4260000);
+    assert.equal(t.full.triangles, 5615000); assert.equal(t.full.declared, 5615000);
+    assert.equal(t.balanced.triangles, 4590000); assert.equal(t.balanced.declared, 4590000);
     assert.equal(t.light, table.light, 'Light is the phone floor: the same object, never raised');
     assert.equal(t.full.protects, 'p-full'); assert.equal(t.full.shadowReachM, 240);
     assert.match(t.full.measured, /T-3971/);

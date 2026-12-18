@@ -1,0 +1,18 @@
+{
+  "id": "tribune_1936_04_11_2017_prairie",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, 1936-04-11, 2017 South Prairie Avenue.",
+  "date": "1936-04-11",
+  "describes_date": "1936-04-11",
+  "url": "https://archive.org/details/pub_chicago-daily-tribune",
+  "locator": "Worklog line 329. Eighteen-room house listing at 2017 Prairie.",
+  "tier": 1,
+  "rights_status": "check_required",
+  "rights_note": "Facts only. No newspaper text or images reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Consulted the project reading in chicago/prairie_1904_v1/research/images/worklog-newspapers-south.md. The listing is transcribed there. The original issue was not independently re-read for 1933.",
+  "what_it_supplies": [
+    "House recorded at the same address in 1936."
+  ]
+}

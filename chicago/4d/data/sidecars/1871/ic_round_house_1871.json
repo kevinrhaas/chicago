@@ -26,8 +26,8 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 1405.0,
-    "local_n": -2645.0,
+    "local_e": 1405.302,
+    "local_n": -2644.857,
     "rotation_deg": 0.0,
     "position_confidence": "inferred",
     "position_sources": [
@@ -35,7 +35,7 @@
       "edwards_chicago_directory_1871",
       "jevne_almini_1866_ic_round_house_plate"
     ],
-    "position_note": "The ring's centre is the circle Mitchell's 1870 map draws east of the Illinois Central's tracks, read through the plan's map control (affine of data/context/1871/plan.json's map_control): page pixel about (1548, 2002), local E 1405.0 N -2645.0, some 125 m west of the scene's shore line. The 1871 scene draws Prairie Avenue on its modern line a little west of it, where Mitchell has the railway's tracks; the ring keeps clear of that street's building line and of the scene's Illinois Central rail line, which the plan generalizes 150 m east of here. Sheahan's 'about a mile and a quarter from the great Central Depot' is short of this place's 1.5 miles; the map's circle is taken.",
+    "position_note": "The ring's centre is the circle Mitchell's 1870 map draws east of the Illinois Central's tracks, read through the plan's map control (affine of data/context/1871/plan.json's map_control): page pixel about (1548, 2002), local E 1405.0 N -2645.0, some 125 m west of the scene's shore line. The 1871 scene draws Prairie Avenue on its modern line a little west of it, where Mitchell has the railway's tracks; the ring keeps clear of that street's building line and of the scene's Illinois Central rail line, which the plan generalizes 150 m east of here. Sheahan's 'about a mile and a quarter from the great Central Depot' is short of this place's 1.5 miles; the map's circle is taken. T-4167 (Kevin, 2026-12-12): moved 0.3 m (+0.3 E, +0.1 N), unturned, to stand on the building line of Prairie Avenue as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "On the Illinois Central's made ground by the lake, east of its tracks, near Fourteenth Street and Indiana Avenue.",
     "uncertainty_m": 20,
     "placement_provisional": false,

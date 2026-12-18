@@ -71,6 +71,17 @@
    }
   ]
  },
+ "roadbed": {
+  "width_m": 7.0,
+  "tone": [
+   0.7,
+   0.56,
+   0.4
+  ],
+  "grade": "reconstructed",
+  "liberty": "L-1871-north-clark-cemetery-front-4168",
+  "basis": "A horse railway is laid in a street; where the plan the city is drawn on has no street under a track (it breaks North Clark Street along the old City Cemetery's front) the track gets a roadway of packed earth about the width of a country road, so it never runs over grass or graves. Its width and tone are reconstructed (L-1871-north-clark-cemetery-front-4168)."
+ },
  "fire_warp": {
   "after_catch_min": 20,
   "lift_max_m": 0.6,
@@ -115,25 +126,25 @@
    "asset_id": "mahoney_patrick_1835",
    "dress_of": [
     "hh_1871_dekoven_059_1",
-    "hh_1871_canal_street_018_1",
+    "hh_1871_canal_street_020_1",
     "hh_1871_city_13_003_1",
-    "hh_1871_north_clark_013_1",
+    "hh_1871_north_clark_020_1",
     "hh_1871_state_madison_033_1",
     "hh_1871_west_madison_006_1",
     "hh_1871_city_11_006_1",
     "hh_1871_south_clark_012_1",
     "hh_1871_kilgubbin_001_1",
-    "hh_1871_water_works_008_1"
+    "hh_1871_water_works_012_1"
    ]
   },
   "conductor": {
    "asset_id": "glessner_john_j_1904",
    "dress_of": [
-    "hh_1871_city_05_009_1",
-    "hh_1871_archer_road_017_1",
-    "hh_1871_south_wabash_038_1",
+    "hh_1871_city_05_005_1",
+    "hh_1871_archer_road_018_1",
+    "hh_1871_south_wabash_039_1",
     "hh_1871_union_park_009_1",
-    "hh_1871_union_park_003_1",
+    "hh_1871_union_park_004_1",
     "hh_1871_state_madison_107_1",
     "hh_1871_west_madison_049_1",
     "hh_1871_north_clark_083_1",
@@ -336,6 +347,18 @@
     [
      888.2,
      -5382.8
+    ]
+   ],
+   "roadbed": [
+    [
+     [
+      874.27,
+      -3770.87
+     ],
+     [
+      876.28,
+      -3791.78
+     ]
     ]
    ]
   },
@@ -552,6 +575,18 @@
      -2275.4,
      -5368.4
     ]
+   ],
+   "roadbed": [
+    [
+     [
+      -2168.95,
+      -5290.6
+     ],
+     [
+      -2234.7,
+      -5337.91
+     ]
+    ]
    ]
   },
   {
@@ -609,6 +644,18 @@
     [
      -2272.2,
      -133.5
+    ]
+   ],
+   "roadbed": [
+    [
+     [
+      -2115.37,
+      -259.98
+     ],
+     [
+      -2200.26,
+      -193.23
+     ]
     ]
    ]
   },
@@ -1043,7 +1090,7 @@
    "streets": [
     "North Clark Street"
    ],
-   "length_m": 2565.8,
+   "length_m": 2584.4,
    "sources": [
     {
      "id": "andreas_1885_v2",
@@ -1069,12 +1116,28 @@
      2517.9
     ],
     [
-     539.85,
-     2703.97
+     538.48,
+     2702.0
     ],
     [
-     302.21,
-     3250.01
+     510.45,
+     2702.51
+    ],
+    [
+     503.83,
+     2709.18
+    ],
+    [
+     403.83,
+     2960.0
+    ],
+    [
+     337.79,
+     3144.62
+    ],
+    [
+     273.8,
+     3313.3
     ],
     [
      178.3,
@@ -1091,6 +1154,46 @@
     [
      -177.6,
      4316.5
+    ]
+   ],
+   "roadbed": [
+    [
+     [
+      534.45,
+      2701.93
+     ],
+     [
+      513.56,
+      2701.71
+     ],
+     [
+      510.45,
+      2702.51
+     ],
+     [
+      507.66,
+      2704.11
+     ],
+     [
+      505.4,
+      2706.39
+     ],
+     [
+      503.83,
+      2709.18
+     ],
+     [
+      403.83,
+      2960.0
+     ],
+     [
+      337.79,
+      3144.62
+     ],
+     [
+      300.05,
+      3243.83
+     ]
     ]
    ]
   },
@@ -5804,9 +5907,9 @@
    "liberty": "L-1871-horse-railways-3844",
    "cars": 4,
    "turnouts_m": [
-    442.5,
-    1288.4,
-    2134.2
+    451.9,
+    1297.7,
+    2143.6
    ],
    "loop": [
     [
@@ -5818,24 +5921,24 @@
      2112.2
     ],
     [
-     547.07,
-     2315.97
+     546.93,
+     2325.31
     ],
     [
-     548.21,
-     2327.99
+     548.07,
+     2337.33
     ],
     [
      548.02,
      2340.32
     ],
     [
-     547.7,
-     2363.99
+     547.57,
+     2373.33
     ],
     [
-     546.21,
-     2375.97
+     546.08,
+     2385.31
     ],
     [
      545.5,
@@ -5854,40 +5957,124 @@
      2697.1
     ],
     [
-     540.83,
-     2699.91
+     540.84,
+     2699.81
     ],
     [
-     540.66,
-     2701.3
+     540.8,
+     2700.1
     ],
     [
-     540.34,
-     2702.66
+     540.72,
+     2700.39
     ],
     [
-     539.85,
-     2703.97
+     540.62,
+     2700.67
     ],
     [
-     357.22,
-     3123.61
+     540.47,
+     2700.92
     ],
     [
-     353.64,
-     3135.14
+     540.3,
+     2701.16
     ],
     [
-     339.27,
-     3168.15
+     540.09,
+     2701.38
     ],
     [
-     333.28,
-     3178.63
+     539.87,
+     2701.56
     ],
     [
-     302.21,
-     3250.01
+     539.61,
+     2701.72
+    ],
+    [
+     539.35,
+     2701.84
+    ],
+    [
+     539.06,
+     2701.93
+    ],
+    [
+     538.77,
+     2701.98
+    ],
+    [
+     538.48,
+     2702.0
+    ],
+    [
+     515.16,
+     2701.63
+    ],
+    [
+     513.56,
+     2701.71
+    ],
+    [
+     511.97,
+     2702.01
+    ],
+    [
+     510.45,
+     2702.51
+    ],
+    [
+     509.0,
+     2703.22
+    ],
+    [
+     507.66,
+     2704.11
+    ],
+    [
+     506.46,
+     2705.17
+    ],
+    [
+     505.4,
+     2706.39
+    ],
+    [
+     504.52,
+     2707.73
+    ],
+    [
+     503.83,
+     2709.18
+    ],
+    [
+     403.83,
+     2960.0
+    ],
+    [
+     349.96,
+     3110.59
+    ],
+    [
+     347.16,
+     3122.33
+    ],
+    [
+     339.03,
+     3145.06
+    ],
+    [
+     334.81,
+     3156.17
+    ],
+    [
+     329.31,
+     3166.92
+    ],
+    [
+     280.07,
+     3296.35
     ],
     [
      273.8,
@@ -5910,24 +6097,24 @@
      3713.0
     ],
     [
-     10.11,
-     3894.9
+     13.87,
+     3886.35
     ],
     [
-     6.49,
-     3906.41
+     10.25,
+     3897.86
     ],
     [
      3.01,
      3914.33
     ],
     [
-     -8.04,
-     3939.36
+     -4.27,
+     3930.81
     ],
     [
-     -14.09,
-     3949.8
+     -10.32,
+     3941.26
     ],
     [
      -152.7,
@@ -5942,24 +6129,24 @@
      4263.8
     ],
     [
-     -14.09,
-     3949.8
+     -10.32,
+     3941.26
     ],
     [
-     -10.45,
-     3938.29
+     -6.68,
+     3929.74
     ],
     [
      0.59,
      3913.27
     ],
     [
-     4.07,
-     3905.35
+     7.83,
+     3896.8
     ],
     [
-     10.11,
-     3894.9
+     13.87,
+     3886.35
     ],
     [
      90.1,
@@ -5982,40 +6169,124 @@
      3313.3
     ],
     [
-     302.21,
-     3250.01
+     280.07,
+     3296.35
     ],
     [
-     333.28,
-     3178.63
+     329.31,
+     3166.92
     ],
     [
-     336.85,
-     3167.1
+     332.34,
+     3155.23
     ],
     [
-     351.22,
-     3134.09
+     336.55,
+     3144.18
     ],
     [
-     357.22,
-     3123.61
+     344.68,
+     3121.44
     ],
     [
-     539.85,
-     2703.97
+     349.96,
+     3110.59
     ],
     [
-     540.34,
-     2702.66
+     403.83,
+     2960.0
     ],
     [
-     540.66,
-     2701.3
+     503.83,
+     2709.18
     ],
     [
-     540.83,
-     2699.91
+     504.52,
+     2707.73
+    ],
+    [
+     505.4,
+     2706.39
+    ],
+    [
+     506.46,
+     2705.17
+    ],
+    [
+     507.66,
+     2704.11
+    ],
+    [
+     509.0,
+     2703.22
+    ],
+    [
+     510.45,
+     2702.51
+    ],
+    [
+     511.97,
+     2702.01
+    ],
+    [
+     513.56,
+     2701.71
+    ],
+    [
+     515.16,
+     2701.63
+    ],
+    [
+     538.48,
+     2702.0
+    ],
+    [
+     538.77,
+     2701.98
+    ],
+    [
+     539.06,
+     2701.93
+    ],
+    [
+     539.35,
+     2701.84
+    ],
+    [
+     539.61,
+     2701.72
+    ],
+    [
+     539.87,
+     2701.56
+    ],
+    [
+     540.09,
+     2701.38
+    ],
+    [
+     540.3,
+     2701.16
+    ],
+    [
+     540.47,
+     2700.92
+    ],
+    [
+     540.62,
+     2700.67
+    ],
+    [
+     540.72,
+     2700.39
+    ],
+    [
+     540.8,
+     2700.1
+    ],
+    [
+     540.84,
+     2699.81
     ],
     [
      541.0,
@@ -6034,24 +6305,24 @@
      2427.9
     ],
     [
-     546.21,
-     2375.97
+     546.08,
+     2385.31
     ],
     [
-     545.06,
-     2363.95
+     544.93,
+     2373.29
     ],
     [
      545.38,
      2340.28
     ],
     [
-     545.57,
-     2327.95
+     545.43,
+     2337.29
     ],
     [
-     547.07,
-     2315.97
+     546.93,
+     2325.31
     ],
     [
      550.2,
@@ -6064,9 +6335,9 @@
    ],
    "cusp_m": [
     0.0,
-    2541.19
+    2559.88
    ],
-   "length_m": 5082.38,
+   "length_m": 5119.7,
    "sources": [
     {
      "id": "edwards_chicago_directory_1871",
@@ -11087,8 +11358,8 @@
      2112.2
     ],
     [
-     547.07,
-     2315.97
+     546.93,
+     2325.31
     ]
    ]
   },
@@ -11096,24 +11367,24 @@
    "section": "north_clark_street_single",
    "pts": [
     [
-     547.07,
-     2315.97
+     546.93,
+     2325.31
     ],
     [
-     548.21,
-     2327.99
+     548.07,
+     2337.33
     ],
     [
      548.02,
      2340.32
     ],
     [
-     547.7,
-     2363.99
+     547.57,
+     2373.33
     ],
     [
-     546.21,
-     2375.97
+     546.08,
+     2385.31
     ]
    ],
    "turnout": true
@@ -11122,24 +11393,24 @@
    "section": "north_clark_street_single",
    "pts": [
     [
-     547.07,
-     2315.97
+     546.93,
+     2325.31
     ],
     [
-     545.57,
-     2327.95
+     545.43,
+     2337.29
     ],
     [
      545.38,
      2340.28
     ],
     [
-     545.06,
-     2363.95
+     544.93,
+     2373.29
     ],
     [
-     546.21,
-     2375.97
+     546.08,
+     2385.31
     ]
    ],
    "turnout": true
@@ -11148,8 +11419,8 @@
    "section": "north_clark_street_single",
    "pts": [
     [
-     546.21,
-     2375.97
+     546.08,
+     2385.31
     ],
     [
      545.5,
@@ -11168,24 +11439,104 @@
      2697.1
     ],
     [
-     540.83,
-     2699.91
+     540.84,
+     2699.81
     ],
     [
-     540.66,
-     2701.3
+     540.8,
+     2700.1
     ],
     [
-     540.34,
-     2702.66
+     540.72,
+     2700.39
     ],
     [
-     539.85,
-     2703.97
+     540.62,
+     2700.67
     ],
     [
-     357.22,
-     3123.61
+     540.47,
+     2700.92
+    ],
+    [
+     540.3,
+     2701.16
+    ],
+    [
+     540.09,
+     2701.38
+    ],
+    [
+     539.87,
+     2701.56
+    ],
+    [
+     539.61,
+     2701.72
+    ],
+    [
+     539.35,
+     2701.84
+    ],
+    [
+     539.06,
+     2701.93
+    ],
+    [
+     538.77,
+     2701.98
+    ],
+    [
+     538.48,
+     2702.0
+    ],
+    [
+     515.16,
+     2701.63
+    ],
+    [
+     513.56,
+     2701.71
+    ],
+    [
+     511.97,
+     2702.01
+    ],
+    [
+     510.45,
+     2702.51
+    ],
+    [
+     509.0,
+     2703.22
+    ],
+    [
+     507.66,
+     2704.11
+    ],
+    [
+     506.46,
+     2705.17
+    ],
+    [
+     505.4,
+     2706.39
+    ],
+    [
+     504.52,
+     2707.73
+    ],
+    [
+     503.83,
+     2709.18
+    ],
+    [
+     403.83,
+     2960.0
+    ],
+    [
+     349.96,
+     3110.59
     ]
    ]
   },
@@ -11193,20 +11544,24 @@
    "section": "north_clark_street_single",
    "pts": [
     [
-     357.22,
-     3123.61
+     349.96,
+     3110.59
     ],
     [
-     353.64,
-     3135.14
+     347.16,
+     3122.33
     ],
     [
-     339.27,
-     3168.15
+     339.03,
+     3145.06
     ],
     [
-     333.28,
-     3178.63
+     334.81,
+     3156.17
+    ],
+    [
+     329.31,
+     3166.92
     ]
    ],
    "turnout": true
@@ -11215,20 +11570,24 @@
    "section": "north_clark_street_single",
    "pts": [
     [
-     357.22,
-     3123.61
+     349.96,
+     3110.59
     ],
     [
-     351.22,
-     3134.09
+     344.68,
+     3121.44
     ],
     [
-     336.85,
-     3167.1
+     336.55,
+     3144.18
     ],
     [
-     333.28,
-     3178.63
+     332.34,
+     3155.23
+    ],
+    [
+     329.31,
+     3166.92
     ]
    ],
    "turnout": true
@@ -11237,12 +11596,12 @@
    "section": "north_clark_street_single",
    "pts": [
     [
-     333.28,
-     3178.63
+     329.31,
+     3166.92
     ],
     [
-     302.21,
-     3250.01
+     280.07,
+     3296.35
     ],
     [
      273.8,
@@ -11265,8 +11624,8 @@
      3713.0
     ],
     [
-     10.11,
-     3894.9
+     13.87,
+     3886.35
     ]
    ]
   },
@@ -11274,24 +11633,24 @@
    "section": "north_clark_street_single",
    "pts": [
     [
-     10.11,
-     3894.9
+     13.87,
+     3886.35
     ],
     [
-     6.49,
-     3906.41
+     10.25,
+     3897.86
     ],
     [
      3.01,
      3914.33
     ],
     [
-     -8.04,
-     3939.36
+     -4.27,
+     3930.81
     ],
     [
-     -14.09,
-     3949.8
+     -10.32,
+     3941.26
     ]
    ],
    "turnout": true
@@ -11300,24 +11659,24 @@
    "section": "north_clark_street_single",
    "pts": [
     [
-     10.11,
-     3894.9
+     13.87,
+     3886.35
     ],
     [
-     4.07,
-     3905.35
+     7.83,
+     3896.8
     ],
     [
      0.59,
      3913.27
     ],
     [
-     -10.45,
-     3938.29
+     -6.68,
+     3929.74
     ],
     [
-     -14.09,
-     3949.8
+     -10.32,
+     3941.26
     ]
    ],
    "turnout": true
@@ -11326,8 +11685,8 @@
    "section": "north_clark_street_single",
    "pts": [
     [
-     -14.09,
-     3949.8
+     -10.32,
+     3941.26
     ],
     [
      -152.7,
@@ -12395,18 +12754,18 @@
     "hotel": "tremont_house_1871",
     "depot": "great_central_depot_1871",
     "stand_from_door_m": [
-     35.2,
-     9.4
+     35.6,
+     19.8
     ],
-    "way": "East along Lake Street from the Tremont House, through the Lake Street gate to the train shed's side, out through the Water Street gate and down the back lane, and west along Lake Street, round by Dearborn, Randolph and Clark to the hotel's door again.",
-    "headway_s": 480,
+    "way": "East along Lake Street from the Tremont House, through the Lake Street gate to the passenger house's door, out through the Water Street gate and down the back lane, and west along Lake Street, round by Dearborn, Randolph and Clark to the hotel's door again.",
+    "headway_s": 450,
     "cars": 2,
     "grade": "reconstructed",
     "liberty": "L-1871-omnibus-runs-3898",
     "basis": "Edwards' 1871 directory: 'Parmelee's line of omnibusses run from all the principal hotels to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train.' Four runs are drawn, each between one of the principal hotels the city builds and a depot, two omnibuses on each: which hotel goes to which depot, the streets between, the stands at the doors and the times are reconstructed, since no train times or routes were read (L-1871-omnibus-runs-3898). Their stable stood at Jackson and Franklin Streets (Andreas p. 719).",
     "loop": [
      [
-      732.17,
+      732.83,
       -117.9
      ],
      [
@@ -12430,140 +12789,120 @@
       -117.9
      ],
      [
-      1174.65,
+      1174.44,
       -117.9
      ],
      [
-      1175.53,
+      1175.45,
       -117.87
      ],
      [
-      1176.46,
-      -117.79
+      1176.53,
+      -117.76
      ],
      [
-      1177.33,
-      -117.67
+      1177.53,
+      -117.59
      ],
      [
-      1220.43,
-      -110.12
+      1197.16,
+      -113.6
      ],
      [
-      1222.68,
-      -109.55
+      1199.1,
+      -113.06
      ],
      [
-      1224.95,
-      -108.58
+      1201.09,
+      -112.22
      ],
      [
-      1226.92,
-      -107.36
+      1202.94,
+      -111.13
      ],
      [
-      1250.82,
-      -89.86
+      1204.64,
+      -109.79
      ],
      [
-      1251.57,
-      -89.28
+      1206.14,
+      -108.25
      ],
      [
-      1252.33,
-      -88.61
+      1207.42,
+      -106.52
      ],
      [
-      1253.0,
-      -87.93
+      1208.4,
+      -104.75
      ],
      [
-      1263.52,
-      -76.65
+      1220.0,
+      -80.0
      ],
      [
-      1264.98,
-      -74.83
+      1233.0,
+      -45.0
      ],
      [
-      1266.22,
-      -72.67
+      1236.22,
+      -32.1
      ],
      [
-      1267.05,
-      -70.49
+      1236.56,
+      -30.27
      ],
      [
-      1274.05,
-      -47.0
+      1236.68,
+      -28.28
      ],
      [
-      1274.48,
-      -45.1
+      1236.56,
+      -26.29
      ],
      [
-      1274.68,
-      -43.04
+      1236.19,
+      -24.33
      ],
      [
-      1274.62,
-      -40.96
+      1235.58,
+      -22.43
      ],
      [
-      1274.28,
-      -38.91
+      1234.75,
+      -20.61
      ],
      [
-      1273.69,
-      -36.92
+      1233.76,
+      -19.03
      ],
      [
-      1272.85,
-      -35.01
+      1220.07,
+      0.27
      ],
      [
-      1271.78,
-      -33.24
+      1218.73,
+      1.89
      ],
      [
-      1270.48,
-      -31.61
+      1217.08,
+      3.42
      ],
      [
-      1269.09,
-      -30.26
+      1215.23,
+      4.7
      ],
      [
-      1251.03,
-      -14.88
+      1213.22,
+      5.72
      ],
      [
-      1250.34,
-      -14.33
+      1211.09,
+      6.44
      ],
      [
-      1249.58,
-      -13.78
-     ],
-     [
-      1248.84,
-      -13.32
-     ],
-     [
-      1218.8,
-      4.36
-     ],
-     [
-      1216.93,
-      5.29
-     ],
-     [
-      1214.82,
-      6.0
-     ],
-     [
-      1212.78,
-      6.39
+      1209.02,
+      6.84
      ],
      [
       1193.09,
@@ -12920,9 +13259,9 @@
     ],
     "cusp_m": [
      0.0,
-     575.61
+     502.63
     ],
-    "length_m": 1803.95,
+    "length_m": 1747.18,
     "sources": [
      {
       "id": "edwards_chicago_directory_1871",
@@ -12947,7 +13286,7 @@
     "hotel": "sherman_house_1871",
     "depot": "northwestern_wells_depot_1871",
     "stand_from_door_m": [
-     34.4,
+     34.3,
      20.3
     ],
     "way": "South on Clark Street from the Sherman House, west on Washington, north on Fifth Avenue over the Wells Street bridge, round by Michigan and Kingsbury Streets into Kinzie Street past the depot, back by North Water Street and over the Clark Street bridge.",
@@ -12958,8 +13297,8 @@
     "basis": "Edwards' 1871 directory: 'Parmelee's line of omnibusses run from all the principal hotels to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train.' Four runs are drawn, each between one of the principal hotels the city builds and a depot, two omnibuses on each: which hotel goes to which depot, the streets between, the stands at the doors and the times are reconstructed, since no train times or routes were read (L-1871-omnibus-runs-3898). Their stable stood at Jackson and Franklin Streets (Andreas p. 719).",
     "loop": [
      [
-      575.28,
-      -220.39
+      575.2,
+      -213.09
      ],
      [
       577.16,
@@ -13564,7 +13903,7 @@
     ],
     "cusp_m": [
      0.0,
-     2009.54
+     2016.84
     ],
     "length_m": 2690.73,
     "sources": [
@@ -13602,8 +13941,8 @@
     "basis": "Edwards' 1871 directory: 'Parmelee's line of omnibusses run from all the principal hotels to the railroad depots on the departure of each train, and from the depots to the hotels on the arrival of each train.' Four runs are drawn, each between one of the principal hotels the city builds and a depot, two omnibuses on each: which hotel goes to which depot, the streets between, the stands at the doors and the times are reconstructed, since no train times or routes were read (L-1871-omnibus-runs-3898). Their stable stood at Jackson and Franklin Streets (Andreas p. 719).",
     "loop": [
      [
-      839.98,
-      -857.18
+      839.99,
+      -857.9
      ],
      [
       842.25,
@@ -13912,7 +14251,7 @@
     ],
     "cusp_m": [
      0.0,
-     972.74
+     972.02
     ],
     "length_m": 1512.48,
     "sources": [
@@ -14323,6 +14662,907 @@
      {
       "id": "andreas_1885_v2",
       "locator": "The Burning of Chicago, p. 719: J. W. Parmelee at the company's stable"
+     }
+    ]
+   }
+  ]
+ },
+ "hacks": {
+  "kind": "closed_carriage",
+  "body_m": 1.85,
+  "body_z_m": -0.42,
+  "width_m": 1.4,
+  "floor_m": 0.62,
+  "eaves_m": 1.78,
+  "roof_m": 1.9,
+  "box_m": 1.62,
+  "box_z_m": 0.74,
+  "dash_z_m": 1.42,
+  "length_m": 3.3,
+  "wheel_d_m": [
+   0.86,
+   1.18
+  ],
+  "wheelbase_m": 2.15,
+  "track_m": 1.5,
+  "windows": 3,
+  "speed_m_s": 2.4,
+  "dwell_s": 40,
+  "horses": 2,
+  "horse_ahead_m": 3.95,
+  "horse_half_spacing_m": 0.36,
+  "lane_m": 4.2,
+  "corner_r_m": 11.0,
+  "basis": "A closed carriage of the 1860s, as the hacks stood for hire and the families of the city drove out: a coupe or clarence body on four wheels, smaller before, a door with a drop light in each side between quarter lights, the coach box over a boot before it with the driver on it, drawn by a pair. The Sherman House stereograph shows closed hacks standing in Clark Street; their form here, the size, the pair, the pace (a jog trot, about five miles an hour), the paint and where they go are reconstructed (L-1871-hacks-4141).",
+  "sources": [
+   {
+    "id": "loc_stereo_1s12371_sherman_house",
+    "locator": "the rank of hacks on Clark Street by the Court House square's fence"
+   }
+  ],
+  "proprietors": {
+   "hack": {
+    "name": "a hackman",
+    "short": "HACK",
+    "map_colour": "#c9b27a",
+    "livery": {
+     "body": "#1d1c1a",
+     "panel": "#3a2a24",
+     "trim": "#121110",
+     "letter": "#c9b27a"
+    }
+   },
+   "carriage": {
+    "name": "a private carriage",
+    "short": "CARRIAGE",
+    "map_colour": "#b7a1c9",
+    "livery": {
+     "body": "#1e2430",
+     "panel": "#4a2630",
+     "trim": "#121315",
+     "letter": "#b7a1c9"
+    }
+   }
+  },
+  "livery_grade": "reconstructed",
+  "liberty": "L-1871-hacks-4141",
+  "basis_runs": "The Sherman House stereograph shows a rank of closed hacks standing for hire in Clark Street by the Court House square. Hacks ply round the blocks about it, and private carriages are out on the Sunday drive by Michigan Avenue: the rounds, how many work each, where each stands a while and their times are reconstructed (L-1871-hacks-4141); no source read gives the city's hacks or carriages by number or by street.",
+  "runs": [
+   {
+    "id": "hacks_court_house",
+    "operator": "hack",
+    "vehicle": "hack",
+    "name": "Hacks round the Court House square, Lake and State Streets",
+    "board": "Hacks round the Court House square, Lake and State Streets",
+    "stand_from_door_m": [
+     13.3,
+     35.6
+    ],
+    "way": "North on Clark Street past the hacks' rank, east along Lake Street, south on State Street and back west by Madison.",
+    "headway_s": 110,
+    "cars": 6,
+    "grade": "reconstructed",
+    "liberty": "L-1871-hacks-4141",
+    "basis": "The Sherman House stereograph shows a rank of closed hacks standing for hire in Clark Street by the Court House square. Hacks ply round the blocks about it, and private carriages are out on the Sunday drive by Michigan Avenue: the rounds, how many work each, where each stands a while and their times are reconstructed (L-1871-hacks-4141); no source read gives the city's hacks or carriages by number or by street.",
+    "loop": [
+     [
+      584.7,
+      -300.18
+     ],
+     [
+      582.26,
+      -124.27
+     ],
+     [
+      582.3,
+      -123.31
+     ],
+     [
+      582.44,
+      -122.49
+     ],
+     [
+      582.68,
+      -121.7
+     ],
+     [
+      583.01,
+      -120.94
+     ],
+     [
+      583.44,
+      -120.23
+     ],
+     [
+      583.94,
+      -119.57
+     ],
+     [
+      584.53,
+      -118.98
+     ],
+     [
+      585.18,
+      -118.47
+     ],
+     [
+      585.89,
+      -118.04
+     ],
+     [
+      586.64,
+      -117.69
+     ],
+     [
+      587.44,
+      -117.45
+     ],
+     [
+      588.25,
+      -117.3
+     ],
+     [
+      589.21,
+      -117.24
+     ],
+     [
+      818.83,
+      -118.16
+     ],
+     [
+      819.85,
+      -118.23
+     ],
+     [
+      820.71,
+      -118.4
+     ],
+     [
+      821.54,
+      -118.68
+     ],
+     [
+      822.33,
+      -119.07
+     ],
+     [
+      823.06,
+      -119.56
+     ],
+     [
+      823.72,
+      -120.13
+     ],
+     [
+      824.31,
+      -120.79
+     ],
+     [
+      824.8,
+      -121.52
+     ],
+     [
+      825.19,
+      -122.3
+     ],
+     [
+      825.48,
+      -123.13
+     ],
+     [
+      825.67,
+      -123.99
+     ],
+     [
+      825.74,
+      -125.0
+     ],
+     [
+      829.3,
+      -395.07
+     ],
+     [
+      831.61,
+      -512.36
+     ],
+     [
+      832.78,
+      -520.04
+     ],
+     [
+      832.8,
+      -520.62
+     ],
+     [
+      832.71,
+      -521.06
+     ],
+     [
+      832.51,
+      -521.46
+     ],
+     [
+      832.21,
+      -521.79
+     ],
+     [
+      831.85,
+      -522.05
+     ],
+     [
+      831.43,
+      -522.21
+     ],
+     [
+      831.08,
+      -522.27
+     ],
+     [
+      815.53,
+      -524.1
+     ],
+     [
+      585.89,
+      -526.76
+     ],
+     [
+      586.27,
+      -526.91
+     ],
+     [
+      586.52,
+      -527.23
+     ],
+     [
+      586.2,
+      -516.21
+     ],
+     [
+      587.21,
+      -490.35
+     ],
+     [
+      585.6,
+      -465.31
+     ],
+     [
+      586.4,
+      -423.21
+     ]
+    ],
+    "cusp_m": [
+     0.0,
+     330.61
+    ],
+    "length_m": 1299.03,
+    "sources": [
+     {
+      "id": "loc_stereo_1s12371_sherman_house",
+      "locator": "the rank of hacks on Clark Street by the Court House square's fence"
+     }
+    ]
+   },
+   {
+    "id": "hacks_randolph_dearborn",
+    "operator": "hack",
+    "vehicle": "hack",
+    "name": "Hacks by Randolph, Dearborn, Monroe and Wabash",
+    "board": "Hacks by Randolph, Dearborn, Monroe and Wabash",
+    "stand_from_door_m": [
+     11.7,
+     10.1
+    ],
+    "way": "North on Wabash Avenue, west along Randolph Street, south on Dearborn Street and back east by Monroe.",
+    "headway_s": 110,
+    "cars": 6,
+    "grade": "reconstructed",
+    "liberty": "L-1871-hacks-4141",
+    "basis": "The Sherman House stereograph shows a rank of closed hacks standing for hire in Clark Street by the Court House square. Hacks ply round the blocks about it, and private carriages are out on the Sunday drive by Michigan Avenue: the rounds, how many work each, where each stands a while and their times are reconstructed (L-1871-hacks-4141); no source read gives the city's hacks or carriages by number or by street.",
+    "loop": [
+     [
+      759.98,
+      -249.69
+     ],
+     [
+      713.94,
+      -249.62
+     ],
+     [
+      712.07,
+      -249.74
+     ],
+     [
+      710.1,
+      -250.13
+     ],
+     [
+      708.2,
+      -250.78
+     ],
+     [
+      706.4,
+      -251.67
+     ],
+     [
+      704.74,
+      -252.79
+     ],
+     [
+      703.23,
+      -254.13
+     ],
+     [
+      701.92,
+      -255.65
+     ],
+     [
+      700.82,
+      -257.32
+     ],
+     [
+      699.95,
+      -259.13
+     ],
+     [
+      699.32,
+      -261.04
+     ],
+     [
+      698.95,
+      -263.02
+     ],
+     [
+      698.85,
+      -264.88
+     ],
+     [
+      700.3,
+      -371.45
+     ],
+     [
+      698.9,
+      -407.06
+     ],
+     [
+      701.2,
+      -529.66
+     ],
+     [
+      702.77,
+      -660.7
+     ],
+     [
+      702.91,
+      -662.56
+     ],
+     [
+      703.33,
+      -664.51
+     ],
+     [
+      704.0,
+      -666.4
+     ],
+     [
+      704.91,
+      -668.18
+     ],
+     [
+      706.04,
+      -669.82
+     ],
+     [
+      707.39,
+      -671.3
+     ],
+     [
+      708.91,
+      -672.6
+     ],
+     [
+      710.59,
+      -673.68
+     ],
+     [
+      712.4,
+      -674.53
+     ],
+     [
+      714.31,
+      -675.14
+     ],
+     [
+      716.27,
+      -675.49
+     ],
+     [
+      718.13,
+      -675.58
+     ],
+     [
+      806.74,
+      -673.8
+     ],
+     [
+      842.07,
+      -673.81
+     ],
+     [
+      843.14,
+      -673.77
+     ],
+     [
+      844.29,
+      -673.64
+     ],
+     [
+      845.35,
+      -673.43
+     ],
+     [
+      853.2,
+      -671.63
+     ],
+     [
+      854.25,
+      -671.54
+     ],
+     [
+      961.65,
+      -670.05
+     ],
+     [
+      963.5,
+      -669.9
+     ],
+     [
+      965.45,
+      -669.49
+     ],
+     [
+      967.33,
+      -668.82
+     ],
+     [
+      969.11,
+      -667.91
+     ],
+     [
+      970.75,
+      -666.77
+     ],
+     [
+      972.23,
+      -665.44
+     ],
+     [
+      973.52,
+      -663.91
+     ],
+     [
+      974.6,
+      -662.24
+     ],
+     [
+      975.45,
+      -660.43
+     ],
+     [
+      976.06,
+      -658.53
+     ],
+     [
+      976.41,
+      -656.57
+     ],
+     [
+      976.5,
+      -654.72
+     ],
+     [
+      974.1,
+      -522.34
+     ],
+     [
+      973.2,
+      -415.85
+     ],
+     [
+      974.3,
+      -379.75
+     ],
+     [
+      973.39,
+      -264.93
+     ],
+     [
+      973.25,
+      -263.09
+     ],
+     [
+      972.85,
+      -261.15
+     ],
+     [
+      972.21,
+      -259.28
+     ],
+     [
+      971.32,
+      -257.52
+     ],
+     [
+      970.22,
+      -255.88
+     ],
+     [
+      968.91,
+      -254.39
+     ],
+     [
+      967.42,
+      -253.09
+     ],
+     [
+      965.77,
+      -252.0
+     ],
+     [
+      964.0,
+      -251.13
+     ],
+     [
+      962.12,
+      -250.49
+     ],
+     [
+      960.18,
+      -250.11
+     ],
+     [
+      958.35,
+      -249.98
+     ]
+    ],
+    "cusp_m": [
+     0.0,
+     274.84
+    ],
+    "length_m": 1368.57,
+    "sources": [
+     {
+      "id": "loc_stereo_1s12371_sherman_house",
+      "locator": "the rank of hacks on Clark Street by the Court House square's fence"
+     }
+    ]
+   },
+   {
+    "id": "carriages_michigan_avenue",
+    "operator": "carriage",
+    "vehicle": "hack",
+    "name": "Private carriages out on the Sunday drive by Michigan Avenue",
+    "board": "Private carriages out on the Sunday drive by Michigan Avenue",
+    "stand_from_door_m": [
+     16.0,
+     13.6
+    ],
+    "way": "East along Washington Street, south down Michigan Avenue by the lake, west along Adams Street and north up LaSalle.",
+    "headway_s": 170,
+    "cars": 6,
+    "grade": "reconstructed",
+    "liberty": "L-1871-hacks-4141",
+    "basis": "The Sherman House stereograph shows a rank of closed hacks standing for hire in Clark Street by the Court House square. Hacks ply round the blocks about it, and private carriages are out on the Sunday drive by Michigan Avenue: the rounds, how many work each, where each stands a while and their times are reconstructed (L-1871-hacks-4141); no source read gives the city's hacks or carriages by number or by street.",
+    "loop": [
+     [
+      1120.04,
+      -599.83
+     ],
+     [
+      1120.7,
+      -662.49
+     ],
+     [
+      1118.6,
+      -696.28
+     ],
+     [
+      1118.7,
+      -715.13
+     ],
+     [
+      1117.6,
+      -744.24
+     ],
+     [
+      1118.09,
+      -792.98
+     ],
+     [
+      1118.03,
+      -794.0
+     ],
+     [
+      1117.87,
+      -794.87
+     ],
+     [
+      1117.6,
+      -795.71
+     ],
+     [
+      1117.21,
+      -796.51
+     ],
+     [
+      1116.73,
+      -797.25
+     ],
+     [
+      1116.16,
+      -797.92
+     ],
+     [
+      1115.5,
+      -798.52
+     ],
+     [
+      1114.77,
+      -799.02
+     ],
+     [
+      1113.98,
+      -799.42
+     ],
+     [
+      1113.15,
+      -799.72
+     ],
+     [
+      1112.29,
+      -799.9
+     ],
+     [
+      1111.27,
+      -799.99
+     ],
+     [
+      975.1,
+      -802.3
+     ],
+     [
+      919.61,
+      -804.1
+     ],
+     [
+      851.78,
+      -804.88
+     ],
+     [
+      850.21,
+      -804.99
+     ],
+     [
+      848.54,
+      -805.29
+     ],
+     [
+      847.03,
+      -805.74
+     ],
+     [
+      841.92,
+      -807.58
+     ],
+     [
+      841.09,
+      -807.83
+     ],
+     [
+      840.35,
+      -807.97
+     ],
+     [
+      839.48,
+      -808.03
+     ],
+     [
+      585.66,
+      -811.4
+     ],
+     [
+      474.52,
+      -811.95
+     ],
+     [
+      473.51,
+      -811.88
+     ],
+     [
+      472.64,
+      -811.72
+     ],
+     [
+      471.8,
+      -811.44
+     ],
+     [
+      471.0,
+      -811.05
+     ],
+     [
+      470.27,
+      -810.57
+     ],
+     [
+      469.6,
+      -809.99
+     ],
+     [
+      469.01,
+      -809.33
+     ],
+     [
+      468.51,
+      -808.6
+     ],
+     [
+      468.11,
+      -807.81
+     ],
+     [
+      467.82,
+      -806.98
+     ],
+     [
+      467.63,
+      -806.12
+     ],
+     [
+      467.55,
+      -805.1
+     ],
+     [
+      463.1,
+      -464.12
+     ],
+     [
+      461.51,
+      -404.68
+     ],
+     [
+      461.54,
+      -403.71
+     ],
+     [
+      461.67,
+      -402.88
+     ],
+     [
+      461.9,
+      -402.08
+     ],
+     [
+      462.23,
+      -401.31
+     ],
+     [
+      462.66,
+      -400.59
+     ],
+     [
+      463.16,
+      -399.92
+     ],
+     [
+      463.75,
+      -399.32
+     ],
+     [
+      464.4,
+      -398.8
+     ],
+     [
+      465.12,
+      -398.36
+     ],
+     [
+      465.88,
+      -398.02
+     ],
+     [
+      466.68,
+      -397.77
+     ],
+     [
+      467.5,
+      -397.62
+     ],
+     [
+      468.47,
+      -397.56
+     ],
+     [
+      519.23,
+      -397.85
+     ],
+     [
+      1043.5,
+      -400.2
+     ],
+     [
+      1110.61,
+      -399.94
+     ],
+     [
+      1111.62,
+      -400.0
+     ],
+     [
+      1112.48,
+      -400.17
+     ],
+     [
+      1113.31,
+      -400.44
+     ],
+     [
+      1114.1,
+      -400.82
+     ],
+     [
+      1114.84,
+      -401.3
+     ],
+     [
+      1115.51,
+      -401.87
+     ],
+     [
+      1116.09,
+      -402.52
+     ],
+     [
+      1116.59,
+      -403.24
+     ],
+     [
+      1117.0,
+      -404.02
+     ],
+     [
+      1117.29,
+      -404.84
+     ],
+     [
+      1117.48,
+      -405.7
+     ],
+     [
+      1117.57,
+      -406.71
+     ],
+     [
+      1118.0,
+      -423.64
+     ],
+     [
+      1117.7,
+      -462.94
+     ],
+     [
+      1119.2,
+      -520.28
+     ]
+    ],
+    "cusp_m": [
+     0.0,
+     1435.51
+    ],
+    "length_m": 2110.01,
+    "sources": [
+     {
+      "id": "loc_stereo_1s12371_sherman_house",
+      "locator": "the rank of hacks on Clark Street by the Court House square's fence"
      }
     ]
    }

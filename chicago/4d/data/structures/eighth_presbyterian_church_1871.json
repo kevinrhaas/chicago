@@ -36,8 +36,8 @@
    },
    "build_note": "Built T-3955 (2026-12-04): stands in the 1871 scene on the landmark_1871 archetype, read off its Chicago Illustrated plate.",
    "position": {
-    "utm_e": 443853.771,
-    "utm_n": 4636985.051,
+    "utm_e": 443866.096,
+    "utm_n": 4636978.216,
     "rotation_deg": 359.53,
     "symbolic_location": "North-west corner of West Washington and Robey Streets (Robey is today's Damen Avenue).",
     "confidence": "inferred",
@@ -47,7 +47,7 @@
      "edwards_chicago_directory_1871",
      "mitchell_1870_chicago_map"
     ],
-    "note": "The tower's east face 2 m inside Robey Street's west building line (the 1871 plan's street at local E -3187.27, its half-width 8.3 m; Robey is about 2000 west on the later numbering) and the porch's front 1 m inside West Washington Street's north building line (its centreline on the plan, 24 m wide with 3 m walks), at the corner Sheahan, Andreas and the directory name. The plate draws the long side down the side street and the tower at the corner, so the front faces Washington Street. The setbacks are reconstructed (the plate draws a narrow yard and a fence). The footprint's origin is local E -3218.93 N -410.75.",
+    "note": "The tower's east face 2 m inside Robey Street's west building line (the 1871 plan's street at local E -3187.27, its half-width 8.3 m; Robey is about 2000 west on the later numbering) and the porch's front 1 m inside West Washington Street's north building line (its centreline on the plan, 24 m wide with 3 m walks), at the corner Sheahan, Andreas and the directory name. The plate draws the long side down the side street and the tower at the corner, so the front faces Washington Street. The setbacks are reconstructed (the plate draws a narrow yard and a fence). The footprint's origin is local E -3218.93 N -410.75. T-4167 (Kevin, 2026-12-12): moved 14.1 m (+12.3 E, -6.8 N), unturned, to stand on the building line of North Robey Street and West Washington Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "derivation": {
      "method": "not_derivable",
      "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the corner the texts name; no traced footprint of the church is in data/traces."

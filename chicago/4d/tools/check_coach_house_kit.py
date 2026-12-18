@@ -22,8 +22,8 @@ rule here:
              cleat) passes through what carries it
   doubled    no two coplanar faces overlap
   shell      every elevation is closed: across the alley wall, the yard wall, the gable and
-             the party wall, every point of the face above grade that is not an opening is
-             wall
+             the party wall (and T-1937's alley bay's face), every point of the face above
+             grade that is not an opening is wall
   openings   every opening is cut THROUGH its wall (nothing of the wall across it), clear
              of its neighbours and of the wall's ends, and the carriage bay inside the
              data's clear-width range
@@ -62,7 +62,8 @@ def shell_of(var):
     if var.v.get("west_end", "party") == "gable":    # T-1938: a gable at both ends, no party wall
         # (and the east one in two walls where its upper part is tin-clad over a range)
         return ("alley", "yard", "gable", "gable_west") + (("gable_upper",) if var.v.get("gable_upper") else ())
-    return SHELL if var.v.get("east_end", "gable") == "gable" else ("alley", "yard", "party", "party_east")
+    shell = SHELL if var.v.get("east_end", "gable") == "gable" else ("alley", "yard", "party", "party_east")
+    return shell + (("bay",) if var.v.get("alley_bay") else ())    # T-1937: the alley bay's face too
 
 
 def rule_data(data):
@@ -471,6 +472,23 @@ def self_test(data) -> int:
     def g_wing_unended(built):      # the wing's end wall's frame storey left out
         built[0].pieces = [p for p in built[0].pieces if p.name != "wing end wall, frame storey"]
 
+    # T-1937: 2126's stable, its alley wall stepping out to the alley over its south end (alley_bay)
+    def bayed(d):
+        st = json.loads((ROOT / "data" / "structures" / "robbins_house_2126_prairie_coach_house.json").read_text())
+        d["variants"][0] = copy.deepcopy(st["phases"][0]["form"]["coach_house"]["value"])
+        return d["variants"][0]
+
+    def g_bay_gap(built):       # the bay's front wall pulled 5 mm off the party wall
+        p = piece(built, "bay front wall")
+        p.mesh.pos = [(x - 0.005, y, z) for x, y, z in p.mesh.pos]
+
+    def g_bay_open(built):      # the bay's front wall left out
+        built[0].pieces = [p for p in built[0].pieces if p.name != "bay front wall"]
+
+    def g_bay_roof_lift(built):     # the bay's roof lifted 50 mm off the alley wall's face line
+        p = piece(built, "bay roof")
+        p.mesh.pos = [(x, y + 0.05, z + 0.05) for x, y, z in p.mesh.pos]
+
     def g_lift(built):      # the stair's stringers stood 50 mm above the ground
         for name in ("stringer wall", "stringer outer"):
             p = piece(built, name)
@@ -502,7 +520,10 @@ def self_test(data) -> int:
              ("2021: the tin-clad upper gable left out", tinned, g_tin_open, "shell"),
              ("2021: the range 5 mm off a free-gabled building", tinned, g_tin_gap, "seated"),
              ("2035: the wing's north wall 5 mm off the party wall's return", ranged_wing, g_wing_return_gap, "seated"),
-             ("2035: the wing's frame storey left open toward the house", ranged_wing, g_wing_unended, "seated")]
+             ("2035: the wing's frame storey left open toward the house", ranged_wing, g_wing_unended, "seated"),
+             ("2126: the alley bay's front 5 mm off the party wall", bayed, g_bay_gap, "seated"),
+             ("2126: the alley bay's front left out", bayed, g_bay_open, "shell"),
+             ("2126: the alley bay's roof pulled off the alley wall", bayed, g_bay_roof_lift, "seated")]
     bad = 0
     for label, dmut, gmut, rule in cases:
         d = copy.deepcopy(data)

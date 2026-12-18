@@ -108,9 +108,14 @@ export function crestTwin(geo) {
 
 const _sphere = new THREE.Sphere();
 const _m = new THREE.Matrix4();
+const _mTwin = new THREE.Matrix4();
 const _size = new THREE.Vector2();
-const _colour = new THREE.Color();
-const _colourTwin = new THREE.Color();
+// RGBA: a twin wears its piece's whole batch colour, the alpha too (city-fire.js SOOT_ALPHA flags a
+// burnt piece's soot there; a twin left at 1 drew a burnt building three times as light at the
+// distances its twin stands in, the owner, 2026-12-11: "the buildings were unburnt for a period
+// of time until i got closer").
+const _colour = new THREE.Vector4();
+const _colourTwin = new THREE.Vector4();
 
 /**
  * Hide every piece of `pairs` whose relief cannot leave a fragment from `camera` (the
@@ -130,6 +135,9 @@ function swapFar(batch, renderer, camera, pairs, swapped) {
     const nearest = -_sphere.center.applyMatrix4(view).z - _sphere.radius;
     if (!(nearest > 0)) continue;
     if (p.maxCourse * pixels / nearest > RELIEF_DISCARD_PIXELS * MARGIN) continue;
+    // follow the piece if anything moved it since load (the fire takes a burnt roof away)
+    batch.getMatrixAt(p.twin, _mTwin);
+    if (!_mTwin.equals(_m)) batch.setMatrixAt(p.twin, _m);
     // the twin wears the piece's paint (weathering repaints the piece only)
     batch.getColorAt(p.piece, _colour);
     if (!batch.getColorAt(p.twin, _colourTwin).equals(_colour)) batch.setColorAt(p.twin, _colour);

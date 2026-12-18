@@ -20,7 +20,7 @@ const ok = (cond, what) => {
   else { fail++; console.log(`  FAIL  ${what}`); }
 };
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = import.meta.dirname;
 const GATE = path.join(HERE, 'check_queue_order.mjs');
 
 const HEAD = '# QUEUE — top is next.\n#\n';

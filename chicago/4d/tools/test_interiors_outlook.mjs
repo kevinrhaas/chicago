@@ -29,6 +29,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { register } from 'node:module';
+import { asPlaced } from '../interiors/lib/critic.mjs';
 
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
 register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, c, next) {
@@ -59,7 +60,10 @@ const read = (rel) => JSON.parse(fs.readFileSync(new URL(rel, root), 'utf8'));
 const kit = read('data/context/1871/kit.json');
 const library = read('interiors/library/rooms-1871.json');
 const context = read('data/context/1871.json');
-const buildings = context.buildings ?? context;
+// T-4075: the slice as the town places it (its street restyles it to a five-storey commercial_5:
+// critic.mjs asPlaced), as the page and the critic plan it.
+const buildings = (context.buildings ?? context).map((b) => (b.id === 'context1871_core_0108_006_n_r03'
+  ? asPlaced(b, read('data/context/1871/street_walls.json')) : b));
 const finishes = finishesOf(library);
 const template = (id) => kit.templates.find((t) => t.id === id);
 

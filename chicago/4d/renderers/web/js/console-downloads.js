@@ -8,6 +8,11 @@
 import * as P from './preview-data.js';
 import { RIGHT_WORD } from './launch-rights.js';
 import { audit } from './console-audit.js';
+import { isArchived, openOnly, sideOf, viewOf, viewSwitch, archiveButton, archivedNote } from './console-archived.js';
+
+/** A preview ask's id for archiving: the address and the time asked, so asking again shows again. */
+const askId = (a) => `${a.email} ${a.at}`;
+const openAsks = (ctx, asks) => openOnly(ctx.S, 'previewlist', asks, askId);
 
 const D0 = () => ({ builds: null, asks: null, downloads: null, why: {} });
 const storeWhy = (why, what) => (why === 'refused' || why === 'denied'
@@ -29,14 +34,14 @@ const downloads = {
   async demo(ctx) { ctx.S.preview = { ...D0(), ...P.demoPreview() }; },
 
   attention(ctx) {
-    const asks = ctx.S.preview?.asks;
+    const asks = openAsks(ctx, ctx.S.preview?.asks);
     return asks?.length ? [['info', `${asks.length} ${asks.length === 1 ? 'person is' : 'people are'} on the preview waitlist.`, 'downloads']] : [];
   },
 
   tiles(ctx) {
     const Dl = ctx.S.preview;
     if (!Dl) return [];
-    const asks = Dl.asks;
+    const asks = openAsks(ctx, Dl.asks);
     return [ctx.kit.stat({ k: 'Preview', v: asks ? String(asks.length) : '?', d: asks ? (asks.length ? 'on the preview waitlist' : 'nobody waiting') : 'not read', tone: asks?.length ? 'tone-warn' : '', go: () => ctx.nav('downloads') })];
   },
 
@@ -72,7 +77,7 @@ function tiles(ctx, Dl) {
   return ctx.ui.el('div', { class: 'grid stats' }, [
     stat({ k: 'Mac build', v: latest.mac ? latest.mac.version || '?' : 'none', d: latest.mac ? `${P.sizeWords(latest.mac.bytes)} · ${latest.mac.signed ? 'signed' : 'not signed yet'}` : Dl.builds ? 'not published yet' : 'not read', go: go('dl-builds') }),
     stat({ k: 'PC build', v: latest.pc ? latest.pc.version || '?' : 'none', d: latest.pc ? `${P.sizeWords(latest.pc.bytes)} · ${latest.pc.signed ? 'signed' : 'not signed'}` : Dl.builds ? 'not published yet' : 'not read', go: go('dl-builds') }),
-    stat({ k: 'Waitlist', v: Dl.asks ? String(Dl.asks.length) : '?', d: 'waiting for the preview', tone: Dl.asks?.length ? 'tone-warn' : '', go: go('dl-asks') }),
+    stat({ k: 'Waitlist', v: Dl.asks ? String(openAsks(ctx, Dl.asks).length) : '?', d: 'waiting for the preview', tone: openAsks(ctx, Dl.asks)?.length ? 'tone-warn' : '', go: go('dl-asks') }),
     stat({ k: 'Have it', v: ctx.S.access ? String(have) : '?', d: `downloads this week: ${Dl.downloads ? week : '?'}`, tone: have ? 'tone-live' : '', go: go('dl-have') }),
   ]);
 }
@@ -102,19 +107,22 @@ function buildsCard(ctx, Dl) {
 function asksCard(ctx, Dl) {
   const { el } = ctx.ui;
   const { card, table, h, btn } = ctx.kit;
-  const rows = (Dl.asks || []).map((a) => el('tr', {}, [
+  // Archive files an ask away without answering it; a later ask (a new time) shows again.
+  const side = sideOf(ctx.S, 'previewlist', Dl.asks || [], (a) => isArchived(ctx.S, 'previewlist', askId(a)));
+  const rows = side.shown.map((a) => el('tr', {}, [
     el('td', {}, [h('b', null, a.name || a.email), a.name ? h('div', 'muted', a.email) : null].filter(Boolean)),
     el('td', { text: P.PLATFORM_WORD[a.platform] || 'Mac and PC' }),
     el('td', { text: a.device || '—' }),
     el('td', { text: a.site === 'dev' ? 'Dev' : 'Live' }),
     el('td', { text: ctx.data.when(a.at) }),
-    el('td', { class: 'acts' }, [btn('Let in', { kind: 'primary', onclick: () => letIn(ctx, a) }), btn('Remove', { kind: 'danger', onclick: () => drop(ctx, a) })]),
+    el('td', { class: 'acts' }, [btn('Let in', { kind: 'primary', onclick: () => letIn(ctx, a) }), btn('Remove', { kind: 'danger', onclick: () => drop(ctx, a) }), archiveButton(ctx, 'previewlist', askId(a), { compact: true })]),
   ]));
   return el('div', { id: 'dl-asks' }, card('Preview waitlist', [
+    viewOf(ctx.S, 'previewlist') === 'archived' ? archivedNote(ctx) : null,
     h('p', 'muted', 'People who joined the preview waitlist on the launch page, oldest first, as the cloud waitlist is on the People page. Let in gives them the Mac and PC preview right and emails them; they then see Download on the launch page.'),
-    Dl.asks ? table([{ label: 'Who' }, { label: 'Wants' }, { label: 'Asked from' }, { label: 'Site' }, { label: 'Asked' }, { label: '' }], rows, { empty: 'Nobody is waiting.' })
+    Dl.asks ? table([{ label: 'Who' }, { label: 'Wants' }, { label: 'Asked from' }, { label: 'Site' }, { label: 'Asked' }, { label: '' }], rows, { empty: viewOf(ctx.S, 'previewlist') === 'archived' ? 'Nobody on the waitlist is archived.' : 'Nobody is waiting.' })
       : h('p', 'muted', storeWhy(Dl.why.asks || 'not read', 'the preview waitlist')),
-  ]));
+  ].filter(Boolean), { actions: Dl.asks ? [viewSwitch(ctx, 'previewlist', side)] : [] }));
 }
 
 function haveCard(ctx, Dl) {

@@ -103,6 +103,7 @@ export function createRail({
   before = null,                 // the element new buttons go in front of (the collapse key)
   onOpen = () => {},             // the device opens to show an app's screen
   onLaunch = () => {},           // a launch stub ran: the device docks
+  again = () => false,           // the open app's own key pressed again: true when the device closed for it
   reduced = () => reducedMotion(), // T-3671: Settings › Look › Motion (js/motion.js)
   storage = (() => { try { return globalThis.localStorage; } catch { return null; } })(),
   now = () => (globalThis.performance?.now?.() ?? Date.now()),
@@ -173,7 +174,14 @@ export function createRail({
     if (offRail(app)) b.classList.add('nav-app-off-rail');
     // The teen playtest (2026-12-05): the rail's Jaunts key reopened the last segment (Go to).
     // A rail key says it was one (`key`), so an app can open on its own first screen.
-    b.addEventListener('click', () => { void select(app.id, { by: 'hand', key: true }); });
+    // Kevin 2026-12-11 ("click on them again and close dismiss that, probably the same with
+    // everything"): a click or tap on the key of the app on screen puts the device away, as it
+    // opened it. A key pressed from the keyboard (Enter or Space: a click of `detail` 0) still
+    // only selects its tab; the keyboard closes the device with Escape or N.
+    b.addEventListener('click', (e) => {
+      if (e?.detail > 0 && current === app.id && again(app.id)) return;
+      void select(app.id, { by: 'hand', key: true });
+    });
     return b;
   }
 

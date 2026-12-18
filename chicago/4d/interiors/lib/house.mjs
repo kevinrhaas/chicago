@@ -26,10 +26,34 @@ import { validatePlan, SCHEMA } from './plan.mjs';
 import { segmentOnEdge, rect, area, interiorPoint } from './geometry.mjs';
 import { hashSeed, rng, flightFor } from './generate.mjs';
 import { sanbornLift } from './sanborn.mjs';
+import { layShapes } from './shapes.mjs';
 
 export const GENERATOR = 'house/1';
 const SLAB_M = 0.3;
 const EDGE_GAP_M = 0.15;      // a flight stands this far off its hall's end walls
+// T-4075 (Kevin, 2026-12-11: "staircase entries can't be walked because you block the staircase
+// with a door or partition"): where the hall is long enough, a flight's foot stands a landing off
+// the end wall, so one walks onto it straight, not edging in from the side past the door.
+export const LANDING_M = 0.9;
+
+/**
+ * How far a flight stands off its hall's end wall: a full landing where the hall allows,
+ * else half of what is left (so both ends of a flight share it), never under EDGE_GAP_M.
+ * `used` is the length the hall's flights take: one run, or two and the 0.9 m between;
+ * `spare` is what a flight shorter than the longest leaves at its own end.
+ */
+export function flightGap(len, used, spare = 0) {
+  return round(Math.min(LANDING_M, Math.max(EDGE_GAP_M, (len - used) / 2) + spare));
+}
+/**
+ * A dog-leg's flights stand level at the end they turn at, close to its wall unless a full
+ * landing fits at both ends: the turn's way across from one strip to the other is the
+ * open floor at the far end, and a part landing there would leave which way each flight
+ * climbs to chance (assemble.mjs flightDirection), stranding the floors above.
+ */
+export function doglegGap(len, longest) {
+  return longest + 2 * LANDING_M <= len ? LANDING_M : EDGE_GAP_M;
+}
 const DOOR_CLEAR_M = 1.4;     // and this far back from the front door in a centre hall
 const PASSAGE_M = 0.9;        // clear width beside a flight
 
@@ -63,8 +87,10 @@ export function placeFlights(levels, zLo, zHi, xFlight, dog, R) {
   if (dogleg && !dog) return { reason: 'the hall is too narrow for a dog-leg' };
   const startBack = R.chance(0.6);
   for (const f of flights) {
+    // a dog-leg's flights stand level at the end they turn at; straight flights share the hall
+    const gap = dogleg ? doglegGap(len, longest) : flightGap(len, n <= 2 ? longest : 2 * longest + 0.9, n <= 2 ? 0 : longest - f.run_m);
     const back = dogleg ? startBack : (f.k % 2 === 0) === startBack;
-    const z0 = back ? round(zHi - EDGE_GAP_M - f.run_m) : round(zLo + EDGE_GAP_M);
+    const z0 = back ? round(zHi - gap - f.run_m) : round(zLo + gap);
     const xs = dogleg ? dog[f.k % 2] : xFlight;
     f.poly = rect(xs[0], z0, xs[1], round(z0 + f.run_m));
     f.z = [z0, round(z0 + f.run_m)];
@@ -88,6 +114,70 @@ function clearOf(flights, x, z0, z1, need = 0.8) {
     at = Math.max(at, b1 + 0.1);
   }
   return best;
+}
+
+/** T-4078: how often a house of three bays or more partitions a kitchen ell off its back range. */
+export const ELL_SHARE = 0.55;
+/** …and how often, with an ell and a storey over it, the room over the ell is its own. */
+export const OVER_ELL_SHARE = 0.8;
+
+/**
+ * T-4078: the kitchen ell. An 1871 house is drawn as one block, so its kitchen range is the
+ * back range: where a flank bay of it is wide enough, the bay is partitioned off the kitchen
+ * on its bay line (no wall cuts a window) as the back kitchen, through a door from the
+ * kitchen. Over it, on the first floor, a brick or stone house has its bath room and water
+ * closet, where the range's boiler and the city's water reach, and a frame house its
+ * servant's room, each through a door from the chamber over the kitchen. A door already in
+ * the ell's stretch of the kitchen's front wall now opens into the ell (the way on is through
+ * it), and where that leaves the chamber over the kitchen no door of its own, the chamber in
+ * front of it opens into it; a door across the partition line keeps the bay whole. It draws from its own seed (`<seed>:ell`), so a house without an ell plans as before.
+ */
+function layEll({ w, d, n, fb, bw, zK, t, kinds, rooms, portals, room, door, across, R }) {
+  if (!kinds.kitchen_ell || fb < 3 || bw < kinds.kitchen_ell.min_width_m || !R.chance(ELL_SHARE)) return;
+  const upKind = ['brick', 'stone'].includes(t.material) ? 'water_closet' : 'servants_room';
+  const first = R.chance(0.5) ? -1 : 1;
+  const sideOf = (s) => {
+    const xs = round(s < 0 ? -w / 2 + bw : w / 2 - bw);
+    const x0 = s < 0 ? round(-w / 2) : xs, x1 = s < 0 ? xs : round(w / 2);
+    const on = (id) => portals.filter((p) => p.rooms.includes(id) && p.edge.every(([, z]) => Math.abs(z - zK) < 1e-6));
+    const inside = (p) => p.edge.every(([x]) => x >= x0 + 0.05 && x <= x1 - 0.05);
+    const clear = (p) => p.edge.every(([x]) => x <= x0 - 0.05 || x >= x1 + 0.05);
+    return { s, xs, x0, x1, on, inside, clear };
+  };
+  // the side whose stretch of the kitchen's front wall no door crosses, the one with none first
+  const sides = [sideOf(first), sideOf(-first)]
+    .filter((S) => S.on('g_back').every((p) => S.inside(p) || S.clear(p)))
+    .sort((a, b) => a.on('g_back').filter(a.inside).length - b.on('g_back').filter(b.inside).length);
+  const S = sides[0];
+  if (!S) return;
+  const zMid = (zK + d / 2) / 2;
+  const split = (p, kind) => {
+    const back = rooms.find((r) => r.id === `${p}_back`);
+    back.polygon = S.s < 0 ? rect(S.xs, zK, round(w / 2), round(d / 2)) : rect(round(-w / 2), zK, S.xs, round(d / 2));
+    const id = room(`${p}_ell`, back.level, kind, rect(S.x0, zK, S.x1, round(d / 2)));
+    for (const q of S.on(`${p}_back`).filter(S.inside)) q.rooms = q.rooms.map((r) => (r === `${p}_back` ? id : r));
+    door(`${p}_back`, id, across(S.xs, zMid - 0.5, zMid + 0.5, 0.85));
+  };
+  split('g', 'kitchen_ell');
+  if (n < 2 || !kinds[upKind] || bw < kinds[upKind].min_width_m || !R.chance(OVER_ELL_SHARE)) return;
+  const up = S.on('f1_back');
+  if (!up.every((p) => S.inside(p) || S.clear(p))) return;
+  // the chamber over the kitchen keeps a door of its own, not only through the room over the
+  // ell: where the doors into it all fall in the ell's stretch (a side hall's, along that flank),
+  // the chamber in front of it opens into it
+  let own = null;
+  if (!up.some(S.clear)) {
+    const bx = S.s < 0 ? [S.xs, round(w / 2)] : [round(-w / 2), S.xs];
+    for (const r of rooms.filter((q) => q.level === 1 && q.kind !== 'house_hall' && q.id !== 'f1_back')) {
+      const xsOn = r.polygon.filter(([, z]) => Math.abs(z - zK) < 1e-6).map(([x]) => x);
+      if (xsOn.length < 2) continue;
+      const a = Math.max(Math.min(...xsOn), bx[0]) + 0.3, b = Math.min(Math.max(...xsOn), bx[1]) - 0.3;
+      if (b - a >= 0.85 && (!own || b - a > own.len)) own = { id: r.id, a, b, len: b - a };
+    }
+    if (!own) return;
+  }
+  split('f1', upKind);
+  if (own) door(own.id, 'f1_back', [[round((own.a + own.b) / 2 - 0.425), zK], [round((own.a + own.b) / 2 + 0.425), zK]]);
 }
 
 function layout(building, t, library, year, seed, { garret = true, roomy = false } = {}) {
@@ -122,7 +212,7 @@ function layout(building, t, library, year, seed, { garret = true, roomy = false
   let pn = 0;
   const portal = (kind, a, b, edge, extra = {}) => portals.push({
     id: `p${pn++}`, kind, rooms: [a, b], edge: edge.map(([x, z]) => [round(x), round(z)]),
-    sill_m: 0, head_m: 2.1, state: kind === 'window' ? 'fixed' : R.pick(['open', 'closed', 'ajar']),
+    sill_m: 0, head_m: 2.1, state: kind === 'window' ? 'fixed' : (extra.state ?? R.pick(['open', 'closed', 'ajar'])),
     grade: 'reconstructed', sources: [], ...extra,
   });
   const along = (z, x0, x1, width) => { const c = (x0 + x1) / 2; return [[c - width / 2, z], [c + width / 2, z]]; };
@@ -278,6 +368,11 @@ function layout(building, t, library, year, seed, { garret = true, roomy = false
     }
   }
 
+  // T-4078: the kitchen ell, and over it a servant's room or a water closet.
+  const E = rng(hashSeed(`${seed}:ell`));
+  layEll({ w, d, n, fb, bw, zK, t, kinds, rooms, portals, room, across, R: E,
+    door: (a, b, edge) => portal('doorway', a, b, edge, { state: E.pick(['open', 'closed', 'ajar']) }) });
+
   const ex = exteriorOpenings(t, { width_m: w, depth_m: d, eave_m: h, attached });
 
   // The level under the roof, where the drawn roof holds one (lib/roof.mjs).
@@ -292,6 +387,11 @@ function layout(building, t, library, year, seed, { garret = true, roomy = false
   if (under.reason) return under;
   let roofStair = null;
   if (under.level) { levels.push(under.level); roofStair = under.stair; }
+
+  // T-4080: rooms that are not boxes (lib/shapes.mjs): wide openings between double parlours,
+  // coves, closets and chimney breasts, drawn from their own seed so the rest plans as before
+  layShapes({ rooms, portals, openings: ex.openings, levels, storeys: n, kinds, material: t.material, w,
+    stairs: [...flights.map((f) => f.poly), ...(roofStair ? [roofStair.polygon] : [])], R: rng(hashSeed(`${seed}:shapes`)) });
 
   // Answer every opening drawn outside from the room whose wall it stands in.
   for (const o of ex.openings) {

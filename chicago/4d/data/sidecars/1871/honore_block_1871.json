@@ -25,8 +25,8 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 667.14,
-    "local_n": -729.82,
+    "local_e": 667.143,
+    "local_n": -730.02,
     "rotation_deg": 0.0,
     "position_confidence": "inferred",
     "position_sources": [
@@ -34,7 +34,7 @@
       "andreas_1885_v2_south_division_plates",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "H. W. S. Cleveland's account in Andreas vol. 2 puts 'the Honore Block, and the Post-office, on the south-west and northwest corners of Dearborn' at Monroe Street, and the Honore Building 'directly opposite' the Shepard Building on Dearborn's east side between Monroe and Adams. Andreas also writes of 'Honore's two massive buildings', and elsewhere of the Honore 'on Dearborn, near Adams'; a second Honoré building nearer Adams is not built. The long front is put on Dearborn Street as the engraving, drawn from across the corner, has it to the left of the corner.",
+    "position_note": "H. W. S. Cleveland's account in Andreas vol. 2 puts 'the Honore Block, and the Post-office, on the south-west and northwest corners of Dearborn' at Monroe Street, and the Honore Building 'directly opposite' the Shepard Building on Dearborn's east side between Monroe and Adams. Andreas also writes of 'Honore's two massive buildings', and elsewhere of the Honore 'on Dearborn, near Adams'; a second Honoré building nearer Adams is not built. The long front is put on Dearborn Street as the engraving, drawn from across the corner, has it to the left of the corner. T-4167 (Kevin, 2026-12-12): moved 0.2 m (+0.0 E, -0.2 N), unturned, to stand on the building line of Monroe Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South-west corner of Dearborn and Monroe Streets, its long front on Dearborn Street",
     "uncertainty_m": 20,
     "placement_provisional": false,

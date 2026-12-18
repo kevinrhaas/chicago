@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_077",
  "scene": "1871",
- "name": "The Robb household at 166 W. Adams",
+ "name": "The Nash household at 142 W. Lake",
  "head": "hh_1871_west_madison_077_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0255_l_071",
+   "place_or_structure_id": "context1871_core_0228_013_n_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Emma Robb at 166 W. Adams (p. 759); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Martha W. Nash at 142 W. Lake (p. 659); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 759",
-   "claim": "The head of the household as the alphabetical directory prints them: Robb Emma, milliner, 169 S. Halsted, r. 166 W. Adams. The rest of the household is reconstructed."
+   "locator": "p. 659",
+   "claim": "The head of the household as the alphabetical directory prints them: Nash Martha W., widow of Louis G, r. 142 W. Lake. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_077_1",
-   "name": "Emma Robb",
+   "name": "Martha W. Nash",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 58,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "widow",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 659."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 759: printed 'Robb Emma', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 659: printed 'Nash Martha W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 759)",
+     "value": "As Edwards' 1871 directory prints it (p. 659)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "166 W. Adams",
+     "value": "142 W. Lake",
      "grade": "attested"
     },
     {
@@ -94,9 +100,9 @@
      "grade": "reconstructed"
     },
     {
-     "label": "Work",
-     "value": "Keeping house",
-     "grade": "reconstructed"
+     "label": "Calling",
+     "value": "Widow",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -115,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "169 S. Halsted",
-     "grade": "reconstructed"
+     "value": "Louis G, 57 W. Madison",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 759",
-     "claim": "Robb Emma, milliner, 169 S. Halsted, r. 166 W. Adams"
+     "locator": "p. 659",
+     "claim": "Nash Martha W., widow of Louis G, r. 142 W. Lake"
     }
    ],
    "history": {
@@ -132,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Emma Robb living at 166 W. Adams (p. 759). She was born about 1813 in Denmark and came to Chicago about 1862. On a working day she leaves home in the morning for work at 169 S. Halsted (the directory prints it). The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Martha W. Nash, widow, living at 142 W. Lake (p. 659). She was born about 1813 in Denmark and came to Chicago about 1862. On a working day she leaves home in the morning for work at Louis G, 57 W. Madison (the directory prints it). The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_077_3",
-   "name": "Lars Robb",
+   "name": "Lars Nash",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -222,7 +228,7 @@
   },
   {
    "id": "hh_1871_west_madison_077_4",
-   "name": "Nils Robb",
+   "name": "Nils Nash",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -306,7 +312,7 @@
   },
   {
    "id": "hh_1871_west_madison_077_5",
-   "name": "Maria Robb",
+   "name": "Maria Nash",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

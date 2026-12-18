@@ -1,7 +1,7 @@
 // T-4075: signing off the Lake Street commercial-block slice. The ticket's acceptance, stated
 // before the work and never weakened to pass:
 //   - critic mean at least 8.0, with no axis under 7 (interiors/lib/critic.mjs, the Joliet
-//     protocol: an independent critic scores captured frames at the nine anchors);
+//     protocol: an independent critic scores captured frames at the anchors);
 //   - phone and desktop memory and frame gates green;
 //   - new smoke assertions at both viewports.
 //

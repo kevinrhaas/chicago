@@ -438,6 +438,38 @@ console.log('transport boarding: all six driven rows carry a measured passenger 
   console.log('transport boarding: the reins keep the pace the team had, a sideways stick only steers, the climb leaves nothing running, the bar names the team short PASS');
 }
 
+// Stop Hans on his round, climb onto the box, then use either action on the ride bar.
+for (const choice of ['take-reins', 'continue']) {
+  const { createTransportLoop, routeFor } = await import('../renderers/web/js/transport-loop.js');
+  const engine = createInteractions(), ride = createTeamRide();
+  let clear = true;
+  const actor = createTransportLoop({ ...brougham, route: routeFor(brougham.route), heightAt: () => 0,
+    clear: () => clear, assembly: { pose() {}, stop() {} } });
+  actor.update(.1);
+  const h = registerTransportInteraction(engine, actor, { ride });
+  const press = id => { assert(engine.act(h.thing, id).ok, id); engine.update(0); };
+  const keys = () => ride.barActions(engine).map(a => a.id);
+  press('stop');
+  press('climb-up');
+  assert.deepEqual(keys(), []);
+  tick(engine, RIDE_S.climb + .1);
+  assert.equal(actor.state, 'stopped');
+  assert.deepEqual(keys(), ['take-reins', 'continue']);
+  clear = false;
+  assert.deepEqual(keys(), ['take-reins'], 'a blocked route cannot be resumed');
+  clear = true;
+  const start = actor.at;
+  press(choice);
+  assert.equal(ride.driving, choice === 'take-reins');
+  assert(!keys().includes(choice));
+  for (let i = 0; i < 40; i++) {
+    ride.drive({ forward: i === 0 && ride.driving ? 1 : 0, strafe: 0 });
+    actor.update(.05);
+  }
+  assert(Math.hypot(actor.at[0] - start[0], actor.at[1] - start[1]) > .5, choice + ' moves Hans’s team');
+  h.dispose(); actor.dispose();
+}
+
 // 9. The team the visitor rides is not stopped by them; every other team still is.
 {
   const ride = createTeamRide({ visitor: () => ({ e: 0, n: 0, y: 1.6, bearing: 0 }) });

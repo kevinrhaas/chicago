@@ -1,0 +1,33 @@
+{
+  "structure_id": "adams_house_1871",
+  "view": "andreas_p504",
+  "glb": "assets/gltf/adams_house_1871__hotel_1858_1871.glb",
+  "glb_sha256": "4b514840d54c8a68069b347247fe83592b82b7a76f843b6a8c619ee3f9665902",
+  "camera_sha256": "e413267c787c1047bb3b87fbfbded758927b21d3a0a3d6595b16a42affc40865",
+  "photo_sha256": "88611fd3708a2ab360802f467e75f15522bb97cdaecbe10649315a138f497fbc",
+  "side_by_side": "docs/RESEARCH/photo-match/adams_house_1871/andreas_p504-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The five-storey corner hotel stands as engraved through the solved camera: the pale corner section with its seven bays to Michigan Avenue and four to Lake Street, the darker fourteen-bay Lake Street front, the bracketed cornice running round both, the round-arched ground floor, the iron-railed porch and its columns.",
+      "status": "fixed"
+    },
+    {
+      "what": "ADAMS HOUSE lettered across both fronts at the fourth floor, spaced as the engraving spaces it.",
+      "status": "fixed"
+    },
+    {
+      "what": "The GENERAL RAIL ROAD TICKET OFFICE is lettered on the striped awning in the engraving; the model letters it on a board over the corner's shop windows and leaves the awnings plain.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The Lake Street front's colour: the engraving does not give it; it is drawn in red brick against the pale corner (reconstructed, L-1871-missing-buildings-4166).",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The street, carriages, lamp post and people the engraving shows are the scene's, not the building's.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

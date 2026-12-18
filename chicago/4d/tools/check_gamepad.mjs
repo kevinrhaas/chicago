@@ -21,7 +21,7 @@ const web = path.join(root, 'renderers/web');
 const at = (p) => import(pathToFileURL(path.join(web, p)).href);
 const gp = await at('js/controls/gamepad.js');
 const { controller, createControllerProfile, controlRows } = await at('js/controls/controller-profile.js');
-const { createNearbyMenu } = await at('js/nearby-menu.js');
+const { createNearbyMenu, nearbyRide, nearbyEntrance } = await at('js/nearby-menu.js');
 const { createIntent, createBackendSwitch, controlScheme } = await at('js/controls/intent.js');
 const { createDesktopKeyCapture, padEvents } = await at('js/controls/keyboard.js');
 const { CONTROL_SHEETS, SCHEMES } = await at('js/controls/sheet.js');
@@ -365,6 +365,35 @@ check('Back restores the dock after Examine opens a mounted card synchronously',
   assert.equal(m.view.focus, 'examine');
 });
 
+check('Interact follows the occupied seat even outside the camera’s reach', () => {
+  const interactions = { get: id => id };
+  assert.equal(nearbyRide({}, interactions), null);
+  assert.equal(nearbyRide({ townTransport: { ride: { aboard: { id: 'hans' } } } }, interactions), 'driver:hans');
+  assert.equal(nearbyRide({ trainRide: { seated: true } }, interactions), 'train:aboard');
+  assert.equal(nearbyRide({ transitRide: { aboard: {}, thing: 'bus' } }, interactions), 'bus');
+  assert.equal(nearbyRide({ riding: { active: true, horse: { thing: 'saddle' } } }, interactions), 'saddle');
+  for (const [layer, id] of [['fleet', 'fleet:helm'], ['vessels', 'vessel:x'], ['crossings', 'boat:x']]) {
+    assert.equal(nearbyRide({ pilot: { craft: { layer, id: 'x' } } }, interactions), id);
+  }
+});
+
+check('Nearby pairs a physical door with its own street-level card and keeps named visits', () => {
+  const thing = { kind: 'door', structureId: 'shop' };
+  const open = { id: 'open' }, close = { id: 'close' }, ask = { id: 'ask:resident' }, knock = { id: 'knock' };
+  const actions = [ask, open, knock];
+  const entry = nearbyEntrance(thing, actions, null);
+  assert.equal(entry.placeId, 'context:1871:shop');
+  assert.equal(entry.swing, open);
+  assert.deepEqual(entry.visits, [ask]);
+  assert.deepEqual(actions, [ask, open, knock], 'the underlying Knock action is untouched');
+  const house = nearbyEntrance(thing, [close], { id: 'shop' });
+  assert.equal(house.placeId, 'shop');
+  assert.equal(house.swing, close);
+  assert.equal(nearbyEntrance(thing, [knock]), null, 'a call without a physical door stays a call');
+  assert.equal(nearbyEntrance({ kind: 'gate' }, [open]), null);
+  assert.equal(nearbyEntrance({ kind: 'carriage' }, [{ id: 'open', cabDoor: true }]), null);
+});
+
 check('Nearby keeps the selected subject and restores it one level at a time', () => {
   let shown = 0, left = 0, read = 0, releases = 0;
   const subject = { id: 'lamp', title: 'Street lamp', rows: () => [{ id: 'read', read: () => read++ }] };
@@ -389,6 +418,21 @@ check('Nearby stays on the page after an action, and Back from a card an action 
   m.back(); assert.equal(m.reading, false); assert.equal(m.view.focus, 'greet');
   m.adoptReading(); assert.equal(m.doneReading(), true); assert.equal(m.depth, 2);
   m.choose(ride); assert.equal(m.active, false); assert.equal(left, 1);
+});
+check('Nearby says which page is for what a click hit, so the same click closes it (Kevin 2026-12-11)', () => {
+  const actor = { id: 'a1' }, other = { id: 'a2' };
+  const person = { id: 'p:a1', actor, rows: () => [{ id: 'greet', run: () => true }] };
+  const house = { id: 'b:glessner_house', rows: () => [] };
+  const m = createNearbyMenu({ targets: () => [person, house], show: () => {}, leave: () => {}, origin: () => null });
+  assert.equal(m.holds(() => true), false, 'closed: holds nothing');
+  m.open();
+  assert.equal(m.holds((page) => page.id === 'nearby'), false, 'the top list is no one thing\'s page');
+  m.choose(person);
+  assert.equal(m.holds((page) => page.actor === actor), true);
+  assert.equal(m.holds((page) => page.actor === other), false);
+  m.close();
+  m.role({ title: 'A labourer', description: 'd' }, other);
+  assert.equal(m.holds((page) => page.actor === other), true, 'a role card is the figure\'s page');
 });
 check('Nearby turns the view to face what is chosen, and an action on its page faces it too (Kevin 2026-12-09)', () => {
   const faced = [];

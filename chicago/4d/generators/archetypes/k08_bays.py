@@ -1973,6 +1973,8 @@ class Bay:
             if v.get("corbel_table"):
                 # T-3801: under a frieze-raised moulding the row hangs from the moulding's foot
                 self._eave_corbel_table(flat, run, y_top + float(eaves.get("corbels_at_m", 0.0)), ov)
+            if v.get("drum_dress"):
+                self._drum_dress(flat, run, i, y_top, prof)
             # T-3370: a whole ring has no first run: every corner is a corner between two
             first = i == 0 and not self.plan.get("whole")
             if v.get("balcony"):
@@ -2609,6 +2611,65 @@ class Bay:
             flat.face("corbel", [flat.P(s0, y0, 0.0), flat.P(s1, y0, 0.0), flat.P(s1, y0, -out),
                                  flat.P(s0, y0, -out)], (0.0, -1.0, 0.0))
         self.meta["corbel_table"] = self.meta.get("corbel_table", 0) + n
+
+    def _drum_dress(self, flat, run, i, y_top, prof):
+        """T-3801: a round tower's upper drum dressed under its raised entablature (2140
+        Prairie's, print B and the 1898 plate): stone string `courses` round the drum, each
+        `at_m` from the wall head (below it, negative), `height_m` high and `proud_m` out; and
+        engaged `colonnettes`, square stone shafts `width_m` across and `out_m` before the
+        face at each of `at_deg` (the windows' bearings), from `foot_m` (under the wall head,
+        on the lowest course) up to `top_m` over it (the corbel row's foot), under a capital
+        `capital_m` high and a little wider, with a pendant `drop_m` long under the foot. A
+        shaft stands proud of the frieze it rises in front of. The light tier keeps the
+        courses and drops the shafts, as it drops the corbel row."""
+        dd = self.v["drum_dress"]
+        for c in dd.get("courses", ()):
+            y0 = y_top + c["at_m"] - c["height_m"] / 2
+            proud(flat, "band", run, y0, y0 + c["height_m"], c["proud_m"])
+        cl = dd.get("colonnettes")
+        if i == 0:
+            self.meta["drum_dress"] = {"courses": len(dd.get("courses", ())), "colonnettes": 0}
+        if not cl or self.tier == "light":
+            return
+        w, out, cap = cl["width_m"], cl["out_m"], cl["capital_m"]
+        y_foot, y_head = y_top + cl["foot_m"], y_top + cl["top_m"]
+        # what the shaft stands in front of: the entablature's section up to its head
+        behind = max([n for n, u in (prof or ()) if u <= cl["top_m"] + 1e-9] + [0.0])
+        if not out > behind + 0.01:
+            raise ValueError(f"{self.v['id']}: a colonnette {out} m out stands inside its frieze ({behind} m)")
+        if not y_head - cap > y_foot:
+            raise ValueError(f"{self.v['id']}: a colonnette's capital fills its shaft")
+
+        # Each block's back is seated SEAT m inside the wall's face, never on it: `bend` cuts
+        # every face that meets the face at each edge standing on it, so a back on the face
+        # would slice the whole drum's walls and bands at every shaft's two sides
+        SEAT = 0.002
+
+        def block(s0, s1, y0, y1, d, bottom=True, top=True):
+            flat.plane("band", K6.box(s0, s1, y0, y1), -d)
+            for s_, hx in ((s0, -1.0), (s1, 1.0)):
+                flat.face("band", [flat.P(s_, y0, SEAT), flat.P(s_, y1, SEAT), flat.P(s_, y1, -d),
+                                   flat.P(s_, y0, -d)], (hx, 0.0, 0.0))
+            for y_, hy, on in ((y0, -1.0, bottom), (y1, 1.0, top)):
+                if on:
+                    flat.face("band", [flat.P(s0, y_, SEAT), flat.P(s1, y_, SEAT), flat.P(s1, y_, -d),
+                                       flat.P(s0, y_, -d)], (0.0, hy, 0.0))
+
+        n = 0
+        for ri, s in locate(self.runs, self.plan, {"at_deg": cl["at_deg"], "opening": f"{self.v['id']} colonnette"}):
+            if ri != i:
+                continue
+            if not (run.s_start(out) + w / 2 + 0.03 <= s <= run.s_end(out) - w / 2 - 0.03):
+                raise ValueError(f"{self.v['id']}: a colonnette at {s:.2f} m does not stand on its run")
+            # the shaft's top is under its capital and the pendant's top under the shaft's
+            # foot: neither is drawn, so no two faces lie in one plane
+            block(s - w / 2, s + w / 2, y_foot, y_head - cap, out, top=False)
+            g = 0.03
+            block(s - w / 2 - g, s + w / 2 + g, y_head - cap, y_head, out + g)
+            if cl["drop_m"] > 0:
+                block(s - w * 0.35, s + w * 0.35, y_foot - cl["drop_m"], y_foot, out * 0.8, top=False)
+            n += 1
+        self.meta["drum_dress"]["colonnettes"] += n
 
     def _soffit_lift(self, prof):
         """T-3324: how far over the wall top a tower's moulded cornice lays its soffit (its

@@ -229,7 +229,7 @@ if (!process.argv.includes('--browser')) process.exit(0);
 
 // This browser test reads the SAME file bytes with the default bitmap decoder, persists them
 // in real IndexedDB, then reopens the vault and checks transaction/lease behavior after reload.
-const root = path.resolve(new URL('../', import.meta.url).pathname), modulePath = path.join(root, 'renderers/web/js/photo-template.js');
+const root = path.resolve(import.meta.dirname, '..'), modulePath = path.join(root, 'renderers/web/js/photo-template.js');
 const server = http.createServer((req, res) => {
   if (req.url === '/photo-template.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); res.end(fs.readFileSync(modulePath)); }
   else { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><meta charset="utf-8"><title>Photo reader verification</title>'); }

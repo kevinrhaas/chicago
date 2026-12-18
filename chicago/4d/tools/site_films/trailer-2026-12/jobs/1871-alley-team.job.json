@@ -1,0 +1,39 @@
+{
+ "id": "1871-alley-team",
+ "seconds": 6,
+ "fps": 24,
+ "settle": 20,
+ "path": "spline",
+ "ease_ends": 0.1,
+ "setup": "window.__floorY=null; window.__ieN=0; window.__absBase=3.23; api.setFly(true); await api.timeOfDay.set('15:00',{date:'1871-10-08'}); Object.assign(api.hud.settings,{weather:'manual',weatherCloud:'fair',weatherPrecip:'none',weatherWind:2,weatherWindFrom:225}); api.weather.refresh(); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); return {ultra:api.ultraState.drawn, t:api.timeOfDay.current.hhmm}",
+ "keys": [
+  {
+   "e": 398,
+   "n": -182.8,
+   "alt": 2.5,
+   "yaw": 94,
+   "pitch": -7
+  },
+  {
+   "e": 404.5,
+   "n": -182.8,
+   "alt": 2.5,
+   "yaw": 98,
+   "pitch": -7
+  },
+  {
+   "e": 410.5,
+   "n": -182.85,
+   "alt": 2.5,
+   "yaw": 106,
+   "pitch": -7.5
+  },
+  {
+   "e": 415.5,
+   "n": -182.9,
+   "alt": 2.5,
+   "yaw": 118,
+   "pitch": -8
+  }
+ ]
+}

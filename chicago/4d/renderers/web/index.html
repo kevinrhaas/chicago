@@ -51,6 +51,8 @@
 <link rel="stylesheet" href="./css/time-nav.css">
 <link rel="stylesheet" href="./css/time-portal.css">
 <link rel="stylesheet" href="./css/signin.css">
+<link rel="stylesheet" href="./css/gate-device.css">
+<link rel="stylesheet" href="./css/kit.css">
 <script src="./js/skin.js"></script>
 
 <!--
@@ -152,6 +154,8 @@
           <dl id="arrival-readout" class="arrival-readout" aria-hidden="true">
             <div><dt data-str="arrival.readout.payload">Download</dt><dd data-read="bytes">— MB</dd></div>
             <div><dt data-str="arrival.readout.link">Speed</dt><dd data-read="rate">— MB/s</dd></div>
+            <!-- T-4165 (A1): what came off this device's own copy, not the wire; shown once it is 1 MB, on a line of its own under Download and Speed. -->
+            <div data-row="kept" hidden><dt data-str="arrival.readout.kept">From this device</dt><dd data-read="kept">0.0 MB</dd></div>
             <div class="arrival-readout-eta"><dt data-str="arrival.readout.eta">Time left</dt><dd data-read="eta">Working it out</dd></div>
             <!-- T-2612: the ticker's distance from the destination, painted by arrival-telemetry.js. -->
             <div><dt data-str="arrival.readout.years">Years to go</dt><dd data-telemetry="years">—</dd></div>
@@ -721,6 +725,13 @@
             <option value="1.8">180 %</option>
             <option value="2">200 %</option>
           </select></label>
+        <label class="field row"><span>Interact button</span>
+          <select id="s-interact-button">
+            <option value="right">Right edge</option>
+            <option value="compact">Right edge, icon only</option>
+            <option value="centre">Near crosshair</option>
+            <option value="hidden">Hidden (press R)</option>
+          </select></label>
         <!-- K24, owner-requested. The same standing as the road aid: an
              accommodation for your screen, layered on a grade that was measured
              against a photograph. The ceiling is one stop — see world.js
@@ -750,6 +761,9 @@
           <input type="checkbox" id="s-name-cards"></label>
         <label class="field row check-field"><span>Outline what you can use</span>
           <input type="checkbox" id="s-use-outline"></label>
+        <!-- Kevin 2026-12-11: a gentle glow on the doors near you that open (use-outline.js). -->
+        <label class="field row check-field"><span>Glow on doors you can open</span>
+          <input type="checkbox" id="s-door-glow"></label>
         <label class="field row"><span>Show who you picked</span>
           <select id="s-pick-mark">
             <option value="card">Their name card</option>
@@ -818,6 +832,8 @@
             <option value="fall">Fall — turned leaves, tawny grass</option>
             <option value="winter">Winter — snow, bare limbs</option>
           </select></label>
+        <label class="field row" id="row-view-day" hidden><span>Viewing date</span>
+          <input type="date" id="s-view-day" required></label>
         <!-- T-3331: Time of day. Named times, and any time of the day in 10-minute steps. -->
         <label class="field row" id="row-time-of-day"><span>Time of day</span>
           <select id="s-time-of-day" title="A viewing choice: local solar time, on the scene's date">

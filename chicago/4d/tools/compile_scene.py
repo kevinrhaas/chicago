@@ -34,6 +34,7 @@ DATA = ROOT / "data"
 
 sys.path.insert(0, str(ROOT / "tools"))
 from occupied_footprints import additional_parts  # noqa: E402
+from period_models import period_models  # noqa: E402
 from review_constraint import record_reason  # noqa: E402
 from tiers import tier_ladder, tier_label  # noqa: E402
 from exclusion_scope import ruled_for  # noqa: E402
@@ -368,6 +369,18 @@ def walk_passages(structure: dict, phase: dict):
         detail = getattr(params, "detail", None) or {}
     except Exception:  # noqa: BLE001
         return None
+    # T-4157: a landmark composition (a train shed you walk into through its open track
+    # arches) declares its passages itself, in the footprint frame its blocks are laid in.
+    comp = getattr(params, "composition", None)
+    if isinstance(comp, dict) and comp.get("passages"):
+        return [{
+            "kind": p.get("kind", "passage"),
+            "polygon": [[round(float(x), 4), round(float(y), 4)] for x, y in p["polygon"]],
+            "open_edges": [[int(a), int(b)] for a, b in p["open_edges"]],
+            "floor_m": round(float(p.get("floor_m", 0.0)), 4),
+            "clear_m": round(float(p["clear_m"]), 4),
+            "note": p.get("note", ""),
+        } for p in comp["passages"]]
     under = detail.get("underpass") if isinstance(detail, dict) else None
     if not under or len(under.get("pts") or []) != 4:
         return None
@@ -2849,15 +2862,16 @@ def overlay_housing(out: dict[str, list[dict]]) -> None:
             "relation": seat["relation"],
             "why": seat["words"],
             "sources": [],
-            "basis": ("HOUSED HERE BY THE DEAL, NOT RECORDED HERE (L354). This household was "
-                      "present in the town on 1 July 1835 and no source says where it slept; "
-                      "the roof is the invention and the people are not. Their card carries "
-                      "their evidence and is not touched by the seat."
+            # T-4165 (A2): the visitor's words. The rule and the deal are in docs/LIBERTIES.md
+            # L354; the card names the liberty and says plainly which half is ours.
+            "basis": ("Placed under this roof by us (liberty L354). This household was in the "
+                      "town on 1 July 1835, but no record says where it lived, so it is shown "
+                      "here. The people come from the records; the roof is our choice."
                       if seat.get("presence") != "ruled_in" else
-                      "HOUSED HERE BY THE DEAL, NOT RECORDED HERE (L354). The sources stop "
-                      "short of 1 July 1835 for this household and nothing puts it anywhere "
-                      "else; the town's rule (T-1386) counts it present, and no source says "
-                      "where it slept. The roof is the invention and the people are not."),
+                      "Placed under this roof by us (liberty L354). The records of this "
+                      "household stop a little before 1 July 1835 and nothing puts it anywhere "
+                      "else, so it is counted as still in town; no record says where it lived. "
+                      "The people come from the records; the roof is our choice."),
             "persons": [{
                 "name": person.get("name", ""),
                 "relationship": person.get("relationship", ""),
@@ -3423,6 +3437,7 @@ def compile_scene(scene_id: str, sources: dict, exclusions: dict) -> int:
         "street_standard": street_standard,
         "streets": streets,
         "structures": index,
+        **period_models(scene, records, sources, resolve_phase, build_sidecar, ROOT),
         "excluded_by_date": skipped,
         **({"excluded_by_scope": scoped_out} if "structure_ids" in scene else {}),
     })

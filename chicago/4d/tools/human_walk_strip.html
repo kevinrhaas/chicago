@@ -8,6 +8,11 @@
      marks and a gridded backdrop, seen by a fixed orthographic camera that tracks the figure.
        ?asset=glessner_frances_m_1904&lod=0&person=<id>&year=1904&speed=<m/s>&view=side|front|three-quarter|rear|rear-three-quarter
        &w=640&h=720 (canvas px) &prints=0 (no footfall marks) &manual=1 (no live clock)
+       &contacts=1 (T-4290 shoe-only phases: __strip.contacts(seconds, includeFrames))
+       &reviewHz=60&from=1.2&to=1.4 with &manual=1 replays that interval at most 0.25×
+       &contacts=cpu&manual=1 also skips the two boot renders. To measure 60 Hz:
+       await __strip.ready; for(let i=0;i<240;i++) __strip.step(1/60,{render:false});
+       __strip.contacts(3,true) reports metres per sampled interval, with >10 mm segments to review.
        &gait=off (the baked walk clip without human-gait.js: a before/after toggle)
        &hide=<regex> (leave out meshes by name: hide=skirt shows the legs under a skirt)
      window.__strip = { ready, step(seconds), actor, setView(v), metrics(), snap(), sheet() }.
@@ -25,6 +30,8 @@
 <script type="module">
 import * as THREE from 'three';
 import { createHumanLayer } from '../renderers/web/js/humans.js';
+import { footSamples, shoeProbe, summarizeContacts } from './human_walk_contacts.mjs';
+import { GAIT } from '../renderers/web/js/human-gait.js';
 
 const q = new URLSearchParams(location.search);
 const asset = q.get('asset') ?? 'glessner_frances_m_1904';
@@ -197,25 +204,23 @@ try {
     pelvis = bone('pelvis');
     const side = (s) => ({ s, ankle: bone(`foot_${s}`), verts: [], prev: null, cur: null });
     feet = { l: side('l'), r: side('r') };
-    for (const m of b.meshes) {
-      const si = m.geometry.attributes.skinIndex, sw = m.geometry.attributes.skinWeight;
-      if (!si || !sw || !m.visible) continue;
-      for (let i = 0; i < si.count; i++) {
-        let best = 0, bi = -1;
-        for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > best) { best = w; bi = si.getComponent(i, k); } }
-        const name = m.skeleton.bones[bi]?.name ?? '';
-        const f = /^(foot|ball)_l$/.test(name) ? feet.l : /^(foot|ball)_r$/.test(name) ? feet.r : null;
-        if (f) f.verts.push([m, i]);
-      }
-    }
+    const points = footSamples(b.meshes);
     for (const f of Object.values(feet)) {
-      const cap = 1600;   // keep the readout cheap: an even subsample of a dense foot
-      if (f.verts.length > cap) { const k = f.verts.length / cap; f.verts = Array.from({ length: cap }, (_, i) => f.verts[Math.floor(i * k)]); }
+      f.verts = points[f.s];
+      if (traceShoes) f.probe = shoeProbe(f.verts, f.s, GAIT);
       f.cur = new Float32Array(f.verts.length * 3); f.prev = new Float32Array(f.verts.length * 3);
     }
     strip.footVerts = { l: feet.l.verts.length, r: feet.r.verts.length };
   };
   const samples = [];
+  const contactRows = [], traceShoes = ['1', 'cpu'].includes(q.get('contacts'));
+  const skipBootDraw = q.get('contacts') === 'cpu' && q.get('manual') === '1';
+  strip.contacts = (seconds = 3, includeFrames = false) => {
+    if (!traceShoes) throw Error('Enable &contacts=1 to sample footwear');
+    const rows = contactRows.filter(r => r.t >= clock - seconds - 1e-6);
+    return { asset, lod, person: personId, samples: rows.length, ...summarizeContacts(rows),
+      ...(includeFrames ? { frames: rows } : {}) };
+  };
   const TOUCH = 0.008, LIFT = 0.02;   // metres above the lower foot
   const v = new THREE.Vector3(), w = new THREE.Vector3();
   let prevX = null;
@@ -234,6 +239,12 @@ try {
       }
       const a = f.ankle ? f.ankle.getWorldPosition(w) : null;
       out[f.s] = { min, ax: a?.x ?? null, az: a?.z ?? null };
+    }
+    if (traceShoes) {
+      const row = { t: clock };
+      for (const f of Object.values(feet)) row[f.s] = f.probe(f.cur, f.prev, actor.gait);
+      contactRows.push(row);
+      if (contactRows.length > 120 * 12 + 1) contactRows.shift();
     }
     // The sole on the ground: the points within TOUCH of the lower foot's lowest point. A foot's
     // slip since the last step is the median horizontal travel of its points on the ground both
@@ -432,11 +443,38 @@ try {
   const gaitOff = q.get('gait') === 'off';
   if (gaitOff && actor.gait) actor.gait = { bound: false, bind() {}, speed: 0, pace: 1, off: true };
   bindFeet();
-  render();             // the first draw compiles the programs
+  if (!skipBootDraw) render(); // the first draw compiles the programs
   startWalk();          // as house-errands.js does: the body is up, then the figure is sent off
-  render();
+  if (!skipBootDraw) render();
   resolveReady({ asset, lod, person: personId, year: Number(year), record: strip.record, clips: actor.clips, footVerts: strip.footVerts,
     gait: actor.gait ? (actor.gait.off ? 'off' : 'on') : 'absent' });
+
+  // Replay a flagged interval with the same simulated time steps as the trace.
+  // No dropped steps on a slower renderer. Keep to the first straight lap.
+  const hz = Number(q.get('reviewHz')), from = Number(q.get('from')), to = Number(q.get('to'));
+  if (!live && [30, 60, 120].includes(hz) && from >= 0 && to > from && to <= 5) {
+    const dt = 1 / hz;
+    const side = q.get('side') === 'r' ? 'r' : 'l';
+    const showPhase = () => {
+      const foot = contactRows.at(-1)?.[side];
+      if (foot) hud.textContent += ' · ' + side.toUpperCase() + ' ' + foot.interval + ' · ' + hz + ' Hz at 0.25×';
+    };
+    while (clock + dt < from) strip.step(dt, { render: false });
+    strip.render();
+    showPhase();
+    const frameMs = 4000 / hz;
+    let next = performance.now() + frameMs;
+    const replay = (now) => {
+      if (now >= next) {
+        strip.step(dt);
+        showPhase();
+        next += frameMs;
+        if (next <= now) next = now + frameMs;
+      }
+      if (clock < to) requestAnimationFrame(replay);
+    };
+    requestAnimationFrame(replay);
+  }
 
   let last = performance.now();
   const loop = (now) => {

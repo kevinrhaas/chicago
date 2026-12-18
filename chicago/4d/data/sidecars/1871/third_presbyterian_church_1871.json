@@ -27,8 +27,8 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -1298.279,
-    "local_n": -389.886,
+    "local_e": -1315.876,
+    "local_n": -389.348,
     "rotation_deg": 359.53,
     "position_confidence": "inferred",
     "position_sources": [
@@ -37,7 +37,7 @@
       "edwards_chicago_directory_1871",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "The tower's front 2 m inside Carpenter Street's west building line and the long side 6 m inside West Washington Street's north building line (its centreline on the 1871 plan, 24 m wide with 3 m walks), at the corner Sheahan and Andreas name. The 1871 plan does not draw Carpenter Street: its line is taken at 1032 west on the address grid between the plan's Halsted and Ashland lines (local E -1251.58), as tools/build_landmarks.py does, with a 66-ft street's half-width. The plate draws the long side to a broad street with a lawn and the tower facing the side street, so the front faces Carpenter Street. The setbacks are reconstructed. The footprint's origin is local E -1298.28 N -389.89.",
+    "position_note": "The tower's front 2 m inside Carpenter Street's west building line and the long side 6 m inside West Washington Street's north building line (its centreline on the 1871 plan, 24 m wide with 3 m walks), at the corner Sheahan and Andreas name. The 1871 plan does not draw Carpenter Street: its line is taken at 1032 west on the address grid between the plan's Halsted and Ashland lines (local E -1251.58), as tools/build_landmarks.py does, with a 66-ft street's half-width. The plate draws the long side to a broad street with a lawn and the tower facing the side street, so the front faces Carpenter Street. The setbacks are reconstructed. The footprint's origin is local E -1298.28 N -389.89. T-4167 (Kevin, 2026-12-12): moved 17.6 m (-17.6 E, +0.5 N), unturned, to stand on the building line of North Carpenter Street and West Washington Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "North-west corner of West Washington and South Carpenter Streets.",
     "uncertainty_m": 20,
     "placement_provisional": false,

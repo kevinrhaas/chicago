@@ -29,15 +29,15 @@
   }
  },
  "summary": {
-  "numbers": 4,
+  "numbers": 5,
   "forms": {
-   "leaf": 4
+   "leaf": 5
   },
   "hands": {
-   "white_block": 3,
+   "white_block": 4,
    "white_roman": 1
   },
-  "skipped": 252
+  "skipped": 265
  },
  "numbers": [
   {
@@ -136,6 +136,32 @@
     "loc_cph_3b04891_oleary_cottage"
    ],
    "note": "No. 137 DeKoven Street: printed as 'No. 137' in data/structures/oleary_cottage_1871.json's reading of andreas_1885_v2, loc_cph_3b04891_oleary_cottage; the figures' form and paint are reconstructed."
+  },
+  {
+   "structure": "lull_holmes_planing_mill_1871",
+   "street": "South Canal Street",
+   "number": "209",
+   "at": [
+    38.212,
+    3.38,
+    -6.967
+   ],
+   "normal": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "height_m": 0.1,
+   "form": "leaf",
+   "hand": "white_block",
+   "grade": "reconstructed",
+   "number_grade": "attested",
+   "sources": [
+    "andreas_1885_v2",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "note": "No. 209 South Canal Street: printed as 'No. 209' in data/structures/lull_holmes_planing_mill_1871.json's reading of andreas_1885_v2, edwards_chicago_directory_1871, mitchell_1870_chicago_map; the figures' form and paint are reconstructed."
   }
  ],
  "skipped": [
@@ -149,6 +175,10 @@
   },
   {
    "structure": "adams_70_front_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "adams_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -237,6 +267,10 @@
   },
   {
    "structure": "chamber_of_commerce_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "chicago_city_railway_barn_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -396,6 +430,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "fassetts_art_gallery_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "field_leiter_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -452,11 +490,19 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "grace_methodist_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "grand_pacific_hotel_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
    "structure": "great_central_depot_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "great_central_depot_passenger_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -524,6 +570,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "house_beside_first_presbyterian_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "howes_stable_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -557,6 +607,10 @@
   },
   {
    "structure": "jones_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "kam_synagogue_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -717,6 +771,10 @@
   },
   {
    "structure": "north_presbyterian_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "north_side_gas_works_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -996,6 +1054,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "standard_club_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "state_street_block_north_of_field_leiter_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -1040,7 +1102,15 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "trinity_east_neighbour_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "trinity_episcopal_church_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "trinity_west_neighbour_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -1049,6 +1119,10 @@
   },
   {
    "structure": "union_park_police_station_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "union_rolling_mill_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -1105,6 +1179,10 @@
   },
   {
    "structure": "wentworth_avenue_primary_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "west_division_railway_barn_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {

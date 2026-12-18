@@ -152,6 +152,19 @@ resolves data by page path (`walk/` → `../data/`). Mirroring the whole publish
 exactly why the whole tree is mirrored and not just `walk/`. If a root-absolute URL is ever
 introduced, this stops being true and the preview script needs the pilot's rewriting.
 
+**Unchanged files keep their cache tags across deploys** (T-4165). GitHub Pages names a
+file's version (its ETag) from the file's modification time and size, and serves every file
+with `Cache-Control: max-age=600`. A fresh checkout and publish gives every file a new mtime,
+so after each deploy every tag changed and a visitor's browser fetched a whole year again
+(86 MB for 1871, 151 MB for 1904) although almost nothing in it had changed. Both deploys
+(`deploy.yml` here, `deploy-dev-preview.yml` in kevinrhaas/chicago-dev) now run
+`tools/stamp_stable_mtimes.mjs site` just before the upload: each file's mtime is set from a
+hash of its own bytes, so a file that did not change keeps its tag and a reload answers
+`304 Not Modified` for it. Pages was checked to honour `If-None-Match` over
+`If-Modified-Since`, so the old dates cannot make it serve a stale file. The first deploy
+after this lands still changes every tag once. The loader's readout counts only what came
+over the network as Download, and shows what came from the browser's cache as From this device.
+
 **3. The service worker keeps the two tiers apart by scope, not by a stub** (T-2561; until
 then there was none). The pilot replaces `sw.js` with a self-unregistering stub so a preview
 never installs offline caching. This app registers its worker only when a visitor downloads the
@@ -406,6 +419,12 @@ bash "$GHREST" pr-automerge kevinrhaas/chicago <N> squash "<title>"
 gh workflow run chicago-4d-promote-to-prod.yml -f dry_run=true   # what would move
 gh workflow run chicago-4d-promote-to-prod.yml                   # move it
 ```
+
+**Before a promotion, the release check** (docs/RELEASE-CHECK.md, T-4151). The promotion
+workflow loads every year from `dev` as the 32-bit edition of Chrome first
+(`tools/measure_browser_room.mjs`) and stops before any merge if one goes red; the dev gate
+already ran 1904 and 1871 that way on every PR. The real 32-bit Chrome on the owner's test PC
+(`tools/pc_32bit_check.mjs`) is the release check's other half.
 
 ---
 

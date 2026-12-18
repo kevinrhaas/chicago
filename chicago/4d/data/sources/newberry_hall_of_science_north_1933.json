@@ -1,0 +1,23 @@
+{
+  "id": "newberry_hall_of_science_north_1933",
+  "type": "illustration",
+  "citation": "Hall Of Science–North Entrance. Century of Progress color postcard, Chicago, NBY 416377 (COP11).",
+  "author": "Unidentified",
+  "date": "Undated, catalogued in the 1930s",
+  "describes_date": "1933–1934",
+  "repository": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP11 (NBY 416377), via Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:Hall_Of_Science-North_Entrance_(NBY_416377).jpg",
+  "locator": "NBY 416377, COP11. https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_teich/id/416377",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "In the United States the Commons file is marked PD-US-not_renewed. https://commons.wikimedia.org/wiki/Special:PermanentLink/1291034370",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Original JPEG SHA-256 2a9363945f9f806e32738a07de9fe43841969a61b57d28149877854d9f2bc29f. The card is undated. The entrance also appears in the Official Guide (1933), p. 22.",
+  "what_it_supplies": [
+    "Deep blue recesses between pale fins, narrow dark lines at the stepped towers, red hoods over the side entrances, horizontal stripes and groups of low doors."
+  ],
+  "what_it_does_not_supply": [
+    "A dated photograph, calibrated paint swatches or measured dimensions."
+  ]
+}

@@ -1,0 +1,530 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * town-crowd-1871.js — T-4141: the 1871 city's people on its streets before the fire, for the crowd
+ * layer (crowd.js).
+ *
+ * The owner's walkthrough, 2026-12-11: at 16:00 on Sunday 8 October a fixed camera on State Street
+ * saw one or two people in four seconds, and Dearborn, Randolph and Madison looked the same; "a
+ * Sunday is quieter than a weekday, but downtown still had churchgoers, strollers, hacks and horse
+ * cars". The carded town (data/humans/inside_1871.json) is a few thousand households spread over the
+ * whole city, each out on its own street at its hours (human-days.js), so the business streets, where
+ * almost nobody lived, stood empty at every hour. This hands the crowd layer, which draws the far
+ * town as one instanced body per dress and cards beyond (T-3555), the passers-by of the city's
+ * streets, in the day's `outdoors` shape, as fire-crowd.js hands it the fire night's:
+ *
+ *   DOWN TOWN   (DOWNTOWN: the business district south of the river, Market Street to Michigan
+ *               Avenue, the river to Van Buren Street) the most: a Sunday's churchgoers going to and
+ *               from the morning and evening services and the afternoon's strollers; a working day's
+ *               clerks, shoppers and errands, more of them;
+ *   ELSEWHERE   OUTSIDE of that, the residential streets' own few passing along them (their
+ *               residents are the day's own, human-days.js, out at their doors and walks).
+ *
+ * How many is a function of the hour and of the day (SUNDAY, WEEKDAY: people a metre of street, both
+ * walks together, read between the hours given). Each person walks a stretch of their street (PATH_M)
+ * one way, on the walk on their right, at a stroll or an errand's pace, and begins it again (crowd.js
+ * `placeRoute`); each stretch begins and ends inside the building line beside it (fire-crowd.js
+ * `withEnds`: out of a front, across the walk, and in at another), so nobody appears or vanishes in
+ * the open street: they come out of a door and go in at one. A walker who comes near the visitor is
+ * made a whole figure walking on (crowd-walkers.js), as the fire night's are.
+ *
+ * WHAT IT COSTS. Nothing past the crowd layer's own caps (CAPS[tier]: the nearest first, the town's
+ * carded people and these together); a lighter detail draws a share of them (TIER_SHARE), never none,
+ * so a phone still sees a street with people on it. No crowd here while a fire time is set (the fire
+ * night's crowd, fire-crowd.js, is the street's then) or after the fire (after-fire.js).
+ *
+ * Pure: no three.js, no DOM. Reconstructed throughout (liberty L-1871-street-crowd-4141): how many
+ * walked each street at each hour, who, and where, is a seeded draw bounded by the day's own shape
+ * (the Sunday routines of inside_1871.json: church in the morning, dinner, the afternoon walk out,
+ * the evening service); no source counts the 1871 streets' passers-by.
+ */
+import { streetChains, alongChain, stretch, withEnds, toPath, seeded, ENDS_M } from './fire-crowd.js';
+
+/** The business district (local east/north metres): Market Street to Michigan Avenue, the river to Van Buren. */
+export const DOWNTOWN = Object.freeze({ e0: 60, e1: 1140, n0: -1110, n1: 10, fringe_m: 80 });
+/** Streets outside the business district carry this share of its passers-by. */
+export const OUTSIDE = 0.22;
+/**
+ * People a metre of street (both walks) down town, by the hour [hour, density], read between: a
+ * Sunday, and any other day. Sunday: the morning service's churchgoers about half past nine and
+ * after noon, the afternoon's walk out, the evening service about half past seven.
+ */
+export const SUNDAY = Object.freeze([[0, 0.012], [5, 0.012], [7.5, 0.06], [9.25, 0.22], [10.75, 0.08], [12.25, 0.22],
+  [13.5, 0.12], [14.75, 0.26], [15.75, 0.34], [17.5, 0.32], [18.5, 0.16], [19.5, 0.2], [21, 0.08], [23, 0.016], [24, 0.012]]
+  .map((x) => Object.freeze(x)));
+export const WEEKDAY = Object.freeze([[0, 0.016], [5, 0.02], [6.5, 0.12], [8, 0.4], [10, 0.44], [12.5, 0.54], [14, 0.48],
+  [17.5, 0.52], [18.75, 0.3], [20.5, 0.14], [22.5, 0.04], [24, 0.016]].map((x) => Object.freeze(x)));
+/** The most people a metre of street holds (both tables' largest): the seeded draw's ceiling. */
+export const DENSITY_MAX = Math.max(...SUNDAY.map((x) => x[1]), ...WEEKDAY.map((x) => x[1]));
+/** Of a street's people, how many each detail draws (people are core: fewer, never none). */
+export const TIER_SHARE = Object.freeze({ full: 1, balanced: 0.8, light: 0.6 });
+/** A person's stretch of street (m): walked one way, then begun again. */
+export const PATH_M = Object.freeze([120, 300]);
+/** Paces (m/s): a Sunday stroll, and an errand's walk. */
+export const PACES = Object.freeze({ stroll: Object.freeze([0.95, 1.3]), errand: Object.freeze([1.25, 1.6]) });
+/** Of a Sunday's people, the share strolling (the rest going somewhere: to church, home, calling). */
+export const SUNDAY_STROLL = 0.6;
+/** A stretch is read for a railway across it every RAIL_STEP_M, and stops RAIL_SHORT_M short of one (m). */
+export const RAIL_STEP_M = 2;
+/** The railway is asked first whether its clearance reaches a cell this size (m), then point by point in it. */
+export const RAIL_CELL_M = 4;
+export const RAIL_SHORT_M = 6;
+/** How many people's stretches are kept between quarter hours (the same person keeps their stretch's points). */
+export const PATHS_KEPT = 20000;
+/** The eye moved less than this (m), at the same quarter hour: the crowd read last is the crowd. */
+export const MEMO_M = 8;
+const CHILD = /^child_/;
+const SALT = Object.freeze({ keep: 21, s: 22, len: 23, way: 24, who: 25, kind: 26, pace: 27, lane: 28 });
+
+/**
+ * WHAT STANDS ON THE WALKS. Kevin, 2026-12-14, of the trailer's 1871 evening at the Green Room: "the
+ * guy's shoulder penetrate a wall". A walker kept a straight lane down the walk, and McVicker's iron
+ * colonnade stands on Madison Street's walk 2 m out from the theatre, so the lane ran through its
+ * columns. Now a lane steps aside round anything standing on the walk (`aroundPosts`): a landmark's
+ * porch columns at the ground (`porchPosts`, the generator's own placing, landmark_1871.py porch)
+ * and the street furniture laid on the walk (street-furniture.js records: lamps, posts, poles, the
+ * goods set out), each a post of radius `r`. The step aside keeps a body's half-width (POST_CLEAR_M)
+ * off the post's face, held POST_HOLD_M either side of it and eased over POST_RAMP_M, posts nearer
+ * than POST_JOIN_M along the lane passed in one step (a colonnade is walked past, not wove through),
+ * and never off the walk: toward the building if the kerb side has no room, else toward the kerb.
+ */
+export const POST_CLEAR_M = 0.38;
+export const POST_HOLD_M = 0.7;
+export const POST_RAMP_M = 1.8;
+export const POST_JOIN_M = 3.6;
+/** The radius of what stands on a walk, by street-furniture kind (m); kinds not listed lie flat. */
+export const POST_R = Object.freeze({ gas_lamp: 0.15, utility_pole: 0.18, hitching_post: 0.1, barber_pole: 0.12,
+  carriage_block: 0.45, fire_alarm_box: 0.2, fire_hydrant: 0.2, packing_case: 0.55, barrel: 0.35, crate: 0.44, sack: 0.35 });
+
+/**
+ * The columns of every landmark's porch that stand on the ground ([{ e, n, r }]), from the scene's
+ * sidecars: as landmark_1871.py `porch` places them (`columns` evenly from s0 + 0.1 + r to
+ * s1 - 0.1 - r, `depth` - 0.1 - r out of the block's face), turned into local E/N by the record's
+ * placement (house-barriers.js's compass turn). A porch raised off the ground (z0 over 1 m) is a
+ * balcony and is left.
+ */
+export function porchPosts(sidecars) {
+  const out = [];
+  for (const sc of sidecars ?? []) {
+    const comp = sc?.attributes?.composition?.value, pl = sc?.placement;
+    if (!Array.isArray(comp?.porches) || !comp.porches.length || !Array.isArray(comp.blocks) || !pl) continue;
+    if (!Number.isFinite(pl.local_e) || !Number.isFinite(pl.local_n)) continue;
+    const th = ((pl.rotation_deg ?? 0) * Math.PI) / 180, cs = Math.cos(th), sn = Math.sin(th);
+    for (const p of comp.porches) {
+      const count = p.columns ?? 4, box = comp.blocks[p.block ?? 0]?.box;
+      if (!(count > 0) || (p.z0 ?? 0) > 1 || !Array.isArray(box) || box.length !== 4) continue;
+      const [x0, y0, x1, y1] = box;
+      const fr = p.face === 'S' ? [x0, y0, 1, 0, 0, -1] : p.face === 'N' ? [x1, y1, -1, 0, 0, 1]
+        : p.face === 'E' ? [x1, y0, 0, 1, 1, 0] : [x0, y1, 0, -1, -1, 0];
+      const cr = p.column_r ?? 0.25, d = (p.depth ?? 0) - 0.1 - cr;
+      if (!(d > 0)) continue;
+      for (let i = 0; i < count; i++) {
+        const s = p.s0 + 0.1 + cr + (p.s1 - p.s0 - 0.2 - 2 * cr) * i / Math.max(1, count - 1);
+        const u = fr[0] + fr[2] * s + fr[4] * d, v = fr[1] + fr[3] * s + fr[5] * d;
+        out.push({ e: pl.local_e + u * cs + v * sn, n: pl.local_n - u * sn + v * cs, r: cr * 1.3 });
+      }
+    }
+  }
+  return out;
+}
+
+/** The street furniture standing on a walk, as posts ([{ e, n, r }]). */
+export function furniturePosts(records) {
+  const out = [];
+  for (const f of records ?? []) {
+    const r = POST_R[f?.kind];
+    // The renderer supplies kind_defaults.place = 'front' for storefront goods.
+    if (r && (f.place == null || f.place === 'walk' || f.place === 'front') && Number.isFinite(f.e) && Number.isFinite(f.n)) out.push({ e: f.e, n: f.n, r });
+  }
+  return out;
+}
+
+// Exact cell keys without a fresh string per post lookup. Keep a string
+// fallback for coordinates outside the ordinary scene range.
+const postCell = (i, j) => Math.abs(i) < 65536 && Math.abs(j) < 65536 ? i * 131072 + j : `${i},${j}`;
+
+/** Posts filed on a grid of `cell` m, for `aroundPosts`. */
+export function postGrid(posts, cell = 8) {
+  const cells = new Map();
+  for (const p of posts ?? []) {
+    const k = postCell(Math.floor(p.e / cell), Math.floor(p.n / cell));
+    if (!cells.has(k)) cells.set(k, []);
+    cells.get(k).push(p);
+  }
+  return { cell, cells, count: posts?.length ?? 0 };
+}
+
+// T-4337: query only the bays beside this walker. Their right shoulder faces the
+// buildings. Reject a turn across the walk, the back of a shop, a doorway and
+// the pinch points where people are already bending round a crate or post.
+export function windowFinder(windows, posts) {
+  const { cells, cell } = postGrid(windows);
+  return ({ e, n, heading }) => {
+    const h = heading * Math.PI / 180, de = Math.sin(h), dn = Math.cos(h);
+    const i = Math.floor(e / cell), j = Math.floor(n / cell);
+    let best = null, dist = Infinity;
+    for (let x = i - 1; x <= i + 1; x++) for (let y = j - 1; y <= j + 1; y++) {
+      const key = postCell(x, y);
+      for (const p of posts?.cells.get(key) ?? []) {
+        if ((p.e - e) ** 2 + (p.n - n) ** 2 < (p.r + 0.85) ** 2) return null;
+      }
+      for (const w of cells.get(key) ?? []) {
+        if (de * w.on - dn * w.oe < 0.92) continue;
+        const dx = e - w.e, dy = n - w.n;
+        const out = dx * w.oe + dy * w.on, along = dx * w.on - dy * w.oe;
+        if (out < 0.85 || out > 2.8 || Math.abs(along) > w.half - 0.2) continue;
+        if (out < dist) { best = w; dist = out; }
+      }
+    }
+    return best;
+  };
+}
+
+// The short turns between the building front and the lane cross the walk.
+// Find a clear opening before laying the lane, moving inward along the same block.
+function clearEnd(c, s, dir, inward, grid) {
+  if (!grid?.count) return s;
+  const curb = c.width / 2, depth = Math.max(0.5, c.walk) + ENDS_M;
+  const pad = depth / 2 + POST_CLEAR_M + 0.6, C = grid.cell;
+  for (let step = 0; step <= 6; step += 0.5) {
+    const at = s + step * inward;
+    const [e, n, de, dn] = alongChain(c, at);
+    const me = e + dn * dir * (curb + depth / 2), mn = n - de * dir * (curb + depth / 2);
+    let blocked = false;
+    for (let i = Math.floor((me - pad) / C); i <= Math.floor((me + pad) / C); i++) {
+      for (let j = Math.floor((mn - pad) / C); j <= Math.floor((mn + pad) / C); j++) {
+        for (const p of grid.cells.get(postCell(i, j)) ?? []) {
+          const x = p.e - me, y = p.n - mn, r = p.r + POST_CLEAR_M;
+          if (Math.abs(x * de + y * dn) < r && Math.abs(x * dn - y * de) < depth / 2 + r) blocked = true;
+        }
+      }
+    }
+    if (!blocked) return at;
+  }
+  return null;
+}
+
+/**
+ * A lane ([[e, n], ...]) stepped aside round the posts it would walk through. `lo` and `hi` bound
+ * the step to its right (+, toward the building line, as a walker on the right-hand walk has it)
+ * or left (-): the walk's edges less a body's half-width, from the lane's own offset. Returns the
+ * lane itself when nothing stands in it. Pure.
+ */
+export function aroundPosts(lane, grid, lo = -Infinity, hi = Infinity) {
+  if (!grid?.count || !Array.isArray(lane) || lane.length < 2) return lane;
+  const cum = [0];
+  for (let i = 1; i < lane.length; i++) cum.push(cum[i - 1] + Math.hypot(lane[i][0] - lane[i - 1][0], lane[i][1] - lane[i - 1][1]));
+  const total = cum.at(-1);
+  if (!(total > 0)) return lane;
+  const need = [], seen = new Set(), C = grid.cell, pad = POST_CLEAR_M + 0.6;
+  for (let i = 1; i < lane.length; i++) {
+    const [ae, an] = lane[i - 1], [be, bn] = lane[i], L = cum[i] - cum[i - 1];
+    if (!(L > 0)) continue;
+    const ue = (be - ae) / L, un = (bn - an) / L;
+    for (let ci = Math.floor((Math.min(ae, be) - pad) / C); ci <= Math.floor((Math.max(ae, be) + pad) / C); ci++) {
+      for (let cj = Math.floor((Math.min(an, bn) - pad) / C); cj <= Math.floor((Math.max(an, bn) + pad) / C); cj++) {
+        for (const p of grid.cells.get(postCell(ci, cj)) ?? []) {
+          if (seen.has(p)) continue;
+          const t = (p.e - ae) * ue + (p.n - an) * un;
+          if (t < -0.01 || t > L + 0.01) continue;
+          const q = (p.e - ae) * un - (p.n - an) * ue;          // the post's offset to the lane's right
+          const reach = POST_CLEAR_M + p.r;
+          if (Math.abs(q) >= reach) continue;
+          seen.add(p);
+          // Away from the post; the other side if the walk has no room there; else as far as it has.
+          const away = q > 0 ? q - reach : q + reach, past = q > 0 ? q + reach : q - reach;
+          const d = away >= lo && away <= hi ? away : past >= lo && past <= hi ? past : Math.max(lo, Math.min(hi, away));
+          need.push({ s: cum[i - 1] + t, d });
+        }
+      }
+    }
+  }
+  if (!need.length) return lane;
+  need.sort((a, b) => a.s - b.s);
+  const groups = [];
+  for (const x of need) {
+    const g = groups.at(-1);
+    if (g && x.s - g.s1 <= POST_JOIN_M) { g.s1 = x.s; if (Math.abs(x.d) > Math.abs(g.d)) g.d = x.d; }
+    else groups.push({ s0: x.s, s1: x.s, d: x.d });
+  }
+  const f = (s) => {
+    let v = 0;
+    for (const g of groups) {
+      const a1 = g.s0 - POST_HOLD_M, b1 = g.s1 + POST_HOLD_M;
+      const k = s >= a1 && s <= b1 ? 1 : s < a1 ? 1 - (a1 - s) / POST_RAMP_M : 1 - (s - b1) / POST_RAMP_M;
+      if (k > 0 && Math.abs(g.d * k) > Math.abs(v)) v = g.d * k;
+    }
+    return v;
+  };
+  const ss = new Set(cum);
+  for (const g of groups) for (const s of [g.s0 - POST_HOLD_M - POST_RAMP_M, g.s0 - POST_HOLD_M, g.s1 + POST_HOLD_M, g.s1 + POST_HOLD_M + POST_RAMP_M]) {
+    ss.add(Math.max(0, Math.min(total, s)));
+  }
+  const out = [];
+  let k = 1;
+  for (const s of [...ss].sort((a, b) => a - b)) {
+    while (k < lane.length - 1 && cum[k] < s) k++;
+    const [ae, an] = lane[k - 1], [be, bn] = lane[k], L = cum[k] - cum[k - 1] || 1;
+    const ue = (be - ae) / L, un = (bn - an) / L, t = s - cum[k - 1], d = f(s);
+    const pt = [ae + ue * t + un * d, an + un * t - ue * d];
+    const last = out.at(-1);
+    if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.02) out.push(pt);
+  }
+  return out.length >= 2 ? out : lane;
+}
+
+/** People a metre down town at `hour` on a Sunday (`sunday`) or another day. */
+export function densityAt(hour, sunday = true) {
+  const t = sunday ? SUNDAY : WEEKDAY;
+  if (!Number.isFinite(hour)) return 0;
+  const h = ((hour % 24) + 24) % 24;
+  for (let i = 1; i < t.length; i++) {
+    if (h <= t[i][0]) { const [h0, d0] = t[i - 1], [h1, d1] = t[i]; return d0 + (d1 - d0) * ((h - h0) / (h1 - h0 || 1)); }
+  }
+  return t.at(-1)[1];
+}
+
+/** Whether an ISO date (YYYY-MM-DD) is a Sunday (null or unreadable: the scene's own Sunday). */
+export function isSunday(date) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date ?? ''));
+  if (!m) return true;
+  return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay() === 0;
+}
+
+/** The share of the down town density a place has: 1 inside the district, OUTSIDE beyond its fringe. */
+export function districtShare(e, n, box = DOWNTOWN) {
+  const de = Math.max(box.e0 - e, 0, e - box.e1), dn = Math.max(box.n0 - n, 0, n - box.n1);
+  const d = Math.hypot(de, dn);
+  if (d <= 0) return 1;
+  if (d >= box.fringe_m) return OUTSIDE;
+  return 1 - (1 - OUTSIDE) * (d / box.fringe_m);
+}
+
+/**
+ * THE SOURCE. `streets` are the context city's rows (fire-crowd.js streetChains), `hour()` the scene's
+ * hour (0-24), `date()` its ISO date, `people` the scene's carded townspeople ({ person, asset_id }),
+ * whose dresses and looks the crowd wears, `tier()` the scene detail, `off()` true while the street is
+ * another layer's (a fire time set, the days after the fire), `rail(e, n, pad = 0)` whether a place is
+ * within `pad` m of a running railway's clearance (trains-1871.js trackNear; null until the railway is
+ * here, and read once a street then; asked first for a RAIL_CELL_M cell, so only the cells by a track
+ * are read point by point): a stretch stops short of the tracks
+ * (RAIL_SHORT_M) and goes in at the building there, so nobody walks a street across a railway.
+ */
+export function createTownCrowd({ streets = [], hour = () => null, date = () => null, people = [], tier = () => 'full', off = () => false, rail = null, posts = null, windows = null } = {}) {
+  const chains = streetChains(streets);
+  // Disconnected pieces of one street share `paths` keys. Always visit those
+  // pieces in source order, even when only one of them could reach the cut.
+  const ids = new Set(), split = new Set();
+  for (const c of chains) {
+    if (ids.has(c.id)) split.add(c.id);
+    ids.add(c.id);
+  }
+  // A long street can cross the whole city. Group consecutive segments
+  // without changing their seed indices. A route may start anywhere on a
+  // segment and extend PATH_M[1] along the street in either direction.
+  const sections = new Map();
+  function sectionsOf(c) {
+    if (sections.has(c)) return sections.get(c);
+    const list = [];
+    for (let first = 1, last; first < c.pts.length; first = last + 1) {
+      last = first;
+      while (last + 1 < c.pts.length && c.cum[last] - c.cum[first - 1] < PATH_M[0]) last++;
+      let a = first - 1, b = last;
+      while (a > 0 && c.cum[first - 1] - c.cum[a] < PATH_M[1]) a--;
+      while (b < c.pts.length - 1 && c.cum[b] - c.cum[last] < PATH_M[1]) b++;
+      let e0 = Infinity, n0 = Infinity, e1 = -Infinity, n1 = -Infinity;
+      for (let i = a; i <= b; i++) {
+        const [e, n] = c.pts[i];
+        e0 = Math.min(e0, e); e1 = Math.max(e1, e);
+        n0 = Math.min(n0, n); n1 = Math.max(n1, n);
+      }
+      list.push({ c, first, last, e0, e1, n0, n1 });
+    }
+    sections.set(c, list);
+    return list;
+  }
+  const grid = posts?.length ? postGrid(posts) : null;
+  const shop = windows?.length ? windowFinder(windows, grid) : null;
+  const windowAt = shop && ((actor) => off() ? null : shop(actor));
+  const wearers = people.filter((p) => p?.asset_id && p.person);
+  const paths = new Map();          // person key -> { sig, lane, path }
+  const railOf = new Map();         // chain -> samples: unknown (0), railway (1), clear (2)
+  const railCells = new Map();      // RAIL_CELL_M cell -> 1 if a railway's clearance may reach into it, else 0
+  // Most streets are nowhere near the tracks. Ask once for a block of
+  // cells, then keep the point-by-point test near a railway.
+  const railBlocks = new Map(), block = RAIL_CELL_M * 4;
+  /** Whether (e, n) is in a railway's clearance: exact, read point by point only in a cell a track is near. */
+  function inClear(e, n) {
+    const x = Math.floor(e / block), y = Math.floor(n / block), area = x * 131072 + y;
+    let possible = railBlocks.get(area);
+    if (possible === undefined) {
+      possible = !!rail((x + 0.5) * block, (y + 0.5) * block, block * Math.SQRT1_2);
+      railBlocks.set(area, possible);
+    }
+    if (!possible) return false;
+    const i = Math.floor(e / RAIL_CELL_M), j = Math.floor(n / RAIL_CELL_M), key = (i + 65536) * 131072 + (j + 65536);
+    let near = railCells.get(key);
+    if (near === undefined) {
+      near = rail((i + 0.5) * RAIL_CELL_M, (j + 0.5) * RAIL_CELL_M, RAIL_CELL_M * Math.SQRT1_2) ? 1 : 0;
+      railCells.set(key, near);
+    }
+    return near === 1 && !!rail(e, n, 0);
+  }
+  /** Sample each crossing once, only as far along the street as a walker goes. */
+  function railAlong(c, s) {
+    if (!rail) return false;
+    let a = railOf.get(c);
+    if (!a) {
+      a = new Uint8Array(Math.ceil(c.len / RAIL_STEP_M) + 1);
+      railOf.set(c, a);
+    }
+    const i = Math.max(0, Math.min(a.length - 1, Math.round(s / RAIL_STEP_M)));
+    if (!a[i]) {
+      const side = c.width / 2 + Math.max(0.3, c.walk / 2);
+      const [e, n, de, dn] = alongChain(c, i * RAIL_STEP_M);
+      a[i] = inClear(e, n) || inClear(e + dn * side, n - de * side) || inClear(e - dn * side, n + de * side) ? 1 : 2;
+    }
+    return a[i] === 1;
+  }
+  /** Whether a walk's lane keeps out of every railway's clearance, read along it every RAIL_STEP_M. */
+  function laneClear(ln) {
+    if (!rail) return true;
+    for (let i = 1; i < ln.length; i++) {
+      const [ae, an] = ln[i - 1], [be, bn] = ln[i], L = Math.hypot(be - ae, bn - an), k = Math.max(1, Math.ceil(L / RAIL_STEP_M));
+      for (let j = i === 1 ? 0 : 1; j <= k; j++) if (inClear(ae + ((be - ae) * j) / k, an + ((bn - an) * j) / k)) return false;
+    }
+    return true;
+  }
+  const stats = { chains: chains.length, read: 0, people: 0, ms: 0 };
+  let memo = null;
+
+  const pool = new Map();            // section -> its people laid for `poolFor` ({ row, lane, box })
+  let poolFor = null;
+  /** This section's people out at `minute` of a Sunday or another day, at this detail: each on their stretch. */
+  function laySection({ c, first, last }, sunday, minute) {
+    const list = [];
+    const share = TIER_SHARE[tier()] ?? TIER_SHARE.full;
+    const base = densityAt(minute / 60, sunday);
+    const top = (base * share) / DENSITY_MAX;     // the most kept anywhere (down town)
+    for (let i = first; i <= last; i++) {
+      const segLen = c.cum[i] - c.cum[i - 1];
+      const n = Math.floor(segLen * DENSITY_MAX);
+      for (let k = 0; k < n; k++) {
+        const r = (salt) => seeded(c.cid, i, k, salt);
+        const keep = r(SALT.keep);
+        if (keep >= top) continue;
+        const s0 = c.cum[i - 1] + segLen * r(SALT.s);
+        const [pe, pn] = alongChain(c, s0);
+        // Kept at the density here (seeded, so a quieter hour keeps a subset of a busier one's people).
+        if (keep >= (base * districtShare(pe, pn) * share) / DENSITY_MAX) continue;
+        const len = PATH_M[0] + (PATH_M[1] - PATH_M[0]) * r(SALT.len);
+        const dir = r(SALT.way) < 0.5 ? 1 : -1;
+        const who = wearers[Math.floor(r(SALT.who) * wearers.length)];
+        const child = CHILD.test(who.asset_id);
+        const kind = sunday && r(SALT.kind) < SUNDAY_STROLL ? 'stroll' : 'errand';
+        const range = PACES[kind];
+        let pace = range[0] + (range[1] - range[0]) * r(SALT.pace);
+        if (child) pace = Math.min(pace, 1.2);
+        // On the walk on their right, never in the roadway (left to the teams and the cars).
+        const lane = r(SALT.lane);
+        const side = c.width / 2 + Math.max(0.3, Math.min(c.walk - 0.3, 0.35 + lane * (c.walk - 0.7)));
+        let way = dir;
+        let s1 = Math.max(0, Math.min(c.len, s0 + way * len));
+        if (Math.abs(s1 - s0) < 40) { way = -dir; s1 = Math.max(0, Math.min(c.len, s0 + way * len)); if (Math.abs(s1 - s0) < 40) continue; }
+        // Short of a railway across the street (T-4141): never into a train's clearance.
+        if (railAlong(c, s0)) continue;
+        for (let x = RAIL_STEP_M; x <= Math.abs(s1 - s0) + RAIL_STEP_M; x += RAIL_STEP_M) {
+          if (railAlong(c, s0 + way * x)) { s1 = s0 + way * Math.max(0, x - RAIL_SHORT_M); break; }
+        }
+        if (Math.abs(s1 - s0) < 40) continue;
+        const sig = `${Math.round(s0)}:${Math.round(s1)}:${side.toFixed(2)}`;
+        const key = `town:${c.id}:${i}:${k}`;
+        let held = paths.get(key);
+        if (!held || held.sig !== sig) {
+          // Round what stands on the walk (Kevin 2026-12-14): never off it, a body's half-width in.
+          const inner = c.width / 2 + 0.3, outer = c.width / 2 + Math.max(0.6, c.walk) - 0.3;
+          const start = clearEnd(c, s0, way, way, grid), end = clearEnd(c, s1, way, -way, grid);
+          if (start == null || end == null) { paths.set(key, { sig, clear: false }); continue; }
+          const ln = aroundPosts(stretch(c, start, end, side), grid, inner - side, outer - side);
+          paths.set(key, held = { sig, lane: ln, path: withEnds(c, start, end, ln), clear: laneClear(ln) });
+        }
+        if (!held.clear) continue;
+        const [h0, h1] = held.lane;
+        let be0 = Infinity, bn0 = Infinity, be1 = -Infinity, bn1 = -Infinity;
+        for (const [e, n] of held.lane) { be0 = Math.min(be0, e); be1 = Math.max(be1, e); bn0 = Math.min(bn0, n); bn1 = Math.max(bn1, n); }
+        list.push({ lane: held.lane, box: [be0, bn0, be1, bn1], row: { person: key, asset_id: who.asset_id, dress_of: who.person, activity: 'walk', far: true,
+          at: { e: h0[0], n: h0[1], heading_deg: ((Math.atan2(h1[0] - h0[0], h1[1] - h0[1]) * 180) / Math.PI + 360) % 360 },
+          path: held.path, lane: held.lane, ends_m: ENDS_M, minute, pace, load: null, kind, sightAt: minute >= 480 && minute < 1080 ? windowAt : null } });
+      }
+    }
+    return list;
+  }
+
+  /**
+   * The people out now within `within` m of `v`, nearest `limit` first, in the day's shape plus
+   * `path`, `lane`, `ends_m`, `pace`, `far` and `minute` (crowd.js reads them).
+   */
+  function outdoors(v, within = 600, limit = 1500) {
+    const h = hour();
+    if (off() || !Number.isFinite(h) || !v || !wearers.length) return [];
+    const sunday = isSunday(date());
+    // The minute the crowd is read at (a quarter hour's step: the hour stands still while the
+    // visitor looks about, and a jump of it is a cut for the walkers, crowd.js ROUTE_CUT_MIN).
+    const minute = Math.round((h * 60) / 15) * 15;
+    const memoKey = `${sunday ? 's' : 'w'}|${minute}|${Math.round(v.e / MEMO_M)}|${Math.round(v.n / MEMO_M)}|${within}|${limit}|${tier()}`;
+    if (memo && memo.key === memoKey) return memo.out;
+    const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+    // Each section's people for this day, quarter hour and detail are laid once (`pool`), and a read
+    // only measures them from the eye: walking about, a read is a few milliseconds.
+    const poolKey = `${sunday ? 's' : 'w'}|${minute}|${tier()}`;
+    if (poolKey !== poolFor) { pool.clear(); poolFor = poolKey; if (paths.size > PATHS_KEPT) paths.clear(); }
+    // T-4360: a busy block often fills the limit well inside the horizon.
+    // Lay only streets that can reach the current radius. Widen until we
+    // have the limit *inside* it, or have read every street in range.
+    const nearby = [];
+    for (const c of chains) {
+      const [e0, n0, e1, n1] = c.box;
+      if (v.e < e0 - within || v.e > e1 + within || v.n < n0 - within || v.n > n1 + within) continue;
+      // A lane is offset from the centre line by at most the half-road
+      // and one walk. Allow another walk for the sidestep round a post.
+      const pad = c.width / 2 + 2 * Math.max(0.6, c.walk);
+      for (const part of sectionsOf(c)) {
+        const gap = Math.max(part.e0 - v.e, v.e - part.e1, part.n0 - v.n, v.n - part.n1);
+        const from = split.has(c.id) ? 0 : gap - pad;
+        if (from <= within) nearby.push({ part, from, found: null });
+      }
+    }
+    let left = nearby.length;
+    for (let radius = Math.min(PATH_M[0], within); left; radius = Math.min(within, radius * 2)) {
+      let count = 0;
+      for (const item of nearby) {
+        if (item.from > radius) continue;
+        if (!item.found) {
+          left--;
+          const part = item.part, found = item.found = [];
+          let list = pool.get(part);
+          if (!list) pool.set(part, list = laySection(part, sunday, minute));
+          for (const o of list) {
+            const [be0, bn0, be1, bn1] = o.box;
+            if (v.e < be0 - within || v.e > be1 + within || v.n < bn0 - within || v.n > bn1 + within) continue;
+            const d = toPath(o.lane, v.e, v.n);
+            if (d > within) continue;
+            found.push({ ...o.row, d });
+          }
+        }
+        for (const row of item.found) if (row.d <= radius) count++;
+      }
+      if (count >= limit || radius >= within) break;
+    }
+    // Keep the original order for ties, including streets read in later rings.
+    const out = [];
+    for (const { found } of nearby) if (found) for (const row of found) out.push(row);
+    out.sort((x, y) => x.d - y.d);
+    if (out.length > limit) out.length = limit;
+    stats.read++; stats.people = out.length;
+    if (t0) stats.ms = performance.now() - t0;
+    memo = { key: memoKey, out };
+    return out;
+  }
+
+  return { outdoors, stats, chains, rail: !!rail, posts: grid?.count ?? 0 };
+}

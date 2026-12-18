@@ -1,0 +1,1484 @@
+[
+  {
+    "id": "guide-adler-planetarium",
+    "sites": [
+      "adler_planetarium"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look east along the south side of the Terrazzo Esplanade. The steps fall to the left of the banded dome.",
+    "title": "The Adler Planetarium",
+    "credit": "Photographer uncredited, A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n50/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n50.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 43,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 2405.03,
+      "v": -2314.82,
+      "bearing": 77.57,
+      "pitch": 2.67,
+      "h": 1.65,
+      "fov": 10.88
+    },
+    "display_sha256": "5c830aecdd4eb1b6f27a8125aa08d6c93fbd7bfa67ae01f41e76c966b6eebaad",
+    "thumb_sha256": "b543a2c3e0c35c3d0f0f3efcbb1af79e1356e7039d5af2ea32a8dc1ce5d91e58"
+  },
+  {
+    "id": "guide-field-museum-natural-history",
+    "sites": [
+      "field_museum_natural_history"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look northwest across the lawn. Find the six columns at the left, then follow the windows to the smaller pediment at the right.",
+    "title": "The Field Museum of Natural History",
+    "credit": "Photographer uncredited, A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n50/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n50.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 43,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 1870.34,
+      "v": -2445.92,
+      "bearing": 315.58,
+      "pitch": 2.5,
+      "h": 1.65,
+      "fov": 17.5
+    },
+    "display_sha256": "9feacb97fb7b2b067dcd8d2b82eb0546462a8fc9a12671c1381a5dae89dbe9a7",
+    "thumb_sha256": "25e6695c54039d0f94ba355697515865acd5c6ce493cd2ff0bc4280b4dbc5668"
+  },
+  {
+    "id": "guide-john-g-shedd-aquarium",
+    "sites": [
+      "john_g_shedd_aquarium"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look northeast past the end of the Field Museum. The aquarium steps appear at the left, with the octagonal roof just right of center.",
+    "title": "John G. Shedd Aquarium",
+    "credit": "Photographer uncredited, A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n51/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n51.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 44,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 1860.57,
+      "v": -2279.17,
+      "bearing": 32.93,
+      "pitch": 4.24,
+      "h": 1.65,
+      "fov": 13.65
+    },
+    "display_sha256": "e1fa15d85d111c4a2eb1f432230ef80de5b30b83d3b5682b8f403f854b6422ac",
+    "thumb_sha256": "974c6e9cdb00ff244aee4ce62b2b1c9c10036a2ac21feb8bb11a9aa1b4ed5246"
+  },
+  {
+    "id": "guide-federal-building",
+    "sites": [
+      "federal_building"
+    ],
+    "kind": "PHOTO",
+    "caption": "From the mainland shore, look east across the lagoon. The three Federal towers rise between the long, low wings of the States group.",
+    "title": "The U. S. Government Building and the States Group",
+    "credit": "Mario Scacheri, A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n96/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n96.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 87,
+    "years": [
+      1933,
+      1933
+    ],
+    "creator": "Mario Scacheri",
+    "spot": {
+      "frame": "scene",
+      "u": 2024,
+      "v": -2740,
+      "bearing": 90.2,
+      "pitch": 2.8,
+      "h": 1.65,
+      "fov": 30.4
+    },
+    "display_sha256": "ecc10f3764e12e7fe5bc0c218c6cc9e77998ad889308035eede9254e88771b93",
+    "thumb_sha256": "6b6f2f76f20268cfd0ee8926be5e06318c36db12685be7c1625843e2b1410f06"
+  },
+  {
+    "id": "guide-sears-roebuck",
+    "sites": [
+      "sears_roebuck"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look north along the west side of the Avenue of Flags. The rounded end of the south wing appears at the left, the ramp at the right and the SEARS letters just below the dome.",
+    "title": "The Sears, Roebuck Building",
+    "credit": "Photographer uncredited, A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n110/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n110.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 101,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 1949,
+      "v": -2601,
+      "bearing": 339.7,
+      "pitch": 9.7,
+      "h": 1.65,
+      "fov": 37.7
+    },
+    "display_sha256": "ba168b17166c77f528f50530cd67fb31c9a1881825eb510abc9216d00872da07",
+    "thumb_sha256": "a68b4b542e8c4b319a1730336fb2ca028556760265d6ae4fd197db4c0d08c740"
+  },
+  {
+    "id": "guide-hall-of-science-1933",
+    "sites": [
+      "hall_of_science_1933"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look south from the Avenue of Flags. Follow the curve of the entrance pylons and look for the carillon just to the right of center.",
+    "title": "The North Entrance to the Hall of Science",
+    "credit": "Photographer uncredited, A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n29/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n29.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 22,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 1972,
+      "v": -2807,
+      "bearing": 181.65,
+      "pitch": 9,
+      "h": 1.65,
+      "fov": 19.2
+    },
+    "display_sha256": "e2e1ff1c18249dcd623fd15fe99b14158b347f5ebdefdc2b30a809971e328215",
+    "thumb_sha256": "485b33be978114af4d2c743b366e0bc5551c9270bfa9e512c77b37f4798c5408"
+  },
+  {
+    "id": "guide-electrical-court",
+    "sites": [
+      "electrical_court",
+      "electrical_radio"
+    ],
+    "kind": "PHOTO",
+    "caption": "From above the west promenade, four towers stand to the left of the paired gateway pylons across the lagoon.",
+    "title": "The Electrical Building and the Radio and Communications Building",
+    "credit": "Photographer uncredited, A Century of Progress, Official Guide, Book of the Fair, 1933. University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n63/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n63.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 56,
+    "years": [
+      1933,
+      1933
+    ],
+    "display_sha256": "4aa653cae0a6fa9a781adab84d6cf6393748e30ac754d0435ca9f5654df16db3",
+    "thumb_sha256": "05b10ccd40217b4a92679611a4355d5304b983f48af6373df48ee42792cb500a"
+  },
+  {
+    "id": "guide-home-planning-hall",
+    "sites": [
+      "home_planning_hall"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look west across the forecourt to the five projecting fins above the entrance.",
+    "title": "Home Planning Hall",
+    "credit": "Photographer uncredited, A Century of Progress, Official Guide, Book of the Fair, 1933. University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n76/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n76.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 67,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 2339,
+      "v": -4790.96,
+      "bearing": 258.45,
+      "pitch": 10.49,
+      "h": 1.65,
+      "fov": 31
+    },
+    "display_sha256": "15fc7a3db8206554170640bebf3c3e4bcb3a59f34cca3a087c502044392da697",
+    "thumb_sha256": "581ba92c5fb6879a987b8b7a87deab34043190548aa5d2f7e21a4ec10d78c953"
+  },
+  {
+    "id": "guide-dairy-exhibit",
+    "sites": [
+      "dairy_exhibit"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look north-northwest across the lawn. The balcony turns toward a staircase below the two unequal peaks of the tower.",
+    "title": "The Dairy Building",
+    "credit": "Photographer uncredited, A Century of Progress, Official Guide, Book of the Fair, 1933. University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n85/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n85.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 76,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 2346.9,
+      "v": -2497,
+      "bearing": 340.4,
+      "pitch": 9.47,
+      "h": 1.55,
+      "fov": 23.91
+    },
+    "display_sha256": "73e6b2b54c141d4d60bf2cb933153b50baaf673b611015787c277070ae5c62a5",
+    "thumb_sha256": "e52a5a363a5959ce42b9269882399ba15238ea40362e5d4ab0b645571c7b0484"
+  },
+  {
+    "id": "guide-illinois-host-house",
+    "sites": [
+      "illinois_host_house"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look northwest toward the tower with two projecting disks above the corner.",
+    "title": "Illinois Host House",
+    "credit": "Photographer uncredited, A Century of Progress, Official Guide, Book of the Fair, 1933. University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n99/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n99.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 90,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 1931,
+      "v": -2687,
+      "bearing": 327.1,
+      "pitch": 10.9,
+      "h": 1.8,
+      "fov": 29.4
+    },
+    "display_sha256": "b4cd89ed9976cf7c9d441d8b0bc726a8b50fe931edaa29d9192a11fe1c9867fb",
+    "thumb_sha256": "5132fb62cbc9ee88192434101b8637b070ec541f052dbb3ffd0909b3523cfa0a"
+  },
+  {
+    "id": "guide-havoline-thermometer",
+    "sites": [
+      "havoline_thermometer"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look northeast from the 23rd Street approach toward the thermometer.",
+    "title": "The 200-ft. Havoline Thermometer",
+    "credit": "Photographer uncredited, A Century of Progress, Official Guide, Book of the Fair, 1933. University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n112/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n112.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 103,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 2095,
+      "v": -3797,
+      "bearing": 47,
+      "pitch": 23,
+      "h": 1.8,
+      "fov": 52
+    },
+    "display_sha256": "2f0c119f9e76d984523dc35c9361b31683e065b69b8aebcae71526fca3755dcc",
+    "thumb_sha256": "9ef876e7222112575c81491226570c899621f4c83a71ddbe97c294026f33aaff"
+  },
+  {
+    "id": "guide-hall-of-religion",
+    "sites": [
+      "hall_of_religion"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look south along the lagoon toward the carillon tower. Pairs of pointed windows rise below its ribbed crown.",
+    "title": "Hall of Religion by Night",
+    "credit": "Mario Scacheri, A Century of Progress, Official Guide, Book of the Fair, 1933. University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n158/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n158.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 147,
+    "years": [
+      1933,
+      1933
+    ],
+    "creator": "Mario Scacheri",
+    "spot": {
+      "frame": "scene",
+      "u": 2041,
+      "v": -3441,
+      "bearing": 197.7,
+      "pitch": 18.6,
+      "h": 1.8,
+      "fov": 35
+    },
+    "display_sha256": "bd01cc97aeae32b2a31e2564f5c720577df8f1a666f31e0be2200d2369dea71f",
+    "thumb_sha256": "ce61a73138a42ee3793802d119bb74e3266e30bd8c1cca42d295320719ff1ebd"
+  },
+  {
+    "id": "guide-foods-agriculture",
+    "sites": [
+      "foods_agriculture"
+    ],
+    "kind": "PRINT",
+    "caption": "The rounded vault at the north end leads into a long row of stepped roofs and projecting terraces.",
+    "title": "Foods and Agricultural Building",
+    "credit": "Illustration in A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n84/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n84.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 75,
+    "years": [
+      1933,
+      1933
+    ],
+    "display_sha256": "113cd18eedf6203bc04921f627d03acd49d1b75c37480886d3580f6f282d831a",
+    "thumb_sha256": "54ab5131511e654616aef246dc30159a280b033ffecfe9d172b1b10124911b01"
+  },
+  {
+    "id": "guide-italian-pavilion",
+    "sites": [
+      "italian_pavilion"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look southeast toward the five portholes in the rounded prow. The tall ITALIA sign rises behind the outside stair.",
+    "title": "Italian Pavilion",
+    "credit": "Photograph in A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n102/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n102.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 93,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 1984.87,
+      "v": -2709,
+      "bearing": 153.23,
+      "pitch": 6.24,
+      "h": 1.65,
+      "fov": 17.65
+    },
+    "display_sha256": "888a4c322fdbc75a47de2bd9128c9d93a6e04734d6fc9858ee3a69fd48726202",
+    "thumb_sha256": "e3b949d0b8107b2528a1ccff010c5402d77e8f13847dab17564a3f5efaec0016"
+  },
+  {
+    "id": "guide-swedish-pavilion",
+    "sites": [
+      "swedish_pavilion"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look northwest across the forecourt. A narrow strip of windows runs beneath the widely spaced letters spelling SWEDEN.",
+    "title": "Swedish Pavilion",
+    "credit": "Photograph in A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n102/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n102.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 93,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 1947.62,
+      "v": -2765.95,
+      "bearing": 313.42,
+      "pitch": 2.41,
+      "h": 1.65,
+      "fov": 23
+    },
+    "display_sha256": "b96276842fe6f183c7ecc2a46dfaa53720a361d356b6767800f974c1bb4bb7b3",
+    "thumb_sha256": "01e083d2e6f4544a61866d10e3bd7e2f3baad3bc144b8a3ef642391607d814db"
+  },
+  {
+    "id": "guide-chinese-lama-temple",
+    "sites": [
+      "chinese_lama_temple"
+    ],
+    "kind": "PRINT",
+    "caption": "Two gilded roofs flare above the red columns. The colored plate shows the temple that stood beside the Sky Ride.",
+    "title": "The Golden Temple of Jehol",
+    "credit": "Illustration in A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n74/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n74.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": "plate after 66",
+    "years": [
+      1933,
+      1933
+    ],
+    "display_sha256": "02183f5882295e5c9eb4d5934b0e26eb61518c463c9d89f53ac70d1112ecb534",
+    "thumb_sha256": "6927179f983a25bf31956ed11c5a60df4ec5b3603adf504da2f2dfda2041f54d"
+  },
+  {
+    "id": "guide-time-fortune-1933",
+    "sites": [
+      "time_fortune_1933"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look east toward the large magazine covers. The guide shows a night view of the glass wall between them.",
+    "title": "The Time-Fortune Building",
+    "credit": "Photograph in A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n113/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n113.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 104,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 1970.8,
+      "v": -3208,
+      "bearing": 91.1,
+      "pitch": 6.65,
+      "h": 1.8,
+      "fov": 30.75
+    },
+    "display_sha256": "bc2b07e15628f418940d053db11189a412c997f162d40152123dc7c911d5cf63",
+    "thumb_sha256": "74f87ad1b936cd69a6072b751750b1f6a8284a92fe2222f8e70bf5de022c76e8"
+  },
+  {
+    "id": "guide-general-exhibits",
+    "sites": [
+      "general_exhibits"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look up at the ribbed end of the tall slab. Three horizontal rails follow the edge of the terrace below it.",
+    "title": "Decorative Detail, General Exhibits Group",
+    "credit": "Photograph in A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n106/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n106.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 97,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 1965.01,
+      "v": -3233.58,
+      "bearing": 326.56,
+      "pitch": 28.55,
+      "h": 1.68,
+      "fov": 54.87
+    },
+    "display_sha256": "5a2b5bbd43f1a066bc682ca8d6d1753b14d896b11c3762771dfc55b38fd70cec",
+    "thumb_sha256": "1c31af591241dc17ea157814cdcc4425623910f7fe44de2b86db5d7930637060"
+  },
+  {
+    "id": "guide-firestone-1933",
+    "sites": [
+      "firestone_1933"
+    ],
+    "kind": "PRINT",
+    "caption": "An aerial illustration follows the curved tire factory around its garden. The inset shows the sign and fountain jets after dark.",
+    "title": "Views of Firestone building and fountain",
+    "credit": "Illustrated plate in A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n111/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n111.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 102,
+    "years": [
+      1933,
+      1933
+    ],
+    "display_sha256": "4ac9f4fd492b3e690f40d9f7fa99a44b42156a2261fe6b23eaf1d91a16c29c1b",
+    "thumb_sha256": "5593f6c36eefe2069810f8467dd580676c949048d64f68c33e5c3b1febfae7f8"
+  },
+  {
+    "id": "guide-enchanted-island",
+    "sites": [
+      "enchanted_island"
+    ],
+    "kind": "PHOTO",
+    "caption": "Jumbo stands beside Magic Mountain in the upper photograph. Below, a crowd gathers outside the children’s theater.",
+    "title": "The Enchanted Island",
+    "credit": "Photographs in A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n133/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n133.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 122,
+    "years": [
+      1933,
+      1933
+    ],
+    "display_sha256": "df189faeb06cd9968ec481827d30975c3756df9211c403f2f617af279541028a",
+    "thumb_sha256": "df96a92da7d00d1ce4cb61b2ec33ee1e5eb359296abedf43e58bf3ae959702f0"
+  },
+  {
+    "id": "guide-fort-dearborn-1933",
+    "sites": [
+      "fort_dearborn_1933"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look across the parade ground toward the two-story log buildings. A tall flagstaff marks the center of the yard.",
+    "title": "Fort Dearborn—The Parade Ground",
+    "credit": "Photograph in A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n139/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n139.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 128,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 2284.4,
+      "v": -4533.8,
+      "bearing": 41,
+      "pitch": 13.5,
+      "h": 2.05,
+      "fov": 60
+    },
+    "display_sha256": "07e687c0de500822024c90aa0c06888e82620e27967fd9e84dd369565dea5b43",
+    "thumb_sha256": "9c8c702cf2f1b0ab3c96de4ff7992053f8b7606e48f7b8c09c694f54522740bf"
+  },
+  {
+    "id": "guide-lincoln-group-cabins",
+    "sites": [
+      "lincoln_group_cabins"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look south past the porch of the Indiana cabin toward the paler walls of the store. The photograph shows a split-rail fence in front.",
+    "title": "Abraham Lincoln’s Boyhood Home and the Lincoln-Berry Store",
+    "credit": "Photograph in A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n143/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n143.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 132,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 2303,
+      "v": -4588,
+      "bearing": 191,
+      "pitch": 1,
+      "h": 1.84,
+      "fov": 23
+    },
+    "display_sha256": "73da946990e73da0773b44421b372cec0a0dbb029f21c34a9371c34a3b01448f",
+    "thumb_sha256": "c1e6969aa8b88a10195dcbd4b1f718ccbd352c7d83e7ead8bcf8d36169f84216"
+  },
+  {
+    "id": "guide-florida-tropical-house",
+    "sites": [
+      "florida_tropical_house"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look across the road toward the roof terrace and the tall windows on the corner of the Florida Tropical House.",
+    "title": "Florida House",
+    "credit": "Photograph in A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n81/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n81.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 72,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 2321,
+      "v": -4803.13,
+      "bearing": 104.14,
+      "pitch": 0.18,
+      "h": 1.65,
+      "fov": 18.2
+    },
+    "display_sha256": "45fd7648e33b37617f73b7267bd412e463a5bca7508303e12a24e916e74f97b4",
+    "thumb_sha256": "883515aa15915d0d317f3d783ce6e6182431859c8bacc97e8af4e3532bffa7f1"
+  },
+  {
+    "id": "guide-general-motors",
+    "sites": [
+      "general_motors"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look northeast across the garden. The widely spaced BUICK letters and the narrower FRIGIDAIRE sign run beneath the tower. GENERAL MOTORS stands in two rows at the right.",
+    "title": "The General Motors Building",
+    "credit": "Photographer uncredited, A Century of Progress, Official Guide, Book of the Fair (Chicago, 1933). University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialguideboo00centu/page/n58/mode/1up",
+    "image_url": "https://archive.org/download/officialguideboo00centu/page/n58.jpg",
+    "fetched_from": "https://archive.org/download/officialguideboo00centu/officialguideboo00centu_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "University of Illinois Urbana-Champaign reports no US copyright renewal for the 1933 Official Guide. https://archive.org/metadata/officialguideboo00centu",
+    "printed_page": 51,
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 2492,
+      "v": -5422.9,
+      "bearing": 35.4,
+      "pitch": 20.7,
+      "h": 1.65,
+      "fov": 44.7
+    },
+    "display_sha256": "06140ab1dc288e6e937231aaf52782f3ef470ebbf8b6bd46cc6881d239b63dc5",
+    "thumb_sha256": "425e02fcb05c613c69b895e7ff697887d376cccab3fa46c9513342c22d9a0b1e"
+  },
+  {
+    "id": "nby-417580",
+    "sites": [
+      "wigwam_1933"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Photographic postcard. The north end and entrance front meet at one of the two towers.",
+    "title": "The Wigwam from the Lincoln court",
+    "credit": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP463 (NBY 417580), via Wikimedia Commons",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Replica_Of_Wigwam_In_Which_Lincoln_Was_Nominated_For_President_In_Chicago,_Century_Of_Progress,..._(NBY_417580).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Replica_Of_Wigwam_In_Which_Lincoln_Was_Nominated_For_President_In_Chicago%2C_Century_Of_Progress%2C..._%28NBY_417580%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Replica_Of_Wigwam_In_Which_Lincoln_Was_Nominated_For_President_In_Chicago%2C_Century_Of_Progress%2C..._%28NBY_417580%29.jpg",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US). https://commons.wikimedia.org/wiki/Special:PermanentLink/1051920471",
+    "date_note": "1933 fair printed on card 34-A.",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_teich/id/417580",
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 2290,
+      "v": -4579.75,
+      "bearing": 130,
+      "pitch": 6.5,
+      "h": 1.75,
+      "fov": 30
+    },
+    "display_sha256": "3c73363e54ddba2cb73132953dca99ecd3332282b1cfc6af1c2a2f8841e583d1",
+    "thumb_sha256": "7d4ad48d2efab598364a8d4727de0a40cefe9273b04b3aa6901abf59d7f7cfdc"
+  },
+  {
+    "id": "nby-417576",
+    "sites": [
+      "lincoln_drive_booths"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Photographic postcard. The entrance sign and thatched canopies face the drive. Part 1 is the stand opposite the Lincoln Group.",
+    "title": "Florida Show on Leif Eriksen Drive",
+    "credit": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP329 (NBY 417576), via Wikimedia Commons",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Florida_Show_-_Alligator_Wrestling%2C_%22_A_Century_Of_Progress%2C%22_Chicago_1933_Worlds_Fair_(NBY_417576).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Florida_Show_-_Alligator_Wrestling%2C_%22_A_Century_Of_Progress%2C%22_Chicago_1933_Worlds_Fair_%28NBY_417576%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Florida_Show_-_Alligator_Wrestling%2C_%22_A_Century_Of_Progress%2C%22_Chicago_1933_Worlds_Fair_%28NBY_417576%29.jpg",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US). https://commons.wikimedia.org/wiki/Special:PermanentLink/1196078265",
+    "date_note": "1933 fair printed on card 255.",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_teich/id/417576",
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 2269.6,
+      "v": -4582.5,
+      "bearing": 240.9,
+      "pitch": 7,
+      "h": 1.65,
+      "fov": 33.25
+    },
+    "display_sha256": "31c2794bf94a13431c1ad4ce177dddf88bdd81a3d8338b140f2ba678abf01165",
+    "thumb_sha256": "c36d32a896cd81561ed668ec7fa4bf5d86c3c7d4cc39ae53b599d4f08847582d"
+  },
+  {
+    "id": "nby-416218",
+    "sites": [
+      "lincoln_group_cabins"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Photographic postcard. The Indiana home’s porch and chimney face the camera. The birthplace stands beyond. The cabin order is inferred.",
+    "title": "The Indiana home",
+    "credit": "R H D Co., Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP1325 (NBY 416218), via Wikimedia Commons",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Abraham_Lincolns_Indiana_Home_(NBY_416218).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Abraham_Lincolns_Indiana_Home_%28NBY_416218%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Abraham_Lincolns_Indiana_Home_%28NBY_416218%29.jpg",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US). https://commons.wikimedia.org/wiki/Special:PermanentLink/1065775043",
+    "date_note": "Printed copyright line © 1933 R H D Co.",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_teich/id/416218",
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 2307.45,
+      "v": -4604.2,
+      "bearing": 283,
+      "pitch": 3.1,
+      "h": 1.68,
+      "fov": 40
+    },
+    "display_sha256": "e830fb40c051c10565383229987bd5a5649ca0eb813428adf23fd957d5adbc16",
+    "thumb_sha256": "3f627f32db34b749dbbf325b840b646391c4efe7ff01cb0dbe9eecf6c20c8287"
+  },
+  {
+    "id": "nby-415510",
+    "sites": [
+      "lincoln_group_cabins"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Photographic postcard. The low ridge, doorway and window face the court. The cabin order is inferred.",
+    "title": "Lincoln’s birthplace replica",
+    "credit": "R H D Co., Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP1324 (NBY 415510), via Wikimedia Commons",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Abraham_Lincolns_Birthplace_(NBY_415510).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Abraham_Lincolns_Birthplace_%28NBY_415510%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Abraham_Lincolns_Birthplace_%28NBY_415510%29.jpg",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US). https://commons.wikimedia.org/wiki/Special:PermanentLink/1051985150",
+    "date_note": "Printed copyright line © 1933 R H D Co.",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_teich/id/415510",
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 2302.6,
+      "v": -4593.7,
+      "bearing": 288,
+      "pitch": 1.3,
+      "h": 1.68,
+      "fov": 31
+    },
+    "display_sha256": "fb1452afb6926167d78d45ef0ebcd5d80c8673a9fdb0de14171fc84e3b4dabb9",
+    "thumb_sha256": "00d5216e7dda8a8998dc9d77611ddc7c41bd35bc494f6ce7a9d552c799d94514"
+  },
+  {
+    "id": "nby-416716",
+    "sites": [
+      "lincoln_group_cabins",
+      "rutledge_tavern_1933",
+      "wigwam_1933"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Monochrome postcard. An elevated view across the drive. Rutledge Tavern is at left, the Wigwam at right. The exact viewpoint is uncertain.",
+    "title": "Timber gateway and the Lincoln Group",
+    "credit": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP2130 (NBY 416716), via Wikimedia Commons",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_Group,_%22_A_Century_Of_Progress.%22_(NBY_416716).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Abraham_Lincoln_Group%2C_%22_A_Century_Of_Progress.%22_%28NBY_416716%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/0/05/Abraham_Lincoln_Group%2C_%22_A_Century_Of_Progress.%22_%28NBY_416716%29.jpg",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US). https://commons.wikimedia.org/wiki/Special:PermanentLink/1051986981",
+    "date_note": "Undated. Commons gives the 1930s.",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_teich/id/416716",
+    "display_sha256": "4e0f3ae0416d15f6b330f982e92a1cf8250fe54ce2ce920ad98231bf42728441",
+    "thumb_sha256": "8745f3e5ffc5f59cf4e73560307e13943e40f933159fef484e471794d322af7b"
+  },
+  {
+    "id": "nby-417475",
+    "sites": [
+      "wigwam_1933"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Photographic postcard. The south end of the hall rises above the timber fence. The modeled stockade is incomplete.",
+    "title": "The Wigwam behind the stockade",
+    "credit": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP1125 (NBY 417475), via Wikimedia Commons",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Replica_Of_The_Wigwam,_(A_Two-Fifths_Size_Model_Of_Original)_Historic_Convention_Hall_In_Which..._(NBY_417475).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Replica_Of_The_Wigwam%2C_%28A_Two-Fifths_Size_Model_Of_Original%29_Historic_Convention_Hall_In_Which..._%28NBY_417475%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Replica_Of_The_Wigwam%2C_%28A_Two-Fifths_Size_Model_Of_Original%29_Historic_Convention_Hall_In_Which..._%28NBY_417475%29.jpg",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US). https://commons.wikimedia.org/wiki/Special:PermanentLink/1050960275",
+    "date_note": "1933 fair printed on card.",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_teich/id/417475",
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 2298,
+      "v": -4633,
+      "bearing": 29,
+      "pitch": 6,
+      "h": 1.75,
+      "fov": 26
+    },
+    "display_sha256": "e46da7c1bc9161e131742925821a17f3b8ad42a83ed933140bf504e1a91cd1fa",
+    "thumb_sha256": "20e72cccd1265041d97056ceb01595ca912e9e49f7c11af7c73e8d42cd38ea23"
+  },
+  {
+    "id": "nby-417393",
+    "sites": [
+      "midway_miniature_village"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Colorized photographic postcard. A group poses in front of the half-timbered Tavern. The modeled location of this storefront is approximate.",
+    "title": "Group portrait at the miniature village",
+    "credit": "Kaufmann-Fabry, Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP2195 (NBY 417393), via Wikimedia Commons",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Midget_Village,_Chicago_Worlds_Fair_(NBY_417393).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Midget_Village%2C_Chicago_Worlds_Fair_%28NBY_417393%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/4/42/Midget_Village%2C_Chicago_Worlds_Fair_%28NBY_417393%29.jpg",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US). https://commons.wikimedia.org/wiki/Special:PermanentLink/1056187895",
+    "date_note": "Undated. Commons gives the 1930s.",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_teich/id/417393",
+    "spot": {
+      "frame": "scene",
+      "u": 2280,
+      "v": -4420,
+      "bearing": 143,
+      "pitch": 4.5,
+      "h": 1.65,
+      "fov": 43
+    },
+    "display_sha256": "32507999598b5ed5d978687718a4587940dfe5c2b3ee1c9054733e0fdedd8986",
+    "thumb_sha256": "3be14124d3979a2b03f0fee605b1f332f690ec31a708643f6823aa77be6925bb"
+  },
+  {
+    "id": "nby-415868",
+    "sites": [
+      "midway_miniature_village"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Color postcard. The crenellated entrance wall and tower. Printed colors may reflect artistic changes.",
+    "title": "Entrance to the miniature village",
+    "credit": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP117 (NBY 415868), via Wikimedia Commons",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Midget_Village_(NBY_415868).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Midget_Village_%28NBY_415868%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/6/60/Midget_Village_%28NBY_415868%29.jpg",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US). https://commons.wikimedia.org/wiki/Special:PermanentLink/1218202284",
+    "date_note": "Undated. Commons gives the 1930s.",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_teich/id/415868",
+    "display_sha256": "28eacf4611c9324bfec74989eadf262727d7ef01c3f0b19cf782bb207bc5020f",
+    "thumb_sha256": "e6653c7ff1c92fe9568003174019dfd0fe486f9eb25e33392320a23590026acb"
+  },
+  {
+    "id": "nby-415272",
+    "sites": [
+      "wigwam_1933"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Photographic postcard. The dark capitals curve around the north and west arches. A low rail at left partly conceals the side entrance.",
+    "title": "The Wigwam with both signs in place",
+    "credit": "R H D Co., Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP1323 (NBY 415272), via Wikimedia Commons",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:The_Wigwam,_Lincoln_Group_(NBY_415272).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/6/61/The_Wigwam%2C_Lincoln_Group_%28NBY_415272%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/6/61/The_Wigwam%2C_Lincoln_Group_%28NBY_415272%29.jpg",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US). https://commons.wikimedia.org/wiki/Special:PermanentLink/1141801520",
+    "date_note": "Printed copyright line © 1933 R H D Co.",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_teich/id/415272",
+    "years": [
+      1933,
+      1933
+    ],
+    "spot": {
+      "frame": "scene",
+      "u": 2294.4,
+      "v": -4580,
+      "bearing": 131.3,
+      "pitch": 8.6,
+      "h": 1.69,
+      "fov": 31.6
+    },
+    "display_sha256": "3fa854aeca75b7fe4536f8927b25d813c2f0314ed1cb89576bf757e4c49a1e77",
+    "thumb_sha256": "6414b8ff5c62c86d218345826a194df3b48a79d39375d7fac02e136b4c9b2fab"
+  },
+  {
+    "id": "sinclair-official",
+    "sites": [
+      "sinclair_exhibit"
+    ],
+    "kind": "PHOTO",
+    "caption": "The high Sinclair sign, the low entrance placard and the dinosaur above it. Published in the 1934 picture book. The exposure date is uncertain.",
+    "title": "Sinclair exhibit entrance",
+    "credit": "Kaufmann & Fabry Co., Official Pictures, 1934. University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialpicture0chic/page/n18/mode/1up",
+    "image_url": "https://archive.org/download/officialpicture0chic/page/n18.jpg",
+    "fetched_from": "https://archive.org/download/officialpicture0chic/officialpicture0chic_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "Public domain. Published 1923-1963 with notice but no evidence of copyright renewal found in Stanford Copyright Renewal Database. Contact digicc@library.illinois.edu for information.",
+    "date_note": "Comparison view. The title page of this copy bears copyright 1934. The exposure date is unknown. The archive catalog lists 1933. This view cannot establish conditions in July 1933.",
+    "creator": "Kaufmann & Fabry Co.",
+    "spot": {
+      "frame": "scene",
+      "u": 1976.8,
+      "v": -3600.4,
+      "bearing": 226.7,
+      "pitch": 5.7,
+      "h": 1.5,
+      "fov": 20.6
+    },
+    "display_sha256": "eac79638b6fcef658e3474d388e99daee9e44232e8fa043e179065ed18cbb871",
+    "thumb_sha256": "a25d293cdd49ca8a4f27b9b535a4af808992c7dd66e270fab4cec803d324493a"
+  },
+  {
+    "id": "tavern-official",
+    "sites": [
+      "midway_miniature_village"
+    ],
+    "kind": "PHOTO",
+    "caption": "The village tavern and its steep roof face the Midway. Published in the 1934 picture book. The exposure date is uncertain.",
+    "title": "The Tavern in the miniature village",
+    "credit": "Kaufmann & Fabry Co., Official Pictures, 1934. University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialpicture0chic/page/n29/mode/1up",
+    "image_url": "https://archive.org/download/officialpicture0chic/page/n29.jpg",
+    "fetched_from": "https://archive.org/download/officialpicture0chic/officialpicture0chic_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "Public domain. Published 1923-1963 with notice but no evidence of copyright renewal found in Stanford Copyright Renewal Database. Contact digicc@library.illinois.edu for information.",
+    "date_note": "Comparison view. The title page of this copy bears copyright 1934. The exposure date is unknown. The archive catalog lists 1933. This view cannot establish conditions in July 1933.",
+    "creator": "Kaufmann & Fabry Co.",
+    "spot": {
+      "frame": "scene",
+      "u": 2287.9,
+      "v": -4418.76,
+      "bearing": 205,
+      "pitch": 5.3,
+      "h": 1.52,
+      "fov": 32.5
+    },
+    "display_sha256": "53468f07b4112b0a49aba29816dd897893607d207280b5d40e3487a7148c51a1",
+    "thumb_sha256": "761dac5974b1d86761f81a282e193012a554e1c5a4035fef09aa7ff5f72806a8"
+  },
+  {
+    "id": "midway",
+    "sites": [
+      "carters_mystery_show",
+      "midway_show_fronts"
+    ],
+    "kind": "PHOTO",
+    "caption": "Carter’s Temple of Mystery, the stork marquee, Clif Wilson’s Snake Show and Ripley’s Odditorium.",
+    "title": "The Midway",
+    "credit": "Photographer unidentified, via Chicagology, A Century of Progress.",
+    "catalog_url": "https://chicagology.com/centuryprogress/1933fair13/",
+    "image_url": "https://chicagology.com/wp-content/themes/revolution-20/century/midway.jpg",
+    "fetched_from": "https://chicagology.com/wp-content/themes/revolution-20/century/midway.jpg",
+    "rights": "unknown",
+    "rights_basis": "Chicagology does not state a reuse license for this reproduction. No rights clearance inferred.",
+    "reference_copy": true,
+    "date_note": "Comparison view. Exposure date unconfirmed. The photograph cannot establish conditions in July 1933.",
+    "spot": {
+      "frame": "scene",
+      "u": 2243.23,
+      "v": -4465.64,
+      "bearing": 205.85,
+      "pitch": 1.06,
+      "h": 2.026,
+      "fov": 25.26
+    },
+    "display_sha256": "8dc7fb0ae6da5881046263c50c26866b24bf1cb7286f38e4a9e14b148e3f52d5",
+    "thumb_sha256": "c6055914ed6fd5c35c914caed82cfb2dfefe5a30fd7d25a9baa43e2bce3b2f7f"
+  },
+  {
+    "id": "midwaysouth",
+    "sites": [
+      "flying_turns_entrance",
+      "midway_miniature_village",
+      "lindy_loop_1933",
+      "bozo_1933",
+      "dance_ship_1933"
+    ],
+    "kind": "PHOTO",
+    "caption": "Lindy Loop stands between three pairs of striped piers. Behind it, look for the Bozo sign. Across the drive the wooden chute of Flying Turns rises toward the lake. The two posts with crossed braces at the far right belong to the Dance Ship.",
+    "title": "The Midway, looking south",
+    "credit": "Photographer unidentified, via Chicagology, A Century of Progress.",
+    "catalog_url": "https://chicagology.com/centuryprogress/1933fair13/",
+    "image_url": "https://chicagology.com/wp-content/themes/revolution-20/century/midwaysouth.jpg",
+    "fetched_from": "https://chicagology.com/wp-content/themes/revolution-20/century/midwaysouth.jpg",
+    "rights": "unknown",
+    "rights_basis": "Chicagology does not state a reuse license for this reproduction. No rights clearance inferred.",
+    "reference_copy": true,
+    "date_note": "Comparison view. Exposure date unconfirmed. The photograph cannot establish conditions in July 1933.",
+    "display_sha256": "60854bf50a943c61e9bb090b74df8704a3f4f39249f23879bc29de279fd8fede",
+    "thumb_sha256": "fcf3d1bca4d37eb2ef5175475385c64fa5e4d6a1a16ac782a33a74156f9c8eab"
+  },
+  {
+    "id": "sinclairview",
+    "sites": [
+      "sinclair_exhibit"
+    ],
+    "kind": "PHOTO",
+    "caption": "An elevated view behind the rocks at the Sinclair dinosaur exhibit.",
+    "title": "Sinclair Exhibit",
+    "credit": "Kaufmann & Fabry Co., via Chicagology, A Century of Progress.",
+    "catalog_url": "https://chicagology.com/centuryprogress/1933fair46/",
+    "image_url": "https://chicagology.com/wp-content/themes/revolution-20/century/sinclairview.jpg",
+    "fetched_from": "https://chicagology.com/wp-content/themes/revolution-20/century/sinclairview.jpg",
+    "rights": "unknown",
+    "rights_basis": "Chicagology does not state a reuse license for this reproduction. No rights clearance inferred.",
+    "reference_copy": true,
+    "date_note": "Comparison view. Exposure date unconfirmed. The photograph cannot establish conditions in July 1933.",
+    "display_sha256": "9a3d7ddc6479b0fbd0e6d9d54e94ec44856eda4079caa57159df7e987f078d9c",
+    "thumb_sha256": "7020ad83ca980604fccca6dd2bcfa1836e072bf1440c1293e5ae3a66c41adb56"
+  },
+  {
+    "id": "nby-417708",
+    "sites": [
+      "time_fortune_1933"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Illustrated color postcard. Dark and yellow parasols shelter the terraces. Above them a train crosses the arch on the Fortune cover.",
+    "title": "The lagoon terraces at Time and Fortune",
+    "credit": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP1382 (NBY 417708), via Wikimedia Commons",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Time_And_Fortune_Building_At_The_Century_Of_Progress_(NBY_417708).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Time_And_Fortune_Building_At_The_Century_Of_Progress_%28NBY_417708%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Time_And_Fortune_Building_At_The_Century_Of_Progress_%28NBY_417708%29.jpg",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US). https://commons.wikimedia.org/wiki/Special:PermanentLink/1051185814",
+    "date_note": "Undated. The catalogue gives the 1930s.",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_teich/id/417708",
+    "display_sha256": "0ab6479a13f7b77ca5a5dfa97c5c2c19d82f104c3d3e4084578ba23454a146bf",
+    "thumb_sha256": "d89ecc0616f2cf548490f12741b75298a3ea940359038ff1f64a2b18655e6084"
+  },
+  {
+    "id": "nby-416249",
+    "sites": [
+      "time_fortune_1933"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Illustrated color postcard. A reflecting pool stands before the clubhouse. The Fortune panel on this side shows a telescope and comet.",
+    "title": "The street side of Time and Fortune",
+    "credit": "R H D Co., Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP1381 (NBY 416249), via Wikimedia Commons",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Time_And_Fortune_Building_At_The_Century_Of_Progress_(NBY_416249).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Time_And_Fortune_Building_At_The_Century_Of_Progress_%28NBY_416249%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Time_And_Fortune_Building_At_The_Century_Of_Progress_%28NBY_416249%29.jpg",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US). https://commons.wikimedia.org/wiki/Special:PermanentLink/1050960409",
+    "date_note": "Printed copyright line © 1933 R H D Co.",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_teich/id/416249",
+    "years": [
+      1933,
+      1933
+    ],
+    "display_sha256": "1b6734d3f63d5496e76a00556fd717cacbffe88f8d48bcfe48fa4ba347d277bc",
+    "thumb_sha256": "483c7ea4dcf06e59b5e158be63fb64bf7750cb277556ef3128da2ff888224253"
+  },
+  {
+    "id": "nby-415892",
+    "sites": [
+      "time_fortune_1933",
+      "electrical_radio",
+      "electrical_court"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Photographic postcard. The Electrical Building stands across the lagoon. The roof above the entrance frames the view.",
+    "title": "Looking across the lagoon from Time and Fortune",
+    "credit": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP1168 (NBY 415892), via Wikimedia Commons",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Vista_Of_Electrical_Building_From_Entrance_To_Time_And_Fortune_Building_(NBY_415892).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Vista_Of_Electrical_Building_From_Entrance_To_Time_And_Fortune_Building_%28NBY_415892%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Vista_Of_Electrical_Building_From_Entrance_To_Time_And_Fortune_Building_%28NBY_415892%29.jpg",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US). https://commons.wikimedia.org/wiki/Special:PermanentLink/1175953831",
+    "date_note": "Printed card 7058-73 names the Chicago 1933 fair.",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_teich/id/415892",
+    "years": [
+      1933,
+      1933
+    ],
+    "display_sha256": "17419026507486d46f7b4bfaeaaf7cf83403a36f0981306978c669cfa347891b",
+    "thumb_sha256": "f228f887a92a94c0aefd9be570f52d857fec2b86403679aacd2d0c54510d2020"
+  },
+  {
+    "id": "time-fortune-official",
+    "sites": [
+      "time_fortune_1933"
+    ],
+    "kind": "PHOTO",
+    "caption": "The street façade by day. Roosevelt appears above the entrance. This photograph was published in 1934 and its exposure date is uncertain.",
+    "title": "Time and Fortune Buildings",
+    "credit": "Kaufmann & Fabry Co., Official Pictures, 1934. University of Illinois Urbana-Champaign via Internet Archive.",
+    "catalog_url": "https://archive.org/details/officialpicture0chic/page/n17/mode/1up",
+    "image_url": "https://archive.org/download/officialpicture0chic/page/n17.jpg",
+    "fetched_from": "https://archive.org/download/officialpicture0chic/officialpicture0chic_jp2.zip",
+    "rights": "public domain",
+    "rights_basis": "Public domain. Published 1923-1963 with notice but no evidence of copyright renewal found in Stanford Copyright Renewal Database. Contact digicc@library.illinois.edu for information.",
+    "date_note": "Comparison view. The title page of this copy bears copyright 1934. The exposure date is unknown. The archive catalog lists 1933. This view cannot establish conditions in July 1933.",
+    "creator": "Kaufmann & Fabry Co.",
+    "display_sha256": "a9d67072dd1a55d1f6c0b1ff536be0283f10c1f38fb9618ad9b304d228fd800c",
+    "thumb_sha256": "3cecba5bb4b8272290ca5b63cedd906befe67504db2b3ccbba376d920c4a5bd4",
+    "spot": {
+      "frame": "scene",
+      "u": 1989,
+      "v": -3176,
+      "bearing": 136.3,
+      "pitch": 8.2,
+      "h": 1.7,
+      "fov": 25.2
+    }
+  },
+  {
+    "id": "loc-koss-north-1933",
+    "sites": [
+      "soldier_field",
+      "field_museum_natural_history",
+      "sky_ride_1933"
+    ],
+    "kind": "PHOTO",
+    "caption": "Detail from a 1933 panorama. Look past the parked cars and the overhead wires toward Soldier Field, the Field Museum and the downtown skyline. The crossing in the distance is marked “12th St. Bridge.”",
+    "title": "Rail yards and the 12th and 18th Street bridges",
+    "credit": "Harry Koss, copyright claimant, Panorama of A Century of Progress Exposition, Chicago, 1933. Library of Congress, Prints and Photographs Division, ds.05672, via Wikimedia Commons. Detail.",
+    "catalog_url": "https://www.loc.gov/pictures/item/2007663371/",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Panorama_of_A_Century_of_Progress_Exposition%2C_Chicago%2C_1933.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Panorama_of_A_Century_of_Progress_Exposition%2C_Chicago%2C_1933.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "rights": "public domain",
+    "rights_basis": "US copyright deposit J 14198, October 30, 1933. Library of Congress reports no known restrictions on publication and no renewal found in the Copyright Office. https://commons.wikimedia.org/wiki/Special:PermanentLink/1051579578",
+    "source_crop_px": [
+      75,
+      171,
+      5790,
+      2620
+    ],
+    "source_page": "https://commons.wikimedia.org/wiki/File:Panorama_of_A_Century_of_Progress_Exposition,_Chicago,_1933.jpg",
+    "years": [
+      1933,
+      1933
+    ],
+    "display_sha256": "aae6d5b66911f6d1d738ee13c834cf2f21da3ca5fdf5978ba175b0436712f9f5",
+    "thumb_sha256": "bd18bebb85262d2d18f0f4c6bb567dd1527e27da4325860a49a68c4a4f96c22d"
+  },
+  {
+    "id": "loc-kaufmann-23rd-1933",
+    "sites": [
+      "gate_23rd_1933",
+      "havoline_thermometer",
+      "streets_paris"
+    ],
+    "kind": "PHOTO",
+    "caption": "The 23rd Street viaduct crosses the rail yards on its way to the entrance. Behind the striped boundary wall, the Havoline thermometer rises above the lagoon.",
+    "title": "The 23rd Street approach above the railway",
+    "credit": "Kaufmann & Fabry Co., A Century of Progress Exposition, Chicago, Ill., 1933, W-2124. Library of Congress, Prints and Photographs Division, pan.6a27910. Detail.",
+    "catalog_url": "https://www.loc.gov/pictures/item/2007663370/",
+    "image_url": "https://cdn.loc.gov/master/pnp/pan/6a27000/6a27900/6a27910u.tif",
+    "fetched_from": "https://cdn.loc.gov/master/pnp/pan/6a27000/6a27900/6a27910u.tif",
+    "rights": "public domain",
+    "rights_basis": "US copyright deposit J 14318, December 1, 1933. Library of Congress reports no known restrictions on publication and no renewal found in the Copyright Office.",
+    "source_crop_px": [
+      1760,
+      180,
+      2040,
+      455
+    ],
+    "years": [
+      1933,
+      1933
+    ],
+    "creator": "Kaufmann & Fabry Co.",
+    "display_sha256": "0b8ed4c1098fa4dcaf7e3c83c212ce077d233ce71d12e9d3caec2dec73192c14",
+    "thumb_sha256": "400e843f55ded0e053b9e5e0e966de83a56d39e45eca8ddac03c56a635faecc8"
+  },
+  {
+    "id": "nby-2791",
+    "sites": [
+      "travel_rail_exhibit_1933",
+      "travel_and_transport",
+      "south_entrance",
+      "general_motors"
+    ],
+    "kind": "PHOTO",
+    "caption": "Two long platform roofs lead toward the round Travel and Transport Building. Tracks converge beyond the platforms. The Sky Ride towers and downtown skyline mark the far end of the fair. The catalogue dates this view to 1933–34.",
+    "title": "Rail exhibits and the South Entrance from the air",
+    "credit": "Chicago Aerial Survey Co., Newberry Library, CB&Q A-5-3, Record Group A-5, Box 88, Folder 4013, NBY 2791, via Wikimedia Commons.",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Aerial_View_of_the_Century_of_Progress_International_Exposition,_Chicago_(NBY_2791).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Aerial_View_of_the_Century_of_Progress_International_Exposition%2C_Chicago_%28NBY_2791%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Aerial_View_of_the_Century_of_Progress_International_Exposition%2C_Chicago_%28NBY_2791%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US), per the file-specific Commons declaration. https://commons.wikimedia.org/wiki/Special:PermanentLink/1051915364",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_chicago/id/2791",
+    "date_note": "The catalogue gives 1933/1934. The exposure date is uncertain.",
+    "creator": "Chicago Aerial Survey Co.",
+    "display_sha256": "ea04d3d4e4123ca6d21050f1562e3b7feb7cfc2c298b10d0c7bea88839b5688b",
+    "thumb_sha256": "41850208a4171f635deb8bc447bc409f798073b1831c6cf3228154ea1fde8f43"
+  },
+  {
+    "id": "nby-2768",
+    "sites": [
+      "travel_rail_exhibit_1933",
+      "travel_and_transport"
+    ],
+    "kind": "PHOTO",
+    "caption": "Visitors climbed the stairs between the two locomotives. A mesh sign above the canopy names both trains. The 1933 guide describes the pair side by side. The photograph is catalogued as 1933–34.",
+    "title": "The Royal Scot and Burlington No. 3000",
+    "credit": "Photographer unidentified, Newberry Library, CB&Q A-5-3, Record Group A-5, Box 88, Folder 4011, NBY 2768, via Wikimedia Commons.",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:The_Royal_Scot,_The_Burlington,_Century_of_Progress_International_Exposition,_Chicago_(NBY_2768).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/03/The_Royal_Scot%2C_The_Burlington%2C_Century_of_Progress_International_Exposition%2C_Chicago_%28NBY_2768%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/0/03/The_Royal_Scot%2C_The_Burlington%2C_Century_of_Progress_International_Exposition%2C_Chicago_%28NBY_2768%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US), per the file-specific Commons declaration. https://commons.wikimedia.org/wiki/Special:PermanentLink/1050922508",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_chicago/id/2768",
+    "date_note": "The catalogue gives 1933/1934. The exposure date is uncertain.",
+    "display_sha256": "440c401339dea2cb6d8c6d9d85e74e7fe20e3e223e2f8a6d0b103e864e5178eb",
+    "thumb_sha256": "56bc68167f639a1835ac8906c6a703add64f5b014cea853808f3c5becf9f4e7c",
+    "spot": {
+      "frame": "scene",
+      "u": 2536.6,
+      "v": -5812.4,
+      "bearing": 192.86,
+      "pitch": 7.74,
+      "h": 1.68,
+      "fov": 33.93
+    }
+  },
+  {
+    "id": "nby-416377",
+    "sites": [
+      "hall_of_science_1933"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Color postcard. The pale fins fan out across the blue wall. Look below the curved terrace for another row of doors.",
+    "title": "Blue and white at the north entrance",
+    "credit": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP11 (NBY 416377), via Wikimedia Commons",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Hall_Of_Science-North_Entrance_(NBY_416377).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Hall_Of_Science-North_Entrance_%28NBY_416377%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Hall_Of_Science-North_Entrance_%28NBY_416377%29.jpg",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US). https://commons.wikimedia.org/wiki/Special:PermanentLink/1291034370",
+    "date_note": "Undated color card catalogued in the 1930s. The arrangement also appears in the 1933 guide on page 22.",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_teich/id/416377",
+    "spot": {
+      "frame": "scene",
+      "u": 2026,
+      "v": -2876,
+      "bearing": 212,
+      "pitch": 7.65,
+      "h": 1.65,
+      "fov": 32.5
+    },
+    "display_sha256": "95b2c3f605baceaf398157121646d5743216be4dfb838bf94b65d533384e0efb",
+    "thumb_sha256": "955dd68c4cf533a6c8045678210707aca8f60e333ca1df0ae576fc5137d4d536"
+  },
+  {
+    "id": "nby-417520",
+    "sites": [
+      "carters_mystery_show",
+      "midway_show_fronts",
+      "ride_booths",
+      "midway_miniature_village",
+      "dance_ship_1933"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Above the booth on the right, the side of Carter’s theater reads TEMPLE OF MYSTERY. Beyond the stork stand the poles of Clif Wilson’s Snake Show. At far left, look for the crossed braces of the Dance Ship above the village wall.",
+    "title": "Midway Looking South, Chicago World’s Fair",
+    "credit": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP1832, NBY 417520. Photographer unidentified.",
+    "catalog_url": "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/417520",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Midway_Looking_South%2C_Chicago_Worlds_Fair_(NBY_417520).jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Midway_Looking_South%2C_Chicago_Worlds_Fair_(NBY_417520).jpg",
+    "rights": "public domain",
+    "rights_basis": "Wikimedia Commons identifies this postcard as public domain in the US through non-renewal. https://commons.wikimedia.org/wiki/File:Midway_Looking_South,_Chicago_Worlds_Fair_(NBY_417520).jpg",
+    "date_note": "The card shows the fair. The date of exposure is unknown.",
+    "spot": {
+      "frame": "scene",
+      "u": 2212.08,
+      "v": -4397.66,
+      "bearing": 167.79,
+      "pitch": -3.08,
+      "h": 1.75,
+      "fov": 22.54
+    },
+    "display_sha256": "688c171aced8870e2ba8fa73cc7b99386cba2dc39b960d9865c0c3c1cdfae38f",
+    "thumb_sha256": "e25ef7fb3c39de29260d220d5040add3ca05728d14bc5d295e3b5ad2b73633b5"
+  },
+  {
+    "id": "nby-416634",
+    "sites": [
+      "midway_miniature_village"
+    ],
+    "kind": "POSTCARD",
+    "caption": "Look for the lantern tower behind the gate, the two domed turrets and the stepped doorway on the left. The historical signs use a term for people with dwarfism that is now offensive.",
+    "title": "The miniature village entrance on the Midway",
+    "credit": "Newberry Library, Grant Schmalgemeier Century of Progress Collection, COP1184, NBY 416634. Postcard 7074-3. Photographer unidentified.",
+    "catalog_url": "https://collections.carli.illinois.edu/digital/collection/nby_teich/id/416634",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Midget_Village_%28NBY_416634%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/3/38/Midget_Village_%28NBY_416634%29.jpg",
+    "rights": "public domain",
+    "rights_basis": "Wikimedia Commons identifies this postcard as public domain in the US through non-renewal. https://commons.wikimedia.org/wiki/Special:PermanentLink/1107265578",
+    "date_note": "The front names the 1933 fair. The exposure date is unknown.",
+    "spot": {
+      "frame": "scene",
+      "u": 2203.1,
+      "v": -4424.15,
+      "bearing": 111.48,
+      "pitch": 3.52,
+      "h": 1.68,
+      "fov": 22.91
+    },
+    "display_sha256": "64a897f8ffbe0d98f951f51906e9aca632708f96c63370c400f7b096d043ba6e",
+    "thumb_sha256": "2d3fbb6f663c2aea56e36dd8f92cbf976d724faf8805627b4801634e49028703"
+  },
+  {
+    "id": "shedd-nara-23939593",
+    "sites": [
+      "john_g_shedd_aquarium"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look down over the west steps toward the lake. Three long skylights flank each side of the rotunda. The steel ribs meet beneath the trident. This view was taken from an aircraft.",
+    "title": "Shedd Aquarium from the air, September 29, 1933",
+    "credit": "War Department, U.S. National Archives, NAID 23939593. Via Wikimedia Commons.",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Illinois_-_Chicago_-_NARA_-_23939593.jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Illinois_-_Chicago_-_NARA_-_23939593.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Illinois_-_Chicago_-_NARA_-_23939593.jpg",
+    "rights": "public domain",
+    "rights_basis": "United States federal government work. National Archives 23939593. https://catalog.archives.gov/id/23939593",
+    "years": [
+      1933,
+      1933
+    ],
+    "display_sha256": "5c3afa8d1ea97a0c359cab701ede2fd1459da2bcbb3dbf40ecb68a9c2d1c0547",
+    "thumb_sha256": "3f6714636a9666d4ebee6928a554a09250dd21a738f597cce19f7acef65711f5"
+  },
+  {
+    "id": "adler-construction-1930",
+    "sites": [
+      "adler_planetarium"
+    ],
+    "kind": "PHOTO",
+    "caption": "The copper dome and the letters over the two entrance bays are already in place. Workers and scaffolding show the scale of the western stair before the building opened.",
+    "title": "Adler Planetarium under construction, January 1930",
+    "credit": "Times World Wide Photos, Midweek Pictorial, January 11, 1930. Via Wikimedia Commons.",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Adler_Planetarium_-_January_1930.jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Adler_Planetarium_-_January_1930.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Adler_Planetarium_-_January_1930.jpg",
+    "rights": "public domain",
+    "rights_basis": "Published in the United States in 1930. The 95-year US term has expired. https://archive.org/details/sim_midweek-pictorial_1930-01-11_30_21/page/n29/mode/2up",
+    "years": [
+      1930,
+      1930
+    ],
+    "display_sha256": "37add6be5605c9c8760203e75d92a0bc2fde9969dd93b2cf83e75404fc74ed49",
+    "thumb_sha256": "873279bcf60bf24fc205fe977af7c582963f2c37734d02a0c0fcf6fe2ffc4d15"
+  },
+  {
+    "id": "nby-2837",
+    "sites": [
+      "travel_rail_exhibit_1933",
+      "travel_and_transport"
+    ],
+    "kind": "PHOTO",
+    "caption": "Compare the long boiler of No. 3000 with the smaller engine at right. Above its Burlington Route emblem, No. 35 carries the date 1882. The stair risers mark separate lanes for entrance and exit. The photograph is catalogued as 1933–34.",
+    "title": "Burlington engines No. 3000 and No. 35",
+    "credit": "Photographer unidentified, Newberry Library, CB&Q A-5-3, Record Group A-5, Box 88, Folder 4015, NBY 2837, via Wikimedia Commons.",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:Burlington_Train,_Century_of_Progress_International_Exposition,_Chicago_(NBY_2837).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Burlington_Train%2C_Century_of_Progress_International_Exposition%2C_Chicago_%28NBY_2837%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Burlington_Train%2C_Century_of_Progress_International_Exposition%2C_Chicago_%28NBY_2837%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US), per the file-specific Commons declaration. https://commons.wikimedia.org/wiki/Special:PermanentLink/1051274255",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_chicago/id/2837",
+    "date_note": "The catalogue gives 1933/1934. The exposure date is uncertain.",
+    "display_sha256": "9d3e4b4d31feb7582d2c32925af20e586a59ce4aeabc99a6c5e1be2061fdc86a",
+    "thumb_sha256": "5bd6265073fffe8dc0e3745ce36137778bb6da65a0519d3a3bfd8a456f5948f2",
+    "spot": {
+      "frame": "scene",
+      "u": 2517.644,
+      "v": -5822.555,
+      "bearing": 147.075,
+      "pitch": 3.257,
+      "h": 1.68,
+      "fov": 33.965
+    }
+  },
+  {
+    "id": "nby-2851",
+    "sites": [
+      "travel_rail_exhibit_1933",
+      "travel_and_transport"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look for the Burlington name on the open mesh sign, the entrance beneath the canopy and the two engines facing the camera. The photograph is catalogued as 1933–34.",
+    "title": "The entrance to the Burlington train",
+    "credit": "Photographer unidentified, Newberry Library, CB&Q A-5-3, Record Group A-5, Box 88, Folder 4013, NBY 2851, via Wikimedia Commons.",
+    "catalog_url": "https://commons.wikimedia.org/wiki/File:The_Aristocrat_Burlington_Train,_Century_of_Progress_International_Exposition,_Chicago_(NBY_2851).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/8/87/The_Aristocrat_Burlington_Train%2C_Century_of_Progress_International_Exposition%2C_Chicago_%28NBY_2851%29.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/8/87/The_Aristocrat_Burlington_Train%2C_Century_of_Progress_International_Exposition%2C_Chicago_%28NBY_2851%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "rights": "public domain",
+    "rights_basis": "PD-US-not_renewed (US), per the file-specific Commons declaration. https://commons.wikimedia.org/wiki/Special:PermanentLink/1173746344",
+    "newberry_record": "https://collections.carli.illinois.edu/cdm/singleitem/collection/nby_chicago/id/2851",
+    "date_note": "The catalogue gives 1933/1934. The exposure date is uncertain.",
+    "display_sha256": "fa057498a021902de3f46e136a33fdbebba11a1fed1ac42ebd9f8c61b6139251",
+    "thumb_sha256": "d08d53480eeb3a51fd32699c21fcd8fb327e6dae8d8aece35938355837013e3b",
+    "spot": {
+      "frame": "scene",
+      "u": 2519.168,
+      "v": -5819.282,
+      "bearing": 150.731,
+      "pitch": 7.408,
+      "h": 1.68,
+      "fov": 32.169
+    }
+  }
+]

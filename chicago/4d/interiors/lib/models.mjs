@@ -34,8 +34,22 @@ export const STAND_IN = 'textile';
  * (tools/memory_ceilings.json, interiors.tiers.mobile.draws_inside), held on every device.
  */
 export const DRAWS_INSIDE = 60;
+/**
+ * The same ceiling by detail tier (tools/memory_ceilings.json interiors.tiers draws_inside): the
+ * phone keeps 60; a computer at Balanced or Full has room for more. Kevin, 2026-12-17 ("Chicago
+ * This Week"): at 60 on a desktop the opera house's parquet chairs vanished from the dress circle
+ * and shop people came and went as rooms came into view, because the rooms, the people and the
+ * furniture all shared the phone's 60 draws and the smallest-looking were dropped.
+ */
+export const DRAWS_INSIDE_BY_TIER = Object.freeze({ light: 60, balanced: 100, full: 160 });
+export const drawsInsideFor = (tier) => DRAWS_INSIDE_BY_TIER[tier] ?? DRAWS_INSIDE;
 /** A flat piece lies this far over the floor (wear lowest, then cloth), so neither fights the boards. */
-const LIFT = { wear: 0.003, textile: 0.007 };
+const LIFT = { wear: 0.003, textile: 0.007, step: 0.0013 };
+/** T-4075: the soft patch under a piece that stands on the floor: how far it reaches past the
+ *  piece's footprint, how high over the floor it lies (over a rug's textile, 0.007 + its steps),
+ *  and how dark it is at its middle (critic 4, 2026-12-12: "nothing casts a shadow ... the barrel,
+ *  crate and table float"). */
+export const CONTACT = { grow_m: 0.12, lift_m: 0.012, strength: 0.55 };   // wear + 2 steps stays under textile
 
 // --- the builder ---------------------------------------------------------------------------
 
@@ -181,6 +195,37 @@ const legs4 = (B, w, d, h, inset, t, round = false, splay = 0) => {
   }
 };
 
+// T-4088. Shape a seat or back from a series of rings. The outline runs
+// counterclockwise about the origin. Each [x scale, y scale, depth, role]
+// describes the next seam and the strip ending there. Keep the grain in
+// the panel's own plane across all the facets of a padded face.
+function paddedPanel(B, outline, rings, button = false) {
+  let previous;
+  for (const [sx, sy, z, role] of rings) {
+    const ring = outline.map(([x, y]) => [sx * x, sy * y, z]);
+    B.as(role, () => {
+      for (let i = 0; i < ring.length; i++) {
+        const j = (i + 1) % ring.length;
+        if (!previous) {
+          const centre = [0, 0, z];
+          B.tri(centre, ring[j], ring[i], [centre, ring[j], ring[i]]);
+        } else {
+          const a = previous[i], b = previous[j], c = ring[j], d = ring[i];
+          B.quad(a, b, c, d, [a, b, c, d]);
+        }
+      }
+    });
+    previous = ring;
+  }
+  const centre = [0, 0, previous[0][2] + (button ? 0.012 : 0)];
+  B.as(button ? 'welt' : 'cover', () => {
+    for (let i = 0; i < previous.length; i++) {
+      const a = previous[i], b = previous[(i + 1) % previous.length];
+      B.tri(centre, a, b, [centre, a, b]);
+    }
+  });
+}
+
 export const FAMILIES = {
   /** A case piece: plinth or legs, carcase, top, panelled or drawered front; an open upper stage, a splash, a slant. */
   carcase(B, [w, h, d], p) {
@@ -302,6 +347,58 @@ export const FAMILIES = {
       if (p.drawer) B.box(-lw * 0.3, h - topT - apron + 0.015, ld / 2, lw * 0.3, h - topT - 0.015, ld / 2 + 0.012, '-y');
       if (p.vise) B.box(w / 2 - ov - 0.25, h - topT - 0.15, d / 2 - 0.02, w / 2 - ov, h - 0.01, d / 2 + 0.06);
     });
+  },
+
+  /** T-4088. A reconstructed parlour suite with turned feet and exposed crest rails. */
+  hotel_seat(B, [w, h, d], p) {
+    const seat = p.seat_h, arms = p.style !== 'side';
+    const front = d / 2, rear = -front, leg = seat - 0.18;
+    B.as('frame', () => {
+      for (const sx of [-1, 1]) {
+        const x = sx * (w / 2 - 0.09);
+        B.lathe(x, front - 0.105, [[0.027, 0], [0.019, leg * 0.58],
+          [0.046, leg * 0.81], [0.034, leg + 0.01]], 4, Math.PI / 4);
+        B.rod([x, 0.006, rear + 0.06], [x, leg + 0.035, rear + 0.11], 0.032, 4);
+      }
+      B.box(-w / 2 + 0.045, leg, rear + 0.045, w / 2 - 0.045, seat - 0.105, front - 0.045);
+    });
+
+    // The boxed seat rises to a shallow crown above its contrasting welt.
+    const half = w / 2 - (arms ? 0.085 : 0.01), depth = (d - 0.1) / 2;
+    const cushion = [[-half + 0.05, -depth], [half - 0.05, -depth], [half, -depth + 0.05],
+      [half, depth - 0.05], [half - 0.05, depth], [-half + 0.05, depth], [-half, depth - 0.05], [-half, -depth + 0.05]];
+    B.at([0, seat, 0.045], () => paddedPanel(B, cushion, [
+      [0.96, 0.95, -0.115, 'cover'], [1, 1, -0.034, 'cover'],
+      [0.995, 0.99, -0.023, 'welt'], [0.85, 0.84, 0.006, 'cover'],
+    ]), 0, -Math.PI / 2);
+
+    // The wood rim follows the arched back. A roll of stuffing rises
+    // inside it, then pulls in towards the covered centre button.
+    const bw = w * (arms ? 0.48 : 0.45), bh = (h - seat + 0.07) / 2;
+    const back = [[-0.81, -1], [0.81, -1], [1, 0.32], [0.91, 0.67],
+      [0.55, 0.88], [0, 1], [-0.55, 0.88], [-0.91, 0.67], [-1, 0.32]].map(([x, y]) => [bw * x, bh * y]);
+    B.at([0, h - bh, rear + 0.085], () => paddedPanel(B, back, [
+      [0.88, 0.87, -0.047, 'cover'], [1, 1, -0.023, 'frame'],
+      [0.92, 0.9, 0.041, 'frame'], [0.9, 0.865, 0.04, 'welt'],
+      [0.68, 0.68, 0.09, 'cover'], [0.018 / bw, 0.018 / bh, 0.063, 'cover'],
+    ], true), 0, -0.12);
+
+    if (arms) for (const sx of [-1, 1]) {
+      const x = sx * (w / 2 - 0.078), y = seat + 0.174;
+      // A turned support, wood arm rail and padded roll with a welt at the nose.
+      B.as('frame', () => {
+        B.lathe(x, front - 0.114, [[0.046, seat - 0.11],
+          [0.024, seat + 0.046], [0.046, y - 0.05]], 4, Math.PI / 4);
+        B.cbox(x, y - 0.06, 0, 0.082, 0.045, d - 0.1, '+y');
+        B.rod([x, seat - 0.1, rear + 0.14], [x, y, rear + 0.12], 0.034, 4);
+      });
+      B.at([x, y, 0], () => {
+        B.as('cover', () => B.lathe(0, 0, [[0, rear + 0.085], [0.068, rear + 0.09],
+          [0.071, front - 0.08]], 6));
+        B.as('welt', () => B.lathe(0, 0, [[0.071, front - 0.08], [0.067, front - 0.068]], 6));
+        B.as('cover', () => B.lathe(0, 0, [[0.067, front - 0.068], [0, front - 0.025]], 6));
+      }, 0, Math.PI / 2);
+    }
   },
 
   /** A chair: four legs, a seat and a back in the style named (ladderback, Windsor, bentwood, pressed-back, upholstered...). */
@@ -741,6 +838,93 @@ export const FAMILIES = {
     });
   },
 
+  /**
+   * T-4079: the plant of a works, a smithy and a warehouse: an anvil on its block, a boiler set
+   * in brick, a horizontal mill engine, an engine lathe belted up to the shafting, line shafting
+   * on wall hangers (hung: its foot at the hangers' foot, the wall behind it at -z), a hand crab.
+   */
+  plant(B, [w, h, d], p) {
+    const style = p.style ?? 'anvil';
+    const across = (fn) => (t) => B.at(t, fn, 0, 0, Math.PI / 2);   // a turned part whose axis runs along x
+    if (style === 'anvil') {
+      const bh = h * 0.55, r = Math.min(w, d) * 0.45;
+      B.as('block', () => B.cyl(0, 0, 0, bh, r, r * 0.92, 8));
+      B.as('iron', () => {
+        B.box(-w * 0.16, bh, -d * 0.28, w * 0.16, h * 0.8, d * 0.28);       // the waist
+        B.box(-w * 0.3, h * 0.8, -d * 0.4, w * 0.3, h, d * 0.4);             // the face
+        B.at([w * 0.3, h * 0.88, 0], () => B.lathe(0, 0, [[Math.min(d * 0.3, h * 0.12), 0], [0, w * 0.2]], 6), 0, 0, -Math.PI / 2);   // the horn
+      });
+      return;
+    }
+    if (style === 'boiler') {
+      const sh = h * 0.78;
+      B.as('masonry', () => B.box(-w / 2, 0, -d / 2, w / 2, sh, d / 2, '-y'));   // the setting
+      B.as('iron', () => {
+        B.box(-w * 0.42, sh * 0.12, d / 2, w * 0.42, sh * 0.95, d / 2 + 0.03, '-y');   // the front
+        for (const sx of [-1, 1]) B.box(sx * w * 0.2 - 0.18, sh * 0.2, d / 2 + 0.03, sx * w * 0.2 + 0.18, sh * 0.45, d / 2 + 0.05, '-y');   // the fire doors
+        const cr = Math.min(d * 0.34, h - sh - 0.02);
+        across(() => B.lathe(0, 0, [[cr, -w * 0.45], [cr, w * 0.45]], 10))([0, sh, 0]);   // the shell's crown over the setting
+        B.cyl(0, -d / 2 + 0.25, sh, h, 0.16, 0.16, 8);   // the stack's foot
+      });
+      return;
+    }
+    if (style === 'engine') {
+      const bed = 0.35, r = Math.min((h - 0.04) / 2, w * 0.28), y = bed + 0.22;
+      B.as('iron', () => {
+        B.box(-w / 2, 0, -d * 0.2, w / 2 - r * 0.6, bed, d * 0.2, '-y');   // the bed
+        across(() => B.lathe(0, 0, [[0.22, -0.3], [0.22, 0.3]], 10))([-w / 2 + 0.35, y, 0]);   // the cylinder
+        B.bar([-w / 2 + 0.65, y, 0], [w / 2 - r - 0.1, y, 0], 0.06);   // the rod and its guides
+        // the flywheel, its axle out from the wall, and the shaft through it
+        B.at([w / 2 - r, r + 0.02, 0], () => {
+          B.lathe(0, 0, [[r, -0.06], [r, 0.06], [r * 0.85, 0.06], [r * 0.85, -0.06], [r, -0.06]], 14);
+          for (let k = 0; k < 6; k++) B.bar([0, 0, 0], [Math.sin(k * Math.PI / 3) * r * 0.85, 0, Math.cos(k * Math.PI / 3) * r * 0.85], 0.04);
+        }, 0, Math.PI / 2);
+        B.rod([w / 2 - r, r + 0.02, -d / 2], [w / 2 - r, r + 0.02, d / 2], 0.05, 6);
+      });
+      return;
+    }
+    if (style === 'lathe') {
+      const bed = 0.9;   // the bed's top, in metres from the floor
+      B.as('iron', () => {
+        for (const sx of [-1, 1]) B.box(sx * w * 0.38 - 0.06, 0, -d * 0.3, sx * w * 0.38 + 0.06, bed - 0.1, d * 0.3, '-y');   // the legs
+        B.box(-w / 2, bed - 0.1, -d * 0.18, w / 2, bed, d * 0.18);              // the bed
+        B.box(-w / 2 + 0.05, bed, -d * 0.2, -w / 2 + 0.4, bed + 0.3, d * 0.2);   // the headstock
+        B.box(w / 2 - 0.35, bed, -d * 0.15, w / 2 - 0.1, bed + 0.25, d * 0.15);  // the tailstock
+        B.box(-0.12, bed, -d * 0.22, 0.12, bed + 0.12, d * 0.22);                // the carriage
+        across(() => B.lathe(0, 0, [[0.16, -0.12], [0.16, -0.04], [0.12, -0.04], [0.12, 0.04], [0.08, 0.04], [0.08, 0.12], [0, 0.12]], 10))([-w / 2 + 0.22, bed + 0.42, 0]);   // the cone pulley
+      });
+      B.as('belt', () => B.box(-w / 2 + 0.2, bed + 0.5, -0.05, -w / 2 + 0.212, h, 0.05));   // the belt up to the shafting
+      return;
+    }
+    if (style === 'shafting') {
+      const y = h * 0.5, z = d / 2 - 0.2, n = Math.max(2, Math.round(w / 1.5));
+      B.as('iron', () => {
+        B.rod([-w / 2, y, z], [w / 2, y, z], 0.03, 6);   // the shaft
+        for (let k = 0; k <= n; k++) {
+          const x = -w / 2 + 0.1 + k * (w - 0.2) / n;
+          B.box(x - 0.03, 0, -d / 2, x + 0.03, h, -d / 2 + 0.05);   // a hanger's plate on the wall
+          B.bar([x, y, -d / 2 + 0.05], [x, y, z], 0.05);              // and its arm out to the bearing
+        }
+        for (let k = 0; k < n; k++) across(() => B.cyl(0, 0, -0.06, 0.06, 0.18, 0.18, 10, true))([-w / 2 + (k + 0.5) * w / n, y, z]);   // the pulleys
+      });
+      return;
+    }
+    // a hand crab: two timber cheeks, the drum's axle across them, the great wheel and the crank
+    const ya = h * 0.62;
+    B.as('frame', () => {
+      for (const sx of [-1, 1]) {
+        B.box(sx * w * 0.4 - 0.04, 0, -d * 0.45, sx * w * 0.4 + 0.04, 0.08, d * 0.45);
+        for (const sz of [-1, 1]) B.bar([sx * w * 0.4, 0.08, sz * d * 0.4], [sx * w * 0.4, ya, 0], 0.07);
+      }
+    });
+    B.as('iron', () => {
+      across(() => B.lathe(0, 0, [[0.03, -w * 0.45], [0.03, w * 0.45]], 6))([0, ya, 0]);
+      across(() => B.cyl(0, 0, -0.03, 0.03, h * 0.3, h * 0.3, 12, true))([w * 0.3, ya, 0]);
+      B.bar([w * 0.47, ya, 0], [w * 0.47, ya + 0.3, 0.05], 0.03);
+    });
+    B.as('rope', () => across(() => B.cyl(0, 0, -w * 0.25, w * 0.25, 0.12, 0.12, 8, true))([-w * 0.05, ya, 0]));
+  },
+
   /** Hung on a wall: a rail, pegs, a peg shelf, tools, a hay rack, a board or sign, a loophole, a chute, a tackle, a fork, a line. */
   hung(B, [w, h, d], p) {
     const style = p.style ?? 'pegs';
@@ -877,7 +1061,11 @@ export const FAMILIES = {
     }
     if (style === 'hanging') {
       const top = h, y0 = 0;
-      B.as('body', () => { B.box(-w / 2, y0, -d / 2, w / 2, top, d / 2, '-z'); });
+      // T-4075: a cloth hung from a peg (a coat, a blanket, a bridle) gathers at the peg and falls in
+      // folds, wider at its hem; a box of it read as a dark slab on the wall. A towel over a rail
+      // keeps the rail's width, a flat sheet.
+      if (p.rail) B.as('body', () => { B.box(-w / 2, y0, -d / 2, w / 2, top, d / 2, '-z'); });
+      else B.as('body', () => hungCloth(B, w, h, d));
       if (p.peg) B.as('rail', () => B.rod([0, top - 0.02, -d / 2], [0, top + 0.01, d / 2], 0.012, 4));
       if (p.rail) B.as('rail', () => B.at([0, top, 0], () => B.lathe(0, 0, [[0.015, -w / 2 - 0.04], [0.015, w / 2 + 0.04]], 5), 0, 0, Math.PI / 2));
       return;
@@ -906,6 +1094,19 @@ export const FAMILIES = {
   /** Small things in a row: books, a ledger, goods on a shelf, bolts of cloth, tins, slates, tools, weights, toys. */
   stack(B, [w, h, d], p) {
     const n = p.n ?? 5, lay = p.lay ?? false;
+    // T-4075 (critic round 1, "grey untextured blocks"): tools laid on a bench, each a wooden
+    // handle with its iron head or blade, laid across the row, heads to alternate ends
+    if (p.tools) {
+      for (let k = 0; k < n; k++) {
+        const x = -w / 2 + (k + 0.5) * w / n + 0.01 * ((k * 5) % 3 - 1), end = k % 2 ? 1 : -1;
+        const hd = d * (0.22 + 0.08 * ((k * 3) % 3)), r = Math.min(0.014, h * 0.3);
+        const zh = end * (d / 2 - hd);   // where the handle meets the head
+        const hw = Math.min((w / n) * 0.55, 0.045) * (k % 3 === 1 ? 0.45 : 1), hh = h * (k % 3 === 2 ? 0.45 : 0.85);
+        B.as('handle', () => B.rod([x, r, -end * (d / 2 - 0.01)], [x, r, zh], r, 6));
+        B.as('body', () => B.box(x - hw / 2, 0, Math.min(zh, end * d / 2), x + hw / 2, hh, Math.max(zh, end * d / 2), '-y'));
+      }
+      return;
+    }
     B.as('body', () => {
       for (let k = 0; k < n; k++) {
         const x0 = -w / 2 + k * w / n, x1 = x0 + w / n - (p.gap ?? 0.006);
@@ -922,6 +1123,30 @@ export const FAMILIES = {
     B.as('body', () => B.lathe(0, 0.03, [[0.02, h * 0.32], [w * 0.4, 0.02], [w * 0.4, 0], [0, 0]], 6));
   },
 };
+
+/** T-4075: HUNG_CLOTH's rows from the hem up: [height, half-width, fold depth], as shares of the
+ *  piece's height, width and depth. The cloth is gathered to a fifth of its width at the peg. */
+export const HUNG_CLOTH = { folds: 3, rows: [[0, 0.5, 0.32], [0.3, 0.48, 0.28], [0.65, 0.42, 0.2], [0.88, 0.3, 0.1], [1, 0.1, 0.02]] };
+function hungCloth(B, w, h, d) {
+  const n = HUNG_CLOTH.folds * 2;
+  const row = ([fy, fw, fd]) => {
+    const y = fy * h, hw = fw * w, a = fd * d;
+    return Array.from({ length: n + 1 }, (_, k) => [-hw + (k * 2 * hw) / n, y, d / 2 - (k % 2 ? 2 * a : 0)]);
+  };
+  const rows = HUNG_CLOTH.rows.map(row);
+  for (let r = 0; r + 1 < rows.length; r++) {
+    const lo = rows[r], hi = rows[r + 1];
+    for (let k = 0; k < n; k++) {
+      const a = lo[k], b = lo[k + 1], c = hi[k + 1], e = hi[k];
+      B.quad(a, b, c, e, [[a[0], a[1]], [b[0], b[1]], [c[0], c[1]], [e[0], e[1]]]);
+      B.quad(b, a, e, c, [[b[0], b[1]], [a[0], a[1]], [e[0], e[1]], [c[0], c[1]]]);
+    }
+    // its sides, back to the wall
+    const [l0, l1, r0, r1] = [lo[0], hi[0], lo[n], hi[n]];
+    B.quad([l0[0], l0[1], -d / 2], l0, l1, [l1[0], l1[1], -d / 2], [[-d / 2, l0[1]], [d / 2, l0[1]], [d / 2, l1[1]], [-d / 2, l1[1]]]);
+    B.quad(r0, [r0[0], r0[1], -d / 2], [r1[0], r1[1], -d / 2], r1, [[-d / 2, r0[1]], [d / 2, r0[1]], [d / 2, r1[1]], [-d / 2, r1[1]]]);
+  }
+}
 
 /** Turned profiles: [radius as a share of the piece's half-width, height as a share of its height], from the foot up. */
 export const PROFILES = {
@@ -940,6 +1165,7 @@ export const PROFILES = {
   bottle: [[0, 0], [0.95, 0], [1, 0.6], [0.35, 0.75], [0.3, 1], [0, 1]],
   cup: [[0, 0], [0.85, 0], [1, 1], [0.9, 1], [0, 0.1]],
   basket: [[0, 0], [0.8, 0], [1, 0.8], [1, 1], [0.9, 1], [0, 0.15]],
+  compote: [[0.46, 0], [0.16, 0.12], [0.16, 0.43], [0.97, 0.94], [0.91, 1], [0, 0.49]],
   dish: [[0, 0], [0.7, 0], [1, 0.8], [0.9, 1], [0, 0.4]],
   umbrella: [[0, 0], [1, 0], [0.92, 1], [0.85, 1], [0, 0.05]],
   globe: [[0, 0], [0.5, 0], [0.12, 0.1], [0.1, 0.35], [0.6, 0.4], [1, 0.65], [0.6, 0.92], [0, 1]],
@@ -954,9 +1180,14 @@ function radiusAt(prof, y) {
 }
 
 // --- the kit -------------------------------------------------------------------------------
-/** The model a kind is drawn with in a year: { id, entry } or null. */
-export function modelFor(kit, kind, year) {
-  for (const e of kit.kinds?.[kind] ?? []) if (year >= e.years[0] && year <= e.years[1]) return { id: e.model, entry: e };
+/** The model a kind is drawn with in a year and room: { id, entry } or null. */
+export function modelFor(kit, kind, year, roomKind) {
+  for (const e of kit.kinds?.[kind] ?? []) if (year >= e.years[0] && year <= e.years[1]) {
+    // T-4088. Keep the placements and object cards. Leave ordinary parlours
+    // and the auditorium's 350 chairs on the period kit's standard models.
+    const entry = year === 1871 && roomKind?.startsWith('hotel_') && e.hotel ? e.hotel : e;
+    return { id: entry.model, entry };
+  }
   return null;
 }
 
@@ -1032,7 +1263,7 @@ export function buildKit(kit) {
  * through the period kit's groups and the dressing kit's families, as furnish.mjs and dress.mjs
  * read them: Map kind -> Set of years.
  */
-export function kindsPlaced({ periodKit, dressingKit, libraries, groupOf, familyOf }) {
+export function kindsPlaced({ periodKit, dressingKit, libraries, groupOf, familyOf, trades = {} }) {
   const out = new Map(), add = (id, y) => { if (!out.has(id)) out.set(id, new Set()); out.get(id).add(y); };
   const dp = new Map(dressingKit.pieces.map((p) => [p.id, p]));
   const inYears = (ys, y) => !ys || (y >= ys[0] && y <= ys[1]);
@@ -1047,7 +1278,24 @@ export function kindsPlaced({ periodKit, dressingKit, libraries, groupOf, family
       }
     }
     for (const ids of Object.values(dressingKit.fallback ?? {})) for (const id of ids) if (inYears(dp.get(id)?.years, y)) add(id, y);
+    // T-4083: and the trades' recipes a business puts a shop block's rooms to (business.mjs)
+    for (const recipe of recipesOf(trades[ys])) {
+      for (const g of recipe.furnishing ?? []) for (const e of groupOf(periodKit, y, null, g) ?? []) add(e.piece, y);
+      for (const e of dressingKit.families[recipe.dressing] ?? []) {
+        const p = dp.get(e.piece);
+        if (p && inYears(e.years, y) && inYears(p.years, y)) add(e.piece, y);
+      }
+    }
   }
+  return out;
+}
+
+/** Every recipe (furnishing groups and a dressing family) a trades table (trades-<year>.json) names. */
+export function recipesOf(trades) {
+  if (!trades) return [];
+  const out = [];
+  for (const t of Object.values(trades.trades ?? {})) out.push(...Object.values(t.rooms ?? {}));
+  for (const a of Object.values(trades.above ?? {})) for (const k of ['first', 'rest']) if (a[k]) out.push(a[k]);
   return out;
 }
 
@@ -1089,23 +1337,52 @@ export function instancesOf(plan, kit) {
   const parts = new Map((plan.parts ?? []).map((p) => [p.id, p]));
   const floorOf = (r) => ((r.part && parts.get(r.part)?.levels) || plan.levels)[r.level].floor_m - (r.sunk_m > 0 ? r.sunk_m : 0);
   const byRoom = new Map((plan.rooms ?? []).map((r) => [r.id, r]));
+  const slotById = new Map((plan.slots ?? []).map((s) => [s.id, s]));
   const models = [], modelIx = new Map(), list = [], missing = new Set();
+  // T-4075: a thing set on shelving stands on one of its boards: the highest board top at or
+  // under the height the dressing asked (dress.mjs SHELF_ROWS_M), where it floated between them
+  const onShelf = (thing, h) => {
+    const host = thing.on ? slotById.get(thing.on) : null;
+    const hm = host ? modelFor(kit, host.piece, year, byRoom.get(host.room)?.kind) : null, hs = hm ? kit.models[hm.id] : null;
+    if (!hs || hs.family !== 'shelving' || !(thing.base_m > 0) || !(thing.base_m < (host.height_m ?? Infinity) - 0.1)) return null;
+    const n = hs.params?.shelves ?? 4, foot = hs.params?.foot ?? 0.08, Hn = hs.size[1];
+    const sy = host.height_m > 0 ? host.height_m / Hn : 1;
+    const tops = [];
+    for (let k = 0; k < n; k++) tops.push((foot + k * (Hn - foot - 0.03) / Math.max(1, n - 1) + 0.022) * sy);
+    const ok = tops.filter((y, k) => y <= thing.base_m + 0.05 && (k === n - 1 || y + h <= tops[k + 1] - 0.022 * sy));
+    return ok.length ? ok[ok.length - 1] : null;
+  };
+  const flats = new Map(), contacts = [];
   const take = (thing, layer) => {
-    const m = modelFor(kit, thing.piece, year);
+    const r = byRoom.get(thing.room);
+    const m = modelFor(kit, thing.piece, year, r?.kind);
     if (!m) { missing.add(thing.piece); return; }
     if (!modelIx.has(m.id)) { modelIx.set(m.id, models.length); models.push(m.id); }
     const spec = kit.models[m.id], [nw, nh, nd] = spec.size;
-    const r = byRoom.get(thing.room);
     const floor = Number.isFinite(thing.floor_m) ? thing.floor_m : floorOf(r);
     const flat = spec.family === 'flat';
     let y = floor + (thing.base_m ?? thing.mount_m ?? 0);
-    if (flat) y = floor + (layer === 'wear' ? LIFT.wear : LIFT.textile) + (thing.base_m ?? 0);
+    if (flat) {
+      // T-4075: two flat pieces of a room that overlap (a path worn from the door over a scuffed
+      // threshold) lie a step apart, never in one plane, where they flicker
+      const key = `${thing.room}|${layer}`, k = flats.get(key) ?? 0;
+      flats.set(key, k + 1);
+      y = floor + (layer === 'wear' ? LIFT.wear : LIFT.textile) + (k % 3) * LIFT.step + (thing.base_m ?? 0);
+    }
     const w = thing.footprint[0], d = thing.footprint[1];
     const h = spec.scale === 'xz' || flat ? nh : (thing.height_m > 0 ? thing.height_m : nh);
+    if (!flat && layer !== 'furniture') { const board = onShelf(thing, h); if (board !== null) y = floor + board; }
     const sx = w / nw, sy = nh > 0 ? h / nh : 1, sz = d / nd;
     const a = (thing.facing_deg ?? 0) * Math.PI / 180, n = [Math.cos(a), Math.sin(a)], u = [n[1], -n[0]];
     // columns: model x -> u, y -> up, z -> n (the front faces n), scaled; then the place
     const M = [u[0] * sx, 0, u[1] * sx, 0, 0, sy, 0, 0, n[0] * sz, 0, n[1] * sz, 0, thing.at[0], y, thing.at[1], 1];
+    // T-4075: what stands on the floor leaves a soft dark patch under it (CONTACT), so it sits on
+    // the boards rather than floating over them; what hangs on a wall or stands on a shelf, none
+    if (!flat && y === floor && !(thing.base_m > 0) && !(thing.mount_m > 0) && w > 0 && d > 0) {
+      const gw = w + 2 * CONTACT.grow_m, gd = d + 2 * CONTACT.grow_m;
+      contacts.push({ room: rooms.get(thing.room),
+        matrix: [u[0] * gw, 0, u[1] * gw, 0, 0, 1, 0, 0, n[0] * gd, 0, n[1] * gd, 0, thing.at[0], floor + CONTACT.lift_m, thing.at[1], 1] });
+    }
     list.push({ model: modelIx.get(m.id), room: rooms.get(thing.room), matrix: M, kind: thing.piece, entry: m.entry,
       centre: [thing.at[0], y + Math.max(h, 0.02) / 2, thing.at[1]], radius: Math.hypot(w, Math.max(h, 0.02), d) / 2,
       small: layer === 'small' || layer === 'wall' ? 1 : 0 });
@@ -1122,6 +1399,8 @@ export function instancesOf(plan, kit) {
     kind: list.map((x) => x.kind),
   };
   list.forEach((x, i) => { instances.matrix.set(x.matrix, i * 16); instances.centre.set(x.centre, i * 3); });
+  const contact = { room: Uint16Array.from(contacts, (x) => x.room ?? 0xffff), matrix: new Float32Array(contacts.length * 16) };
+  contacts.forEach((x, i) => contact.matrix.set(x.matrix, i * 16));
   const draws = [];
   models.forEach((id, mi) => {
     for (const [cls, roles] of classesOf(kit, id)) {
@@ -1134,7 +1413,7 @@ export function instancesOf(plan, kit) {
       draws.push({ model: id, cls, stand_in: cls === STAND_IN, instances: Uint32Array.from(ix), tints: new Float32Array(tints) });
     }
   });
-  return { year, models, draws, instances, missing: [...missing] };
+  return { year, models, draws, instances, contact, missing: [...missing] };
 }
 
 /**
@@ -1146,20 +1425,26 @@ export function instancesOf(plan, kit) {
  * a near counter. Answers { show: [draw indices], dropped: [draw indices], wanted (the draws in
  * view before any is left out) }.
  */
-export function drawsInView(inst, rooms, eye, allowance = Infinity) {
+export function drawsInView(inst, rooms, eye, allowance = Infinity, focus = null) {
+  // `focus`: the eye's room (an index), or a Set of rooms that are one space with it (a hall and
+  // the circles over it, T-4086's opera house): their pieces are kept before those beyond
+  const isFocus = focus instanceof Set ? (r) => focus.has(r) : (r) => r === focus;
   const seen = [];
   inst.draws.forEach((d, k) => {
-    let size = 0;
+    // In a hotel lobby the eye can see into several shops. Keep the
+    // stock here before the larger pieces beyond the open doors.
+    let size = 0, local = false;
     for (const i of d.instances) {
       if (!rooms.has(inst.instances.room[i])) continue;
+      if (isFocus(inst.instances.room[i])) local = true;
       const c = inst.instances.centre, j = i * 3;
       const dist = eye ? Math.hypot(c[j] - eye[0], c[j + 1] - eye[1], c[j + 2] - eye[2]) : 1;
       size = Math.max(size, inst.instances.radius[i] / Math.max(0.5, dist));
     }
-    if (size > 0) seen.push([k, size]);
+    if (size > 0) seen.push([k, size, local]);
   });
   if (seen.length <= allowance) return { show: seen.map(([k]) => k), dropped: [], wanted: seen.length };
-  seen.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+  seen.sort((a, b) => b[2] - a[2] || b[1] - a[1] || a[0] - b[0]);
   const keep = Math.max(0, allowance);
   return { show: seen.slice(0, keep).map(([k]) => k).sort((a, b) => a - b), dropped: seen.slice(keep).map(([k]) => k), wanted: seen.length };
 }

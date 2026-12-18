@@ -191,6 +191,18 @@ const g = R.coachInteriorGeometry(doc.stock.coach.length_m);
 const tris = g.getAttribute('position').count / 3;
 assert.ok(tris < 6000, `the coach's inside is ${tris} triangles`);
 assert.ok(boards.filter(([on]) => on).length >= 3 && boards.at(-1)[0] === false, 'told on and off each time');
+// T-4170 (L4): the trains named in Spanish, the roads' and towns' names kept; and the coach's inside lit
+{
+  const out = { roadName: 'Michigan Central Railroad', kind: 'coach', trip: { dir: 'out', kind: 'express', t: 16 * 60 + 30, bound: 'Detroit' } };
+  assert.match(R.trainWords(out, 'en'), /^the 4:30 p\.m\. .*Michigan Central express train for Detroit$/, "English as before");
+  assert.match(R.trainWords(out, 'es'), /^el expreso del .*Michigan Central.* de las 4:30 p\. m\. a Detroit$/);
+  assert.match(R.trainWords({ ...out, trip: { ...out.trip, dir: 'in', t: 13 * 60 + 5, bound: 'Cairo', kind: 'mail' } }, 'es'), /^el tren correo del .* desde Cairo, que llega a la 1:05 p\. m\.$/);
+  assert.equal(R.trainShort({ ...out, trip: null }, 'es'), `un coche del ${R.trainWords({ ...out, trip: null }, 'es').match(/del (.*) en el patio/)[1]}`);
+  assert.ok(!/[a-z]\.m\.|express|coach|train/.test(R.trainWords(out, 'es')), 'no English words left in the Spanish name');
+  const m = new THREE.MeshStandardMaterial();
+  R.coachFill(m);
+  assert.ok(m.userData.coachFill?.value > 0 && m.userData.coachFill.value === R.COACH_FILL, 'the coach inside is given its fill light');
+}
 ride.dispose(); layer.dispose();
 console.log(`train ride 1871: yard coach boarded and left; ${made.id} carried the visitor ${moved.toFixed(0)} m in a minute; `
   + `${eng.id} driven to ${(top * R.MPH).toFixed(1)} mph, brought up by ${heldBy} after ${stoppedAt} s, handed back; ${mover.id} waved down; coach inside ${tris} triangles`);

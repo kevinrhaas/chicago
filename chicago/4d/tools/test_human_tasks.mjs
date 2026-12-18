@@ -5,7 +5,7 @@
 // span of every year's days, and the activities the person card offers ("Tend garden" among them).
 import fs from 'node:fs';
 import path from 'node:path';
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.resolve(import.meta.dirname, '..');
 const T = await import(path.join(root, 'renderers/web/js/human-tasks.js'));
 const props = fs.readFileSync(path.join(root, 'renderers/web/js/task-props.js'), 'utf8');
 const fail = [];
@@ -274,6 +274,57 @@ if (T.needsBed('gathering rushes for mats by the river', 'weed') || T.needsBed('
   if (new Set(strayer.been.map((q) => q.join())).size < 2) fail.push(`a walk about the grounds stayed put: ${JSON.stringify(strayer.been)}`);
   if (milker.task !== 'water') fail.push(`"milking, the hens and the garden" with no bed near is at ${milker.task}, not the milking`);
   void poly;
+}
+
+// Kevin 2026-12-11 (1871, Madison Street, 9:15 on a July morning): Nils Ward, a newsboy of fourteen,
+// "played marbles" at his corner, and "there are an inordinate amount of kids playing marbles all over
+// the streets". A working youth is at the work their day names; the 1871 city's children are at a
+// spread of games (their household at one sort, kneeling or standing) and some at small chores, none
+// of them more than half; the housewives' one morning span is done four ways; after dark no game.
+{
+  const H = await import(path.join(root, 'renderers/web/js/human-days.js'));
+  const nils = T.taskFor('calling the morning papers at the corner', { child: true, youth: true, scene: '1871', id: 'hh_1871_milwaukee_avenue_031_5', month: 7 });
+  if (nils !== 'papers') fail.push(`a newsboy of fourteen at his corner is at ${nils}, not calling his papers`);
+  if (T.taskFor('calling the morning papers at the corner', { child: true, scene: '1871', id: 'x' }) !== 'papers') fail.push('a younger newsboy does not call his papers');
+  const inside = JSON.parse(fs.readFileSync(path.join(root, 'data/humans/inside_1871.json'), 'utf8'));
+  const games = {};
+  let kids = 0;
+  for (const p of inside.people) {
+    if (p.routine !== 'child') continue;
+    const who = { child: true, toddler: /toddler/.test(p.asset_id), female: /girl/.test(p.asset_id), id: p.person, group: p.home, scene: '1871', month: 7 };
+    const k = T.taskFor('playing near home with a grown-up of the household', who);
+    games[k] = (games[k] ?? 0) + 1; kids += 1;
+    if (who.toddler && (k === 'top' || k === 'skip')) fail.push(`${p.person}: a toddler at ${k}`);
+    if (k && !who.toddler && T.householdGame(p.home) === 'kneel' && (k === 'top' || k === 'skip')) fail.push(`${p.person}: on their feet at a kneeling household's ring`);
+  }
+  for (const k of ['play', 'jacks', 'top', 'skip', 'sweep']) if (!games[k]) fail.push(`1871 children: nobody at ${k} (${JSON.stringify(games)})`);
+  for (const [k, n] of Object.entries(games)) if (n > kids * 0.5) fail.push(`1871 children: ${k} is ${n} of ${kids}, more than half`);
+  if (T.taskNow('skip', { hour: 22, month: 7, child: true }) !== null) fail.push('a child skips rope after dark');
+  if (T.taskFor('playing near home', { child: true, scene: '1812', id: 'a' }) !== 'play') fail.push('1812 children: their play changed');
+  const chores = new Set(inside.people.filter((p) => p.routine === 'woman').map((p) => T.taskFor('scrubbing the step and the washing', { female: true, id: p.person, scene: '1871', month: 7 })));
+  if (chores.size < 4) fail.push(`1871 housewives' morning: only ${[...chores]}`);
+  // The newsboy's Interact menu: "Sell newspapers" once, never "Prepare food" (the corner is not corn).
+  const spans = inside.routines.lad_newsboy.at(-1).spans.filter((x) => !x.indoors && !x.away);
+  const offers = H.offersOf(spans.map((span, id) => ({ id, label: span.doing, span })), (a) => T.taskFor(a.span.doing, { child: true, youth: true, scene: '1871' }), 9.25);
+  const names = offers.map((o) => o.offer.label);
+  if (names.join() !== 'Sell newspapers') fail.push(`the newsboy is offered ${names.join(', ')}`);
+  if (H.routineOffer({ label: 'calling the morning papers at the corner' }).label === 'Prepare food') fail.push('"corner" is read as corn');
+  if (new Set(names).size !== names.length) fail.push('an offer is listed twice');
+  console.log(`  1871 children's games: ${JSON.stringify(games)}; housewives' mornings: ${[...chores].join(', ')}`);
+}
+// T-4172 (L9): the river's freight is sacks, barrels and cases by the hand, in 1871 only; the same hand always the same.
+{
+  const got = new Map();
+  for (let i = 0; i < 200; i++) {
+    const k = T.taskFor('carrying the cargo out of the hold, across the gangway to the pile on the quay', { scene: '1871', id: `p${i}`, month: 7 });
+    got.set(k, (got.get(k) ?? 0) + 1);
+  }
+  for (const k of ['sack', 'barrel', 'carry']) if (!(got.get(k) > 20)) fail.push(`1871 river cargo: too few at ${k} (${got.get(k) ?? 0} of 200)`);
+  if ([...got.keys()].some((k) => !['sack', 'barrel', 'carry'].includes(k))) fail.push(`1871 river cargo: ${[...got.keys()]}`);
+  const one = T.taskFor('carrying the cargo along the deck to the gangway', { scene: '1871', id: 'p7', month: 7 });
+  if (one !== T.taskFor('stowing the cargo, carrying it along the deck to the hatch', { scene: '1871', id: 'p7', month: 7 })) fail.push('1871 river cargo: one hand changes freight between spans');
+  if (T.taskFor('carrying the cargo along the deck to the gangway', { scene: '1835', id: 'p7', month: 7 }) !== 'carry') fail.push('river cargo outside 1871 changed');
+  if (T.taskFor('unloading the lumber, carrying the boards out of the hold', { scene: '1871', id: 'p7', month: 7 }) !== 'boards') fail.push('the lumber gangs no longer carry boards');
 }
 console.log(`human tasks: ${T.TASK_KINDS.length} kinds; ${named}/${work} work spans name a task (${(share * 100).toFixed(0)}%), ${given}/${stand} standing spans given one: ${fail.length ? 'FAIL' : 'PASS'}`);
 if (missed.length) console.log(`  not read: ${missed.slice(0, 20).join('; ')}`);

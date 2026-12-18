@@ -110,6 +110,7 @@
     "ic_round_house_1871",
     "george_f_rumsey_house_1871",
     "third_presbyterian_church_1871",
+    "fassetts_art_gallery_1871",
     "st_pauls_universalist_church_1871",
     "trinity_episcopal_church_1871",
     "fort_wayne_freight_depot_north_1871",
@@ -158,6 +159,7 @@
     "marine_hospital_1871",
     "st_marys_church_1871",
     "first_presbyterian_church_1871",
+    "house_beside_first_presbyterian_1871",
     "methodist_church_block_1871",
     "honore_block_1871",
     "holy_name_cathedral_1871",
@@ -237,6 +239,8 @@
     "north_market_hall_1871",
     "schall_trudell_stable_1871",
     "egleston_stable_1871",
+    "chicago_city_railway_barn_1871",
+    "west_division_railway_barn_1871",
     "yott_stable_1871",
     "rinne_stable_1871",
     "lingle_stable_1871",
@@ -259,7 +263,17 @@
     "cregan_stable_1871",
     "sheppard_stable_1871",
     "smith_flagg_stable_1871",
-    "millemann_stable_1871"
+    "millemann_stable_1871",
+    "adams_house_1871",
+    "grace_methodist_church_1871",
+    "kam_synagogue_1871",
+    "north_side_gas_works_1871",
+    "great_central_depot_passenger_house_1871",
+    "trinity_west_neighbour_1871",
+    "trinity_east_neighbour_1871",
+    "standard_club_house_1871",
+    "lull_holmes_planing_mill_1871",
+    "union_rolling_mill_1871"
   ],
   "lighting": {
     "local_time": "16:00",
@@ -295,8 +309,8 @@
       "label": "The residential streets north of the river",
       "short": "North Side",
       "glyph": "street",
-      "local_e": -772,
-      "local_n": 1062,
+      "local_e": 630,
+      "local_n": 987,
       "yaw_deg": 90
     },
     {
@@ -359,9 +373,10 @@
       "id": "sunday_court_house",
       "label": "Clark Street, facing the Court House square",
       "short": "The Court House square",
-      "local_e": 592,
-      "local_n": -330,
-      "yaw_deg": 270
+      "local_e": 587.5,
+      "local_n": -306,
+      "yaw_deg": 240,
+      "pitch_deg": 8
     },
     {
       "id": "sunday_chamber",
@@ -383,9 +398,10 @@
       "id": "sunday_state_street",
       "label": "State Street at Madison, looking north",
       "short": "State and Madison",
-      "local_e": 862,
-      "local_n": -540,
-      "yaw_deg": 0
+      "local_e": 828,
+      "local_n": -512,
+      "yaw_deg": 4,
+      "pitch_deg": 2
     },
     {
       "id": "sunday_water_tower",

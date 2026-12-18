@@ -46,6 +46,8 @@ let dropTopMip = false;
  * is a 2048x3072 sheet, about 33 MB as RGBA with its mips, so 256 MB is ample room.
  */
 export const TRANSCODER_HEAP_MAX_MB = 256;
+export const TRANSCODER_HEAP_32_MB = 96;
+let heapMaxMB = TRANSCODER_HEAP_MAX_MB;
 
 /**
  * A copy of a WebAssembly module whose own memory may grow to at most `maxMB`, or the
@@ -93,18 +95,25 @@ export function capWasmMemory(binary, maxMB = TRANSCODER_HEAP_MAX_MB) {
   return binary;
 }
 
+/**
+ * T-4151: `?wasm-cap=0` starts the transcoder uncapped, as before T-4132: the before that
+ * tools/measure_browser_room.mjs --self-test boots to prove the 32-bit gate can go red.
+ */
+const WASM_CAP_OFF = typeof location !== 'undefined'
+  && new URLSearchParams(location.search).get('wasm-cap') === '0';
+
 /** A KTX2Loader whose transcoder threads start under `capWasmMemory`'s ceiling. */
 function newKTX2Loader() {
   const l = new KTX2Loader();
-  if (typeof l.init !== 'function') return l;
+  if (typeof l.init !== 'function' || WASM_CAP_OFF) return l;
   const init = l.init.bind(l);
   let capped = false;
   l.init = function initCapped() {
     return init().then((r) => {
       if (!capped && this.transcoderBinary) {
-        this.transcoderBinary = capWasmMemory(this.transcoderBinary);
+        this.transcoderBinary = capWasmMemory(this.transcoderBinary, heapMaxMB);
         capped = true;
-        ktx2State.transcoderHeapMaxMB = TRANSCODER_HEAP_MAX_MB;
+        ktx2State.transcoderHeapMaxMB = heapMaxMB;
       }
       return r;
     });
@@ -142,7 +151,8 @@ function anyTarget(cfg) {
  * Called once from main.js with the live renderer. `textures` is the device profile's
  * texture tier; `disabled` is the `?ktx2=0` kill switch.
  */
-export function initKTX2(renderer, { textures = 'full', disabled = false, workers = null } = {}) {
+export function initKTX2(renderer, { textures = 'full', disabled = false, workers = null, browser32 = false } = {}) {
+  heapMaxMB = browser32 ? TRANSCODER_HEAP_32_MB : TRANSCODER_HEAP_MAX_MB;
   dropTopMip = textures === 'light';
   // T-4132: transcoder threads, each a script engine and a WebAssembly heap of its own in
   // the tab. three's default is 4; a memory-saving device (main.js `lowMem`) asks for fewer.
@@ -171,19 +181,6 @@ export function initKTX2(renderer, { textures = 'full', disabled = false, worker
     ktx2State.reason = `detectSupport failed — ${err.message}`;
   }
   return loader;
-}
-
-/**
- * T-4132: decode on at most `n` threads from now on. main.js asks for one on the 32-bit
- * edition of Chrome, where each thread's set-aside room (256 MB, `capWasmMemory`) is a
- * share of the tab's 4 GB of addresses: on the owner's test PC, 1904 and 1871 peaked at
- * 3.6-3.7 GB of the 4 with two. Threads not yet started never start.
- */
-export function setTranscoderThreads(n) {
-  if (!(Number.isFinite(n) && n >= 1)) return;
-  workerLimit = Math.min(workerLimit ?? 4, Math.floor(n));
-  ktx2State.workers = workerLimit;
-  for (const l of [loader, glbLoader]) l?.setWorkerLimit?.(workerLimit);
 }
 
 /**

@@ -11,8 +11,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   bearingOf, turnOf, cardinalWord, clockText, starsFor, legsOf, streetAlong, directions, goalMet, atLookGoal,
-  createTrekRun, readRecords, recordFinish, RECORD_KEY, NEAR_START_M,
+  createTrekRun, readRecords, recordFinish, RECORD_KEY, NEAR_START_M, momentOf, choiceOutcome, MOMENT_KINDS,
 } from '../renderers/web/js/trek.js';
+import { holdMsFor } from '../renderers/web/js/trek-view.js';
+import { chimeAsset } from '../renderers/web/js/trek-chime.js';
 import { t } from '../renderers/web/js/strings/index.js';
 import '../renderers/web/js/strings/trek.js';
 
@@ -75,6 +77,7 @@ const TREK = { id: 'x', title: 'X', par_s: 100, start: { at: [0, 0] }, goals: [
   now = 20; ok(run.sense({ e: 0, n: 50 }) === null, 'nothing yet');
   now = 40; const ev = run.sense({ e: 0, n: 95 });
   ok(ev?.type === 'goal' && ev.goal.id === 'a' && run.goal.id === 'b', 'goal one reached');
+  ok(run.done.length === 1 && run.done[0].id === 'a' && Number.isFinite(run.done[0].took_s), 'the goals done, for the card\'s list (T-4153)');
   ok(Math.round(run.timeLeft()) === 30, 'the next goal\'s clock');
   now = 80; const end = run.sense({ e: 2, n: 199 });
   ok(end?.type === 'complete' && end.beat === false && run.phase === 'complete', 'complete, the clock missed');
@@ -105,6 +108,29 @@ const TREK = { id: 'x', title: 'X', par_s: 100, start: { at: [0, 0] }, goals: [
   ok(recordFinish(refuses, 'x', { elapsed_s: 1, stars: 3 }).record.times === 1, 'a refusing storage costs only the record');
 }
 
+// ---- T-4153: a goal's moment (learn, collect, give, choose) --------------------------------------
+{
+  const goals = [
+    { id: 'a', kind: 'reach', at: [0, 0], r: 10, moment: { kind: 'choose', prompt: 'Buy?', choices: [
+      { id: 'buy', label: 'Buy', item: 'Paper', seconds: 5, text: 'Bought.' }, { id: 'run', label: 'Run', seconds: -10, text: 'Ran.' }] } },
+    { id: 'b', kind: 'reach', at: [100, 0], r: 10, moment: { kind: 'learn', text: 'A fact.' } },
+    { id: 'c', kind: 'reach', at: [200, 0], r: 10, moment: { kind: 'give', item: 'Paper', text: 'Read it.', without: 'No paper.' } },
+  ];
+  ok(momentOf(goals[2], ['Paper']).lost === 'Paper' && momentOf(goals[2], []).text === 'No paper.' && momentOf(goals[2], []).lost === null, 'a give: handed over, or told without');
+  ok(choiceOutcome(goals[0].moment.choices[0], []).gained === 'Paper' && choiceOutcome(goals[0].moment.choices[1], []).seconds === -10, 'a choice: item and clock');
+  let clock = 0;
+  const run = createTrekRun({ id: 'm', par_s: 300, goals }, { now: () => clock });
+  clock = 20; const e1 = run.sense({ e: 0, n: 0 });
+  ok(e1.moment?.kind === 'choose' && run.pack.length === 0, 'a choice waits for the visitor');
+  const out = run.choose('a', 'buy');
+  ok(out?.gained === 'Paper' && run.pack.includes('Paper') && Math.round(run.elapsed) === 25, 'buying puts the paper in the pack and five seconds on the clock');
+  ok(run.choose('a', 'run') === null, 'a goal is chosen once');
+  clock = 40; run.sense({ e: 100, n: 0 });
+  ok(run.learned.includes('b'), 'a fact learned');
+  clock = 60; const e3 = run.sense({ e: 200, n: 0 });
+  ok(e3.type === 'complete' && e3.moment.lost === 'Paper' && run.pack.length === 0 && Math.round(e3.result.elapsed_s) === 65, 'the paper handed over at the end, the clock kept');
+}
+
 // ---- the data ------------------------------------------------------------------------------
 const sources = new Set(fs.readdirSync(path.join(ROOT, 'data/sources')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)));
 const liberties = read('docs/LIBERTIES.md');
@@ -127,6 +153,8 @@ for (const f of files) {
     ok(k.kind === 'trek' && k.title && k.premise && ['short', 'medium', 'long'].includes(k.length), `${at}: kind, title, premise, length`);
     ok(k.par_s > 0 && k.minutes > 0 && k.par_s <= k.minutes * 60, `${at}: par inside its minutes`);
     ok(finite2(k.start?.at) && k.start.label && k.start.how, `${at}: a start, and how to get there`);
+    // T-4153 (the owner: "i did expect some direction like 'Take the horse car'"): said as what to do.
+    ok(/^(Take|Ride|Walk|Board|Catch)\b/.test(k.start.how), `${at}: the way to the start says what to take or do`);
     for (const id of k.start.evidence ?? []) ok((k.evidence ?? []).some((e) => e.id === id), `${at}: the start's evidence ${id} in the trek`);
     ok(k.keepsake?.id && k.keepsake.title && k.keepsake.text && k.keepsake.family, `${at}: a keepsake`);
     ok(k.complete, `${at}: a closing line`);
@@ -139,8 +167,30 @@ for (const f of files) {
     }
     ok(k.goals.length >= 2, `${at}: goals`);
     let prev = k.start.at, walk = 0;
+    // T-4153: a moment at almost every stop (the owner: "at almost if not every stop"); what a goal
+    // hands over was carried from the start or picked up at an earlier goal; the last goal's moment
+    // never waits on a choice (the Trek complete screen follows it).
+    const held = new Set(k.pack ?? []);
+    ok(k.goals.filter((g) => g.moment).length >= k.goals.length - 1, `${at}: a moment at every stop but one at most`);
+    ok(k.goals[k.goals.length - 1].moment?.kind !== 'choose', `${at}: the last goal is not a choice`);
+    for (const g of k.goals) {
+      const m = g.moment;
+      if (!m) continue;
+      ok(MOMENT_KINDS.includes(m.kind), `${at} ${g.id}: moment kind ${m.kind}`);
+      if (m.kind === 'learn') ok(m.text && m.evidence?.length && m.evidence.every((id) => ev.has(id)), `${at} ${g.id}: a fact, cited from the trek's evidence`);
+      if (m.kind === 'collect') { ok(m.item && m.text, `${at} ${g.id}: what is collected`); held.add(m.item); }
+      if (m.kind === 'give') ok(held.has(m.item) && m.text && m.without, `${at} ${g.id}: hands over ${m.item}, carried or collected before, and says what happens without it`);
+      if (m.kind === 'choose') {
+        ok(m.prompt && m.choices?.length >= 2 && m.choices.length <= 3 && m.choices.every((c) => c.id && c.label && c.text), `${at} ${g.id}: a choice of two or three`);
+        ok(m.choices.every((c) => c.label.split(/\s+/).length <= 6 && (c.seconds === undefined || Math.abs(c.seconds) <= 60)), `${at} ${g.id}: short labels, small prices`);
+        for (const c of m.choices) if (c.item) held.add(c.item);
+      }
+    }
     for (const g of k.goals) {
       ok(KINDS.has(g.kind) && g.id && g.label && g.text, `${at} ${g.id}: kind, label, text`);
+      // T-4153: the card says the goal as a task to do, a short instruction that starts with a verb.
+      ok(typeof g.task === 'string' && /^[A-Z][a-z]+\b/.test(g.task) && g.task.split(/\s+/).length <= 12 && g.task !== g.label,
+        `${at} ${g.id}: a task to do, not the place's name ("${g.task}")`);
       ok(finite2(g.at) && g.r > 0, `${at} ${g.id}: where`);
       if (g.kind === 'look') ok(finite2(g.look_at) && g.within_deg > 0, `${at} ${g.id}: what to look at`);
       if (g.kind === 'board') ok(VEHICLES.has(g.vehicle), `${at} ${g.id}: a vehicle main.js reads`);
@@ -180,6 +230,12 @@ for (const f of files) {
   ok(/function roamsYieldToJaunt\(\) \{\n\s+void api\.treks\?\.end\(\{ quiet: true \}\)/.test(main), 'a jaunt starting ends a trek');
   ok(read('renderers/web/js/apps/jaunts-view.js').includes('treks.mountList(trekHost)'), 'the Navigator lists the treks');
   ok(read('tools/publish.sh').includes('cp -a data/treks "$SITE/data/treks"'), 'published');
+  // T-4153: the card's goal-reached moment holds long enough to read its line, and the bell is a
+  // catalogued recording played on the Effects level.
+  ok(holdMsFor('') === 3500 && holdMsFor('a '.repeat(60)) === 9000 && holdMsFor('one two three four five six seven eight nine') === 4200, 'the moment holds to be read');
+  const catalog = JSON.parse(read('renderers/web/audio/catalog.json'));
+  ok(chimeAsset(catalog)?.license === 'CC0-1.0', 'the trek bell is a catalogued CC0 recording, approved for 1871');
+  ok(main.includes('chime: createTrekChime('), 'main.js gives the treks their bell');
   const view = read('renderers/web/js/trek-view.js');
   ok(view.includes("{ capture: true }") && view.includes('exitPointerLock'), 'screens take their keys first and give the pointer back');
 }

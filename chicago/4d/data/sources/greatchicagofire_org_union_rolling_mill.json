@@ -1,0 +1,22 @@
+{
+  "id": "greatchicagofire_org_union_rolling_mill",
+  "type": "website",
+  "citation": "\"Better with Bessemer\" (timeline entry for Friday, 28 July 1871), The Great Chicago Fire & The Web of Memory, Chicago Historical Society and Northwestern University.",
+  "author": "Chicago Historical Society and Northwestern University",
+  "date": "2011",
+  "describes_date": "1871-07-28",
+  "repository": "greatchicagofire.org",
+  "url": "https://greatchicagofire.org/timeline/item/1871-07-28/",
+  "locator": "The whole entry: about forty businessmen taken by special train to the Union Rolling Mill Company's works on the South Branch to see the Bessemer process; the company had put $300,000 into it and was the only works west of Cleveland making Bessemer steel.",
+  "tier": 3,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read in T-4175 (December 2026). The entry names no author and cites no newspaper.",
+  "what_it_supplies": [
+    "That the Union Rolling Mill had a Bessemer steel works running by late July 1871"
+  ],
+  "what_it_does_not_supply": [
+    "Where in the works the converter house stood, or its form or size"
+  ]
+}

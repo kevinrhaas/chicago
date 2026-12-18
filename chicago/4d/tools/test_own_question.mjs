@@ -16,7 +16,7 @@ import { personModel } from '../renderers/web/js/person-card.js';
 import { answerOwn, recordLines, sentencesOf, suggestedQuestions, ownQuestionBox, QUESTION_MAX } from '../renderers/web/js/own-question.js';
 import { t } from '../renderers/web/js/strings/index.js';
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.resolve(import.meta.dirname, '..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
 const scenes = {};
 function scene(year) {

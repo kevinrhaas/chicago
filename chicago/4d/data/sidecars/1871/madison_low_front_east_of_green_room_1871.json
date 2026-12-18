@@ -26,15 +26,15 @@
   "change_note": "",
   "history": "A one-storey shop next to Frank Munroe's Green Room on Madison Street, its cornice and door seen behind a horse car in Andreas's engraving of McVicker's Theatre.",
   "placement": {
-    "local_e": 791.757,
-    "local_n": -555.587,
+    "local_e": 791.758,
+    "local_n": -555.685,
     "rotation_deg": 359.4,
     "position_confidence": "inferred",
     "position_sources": [
       "andreas_1885_v2_mcvickers_theatre_plate",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Its front on the south building line of Madison Street against the Green Room's east wall, as drawn. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 791.757 N -555.587.",
+    "position_note": "Its front on the south building line of Madison Street against the Green Room's east wall, as drawn. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 791.757 N -555.587. T-4167 (Kevin, 2026-12-12): moved 0.1 m (+0.0 E, -0.1 N), unturned, to stand on the building line of Madison Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "South side of Madison Street between State and Dearborn Streets, next east of the Green Room.",
     "uncertainty_m": 20,
     "placement_provisional": false,

@@ -50,7 +50,7 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = import.meta.dirname;
 const ROOT = path.resolve(HERE, '..');
 const QUEUE_REL = 'chicago/4d/tickets/QUEUE.md';
 const LEDGER_REL = 'chicago/4d/tickets/QUEUE_ORDER.md';

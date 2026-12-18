@@ -41,6 +41,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const HELM_KINDS = Object.freeze({
   tug: { max_speed_m_s: 4.6, turn_deg_s: 13, accel: 0.45, masted: false },
   propeller: { max_speed_m_s: 4.1, turn_deg_s: 5.5, accel: 0.22, masted: false },
+  sidewheeler: { max_speed_m_s: 4.6, turn_deg_s: 5, accel: 0.2, masted: false },
   schooner: { max_speed_m_s: 3.1, turn_deg_s: 5.5, accel: 0.2, masted: true },
   schooner3: { max_speed_m_s: 3.1, turn_deg_s: 4.5, accel: 0.18, masted: true },
   bark: { max_speed_m_s: 2.9, turn_deg_s: 4, accel: 0.16, masted: true },
@@ -84,6 +85,12 @@ export function helmOf(kind) {
     const x = L / 2 - 0.21 * L + 1.95;
     return { x, y: plan.deckAt(L * 0.1) + 2.72 + eye, z: 0.7 };
   }
+  if (kind === 'sidewheeler') {
+    // T-4145: on the hurricane deck before the pilot house (fleet-model.js buildSidewheeler: its
+    // front 1.5 m before ln.x(0.23)), where the master conned her.
+    const x = L / 2 - 0.23 * L + 2.4;
+    return { x, y: plan.floor(x, 0.6) + eye, z: 0.6 };
+  }
   if (kind === 'canal_boat') {
     const x = -L / 2 + 0.6;
     return { x, y: plan.deckAt(x) + eye + 0.35, z: 0 };
@@ -109,9 +116,10 @@ const insidePoly = (e, n, pts) => {
  *   fire () → minutes or null
  */
 export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city = () => null, people = () => null,
-  rail = () => null, confidence = null, problems = [], season = () => 'summer' } = {}) {
+  rail = () => null, horse = () => null, confidence = null, problems = [], season = () => 'summer' } = {}) {
   // The street bridges and (T-4117) the railways' river crossings, which swing for her as the streets' do.
-  const bridges = createSwingBridges({ city, rail, bed: (e, n) => bed(e, n), confidence, problems });
+  // T-4170: and the horse railways' rails on the street spans, and their cars, which wait for an open one
+  const bridges = createSwingBridges({ city, rail, horse, bed: (e, n) => bed(e, n), confidence, problems });
   /** The hands she carries, drawn with her. */
   const figures = new THREE.Group();
   figures.name = 'fleet-helm-hands';
@@ -332,7 +340,7 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
   /* ------------------------------------------------------------ the craft */
   function displayName(v) {
     if (v.rec.title) return v.rec.title.replace(/^The /, 'the ');
-    return { tug: 'a tug', propeller: 'a propeller', schooner: 'a schooner', schooner3: 'a three-masted schooner', bark: 'a bark', canal_boat: 'a canal boat' }[v.kind] ?? 'a vessel';
+    return { tug: 'a tug', propeller: 'a propeller', sidewheeler: 'a side-wheel steamer', schooner: 'a schooner', schooner3: 'a three-masted schooner', bark: 'a bark', canal_boat: 'a canal boat' }[v.kind] ?? 'a vessel';
   }
   function craftOf(v) {
     if (v.craft) return v.craft;
@@ -374,12 +382,13 @@ export function createFleetHelm({ vessels, byId, routeAt, terrain = null, city =
           if (p.active) return 'Already at the helm';
           return null;
         },
-        steps: [{ label: 'Going aboard', seconds: 1.2, run: (t) => { if (t >= 1 && near) pilot()?.take(craftOf(near)); } }],
+        // T-3553: the step lasts while the eye goes aboard to her helm (boat-pilot.js, board-way.js)
+        steps: [{ label: 'Going aboard', run: (t) => { if (t === 0 && near) pilot()?.take(craftOf(near)); }, until: () => !pilot()?.stepping, timeout: 8 }],
       }],
       aboard: [{
         id: 'ashore', label: 'Go ashore', said: () => 'Ashore',
         refuse: () => (held ? null : 'Not aboard'),
-        steps: [{ label: 'Going ashore', seconds: 0.4, run: (t) => { if (t >= 1) pilot()?.leave(); } }],
+        steps: [{ label: 'Going ashore', run: (t) => { if (t === 0) pilot()?.leave(); }, until: () => !pilot()?.stepping, timeout: 8 }],
       }],
     },
   };

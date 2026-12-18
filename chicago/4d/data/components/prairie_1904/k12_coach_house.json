@@ -168,6 +168,14 @@
       "confidence": "reconstructed",
       "note": "T-1937: a stone front on the yard wall (`yard_face: stone`), for 2120 Prairie's alley building, whose 1911 sheet draws its brick body with the key's blue strip along the face toward the house (the key's 'Brick building with stone front'). What the sheet gives is that the face toward the house is stone; the strip's width is the key's convention, not a depth, so the wall keeps the kit's brick thickness and stands on the building's outline. The stone is laid in the kit's own dressed stone (the colour of its sills and lintels), plain-faced with no coursing modelled; its kind and tone are reconstructed. The alley wall, the party walls and the gable stay brick."
     },
+    "alley_bay": {
+      "depth_range_m": [0.5, 2.0],
+      "gap_m": 0.05,
+      "eave_m": 0.4,
+      "verge_m": 0.3,
+      "confidence": "reconstructed",
+      "note": "T-1937: a bay on the alley face (`alley_bay`), for a building the 1911 sheet draws with its alley wall set back from the alley line over most of its length and stepping out to the line over one end, against that end's party wall (2126 Prairie's alley building). It is the building's own two storeys in the shell's 13-inch brick, its walls on the basement floor. Its roof is a lean roof of the gable's own 0.25 m slab at the gable's own pitch, dying into the alley wall 0.05 m under the main roof's underside, so it runs on down the main roof's line in under the eave, with the gable's 0.4 m eave and 0.3 m verge; the party wall is carried out over the bay by its depth, its rake running on down the roof's line. So the bay's eave stands lower than the shell's by its depth at the pitch. Depths from 0.5 to 2.0 m: a step the sheet draws, not a wing. Everything but the bay's plan is reconstructed."
+    },
     "ventilator": {
       "evidence": null,
       "confidence": "reconstructed",

@@ -1,0 +1,25 @@
+{
+  "id": "chicagology_time_fortune_1933",
+  "type": "photograph",
+  "citation": "Time and Fortune Building. Lagoon elevation, Chicago, A Century of Progress, reproduced on Chicagology.",
+  "author": "Photographer unidentified",
+  "date": "1933 or 1934",
+  "describes_date": "1933",
+  "repository": "Chicagology, A Century of Progress",
+  "url": "https://chicagology.com/centuryprogress/1933fair11/",
+  "archived_url": "https://chicagology.com/wp-content/themes/revolution-20/century/timefortune.jpg",
+  "locator": "The black-and-white photograph taken across the water with a boat landing, striped parasols, a stepped terrace and giant magazine covers. The separate color illustration on this page differs in several details.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Photograph used for visual comparison. Photographer and reproduction rights are unconfirmed.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Compared the TIME figure with the June 6, 1932 issue and the Fortune train with the August 1932 issue. Checked timefortune.jpg, SHA-256 cf2971c0a34db84b566e985da85062b95459ea76e295c7bd7ebb987f20384011.",
+  "what_it_supplies": [
+    "The lagoon elevation has TIME on the viewer’s left and Fortune on the right. The ceremonial tablet appears to the viewer’s right, suggesting the portrait was reversed. The train crosses a single great arch.",
+    "The central bay has tall dark windows alternating with light piers, a patterned upper wall and a terrace with parasols."
+  ],
+  "what_it_does_not_supply": [
+    "A date for the exposure, exact panel colors, the concealed portions of the pictures, or evidence of a schedule for changing covers."
+  ]
+}

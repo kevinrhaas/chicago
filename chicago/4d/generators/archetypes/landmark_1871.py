@@ -60,6 +60,8 @@ T1835 = ROOT / "assets" / "textures" / "chicago_1835_pbr"     # the 1835 town's 
 K1835_PX = 256
 BRICK = ROOT / "assets" / "textures" / "prairie_1904_brick"   # K03
 SHEETS = ROOT / "assets" / "textures" / "landmark_1871_sheets"   # T-3888: painted lettering
+#: T-4168: the photographed CC0 finishes the 1871 context city already wears (T-3951)
+PHOTO = ROOT / "assets" / "textures" / "photo_1871_cc0"
 
 CONF = {"attested": 0.0, "inferred": 0.5, "reconstructed": 1.0}
 #: T-4009 (the owner's phone, 2026-12-10): build the phone's lighter twin of a landmark. The
@@ -128,6 +130,25 @@ MATERIALS = {
     "plank": ("k1835", "waterfront/plank_walk_weathered", (1.0, 1.0, 1.0), 0.86, "trim", {}),
     "plank_fresh": ("k1835", "timber/fresh_sawn_framing", (1.0, 1.0, 1.0), 0.8, "trim", {"grain": "v"}),
     "staves": ("k1835", "timber/sawn_board_weathered", (1.0, 1.0, 1.0), 0.82, "trim", {}),
+    # T-4147: the old City Cemetery's stones (`markers`): a marble tablet a few years in the
+    # weather, the same marble grey and blotched after twenty, and the lettering cut into them,
+    # dark in its own shadow; the soil splashed up a stone's foot and the green of the damp
+    # (NPS Preservation Brief 48: marble and limestone "more vulnerable to weathering")
+    "marble_stone": ("k02", "limestone_bedford", (0.88, 0.88, 0.86), 0.8, "walls", {}),
+    "marble_old": ("k02", "limestone_lemont", (0.80, 0.81, 0.78), 0.88, "walls", {}),
+    "incised": (None, None, (0.11, 0.11, 0.10), 0.95, "walls", {}),
+    "grime": (None, None, (0.09, 0.085, 0.06), 0.97, "walls", {}),
+    # T-4168 (the Court House "reads flat grey close up", PR 2710; "photo maps for the landmark
+    # materials", PR 2615): photographed finishes, the same CC0 scans the context city's walls and
+    # roofs wear (assets/textures/photo_1871_cc0, T-3951). The K02 libraries' walling is a smooth
+    # tint whose joints are geometry (`course_m`), so a block without courses read as one flat
+    # sheet; these carry their stones' joints, faces and wear in the map. A record opts in by its
+    # composition's `"finish": "photo"` (PHOTO_FINISH), so every other landmark keeps its bytes.
+    # Appended last: MATERIALS' order is the GLB's material order.
+    "ashlar_wall": ("cc0", "limestone_ashlar_pale", (1.0, 1.0, 1.0), 0.86, "walls", {}),
+    "ashlar_stone": ("cc0", "limestone_ashlar_pale", (0.85, 0.83, 0.8), 0.88, "walls", {}),
+    "ashlar_sooted": ("cc0", "limestone_sooted", (1.0, 1.0, 1.0), 0.9, "walls", {}),
+    "slate_dark": ("cc0", "slate", (1.0, 1.0, 1.0), 0.6, "roof", {}),
 }
 ROLE_OF = {k: v[4] for k, v in MATERIALS.items()}
 WALL_MAT = {"marble": "marble_wall", "lockport_marble": "marble_wall", "limestone": "stone_wall",
@@ -135,6 +156,11 @@ WALL_MAT = {"marble": "marble_wall", "lockport_marble": "marble_wall", "limeston
             "brick_red": "brick_wall", "brick_cream": "brick_cream", "iron_stone": "iron_stone",
             "clapboard": "clapboard", "clapboard_bare": "clapboard_bare", "boards": "boards",
             "sod": "sod", "sand": "sand", "limestone_rubble": "rubble_stone", "wrought_iron": "wrought_iron"}
+#: T-4168: a composition's `"finish": "photo"` wears the photographed CC0 finishes in place of
+#: the K02/K04 walling and slate, the record's fabric names (and so its card's words) unchanged
+PHOTO_FINISH = {"marble_wall": "ashlar_wall", "stone_wall": "ashlar_stone",
+                "stone_weathered": "ashlar_sooted", "slate": "slate_dark"}
+_FINISH = {}
 
 
 def _sub(a, b):
@@ -173,6 +199,8 @@ def _tile(mat: str) -> tuple:
     if lib == "k1835":
         span = json.loads((T1835 / fab / "material.json").read_text())["span_m"]
         return (span, span)
+    if lib == "cc0":
+        return tuple(json.loads((PHOTO / fab / "material.json").read_text())["tile_m"])
     return (1.0, 1.0)
 
 
@@ -191,6 +219,9 @@ def _images(mat: str) -> dict:
     if lib == "k1835":
         stem = fab.split("/")[-1]
         return {"basecolor": T1835 / fab / f"{stem}_basecolor.png", "normal": T1835 / fab / f"{stem}_normal_gl.png"}
+    if lib == "cc0":
+        m = json.loads((PHOTO / fab / "material.json").read_text())["maps"]
+        return {"basecolor": PHOTO / fab / m["basecolor"]["file"], "normal": PHOTO / fab / m["normal_gl"]["file"]}
     return {}
 
 
@@ -231,6 +262,7 @@ class Mesh:
         self.flags = []
 
     def _prim(self, mat):
+        mat = _FINISH.get(mat, mat)
         if mat not in self.prims:
             self.prims[mat] = _Prim(_tile(mat))
         return self.prims[mat]
@@ -602,6 +634,29 @@ def storey_z(block):
     return z
 
 
+def inner_wall(m: Mesh, fr: Frame, L, span, za, zb, ops, inner, conf, trim):
+    """T-4157: the inside of a hollow block's face (a train shed you walk into), `thick`
+    in from the outside, seen from within: the same openings cut through it, an open
+    archway's reveal carried right through the wall, a door or window filled from inside
+    where its outside fill stands."""
+    th = inner.get("thick", 0.45)
+    o2 = fr.p(L, 0.0, -th)
+    fi = Frame((o2[0], o2[1]), (-fr.t[0], -fr.t[1]), (-fr.n[0], -fr.n[1]))
+    mat = WALL_MAT.get(inner.get("wall", "boards"), inner.get("wall", "boards"))
+    mirrored = []
+    for o in ops:
+        q = dict(o, s=L - o["s"], reveal=mat)
+        if o["kind"].startswith("open_"):
+            o["depth"] = th   # the outside reveal runs through to this face
+        else:
+            q["depth"] = max(0.02, th - o.get("depth", 0.30))
+        mirrored.append(q)
+    wall(m, fi, L - span[1], L - span[0], za, zb, mirrored, mat, conf)
+    for q in mirrored:
+        if not q["kind"].startswith("open_"):
+            opening_fill(m, fi, q, conf, trim)
+
+
 def block_faces(m: Mesh, block, conf):
     """Walls, openings, belts, quoins of one block. Returns its wall head z."""
     zs_block = storey_z(block)
@@ -628,6 +683,7 @@ def block_faces(m: Mesh, block, conf):
         specs = (f.get("storeys") or []) if isinstance(f, dict) else []
         skip = {tuple(x) for x in (f.get("skip") or [])} if isinstance(f, dict) else set()
         over = (f.get("override") or []) if isinstance(f, dict) else []
+        ground_open = []
         for k in range(len(zs) - 1):
             za, zb = zs[k], zs[k + 1]
             ops = []
@@ -648,8 +704,13 @@ def block_faces(m: Mesh, block, conf):
                 o["reveal"] = mat
                 ops.append(o)
             rustic = k < rustic_n
+            if k == 0:
+                ground_open = [o for o in ops if o["kind"].startswith("open_") and o["zs"] <= za + 1e-6]
             wall(m, fr, span[0], span[1], za, zb, ops, mat, conf,
                  course=(0.5 if rustic else course), rustic=rustic)
+            inner = block.get("inner")
+            if inner and fk in inner.get("faces", ()):
+                inner_wall(m, fr, L, span, za, zb, ops, inner, conf, trim)
             for o in ops:
                 opening_fill(m, fr, o, conf, trim)
                 if o["kind"] == "store":   # the iron colonettes either side of a shop front
@@ -688,8 +749,15 @@ def block_faces(m: Mesh, block, conf):
             z = zs[k]
             fr.fbox(m, trim, e0, e1, z - 0.12, z + 0.12, -0.02, 0.07, conf)
         if block.get("water_table"):
-            fr.fbox(m, trim, -0.05 if span[0] <= 0.0 else span[0], L + 0.05 if span[1] >= L else span[1],
-                    zs[0], zs[0] + block["water_table"], -0.02, 0.06, conf, skip=("bottom",))
+            # T-4157: broken where an open archway comes down to the ground (the track runs through)
+            w0, w1 = -0.05 if span[0] <= 0.0 else span[0], L + 0.05 if span[1] >= L else span[1]
+            for o in sorted(ground_open, key=lambda o: o["s"]):
+                a = o["s"] - o["w"] / 2
+                if a > w0:
+                    fr.fbox(m, trim, w0, a, zs[0], zs[0] + block["water_table"], -0.02, 0.06, conf, skip=("bottom",))
+                w0 = o["s"] + o["w"] / 2
+            if w1 > w0:
+                fr.fbox(m, trim, w0, w1, zs[0], zs[0] + block["water_table"], -0.02, 0.06, conf, skip=("bottom",))
         # quoins at a face's two ends, long and short in turn
         if block.get("quoins"):
             q0 = zs[min(rustic_n, len(zs) - 1)]
@@ -1702,6 +1770,209 @@ def medallion(m, md, conf):
                ((a[0] + b[0]) / 2 - x - nx * 0.14, (a[1] + b[1]) / 2 - y - ny * 0.14, (a[2] + b[2]) / 2 - z))
 
 
+# --- T-4147: grave markers ---------------------------------------------------------------
+# The old City Cemetery's stones were boxes. A block with a `marker` is built here instead of as
+# a block: the shapes of the stones Americans set over graves before the Civil War, as the
+# National Park Service's Preservation Brief 48 sorts them (pp. 2-3): the single-element upright
+# tablet set in the ground, its head cut round, segmental, shouldered or pointed; the obelisk on
+# its stacked bases; and the two engineered markers over a grave, the box tomb and the table
+# tomb, a ledger on legs. Which stone is which, its size, its lean and its stone are reconstructed
+# (L-old-city-cemetery-markers-4147); Colbert and Chamberlin attest only "old headstones scattered
+# about" (pp. 265-266).
+
+MARKER_KINDS = ("tablet", "obelisk", "box_tomb", "table_tomb")
+MARKER_TOPS = ("round", "segmental", "shouldered", "pointed", "flat")
+MARKER_STONE = {"limestone_pale": "marble_stone", "marble": "marble_stone", "lockport_marble": "marble_stone",
+                "limestone": "marble_old", "lockport_weathered": "stone_weathered",
+                "boards": "boards"}   # the pine head-boards (Colbert and Chamberlin, p. 267)
+
+
+def _r9(x):
+    """A transcendental's result held to 1e-9 m, so the bytes agree on every platform's libm."""
+    return round(x, 9) + 0.0
+
+
+def _circ(cs, cz, r, a0, a1, n):
+    return [(_r9(cs + r * math.cos(a0 + (a1 - a0) * k / n)), _r9(cz + r * math.sin(a0 + (a1 - a0) * k / n)))
+            for k in range(n + 1)]
+
+
+def _seg(w, hs, rise, n=6):
+    """A segmental (or, at rise = w/2, round) head from (w/2, hs) over to (-w/2, hs)."""
+    R = (rise * rise + w * w / 4) / (2 * rise)
+    a = _r9(math.asin(min(1.0, (w / 2) / R)))
+    return _circ(0.0, hs + rise - R, R, math.pi / 2 - a, math.pi / 2 + a, n)
+
+
+def marker_profile(top, w, h, z0):
+    """A tablet's outline in (s, z), as convex pieces (a shouldered head is three)."""
+    if top == "flat":
+        return [[(-w / 2, z0), (w / 2, z0), (w / 2, h), (-w / 2, h)]]
+    if top in ("round", "segmental"):
+        rise = min(w / 2, h * 0.35) if top == "round" else w * 0.13
+        hs = h - rise
+        return [[(-w / 2, z0), (w / 2, z0)] + _seg(w, hs, rise, 8 if top == "round" else 5)]
+    if top == "pointed":
+        rise = min(w * 0.62, h * 0.4); hs = h - rise
+        a = (rise * rise - w * w / 4) / w   # each side's centre, `a` beyond the middle
+        R = w / 2 + a
+        right = _circ(-a, hs, R, 0.0, _r9(math.atan2(rise, a)), 4)
+        left = [(-x, z) for x, z in reversed(right[:-1])]
+        return [[(-w / 2, z0), (w / 2, z0)] + right + left]
+    # shouldered: the body, a segmental lobe in the middle, a quarter-round shoulder each side
+    lobe = w * 0.62; rise = min(w * 0.2, h * 0.18); hs = h - rise
+    sh = (w - lobe) / 2
+    body = [(-w / 2, z0), (w / 2, z0), (w / 2, hs), (-w / 2, hs)]
+    mid = [(-lobe / 2, hs), (lobe / 2, hs)] + _seg(lobe, hs, rise, 5)[1:-1]
+    right = [(lobe / 2, hs), (w / 2, hs)] + _circ(lobe / 2, hs, sh, 0.0, math.pi / 2, 3)[1:]
+    left = [(-x, z) for x, z in reversed(right)]
+    return [body, mid, right, left]
+
+
+class _MFrame:
+    """A marker's frame: s along its face, t out of its lettered face, z up, about (cx, cy);
+    `lean` degrees tips it forward (+) or back about its foot."""
+
+    def __init__(self, cx, cy, es, et, lean=0.0):
+        self.cx, self.cy, self.es, self.et = cx, cy, es, et
+        self.c, self.sn = _r9(math.cos(math.radians(lean))), _r9(math.sin(math.radians(lean)))
+
+    def p(self, s, t, z):
+        t2 = t * self.c + z * self.sn
+        z2 = -t * self.sn + z * self.c
+        return (self.cx + s * self.es[0] + t2 * self.et[0], self.cy + s * self.es[1] + t2 * self.et[1], z2)
+
+
+def _solid(m, mat, fr, ring, t0, t1, conf, skip_back=False):
+    """A convex outline in (s, z) cut through from t0 to t1: a slab of stone."""
+    front = [fr.p(s, t1, z) for s, z in ring]
+    back = [fr.p(s, t0, z) for s, z in ring]
+    ms = _seqsum(q[0] for q in ring) / len(ring); mz = _seqsum(q[1] for q in ring) / len(ring)
+    cen = fr.p(ms, (t0 + t1) / 2, mz)
+    m.face(mat, front, conf, _sub(front[0], cen) if len(front) else None)
+    if not skip_back:
+        m.face(mat, list(reversed(back)), conf, _sub(back[0], cen))
+    for i in range(len(ring)):
+        j = (i + 1) % len(ring)
+        q = [back[i], back[j], front[j], front[i]]
+        mid = _mul(_add(_add(q[0], q[1]), _add(q[2], q[3])), 0.25)
+        m.face(mat, q, conf, _sub(mid, cen))
+
+
+def _hbox(m, mat, fr, s0, s1, t0, t1, z0, z1, conf):
+    _solid(m, mat, fr, [(s0, z0), (s1, z0), (s1, z1), (s0, z1)], t0, t1, conf)
+
+
+def _lettering(m, fr, t, s_half, z_top, z_bot, conf, seed):
+    """Lines of cut lettering on a face at t: a name in larger letters, then the dates and a
+    verse, each a dark band where the cut letters' shadow reads at a few paces."""
+    z = z_top; k = 0
+    while z - 0.02 > z_bot and k < 6:
+        big = k == 0
+        hh = 0.032 if big else 0.018
+        ww = s_half * (0.78 if big else (0.62, 0.7, 0.48, 0.56, 0.4)[(k + seed) % 5])
+        m.face("incised", [fr.p(-ww, t, z - hh), fr.p(ww, t, z - hh), fr.p(ww, t, z), fr.p(-ww, t, z)], conf,
+               _sub(fr.p(0, t + 1, 0), fr.p(0, t, 0)))
+        z -= hh + (0.05 if big else 0.035); k += 1
+
+
+def _grime(m, fr, ring_w, t, h, conf):
+    """The soil splashed up a stone's foot and the damp's green over it."""
+    if _LIGHT:
+        return
+    m.face("grime", [fr.p(-ring_w, t, -0.02), fr.p(ring_w, t, -0.02), fr.p(ring_w, t, h), fr.p(-ring_w, t, h)], conf,
+           _sub(fr.p(0, t + 1, 0), fr.p(0, t, 0)))
+
+
+def marker(m: Mesh, b, conf):
+    """One grave marker (T-4147), from its block's box and its `marker`."""
+    mk = b["marker"]
+    x0, y0, x1, y1 = b["box"]
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    front = mk.get("front", "W")
+    et = {"E": (1, 0), "W": (-1, 0), "N": (0, 1), "S": (0, -1)}[front]
+    es = (-et[1], et[0])
+    fr = _MFrame(cx, cy, es, et, mk.get("lean", 0.0))
+    wide = abs(x1 - x0) if et[0] == 0 else abs(y1 - y0)
+    deep = abs(y1 - y0) if et[0] == 0 else abs(x1 - x0)
+    h = _seqsum(b["storeys"])
+    stone = MARKER_STONE.get(b.get("wall", "limestone"), "marble_old")
+    kind = mk["kind"]
+    seed = int(mk.get("seed", 0))
+    if kind == "tablet":
+        th = mk.get("thick", 0.08)
+        top = mk.get("top", "round")
+        for ring in marker_profile(top, wide, h, -0.12):
+            _solid(m, stone, fr, ring, -th / 2, th / 2, conf)
+        if mk.get("lettered", True):
+            hs = h - (wide * 0.5 if top in ("round", "pointed") else wide * 0.2)
+            _lettering(m, fr, th / 2 + 0.003, wide / 2 - 0.04, hs - 0.04, 0.22, conf, seed)
+            if not _LIGHT and top in ("round", "segmental", "pointed"):   # a cut line following the head
+                ring = marker_profile(top, wide - 0.07, h - 0.035, hs - 0.2)[0][2:]
+                for (sa, za), (sb, zb) in zip(ring, ring[1:]):
+                    nx, nz = zb - za, -(sb - sa); L = math.sqrt(nx * nx + nz * nz) or 1; nx, nz = 0.008 * nx / L, 0.008 * nz / L
+                    m.face("incised", [fr.p(sa - nx, th / 2 + 0.003, za - nz), fr.p(sb - nx, th / 2 + 0.003, zb - nz),
+                                       fr.p(sb + nx, th / 2 + 0.003, zb + nz), fr.p(sa + nx, th / 2 + 0.003, za + nz)],
+                           conf, _sub(fr.p(0, 1, 0), fr.p(0, 0, 0)))
+        _grime(m, fr, wide / 2 + 0.001, th / 2 + 0.002, mk.get("grime", 0.1), conf)
+        _grime(m, fr, wide / 2 + 0.001, -th / 2 - 0.002, mk.get("grime", 0.1), conf)
+        return
+    if kind == "obelisk":
+        # stacked bases, the die with its inscription, a cap course, the tapering shaft and its point
+        base = min(wide, deep)
+        z = -0.05
+        for wd, hh, mat in ((base, 0.25, "stone_weathered"), (base * 0.8, 0.18, stone), (base * 0.62, 0.55, stone),
+                            (base * 0.7, 0.07, stone)):
+            _hbox(m, mat, fr, -wd / 2, wd / 2, -wd / 2, wd / 2, z, z + hh, conf)
+            if hh == 0.55:
+                _lettering(m, fr, wd / 2 + 0.003, wd / 2 - 0.05, z + hh - 0.08, z + 0.1, conf, seed)
+            z += hh
+        sh0, sh1 = base * 0.42, base * 0.27
+        tall = max(0.8, h - z - 0.15)
+        ring = lambda r, zz: [fr.p(-r, -r, zz), fr.p(r, -r, zz), fr.p(r, r, zz), fr.p(-r, r, zz)]
+        m.box(stone, ring(sh0 / 2, z) + ring(sh1 / 2, z + tall), conf, skip=("bottom",))
+        apex = fr.p(0, 0, z + tall + 0.15)
+        top = ring(sh1 / 2, z + tall)
+        cen = fr.p(0, 0, z + tall)
+        for i in range(4):
+            tri = [top[i], top[(i + 1) % 4], apex]
+            mid = _mul(_add(_add(tri[0], tri[1]), tri[2]), 1 / 3)
+            m.face(stone, tri, conf, _sub(mid, cen))
+        _grime(m, fr, base / 2 + 0.002, base / 2 + 0.002, 0.12, conf)
+        return
+    # the two tombs over a grave, its long side along s
+    L, W = wide, deep
+    if kind == "box_tomb":
+        _hbox(m, "stone_weathered", fr, -L / 2, L / 2, -W / 2, W / 2, -0.05, 0.12, conf)   # the footing course
+        _hbox(m, stone, fr, -L / 2 + 0.05, L / 2 - 0.05, -W / 2 + 0.05, W / 2 - 0.05, 0.12, h - 0.09, conf)
+        for ss in (-1, 1):   # the corner pilasters
+            for tt in (-1, 1):
+                _hbox(m, stone, fr, ss * (L / 2 - 0.05) - 0.07, ss * (L / 2 - 0.05) + 0.07,
+                      tt * (W / 2 - 0.05) - 0.07, tt * (W / 2 - 0.05) + 0.07, 0.12, h - 0.09, conf)
+        _hbox(m, stone, fr, -L / 2 - 0.02, L / 2 + 0.02, -W / 2 - 0.02, W / 2 + 0.02, h - 0.09, h, conf)   # the lid
+        _grime(m, fr, L / 2 - 0.05, W / 2 - 0.05 + 0.002, 0.28, conf)
+        _grime(m, fr, L / 2 - 0.05, -(W / 2 - 0.05) - 0.002, 0.28, conf)
+    else:   # table_tomb: a ledger on six legs
+        for ss in (-1, 0, 1):
+            for tt in (-1, 1):
+                sc, tc = ss * (L / 2 - 0.14), tt * (W / 2 - 0.12)
+                _hbox(m, stone, fr, sc - 0.07, sc + 0.07, tc - 0.07, tc + 0.07, -0.05, h - 0.09, conf)
+        _hbox(m, stone, fr, -L / 2, L / 2, -W / 2, W / 2, h - 0.09, h, conf)
+    # the ledger's (or lid's) inscription, read standing at the grave's side
+    lid = _MFrame(cx, cy, es, (0.0, 0.0), 0.0)
+    zt = h + 0.003
+    zz = W / 2 - 0.12; k = 0
+    while zz > -W / 2 + 0.15 and k < 6:
+        hh = 0.04 if k == 0 else 0.022
+        ww = (L / 2 - 0.2) * (0.8 if k == 0 else (0.6, 0.7, 0.5)[(k + seed) % 3])
+        m.face("incised", [(cx + es[0] * -ww + et[0] * (zz - hh), cy + es[1] * -ww + et[1] * (zz - hh), zt),
+                           (cx + es[0] * ww + et[0] * (zz - hh), cy + es[1] * ww + et[1] * (zz - hh), zt),
+                           (cx + es[0] * ww + et[0] * zz, cy + es[1] * ww + et[1] * zz, zt),
+                           (cx + es[0] * -ww + et[0] * zz, cy + es[1] * -ww + et[1] * zz, zt)], conf, (0, 0, 1))
+        zz -= hh + 0.06; k += 1
+    del lid
+
+
 def street_detail(m, c, blocks, base_conf):
     """Everything T-3949 adds, read from the record's composition."""
     for f in c.get("finials") or []:
@@ -1752,12 +2023,14 @@ def face_line(blocks, p):
 
 def build(params: LandmarkParams, light: bool = False) -> Mesh:
     """The landmark's mesh; `light` builds the phone's lighter twin (T-4009, `_LIGHT`)."""
-    global _LIGHT
+    global _LIGHT, _FINISH
     _LIGHT = bool(light)
+    _FINISH = PHOTO_FINISH if params.composition.get("finish") == "photo" else {}
     try:
         return _build(params)
     finally:
         _LIGHT = False
+        _FINISH = {}
 
 
 def _build(params: LandmarkParams) -> Mesh:
@@ -1768,6 +2041,9 @@ def _build(params: LandmarkParams) -> Mesh:
     blocks = c["blocks"]
     for b in blocks:
         conf = CONF.get(b.get("confidence"), base_conf)
+        if b.get("marker"):   # T-4147: a grave marker, not a building's mass
+            marker(m, b, conf)
+            continue
         zt = block_faces(m, b, conf)
         faces = b.get("faces") or {}
         sides = [k for k in ("S", "E", "N", "W") if faces.get(k, "blank") != "none"]
@@ -1840,7 +2116,11 @@ def glb(params: LandmarkParams, structure_id: str, phase_id: str, fire: dict | N
     """The structure's GLB, glTF y-up: the frame's (x, y, z) is written as (x, z, -y).
     `light` writes the phone's twin (T-4009): the same node, record and phase, lighter."""
     m = build(params, light=light)
-    tint = params.composition.get("tint") or {}
+    tint = dict(params.composition.get("tint") or {})
+    if params.composition.get("finish") == "photo":   # T-4168: a fabric's tint follows it to its photo finish
+        for k, v in PHOTO_FINISH.items():
+            if k in tint and v not in tint:
+                tint[v] = tint[k]
     bin_ = bytearray()
     views, accessors = [], []
 

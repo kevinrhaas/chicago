@@ -6,8 +6,10 @@
  */
 import * as THREE from 'three';
 import { paintedOnce } from './canvas-release.js'; // T-4036: the canvas goes once uploaded, on a phone
+import { seasonUniforms } from './season.js';
+import { WET_UNIFORMS } from './rain-wet.js';
 import { patchLeafLight } from './leaf-light.js';
-import { GUST_GLSL, WIND_FRAME_GLSL, uGustClock, uTownWind } from './wind-gust.js';
+import { GUST, GUST_GLSL, WIND_FRAME_GLSL, uGustClock, uTownWind, uBranchVisit } from './wind-gust.js';
 
 export const TREE_ALPHA_CUTOFF = 0.38;
 const TILE = 512;
@@ -255,13 +257,18 @@ export async function createTreeAtlasSliced(checkpoint = () => null, { bare = fa
 /** Colour AND depth use exactly this deformation; cutout shadows cannot lag. */
 export function patchTreeWind(material, uWind, { surface = false, leaves = false } = {}) {
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.uBranchVisit = uBranchVisit;
     shader.uniforms.uWind = uWind;
+    shader.uniforms.branchRain = WET_UNIFORMS.chiWetP;
+    shader.uniforms.branchSnow = seasonUniforms.uChiBranchSnow;
+    shader.uniforms.branchDry = seasonUniforms.uChiDry;
+    if (leaves) shader.uniforms.branchWilt = seasonUniforms.uChiWilt;
     if (leaves) shader.uniforms.uChiLeafFlutter = typeof leaves === 'object' ? leaves : { value: 1 };
     // T-3586: the shared gust rhythm (wind-gust.js) scales the sway; 1 at a gust's top
     // is the sway every plant had before, so nothing swings farther than it did.
     shader.uniforms.uGustClock = uGustClock;
     shader.uniforms.uTownWind = uTownWind; // T-4035: the weather's wind, direction and strength
-    shader.vertexShader = `attribute float aFlex;\nuniform float uWind;\nuniform float uGustClock;\n${leaves ? 'uniform float uChiLeafFlutter;\n' : ''}${GUST_GLSL}${WIND_FRAME_GLSL}`
+    shader.vertexShader = `attribute float aFlex; uniform vec4 uBranchVisit, branchRain; uniform float branchSnow, branchDry;\nuniform float uWind;\nuniform float uGustClock;\n${leaves ? 'uniform float uChiLeafFlutter, branchWilt;\n' : ''}${GUST_GLSL}${WIND_FRAME_GLSL}`
       + shader.vertexShader.replace('#include <begin_vertex>', `
 #include <begin_vertex>
 mat4 chiWindMatrix = modelMatrix;
@@ -276,9 +283,19 @@ chiWindMatrix = chiWindMatrix * instanceMatrix;
 #endif
 vec3 chiW = (chiWindMatrix * vec4(transformed, 1.0)).xyz;
 mat3 chiWindFrame = mat3(chiWindMatrix);
-float chiS = sin(uWind * 0.85 + chiW.x * 0.055 + chiW.z * 0.041) * 0.62
-           + sin(uWind * 1.63 + chiW.x * 0.113 - chiW.z * 0.087) * 0.28;
+// Slow bends travel out from the bole. Delay and damp the faster mode
+// more strongly as the outer shoot takes on water or snow. Sample the
+// gust downwind at the earlier phase, without frame-dependent history.
+float chiReach = smoothstep(.05,.83,abs(aFlex));
+float chiMass = clamp(.48*branchRain.x+.82*branchSnow,0.,1.);
+float chiDelay = chiReach*(.19+.27*chiMass);
+float chiS = sin((uWind-chiDelay) * 0.85 + chiW.x * 0.055 + chiW.z * 0.041) * 0.62
+           + sin((uWind-chiDelay) * 1.63 + chiW.x * 0.113 - chiW.z * 0.087)
+             * 0.28 * (1.-.46*chiReach*chiMass);
+vec3 chiRest = chiW;
+chiW.xz += chiWindDirection * (${GUST.speed.toFixed(2)} * chiDelay);
 float chiGust = chiTownGust(chiW);
+chiW = chiRest;
 chiS *= chiGust;
 // T-3383: a wall vine's leaves carry their flex NEGATIVE (buildWallVineTemplate).
 // Its +x is out of the wall it is held flat on, 2-16 cm off the stone, and a
@@ -294,7 +311,31 @@ if (chiWall > 0.5) {
   // A planting's yaw turns its branches, not the town's wind. Keep the previous
   // displacement's length (sqrt(.42²+.26²)), scaled by the plant's height, while
   // converting the common compass vector back through its own planting frame.
+  // Heavy wood follows the broad swell. Smaller limbs lag the trunk and
+  // the terminal shoot nods across the wind. Match all shadow passes.
   float chiSize = length(chiWindFrame[1]);
+  float twig = smoothstep(.18,.89,chiFlex);
+  // Branch stiffness follows flex from trunk through tips. One snow
+  // field in world metres keeps nearby twigs under a common load.
+  float snowLoad = branchSnow * (.85+.22*sin(chiW.x*1.13+chiW.y*.78)
+                          +.13*sin(chiW.z*1.47-chiW.y*.61));
+  #ifdef CHI_BARK_LOAD
+    chiBarkLoad = snowLoad;
+  #endif
+  float load = .052*branchRain.x + .105*snowLoad + .041*branchDry;
+  transformed.y -= load*twig*chiFlex;
+  if (uBranchVisit.w != 0.) {
+    vec3 away = chiW - uBranchVisit.xyz;
+    transformed.y -= uBranchVisit.w * twig * (1.-smoothstep(.06,2.25,dot(away,away)))/max(.01,chiSize);
+  }
+  float forkPhase = dot(chiW, vec3(.37,.26,-.31)) - 1.8*twig;
+  float branch = sin(uWind*2.12+forkPhase) - sin(forkPhase);
+  float tip = sin(uWind*3.27+forkPhase*1.7) - sin(forkPhase*1.7);
+  // Water damps the quick tip movement more strongly than large bends.
+  float damp = clamp(.29*branchRain.x+.46*snowLoad,0.,.82);
+  float wave = chiGust * twig * (.027*branch + .011*tip*(1.-damp)) * chiSize;
+  vec2 crossWind = vec2(-chiWindDirection.y,chiWindDirection.x);
+  transformed += chiWindToLocal(vec3(crossWind.x*wave, -.37*wave, crossWind.y*wave), chiWindFrame);
   vec2 chiDelta = chiWindDirection * (chiS * chiFlex * 0.4939636 * chiSize);
   transformed += chiWindToLocal(vec3(chiDelta.x, 0.0, chiDelta.y), chiWindFrame);
 }
@@ -302,9 +343,33 @@ ${leaves ? `
 // A small, faster leaf motion over the shared branch sway. Its rest offset is
 // zero at clock zero, and wall vines retain their outward-only deformation.
 if (uChiLeafFlutter > 0.5) {
-  float chiPhase = chiW.x * 1.7 + chiW.z * 1.3;
-  float chiFlutter = (sin(uWind * 4.7 + chiPhase) - sin(chiPhase))
-    * 0.014 * chiFlex * (1.0 - chiWall) * chiGust;
+  float chiPhase = chiW.x * 1.7 + chiW.z * 1.3 + chiW.y * 2.3;
+  // The centre vein bends with the stem. Different blades twist about
+  // it at different rates. All vertices share the base flex of the leaf.
+  float bladePhase = uv.x < -.5 ? abs(aFlex)-.13*uv.y : chiFlex;
+  float flutterRate = 4.7 + 1.18*sin(37.*bladePhase);
+  float chiFlutter = (sin(uWind * flutterRate + chiPhase) - sin(chiPhase))
+    * 0.019 * chiFlex * chiFlex * (1.0 - chiWall) * chiGust;
+  // Anchor the blade by its petiole. Broad leaves can twist along
+  // their midrib while the branch still carries the entire spray.
+  chiFlutter *= 1.-.44*branchRain.x-.46*branchSnow;
+  if (uv.x < -.5) {
+    float side = (uv.x+2.*floor((-uv.x+1.5)*.5))*2.-1.;
+    float end = smoothstep(.0,.86,uv.y);
+    // Heat softens the unsupported blade first. Preserve the petiole,
+    // with each half curling slightly toward the midrib as the tip sags.
+    float wilt = branchWilt * end * (.48+.52*chiFlex);
+    // Collect rain on a blade from rib to margin. Let the wetter tip
+    // nod under its own load as the wind lifts the upturned side.
+    float film = branchRain.x*end*end*(.55+.45*sin(83.*bladePhase));
+    float twist = end*side*chiFlutter*(.34+.22*end);
+    transformed.y += twist - wilt*(.021+.009*abs(side)) - .014*film;
+    chiFlutter *= end;
+  } else if (uv.x>=0. && uv.x<=1. && uv.y>1./3.) {
+    // Deciduous rows of the spray atlas. Both lower corners ride
+    // the wood. The exposed tips can flutter independently.
+    chiFlutter *= smoothstep(.20,.82,fract(uv.y*6.));
+  }
   vec2 chiLeafDelta = vec2(-chiWindDirection.y, chiWindDirection.x)
     * (chiFlutter * 1.2206556 * length(chiWindFrame[1]));
   transformed += chiWindToLocal(vec3(chiLeafDelta.x, 0.0, chiLeafDelta.y), chiWindFrame);
@@ -333,6 +398,6 @@ roughnessFactor *= mix(1.0, 0.82, vTreeLeaf);
 `);
     }
   };
-  material.customProgramCacheKey = () => `tree-surface-t3866-${surface ? 'lit' : 'depth'}${leaves ? '-leaf' : ''}`;
+  material.customProgramCacheKey = () => `tree-surface-inertia-${surface ? 'lit' : 'depth'}${leaves ? '-leaf' : ''}`;
   if (surface) patchLeafLight(material, { mask: 'vTreeLeaf', lowSpec: true });
 }

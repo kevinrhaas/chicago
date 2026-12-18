@@ -87,7 +87,9 @@ export const RELEASE_KEEP = {
   // fronts' and landmarks' positions and colours as the fire burns them (and reads the fronts'
   // normals), and a tap raycasts their triangles. Those four stay; the uvs, grades and photo
   // layers, which only the shaders read, go once uploaded.
-  'context:1871': ['position', 'index', 'color', 'normal'],
+  // T-4013: the shop-sign meshes keep their uvs too (KEEP_ONLY_WHERE below): the sign close-ups
+  // (sign-closeups-1871.js) hide a board under its repaint by rewriting its uvs, and copy them.
+  'context:1871': ['position', 'index', 'color', 'normal', 'uv'],
 };
 
 function dropArray() { this.array = null; }
@@ -297,28 +299,43 @@ function releasable(o) {
 function readConfidenceRange(geo, keep) {
   const conf = geo.attributes._confidence;
   if (!conf?.array || conf.itemSize !== 1 || keep.includes('_confidence')) return;
+  // T-4164: a view on shared-ones.js's 1s says so (allOnes): its range is known unscanned.
+  if (conf.count && conf.allOnes && conf.array?.length >= conf.count) { geo.userData.confidenceRange = [1, 1]; return; }
   let lo = Infinity, hi = -Infinity;
-  for (let i = 0; i < conf.count; i += 1) {
-    const v = conf.getX(i);
-    if (v < lo) lo = v;
-    if (v > hi) hi = v;
+  if (!conf.isInterleavedBufferAttribute && !conf.normalized) {
+    // T-4164: the plain array read straight (getX per value was ~0.9 s of 1871's first frame).
+    const a = conf.array, end = Math.min(a.length, conf.count);
+    for (let i = 0; i < end; i += 1) {
+      const v = a[i];
+      if (v < lo) lo = v;
+      if (v > hi) hi = v;
+    }
+  } else {
+    for (let i = 0; i < conf.count; i += 1) {
+      const v = conf.getX(i);
+      if (v < lo) lo = v;
+      if (v > hi) hi = v;
+    }
   }
   if (conf.count && Number.isFinite(lo) && Number.isFinite(hi)) geo.userData.confidenceRange = [lo, hi];
 }
+
+/** T-4163: every attribute of the geometry is kept, read back off the GPU when asked (a desktop). */
+const KEEP_ALL = Object.freeze({ includes: () => true, filter: () => KEEP_ALL });
 
 function markObject(o, layerKeep, lazyKeep = false) {
   if (!releasable(o)) return;
   const geo = o.geometry;
   // T-4001: a geometry can keep less than its layer (the 1871 landmark grounds keep only
   // what their pick reads, though the fire needs the rest of the city's colours).
-  const own = geo.userData.releaseKeep;
+  const own = layerKeep === KEEP_ALL ? null : geo.userData.releaseKeep;
   const keep = own ? layerKeep.filter((a) => own.includes(a)) : layerKeep;
   geo.userData.uploadReleased = true;
   if (!geo.boundingSphere) geo.computeBoundingSphere();
   if (!geo.boundingBox) geo.computeBoundingBox();
   if (o.isBatchedMesh) batchBounds(o);
   census.geometries += 1;
-  if (!geo.userData.confidenceRange) readConfidenceRange(geo, keep);
+  if (!geo.userData.confidenceRange) readConfidenceRange(geo, keep === KEEP_ALL ? [] : keep);
   const later = lazyKeep;
   for (const [attrName, attr] of Object.entries(geo.attributes)) {
     if (!keep.includes(attrName)) release(attr);
@@ -336,8 +353,15 @@ function markObject(o, layerKeep, lazyKeep = false) {
  * placeDetail) and no other 1871 normal: the far forms, landmarks, river front and
  * infrastructure kept 20-odd MB of normals on a phone for nothing.
  */
+const signMesh = (o) => o.userData?.signRanges?.length > 0;
 const KEEP_ONLY_WHERE = {
-  'context:1871': { normal: (o) => o.userData?.contextTier === 'detail' },
+  // T-4013 (the formal 1871 city smoke, phone): the close-ups also copy a sign mesh's normals and
+  // rewrite its uvs, so a sign mesh keeps both, read back off the GPU only when a board is near
+  // (READ_BACK_LAYERS). Before this a phone threw at the first board and switched them off.
+  'context:1871': {
+    normal: (o) => o.userData?.contextTier === 'detail' || signMesh(o),
+    uv: signMesh,
+  },
 };
 
 /** T-4009: layers whose kept arrays are read back off the GPU when asked, not kept. */
@@ -407,6 +431,30 @@ function pickWithoutReleased(o) {
       if (unread.length) dropReadBacks(unread);
     }
   };
+}
+
+/**
+ * T-4163 (the 1871 desktop memory row, 2026-12-12: 1,923 MB on dev against its 1,675 MB
+ * ceiling). A DESKTOP READS BACK THE 1871 TOWN TOO, AND DROPS NOTHING. The desktop never let
+ * go of a page array (only a memory-saving device does, above): at Full the 1871 context city,
+ * the buildings' batches, the street trees and the ground held about 230 MB of them at spawn
+ * that the GPU already had, read again only by a tap, the fire and a season change. A phone
+ * lets all four go outright (RELEASE_KEEP), so nothing a desktop draws needs them every frame. Here every attribute and index of the listed layers goes to the read-back path
+ * (`readBackLater`): its page copy is let go once uploaded and the first read copies the GPU's
+ * buffer back, whole and exact, so whatever reads it (the fire, a pick, the season) gets the
+ * same numbers as before. Nothing is released outright, so a desktop's frame is unchanged; a
+ * geometry not yet drawn keeps its arrays until it is. Needs `setReadBackContext(gl)` first
+ * (WebGL2); without it nothing is marked. `?readback=0` turns it off.
+ */
+export const DESKTOP_READ_BACK = ['context:1871', 'structures', 'street-trees', 'terrain'];
+
+export function readBackAfterUpload(scene, names = DESKTOP_READ_BACK) {
+  if (!readBackGl || KEEP_ARRAYS) return { ...census };
+  for (const name of names) {
+    const layer = scene.getObjectByName(name);
+    if (layer) layer.traverse((o) => markObject(o, KEEP_ALL, true));
+  }
+  return { ...census };
 }
 
 /**

@@ -1,0 +1,27 @@
+{
+  "id": "rand_mcnally_1893_downtown_transport",
+  "type": "book",
+  "citation": "Rand, McNally & Co.’s Bird’s-Eye Views and Guide to Chicago. Chicago, 1893.",
+  "author": "Rand, McNally & Co.",
+  "date": "1893",
+  "describes_date": "1892–1893",
+  "repository": "University of Illinois at Chicago Library, Lawrence J. Gutter Collection of Chicagoana, via Internet Archive",
+  "url": "https://archive.org/details/randmcnallycosbi00lawr",
+  "locator": "Printed pages 44–45 on South cables, 107 on bridge lights and 158–159 on the mouth of the Chicago River. River plate on PDF page 171.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in Chicago in 1893. Original geometric readings only. No scan reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Same edition as rand_mcnally_1893_guide_chicago. The new readings cover cable circuits, river commerce and crossings. Internet Archive OCR SHA-256 924c6299c7b495b6cbba2a63f6b1ee5ffe0191a0112246c42caa7d4d12f22a9f.",
+  "what_it_supplies": [
+    "Both South Side cable circuits in street order",
+    "Pivotal crossings, towing tugs and river market access",
+    "Illinois Central tracks on the lake shore"
+  ],
+  "what_it_does_not_supply": [
+    "Engineering drawings or surveyed swing spans",
+    "Exact July 1 traffic or vessel moorings",
+    "Detailed Lake Park track layout"
+  ]
+}

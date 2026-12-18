@@ -228,9 +228,29 @@ def on_track(poly, bins, clear=RAIL_CLEAR_M):
     return False
 
 
+ROLLING_MILL = ROOT / "data/structures/union_rolling_mill_1871.json"
+
+
+def rolling_mill_bounds():
+    """T-4175. Reserve the works, including the yard between the Sanborn sheds."""
+    datum = json.loads((ROOT / "data/datum.json").read_text())
+    phase = json.loads(ROLLING_MILL.read_text())["phases"][0]
+    pos = phase["position"]
+    e = pos["utm_e"] - datum["origin_utm_e"]
+    n = pos["utm_n"] - datum["origin_utm_n"]
+    angle = math.radians(pos["rotation_deg"])
+    c, s = math.cos(angle), math.sin(angle)
+    points = [(e + c*u + s*v, n - s*u + c*v) for u, v in phase["footprint"]["polygon"]]
+    east, north = zip(*points)
+    return min(east), max(east), min(north), max(north)
+
+
 def inputs_sha():
     """One recipe stamp for all products; used by the repository's stale gate."""
     h = hashlib.sha256(b"city-context-1871-v1\0")
+    # The street cut reads just the yard extent. A card text edit must not
+    # invalidate the city, terrain, or water meshes.
+    h.update(encoded({"union_rolling_mill_bounds": rolling_mill_bounds()}))
     for p in (Path(__file__), PLAN, ROOT / "data/datum.json", CLIP, NAMES, STREETS_1835, PAVING) + ((WEST, WEST_READINGS) if WEST.exists() else ()) + ((SOUTH, SOUTH_READINGS, CLIP_SOUTH) if SOUTH.exists() else ()) + ((NORTHWEST, NORTHWEST_READINGS) if NORTHWEST.exists() else ()) + ((RAILWAY_1871,) if RAILWAY_1871.exists() else ()) + ((PARKS,) if PARKS.exists() else ()) + ((SANBORN, KIT_RECIPE) if SANBORN.exists() else ()):
         h.update(p.relative_to(ROOT).as_posix().encode() + b"\0")
         h.update(p.read_bytes())
@@ -389,6 +409,26 @@ def fillet(points, low=8., high=75., radius=30.):
     out.append(pts[-1])
     return dedupe(out)
 
+
+def clip_to_n(points,lo,hi):
+    """The part of a polyline whose northing lies in [lo, hi], cut where it
+    crosses either bound (T-4167)."""
+    out=[]
+    for a,b in zip(points,points[1:]):
+        t0,t1=0.,1.
+        dn=b[1]-a[1]
+        for bound,keep_above in ((lo,True),(hi,False)):
+            if abs(dn)<1e-9:
+                if (a[1]<bound)==keep_above:t0,t1=1.,0.
+                continue
+            t=(bound-a[1])/dn
+            if (dn>0)==keep_above:t0=max(t0,t)
+            else:t1=min(t1,t)
+        if t1-t0<1e-9:continue
+        p=(round(a[0]+(b[0]-a[0])*t0,3),round(a[1]+dn*t0,3));q=(round(a[0]+(b[0]-a[0])*t1,3),round(a[1]+dn*t1,3))
+        if not out or out[-1]!=p:out.append(p)
+        out.append(q)
+    return out
 
 def polyline_length(pts):
     return sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
@@ -681,6 +721,9 @@ class Mesh:
         "iron": ([.15,.17,.16,1],.66), "ballast": ([.36,.34,.30,1],1),
         "timber": ([.30,.23,.16,1],.98), "sand": ([.59,.51,.37,1],1),
         "charred": ([.20,.18,.15,1],1),
+        # T-4167: a protection pier's timber crib, weathered and water-darkened; drawn in the
+        # deck timber's tan, its broad flat top read as a pale slab in the river (PR 2851).
+        "pier_timber": ([.085,.07,.055,1],.97),
         "setts": ([.42,.41,.38,1],.9),
     }
 
@@ -1121,6 +1164,7 @@ class City:
         clip=json.loads(CLIP.read_text());names=clip["names"]
         rules=json.loads(NAMES.read_text())
         self.name_bases=rules["bases"];self.arterial_names=rules.get("arterials",{})
+        self.clip_tips=set()
         self.name_rules=collections.defaultdict(list)
         for rule in rules["rules"]:self.name_rules[rule["modern"]].append(rule)
         chains=collections.defaultdict(list)
@@ -1185,6 +1229,14 @@ class City:
                 # ground, so no platted street continued past the avenue.
                 if mid[0]>1165 and -2200<mid[1]<230:continue
                 if rule["name"] is None and rule["basis"] in ("later","made_land"):continue
+                if rule.get("clip_n"):
+                    # T-4167: a street the 1870 map ends part-way along a block
+                    # of today's map keeps only the stretch inside clip_n.
+                    g=clip_to_n(g,*rule["clip_n"])
+                    if len(g)<2:continue
+                    # its cut end meets a street laid later (North Water
+                    # Street's overlay), so prune_stubs keeps it.
+                    self.clip_tips.update((round(p[0],1),round(p[1],1)) for p in (g[0],g[-1]))
                 (a,b)=(g[0],g[-1]);axis="ns" if abs(b[1]-a[1])>abs(b[0]-a[0])*2 else "ew" if abs(b[0]-a[0])>abs(b[1]-a[1])*2 else "diag"
                 pending.append((rule,name,g,mid,axis))
                 if rule["name"]:bases[rule["name"]].add(self.division(mid))
@@ -1413,6 +1465,7 @@ class City:
                     if len(pts)<2:break
                     seq=pts if end==0 else list(reversed(pts))
                     if met(seq[0],li) or not open_beyond(seq[0],seq[1]):continue
+                    if (round(seq[0][0],1),round(seq[0][1],1)) in self.clip_tips:continue
                     # walk in from the tip to the first crossing street
                     acc=0.;cut=None
                     for a,b in zip(seq,seq[1:]):
@@ -2406,7 +2459,7 @@ class City:
                 else:continue
                 break
 
-    def infrastructure(self):
+    def infrastructure(self, *, mill_bounds=None):
         roads=Mesh("city1871");bridges=Mesh("city1871_bridge");rail=Mesh("city1871_rail")
         total=0.;segments=[]
         for burn in self.exclusions:
@@ -2437,6 +2490,12 @@ class City:
         for r in self.streets:
             pts=dedupe(r["points"])
             width=r.get("width_m",14);walk=r.get("walk_m",2.3);outer=width/2+walk+.25
+            # Only cut the conjectural lattice. Leave the reference runs intact
+            # for keep_street_ids, and cut before junctions, walks and crossings.
+            cut_mill = mill_bounds and r.get("alignment") == "reconstructed_grid"
+            if cut_mill:
+                west, east, south, north = mill_bounds
+                pad = outer + 1.0
             run=[]
             for a,b in zip(pts,pts[1:]):
                 L=math.dist(a,b);nx,nn=-(b[1]-a[1])/L,(b[0]-a[0])/L
@@ -2445,6 +2504,8 @@ class City:
                     if k==0 and run and math.dist(run[-1],a)<1e-6:continue
                     t=k/count;q=(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)
                     valid=self.road_ok(q,0) and all(BOUNDS[0]+.01<e<BOUNDS[1]-.01 and BOUNDS[2]+.01<n<BOUNDS[3]-.01 and self.field_height(e,n)>=GRADE-.01 for e,n in ((q[0]+nx*off,q[1]+nn*off) for off in (-outer,outer)))
+                    if cut_mill and west-pad <= q[0] <= east+pad and south-pad <= q[1] <= north+pad:
+                        valid = False
                     if valid:run.append(q)
                     else:
                         if len(run)>1 and polyline_length(run)>4:runs.append((r,run))
@@ -2719,7 +2780,71 @@ class City:
                                 bridges.box("timber",e,n,bottom,.28,.28,WALK_Y-.18-bottom,"quay_piles")
                                 far=point(t,outer-.4)
                                 bridges.beam("timber",(e,WALK_Y-.18,-n),(far[0],WALK_Y-.18,-far[1]),.12,"quay_framing")
+        self.slip_quays(bridges,pile_locations)
         return roads,bridges,rail,segments,total
+
+    def slip_quays(self,bridges,pile_locations):
+        """T-4169: the lumber district's slips (plan.json `slips` not the Illinois Central's) take
+        timber docks along both walls, as the river's quays do: a plank deck from a couple of
+        metres out over the slip's water back to dry ground, its crib face, piles and framing.
+        Colbert & Chamberlin (1871, p. 119) call the district 'a row of slips' docked for the
+        lumber vessels; each dock's length, width and framing are this project's
+        (L-1871-outskirts-4169). Laid with the slips cut, after every street, so no id moves."""
+        self.slip_dock_bays=[]
+        was=self.slips_on;self.slips_on=True
+        try:
+            for s in self.plan.get("slips",[]):
+                if s["id"].startswith("ic_"):continue
+                half=s["width_m"]/2
+                for ri,(a,b) in enumerate(zip(s["points"],s["points"][1:])):
+                    dx,dn=b[0]-a[0],b[1]-a[1];ll=math.hypot(dx,dn)
+                    if ll<6:continue
+                    dx/=ll;dn/=ll
+                    bays=max(1,math.ceil(ll/36))
+                    for side in (-1,1):
+                        nx,nn=-dn*side,dx*side
+                        for bay in range(bays):
+                            t0,t1=ll*bay/bays,ll*(bay+1)/bays
+                            point=lambda t,off:(a[0]+dx*t+nx*off,a[1]+dn*t+nn*off)
+                            inner=half-2
+                            outer=half+10
+                            stations=[t0+(t1-t0)*i/12 for i in range(13)]
+                            def land_edge_ready():
+                                return all(self.town(point(t,outer+off),3)
+                                           and self.field_height(*point(t,outer+off))>=GRADE-.01
+                                           for t in stations for off in (0,3))
+                            while outer<half+14 and not land_edge_ready():outer+=1
+                            if not land_edge_ready():continue
+                            raw=[point(t0,inner),point(t1,inner),point(t1,outer),point(t0,outer)]
+                            if self.under_bridge(raw):continue
+                            pieces=self.street_free_bays(point,t0,t1,inner,outer) if self.under_street(raw) else [(t0,t1,outer,"")]
+                            for p0,p1,o,tag in pieces:
+                                raw=[point(p0,inner),point(p1,inner),point(p1,o),point(p0,o)]
+                                pts=[[round(v,3) for v in q] for q in raw]
+                                if side<0:pts.reverse()
+                                bridges.face("plank",[(e,WALK_Y,-n) for e,n in pts],"quays")
+                                qid=f"quay_{s['id']}_{ri:02}_{'left' if side>0 else 'right'}_{bay:02}{tag}"
+                                mid=(p0+p1)/2
+                                access=[point(mid,o+1.5),point(mid,o),point(mid,(inner+o)/2)]
+                                self.walk_decks.append({"id":qid,"kind":"quay","y":WALK_Y,"pts":pts,
+                                    "land_edge":[[round(v,3) for v in point(t,o)] for t in (p0,p1)],
+                                    "access_path":[[round(v,3) for v in q] for q in access],
+                                    "river_id":s["id"],"slip":s["id"],"confidence":"reconstructed",
+                                    "note":"Generic timber dock along a lumber slip's wall (T-4169); not an identified historical dock parcel."})
+                                self.slip_dock_bays.append(pts)
+                                aa,bb=point(p0,inner+.35),point(p1,inner+.35)
+                                bridges.beam("timber",(aa[0],WALK_Y-.18,-aa[1]),(bb[0],WALK_Y-.18,-bb[1]),.16,"quay_framing")
+                                steps=max(1,math.ceil((p1-p0)/8))
+                                for k in range(steps+1):
+                                    t=p0+(p1-p0)*k/steps;e,n=point(t,inner+.45)
+                                    key=(round(e,2),round(n,2))
+                                    if key in pile_locations:continue
+                                    pile_locations.add(key)
+                                    bottom=min(-.25,self.field_height(e,n)-.45)
+                                    bridges.box("timber",e,n,bottom,.28,.28,WALK_Y-.18-bottom,"quay_piles")
+                                    far=point(t,o-.4)
+                                    bridges.beam("timber",(e,WALK_Y-.18,-n),(far[0],WALK_Y-.18,-far[1]),.12,"quay_framing")
+        finally:self.slips_on=was
 
 
     # ---- T-3751: the river bridges meet their streets ---------------------
@@ -2832,7 +2957,7 @@ class City:
         rx,rn=self.river_tangent(river,pivot)
         fl,fw=span*.5,max(6.,W*.42)
         outline=[(fl,0),(fl-fw,fw),(-fl+fw,fw),(-fl,0),(-fl+fw,-fw),(fl-fw,-fw)]
-        mesh.prism("timber",[(pivot[0]+rx*u-rn*v,pivot[1]+rn*u+rx*v) for u,v in outline],-3.,1.1,"bridge_piers")
+        mesh.prism("pier_timber",[(pivot[0]+rx*u-rn*v,pivot[1]+rn*u+rx*v) for u,v in outline],-3.,1.1,"bridge_piers")
         # Rest piers under the span's ends and pile bents under the fixed approaches.
         bents=[s0,s1]
         for t0,t1 in ((0,s0),(s1,L)):
@@ -3406,7 +3531,7 @@ def generate():
     # T-3868: the trees are drawn on the city as laid out, then the overlay streets go over both
     base.trees(record=draws);trees=city.trees(replay=draws)
     buildings,trees=city.lay_overlays(buildings,trees)
-    roads,bridges,rail,segments,length=city.infrastructure()
+    roads,bridges,rail,segments,length=city.infrastructure(mill_bounds=rolling_mill_bounds())
     # T-3896: a street, segment, walk or crossing the North Division leaves where it was keeps
     # the id (and run) it had in the city laid without it; the street furniture and trees are
     # phased off those ids, so they stay where they stood outside the North Side.
@@ -3442,6 +3567,19 @@ def generate():
         c=corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])
         pts=[(p[0]+(q[0]-p[0])*k/4,p[1]+(q[1]-p[1])*k/4) for p,q in zip(c[:4],c[1:4]+c[:1]) for k in range(4)]+[c[4]]
         return not all(city.slip_free(p) for p in pts)
+    # T-4169: and so is one a lumber slip's dock deck or a lumber district yard's piling ground
+    # (plan.json `lumber_yards`, the boxes of research.json's lumber_district_yard_* landmarks)
+    # stands on: the yards are piles, offices and sheds of their own, not the generic lots.
+    docks=[(q,(min(v[0] for v in q)-1,max(v[0] for v in q)+1,min(v[1] for v in q)-1,max(v[1] for v in q)+1)) for q in getattr(city,"slip_dock_bays",[])]
+    yards=[[(y["at"][0]+du,y["at"][1]+dv) for du,dv in ((-y["w"]/2,-y["d"]/2),(y["w"]/2,-y["d"]/2),(y["w"]/2,y["d"]/2),(-y["w"]/2,y["d"]/2))] for y in plan.get("lumber_yards",[])]
+    def on_dock(b):
+        c=corners(b["e"],b["n"],b["width_m"],b["depth_m"],b["bearing_deg"])
+        pts=[(p[0]+(q[0]-p[0])*k/4,p[1]+(q[1]-p[1])*k/4) for p,q in zip(c[:4],c[1:4]+c[:1]) for k in range(4)]+[c[4]]
+        return any(bb[0]<=p[0]<=bb[1] and bb[2]<=p[1]<=bb[3] and inside(p,q) for q,bb in docks for p in pts) or any(inside(p,y) for y in yards for p in pts)
+    yarded=[b for b in buildings if on_dock(b)]
+    city.lumber_yard_omissions=len(yarded)
+    buildings=[b for b in buildings if b not in yarded]
+    trees=[t for t in trees if not any(inside((t["e"],t["n"]),q) for q,bb in docks if bb[0]<=t["e"]<=bb[1] and bb[2]<=t["n"]<=bb[3])]
     slipped=[b for b in buildings if in_slip(b)]
     city.slip_omissions=len(slipped)
     buildings=[b for b in buildings if b not in slipped]
@@ -3470,7 +3608,7 @@ def generate():
     # T-4113: the buildings the 1868-9 Sanborn sheets read, drawn as the sheets draw them
     sanborn=lay_sanborn(buildings)
     names={"central_business":"Central business district","river_industry":"River warehouses and industrial yards","south_residential":"South Side residential streets","north_residential":"North Division mixed residential streets","west_residential":"West Division working neighborhoods","mixed_neighborhood":"Mixed shops and dwellings","outer_settlement":"Sparse outer settlement and platted streets"}
-    stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"michigan_band_lots_cleared":city.michigan_cleared,"park_lots_cleared":city.park_lots_cleared,"michigan_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="michigan" and b["kit"]!="stable"),"wabash_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="wabash" and b["kit"]!="stable"),"bridge_clearance_omissions":city.bridge_clearance_omissions,"slip_omissions":city.slip_omissions,"rail_clearance_omissions":city.rail_clearance_omissions,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
+    stats={"buildings":len(buildings),"overlapping_generic_lots_omitted":city.placement_overlap_omissions,"michigan_band_lots_cleared":city.michigan_cleared,"park_lots_cleared":city.park_lots_cleared,"michigan_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="michigan" and b["kit"]!="stable"),"wabash_avenue_houses":sum(1 for b in buildings if b.get("avenue")=="wabash" and b["kit"]!="stable"),"bridge_clearance_omissions":city.bridge_clearance_omissions,"slip_omissions":city.slip_omissions,"lumber_yard_omissions":city.lumber_yard_omissions,"rail_clearance_omissions":city.rail_clearance_omissions,"trees":len(trees),"street_segments":len(segments),"named_street_segments":sum(1 for x in segments if x.get("name")),"junctions":len(city.junctions),"street_km":round(length/1000,2),"sidewalk_km":round(length*2/1000,2),"bridges":len(city.bridges),"quay_bays":sum(d.get("kind")=="quay" for d in city.walk_decks),"railways":len(city.rails),"by_kit":dict(sorted(collections.Counter(b["kit"] for b in buildings).items())),"by_district":dict(sorted(collections.Counter(b["district"] for b in buildings).items()))}
     doc={"kind":"city_context_1871","ticket":"T-3654","scene":"1871","target_date":"1871-10-08","target_time":"16:00 local mean solar","generated_by":GENERATOR,"inputs_sha256":digest,"liberty":LIBERTY,"confidence":"reconstructed","sources":SOURCES,"kit_glb":"context/1871/kit.glb","kit_definition":"context/1871/kit.json","infrastructure_glbs":["context/1871/streets.glb","context/1871/bridges.glb","context/1871/rail.glb"],"tile_m":500,"extent":{"e":list(BOUNDS[:2]),"n":list(BOUNDS[2:])},"boundary":city.boundary,"districts":{k:{"name":v,"confidence":"reconstructed","sources":SOURCES[:3],"note":"Generic district context; each building's exact parcel, use, proprietor and appearance remain unestablished."} for k,v in names.items()},"limits":["The map fixes city geography; generated lots do not identify individual 1871 buildings or addresses.","The 1869 municipal outline bounds context; Mitchell's 1870 sheet does not cover every western and southern annexation, so peripheral street and settlement patterns are reconstructed.","Generic period building forms, textures, vegetation and center-pivot bridge details are bounded reconstructions, not photographic matches.","City population, households and building totals are separate historical quantities; the contextual instance count is not a census count."],"statistics":stats,"buildings":buildings,"trees":trees,"streets":segments,"unbuilt_ground":UNBUILT_GROUND,"bridges":city.bridges,"bridge_omissions":plan.get("bridge_omissions",[]),"walk_decks":city.walk_decks,"walk_surfaces":city.walk_surfaces,"junctions":city.junctions,"arterial_easing":city.easing_by_kept_id(),"street_names":{"rules":"data/context/1871/street_names_1871.json","clip":"data/context/1871/modern_clip.json","liberty":NETWORK_LIBERTY,"bases":city.name_bases,"core_polygon":[[round(v,2) for v in q] for q in city.core_polygon],"note":"T-3684. Inside the core polygon every street is a platted line named from 1870-71 sources (name_basis on each segment: edwards_1871, mitchell_1870, plat; unread = drawn on the 1870 map, name not legible, name null). Outside it the mapped arterials run on splines through their traced points; the lattice (name null, name_basis reconstructed) fills whole blocks between them."},"surface_heights_m":{"ground":GRADE,"road":ROAD_Y,"walk":PLANK_Y,"crossing":CROSSING_Y,"bridge":DECK_Y,"quay":WALK_Y},"paving":{"rules":"data/context/1871/paving_1871.json","liberty":SURFACE_LIBERTY,"lengths_m":city.paving_lengths,"unlocated":city.paving_unlocated,"note":"T-3685. surface_basis on each segment: report_1871 = a stretch the Board of Public Works' 1871 report names as wooden-block paved; principal_thoroughfare = wood block drawn to make up the report's per-division wooden-block mileage, which it does not list by street; river_street = boulder pavement on the river streets, bounded by the report's lineal feet of boulders; unpaved = dirt. Walks are raised plank walks with a kerb board; crossings are planks laid across dirt streets."}}
     # T-3686: where the fronts are built at full detail (a list the jaunt stops extend).
     doc["detail_rings"]="context/1871/detail-rings.json"

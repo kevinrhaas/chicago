@@ -27,15 +27,15 @@
   "change_note": "",
   "history": "A three-storey block under a pitched slate roof with shop fronts below, next north of the Palmer House on State Street, at the edge of Andreas's engraving of the hotel.",
   "placement": {
-    "local_e": 818.3,
-    "local_n": -844.831,
+    "local_e": 818.305,
+    "local_n": -845.227,
     "rotation_deg": 359.4,
     "position_confidence": "inferred",
     "position_sources": [
       "andreas_1885_v2_downtown_plates",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Its front on the west building line of State Street, against the Palmer House's north wall, where the engraving draws it; it runs on to Adams Street's south building line, east of the Adams Street fronts beside the Academy of Design. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 818.3 N -844.83.",
+    "position_note": "Its front on the west building line of State Street, against the Palmer House's north wall, where the engraving draws it; it runs on to Adams Street's south building line, east of the Adams Street fronts beside the Academy of Design. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 818.3 N -844.83. T-4167 (Kevin, 2026-12-12): moved 0.4 m (+0.0 E, -0.4 N), unturned, to stand on the building line of Adams Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "West side of State Street between Quincy and Adams Streets, next north of the Palmer House, to the Adams Street corner.",
     "uncertainty_m": 20,
     "placement_provisional": false,

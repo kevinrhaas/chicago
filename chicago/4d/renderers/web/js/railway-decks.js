@@ -31,6 +31,8 @@ const wz = (n) => -n;
  * only (REACH below); `full` and `balanced` have none and draw every cell in view.
  */
 export const CELL_M = 160;
+/** T-4154: the length of each walk-deck piece laid along a trestle (m). */
+export const WALK_DECK_STEP_M = 6;
 /** Per tier, how far from the eye each kind's cells draw (metres; past it the cell is hidden). */
 export const REACH = {
   full: {},
@@ -99,12 +101,35 @@ export function buildDecks({ tracks, paths, spec, terrain, maps, confidence = nu
   const piles = []; const caps = []; const braces = []; const stringers = []; const piers = [];
   const gauge = (spec.gauge_m ?? 1.435) / 2 + 0.03;
   const half = 1.9;   // half the bent's width across the track
+  const walkDecks = [];
   tracks.forEach((t, i) => {
     const p = paths[i];
     for (const d of t.deck ?? []) {
       const s0 = Math.max(0, d.from_s); const s1 = Math.min(p.length, d.to_s);
       if (s1 - s0 < 2) continue;
       const topAt = (s) => { const a = p.at(s); return { a, top: a.y + liftSeat - tieDepth }; };
+      // T-4154 (the owner, 2026-12-11, out on the Illinois Central's trestle off Madison Street:
+      // "i could not walk out on the rail tracks"; he went down among its caps and piles): a
+      // trestle's ties are a floor. Its length is laid as walk decks a tie long across the track,
+      // each piece's height the ties' tops along it (walker.js's `heightAt` contract), so a
+      // visitor walks out over the lake on the ties. A bridge's deck is the swing span's
+      // (swing-bridges-1871.js), which opens, and is not walked here.
+      if (d.kind !== 'bridge') {
+        const tieHalf = (spec.ties?.length_m ?? 2.6) / 2;
+        const step = WALK_DECK_STEP_M;
+        for (let sa = s0; sa < s1 - 1e-6; sa += step) {
+          const sb = Math.min(s1, sa + step);
+          const A = p.at(sa); const B = p.at(sb);
+          const ya = A.y + liftSeat; const yb = B.y + liftSeat;
+          const ue = B.e - A.e; const un = B.n - A.n; const L2 = ue * ue + un * un;
+          if (!(L2 > 1e-6)) continue;
+          // across: each end's own normal, so the pieces meet on a curve
+          const pts = [[A.e + A.tn * tieHalf, A.n - A.te * tieHalf], [B.e + B.tn * tieHalf, B.n - B.te * tieHalf],
+            [B.e - B.tn * tieHalf, B.n + B.te * tieHalf], [A.e - A.tn * tieHalf, A.n + A.te * tieHalf]];
+          walkDecks.push({ id: `railway-deck:${t.id ?? i}:${Math.round(sa)}`, y: Math.max(ya, yb), pts, kind: 'trestle',
+            heightAt: (e, n) => { const f = Math.max(0, Math.min(1, ((e - A.e) * ue + (n - A.n) * un) / L2)); return ya + (yb - ya) * f; } });
+        }
+      }
       const bents = [];
       if (d.kind === 'bridge') {
         bents.push(s0 + 1, s1 - 1);
@@ -206,8 +231,9 @@ export function buildDecks({ tracks, paths, spec, terrain, maps, confidence = nu
   });
   // T-4009: the lists are in the instance matrices now; `update` shares this scope, so let go.
   for (const list of [piles, caps, braces, stringers, piers]) list.length = 0;
+  census.walkDecks = walkDecks.length;
   return {
-    group, census, meshes,
+    group, census, meshes, walkDecks,
     update(camera, tier) { updateCells(meshes, camera, tier); },
     dispose() { for (const g of geos) g.dispose(); for (const m of Object.values(mats)) m.dispose(); },
   };
@@ -376,10 +402,24 @@ export function buildCribs({ edge, maps, confidence = null }) {
  * with the timber bridge across it and its rails. The forms are reconstructed
  * (L-1871-railways-3944). Two instanced meshes and one merged.
  */
-export function buildEnds({ tracks, paths, turntables = [], maps, confidence = null, gauge = 1.435 }) {
+export function buildEnds({ tracks, paths, turntables = [], switches = [], maps, confidence = null, gauge = 1.435 }) {
   const group = new THREE.Group();
   group.name = 'railway-ends';
   const posts = []; const heads = []; const struts = [];
+  // T-4139 (the owner: the yards "empty plains"): every switch its stand, a switchman's upright
+  // lever beside the points on the side away from the turnout, its target board on top, painted.
+  // The period's stand is reconstructed (L-1871-rail-yards-4139): Vose (1857) gives the switch,
+  // two rails moved about their heels, and the switchmen who threw them, not the stand's form.
+  const stands = [];
+  const ids = new Map(tracks.map((t, i) => [t.id, i]));
+  for (const sw of switches) {
+    const i = ids.get(sw.through);
+    const p = i == null ? null : paths[i];
+    if (!p || !Number.isFinite(sw.through_s)) continue;
+    const a = p.at(Math.min(Math.max(sw.through_s, 0), p.length));
+    const o = (sw.hand === 'left' ? 1 : -1) * (gauge / 2 + 1.75);   // + is the right of travel
+    stands.push({ e: a.e + a.tn * o, n: a.n - a.te * o, y: a.y + 0.05, yaw: Math.atan2(a.tn, a.te) });
+  }
   tracks.forEach((t, i) => {
     const p = paths[i];
     (t.ends ?? []).forEach((end, k) => {
@@ -411,6 +451,10 @@ export function buildEnds({ tracks, paths, turntables = [], maps, confidence = n
   const e3 = new THREE.Euler();
   const parts = [
     ...posts.map((p) => ({ ...p, sx: 0.3, sy: 1.25, sz: 0.3, cy: p.y + 0.62, tilt: 0 })),
+    // a switch stand: its timber foot across two ties, the upright and its lever
+    ...stands.map((p) => ({ ...p, sx: 0.5, sy: 0.25, sz: 1.3, cy: p.y + 0.12, tilt: 0 })),
+    ...stands.map((p) => ({ ...p, sx: 0.12, sy: 1.75, sz: 0.12, cy: p.y + 1.1, tilt: 0 })),
+    ...stands.map((p) => ({ ...p, sx: 0.06, sy: 0.06, sz: 0.9, cy: p.y + 0.75, tilt: 0 })),
     ...heads.map((h) => ({ ...h, sx: 0.36, sy: 0.38, sz: 2.7, cy: h.y, tilt: 0 })),
     ...struts.map((st) => ({ ...st, sx: Math.hypot(2.1, 0.95), sy: 0.2, sz: 0.2, cy: st.y })),
   ];
@@ -426,6 +470,21 @@ export function buildEnds({ tracks, paths, turntables = [], maps, confidence = n
       mesh.setMatrixAt(k, m4);
     });
     mesh.computeBoundingSphere(); mesh.name = 'railway-bumpers';
+    mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.railwayStaticMatrix = true;
+    group.add(mesh); meshes.push(mesh);
+  }
+  if (stands.length) {
+    // the target: a board across the top of the upright, painted red, turned square to the track
+    const geo = new THREE.BoxGeometry(1, 1, 1);
+    geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1), 1));
+    const m = mat('railway-switch-targets', null, 0x8c2b1b); m.roughness = 0.6;
+    const mesh = new THREE.InstancedMesh(geo, m, stands.length * 2);
+    stands.forEach((p, k) => {
+      q.setFromEuler(e3.set(0, p.yaw, 0, 'YXZ'));
+      m4.compose(v3.set(p.e, p.y + 2.05, -p.n), q, s3.set(0.62, 0.42, 0.05)); mesh.setMatrixAt(2 * k, m4);
+      m4.compose(v3.set(p.e, p.y + 2.05, -p.n), q, s3.set(0.05, 0.42, 0.62)); mesh.setMatrixAt(2 * k + 1, m4);
+    });
+    mesh.computeBoundingSphere(); mesh.name = 'railway-switch-targets';
     mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.railwayStaticMatrix = true;
     group.add(mesh); meshes.push(mesh);
   }
@@ -466,7 +525,7 @@ export function buildEnds({ tracks, paths, turntables = [], maps, confidence = n
     group.add(bridge);
   }
   return {
-    group, census: { bumpers: heads.length, turntables: turntables.length },
+    group, census: { bumpers: heads.length, turntables: turntables.length, switch_stands: stands.length },
     dispose() { for (const m of meshes) m.geometry.dispose(); for (const m of mats) m.dispose(); },
   };
 }

@@ -55,12 +55,19 @@
     "data/terrain/epochs/e1834_harbor_cut/hydrology.geojson"
    ],
    "upstream": {
-    "serves_the_pin": false,
-    "checked": "2026-09-19",
-    "now_serves_sha256": "23e14995db4925d9b4dbbd98b8531d77195e18b05a30bb65ae78e1d140e18563",
-    "now_serves_bytes": 231112,
-    "note": "THE ONLY REGION OF THE FIVE THAT MOVED. Five consecutive fetches on 2026-09-19 returned 23e14995 byte for byte, so this is a re-encode upstream and not a flapping edge cache. The pinned bytes survived on this project's side only as a /tmp cache stamped 2026-09-18 17:43, which is what made dev look self-reproducing when the three DOWNSTREAM generators were run against it (see T-1397).",
-    "the_reading_did_not_move_with_it": "The committed river stands. It is 33k of JPEG less lossy than what the server now serves, it yields a 69-vertex water ring where the re-encode yields 100, and it is the encoding its four NEIGHBOURING regions are still served at -- including the north and south branch windows that branches.geojson splices onto river.geojson at BPL master rows 1252 and 2372. Re-tracing one region off a different encoding would break that splice, which is precisely what the four terrain gates said on #1518 and #1521."
+    "serves_the_pin": true,
+    "checked": "2026-12-10",
+    "note": "SERVES THE PIN AGAIN (T-4135). Three consecutive fetches at about 23:55Z on 2026-12-10 returned 3eae2416 (263,865 B), the pinned bytes, byte for byte. From 2026-09-19 the service had returned 23e14995 (231,112 B) for this region (T-1397); the same upstream pass re-encoded the legend, south-branch and east-edge regions instead. The committed river was always taken from these bytes, so nothing re-derives differently.",
+    "history": [
+     {
+      "serves_the_pin": false,
+      "checked": "2026-09-19",
+      "now_serves_sha256": "23e14995db4925d9b4dbbd98b8531d77195e18b05a30bb65ae78e1d140e18563",
+      "now_serves_bytes": 231112,
+      "note": "THE ONLY REGION OF THE FIVE THAT MOVED. Five consecutive fetches on 2026-09-19 returned 23e14995 byte for byte, so this is a re-encode upstream and not a flapping edge cache. The pinned bytes survived on this project's side only as a /tmp cache stamped 2026-09-18 17:43, which is what made dev look self-reproducing when the three DOWNSTREAM generators were run against it (see T-1397).",
+      "the_reading_did_not_move_with_it": "The committed river stands. It is 33k of JPEG less lossy than what the server now serves, it yields a 69-vertex water ring where the re-encode yields 100, and it is the encoding its four NEIGHBOURING regions are still served at -- including the north and south branch windows that branches.geojson splices onto river.geojson at BPL master rows 1252 and 2372. Re-tracing one region off a different encoding would break that splice, which is precisely what the four terrain gates said on #1518 and #1521."
+     }
+    ]
    }
   },
   {
@@ -110,8 +117,12 @@
     "data/terrain/epochs/e1834_harbor_cut/branches.geojson"
    ],
    "upstream": {
-    "serves_the_pin": true,
-    "checked": "2026-09-19"
+    "serves_the_pin": false,
+    "checked": "2026-12-10",
+    "now_serves_sha256": "051675e12374d2d869ce2b69916e333b7436a2bf136949661f49a785e07c1554",
+    "now_serves_bytes": 311851,
+    "note": "MOVED ON OR JUST BEFORE 2026-12-10 (T-4135), in the same upstream pass that put the forks region back on its pin. Three consecutive fetches at about 23:55Z returned 051675e1 (311,851 B) byte for byte against the pinned 2f542115 (358,063 B), so this is a re-encode at BPL's IIIF service and not a flapping edge cache. A lap at 22:03Z the same day re-derived through this region's reader without a refusal, so the move landed between then and 23:50Z, when the lap of chicago#2813 refused at tools/read_north_branch_bank_wash.py.",
+    "the_reading_did_not_move_with_it": "The committed reading stands: it was taken from the pinned bytes, which the reader still verifies against the sha256 if a copy is dropped at the pin's `cache` path. Re-tracing from a different encoding is a deliberate re-read reviewed against the neighbouring regions (the register's `_what_a_mismatch_means`), never something a lap adopts, and the five Wright regions no longer share one encoding upstream (forks and north branch serve their pins; this one does not), which is reason enough not to splice a re-trace onto its neighbours."
    }
   },
   {
@@ -134,8 +145,12 @@
     "data/terrain/epochs/e1834_harbor_cut/shoreline.geojson"
    ],
    "upstream": {
-    "serves_the_pin": true,
-    "checked": "2026-09-19"
+    "serves_the_pin": false,
+    "checked": "2026-12-10",
+    "now_serves_sha256": "e89c8fff95d3970305d57f40ef97a4491738b45d2dad451c100721c3534b3aba",
+    "now_serves_bytes": 1629550,
+    "note": "MOVED ON OR JUST BEFORE 2026-12-10 (T-4135), in the same upstream pass that put the forks region back on its pin. Three consecutive fetches at about 23:55Z returned e89c8fff (1,629,550 B) byte for byte against the pinned 4a69980d (1,394,897 B), so this is a re-encode at BPL's IIIF service and not a flapping edge cache. A lap at 22:03Z the same day re-derived through this region's reader without a refusal, so the move landed between then and 23:50Z, when the lap of chicago#2813 refused at tools/read_north_branch_bank_wash.py.",
+    "the_reading_did_not_move_with_it": "The committed reading stands: it was taken from the pinned bytes, which the reader still verifies against the sha256 if a copy is dropped at the pin's `cache` path. Re-tracing from a different encoding is a deliberate re-read reviewed against the neighbouring regions (the register's `_what_a_mismatch_means`), never something a lap adopts, and the five Wright regions no longer share one encoding upstream (forks and north branch serve their pins; this one does not), which is reason enough not to splice a re-trace onto its neighbours."
    }
   },
   {
@@ -158,8 +173,12 @@
     "data/traces/north_branch_bank_wash.json"
    ],
    "upstream": {
-    "serves_the_pin": true,
-    "checked": "2026-09-19"
+    "serves_the_pin": false,
+    "checked": "2026-12-10",
+    "now_serves_sha256": "58c829891a3c491ca5c7114490586c4754047601db1a2be4fa28a7cd3448d05c",
+    "now_serves_bytes": 59610,
+    "note": "MOVED ON OR JUST BEFORE 2026-12-10 (T-4135), in the same upstream pass that put the forks region back on its pin. Three consecutive fetches at about 23:55Z returned 58c82989 (59,610 B) byte for byte against the pinned 49004ba3 (50,436 B), so this is a re-encode at BPL's IIIF service and not a flapping edge cache. A lap at 22:03Z the same day re-derived through this region's reader without a refusal, so the move landed between then and 23:50Z, when the lap of chicago#2813 refused at tools/read_north_branch_bank_wash.py.",
+    "the_reading_did_not_move_with_it": "The committed reading stands: it was taken from the pinned bytes, which the reader still verifies against the sha256 if a copy is dropped at the pin's `cache` path. Re-tracing from a different encoding is a deliberate re-read reviewed against the neighbouring regions (the register's `_what_a_mismatch_means`), never something a lap adopts, and the five Wright regions no longer share one encoding upstream (forks and north branch serve their pins; this one does not), which is reason enough not to splice a re-trace onto its neighbours."
    }
   }
  ]

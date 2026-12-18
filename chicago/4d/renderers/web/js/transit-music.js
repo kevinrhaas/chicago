@@ -35,13 +35,26 @@ export const LAND_FADE_MS = 3200;
 export const SWELL = 1.45;
 export const SWELL_MS = 1600;
 
-/** What the visitor chose, from the town's settings and the launch page's switch. 0 = silent. */
-export function transitLevel({ settings = null, launchMusic = null, launchVolume = null } = {}) {
+/**
+ * What the visitor chose, from the town's settings and the launch page's switch. 0 = silent.
+ * With Sound on, the town's own levels rule (Music at 0 is silence, never the launch page's).
+ * With Sound off, the launch page's music carries on into the trip unless the visitor pressed
+ * the arrival's speaker during it (`tripMuted`): Kevin, 2026-12-14, "the volume on off button
+ * did not seem to work during loading" — the launch page's music played on whatever it said.
+ */
+export function transitLevel({ settings = null, launchMusic = null, launchVolume = null, tripMuted = false } = {}) {
   const n = (v, d) => { const x = Number(v); return Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : d; };
   const master = n(settings?.soundMaster, 0), music = n(settings?.soundMusic, 0.4);
-  if (master > 0 && music > 0) return Math.min(1, master * music * 1.6);
-  if (launchMusic === 'on') return n(launchVolume, 0.6) * 0.8;
+  if (master > 0) return music > 0 ? Math.min(1, master * music * 1.6) : 0;
+  if (launchMusic === 'on' && !tripMuted) return n(launchVolume, 0.6) * 0.8;
   return 0;
+}
+
+/** True while the trip's music is the launch page's (Sound off, its switch on, not muted here):
+ *  the arrival's speaker then reads as sounding, and a press silences it. */
+export function launchCarries({ settings = null, launchMusic = null, tripMuted = false, landed = false } = {}) {
+  const master = Number(settings?.soundMaster);
+  return !landed && !tripMuted && launchMusic === 'on' && !(Number.isFinite(master) && master > 0);
 }
 
 export function createTransitMusic({

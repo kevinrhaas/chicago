@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cityPlacements, fireRoar, fireCrackle, smoulder, openWind, crowdLevels, bellWindow, bellRound, bellHeard, clockMinutes,
-  createCityAudio, CITY_AUDIO_LIMITS, FALL_MODES, ENGINE_MODES, fallHeard } from '../renderers/web/js/city-audio.js';
+  createCityAudio, CITY_AUDIO_LIMITS, FALL_MODES, ENGINE_MODES, fallHeard, timberRoar, steamerPump, whistleGap, shovelHeard } from '../renderers/web/js/city-audio.js';
 import { transportCandidates } from '../renderers/web/js/transport-audio.js';
 import { hoofCandidates, hoofRecording } from '../renderers/web/js/hoof-contact-events.js';
 import { waterKind, windGain, roamCueFor } from '../renderers/web/js/recorded-audio.js';
@@ -21,7 +21,7 @@ const src = (d, heat = 1, area = 300) => ({ x: d, y: 6, z: 0, heat, area, d });
 
 test('the 1871 city sounds are catalogued, CC0, sourced and only for 1871', () => {
   assert.deepEqual(Object.keys(placements).sort(), ['collapse-chimney', 'collapse-frame', 'collapse-masonry', 'collapse-whoosh',
-    'crowd-talk', 'engine-chuff', 'engine-cock', 'engine-valve', 'engine-whistle', 'fire-crackle', 'fire-crowd', 'fire-roar', 'open-wind', 'struck-bell']);
+    'crowd-talk', 'engine-chuff', 'engine-cock', 'engine-valve', 'engine-whistle', 'fire-crackle', 'fire-crowd', 'fire-roar', 'fire-timber', 'open-wind', 'salvage-shovel', 'steamer-pump', 'steamer-whistle', 'struck-bell']);
   assert.deepEqual(cityPlacements(catalog, '1904'), {});
   assert.deepEqual(cityPlacements(catalog, '1835'), {});
   const intake = read('assets/audio/intake.json').assets;
@@ -296,6 +296,67 @@ test('T-4121: the engines are heard beat by beat, in time, nearer louder, a few 
   assert.equal(ctx.sources.find((x) => x.loop && x.buffer?.duration > 3)?.to?.to?.to?.positionX?.value, 5, 'from the nearest');
   city.engines.valves = [];
   engine.sync({ enabled: true, year: '1871' });
+  assert(engine.state.decodedBytes <= CITY_AUDIO_LIMITS.decodedBytes);
+  engine.dispose();
+});
+
+test('T-4171: the big fire under the roar, the steamers at work, their whistles, the shovels, and the town bell', async () => {
+  // The town bell, near, in place of the church bell heard from a distance.
+  assert.equal(placements['struck-bell'].asset.id, 'town-bell-1871');
+  // The church bell stays only as the treks' goal bell (trek-chime.js), placed nowhere in the city.
+  assert.equal(catalog.assets.find((a) => a.id === 'bell-strike-1871').scene_placement.mode, 'trek-chime', 'the church bell left the city');
+  assert.ok(Object.values(placements).every((p) => p.asset.id !== 'bell-strike-1871'), 'the church bell left the city');
+  // A large fire: only big buildings and blocks, or a district alight beyond a floor.
+  const t = placements['fire-timber'];
+  assert.equal(timberRoar(t, { sources: [src(8, 1, 300)], far: 0.5 }), null, 'a house alight and a district far off: the houses\' roar alone');
+  const big = (d, area = 4000) => timberRoar(t, { sources: [src(d, 1, area)], far: 0 });
+  assert(big(20).gain > big(200).gain && big(200).gain > 0, 'a block alight: nearer is louder');
+  assert(big(20).gain <= t.gain, 'within its level');
+  assert(big(20).lowpassHz > big(200, 12000).lowpassHz, 'its top dulled far off');
+  assert(timberRoar(t, { sources: [src(500, 1, 300)], far: 6 }).gain > 0.1, 'a whole district burning beyond: the big fire too');
+  assert(t.asset.loop && t.asset.duration_s <= 14);
+  // The steamers: the nearest at work is heard, an idle one is not.
+  const p = placements['steamer-pump'];
+  const eng = (d, working = true) => ({ x: d, y: 1, z: 0, d, working });
+  assert.equal(steamerPump(p, [eng(10, false)]), null, 'an idle engine is silent');
+  assert.equal(steamerPump(p, []), null);
+  assert(steamerPump(p, [eng(10)]).gain > steamerPump(p, [eng(80)]).gain, 'nearer is louder');
+  assert.equal(steamerPump(p, [eng(90), eng(12), eng(30, false)]).at.x, 12, 'the nearest at work');
+  assert.equal(steamerPump(p, [eng(p.max_distance_m + 1)]), null, 'beyond its reach');
+  const w = placements['steamer-whistle'];
+  const gaps = Array.from({ length: 20 }, (_, n) => whistleGap(w, 'a', n));
+  assert(gaps.every((g) => g >= w.every_s[0] && g <= w.every_s[1]), 'now and then');
+  assert.notEqual(whistleGap(w, 'a', 0), whistleGap(w, 'b', 0), 'two engines do not whistle together');
+  assert(!w.asset.loop && w.asset.duration_s < 2);
+  // The shovels: the nearest within reach.
+  const sh = placements['salvage-shovel'];
+  assert.equal(shovelHeard(sh, []), null);
+  assert.equal(shovelHeard(sh, [{ x: 40, y: 0, z: 0, d: 40 }]), null, 'out of reach');
+  assert(shovelHeard(sh, [{ x: 3, y: 0, z: 0, d: 3 }]).gain > shovelHeard(sh, [{ x: 20, y: 0, z: 0, d: 20 }]).gain);
+  // The engine: a working steamer's pumps loop and its whistle sounds; men shovelling are heard.
+  const ctx = context(), output = ctx.createGain();
+  const city = { fire: { minute: clockMinutes('1871-10-09T01:00'), sources: [], far: 0, nearest: Infinity }, crowd: { people: 0 },
+    steamers: [eng(14)], diggers: [] };
+  const engine = createCityAudio({ ctx, output, catalog: () => catalog,
+    environment: () => ({ camera: { position: { x: 0, y: 1.7, z: 0 } }, groundAt: () => 3, city1871: city }),
+    decodeAudio: async (bytes) => decoded(bytes.byteLength / 100),
+    fetcher: async (url) => { const a = catalog.assets.find((x) => String(url).endsWith(x.url));
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(Math.round(a.duration_s * 100)) }; } });
+  for (let i = 0; i < 3; i++) { engine.sync({ enabled: true, year: '1871' }); await flush(); }
+  assert(engine.state.voices.includes('steamer-pump'), 'its pumps at work');
+  let whistles = 0;
+  for (let s = 0; s < 400; s += 0.25) {
+    ctx.currentTime = s; engine.sync({ enabled: true, year: '1871' });
+    if (s === 20) await flush();
+  }
+  whistles = ctx.sources.filter((x) => x.buffer && x.buffer.duration < 2 && !x.loop && x.args).length;
+  assert(whistles >= 2 && whistles <= 9, `it whistles now and then (${whistles} in 400 s)`);
+  city.steamers = [eng(14, false)];
+  engine.sync({ enabled: true, year: '1871' });
+  assert(!engine.state.voices.includes('steamer-pump'), 'idle: the pumps stop');
+  city.diggers = [{ x: 4, y: 0.3, z: 2, d: 4.5 }];
+  engine.sync({ enabled: true, year: '1871' }); await flush(); engine.sync({ enabled: true, year: '1871' });
+  assert(engine.state.voices.includes('salvage-shovel'), 'a man shovelling beside you');
   assert(engine.state.decodedBytes <= CITY_AUDIO_LIMITS.decodedBytes);
   engine.dispose();
 });

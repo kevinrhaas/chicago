@@ -35,7 +35,7 @@ import { resolveHumanIdentity, humanRoleCard } from './human-identity.js';
 import { createHumanLife, POSTURES } from './human-life.js';
 import { chooseMotion, motionFrame } from './human-motions.js';
 import { TASKS, taskPose, taskOwn, walkHands, haulDepth, HAUL_CONTACT, carryHold, CARRY_HOLDS } from './human-tasks.js';
-import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS, toolSamples } from './task-props.js';
+import { createTaskThing, placeTool, placeLine, lineFrame, createPile, HAUL, LONG_TOOLS, toolSamples, createRope, placeRope } from './task-props.js';
 import { createHumanActions } from './human-actions.js';
 import { createHumanExpression, createExpressionPool } from './human-expression.js';
 import { createHumanGait } from './human-gait.js';
@@ -75,6 +75,7 @@ import { tailor1835 } from './human-tailor-1835.js';
 import { easeCloth } from './human-ease.js';
 import { fitRegulars } from './human-regulars.js';
 import { fitFrockCoat } from './human-frockcoat.js';
+import { hemSkirts } from './human-hem.js';
 import { fitGown } from './human-gown.js';
 import { dressGarrison, garrisonCarry, createArmsPiles } from './human-garrison.js';
 import { clothHuman } from './fabric.js';
@@ -90,6 +91,24 @@ const fightMotions = () => fightModule;
 export function useFightMotions(motions) { fightModule = motions ?? null; }
 
 /** § 8: the LODs each scene-detail tier may draw. `light` stays the floor. */
+/**
+ * T-4141 (the owner's walkthrough, 2026-12-11: a walker in a moving freight car's way, "the moving
+ * freight car passes through him"): where a moving thing's body is this frame, `(e, n) => boolean`
+ * (trains-1871.js trainAt), or null. A walker whose next step goes into one waits where they are
+ * until it has gone by; one already in it walks on out of it. Set by the layer (`setKeepOff`).
+ */
+let keepOff = null;
+/** T-4141: set what the walkers keep off (`(e, n) => boolean`), or null for nothing. T-4109: a
+ *  function may carry `step(e, n, fromE, fromN)`, which says itself whether that step is refused
+ *  (a horse team's way: one already in it may not walk on deeper into it). */
+export function setHumanKeepOff(fn) { keepOff = typeof fn === 'function' ? fn : null; return !!keepOff; }
+/** Whether a walker's step, looked at to (e, n) from where they stood (fe, fn), is not to be taken. */
+function refusedStep(e, n, fe, fn) {
+  try { return keepOff.step ? !!keepOff.step(e, n, fe, fn) : !!keepOff(e, n) && !keepOff(fe, fn); } catch { return false; }
+}
+/** T-4141: how far ahead of a walker (m) a step is looked at for a train going by. */
+export const KEEP_OFF_AHEAD_M = 0.6;
+
 export const HUMAN_TIERS = Object.freeze({ full: [0, 1, 2, 3], balanced: [1, 2, 3], light: [2, 3] });
 
 /** Camera distance, metres, at which each LOD gives way to the next one down. */
@@ -351,6 +370,36 @@ function findClip(clips, want) {
 /** T-3556: the scenes whose townspeople's variation rows are a table of their own. */
 export const SCENE_PERSONS = Object.freeze(['1835', '1871']);
 
+// T-4359. Parsing a multi-megabyte appearance table in response.json()
+// can occupy a whole arrival frame. Keep the bytes for a local retry if
+// the small, short-lived worker is unavailable. It imports no renderer.
+export async function readPersonTable(response, spawn = () =>
+  new Worker(new URL('./human-table-worker.js', import.meta.url), { type: 'module', name: 'person-table' })) {
+  if (!response.ok) return null;
+  if (!response.arrayBuffer) return response.json();
+  const bytes = await response.arrayBuffer();
+  let worker;
+  try {
+    worker = spawn();
+    return await new Promise((resolve, reject) => {
+      const people = Object.create(null);
+      worker.onerror = (event) => { event.preventDefault?.(); reject(event); };
+      worker.onmessageerror = reject;
+      worker.onmessage = ({ data }) => {
+        if (data.rows) {
+          for (const [id, person] of data.rows) people[id] = person;
+        } else if (data.header) resolve({ ...data.header, persons: { ...people } });
+        else reject(new Error('Unreadable appearance table'));
+      };
+      worker.postMessage(bytes);
+    });
+  } catch {
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } finally {
+    worker?.terminate();
+  }
+}
+
 export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoader()), fetchImpl = fetch, sceneId = null, cloth = null } = {}) {
   // T-3453: every figure carries the same hair, skin and eye pictures (published once under
   // humans/web/sheets/, T-3453); decode each once and hand every figure a clone of it, as
@@ -432,7 +481,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
   // A worker's work laid onto this parse, or, where it cannot be, the work done here.
   async function clothed(job) {
     if (job.bytes && cloth && !globalThis.CHICAGO_NO_DRAPE) {
-      try { if (await cloth.run(job.bytes, job.gltf, { base: job.base, sceneId })) return tailorMenswear(job.gltf); } catch { /* worked here */ }
+      try { if (await cloth.run(job.bytes, job.gltf, { base: job.base, sceneId, bake: job.e.bake })) return tailorMenswear(job.gltf); } catch { /* worked here */ }
     }
     return tailorMenswear(await dress(job.gltf));
   }
@@ -448,6 +497,13 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     const bytes = await bodyBytes(href), base = String(new URL('.', href));
     // The worker's own copy, taken before this parse may hold views of the bytes.
     const copy = cloth && !globalThis.CHICAGO_NO_DRAPE ? bytes.slice(0) : null;
+    // Meshopt readiness can release several files in the same microtask.
+    // Start each shared parse in its own task. Do not serialize network,
+    // texture loads or dressing, or defer a close rig.
+    if (e.bake && globalThis.document) {
+      if (globalThis.scheduler?.postTask) await globalThis.scheduler.postTask(() => {});
+      else await new Promise((resolve) => setTimeout(resolve, 0));
+    }
     const gltf = await loader.parseAsync(bytes, base);
     gltf.parser = null; // Geometry, materials and clips own the decoded resources.
     return prepare(gltf, e, copy, base);
@@ -471,6 +527,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     markTies(gltf.scene); fitFrockCoat(gltf.scene);
     fitGown(gltf.scene);
     fitWaist(gltf.scene);
+    hemSkirts(gltf.scene, { sceneId }); // 2026-12-18: a 1933 skirt to the calf (human-hem.js)
     engraveSilver(gltf.scene);
     if (!globalThis.CHICAGO_NO_DRAPE) {
       await sliced(fairOuterSteps(gltf.scene));
@@ -493,16 +550,19 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
      */
     /** T-3553: whether `<assetId>.lod<lod>` is loaded and worked as cloth already (no wait). */
     ready(assetId, lod) { return entries.get(`${assetId}.lod${lod}`)?.ready === true; },
-    acquire(assetId, lod, rank = null) {
+    acquire(assetId, lod, rank = null, bake = null) {
       const key = `${assetId}.lod${lod}`;
       let e = entries.get(key);
       if (!e) {
         e = { refs: 0, lod, ranks: [], gltf: null };
         e.gltf = parse(url(assetId, lod), e);
         // Ready, its rank no longer matters: let go of who asked.
-        e.gltf.then(() => { e.ranks = []; e.ready = true; }, () => {});
+        e.gltf.then(() => { e.ranks = []; e.bake = null; e.ready = true; }, () => {});
         entries.set(key, e);
       }
+      // An existing close request can share the same LOD3. If its worker
+      // already started, the crowd simply uses its incremental local path.
+      if (!e.ready && lod === 3 && bake && !e.bake) e.bake = bake;
       if (rank != null && !e.ready) e.ranks.push(rank);
       e.refs++;
       e.gltf.catch(() => entries.get(key) === e && entries.delete(key));
@@ -526,7 +586,8 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
      */
     variation() {
       const persons = (name) => Promise.resolve(fetchImpl(new URL(`humans/web/${name}`, assetBase)))
-        .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        .then((r) => cloth && typeof globalThis.Worker === 'function' ? readPersonTable(r) : (r.ok ? r.json() : null))
+        .catch(() => null);
       // T-3556: a scene's own townspeople (the 1835 town's thousands) in their own table, so
       // the other years never fetch or hold them (tools/human_variation_kit.py SCENE_PERSONS).
       // T-3873: and that table carries the scene's other people too, so the scene fetches it
@@ -577,29 +638,55 @@ const PROXY_MATERIAL = new THREE.MeshBasicMaterial({ visible: false });
  * until BUILD_SLICE_MS has gone; the figure under way keeps its turn until it is done.
  */
 export const BUILD_SLICE_MS = 6;
-const buildQueue = [];
+const buildQueue = [], sharedQueue = [];
 let buildPumpDue = false;
 function pumpBuilds() {
   buildPumpDue = false;
   if (!buildQueue.length) return;
   // T-3639: a build under way keeps its turn; the rest wait nearest first.
   const going = buildQueue[0].steps ? buildQueue.shift() : null;
-  buildQueue.sort((a, b) => (a.actor.distance ?? Infinity) - (b.actor.distance ?? Infinity));
-  if (going) buildQueue.unshift(going);
+  takeSteps(buildQueue, BUILD_SLICE_MS, going);
+  if (buildQueue.length) duePump();
+}
+
+// T-4346. A busy street can spend every frame's allowance on nearby rigs.
+// Give the shared bodies their own short tasks between frames. Every completion
+// shares this queue, and a new nearest person can take priority at each yield.
+function pumpShared() {
+  takeSteps(sharedQueue, BUILD_SLICE_MS / 2);
+  if (sharedQueue.length) dueShared();
+}
+let channel;
+function dueShared() {
+  // Default-priority tasks can wait behind an entire town frame for
+  // each 3 ms of work. A visible person is waiting for this result.
+  if (globalThis.scheduler?.postTask) globalThis.scheduler.postTask(pumpShared, { priority: 'user-blocking' });
+  else if (globalThis.document && typeof MessageChannel === 'function') {
+    if (!channel) {
+      channel = new MessageChannel();
+      channel.port1.onmessage = pumpShared;
+    }
+    channel.port2.postMessage(null);
+  } else if (typeof requestAnimationFrame === 'function') requestAnimationFrame(pumpShared);
+  else setTimeout(pumpShared, 0);
+}
+
+function takeSteps(queue, budget, going) {
   const t0 = performance.now();
+  queue.sort((a, b) => (a.actor.distance ?? Infinity) - (b.actor.distance ?? Infinity));
+  if (going) queue.unshift(going);
   do {
-    const job = buildQueue[0];
+    const job = queue[0];
     try {
       if (!job.steps) {
         const out = job.run();
-        if (!isSteps(out)) { buildQueue.shift(); job.resolve(out); continue; }
+        if (!isSteps(out)) { queue.shift(); job.resolve(out); continue; }
         job.steps = out;
       }
       const step = job.steps.next();
-      if (step.done) { buildQueue.shift(); job.resolve(step.value); }
-    } catch (err) { buildQueue.shift(); job.reject(err); }
-  } while (buildQueue.length && performance.now() - t0 < BUILD_SLICE_MS);
-  if (buildQueue.length) duePump();
+      if (step.done) { queue.shift(); job.resolve(step.value); }
+    } catch (err) { queue.shift(); job.reject(err); }
+  } while (queue.length && performance.now() - t0 < budget);
 }
 /** T-3639: a build handed in as its steps (HumanActor.buildSteps), taken a step at a time. */
 const isSteps = (v) => !!v && typeof v.next === 'function' && typeof v[Symbol.iterator] === 'function';
@@ -611,11 +698,16 @@ function duePump() {
   else setTimeout(pumpBuilds, 16);
 }
 /** Run `run()` (one level's build) in this figure's turn; resolves to what it returned. */
-function queueBuild(actor, run) {
-  return new Promise((resolve, reject) => { buildQueue.push({ actor, run, resolve, reject }); duePump(); });
+function queueBuild(actor, run, shared = false) {
+  return new Promise((resolve, reject) => {
+    const queue = shared ? sharedQueue : buildQueue;
+    queue.push({ actor, run, resolve, reject });
+    if (!shared) duePump();
+    else if (queue.length === 1) dueShared();
+  });
 }
 /** T-3572: how many builds wait for their turn (the console and the walk probe read it). */
-export function pendingBuilds() { return buildQueue.length; }
+export function pendingBuilds() { return buildQueue.length + sharedQueue.length; }
 
 /**
  * One figure: an instance record (§ 11) bound to its person, drawn from one asset.
@@ -827,8 +919,9 @@ export class HumanActor {
   dropTaskThings() {
     const s = this.taskState;
     if (!s) return;
-    for (const g of [...Object.values(s.tools), ...s.props, s.item]) g?.removeFromParent();
+    for (const g of [...Object.values(s.tools), ...s.props, s.item, s.rope]) g?.removeFromParent();
     for (const p of s.piles ?? []) p.pile.group.removeFromParent();
+    s.rope = null;
     s.tools = {}; s.props = []; s.piles = []; s.item = null; s.haul = null; s.propAt = null; s.lastHead = null;
     if (s.posed) { this.actions?.hold?.(null); s.posed = false; }
   }
@@ -1461,7 +1554,25 @@ export class HumanActor {
         enuToWorld(at.e, at.n, this.heightAt(at.e, at.n), g.position);
         g.rotation.set(0, headingToYaw(at.heading % 360), 0);
       }
+      // T-3553 (2026-12-11): a top spins on its peg while it is played.
+      if (g.userData.spin && g.visible) g.userData.spin.rotation.y += Math.min(dt, 0.1) * 26 * s.w;
     });
+    // T-3553 (Kevin 2026-12-11): a skipping rope, between the handles, turned with the hop (TASKS.skip).
+    if (T.rope) {
+      if (!s.rope && shown) { s.rope = createRope(); parent.add(s.rope); }
+      const r = s.tools.r, l = s.tools.l;
+      if (s.rope) {
+        s.rope.visible = shown && !!r && !!l && s.w > 0.5;
+        if (s.rope.visible) {
+          const a = r.getWorldPosition(TASK_V3), b = l.getWorldPosition(new THREE.Vector3());
+          const ground = this.heightAt(this.e, this.n);
+          const under = Math.max(0.2, (a.y + b.y) / 2 - (Number.isFinite(ground) ? ground : a.y - 0.6));
+          // Over the head with a hand's breadth to spare: the body's height read from its hip (about half of it).
+          const tall = 1.9 * (this.life?.dims?.hipY ?? 0.94) * (this.scaleK ?? 1);
+          placeRope(s.rope, a, b, { phase: s.pose?.u ?? 0, under, over: Math.max(0.5, tall - under + 0.15) });
+        }
+      }
+    }
   }
 
   /** T-3553: a broom's fibres bent back from the way its head is dragged across the ground. */
@@ -1752,6 +1863,8 @@ export class HumanActor {
     const time = prev?.action ? prev.action.time : this.appearanceClipTime ?? null;
     this.appearanceClipTime = null;
     this.body = next;
+    // The clip on a fresh or unparked walking body has no procedural pose yet.
+    this.needsWalkPose = true;
     this.lod = next.lod;
     this.hair = next.hair ?? null;
     next.hair?.runtime?.takePoseFrom(prev?.hair?.runtime);
@@ -1946,7 +2059,8 @@ export class HumanActor {
     clothHuman(scene);
     // T-4030: every piece of them catches the lamps', windows' and fire's light at night
     // (figure-light.js), chained last over every hook above; nothing by day.
-    lightFigure(scene);
+    if (this.roomLight) this.roomLight.lightFigure(scene, looked);
+    else lightFigure(scene);
     const extras = [];
     for (const g of armed?.meshes ?? []) g.traverse((o) => { if (o.isMesh) extras.push(o); });
     const clips = new Map();
@@ -2189,6 +2303,14 @@ export class HumanActor {
       this.heading = (this.heading + turn + 360) % 360;
       return Math.abs(diff - turn);
     };
+    // A stop mid-walk keeps its leg and fractional progress. Use the normal
+    // turn rate both to face the point of interest and to rejoin the walk.
+    if (p.pauseHeading != null) {
+      turnToward(p.pauseHeading);
+      this.pathV = 0;
+      this.place();
+      return;
+    }
     if (p.arrived) {
       // Stood at the end: turn to face where it was asked, then it is done.
       const left = p.endHeading === null ? 0 : turnToward(p.endHeading);
@@ -2219,6 +2341,7 @@ export class HumanActor {
     this.pathV = speed;
     const a0 = p.pts[p.leg], b0 = p.pts[p.leg + 1];
     const off = turnToward(pathBearing(p, this.e, this.n));
+    const was = keepOff ? { leg: p.leg, t: p.t, e: this.e, n: this.n, y: this.standY } : null;
     // A figure facing well away from its way turns before it walks on.
     let left = speed * dt * Math.max(0, Math.cos(Math.min(90, off * 90 / PATH_STAND_TURN_DEG) * Math.PI / 180));
     while (left > 0 && p.leg < p.pts.length - 1) {
@@ -2233,6 +2356,14 @@ export class HumanActor {
     this.e = a.e + (b.e - a.e) * p.t;
     this.n = a.n + (b.n - a.n) * p.t;
     this.standY = a.y !== null && b.y !== null ? a.y + (b.y - a.y) * p.t : null;
+    // T-4141: a step into a train going by is not taken: they wait for it where they stand.
+    if (was && (this.e !== was.e || this.n !== was.n)) {
+      let into = false;
+      const de = this.e - was.e, dn = this.n - was.n, L = Math.hypot(de, dn) || 1;
+      into = refusedStep(this.e + (de / L) * KEEP_OFF_AHEAD_M, this.n + (dn / L) * KEEP_OFF_AHEAD_M, was.e, was.n);
+      if (into) { p.leg = was.leg; p.t = was.t; this.e = was.e; this.n = was.n; this.standY = was.y; this.pathV = 0; this.waitingFor = 'way'; this.place(); return; }
+      this.waitingFor = null;
+    }
     if (p.leg >= p.pts.length - 1) {
       p.arrived = true;
       this.pathV = 0;
@@ -2266,6 +2397,8 @@ export class HumanActor {
     // to each leg, a sentry's beat (Peterson's, Sherror's at the fort) flipped round in one frame.
     // Out of range, nobody sees the turn: on round the corner at once, no time lost (T-3639).
     const near = !!this.inRange;
+    // T-4109: a beat walked into a team going by waits for it, as a path does for a train (T-4141).
+    const was = keepOff ? { leg: this.leg, t: this.legT, e: this.e, n: this.n } : null;
     let left = speed * dt;
     if (near) {
       const a = this.route[this.leg], b = this.route[(this.leg + 1) % this.route.length];
@@ -2287,6 +2420,13 @@ export class HumanActor {
       if (!near) this.heading = ((Math.atan2(b.local_e - a.local_e, b.local_n - a.local_n) * 180) / Math.PI + 360) % 360;
       if (this.legT >= 1 - 1e-9) { this.leg = (this.leg + 1) % this.route.length; this.legT = 0; if (near) break; }
       if (step <= 0) break;
+    }
+    if (was && (this.e !== was.e || this.n !== was.n)) {
+      let into = false;
+      const de = this.e - was.e, dn = this.n - was.n, L = Math.hypot(de, dn) || 1;
+      into = refusedStep(this.e + (de / L) * KEEP_OFF_AHEAD_M, this.n + (dn / L) * KEEP_OFF_AHEAD_M, was.e, was.n);
+      if (into) { this.leg = was.leg; this.legT = was.t; this.e = was.e; this.n = was.n; this.waitingFor = 'way'; this.place(); return; }
+      this.waitingFor = null;
     }
     this.place();
   }
@@ -2346,7 +2486,16 @@ export class HumanActor {
     if (!b) { this.visualIdleBody = null; this.animTurned = 0; return true; }
     const every = animateEvery(this.distance);
     // T-3639: past 30 m a figure is posed every second or third frame, with the time between.
-    const poseNow = this.distance < (this.animateM ?? ANIMATE_M) && (every === 1 || (this.animTurn = (this.animTurn | 0) + 1) % every === 0);
+    // T-4318. A moving Full walker can return to the shared mesh at
+    // the next sort. Allow 120 Hz to pose at 60 Hz, avoiding the
+    // alternating skips that a cutoff exactly at 60 Hz would cause.
+    // Keep a margin under 5% of a stride for a changing speed or turn.
+    const routePoseDue = every > 1 && this.routeWalker && this.tier === 'full' && this.state === 'walking' &&
+      (dt + (this.animDt || 0) >= 1 / 75 ||
+        moved + (this.animMoved || 0) + (this.animTurned || 0) >= 0.035 * (this.gait?.strideNow || 1));
+    const poseNow = this.distance < (this.animateM ?? ANIMATE_M) &&
+      (every === 1 || (this.needsWalkPose && this.state === 'walking') ||
+        (this.animTurn = (this.animTurn | 0) + 1) % every === 0 || routePoseDue);
     if (this.distance < (this.animateM ?? ANIMATE_M) && !poseNow) {
       const naturalStanding = this.state === 'standing' && this.clipName === 'idle_natural_v1' && !b.oneShot;
       const idleDt = Number.isFinite(visualDt) && visualDt >= 0 ? visualDt : 0;
@@ -2354,6 +2503,7 @@ export class HumanActor {
       this.animMoved = (this.animMoved || 0) + moved;
       this.counters.strided = (this.counters.strided ?? 0) + 1;
     } else if (poseNow) {
+      this.needsWalkPose = false;
       const naturalStanding = this.state === 'standing' && this.clipName === 'idle_natural_v1' && !b.oneShot;
       const idleDt = Number.isFinite(visualDt) && visualDt >= 0 ? visualDt : 0;
       const clipDt = (naturalStanding ? (this.visualIdleBody === b ? idleDt : 0) : dt) + (this.animDt || 0);
@@ -2399,7 +2549,7 @@ export class HumanActor {
       const rest = this.variation?.photoFace?.eyes?.lid_rest ?? restingLid(this.variation?.age);
       const still = this.posture && POSTURES[this.posture.kind]?.still ? this.posture.w : 0;
       const naturalBlink = this.life?.bound ? this.life.blink : t < 0.15 ? Math.sin((t / 0.15) * Math.PI) : 0;
-      const blink = this.emotion.composeBlink(naturalBlink, rest);
+      const blink = this.emotion.composeBlink(naturalBlink, rest + (this.life?.bound && !b.oneShot ? this.life.lidFollow : 0));
       const w = still > 0 ? Math.max(still, blink) : blink;
       this.applyFace({ ...this.expression, eyeBlinkLeft: w, eyeBlinkRight: w });
       this.counters.faced++;
@@ -2519,6 +2669,9 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     group,
     events,
     assets: store,
+    scheduleCrowdBody(distance, run) {
+      return queueBuild({ get distance() { return distance(); } }, run, true);
+    },
     on(type, fn) { events.addEventListener(type, (ev) => fn(ev.detail)); return layer; },
     get count() { return actors.size + [...withheld.values()].filter(t => t.externalActor).length; },
     get actors() { return [...actors.values(), ...[...withheld.values()].map(t => t.externalActor).filter(Boolean)]; },
@@ -2538,6 +2691,9 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
      * standing discs `{ e, n, r, id }` in local ENU. Only the layer's own, on foot or seated:
      * a driver on his box goes with his vehicle. `reach` is a box half-width, metres.
      */
+    /** T-4141: what the walkers keep off, `(e, n) => boolean` (a train going by), or null. */
+    setKeepOff(fn) { return setHumanKeepOff(fn); },
+
     bodiesNear(e, n, reach = 2.5, y0 = -Infinity, y1 = Infinity) {
       const out = [];
       if (!shown || disposed) return out;

@@ -55,6 +55,8 @@ import { definitelyCutByRedMask } from './pedestrian-ground.js';
 import { spatialBatch, spatialBatchAsync, batchPieces } from './spatial-batch.js';
 import { splitLongEdges } from './split-long-edges.js';
 import { adaptiveGroundGrid } from './terrain-base.js';
+import { guardFairProjection, isFairScene } from './fair-arrival.js';
+import { keepDry } from './rain-wet.js';
 import { contextSample, replaceApron } from './coast-extension.js';
 import { apronGeometry, apronCut } from './terrain-apron.js';
 import { floraInScene } from './flora.js';
@@ -69,6 +71,7 @@ import { cloudSkyUniforms, WATER_CLOUD_GLSL } from './sky-clouds.js';
 import { loadMeshoptDecoder } from './scene-loader.js';
 import { SEASON_HEAD, seasonShaderUniforms } from './season.js';
 import { passageDepth } from './passage-ground.js';
+import { ULTRA_WATER } from './ultra.js';
 
 // DEG and the bearing/yaw conversions are pure arithmetic and live in angles.js,
 // so a caller that needs only those does not load three behind them (T-1257).
@@ -474,7 +477,11 @@ export async function createTerrain({
   const turf = turfGround();
   // T-2783: the far sward's colour map, filled by flora.js (`setFarSward`).
   const farSward = farSwardGround();
-  const groundMat = groundMaterial(zones, lakeShore, { turf, farSward });
+  // T-4140: the watered ground (parks, squares), filled by the scene (`setWatered`).
+  const watered = wateredGround();
+  const fairScene = isFairScene(sceneId);
+  const groundMat = groundMaterial(zones, lakeShore, { turf, farSward, watered,
+    swardTex: epochId === 'e1933_burnham_park' ? swardTexture(true) : null });
   let walkOffset = null;
   let passageGround = [];
   /** The radius around the eye inside which the 15 m base is not drawn. See
@@ -484,8 +491,9 @@ export async function createTerrain({
   // the standard material map, so disposing `.map` disposed nothing and leaked
   // the canvas texture on every epoch change.
   disposables.push(groundMat, groundMat.userData.groundTex, groundMat.userData.swardTex, turf,
-    farSward);
+    farSward, watered);
   confidence?.patch(groundMat);
+  if (fairScene) guardFairProjection(groundMat);
 
   let ground = null;
   const groundPath = meta?.glb?.ground;
@@ -571,7 +579,7 @@ export async function createTerrain({
       const bin = await (await fetchOk(new URL(apronMeta.bin, url))).arrayBuffer();
       const apron = new Heightfield().adopt(apronMeta, bin);
       const mat = groundMaterial(zones, lakeShore, { groundTex: groundMat.userData.groundTex,
-        swardTex: groundMat.userData.swardTex, turf, farSward });
+        swardTex: groundMat.userData.swardTex, turf, farSward, watered });
       confidence?.patch(mat);
       apronMesh = new THREE.Mesh(apronGeometry(apron, apronMeta.skirt_to_n_m ?? apron.originN), mat);
       apronMesh.name = `terrain_apron__${apronPath.replace(/\W+/g, '_')}`;
@@ -680,9 +688,10 @@ export async function createTerrain({
   if (heightfield.loaded) {
     const baseMat = groundMaterial(zones, lakeShore,
       { nearHole: baseHole, groundTex: groundMat.userData.groundTex,
-        swardTex: groundMat.userData.swardTex, turf, farSward });
+        swardTex: groundMat.userData.swardTex, turf, farSward, watered });
     disposables.push(baseMat);
     confidence?.patch(baseMat);
+    if (fairScene) guardFairProjection(baseMat);
     const baseName = `terrain_base__${epochId ?? 'field'}`;
     if (prebuiltBase) {
       const offered = await prebuiltBase;
@@ -723,6 +732,7 @@ export async function createTerrain({
   const waterMat = waterMaterial();
   disposables.push(waterMat, waterMat.normalMap);
   confidence?.patch(waterMat);
+  if (fairScene) guardFairProjection(waterMat);
 
   let water = null;
   let waterFollow = null;
@@ -839,6 +849,9 @@ export async function createTerrain({
     /** T-2783. Paint the far sward's colour past the near rings. Called by
      *  flora.js with its own map; false if the spec is unusable. */
     setFarSward(spec) { return farSward.set(spec); },
+    /** T-4140. Where the grass is watered (parks, squares): `polygons`, rings of [e, n]
+     *  local metres. A drought (season.js uChiDry) dries it less there. False if none. */
+    setWatered(polygons) { return watered.set(polygons); },
     waterMaterial: waterMat,
     /** The water sheet that follows the eye (null when the source was not a flat rectangle). */
     get waterFollow() { return waterFollow?.state ?? null; },
@@ -997,6 +1010,10 @@ export async function createTerrain({
       // T-1631: the same per-frame moment, and the cheapest place to land a
       // haze the material was not yet compiled to receive. A colour compare.
       applyHaze();
+      // Three uploads dynamic positions while collecting the render list,
+      // before mesh.onBeforeRender. Put the fine water cells under the new
+      // eye before upload, even on the first frame after a long fair jump.
+      if (fairScene) waterFollow?.move(eye.x - water.position.x, eye.z - water.position.z);
       if (!groundBounds.length) return groundReachM;
       let drawn = 0;
       let held = 0;
@@ -1053,6 +1070,9 @@ export async function createTerrain({
      * corner. [] clears it. `surfaceHeight()` keeps reporting the field.
      */
     setPassageGround(pieces = []) {
+      if (Array.isArray(pieces) && pieces.length > PASS_CUT_MAX) {
+        console.warn(`terrain: ${pieces.length} passage cuts, only the first ${PASS_CUT_MAX} are drawn`);
+      }
       passageGround = Array.isArray(pieces) ? pieces.slice(0, PASS_CUT_MAX) : [];
       for (const m of [groundMat, groundBase?.material]) applyPassCut(m, passageGround);
     },
@@ -1797,18 +1817,21 @@ export function followEyeWater(mesh) {
   place(Math.min(x1, Math.max(x0, (x0 + x1) / 2)), Math.min(z1, Math.max(z0, (z0 + z1) / 2)));
   mesh.geometry = g;
   src.dispose();
+  const move = (ex, ez) => {
+    const cx = Math.round(ex / WATER_STEP_M) * WATER_STEP_M, cz = Math.round(ez / WATER_STEP_M) * WATER_STEP_M;
+    if (cx !== state.cx || cz !== state.cz) place(cx, cz);
+  };
   const prior = mesh.onBeforeRender;
   mesh.onBeforeRender = function (renderer, scene, camera, ...rest) {
     if (camera?.isPerspectiveCamera) {
       // The eye in the mesh's own frame (it is only ever translated).
       const m = this.matrixWorld.elements;
       const ex = camera.matrixWorld.elements[12] - m[12], ez = camera.matrixWorld.elements[14] - m[14];
-      const cx = Math.round(ex / WATER_STEP_M) * WATER_STEP_M, cz = Math.round(ez / WATER_STEP_M) * WATER_STEP_M;
-      if (cx !== state.cx || cz !== state.cz) place(cx, cz);
+      move(ex, ez);
     }
     if (typeof prior === 'function') prior.call(this, renderer, scene, camera, ...rest);
   };
-  return { state };
+  return { state, move };
 }
 
 /**
@@ -2388,7 +2411,13 @@ export const PRAIRIE_FRAGMENT = /* glsl */`
   float chiSwardClump = clamp(dot(chiTex, vec3(0.2126, 0.7152, 0.0722))
                               / max(uPrairieLuma, 1e-6) - 0.45, 0.0, 1.0);
   float chiSwardK = mix(0.20, 0.44, chiSwardClump) * (1.0 - 0.55 * chiWet);
-  float chiSwardTone = mix(1.0, chiSwardGrain, chiSwardK);
+  // Use the same strokes that raised the normal. Gold collects in the
+  // openings, green runners catch light along their arch. The neutral band
+  // removes both marks as mipmaps average the fine strokes at a distance.
+  float chiShoot = (chiSward.a*255.-192.)/63.;
+  vec3 chiSwardTone = vec3(mix(1.0, chiSwardGrain, chiSwardK));
+  chiSwardTone += smoothstep(.14,.85,chiShoot) * vec3(.22,.38,.07)
+    + smoothstep(.16,.94,-chiShoot) * (1.-.59*chiWet) * vec3(.82,.24,-.15);
   chiPrairie *= chiSwardTone;
   // How much of the sward a fragment carries: 1 on grass, taken down by any
   // substrate zone that is not sward (zoneGlsl).
@@ -2526,6 +2555,10 @@ const TURF_FRAGMENT = /* glsl */`
       // sunlit third green on a blade tip: the grain decides which, steeply.
       vec3 chiTurfGreen = mix(uTurfSodDark * 0.62, uTurfSodLight,
                               clamp((chiTurfG - 0.22) * 2.1 + 0.30 * chiTurfVig, 0.0, 1.0));
+      // Only the sod receives shoots. At its worn margin last season's
+      // dry blades show through. Reuse the prairie sample above.
+      chiTurfGreen *= 1. + smoothstep(.18,.9,chiShoot) * vec3(.18,.29,.08)
+        + smoothstep(.16,.94,-chiShoot) * (1.-.72*chiTurfSod) * vec3(.74,.17,-.18);
       // Bare ground takes the crumbs and not the blades: a blade stroke in the
       // dirt would read as a scratch.
       vec3 chiTurfSoil = mix(uTurfBare, uTurfDust,
@@ -2703,6 +2736,83 @@ const FAR_SWARD_FRAGMENT = /* glsl */`
   }
 `;
 
+/**
+ * T-4140 — WHERE THE GRASS WAS WATERED. A drought (season.js uChiDry, tree-phenology.js
+ * DRY_SPELLS) bleaches the open sward; a city park or square, kept and sprinkled, stays a
+ * duller green. The scene hands over its parks' and squares' outlines (`setWatered`), and they
+ * are rasterised here into one coarse mask (WATERED_CELL_M a texel, filtered, so its edge is
+ * soft) over their own box. Inert until set: a 1x1 zero texel and a zero box, one compare.
+ */
+const WATERED_CELL_M = 6;
+const WATERED_HEAD = /* glsl */`
+uniform sampler2D uChiWaterMask;
+uniform vec4 uChiWaterBox;
+`;
+const WATERED_FRAGMENT = /* glsl */`
+  {
+    vec2 chiWaterQ = (vec2(vChiWorld.x, -vChiWorld.z) - uChiWaterBox.xy) * uChiWaterBox.zw;
+    if (chiWaterQ.x > 0.0 && chiWaterQ.y > 0.0 && chiWaterQ.x < 1.0 && chiWaterQ.y < 1.0)
+      chiSeasonWatered = textureLod(uChiWaterMask, chiWaterQ, 0.0).r;
+  }
+`;
+/** Rasterise rings of [e, n] into a coverage mask of `cell` metres a texel (pure; tested). */
+export function wateredMask(polygons, cell = WATERED_CELL_M) {
+  const rings = (polygons ?? []).filter((r) => Array.isArray(r) && r.length >= 3);
+  if (!rings.length) return null;
+  let e0 = Infinity, e1 = -Infinity, n0 = Infinity, n1 = -Infinity;
+  for (const r of rings) for (const [e, n] of r) { e0 = Math.min(e0, e); e1 = Math.max(e1, e); n0 = Math.min(n0, n); n1 = Math.max(n1, n); }
+  e0 -= cell; n0 -= cell; e1 += cell; n1 += cell;
+  const w = Math.max(1, Math.ceil((e1 - e0) / cell)), h = Math.max(1, Math.ceil((n1 - n0) / cell));
+  const data = new Uint8Array(w * h);
+  const inside = (r, x, y) => {
+    let c = false;
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const [xi, yi] = r[i], [xj, yj] = r[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  for (const r of rings) {
+    let a = Infinity, b = -Infinity, c0 = Infinity, c1 = -Infinity;
+    for (const [e, n] of r) { a = Math.min(a, e); b = Math.max(b, e); c0 = Math.min(c0, n); c1 = Math.max(c1, n); }
+    const i0 = Math.max(0, Math.floor((a - e0) / cell)), i1 = Math.min(w - 1, Math.ceil((b - e0) / cell));
+    const j0 = Math.max(0, Math.floor((c0 - n0) / cell)), j1 = Math.min(h - 1, Math.ceil((c1 - n0) / cell));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      if (inside(r, e0 + (i + 0.5) * cell, n0 + (j + 0.5) * cell)) data[j * w + i] = 255;
+    }
+  }
+  return { data, w, h, box: { e0, e1: e0 + w * cell, n0, n1: n0 + h * cell } };
+}
+function wateredGround() {
+  const blank = new THREE.DataTexture(new Uint8Array([0]), 1, 1, THREE.RedFormat);
+  blank.needsUpdate = true;
+  const uniforms = {
+    uChiWaterMask: { value: blank },
+    uChiWaterBox: { value: new THREE.Vector4(0, 0, 0, 0) },
+  };
+  let mask = null;
+  return {
+    uniforms,
+    set(polygons) {
+      const m = wateredMask(polygons);
+      if (!m) return false;
+      mask?.dispose();
+      mask = new THREE.DataTexture(m.data, m.w, m.h, THREE.RedFormat);
+      mask.name = 'watered-ground';
+      mask.unpackAlignment = 1;
+      mask.magFilter = mask.minFilter = THREE.LinearFilter;
+      mask.generateMipmaps = false;
+      const t = mask;
+      t.onUpdate = () => { t.image.data = null; };
+      mask.needsUpdate = true;
+      uniforms.uChiWaterMask.value = mask;
+      uniforms.uChiWaterBox.value.set(m.box.e0, m.box.n0, 1 / (m.box.e1 - m.box.e0), 1 / (m.box.n1 - m.box.n0));
+      return true;
+    },
+    dispose() { mask?.dispose(); blank.dispose(); },
+  };
+}
+
 /** The far sward's uniforms and the call that fills them (T-2783). One object
  *  for both ground materials, as the turf's is. Inert until `set`. */
 function farSwardGround() {
@@ -2778,7 +2888,7 @@ function farSwardGround() {
  * point falls in belongs here — and the ground stops being one green.
  */
 function groundMaterial(zones = [], lakeShore = null,
-  { nearHole = null, groundTex = null, swardTex = null, turf = null, farSward = null } = {}) {
+  { nearHole = null, groundTex = null, swardTex = null, turf = null, farSward = null, watered = null } = {}) {
   const mat = new THREE.MeshStandardMaterial({
     color: 0xffffff, roughness: 1, metalness: 0,
   });
@@ -2822,6 +2932,7 @@ function groundMaterial(zones = [], lakeShore = null,
     if (nearHole) shader.uniforms.uChiNearHole = nearHole;
     if (turf) Object.assign(shader.uniforms, turf.uniforms);
     if (farSward) Object.assign(shader.uniforms, farSward.uniforms);
+    if (watered) Object.assign(shader.uniforms, watered.uniforms);
     seasonShaderUniforms(shader);
     shader.vertexShader = 'varying vec3 vChiWorld;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>' + WORLD_POS_VERT,
@@ -2842,6 +2953,7 @@ uniform vec4 uChiPassBox;
 ${zones.length ? shoreGlslHead(lakeShore) : ''}
 ${turf ? TURF_HEAD : ''}
 ${farSward ? FAR_SWARD_HEAD : ''}
+${watered ? WATERED_HEAD : ''}
 ` + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
 ${nearHole ? '  if (distance(vChiWorld, cameraPosition) < uChiNearHole) discard;' : ''}
 ${GROUND_CUT_FRAGMENT}
@@ -2851,6 +2963,8 @@ ${zoneGlsl(zones, lakeShore)}
 ${farSward ? FAR_SWARD_FRAGMENT : ''}
 ${turf ? TURF_FRAGMENT : ''}
   diffuseColor.rgb = chiPrairie;
+  chiSeasonSward = 1.0;
+${watered ? WATERED_FRAGMENT : ''}
   diffuseColor.rgb = chiSeason(diffuseColor.rgb, vChiWorld.xz, 1.0, 1.0);
 `)
       .replace('#include <normal_fragment_maps>', SWARD_NORMAL + (turf ? TURF_NORMAL : ''));
@@ -2882,8 +2996,12 @@ const GROUND_CUT_FRAGMENT = /* glsl */`
   }
 `;
 
-/** T-2976: the most sunk-ground quads one scene may cut (Glessner's carriage way is four). */
-export const PASS_CUT_MAX = 8;
+/** T-2976: the most sunk-ground quads one scene may cut (Glessner's carriage way is four).
+ *  T-4075: 16. 1871's tunnels alone hand in eight (the river tunnels' four open approaches, the
+ *  Lake Tunnel's two shafts, the Washington Street foot passage's two stair wells) and the held
+ *  interiors (interior-entry.js HELD, two) come after them, so at 8 their ground-floor cuts were
+ *  sliced off and the field still drew over the boards. */
+export const PASS_CUT_MAX = 16;
 
 /** T-2976: drop the ground inside any of the passage quads (world x, z; convex, either
  *  winding), behind one box test so the rest of the field pays a compare. */
@@ -2948,6 +3066,8 @@ function waterMaterial() {
   mat.normalMap.wrapS = mat.normalMap.wrapT = THREE.RepeatWrapping;
   mat.normalMap.repeat.set(700, 700);
   mat.normalMap.anisotropy = 8;
+  // T-4161: water is wet already; the rain's wet (rain-wet.js) leaves it as it is.
+  keepDry(mat);
 
   const prior = mat.onBeforeCompile;
   mat.onBeforeCompile = (shader, renderer) => {
@@ -2979,11 +3099,17 @@ function waterMaterial() {
     shader.vertexShader = 'varying vec3 vChiWorld;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>' + WORLD_POS_VERT,
     );
+    // T-4174: Ultra's reflections find the water by the mark it writes in the frame's alpha
+    // (ultra.js): 0.25 times its weight, the 1871 river less (river-water-1871.js). The uniform
+    // is 0 on every frame Ultra does not draw, so every other tier writes the alpha it always did.
+    shader.uniforms.uChiUltraWater = ULTRA_WATER;
     shader.fragmentShader = `
 varying vec3 vChiWorld;
 uniform vec3 uSky;
+uniform float uChiUltraWater;
 ${WATER_CLOUD_GLSL}
 ` + shader.fragmentShader.replace('#include <opaque_fragment>', /* glsl */`
+  float chiUltraW = 1.0;
   {
     // Fresnel toward the sky, capped well short of 1. A full Fresnel makes the
     // whole river read as one slab of sky-blue paint from bank level, which is
@@ -3017,10 +3143,14 @@ ${WATER_CLOUD_GLSL}
     vec4 chiCl = chiCloudRefl(normalize(chiRd));
     // Half as strong as the sky's own (the owner, 2026-12-01: the reflection "should
     // diffuse more"): a ruffled surface scatters much of a cloud's light away from the eye.
-    chiSky = mix(chiSky, chiSky * chiCl.a + chiCl.rgb * (uCloudGain * 0.6), 0.5);
+    // T-4162: Settings › Weather › Clouds in the water scales that half (uCloudReflK, 1 as shipped).
+    chiSky = mix(chiSky, chiSky * chiCl.a + chiCl.rgb * (uCloudGain * 0.6), clamp(0.5 * uCloudReflK, 0.0, 1.0));
+    // T-4162: the Moon in the water, behind whatever cloud the water also mirrors.
+    chiSky += chiMoonRefl(chiRd) * chiCl.a;
     outgoingLight = mix(outgoingLight, chiSky, clamp(chiF, 0.0, 0.70));
   }
 #include <opaque_fragment>
+  gl_FragColor.a = mix(gl_FragColor.a, 0.25 * chiUltraW, uChiUltraWater);
 `);
   };
   mat.needsUpdate = true;
@@ -3103,12 +3233,12 @@ export function prairieTexture() {
  * The grass grain as a texture (T-2089) — `grass-grain.js`'s pixels on a
  * runtime canvas, the way the grit is drawn for the road: no image fetch and no
  * wire bytes, 256 KiB of texture (a third more with its mips). Data, not colour
- * (`NoColorSpace`): R is a height and G/B a normal. Anisotropy 4, for the reason
+ * (`NoColorSpace`): R is a height, G/B a normal, A the shoot mask. Anisotropy 4, for the reason
  * the prairie tile gives above. `userData.mean` is the divisor the shader reads
  * the grain over, measured from the pixels.
  */
-export function swardTexture() {
-  const data = grassGrainPixels();
+export function swardTexture(shortLawn = false) {
+  const data = grassGrainPixels({ surface: true, shortLawn });
   const c = document.createElement('canvas');
   c.width = c.height = GRASS_GRAIN_PX;
   c.getContext('2d').putImageData(new ImageData(data, GRASS_GRAIN_PX, GRASS_GRAIN_PX), 0, 0);

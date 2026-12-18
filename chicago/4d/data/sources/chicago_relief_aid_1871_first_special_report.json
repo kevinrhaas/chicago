@@ -1,0 +1,25 @@
+{
+  "id": "chicago_relief_aid_1871_first_special_report",
+  "type": "book",
+  "citation": "Chicago Relief and Aid Society. Chicago Relief. First Special Report of the Chicago Relief and Aid Society. Chicago: Culver, Page, Hoyne & Co., 1871.",
+  "author": "Chicago Relief and Aid Society",
+  "date": "1871",
+  "describes_date": "1871-10-09 to 1871-11",
+  "repository": "Internet Archive (University of Illinois at Urbana-Champaign copy), item chicagorelieffir00chic.",
+  "url": "https://archive.org/details/chicagorelieffir00chic",
+  "locator": "The opening account: the Society 'assumed, on the 15th of October, the work of the care of the sufferers by the late fire. It established its headquarters at once at Standard Hall'; the 'General Plan of Work': the committees' business offices 'at 409 West Washington street, just west of Elizabeth', and the Executive Committee, Reception and Correspondence and Transportation 'at Standard Hall, corner 13th street and Michigan avenue'; the notices at its end headed 'Headquarters at Standard Hall, cor. Michigan Av. and Thirteenth St.'",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1871 in the United States; public domain.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read in T-4175 (2026-12-14) from the Internet Archive's OCR text of this scan; the passages quoted were read in the OCR, not on the page images.",
+  "what_it_supplies": [
+    "the Society's headquarters at Standard Hall, Michigan Avenue and Thirteenth Street, from 15 October 1871",
+    "the committees' business offices at 409 West Washington Street"
+  ],
+  "what_it_does_not_supply": [
+    "which corner of the crossing Standard Hall stood on",
+    "the building's form"
+  ]
+}

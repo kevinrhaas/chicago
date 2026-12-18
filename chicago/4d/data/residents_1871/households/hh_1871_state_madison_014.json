@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_014",
  "scene": "1871",
- "name": "The Whitty household at 38 Madison",
+ "name": "The Stratford household at 44 Adams",
  "head": "hh_1871_state_madison_014_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0116_002_s_r03",
+   "place_or_structure_id": "context1871_core_0040_002_s_r01",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Robert Whitty at 38 Madison (p. 947); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Robert Stratford at 44 Adams (p. 863); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 947",
-   "claim": "The head of the household as the alphabetical directory prints them: Whitty Robert, grocer. 51 Indiana Whitwell John, printer. Tribune, r. 38 Madison. The rest of the household is reconstructed."
+   "locator": "p. 863",
+   "claim": "The head of the household as the alphabetical directory prints them: Stratford Robert, painter. Garland, Holmes <fc Co, r. 44 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_014_1",
-   "name": "Robert Whitty",
+   "name": "Robert Stratford",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "grocer",
+    "value": "painter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 947."
+    "note": "As Edwards' 1871 directory prints the calling, p. 863."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 947: printed 'Whitty Robert', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 863: printed 'Stratford Robert', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 947)",
+     "value": "As Edwards' 1871 directory prints it (p. 863)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "38 Madison",
+     "value": "44 Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Grocer",
+     "value": "Painter",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "51 Indiana",
+     "value": "Garland, Holmes & Co, 50 N. Canal",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 947",
-     "claim": "Whitty Robert, grocer. 51 Indiana Whitwell John, printer. Tribune, r. 38 Madison"
+     "locator": "p. 863",
+     "claim": "Stratford Robert, painter. Garland, Holmes <fc Co, r. 44 Adams"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Robert Whitty, grocer, living at 38 Madison (p. 947). He was born about 1833 in New York and came to Chicago about 1855. He works as a grocer, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at 51 Indiana (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Robert Stratford, painter, living at 44 Adams (p. 863). He was born about 1833 in New York and came to Chicago about 1855. He works as a painter, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at Garland, Holmes & Co, 50 N. Canal (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_014_2",
-   "name": "Frances Whitty",
+   "name": "Frances Stratford",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -218,7 +218,7 @@
   },
   {
    "id": "hh_1871_state_madison_014_3",
-   "name": "Charles Whitty",
+   "name": "Charles Stratford",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_state_madison_014_4",
-   "name": "Francis Whitty",
+   "name": "Francis Stratford",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

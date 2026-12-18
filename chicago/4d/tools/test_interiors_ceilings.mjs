@@ -107,6 +107,16 @@ test('assemble.mjs holds a building to the priced ceilings, not the starting pro
   assert.equal(BUDGET.triangles, I.tiers.mobile.triangles_inside, 'triangles inside: the phone\'s ceiling');
 });
 
+test('the page reads the draws inside by detail tier, the phone\'s 60 at Light (Kevin 2026-12-17)', async () => {
+  const M = await import('../interiors/lib/models.mjs');
+  for (const t of Object.values(I.tiers)) {
+    assert.ok(M.drawsInsideFor(t.tier) <= Math.max(...Object.values(I.tiers).filter((x) => x.tier === t.tier).map((x) => x.draws_inside)),
+      `${t.tier}: the page's ${M.drawsInsideFor(t.tier)} draws inside are within the priced ceiling`);
+  }
+  assert.equal(M.drawsInsideFor('light'), I.tiers.mobile.draws_inside);
+  assert.equal(M.drawsInsideFor('nonsense'), M.DRAWS_INSIDE);
+});
+
 // --- 3. modelled in node: what the page holds for a building ----------------------------------------
 
 /** Each enterable kit's largest building (by floor area x storeys), and the slice. */

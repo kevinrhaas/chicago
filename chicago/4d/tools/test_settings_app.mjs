@@ -68,11 +68,13 @@ const settingsHtml = html.slice(html.indexOf('data-panel="settings"'), html.inde
     assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) ?? []).length, 1, `#${id} is on the page once`);
     assert(settingsHtml.includes(`id="${id}"`), `#${id} is in Settings`);
   }
-  // Display holds light or dark, text size, brightness, field of view, mouse sensitivity (out of
+  // Display holds light or dark, text size, Interact, brightness, field of view, mouse sensitivity (out of
   // Expert's Look tab, the owner 2026-12-01) and road visibility, in that order.
   const display = settingsHtml.slice(settingsHtml.indexOf('id="s-display"'), settingsHtml.indexOf('id="s-machine"'));
-  const at = ['s-theme', 's-text-size', 's-brightness', 's-fov', 's-look-speed', 's-road-aid'].map((id) => display.indexOf(`id="${id}"`));
+  const at = ['s-theme', 's-text-size', 's-interact-button', 's-brightness', 's-fov', 's-look-speed', 's-road-aid'].map((id) => display.indexOf(`id="${id}"`));
   assert(at.every((i, k) => i > 0 && (k === 0 || i > at[k - 1])), `Display's rows in order: ${at}`);
+  const interact = display.split('id="s-interact-button"')[1].split('</select>')[0];
+  assert.deepEqual([...interact.matchAll(/<option value="(\w+)"/g)].map((m) => m[1]), ['right', 'compact', 'centre', 'hidden']);
   // Text size offers 100 % to 140 %, then 160 %, 180 % and 200 % (T-3671, WCAG 1.4.4), and only those.
   const sizes = [...settingsHtml.slice(settingsHtml.indexOf('id="s-text-size"')).matchAll(/<option value="([\d.]+)">(\d+) %<\/option>/g)].slice(0, TEXT_SCALES.length);
   assert.deepEqual(sizes.map((m) => Number(m[1])), [...TEXT_SCALES]);
@@ -160,8 +162,9 @@ const settingsHtml = html.slice(html.indexOf('data-panel="settings"'), html.inde
   assert.equal(onAuto({ detail: '', quality: '', pacing: '' , antialias: '' }), true);
   assert.equal(onAuto({ detail: '', quality: '', pacing: 'adaptive' }), false, 'Adaptive picked by hand is a choice now');
   assert.equal(onAuto({ detail: '', quality: '', antialias: 'off' }), false);
-  assert.deepEqual(useAuto({ detail: 'full', quality: 2, governor: 'fixed', pacing: 'fast', antialias: 'off', fov: 80 }),
-    { detail: '', quality: '', pacing: '', antialias: '', fov: 80 });
+  // T-4174: Auto also takes Ultra off (ultra.js): it is only ever the visitor's own pick.
+  assert.deepEqual(useAuto({ detail: 'full', quality: 2, governor: 'fixed', pacing: 'fast', antialias: 'off', fov: 80, ultra: true }),
+    { detail: '', quality: '', pacing: '', antialias: '', fov: 80, ultra: false });
   // T-3736: Frame pacing and Antialiasing (graphics-settings.js): Auto per device, the old key
   // carried over, the query wins, and the Drawing now line says what is drawn.
   {
@@ -426,7 +429,8 @@ function fakePage() {
   told.length = 0;
   $('s-perf-auto').click();
   assert.deepEqual([settings.detail, settings.quality, settings.pacing, settings.antialias, settings.governor], ['', '', '', '', undefined]);
-  assert.deepEqual(told, [['detail', 'full'], ['quality', 1.5], ['pacing', ''], ['antialias', '']]);
+  // T-4174: Auto tells main.js Ultra is off first, then the detail it restores.
+  assert.deepEqual(told, [['ultra', false], ['detail', 'full'], ['quality', 1.5], ['pacing', ''], ['antialias', '']]);
   assert.deepEqual([$('s-detail').value, $('s-quality').value, $('s-governor').value, $('s-antialias').value], ['full', '1.5', 'adaptive', 'on']);
   assert.equal(JSON.parse(saved.at(-1)).detail, '');
   assert.equal($('s-perf-auto').textContent, 'Using Auto');

@@ -141,7 +141,8 @@ export const DAY_ACTIVITIES = Object.freeze(['stand', 'talk', 'work', 'walk']);
 /** Seconds: at each work spot; at each end of a walk; a speaker's turn in a talk. */
 export const WORK = Object.freeze({ at_s: [7, 18], first_s: [0, 9] });
 /** T-3553: work done sat, kneeling or crouched at one place (human-tasks.js), not moved about. */
-const STILL_TASKS = new Set(['sew', 'whittle', 'eat', 'cook', 'scrub', 'wash', 'scrape', 'cut', 'smoke', 'clean_gun', 'harness', 'brush', 'fish', 'play']);
+const STILL_TASKS = new Set(['sew', 'whittle', 'eat', 'cook', 'scrub', 'wash', 'scrape', 'cut', 'smoke', 'clean_gun', 'harness', 'brush', 'fish', 'play',
+  'jacks', 'top', 'skip']);
 export const WALK = Object.freeze({ pause_s: [3, 9] });
 export const TALK = Object.freeze({ speak_s: [2.6, 6.8], nod_p: 0.4 });
 /** Within this of the visitor a person walks between places; beyond it, is put there. */
@@ -176,6 +177,8 @@ export const GROUP_M = 6;
 export const POTTER = Object.freeze({ off_m: [1.4, 3.0], spots: 2 });
 /** T-3553: a job's haul to a named spot further than this (m) is, for the crowd, a walk to and fro. */
 export const HAUL_WALK_M = 4;
+/** T-4172 (L9): a haul's thing (human-tasks.js `haul`) as crowd.js draws it afar (its LOADS). */
+export const HAUL_LOADS = Object.freeze({ crate: 'crate', sack: 'sack', keg: 'keg', boards: 'boards', armful: 'armful', bricks: null, pail: null });
 /** What a post is: the span's own words say the person keeps a watch there. */
 export const POST_RE = /\b(sentry|sentinel|sentries|guard|watch|post|picket|lookout)\b/i;
 /** T-3505: a gathering's beat (each knot its own, seconds), how long it lasts, the chance each of
@@ -274,6 +277,8 @@ export function dayOn(behaviour, date, key = '') {
   if (v && Number.isFinite(v.chance) && !chanceDay(key, date, v.chance)) return AWAY_DAY;
   return v;
 }
+/** T-4149: the module's own reading of a day, for createHumanDays to read through its `away`. */
+const dayOfBehaviour = dayOn;
 
 /**
  * T-3556 (owner, 2026-11-15: "fill out the 1835 people, include their ability to enter and exit
@@ -798,14 +803,31 @@ function standClearOfStairs(outs, out, play, standClear) {
 
 /** Keep ordinary clear chores cheap; warm the route grid only for an obstructed trip. */
 export function createDayRouter({ router, clear, buildWhenBlocked = false }) {
+  const cold = (current, from, to) => !current || (!current.built && !(buildWhenBlocked && !clear(from, to)));
   return {
     plan(from, to, options) {
       const current = router();
-      if (!current || (!current.built && !(buildWhenBlocked && !clear(from, to)))) return null;
-      return current.plan(from, to, options);
+      if (cold(current, from, to)) return null;
+      // T-4164: a townsperson's way is found in the window the visitor keeps (never moves it).
+      return current.plan(from, to, { ...options, inWindow: true });
+    },
+    /** T-4164: the same, found off the frame (route.js planLater); null where plan() would be. */
+    planLater(from, to, options) {
+      const current = router();
+      if (cold(current, from, to) || typeof current.planLater !== 'function') return Promise.resolve(null);
+      return current.planLater(from, to, { ...options, inWindow: true });
     },
   };
 }
+
+/**
+ * T-4164 (the owner, 2026-12-12; PR 2227's leftover): when a group sets off together (a round's
+ * phase change: about eight people from the Potawatomi camp to the fort), each long way was
+ * planned in the same frame, a 0.7-1.0 s hitch about once a minute. A walk further than
+ * DAY_LATER_M is now found off the frame: the walker stands where they are until it comes
+ * (their move waits as it waits for a planner that is not ready), then sets off on it.
+ */
+export const DAY_LATER_M = 120;
 
 /**
  * @param {object} o
@@ -833,7 +855,20 @@ export function createDayRouter({ router, clear, buildWhenBlocked = false }) {
 export function createHumanDays({ humans, three = null, hour = () => null, date = () => null, doors = null,
   interactions = null, visitor = () => null, eye = () => null, router = null, hostRouter = null, problems = [],
   inside = null, spawn = null, despawn = null, openCard = () => {}, openResident = () => {}, clear = () => true, held = () => false, passages = null, followed = () => false,
-  standClear = null, residentsNear = 3, prefer = null, crowdNear = 8, tasks = null, drawnAt = null, householdOut = Infinity } = {}) {
+  standClear = null, residentsNear = 3, prefer = null, crowdNear = 8, tasks = null, drawnAt = null, householdOut = Infinity,
+  away = null, walkViews = null } = {}) {
+  // T-4149 (the owner's 1871 walk, 2026-12-11: "during the Great Fire people idle and walk calmly"):
+  // `away(person)` true takes that person's everyday day away (AWAY_DAY: not out, not drawn) while
+  // it holds. main.js says so in the Great Fire roam for whoever's home or work the fire has reached
+  // or is about to: they are the night's fleeing crowd now (fire-crowd.js), not at their Sunday or
+  // Monday round in a burning street. Every day this closure reads is read through it.
+  const dayOn = typeof away === 'function'
+    ? (behaviour, d, key = '') => (key !== '' && key !== null && key !== undefined && away(String(key)) && !builtNow(String(key))
+      ? AWAY_DAY : dayOfBehaviour(behaviour, d, key))
+    : dayOfBehaviour;
+  // One already standing as a whole figure is left to their day: taking it away would put them
+  // indoors at once, before the visitor's eyes (people never pop in or out). The crowd draws the rest.
+  const builtNow = (key) => spawned.some((p) => p.entry?.person === key || (p.actor?.personId ?? p.id) === key);
   // T-3553: the kinds of work and how a span's words name them (human-tasks.js), handed in by
   // main.js so this module still imports nothing; without them nobody is given a task.
   const TASKS = tasks?.TASKS ?? {};
@@ -948,9 +983,26 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       // Automatic routines must respect the day router's cold-grid policy.
       // The full planner is for actual visitor/jaunt journeys, not every nearby
       // blocked chore. An unavailable routine route waits and retries safely.
-      try { route = (direct || (!p.safeHostTravel && (p.safeRoutineTravel || requested))) && clear(start, to)
-        ? { points: [[start.e, start.n], [to.e, to.n]] }
-        : (requested || a.instance?.scene !== '1812' ? (hostRouter ?? router) : router)?.plan?.(start, to, { mode: 'walk' }); } catch { /* retry below */ }
+      const planner = requested || a.instance?.scene !== '1812' ? (hostRouter ?? router) : router;
+      try {
+        if ((direct || (!p.safeHostTravel && (p.safeRoutineTravel || requested))) && clear(start, to)) route = { points: [[start.e, start.n], [to.e, to.n]] };
+        else if (typeof planner?.planLater === 'function' && dist(start, to) > DAY_LATER_M) {
+          // T-4164: a long way is found off the frame; the walk starts when it comes.
+          const w = p.wayLater;
+          if (w && dist(w.from, start) < 0.5 && dist(w.to, to) < 0.05) {
+            if (!w.done) { a.path = null; a.setState?.('standing'); p.pendingHostMove = { to, heading, done, from, speed, direct, token: p.token, retry: clock + 0.25 }; return; }
+            p.wayLater = null;
+            route = w.route;
+          } else {
+            const job = { from: { e: start.e, n: start.n }, to: { e: to.e, n: to.n }, done: false, route: null };
+            p.wayLater = job;
+            planner.planLater(start, to, { mode: 'walk' }).then((r) => { job.route = r; }, () => {}).finally(() => { job.done = true; });
+            a.path = null; a.setState?.('standing');
+            p.pendingHostMove = { to, heading, done, from, speed, direct, token: p.token, retry: clock + 0.25 };
+            return;
+          }
+        } else route = planner?.plan?.(start, to, { mode: 'walk' });
+      } catch { /* retry below */ }
       const pts = Array.isArray(route?.points) && route.points.every((q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite)) ? route.points : null;
       if (!pts?.length || Math.hypot(pts.at(-1)[0] - to.e, pts.at(-1)[1] - to.n) > 0.05 || typeof a.walkPath !== 'function') {
         a.path = null; a.setState?.('standing');
@@ -1380,6 +1432,21 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const route = [pt(span.at), ...(span.via ?? []).map(pt), pt(span.to_point)];
       p.job = { kind: 'walk', route, at: 0, dir: 1, once: !!span.once, until: clock + (span.once ? 0 : between(p, WALK.pause_s)),
         moving: false, face: span.at.heading_deg, task: spanTask };
+      // A handoff can happen halfway along a walk or at its far end.
+      // Keep the two real endpoints, otherwise the return leg shrinks to
+      // the takeover position and someone at the far end never moves.
+      if (span.walkStart && !spanTask && !p.child && !p.entry?.supervised) {
+        const start = pt(span.walkStart), end = route[1];
+        const from = standClear?.(start) ?? start;
+        if (clear(from, end)) {
+          route[0] = from;
+          p.job.face = span.walkStart.heading_deg;
+          const h = a.heading * Math.PI / 180;
+          const returning = (end.e - from.e) * Math.sin(h) + (end.n - from.n) * Math.cos(h) < 0;
+          if (dist(a, end) < 0.4 || (dist(a, from) >= 0.4 && returning)) p.job.at = 1;
+          if (Math.min(dist(a, from), dist(a, end)) >= 0.4) p.job.until = clock;
+        }
+      }
       if (task) a.setState?.('working');
     }
   }
@@ -1405,13 +1472,64 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
     const asset = String(p.actor.instance?.appearance?.asset_id ?? '');
     const month = Number(String(date() ?? '').slice(5, 7)) || null;
     const who = { child: !!p.child || /child|toddler|_boy_|_girl_/.test(asset), month, scene: p.actor.instance?.scene ?? null, id: keyOf(p),
-      female: p.actor.variation?.sex === 'female' || /woman|lady|girl|maid|cook|dress|errand/.test(asset) };
+      female: p.actor.variation?.sex === 'female' || /woman|lady|girl|maid|cook|dress|errand/.test(asset),
+      // T-3553 (Kevin 2026-12-11): a youth of working age (a newsboy of fourteen) is at their work, not
+      // at marbles; a household's little ones play one game together; a toddler only watches some.
+      youth: /(^|_)teen(_|$)/.test(asset), toddler: /toddler/.test(asset), group: p.entry?.home ?? null };
     p.taskWho = who;
     if (act === 'stand') return idleTask(span.doing, who);
     return act === 'work' || act === 'walk' ? taskFor(span.doing, who) : null;
   }
 
   const between = (p, [lo, hi]) => lo + (hi - lo) * p.rand();
+
+  // T-4352: the ordinary town walks already rest at their ends. Use those
+  // seconds only. A duty, a load, a child's outing or a visitor owns its
+  // own timing and attention. A turn must never replace a path in progress.
+  // Keep these small variations out of the random stream for the day's work.
+  const noticeDelay = p => 12 + 6 * (p.noticeRand ??= seededRandom('notice:' + p.id))();
+  let nextNotice = 0;
+  function noticeOnWalks() {
+    if (!walkViews || !Vec || clock < nextNotice || humans.shown === false) return;
+    nextNotice = clock + 0.35;
+    const walkers = people.filter(p => {
+      const a = p.actor, j = p.job;
+      return j?.kind === 'walk' && !j.once && !j.task && !p.child && !p.entry?.supervised
+        && !p.round && !p.soldier && !p.span?.duty && !p.span?.local && !p.absent && p.mode === 'out'
+        && !a.indoors && !a.disposed && !a.mounted && !a.tow && a.standY == null && a.root?.visible
+        && a.distance <= 22 && !a.waitingFor && !p.pendingHostMove && free(p) && !walkViews.engaged(a);
+    });
+    for (const p of walkers) {
+      const a = p.actor, j = p.job;
+      if (clock < j.noticeAfter) continue;
+      // A passing glance and nod. Neither person has to leave their route.
+      const other = walkers.find(q => {
+        if (p === q || q.job.noticeAfter > clock || !(j.moving || q.job.moving)) return false;
+        const b = q.actor, d = dist(a, b);
+        if (d < 1.2 || d > 3.4 || Math.abs(a.root.position.y - b.root.position.y) > 0.65) return false;
+        const h = bearing(b.e - a.e, b.n - a.n);
+        return Math.cos((a.heading - h) * Math.PI / 180) > -0.1
+          && Math.cos((b.heading - h) * Math.PI / 180) < 0.1 && clear(a, b);
+      });
+      if (other) {
+        look(a, other.actor, 1.1);
+        look(other.actor, a, 1.3);
+        a.life?.nod?.();
+        j.noticeAfter = clock + noticeDelay(p);
+        other.job.noticeAfter = clock + noticeDelay(other);
+        continue;
+      }
+      if (j.moving || a.path || a.state !== 'standing' || j.until - clock < 1.8 || j.lookedAt === j.until) continue;
+      j.lookedAt = j.until;
+      const view = walkViews.nearby(a);
+      if (!view) continue;
+      const h = bearing(view.e - a.e, view.n - a.n);
+      const seconds = Math.min(3, j.until - clock - 0.2);
+      a.turnTo?.(h);
+      a.life?.attend?.(new Vec(view.e, a.root.position.y + view.height, -view.n), seconds);
+      j.noticeAfter = clock + noticeDelay(p);
+    }
+  }
 
   function stepJob(p) {
     const j = p.job;
@@ -1677,7 +1795,18 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const off = Math.abs((((want - (a.heading ?? want)) % 360) + 540) % 360 - 180);
       if (off > FACE.slack_deg && !a.path) a.turnTo?.(want);
       // T-3812: while street talk voices this chat, its voice says who is talking.
-      if (!s.voiced) talk(a, Math.floor((clock - (s.chatting ?? clock)) / 4) % 2 === i);
+      if (!s.voiced) {
+        const elapsed = clock - (s.chatting ?? clock), turn = Math.floor(elapsed / 4);
+        talk(a, turn % 2 === i);
+        // A listener acknowledges the speaker just before taking a turn.
+        // Recorded dialogue, hosted visits and supervised walks keep their cues.
+        if (walkViews && !s.visitorRequested && !s.outing && !s.supervised && turn % 2 !== i
+          && elapsed % 4 > 3.1 && clock >= (s.nextNod ?? 0) && off <= FACE.slack_deg
+          && a.root?.visible && a.distance <= 22 && !walkViews.engaged(a) && !walkViews.engaged(other)) {
+          s.nextNod = clock + noticeDelay(m) * 0.6;
+          a.life?.nod?.();
+        }
+      }
       look(a, other, 1);
     }
   }
@@ -1999,8 +2128,11 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
           if (t === 0) { api.pause(p.id); const v = visitor(); if (v) a.turnTo?.(bearing(v.e - a.e, v.n - a.n)); a.actions?.greet?.(); }
           if (t >= 1) openCard(a);
         } }] },
-        ...api.outdoorActivities(p.id).map(activity => ({ id: `activity:${activity.id}`, ...routineOffer(activity), said: '', steps: [],
-          refuse() { const r = api.request(p.id, activity.id); return r.ok ? null : r.why; } })),
+        // T-3553 (Kevin 2026-12-11: a newsboy offered "Prepare food" and "Outdoor tasks" twice each):
+        // each named by the work it is, and one offer of each name (offersOf).
+        ...offersOf(api.outdoorActivities(p.id), (activity) => taskOf(p, activity.span, activity.span.activity ?? 'stand'), hour())
+          .map(({ activity, offer }) => ({ id: `activity:${activity.id}`, ...offer, said: '', steps: [],
+            refuse() { const r = api.request(p.id, activity.id); return r.ok ? null : r.why; } })),
         { id: 'go_inside', label: 'Go inside', detail: 'Enter the nearest available building', said: '', steps: [],
           refuse() { const r = api.request(p.id, null, { inside: 'nearest' }); return r.ok ? null : r.why; } },
         ...(api.residence(p.id) ? [{ id: 'go_home', label: 'Go home', detail: 'Return to their residence', said: '', steps: [],
@@ -2281,6 +2413,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       p.inside = null;
       // Out where the crowd had them, and on with their hour from there.
       const here = { ...span, at: { ...span.at, local_e: at.e, local_n: at.n, heading_deg: heading } };
+      if (walkViews && span.activity === 'walk' && !span.once && !span.via?.length && !span.duty) here.walkStart = span.at;
       enter(p, here);
       if (p.span === here) p.span = span;
       return p.actor;
@@ -2341,7 +2474,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
           if (!close && entry.walkTo) for (const q of entry.walkTo) if (Math.abs(q[0] - v.e) < within + 40 && Math.abs(q[1] - v.n) < within + 40) { close = true; break; }
           if (!close) continue;
         }
-        if (!onDate(today, entry.presence)) continue;
+        if (!onDate(today, entry.presence) || away?.(String(entry.person))) continue;
         let span = entry.routine && routines ? templateSpanAt(routines[entry.routine], entry, today, now)
           : spanAt(dayOn(entry, today, entry.person), now);
         if (!span || span.indoors || span.away || !span.at || restedIn(entry.person, span)) continue;
@@ -2365,8 +2498,15 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
         const haul = !span.to_point && span.activity === 'work' && span.spots?.[0];
         const far = haul && Math.hypot(haul.local_e - at.e, haul.local_n - at.n) > HAUL_WALK_M ? haul : null;
         const to = span.to_point ?? far;
+        // T-4172 (L9, left by PR 2607: "distant figures walking a haul carry nothing"): what the
+        // haul is (human-tasks.js, the same kind their whole figure takes up near), carried afar.
+        let load = null;
+        if (far) {
+          const kind = taskFor(span.doing, { scene: inside?.scene ?? null, id: String(entry.person), month: Number(String(today ?? '').slice(5, 7)) || null });
+          load = HAUL_LOADS[TASKS[kind]?.haul] ?? null;
+        }
         out.push({ person: entry.person, asset_id: entry.asset_id, at, d, activity: far ? 'walk' : (span.activity ?? 'stand'),
-          to: to ? { e: to.local_e, n: to.local_n } : null });
+          to: to ? { e: to.local_e, n: to.local_n } : null, ...(load ? { load, laden: 'out' } : {}) });
       }
       out.sort((a, b) => a.d - b.d);
       if (out.length > limit) out.length = limit;
@@ -2634,6 +2774,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       }
       stepWaits();
       stepTalks(dt);
+      noticeOnWalks();
       stepResidents();
     },
     /** Ask for someone at their door now, as the door's Ask for does: { ok, why }. */
@@ -2828,22 +2969,70 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   return api;
 }
 
-/** Short 1812 action names, with the full reconstructed description in the detail. */
-export function routineOffer(activity) {
+/**
+ * T-3553 (Kevin 2026-12-11): what an offer is called by the work its span has the person at
+ * (human-tasks.js kind), for the kinds whose name says the work better than any word of the span:
+ * the 1871 city's trades and the children's games. `routineOffer` reads these first.
+ */
+export const KIND_OFFERS = Object.freeze({
+  papers: ['Sell newspapers', '▤'], basket: ['Peddle wares', '⚒'], trowel: ['Lay brick', '⚒'], hod: ['Carry the hod', '⚒'],
+  bricks: ['Carry bricks', '⚒'], hammer: ['Nail boards', '⚒'], saw: ['Saw boards', '⚒'], shovel: ['Shovel', '⚒'],
+  shovel_sand: ['Shovel sand', '⚒'], shovel_grain: ['Shovel grain', '⚒'], barrel: ['Roll kegs', '⚒'], boards: ['Carry boards', '⚒'],
+  sack: ['Carry sacks', '⚒'], beat_rug: ['Beat the rugs', '⌂'], patrol: ['Walk the beat', '↗'],
+  play: ['Play marbles', '◌'], jacks: ['Play jacks', '◌'], top: ['Spin a top', '◌'], skip: ['Skip rope', '◌'],
+});
+/** And these, where a span's words name nothing the rules below know (else "Outdoor tasks"). */
+const KIND_FALLBACK = Object.freeze({
+  carry: ['Carry goods', '⚒'], scrub: ['Scrub', '⌂'], wash: ['Do the washing', '⌂'], sweep: ['Sweep', '⌂'],
+  water: ['Fetch water', '◒'], wood: ['Carry wood', '⚒'], inspect: ['Look things over', '↗'], smoke: ['Take a breather', '◌'],
+  sew: ['Mend and repair', '⚒'], cook: ['Prepare food', '♨'],
+});
+
+/** Short action names, with the full reconstructed description in the detail. `kind`: the work the
+ *  span has the person at (human-tasks.js), when it is known. */
+export function routineOffer(activity, kind = null) {
   const text = activity.label ?? '';
+  // Whole words only: "calling the papers at the corner" is not corn (Kevin 2026-12-11).
   const rules = [
-    [/sentry|patrol|walking.*post/i, 'Walk the post', '↗'], [/guard|watch|orderly/i, 'Keep watch', '◉'],
-    [/rank|fatigue party/i, 'Daily duties', '⚒'], [/smoking/i, 'Take a breather', '◌'],
-    [/play|younger child|children/i, 'Play nearby', '↗'],
-    [/garden|cornfield|plants/i, 'Tend garden', '❧'],
-    [/water/i, 'Fetch water', '◒'], [/wood|fire|kettle/i, 'Tend the hearth', '♨'],
-    [/pony|horse|bridle|stable/i, 'Tend horses', '♞'], [/canoe|boat|paddle/i, 'Tend boats', '⚒'],
-    [/fish/i, 'Fishing tasks', '⚒'], [/skin|sew|mend|moccasin|equipment|gear/i, 'Mend and repair', '⚒'],
-    [/corn|meal|meat|cook|bake/i, 'Prepare food', '♨'],
-    [/walk|taking the air|rounds|river|bank/i, 'Take a walk', '↗'],
-    [/mat|lodge|house/i, 'Household tasks', '⌂'], [/order|inspect|office/i, 'Daily rounds', '↗'],
+    [/\b(sentry|patrol)|walking.*post/i, 'Walk the post', '↗'], [/\b(guard|watch|orderly)/i, 'Keep watch', '◉'],
+    [/\brank\b|fatigue party/i, 'Daily duties', '⚒'], [/\bsmoking\b|\ba pipe\b/i, 'Take a breather', '◌'],
+    [/\bplay|younger child|\bchildren\b/i, 'Play nearby', '↗'],
+    [/\bgarden|cornfield|\bplants\b/i, 'Tend garden', '❧'],
+    [/\bwater/i, 'Fetch water', '◒'], [/\b(wood|fire|kettle)/i, 'Tend the hearth', '♨'],
+    [/\b(pony|horse|bridle|stable)/i, 'Tend horses', '♞'], [/\b(canoe|boat|paddle)/i, 'Tend boats', '⚒'],
+    [/\bfish/i, 'Fishing tasks', '⚒'], [/(skin|\bsew|\bmend|moccasin|equipment|\bgear)/i, 'Mend and repair', '⚒'],
+    [/\b(corn|meal|meat)\b|\bcook|\bbak(e|ing)/i, 'Prepare food', '♨'],
+    [/\berrands?\b/i, 'Run errands', '↗'], [/\bmarketing\b|\bparcels\b|\bthe stores\b|in the windows/i, 'Go to the shops', '↗'],
+    [/\b(walk|walking|stroll)|taking the air|\brounds\b|\briver\b|\bbank\b/i, 'Take a walk', '↗'],
+    [/\bmats?\b|\blodge|\bhouse/i, 'Household tasks', '⌂'], [/\b(order|inspect|office)/i, 'Daily rounds', '↗'],
   ];
   if (activity.span?.activity === 'talk') return { label: 'Chat together', icon: '💬', detail: text };
+  const own = kind && KIND_OFFERS[kind];
+  if (own) return { label: own[0], icon: own[1], detail: text };
   const rule = rules.find(([pattern]) => pattern.test(text));
-  return { label: rule?.[1] ?? 'Outdoor tasks', icon: rule?.[2] ?? '⚒', detail: text };
+  if (rule) return { label: rule[1], icon: rule[2], detail: text };
+  const fall = kind && KIND_FALLBACK[kind];
+  return { label: fall?.[0] ?? 'Outdoor tasks', icon: fall?.[1] ?? '⚒', detail: text };
+}
+
+/**
+ * The offers of a person's outdoor `activities` (outdoorActivities), one of each name (Kevin
+ * 2026-12-11: a newsboy's corner and his walk along the street in the morning and again in the
+ * evening were four offers under two names): of two with one name, the one whose hours hold `hour`,
+ * else the next to come, else the first. `kindOf(activity)`: the work it has them at, or null.
+ * -> [{ activity, offer }].
+ */
+export function offersOf(activities = [], kindOf = () => null, hour = null) {
+  const byName = new Map();
+  const rank = (a) => {
+    const { from = 0, to = 24 } = a.span ?? {};
+    if (!Number.isFinite(hour)) return 2;
+    return hour >= from && hour < to ? 0 : from >= hour ? 1 : 2;
+  };
+  for (const activity of activities) {
+    const offer = routineOffer(activity, kindOf(activity));
+    const was = byName.get(offer.label);
+    if (!was || rank(activity) < rank(was.activity)) byName.set(offer.label, { activity, offer });
+  }
+  return activities.map((a) => [...byName.values()].find((x) => x.activity === a)).filter(Boolean);
 }

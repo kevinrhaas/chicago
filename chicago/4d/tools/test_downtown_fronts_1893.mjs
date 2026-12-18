@@ -1,0 +1,176 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// T-4262. Exercise the generated tile boundaries and actual triangle ownership.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { register } from 'node:module';
+const vendor=new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
+register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c,next) {
+  if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  return next(s,c);
+}`),import.meta.url);
+const THREE=await import('three');
+const {createDowntownFronts}=await import('../renderers/web/js/downtown-fronts-1893.js');
+const read=async file=>JSON.parse(await readFile(new URL('../data/'+file+'.json',import.meta.url)));
+const {downtown_fronts:fronts}=await read('context/1893_downtown');
+assert.equal(fronts.length,470);
+const keyed=fronts.filter(r=>r.confidence==='reconstructed');
+assert.equal(keyed.length,69);
+assert.equal(fronts.filter(s=>!s.id.startsWith('downtown_1893_front_')).length,280);
+assert.equal(new Set(fronts.map(s=>s.id)).size,fronts.length);
+const byId=id=>fronts.find(r=>r.id==='downtown_1893_'+id);
+assert.equal(byId('masonic').height_m,92.659);
+assert.equal(byId('central_music').stories,6);
+assert.equal(byId('palmer').stories,9);
+assert.equal(byId('leiter').stories,8);
+assert.equal(byId('great_northern').stories,16);
+assert.equal(byId('cyclorama').style,'cyclorama');
+assert.equal(byId('monadnock').stories,16);
+assert.equal(byId('hartford').stories,14);
+assert.ok(byId('auditorium_extension').n<-1235);
+assert.ok(byId('auditorium_wing').n<byId('auditorium_extension').n);
+assert.ok(fronts.every(r=>r.pts.every(([e])=>e>650)));
+assert.ok(byId('mandel').source_ids.includes('chicago_telephone_1892_downtown'));
+assert.ok(byId('reeves').source_ids.includes('blue_book_1893_downtown_addresses'));
+assert.deepEqual(byId('leiter').faces,[0,2,3]);
+const telephone='chicago_telephone_1892_downtown', blueBook='blue_book_1893_downtown_addresses';
+assert.equal(fronts.filter(r=>r.source_ids.some(s=>s===telephone||s===blueBook)).length,196);
+for(const [key,floors,feet] of [['loyal',6,85],['standard_oil',5,65]]) {
+  const record=byId(key);
+  assert.equal(record.confidence,'reconstructed');
+  assert.deepEqual(record.faces,[1,2]);
+  assert.equal(record.stories,floors);
+  assert.ok(Math.abs(record.height_m-feet*.3048)<.001);
+  assert.equal(record.guide_pages,'159–160');
+}
+assert.ok(byId('standard_oil').source_ids.includes(telephone));
+// Guide pages 30 and 150 give the full frontage, depth and height in feet.
+// The registered grid is skewed. Allow for its local scale and the seams.
+const edge=(row,side)=>{
+  const a=row.pts[side],b=row.pts[(side+1)%4];
+  return Math.hypot(b[0]-a[0],b[1]-a[1]);
+};
+for(const [key,side,width,depth,height,floors,pages] of [
+  ['venetian',2,50,110,181,12,'149–150 and 153'],
+  ['organ',1,80,125,95,7,'30–31'],
+  ['casino',1,54,70,90,5,'30–31']]) {
+  const row=byId(key);
+  assert.deepEqual(row.faces,[side]);
+  assert.equal(row.guide_pages,pages);
+  assert.equal(row.confidence,'reconstructed');
+  assert.equal(row.stories,floors);
+  assert.ok(Math.abs(row.height_m-height*.3048)<.001);
+  for(const [i,feet] of [[side,width],[side+1,depth]])
+    assert.ok(Math.abs((edge(row,i)+.22)/(feet*.3048)-1)<.04,key);
+}
+assert.ok(byId('venetian').source_ids.includes(blueBook));
+assert.ok(byId('organ').source_ids.includes(blueBook));
+assert.ok(byId('venetian').e>byId('columbus').e);
+assert.equal(byId('bank_note').stories,8);
+assert.equal(byId('bank_note').guide_pages,'54 and 153');
+for(const key of ['chapin','gunther'])assert.equal(byId(key).guide_pages,'76');
+assert.match(byId('chapin').note,/73 Monroe/);
+assert.match(byId('cobb').note,/132 Wabash/);
+for(const row of [['surety','waters','bayless'],['stanton','haskell','gross','st_mary_madison','jordan','bank_note'],
+  ['ingram_print','kelly','otis','national_library'],['spies','porter','george','love','reid_murdoch','cheese','davis','inderrieden','ingram','webber','felix','standard_oil','beach','mauran','dennehy','udell','loyal'],
+  ['magee','boynton','kieckhefer','howe_scale','tansill','burley','seeberger','hibbard','hsb_block','stamping','mccormick_lake'],
+  ['dietz','raynolds','woodrough','wilkins','morton','mcneil'],['monheimer','ruprecht','central_restaurant','dyche','gould']]) {
+  for(let i=1;i<row.length;i++)assert.ok(byId(row[i-1]).e<byId(row[i]).e,row[i]);
+}
+for(const [key,side,source] of [['errico',1,blueBook],['clemens',3,blueBook],['gunther',1,telephone],
+  ['chapin',0,telephone],['spiegel',3,telephone],['thurber',3,blueBook],['gross',2,telephone],
+  ['boston',1,telephone],['thayer',3,blueBook],['sewing',1,blueBook],
+  ['spies',2,telephone],['bliss',2,telephone],['stamping',0,telephone],['quan',1,telephone],
+  ['koelling',3,telephone],['manufacturers',3,telephone],['coble',1,telephone],['heroy',1,telephone]]) {
+  const r=byId(key);
+  assert.equal(r.confidence,'conjectural',key);
+  assert.ok(r.faces.includes(side)&&r.source_ids.includes(source),key);
+  assert.match(r.note,/July occupancy is uncertain/);
+}
+assert.equal(byId('engine_house').stories,3);
+for(const row of [['reading','truax','peninsula','bohner','booksellers','drapery','schomacher','errico'],
+  ['crandall','sears','slack','continental','cobb','waterbury','parlor','carpets','mueller','thurber'],
+  ['holbrook','organ','casino','saddle'],['whitfield','wine','clark_cafe','bidwell','rattan','office_specialty','clemens'],
+  ['morse','gossage','fish','boston','dairy_kitchen'],
+  ['meriden','rawson','freund','gloves','alaska'],['loyal','quan','sherman','mccormick_lake','coble','morrill','dearborn_block']]) {
+  for(let i=1;i<row.length;i++)assert.ok(byId(row[i-1]).n>byId(row[i]).n,row[i]);
+}
+for(const id of new Set(fronts.flatMap(s=>s.source_ids))) {
+  const source=await read('sources/'+id);
+  assert.ok(source.verified&&source.asset_use==='geometry',id);
+}
+const down=new THREE.Vector3(0,-1,0);
+let full;
+for(const detail of ['full','light']) {
+  const {pieces,footprints,buildings}=createDowntownFronts(fronts,()=>3,null,detail);
+  assert.equal(buildings,fronts.length);
+  assert.deepEqual(footprints.map(fp=>fp.pts),fronts.map(b=>b.pts));
+  assert.ok(pieces.length<fronts.length/2);
+  let total=0;
+  for(const {piece} of pieces) {
+    const attributes=piece.geometry.attributes;
+    for(const attr of Object.values(attributes)) {
+      assert.equal(attr.count,attributes.position.count);
+      assert.ok(attr.array.every(Number.isFinite));
+    }
+    assert.ok(attributes._confidence.array.every(g=>g===1));
+    total+=attributes.position.count/3;
+  }
+  const meshes=pieces.map(({piece})=>piece);
+  const pick=(e,n)=>new THREE.Raycaster(new THREE.Vector3(e,150,-n),down).intersectObjects(meshes,false)[0];
+  for(const record of fronts) {
+    const hit=pick(record.e,record.n);
+    assert.ok(hit,record.label);
+    const tile=pieces.find(({piece})=>piece===hit.object);
+    assert.equal(tile.pick(hit.faceIndex).id,record.id);
+    assert.ok(Math.abs(hit.point.y-record.height_m-3)<.01,record.label);
+  }
+  // Approach along an outward normal. The position of a shop display
+  // and the back of a recessed entrance must still pick their own lot.
+  function frontage(key,side,t,h) {
+    const r=byId(key),a=r.pts[side],b=r.pts[(side+1)%4];
+    const dx=b[0]-a[0],dn=b[1]-a[1];
+    const inward=new THREE.Vector3(-dn,0,-dx).normalize();
+    const origin=new THREE.Vector3(a[0]+dx*t,3+h,-a[1]-dn*t).addScaledVector(inward,-2.5);
+    const hit=new THREE.Raycaster(origin,inward,0,2.55).intersectObjects(meshes,false)[0];
+    assert.ok(hit,key);
+    const tile=pieces.find(({piece})=>piece===hit.object);
+    assert.equal(tile.pick(hit.faceIndex).id,r.id);
+    return 2.5-hit.distance;
+  }
+  if(detail==='full') {
+    // Full detail has projecting cases on both cross streets and avenues.
+    for(const [key,side] of [['chapin',0],['gunther',1],['spiegel',3],['bidwell',3],['thurber',3]]) {
+      assert.ok(frontage(key,side,1/6,1.1)>.3,key);
+      assert.ok(frontage(key,side,.5,1.1)<.2,key);
+    }
+    assert.ok(frontage('cheese',2,.114,.8)>.6);
+    assert.ok(frontage('davis',2,1/6,3.7)>1.3);
+  }
+  const venetian=byId('venetian'), span=edge(venetian,2);
+  assert.ok(frontage('venetian',2,.5+1.285/span,1.83)>.47); // spiral shaft
+  assert.ok(frontage('venetian',2,.5,5.15)>.55); // pointed arch
+  assert.ok(frontage('venetian',2,.5,venetian.height_m-1)<.03); // north gable
+  assert.ok(frontage('organ',1,3.5/12,11.4)>.58); // projecting bay
+  assert.ok(frontage('casino',1,1/3,12)>.29);
+  assert.ok(frontage('loyal',1,1/3,12)>.29);
+  assert.ok(frontage('standard_oil',2,.5,11)>.29);
+  assert.ok(frontage('tremont',2,.5,27)>.26);
+  for(const y of [11,28])assert.ok(frontage('fair_store',0,.442,y)>.4);
+  const books=frontage('thayer',3,1/6,1.21);
+  const door=frontage('thayer',3,1/2,1.21);
+  if(detail==='full')assert.ok(books-door>.2);
+  assert.ok(frontage('adams_express',3,.5,6.42)>.21);
+  assert.ok(frontage('studebaker',1,.2,13)>.27);
+  assert.ok(frontage('chicago_club',1,.36,byId('chicago_club').height_m+2.7)>.24);
+  assert.ok(frontage('field_state',3,.5,byId('field_state').height_m-2)>(detail==='full'?.38:.06));
+  assert.ok(frontage('engine_house',3,.5,1.7)>.23);
+  for(const [key,side] of [['koelling',3],['manufacturers',3],['morrill',1]])frontage(key,side,.5,1.66);
+  assert.ok(total<(detail==='full'?400000:85000),'downtown front triangle budget');
+  // Preserve the Alley Elevated approach, State/Randolph and State/Monroe.
+  for(const [e,n] of [[874.88,-1235.04],[903,-1212],[821,-255],[826,-668]])assert.ok(!pick(e,n));
+  // Preserve the Dearborn library reserve and the public alleys each side of State.
+  for(const [e,n] of [[1091,-351],[777,-47],[901,-48]])assert.ok(!pick(e,n),'closed open space at '+[e,n]);
+  if(detail==='full') full=total;
+  else assert.ok(total<full);
+  console.log('1893 downtown',detail,buildings,'buildings',pieces.length,'tiles',total,'triangles');
+}

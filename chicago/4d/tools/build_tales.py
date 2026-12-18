@@ -73,7 +73,7 @@ ASKS = ROOT / 'docs/RESEARCH/asks-3553'
 LIFE = ROOT / 'docs/RESEARCH/life-3553'
 OUT = ROOT / 'data/tales'
 SCENES = ('1812', '1835', '1871', '1904')
-FIELDS = {'roles', 'for', 'sex', 'age', 'origin', 'title', 'meet', 'from', 'to', 'voice', 'slot', 'fits'}
+FIELDS = {'roles', 'for', 'sex', 'age', 'origin', 'title', 'meet', 'from', 'to', 'voice', 'slot', 'fits', 'with', 'bare'}
 # `voice: later` keeps an item text only: tools/narrate_jaunts.mjs talesToVoice leaves it out of the
 # recordings until the owner approves voicing it (T-3553, the owner 2026-12-09: nothing new is voiced
 # before he approves a budget).
@@ -452,6 +452,9 @@ SELF_M = re.compile(r"\bI was (?:a |only a )?(?:little |young |small )?(?:boy|la
 # A grown person's life: never told by a child.
 WED = re.compile(r"\bmy (?:late )?(?:husband|wife)\b|\bthe wife\b|\bmy youngest\b|\bmy (?:eldest|own) (?:boy|girl|son|daughter)\b", re.I)
 KID_ROLES = {'child', 'toddler', 'potawatomi_child', 'fire_child', 'after_child'}
+# The youngest who tells of a husband or a wife of their own (fit): a bride of the period could be
+# sixteen; a boy of fourteen has no wife.
+WED_AGE = 16
 
 # Where a teller comes from, as a code: 1835 by community, 1871 by community and birthplace,
 # 1904 by birthplace.
@@ -568,6 +571,11 @@ def fit(item: dict, body: str, at: str, role_sex: dict, problems: list) -> None:
         problems.append(f'{at}: {item["id"]} speaks as a man ({m.group(0)!r}) but a woman may tell it; give it sex: m or reword it')
     if roles & KID_ROLES and (w := WED.search(body)) and not (item.get('age') and (item['age'][0] or 0) >= 16):
         problems.append(f'{at}: {item["id"]} speaks of {w.group(0)!r} but a child may tell it')
+    # Kevin 2026-12-11 (Nils Ward, a newsboy of 14, told "My wife makes him leave his boots on the
+    # step"): a grown life (a husband or wife, one's own eldest) is never told by anyone younger than
+    # WED_AGE, whatever their roles, so an item that speaks of one and names no older age gets it.
+    if WED.search(body) and not (item.get('age') and (item['age'][0] or 0) >= WED_AGE):
+        item['age'] = [WED_AGE, (item.get('age') or [None, None])[1]]
 
 
 # ---- who tells which tales ----------------------------------------------------------- #
@@ -681,21 +689,34 @@ COMMUNITY_1871 = {'Irish': 'irish', 'German': 'german', 'Scandinavian': 'scandin
                   'Black Chicagoan': 'black_resident'}
 
 
-def roles_1871(person, sex, child, routine):
+def roles_1871(person, sex, child, routine, age=None):
     if child:
         return ['child']
+    # T-3553 (Kevin 2026-12-11, Nils Ward, a newsboy of 14, telling of the yards and his wife): a
+    # newsboy is a youth, and so is anyone under YOUTH_AGE whatever their routine: no grown trade's
+    # or household's stories. One who goes down town on a working day (`<role>_town`) is of the
+    # same role.
+    base = str(routine or '').removesuffix('_town')
+    head = 'lad' if base == 'lad_newsboy' else base
     out = {'gentleman': ['gentleman'], 'lady': ['lady'], 'tradesman': ['tradesman'], 'workman': ['workman'],
            'woman': ['woman'], 'woman_trade': ['needlewoman', 'woman'], 'servant': ['servant'],
            'lad': ['youth'], 'girl': ['youth'], 'driver': ['driver', 'workman']}.get(
-        # T-3553: one who goes down town on a working day (`<role>_town`) is of the same role.
-        str(routine or '').removesuffix('_town'), ['woman'] if sex == 'f' else ['tradesman'])
+        head, ['woman'] if sex == 'f' else ['tradesman'])
+    if age is not None and age < YOUTH_AGE:
+        out = ['youth']
     facts = {f.get('label'): f.get('value') for f in person.get('card_facts') or [] if isinstance(f, dict)}
     com = COMMUNITY_1871.get(facts.get('Community'))
-    if com:
+    # A youth takes no role of their people: those are their elders' stories (the lumber shover's,
+    # the yards'), and through WIDER they would widen into a grown trade's.
+    if com and 'youth' not in out:
         out.append(com)
     if sex == 'f':
         out = [r for r in out if r not in ('gentleman', 'tradesman', 'workman', 'driver')] or ['woman']
     return list(dict.fromkeys(out))
+
+
+# Under this age a carded 1871 person who is not a child is a youth (roles_1871).
+YOUTH_AGE = 17
 
 
 # A servant's own place in the house (2026-11-26): a butler does not say "I am a footman", nor a
@@ -761,7 +782,7 @@ def tellers(scene: str) -> dict:
         elif scene == '1835':
             roles = roles_1835(row, person, sex, age, child, inside.get(pid, {}).get('routine'))
         elif scene == '1871':
-            roles = roles_1871(person, sex, child, inside.get(pid, {}).get('routine'))
+            roles = roles_1871(person, sex, child, inside.get(pid, {}).get('routine'), age)
         else:
             roles = roles_1904(row, person, sex, age, child)
         if age is not None and age < 4:
@@ -915,6 +936,47 @@ LIFE_WORK = {
              'dealer', 'shopkeeper', 'hotel keeper', 'boarding house', 'dry goods', 'confectioner'},
 }
 LIFE_WORK_OF = {o: k for k, v in LIFE_WORK.items() for o in v}
+# Kevin 2026-12-11 (Dr. William Dunne and Delia Drew told a town story): everyone's own story is told
+# from their record in the app (renderers/web/js/life-story.js), which files them with these tables
+# (`life_classes` in the scene's file) for the colour each slot adds after its facts. A class no
+# segment fits leaves that slot to its facts alone; nobody goes without a story.
+LIFE_ROOTS_ALL = {**LIFE_COMMUNITY, 'Scandinavian': 'scandinavian', 'Bohemian': 'bohemian', 'French Canadian': 'french'}
+LIFE_WORK_ALL = {
+    **LIFE_WORK,
+    'labor': LIFE_WORK['labor'] | {'packer', 'packing house hand', 'planing mill hand', 'janitor', 'milkman', 'drover',
+                                   'stableman', 'coachman', 'driver', 'livery driver', "grocer's driver", 'brewery driver',
+                                   'baggage man', 'gardener', 'waiter', 'coal heaver'},
+    'lake': LIFE_WORK['lake'] | {'longshoreman', 'shipcarpenter', 'mate'},
+    'trade': LIFE_WORK['trade'] | {'cabinet maker', 'boilermaker', 'engraver', 'lithographer', 'brewer', 'tinsmith', 'pressman',
+                                   'bookbinder', 'cutter', 'brassfinisher', 'brass finisher', 'cigarmaker', 'harnessmaker',
+                                   'paperhanger', 'varnisher', 'gilder', 'horseshoer', 'shoemaker', 'bootmkr', 'shocmkr'},
+    'office': LIFE_WORK['office'] | {'commission clerk', 'traveling agent', 'ticket agent', 'entry clerk', 'shippingclk', 'broker',
+                                     'architect', 'editor', 'surveyor', 'realestate', 'real estate', 'cashier', 'canvasser'},
+    'shop': LIFE_WORK['shop'] | {'saloon', 'restaurant', 'furniture', 'hardware', 'confectionery', 'lumber', 'merchant'},
+    'doctor': {'physician', 'surgeon', 'dentist'},
+    'law': {'lawyer', 'attorney'},
+    'teach': {'teacher'},
+    'rail': {'conductor', 'brakeman', 'switchman'},
+    'police': {'policeman', 'constable'},
+    'study': {'student'},
+    'apprentice': {'apprentice'},
+    'newsboy': {'newsboy'},
+    'errand': {'errand boy'},
+    'house': {'keeping house', 'widow'},
+    'servant': {'servant'},
+    'needle': {'dressmaker', 'seamstress', 'milliner', 'tailoress'},
+    'wash': {'washerwoman', 'laundress', 'laundry'},
+    'board': {'boarding house keeper'},
+    'school': {'at school'},
+    'little': {'at home'},
+}
+LIFE_WORK_ALL_OF = {o: k for k, v in LIFE_WORK_ALL.items() for o in v}
+
+
+def life_classes() -> dict:
+    """The tables the app files a person's story by (life-story.js lifeClasses)."""
+    return {'roots': dict(sorted(LIFE_ROOTS_ALL.items())), 'east': sorted(LIFE_EAST), 'west': sorted(LIFE_WEST),
+            'work': dict(sorted(LIFE_WORK_ALL_OF.items()))}
 
 
 def life_1871(facts: dict, persons: dict) -> dict:
@@ -966,9 +1028,27 @@ def life(scene: str, facts: dict, problems: list) -> tuple[list, dict]:
                 seg['sex'] = t['sex']
             if t.get('age'):
                 seg['age'] = parse_age(t['age'], at, problems)
+            if t.get('with'):
+                seg['with'] = [x.strip() for x in t['with'].split(',') if x.strip()]
+            if t.get('bare'):
+                if t['bare'] != 'yes':
+                    problems.append(f'{at}: {t["id"]}: bare: may only say yes')
+                seg['bare'] = True
             for k in ('from', 'to', 'voice'):
                 if t.get(k):
                     seg[k] = t[k]
+            if t.get('voice', 'later') != 'later':
+                problems.append(f'{at}: {t["id"]}: voice: may only say later')
+            # Who may say it (Kevin 2026-12-10, "I doubt a lot of old women lumberers"): words that speak
+            # as one sex are that sex's alone, and a husband or a wife is never a child's.
+            words = ' '.join(seg['text'])
+            if SELF_F.search(words) and seg.get('sex') != 'f':
+                problems.append(f'{at}: {t["id"]} speaks as a woman, so needs sex: f')
+            if SELF_M.search(words) and seg.get('sex') != 'm':
+                problems.append(f'{at}: {t["id"]} speaks as a man, so needs sex: m')
+            low = (seg.get('age') or [None])[0]
+            if WED.search(words) and (low is None or low < 16):
+                problems.append(f'{at}: {t["id"]} speaks of a husband or wife, so needs age: 16- or older')
             segs.append(seg)
     filed = life_1871(facts, households(scene)) if scene == '1871' else {}
     fit = lambda s, sex, age: (not s.get('sex') or s['sex'] == sex) and (
@@ -1094,6 +1174,7 @@ def build(scene: str) -> dict:
         'life_slots': list(LIFE_SLOTS),
         'life': life_segs,
         'life_of': life_of,
+        **({'life_classes': life_classes()} if scene == '1871' else {}),
         'fallback': FALLBACK[scene],
         'ask_roles': dict(sorted(ask_roles.items())),
         'asks': asks,

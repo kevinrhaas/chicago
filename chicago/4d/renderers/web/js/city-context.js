@@ -21,14 +21,22 @@ const LIGHT_RING_M = 60;
 import { dressStreetSurfaces, STREET_DECAL_ORDER, snowKind } from './street-surfaces-1871.js';
 /** The viaduct draws after every street decal (their orders run to 10.33), so none shows through its deck. */
 const VIADUCT_ORDER=10.5;
+/** T-4154: the infrastructure's plank floors (quays, bridge decks, tenders' floors) are drawn from
+ * both sides, so a dock or a bridge is solid seen from under it (tools/test_decks_solid_below.mjs). */
+export const PLANK_FLOOR_SIDE=THREE.DoubleSide;
 /** A shop's walk apron draws just before the walk it meets (STREET_DECAL_ORDER.walks), never in turn with it. */
 const APRON_BEFORE_WALK=0.005;
-import { buildFronts, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
+import { neighbourhoodFronts } from './neighbourhood-fronts-1871.js';
+import { buildFrontsAsync, shopWindows, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
 import { planSigns, paintSigns, matchFronts, joinStorefrontNames, matchBlocks, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M, FAR_DISTRICTS } from './city-signs-1871.js';
 import { createSignCloseups } from './sign-closeups-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
+import { bridgeHouses, collectHouseFrames } from './bridge-houses-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
-import { weatherCity } from './city-weather-1871.js';
+import { weatherCity, weatherParts, setHoldCut, setSootField } from './city-weather-1871.js';
+import { loadFakeRooms } from './fake-rooms-1871.js';
+import { createCheckpoint } from './boot-phases.js';
+import { patchFireGround, groundKind } from './fire-ground.js';
 
 /** T-4025: the colour a placement wears for a tone (city-context.js place): its facade's tint, a
  * frame house's paint, else the plain tone (rounded, as a key). */
@@ -481,9 +489,15 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
     confidence:'inferred',sources:f.placementEvidence?.sources ?? [source],
     note:f.placementEvidence?.note ?? 'The block and side are inferred from historical street numbering; the position within the block is estimated and matched to a generated storefront, not a surveyed parcel.'
   });
+  // T-4175: the researched notes on a listed firm (its business, its office, the fire), cited
+  const researched=(f,prefix)=>{
+    for (const [k,v] of Object.entries(f?.research?.attributes ?? {})) if (k!=='modeled_premises') firmAttrs[prefix+k]=v;
+  };
+  const firmCitations=[...(sign?.firm?.research?.citations ?? []),...(sign?.upper && sign.signs?.some(s=>s.kind==='upper') ? sign.upper.research?.citations ?? [] : [])];
   if (sign?.firm) {
     firmAttrs.firm=listed(sign.firm,'Business listed');
     firmAttrs.firm_place=position(sign.firm);
+    researched(sign.firm,'firm_');
   } else if (sign?.trade) {
     firmAttrs.trade={value:sign.trade,confidence:'reconstructed',sources:[source],
       note:'A period trade selected from the classified directory. No particular proprietor, business address or occupancy is established for this storefront.'};
@@ -491,6 +505,7 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
   if (sign?.upper && sign.signs.some(s=>s.kind==='upper')) {
     firmAttrs.upstairs=listed(sign.upper,'Upstairs business listed');
     firmAttrs.upstairs_place=position(sign.upper);
+    researched(sign.upper,'upstairs_');
   }
   if (sign?.advertiser && sign.signs.some(s=>s.kind==='wall')) {
     firmAttrs.advertiser=listed(sign.advertiser,'Business named in reconstructed wall advertisement');
@@ -531,7 +546,7 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
     change_note:`A reconstructed ${r.t.name.toLowerCase()} in ${district.name ?? r.district}. Its footprint, height, facade and exact position are context choices, not an identified historical parcel.`,
     placement:{symbolic_location:district.name ?? r.district,position_confidence:'reconstructed',position_sources:district.sources ?? [],position_note:district.note ?? doc.source_limit ?? 'District-scale reconstruction from the pre-fire city evidence.'},
     attributes:{...wallAttrs,...firmAttrs,...occAttrs,...resAttrs,form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},
-    citations:resAttrs.household ? [...(doc.citations ?? definition.citations ?? []),HOUSEHOLD_CITATION] : doc.citations ?? definition.citations ?? [],research_note:'The whole-city context is a liberty recorded in the project’s liberties register. Named, documented structures can replace these forms as research and modelling continue.'}};
+    citations:[...(doc.citations ?? definition.citations ?? []),...(resAttrs.household ? [HOUSEHOLD_CITATION] : []),...firmCitations],research_note:'The whole-city context is a liberty recorded in the project’s liberties register. Named, documented structures can replace these forms as research and modelling continue.'}};
 }
 
 /**
@@ -635,6 +650,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // had been 5 MB ones). Light detail (a phone's boot) draws them at 1024, as before that
   // round: the same picture, softer close up; Balanced and Full keep the 2048 sheets.
   if (detail === 'light') capKitTextures(kit.scene, 1024);
+  // T-4077: the rooms behind the windows (fake-rooms-1871.js), loaded while the town is laid out;
+  // without the published atlas every pane keeps its dark room.
+  const roomsLoading=loadFakeRooms({dataBase,year:'1871',problems}).catch(error=>{ problems.push(`1871 fake rooms: ${error.message}`); return null; });
   // T-4070: each kit picture marked with its GLB and image (and the cap it was drawn at), so
   // street-through.js can let it go inside a building and bring it back from the file.
   markGlbPictures(kit, new URL(doc.kit_glb ?? 'context/1871/kit.glb', dataBase).href, detail === 'light' ? 1024 : null);
@@ -671,6 +689,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     catch (error) { problems.push(`1871 viaducts: ${error.message}`); }
   }
   const geometries = new Set(), materials = new Set(), textures = new Set();
+  // T-4107 (the low-end PC, 2026-12-11): building the city stood the page still twice for 5-8 s
+  // (the streets' surfaces and the rows, then the fronts, the river front and the signs). The
+  // same work, with the page let paint between its steps and every few hundred rows.
+  const breathe = createCheckpoint({ budgetMs: 150 });
+  const pause = async () => { const p = breathe(); if (p) await p; };
   // Confidence must discard/dither the sun's depth pass as well as the colour
   // pass. Keep one depth owner per colour material, as buildings.js does: a
   // global shared owner can retain another caster's cached map uniforms.
@@ -714,15 +737,20 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     if (!object.isMesh) return;
     for (const m of [object.material].flat()) {
       if (m?.name==='city_context_1871_atlas') weatherCity(m,{atlas:true,groundY});
-      else if (/^fronts_(brick|stone|clapboard|painted)$/.test(m?.name ?? '')) weatherCity(m,{atlas:false,family:m.name.slice(7),groundY});
+      // T-4144: a detail front's age from its own tint (its wall colour over its family's match)
+      else if (/^fronts_(brick|stone|clapboard|painted)$/.test(m?.name ?? '')) weatherCity(m,{atlas:false,family:m.name.slice(7),groundY,match:definition.fronts?.materials?.[m.name.slice(7)]?.match ?? null});
+      // T-4144: the fronts' parts: glazing furnished and polished, iron, trim and canvas worn
+      else if (m?.name==='fronts_parts') weatherParts(m,{groundY});
     }
   });
   remember(kit.scene);
   let floors=createContextFloorIndex(doc.walk_surfaces ?? []);
   out.floorHeight=(e,n,fromY)=>floors.heightAt(e,n,fromY);
+  // T-4075: the held interiors' ground floors, cut out of the buildings' stone bases
+  out.holdCut=(cuts)=>setHoldCut(cuts);
   out.census.walkSurfaces=doc.walk_surfaces?.length ?? 0;
   out.census.floorCells=floors.cells;
-  const infrastructureMeshes=[];
+  const infrastructureMeshes=[], houseFrames=[];
   const PLANK_FLOOR=new Map();
   let walkMaterial=null;
   out.census.infrastructureSourceMeshes=0;
@@ -754,7 +782,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       // A GLB node transform is part of the asset. Bake it into this assembled
       // draw buffer once; position, normal, tangent and all other attributes keep
       // their meanings, including the custom confidence and original UVs.
-      batch.parts.push(object.geometry.clone().applyMatrix4(object.matrixWorld));
+      const part=object.geometry.clone().applyMatrix4(object.matrixWorld);
+      batch.parts.push(part);
+      if (doc.scene==='1871' && layer==='bridge_tender' && object.material.name==='1871_iron') collectHouseFrames(part,houseFrames);
       batch.layers.add(layer);
       for (const source of object.userData.sources ?? object.parent?.userData.sources ?? []) batch.sources.add(source);
       sourceGeometries.add(object.geometry);
@@ -773,10 +803,17 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       // other a pixel at a time as the eye moves. The plank floors that write depth (not the
       // walks and crossings, which are decals) are pulled toward the eye a little, as the docks'
       // ground is (landmarks.js, factor -1), so the boards always lie over the timbers.
+      // Kevin, 2026-12-11, at the end of LaSalle Street on the north bank: "when walking under
+      // past this dock area i could see through it but over it it looks solid". The quays',
+      // bridges' and tenders' plank floors are one face each, wound to face up, so from the bank
+      // or a deck below them, or a boat under a bridge, the boards were culled and the eye saw
+      // the sky and the town through the dock. They are drawn from both sides (PLANK_FLOOR_SIDE):
+      // the boards' underside over the framing, lit from below, at no added triangle or byte.
       let material=batch.material;
       if (!decal && material.depthWrite!==false && /_plank$/.test(material.name ?? '')) {
         material=PLANK_FLOOR.get(material) ?? PLANK_FLOOR.set(material,material.clone()).get(material);
         material.polygonOffset=true; material.polygonOffsetFactor=-1; material.polygonOffsetUnits=-1;
+        material.side=PLANK_FLOOR_SIDE;
         materials.add(material);
       }
       const mesh=new THREE.Mesh(geometry,material);
@@ -792,6 +829,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     // remain resident; shared materials/textures are released with the layer.
     for (const geometry of sourceGeometries) { geometry.dispose(); geometries.delete(geometry); }
   }
+  await pause();
   // T-3685: the streets' painted surfaces (wood block, boulders, dirt, planks)
   // and the raised walks' kerb boards and crossing steps, from the floors.
   const surfacing=dressStreetSurfaces(infrastructureMeshes,{walkSurfaces:doc.walk_surfaces ?? [],
@@ -808,6 +846,24 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.infrastructureTriangles+=mesh.userData.triangles;
   }
   out.census.streetSurfaces=surfacing.census;
+  const houses=bridgeHouses(houseFrames,detail==='light');
+  if (houses) {
+    remember(houses);
+    infrastructureMeshes.push(houses); group.add(houses);
+    out.census.bridgeHouses=houses.count;
+    out.census.infrastructureTriangles+=houses.userData.triangles;
+  }
+  // Kevin 2026-12-11: the burnt district's walks, crossings, kerbs and roadways burn with it
+  // (fire-ground.js): plank charred and gone to ash, stone smoked, the dirt strewn with brick.
+  if (doc.scene==='1871') {
+    const burns={};
+    for (const mesh of infrastructureMeshes) {
+      const kind=groundKind(mesh.userData?.layers ?? [],mesh.material?.name);
+      if (kind!==null && patchFireGround(mesh.material,kind)) burns[mesh.material.name]=kind;
+    }
+    out.census.fireGround=burns;
+  }
+  await pause();
   const collisions = new Map();
   const collisionCellM = 64;
   function indexCollision(r) {
@@ -916,7 +972,26 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const x=sx*Math.max(r.w/2-REACH_M,0), z=sz*Math.max(r.d/2-REACH_M,0);
     return [r.e+r.cos*x+r.sin*z, r.n+r.sin*x-r.cos*z];
   });
-  const droppedByStructure = r => placed.some(f => r.e+r.radius >= f.e0 && r.e-r.radius <= f.e1
+  // T-4107: the structures are looked up in a 64 m grid of their bounds, not scanned whole for each
+  // of the ~38,500 rows (1.5-2 s of the low-end PC's 1871 load). The same structures pass the same
+  // test, in the same order, so the same rows drop.
+  const PLACED_CELL_M = 64, placedCells = new Map();
+  placed.forEach((f, i) => {
+    for (let ce = Math.floor(f.e0/PLACED_CELL_M); ce <= Math.floor(f.e1/PLACED_CELL_M); ce++)
+      for (let cn = Math.floor(f.n0/PLACED_CELL_M); cn <= Math.floor(f.n1/PLACED_CELL_M); cn++) {
+        const key = `${ce},${cn}`;
+        if (!placedCells.has(key)) placedCells.set(key, []);
+        placedCells.get(key).push(i);
+      }
+  });
+  const placedNear = r => {
+    const seen = new Set();
+    for (let ce = Math.floor((r.e-r.radius)/PLACED_CELL_M); ce <= Math.floor((r.e+r.radius)/PLACED_CELL_M); ce++)
+      for (let cn = Math.floor((r.n-r.radius)/PLACED_CELL_M); cn <= Math.floor((r.n+r.radius)/PLACED_CELL_M); cn++)
+        for (const i of placedCells.get(`${ce},${cn}`) ?? []) seen.add(i);
+    return [...seen].sort((a, b) => a - b).map(i => placed[i]);
+  };
+  const droppedByStructure = r => placedNear(r).some(f => r.e+r.radius >= f.e0 && r.e-r.radius <= f.e1
     && r.n+r.radius >= f.n0 && r.n-r.radius <= f.n1 && (inside(r.e,r.n,f.pts)
       || f.pts.some(([e,n]) => contains(r,e,n,0))
       || !r.wall?.building && innerCorners(r).some(([e,n]) => inside(e,n,f.pts)) && (out.census.reaching = (out.census.reaching ?? 0) + 1)));
@@ -949,6 +1024,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.riverProps=riverDoc?.props ?? null;
   const lotFootprints=[];
   for (const row of wallRows) {
+    { const p = breathe(); if (p) await p; }
     const name = enumValue('kit', value(row, 'kit'));
     const kitT = templates.get(name);
     if (!kitT) throw Error(`1871 context: unknown kit ${name}`);
@@ -976,6 +1052,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     // T-3947-fronts: a shop front the rings build in detail stands on the kit's `ring` form, whose
     // storefront and cornice keep inside the detail's (city_context_emit.py build_mesh ring=True).
     let setName=t.variant ? `${name}.${t.variant}` : name;
+    r.frKey=setName;   // T-4077: the form whose rooms stand behind its windows (fake-rooms-1871.js)
     if (t.nodes.ring && rings && definition.fronts && ringedShop(r,rings,detail,value)) {
       setName=`${name}#ring`;
       if (!templates.has(setName)) templates.set(setName,{...t,nodes:{...t.nodes,near:t.nodes.ring},triangles:{...t.triangles,near:t.triangles.ring ?? t.triangles.near}});
@@ -993,7 +1070,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // survey, 2026-12-06: one white frame shop after another up North Clark Street). A generic row
   // whose side neighbour has its form and its colour takes the next tone of its palette that
   // differs from both neighbours. Rows a street's own views restyled (street_walls.json) keep theirs.
+  await pause();
   out.census.retoned=retoneNeighbours(lotFootprints,value,columns);
+  await pause();
+  // T-4179: the walls' coal soot by district (city-weather-1871.js), from the placements' own districts
+  const sootField=setSootField(lotFootprints,doc.extent);
+  if (sootField) textures.add(sootField);
   // T-3870: the yard ground round the stops, cut lot by lot round the buildings (and the landmarks) standing on it.
   if (surfacing.layYardLots) {
     const lotMap=surfacing.layYardLots([...lotFootprints,...placed]);
@@ -1015,6 +1097,12 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     const list=[];
     for (const tile of tiles.values()) for (const rows of tile.sets.values()) for (const r of rows) if (!r.isTree && r.pts) list.push(r.pts);
     return list;
+  };
+  // T-4075: a placed row's own field, packed (columns) or not, for the interiors' planner
+  out.rowValue = (row,key,fallback=null) => {
+    if (row == null) return fallback;
+    const v = value(row,key,fallback);
+    return typeof v === 'number' && doc.enums?.[key] ? enumValue(key,v) : v;
   };
   out.footprintsNear = (e,n) => collisions.get(`${Math.floor(e/collisionCellM)},${Math.floor(n/collisionCellM)}`) ?? [];
   // T-3691 (the owner, 2026-11-21, on The Last Sunday: "we ran into a wall ... the default walk
@@ -1161,7 +1249,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     confidence?.patch(material); materials.add(material); facadeMaterials.set(source,material);
     return material;
   };
+  await pause();
+  const rooms=await roomsLoading;
+  out.census.fakeRooms=rooms?.census ?? { on:false };
   for (const tile of tiles.values()) {
+    await pause();
     tile.nearMeshes=[];
     const farParts=[];
     for (const [name,tileRows] of tile.sets) {
@@ -1183,16 +1275,22 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         if (!source?.isMesh) throw Error(`1871 context: missing portable mesh ${t.nodes.near}`);
         const shifts=t.vegetation?null:rows.map(facadeRows);
         let geometry=source.geometry, material=source.material;
-        if (shifts?.some(Boolean)) {
+        // T-4077: each instance's form, one byte, so its windows show the rooms its form's plans put there
+        const roomForms=!t.vegetation && rooms?.on ? rows.map(r=>rooms.formIndex(r.frKey ?? name)) : null;
+        if (shifts?.some(Boolean) || roomForms?.some(Boolean)) {
           // Share the kit's buffers; only the per-instance rows are this tile's.
           geometry=new THREE.BufferGeometry();
           for (const [key,attribute] of Object.entries(source.geometry.attributes)) geometry.setAttribute(key,attribute);
           geometry.setIndex(source.geometry.index);
           geometry.boundingBox=source.geometry.boundingBox; geometry.boundingSphere=source.geometry.boundingSphere;
-          const facadeAttr=new Float32Array(rows.length*2);
-          shifts.forEach((shift,index)=>{ if (shift) facadeAttr.set(shift,index*2); });
-          geometry.setAttribute('aFacade',new THREE.InstancedBufferAttribute(facadeAttr,2));
-          geometries.add(geometry); material=facadeMaterial(source.material);
+          if (shifts?.some(Boolean)) {
+            const facadeAttr=new Float32Array(rows.length*2);
+            shifts.forEach((shift,index)=>{ if (shift) facadeAttr.set(shift,index*2); });
+            geometry.setAttribute('aFacade',new THREE.InstancedBufferAttribute(facadeAttr,2));
+            material=facadeMaterial(source.material);
+          }
+          if (roomForms?.some(Boolean)) geometry.setAttribute('aFrForm',new THREE.InstancedBufferAttribute(Uint8Array.from(roomForms),1));
+          geometries.add(geometry);
         }
         const mesh=new THREE.InstancedMesh(geometry,material,rows.length);
         mesh.name=`context:1871:${name}:near`;
@@ -1278,6 +1376,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     mesh.userData.treeCount=farParts.length-mesh.userData.buildingCount;
     tile.farMesh=mesh; meshes.push(mesh); group.add(mesh);
   }
+  await pause();
   // T-3686: a row front stands back of its street's walk by the corridor's
   // margin; that strip is paved in the walk's own planking, front to walk,
   // so the business streets read as built up, not as lawns before shops.
@@ -1325,7 +1424,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.census.apronMeshes=apronMeshes.length;
   out.census.apronTriangles=apronMeshes.reduce((sum,m)=>sum+m.userData.triangles,0);
   // T-3686: full detail within the jaunt stops' rings (city-fronts.js).
-  let fronts=null;
+  let fronts=null, neighbourhood=null, fireActive=false;
   let closeups=null;
   // T-3885: the downtown fronts' own name boards outside the rings (city-signs-1871.js).
   let farSigns=null;
@@ -1374,7 +1473,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         out.census.storefrontFaceFirms=joinStorefrontNames(directory,storefrontNames);
         out.businessCatalog=catalog;
         out.businessPlacements=crosswalk;
-        const annotations=new Map((catalog?.firms ?? []).filter(f=>f.name_note || f.research?.modeled_structure_id).map(f=>[f.id,f]));
+        const annotations=new Map((catalog?.firms ?? []).filter(f=>f.name_note || f.research?.modeled_structure_id || f.research?.attributes).map(f=>[f.id,f]));
         for (const firm of directory.firms ?? []) {
           const correction=annotations.get(firm.id);
           if (correction?.name_note) {
@@ -1384,6 +1483,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
           }
           const evidence=crosswalk?.placements?.[firm.id];
           if (evidence) firm.placementEvidence=evidence;
+          // T-4175: what the firm was and how it came through the fire, researched beyond the listing
+          if (correction?.research?.attributes) firm.research=correction.research;
           const premises=correction?.research?.attributes?.modeled_premises;
           if (premises) firm.placementEvidence={label:'documented address on this block face',
             sources:premises.sources,note:`This generated sign represents the directory listing. ${premises.note}`};
@@ -1426,7 +1527,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         out.census.signs={...planned.census,pages:painted.pages,density:painted.density,textureMiB:+((painted.bytes ?? 0)/1048576).toFixed(1)};
       } catch (error) { problems.push(`1871 shop signs: ${error.message}`); }
     }
-    fronts=buildFronts({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value,signs,blockers:placed,kerb:kerbAt});
+    await pause();
+    fronts=await buildFrontsAsync({rows,rings,fronts:definition.fronts,materials:frontMaterials,detail,value,signs,blockers:placed,kerb:kerbAt,rooms},breathe);
     for (const mesh of fronts.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
     // T-4120: the boards nearest the eye lettered again at the screen's own density (sign-closeups-1871.js)
     if (signs && (typeof location==='undefined' || new URLSearchParams(location.search).get('signCloseups')!=='0')) {
@@ -1451,17 +1553,24 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       }
     }
     out.businessFronts=businessFronts;
+    out.shopWindows=shopWindows(directoryFrames);
     directoryFrames=[];
     out.census.detail={...fronts.census,showM:fronts.showM};
+    if (doc.scene==='1871') {
+      neighbourhood=neighbourhoodFronts({group,collisions,collisionCellM,rings,detail,value,fronts:definition.fronts,materials:frontMaterials,rooms});
+      out.census.neighbourhood=neighbourhood.census;
+    }
   }
+  await pause();
   // T-3947: the docks' cribs and posts, and the goods and gear on them (river-front-1871.js).
   let riverFront=null;
   if (doc.scene==='1871') try {
-    riverFront=buildRiverFront({decks:doc.walk_decks ?? [],props:riverDoc?.props ?? null,detail,confidence});
+    riverFront=buildRiverFront({terrain,decks:doc.walk_decks ?? [],props:riverDoc?.props ?? null,detail,confidence});
     for (const material of riverFront.materials) materials.add(material);
     for (const mesh of riverFront.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
     out.census.riverFront=riverFront.census;
   } catch (error) { problems.push(`1871 river front: ${error.message}`); }
+  await pause();
   out.census.meshes=meshes.length;
   out.census.triangles=meshes.reduce((sum,m)=>sum+m.userData.triangles,0);
   out.census.kitBytes=definition.asset_bytes;
@@ -1475,7 +1584,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // T-3863: `fn(cell)` true hides that cell's detailed fronts (the burnt district after the fire),
   // read once a cell until it is set again; null shows them all as before.
   let detailHide=null;
-  out.hideDetail=fn=>{ detailHide=typeof fn==='function'?fn:null; for (const cell of fronts?.cells??[]) cell.burnt=undefined; };
+  out.hideDetail=fn=>{
+    detailHide=typeof fn==='function'?fn:null;
+    if (detailHide) neighbourhood?.clear();
+    for (const cell of fronts?.cells??[]) cell.burnt=undefined;
+  };
   out.update=(_dt,camera)=>{
     if (!camera) return;
     camera.updateMatrixWorld();
@@ -1520,8 +1633,13 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
           if (show && frustum.intersectsObject(mesh)) { detailTriangles+=mesh.userData.triangles; detailMeshes++; }
         }
       }
+      if (neighbourhood && !fireActive && !detailHide) {
+        const extra=neighbourhood.update(camera,detail,frustum);
+        detailTriangles+=extra.triangles; detailMeshes+=extra.draws;
+      }
       activeTriangles+=detailTriangles; activeMeshes+=detailMeshes;
     }
+    houses?.selectHouses(frustum,camera.position,nearReach+tileM*.35);
     if (riverFront) { const seen=riverFront.update(camera,frustum); activeTriangles+=seen.triangles; activeMeshes+=seen.draws; }
     // T-4001: at `light` the walks' kerb boards, crossing planks, kerbstones and gutters, a few
     // centimetres each, draw only in the kilometre cells within LIGHT_EDGE_REACH_M of the eye.
@@ -1552,7 +1670,13 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   };
   out.treeStems=()=>treeStems;
   /** T-3885: the far boards the fire has been through are gone (`test(e, n)`; null: all up). */
-  out.setSignsBurnt=test=>{ const gone=farSigns?.setBurnt(typeof test==='function'?test:null) ?? 0; if (out.census.farSigns) out.census.farSigns.burnt=gone; return gone; };
+  out.setSignsBurnt=test=>{
+    fireActive=typeof test==='function';
+    if (fireActive) neighbourhood?.clear();
+    const gone=farSigns?.setBurnt(fireActive?test:null) ?? 0;
+    if (out.census.farSigns) out.census.farSigns.burnt=gone;
+    return gone;
+  };
   // T-3856: the winter snow each street, walk and deck keeps (street-surfaces-1871.js SNOW_KIND).
   out.snowKind=mesh=>snowKind(mesh);
   // T-4007: who occupied each shop, block and works (data/context/1871/occupancy.json).
@@ -1596,6 +1720,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     return JSON.stringify(record.sidecar.attributes)!==before;
   };
   out.occupancyOf=id=>occupancy.doc ? occupancyOf(occupancy,id) : null;
+  // T-4083: the sign plan a front letters (its firm and trade), for the business placer inside.
+  out.signOf=id=>fronts?.signPlans?.get(id) ?? farSigns?.plans?.get(id) ?? null;
   out.residentsOf=id=>residents.doc ? residentsOf(residents,id) : null;
   const raycaster=new THREE.Raycaster();
   out.pickAt=(ndc,camera)=>{
@@ -1631,7 +1757,10 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   let disposed=false;
   out.dispose=()=>{
     if (disposed) return; disposed=true;
+    houses?.dispose();
+    neighbourhood?.dispose();
     closeups?.dispose(); closeups=null;
+    roomsLoading.then(rooms=>rooms?.dispose());
     for (const mesh of meshes) mesh.dispose?.();
     for (const geometry of geometries) geometry.dispose();
     for (const material of materials) material.dispose();

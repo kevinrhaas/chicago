@@ -6,15 +6,18 @@
   "grade": "reconstructed",
   "rules": {
     "door_clear_m": 1.0,
+    "street_door_clear_m": 2.4,
+    "street_door_extra_m": 0.8,
     "hoist_clear_m": 1.5,
     "flight_clear_m": 1.0,
     "flight_side_m": 0.3,
     "steps_clear_m": 0.6,
-    "note": "Floor kept clear of furniture: 1.0 m inside every door, archway, sliding doors and street door across its width (1.5 m inside a hoist door), 1.0 m beyond a flight's foot and head and 0.3 m beside it, 0.6 m round a sunk room's steps. A piece taller than a window's sill does not stand before it. What is left must still walk: every room and flight reached from the street as before, and no floor that was walkable cut off (interiors/lib/walk.mjs)."
+    "note": "Floor kept clear of furniture: an aisle 2.4 m deep inside every street door, 0.8 m wider than it (Kevin, 2026-12-11: nothing across the way in); 1.0 m inside every door, archway and sliding doors across its width (1.5 m inside a hoist door), 1.0 m beyond a flight's foot and head and 0.3 m beside it, 0.6 m round a sunk room's steps. A piece taller than a window's sill does not stand before it. What is left must still walk: every room and flight reached from the street as before, and no floor that was walkable cut off (interiors/lib/walk.mjs)."
   },
   "bases": {
     "household_guide": {"years": [1857, 1872], "sources": ["beecher_stowe_1869_american_womans_home", "vaux_1857_villas_and_cottages"], "text": "What a dwelling room holds: the household guide of 1869 and Vaux's arrangement of rooms (1857) are the records registered to cross-check it. No page of either has been read (the scans are not reachable from the build), so the pieces and their places are reconstructed and the records are their cross-check, not their proof."},
     "pattern_books": {"years": [1865, 1872], "sources": ["woodward_1869_national_architect", "cummings_miller_1865_street_fronts", "bicknell_1872_village_builder"], "text": "Where a piece can stand: against a wall clear of the doors, windows and stair a builder's plan draws. The pattern books of 1865-1872 are the records registered for plans and interior details (Cummings and Miller's the nearest to a business block); no plate has been read, so the rule is reconstructed and the books are its cross-check."},
+    "steam_plant": {"years": [1868, 1872], "sources": ["sanborn_1868_9_chicago_insurance_map", "andreas_1885_v2_water_works"], "text": "Where a works keeps its boiler and engine: Sanborn's 1868-9 key marks steam boilers in the buildings it maps, and Andreas (vol. 2, pp. 69-70) puts the Water Works' boiler rooms behind its engine house. Neither draws a boiler room's inside, so the boiler and engine against an outer wall, where the stack leaves, are reconstructed and the records are their cross-check (T-4079)."},
     "clarke_house": {"years": [1835, 1871], "sources": ["commission_chicago_landmarks_clarke_house"], "text": "The Clarke House booklet (p. 6) describes the centre hall and staircase and the double parlour divided by sliding doors: the hall and its stair are kept clear and nothing stands in the sliding doors' opening. Cited in words only (check_required, text_only)."},
     "ordinance_1833": {"years": [1833, 1840], "sources": ["chicago_democrat_1833_11_26"], "text": "The village ordinance of 7 November 1833 (Ordinance 6, printed in the Chicago Democrat of 26 November 1833) has wooden buildings heated by stoves whose pipes pass through the roof or a side wall: a stove stands against an outer wall, where its pipe can leave it."},
     "chappell_school": {"years": [1833, 1840], "sources": ["drloih_chappell"], "text": "Eliza Chappell's school of 1833 as kept: the pupils furnished their own chairs and there were no desks. Seats stand along the walls and the teacher's desk is the only desk. Cited in words only (check_required)."},
@@ -81,6 +84,12 @@
     {"id": "fireplace", "name": "Fireplace", "category": "Hearth", "description": "A fireplace with its hearth and mantel shelf.", "anchor": "wall", "footprint": [1.5, 0.45], "height": 1.3, "tags": ["fireplace", "mantel", "brick"], "basis": "reconstructed", "outer": true, "grade": "reconstructed"},
     {"id": "stove", "name": "Stove", "category": "Stoves", "description": "An iron stove, its pipe out through the wall or roof.", "anchor": "wall", "footprint": [0.65, 0.65], "height": 0.9, "tags": ["stove", "cast_iron"], "basis": "ordinance_1833", "offset_m": 0.5, "outer": true, "grade": "reconstructed"},
     {"id": "forge", "name": "Forge", "category": "Work", "description": "A brick forge with its bellows.", "anchor": "corner", "footprint": [1.2, 1.0], "height": 0.9, "tags": ["forge", "brick", "iron"], "basis": "reconstructed", "outer": true, "grade": "reconstructed"},
+    {"id": "anvil", "name": "Anvil", "category": "Work", "description": "A smith's anvil on its wooden block, before the forge.", "anchor": "centre", "footprint": [0.8, 0.4], "height": 0.75, "tags": ["anvil", "iron", "oak"], "basis": "reconstructed", "clear_m": 0.6, "grade": "reconstructed"},
+    {"id": "boiler", "name": "Boiler", "category": "Work", "description": "A hand-fired boiler set in brick, its fire doors to the room and its flue led off to the stack.", "anchor": "wall", "footprint": [3.2, 1.6], "height": 2.1, "tags": ["boiler", "brick", "iron", "steam"], "basis": "steam_plant", "w_range": [2.2, 3.6], "grade": "reconstructed"},
+    {"id": "steam_engine", "name": "Steam engine", "category": "Work", "description": "A horizontal mill engine on its bed, its flywheel belted up to the line shafting.", "anchor": "wall", "footprint": [2.4, 1.0], "height": 1.5, "tags": ["engine", "iron", "steam"], "basis": "steam_plant", "w_range": [1.8, 2.8], "grade": "reconstructed"},
+    {"id": "lathe", "name": "Engine lathe", "category": "Work", "description": "A lathe on its iron legs, set along the windows for light, its cone pulley belted up to the line shafting over it.", "anchor": "wall", "footprint": [2.0, 0.7], "height": 2.4, "tags": ["lathe", "iron", "machine", "leather"], "basis": "reconstructed", "prefer": "line_shafting", "window_ok": true, "grade": "reconstructed"},
+    {"id": "line_shafting", "name": "Line shafting", "category": "Fittings", "description": "A line shaft on wall hangers under the joists, its pulleys belted down to the machines.", "anchor": "hung", "footprint": [4.0, 0.5], "height": 0.4, "tags": ["shafting", "iron"], "basis": "reconstructed", "mount_m": 2.5, "w_range": [1.5, 8.0], "grade": "reconstructed"},
+    {"id": "hoist_crab", "name": "Hoist crab", "category": "Fittings", "description": "A geared hand winch on a timber frame by the hoist doors, its rope wound on the drum.", "anchor": "wall", "footprint": [1.2, 0.8], "height": 1.3, "tags": ["crab", "oak", "iron", "rope"], "basis": "reconstructed", "prefer": "hoist_door", "grade": "reconstructed"},
     {"id": "table", "name": "Table", "category": "Tables", "description": "A plain board table.", "anchor": "centre", "footprint": [1.2, 0.8], "height": 0.75, "tags": ["table", "pine", "surface"], "basis": "reconstructed", "clear_m": 0.6, "grade": "reconstructed"},
     {"id": "long_table", "name": "Long table", "category": "Tables", "description": "A long trestle table.", "anchor": "centre", "footprint": [3.0, 0.9], "height": 0.75, "tags": ["table", "pine", "surface"], "basis": "reconstructed", "clear_m": 0.7, "w_range": [1.8, 4.5], "grade": "reconstructed"},
     {"id": "chest", "name": "Chest", "category": "Stores", "description": "A lidded wooden chest.", "anchor": "wall", "footprint": [1.0, 0.5], "height": 0.6, "tags": ["chest", "pine", "surface"], "basis": "reconstructed", "grade": "reconstructed"},
@@ -168,11 +177,17 @@
     {"id": "feed_box", "name": "Feed box", "category": "Stable", "description": "A feed box.", "anchor": "wall", "footprint": [0.8, 0.5], "height": 0.6, "tags": ["box", "pine"], "basis": "reconstructed", "grade": "reconstructed"},
     {"id": "straw", "name": "Straw", "category": "Stable", "description": "Baled straw stacked to the wall.", "anchor": "wall", "footprint": [2.0, 1.5], "height": 1.2, "tags": ["straw"], "basis": "reconstructed", "w_range": [1.0, 3.0], "grade": "reconstructed"},
     {"id": "hay_chute", "name": "Hay chute", "category": "Fittings", "description": "The trap and chute down to the mangers.", "anchor": "hung", "footprint": [0.8, 0.1], "height": 0.0, "tags": ["chute", "pine"], "basis": "reconstructed", "mount_m": 0.0, "grade": "reconstructed"},
-    {"id": "peg_rail", "name": "Peg rail", "category": "Fittings", "description": "A rail of wall pegs, the least a lived-in room has.", "anchor": "hung", "footprint": [1.2, 0.1], "height": 0.15, "tags": ["pegs", "pine"], "basis": "reconstructed", "mount_m": 1.6, "w_range": [0.4, 1.2], "grade": "reconstructed"}
+    {"id": "peg_rail", "name": "Peg rail", "category": "Fittings", "description": "A rail of wall pegs, the least a lived-in room has.", "anchor": "hung", "footprint": [1.2, 0.1], "height": 0.15, "tags": ["pegs", "pine"], "basis": "reconstructed", "mount_m": 1.6, "w_range": [0.4, 1.2], "grade": "reconstructed"},
+    {"id": "bar_counter", "name": "Bar", "category": "Counters", "description": "A saloon's long panelled bar, standing out from the back bar with the barkeeper's aisle behind it.", "anchor": "wall", "footprint": [3.6, 0.7], "height": 1.1, "tags": ["counter", "bar", "walnut", "surface"], "basis": "reconstructed", "offset_m": 1.1, "end_gap_m": 0.9, "w_range": [2.0, 7.0], "end_gap_m": 0.9, "grade": "reconstructed"},
+    {"id": "back_bar", "name": "Back bar", "category": "Shelving", "description": "The shelves behind a bar, set with bottles and glasses.", "anchor": "wall", "prefer": "bar", "footprint": [2.4, 0.5], "height": 2.4, "tags": ["shelving", "bar", "walnut"], "basis": "reconstructed", "w_range": [1.4, 4.0], "grade": "reconstructed"},
+    {"id": "barber_chair", "name": "Barber's chair", "category": "Seating", "description": "A high upholstered chair a customer sits back in to be shaved, facing the glass on the wall.", "anchor": "wall", "footprint": [0.8, 0.9], "height": 1.1, "tags": ["chair", "leather", "upholstered"], "basis": "reconstructed", "offset_m": 0.3, "grade": "reconstructed"},
+    {"id": "chopping_block", "name": "Chopping block", "category": "Tables", "description": "A butcher's block: a thick end-grain block on stout legs, scored by the cleaver.", "anchor": "centre", "footprint": [0.8, 0.8], "height": 0.85, "tags": ["block", "oak", "surface"], "basis": "reconstructed", "clear_m": 0.6, "grade": "reconstructed"},
+    {"id": "meat_hooks", "name": "Meat rail", "category": "Fittings", "description": "An iron rail of hooks along the wall, where the joints hang.", "anchor": "hung", "footprint": [1.2, 0.1], "height": 0.15, "tags": ["hooks", "iron"], "basis": "reconstructed", "mount_m": 1.9, "w_range": [0.8, 2.4], "grade": "reconstructed"},
+    {"id": "shoe_shelves", "name": "Shoe shelving", "category": "Shelving", "description": "Floor-to-head pigeonholes, each holding a pair of boots or shoes in its box.", "anchor": "wall", "prefer": "counter", "footprint": [1.0, 0.4], "height": 1.8, "tags": ["pigeonholes", "pine"], "basis": "reconstructed", "grade": "reconstructed"}
   ],
   "groups": {
-    "counter_run": [{"piece": "shop_counter", "n": 1}],
-    "wall_shelving": [{"piece": "wall_shelves", "n": 1}],
+    "counter_run": [{"piece": "shop_counter", "per_m2": 0.012, "min": 1, "max": 4}],
+    "wall_shelving": [{"piece": "wall_shelves", "per_m2": 0.012, "min": 1, "max": 4}],
     "show_case": [{"piece": "show_case", "n": 1}],
     "stove": [{"piece": "box_stove", "n": 1}],
     "crates_and_barrels": [{"piece": "barrel", "per_m2": 0.03, "min": 1, "max": 8}, {"piece": "crate", "per_m2": 0.03, "min": 1, "max": 8}],
@@ -237,6 +252,11 @@
     "chests": [{"piece": "chest", "n": 2}],
     "stored_goods": [{"piece": "stored_goods", "n": 1}],
     "forge_or_stove": [{"piece": "forge", "n": 1}],
+    "anvil": [{"piece": "anvil", "n": 1}],
+    "boiler_and_engine": [{"piece": "boiler", "n": 1}, {"piece": "steam_engine", "n": 1}],
+    "line_shafting": [{"piece": "line_shafting", "per_m2": 0.012, "min": 1, "max": 4}],
+    "machines": [{"piece": "lathe", "per_m2": 0.012, "min": 1, "max": 6}],
+    "hoist_gear": [{"piece": "hoist_crab", "n": 1}],
     "woodpile": [{"piece": "woodpile", "n": 1}],
     "tools": [{"piece": "tool_rack", "n": 1}],
     "barrels": [{"piece": "barrel", "per_m2": 0.04, "min": 1, "max": 8}],
@@ -325,7 +345,19 @@
     "straw": [{"piece": "straw", "n": 1}],
     "hay_chute": [{"piece": "hay_chute", "n": 1}],
     "saddle_racks": [{"piece": "saddle_rack", "n": 2}],
-    "trunks": [{"piece": "trunk", "n": 2}]
+    "trunks": [{"piece": "trunk", "n": 2}],
+    "kegs": [{"piece": "keg", "per_m2": 0.03, "min": 2, "max": 8}],
+    "bar": [{"piece": "bar_counter", "n": 1}],
+    "back_bar": [{"piece": "back_bar", "n": 1}],
+    "chopping_block": [{"piece": "chopping_block", "n": 1}],
+    "meat_hooks": [{"piece": "meat_hooks", "n": 3}],
+    "show_cases": [{"piece": "show_case", "per_m2": 0.012, "min": 1, "max": 4}],
+    "stoves_for_sale": [{"piece": "box_stove", "n": 2}, {"piece": "parlor_stove", "n": 2}, {"piece": "cook_stove", "n": 1}],
+    "hat_stands": [{"piece": "hat_stand", "n": 3}],
+    "shoe_shelves": [{"piece": "shoe_shelves", "per_m2": 0.03, "min": 2, "max": 8}],
+    "cafe_tables": [{"piece": "tavern_table", "per_m2": 0.03, "min": 1, "max": 6}, {"piece": "chair", "n": 6}],
+    "barber_chairs": [{"piece": "barber_chair", "per_m2": 0.04, "min": 1, "max": 4}],
+    "furniture_for_sale": [{"piece": "bureau", "n": 2}, {"piece": "bedstead", "n": 1}, {"piece": "sofa", "n": 1}, {"piece": "center_table", "n": 1}, {"piece": "rocking_chair", "n": 2}, {"piece": "chair", "n": 4}]
   },
   "by_year": {
     "1904": {"fireplace": [{"piece": "mantel_fireplace", "n": 1}]},
@@ -334,6 +366,13 @@
   "by_kind": {
     "office": {"chairs": [{"piece": "office_chair", "n": 2}]},
     "school_room": {"benches": [{"piece": "school_bench", "n": 2}]},
+    "hotel_dining": {"dining_chairs": [{"piece": "chair", "n": 6}]},
+    "hotel_lobby": {"hall_settle": [{"piece": "hall_settle", "per_m2": 0.03, "min": 1, "max": 5}]},
+    "hotel_hall": {
+      "hall_settle": [{"piece": "hall_settle", "per_m2": 0.02, "min": 2, "max": 6}],
+      "counter_run": [{"piece": "shop_counter", "n": 1}]
+    },
+    "hotel_parlor": {"parlor_suite": [{"piece": "sofa", "per_m2": 0.02, "min": 1, "max": 5}, {"piece": "parlor_chair", "per_m2": 0.04, "min": 2, "max": 10}]},
     "dining_room": {"chairs": [{"piece": "chair", "n": 4}]}
   }
 }

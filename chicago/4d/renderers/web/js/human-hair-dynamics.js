@@ -112,8 +112,14 @@ export class HairDynamics {
     // Tied updos and short cuts respond far less than loose hair. Wind is a small
     // declared reconstruction until the weather supplies its own vector.
     const gust = .75 + .25 * Math.sin(this.time * 1.7 + this.phase);
-    const side = ((finite(windX) * c - finite(windZ) * s) * .0012 * gust - (ax * c - az * s) * .0002 - turn * .00035);
-    const back = ((finite(windX) * s + finite(windZ) * c) * .0012 * gust - (ax * s + az * c) * .0002);
+    // Loose locks trail in the relative airflow even during a steady walk,
+    // when acceleration alone would leave them hanging exactly as at rest.
+    // Keep pinned styles sheltered and apply gusts only to the ambient wind.
+    const drag = this.tied ? 0 : .0017;
+    const xForce = finite(windX) * .0012 * gust - this.velocityX * drag - ax * .0002;
+    const zForce = finite(windZ) * .0012 * gust - this.velocityZ * drag - az * .0002;
+    const side = xForce * c - zForce * s - turn * .00035;
+    const back = xForce * s + zForce * c;
     this.spring.limit = quality.motion_m * (this.tied ? .25 : 1);
     this.spring.advance(dt, side, back); this.write();
   }

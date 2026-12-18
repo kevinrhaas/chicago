@@ -1,0 +1,24 @@
+{
+  "id": "barrett_1894_electricity",
+  "type": "book",
+  "citation": "John Patrick Barrett. Electricity at the Columbian Exposition. Chicago, 1894, pp. 68–73 and 291–298.",
+  "author": "John Patrick Barrett",
+  "date": "1894",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/electricityatco00barrgoog/page/73/mode/1up",
+  "locator": "The electric fountains, printed pages 68–73. The example on p. 72 gives the three banks of colors. The Intramural Railroad, printed pp. 291–298.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in 1894. Only readings of the design and dimensions are used.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "Opening date, course, dimensions, rails, timber supports, stations and four-car train formation",
+    "Sixty-foot beds, nineteen groups in three banks, and an example of the color screens used for each bank",
+    "The distinction between the electric fountains and the illumination of the MacMonnies group"
+  ],
+  "what_it_does_not_supply": [
+    "Surveyed positions on the project grid",
+    "A July 1 operating schedule or exact spray and light intensities"
+  ]
+}

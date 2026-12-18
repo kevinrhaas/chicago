@@ -1,0 +1,64 @@
+# A summer Saturday at the fair
+
+The date is **Saturday, July 1, 1933**. Look for visitors walking together, a few people lingering at a show front and workers on the other side of the counter. The scene deliberately leaves more open pavement than the busiest photographs show. The people are anonymous reconstructions. Their faces, companions, destinations and assignments do not identify anyone in the historical record.
+
+## Views from the walk
+
+These are in-app views at 12:45 on the fair clock. The last two rows use Light detail with reduced motion. The first four rows show Full detail with motion enabled.
+
+| On the grounds | At work |
+| --- | --- |
+| ![Two visitors in a broad exhibition court](visitor-views/court.jpg) | ![A gate officer in a scarlet tunic outside the ticket office](visitor-views/police.jpg) |
+| ![An adult and a child on the promenade](visitor-views/children.jpg) | ![A groundskeeper with a broom](visitor-views/broom.jpg) |
+| ![A lakeside walk in summer clothes](visitor-views/walk.jpg) | ![Café waiter wiping a tabletop](visitor-views/waiter.jpg) |
+| ![A customer at a sandwich stand](visitor-views/sandwich.jpg) | A counter worker wears a white coat and cap. The café server has a bow tie, white jacket and dark trousers. |
+| ![Passengers waiting on the elevated platform](visitor-views/platform.jpg) | ![Fair cashier through the open ticket window](visitor-views/gate.jpg) |
+| ![The line of Midway show fronts and their attendants](visitor-views/booths.jpg) | ![A show cashier at Carter’s booth](visitor-views/carter.jpg) |
+
+## What people wore
+
+In the [Library of Congress Midway photograph](https://www.loc.gov/pictures/item/2017658565/), start at the lower left. A woman wears a dark dress with a scattered pale print. Beside her is a man in a dark suit and brimmed hat. Across the foreground there are also men without hats, pale shirts, long ties and loose trousers. A woman walking toward the camera near the center left carries a small dark bag. Many skirts fall well below the knee. People pass in pairs as well as alone. The library assigns the year in brackets. The day of the exposure is unknown.
+
+Two [additional views of the Midway](https://chicagology.com/centuryprogress/1933fair13/) help explain the contrast between the open walk and busy counters. At Carter's Temple of Mystery, groups cluster around the box office. In the southward view near Flying Turns, light shirts, skirts and trousers stand out against the dark entrance. Neither exposure is securely dated. The summer colors, fabric patterns, shoes and differing cuts are interpretations. These pictures cannot supply an attendance count or the makeup of the crowd on July 1.
+
+## Who worked where
+
+| Where to look | What the evidence supports |
+| --- | --- |
+| [Fair entrances](ENTRANCES.md) and [show windows](SHOP-FRONTS.md) | Cashiers handled money. Ticket takers and guides had separate duties. The fair employed young women and men as cashiers. [Lenox R. Lohr, *Fair Management*, pp. 194–195](https://archive.org/details/fairmanagement00lohrrich/page/194/mode/2up) and [pp. 206–207](https://archive.org/details/fairmanagement00lohrrich/page/206/mode/2up). The [official guide, pp. 145–146](https://archive.org/details/officialguideboo00centu/page/n156/mode/2up), lists the many exhibits covered by general admission. An attendant at an exhibit door need not be selling tickets. |
+| Walks and information booths | In [E. Ross Bartley's June visitor instructions, p. 8](https://www.lib.uchicago.edu/ead/pdf/century0515.pdf#page=9), look under “Ask Questions.” College men acting as guides wore slate-gray uniforms with red arrows pointing down from the shoulders. They carried yellow swagger sticks. Booth attendants also handled lost property and gave directions. |
+| Gate approaches | Bartley distinguishes the police by their red jackets and white tropical hats. [Lohr, pp. 193–194](https://archive.org/details/fairmanagement00lohrrich/page/193/mode/2up), describes an open lightweight jacket, pale blue shirt, blue tie, long black trousers with yellow side stripes and a white pith helmet. |
+| [Enchanted Island](ISLAND-RAILWAY.md) | The [official guide, p. 122](https://archive.org/details/officialguideboo00centu/page/n133/mode/1up), describes storytellers, costumed staff and trained children's attendants. Lohr records ten guides dressed as wooden soldiers. The [official view book, PDF pp. 54–57](https://archive.org/details/officialviewbook00cent/page/n53/mode/2up), illustrates the storybook setting. The precise cut and colors of the guides' costumes are uncertain. |
+| [Food and souvenir stands](STALLS.md) | [Lohr, pp. 165–167](https://archive.org/details/fairmanagement00lohrrich/page/166/mode/2up), describes groups of lunch, beverage, candy and souvenir stands. The [guide, p. 96](https://archive.org/details/officialguideboo00centu/page/n105/mode/1up), specifically records women serving coffee at the Costa Rica exhibit. The individual vendors, aprons and caps at other concessions are reconstructed. |
+
+## Keeping the grounds in order
+
+Bartley's June article asks visitors to use the waste cans distributed around the grounds. [Lohr, pp. 91–92](https://archive.org/details/fairmanagement00lohrrich/page/91/mode/2up), describes a day crew pruning, clipping, mowing and tending beds from 6 a.m. to 2:30 p.m. A separate crew watered lawns from 11 p.m. to 7:30 a.m. Workers washed soot off foliage before the gates opened.
+
+[Lohr's account of the night shift, pp. 195–197](https://archive.org/details/fairmanagement00lohrrich/page/196/mode/2up), places building closures at 10 p.m., gate booth closures at midnight and the last amusement crowds near 2 a.m. Street crews gathered litter overnight. Occasional sweeping during visiting hours is an interpretation of routine upkeep. Lohr wrote in 1952 about both seasons. These hours describe operating practice, and the exact July 1 shifts, turnout, gestures and number of workers at each post remain unknown.
+
+The [Midway photograph](../../../../data/sources/loc_chicago_midway_1933.json), [June visitor instructions](../../../../data/sources/century_progress_visitor_guide_june_1933.json), [guide](../../../../data/sources/century_of_progress_1933_official_guide.json), [view book](../../../../data/sources/century_of_progress_1933_official_view_book.json) and [Lohr's account](../../../../data/sources/lohr_fair_management_sky_ride.json) are in the source register. The two other Midway photographs are in the [fair photograph catalog](../../../../data/traces/fairgrounds/1933/photos.json) under `midway` and `midwaysouth`.
+
+## Places to watch
+
+Start in the Hall of Science court. A pair walks past the carillon axis. At Enchanted Island, watch a family stroll from the entrance. At the two Greyhound approaches, look for parties waiting on the paved side of the lane. From the southbound Cermak platform, look north along the tracks and across to the other platform. At 18th Street on the Illinois Central, the waiting passengers stand under the older shelters, clear of the short raised boarding section. Visitors on the five shuttle floats and at the Water Gate leave the boarding lip free.
+
+These anonymous outings are a light sampling of a summer Saturday. The [1933 fair](TRANSIT.md) has 140 out-and-back walking parties covering 207 people, including eight children accompanied by adults. Small parties share a pace on parallel paths. Sightseers pause by the courts, the Midway shows and the entrances. Two or three passengers wait on each of 27 platforms and floats. They remain there as the vehicles come and go. The party sizes, exact paths, poses, attendants' posts and times are liberties. No person is identified from a photograph.
+
+From the 4D directory, run `node tools/test_fair_strollers_1933.mjs` for Light and repeat with `--full` for Full. The check samples every quarter metre against paving, walls, steps, furnishings and transit routes. It also checks deck heights and edges, platform obstructions at body height, vehicle clearance and space for boarding.
+
+## Promenade crowds
+
+An additional 594 walkers follow 234 circuits laid out on the [mapped walks and courts](ROUTE-AUDIT.md). Each route runs down one side of a strip of paving and returns on the other, with rounded ends and 1.8 metres between the two streams. Another 36 visitors wait near the Sky Ride, Midway attractions and House of Tomorrow. The lines stay in place. People do not board from these queues.
+
+Look for a visitor turning to take in the carillon or a Sky Ride tower before continuing. On 57 circuits, walkers slow down and turn toward a nearby landmark. They keep going on the other 177. Walking companions on the out-and-back routes glance sideways, then turn toward each other for a gesture and a nod. The paths, timing and exchanges illustrate a possible outing. The photographs document how people used the fair and provide no record of those individual journeys.
+
+## What moves and when
+
+There are 1,053 places for people across the whole model at 9:15 a.m. The grouping leaves the walks open. Of these, 937 represent visitors, customers and waiting passengers. The [entrance and show staff](FAIR-USHERS.md), [refreshment workers](FAIR-VENDORS.md), promenade guides and grounds crew account for the other 116.
+
+Morning visitors arrive at 9 a.m. in the model. Most leave by 10 p.m. A few Midway groups stay later. The eleven sweeping positions follow the day maintenance hours. A smaller cleanup crew works overnight. Police remain at the gates. Individuals, shift changes, gestures and the timing of each group's departure are liberties. The people waiting for trains and boats stay on the platforms as vehicles arrive. They do not occupy the visitor's seat. There are no simulated cash transactions.
+
+The movement comes from the walk clip of the project's anonymous portable driver. Only the joint motion carries across years. The heads, summer clothes, gestures and uniforms are new for July 1933. No named 1904 resident is present. The two detail levels use the same positions and roles. Reduced motion stills the figures.
+
+Run `node tools/test_fair_people_1933.mjs` to check the animated figures, wardrobe, shifts, time changes and reduced motion. The two linked staff studies describe their separate counter and doorway checks.

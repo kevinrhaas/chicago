@@ -7,10 +7,33 @@ import { isDeepStrictEqual } from 'node:util';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const FIELDS = new Map([
+  // T-4353. Leave room for the new blocks by compacting street and transport
+  // geometry in the mirror. Keep the source files and number spellings intact.
+  ['data/context/1871/streets_1870_west.json', ['segments']],
+  ['data/context/1871/streets_1870_south.json', ['segments']],
+  ['data/context/1904.json', ['buildings', 'streets', 'trees']],
+  ['data/street_furniture/1871.signs.json', ['rows']],
+  ['data/transport/parked/horse-sevket-sidecar.json', ['contacts']],
+  ['data/transport/driven/loops.json', ['rows']],
+  ['data/transport/riding/saddle_horses.json', ['rows']],
+  ['data/boats/vessels_1835.json', ['vessels', 'routes']],
+  ['data/context/1871/plan.json', ['map_control', 'streets', 'bridges']],
+  ['data/transport/horse_railways_1871.json', ['services', 'rails']],
+  ['data/boats/vessels_1871.json', ['routes', 'vessels']],
+  ['data/terrain/epochs/e1830_natural/shoreline.geojson', ['features']],
+  ['data/terrain/epochs/e1834_harbor_cut/shoreline.geojson', ['features']],
+  ['data/terrain/epochs/e1871_postfire/shoreline.geojson', ['features']],
+  ['data/terrain/epochs/e1893_jackson_park/water_mask.geojson', ['features']],
+  ['data/terrain/epochs/e1893_downtown/water_mask.geojson', ['features']],
   ['data/frontage/town_street_edge.json', ['walks', 'fences', 'posts', 'fittings']],
+  ['data/front_yards/1904.json', ['lots']],
+  ['data/railway/1904.json', ['tracks', 'right_of_way', 'lake_edge', 'edge']],
   ['data/railway/1904_context.json', ['tracks', 'right_of_way', 'lake_edge']],
+  ['data/enclosures/1812/potawatomi_camp_1812_ground.json', ['ground']],
   ['data/enclosures/1812/worn_trails_1812.json', ['ground']],
   ['data/yard/town_kept_ground.json', ['lots']],
+  ['data/yard/town_yard_outbuildings.json', ['outbuildings']],
+  ['data/yard/town_trade_yards.json', ['lots']],
 ]);
 export const COMPACT_GEOMETRY_PATHS = [...FIELDS.keys()];
 export const COMPACT_GEOMETRY_FILES = new RegExp(`^(?:${COMPACT_GEOMETRY_PATHS.map(file => file.replaceAll('.', '\\.')).join('|')})$`);

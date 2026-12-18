@@ -22,6 +22,7 @@
  */
 
 export const STREET_BELOW_M = 1.5;          // under the street by this much, a visitor is in the covered way
+export const UNDER_CROWN_M = 1.5;           // T-4153: and no higher than this over the crown (the arch and its cover)
 export const LAKE_FLOOR_UP_M = 0.25;        // the plank walk over the bore's invert, between the rails
 export const LAKE_EYE_M = 1.18;             // the eye under the Lake Tunnel's crown (5 ft 2 in inside)
 export const SEATED_EYE_M = 0.84;           // sitting in an earth car, under the crown
@@ -324,19 +325,41 @@ export function createTunnelWalk(doc) {
       if (refY > st.yTop + 1.5) return null;
       return stairFloor(st, Math.atan2(de * f.we + dn * f.wn, de * f.ue + dn * f.un), refY);
     }
-    if (ped && refY < street - STREET_BELOW_M) return ped.p.floor(ped.s);
+    // T-4153 (the owner, 2026-12-11: walking LaSalle Street on the surface toward the river "i
+    // mysterously dropped into the tunnel"): a floor under the arch holds only a visitor who is
+    // already inside it, below the street AND under its crown. Ground that merely runs low over a
+    // covered way (the river's bank at the foot of LaSalle Street, a dock, the water) is not the
+    // tunnel: from there the visitor stays on the surface. The way in is down the ramp.
+    if (ped && refY < street - STREET_BELOW_M && refY < ped.p.floor(ped.s) + ped.p.h + UNDER_CROWN_M) return ped.p.floor(ped.s);
     const at = riverAt(e, n);
     if (at) {
       const y = profileAt(at.r.t.profile, at.s);
       if (isOpen(at.r, at.s)) return y;
-      if (refY < street - STREET_BELOW_M) return y;
+      if (refY < street - STREET_BELOW_M && refY < y + at.r.t.passage_h + UNDER_CROWN_M) return y;
     }
     if (refY < lt.shore_ground_y - 5) {
       const { s, x } = lf.local(e, n);
-      if (s > -shaftR && s < LL + shaftR && Math.abs(x) < lt.inside_w / 2 + 0.3) return lakeFloor(s);
+      if (s > -shaftR && s < LL + shaftR && Math.abs(x) < lt.inside_w / 2 + 0.3
+        && refY < lakeFloor(s) + lt.inside_h + UNDER_CROWN_M) return lakeFloor(s);
     }
     if (refY > crib.top_y - 3 && hyp(e - crib.at[0], n - crib.at[1]) < crib.r_circ + 1 && insidePoly(e, n, pent)) return crib.top_y;
     return null;
+  }
+
+  /** T-4153: is a point at height `y` (feet; an eye is `eye` metres over them) inside a river
+   * tunnel or the foot passage: down in an open cut, or under the crown of the covered way? Ground
+   * that runs low over the covered way (the river's bank) is not inside it. */
+  function insideAt(e, n, y, eye = 0) {
+    const feet = y - eye;
+    const ped = passages.length ? passageAt(e, n) : null;
+    if (ped && feet < street - STREET_BELOW_M) {
+      if (ped.st) return true;
+      if (feet < ped.p.floor(ped.s) + ped.p.h + UNDER_CROWN_M) return true;
+    }
+    const at = riverAt(e, n);
+    if (!at) return false;
+    if (isOpen(at.r, at.s)) return y < street - 0.2;
+    return feet < street - STREET_BELOW_M && feet < profileAt(at.r.t.profile, at.s) + at.r.t.passage_h + UNDER_CROWN_M;
   }
 
   /** The ground a figure (the town's people, a crowd, the crib's keeper) stands on in an open
@@ -434,7 +457,7 @@ export function createTunnelWalk(doc) {
 
   const api = {
     doc, rivers, passages, lake: { frame: lf, length: LL, invert, floor: lakeFloor }, shafts, ride, crib, pent, house, segs,
-    floorAt, clamp, eyeCap, arrive, figureFloor, roadFloor, riverAt, isOpen, passageAt, stairFloor, keeperInstance,
+    floorAt, clamp, eyeCap, arrive, figureFloor, roadFloor, riverAt, isOpen, passageAt, insideAt, stairFloor, keeperInstance,
     /** Next teleport lands on this floor (a cage, a shaft foot). */
     arriveAt(y) { arriveY = Number.isFinite(y) ? y : null; },
     shaftOf(id) { return shafts.find((s) => s.id === id) ?? null; },
@@ -444,6 +467,21 @@ export function createTunnelWalk(doc) {
       return null;
     },
     carS,
+    /**
+     * T-4170 (L8): each open cut as a footprint for the route planner, walls and copings
+     * included. The walker keeps off its railings from the street (`clamp`); a walked route that
+     * did not know them planned down the street's middle into the Washington Street cut and
+     * stopped there, "the route is blocked". Routes keep to the street either side of a cut; a
+     * visitor still walks down a ramp by hand.
+     */
+    cutFootprints() {
+      const out = [], w = half + dress.wall + 0.1;
+      for (const r of rivers) for (const [s0, s1] of r.open) {
+        const pts = [r.f.world(s0, -w), r.f.world(s1, -w), r.f.world(s1, w), r.f.world(s0, w)];
+        out.push({ id: `tunnel-cut:${r.t.id}@${Math.round(s0)}`, pts });
+      }
+      return out;
+    },
     startRide(from) {
       ride.active = true; ride.at = from; ride.dir = from === 'shore' ? 1 : -1; ride.s = carS(from);
       ride.floor = lakeFloor(ride.s) + 0.2; ride.seat = seatAt(ride.s);

@@ -1,0 +1,23 @@
+{
+  "id": "tribune_epworth_hotel_1893",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, May 6, 1893, report on hotel rates around the exposition, reproduced by Chicagology. Hotel Epworth illustration accompanying the transcription.",
+  "author": "Chicago Tribune",
+  "date": "1893-05-06",
+  "repository": "Chicagology, Columbian Exposition series",
+  "url": "https://chicagology.com/columbiaexpo/fair103/",
+  "locator": "May 6 report, paragraph beginning The Epworth and adjacent drawing captioned Hotel Epworth, image file 1893epworthhotel.jpg. The illustration's original publication is undetermined.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The report was published in the US in 1893. Only architectural observations and original geometry are used. No scan is distributed.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "The May report says the hotel was built at Fifty-ninth Street and Monroe Avenue and quotes rates for members and non-members.",
+    "The illustration shows four floors, corner and central pavilions, hip roofs, cornices and round-headed entrances on both visible street faces."
+  ],
+  "what_it_does_not_supply": [
+    "The street number, precise corner, site boundaries or measured elevations.",
+    "The original date of the view or confirmation of each architectural feature on July 1."
+  ]
+}

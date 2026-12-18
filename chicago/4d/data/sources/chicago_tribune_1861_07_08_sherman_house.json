@@ -1,0 +1,27 @@
+{
+  "id": "chicago_tribune_1861_07_08_sherman_house",
+  "type": "newspaper",
+  "citation": "'The Opening of the New Sherman House. Details of the Building and its Appointments.' Chicago Tribune, 8 July 1861.",
+  "author": "Chicago Tribune",
+  "date": "1861-07-08",
+  "describes_date": "July 1861",
+  "repository": "Chicago Tribune, headline clipping and transcription on Chicagology's Sherman House I & II page.",
+  "url": "https://chicagology.com/prefire/prefire056/",
+  "locator": "Under Chicago Tribune, July 8, 1861, from the paragraph on the portico of the principal entrance through the description of the carving room and kitchen. See also the later paragraphs on the corridors, upper suites and street shops.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The 1861 US newspaper article is in the public domain. Used for facts only. No clipping or transcription is reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read the transcription and checked its headline against the clipping on 2026-12-16 (T-4088). The original page has not been checked. Some words and numbers are missing in the transcription, including the width of the hall. This is the opening report, distinct from the April 1860 proposal on the same page.",
+  "note": "The principal portico on Clark, a separate ladies' entrance on Clark and a Randolph entrance lead upstairs by marble flights to the reception floor. The business office faces the principal entrance. The two corridors to the main dining room and the rooms off the landing provide a basis for the visitor route, but not a surveyed layout.",
+  "what_it_supplies": [
+    "The six-storey hotel fronts, the street shops and entrances, the business office, the Clark parlors and reading rooms, and the observation balcony over the principal entrance.",
+    "A main dining room of 40 by 108 feet, a ladies' ordinary of 25 by 60 feet and private dining and breakfast rooms of 26 by 40 feet.",
+    "The corridors, stair and lift arrangements and the suites on the upper floors."
+  ],
+  "what_it_does_not_supply": [
+    "A measured plan, exact entrance bays or a view inside the hotel.",
+    "Confirmation that the layout and furnishings remained unchanged in October 1871."
+  ]
+}

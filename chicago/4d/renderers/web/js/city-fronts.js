@@ -34,6 +34,8 @@ import * as THREE from 'three';
 import { onesAttribute } from './shared-ones.js';
 import { gateBoxes } from './gates.js';
 import { compactStreams } from './compact-streams.js';
+// T-4180: a shop window's goods by its trade, carried in its glass's green
+import { showOf, showGreen } from './shop-windows-1871.js';
 
 // 2026-12-01 (1871 crashing on the owner's phone): unit normals as Int8 x 4 (compact-streams.js),
 // 4 bytes a vertex for 12, on the page and on the GPU; readers decode through getX/fromBufferAttribute.
@@ -86,7 +88,7 @@ export function facadeTint(facade, tone, jitter, out = [1, 1, 1]) {
 
 const WALL_OF = { brick: 'brick', stone: 'stone', painted: 'painted', frame: 'clapboard' };
 const HOUSE_FLOOR = { brick_rowhouse: 1.36, brick_mansard: 1.19, villa_hip: 1.02, brick_cottage: .51,
-  timber_cottage: .34, timber_house: .51, timber_hip: .51 };
+  timber_cottage: .34, timber_house: .51, timber_hip: .34 };
 const PORCH = new Set(['timber_house', 'timber_hip', 'timber_cottage']);
 // 1835 dooryard pickets (enclosures.js / gates.js): pale 0.075 m on a 0.17 m pitch.
 const PALE_PITCH_M = .17, PALE_W_M = .075, FENCE_H_M = 1.1, POST_PITCH_M = 2.4, GATE_W_M = 1.07;
@@ -167,6 +169,13 @@ function ringKind(r, rings, radius, value) {
   return { shop, near };
 }
 
+// T-4380: only the seven house forms, excluding the fixed rings, Michigan
+// Avenue and attached buildings whose storefront belongs to the sign layer.
+export function outlyingHouse(r, rings, radius, value) {
+  return !r.isTree && HOUSE_FLOOR[r.t?.id] != null && !r.t.shop && value(r.row, 'row', null) !== 'attached'
+    && !ringKind(r, rings, radius, value);
+}
+
 /** A shop front's storefront and storey heights, shared by the fronts and their signs. */
 function shopDims(r) {
   const storeys = Math.max(1, r.t.storeys ?? 2);
@@ -175,11 +184,49 @@ function shopDims(r) {
   // so the stand-in's storefront cornice stays inside this one's.
   const bands = storeys === 1 ? [1] : storeys === 2 ? [1.32, 1] : [1.32, 1.12, ...Array(storeys - 3).fill(1), .94];
   const gf = r.t.shop ? r.h * bands[0] / bands.reduce((a, b) => a + b, 0) : Math.min(4.6, Math.max(3.6, r.h / storeys * 1.2));
-  const bays = Math.max(2, Math.round(r.w / 2.9));
+  // T-4075 (Kevin 2026-12-11: an open door drawn shut, and Open door that let no one in): a shop's
+  // storefront keeps its stand-in's bays, so its door stands in the bay the stand-in paints it in,
+  // where the building's own door is hung and walked through (interiors/lib/exterior.mjs: a shop's
+  // door is the middle bay of its template's front bays, between the pilasters)
+  const kitBays = r.t.shop && r.t.front_bays > 0 ? r.t.front_bays : 0;
+  const bays = kitBays || Math.max(2, Math.round(r.w / 2.9));
   const sh = storeys > 1 ? (r.h - gf - .62) / (storeys - 1) : 0;
   const h0 = hash(String(r.id));
+  // the door's half-width: the building's own door, its bay less the pilasters at the stand-in's scale
+  const doorHalf = kitBays && r.t.width_m > 0 ? Math.max(.6, r.t.width_m / kitBays - .34) * (r.w / r.t.width_m) / 2 : .76;
   // Kevin 2026-12-07 (Dearborn Street north from Madison, c. 1871): nearly every shop has one let down.
-  return { storeys, gf, bays, bw: r.w / bays, sh, h0, awning: h0 % 10 < 9 };
+  return { storeys, gf, bays, bw: r.w / bays, sh, h0, awning: h0 % 10 < 9, doorHalf };
+}
+
+/** T-4075: the bay a shop's door is drawn in, counted from the front's a = 0 (local x = +w/2). */
+function doorBayOf(r, bays) {
+  return r.t.shop && r.t.front_bays > 0 ? bays - 1 - Math.floor(bays / 2) : bays >= 3 ? Math.floor(bays / 2) : 0;
+}
+/** T-4337: pavement-side targets for a passing look. Keep neither the frame nor its building alive. */
+export function shopWindows(frames) {
+  const windows = [];
+  for (const { r, bays, bw, centre, out: [oe, on], far } of frames) {
+    if (far && !r.t.shop) continue;
+    const door = doorBayOf(r, bays);
+    for (let bay = 0; bay < bays; bay++) {
+      if (bay === door) continue;
+      const x = ((bays - 1) / 2 - bay) * bw;
+      windows.push({ e: centre[0] + x * on, n: centre[1] - x * oe, oe, on, front: r.id, half: bw / 2 });
+    }
+  }
+  return windows;
+}
+
+/** T-4075: the drawn door's half-width, the building's own between the bay's iron piers. */
+const doorWidthOf = (doorHalf, bw) => Math.min(doorHalf, bw / 2 - .17);
+/**
+ * T-4075: where a shop's storefront draws its door, in the building's own frame: `x` the centre
+ * across the width (as interiors/lib/exterior.mjs measures it, from -w/2 to +w/2), `half` its
+ * half-width. The interiors hang the building's door there (tools/test_interiors_door.mjs).
+ */
+export function shopDoorOf(r) {
+  const { bays, bw, doorHalf } = shopDims(r), bay = doorBayOf(r, bays);
+  return { bay, x: r.w / 2 - (bay + .5) * bw, half: doorWidthOf(doorHalf, bw) };
 }
 
 /**
@@ -241,6 +288,90 @@ export function ringedShop(r, rings, detail, value) {
 }
 
 export const cellKeyOf = (e, n, cellM = 100) => `${Math.floor(e / cellM)},${Math.floor(n / cellM)}`;
+
+/** T-4144: the window heads each facade family's fronts are drawn with, in the street views. */
+const HEADS_OF = { brick: ['segmental', 'round', 'hood', 'flat'], stone: ['round', 'segmental', 'hood', 'flat'],
+  painted: ['segmental', 'hood', 'flat', 'round'], frame: ['flat', 'hood', 'segmental'] };
+/** T-4144: how wide a front's windows are drawn on its bays, a share of the widest. */
+const WINDOW_WIDTH = [1, .86, .74];
+/** T-4144: the paint of a front's cast iron and trim: its own stone or paint, a brown, a slate grey, a stone buff.
+ *  T-4180: and the iron fronts' bronze green and Indian red, and a dark drab (colours ours). */
+const TRIM_PAINT = [null, [.5, .42, .34], [.62, .63, .62], [.86, .8, .68], [.3, .36, .28], [.56, .3, .23], [.4, .37, .3]];
+/** T-4180: a blocking course over a front's cornice (metres; 0 none): the roofline steps along a block
+ *  without a storey added or a footprint changed (both stay the records' and the lots'). */
+const BLOCKING_M = [0, 0, .45, .8, 1.15];
+
+/** T-4144: what a window head costs to draw, in rank: an arch's segments over a lintel. */
+const HEAD_COST = { flat: 0, hood: 1, segmental: 2, round: 3 };
+/** T-4144: what makes two fronts the same template to the eye: facade, heads, pairing, window width, top storey, cornice. */
+const templateKey = (facade, k) => `${facade}|${k.heads}|${k.pair ? 1 : 0}|${k.ww}|${k.top || k.attic ? 1 : 0}|${k.cornice === 'heavy' ? 1 : 0}`;
+
+/**
+ * T-4144 (Kevin's 1871 walk, 2026-12-11: "block after block downtown shows the same cream five-storey
+ * Italianate front"): each generic shop front round the stops drawn to its own template, and never
+ * to its neighbour's. A front's window heads, round-headed top storey, cornice, window
+ * width and the paint of its iron and trim are drawn from its id (on the light tier no dearer than
+ * its family's own); where that would repeat the front
+ * beside it on the same face, the next draw is taken. A pictured building (street_walls.json
+ * `building`) keeps its own front, and whatever a street profile restyled a front with (its heads,
+ * pairing, cornice) is kept, only the rest varied. The same shared template, other parameters: no
+ * new kind of geometry. Returns Map(row id -> look).
+ */
+export function frontLooks({ rows, rings, detail = 'full', value }) {
+  const radius = rings.radius_m?.[detail] ?? 200, lite = detail === 'light';
+  const shops = [];
+  for (const r of rows) if (!r.wall?.building && ringKind(r, rings, radius, value)?.shop) shops.push(r);
+  const G = 24, grid = new Map(), at = (e, n) => `${Math.floor(e / G)},${Math.floor(n / G)}`;
+  for (const r of shops) { const k = at(r.e, r.n); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(r); }
+  const looks = new Map();
+  let repeats = 0;
+  shops.sort((a, b) => (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0));
+  for (const r of shops) {
+    const facade = facadeOf(value(r.row, 'facade', null), r.t.material), st = r.wall ?? {};
+    const near = [];
+    const i0 = Math.floor(r.e / G), j0 = Math.floor(r.n / G);
+    for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) for (const q of grid.get(`${i},${j}`) ?? []) {
+      if (q === r || !looks.has(q.id) || r.cos * q.cos + r.sin * q.sin < .9) continue;
+      const de = q.e - r.e, dn = q.n - r.n;
+      // beside it on the same face: along the face within their half widths and a gap, not across it
+      if (Math.abs(de * -r.sin + dn * r.cos) > 4 || Math.abs(de * r.cos + dn * r.sin) > (r.w + q.w) / 2 + 3) continue;
+      near.push(looks.get(q.id));
+    }
+    // the light tier (phones) draws no head dearer than its family's own
+    const heads = (HEADS_OF[facade] ?? HEADS_OF.brick).filter((x, i, all) => !lite || HEAD_COST[x] <= HEAD_COST[all[0]]);
+    let look = null;
+    for (let k = 0; k < 10; k++) {
+      const h = hash(`${r.id}:look:${k}`);
+      const cand = {
+        heads: st.heads ?? heads[k === 0 ? 0 : h % heads.length],
+        // paired windows only where a street profile drew them: a pair doubles a front's openings,
+        // and the downtown is held to its triangle ceilings (T-4009/T-4010)
+        pair: st.pair,
+        // the light tier (phones) draws no round-headed top storey: its arches would add to its triangles
+        top: st.top ?? (!lite && !st.attic && (h >>> 7) % 4 === 0),
+        attic: st.attic,
+        // T-4180: a heavy cornice on the phones too: its brackets stand wider apart, so it costs fewer triangles
+        cornice: st.cornice ?? ((h >>> 9) % 4 === 0 ? 'heavy' : undefined),
+        ww: WINDOW_WIDTH[(h >>> 11) % WINDOW_WIDTH.length],
+        trimIx: (h >>> 13) % TRIM_PAINT.length,
+        // T-4180: a blocking course over the cornice, where the street profile drew no parapet, mansard or belvedere
+        block: st.cornice || st.mansard || st.tower ? 0 : BLOCKING_M[(h >>> 17) % BLOCKING_M.length],
+      };
+      cand.key = templateKey(facade, cand);
+      look = cand;
+      if (!near.some(q => q.key === cand.key)) break;
+    }
+    if (near.some(q => q.key === look.key)) repeats++;
+    // T-4180: and never its neighbour's paint or blocking course (no triangles: kept out of the key,
+    // whose heads would cost arches)
+    for (let k = 0; k < TRIM_PAINT.length && near.some(q => q.trimIx === look.trimIx); k++) look.trimIx = (look.trimIx + 1) % TRIM_PAINT.length;
+    if (look.block > 0) for (let k = 0; k < BLOCKING_M.length && near.some(q => q.block === look.block); k++) look.block = BLOCKING_M[(BLOCKING_M.indexOf(look.block) + 1) % BLOCKING_M.length] || BLOCKING_M[2];
+    look.trim = TRIM_PAINT[look.trimIx];
+    looks.set(r.id, look);
+  }
+  looks.repeats = repeats;
+  return looks;
+}
 
 /**
  * T-3843: what stands against a front's sides. Every placement near the rings, and the
@@ -430,13 +561,36 @@ export function farWallAds(frames, rows, blockers = []) {
  * base, cos, sin, t, row}); `fronts` is kit.json's `fronts` section; `materials`
  * maps its material names to the loaded kit materials.
  */
-export function buildFronts({ rows, rings, fronts, materials, detail = 'full', value, signs = null, blockers = [], kerb = null }) {
+export function buildFronts(options) {
+  const steps = buildFrontsSteps(options);
+  let step;
+  while (!(step = steps.next()).done) { /* every front, in one go */ }
+  return step.value;
+}
+
+/**
+ * T-4107 (the low-end PC, 2026-12-11): the 1871 fronts were one 4 s task there. The same
+ * build, `pause()` asked every FRONTS_PER_STEP fronts (boot-phases.js createCheckpoint: a
+ * promise when the page is due a paint), so the page paints while it runs. Same result.
+ */
+export async function buildFrontsAsync(options, pause = () => null) {
+  const steps = buildFrontsSteps(options);
+  let step;
+  while (!(step = steps.next()).done) { const p = pause(); if (p) await p; }
+  return step.value;
+}
+
+const FRONTS_PER_STEP = 64;
+function* buildFrontsSteps({ rows, rings, fronts, materials, detail = 'full', value, signs = null, blockers = [], kerb = null, rooms = null, localHouses = false }) {
   const radius = rings.radius_m?.[detail] ?? 200;
+  // T-4144: no two neighbouring fronts drawn to one template
+  const looks = localHouses ? { repeats: 0 } : frontLooks({ rows, rings, detail, value });
   const cellM = 100;
   const cells = new Map();
   // T-3968: keep only references and vertex ranges for signs that actually draw.
   const renderedKinds = new Map();
-  const census = { buildings: 0, houses: 0, shops: 0, fences: 0, gates: 0, triangles: 0, cells: 0, cornerSides: 0, partySides: 0, wallAds: 0 };
+  const census = { buildings: 0, houses: 0, shops: 0, fences: 0, gates: 0, triangles: 0, cells: 0, cornerSides: 0, partySides: 0, wallAds: 0,
+    templates: 0, repeatedTemplates: looks.repeats, rolled: 0, walkBoards: 0, frameBoards: 0, blockingCourses: 0 };
   const atlasCells = fronts.atlas_cells ?? 4;
   const inset = 1.5 / 1024;
   const cellUv = (name, top = 0, bottom = 1) => {
@@ -449,10 +603,12 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
   const lite = detail === 'light';
   const tint = [1, 1, 1];
   // T-3843: what stands against a front's sides (coverIndex).
-  const coverAt = coverIndex(rows, rings, radius, blockers);
+  const coverAt = localHouses ? null : coverIndex(rows, rings, radius, blockers);
 
+  let stepped = 0;
   for (const r of rows) {
-    const k = ringKind(r, rings, radius, value);
+    if (++stepped % FRONTS_PER_STEP === 0) yield;
+    const k = localHouses ? { shop: false, near: 0 } : ringKind(r, rings, radius, value);
     if (!k) continue;
     const t = r.t, kind = t.id, shop = k.shop;
     // T-3843: the light tier's economies for a front more than 60 m from its stop's ring.
@@ -472,14 +628,14 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
     // side walls' — so a corner's side wall is built with the same openings, courses and
     // cornice as its front. A frame is its left end on the wall line (e, n), the unit run
     // `A` along it and the unit `N` out of it; W is its length.
-    let P, OUT, RIGHT, W;
+    let P, OUT, RIGHT, W, onFront = false;
     const UP = [0, 1, 0];
     const useFrame = (oe, on, A, N, len) => {
       P = (a, y, o) => [oe + A[0] * a + N[0] * o, base + y, -(on + A[1] * a + N[1] * o)];
-      OUT = [N[0], 0, -N[1]]; RIGHT = [A[0], 0, -A[1]]; W = len;
+      OUT = [N[0], 0, -N[1]]; RIGHT = [A[0], 0, -A[1]]; W = len; onFront = false;
     };
     // The front: a = 0 at local x = w/2, z = -d/2 (P(a, y, o): x = w/2 - a, z = -d/2 - o).
-    const frontFrame = () => useFrame(r.e + c * w / 2 - s * d / 2, r.n + s * w / 2 + c * d / 2, [-c, -s], [-s, c], w);
+    const frontFrame = () => { useFrame(r.e + c * w / 2 - s * d / 2, r.n + s * w / 2 + c * d / 2, [-c, -s], [-s, c], w); onFront = true; };
     frontFrame();
     const neg = v => [-v[0], -v[1], -v[2]];
     const facade = facadeOf(value(r.row, 'facade', null), t.material);
@@ -492,7 +648,7 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
     const frontWall = [wall, span, wallColor];
     // Trim and cast iron are painted to the front's own stone or paint colour;
     // a brick front's are cream stone.
-    const trimColor = facade === 'brick' ? [1, .97, .9] : facade === 'frame' ? [tint[0], tint[1], tint[2]] : [tint[0] * 1.05, tint[1] * 1.04, tint[2] * 1.02];
+    let trimColor = facade === 'brick' ? [1, .97, .9] : facade === 'frame' ? [tint[0], tint[1], tint[2]] : [tint[0] * 1.05, tint[1] * 1.04, tint[2] * 1.02];
     const WHITE = [1, 1, 1];
     const wallQuad = (a0, a1, y0, y1, o) => {
       if (a1 - a0 < .01 || y1 - y0 < .01) return;
@@ -501,7 +657,23 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
     };
     const wallSide = (a, y0, y1, o0, o1, normal) => buf(wall).poly([P(a, y0, o0), P(a, y0, o1), P(a, y1, o1), P(a, y1, o0)],
       [[o0 / span, -y0 / span], [o1 / span, -y0 / span], [o1 / span, -y1 / span], [o0 / span, -y1 / span]], normal, wallColor);
+    // T-4144: a pane's two seeds (what stands behind it, how far its blind is down) ride its colour's
+    // green and blue over its red (city-weather-1871.js weatherParts), so every window is its own.
+    let pane = 0;
+    const GLAZED = new Set(['shop_glass', 'shop_door', 'sash']);
+    // T-4077: with the rooms on (fake-rooms-1871.js), the blue carries instead the room kind its
+    // form's table puts behind a front's pane (side walls: none, the shader picks one)
+    const formEave = t.eave_m ?? h;
+    // T-4180: a shop glass's green carries its window's show (shop-windows-1871.js), set per shop below
+    let show = -1;
+    const glassColor = (a0, a1, y0, y1, name) => {
+      const g = hash(`${r.id}:pane:${pane++}`);
+      const blue = rooms?.on ? rooms.paneBlue(onFront ? rooms.kindOf(r.frKey ?? kind, 0, 1 - (a0 + a1) / 2 / w, (y0 + y1) / 2 * formEave / h) : -1)
+        : .5 + .5 * (((g >>> 10) & 1023) / 1023);
+      return [1, name === 'shop_glass' && show >= 0 ? showGreen(show, (g & 1023) / 1023) : .5 + .5 * ((g & 1023) / 1023), blue];
+    };
     const part = (name, a0, a1, y0, y1, o, color = WHITE, uv = cellUv(name)) => {
+      if (color === WHITE && GLAZED.has(name)) color = glassColor(a0, a1, y0, y1, name);
       buf(name.startsWith('sign') ? name : 'parts').poly([P(a0, y0, o), P(a1, y0, o), P(a1, y1, o), P(a0, y1, o)],
         [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], OUT, color);
     };
@@ -641,16 +813,21 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
     };
     if (shop) {
       census.shops++;
-      const { storeys, gf, bays, bw, h0 } = shopDims(r);
+      const { storeys, gf, bays, bw, h0, doorHalf } = shopDims(r);
       // T-3804: the front's street style (street_walls.json): window heads, paired windows, a
       // round-headed top storey or an arcaded attic, the ground storey (iron piers, an iron
       // arcade, a colonnade, or a house front over an areaway), the cornice, a mansard, an
       // iron balcony, a belvedere. A front with none keeps the T-3686 rule by its facade.
-      const st = r.wall ?? {};
+      const look = looks.get(r.id);
+      const st = { ...(r.wall ?? {}), ...(look ? { heads: look.heads, pair: look.pair, top: look.top, cornice: look.cornice } : {}) };
+      if (look) census.templates++;
+      if (look?.trim) trimColor = look.trim.map((v, i) => v * (.94 + .12 * jitter) * (i === 2 ? .97 : 1));
       const awning = st.awning ?? shopDims(r).awning;
       const ground = st.ground ?? 'piers';
       const O = .16;
       const plan = signs?.plans.get(r.id);
+      // T-4180: the goods in its windows, by the trade its boards letter
+      show = showOf(plan?.trade ?? plan?.firm?.trade, r.id);
       // T-3803: a lettered sign: a quad on its atlas page, `uv` [u0, vTop, u1, vBottom].
       const markSign = (sg, emit) => {
         const name = `sign${sg.page}`, b = buf(name), v0 = b.vertices;
@@ -669,7 +846,7 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       // at oFar), the valance hung below that with its scallops, a cheek at either end; both faces of
       // each, cut every `seg` metres so a striped one's ticking keeps its width.
       // each shop's canvas its own: `tone` seeds plain or striped, and the duck's tint
-      const shade = (a0, a1, yTop, yLow, oIn, oFar, vd, tooth, seg, tone = h0) => {
+      const shade = (a0, a1, yTop, yLow, oIn, oFar, vd, tooth, seg, tone = h0, sag = 0) => {
         const striped = ((tone >>> 4) & 3) === 0;
         const [u0, v0, u1, v1] = cellUv('awning', striped ? 0 : .5, striped ? .5 : 1);
         const col = AWNING_TINT[(tone >>> 5) % AWNING_TINT.length], back = col.map(v => v * .7), b = buf('parts');
@@ -681,9 +858,16 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         for (let k = 0; k < n; k++) {
           const x0 = a0 + (a1 - a0) * k / n, x1 = a0 + (a1 - a0) * (k + 1) / n;
           const va = v0, vb = v0 + (v1 - v0) * Math.min(1, (x1 - x0) / 8);
-          // the slope: across the cell's stripes along the width, down the cell's u along the fall
-          b.poly([P(x0, yLow, oFar), P(x1, yLow, oFar), P(x1, yTop, oIn), P(x0, yTop, oIn)], [[u1, va], [u1, vb], [u0, vb], [u0, va]], up, col);
-          b.poly([P(x0, yLow, oFar), P(x1, yLow, oFar), P(x1, yTop, oIn), P(x0, yTop, oIn)], [[u1, va], [u1, vb], [u0, vb], [u0, va]], down, back);
+          // the slope: across the cell's stripes along the width, down the cell's u along the fall.
+          // T-4144: the duck sags between the frame's head and its front rail (a hand's depth at the
+          // middle of a deep awning), in two pieces of slope each lit as it lies.
+          const yM = yTop + (yLow - yTop) * .55 - sag, oM = oIn + (oFar - oIn) * .55, uM = u0 + (u1 - u0) * .55;
+          for (const [yA, oA, uA, yB, oB, uB] of sag > 0 ? [[yTop, oIn, u0, yM, oM, uM], [yM, oM, uM, yLow, oFar, u1]] : [[yTop, oIn, u0, yLow, oFar, u1]]) {
+            const rs = yA - yB, rn = oB - oA, Ls = Math.hypot(rs, rn) || 1;
+            const nUp = [OUT[0] * rs / Ls, rn / Ls, OUT[2] * rs / Ls], nDown = nUp.map(v => -v);
+            b.poly([P(x0, yB, oB), P(x1, yB, oB), P(x1, yA, oA), P(x0, yA, oA)], [[uB, va], [uB, vb], [uA, vb], [uA, va]], nUp, col);
+            b.poly([P(x0, yB, oB), P(x1, yB, oB), P(x1, yA, oA), P(x0, yA, oA)], [[uB, va], [uB, vb], [uA, vb], [uA, va]], nDown, back);
+          }
           both([P(x0, yLow - vd, oFar), P(x1, yLow - vd, oFar), P(x1, yLow, oFar), P(x0, yLow, oFar)],
             [[u1, va], [u1, vb], [u1 - .02, vb], [u1 - .02, va]], OUT);
         }
@@ -703,7 +887,10 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
           both([P(a, yTop, oIn), P(a, yLow, oFar), P(a, yLow - vd, oFar)], [[u0, v0 + (v1 - v0) * .02], [u1, v0 + (v1 - v0) * .02], [u1, v0 + (v1 - v0) * .03]], nrm);
         }
       };
-      const doorBay = bays >= 3 ? Math.floor(bays / 2) : 0;
+      // T-4075: a shop on its stand-in's bays has its door in the bay the building's own door is in
+      // (exterior.mjs bayKind: the middle of the template's bays counted from local x = -w/2; this
+      // front's bays count from x = +w/2, so the same bay is the mirror of that index)
+      const doorBay = doorBayOf(r, bays);
       // T-3947-fronts: a commission house's hoist column stands on the bay beside its door.
       const hoistBay = ground === 'commission' && storeys > 1 ? (bays >= 2 ? (doorBay + 1) % bays : 0) : -1;
       // An arch from x0 to x1 springing at ys with its crown at yc: the fill above the
@@ -727,6 +914,38 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         // The spandrel strip either side of the crown up to `top`.
         if (top > yc + band) buf('parts').poly([P(x0, yc + band, o), P(x1, yc + band, o), P(x1, top, o), P(x0, top, o)], q, OUT, color);
       };
+      // T-4380. Carbutt 55 (Lake and Dearborn) and 139 (Washington) show supports grouped
+      // over the pier lines, sometimes with small dark attic lights between.
+      // This is a family resemblance for generic masonry shops. Keep pictured
+      // buildings, explicit cornices, lettered friezes and the phone's outer
+      // ring unchanged. The paired supports pay for the detail at street level.
+      const heavy = st.cornice === 'heavy' || st.cornice === 'parapet';
+      const count = Math.max(2, Math.round(w / (heavy ? .95 : .72) / (thin ? 2 : 1)));
+      const iron = hash(`${r.id}:iron`);
+      // At most 22 triangles per bay (8 brackets, 4 light, 4 pier trim,
+      // 6 sill), less the sill at the door plus trim for the last half pier.
+      const consoles = look && !thin && gf > 3.1 && storeys >= 2 && !t.half_storey
+        && facade !== 'frame' && ground === 'piers'
+        && !r.wall?.cornice && !st.mansard && !st.tower && !st.attic && !signOf('frieze')
+        && (iron >>> 16) % 3 !== 0 && 22 * bays <= 8 * (count + 1);
+      // T-4388. The low shops beside the Sherman House (Carbutt 52) and
+      // the Post Office (68) have plain heads, light casings and dark bases.
+      // For frame stores, spend the iron cornice's triangles on the joinery.
+      const timber = look && kind === 'frame_shop' && facade === 'frame' && ground === 'piers'
+        && storeys >= 2 && bays === 3 && gf > 3.1 && !r.wall?.cornice && !st.attic
+        && !st.tower && !st.mansard && !st.pair && !signOf('frieze');
+      // Four post feet + two boarded bases + bed mould + soffit <= 18 triangles.
+      // Two sills, small panes, corner boards and entry cap add at most 32.
+      const joinery = timber && !thin && count >= 6;
+      const paint = timber && ((h0 >>> 13) % 3 ? [.97, .93, .83] : trimColor);
+      const baseCoat = timber && trimColor.map(v => v * .35);
+      // Rotate the boards cell so the seams run up. Narrow edge strips
+      // mark the corners of the posts, wider boards the two stall risers.
+      const upright = timber && ((a0, a1, y0, y1, o, color, v0, v1) => {
+        const [u, v, U, V] = cellUv('boards', v0, v1);
+        buf('parts').poly([P(a0, y0, o), P(a1, y0, o), P(a1, y1, o), P(a0, y1, o)],
+          [[u, v], [u, V], [U, V], [U, v]], OUT, color);
+      });
       if (ground === 'house') {
         // Crosby's west neighbour: no shop, a ground storey of windows and an arched door over an areaway.
         const centres = Array.from({ length: bays }, (_, k) => (k + .5) * bw);
@@ -736,9 +955,23 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       } else {
         // The storefront: cast-iron piers, plate glass on a panelled bulkhead,
         // a door in every shop, the lintel and a lettered signboard over it.
+        // The pale foot and cap interrupt the darker upright. Both finishes
+        // stay within the pier width, under the sign on either side of a door.
+        const shaft = consoles ? trimColor.map(v => v * .48) : trimColor;
         for (let k = 0; k <= bays; k++) {
-          const a = k * bw;
-          box('iron', Math.max(0, a - .17), Math.min(w, a + .17), 0, gf - .7, 0, O + .06, trimColor, 'flr');
+          const a = k * bw, x0 = Math.max(0, a - .17), x1 = Math.min(w, a + .17);
+          if (timber) {
+            // Square posts instead of fluted iron. A single painted board on
+            // the face, with a dark foot below the pier signs at .55 m.
+            box('boards', x0, x1, 0, gf - .7, 0, O + .06, trimColor, 'lr');
+            part('boards', x0, x1, 0, .48, O + .06, baseCoat, cellUv('boards', 0, .18));
+            upright(x0, x1, .48, gf - .7, O + .06, paint, .17, .265);
+          } else box('iron', x0, x1, 0, gf - .7, 0, O + .06, shaft, consoles ? 'lr' : 'flr');
+          if (consoles) {
+            part('trim', x0, x1, 0, .43, O + .06, trimColor);
+            part('iron', x0, x1, .43, gf - .96, O + .06, shaft);
+            part('cornice', x0, x1, gf - .96, gf - .7, O + .06, trimColor);
+          }
         }
         // An arcade (the Lake and Clark Street views): each bay's glass rises into a
         // segmental iron arch under the lintel, the door's bay too, clear of its transom.
@@ -747,16 +980,40 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         for (let k = 0; k < bays; k++) {
           const a0 = k * bw + .17, a1 = (k + 1) * bw - .17;
           if (k === doorBay) {
-            const cx = (k + .5) * bw;
-            part('shop_door', cx - .76, cx + .76, 0, Math.min(3.05, gf - .8), .06);
-            part('dark', cx - .76, cx + .76, Math.min(3.05, gf - .8), glassTop, .06);
-            if (cx - .76 - a0 > .3) part('shop_glass', a0, cx - .76, 0, glassTop, .06);
-            if (a1 - cx - .76 > .3) part('shop_glass', cx + .76, a1, 0, glassTop, .06);
+            // the door the building is entered by, as wide as its own (shopDims doorHalf), between the piers
+            const cx = (k + .5) * bw, dh = doorWidthOf(doorHalf, bw);
+            part('shop_door', cx - dh, cx + dh, 0, Math.min(3.05, gf - .8), .06);
+            part('dark', cx - dh, cx + dh, Math.min(3.05, gf - .8), glassTop, .06);
+            if (joinery) box('cornice', a0, a1, glassTop - .095, glassTop, .06, O + .04, paint, 'fb');
+            if (cx - dh - a0 > .3) part('shop_glass', a0, cx - dh, 0, glassTop, .06);
+            if (a1 - cx - dh > .3) part('shop_glass', cx + dh, a1, 0, glassTop, .06);
           } else if (ground === 'commission' && (k - doorBay) % 2 !== 0) {
             // T-3947-fronts: a commission house's wide loading doors at the walk, a light over them.
             plankDoor(a0, a1, 0, Math.min(3.2, glassTop - .5), .06);
             part('shop_glass', a0, a1, Math.min(3.2, glassTop - .5), glassTop, .06);
-          } else part('shop_glass', a0, a1, 0, glassTop, .06);
+          } else {
+            part('shop_glass', a0, a1, 0, glassTop, .06);
+            // The display sill projects at the top of the panelled bulkhead
+            // (parts atlas, row 202 of 256), stopping at the flanking piers.
+            const lip = glassTop * (1 - 202 / 256);
+            if (consoles) box('trim', a0, a1, lip - .09, lip, .06, O + .045, trimColor, 'ftb');
+            if (timber) {
+              // Turn the boarding upright below the display. The panes keep
+              // their own glass and goods, and any gold lettering at .072.
+              upright(a0, a1, 0, lip, .12, baseCoat, 0, .625);
+              if (joinery) {
+                box('cornice', a0, a1, lip - .055, lip + .045, .06, O + .045, paint, 'ftb');
+                const bar = cellUv('boards', .19, .245);
+                // A meeting rail below the lettering. Some glaziers split
+                // each of the atlas's two large lights once more.
+                if (h0 % 7 < 3) for (const t of [.25, .75]) {
+                  const x = a0 + t * (a1 - a0);
+                  part('boards', x - .021, x + .021, lip, glassTop, .066, paint, bar);
+                }
+                part('boards', a0, a1, 1.52, 1.575, .069, paint, bar);
+              }
+            }
+          }
           if (archRise > .1) arch(a0, a1, glassTop - archRise, glassTop - .02, glassTop, .1, trimColor);
         }
         box('cornice', 0, w, gf - .7, gf, 0, O + .12, trimColor, 'fb');
@@ -803,18 +1060,63 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         const down = runs.map((_, k) => ((h0 >>> (12 + 3 * k % 18)) & 7) !== 0);
         if (!down.some(Boolean)) down[runs.findIndex(([k0, k1]) => doorBay >= k0 && doorBay < k1)] = true;
         const valance = signOf('valance');
-        let lettered = false;
+        let lettered = false, framed = false;
+        const frameBoard = signOf('frame');
         runs.forEach(([k0, k1], k) => {
-          if (!down[k]) return;
           const tone = hash(`${r.id}:awning:${k}`), f = awningForm(gf, tone, kerbM), oIn = O + .13, oFar = O + f.out;
           const a0 = Math.max(.1, k0 * bw + (k0 ? .3 : 0)), a1 = Math.min(w - .1, k1 * bw - (k1 < bays ? .3 : 0));
-          shade(a0, a1, f.top, f.low, oIn, oFar, f.valance, lite ? 0 : f.tooth, bw, tone);
+          if (!down[k]) {
+            // T-4144 (Kevin: "some rolled up"): the canvas rolled tight on its roller under the
+            // storefront's head, its two iron arms folded up against the wall beside it.
+            const striped = ((tone >>> 4) & 3) === 0, col = AWNING_TINT[(tone >>> 5) % AWNING_TINT.length].map(v => v * .92);
+            const uv = cellUv('awning', striped ? 0 : .5, striped ? .5 : 1), b = buf('parts'), q = [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]];
+            const y0 = f.top - .24, y1 = f.top - .02, o0 = oIn - .02, o1 = oIn + .2;
+            b.poly([P(a0, y0, o1), P(a1, y0, o1), P(a1, y1, o1 - .04), P(a0, y1, o1 - .04)], q, OUT, col);
+            b.poly([P(a0, y1, o1 - .04), P(a1, y1, o1 - .04), P(a1, y1, o0), P(a0, y1, o0)], q, UP, col.map(v => v * 1.04));
+            // (its underside and folded arms not on the light tier, which keeps to its triangles)
+            if (!lite) {
+              b.poly([P(a0, y0, o0), P(a1, y0, o0), P(a1, y0, o1), P(a0, y0, o1)], q, [0, -1, 0], col.map(v => v * .7));
+              for (const a of [a0 + .06, a1 - .06]) box('iron', a - .02, a + .02, y0 - .9, y0, O, O + .05, [.2, .2, .2], 'f');
+            }
+            census.rolled++;
+            return;
+          }
+          // T-4144: the duck sags between its frame's head and front rail, most on a deep awning
+          shade(a0, a1, f.top, f.low, oIn, oFar, f.valance, lite ? 0 : f.tooth, bw, tone, lite ? 0 : .05 + .05 * ((tone >>> 9) & 3) / 3);
           // the shop's name on the valance of the awning over its door
           if (valance && !lettered && doorBay >= k0 && doorBay < k1) {
             const vw = Math.min(a1 - a0 - .3, valance.wM), cx = (a0 + a1) / 2;
             if (vw > .8) { sign(valance, cx - vw / 2, cx + vw / 2, f.low - .27, f.low - .06, oFar + .012); lettered = true; }
           }
+          // T-4144 (ICHi-050225: "boards on the walk and on the awning frames"): a lettered board
+          // stood on the front rail of the shop's first awning, its back the plain boards.
+          if (frameBoard && !framed) {
+            const fh = Math.min(.46, frameBoard.hM), fw = Math.min(a1 - a0 - .2, frameBoard.wM * fh / frameBoard.hM), cx = (a0 + a1) / 2;
+            if (fw > .8) {
+              const y0 = f.low + .02, y1 = y0 + fh, o = oFar - .02;
+              sign(frameBoard, cx - fw / 2, cx + fw / 2, y0, y1, o + .012);
+              const uv = cellUv('boards'), q = [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]];
+              buf('parts').poly([P(cx - fw / 2, y0, o), P(cx + fw / 2, y0, o), P(cx + fw / 2, y1, o), P(cx - fw / 2, y1, o)], q, neg(OUT), PLANK);
+              for (const a of [cx - fw / 2 + .1, cx + fw / 2 - .1]) box('iron', a - .015, a + .015, f.low - .02, y0 + .05, o - .03, o, [.2, .2, .2], 'f');
+              framed = true; census.frameBoards++;
+            }
+          }
         });
+      }
+      // T-4144 (ICHi-050225's boards on the walk): a lettered A-board stood on the walk against a pier
+      // beside the door, its two leaves on a hinge at the top.
+      const walkBoard = ground !== 'house' && ground !== 'porch' ? signOf('walk') : null;
+      if (walkBoard) {
+        const bh = .86, bwk = Math.min(.62, bh * walkBoard.wM / walkBoard.hM), foot = .24, oc = O + .55;
+        const side = (h0 >>> 21) & 1 ? 1 : -1, pier = (doorBay + (side > 0 ? 1 : 0)) * bw;
+        const ac = Math.min(w - bwk / 2 - .2, Math.max(bwk / 2 + .2, pier + side * (bwk / 2 + .3)));
+        const a0 = ac - bwk / 2, a1 = ac + bwk / 2, L = Math.hypot(bh, foot);
+        const nFront = [OUT[0] * bh / L, foot / L, OUT[2] * bh / L], nBack = [-OUT[0] * bh / L, foot / L, -OUT[2] * bh / L];
+        const [u0, vt, u1, vb] = walkBoard.uv, bk = buf(`sign${walkBoard.page}`);
+        markSign(walkBoard, () => bk.poly([P(a0, 0, oc + foot), P(a1, 0, oc + foot), P(a1, bh, oc), P(a0, bh, oc)], [[u0, vb], [u1, vb], [u1, vt], [u0, vt]], nFront, WHITE));
+        const uv = cellUv('boards'), q = [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]];
+        buf('parts').poly([P(a0, 0, oc - foot), P(a1, 0, oc - foot), P(a1, bh, oc), P(a0, bh, oc)], q, nBack, PLANK);
+        census.walkBoards++;
       }
       if (ground === 'porch') {
         // McVicker's: an iron colonnade over the walk carrying a railed balcony at the first floor.
@@ -832,7 +1134,7 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       const style = st.heads ?? (facade === 'stone' ? 'round' : facade === 'frame' ? 'flat' : 'segmental');
       const bayCentres = Array.from({ length: bays }, (_, k) => (k + .5) * bw);
       const centres = st.pair ? bayCentres.flatMap(c => [c - bw * .19, c + bw * .19]) : bayCentres;
-      const ww = st.pair ? Math.min(bw * .27, .78) : Math.min(bw * .5, 1.2);
+      const ww = (st.pair ? Math.min(bw * .27, .78) : Math.min(bw * .5, 1.2)) * (look?.ww ?? 1);
       // About one shop front in three hangs awnings over its first floor's windows too (not a named
       // building's, which keeps its own pictured front, nor one with a balcony, a hoist or an attic there).
       const windowAwnings = storeys > 1 && !st.building && !st.balcony && ground !== 'porch' && ground !== 'house'
@@ -934,14 +1236,43 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       // frieze keeps its brackets to its ends. A heavy cornice (Booksellers' Row, the
       // marble front on Clark) is deeper, on larger brackets; a parapet cornice carries a
       // row of blocks (the St. James).
-      const heavy = st.cornice === 'heavy' || st.cornice === 'parapet';
       const fz0 = heavy ? h - .9 : h - .62, bd = heavy ? .62 : .42, bwid = heavy ? .09 : .06;
       box('cornice', 0, w, fz0, h - .12, O, O + .04, trimColor, 'fb');
       const zw = Math.min(w - .6, frieze?.wM ?? 0);
       if (frieze) sign(frieze, w / 2 - zw / 2, w / 2 + zw / 2, h - .58, h - .16, O + .048);
       // T-3843: a front more than 60 m from its stop carries every other bracket on the light tier.
-      const count = Math.max(2, Math.round(w / (heavy ? .95 : .72) / (thin ? 2 : 1)));
-      for (let k = 0; k <= count; k++) {
+      if (timber) {
+        // A plain bed mould below the projecting cap. Corner boards stop
+        // at this frieze, outside the upper windows and their lintels.
+        box('cornice', 0, w, h - .26, h - .12, O + .04, O + .19, paint, 'fb');
+        if (joinery) for (const a of [0, w - .145]) {
+          part('boards', a, a + .145, gf, fz0, O + .025, paint, cellUv('boards', .19, .245));
+        }
+      } else if (consoles) {
+        // A tapered console bears on the frieze and meets the soffit. Its
+        // two triangular cheeks and sloping face cost four triangles in all.
+        const y0 = fz0 + .014, y1 = h - .12, o0 = O + .04, o1 = O + bd;
+        const len = Math.hypot(y1 - y0, o1 - o0);
+        const normal = [OUT[0] * (y1 - y0) / len, (o0 - o1) / len, OUT[2] * (y1 - y0) / len];
+        const [u, v, U, V] = cellUv('cornice'), b = buf('parts');
+        const cheek = [[u, V], [U, v], [u, v]], face = [[u, V], [U, V], [U, v], [u, v]];
+        const underside = trimColor.map(v => v * .62);
+        const bracket = a => {
+          const l = a - bwid, r = a + bwid;
+          b.poly([P(l, y0, o0), P(r, y0, o0), P(r, y1, o1), P(l, y1, o1)], face, normal, underside);
+          b.poly([P(l, y0, o0), P(l, y1, o1), P(l, y1, o0)], cheek, neg(RIGHT), trimColor);
+          b.poly([P(r, y0, o0), P(r, y1, o1), P(r, y1, o0)], cheek, RIGHT, trimColor);
+        };
+        for (let i = 0; i < bays; i++) {
+          bracket(i * bw + .19);
+          bracket((i + 1) * bw - .19);
+          if (storeys >= 3 && (iron >>> 22) % 2) {
+            const cx = (i + .5) * bw, half = Math.min(.52, bw * .19);
+            part('trim', cx - half, cx + half, y0 + .055, y1 - .055, o0 + .015, trimColor);
+            part('dark', cx - half + .065, cx + half - .065, y0 + .11, y1 - .11, o0 + .03);
+          }
+        }
+      } else for (let k = 0; k <= count; k++) {
         const a = .15 + (w - .3) * k / count;
         if (frieze && Math.abs(a - w / 2) < zw / 2 + .12) continue;
         if (Math.abs(a - w / 2) < fasciaClear) continue;
@@ -949,6 +1280,16 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       }
       const crown = heavy ? .34 : .22, reach = heavy ? .85 : .62;
       box('cornice', -.04, w + .04, h - .12, h + crown, 0, O + reach, trimColor, 'ftb');
+      // T-4180: a blocking course of the front's own wall over its cornice (frontLooks), with its coping:
+      // the roofline steps from front to front along the block, no storey added
+      if (look?.block > 0 && !st.mansard && !st.tower && st.cornice !== 'parapet') {
+        const y0 = h + crown, y1 = y0 + look.block, o0 = O - .3, o1 = O + .08, uv = cellUv('trim');
+        box('trim', -.02, w + .02, y0, y1, o0, o1, wallColor, 'flr');
+        buf('parts').poly([P(w + .02, y0, o0), P(-.02, y0, o0), P(-.02, y1, o0), P(w + .02, y1, o0)],
+          [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], neg(OUT), wallColor);
+        box('cornice', -.06, w + .06, y1, y1 + .12, o0 - .04, o1 + .07, trimColor, timber ? 'ftb' : 'ft');
+        census.blockingCourses++;
+      }
       if (st.cornice === 'parapet') {
         for (let a = .5; a < w - .3; a += 2.1) box('trim', a - .24, a + .24, h + crown, h + crown + .62, O - .2, O + .3, wallColor, 'ftlr');
       }
@@ -1042,7 +1383,10 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         if (open) {
           if (ground !== 'house') box('cornice', -.12, Math.min(L, 2.6), gf - .7, gf, 0, os + .12, trimColor, 'fblr');
           box('cornice', 0, back, fz0, h - .12, os, os + .04, trimColor, 'f');
-          for (let a = .4; a < back - .2; a += sideStep) box('cornice', a - bwid, a + bwid, fz0 + .02, h - .12, os, os + sideRise, trimColor, 'flrb');
+          if (timber && back > .6) {
+            // Return the plain bed mould along an exposed clapboard flank.
+            box('cornice', -.19, back, h - .26, h - .12, 0, os + .19, paint, 'flb');
+          } else for (let a = .4; a < back - .2; a += sideStep) box('cornice', a - bwid, a + bwid, fz0 + .02, h - .12, os, os + sideRise, trimColor, 'flrb');
           box('cornice', -reach, back, h - .12, h + crown, 0, reach, trimColor, 'ftblr');
         } else {
           // The cornice's return onto a party wall, and a stone coping along the wall's top.
@@ -1062,49 +1406,138 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
       }
     } else {
       census.houses++;
-      // T-3984: an avenue house's principal floor stands where its stand-in's stoop lands, the
-      // kit's floor scaled with the house (a 13 m terrace front's is about 1.9 m up).
+      // Follow the scaled landing, porch and first-storey band of the actual
+      // kit variant (city_context_emit.py entrance/storey_levels). See HOMES.md.
       const avenue = avenueOf(r, value);
-      const floor = HOUSE_FLOOR[kind] * (avenue && t.eave_m ? h / t.eave_m : 1);
+      const sx = w / (t.width_m || w), sy = h / (t.eave_m || h), sz = d / (t.depth_m || d);
+      const floor = HOUSE_FLOOR[kind] * sy;
       const storeys = Math.max(1, t.storeys ?? 1);
       const bays = Math.max(1, t.front_bays ?? 3), bw = w / bays;
-      const O = .1, sh = h / storeys;
+      const extra = t.material === 'brick' || t.material === 'stone' ? .08 : 0;
+      // Clear the stand-in's projecting attic sill (.12 kit metres), or
+      // it draws a second sill and cap above and below the inset sash.
+      const O = t.gable_window ? .12 * sz + .015 : .1;
+      const sh = (h - floor) / (storeys + extra);
       // T-3984: the avenue's stone and painted terraces wear corniced hoods on consoles over
       // their windows, its villas round heads (Carbutt nos. 175 and 176).
       const style = avenue && facade !== 'frame' && kind !== 'villa_hip' && facade !== 'brick' ? 'hood'
         : facade === 'stone' ? 'round' : facade === 'frame' ? 'flat' : 'segmental';
       const centres = Array.from({ length: bays }, (_, k) => (k + .5) * bw);
-      const doorAt = Math.floor(bays / 2);
-      const ww = Math.min(bw * .45, 1.0);
-      wallQuad(0, w, .3, floor, O);
+      // As in exterior.mjs bayKind, counting from local -x. On a four-bay
+      // villa the door is off centre. Extend the kit's central landing up
+      // to the jamb, keeping the approach on the axis of the actual steps.
+      const doorAt = bays - 1 - Math.floor(bays / 2);
+      const ww = Math.min(bw * .42, 1);
+      const seed = hash(String(r.id));
+      const porch = PORCH.has(kind);
+      const paint = trimColor.map(v => Math.min(1.16, v * 1.18));
+      // Newberry no. 95, the house beside First Presbyterian. Open blinds
+      // stay wholly on the wall beyond each jamb, including on narrow lots.
+      const blinds = porch && seed % 20 >= 7;
+      const blind = [[.08, .15, .12], [.15, .11, .08], [.08, .1, .1]][(seed >>> 7) % 3];
+      const leaf = ww / 2;
+      // The dressed stone above the plinth continues across the front.
+      part('trim', 0, w, .3 * sy, floor, O, trimColor);
+      if (bays % 2 === 0) {
+        box('trim', centres[doorAt] - .85 * sx, w / 2 - 1.05 * sx, 0, floor, 0, 1.1 * sz, WHITE, 'ftl');
+      }
       for (let k = 0; k < storeys; k++) {
-        const y0 = k === 0 ? floor : k * sh, y1 = k === storeys - 1 ? h : (k + 1) * sh;
-        const ys = k === 0 ? floor + .75 : y0 + .75;
-        const wh = Math.max(.9, Math.min(y1 - ys - .5 - (style === 'flat' ? 0 : ww * .3), 1.9));
+        const y0 = k === 0 ? floor : floor + (k + extra) * sh, y1 = floor + (k + 1 + extra) * sh;
+        const ys = y0 + .75;
+        const head = style === 'round' ? ww / 2 : style === 'segmental' ? ww * .2 : 0;
+        const wh = Math.max(.9, Math.min(y1 - ys - .5 - head, 1.9));
         if (k === 0) {
           // The door stands at the floor, over the kit's own steps or porch.
-          const doorH = Math.min(2.4, y1 - floor - .35);
-          openings(centres, ww, floor, y1, ys, wh, O, style, doorAt, Math.min(1.1, bw * .8), doorH);
+          const doorH = Math.min(2.4, y1 - floor - .35, porch ? 2.5 * sy - .21 : Infinity);
+          openings(centres, ww, floor, y1, ys, wh, O, style, doorAt, Math.min(1.1 * sx, bw - .3 * sx), doorH);
         } else openings(centres, ww, y0, y1, ys, wh, O, style);
+
+        if (blinds && (k || storeys === 1 || (seed & 32)) && bw > 2 * ww + .22) {
+          for (const [i, cx] of centres.entries()) {
+            if (k === 0 && i === doorAt) continue;
+            for (const a of [cx - ww - .055, cx + leaf + .055]) {
+              box('boards', a, a + leaf, ys + .01, ys + wh - .01, O, O + .052, blind, lite ? 'f' : 'flr');
+              if (!lite) {
+                const mid = ys + wh / 2;
+                box('dark', a, a + leaf, mid - .04, mid + .04, O + .052, O + .068, WHITE, 'f');
+              }
+            }
+          }
+        }
+        // Carbutt no. 133. A narrow railed balcony on a single upper
+        // bay of some larger houses. Keep it well above the door head.
+        if (k === 1 && avenue && !porch && (kind === 'villa_hip' || seed % 4 === 0) && bw > 2) {
+          const cx = centres[doorAt], a = cx - .85, b = cx + .85;
+          const top = ys - .12, edge = O + .67, iron = [.09, .095, .09];
+          box('cornice', a, b, top - .15, top, O, edge, trimColor);
+          const left = a + .05, right = b - .05, gaps = lite ? 5 : 9;
+          for (let i = 0; i <= gaps; i++) {
+            const x = left + i * (right - left) / gaps;
+            box('iron', x - .016, x + .016, top, top + .92, edge - .06, edge - .02, iron, lite ? 'f' : 'flr');
+          }
+          for (const h of [.13, .92]) box('iron', a, b, top + h, top + h + .05, edge - .065, edge, iron, 'ftb');
+          for (const x of [left, right]) {
+            box('iron', x - .025, x + .025, top + .92, top + .97, O, edge - .065, iron, 'tblr');
+            box('trim', x - .05, x + .05, top - .46, top - .15, O, edge - .13, trimColor, 'fblr');
+          }
+        }
       }
-      // The front gable's wall over the eave.
-      if (t.roof === 'gable' && t.rise_m) {
-        const rise = t.rise_m * h / t.eave_m, tri = [[0, h], [w, h], [w / 2, h + rise]];
+      // The light spandrels of the Ogden house veranda, simplified to
+      // two cut knees. Leave a clear path between the posts on tight lots.
+      if (porch) {
+        const stock = Math.min((t.width_m || w) * .62, 5.2), post = (stock / 2 - .2) * sx;
+        const cap = floor + 2.5 * sy, face = 1.78 * sz;
+        const uv = cellUv('boards');
+        const q = [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]];
+        const half = (stock / 2 + .18) * sx;
+        box('trim', w / 2 - half, w / 2 + half, cap - .04 * sy, cap + .09 * sy, 2.04 * sz, 2.11 * sz, paint, 'ftblr');
+        for (const side of [-1, 1]) {
+          const cx = w / 2 + side * post, a = cx - side * .08 * sx;
+          if (!lite) box('trim', cx - .12 * sx, cx + .12 * sx, floor, floor + .31 * sy, 1.58 * sz, face + .04, paint, 'ftlr');
+          box('cornice', cx - .15 * sx, cx + .15 * sx, cap - .14, cap, 1.57 * sz, face + .04, paint, 'fblr');
+          const reach = Math.min(.7 * sx, post - .08 * sx - .82);
+          if (reach > .25 && (seed & 3)) {
+            const point = (x, y) => P(a - side * x * reach, cap - y * sy, face - .02);
+            const elbow = point(.22, .26);
+            buf('parts').poly([point(0, 0), point(1, 0), point(1, .12), elbow], q, OUT, paint);
+            buf('parts').poly([point(0, 0), elbow, point(0, .64)], q, OUT, paint);
+          }
+        }
+      }
+      // Close the returns of the facing to the kit wall at each corner.
+      const rise = t.roof === 'gable' && t.rise_m ? t.rise_m * sy : 0;
+      const over = .34 * sx, run = w / 2 + over, end = h + rise * over / run;
+      wallSide(0, .3 * sy, end, 0, O, neg(RIGHT));
+      wallSide(w, .3 * sy, end, 0, O, RIGHT);
+      // The verge board runs on the slope of the overhanging roof, whose
+      // pitch is shallower than a triangle spanning only the wall width.
+      if (rise) {
+        const verge = .34 * sz, peak = h + rise;
+        const tri = [[0, end], [w, end], [w / 2, peak]];
+        wallQuad(0, w, h, end, O);
+        const uv = cellUv('trim'), q = [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]];
+        for (const a of [-over, w + over]) {
+          const p = w / 2, lip = verge + .04, pitch = (a < p ? 1 : -1) * rise / run;
+          const normal = RIGHT.map((v, i) => (v * pitch - UP[i]) / Math.hypot(1, pitch));
+          const toe = P(a, h - .16, lip), ridge = P(p, peak - .16, lip);
+          buf('parts').poly([toe, ridge, P(p, peak, lip), P(a, h, lip)], q, OUT, paint);
+          buf('parts').poly([toe, ridge, P(p, peak - .16, verge - .055), P(a, h - .16, verge - .055)], q, normal, paint);
+        }
         const piece = (pts) => buf(wall).poly(pts.map(([a, y]) => P(a, y, O)), pts.map(([a, y]) => [a / span, -y / span]), OUT, wallColor);
         if (!t.gable_window) piece(tri);
         else {
           // T-4102: a cottage of one and a half storeys lights its half storey by a window in
           // the front gable: the glass of the stand-in's gable window (interiors/lib/exterior.mjs
           // gableWindows and its GLASS, scaled with the house), with the gable's wall round it.
-          const sx = w / t.width_m, sy = h / t.eave_m, fh = 2.05 - .35;
+          const fh = 2.05 - .35;
           const a0 = w / 2 - .65 * sx * (.71 - .29), a1 = w / 2 + .65 * sx * (.71 - .29);
           const ys = h + (2.05 - fh * .78) * sy, yt = h + (2.05 - fh * .2) * sy;
-          const g = (a) => h + rise * (1 - Math.abs(a - w / 2) / (w / 2));
-          piece([[0, h], [a0, h], [a0, g(a0)]]);
-          piece([[a1, h], [w, h], [a1, g(a1)]]);
-          piece([[a0, h], [a1, h], [a1, ys], [a0, ys]]);
+          const g = (a) => peak - rise * Math.abs(a - w / 2) / run;
+          piece([[0, end], [a0, end], [a0, g(a0)]]);
+          piece([[a1, end], [w, end], [a1, g(a1)]]);
+          piece([[a0, end], [a1, end], [a1, ys], [a0, ys]]);
           piece([[a0, yt], [a1, yt], [a1, g(a1)], [w / 2, h + rise], [a0, g(a0)]]);
-          const inner = .045;
+          const inner = .03 * sz + .015;
           wallSide(a0, ys, yt, inner, O, RIGHT);
           wallSide(a1, ys, yt, inner, O, neg(RIGHT));
           part('sash', a0, a1, ys, yt, inner);
@@ -1112,14 +1545,16 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
           box('trim', a0 - .08, a1 + .08, yt, yt + .1, O, O + .06, trimColor, 'ftb');
         }
       }
-      // The front yard's fence, with a gate on the door's line (1835 dooryard
+      const risers = Math.max(2, Math.round(HOUSE_FLOOR[kind] / .17));
+      const stepFoot = ((porch ? 1.9 : 1.1) + .3 * (risers - 1)) * sz;
+      // The front yard's fence, with a gate on the steps' line (1835 dooryard
       // pickets, gates.js leaf), and the path from the gate to the steps.
-      const yard = +value(r.row, 'yard_m', 0);
+      const yard = localHouses ? 0 : +value(r.row, 'yard_m', 0);
       if (yard >= 2 && value(r.row, 'fence', null) === 'iron') {
         // T-3984: an avenue house's yard railed in iron on a stone coping, open at its gate,
         // as Carbutt's no. 176 shows the fronts on Michigan Avenue at Adams Street.
         census.fences++;
-        const o = yard - .25, cx = centres[doorAt], iron = [.16, .16, .15];
+        const o = yard - .25, cx = w / 2, iron = [.16, .16, .15];
         const a0 = -.15, a1 = w + .15, g0 = cx - GATE_W_M / 2, g1 = cx + GATE_W_M / 2;
         box('trim', a0, a1, 0, .38, o - .18, o + .18, trimColor, 'ftlr');
         for (const [r0, r1] of [[a0, g0], [g1, a1]]) {
@@ -1129,15 +1564,14 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
         }
         for (const a of [g0, g1]) box('trim', a - .16, a + .16, 0, 1.5, o - .16, o + .16, trimColor, 'ftlr');
         census.gates++;
-        const risers = Math.max(2, Math.round(floor / .17)), from = 1.1 + .3 * (risers - 1);
-        if (o - from > .2) {
+        if (o - stepFoot > .2) {
           const uv = cellUv('flags');
-          buf('parts').poly([P(cx - .7, .05, from), P(cx + .7, .05, from), P(cx + .7, .05, o), P(cx - .7, .05, o)],
+          buf('parts').poly([P(cx - .7, .05, stepFoot), P(cx + .7, .05, stepFoot), P(cx + .7, .05, o), P(cx - .7, .05, o)],
             [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], UP, [.95, .93, .9]);
         }
       } else if (yard >= 2) {
         census.fences++;
-        const o = yard - .2, cx = centres[doorAt];
+        const o = yard - .2, cx = w / 2;
         const paint = facade === 'frame' ? [tint[0], tint[1], tint[2]] : FRAME_PAINT[(hash(String(r.id)) >>> 3) % FRAME_PAINT.length];
         const color = paint.map(v => v * .98);
         const a0 = -.8, a1 = w + .8, g0 = cx - GATE_W_M / 2, g1 = cx + GATE_W_M / 2;
@@ -1157,12 +1591,9 @@ export function buildFronts({ rows, rings, fronts, materials, detail = 'full', v
           orientedBox(buf('parts'), bx, cellUv('boards'), color);
         }
         census.gates++;
-        const step = PORCH.has(kind) ? 1.9 : 1.1;
-        const risers = Math.max(2, Math.round(floor / .17));
-        const from = step + .3 * (risers - 1);
-        if (o - from > .2) {
+        if (o - stepFoot > .2) {
           const uv = cellUv(facade === 'frame' ? 'boards' : 'flags');
-          buf('parts').poly([P(cx - .6, .05, from), P(cx + .6, .05, from), P(cx + .6, .05, o), P(cx - .6, .05, o)],
+          buf('parts').poly([P(cx - .6, .05, stepFoot), P(cx + .6, .05, stepFoot), P(cx + .6, .05, o), P(cx - .6, .05, o)],
             [[uv[0], uv[3]], [uv[2], uv[3]], [uv[2], uv[1]], [uv[0], uv[1]]], UP, [.95, .93, .9]);
         }
       }

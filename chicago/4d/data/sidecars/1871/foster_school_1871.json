@@ -24,15 +24,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": -627.265,
-    "local_n": -2311.028,
+    "local_e": -627.235,
+    "local_n": -2313.875,
     "rotation_deg": 268.89,
     "position_confidence": "inferred",
     "position_sources": [
       "edwards_chicago_directory_1871",
       "andreas_1885_v2"
     ],
-    "position_note": "'Foster School - Union, bet. O'Brien and Dussold' (the directory); Andreas: the brick main building of 1857, 'three stories high, and costing $28,000', 'on Union Street near Twelfth', beside the wooden house of 1855 and a branch of 1862. O'Brien and Dussold are not drawn by name: set on Union a little south of Twelfth; the side is reconstructed. Slid 6 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E -627.3 N -2311.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'Foster School - Union, bet. O'Brien and Dussold' (the directory); Andreas: the brick main building of 1857, 'three stories high, and costing $28,000', 'on Union Street near Twelfth', beside the wooden house of 1855 and a branch of 1862. O'Brien and Dussold are not drawn by name: set on Union a little south of Twelfth; the side is reconstructed. Slid 6 m along the street from the spot the address gives, to clear a lane or a building already standing there. Its middle stands at local E -627.3 N -2311.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it. T-4167 (Kevin, 2026-12-12): moved 2.8 m (+0.0 E, -2.8 N), unturned, to stand on the building line of O'Brien Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "Union Street near Twelfth Street.",
     "uncertainty_m": 20,
     "placement_provisional": false,

@@ -1,0 +1,22 @@
+{
+  "id": "loc_blog_2023_pinkerton_records",
+  "type": "website",
+  "citation": "\"'The Eye That Never Sleeps': Pinkerton's National Detective Agency Records\", Library of Congress, Manuscripts blog (Manuscript Division), October 2023.",
+  "author": "Library of Congress Manuscript Division",
+  "date": "2023-10",
+  "describes_date": "1850-1871",
+  "repository": "Library of Congress blogs",
+  "url": "https://blogs.loc.gov/manuscripts/2023/10/the-eye-that-never-sleeps-pinkertons-national-detective-agency-records/",
+  "locator": "On Allan Pinkerton's letterpress copybooks: \"These were also among the few items of early Pinkerton history to survive the Chicago Fire of 1871\"; they survived because they had been lent to a former law partner of Lincoln's in Springfield.",
+  "tier": 3,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read in T-4175 (December 2026) for the agency's losses in the fire. The post is by the division that holds the agency's records; it says nothing of the Chicago office's address or building.",
+  "what_it_supplies": [
+    "That very little of the agency's early papers survived the fire of 1871"
+  ],
+  "what_it_does_not_supply": [
+    "The office's address, rooms or building, or how the office was emptied"
+  ]
+}

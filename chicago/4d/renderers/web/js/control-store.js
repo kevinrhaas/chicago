@@ -29,6 +29,7 @@ export const ACTION_WORD = Object.freeze({
   'cloud-open': 'Cloud play opened', 'cloud-close': 'Cloud play closed', stop: 'Cloud session ended', resume: 'Cloud play resumed',
   block: 'Blocked', unblock: 'Unblocked', erase: 'Data deleted', retention: 'Keep-for changed',
   'starter-settings': 'Starter settings changed', register: 'Key register changed', bill: 'Bills entered', import: 'People imported',
+  archive: 'Archived', unarchive: 'Unarchived',
 });
 export const ACTIONS = Object.freeze(Object.keys(ACTION_WORD));
 export const REASON_MAX = 300;

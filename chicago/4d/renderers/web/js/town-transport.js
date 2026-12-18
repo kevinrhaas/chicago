@@ -442,7 +442,7 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
     return { check, why: () => word, bind(actor) { self = actor; } };
   };
   let disposed = false, tier = detail, load = null, generation = 0, loadGeneration = -1;
-  let lastUpdate = null;
+  let lastUpdate = null, loading = 0;
   const building = new Map(); // row id -> the load generation building it
   // A ghost is not made into a team where that team would stand on a built one's footprint.
   const ghostClear = id => {
@@ -457,7 +457,7 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
     return true;
   };
   /** STREAM: move the ghosts, put away built teams gone far, and choose which to build. */
-  const streamStep = (dt, cameraPosition, { paused, hidden, hour }) => {
+  const streamStep = (dt, cameraPosition, { paused, hidden, hour, held = false }) => {
     if (!ghosts.size || !cameraPosition) return;
     streamCamera = { x: cameraPosition.x, z: cameraPosition.z };
     const live = new Set(actors.map(actor => actor.id));
@@ -469,7 +469,9 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
       advanceGhost(ghost, { length: circuitById.get(id).route.length, speed_m_s: row.speed_m_s, stops: row.stops ?? [] }, Math.min(dt, 1));
     }
     streamClock += dt;
-    if (streamClock < (stream.every_s ?? .5)) return;
+    // T-4178: a held frame drawn for a harness (`held`) chooses on every frame: its clock does
+    // not run, and a station the eye was set down at would otherwise keep the last one's teams.
+    if (!held && streamClock < (stream.every_s ?? .5)) return;
     streamClock = 0;
     const range = (reach[tier] ?? 0);
     const far = (e, n) => Math.hypot(e - streamCamera.x, -n - streamCamera.z);
@@ -513,6 +515,7 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
       if (disposed || !draws(tier)) return;
       if (load && loadGeneration === generation) return load;
       const ownGeneration = generation; loadGeneration = ownGeneration;
+      loading++;
       load = (async () => {
         // T-3815: a stage's teams first (the scene is waiting on them), then the town's in their order.
         const order = staging.size ? [...rows.filter(row => staging.has(row.id)), ...rows.filter(row => !staging.has(row.id))] : rows;
@@ -587,6 +590,8 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
         }
       })();
       const ownLoad = load;
+      const done = () => { loading--; };
+      ownLoad.then(done, done);
       try { return await ownLoad; }
       finally {
         // Completed successes/fatal refusals remain cached. A deferred row may
@@ -611,14 +616,21 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
       if (near) void out.ready();
       return near;
     },
+    /**
+     * T-4178, for a harness: the teams chosen near the eye and not yet built (or being built);
+     * 0 once the street a held frame shows has every team it will draw.
+     */
+    pending() { return disposed || !draws(tier) ? 0 : building.size + loading; },
+    /** T-4178, for a harness: what `pending()` counts, by name (the rows being built, loads in flight, rows waiting for their spawn to clear). */
+    pendingWhy() { return { building: [...building.keys()], loading, deferred: [...deferred.keys()] }; },
     update(dt, cameraPosition, { paused = false, reducedMotion = false, hidden = false, visualDt = dt,
-      elapsedFrame = false, motionFrame = true, hour = null } = {}) {
+      elapsedFrame = false, motionFrame = true, hour = null, held = false } = {}) {
       if (disposed) return;
       // A visibility replay must not prime a new/restored journey's first real frame.
       lastUpdate = [0, cameraPosition, { paused, reducedMotion, hidden, visualDt: 0, elapsedFrame, motionFrame: false, hour }];
       const distance = reach[tier] ?? 0;
       if (!disposed && draws(tier)) {
-        try { streamStep(dt, cameraPosition, { paused, hidden, hour }); }
+        try { streamStep(dt, cameraPosition, { paused, hidden, hour, held }); }
         catch (error) { problems.push(`town transport streaming: ${error.message}`); }
       }
       for (const actor of actors) {
@@ -714,6 +726,21 @@ export function createTownTransport({ rows, sceneId, makeAssembly, prepareAssemb
         if (!ghost || row.on_call || offHours(row.hours, hour)) continue;
         const pace = ghost.dwell > 0 ? 0 : (row.speed_m_s ?? 0);
         list.push(times.map(t => footprintAt(route, row, ghost.distance + pace * t, margin)));
+      }
+      return list;
+    },
+    /**
+     * T-4109: every built team drawn now (on its round, driven, or a stage's, a fire engine
+     * included), as its vehicle root, yaw and envelope, for the people on foot to keep out of
+     * (team-bodies.js). Ghosts are not drawn, so nobody near the visitor meets one.
+     */
+    bodies() {
+      if (disposed) return [];
+      const hour = lastUpdate?.[2]?.hour ?? null, list = [];
+      for (const actor of actors) {
+        const row = rowById.get(actor.id), env = envelopeOf(row);
+        if (!env || actor.disposed || !actor.pose || actor.stageHidden || (actor.mode !== 'staged' && offHours(row?.hours, hour))) continue;
+        list.push({ id: `team:${actor.id}`, e: actor.pose.e, n: actor.pose.n, yaw: actor.pose.yaw, env });
       }
       return list;
     },

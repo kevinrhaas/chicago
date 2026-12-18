@@ -128,6 +128,7 @@ try {
   async function step(){await page.evaluate(()=>{window.__chicago4d.step();window.__chicago4d.step();});}
   async function openBy(input,hit,tier,context='free'){
     const touchUI=mobile&&(input==='touch'||input==='nearby');
+    let nearbyChoice=null;
     await page.evaluate(()=>{document.activeElement?.blur?.();});
     if(input==='nearby'){
       const trigger=page.locator('#btn-interact');
@@ -139,10 +140,18 @@ try {
       await ahead.waitFor({state:'visible'});
       assert.equal(await ahead.locator('.nearby-name').innerText(),splitTitle(hit.name)[0],'Nearby names the actual aimed business');
       await page.screenshot({path:path.join(out,context+'-'+tier+'-'+hit.kind+'-nearby.png')});
+      // T-4118: a row with one thing to do (a business's card) opens it at once; one with
+      // several opens its page, and Examine there. Back comes to whichever was chosen.
+      nearbyChoice=await ahead.getAttribute('data-choice');
       if(mobile)await ahead.tap();else await ahead.click();
-      const examine=page.locator('#nearby-panel [data-choice="examine"]');
-      await examine.waitFor({state:'visible'});
-      if(mobile)await examine.tap();else await examine.click();
+      await step();
+      await page.waitForFunction(()=>window.__chicago4d.navigator.app==='inspect'
+        ||!!document.querySelector('#nearby-panel [data-choice="examine"]')?.offsetParent,null,{polling:250});
+      if(await page.evaluate(()=>window.__chicago4d.navigator.app!=='inspect')){
+        const examine=page.locator('#nearby-panel [data-choice="examine"]');
+        nearbyChoice='examine';
+        if(mobile)await examine.tap();else await examine.click();
+      }
     } else if(input==='keyboard')await page.keyboard.press('e');
     else if(input==='controller'){
       await page.evaluate(()=>{window.__businessPadButtons=[0];window.__chicago4d.step();window.__businessPadButtons=[];});
@@ -212,9 +221,9 @@ try {
     } else await page.keyboard.press('Escape');
     await step();
     if(input==='nearby'){
-      const examine=page.locator('#nearby-panel [data-choice="examine"]');
-      await examine.waitFor({state:'visible'});
-      assert.ok(await page.evaluate(()=>document.activeElement?.dataset?.choice==='examine'),'Back restores the same Nearby choice');
+      const chosen=page.locator(`#nearby-panel [data-choice="${nearbyChoice}"]`);
+      await chosen.waitFor({state:'visible'});
+      assert.ok(await page.evaluate(id=>document.activeElement?.dataset?.choice===id,nearbyChoice),'Back restores the same Nearby choice');
       result.nearbyBack=true;
       await page.keyboard.press('Escape');await step();
       await page.keyboard.press('Escape');await step();

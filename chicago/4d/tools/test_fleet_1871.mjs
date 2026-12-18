@@ -120,14 +120,36 @@ ok(layer.census.drawn === doc.vessels.length, `summer afternoon: ${layer.census.
 ok(layer.census.sailing >= 3, `summer afternoon: ${layer.census.sailing} under canvas`);
 ok(layer.census.near > 0, 'no near hulls in the full template');
 const fullNear = layer.census.near;
-layer.setDetail('light');
+// T-4187: a Detail change re-tiers the fleet live, without a reload, and eases it: at the switch
+// nothing moves, then every hull's share of the near template and of being drawn changes by a
+// little each frame until the new level's fleet stands.
+const shares = () => layer.vessels.map((v) => [v.drawn ? v.nearF : 0, v.drawn ? v.farF : 0]);
+const retiers = (to, frames = 20, dt = 1 / 15) => {
+  layer.setDetail(to);
+  let before = shares(), worst = 0;
+  tick(1, 0);
+  const still = shares().every(([n, f], i) => Math.abs(n - before[i][0]) < 1e-9 && Math.abs(f - before[i][1]) < 1e-9);
+  for (let i = 0; i < frames; i++) {
+    tick(1, dt);
+    const now = shares();
+    for (const [j, [n, f]] of now.entries()) worst = Math.max(worst, Math.abs(n - before[j][0]), Math.abs(f - before[j][1]));
+    before = now;
+  }
+  return { still, worst };
+};
+const h0 = h;
+h = 4;   // before dawn: nothing moves but the switch
 tick(1, 0);
-ok(layer.census.near < fullNear, 'a Full to Light switch kept Full near hulls');
+const toLight = retiers('light');
+ok(toLight.still, 'a Full to Light switch moved hulls the frame it was made (it would pop)');
+ok(toLight.worst < 0.35, `a Full to Light switch moved a hull's share by ${toLight.worst.toFixed(2)} in one frame (it would pop)`);
+ok(layer.census.near < fullNear && layer.census.retier === 0, 'a Full to Light switch kept Full near hulls');
 ok(layer.vessels.length === doc.vessels.length, 'changing detail lost a vessel');
-layer.setDetail('full');
-tick(1, 0);
+const toFull = retiers('full');
+ok(toFull.still && toFull.worst < 0.35, `a Light to Full switch moved a hull's share by ${toFull.worst.toFixed(2)} in one frame (it would pop)`);
 ok(layer.census.near === fullNear && layer.census.drawn === doc.vessels.length,
   'switching back to Full did not restore its fleet at the same camera and time');
+h = h0;
 const tug = at('v1871_tug_round_1'), tow = at('v1871_tug_tow_schooner'), towTug = at('v1871_tug_tow');
 const t0 = { ...tug.pose };
 tick(40);
@@ -255,7 +277,9 @@ layer.dispose();
   const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.12, 0.2), tieMat, 1);
   ties.position.set(-80, 3.3, -202); railGroup.add(ties);
   let trainAt = null;   // a train's body at (e, n), or none
-  const trains = { bodiesNear: (e, n, r) => (trainAt && Math.hypot(trainAt[0] - e, trainAt[1] - n) < r ? [{ e: trainAt[0], n: trainAt[1], r: 1.4 }] : []) };
+  let gates = null;   // T-4170: what the swing bridges tell the trains (the spans not shut)
+  const trains = { bodiesNear: (e, n, r) => (trainAt && Math.hypot(trainAt[0] - e, trainAt[1] - n) < r ? [{ e: trainAt[0], n: trainAt[1], r: 1.4 }] : []),
+    setGates: (fn) => { gates = fn; } };
   const probs = [];
   const fleet = await createVessels({ dataBase: new URL('http://x/data/'), sceneId: '1871', terrain, problems: probs,
     hour: () => 16, season: () => 'summer', fire: () => null, city: () => city, pilot: () => pilot,
@@ -303,6 +327,9 @@ layer.dispose();
   put(65);
   step(220);
   ok(kinzie.target === 90 && kinzie.angle === 90, `the railway bridge did not open for her (${kinzie.angle})`);
+  // T-4170 (L1): the trains are told the open span, and its deck's shadow is cut with it.
+  ok(typeof gates === 'function' && gates().some((g) => g.id === kinzie.id && g.half > kinzie.span / 2), 'the trains were not told the railway span is open');
+  ok(ties.customDepthMaterial?.userData?.swingCut === true || !ties.castShadow, 'the cut railway deck keeps its old shadow');
   ok(helm.bridges.census.swinging >= 1 && kinzie.mesh?.visible, 'no swung span drawn');
   ok(tieMat.userData.swingCut === true, 'the railway\'s own deck is not cut where the span is turned');
   const side = (k) => [across.e + kinzie.ue * kinzie.span * 0.3 * k, across.n + kinzie.un * kinzie.span * 0.3 * k];
@@ -314,8 +341,32 @@ layer.dispose();
   pilot.leave({ land: false });
   helm.bridges.ask(craft); step(220);
   ok(kinzie.angle === 0, `the railway bridge stayed open for the train (${kinzie.angle})`);
+  step(10);
+  ok(!gates().some((g) => g.id === kinzie.id), 'a shut railway span is still told to the trains as open');
   ok(probs.length === 0, `problems: ${probs.join('; ')}`);
   fleet.dispose();
+}
+
+// --- 4a'. T-4170 (L2): the horse railways' tracks over the street spans; the cars told which are open ---
+{
+  const { createSwingBridges, horseTracksOver, openStreetSpans, buildSpanGeometry } = await import('../renderers/web/js/swing-bridges-1871.js');
+  const horseDoc = read('data/transport/horse_railways_1871.json');
+  const sb = createSwingBridges({ city: () => ({ doc: read('data/context/1871.json'), group: new THREE.Group() }) });
+  const streetRows = sb.rows.filter((r) => !r.rail);
+  const carried = streetRows.filter((r) => horseTracksOver(r, horseDoc).length);
+  const clark = streetRows.find((r) => Math.hypot(r.c[0] - 576, r.c[1] - 61) < 30);
+  ok(clark && horseTracksOver(clark, horseDoc).length === 2, `Clark Street's span carries the North Division's two tracks (${clark && horseTracksOver(clark, horseDoc)})`);
+  ok(carried.length >= 3 && carried.length < streetRows.length, `horse tracks on ${carried.length} of ${streetRows.length} street spans`);
+  for (const r of carried) for (const o of horseTracksOver(r, horseDoc)) ok(Math.abs(o) < r.W / 2, `${r.id}: a track off its deck (${o})`);
+  const plain = buildSpanGeometry(clark).getAttribute('position').count;
+  clark.horse = { offsets: horseTracksOver(clark, horseDoc), half: 0.75 };
+  ok(buildSpanGeometry(clark).getAttribute('position').count > plain, 'the turned span draws no rails');
+  clark.horse = null;
+  ok(openStreetSpans(streetRows).length === 0, 'a shut street span told to the horse cars as open');
+  clark.target = 90;
+  ok(openStreetSpans(streetRows).map((g) => g.id).join() === clark.id, 'an opening street span not told to the horse cars');
+  clark.target = 0;
+  sb.dispose();
 }
 
 // --- 4b. at a schooner's helm, her deck holds still (Kevin 2026-12-06: "the people looked like they

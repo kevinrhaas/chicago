@@ -37,6 +37,7 @@ import * as THREE from 'three';
 import { vesselMaterial, vesselLight } from './vessel-model.js';
 import { FLEET_KINDS, buildFleetTemplate } from './fleet-model.js';
 import { createFleetHelm, easeHeel } from './fleet-helm.js';
+import { patchRiverWater } from './river-water-1871.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -49,6 +50,8 @@ const NEAR_BAND = 0.3;
 /** Past this a hull is a speck in the haze: Balanced and Light let her go (Full draws every one) over the last FAR_BAND of it. */
 const FAR_M = { full: Infinity, balanced: 4200, light: 2800 };
 const FAR_BAND = 0.15;
+/** T-4187: a Detail change eases the hulls between their old and new detail over this long (s). */
+const RETIER_S = 1.2;
 /** Lines read a little heavier than their bare width (a photograph's halation round a dark line on the sky). */
 const ROPE_GAIN = 1.6;
 /** The small stuff (ratlines, running gear) is gone this far inside the near band's edge (a hull's half length). */
@@ -89,6 +92,28 @@ function fleetMaterial(confidence) {
   };
   const key = mat.customProgramCacheKey;
   mat.customProgramCacheKey = () => `${key.call(mat)}|fleet-1871-v3`;
+  return mat;
+}
+
+/**
+ * The near hulls' shadow (T-4172 L19, left by PR 2673): the shadow pass draws them through the
+ * same screen-door as the colour pass, so over the crossfade band a hull's shadow thins with her
+ * near mesh instead of standing whole until the band's outer edge and going at a stroke (the far
+ * mesh casts none). A dithered shadow map under the soft shadow filter reads as a lighter shadow.
+ */
+function fleetDepthMaterial() {
+  const mat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  mat.name = 'fleet-1871-depth';
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = 'attribute vec3 aFleet;\nvarying float vFleetZ;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vFleetZ = aFleet.z;');
+    shader.fragmentShader = 'varying float vFleetZ;\n' + shader.fragmentShader.replace('void main() {', `void main() {
+  if (vFleetZ < 0.999) {
+    float hz = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    if (vFleetZ >= 0.0 ? hz >= vFleetZ : hz < -vFleetZ) discard;
+  }`);
+  };
+  mat.customProgramCacheKey = () => 'fleet-1871-depth-v1';
   return mat;
 }
 
@@ -155,15 +180,25 @@ function toEnu(p, x, z) {
 export function createFleet({
   doc, terrain = null, confidence = null, problems = [], detail = 'full', coarse = false,
   hour = () => null, season = () => 'summer', fire = () => null,
-  city = () => null, people = () => null, pilot = () => null, rail = () => null,
+  city = () => null, people = () => null, pilot = () => null, rail = () => null, horse = () => null,
 } = {}, out) {
   const group = out.group;
   group.name = 'fleet-1871';
   let tier = coarse ? 'light' : (detail === 'light' ? 'light' : detail === 'balanced' ? 'balanced' : 'full');
+  // T-4145: the river and the harbour the port lies in, as water and not a mirror (river-water-1871.js).
+  const river = patchRiverWater(terrain?.water?.material, { windFrom: doc.wind?.from_bearing ?? 225, clouds: tier !== 'light', daylight: vesselLight });
+  // T-4187 (Kevin 2026-12-13: "Changing Detail still needs a reload before ships pick it up"): a
+  // Detail change takes the new reach, cap and far edge at once, but eases the hulls' share of each
+  // detail over RETIER_S, so no hull leaves the near set, or the far draw, at a stroke.
+  let retier = 0;
   out.setDetail = level => {
+    const was = tier;
     if (!coarse && Object.hasOwn(NEAR_M, level)) tier = level;
+    river?.setClouds(tier !== 'light');
+    if (tier !== was) retier = RETIER_S;
   };
   const mat = fleetMaterial(confidence);
+  const depthMat = fleetDepthMaterial();
   const rope = fleetRopeMaterial();
   const ropeU = rope.userData.ropeUniforms;
   const sources = doc.sources ?? {};
@@ -179,7 +214,7 @@ export function createFleet({
     const k = FLEET_KINDS[rec.kind];
     if (!k) { problems.push(`fleet: ${rec.id} refused — no kind '${rec.kind}'`); out.census.refused++; continue; }
     const v = {
-      rec, id: rec.id, kind: rec.kind, L: k.hull.L, B: k.hull.B,
+      rec, id: rec.id, kind: rec.kind, L: k.hull.L, B: k.hull.B + 2 * (k.guard ?? 0),
       pose: { e: rec.e ?? 0, n: rec.n ?? 0, bearing: rec.bearing ?? 0 },
       s: rec.s0 ?? 0, phase: (vessels.length * 0.6180339) % 1,
       paint: new THREE.Color().setRGB(rec.paint[0] / 255, rec.paint[1] / 255, rec.paint[2] / 255, THREE.SRGBColorSpace),
@@ -193,7 +228,7 @@ export function createFleet({
   out.census.vessels = vessels.length;
   /* ---------------------------------------------------------------- the helm (fleet-helm.js) */
   // routeAt is a hoisted function below.
-  const helm = createFleetHelm({ vessels, byId, routeAt: (route, s) => routeAt(route, s), terrain, city, people, rail,
+  const helm = createFleetHelm({ vessels, byId, routeAt: (route, s) => routeAt(route, s), terrain, city, people, rail, horse,
     confidence, problems, season });
   helm.setPilot(pilot);
   group.add(helm.group);
@@ -224,6 +259,7 @@ export function createFleet({
       mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
       mesh.frustumCulled = false;
       mesh.castShadow = near;
+      if (near) mesh.customDepthMaterial = depthMat;
       mesh.receiveShadow = true;
       mesh.count = 0;
       mesh.visible = false;
@@ -312,7 +348,9 @@ export function createFleet({
   // `balanced` are as they were.
   const frustum = new THREE.Frustum(), viewProj = new THREE.Matrix4(), hullSphere = new THREE.Sphere();
   let clock = 0, lineIn = 0;
+  const eased = { edge: null, reach: null, far: null };
   out.update = (dt, camera) => {
+    river?.update(dt);
     if (!camera) return;
     watchFire();
     dt = clamp(dt, 0, 0.25);
@@ -362,11 +400,33 @@ export function createFleet({
     // The nearest take the full template, coming in over a band whose outer edge is the near
     // reach or, where more hulls than the cap lie inside it, the cap-th nearest's distance (which
     // moves smoothly as the visitor walks, so no hull leaves the near set at a stroke).
-    const cap = NEAR_CAP[tier], reach = NEAR_M[tier];
+    const cap = NEAR_CAP[tier];
+    let reach = NEAR_M[tier];
     const inReach = vessels.filter((v) => v.present && v.d < reach).sort((a, b) => a.d - b.d);
-    const edge = inReach.length >= cap ? inReach[cap - 1].d : reach;
+    let edge = inReach.length >= cap ? inReach[cap - 1].d : reach;
+    let farM = FAR_M[tier];
+    // T-4187: after a Detail change the near edge and the far edge travel to the new level's
+    // (Full's "none" as just past the farthest hull), and the hulls they pass cross over on the
+    // usual bands.
+    let farNone = 1;
+    for (const v of vessels) if (v.d > farNone) farNone = v.d;
+    farNone = farNone / (1 - FAR_BAND) + 1;
+    if (retier > 0 && eased.edge != null) {
+      const k = Math.min(1, dt / retier);
+      retier = Math.max(0, retier - dt);
+      eased.edge += (edge - eased.edge) * k;
+      eased.reach += (reach - eased.reach) * k;
+      eased.far += ((farM === Infinity ? farNone : farM) - eased.far) * k;
+      if (retier > 0) {
+        edge = eased.edge; reach = eased.reach;
+        farM = eased.far;
+      }
+    } else retier = 0;
+    eased.edge = edge; eased.reach = reach;
+    eased.far = farM === Infinity ? farNone : farM;
+    out.census.retier = retier;
     const band = Math.max(1, Math.min(reach * NEAR_BAND, edge / 3));
-    const farM = FAR_M[tier], farIn = farM * (1 - FAR_BAND);
+    const farIn = farM * (1 - FAR_BAND);
     for (const m of meshes.values()) if (m) m.used = 0;
     let drawn = 0, sailing = 0, nearN = 0, culled = 0;
     const cullFar = tier === 'light';
@@ -451,7 +511,7 @@ export function createFleet({
   };
 
   function defaultKey(kind) {
-    if (kind === 'propeller' || kind === 'tug') return `${kind}:steam`;
+    if (kind === 'propeller' || kind === 'tug' || kind === 'sidewheeler') return `${kind}:steam`;
     if (kind === 'canal_boat') return 'canal_boat:moored';
     return `${kind}:furled`;
   }
@@ -522,8 +582,8 @@ export function createFleet({
       inv.copy(v.matrix).invert();
       ray.copy(raycaster.ray).applyMatrix4(inv);
       const k = FLEET_KINDS[v.kind].hull;
-      const air = v.char > 0.5 ? k.F + 1 : (v.kind === 'canal_boat' ? 3 : v.kind === 'tug' ? 11 : v.kind === 'propeller' ? 15 : 34);
-      for (const [x0, x1, z, y1] of [[-k.L / 2, k.L / 2, k.B / 2, k.F + 3], [-k.L * 0.3, k.L * 0.3, 0.6, air]]) {
+      const air = v.char > 0.5 ? k.F + 1 : (v.kind === 'canal_boat' ? 3 : v.kind === 'tug' ? 11 : v.kind === 'propeller' ? 15 : v.kind === 'sidewheeler' ? 22 : 34);
+      for (const [x0, x1, z, y1] of [[-k.L / 2, k.L / 2, k.B / 2 + (FLEET_KINDS[v.kind].guard ?? 0), k.F + 3], [-k.L * 0.3, k.L * 0.3, 0.6, air]]) {
         box.min.set(x0, -0.5, -z); box.max.set(x1, y1, z);
         if (ray.intersectBox(box, hit)) {
           hit.applyMatrix4(v.matrix);

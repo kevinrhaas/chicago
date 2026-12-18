@@ -19,7 +19,9 @@
 //   - the BOUNCE of all of it off the room's own floor, walls and ceiling, by the integrating
 //     sphere: everything that comes into a room of surface A and mean reflectance rho leaves its
 //     walls at rho * flux / (pi * A * (1 - rho)), every bounce counted, the same in every
-//     direction. A room with light coming in is never black.
+//     direction; spread over the room by each probe's view of its windows (T-4075, steeper since
+//     T-4191: BOUNCE_FALLOFF), so its flux is the sphere's but it falls off from the glass. A room
+//     with light coming in is never black: its shadows are held off black by a toe (compose).
 // Light passes no inner door: a lamp lights its own room (its bounce too), and a room with
 // neither lamp nor window is lit only by what its probes share with the next room's at the
 // wall between them. That is a simplification, not a claim.
@@ -48,8 +50,8 @@
 // THE METER. The street's exposure is the street's; stepping in, world.js setIndoor eases it by
 // `stops` (T-4068's fixed 0.75 was that number before this). `meter` chooses them: enough to
 // bring the room's mean radiance to KEY_V at the tone mapper's input, but never so many that
-// the brightest thing its windows show would pass WINDOW_V, short of the tone mapper's white,
-// and never fewer than STOPS_MIN. The tone mapper is the street's own (ACES Filmic, three's
+// the brightest thing its windows show would pass WINDOW_OUT by more than WINDOW_OVER_STOPS
+// (the street may glow white through the glass), and never fewer than STOPS_MIN. The tone mapper is the street's own (ACES Filmic, three's
 // fit), ported below so the tests read a frame as the page draws it.
 
 import { strictlyInside, properlyCross, signedArea, interiorPoint } from './geometry.mjs';
@@ -80,6 +82,10 @@ export const ADAPT_S = 0.6;
 export const FACE_TEXELS = 4;
 /** What a window's glass passes (ours: a period sheet, clean; no record measured one). */
 export const GLASS_T = 0.85;
+// T-4088: an estimate for the hotels' dressed windows. A share of the
+// transmitted beam scatters at the glass and fabric. Its first incidence is
+// spread over the room instead of the patch. The same total flux bounces.
+export const HOTEL_SCATTER = 0.15;
 /** The window glass's own opacity as the page draws it (interior-entry.js materialFor). */
 export const GLASS_OPACITY = 0.22;
 /** A lamp nearer a probe than this is taken at this distance (a flame is not a point). */
@@ -90,6 +96,25 @@ const PANE_SPLIT = 2;
 const FAR_PANE = 1.5;
 /** The brightest wall across the street, for the window guard (ours: a light paint or limewash). */
 export const FACADE_ALBEDO = 0.6;
+/**
+ * T-4075: how a room's daylight bounce falls off from where the daylight comes in. The light a
+ * room's surfaces send on is brightest by its windows and doors (the floor and reveals the sky
+ * falls on) and least in its far corners, as in any side-lit room: the bounce at a probe is the
+ * room's mean (bounceOf: the integrating sphere) times 1 - SHARE + SHARE (o / o mean) ^ POWER,
+ * o the probe's view of the room's windows and openings, the weights' mean 1 over the room, so
+ * its flux is the sphere's. Ours, set by eye against the critic's "evenly lit" (Dec 11 2026): a
+ * shop's back is about a third as bright as its front, as a daylight factor falls off.
+ * The T-4075 fix round (Dec 14 2026) steepened it to share 0.85, power 0.9; T-4191 (the critic's lighting about 3 of 10, Dec 13 2026: the rooms still read evenly lit)
+ * makes it all fall-off (SHARE 1, no even part left) at POWER 0.6 (about the distance to the
+ * glass to the -1.2), with an opening weighed by the light beyond it (`glow` below), and the
+ * shadows' lift a toe that leaves the lit part alone (compose): the slice's sales floor in its
+ * back third now reads some 2.8 stops under its floor within 3 m of the front glass (T-4075's
+ * 1.4), as a daylight factor of under one per cent at the back of a deep shop against several
+ * by its window.
+ */
+export const BOUNCE_FALLOFF = { share: 1, power: 0.6 };
+/** T-4075's fall-off, kept for the lift of a room with no window of its own (from its doors). */
+export const LIFT_FALLOFF = { share: 0.7, power: 0.6 };
 
 /**
  * The rooms' finishes' reflectance (linear): T-4115 draws them from the materials library
@@ -99,7 +124,7 @@ export const FACADE_ALBEDO = 0.6;
  */
 export const FINISH_SRGB = {
   pine_boards: 0xaa7c54, lime_plaster: 0xd8d3d0, wallpaper_ground: 0x9e8c78, grained_wood: 0x67301b,
-  brick: 0x8b6957, cast_iron: 0xd5d5d5, textile: 0xc5b79c,
+  brick: 0x8b6957, cast_iron: 0xd5d5d5, brass: 0xdec68f, textile: 0xc5b79c,
 };
 export const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 export const linearToSrgb = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
@@ -327,6 +352,10 @@ export function probeLayout(plan) {
     if (X.n * Y.n * Z.n <= PROBE_MAX) break;
     sp *= 1.05;
   }
+  // With a wide landmark, the spacing can exceed the entrance hall's width.
+  // An odd count puts a column of probes on the centreline. Otherwise both
+  // nearest columns at Crosby's are in shops, leaving the hall's meter at zero.
+  if (plan.kit === 'landmark' && X.n > 2 && X.n % 2 === 0) X.n--;
   const res = [X.n, Y.n, Z.n], min = [X.a, Y.a, Z.a], max = [X.b, Y.b, Z.b];
   const count = res[0] * res[1] * res[2];
   const room = new Int16Array(count).fill(-1);
@@ -363,6 +392,7 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
   const lamps = lampsOf(plan, kit);
   const rooms = plan.rooms;
   const roomIndex = new Map(rooms.map((r, i) => [r.id, i]));
+  if (rooms.some(r => r.kind?.startsWith('hotel_'))) layout.hotel = { roomIndex, scatter: HOTEL_SCATTER };
   const convex = rooms.map((r) => isConvex(r.polygon));
   const lampsIn = rooms.map(() => []);
   for (const l of lamps) lampsIn[roomIndex.get(l.room)]?.push(l);
@@ -397,6 +427,46 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
   }
   const surface = rooms.map((r) => roomSurface(plan, r, finishes));
   const links = openings(plan, roomIndex);
+  // T-4075: where each room's openings are (a doorway's middle, a stair well's), for the bounce's falloff
+  const ports = rooms.map(() => []);
+  const portOf = (k, other, c, area) => ports[k].push({ c, area, other: other ?? -1 });
+  for (const p of plan.portals ?? []) {
+    if (!['doorway', 'archway', 'sliding_doors', 'open', 'void', 'stair_well'].includes(p.kind) || !p.edge) continue;
+    const w = Math.hypot(p.edge[1][0] - p.edge[0][0], p.edge[1][1] - p.edge[0][1]);
+    const lo = p.sill_m ?? 0, hi = p.kind === 'open' || p.kind === 'void' ? 2.6 : (p.head_m ?? 2.2);
+    const ks = (p.rooms ?? []).map((id) => roomIndex.get(id));
+    ks.forEach((k, j) => {
+      if (k === undefined) return;
+      const y = floorY(plan, rooms[k]) + (lo + hi) / 2;
+      portOf(k, ks[1 - j], [(p.edge[0][0] + p.edge[1][0]) / 2, y, (p.edge[0][1] + p.edge[1][1]) / 2], w * (hi - lo));
+    });
+  }
+  for (const st of plan.stairs ?? []) {
+    if (!st.polygon) continue;
+    const c = [0, 1].map((i) => st.polygon.reduce((a, q) => a + q[i], 0) / st.polygon.length);
+    const ks = [st.from?.room, st.to?.room].map((id) => roomIndex.get(id));
+    ks.forEach((k, j) => {
+      if (k === undefined || ks[1 - j] === k) return;
+      portOf(k, ks[1 - j], [c[0], floorY(plan, rooms[k]) + 1.2, c[1]], polyArea(st.polygon));
+    });
+  }
+  // T-4191: an opening counts toward the falloff by how bright the room beyond it looks beside a
+  // window: what a window lets into that room, spread over its surfaces by the sphere (GLASS_T
+  // rho A_glass / (A (1 - rho)), the window's radiance taken as 1). A door into a dim back room or
+  // up a dark stair adds next to nothing, so a shop is brightest at its front glass and dimmest at
+  // its back, not lit up again by the doorway there (the frames of Dec 13 2026). A room with no
+  // window of its own takes its openings by how they compare with its brightest.
+  const glow = rooms.map((_, i) => {
+    const rho = luminance(surface[i].rho);
+    return paneArea[i] > 0 ? Math.min(1, (GLASS_T * rho * paneArea[i]) / (surface[i].area * (1 - rho))) : 0;
+  });
+  for (let k = 0; k < rooms.length; k++) {
+    const most = Math.max(0, ...ports[k].map((q) => (q.other >= 0 ? glow[q.other] : 0)));
+    for (const q of ports[k]) {
+      const g = q.other >= 0 ? glow[q.other] : 0;
+      q.w = paneArea[k] > 0 ? g : (most > 0 ? g / most : 1);
+    }
+  }
   // the ways a room's windows face (inward normals, plan frame), for the meter's guard
   const paneNormals = rooms.map(() => []);
   for (const p of panes ?? []) {
@@ -408,6 +478,8 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
   const N = layout.count;
   // per probe: lamps' SH at full (27), the sky's and the street's transfer (9 each)
   const lampSH = new Float32Array(N * 27), skyT = new Float32Array(N * 9), groundT = new Float32Array(N * 9);
+  // T-4075: each probe's view of its room's windows and openings (solid angle, sr), for the bounce's falloff
+  const view = new Float64Array(N);
   const Y = new Float64Array(9);
   let next = 0, msSpent = 0, slices = 0;
 
@@ -428,6 +500,11 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
     // its lites, a near lite by its sub-panes: the same light, and a mill floor's hundred lites
     // in a fraction of the time
     for (const w of subs[ri]) sample(k, p, r, ri, w);
+    for (const q of ports[ri]) {
+      if (!convex[ri] && !seen(r.polygon, p, q.c)) continue;
+      const d2 = (q.c[0] - p[0]) ** 2 + (q.c[1] - p[1]) ** 2 + (q.c[2] - p[2]) ** 2;
+      view[k] += q.w * Math.min(2 * Math.PI, q.area / Math.max(d2, 0.25));
+    }
   }
   function sample(k, p, r, ri, s) {
     const dx = s.c[0] - p[0], dy = s.c[1] - p[1], dz = s.c[2] - p[2];
@@ -443,6 +520,7 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
     if (cosp <= 1e-3) return;
     if (!convex[ri] && !seen(r.polygon, p, s.c)) return;
     const dOmega = Math.min(2 * Math.PI, (s.area * cosp) / (d * d)) * GLASS_T;
+    view[k] += dOmega;
     shBasis(w0, w1, w2, Y); dering(Y);
     // the sky is seen through the part of the pane above the probe, the street through the rest
     const up = s.yhi > s.ylo ? Math.min(1, Math.max(0, (s.yhi - p[1]) / (s.yhi - s.ylo))) : (w1 > 0 ? 1 : 0);
@@ -452,6 +530,8 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
   const bake = {
     layout, lamps, surface, paneArea,
     get done() { return next >= N; },
+    /** T-4096: per room id, true (lit) or false (out) by the visitor's hand; unset, the lamplighter's rule. */
+    lampsSet: new Map(),
     get progress() { return next / N; },
     get ms() { return msSpent; },
     get slices() { return slices; },
@@ -503,9 +583,23 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
       yield;
       const lit = new Uint8Array(rooms.length);
       const lampOnly = bounceOf([], surface, lampFlux);
-      for (let i = 0; i < rooms.length; i++) lit[i] = lampsIn[i].length && luminance(dayOnly[i]) < luminance(lampOnly[i]) ? 1 : 0;
+      // T-4096: a visitor who lights a room's lamps, or puts them out, is obeyed over the rule
+      for (let i = 0; i < rooms.length; i++) {
+        const asked = bake.lampsSet.get(rooms[i].id);
+        // The auditorium's house lights are lit for a visit even in daylight.
+        const house = lampsIn[i].some((l) => l.tags.includes('house_lights'));
+        lit[i] = lampsIn[i].length && (asked ?? (house || luminance(dayOnly[i]) < luminance(lampOnly[i]))) ? 1 : 0;
+      }
       yield;
       const bounce = bounceOf(links, surface, rooms.map((_, i) => dayFlux[i].map((v, c) => v + (lit[i] ? lampFlux[i][c] : 0))));
+      yield;
+      // T-4075: the daylight's share of the bounce falls off from the windows and openings; a
+      // lamp's (the rest) stays even, its own light falling off already
+      // Divide the scattered beam by the receiving area and pi to get
+      // uniform radiance. falloffWeights has mean one in each room.
+      const diffuse = layout.hotel ? dayOnly.map((rgb, i) => rgb.map((v, c) =>
+        v + patchFlux[i][c] * layout.hotel.scatter / (Math.PI * surface[i].area))) : dayOnly;
+      const weight = falloffWeights();
       yield;
       const sh = new Float32Array(N * 27);
       const have = new Uint8Array(N);
@@ -519,56 +613,113 @@ export function createLightBake({ plan, panes = [], kit, finishes = {}, now = de
         for (let i = 0; i < 9; i++) for (let c = 0; c < 3; c++) {
           sh[o + i * 3 + c] = lampSH[o + i * 3 + c] * ls + skyT[k * 9 + i] * sky[c] + groundT[k * 9 + i] * ground[c];
         }
-        for (let c = 0; c < 3; c++) sh[o + c] += bounce[ri][c] * SH_ISO;
+        for (let c = 0; c < 3; c++) {
+          sh[o + c] += (diffuse[ri][c] * weight[k] + Math.max(0, bounce[ri][c] - dayOnly[ri][c])) * SH_ISO;
+        }
       }
       yield;
       // the eye's adaptation (docs/INTERIORS.md, T-4072): a room that holds more range than the
       // street's one tone mapper (its darkest finish's light to its key, or to the brightest
       // window, by day) has its shadows lifted, light from every way at once, by just enough
       let meter = yield* meterAll();
-      const lift = adaptLift(meter, daylight.exposure);
+      const { lift, floor: toe } = adaptLift(meter, daylight.exposure);
       if (lift.some((e) => e > 0)) {
+        // T-4191: the lift is a toe, not a fill. Each probe's dimmest way (the least of its six
+        // axes' irradiance, m) is raised to m + T exp(-m / T), T the room's floor (its dimmest
+        // probe's least plus the lift it needs): never under T, as T-4075's lift kept it, but a
+        // probe well over T takes next to nothing, so the light still falls off from the windows
+        // to the back of the room and only the deepest shade is held off black. T-4075's lift
+        // (the room's lift at least at every probe, more by its view of the windows) lit a deep
+        // shop as evenly as the sphere did (the frames of Dec 13 2026).
+        const lum = new Float64Array(9);
+        const u = liftWeights();
         for (let k = 0; k < N; k++) {
-          if (k % 256 === 255) yield;
+          if (k % 64 === 63) yield;
           const ri = layout.room[k];
           if (ri < 0 || !(lift[ri] > 0)) continue;
-          const w = lift[ri] / 0.886227;
+          const T = toe[ri];
+          for (let j = 0; j < 9; j++) lum[j] = 0.2126 * sh[k * 27 + j * 3] + 0.7152 * sh[k * 27 + j * 3 + 1] + 0.0722 * sh[k * 27 + j * 3 + 2];
+          let m = Infinity;
+          for (const n of AXES) m = Math.min(m, shIrradianceScalar(lum, n));
+          // a room with no window of its own is all toe: lifted as T-4075 lifted every room
+          const w = (paneArea[ri] > 0 ? T * Math.exp(-m / T) : lift[ri] * u[k]) / 0.886227;
           for (let c = 0; c < 3; c++) sh[k * 27 + c] += w;
         }
         meter = yield* meterAll();
       }
       yield* dilate(layout, sh, have);
-      return { sh, lit, bounce, meter, lift, sunIn: patchFlux };
+      return { sh, lit, bounce, meter, lift, toe, sunIn: patchFlux };
+
+      /** Per probe, its view's weight over its room's least (1 at the room's dimmest probe; T-4075's). */
+      function liftWeights() {
+        const { share, power } = LIFT_FALLOFF;
+        const sum = new Float64Array(rooms.length), cnt = new Uint32Array(rooms.length);
+        for (let k = 0; k < N; k++) { const i = layout.room[k]; if (i >= 0) { sum[i] += view[k]; cnt[i]++; } }
+        const raw = new Float64Array(N), least = new Float64Array(rooms.length).fill(Infinity);
+        for (let k = 0; k < N; k++) {
+          const i = layout.room[k];
+          if (i < 0) continue;
+          const mean = sum[i] / cnt[i];
+          raw[k] = mean > 0 ? 1 - share + share * (view[k] / mean) ** power : 1;
+          least[i] = Math.min(least[i], raw[k]);
+        }
+        for (let k = 0; k < N; k++) { const i = layout.room[k]; if (i >= 0) raw[k] /= least[i]; }
+        return raw;
+      }
+
+      /** Per probe, its weight on its room's daylight bounce: mean 1 over the room's probes. */
+      function falloffWeights() {
+        const { share, power } = BOUNCE_FALLOFF;
+        const sum = new Float64Array(rooms.length), cnt = new Uint32Array(rooms.length);
+        for (let k = 0; k < N; k++) { const i = layout.room[k]; if (i >= 0) { sum[i] += view[k]; cnt[i]++; } }
+        const raw = new Float64Array(N), rsum = new Float64Array(rooms.length);
+        for (let k = 0; k < N; k++) {
+          const i = layout.room[k];
+          if (i < 0) continue;
+          const mean = sum[i] / cnt[i];
+          raw[k] = mean > 0 ? 1 - share + share * (view[k] / mean) ** power : 1;
+          rsum[i] += raw[k];
+        }
+        for (let k = 0; k < N; k++) { const i = layout.room[k]; if (i >= 0) raw[k] *= cnt[i] / rsum[i]; }
+        return raw;
+      }
 
       /**
        * Per room, the irradiance (luminance, all ways) its shadows need lifting by, or 0: the
        * fewest stops the meter would open by for it or a room it is seen from (a key to
-       * mid-grey, but no window in the building past the tone mapper's white: a room may be seen
+       * mid-grey, but no window in the building more than WINDOW_OVER_STOPS past white: a room may be seen
        * from another that looks out of it, through a door or two), and its darkest finish's
        * light lifted to show at those stops.
        */
       function adaptLift(m, exposure) {
-        if (!(exposure > 0)) return rooms.map(() => 0);
+        const none = { lift: rooms.map(() => 0), floor: rooms.map(() => 0) };
+        if (!(exposure > 0)) return none;
         const brightest = Math.max(0, ...m.map((x) => x.window));
-        const toWindow = brightest > 0 ? Math.log2((WIN_IN * 0.6) / (brightest * (1 - GLASS_OPACITY) * exposure)) : Infinity;
+        const toWindow = brightest > 0 ? Math.log2((WIN_IN * 0.6) / (brightest * (1 - GLASS_OPACITY) * exposure)) + WINDOW_OVER_STOPS : Infinity;
         const own = rooms.map((_, i) => Math.min(m[i].key > 0 ? Math.log2((KEY_V * 0.6) / (m[i].key * exposure)) : Infinity, toWindow));
-        // a room is seen from its neighbours through their doors and wells, two rooms off at
-        // most, at their stops: its shadows lifted for the brightest-lit of them
+        // a room is seen from its neighbours through their doors and wells, ADAPT_HOPS rooms off
+        // at most, at their stops: its shadows lifted for the brightest-lit of them
         let seenAt = own.slice();
-        for (let hop = 0; hop < 2; hop++) {
+        for (let hop = 0; hop < ADAPT_HOPS; hop++) {
           const next = seenAt.slice();
           for (const l of links) { next[l.a] = Math.min(next[l.a], seenAt[l.b]); next[l.b] = Math.min(next[l.b], seenAt[l.a]); }
           seenAt = next;
         }
-        return rooms.map((_, i) => {
-          if (!(surface[i].darkest > 0)) return 0;
+        // per room, the irradiance its darkest finish needs to show at those stops (its floor),
+        // and the lift its dimmest probe needs to reach it
+        const floor = rooms.map((_, i) => {
           const stops = seenAt[i];
-          if (!Number.isFinite(stops)) return 0;
-          const at = Math.min(STOPS_MAX, Math.max(STOPS_MIN, stops)) - ADAPT_MARGIN;
-          const want = (DARK_IN * 0.6) / (exposure * 2 ** at);     // the darkest's radiance at those stops
-          return m[i].dark >= want ? 0 : (Math.PI * (want - m[i].dark)) / surface[i].darkest;
+          if (!(surface[i].darkest > 0) || !Number.isFinite(stops)) return 0;
+          // T-4191: a room with a window of its own falls off from it to DARK_OUT; one with none,
+          // all toe, keeps T-4072's floor, a stop and a quarter higher, or it reads black
+          const glazed = paneArea[i] > 0;
+          const at = Math.min(STOPS_MAX, Math.max(STOPS_MIN, stops)) - (glazed ? ADAPT_MARGIN : ADAPT_MARGIN_UNLIT);
+          const want = ((glazed ? DARK_IN : DARK_IN_UNLIT) * 0.6) / (exposure * 2 ** at);     // the darkest's radiance at those stops
+          return (Math.PI * want) / surface[i].darkest;
         });
+        return { floor, lift: rooms.map((_, i) => (m[i].dark * Math.PI) / (surface[i].darkest || 1) >= floor[i] ? 0 : floor[i] - (m[i].dark * Math.PI) / surface[i].darkest) };
       }
+
 
       function* meterAll() {
         // the mean over the six axes of a probe's irradiance is its first coefficient's share
@@ -835,9 +986,10 @@ function nearestRooms(layout) {
  * faces -x, +x, -y, +y, -z, +z, then its box in the last two texels of its first row), width,
  * height, bytes }. A face's texel is the radiance of the room's own surface there (its finish's
  * reflectance times the grid's irradiance over pi), or of the street through a window there.
+ * The box's first texel's fourth channel holds the room's toe (T-4191), its second's 1.
  */
 export const reflectionProbes = (plan, layout, sh, o) => drain(reflecting(plan, layout, sh, o));
-export function* reflecting(plan, layout, sh, { finishes = {}, panes = [], daylight: day = null } = {}) {
+export function* reflecting(plan, layout, sh, { finishes = {}, panes = [], daylight: day = null, toe = null } = {}) {
   let daylight = day;
   const F = FACE_TEXELS, R = plan.rooms.length;
   const width = 6 * F + 2, height = R * F;
@@ -874,7 +1026,9 @@ export function* reflecting(plan, layout, sh, { finishes = {}, panes = [], dayli
     }
     const o = ((ri * F) * width + 6 * F) * 4;
     for (let c = 0; c < 3; c++) { data[o + c] = toHalf(min[c]); data[o + 4 + c] = toHalf(max[c]); }
-    data[o + 3] = toHalf(1); data[o + 7] = toHalf(1);
+    // T-4191: the room's toe (compose's `toe`: the irradiance its darkest finish needs to show)
+    // rides in its box's first texel, for lit.mjs's occlusion to stop at
+    data[o + 3] = toHalf(toe?.[ri] ?? 0); data[o + 7] = toHalf(1);
   }
   return { data, boxes, width, height, faceTexels: F, bytes: data.byteLength };
 }
@@ -940,17 +1094,33 @@ export function outsideMax(day, normals = [null]) {
 
 /** The room's mean radiance at the tone mapper's input (a mid-grey's, ours). */
 export const KEY_V = 0.25;
-/** The brightest a window may read: a channel at 0.97 (sRGB code 252), short of white. */
+/** A window's brightest channel at 0.97 (sRGB code 252), short of white: the line the meter reads from. */
 export const WINDOW_OUT = 0.97;
-/** The darkest a room's surface may read: sRGB code 2, short of black. */
-export const DARK_OUT = srgbToLinear(2 / 255);
-/** The adaptation lift keeps the darkest this many stops off black. */
-export const ADAPT_MARGIN = 0.25;
+/**
+ * How many stops past WINDOW_OUT the meter may open for a dark room (T-4075, Kevin, Dec 11 2026:
+ * "Let windows go white"). Holding every window short of white left daylit back rooms 2 to 4
+ * stops under mid-grey; the street through the glass may now glow white at its brightest so the
+ * room reads, as a photograph exposed for the room would show it.
+ */
+export const WINDOW_OVER_STOPS = 2;
+/**
+ * The darkest a room's surface may read: sRGB code 1, short of black (T-4191; T-4072 held it to
+ * code 2 and ADAPT_MARGIN a quarter stop over that, which held the back of a deep shop up to
+ * its front: the toe is all a dim room's light, so its floor sets how far the light can fall).
+ */
+export const DARK_OUT = srgbToLinear(1 / 255);
+/** The adaptation lift keeps the darkest this many stops off DARK_OUT. */
+export const ADAPT_MARGIN = 0;
+/** T-4072's floor, kept for a room with no window of its own (all its light is the toe): code 2, a quarter stop over. */
+export const DARK_OUT_UNLIT = srgbToLinear(2 / 255);
+export const ADAPT_MARGIN_UNLIT = 0.25;
+/** How many rooms off a room is taken as seen from, for its shadows' lift (T-4075). */
+export const ADAPT_HOPS = 2;
 export const STOPS_MIN = -8;
 export const STOPS_MAX = 10;
 /** T-4068's fixed ease, kept where there is nothing to meter. */
 export const STOPS_DEFAULT = 0.75;
-const WIN_IN = acesInputFor(WINDOW_OUT), DARK_IN = acesInputFor(DARK_OUT);
+const WIN_IN = acesInputFor(WINDOW_OUT), DARK_IN = acesInputFor(DARK_OUT), DARK_IN_UNLIT = acesInputFor(DARK_OUT_UNLIT);
 
 /**
  * The stops the eye opens by inside, from the meter's readings: { key (the eye's room's mean
@@ -962,7 +1132,7 @@ const WIN_IN = acesInputFor(WINDOW_OUT), DARK_IN = acesInputFor(DARK_OUT);
 export function meterStops({ key, dark = 0, window = 0 }, exposure) {
   if (!(key > 0)) return STOPS_DEFAULT;
   const toKey = Math.log2((KEY_V * 0.6) / (key * exposure));
-  const toWindow = window > 0 ? Math.log2((WIN_IN * 0.6) / (window * (1 - GLASS_OPACITY) * exposure)) : Infinity;
+  const toWindow = window > 0 ? Math.log2((WIN_IN * 0.6) / (window * (1 - GLASS_OPACITY) * exposure)) + WINDOW_OVER_STOPS : Infinity;
   const toDark = dark > 0 ? Math.log2((DARK_IN * 0.6) / (dark * exposure)) : -Infinity;
   let s = Math.min(toKey, toWindow);
   if (toDark <= toWindow) s = Math.max(s, toDark);
@@ -1020,6 +1190,6 @@ export function job(gen, now = defaultNow) {
 export function* relighting(bake, plan, { daylight, patches = [], finishes = {}, panes = [] }) {
   const c = yield* bake.composing(daylight, patches);
   const grid = yield* packing(bake.layout, c.sh);
-  const refl = yield* reflecting(plan, bake.layout, c.sh, { finishes, panes, daylight });
+  const refl = yield* reflecting(plan, bake.layout, c.sh, { finishes, panes, daylight, toe: c.toe });
   return { ...c, grid, refl };
 }

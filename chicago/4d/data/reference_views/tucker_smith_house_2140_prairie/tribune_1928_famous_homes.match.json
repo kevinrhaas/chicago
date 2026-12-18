@@ -2,7 +2,7 @@
  "structure_id": "tucker_smith_house_2140_prairie",
  "view": "tribune_1928_famous_homes",
  "glb": "assets/gltf/tucker_smith_house_2140_prairie__as_mapped_1904.glb",
- "glb_sha256": "81abd29ffeb00dcf5d61dd3d1b1e6c56a44db3f757d0cbbbb97ccc950d296a0a",
+ "glb_sha256": "c268039939f07b61f1665e15e5b9104be9ca610770a170ae5222766e01a9b866",
  "camera_sha256": "2dd0cdb3e8664da893f5b6171df573db8e52f775c5f93db4b57eefc0aa8ebf9e",
  "photo_sha256": "3023bc2d6f2eb3d2c0ab9169b4265916ba8fe0832c40a03ecc9c7f3be5f29ab7",
  "side_by_side": "docs/RESEARCH/photo-match/tucker_smith_house_2140_prairie/tribune_1928_famous_homes-side-by-side.jpg",
@@ -39,7 +39,11 @@
   {
    "what": "the colour and the walls' detail: a dark monochrome halftone",
    "status": "not shown"
+  },
+  {
+   "what": "the round tower's upper storey dress (the colonnettes and string course built in T-3801 from print B, print A and the 1898 plate): the newsprint halftone is too dark and coarse to show it",
+   "status": "not shown"
   }
  ],
- "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+ "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
 }

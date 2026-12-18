@@ -991,9 +991,63 @@ TOWN_SHARE = {"gentleman": .85, "tradesman": .7, "workman": .3, "woman_trade": .
               "girl": .3}
 
 
+# A calling that names its own kind of place goes there, not to whatever the street drew (Kevin
+# 2026-12-11: a physician's card said he "works at a store on Dearborn Street"). First match wins:
+# (calling, kind of place, the words for it). Kind None: a calling with no place of business down
+# town (the water, the cars, the stables, the schools, the pulpit): they keep the plain week.
+CALLING_PLACES = [(re.compile(rx), kind, words) for rx, kind, words in [
+    (r"wholesale|commission|grain|produce|lumber dealer", "wholesale", None),
+    (r"physician|surgeon|doctor|homoeopath", "office", ["a physician's office"]),
+    (r"dentist", "office", ["a dentist's rooms"]),
+    (r"lawyer|attorney", "office", ["a law office"]),
+    (r"architect", "office", ["an architect's office"]),
+    (r"editor|reporter", "office", ["a newspaper office"]),
+    (r"printer|pressman|compositor|lithographer|engraver|bookbinder", "office", ["a printing office"]),
+    (r"insurance", "office", ["an insurance office"]),
+    (r"real ?estate|realestate", "office", ["a real estate office"]),
+    (r"banker|cashier|teller", "office", ["a bank"]),
+    (r"broker", "office", ["a broker's office"]),
+    (r"druggist", "store", ["a drug store"]),
+    (r"jewel|watchmaker", "store", ["a jeweller's"]),
+    (r"milliner", "store", ["a milliner's"]),
+    (r"dressmaker|seamstress|tailoress", "store", ["a dressmaker's rooms", "a clothing store"]),
+    (r"tailor|cutter", "store", ["a tailor's shop", "a clothing store"]),
+    (r"shoe|boot|shocmkr", "store", ["a boot and shoe store"]),
+    (r"hatter", "store", ["a hat and cap store"]),
+    (r"barber", "store", ["a barber's shop"]),
+    (r"baker", "store", ["a bakery"]),
+    (r"confection", "store", ["a confectionery"]),
+    (r"butcher|meat", "store", ["a meat market"]),
+    (r"cabinet|furniture|upholster", "store", ["a furniture store"]),
+    (r"cigar|tobacco", "store", ["a cigar and tobacco store"]),
+    (r"harness|saddler", "store", ["a harness shop"]),
+    (r"hardware|tinner|tinsmith|locksmith", "store", ["a hardware store"]),
+    (r"grocer", "store", ["a grocery"]),
+    (r"waiter|restaurant", "store", ["an eating house"]),
+    (r"bartender|saloon", "store", ["a saloon"]),
+    (r"sailor|mate\b|tug|boatman|bridge tender|conductor|brakeman|switchman|coachman|driver|hostler|stableman|"
+     r"drover|gardener|milkman|student|teacher|clergy|pastor|laundress|washerwoman|laundry|fireman|engineer", None, None),
+]]
+
+
+def calling_place(trade):
+    """(kind, words) for a calling that names its place, ("none", None) for one with none down town,
+    else None (the street's draw stands)."""
+    c = (trade or "").lower()
+    for rx, kind, words in CALLING_PLACES:
+        if rx.search(c):
+            return (kind, words) if kind else ("none", None)
+    return None
+
+
 def town_kind(p, role):
     """The kind of place of business this person goes down town to on a working day, or None."""
     trade = p.get("trade") or ""
+    if role not in ("lady", "woman", "girl") and calling_place(trade):
+        kind = calling_place(trade)[0]
+        if kind == "none" or (role in TOWN_SHARE and draw(p["id"], "town") >= TOWN_SHARE[role]):
+            return None
+        return kind
     if role in ("lady", "woman", "girl"):
         if role == "girl" and p["age"] < 16:
             return None
@@ -1042,6 +1096,12 @@ def workplace(p, kind):
     n = a[1] + (b[1] - a[1]) * t + ue * side * 10
     slug = name.lower().replace(" ", "_")
     wid = f"wk_1871_{slug}_{'e' if side > 0 else 'w'}{slot:03d}"
+    own = calling_place(p.get("trade")) if p.get("trade") else None
+    if own and own[1]:
+        # A calling's own place: its own door at that slot, never a store the street drew for another.
+        place = choose(pid, "work_words", own[1])
+        wid += "_" + re.sub(r"[^a-z]+", "_", place.lower()).strip("_")
+        return wid, f"{place} on {name}", [round(e, 1), round(n, 1)]
     words = f"{choose(wid, kind, WORK_KIND_WORDS[kind])} on {name}"
     return wid, words, [round(e, 1), round(n, 1)]
 
@@ -1159,13 +1219,15 @@ VESSELS = "data/boats/vessels_1871.json"
 RIVER_LIBERTY = "L-river-work-1871-3553"
 # (aboard, at the gangway) by kind, for a hull on the main river or the branches near the city,
 # and for one further up (a shipkeeper or two).
-CREWS = {"schooner": (2, 2), "schooner3": (3, 3), "bark": (3, 3), "propeller": (3, 4), "tug": (2, 0), "canal_boat": (1, 2)}
+CREWS = {"schooner": (2, 2), "schooner3": (3, 3), "bark": (3, 3), "propeller": (3, 4), "tug": (2, 0), "canal_boat": (1, 2),
+         "sidewheeler": (3, 4)}
 # T-3553: and the hands who trucked the goods up the dock from the pile to the warehouse doors and
 # the drays (Kevin, 2026-12-01: "working outside in any of the buildings"), at the city's quays.
-TRUCKERS = {"schooner": 2, "schooner3": 2, "bark": 2, "propeller": 3, "tug": 0, "canal_boat": 1}
-CREWS_FAR = {"schooner": (1, 0), "schooner3": (2, 0), "bark": (2, 0), "propeller": (2, 0), "tug": (2, 0), "canal_boat": (1, 0)}
+TRUCKERS = {"schooner": 2, "schooner3": 2, "bark": 2, "propeller": 3, "tug": 0, "canal_boat": 1, "sidewheeler": 3}
+CREWS_FAR = {"schooner": (1, 0), "schooner3": (2, 0), "bark": (2, 0), "propeller": (2, 0), "tug": (2, 0), "canal_boat": (1, 0),
+             "sidewheeler": (2, 0)}
 KIND_WORDS_1871 = {"schooner": "schooner", "schooner3": "three-masted schooner", "bark": "bark", "propeller": "propeller",
-                   "tug": "tug", "canal_boat": "canal boat"}
+                   "tug": "tug", "canal_boat": "canal boat", "sidewheeler": "side-wheel steamer"}
 REACH_WORDS = {"main_stem": "the main river", "south_branch": "the South Branch", "north_branch": "the North Branch",
                "north_branch_canal": "the North Branch canal"}
 # Where the river's men lodged ashore: the hub nearest the reach.
@@ -2060,6 +2122,20 @@ JOB_DAYS.update({
              go(17.75, 18.5, "walking home"),
              S(18.5, 20, at="front", activity="talk", doing="a pipe at the door"),
              S(20, 24, "home", doing="supper and asleep")],
+    # T-4172 (L10): a section gang on the track by a railway's freight house (town_work_1871.py `track_places`):
+    # the ballast shovelled and tamped on the shoulder, the spikes driven, ties carried up from the pile.
+    "track": [S(0, 5, "home", doing="asleep"), S(5, 5.75, "home", doing="breakfast"),
+              go(5.75, 6.5, "walking to the section house"),
+              Wk(6.5, 9.5, "work", "shovelling the ballast up on the shoulder of the track"),
+              S(9.5, 10, "work", doing="in the section house, taking out the tools"),
+              Wk(10, 12, "work_pile", "carrying the planks for the ties along the shoulder", ["work"]),
+              S(12, 12.75, at="work", activity="talk", doing="dinner from the pail by the track with the gang"),
+              Wk(12.75, 15, "work", "hammering the spikes home in the new ties"),
+              S(15, 15.5, "work", doing="standing clear while a train goes by"),
+              Wk(15.5, 17.75, "work", "shovelling the ballast up on the shoulder of the track"),
+              go(17.75, 18.5, "walking home"),
+              S(18.5, 20, at="front", activity="talk", doing="a pipe at the door"),
+              S(20, 24, "home", doing="supper and asleep")],
     # A dray standing at the kerb before the door all day (a reconstruction: the dray of the drawn city
     # does not go out; its men load and unload it between the house and its tail).
     "dray_stand": [S(0, 4.75, "home", doing="asleep"), S(4.75, 5.25, "home", doing="breakfast"),
@@ -2099,11 +2175,11 @@ NEWSBOY_DAY = [S(0, 5, "home", doing="asleep"), S(5, 5.5, "home", doing="a bite 
 JOB_ROLE = {"shop": "tradesman", "porter": "workman", "dray": "workman", "carpenter": "tradesman", "mason": "tradesman",
             "hod": "workman", "lumber": "workman", "coal": "workman", "cooper": "tradesman", "works": "tradesman",
             "office": "gentleman", "police": "workman", "pedlar": "workman", "washer": "woman_trade",
-            "freight": "workman", "elevator": "workman", "mill": "workman", "dray_stand": "workman"}
+            "freight": "workman", "elevator": "workman", "mill": "workman", "dray_stand": "workman", "track": "workman"}
 # Who keeps the plain week where a site is shut by the frost (December to March: no brick laid).
 FROST_JOBS = {"mason", "hod"}
 JOB_DOORS = {"shop", "porter", "dray", "carpenter", "mason", "hod", "lumber", "coal", "cooper", "works", "office", "police",
-             "freight", "elevator", "mill", "dray_stand"}
+             "freight", "elevator", "mill", "dray_stand", "track"}
 JOB_PLACE_WORDS = {
     "carpenter": "a frame building going up {at}", "mason": "a brick building going up {at}", "hod": "a brick building going up {at}",
     "police": "a beat {at}"}
@@ -2141,7 +2217,7 @@ def job_routines():
 
 
 JOB_ROUTINE_KEYS = set(job_routines())
-MANUAL_JOBS = {"carpenter", "mason", "hod", "lumber", "coal", "porter", "dray", "cooper", "freight", "elevator", "mill", "dray_stand"}
+MANUAL_JOBS = {"carpenter", "mason", "hod", "lumber", "coal", "porter", "dray", "cooper", "freight", "elevator", "mill", "dray_stand", "track"}
 
 
 def beat_place(pid, near):
@@ -2159,18 +2235,24 @@ HODS = []
 YARD_COUNT = {}    # hands given to each yard (generate resets it)
 STAND_COUNT = {}   # and to each dray stand: the driver, a second man, a porter or two
 STAND_CAP = {"dray": 2, "porter": 2}
-YARD_WORDS = {"lumber": "{name}", "freight": "{name}", "elevator": "{name}", "mill": "the yard of {name}"}
+YARD_WORDS = {"lumber": "{name}", "freight": "{name}", "elevator": "{name}", "mill": "the yard of {name}", "track": "{name}"}
+
+
+YARD_FIRST = 2   # T-4172 (L10): every working ground within a walk is given this many hands before any is given more
 
 
 def yard_for(pid, kind, near):
-    """The nearest working ground of `kind` within a walk of home with a hand's place still open."""
+    """The nearest working ground of `kind` within a walk of home with a hand's place still open; one still
+    short of YARD_FIRST hands before a nearer one that has them (T-4172: the town is drawn at about one in
+    eighty-five, so the nearest grounds took every hand and the rest stood empty)."""
     best = None
     for y in TW.yards():
         if y["kind"] != kind or YARD_COUNT.get(y["id"], 0) >= y["cap"]:
             continue
         d = math.hypot(y["e"] - near[0], y["n"] - near[1])
-        if d <= REACH_M and (best is None or d < best[0]):
-            best = (d, y)
+        short = YARD_COUNT.get(y["id"], 0) < YARD_FIRST
+        if d <= REACH_M and (best is None or (short, -d) > (best[2], -best[0])):
+            best = (d, y, short)
     if not best:
         return None
     y = best[1]
@@ -2267,8 +2349,16 @@ def assign_job(p, hh, role, hubs, workplaces, defer_ok=False):
     # a drayman or a porter at a door where a dray stands at the kerb.
     lab = bool(re.search(r"laborer|labourer|^lab\b", calling.lower()))
     ykind = {"lumber": "lumber", "freight": "freight", "elevator": "elevator"}.get(job) or ("mill" if job == "works" and lab else None)
+    # T-4172 (L10): of the railways' hands, one in three is a section man on the track by a freight house.
+    if ykind == "freight" and weighted(pid, "freight_track", {"freight": 2, "track": 1}) == "track":
+        ykind = "track"
     if ykind and (lab or calling_class(calling) != "genteel"):
         y = yard_for(pid, ykind, near)
+        # T-4172 (L10): a freight hand with no place left at a freight house works the track by one.
+        if not y and ykind in ("freight", "track"):
+            other = "track" if ykind == "freight" else "freight"
+            y = yard_for(pid, other, near)
+            ykind = other if y else ykind
         if y:
             wid = f"wk_1871_yard_{y['id']}"
             workplaces.setdefault(wid, {"name": y["words"], "near": y["places"]["door"]["leaf"], "yard": y["places"]})

@@ -25,15 +25,15 @@
   },
   "change_note": "",
   "placement": {
-    "local_e": 782.132,
-    "local_n": -870.261,
+    "local_e": 782.14,
+    "local_n": -870.982,
     "rotation_deg": 359.4,
     "position_confidence": "inferred",
     "position_sources": [
       "andreas_1885_v2_buildings",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "Its State Street front on the west building line of State Street and its Quincy Street front on Quincy Street's north building line, at the corner Andreas gives it (vol. 2, p. 509). The 1870 plan draws no Quincy Street between State and Dearborn; its line is set midway between Adams and Jackson, as a 13 m street with a 3.5 m walk. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 782.13 N -870.26.",
+    "position_note": "Its State Street front on the west building line of State Street and its Quincy Street front on Quincy Street's north building line, at the corner Andreas gives it (vol. 2, p. 509). The 1870 plan draws no Quincy Street between State and Dearborn; its line is set midway between Adams and Jackson, as a 13 m street with a 3.5 m walk. The building lines are the 1871 scene's streets: today's centrelines, off which each street's carriageway half-width and walk are measured. The footprint's origin is local E 782.13 N -870.26. T-4167 (Kevin, 2026-12-12): moved 0.7 m (+0.0 E, -0.7 N), unturned, to stand on the building line of with academy_of_design_1871 as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "North-west corner of State and Quincy Streets.",
     "uncertainty_m": 20,
     "placement_provisional": false,
@@ -826,7 +826,7 @@
     }
   ],
   "research_note": "THE PALMER HOUSE, built by T-3688 for the 1871 scene: Potter Palmer's first hotel, built in 1869-70 at the north-west corner of State and Quincy Streets, eight storeys with 'handsome stone fronts', opened in September 1870 (Andreas vol. 2, p. 509). Built to Andreas's engraving of it. It was the last first-class hotel standing at four in the morning of 9 October 1871, and fell after daylight.",
-  "research_doc": "",
+  "research_doc": "docs/RESEARCH/palmer_house_1871.md",
   "review_required": false,
   "asset_lods": {
     "light": "gltf/palmer_house_1871__hotel_1870_1871.light.glb"

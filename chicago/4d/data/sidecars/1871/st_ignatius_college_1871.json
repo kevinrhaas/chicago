@@ -25,8 +25,8 @@
   "change_note": "",
   "history": "The Jesuits' college beside the Church of the Holy Family, opened to classes in September 1870, a year before the fire; the building stands today as St. Ignatius College Prep, one of the few in the city older than the fire.",
   "placement": {
-    "local_e": -1355.03,
-    "local_n": -2180.46,
+    "local_e": -1355.267,
+    "local_n": -2162.967,
     "rotation_deg": 359.06,
     "position_confidence": "inferred",
     "position_sources": [
@@ -34,7 +34,7 @@
       "andreas_1885_v2",
       "mitchell_1870_chicago_map"
     ],
-    "position_note": "On the north side of Twelfth Street east of the church, as the directory and the engraving put it; set back 5 m behind Twelfth Street's north building line for the stair and the fenced yard the engraving draws, and 25 m east of the church, the ground where the 1874 west addition was later built (reconstructed). The footprint's origin is local E -1355.03 N -2180.46.",
+    "position_note": "On the north side of Twelfth Street east of the church, as the directory and the engraving put it; set back 5 m behind Twelfth Street's north building line for the stair and the fenced yard the engraving draws, and 25 m east of the church, the ground where the 1874 west addition was later built (reconstructed). The footprint's origin is local E -1355.03 N -2180.46. T-4167 (Kevin, 2026-12-12): moved 17.5 m (-0.2 E, +17.5 N), unturned, to stand on the building line of West Twelfth Street as the 1871 plan now draws it, off the plank walk. Origins quoted above are from before the move.",
     "symbolic_location": "North side of Twelfth Street between May Street and Blue Island Avenue, east of the Church of the Holy Family.",
     "uncertainty_m": 20,
     "placement_provisional": false,

@@ -33,6 +33,22 @@
  * future station wants a new capability, the answer is a scene anchor in
  * `data/scenes/`, not a new hook in the renderer.
  *
+ * THE ONE HOOK IT DOES ASK FOR SHOWS, IT DOES NOT DRIVE (T-4178). A held clock
+ * used to hold the town's streets EMPTY: the crowd drew nothing on a frame with
+ * no time in it (its people fade in over time, and it skipped held frames
+ * outright), and the driven teams were never built while the clock was held, so
+ * every 1871 street read deserted while a visitor standing at the same anchor saw
+ * people on both walks and a wagon going by (CI run 49074113195: held, 0 people
+ * drawn at every station; 12 s later, unheld, 160 near and 333-1361 far).
+ * `setHeldStreets(true)` makes a held frame draw what the visitor would see,
+ * settled where the held clock puts it: the people read for this spot at their
+ * places with no fade, nobody handed to a whole figure, and the streamed teams
+ * chosen near the eye built where their round has them. Nothing moves and no
+ * time passes, so the frame is the same every round. Each station waits, after
+ * its eight frames, until `heldStreetsPending()` is 0 (every body, card and team
+ * it will draw is on screen), at most STREETS_WAIT_MS; one still waiting is a
+ * problem, not a quiet half-empty frame.
+ *
  * DETERMINISM, which is what the phase is for — see STABILITY below for what
  * the harness holds itself to, and what it measured before setting it. The animation clock is held
  * BEFORE the render loop's second tick — `setAnimationHold` is polled for on
@@ -61,6 +77,8 @@ import crypto from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { measure, decodePng } from './critic_metrics.mjs';
+// T-4180 (visible): which build the frames are of, and whether its 1871 looks are in it
+import { looksOf, missingLooks, looksLine, buildStamp } from './critic_looks.mjs';
 
 async function loadPlaywright() {
   let ns;
@@ -101,6 +119,12 @@ const PICK = value('--stations', '').split(',').map((s) => s.trim()).filter(Bool
 // the one that counts coneflowers as grass — so it is opt-OUT, and a run that
 // opts out says so.
 const NO_MASK = flag('--no-mask');
+// T-4180 (visible): shoot a published mirror built from another commit than the checkout, on purpose.
+const STALE_OK = flag('--stale-ok');
+// T-4178: how long a station waits for the held street's people and teams to load. The
+// first station pays for the town's loading: on the CI runner a team near downtown took
+// 166 s to be built (90 s left it still loading), the stations after it a few seconds.
+const STREETS_WAIT_MS = Number(process.env.CRITIC_STREETS_WAIT_MS || 240_000);
 const PORT = Number(process.env.CRITIC_PORT || 4191);
 const YEAR = process.env.CRITIC_YEAR || '1835';
 
@@ -263,6 +287,24 @@ if (PUBLISHED && !fs.existsSync(path.join(ROOT, 'walk', 'index.html'))) {
   process.exit(2);
 }
 
+// T-4180 (visible): WHICH BUILD THESE FRAMES ARE OF. A rescore once compared two runs that were
+// both of a build without the change under review, and nothing in either run said so
+// (critic_looks.mjs). The commit is printed and kept in the manifest, and a mirror built from
+// another commit than the checkout is refused: tools/publish.sh writes build.json from HEAD.
+const gitHead = (() => {
+  try { return execSync('git rev-parse HEAD', { cwd: APP, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null; } catch { return null; }
+})();
+const mirrorVersion = (() => {
+  if (!PUBLISHED) return null;
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'build.json'), 'utf8')).version ?? null; } catch { return null; }
+})();
+const build = buildStamp({ published: PUBLISHED, mirrorVersion, head: gitHead });
+if (build.stale && !STALE_OK) {
+  console.error(`the published mirror at ${ROOT} was built from ${mirrorVersion}, but the checkout is ${gitHead}: `
+    + 'run tools/publish.sh first (or pass --stale-ok to shoot it anyway)');
+  process.exit(2);
+}
+
 // ---- the stability contract ---------------------------------------------- //
 
 /**
@@ -378,6 +420,8 @@ async function round(viewportName, viewport, dir) {
 
   const gate = await page.$('#home-roam');
   if (gate) await page.click('#home-roam');
+  // T-4178: held frames draw the street's people and teams (see the header).
+  await page.evaluate(() => window.__chicago4d.setHeldStreets?.(true));
   // The first-run guide is dismissible and covers a quarter of the frame; the
   // canvas screenshot excludes it either way, but a modal over the canvas can
   // still take pointer focus, so it goes.
@@ -409,6 +453,18 @@ async function round(viewportName, viewport, dir) {
       // four of the then-eleven stations still moving between rounds. They advance no
       // time; the clock is held, so this costs frames and not a second of wind.
       for (let i = 0; i < 8; i++) await api.capture(4);
+      // T-4178: then until every person, card and team this held frame will draw is on screen
+      // (bodies, the card atlas and the teams load on their own time), and two frames more.
+      const t0 = performance.now();
+      let pending = api.heldStreetsPending?.() ?? 0;
+      while (pending > 0 && performance.now() - t0 < s.streetsWaitMs) {
+        await new Promise((r) => setTimeout(r, 200));
+        await api.capture(4);
+        pending = api.heldStreetsPending?.() ?? 0;
+      }
+      for (let i = 0; i < 2; i++) await api.capture(4);
+      pending = api.heldStreetsPending?.() ?? 0;
+      const census = api.crowd?.census?.() ?? null;
       const stats = api.stats();
       return {
         ok: true,
@@ -420,10 +476,23 @@ async function round(viewportName, viewport, dir) {
         flying: api.player.flying,
         drawCalls: stats.drawCalls,
         triangles: stats.triangles,
+        streetsPending: pending,
+        streetsWhy: pending > 0 ? { ...(api.heldStreetsWhy?.() ?? {}), bodyStates: census?.bodyStates ?? null } : null,
+        streetsWaitS: (performance.now() - t0) / 1000,
+        peopleMid: census?.mid ?? null,
+        peopleFar: census?.far ?? null,
+        teams: (api.townTransport?.actors ?? []).filter((a) => !a.disposed).length,
       };
-    }, st);
+    }, { ...st, streetsWaitMs: STREETS_WAIT_MS });
     if (!arrived.ok) { problems.push(`${viewportName}/${st.id}: station did not resolve`); continue; }
+    if (arrived.streetsPending > 0) {
+      problems.push(`${viewportName}/${st.id}: ${arrived.streetsPending} people or team(s) still loading `
+        + `after ${arrived.streetsWaitS.toFixed(0)} s — the frame is not the street a visitor sees `
+        + `(${JSON.stringify(arrived.streetsWhy)})`);
+    }
 
+    // T-4180 (visible): what this frame is drawn with, read from the live page (critic_looks.mjs)
+    const looks = await page.evaluate(`(${looksOf.toString()})(window.__chicago4d)`).catch(() => null);
     const canvas = (await page.$('#view')) ?? (await page.$('canvas'));
     const png = await canvas.screenshot({ path: path.join(dir, `${st.id}.png`) });
     const sha = crypto.createHash('sha256').update(png).digest('hex');
@@ -507,14 +576,26 @@ async function round(viewportName, viewport, dir) {
       flying: arrived.flying,
       draw_calls: arrived.drawCalls,
       triangles: arrived.triangles,
+      people_mid: arrived.peopleMid,
+      people_far: arrived.peopleFar,
+      teams: arrived.teams,
+      streets_wait_s: Number(arrived.streetsWaitS.toFixed(1)),
+      ...(arrived.streetsWhy ? { streets_waiting: arrived.streetsWhy } : {}),
       sha256: sha,
       png: path.relative(OUT, path.join(dir, `${st.id}.png`)),
+      looks,
     });
     console.log(`  ${viewportName.padEnd(7)} ${st.id.padEnd(18)} `
       + `pitch ${arrived.pitchDeg.toFixed(1).padStart(6)}°  `
       + `bearing ${arrived.bearingDeg.toFixed(0).padStart(4)}°  `
-      + `draws ${String(arrived.drawCalls).padStart(3)}  ${sha.slice(0, 12)}`);
+      + `draws ${String(arrived.drawCalls).padStart(3)}  `
+      + `people ${arrived.peopleMid ?? '-'}+${arrived.peopleFar ?? '-'}  teams ${arrived.teams}  ${sha.slice(0, 12)}`);
+    if (YEAR === '1871') console.log(`  ${''.padEnd(7)} ${''.padEnd(18)} ${looksLine(looks)}`);
   }
+  // T-4180 (visible): a look every station read as absent is not in the build these frames are of
+  const { missing, unread } = missingLooks(shots.map((s) => s.looks), YEAR);
+  for (const m of missing) problems.push(`${viewportName}: NOT IN THIS BUILD (${build.version ?? 'unknown'}): ${m.ticket} ${m.what}`);
+  for (const m of unread) console.log(`  (${m.ticket} ${m.marker}: no station could read it)`);
 
   if (errors.length) problems.push(`${viewportName}: ${errors.length} page error(s): ${errors[0]}`);
   await browser.close();
@@ -525,10 +606,12 @@ async function round(viewportName, viewport, dir) {
 
 console.log(`critic shots — ${PUBLISHED ? 'PUBLISHED mirror (compressed assets)' : 'source tree'}`
   + ` · ${STATIONS.length} stations · out ${OUT}`);
+console.log(`build ${build.version ?? 'unknown'}${PUBLISHED ? ` (mirror build.json; checkout ${gitHead?.slice(0, 9) ?? 'unknown'})` : ' (checkout)'}`
+  + (build.stale ? ' — STALE MIRROR, shot on --stale-ok' : ''));
 if (ONLY) console.log(`NOT THE FULL SET — viewports filtered to "${ONLY}"`);
 if (PICK.length) console.log(`NOT THE FULL SET — stations filtered to ${PICK.join(', ')}`);
 
-const manifest = { target: PUBLISHED ? 'published' : 'source', year: YEAR, viewports: {} };
+const manifest = { target: PUBLISHED ? 'published' : 'source', year: YEAR, build, viewports: {} };
 
 for (const [name, viewport] of VIEWPORTS) {
   console.log(`\n${name} ${viewport.width}x${viewport.height}:`);

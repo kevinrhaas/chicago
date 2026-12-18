@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_006",
  "scene": "1871",
- "name": "The Smith household at 66 Monroe",
+ "name": "The Grout household at 113 Michigan av.",
  "head": "hh_1871_state_madison_006_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0130_001_s_r08",
+   "place_or_structure_id": "context1871_michigan_0125_094",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Smith at 66 Monroe (p. 839); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank R. Grout at 113 Michigan av. (p. 379); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 839",
-   "claim": "The head of the household as the alphabetical directory prints them: Smith William, secondhand furniture. 243 Madison, r. 66 Monroe. The rest of the household is reconstructed."
+   "locator": "p. 379",
+   "claim": "The head of the household as the alphabetical directory prints them: Grout Frank R., signpainter, 200 Madison, r. 113 Michigan av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_006_1",
-   "name": "William Smith",
+   "name": "Frank R. Grout",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 839: printed 'Smith William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 379: printed 'Grout Frank R.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 839)",
+     "value": "As Edwards' 1871 directory prints it (p. 379)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "66 Monroe",
+     "value": "113 Michigan av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "243 Madison",
+     "value": "200 Madison",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 839",
-     "claim": "Smith William, secondhand furniture. 243 Madison, r. 66 Monroe"
+     "locator": "p. 379",
+     "claim": "Grout Frank R., signpainter, 200 Madison, r. 113 Michigan av."
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Smith living at 66 Monroe (p. 839). He was born about 1843 in New Hampshire and came to Chicago about 1863. On a working day he leaves home in the morning for work at 243 Madison (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Frank R. Grout living at 113 Michigan av. (p. 379). He was born about 1843 in New Hampshire and came to Chicago about 1863. On a working day he leaves home in the morning for work at 200 Madison (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_006_2",
-   "name": "Hattie Smith",
+   "name": "Hattie Grout",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,7 +201,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1845 in New Hampshire and came to Chicago about 1863. She keeps house for her husband William and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1845 in New Hampshire and came to Chicago about 1863. She keeps house for her husband Frank and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   }

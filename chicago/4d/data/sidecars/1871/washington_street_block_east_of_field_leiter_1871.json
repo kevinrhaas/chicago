@@ -204,13 +204,34 @@
             "sources": [
               "andreas_1885_v2_downtown_plates"
             ],
-            "note": "The board across the front under the top storey's windows, as the engraving draws it; its lettering is not legible there, and its paint is reconstructed."
+            "note": "The board across the front under the top storey's windows, as the engraving draws it; its lettering is not legible there, and its paint is reconstructed. Its words are lettered on it from the 1871 directory (see `lettered`)."
           }
         ],
         "note": "Read off the right edge of Andreas's engraving of Field, Leiter & Co. (vol. 2, p. 563) and of the Clark album's photograph of the store (the Newberry), both cameras solved in data/reference_views/field_leiter_1871/ and moved into this building's frame. The two disagree on the cornice by about 1.5 m (10.4 m in the engraving, 8.9 m in the photograph); it is built between, at 9.9 m. Its length along Washington Street is reconstructed.",
         "sources": [
           "andreas_1885_v2_downtown_plates",
           "newberry_clark_prefire_field_leiter"
+        ],
+        "sheet": "washington_street_block_east_of_field_leiter_1871",
+        "lettered": [
+          {
+            "board": "wing",
+            "block": 0,
+            "face": "S",
+            "s0": 3.6,
+            "s1": 17.6,
+            "z": [
+              6.7,
+              7.45
+            ],
+            "d": 0.14,
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2_downtown_plates",
+              "edwards_chicago_directory_1871"
+            ],
+            "note": "The board's words, 'A. R. WING  REAL ESTATE  35': the engraving draws the board lettered but not legibly, and the 1871 directory lists A. R. Wing, real estate, upstairs at 35 Washington Street, the number this front stands at (L-1871-booksellers-row-signs-T-4159)."
+          }
         ]
       },
       "confidence": "attested",
@@ -286,6 +307,22 @@
       ]
     },
     {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
       "source_id": "isa_public_domain_land_tract_sales",
       "citation": "Illinois State Archives, Illinois Public Domain Land Tract Sales Database (Springfield: Office of the Secretary of State).",
       "url": "https://apps.ilsos.gov/isa/landSalesSearch.do",
@@ -327,7 +364,7 @@
       ]
     }
   ],
-  "research_note": "BRICK BLOCK EAST OF FIELD, LEITER & CO., built by T-3924 for the 1871 scene: the next front east of Field, Leiter & Co. on the north side of Washington Street between State and Wabash, a brick block of three storeys much lower than the store, drawn at the right edge of Andreas's engraving of the store (vol. 2, p. 563) and seen beyond the telegraph poles in the C. R. Clark album's photograph of it (the Newberry). Its name and occupants are not tied: the directory's numbers on this face are spread evenly in data/context/1871/directory_fronts.json, which does not reach a firm to this lot.",
+  "research_note": "BRICK BLOCK EAST OF FIELD, LEITER & CO., built by T-3924 for the 1871 scene: the next front east of Field, Leiter & Co. on the north side of Washington Street between State and Wabash, a brick block of three storeys much lower than the store, drawn at the right edge of Andreas's engraving of the store (vol. 2, p. 563) and seen beyond the telegraph poles in the C. R. Clark album's photograph of it (the Newberry). Its name is not known. The directory's numbers on this face, spread evenly in data/context/1871/directory_fronts.json, put about Nos. 33 to 37 on this front, and the one firm listed there is A. R. Wing, real estate, upstairs at 35: T-4159 letters the engraving's illegible board with his name, reconstructed.",
   "research_doc": "",
   "review_required": false,
   "asset_lods": {

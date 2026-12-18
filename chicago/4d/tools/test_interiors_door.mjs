@@ -295,7 +295,7 @@ async function crossing(b) {
     if (log.enteredAt !== null && entry.crossing.mix === 1) { log.full = k * DT; break; }
   }
   const leaf = x.doors.get(d.portal);
-  return { entry, log, ms, before, indoor, x, leaf, d, frame, scene };
+  return { entry, log, ms, before, indoor, x, leaf, d, frame, scene, walker, interactions, city };
 }
 
 for (const id of [SLICE, MANSARD]) {
@@ -322,6 +322,18 @@ for (const id of [SLICE, MANSARD]) {
     assert.ok(nrm.x * d.normal[0] + nrm.z * d.normal[1] > 0, 'the mask faces out of the building');
     assert.ok(mask.material.colorWrite === false && mask.renderOrder === MASK_ORDER && leaf.pivot.children[0].renderOrder === ROOM_ORDER);
     assert.ok(scene.children.length === 1, 'one building in the scene');
+    // Kevin 2026-12-11, a glow on the doors you can open: the leaf is not drawn from the street while
+    // shut (T-4156), so the line is drawn on a hidden mark the opening's size just in front of the mask (use-outline.js)
+    const mark = leaf.thing.outline(), box = new THREE.Box3().setFromBufferAttribute(mark.geometry.attributes.position);
+    assert.ok(mark.isMesh && mark.visible === false && mark.userData.outlineOnly, 'the door outlines its own hidden doorway mark');
+    const mc = [0, 1, 2, 3, 4, 5].reduce((c, i) => c.add(v(i)), new THREE.Vector3()).multiplyScalar(1 / 6);
+    const ahead = (mark.position.x - mc.x) * d.normal[0] + (mark.position.z - mc.z) * d.normal[1];
+    assert.ok(ahead > 0.005 && ahead < 0.05, `the mark stands ${ahead.toFixed(3)} m in front of the mask`);
+    assert.ok(Math.abs((box.max.y - box.min.y) - (leaf.leaf.head - leaf.leaf.foot)) < 1e-6 && Math.abs(mark.position.y - (leaf.leaf.head + leaf.leaf.foot) / 2) < 1e-6, 'and is the opening\'s height');
+    assert.ok(leaf.pivot.visible && leaf.mask.visible, 'open, the leaf drawn and the opening cut');
+    leaf.setSwing(0);
+    entry.update(0);
+    assert.ok(leaf.pivot.visible && !leaf.mask.visible, 'shut behind the visitor in the room, the leaf drawn and no opening cut');
     // the ease: street to room in about a second, never backwards on the way in
     assert.ok(log.full - log.enteredAt <= D.EASE_S + 2 * DT && log.full - log.enteredAt >= D.EASE_S - 2 * DT, `eased in ${(log.full - log.enteredAt).toFixed(2)} s`);
     for (let k = 1; k < indoor.length; k++) assert.ok(indoor[k] >= indoor[k - 1], 'the ease only rises on the way in');
@@ -357,8 +369,11 @@ test('the ease runs a second either way, turns round mid-way without a jump, and
   assert.equal(c.mix, 1);
   for (k = 0; k < 120 && c.update(DT, false) > 0; k++);
   assert.ok(Math.abs((k + 1) * DT - D.EASE_S) < 2 * DT, `out in ${((k + 1) * DT).toFixed(2)} s`);
+  // Kevin 2026-12-11: "Yes turn interiors on by default"; ?interiors=0 turns them off.
   assert.equal(interiorsWanted('?interiors=1'), true);
-  assert.equal(interiorsWanted(''), false);
+  assert.equal(interiorsWanted(''), true);
+  assert.equal(interiorsWanted('?seed=4075'), true);
+  assert.equal(interiorsWanted('?interiors=0'), false);
 });
 
 /** A node worker thread with a browser Worker's face (test_interiors_assemble.mjs). */
@@ -406,4 +421,284 @@ test('the worker prepares what the main thread does, and a failed worker falls b
   const d = here.bake.doors[0];
   const L = here.bake.layers.find((q) => q.key === d.key);
   assert.equal(L.kind[cellOf(here.bake, ...d.out)], 1);
+});
+
+// T-4097: the street heard through the building's own door, as the walls (sound-walls.js) hear
+// any building's: muffled through its walls with the door shut, more of it as the door opens.
+test('inside, the street comes through the walls and the open door (sound-walls.js)', async () => {
+  const { createSoundWalls, openness } = await import('../renderers/web/js/sound-walls.js');
+  const b = buildings.find((q) => q.id === SLICE);
+  const { entry, walker, interactions, city, d, frame } = await crossing(b);
+  // the page's own hooks (main.js): the context rows near, and the doors Interact keeps for the building
+  const walls = createSoundWalls({
+    near: (e, n) => city.footprintsNear(e, n),
+    openings: (id) => interactions.list.filter((t) => t.structureId === id && (t.kind === 'door' || t.kind === 'gate'))
+      .map((t) => ({ e: t.at[0], n: t.at[1], open: openness(t) })),
+  });
+  const eye = () => ({ x: walker.state.e, y: walker.state.groundY + 1.6, z: -walker.state.n });
+  let st;
+  for (let k = 0; k < 400; k++) st = walls.tick(eye());
+  assert.equal(st.place?.kind, 'building', 'the visitor is heard as inside a building');
+  assert.equal(st.place?.id, b.id, 'this building');
+  assert.ok(st.place.openings >= 1, `its street doors are its openings (${st.place.openings})`);
+  assert.ok(st.place.open > 0.9, 'the front door open');
+  const open = st.bed;
+  // shut the door behind the visitor, a few steps further in, clear of the leaf's sweep
+  const deeper = D.toWorld(frame, d.in[0] - 3 * d.normal[0], d.in[1] - 3 * d.normal[1]);
+  for (let k = 0; k < 4 * 60; k++) { stepToward(walker, ...deeper); entry.update(DT); interactions.update(DT); }
+  const door = entry.doors().find((q) => q.portal === d.portal);
+  const shut = interactions.act(door.id);
+  assert.ok(shut.ok, `the door closes: ${shut.why ?? ''}`);
+  for (let k = 0; k < 3 * 60; k++) interactions.update(DT);
+  assert.equal(interactions.list.find((t) => t.id === door.id).state, 'closed');
+  for (let k = 0; k < 10; k++) st = walls.tick(eye());
+  assert.equal(st.place.open, 0, 'no opening open');
+  assert.ok(st.bed.gain < open.gain && st.bed.hz < open.hz, `the street muffled with the door shut (${JSON.stringify(open)} -> ${JSON.stringify(st.bed)})`);
+  assert.ok(st.bed.gain < 0.5, `through the walls alone, the street is quiet (${st.bed.gain})`);
+  entry.dispose();
+});
+
+test('a packed town row keeps its row, so an attached building is planned attached (T-4075)', async () => {
+  const { recordOfRow } = await import('../renderers/web/js/interior-entry.js');
+  const ctx = JSON.parse(fs.readFileSync(new URL('data/context/1871.json', `file://${ROOT}`), 'utf8'));
+  const b = ctx.buildings.find((x) => x.id === 'context1871_core_0108_006_n_r03');
+  assert.equal(b.row, 'attached');
+  const fields = ['id', 'e', 'n', 'row', 'kit'], columns = Object.fromEntries(fields.map((k, i) => [k, i]));
+  const packed = fields.map((k) => b[k]);
+  const rowValue = (row, key, fallback = null) => (Array.isArray(row) ? (columns[key] == null ? fallback : row[columns[key]]) : (row[key] ?? fallback));
+  const placed = { id: b.id, row: packed, t: { id: b.kit }, e: b.e, n: b.n, w: b.width_m, d: b.depth_m, h: b.eave_m, base: b.base_m, bearing: b.bearing_deg };
+  assert.equal(recordOfRow(placed, rowValue).row, 'attached', 'read through the town\'s reader');
+  assert.equal(recordOfRow(placed).row, undefined, 'without it a packed row has nothing to read');
+  assert.equal(recordOfRow({ ...placed, row: b }).row, 'attached', 'an unpacked row is read as it was');
+  const lib = JSON.parse(fs.readFileSync(new URL('interiors/library/rooms-1871.json', `file://${ROOT}`), 'utf8'));
+  const kit = JSON.parse(fs.readFileSync(new URL('data/context/1871/kit.json', `file://${ROOT}`), 'utf8'));
+  const { generatePlan } = await import('../interiors/lib/generate.mjs');
+  const t = kit.templates.find((x) => x.id === b.kit);
+  const page = generatePlan(recordOfRow(placed, rowValue), t, lib).plan, sheet = generatePlan(b, t, lib).plan;
+  assert.equal(page.attached, true);
+  assert.equal(JSON.stringify(page.portals), JSON.stringify(sheet.portals), 'the page plans the slice as the critic sheet does');
+});
+
+// T-4083: a building a Sanborn sheet reads at one storey (T-4113 `sheet_storeys`) is drawn by the
+// town as the kit's one-storey variant; the page's record carries the reading, so it is planned so
+// too (before, the record dropped it, the kit's two storeys did not fit under its eave, and the
+// building never prepared).
+test('a packed town row keeps its sheet\'s storeys, so a one-storey shop is planned (T-4083)', async () => {
+  const { recordOfRow } = await import('../renderers/web/js/interior-entry.js');
+  const ctx = JSON.parse(fs.readFileSync(new URL('data/context/1871.json', `file://${ROOT}`), 'utf8'));
+  const b = ctx.buildings.find((x) => x.id === 'context1871_core_0074_030_s_r04');
+  assert.equal(b.sheet_storeys, 1);
+  const fields = ['id', 'row', 'sheet_storeys'], columns = Object.fromEntries(fields.map((k, i) => [k, i]));
+  const rowValue = (row, key, fallback = null) => (columns[key] == null ? fallback : row[columns[key]]);
+  const placed = { id: b.id, row: fields.map((k) => b[k]), t: { id: b.kit }, e: b.e, n: b.n, w: b.width_m, d: b.depth_m, h: b.eave_m, base: b.base_m, bearing: b.bearing_deg };
+  const rec = recordOfRow(placed, rowValue);
+  assert.equal(rec.sheet_storeys, 1);
+  assert.equal(recordOfRow({ ...placed, row: b }).sheet_storeys, 1, 'an unpacked row is read as it was');
+  const lib = JSON.parse(fs.readFileSync(new URL('interiors/library/rooms-1871.json', `file://${ROOT}`), 'utf8'));
+  const kit = JSON.parse(fs.readFileSync(new URL('data/context/1871/kit.json', `file://${ROOT}`), 'utf8'));
+  const { generatePlan } = await import('../interiors/lib/generate.mjs');
+  const t = kit.templates.find((x) => x.id === b.kit);
+  assert.ok(generatePlan(rec, t, lib).ok, 'the page record plans');
+});
+
+// T-4075 (the sign-off run, CI 2026-12-11): a job that lands after the visitor has gone on is let
+// go, and the building they now stand at is asked for at once, even on a page whose clock is held
+// (dt 0: the smoke steps it by hand), where no quarter-second rescan would come.
+test('a job the visitor has walked away from is dropped and the building now near is prepared next', async () => {
+  const a = buildings.find((q) => q.id === MANSARD), b = buildings.find((q) => q.id === SLICE);
+  const frontAt = (x) => D.toWorld(D.contextFrame(x), 0, -x.depth_m / 2 - 6);
+  const [ae, an] = frontAt(a), [be, bn] = frontAt(b);
+  assert.ok(Math.hypot(ae - be, an - bn) > D.RELEASE_M + 10, 'the two are far apart');
+  const city = contextOf([a, b]);
+  const state = { e: ae, n: an, groundY: D.contextFrame(a).y, eyeY: D.contextFrame(a).y + 1.6, flying: false };
+  const walker = { state, setSubsurface() {}, setContextFootprints() {} };
+  let open;
+  const gate = new Promise((res) => { open = res; });
+  const asked = [];
+  const entry = createInteriorEntry({ THREE, scene: new THREE.Scene(), walker, contextCity: city,
+    libs: { door: D, job, batched, kit, library },
+    prepare: (p) => { asked.push(p.building.id); return asked.length === 1 ? gate.then(() => D.prepareEntry(p)) : D.prepareEntry(p); } });
+  entry.update(DT);
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(asked, [a.id], 'the first building is asked for where the visitor stands');
+  Object.assign(state, { e: be, n: bn, groundY: D.contextFrame(b).y });
+  entry.update(0);
+  assert.equal(asked.length, 1, 'one job at a time');
+  open();
+  await entry.pending;
+  await new Promise((r) => setImmediate(r));
+  assert.equal(entry.entries.has(a.id), false, 'the first is not built: the visitor is far from it');
+  assert.equal(entry.census.dropped, 1, 'and is counted as let go');
+  for (let i = 0; i < 3; i++) { entry.update(0); await entry.pending; await new Promise((r) => setImmediate(r)); }
+  assert.deepEqual(asked, [a.id, b.id], 'the building the visitor now stands at is asked for, the clock held');
+  assert.ok(entry.entries.has(b.id), 'and built');
+  entry.dispose();
+});
+
+test('the held buildings\' ground cuts fit after 1871\'s own (terrain.js PASS_CUT_MAX, T-4075)', async () => {
+  // The field is cut out under a held building's ground floor by the same passage quads as the
+  // tunnels' approaches, shafts and stair wells, which come first; at a cap of 8 the tunnels
+  // filled it and the field drew over the boards.
+  const { PASS_CUT_MAX } = await import('../renderers/web/js/terrain.js');
+  const { HELD } = await import('../renderers/web/js/interior-entry.js');
+  const doc = JSON.parse(fs.readFileSync(new URL('../data/tunnels/1871.json', import.meta.url), 'utf8'));
+  const approaches = doc.river_tunnels.reduce((s, t) => s + t.portals.length, 0);
+  const wells = doc.river_tunnels.reduce((s, t) => s + (t.foot_passage?.built ? t.foot_passage.stairs.length : 0), 0);
+  const shafts = 2;   // the Lake Tunnel's shore shaft and its crib's (tunnels-1871-walk.js)
+  const town = approaches + wells + shafts;
+  assert.ok(town + HELD <= PASS_CUT_MAX,
+    `${town} tunnel cuts and ${HELD} held buildings need ${town + HELD}; the field takes ${PASS_CUT_MAX}`);
+});
+
+test('the town\'s stone base under a held ground floor is cut out with the field (city-weather-1871.js, T-4075)', async () => {
+  // commercial_3, the slice's kit, stands on a base whose top covers its footprint 0.3 m up: over
+  // a ground floor laid at the base it drew a sunlit slab across the shop's boards.
+  const W = await import('../renderers/web/js/city-weather-1871.js');
+  const { HELD } = await import('../renderers/web/js/interior-entry.js');
+  assert.ok(HELD <= W.HOLD_CUT_MAX, `${HELD} held buildings, the town's bases are cut for ${W.HOLD_CUT_MAX}`);
+  const glb = fs.readFileSync(new URL('../data/context/1871/kit.glb', import.meta.url));
+  const jl = glb.readUInt32LE(12), g = JSON.parse(glb.subarray(20, 20 + jl).toString('utf8')), bin = 20 + jl + 8;
+  const read = (i) => {
+    const a = g.accessors[i], bv = g.bufferViews[a.bufferView], n = { SCALAR: 1, VEC3: 3 }[a.type];
+    const T = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array }[a.componentType];
+    const off = bin + (bv.byteOffset ?? 0) + (a.byteOffset ?? 0), stride = bv.byteStride ?? n * T.BYTES_PER_ELEMENT;
+    return Array.from({ length: a.count }, (_, k) => Array.from({ length: n }, (__, c) =>
+      new T(glb.buffer.slice(glb.byteOffset + off + k * stride + c * T.BYTES_PER_ELEMENT, glb.byteOffset + off + k * stride + (c + 1) * T.BYTES_PER_ELEMENT))[0]));
+  };
+  const node = g.nodes.find((x) => x.name === 'commercial_3__near');
+  let top = -Infinity;
+  for (const p of g.meshes[node.mesh].primitives) {
+    const P = read(p.attributes.POSITION), I = p.indices !== undefined ? read(p.indices).map((v) => v[0]) : P.map((_, k) => k);
+    for (let k = 0; k < I.length; k += 3) {
+      const [a, b, c] = [P[I[k]], P[I[k + 1]], P[I[k + 2]]];
+      const ux = b[0] - a[0], uz = b[2] - a[2], vx = c[0] - a[0], vz = c[2] - a[2];
+      const flat = a[1] === b[1] && b[1] === c[1] && Math.abs(uz * vx - ux * vz) > 1;   // a wide level face
+      if (flat && a[1] < 1 && a[1] > 0.01) top = Math.max(top, a[1]);
+    }
+  }
+  const ctx = JSON.parse(fs.readFileSync(new URL('../data/context/1871.json', import.meta.url), 'utf8'));
+  const kit = JSON.parse(fs.readFileSync(new URL('../data/context/1871/kit.json', import.meta.url), 'utf8'));
+  const b = (ctx.buildings ?? ctx).find((x) => x.id === 'context1871_core_0108_006_n_r03');
+  const t = kit.templates.find((x) => x.id === b.kit);
+  const [lo, hi] = W.HOLD_CUT_BAND_M;
+  for (const y of [top, top * b.eave_m / t.eave_m]) assert.ok(y > lo && y < hi, `the base's top ${y.toFixed(3)} m lies in the cut's band ${lo}–${hi} m`);
+  // the cut is packed as the field's is, and cleared with []
+  const pts = [[0, 0], [4, 0], [4, 9], [0, 9]];
+  assert.equal(W.setHoldCut([{ id: 'a', pts, floor_y: 3.2 }]), 1);
+  assert.equal(W.holdCutState.count.value, 1);
+  assert.deepEqual(W.holdCutState.quads.value[0].toArray(), [0, -0, 4, -0]);
+  assert.equal(W.holdCutState.floors.value[0], 3.2);
+  // and it reaches the buildings' own shader
+  const T3 = await import('three');
+  const m = W.weatherCity(new T3.MeshStandardMaterial());
+  const shader = { uniforms: {}, vertexShader: '#include <common>\n#include <project_vertex>', fragmentShader: '#include <common>\n#include <color_fragment>' };
+  m.onBeforeCompile(shader, null);
+  assert.equal(shader.uniforms.uCwHoldN, W.holdCutState.count);
+  assert.match(shader.fragmentShader, /uCwHoldCut\[2 \* i\][\s\S]*discard/);
+  assert.equal(W.setHoldCut([]), 0);
+  assert.equal(W.holdCutState.count.value, 0);
+  // a neighbour's plinth, proud of its own outline, is dropped where it stands inside the room's
+  // party wall, and the building's own walls, on its outline, stay
+  const { GROUND_CUT_INSET_M } = await import('../renderers/web/js/interior-entry.js');
+  const { PARTY_INSET_M } = await import('../interiors/lib/assemble.mjs');
+  const { in_m, grow_m } = W.HOLD_WALL;
+  assert.ok(Math.abs(GROUND_CUT_INSET_M - grow_m - in_m) < 1e-9, `the cut's outline ${GROUND_CUT_INSET_M} m in, grown ${grow_m} m, is ${in_m} m in`);
+  assert.ok(in_m > 0 && in_m < PARTY_INSET_M, `walls dropped ${in_m} m in: inside the outline, outside the party face's ${PARTY_INSET_M} m`);
+  // a flat face is dropped right out to the outline, never past it (the base's top outside the wall stays)
+  assert.ok(Math.abs(W.HOLD_FLAT_GROW_M - GROUND_CUT_INSET_M) < 1e-9, `flat faces cut ${GROUND_CUT_INSET_M - W.HOLD_FLAT_GROW_M} m in from the outline`);
+  let wide = -Infinity;
+  for (const p of g.meshes[node.mesh].primitives) for (const v of read(p.attributes.POSITION)) if (v[1] < 0.31) wide = Math.max(wide, Math.abs(v[0]));
+  const proud = wide - t.width_m / 2;
+  assert.ok(proud > PARTY_INSET_M, `the plinth stands ${proud.toFixed(3)} m proud, inside the party face: the case this cuts`);
+  assert.ok(proud * b.width_m / t.width_m > in_m || b.width_m === undefined, 'and on the slice\'s own lot');
+  assert.match(shader.fragmentShader, /dot\(normalize\(cwN\.xz[^)]*\), cwInward\) > 0\.7\) discard/);
+});
+
+// T-4075 (Kevin, 2026-12-11: "when I open a door from the outside it does not appear to be open
+// ... other times I can select open door and then nothing happens and I can't go in"): the
+// detailed shopfront drew its door in a bay of its own, a bay off the building's real door on
+// every front of an even count of bays, and 6 cm out, in front of the mask that opens it.
+test('a shopfront draws its door where the building\'s own door is hung, behind the mask (city-fronts.js, T-4075)', async () => {
+  const { shopDoorOf } = await import('../renderers/web/js/city-fronts.js');
+  const src = fs.readFileSync(new URL('../renderers/web/js/interior-entry.js', import.meta.url), 'utf8');
+  const proud = +src.match(/const MASK_PROUD_M = ([\d.]+)/)[1];
+  const fronts = fs.readFileSync(new URL('../renderers/web/js/city-fronts.js', import.meta.url), 'utf8');
+  const doorOut = +fronts.match(/part\('shop_door', cx - dh, cx \+ dh, 0, [^)]*\), ([\d.]+)\)/)[1];
+  assert.ok(proud > doorOut + 0.02 && proud < 0.16, `the mask (${proud} m out) stands in front of the drawn door (${doorOut} m) and behind the piers (0.16 m)`);
+  let checked = 0;
+  const byKit = new Map();
+  for (const b of buildings) {
+    const t = template(b.kit);
+    if (!t?.shop || (byKit.get(b.kit) ?? 0) >= 40) continue;
+    const g = D.planFor(b, t, library);
+    if (!g?.ok) continue;
+    const doors = g.plan.portals.filter((p) => p.exterior?.side === 0 && p.kind === 'street_door');
+    if (!doors.length) continue;
+    byKit.set(b.kit, (byKit.get(b.kit) ?? 0) + 1);
+    const f = shopDoorOf({ id: b.id, w: b.width_m, h: b.eave_m, t });
+    const near = doors.map((p) => ({ x: (p.edge[0][0] + p.edge[1][0]) / 2, w: Math.hypot(p.edge[1][0] - p.edge[0][0], p.edge[1][1] - p.edge[0][1]) }))
+      .sort((p, q) => Math.abs(p.x - f.x) - Math.abs(q.x - f.x))[0];
+    assert.ok(Math.abs(near.x - f.x) < 0.02, `${b.id} (${b.kit}, ${b.width_m} m): the front draws its door at x ${f.x.toFixed(2)}, the building's is at ${near.x.toFixed(2)}`);
+    assert.ok(f.half * 2 <= near.w + 0.002 && near.w - f.half * 2 < 0.25, `${b.id}: drawn door ${(f.half * 2).toFixed(2)} m wide, the building's ${near.w.toFixed(2)} m`);
+    checked++;
+  }
+  assert.ok(byKit.size >= 4 && checked >= 100, `shops of ${byKit.size} kits, ${checked} fronts checked`);
+});
+
+// Kevin, 2026-12-11, riding the N. Clark St horse car past Kinzie on dev with ?interiors=1: "the door
+// fronts ... flashed on and off as we passed". Two buildings by the visitor traded places every
+// frame or two: the third nearest was prepared, the farthest held one let go for it though it was
+// nearer, and the next scan wanted that one back. Each install cut its shut doors' openings, so the
+// painted shop door and the flat leaf behind it took turns on the street.
+test('standing on N. Clark St at Kinzie, the buildings prepared stay prepared, and a shut door is never cut', async () => {
+  const STAND = [573, 229.6];
+  const row = buildings.filter((q) => Math.hypot(q.e - STAND[0], q.n - STAND[1]) < 90);
+  assert.ok(row.length >= 6, `the block's buildings (${row.length})`);
+  const city = contextOf(row);
+  const y = D.contextFrame(row[0]).y;
+  const state = { e: STAND[0], n: STAND[1], groundY: y, eyeY: y + 1.6, flying: false };
+  const walker = { state, setSubsurface() {}, setContextFootprints() {} };
+  const interactions = createInteractions();
+  const entry = createInteriorEntry({ THREE, scene: new THREE.Scene(), walker, contextCity: city, interactions,
+    libs: { door: D, job, batched, kit, library }, prepare: (p) => D.prepareEntry(p) });
+  const settle = async (frames) => {
+    for (let i = 0; i < frames; i++) { entry.update(DT); await entry.pending; await new Promise((r) => setImmediate(r)); }
+  };
+  await settle(120);
+  const settled = { installed: entry.census.installed, released: entry.census.released, jobs: entry.census.jobs };
+  const held = [...entry.entries.keys()].sort();
+  assert.equal(held.length, 2, 'two buildings held by the visitor');
+  await settle(240);
+  assert.deepEqual([...entry.entries.keys()].sort(), held, 'the same two, four seconds on');
+  assert.deepEqual({ installed: entry.census.installed, released: entry.census.released, jobs: entry.census.jobs }, settled,
+    'nothing prepared, built or let go while the visitor stands still');
+  // shut, no door's opening is cut: the street's painted door stands
+  const doors = [...entry.entries.values()].flatMap((x) => [...x.doors.values()]);
+  assert.ok(doors.length >= 2);
+  for (const d of doors) assert.equal(d.mask.visible, false, `${d.thing.id}: shut, its opening is not cut`);
+  // nor is its leaf drawn from the street: it hangs inside the wall's face, in front of a shop's
+  // doorway set back in the front, and stood there as a flat slab while the building was held
+  for (const d of doors) assert.equal(d.pivot.visible, false, `${d.thing.id}: shut, its leaf is not drawn from the street`);
+  // opened, the opening is cut; shut again, it is not
+  const d = doors[0];
+  d.setSwing(0.5);
+  assert.equal(d.mask.visible, true, 'off its frame, the opening is cut');
+  assert.equal(d.pivot.visible, true, 'and the leaf drawn');
+  d.setSwing(0);
+  assert.equal(d.mask.visible, false, 'back on its frame, it is not');
+  assert.equal(d.pivot.visible, false, 'nor the leaf, from the street');
+  d.within(true);
+  assert.equal(d.pivot.visible, true, 'from within the building the shut leaf is drawn');
+  d.within(false);
+  // walking on along the street, a building is swapped in only for one farther off, and never back
+  const swaps = [];
+  let last = [...entry.entries.keys()].sort().join();
+  for (let k = 0; k < 40; k++) {
+    state.n -= 1;
+    await settle(15);
+    const now = [...entry.entries.keys()].sort().join();
+    if (now !== last) { swaps.push(now); last = now; }
+  }
+  assert.equal(new Set(swaps).size, swaps.length, `no pair held twice walking one way: ${swaps.join(' / ')}`);
+  entry.dispose();
 });

@@ -90,6 +90,61 @@ for (const sv of singles) {
   assert.ok(steepest < .2, `the team turns as it walks (${steepest.toFixed(3)} rad in 0.5% of the walk)`);
   assert.ok(round.metres > 2 * car.horse_ahead_m, 'the walk round is longer than the car and its team');
 }
+// Kevin, 2026-12-12 ("I imagine the driver would get down and lead the horse around and re-hitch"):
+// at a stub the driver gets down, unhooks the evener, leads the pair round and hooks on again; nothing
+// he, the pair or the evener does moves in one frame, and he is never inside the car or the pair
+{
+  const car = doc.car, plan = R.lineEndPlan(car), hw = car.width_m / 2, Z0 = car.body_m / 2 + car.platform_m;
+  const names = plan.steps.map(x => x.name);
+  for (const want of ['down', 'unhook', 'lead', 'hook', 'up']) assert.ok(names.includes(want), `the line end has its ${want} step`);
+  // the shortest stand a car makes (State Street at Lake) still fits it, closed up by no more than a fifth
+  const stands = doc.services.map(sv => { const path = R.pathOf(sv.loop, true); return R.createTimetable({ ...sv, length_m: path.length }, car).stand; });
+  const shortest = Math.min(...stands);
+  assert.ok(plan.at(0, shortest).k > .76, `the driver's round fits a stand of ${shortest.toFixed(1)} s without hurrying (${plan.total.toFixed(1)} s planned)`);
+  const placesBefore = R.crewPlaces(car, -1), placesAfter = R.crewPlaces(car, 1);   // came in -z leading (end a): leave = body +z
+  for (const span of [shortest, 45, 400]) {
+    const dt = 1 / 60;
+    let last = plan.at(0, span), maxStep = 0, maxTurn = 0, maxDeck = 0, maxTeam = 0;
+    const first = last.driver;
+    assert.ok(Math.abs(first.z + placesBefore.driver.z * -1 * -1) < 1e-6 || Math.abs(first.z - placesBefore.driver.z) < 1e-6, 'he starts at his place on the platform he came in on');
+    assert.ok(first.deck === 1 && last.team.u === 0 && last.evener.from === 'came' && last.reinsOverDash === 1, 'driving: on the deck, the pair and the evener where they came in');
+    for (let t = dt; t <= span; t += dt) {
+      const a = plan.at(t, span), d = a.driver;
+      maxStep = Math.max(maxStep, Math.hypot(d.z - last.driver.z, d.x - last.driver.x));
+      maxTurn = Math.max(maxTurn, Math.acos(Math.max(-1, Math.min(1, d.dz * last.driver.dz + d.dx * last.driver.dx))));
+      maxDeck = Math.max(maxDeck, Math.abs(d.deck - last.driver.deck));
+      maxTeam = Math.max(maxTeam, a.team.u - last.team.u);
+      assert.ok(a.team.u >= last.team.u - 1e-9, 'the pair only goes forward round the car');
+      // on the street he is never inside the car (its body and platforms) nor up on the deck
+      if (d.deck < .02 && Math.abs(d.z) < Z0 + .05) assert.ok(Math.abs(d.x) > hw + .2, `on the street he keeps clear of the car (${d.z.toFixed(2)}, ${d.x.toFixed(2)}) at ${t.toFixed(2)} s`);
+      // nor in a horse: he keeps a body's width from each horse's middle line (each about 0.3 m across)
+      if (a.step !== 'brake' && a.step !== 'reins') {
+        const p = plan.team(a.team.u);
+        for (const side of [-1, 1]) {
+          const hx = p.x + p.dz * side * car.horse_half_spacing_m, hz = p.z - p.dx * side * car.horse_half_spacing_m;
+          const along = (d.z - hz) * p.dz + (d.x - hx) * p.dx, across = Math.abs(-(d.z - hz) * p.dx + (d.x - hx) * p.dz);
+          if (along > -1.1 && along < 1.6) assert.ok(across > .42, `he does not walk through a horse (${a.step}, ${across.toFixed(2)} m from its line) at ${t.toFixed(2)} s`);
+        }
+      }
+      last = a;
+    }
+    assert.ok(maxStep < 2.4 * dt, `he walks, never jumps (${(maxStep / dt).toFixed(2)} m/s at the most, stand ${span.toFixed(0)} s)`);
+    assert.ok(maxTurn < 9 * dt, `he turns, never on the spot (${(maxTurn / dt).toFixed(2)} rad/s at the most)`);
+    assert.ok(maxDeck < .05, 'he steps down and up, never drops');
+    assert.ok(maxTeam * plan.team.metres < 2.2 * dt, `the pair walks round at a walk (${(maxTeam * plan.team.metres / dt).toFixed(2)} m/s at the most)`);
+    const end = plan.at(span, span);
+    assert.ok(Math.abs(end.driver.z - placesAfter.driver.z) < 1e-6 && Math.abs(end.driver.x - placesAfter.driver.x) < 1e-6 && end.driver.dz > .999, 'he ends at his place on the other platform, facing on');
+    assert.ok(end.driver.deck === 1 && end.team.u === 1 && end.evener.from === 'leave' && end.evener.to === 'leave' && end.reinsOverDash === 1, 'the pair in and hooked on, the reins over the dash');
+    assert.ok(end.driver.hold.from === 'reins' || end.driver.hold.to === 'reins' && end.driver.hold.f === 1, 'the reins back in his left hand');
+    assert.ok(end.conductor.f === 1 && end.conductor.turn === 1, 'the conductor through the car and turned');
+  }
+  // the evener goes from the hook to his hand to behind the pair, and back, never in one step
+  const seq = [];
+  for (let t = 0; t <= 60; t += .05) { const ev = plan.at(t, 60).evener; const key = `${ev.from}>${ev.to}`; if (seq[seq.length - 1] !== key) seq.push(key); }
+  assert.deepEqual(seq, ['came>came', 'came>hand', 'hand>trail', 'trail>trail', 'trail>hand', 'hand>leave', 'leave>leave'], `the evener's way: ${seq.join(', ')}`);
+  // every hold blends between two of the driver's holds, one side at a time
+  for (let t = 0; t <= 60; t += .25) { const h = plan.at(t, 60).driver.hold; assert.ok(R.HOLDS[h.from] && R.HOLDS[h.to] && R.HOLDS[h.from].side === R.HOLDS[h.to].side && R.blendHold(h.from, h.to, h.f)); }
+}
 // State Street runs Lake Street to Twenty-second; North Clark crosses the river
 const st = doc.services.find(s => s.id === 'state_street');
 const ns = st.loop.map(p => p[1]);
@@ -285,8 +340,42 @@ snap = rail.snapshot();
 assert.ok(snap.cellsShown > 0, 'the track near State and Washington is drawn');
 const near = rail.nearest(830, -300);
 assert.ok(near && near.d < 160, `a State Street car is within reach (${near?.d?.toFixed(0)} m)`);
+// Kevin, 2026-12-11 (State Street at Marble Place: "distance trolley cars just kind of appear out
+// of no where"): past the built reach, and until a car's built self is drawn, each car is its card,
+// out to CARD_FAR, coming in by distance, nearest first
+{
+  const listed = rail.cardList();
+  assert.ok(listed.some(c => c.d > R.REACH.full + 20 && c.d < R.CARD_FAR.full), 'cars past the built reach are drawn, as cards');
+  assert.ok(listed.some(c => c.d < R.REACH.full), 'a car in reach but not yet built is its card meanwhile');
+  assert.ok(listed.every(c => c.d < R.CARD_FAR.full) && listed.length <= R.CARD_CAP.full, 'none past the cards\' reach, CARD_CAP at most');
+  assert.ok(listed.every((c, i) => !i || c.d >= listed[i - 1].d), 'nearest first');
+  assert.ok(listed.every(c => c.d > R.CARD_FAR.full * (1 - R.CARD_FADE) || c.fade === 1), 'inside the fade band a card is whole');
+  for (const level of ['full', 'balanced', 'light']) {
+    assert.equal(R.cardFade(0, level), 1); assert.equal(R.cardFade(R.CARD_FAR[level] + 1, level), 0);
+    assert.ok(R.CARD_FAR[level] > R.REACH[level] + 200, `${level}: the cards reach well past the built cars`);
+    for (let d = 0; d < 1000; d += .5) assert.ok(Math.abs(R.cardFade(d + .5, level) - R.cardFade(d, level)) < .01, `${level}: the fade is gradual at ${d} m`);
+  }
+  // walk south down State Street from Madison for two minutes: no car comes into sight whole
+  for (const level of ['full', 'light']) {
+  const walk = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 9.25, date: () => '1871-07-15', detail: () => level });
+  const eye = new THREE.Vector3(level === 'full' ? 836 : 600, 1.6, 560);
+  let prev = new Map(), most = 0, jumps = [];
+  for (let f = 0; f < 1200; f++) {
+    eye.z += .14;                            // 1.4 m/s south, frames of 0.1 s
+    walk.update(.1, eye);
+    const now = new Map(walk.cardList().map(c => [c.id, c]));
+    most = Math.max(most, now.size);
+    for (const [id, c] of now) if (f && c.fade - (prev.get(id)?.fade ?? 0) > .05) jumps.push(`${id} at ${c.d} m: ${prev.get(id)?.fade ?? 0} -> ${c.fade}`);
+    prev = now;
+  }
+  assert.deepEqual(jumps, [], `${level}: no card comes in whole, at the reach's edge or the cap's`);
+  console.log(`test_horse_railway_1871: ${level} cards: ${most} at most on the walk, ${listed.length} at State and Washington`);
+  walk.dispose();
+  }
+}
 const night = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 1.5, date: () => '1871-10-09' });
 night.update(.016, new THREE.Vector3(830, 4, 300));
+assert.equal(night.cardList().length, 0, 'no card out of service hours');
 assert.equal(night.running, false);
 assert.equal(night.snapshot().built.length, 0);
 rail.dispose(); night.dispose();
@@ -383,8 +472,46 @@ assert.equal(tm.stops.length, doc.departures.length);
 assert.ok(tm.key.some((k) => k.dash) && tm.key.filter((k) => !k.stop).length === Object.keys(doc.companies).length + 1, 'the key names every company and the omnibuses');
 const omni = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 15, date: () => '1871-10-08' });
 omni.update(.016, new THREE.Vector3(-6000, 0, 6000));
-assert.ok(omni.snapshot().lines.length === doc.services.length + bus.runs.length, 'every omnibus run is a line of the layer');
+assert.ok(omni.snapshot().lines.length === doc.services.length + bus.runs.length + (doc.hacks?.runs?.length ?? 0), 'every omnibus run, and every hack and carriage round (T-4141), is a line of the layer');
 omni.dispose();
+
+// T-4141 (the owner's walkthrough, 2026-12-11: downtown on the Sunday afternoon "nearly empty of people,
+// horses and carriages"): hacks and private carriages ply the downtown streets, each a closed carriage with
+// its driver on the box over a pair, built near the eye besides the cars (HACK_CAP), on every device.
+{
+  const hk = doc.hacks;
+  assert.ok(hk && hk.runs.length >= 3, 'the hacks and carriages have their rounds');
+  assert.equal(hk.liberty, 'L-1871-hacks-4141');
+  assert.ok(hk.runs.some((r) => r.operator === 'hack') && hk.runs.some((r) => r.operator === 'carriage'), 'hacks and private carriages both');
+  for (const r of hk.runs) {
+    assert.equal(r.vehicle, 'hack');
+    assert.ok(hk.proprietors[r.operator]?.livery?.body, `${r.id}: painted`);
+    assert.ok(r.sources.length && r.grade === 'reconstructed', `${r.id}: its grade and source`);
+    assert.ok(r.cusp_m[1] > 30 && r.cusp_m[1] < r.length_m - 30, `${r.id}: its two stands apart`);
+    const tt = R.createTimetable({ ...r, length_m: r.length_m }, hk);
+    assert.ok(tt.count >= 4, `${r.id}: ${tt.count} at work on it`);
+  }
+  // the streets the owner's cameras stand in see one go by: every one of State, Clark, Randolph, Lake and Dearborn is driven
+  const on = (e0, e1, n0, n1) => hk.runs.some((r) => r.loop.some(([e, n]) => e >= e0 && e <= e1 && n >= n0 && n <= n1));
+  assert.ok(on(820, 850, -500, -150), 'a round on State Street');
+  assert.ok(on(570, 610, -500, -150), 'a round on Clark Street');
+  assert.ok(on(720, 960, -275, -235), 'a round on Randolph Street');
+  assert.ok(on(600, 820, -140, -95), 'a round on Lake Street');
+  assert.ok(on(690, 730, -660, -280), 'a round on Dearborn Street');
+  for (const lv of ['full', 'balanced', 'light']) assert.ok(R.HACK_CAP[lv] >= 3, `${lv}: hacks are drawn`);
+  const g = R.hackGeometry(hk, hk.proprietors.hack.livery);
+  g.computeBoundingBox();
+  const bb = g.boundingBox;
+  assert.ok(bb.max.y > hk.box_m && bb.max.y < hk.box_m + .5, 'its box stands over the boot');
+  assert.ok(bb.max.x - bb.min.x < hk.track_m + .3, 'no wider than its wheels');
+  assert.ok(g.getAttribute('position').count < 6000, `a carriage's body stays light (${g.getAttribute('position').count} vertices)`);
+  g.dispose();
+  const layer = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 16, date: () => '1871-10-08' });
+  layer.update(.016, new THREE.Vector3(-6000, 0, 6000));
+  const kinds = new Set(layer.places().map((p) => p.kind));
+  assert.ok(kinds.has('hack') && kinds.has('carriage'), 'hacks and carriages are on their rounds at four on the Sunday');
+  layer.dispose();
+}
 
 // Kevin, 2026-12-09, riding the State Street car south of Twenty-second on dev: "this guy ... just
 // blends through the wall", "I saw inside his head while he was changing over for the next stop",
@@ -440,11 +567,11 @@ omni.dispose();
     const nothing = new Proxy(function () {}, { get: (t, k) => (k === 'measureText' ? () => ({ width: 10 }) : nothing), apply: () => nothing, set: () => true });
     globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => nothing, style: {} }) };
   }
-  const mountRide = async ({ detail = 'full', blockers = () => [] } = {}) => {
+  const mountRide = async ({ detail = 'full', blockers = () => [], date = '1871-10-08' } = {}) => {
     const crew = [];
     const humans = { createActor: (instance) => { const a = { instance, root: new THREE.Group(), lod: 3, pending: false, e: 0, n: 0,
       update() { const at = this.tow?.(); if (at) { this.e = at.e; this.n = at.n; } this.root.visible = true; }, dispose() {} }; crew.push(a); return a; } };
-    const layer = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 15, date: () => '1871-10-08', detail: () => detail, humans: () => humans, blockers });
+    const layer = await R.mountHorseRailway1871({ dataBase: here, doc, height: () => 3.23, hour: () => 15, date: () => date, detail: () => detail, humans: () => humans, blockers });
     return { layer, crew };
   };
   const clockAt = (sv, want) => {
@@ -467,21 +594,26 @@ omni.dispose();
     const id = `horse-car:${sv.id}:0`, bc = layer.boardable(p0.e, p0.n, 40).find(c => c.id === id);
     assert.ok(bc, `${end}: the car is built to board`);
     const walker = { state: { e: bc.e - Math.sin(bc.yaw) * 2.9 + Math.cos(bc.yaw) * 2, n: bc.n + Math.cos(bc.yaw) * 2.9 + Math.sin(bc.yaw) * 2, eyeY: 5, pitch: 0, flying: false, yaw: 0 },
-      bearingDeg: 0, apply() {}, teleport() {} };
-    const ride = createTransitRide({ sources: () => [layer] });
+      get bearingDeg() { return ((-this.state.yaw * 180 / Math.PI) % 360 + 360) % 360; }, apply() {}, teleport() {} };
+    // T-4170: the ride's views and the step aboard glide on this frame clock, never the runner's
+    // wall clock, so a slow CI runner and a fast laptop measure the same ride; the walker's bearing
+    // follows its yaw as the walk's does
+    let clock = 0;
+    const ride = createTransitRide({ sources: () => [layer], now: () => clock });
     ride.aim(walker.state.e, walker.state.n);
     assert.equal(ride.target?.id, id);
     ride.thing.actions.off[0].steps[0].run(0);
     const dt = 1 / 15;
-    let prev = null, jump = 0, turn = 0, closest = 9, stood = 0;
+    let prev = null, jump = 0, turn = 0, closest = 9, stood = 0, sj = 0, st = 0;
     for (let f = 0; f < 15 * 330; f++) {
+      clock += dt;
       layer.update(dt, cam);
       assert.ok(ride.hold(walker, { eyeHeight: 1.6 }), `${end}: still aboard after ${(f * dt).toFixed(1)} s`);
       cam.set(walker.state.e, walker.state.eyeY, -walker.state.n);
       if (layer.snapshot().built.find(x => `horse-car:${x.id}` === id)?.dwell) stood += dt;
       if (prev) {
-        jump = Math.max(jump, Math.hypot(walker.state.e - prev.e, walker.state.n - prev.n));
-        turn = Math.max(turn, Math.abs((((walker.state.yaw - prev.yaw) * 180 / Math.PI + 540) % 360) - 180));
+        const j = Math.hypot(walker.state.e - prev.e, walker.state.n - prev.n), tn = Math.abs((((walker.state.yaw - prev.yaw) * 180 / Math.PI + 540) % 360) - 180);
+        if (ride.stepping) { sj = Math.max(sj, j); st = Math.max(st, tn); } else { jump = Math.max(jump, j); turn = Math.max(turn, tn); }
       }
       prev = { e: walker.state.e, n: walker.state.n, yaw: walker.state.yaw };
       for (const a of crew) if (a.root.parent && a.root.visible && a.instance.id.includes(`${sv.id}:0`)) closest = Math.min(closest, Math.hypot(a.e - walker.state.e, a.n - walker.state.n));
@@ -489,6 +621,8 @@ omni.dispose();
     assert.ok(stood > tt_stand(sv) - 2, `${end}: the ride took in the whole stand at the line end (${stood.toFixed(0)} s)`);
     assert.ok(jump < car.speed_m_s * dt + .03, `${end}: the eye moves with the car, never jumps (${jump.toFixed(3)} m in a frame)`);
     assert.ok(turn < 1.5, `${end}: the eye turns through the run's bends, never by a whole bend in a frame (${turn.toFixed(2)} deg)`);
+    // the step aboard is its own walked glide (board-way.js), measured apart from the ride: never a cut
+    assert.ok(sj < .25 && st < 20, `${end}: the step aboard is walked, never cut (${sj.toFixed(3)} m, ${st.toFixed(1)} deg in a frame)`);
     assert.ok(closest >= .5, `${end}: no crewman comes within half a metre of a riding visitor (${closest.toFixed(2)} m)`);
     layer.dispose();
   }
@@ -555,6 +689,31 @@ omni.dispose();
     ahead = [dot(nose + 2), dot(nose + 2)];
     for (let f = 0; f < 10; f++) layer.update(1 / 30, cam);
     assert.equal(layer.snapshot().built.find(x => `horse-car:${x.id}` === id).held, 'a team', 'it pulls up for a team standing on its track');
+    layer.dispose();
+  }
+  // T-4170 (L5): an omnibus gives way to a horse car where its round crosses the car's track. At State
+  // and Lake Streets, ten minutes of a weekday afternoon: the Tremont House omnibus pulls up for the State
+  // Street cars (a coming one, and one standing at its Lake Street end), and no omnibus body is ever
+  // over a car's.
+  {
+    const { layer } = await mountRide({ date: '1871-10-06' });
+    const cam = new THREE.Vector3(828, 4, 118);
+    const rect = (c, L, W) => { const fe = Math.sin(c.yaw), fn = -Math.cos(c.yaw); return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, k]) => [c.e + fe * a * L / 2 - fn * k * W / 2, c.n + fn * a * L / 2 + fe * k * W / 2]); };
+    const apart = (A, B) => [A, B].some((P) => P.some((a, k) => { const q = P[(k + 1) % P.length], nx = q[1] - a[1], ny = a[0] - q[0];
+      const x = A.map((v) => v[0] * nx + v[1] * ny), y = B.map((v) => v[0] * nx + v[1] * ny); return Math.max(...x) < Math.min(...y) || Math.max(...y) < Math.min(...x); }));
+    let waited = 0, over = 0, buses = 0;
+    for (let f = 0; f < 6000; f++) {
+      layer.update(.1, cam);
+      if (f % 10 === 0) await new Promise(r => setTimeout(r, 1));
+      if (f % 5) continue;
+      const b = layer.snapshot().built, om = b.filter(c => c.kind === 'omnibus'), cars = b.filter(c => c.kind === 'car');
+      buses += om.length;
+      waited += om.filter(c => /horse car/.test(c.held ?? '')).length;
+      for (const o of om) for (const c of cars) if (!apart(rect(o, bus.body_m, bus.width_m), rect(c, car.body_m, car.width_m))) over++;
+    }
+    assert.ok(buses > 0, 'the Tremont House omnibus came by State and Lake');
+    assert.ok(waited > 0, 'the omnibus never pulled up for a horse car');
+    assert.equal(over, 0, `an omnibus drove over a horse car (${over} moments)`);
     layer.dispose();
   }
   if (fakeCanvas) delete globalThis.document;

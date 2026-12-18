@@ -31,7 +31,7 @@
  * Wau-Bun, 'The following morning, the work of plunder being completed, the Indians set fire to
  * the fort'; Quaife, the brick magazine 'alone defied the fire'. How fast it caught, how each
  * building burned and fell, in what order, and that the visitor may put a torch to it, is ours:
- * docs/LIBERTIES.md L-1812-burning-of-the-fort. The burn is time compressed: a building that
+ * docs/LIBERTIES.md L-1812-burning-of-the-fort and L-1812-fort-grass. A building that
  * would burn for an hour or more goes from the first flame to its heap in about two minutes.
  */
 import * as THREE from 'three';
@@ -67,7 +67,7 @@ const WIND = new THREE.Vector3(0.92, 0, -0.38).normalize(); // toward the east-n
 const WIND_MPS = 1.7;
 
 // ── the noise every shader here shares ─────────────────────────────────────────────────────────
-const NOISE_GLSL = /* glsl */`
+export const NOISE_GLSL = /* glsl */`
   float fhash(vec3 p) { p = fract(mod(p, 289.0) * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
   float fnoise(vec3 x) {
     vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -91,8 +91,46 @@ const FLAME_VERT = /* glsl */`
   varying float vHeat;
   varying float vSeed;
   #include <fog_pars_vertex>
+  #ifdef FIRE_LAYERS
+  attribute float aLayer;   // T-4148: which sheet of the flame (0 its core; -1 the glow it throws)
+  varying float vLayer;
+  #endif
   void main() {
     vUv = uv; vHeat = iShape.z; vSeed = iSeed;
+    #ifdef FIRE_LAYERS
+    // T-4148 (the owner's 1871 walk: "flat billboard cards stuck on walls"): a flame is several
+    // sheets of fire, each its own tongues, spread across and in depth about its foot, so no one
+    // card's outline is the flame's; and turned partly toward an eye above it, so from the air
+    // it does not thin to an edge. Sheet -1 is the light it throws on the wall and street behind.
+    float L = aLayer;
+    vLayer = L;
+    float ls = fract(iSeed * 0.6180339 + L * 0.3719);
+    vSeed = iSeed + L * 23.17;
+    vec3 toEye = cameraPosition - iPos;
+    float dist = length(toEye);
+    vec3 dir = toEye / max(dist, 1e-3);
+    vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), dir) + vec3(1e-4, 0.0, 0.0));
+    vec3 upS = normalize(cross(dir, right));
+    vec3 up = normalize(mix(vec3(0.0, 1.0, 0.0), upS, 0.4 * smoothstep(0.2, 0.85, dir.y)));
+    float w = iShape.x, h = iShape.y;
+    float side = L > 0.5 ? 1.0 : 0.0;
+    float ws = mix(1.0, 0.6 + 0.32 * ls, side), hs = mix(1.0, 0.78 + 0.45 * fract(ls * 7.31), side);
+    float across = side * (ls - 0.5) * 0.75 * w;
+    float depth = side * (mod(L, 2.0) < 0.5 ? 1.0 : -1.0) * (0.22 + 0.2 * ls) * w;
+    // In depth along the ground only: from above, a sheet set back along the eye's line would sink into the roof.
+    vec3 dirH = normalize(vec3(dir.x, 0.0, dir.z) + vec3(1e-4, 0.0, 0.0));
+    float y = position.y;
+    vec3 world;
+    if (L < -0.5) {
+      // The glow: wide and low, only near the eye (far off it is the sky glow's and the smoke's).
+      float near = (1.0 - smoothstep(90.0, 150.0, dist)) * (1.0 - smoothstep(0.3, 0.65, dir.y));
+      world = iPos + right * position.x * w * 2.6 * near + up * ((y * 1.25 - 0.15) * h * near);
+    } else {
+      world = iPos + right * (across + position.x * w * ws) + dirH * depth + up * (y * h * hs) + uWind * (y * y * h * hs * 0.22);
+    }
+    vec4 mvPosition = viewMatrix * vec4(world, 1.0);
+    mvPosition.xyz += normalize(-mvPosition.xyz) * min(0.9, iShape.x * 0.3);
+    #else
     // A flame stands up: turned about the vertical to face the eye, and leaning down the wind
     // more the higher it goes.
     vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
@@ -102,6 +140,7 @@ const FLAME_VERT = /* glsl */`
     vec4 mvPosition = viewMatrix * vec4(world, 1.0);
     // Drawn a little toward the eye, so a flame at a wall is not cut by the wall it stands at.
     mvPosition.xyz += normalize(-mvPosition.xyz) * min(0.9, iShape.x * 0.3);
+    #endif
     gl_Position = projectionMatrix * mvPosition;
     #include <fog_vertex>
   }
@@ -112,9 +151,26 @@ const FLAME_FRAG = /* glsl */`
   varying vec2 vUv;
   varying float vHeat;
   varying float vSeed;
+  #ifdef FIRE_LAYERS
+  varying float vLayer;
+  #endif
   ${NOISE_GLSL}
   #include <fog_pars_fragment>
   void main() {
+    #ifdef FIRE_LAYERS
+    if (vLayer < -0.5) {
+      // T-4148: the light a flame throws on what stands about it, a soft wash added over the wall
+      // and street behind (no alpha: it lights, it does not cover), flickering with the fire.
+      vec2 g2 = vec2(vUv.x * 2.0 - 1.0, vUv.y * 2.0 - 1.0);
+      float r2 = dot(g2, g2);
+      float fl = 0.8 + 0.2 * sin(uTime * 7.3 + vSeed) * sin(uTime * 3.1 + vSeed * 1.7);
+      float g = exp(-r2 * 2.6) * (1.0 - smoothstep(0.55, 1.0, sqrt(r2)));
+      gl_FragColor = vec4(vec3(1.0, 0.36, 0.07) * g * 0.2 * min(vHeat, 1.2) * fl * uGain, 0.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      return;
+    }
+    #endif
     vec2 p = vec2(vUv.x * 2.0 - 1.0, vUv.y);
     // The seed folded small and the clock kept short (fort-fire update): value noise fed
     // numbers in the thousands loses its hash to float rounding and draws its lattice as
@@ -131,11 +187,21 @@ const FLAME_FRAG = /* glsl */`
     float hw = mix(0.72, 0.2, pow(p.y, 0.8));
     float e = abs(x) / hw;
     float env = exp(-e * e * 1.7) * (1.0 - smoothstep(0.4, 0.98, abs(p.x)));
+    #ifdef FIRE_LAYERS
+    // T-4148: no straight foot: the flame's base is rounded and broken by its own turbulence,
+    // so the card's lower edge never shows as a line.
+    float d = env * smoothstep(0.0, 0.3, p.y + 0.22 * (n2 - 0.5) - 0.18 * p.x * p.x) * smoothstep(0.0, 0.08, p.y) * (1.3 * (1.0 - p.y) + 0.12);
+    #else
     float d = env * smoothstep(0.0, 0.16, p.y) * (1.3 * (1.0 - p.y) + 0.12);
+    #endif
     // The noise eats it, more the higher it goes, so its top is ragged and broken.
     // (fbm sits near 0.5: stretched, so the flame truly parts into tongues and gaps)
     float nc = clamp((n2 - 0.5) * 2.4 + 0.5, 0.0, 1.0);
     float heat = (d * (0.12 + 1.6 * nc) - 0.3 * p.y - 0.06) * vHeat * 1.4;
+    #ifdef FIRE_LAYERS
+    // The sheets behind and in front burn a little cooler than the core.
+    heat *= vLayer > 0.5 ? 0.8 : 1.0;
+    #endif
     heat = clamp(heat, 0.0, 1.5);
     // Black-body, as a wood fire's flame runs: dull red at its ragged edge, orange, yellow, and
     // a pale yellow only at the hottest of its foot.
@@ -144,8 +210,14 @@ const FLAME_FRAG = /* glsl */`
     c = mix(c, vec3(1.0, 0.8, 0.45), smoothstep(0.8, 1.35, heat));
     float a = smoothstep(0.0, 0.22, heat);
     vec3 rgb = c * (0.25 + 1.3 * heat) * a * uGain;
+    #ifdef FIRE_LAYERS
+    rgb *= FIRE_SHEET_GAIN;
+    #endif
     // Soot where the tongues go out: the flame's tip turns to a dark smoke over it.
     float soot = env * smoothstep(0.35, 0.85, p.y) * smoothstep(0.35, 0.75, n1) * (1.0 - a) * 0.45 * min(vHeat, 1.0);
+    #ifdef FIRE_LAYERS
+    soot *= 1.0 - smoothstep(0.68, 0.96, p.y);   // gone before the card's top, so no edge shows
+    #endif
     gl_FragColor = vec4(rgb, a * 0.5 + soot);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -187,20 +259,24 @@ const SPARK_FRAG = /* glsl */`
   }
 `;
 
+function valueNoise(seed) {
+  const rnd = stream(seed);
+  const lattice = new Float32Array(32 * 32 * 4).map(() => rnd());
+  return (x, y, k) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const at = (i, j) => lattice[(((j & 31) * 32 + (i & 31)) * 4) + k];
+    return lerp(lerp(at(xi, yi), at(xi + 1, yi), u), lerp(at(xi, yi + 1), at(xi + 1, yi + 1), u), v);
+  };
+}
+
 /** The smoke's puffs: four billows in a 2 x 2 sheet, density in alpha (made once, on a canvas). */
 let puffSheet = null;
 function smokeSheet() {
   if (puffSheet || typeof document === 'undefined') return puffSheet;
   const N = 128, c = document.createElement('canvas'); c.width = c.height = N * 2;
   const g = c.getContext('2d'), img = g.createImageData(N * 2, N * 2);
-  const rnd = stream('smoke-sheet');
-  const lattice = new Float32Array(32 * 32 * 4).map(() => rnd());
-  const vn = (x, y, k) => {
-    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
-    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
-    const at = (i, j) => lattice[(((j & 31) * 32 + (i & 31)) * 4) + k];
-    return lerp(lerp(at(xi, yi), at(xi + 1, yi), u), lerp(at(xi, yi + 1), at(xi + 1, yi + 1), u), v);
-  };
+  const vn = valueNoise('smoke-sheet');
   for (let tile = 0; tile < 4; tile++) {
     const ox = (tile % 2) * N, oy = Math.floor(tile / 2) * N;
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
@@ -254,15 +330,33 @@ export function fireBudget(tier = 'full') {
  * `sparkMinPx` is the least a spark is drawn across, in pixels (1, as it always was; the Great
  * Fire's embers, seen from a street off, are held to more so they read: city-fire.js).
  */
-export function createFireFx(parent, { tier = 'full', budget: given = null, wind: windDir = WIND, windMps = WIND_MPS, sparkMinPx = 1 } = {}) {
+export function createFireFx(parent, { tier = 'full', budget: given = null, wind: windDir = WIND, windMps = WIND_MPS, sparkMinPx = 1, layers = 1, halo = false } = {}) {
   const budget = given ?? fireBudget(tier);
   const wind = windDir.clone().normalize();
   const group = new THREE.Group(); group.name = 'fort-fire'; parent?.add?.(group);
 
-  // Flames: one card each, a quad standing on its foot.
+  // Flames: one card each, a quad standing on its foot; or (T-4148, `layers` > 1) several
+  // sheets per flame, drawn back to front, and (`halo`) the light it throws behind them first.
   const card = new THREE.PlaneGeometry(1, 1, 1, 1); card.translate(0, 0.5, 0);
   const fg = new THREE.InstancedBufferGeometry();
-  fg.index = card.index; fg.setAttribute('position', card.getAttribute('position')); fg.setAttribute('uv', card.getAttribute('uv'));
+  const sheets = Math.max(1, Math.min(4, Math.round(layers)));
+  const layered = sheets > 1 || halo;
+  if (!layered) {
+    fg.index = card.index; fg.setAttribute('position', card.getAttribute('position')); fg.setAttribute('uv', card.getAttribute('uv'));
+  } else {
+    // Sheet 1 behind the core, 0 the core, 2 in front, 3 behind again.
+    const order = [...(halo ? [-1] : []), ...[1, 0, 2, 3].filter((l) => l < sheets)];
+    const cp = card.getAttribute('position').array, cu = card.getAttribute('uv').array, ci = card.index.array;
+    const pos = [], uvs = [], lay = [], idx = [];
+    order.forEach((l, k) => {
+      for (let v = 0; v < 4; v++) { pos.push(cp[v * 3], cp[v * 3 + 1], cp[v * 3 + 2]); uvs.push(cu[v * 2], cu[v * 2 + 1]); lay.push(l); }
+      for (const i of ci) idx.push(i + k * 4);
+    });
+    fg.setIndex(idx);
+    fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    fg.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    fg.setAttribute('aLayer', new THREE.Float32BufferAttribute(lay, 1));
+  }
   const fPos = new THREE.InstancedBufferAttribute(new Float32Array(budget.flames * 3), 3).setUsage(THREE.DynamicDrawUsage);
   const fShape = new THREE.InstancedBufferAttribute(new Float32Array(budget.flames * 3), 3).setUsage(THREE.DynamicDrawUsage);
   const fSeed = new THREE.InstancedBufferAttribute(new Float32Array(budget.flames), 1).setUsage(THREE.DynamicDrawUsage);
@@ -272,7 +366,9 @@ export function createFireFx(parent, { tier = 'full', budget: given = null, wind
     // The fog's own uniforms (the renderer fills them from the scene's fog each frame).
     uniforms: { fogDensity: { value: 0.00025 }, fogNear: { value: 1 }, fogFar: { value: 2000 }, fogColor: { value: new THREE.Color(0xffffff) },
       uTime: { value: 0 }, uGain: { value: 1 }, uWind: { value: wind.clone().multiplyScalar(0.55 * Math.min(2.2, Math.max(1, windMps / WIND_MPS) ** 0.5)) } },
-    vertexShader: FLAME_VERT, fragmentShader: FLAME_FRAG, defines: { FIRE_OCTAVES: budget.octaves },
+    vertexShader: FLAME_VERT, fragmentShader: FLAME_FRAG,
+    // Several sheets over one another add their light: each gives a share, so the whole is as bright as one was.
+    defines: layered ? { FIRE_OCTAVES: budget.octaves, FIRE_LAYERS: 1, FIRE_SHEET_GAIN: (1 / Math.sqrt(sheets) * 1.05).toFixed(3) } : { FIRE_OCTAVES: budget.octaves },
     transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation,
   });
@@ -488,7 +584,7 @@ function heapMaterial() {
  * A heap over `rects` ([{ cx, cz, sx, sz, peak }], world metres, axis-aligned), laid on the
  * ground (`groundAt(x, z)` -> y), with charred timbers lying on it and a few posts left standing.
  */
-function buildHeap(rects, groundAt, seed) {
+function buildHeap(rects, groundAt, seed, fallen) {
   const rnd = stream(`heap:${seed}`);
   const group = new THREE.Group(); group.name = `fort-fire:heap:${seed}`;
   const mat = heapMaterial();
@@ -530,11 +626,11 @@ function buildHeap(rects, groundAt, seed) {
     for (let i = 0; i < n; i++) beams.push({ r, stand: false });
     if (r.post) for (let i = 0; i < 2; i++) beams.push({ r, stand: true });
   }
-  if (beams.length) {
+  if (beams.length || fallen.length) {
     const timber = new THREE.BoxGeometry(1, 1, 1);
     const char = new THREE.MeshStandardMaterial({ color: 0x0b0908, roughness: 0.92, metalness: 0, emissive: 0x000000 });
     char.name = 'fort_fire_timber';
-    const inst = new THREE.InstancedMesh(timber, char, beams.length);
+    const inst = new THREE.InstancedMesh(timber, char, beams.length + fallen.length);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3();
     beams.forEach((b, i) => {
       const { r } = b;
@@ -551,11 +647,136 @@ function buildHeap(rects, groundAt, seed) {
       m.compose(p, q.setFromEuler(e), s);
       inst.setMatrixAt(i, m);
     });
+    // A few unconsumed ends lie along the same streaks as the scorched grass.
+    fallen.forEach(({ e: foot, dx, dz }, i) => {
+      const y0 = groundAt(foot.x, foot.z), y1 = groundAt(foot.x + dx, foot.z + dz);
+      p.set(foot.x + dx / 2, (y0 + y1) / 2 + 0.09, foot.z + dz / 2);
+      const run = Math.hypot(dx, dz);
+      e.set(0, Math.atan2(-dz, dx), Math.atan2(y1 - y0, run), 'YXZ');
+      s.set(Math.hypot(run, y1 - y0), 0.16, 0.17);
+      inst.setMatrixAt(beams.length + i, m.compose(p, q.setFromEuler(e), s));
+    });
     inst.castShadow = true; inst.receiveShadow = true;
     group.add(inst);
   }
   group.userData.material = mat;
   return group;
+}
+
+// A single field for both the distant turf and the individual blades. Stamp the
+// foot of each burning wall as the fire reaches it. When sections fall outwards,
+// extend those marks along the fallen wood. Keep the hottest mark at overlaps.
+function groundScorch(burns, surfaces) {
+  const bounds = new THREE.Box3();
+  for (const b of burns) if (b.emitters.length) bounds.union(b.box);
+  if (bounds.isEmpty()) return null;
+  bounds.expandByScalar(9);
+  const { min, max } = bounds;
+  // Eight samples per metre around the fort. Cap the texture for wider scenes.
+  const step = Math.max(0.125, (max.x - min.x) / 768, (max.z - min.z) / 768);
+  const w = Math.ceil((max.x - min.x) / step), h = Math.ceil((max.z - min.z) / step);
+  const pixels = new Uint8Array(w * h);
+  const mask = new THREE.DataTexture(pixels, w, h, THREE.RedFormat);
+  mask.minFilter = mask.magFilter = THREE.LinearFilter;
+  mask.needsUpdate = true;
+  const box = new THREE.Vector4(min.x, min.z, 1 / (w * step), 1 / (h * step));
+  const noise = valueNoise('fort-scorch');
+  const rough = new Float32Array(pixels.length);
+  for (let j = 0, i = 0; j < h; j++) for (let k = 0; k < w; k++, i++) {
+    const x = k * step, z = j * step;
+    rough[i] = 0.46 * (noise(x * 0.55, z * 0.55, 3) - 0.5)
+      + 0.42 * (noise(x, z, 0) - 0.5) + 0.35 * (noise(3 * x, 3 * z, 1) - 0.5)
+      + 0.24 * (noise(8 * x, 8 * z, 2) - 0.5);
+  }
+
+  const marks = [];
+  function add(b) {
+    const rnd = stream('scorch:' + b.id);
+    for (const e of b.emitters) {
+      if (e.kind === 'roof') continue;
+      const width = 2.3 + rnd() * 1.3;
+      marks.push({ b, e, start: e.reach, duration: 14, width });
+      // Some stretches fall inward. Others leave long, skewed streaks
+      // beyond the pickets, with pockets of grass between them.
+      if (rnd() < 0.48) {
+        const length = clamp((b.box.max.y - b.ground) * (0.45 + rnd() * 0.65), 1, 4.5);
+        const skew = (rnd() - 0.5) * 1.5;
+        const dx = length * (e.nx - skew * e.nz), dz = length * (e.nz + skew * e.nx);
+        if (length > 2.4 && e.kind === 'picket' && e.seed < 42) b.fallen.push({ e, dx, dz });
+        marks.push({ b, e, start: b.fallStart + rnd() * 7, duration: BURN.fall_s,
+          width: 1.8 + rnd() * 1.4, dx, dz });
+      }
+    }
+  }
+
+  function stamp({ e, width, dx = 0, dz = 0 }, progress) {
+    const ax = dx * progress, az = dz * progress;
+    const len2 = ax * ax + az * az;
+    const radius = width * (0.45 + 0.55 * progress);
+    const x = (e.x - min.x) / step - 0.5, z = (e.z - min.z) / step - 0.5;
+    const pad = 1.6 * radius / step;
+    const left = Math.max(0, Math.floor(x + Math.min(0, ax / step) - pad));
+    const right = Math.min(w - 1, Math.ceil(x + Math.max(0, ax / step) + pad));
+    const top = Math.max(0, Math.floor(z + Math.min(0, az / step) - pad));
+    const bottom = Math.min(h - 1, Math.ceil(z + Math.max(0, az / step) + pad));
+    for (let j = top; j <= bottom; j++) for (let k = left; k <= right; k++) {
+      const i = j * w + k, u = (k - x) * step, v = (j - z) * step;
+      // Nearest point on the fallen timber, tapering the burn towards its tip.
+      const f = len2 ? clamp((u * ax + v * az) / len2, 0, 1) : 0;
+      const d = Math.sqrt((u - f * ax) ** 2 + (v - f * az) ** 2) / radius;
+      const char = smooth(1.08 - d - 0.30 * f + rough[i]) * (0.92 - 0.16 * f + 0.38 * rough[i]);
+      pixels[i] = Math.max(pixels[i], 255 * Math.min(1, char * progress));
+    }
+  }
+
+  const restore = new Map();
+  function bind(mat, grass) {
+    if (restore.has(mat)) return;
+    const prior = mat.onBeforeCompile, key = mat.customProgramCacheKey, base = key.call(mat);
+    mat.onBeforeCompile = (shader, renderer) => {
+      prior.call(mat, shader, renderer);
+      shader.uniforms.uScorch = { value: mask };
+      shader.uniforms.uScorchBox = { value: box };
+      shader.fragmentShader = 'uniform sampler2D uScorch;\nuniform vec4 uScorchBox;\n' +
+        shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 scorchUV = (${grass ? 'vChiPW' : 'vChiWorld'}.xz - uScorchBox.xy) * uScorchBox.zw;
+        if (all(greaterThan(scorchUV, vec2(0.0))) && all(lessThan(scorchUV, vec2(1.0)))) {
+          float burn = texture2D(uScorch, scorchUV).r;
+          ${grass ? 'if (burn > 0.62) discard;' : ''}
+          vec3 straw = diffuseColor.rgb * vec3(0.82, 0.53, 0.36);
+          vec3 coal = vec3(0.036, 0.031, 0.027) + diffuseColor.rgb * 0.08;
+          diffuseColor.rgb = mix(diffuseColor.rgb, straw, smoothstep(0.0, 0.36, burn));
+          diffuseColor.rgb = mix(diffuseColor.rgb, coal, smoothstep(0.12, 0.87, burn));
+        }`);
+    };
+    mat.customProgramCacheKey = () => base + '|fort-scorch';
+    mat.needsUpdate = true;
+    restore.set(mat, () => { mat.onBeforeCompile = prior; mat.customProgramCacheKey = key; mat.needsUpdate = true; });
+  }
+  const { terrain, flora } = surfaces();
+  terrain.group.traverse(o => { if (o.material?.userData.groundTex) bind(o.material, false); });
+  flora.group.traverse(o => {
+    for (const m of [].concat(o.material)) if (m?.isMeshLambertMaterial && m.vertexColors) bind(m, true);
+  });
+  let last = -Infinity;
+  return {
+    add,
+    update(clock) {
+      // The grass changes over seconds. Retire each mark on its final pass.
+      if (clock - last < 0.25) return;
+      last = clock;
+      let changed = false;
+      for (let i = marks.length - 1; i >= 0; i--) {
+        const m = marks[i], t = clock - m.b.lit - m.start;
+        if (t <= 0) continue;
+        stamp(m, smooth(t / m.duration));
+        changed = true;
+        if (t >= m.duration) marks.splice(i, 1);
+      }
+      if (changed) mask.needsUpdate = true;
+    },
+    dispose() { for (const undo of restore.values()) undo(); mask.dispose(); },
+  };
 }
 
 // ── the burn ───────────────────────────────────────────────────────────────────────────────────
@@ -568,10 +789,11 @@ const PICKET_LIKE = /pickets|palisade|covered_way/;
  * `userData.batchIndex` naming the structure each instance draws); `groundAt(x, z)` the ground's
  * height at a world point; `extras(id)` any other objects drawn for a structure (a fort's hung
  * gates), brought down with it; `nameOf(id)` what the visitor is told they lit. `buildings` may
- * be a function that returns the layer (a detail switch builds a new one).
+ * be a function that returns the layer (a detail switch builds a new one). Optional
+ * surfaces() supplies the terrain and flora layers for the duration of this stop.
  */
-export function createFortFire({ parent, buildings, groundAt = () => 0, extras = () => [], nameOf = (id) => id, tier = () => 'full', onChange = () => {}, setup = () => null } = {}) {
-  let undo = null;
+export function createFortFire({ parent, buildings, surfaces = null, groundAt = () => 0, extras = () => [], nameOf = (id) => id, tier = () => 'full', onChange = () => {}, setup = () => null } = {}) {
+  let undo = null, scorch = null;
   let fx = null, spec = null, clock = 0, burns = [], torch = null, torchReach = 0, torchKindle = null;
   const v3 = new THREE.Vector3(), box = new THREE.Box3(), m4 = new THREE.Matrix4(), w4 = new THREE.Matrix4(), inv = new THREE.Matrix4();
   const col = new THREE.Color(), col2 = new THREE.Color(), gv = new THREE.Vector3(), av = new THREE.Vector3(), m4id = new THREE.Matrix4();
@@ -656,7 +878,7 @@ export function createFortFire({ parent, buildings, groundAt = () => 0, extras =
     const lo = Math.min(...pieces.map((p) => p.cy)), hi = Math.max(...pieces.map((p) => p.cy));
     for (const p of pieces) p.hfrac = hi > lo ? (p.cy - lo) / (hi - lo) : 0.5; // 1 the roof's ridge, 0 the sills
     const b = { id, kind: PICKET_LIKE.test(id) ? 'pickets' : kind, pieces, extras: ext, box: bb, ground, lit: null, from: null,
-      emitters: [], heap: null, fallStart: Infinity, down: 0, char: 0, heat: 0, name: nameOf(id), rnd: stream(`burn:${id}`) };
+      emitters: [], fallen: [], heap: null, fallStart: Infinity, down: 0, char: 0, heat: 0, name: nameOf(id), rnd: stream(`burn:${id}`) };
     b.emitters = kind === 'stands' ? [] : emittersFor(b, b.rnd);
     b.tilt = new THREE.Vector3(b.rnd() - 0.5, 0, b.rnd() - 0.5).normalize();
     return b;
@@ -676,6 +898,7 @@ export function createFortFire({ parent, buildings, groundAt = () => 0, extras =
     }
     b.involved = last;
     b.fallStart = last + (b.kind === 'pickets' ? BURN.hold_s * 0.55 : BURN.fall_after_s) + b.rnd() * 6;
+    scorch?.add(b);
     onChange({ lit: b.id });
     return true;
   }
@@ -756,7 +979,7 @@ export function createFortFire({ parent, buildings, groundAt = () => 0, extras =
         { cx: min.x, cz: (min.z + max.z) / 2, sx: w, sz, peak }, { cx: max.x, cz: (min.z + max.z) / 2, sx: w, sz, peak },
       ];
     } else rects = [{ cx: (min.x + max.x) / 2, cz: (min.z + max.z) / 2, sx, sz, peak: clamp(0.25 + H * 0.085, 0.3, 1.1), post: sx * sz > 15 }];
-    const heap = buildHeap(rects, groundAt, b.id);
+    const heap = buildHeap(rects, groundAt, b.id, b.fallen);
     heap.scale.y = 0.01;
     // Scaled about the ground, not the origin.
     heap.position.y = 0;
@@ -779,6 +1002,7 @@ export function createFortFire({ parent, buildings, groundAt = () => 0, extras =
       burns = [];
       for (const id of next.burns) { const b = prepare(id, 'building'); if (b) burns.push(b); }
       for (const id of next.stands ?? []) { const b = prepare(id, 'stands'); if (b) burns.push(b); }
+      if (surfaces) scorch = groundScorch(burns, surfaces);
       // Who catches from whom: each pair near enough, and how long the heat takes to carry.
       for (const b of burns) {
         b.near = [];
@@ -797,6 +1021,7 @@ export function createFortFire({ parent, buildings, groundAt = () => 0, extras =
         for (let t = 0; t < ahead; t += 0.5) api.update(0.5, null, { quiet: true });
         for (const b of burns) if (b.lit !== null) b.lit -= clock;
         clock = 0;
+        scorch?.update(clock);
       }
       return api;
     },
@@ -819,6 +1044,7 @@ export function createFortFire({ parent, buildings, groundAt = () => 0, extras =
       if (!spec || !fx) return;
       const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
       clock += step;
+      if (!quiet) scorch?.update(clock);
       fx.begin();
       const rnd = Math.random;
       let smokeRate = 0, sparkRate = 0;
@@ -937,6 +1163,7 @@ export function createFortFire({ parent, buildings, groundAt = () => 0, extras =
     smokeNow(at, opts) { fx?.smoke(at, opts); },
     sparksNow(at, n, opts) { fx?.sparks(at, n, opts); },
     clear() {
+      scorch?.dispose(); scorch = null;
       for (const b of burns) {
         for (const p of b.pieces) { p.batch.setMatrixAt(p.i, p.matrix); if (p.paint) p.batch.setColorAt(p.i, p.paint); }
         for (const x of b.extras) { x.o.matrix.copy(x.matrix); x.o.matrixAutoUpdate = x.auto; x.o.visible = true; x.o.updateMatrixWorld(true); for (const q of x.paints) q.mat.color.copy(q.color); }

@@ -16,10 +16,16 @@
  *         plan), handed over on arrival or at Rufus Blanchard's, map publisher; Use: the Map.
  *   1904  a city map (Talbot's 1904 map), handed over on arrival; Use: the Map.
  *   1812  nothing yet: no seller or record of a thing to carry is placed in that town.
- * A ride on a horse car or omnibus is NOT a pack item: no fare or ticket is in any record the
- * project has read (the riding liberty claims none), so rides go in the Log book instead.
+ *         Five cents for the horse cars (T-4170), handed over on arrival: the fare the city's
+ *         1858 horse-railway ordinance set as the most a ride could cost "for any distance" (Sec. 6,
+ *         printed in Blair v. Chicago, 201 U.S. 400), still the bound under the 1865 act. Use: find
+ *         a car stop (Go to › Stops). The conductor takes it when the visitor boards a horse car
+ *         (main.js, on boarding), and the next arrival hands over another. It is a fare, not a
+ *         ticket: no record read shows what ticket, if any, a rider was given in 1871. An omnibus
+ *         ride is not paid from it (Parmelee's fare is in no record read).
+ * Rides themselves go in the Log book.
  * Left for later: giving or trading items, items that change what a person says, more items
- * as more sellers are placed, and a horse-car ticket once a fare is sourced.
+ * as more sellers are placed.
  *
  * Which shop a thing came from, and that it could be had there that week, is ours: a seller of
  * that trade at that address is listed in the year's directory, and nothing more is claimed.
@@ -43,6 +49,8 @@ const BOOKS = /^(booksellers?|stationers?)(\s+and\s+stationers)?$/i;
  *   businesses  opens Go to on its Businesses filter
  *   read        opens the readable's reader card
  *   reading     shows the item's own reading in the Pack, and the year's posted newspaper
+ *   stops       opens Go to on its Stops filter (T-4170)
+ * `spent`: what uses the item up ('horse-car': boarding one, main.js).
  */
 export const ITEMS = Object.freeze({
   'paper-american-1835': { year: '1835', readable: 'american_1835_06_27', uses: ['read'] },
@@ -51,6 +59,7 @@ export const ITEMS = Object.freeze({
   'paper-1871': { year: '1871', trade: /^news depots?$/i, uses: ['reading'] },
   'directory-1871': { year: '1871', trade: BOOKS, uses: ['businesses'], source: 'edwards_chicago_directory_1871' },
   'map-1871': { year: '1871', given: 'arrival', trade: /^map publishers?$/i, uses: ['map'], source: 'mitchell_1870_chicago_map' },
+  'fare-1871': { year: '1871', given: 'arrival', uses: ['stops'], spent: 'horse-car', source: 'blair_v_chicago_1906_horse_railway_fares' },
   'map-1904': { year: '1904', given: 'arrival', uses: ['map'], source: 'talbot_1904_railroad_map' },
 });
 /** The item ids of a year, in the order the Pack lists them. */

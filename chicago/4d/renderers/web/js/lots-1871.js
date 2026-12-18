@@ -19,7 +19,7 @@
  *            and sinking a few centimetres along its length as a clipped privet does, darker
  *            toward its foot (HEDGE_PROFILE, 154 triangles); past NEAR it is the old box.
  *   items    privies, sheds, woodpiles, coops, cow sheds, pig pens, pumps, barrels, clothes
- *            lines, wagons, drays, buggies, carriages, handcarts, bushes, benches: each kind a
+ *            lines, wagons, drays, buggies, carriages, handcarts, benches: each kind a
  *            small procedural model built here, drawn instanced near the eye; past NEAR it is
  *            its bounding box in its colour, one draw for every kind. T-4007 adds the homes and glass
  *            behind the fronts: rear cottages, shanties (also on the Sands, in rows of their own),
@@ -27,9 +27,9 @@
  *            a 12-triangle box beyond).
  *   grounds  the alley's dirt lane, the walk to the door (planks or stone flags), the kitchen
  *            garden's dug rows, worn earth by the back door, the hens' run, flower beds: flat
- *            instanced quads on the ground, each texture repeated at its own size.
- *   plants   the garden's rows, the beds' flowers and the bushes, as cut-out quads whose
- *            pictures change with the Season (none in winter, the bushes bare).
+ *            instanced quads and ovals on the ground, each textured at its own size.
+ *   plants   the garden's rows, the beds' flowers and the bushes, as cut-out cards whose
+ *            pictures change with the Season. Bushes stay branched out to FAR.
  *
  * COST. Nothing is drawn past FAR; the instances are dealt again from a 100 m cell index only
  * when the eye has moved REDEAL_M, so a frame costs the draws (about twenty-five) and nothing
@@ -77,6 +77,9 @@ const FENCE = {
   [F.lath]: { pat: 'lath', h: 1.0, tile: 1.2, rgb: [.62, .54, .42] },
   [F.hedge]: { pat: 'hedge', h: 1.0, tile: 1, rgb: [.92, .95, .85] },
 };
+// Local flags above the lot file's kind and front bits. Higher bits
+// hold a gate leaf's width in decimetres, zero for a jamb alone.
+const GATE_START = 32, GATE_END = 64, JAMB = GATE_START | GATE_END, LEAF_SHIFT = 7;
 const WOODEN_FENCE = (t) => t !== F.iron;
 
 // Ground pieces: lift above the ground (stacking), the texture's tile (w, l) in metres.
@@ -99,7 +102,7 @@ const FAR_BOX = {
   [K.rain_barrel]: [.6, .9, .6, [.45, .36, .26]], [K.wagon]: [1.7, 1.4, 4.2, [.42, .46, .5]],
   [K.dray]: [1.6, 1.1, 5.0, [.45, .38, .3]], [K.buggy]: [1.6, 1.6, 4.0, [.2, .2, .2]],
   [K.carriage]: [1.8, 2.1, 4.8, [.16, .15, .14]], [K.handcart]: [1.1, .9, 1.9, [.5, .42, .32]],
-  [K.shrub]: [1.3, 1.6, 1.3, [.3, .4, .24]], [K.ash_box]: [.9, .7, .6, [.4, .36, .32]],
+  [K.ash_box]: [.9, .7, .6, [.4, .36, .32]],
   [K.hitching_post]: [.2, 1.1, .2, [.2, .2, .2]], [K.barrels]: [1.6, 1.0, 1.2, [.48, .38, .27]],
   [K.bench]: [1.5, .9, .5, [.5, .42, .32]], [K.clothes_line]: [.12, 2.2, .12, [.55, .48, .4]],
   // T-4007: the homes behind the fronts and the glass houses (their far form a box, as the rest).
@@ -149,12 +152,17 @@ function fencePicture(pat) {
       g.clearRect(x, 0, pw, H * .1);
       g.fillStyle = grey(225); g.beginPath(); g.moveTo(x, H * .12); g.lineTo(x + pw / 2, H * .02); g.lineTo(x + pw, H * .12); g.fill();
     }
+    // Greene's Rumsey house. Close pales above a continuous foot.
+    grain(0, H * .89, W, H * .11, 190);
+    grain(0, H * .885, W, 3, 235);
     grain(0, 0, W * .025, H, 180); grain(W * .975, 0, W * .025, H, 180);             // a post at each end
   } else if (pat === 'boards') {
     const n = 16, bw = W / n;
     for (let i = 0; i < n; i++) {
       const top = H * (.01 + rnd() * .03);
-      grain(i * bw + 1.5, top, bw - 3, H - top, 170 + rnd() * 60);
+      grain(i * bw + 1, top, bw - 2, H - top, 170 + rnd() * 60);
+      g.fillStyle = grey(50, .36); g.fillRect(i * bw + 1, top, 2, H - top);
+      g.fillStyle = grey(240, .45); g.fillRect((i + 1) * bw - 3, top, 2, H - top);
     }
     grain(0, H * .12, W, H * .05, 150); grain(0, H * .8, W, H * .05, 150);
     grain(0, 0, W * .02, H, 140);
@@ -162,22 +170,28 @@ function fencePicture(pat) {
     grain(0, 0, W * .04, H, 170); grain(W * .96, 0, W * .04, H, 170);
     for (const y of [.12, .45, .78]) grain(0, H * y, W, H * .07, 190 + rnd() * 30);
   } else if (pat === 'iron') {
-    const pitch = W / 20;
-    g.fillStyle = grey(200);
-    for (let i = 0; i < 20; i++) {
-      const x = i * pitch + pitch / 2;
-      g.fillRect(x - 2.5, H * .12, 5, H * .88);
-      g.beginPath(); g.moveTo(x - 6, H * .14); g.lineTo(x, H * .0); g.lineTo(x + 6, H * .14); g.fill();
+    // Melander & Henderson no. 51. The loops interlace at the foot.
+    const pitch = W / 12;
+    g.strokeStyle = grey(205); g.lineWidth = 5;
+    for (let i = -1; i < 13; i++) {
+      const x = (i + .5) * pitch;
+      g.beginPath();
+      g.moveTo(x - pitch * .74, H);
+      g.bezierCurveTo(x + 33, H * .69, x + 35, H * .17, x, H * .09);
+      g.bezierCurveTo(x - 35, H * .17, x - 33, H * .69, x + pitch * .74, H);
+      g.stroke();
     }
-    g.fillRect(0, H * .2, W, 6); g.fillRect(0, H * .86, W, 6);
-    g.fillRect(0, H * .05, 12, H * .95); g.fillRect(W - 12, H * .05, 12, H * .95);
+    grain(0, H * .05, W, 7, 204); grain(0, H * .95, W, 7, 184);
+    grain(0, 0, 10, H, 176); grain(W - 10, 0, 10, H, 176);
   } else if (pat === 'lath') {
     const pitch = W / 24;
     for (let i = 0; i < 24; i++) grain(i * pitch + pitch * .3, H * .04, pitch * .32, H * .96, 190 + rnd() * 40);
     grain(0, H * .15, W, H * .05, 170); grain(0, H * .85, W, H * .05, 170);
     grain(0, 0, W * .03, H, 160);
   }
-  return tex(c);
+  const t = tex(c);
+  t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
 }
 
 /** A ground picture, coloured, opaque. */
@@ -215,12 +229,24 @@ function groundPicture(kind) {
   } else if (kind === 'bed') {
     g.fillStyle = '#4a3828'; g.fillRect(0, 0, S, S);
     speckle(1800, ['#5a4532', '#3a2a1c', '#634c37']);
+    // Turned lip where the spade cut the turf. One tile fills the whole oval.
+    const rim = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+    rim.addColorStop(0, 'rgba(25,19,14,.58)');
+    rim.addColorStop(.85, 'rgba(25,19,14,.15)');
+    rim.addColorStop(.96, 'rgba(127,98,66,.55)');
+    rim.addColorStop(1, 'rgba(25,19,14,.8)');
+    g.fillStyle = rim; g.fillRect(0, 0, S, S);
   } else if (kind === 'plank') {
+    g.fillStyle = '#392d21'; g.fillRect(0, 0, S, S);
     const n = 8;
     for (let i = 0; i < n; i++) {         // planks laid across the walk
       const y = i * S / n;
       const v = 150 + rnd() * 40;
       g.fillStyle = `rgb(${v * .95 | 0},${v * .82 | 0},${v * .64 | 0})`; g.fillRect(0, y + 1, S, S / n - 3);
+      g.fillStyle = 'rgba(255,228,185,.48)'; g.fillRect(0, y + 1, S, 1);
+      for (const x of [16, S - 16]) {
+        g.fillStyle = 'rgba(58,47,37,.8)'; g.fillRect(x + rnd() * 3, y + 14 + rnd() * 3, 3, 3);
+      }
       g.fillStyle = 'rgba(40,30,20,.8)'; g.fillRect(0, y + S / n - 2, S, 2);
       for (let k = 0; k < 40; k++) { g.fillStyle = 'rgba(80,60,40,.25)'; g.fillRect(rnd() * S, y + rnd() * S / n, 6 + rnd() * 20, 1); }
     }
@@ -231,6 +257,13 @@ function groundPicture(kind) {
       g.fillStyle = `rgb(${v | 0},${v * .97 | 0},${v * .9 | 0})`; g.fillRect(i * S / 2 + 3, j * S / 2 + 3, S / 2 - 6, S / 2 - 6);
     }
     speckle(900, ['rgba(120,115,105,.5)', 'rgba(190,185,175,.4)']);
+  }
+  if (kind === 'flag' || kind === 'plank') {
+    // The centre worn lighter underfoot, the edges holding the dirt.
+    const wear = g.createLinearGradient(0, 0, S, 0);
+    for (const [u, a] of [[0, .44], [.18, .15], [.45, 0], [.62, .02], [.84, .15], [1, .44]])
+      wear.addColorStop(u, 'rgba(64,43,28,' + a + ')');
+    g.fillStyle = wear; g.fillRect(0, 0, S, S);
   }
   return tex(c);
 }
@@ -274,29 +307,86 @@ function plantPicture(kind, season) {
     }
   } else if (kind === 'flowers') {
     if (season === 'winter') return null;
-    const blooms = season === 'spring' ? ['#e04a5a', '#f2d24a', '#f4f0e8', '#c45ac8']
-      : season === 'summer' ? ['#e23a3a', '#f08a2a', '#f4f0e8', '#e86aa8', '#b04ac0', '#f2d24a']
-        : ['#c8782a', '#a8487a', '#e0b23a', '#8a4ab0'];
-    for (let x = 0; x < W; x += 9 + rnd() * 7) {
-      const top = H * (season === 'spring' ? .55 : .25) + rnd() * H * .25;
-      stalk(x, H, top, '#4d7a32', 2);
-      for (let k = 0; k < 3; k++) leaf(x + (rnd() - .5) * 12, top + (H - top) * rnd(), 6, greens[(rnd() * 5) | 0]);
-      if (season !== 'fall' || rnd() < .7) { g.fillStyle = blooms[(rnd() * blooms.length) | 0]; g.beginPath(); g.arc(x, top, 6 + rnd() * 4, 0, Math.PI * 2); g.fill(); }
+    const blooms = season === 'spring' ? ['#e04a5a', '#f2d24a', '#f4f0e8']
+      : season === 'summer' ? ['#da4844', '#fcf5e5', '#ee8b34']
+        : ['#c8782a', '#a8487a', '#e0b23a'];
+    // Group colour by plant. Let the outside stems fall away at both ends.
+    for (let x = 34; x < W - 34; x += 21 + rnd() * 12) {
+      const top = H * ((season === 'spring' ? .43 : .13) + rnd() * .25 + 1.7 * (x / W - .5) ** 2);
+      stalk(x, H, top, '#4d7a32', 5);
+      for (let k = 0; k < 12; k++) {
+        const t = Math.sqrt(rnd());
+        const spread = 1 - .35 * t ** 3;
+        leaf(W / 2 + (x - W / 2) * spread + (rnd() - .5) * 35 * t,
+          top + (H - top) * t, 9 + 10 * t, greens[(rnd() * 5) | 0]);
+      }
+      if (season !== 'fall' || rnd() < .7) {
+        const pigment = blooms[Math.floor(x / W * blooms.length)], size=18+rnd()*7;
+        const stage=.88+.12*Math.sin(x*7.2);
+        for(let j=0;j<8;j++) {
+          const a=j*Math.PI/4+x;
+          g.fillStyle=pigment; g.globalAlpha=.76+.24*Math.cos(a);
+          g.beginPath(); g.ellipse(x+Math.cos(a)*size*.53*stage,top+Math.sin(a)*size*.36,
+            size*.55*stage,size*.23,a,0,Math.PI*2);g.fill();
+        }
+        g.globalAlpha=1;g.fillStyle=season==='fall'?'#784724':'#eca331';
+        g.beginPath();g.arc(x,top,size*.23,0,Math.PI*2);g.fill();
+      }
     }
   } else if (kind === 'shrub') {
-    const cx = W / 2, cols = season === 'fall' ? ['#9a7a34', '#b08a3a', '#7e6a30', '#6a7a3a'] : season === 'spring' ? ['#5c8a3a', '#6a9a44', '#4d7a32'] : greens;
-    for (let k = 0; k < 9; k++) stalk(cx + (rnd() - .5) * 80, H, H * (.1 + rnd() * .3), '#4a3a2a', 3);
-    if (season !== 'winter') {
-      for (let k = 0; k < 260; k++) {
-        const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd());
-        leaf(cx + Math.cos(a) * r * W * .38, H * .52 + Math.sin(a) * r * H * .44, 9 + rnd() * 6, cols[(rnd() * cols.length) | 0]);
+    // Carbutt's Park Row has low, full masses by the stairs and taller
+    // irregular uprights. Paint both on one sheet. Keep the same skeleton
+    // through leaf fall. See RESEARCH/streets-1871/PLANTINGS.md.
+    const cols = season === 'fall' ? ['#705b32', '#866f32', '#ad8438', '#bd9438', '#b5a647']
+      : season === 'spring' ? ['#385528', '#46672a', '#568037', '#77a947', '#9cbb57']
+        : ['#25391f', '#344e21', '#48682b', '#5c8036', '#7b9842'];
+    for (let form = 0; form < 2; form++) {
+      seed = 9247 + form * 121;
+      const center = W * (.25 + .5 * form), tips = [];
+      const twig = (x, y, u, v, w) => {
+        g.strokeStyle = w > 2 ? '#4c3a29' : '#64503b';
+        g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(u, v); g.stroke();
+      };
+      for (let stem = -4; stem <= 4; stem++) {
+        const reach = stem * (form ? 19 : 22);
+        const x = center + reach * .56, y = H - 28 - rnd() * 37;
+        twig(center + reach * .12, H, x, y, 3);
+        const u = center + reach + (rnd() - .5) * 15;
+        const v = 26 + Math.abs(stem) * (form ? 19 : 8) + rnd() * 53;
+        twig(x, y, u, v, 2.6);
+        tips.push([u, v]);
+        for (let k = 1; k <= 6; k++) {
+          const t = k / 7;
+          const j = x + (u - x) * t, l = y + (v - y) * t;
+          const a = j + (k % 2 ? 1 : -1) * (8 + rnd() * 12);
+          const b = l - 6 - rnd() * 20;
+          twig(j, l, a, b, 1.7);
+          tips.push([a, b]);
+        }
       }
-      if (season === 'spring') for (let k = 0; k < 26; k++) { g.fillStyle = ['#b48ad0', '#f4f0f0'][(rnd() * 2) | 0]; g.beginPath(); g.ellipse(cx + (rnd() - .5) * W * .6, H * (.15 + rnd() * .5), 8, 14, 0, 0, Math.PI * 2); g.fill(); }
-    } else {
-      for (let k = 0; k < 40; k++) stalk(cx + (rnd() - .5) * 200, H * (.3 + rnd() * .5), H * (.05 + rnd() * .3), '#5a4a3a', 1.5);
+      if (season === 'winter') continue;
+      for (const [x, y] of tips) {
+        if (season === 'fall' && rnd() < .28) continue;
+        for (let i = 0; i < 13; i++) {
+          const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 19;
+          const j = x + Math.cos(a) * r, l = y + Math.sin(a) * r;
+          const light = Math.min(4, Math.floor((1 - l / H) * 2.5 + rnd() * 2.5));
+          leaf(j, l, 3 + rnd() * 5, cols[light]);
+        }
+        if (season === 'spring' && y < H / 2 && rnd() < .48) {
+          for (let i = 0; i < 18; i++) {
+            const t = rnd();
+            leaf(x + (rnd() - .5) * (5 + 11 * t), y + 20 * t - 16, 2 + rnd() * 2,
+              form ? (t > .45 ? '#b697c2' : '#dabee4') : (t > .45 ? '#d1cfbc' : '#f6f3e2'));
+          }
+        }
+      }
     }
   }
-  return tex(c);
+  // The bottom of a stem must not wrap onto the sky at the card's top.
+  const map = tex(c);
+  map.wrapT = THREE.ClampToEdgeWrapping;
+  return map;
 }
 
 function woodPicture() {
@@ -309,6 +399,26 @@ function woodPicture() {
     g.fillStyle = grey(v); g.fillRect(i * S / n, 0, S / n, S);
     g.fillStyle = grey(90, .5); g.fillRect(i * S / n, 0, 2, S);
     for (let k = 0; k < 60; k++) { g.fillStyle = grey(v - 40 + rnd() * 30, .3); g.fillRect(i * S / n + rnd() * S / n, rnd() * S, 1, 6 + rnd() * 20); }
+  }
+  return tex(c);
+}
+
+// Bare clipped switches, layered across the same runs in winter.
+function twigPicture() {
+  const S = 256;
+  const [c, g] = canvas(S, S);
+  seed = 447;
+  for (let i = 0; i < 86; i++) {
+    const x = rnd() * S, dx = (rnd() - .5) * 74;
+    g.strokeStyle = ['#5d5345', '#7a6a57', '#56463b', '#695442'][i % 4];
+    g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(x, S); g.lineTo(x + dx, rnd() * 25); g.stroke();
+    g.lineWidth = 1.5;
+    for (let j = 1; j <= 5; j++) {
+      const y = S - j * 39, u = x + dx * j * 39 / S;
+      g.beginPath(); g.moveTo(u, y);
+      g.lineTo(u + (rnd() - .5) * 63, y - 25 - rnd() * 34); g.stroke();
+    }
   }
   return tex(c);
 }
@@ -470,34 +580,95 @@ class Parts {
   }
 }
 
-function shed(p, w, d, hf, hb, col, { open = false, door = true } = {}) {
-  // A shed roof falling from the front (-z, hf high) to the back (hb); the side walls rise
-  // under it in four steps, the roof covering their tops.
-  const t = .06, steps = 4;
-  for (let k = 0; k < steps; k++) {
-    const z0 = -d / 2 + d * k / steps, z1 = z0 + d / steps;
-    const h = hf - (hf - hb) * (k + 1) / steps + .02;
-    for (const x of [-w / 2 + t / 2, w / 2 - t / 2]) p.box(x, h / 2, (z0 + z1) / 2, t, h, d / steps, col);
+// T-4388. A single continuous wall up to the roof line. A and B run from
+// left to right looking at the front in model space. Reverse for the back.
+// Horizontal weatherboards on the gabled buildings (Mountford, DeKoven).
+function yardWall(p, [x, z], [u, v], h, end, col, { rise = 0, inside = false, lap = false } = {}) {
+  const vertices = [[x, 0, z], [x, h, z], [u, end, v], [u, 0, v]];
+  if (rise) vertices.splice(2, 0, [(x + u) / 2, h + rise, (z + v) / 2]);
+  const draw = (points, color) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(points.flat(), 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(points.flatMap(([a, y, b]) => {
+      const s = Math.hypot(a - x, b - z);
+      return lap ? [y, s] : [s, y];
+    }), 2));
+    g.setIndex(rise ? [0, 1, 2, 0, 2, 3, 0, 3, 4] : [0, 1, 2, 0, 2, 3]);
+    g.computeVertexNormals();
+    p.paint(g, color);
+    p.list.push(g);
+  };
+  draw(vertices, col);
+  if (inside) draw(vertices.reverse(), col.map(c => c * .48));
+}
+
+// Low relief on a flush door or sash. Use the existing flat wood sample
+// so the painted rails do not stretch the boards behind them.
+function facing(p, x, y, z, w, h, col, angle = 0, split = 0) {
+  const g = new THREE.PlaneGeometry(w, h);
+  const { uv, position } = g.attributes;
+  // A split billet tapers a little toward one end.
+  if (split) for (let i = 0; i < position.count; i++) {
+    position.setX(i, position.getX(i) * (1 + (i < 2 ? split : -split)));
   }
-  p.box(0, hb / 2, d / 2 - t / 2, w, hb, t, col);
-  if (!open) p.box(0, hf / 2, -d / 2 + t / 2, w, hf, t, col);
-  else p.box(0, hf - .15, -d / 2 + t / 2, w, .3, t, col);
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, .09, .5);
+  g.rotateY(Math.PI).rotateZ(angle).translate(x, y, z);
+  p.paint(g, col);
+  p.list.push(g);
+}
+
+function yardDoor(p, x, z, w, h, split = false) {
+  facing(p, x, h / 2 + .035, z - .008, w + .15, h + .07, COL.log);
+  p.box(x, h / 2, z - .026, w, h, .025, COL.door);
+  if (split) facing(p, x, h / 2, z - .043, w, .045, COL.black);
+  for (const y of split ? [.14, h / 2 - .12, h / 2 + .12, h - .14] : [.16, h - .16]) {
+    facing(p, x - w * .23, y, z - .044, w * .55, .055, COL.iron);
+  }
+  facing(p, x + w * .34, .85, z - .044, .12, .07, COL.iron);
+}
+
+function sash(p, x, y, z, w, h) {
+  facing(p, x, y, z - .01, w + .13, h + .13, COL.sash);
+  facing(p, x, y, z - .02, w, h, COL.pane);
+  facing(p, x, y, z - .03, .04, h, COL.sash);
+  facing(p, x, y, z - .035, w, .06, COL.sash);
+  p.box(x, y - h / 2 - .075, z - .06, w + .23, .08, .12, COL.sash);
+}
+
+function shed(p, w, d, hf, hb, col, { open = false } = {}) {
+  const a = w / 2, b = d / 2;
+  yardWall(p, [a, b], [-a, b], hb, hb, col, { inside: open });
+  yardWall(p, [-a, b], [-a, -b], hb, hf, col, { inside: open });
+  yardWall(p, [a, -b], [a, b], hf, hb, col, { inside: open });
+  if (open) {
+    for (const side of [-1, 1]) {
+      p.box(side * (a - .06), hf / 2, -b, .12, hf, .12, COL.board);
+      p.box(side * (a - .3), hf - .36, -b, .1, .68, .1, COL.board, { rz: side * Math.PI / 4 });
+    }
+  } else {
+    yardWall(p, [-a, -b], [a, -b], hf, hf, col);
+    yardDoor(p, 0, -b, Math.min(.75, w * .6), Math.min(1.85, hf - .2));
+  }
   const rise = hf - hb, slope = Math.atan2(rise, d);
-  p.box(0, (hf + hb) / 2 + .03, 0, w + .2, .05, Math.hypot(d, rise) + .25, COL.roof, { rx: slope });
-  if (door && !open) p.box(0, Math.min(1.85, hf - .2) / 2 + .02, -d / 2 - .01, Math.min(.75, w * .6), Math.min(1.85, hf - .2), .03, COL.door);
+  p.box(0, hf - .075, -b, w, .15, .14, COL.board);
+  p.box(0, (hf + hb) / 2, 0, w + .2, .07, Math.hypot(d, rise) + .25, COL.roof, { rx: slope });
 }
 
 function gabled(p, w, d, h, rise, col) {
-  const t = .06;
-  p.box(0, h / 2, 0, w, h, d, col);
-  const slope = Math.atan2(rise, w / 2), half = Math.hypot(w / 2, rise) + .12;
-  p.box(-w / 4, h + rise / 2, 0, half, .05, d + .25, COL.roof, { rz: slope });
-  p.box(w / 4, h + rise / 2, 0, half, .05, d + .25, COL.roof, { rz: -slope });
-  // gable ends as thin boxes stepping up
-  for (const z of [-d / 2 + t / 2, d / 2 - t / 2]) for (let k = 0; k < 3; k++) {
-    const y = h + rise * (k + .5) / 3, ww = w * (1 - (k + .5) / 3);
-    p.box(0, y, z, ww, rise / 3, t, col);
+  const a = w / 2, b = d / 2;
+  yardWall(p, [-a, -b], [a, -b], h, h, col, { rise, lap: true });
+  yardWall(p, [a, b], [-a, b], h, h, col, { rise, lap: true });
+  yardWall(p, [-a, b], [-a, -b], h, h, col, { lap: true });
+  yardWall(p, [a, -b], [a, b], h, h, col, { lap: true });
+  const slope = Math.atan2(rise, a), half = Math.hypot(a, rise) + .12;
+  for (const s of [-1, 1]) {
+    const x = s * half / 2 * Math.cos(slope), y = h + rise - half / 2 * Math.sin(slope);
+    p.box(x, y, 0, half, .07, d + .25, [.205, .18, .15], { rz: -s * slope });
+    for (const end of [-1, 1]) {
+      p.box(x, y - .055, end * (b + .08), half, .105, .06, COL.board, { rz: -s * slope });
+    }
   }
+  p.box(0, h + rise + .01, 0, .12, .07, d + .25, COL.roof);
 }
 
 function itemModels() {
@@ -507,7 +678,14 @@ function itemModels() {
   p = new Parts(); shed(p, 1.2, 1.3, 2.2, 1.85, COL.board); p.box(0, 2.0, -.67, .3, .08, .02, COL.black); m[K.privy] = p.geometry();
   // Woodshed: open toward the yard, cordwood stacked inside.
   p = new Parts(); shed(p, 3.0, 2.0, 2.2, 1.7, COL.boardDark, { open: true });
-  p.box(0, .45, .2, 2.7, .9, 1.2, COL.bark); p.box(0, .45, -.41, 2.7, .9, .02, COL.logEnd); m[K.woodshed] = p.geometry();
+  p.box(0, .45, .2, 2.7, .9, 1.2, COL.bark); // The sawn faces of staggered billets in the dark stack.
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 11 - j % 2; i++) {
+    const x = (i - 5 + .5 * (j % 2)) * .24;
+    const grain = Math.sin(i * 37 + j * 13);
+    const end = COL.logEnd.map(c => c * (.9 + grain * .21));
+    facing(p, x, .12 + .22 * j, -.415, .19, .185 + grain * .018, end, grain * .075, i % 2 ? -.22 : .22);
+  }
+  m[K.woodshed] = p.geometry();
   // Coal shed: closed, a plank door.
   p = new Parts(); shed(p, 2.2, 1.8, 1.95, 1.6, COL.boardDark); m[K.coalshed] = p.geometry();
   // Woodpile: two ricks of stove wood, the ends showing (length 2.4, scaled per lot).
@@ -521,10 +699,12 @@ function itemModels() {
   p.box(-1.15, .5, 0, .08, 1.0, .08, COL.boardDark).box(1.15, .5, 0, .08, 1.0, .08, COL.boardDark);
   m[K.woodpile] = p.geometry();
   // Hen house: small gabled house, a ramp.
-  p = new Parts(); gabled(p, 1.6, 1.3, .95, .45, COL.board); p.box(0, .2, -.9, .3, .03, .7, COL.boardDark, { rx: .45 }); m[K.coop] = p.geometry();
+  p = new Parts(); gabled(p, 1.6, 1.3, .95, .45, COL.board); facing(p, 0, .54, -.66, .35, .45, COL.black);
+  p.box(0, .17, -.95, .3, .03, .68, COL.boardDark, { rx: -.48 }); m[K.coop] = p.geometry();
   // Cow shed: gabled, a Dutch door, hay in the loft opening.
-  p = new Parts(); gabled(p, 3.4, 2.8, 2.1, 1.1, COL.boardDark); p.box(0, .95, -1.41, .95, 1.9, .03, COL.door);
-  p.box(0, 2.5, -1.41, .7, .5, .03, COL.hay); m[K.cowshed] = p.geometry();
+  p = new Parts(); gabled(p, 3.4, 2.8, 2.1, 1.1, COL.boardDark); yardDoor(p, 0, -1.4, .95, 1.9, true);
+  facing(p, 0, 2.5, -1.41, .85, .58, COL.black);
+  p.box(0, 2.5, -1.435, .7, .5, .03, COL.hay); m[K.cowshed] = p.geometry();
   // Pig pen: a low board pen and a lean-to.
   { const q = new Parts(); q.box(0, .45, -1.15, 3.0, .9, .05, COL.boardDark).box(-1.48, .45, 0, .05, .9, 2.3, COL.boardDark).box(1.48, .45, 0, .05, .9, 2.3, COL.boardDark);
     q.box(1.0, .6, .4, 1.0, 1.2, 1.4, COL.boardDark); q.box(1.0, 1.25, .4, 1.15, .05, 1.55, COL.roof, { rx: -.2 }); q.box(-.6, .15, -.6, .9, .25, .3, COL.boardDark);
@@ -577,18 +757,16 @@ function itemModels() {
   // T-4007. Rear cottage: a storey-and-a-half frame house, its ridge along the back fence, the door
   // and two windows on the side toward the yard (-z), a brick chimney on the ridge.
   p = new Parts();
-  { const w = 7.3, d = 5.5, h = 3.0, rise = 2.0, slope = Math.atan2(rise, d / 2), half = Math.hypot(d / 2, rise) + .15;
-    p.box(0, h / 2, 0, w, h, d, COL.board);
-    p.box(0, h + rise / 2, -d / 4, w + .3, .06, half, COL.roof, { rx: slope });
-    p.box(0, h + rise / 2, d / 4, w + .3, .06, half, COL.roof, { rx: -slope });
-    for (const x of [-w / 2 + .03, w / 2 - .03]) for (let k = 0; k < 3; k++) p.box(x, h + rise * (k + .5) / 3, 0, .06, rise / 3, d * (1 - (k + .5) / 3), COL.board);
-    p.box(-1.2, 1.0, -d / 2 - .02, .85, 2.0, .04, COL.door);
-    for (const x of [.6, 2.4]) p.box(x, 1.55, -d / 2 - .02, .75, 1.1, .04, COL.pane);
-    p.box(1.6, h + rise + .35, 0, .5, .9, .5, COL.brick, { flat: true }); }
+  gabled(p, 5.5, 7.3, 3, 2, COL.board);
+  for (const g of p.list) g.rotateY(Math.PI / 2);
+  yardDoor(p, -1.2, -2.75, .85, 2);
+  for (const x of [.6, 2.4]) sash(p, x, 1.55, -2.75, .75, 1.1);
+  p.box(1.6, 5.2, 0, .5, 1.1, .5, COL.brick, { flat: true });
+  p.box(1.6, 5.75, 0, .61, .13, .61, COL.brick, { flat: true });
   m[K.rear_cottage] = p.geometry();
   // Shanty: rough boards under a shed roof, a door, one small window, a stovepipe through the roof.
   p = new Parts(); shed(p, 4.9, 3.7, 2.45, 1.95, COL.boardDark);
-  p.box(1.3, 1.45, -1.87, .55, .5, .03, COL.pane);
+  sash(p, 1.3, 1.45, -1.85, .55, .5);
   p.cyl(-1.4, 2.55, .6, .08, 1.1, COL.soot, { seg: 6 });
   m[K.shanty] = p.geometry();
   // Summer kitchen: a small gabled frame kitchen, a door, a brick chimney at its back gable.
@@ -620,7 +798,7 @@ function itemModels() {
   return m;
 }
 
-/** Three cut-out planes crossing at the centre: a bush. */
+/** Radial planes for the woody shrubs and smaller flowering clumps. */
 function crossGeometry(w, h, n = 3) {
   const list = [];
   for (let k = 0; k < n; k++) {
@@ -759,10 +937,40 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     // The lot's frame turned into three's: local +x → the lot's right.
     const theta = Math.atan2(sn, se);
     const y0 = ground(e, n);
+    // T-4388. In decimetres, mark just the ends beside the front walk.
+    // A clipped run elsewhere or a gap to the alley is never a gate.
+    const walk = gl[0] === G.walk_plank || gl[0] === G.walk_flag;
     for (let k = 0; k + 4 < fl.length; k += 5) {
       const [a, c] = [W(fl[k + 1] / 10, fl[k + 2] / 10), W(fl[k + 3] / 10, fl[k + 4] / 10)];
       const idx = fences.length / FEN;
-      fences.push(fl[k], a[0], a[1], c[0], c[1], ground((a[0] + c[0]) / 2, (a[1] + c[1]) / 2), li);
+      let code = fl[k];
+      if (walk && (code & 15) !== F.hedge && fl[k + 2] === fl[k + 4] &&
+          Math.abs(fl[k + 2] - gl[2] - gl[4] / 2) <= 2) {
+        const start = fl[k + 1] - gl[1], end = gl[1] - fl[k + 3];
+        if (start >= 6 && start <= 10) code |= GATE_START;
+        if (end >= 6 && end <= 10) code |= GATE_END;
+        // Only a matching pair with ample yard depth can take an open
+        // gate. Two half leaves on wide entries, one on the left otherwise.
+        if ((code & JAMB) && gl[4] >= 65 && (code & 15) !== F.post_rail) {
+          const right = code & GATE_START, other = right ? k - 5 : k + 5;
+          const opposite = right ? gl[1] - fl[other + 3] : fl[other + 1] - gl[1];
+          if (fl[other] === fl[k] && fl[other + 2] === fl[k + 2] && fl[other + 4] === fl[k + 2] &&
+              opposite >= 6 && opposite <= 10) {
+            const gap = (right ? start : end) + opposite;
+            const width = gap >= 18 ? gap / 2 : right ? 0 : gap;
+            // Some wide gates have a hitching post tight to the right
+            // jamb. Leave both leaves off where they would touch.
+            const rightX = right ? fl[k + 1] : fl[other + 1];
+            let clear = true;
+            if (gap >= 18) for (let j = 0; j < il.length; j += 5) {
+              if (il[j] === K.hitching_post && Math.abs(il[j + 1] - rightX) <= 3 &&
+                  Math.abs(il[j + 2] - fl[k + 2]) <= 12) clear = false;
+            }
+            if (clear) code |= Math.round(width) << LEAF_SHIFT;
+          }
+        }
+      }
+      fences.push(code, a[0], a[1], c[0], c[1], ground((a[0] + c[0]) / 2, (a[1] + c[1]) / 2), li);
       cellOf((a[0] + c[0]) / 2, (a[1] + c[1]) / 2).f.push(idx);
     }
     for (let k = 0; k + 4 < il.length; k += 5) {
@@ -808,16 +1016,17 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
   const solid = add(instanced(box.clone(), solidMat, 4096, { rep: true }));
   solid.name = 'lots-far';
   const leafMap = leafPicture();
-  const hedgeMat = keep(repeatedMaterial({ map: leafMap }, 'hedge'), .8);
+  const hedgeMat = keep(repeatedMaterial({ map: leafMap, alphaTest: .4 }, 'hedge'), .8);
   const hedge = add(instanced(box.clone(), hedgeMat, 1024, { rep: true }));      // past NEAR
   hedge.name = 'lots-hedge';
-  const hedgeNearMat = keep(hedgeMaterial({ map: leafMap }, 'hedge-near'), .8);
+  const hedgeNearMat = keep(hedgeMaterial({ map: leafMap, alphaTest: .4 }, 'hedge-near'), .8);
   const hedgeNear = add(instanced(hedgeGeometry(), hedgeNearMat, 512, { rep: true }));
   hedgeNear.name = 'lots-hedge-near';
   const groundMesh = {};
   for (const [code, gdef] of Object.entries(GROUND)) {
     const m = keep(repeatedMaterial({ map: groundPicture(gdef.tex), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 - +code }, `ground-${gdef.tex}`), 1);
-    groundMesh[code] = add(instanced(flat.clone(), m, 2048, { rep: true }));
+    const soil = +code === G.flower_bed ? new THREE.CircleGeometry(.5, 16).rotateX(-Math.PI / 2) : flat.clone();
+    groundMesh[code] = add(instanced(soil, m, 2048, { rep: true }));
     groundMesh[code].name = `lots-ground-${gdef.tex}`;
     groundMesh[code].receiveShadow = true;
   }
@@ -838,7 +1047,9 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
   for (const kind of ['crops', 'flowers', 'shrub']) {
     plantMat[kind] = keep(repeatedMaterial({ map: plantPicture(kind, 'fall'), alphaTest: .45, side: THREE.DoubleSide }, `plant-${kind}`), .5);
     patchGardenWind(plantMat[kind], { leaves: true, flutter: plantFlutter });
-    const geo = windPlantGeometry(kind === 'shrub' ? crossGeometry(1.5, 1.7) : quad.clone(), PLANT_TIP[kind]);
+    const shape = kind === 'shrub' ? crossGeometry(1.3, 1.7)
+      : kind === 'flowers' ? crossGeometry(1, 1, 2) : quad.clone();
+    const geo = windPlantGeometry(shape, PLANT_TIP[kind]);
     plantMesh[kind] = add(instanced(geo, plantMat[kind], 2048, { rep: true }));
     plantMesh[kind].name = `lots-plant-${kind}`;
   }
@@ -891,9 +1102,26 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     const need = new Map();
     const want = (mesh, k = 1) => need.set(mesh, (need.get(mesh) ?? 0) + k);
     for (const c of near) {
-      for (const i of c.f) { const t = FA[i * FEN] & 15; const d = FENCE[t]; if (d.pat === 'hedge') { want(hedge); want(hedgeNear); } else want(fenceMesh[d.pat]); if (t === F.iron) want(solid); }
+      for (const i of c.f) {
+        const o = i * FEN, raw = FA[o], t = raw & 15, d = FENCE[t];
+        if (t === F.hedge) { want(hedge); want(hedgeNear); continue; }
+        want(fenceMesh[d.pat]);
+        if (t === F.iron) want(solid);
+        if (!(raw & JAMB) || lotRing[FA[o + 6]] < ringRadius[level]) continue;
+        const de = (FA[o + 1] + FA[o + 3]) / 2 - e, dn = (FA[o + 2] + FA[o + 4]) / 2 - n;
+        if (de * de + dn * dn < near2) {
+          want(solid, 6); // jamb, cap, crown, rail, stile, coping
+          if (raw >> LEAF_SHIFT) want(fenceMesh[d.pat]);
+        }
+      }
       for (const i of c.i) { const k = IA[i * ITM]; want(itemMesh[k] ?? solid); want(solid); if (k === K.clothes_line) { want(itemMesh.post, 2); } if (k === K.shrub) want(plantMesh.shrub); }
-      for (const i of c.g) { const k = GA[i * GRD]; want(groundMesh[k]); if (k === G.garden) want(plantMesh.crops, 1 + GA[i * GRD + 6] / .7); if (k === G.flower_bed) want(plantMesh.flowers, 3); }
+      for (const i of c.g) {
+        const o = i * GRD, k = GA[o];
+        want(groundMesh[k]);
+        if (k === G.garden) want(plantMesh.crops, 1 + GA[o + 6] / .7);
+        // Distant beds have soil only. Do not allocate their flower matrices.
+        if (k === G.flower_bed && (GA[o + 1] - e) ** 2 + (GA[o + 2] - n) ** 2 <= plant2) want(plantMesh.flowers, 9);
+      }
     }
     for (const [mesh, k] of need) grow(mesh, k);
     let burnt = 0;
@@ -915,16 +1143,51 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
         // returns meet the front without a notch); beyond, the box. Winter: the bare twigs' tone.
         const close = me * me + mn * mn < near2, mesh = close ? hedgeNear : hedge;
         const Lh = close ? L + .3 : L;
-        if (season === 'winter') { W(mesh).push((ax + bx) / 2, y, -(an + bn) / 2, rot, Lh, .9, .7, .62 * k, .52 * k, .46 * k, Lh / 2.5, .4); continue; }
         const hh = .85 + .5 * (((Math.sin(ax * 3.1 + an * 1.7) * 43758.5453) % 1 + 1) % 1);
+        if (season === 'winter') { W(mesh).push((ax + bx) / 2, y, -(an + bn) / 2, rot, Lh, hh, .7, k, k, k, Lh / 2, 1); continue; }
         const tone = .92 + .16 * (((Math.sin(ax * 7.7 + an * 5.3) * 24634.6345) % 1 + 1) % 1);   // one hedge greener than the next
-        W(mesh).push((ax + bx) / 2, y, -(an + bn) / 2, rot, Lh, hh, close ? .8 : .75, d.rgb[0] * k * tone, d.rgb[1] * k * tone, d.rgb[2] * k * tone,
+        W(mesh).push((ax + bx) / 2, y, -(an + bn) / 2, rot, Lh, hh, close ? .8 : .75, d.rgb[0] * k * tone * (season === 'fall' ? 1.5 : 1),
+          d.rgb[1] * k * tone * (season === 'fall' ? .82 : 1), d.rgb[2] * k * tone,
           Lh / 2.5, close ? hh / 2 : hh / 2.5);
         continue;
       }
       const base = d.base ?? 0;
-      if (base) W(solid).push((ax + bx) / 2, y, -(an + bn) / 2, rot, L, base, .3, .66 * (fs ? .5 : 1), .63 * (fs ? .5 : 1), .58 * (fs ? .5 : 1), L / 1.2, .4);
-      W(fenceMesh[d.pat]).push(ax, y + base, -an, rot, L, d.h, 1, d.rgb[0] * k, d.rgb[1] * k, d.rgb[2] * k, L / d.tile, 1);
+      const [r, g, b] = d.rgb;
+      const gate = (raw & JAMB) && lotRing[li] >= ringRadius[level];
+      const close = gate && me * me + mn * mn < near2;
+      if (base) {
+        const c = fs ? .5 : 1, h = close ? base - .065 : base;
+        const stone = (foot, h, depth, tone) => W(solid).push((ax + bx) / 2, y + foot, -(an + bn) / 2,
+          rot, L, h, depth, tone, tone * .96, tone * .88, L / 6, .4);
+        stone(0, h, .26, .66 * c);
+        if (close) stone(h, base - h, .3, .75 * c);
+      }
+      const reps = gate ? Math.max(.5, Math.round(2 * L / d.tile) / 2) : L / d.tile;
+      W(fenceMesh[d.pat]).push(ax, y + base, -an, rot, L, d.h, 1, r * k, g * k, b * k, reps, 1);
+      if (!close) continue;
+      // All widths including the caps stay within the existing fence run.
+      const dir = raw & GATE_START ? 1 : -1, dx = (bx - ax) / L, dn = (bn - an) / L;
+      const size = base ? .18 : .14, offset = (size + .06) / 2;
+      const x = (dir > 0 ? ax : bx) + dir * offset * dx;
+      const z = -(dir > 0 ? an : bn) - dir * offset * dn;
+      const post = (foot, h, w) => W(solid).push(x, y + base + foot, z, rot, w, h, w, r * k, g * k, b * k);
+      post(0, d.h + .08, size);
+      post(d.h + .08, .055, size + .06);
+      if (level !== 'light') {
+        post(d.h + .135, .055, size - .035);
+        // A solid rail carries the flat run when viewed along the walk.
+        const head = t === F.iron ? .08 : t === F.post_rail ? .155 : t === F.board_low ? .145 : .255;
+        W(solid).push((ax + bx) / 2, y + base + d.h * (1 - head) - .03, -(an + bn) / 2,
+          rot, L, .06, .055, r * k, g * k, b * k, L, 1);
+      }
+      const leaf = (raw >> LEAF_SHIFT) / 10;
+      if (leaf) {
+        const hinge = size / 2, h = base + d.h - .06;
+        W(fenceMesh[d.pat]).push(x + dn * hinge, y + .06, z + dx * hinge, rot - Math.PI / 2,
+          leaf, h, 1, r * k, g * k, b * k, .5, 1);
+        W(solid).push(x + dn * (hinge + leaf), y + .06, z + dx * (hinge + leaf),
+          rot, .055, h, .055, r * k, g * k, b * k);
+      }
     }
     // Items.
     for (const c of near) for (const i of c.i) {
@@ -936,9 +1199,13 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
       const k = fs ? CHAR : 1;
       const tint = .86 + .14 * ((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 + 1) % 1;
       if (kind === K.shrub) {
-        if (d2 > plant2) { const fb = FAR_BOX[kind]; W(solid).push(x, y, -z, rot, fb[0] * .8, fb[1] * .8, fb[2] * .8, fb[3][0] * k, fb[3][1] * k, fb[3][2] * k); continue; }
-        const s = .8 + .4 * tint;
-        W(plantMesh.shrub).push(x, y, -z, rot, s, s, s, k * tint, k * tint, k * tint);
+        // Carry the same six triangles to FAR instead of a twelve-triangle
+        // green box. Signed half repeats select either end of the shrub sheet.
+        const upright = v & 1;
+        const size = .9 + .1 * Math.abs(Math.sin(x + z));
+        const tall = (upright ? 1.2 : .78) + (v >> 1) * .16;
+        W(plantMesh.shrub).push(x, y, -z, rot + Math.sin(x * 3 + z), size, tall, size,
+          k * tint, k * tint, k * tint, upright ? -.5 : .5);
         continue;
       }
       if (kind === K.clothes_line) {
@@ -969,7 +1236,11 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
       if (fs === 2 && kind === G.walk_plank) { burnt++; continue; }
       const k = fs === 2 ? .35 : fs ? .6 : 1;
       const gd = GROUND[kind];
-      W(groundMesh[kind]).push(x, y + gd.lift, -z, rot, w, 1, l, k, k, k, w / gd.tile[0], l / gd.tile[1]);
+      const bed = kind === G.flower_bed;
+      const walk = kind === G.walk_plank || kind === G.walk_flag;
+      const length = l / gd.tile[1], courses = kind === G.walk_plank ? 8 : 2;
+      W(groundMesh[kind]).push(x, y + gd.lift, -z, rot, w, 1, l, k, k, k, bed || walk ? 1 : w / gd.tile[0],
+        bed ? 1 : walk ? Math.round(length * courses) / courses : length);
       if (fs || season === 'winter' || d2 > plant2) continue;
       // The rows: across the lot (along its x), every 0.7 m, a hand in from each end.
       const cs = Math.cos(rot), sn = Math.sin(rot);
@@ -984,11 +1255,19 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
           const t = .85 + .15 * Math.sin(r * 2.1 + x);
           W(plantMesh.crops).push(px, y + .02, pz, rot, w - .4, h * (.75 + .35 * Math.abs(Math.sin(r * 1.7 + z))), 1, t, t, t, (w - .4) / 1.6, 1);
         }
-      } else if (kind === G.flower_bed) {
-        for (let r = 0; r < 3; r++) {
-          const along = -l / 2 + l * (r + .5) / 3, lx = -w / 2 + .15, lz = -along;
+      } else if (bed) {
+        // Six short clumps around the edge and three taller ones in the
+        // middle. Viewed from the side the bed still has colour and volume.
+        const phase = Math.sin(x * 2.1 + z);
+        for (let r = 0; r < 9; r++) {
+          const inner = r >= 6, a = phase + r * Math.PI / 3;
+          const lx = inner ? (r - 7) * w * .13 : Math.sin(a) * w * .24;
+          const lz = inner ? 0 : Math.cos(a) * l * .24;
+          const size = Math.min(.65 + .09 * Math.cos(8 * a), Math.min(w, l) * .49);
+          const height = (inner ? .64 : .41) + .09 * Math.sin(z + r * 2.1);
+          const turn = rot + a + .15 * Math.sin(r);
           const px = x + cs * lx + sn * lz, pz = -z - sn * lx + cs * lz;
-          W(plantMesh.flowers).push(px, y + .03, pz, rot, w - .3, .45, 1, 1, 1, 1, (w - .3) / .9, 1);
+          W(plantMesh.flowers).push(px, y + gd.lift, pz, turn, size, height, size, 1, 1, 1, r % 2 ? -1 : 1);
         }
       }
     }
@@ -1005,7 +1284,10 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     stats.drawn = drawn; stats.drawCalls = calls; stats.triangles = Math.round(tris);
   }
 
+  let bareHedge;
   function setPlants(s) {
+    if (s === 'winter') bareHedge ??= twigPicture();
+    hedgeMat.map = hedgeNearMat.map = s === 'winter' ? bareHedge : leafMap;
     for (const kind of ['crops', 'flowers', 'shrub']) {
       plantPictures[s] ??= {};
       if (!(kind in plantPictures[s])) plantPictures[s][kind] = plantPicture(kind, s);

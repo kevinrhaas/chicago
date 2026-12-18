@@ -1,0 +1,123 @@
+/* T-4188 piece 1 (Kevin, 2026-12-13): the arrival IS the Navigator. The card wears the
+   Navigator's rail down its left side from the first frame, centred while it loads and at
+   Welcome; going into the town it glides to the left and folds into the docked rail
+   (js/gate-device.js). On a phone the rail is a row across the card's top, and the fold goes
+   down into the docked pill. Every rule reads the skin's tokens, so all four skins dress it. */
+
+/* ---- the card makes room for its rail ------------------------------------------------- */
+.gate .gate-card.has-rail.has-rail { --gate-rail-w: 58px; padding-left: calc(var(--gate-rail-w) + 20px); }
+.gate:not([data-state="welcome"]) .gate-card.has-rail { width: min(560px, 100%); }
+.gate[data-state="welcome"] .gate-card.has-rail { width: min(520px, 100%); }
+/* The two left screws sit on the rail's cap and foot, as the Navigator's own do. */
+
+.gate-rail {
+  position: absolute; left: 0; top: 0; bottom: 0; width: var(--gate-rail-w, 58px); z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 14px 0 12px; box-sizing: border-box;
+  border-right: 1px solid var(--edge);
+  border-start-start-radius: inherit; border-end-start-radius: inherit;
+  background: color-mix(in srgb, #000 22%, transparent);
+  pointer-events: none; user-select: none;
+}
+html[data-theme="light"] .gate-rail, html[data-skin="worlds-fair"]:not([data-theme="dark"]) .gate-rail { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.gate-rail-cap {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  width: 100%; padding: 4px 0 10px; margin-bottom: 6px; border-bottom: 1px solid var(--edge);
+  font: 400 10px/1 var(--font-mono, ui-monospace, monospace); color: var(--ink-dim);
+}
+.gate-rail-lamp { --lamp-size: 8px; }
+.gate-rail-year { font: 600 13px/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .06em;
+  color: var(--accent); font-variant-numeric: tabular-nums; }
+.gate-rail-state { font-size: 7.5px; letter-spacing: .16em; text-transform: uppercase; }
+.gate-rail-apps { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.gate-rail-foot { margin-top: auto; }
+.gate-rail-app {
+  width: 52px; height: 46px; display: grid; grid-template-rows: 22px auto; place-items: center; align-content: center; row-gap: 2px;
+  border: 1px solid transparent; border-radius: 10px;
+  color: var(--ink-faint, var(--ink-dim)); opacity: .28;
+  transition: opacity .45s ease, color .45s ease, background-color .3s ease;
+}
+.gate-rail-app svg { width: 20px; height: 20px; }
+.gate-rail-label { font: 500 9px/1.1 var(--font-body, inherit); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* Powering up: an icon lights as its share of the trip arrives, with a short glint. */
+.gate-rail-app[data-lit="true"] { opacity: 1; color: var(--ink-dim); animation: gate-rail-glint .6s ease-out; }
+.gate-rail-app[data-on="true"] { color: var(--lit-ink, var(--accent));
+  background: var(--wash, color-mix(in srgb, var(--accent) 16%, transparent));
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+@keyframes gate-rail-glint { 0% { color: var(--accent); filter: drop-shadow(0 0 6px var(--accent)); } 100% { filter: none; } }
+
+/* ---- While you travel: one tip at a time, in place of the old one-line key row ---------- */
+.gate-card.has-tips .gate-keys { display: none; }
+.gate[data-state="welcome"] .gate-tips { display: none; }
+.gate-tips {
+  position: relative; margin: 10px 0 4px; padding: 10px 12px 12px; text-align: left;
+  border: 1px solid var(--edge); border-radius: var(--r-control, 10px);
+  background: var(--panel-raised, color-mix(in srgb, var(--ink) 4%, transparent));
+}
+.gate-tips-head { display: flex; align-items: center; gap: 10px; margin: 0 0 8px;
+  font: 400 9px/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-dim); }
+.gate-tips-k { color: var(--ink); }
+.gate-tips-dots { display: flex; gap: 4px; margin-left: auto; margin-right: 76px; }
+.gate-tips-dots i { width: 14px; height: 3px; border-radius: 2px; background: var(--edge-strong, var(--edge)); transition: background .3s; }
+.gate-tips-dots i[data-on="true"] { background: var(--ok, var(--accent)); }
+.gate-tip { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 14px; align-items: start; min-height: 64px; }
+.gate-tip-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 10px;
+  color: var(--accent); background: color-mix(in srgb, #000 28%, transparent); border: 1px solid var(--edge); }
+.gate-tip-text strong { display: block; font: 600 15px/1.25 var(--skin-display, var(--font-body, inherit)); color: var(--ink); }
+.gate-tip-text p { margin: 3px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink-dim); }
+.gate-tip-keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.gate-tip-keys[hidden] { display: none; }
+.gate-tip-keys kbd { display: inline-block; min-width: 22px; padding: 3px 7px 2px; text-align: center;
+  font: 600 10.5px/1.2 var(--font-mono, ui-monospace, monospace); letter-spacing: .08em; color: var(--ink);
+  border: 1px solid var(--edge-strong, var(--edge)); border-bottom-width: 2px; border-radius: 4px; background: var(--panel); }
+.gate-tips-next { position: absolute; top: 4px; right: 6px; min-height: 28px; padding: 0 8px; border: 0; background: none; cursor: pointer;
+  font: 500 9px/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-dim); }
+.gate-tips-next::after { content: " \2192"; }
+.gate-tips-next:hover { color: var(--accent); }
+.gate-tips-next:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* ---- the fold: the ghost the card leaves behind as it goes into the town ---------------- */
+.gate.gate-fold { position: fixed; inset: 0; z-index: 41; padding: 0; display: block; pointer-events: none;
+  background: none; -webkit-backdrop-filter: none; backdrop-filter: none; transition: none; }
+.gate.gate-fold > .time-portal { display: none; }
+.gate-ghost { box-sizing: border-box; overflow: hidden; animation: none !important; will-change: left, top, width, height, clip-path; }
+
+/* ---- phone: the rail is a row across the card's top --------------------------------- */
+@media (max-width: 620px) {
+  .gate .gate-card.has-rail.has-rail { padding-left: 16px; padding-top: 58px; }
+  .gate:not([data-state="welcome"]) .gate-card.has-rail, .gate[data-state="welcome"] .gate-card.has-rail { width: min(460px, 100%); }
+  .gate-rail { right: 0; bottom: auto; width: auto; height: 46px; flex-direction: row; justify-content: flex-start; gap: 0;
+    padding: 0 8px; border-right: 0; border-bottom: 1px solid var(--edge);
+    border-start-end-radius: inherit; border-end-start-radius: 0; }
+  .gate-rail-cap { flex-direction: row; width: auto; padding: 0 10px 0 4px; margin: 0 6px 0 0; border-bottom: 0; border-right: 1px solid var(--edge); height: 28px; }
+  .gate-rail-apps { flex-direction: row; gap: 0; }
+  .gate-rail-foot { display: none; }
+  .gate-rail-app { width: 34px; height: 36px; grid-template-rows: 20px; }
+  .gate-rail-app svg { width: 18px; height: 18px; }
+  .gate-rail-label { display: none; }
+  /* Phone tab bars hold five: the rest of the device waits behind its foot. */
+  .gate-rail-apps:not(.gate-rail-foot) .gate-rail-app:nth-child(n+6) { display: none; }
+  .gate-tips { margin-top: 8px; padding: 9px 10px 10px; }
+  .gate-tip { grid-template-columns: 40px minmax(0, 1fr); gap: 10px; min-height: 56px; }
+  .gate-tip-icon { width: 40px; height: 40px; }
+  .gate-tip-text strong { font-size: 14px; }
+  .gate-tip-text p { font-size: 12.5px; }
+  .gate-tips-n { display: none; }
+  .gate-tips-dots { margin-right: 70px; }
+}
+@media (max-height: 560px) and (min-width: 621px) { .gate-tips { display: none; } .gate-card.has-tips .gate-keys { display: block; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-rail-app, .gate-tips-dots i { transition: none; }
+  .gate-rail-app[data-lit="true"] { animation: none; }
+}
+
+/* The card is at least as tall as the rail it wears, so Settings at its foot is never cut. */
+@media (min-width: 621px) {
+  .gate .gate-card.has-rail { min-height: min(600px, calc(var(--vh, 100dvh) - 24px)); }
+  .gate-rail { overflow: hidden; }
+}
+@media (min-width: 621px) and (max-height: 700px) {
+  .gate-rail-label { display: none; }
+  .gate-rail-app { height: 36px; grid-template-rows: 22px; }
+}

@@ -36,8 +36,19 @@ export const TEAM_CELL = Object.freeze({ full: Object.freeze([128, 64]), balance
 /** How far the cards reach, metres, and how many are drawn at most. */
 export const FAR_M = Object.freeze({ full: 700, balanced: 500, light: 350 });
 export const CAP = Object.freeze({ full: 32, balanced: 20, light: 12 });
-/** Seconds a card takes to come in (a team out of its built reach is a card at once). */
+/** Seconds a card takes to come in where a team starts out in sight (a cut, a team setting out). */
 export const IN_S = 0.4;
+/**
+ * Kevin, 2026-12-11 ("distance trolley cars just kind of appear out of no where"): a card comes in by
+ * distance over the reach's last FAR_FADE (it was drawn whole at FAR_M), and a team that was drawn
+ * built a moment ago is its card at once (it faded in over IN_S, a blink where the team had stood).
+ */
+export const FAR_FADE = 0.22;
+/** How much of a team's card shows at `dist` m by distance alone (1 inside, 0 past FAR_M). */
+export function farFade(dist, tier = 'full') {
+  const far = FAR_M[tier] ?? FAR_M.full, from = far * (1 - FAR_FADE);
+  return dist <= from ? 1 : dist >= far ? 0 : (far - dist) / (far - from);
+}
 
 /**
  * The scene's teams out of their built reach: town transport's `distant(eye)` where it gives one
@@ -81,6 +92,7 @@ export function createTrafficCards({ renderer, transport, config, sceneId, tier 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const url = (file) => new URL(file, moduleBase).href;
   const seen = new Map();           // id -> { v }
+  let builtBefore = new Set();       // the teams drawn built at the last update
   // A held frame (no time passing) changes nothing once the layer has drawn: a paused scene is
   // still, and the cards resume with it.
   let wrote = false;
@@ -226,6 +238,9 @@ export function createTrafficCards({ renderer, transport, config, sceneId, tier 
       stats.distant = list.length;
       if (!list.length || !ensure()) { if (mesh) mesh.visible = false; stats.cards = 0; return; }
       const far = FAR_M[tier] ?? FAR_M.full;
+      const wasBuilt = builtBefore;
+      builtBefore = new Set();
+      for (const a of t.actors ?? []) if (!a.disposed && a.visible) builtBefore.add(a.id);
       const near = [];
       for (const d of list) {
         const r = rows.get(d.id), kind = r ? teamKind(r) : null, k = kind ? kinds.get(kind) : null;
@@ -241,19 +256,20 @@ export function createTrafficCards({ renderer, transport, config, sceneId, tier 
       const cap = Math.min(CAP[tier] ?? CAP.full, attrs.cap);
       const live = new Set();
       let n = 0;
-      for (const { d, k } of near) {
+      for (const { d, k, dist } of near) {
         if (n >= cap) break;
         live.add(d.id);
         let s = seen.get(d.id);
-        if (!s) { s = { v: 0 }; seen.set(d.id, s); }
+        if (!s) { s = { v: wasBuilt.has(d.id) ? 1 : 0 }; seen.set(d.id, s); }
         s.v = Math.min(1, s.v + Math.max(0, dt || 0) / IN_S);
+        const fade = s.v * farFade(dist, tier);
         const yaw = Math.PI - ((d.heading_deg ?? 0) * Math.PI) / 180;
         const c = Math.cos(yaw), sn = Math.sin(yaw);
         // The card stands at the team's middle (its picture's), not at the vehicle's root.
         const x = d.e + k.centre[0] * c + k.centre[1] * sn, z = -d.n - k.centre[0] * sn + k.centre[1] * c;
         const h = heightAt(x, -z);
         attrs.pos.setXYZW(n, x, Number.isFinite(h) ? h : 0, z, yaw);
-        attrs.cell.setXYZW(n, k.size, k.row * TEAM_YAWS, s.v, 1);
+        attrs.cell.setXYZW(n, k.size, k.row * TEAM_YAWS, fade, 1);
         n++;
       }
       for (const id of [...seen.keys()]) if (!live.has(id)) seen.delete(id);

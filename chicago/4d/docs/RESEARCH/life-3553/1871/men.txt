@@ -30,6 +30,8 @@ slot: roots
 fits: irish
 sex: m
 age: 16-
+with: labor,lake,odd
+bare: yes
 
 I'm from Ireland. My people had a little land and no luck with it. I crossed in the steerage, six weeks of it, and came on to Chicago because there was work here, digging and hauling.
 
@@ -38,6 +40,7 @@ slot: roots
 fits: german
 sex: m
 age: 16-
+bare: yes
 
 I was born in Germany. We came over by way of New York and west on the cars, like half the North Side. There are so many of us there, with our churches and singing clubs, it feels like home.
 
@@ -110,6 +113,7 @@ slot: family
 fits: kids
 sex: m
 age: 20-49
+bare: yes
 
 I have a wife and children, and every one of them is hungry at the same moment. Sunday is the one day I see them by daylight. We walk to church, and then down to the lake.
 
@@ -118,6 +122,7 @@ slot: family
 fits: couple
 sex: m
 age: 20-49
+bare: yes
 
 It's my wife and me, and two rooms she makes feel like a house. No children yet. She says there's time, and I say there's rent, and we both laugh, because we're both right.
 
@@ -126,6 +131,7 @@ slot: family
 fits: older
 sex: m
 age: 50-
+bare: yes
 
 My children are mostly grown. The eldest have homes of their own, and the youngest still thinks I know everything. I let him think it a while longer.
 
@@ -142,6 +148,7 @@ slot: family
 fits: alone
 sex: m
 age: 20-
+bare: yes
 
 I keep house on my own, in two rooms any woman would despair of. My supper comes from the chophouse on the corner. It isn't much of a life, but it's mine, and nobody tells me to wipe my boots.
 
@@ -150,6 +157,7 @@ slot: family
 fits: boarder
 sex: m
 age: 16-
+bare: yes
 
 I board, as half the men in this city do. A room, a bed, supper at six, and a landlady who knows everyone's business. It suits me. A man who travels light can go where the work is.
 
@@ -158,6 +166,7 @@ slot: family
 fits: son
 sex: m
 age: 16-29
+bare: yes
 
 I still live under my father's roof, and I pay my mother board out of my wages every Saturday. She puts it in a tin on the shelf. I think she's saving it for me, though she won't say.
 

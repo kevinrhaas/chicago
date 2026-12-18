@@ -121,6 +121,12 @@
       "asset": "gltf/adams_70_front_1871__store_1870_1871.glb"
     },
     {
+      "id": "adams_house_1871",
+      "name": "The Adams House, Lake Street and Michigan Avenue",
+      "sidecar": "sidecars/1871/adams_house_1871.json",
+      "asset": "gltf/adams_house_1871__hotel_1858_1871.glb"
+    },
+    {
       "id": "alexian_brothers_hospital_1871",
       "name": "Alexian Brothers' Hospital, North Franklin Street",
       "sidecar": "sidecars/1871/alexian_brothers_hospital_1871.json",
@@ -251,6 +257,12 @@
       "name": "The Chamber of Commerce (E. Burling, 1865), LaSalle and Washington Streets",
       "sidecar": "sidecars/1871/chamber_of_commerce_1871.json",
       "asset": "gltf/chamber_of_commerce_1871__chamber_1865_1871.glb"
+    },
+    {
+      "id": "chicago_city_railway_barn_1871",
+      "name": "Chicago City Railway car barn, State and Twentieth Streets",
+      "sidecar": "sidecars/1871/chicago_city_railway_barn_1871.json",
+      "asset": "gltf/chicago_city_railway_barn_1871__stable_1871.glb"
     },
     {
       "id": "chicago_engine_house_1871",
@@ -493,6 +505,12 @@
       "asset": "gltf/farwell_hall_1871__hall_1869_1871.glb"
     },
     {
+      "id": "fassetts_art_gallery_1871",
+      "name": "Fassett's Art and Photograph Gallery, 281 Wabash Avenue",
+      "sidecar": "sidecars/1871/fassetts_art_gallery_1871.json",
+      "asset": "gltf/fassetts_art_gallery_1871__gallery_by_1871.glb"
+    },
+    {
       "id": "field_leiter_1871",
       "name": "Field, Leiter & Co., State and Washington Streets",
       "sidecar": "sidecars/1871/field_leiter_1871.json",
@@ -583,6 +601,12 @@
       "asset": "gltf/gillett_stable_1871__stable_1871.glb"
     },
     {
+      "id": "grace_methodist_church_1871",
+      "name": "Grace Methodist Episcopal Church, La Salle Street and Chicago Avenue",
+      "sidecar": "sidecars/1871/grace_methodist_church_1871.json",
+      "asset": "gltf/grace_methodist_church_1871__church_1868_1871.glb"
+    },
+    {
       "id": "grand_pacific_hotel_1871",
       "name": "The Grand Pacific Hotel (unopened), Clark, Jackson, LaSalle and Quincy Streets",
       "sidecar": "sidecars/1871/grand_pacific_hotel_1871.json",
@@ -593,6 +617,12 @@
       "name": "The Great Central Depot",
       "sidecar": "sidecars/1871/great_central_depot_1871.json",
       "asset": "gltf/great_central_depot_1871__depot_1856_1871.glb"
+    },
+    {
+      "id": "great_central_depot_passenger_house_1871",
+      "name": "The Great Central Depot's passenger house",
+      "sidecar": "sidecars/1871/great_central_depot_passenger_house_1871.json",
+      "asset": "gltf/great_central_depot_passenger_house_1871__passenger_house_1856_1871.glb"
     },
     {
       "id": "green_room_saloon_1871",
@@ -691,6 +721,12 @@
       "asset": "gltf/hose_elevator_house_1871__engine_house_1871.glb"
     },
     {
+      "id": "house_beside_first_presbyterian_1871",
+      "name": "House beside First Presbyterian Church, Wabash Avenue",
+      "sidecar": "sidecars/1871/house_beside_first_presbyterian_1871.json",
+      "asset": "gltf/house_beside_first_presbyterian_1871__house_by_1871.glb"
+    },
+    {
       "id": "howes_stable_1871",
       "name": "John Howes' Livery Stable, Franklin Street",
       "sidecar": "sidecars/1871/howes_stable_1871.json",
@@ -743,6 +779,12 @@
       "name": "Jones School, Clark and Harrison Streets",
       "sidecar": "sidecars/1871/jones_school_1871.json",
       "asset": "gltf/jones_school_1871__school_1871.glb"
+    },
+    {
+      "id": "kam_synagogue_1871",
+      "name": "Kehilath Anshe Maarab synagogue, Wabash Avenue and Peck Court",
+      "sidecar": "sidecars/1871/kam_synagogue_1871.json",
+      "asset": "gltf/kam_synagogue_1871__synagogue_1868_1871.glb"
     },
     {
       "id": "kinzie_school_1871",
@@ -809,6 +851,12 @@
       "name": "Long John Engine House, LaSalle Street",
       "sidecar": "sidecars/1871/long_john_engine_house_1871.json",
       "asset": "gltf/long_john_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "lull_holmes_planing_mill_1871",
+      "name": "Lull & Holmes's planing mill",
+      "sidecar": "sidecars/1871/lull_holmes_planing_mill_1871.json",
+      "asset": "gltf/lull_holmes_planing_mill_1871__planing_mill_by_1871.glb"
     },
     {
       "id": "madison_dearborn_sw_corner_block_1871",
@@ -983,6 +1031,12 @@
       "name": "North Presbyterian Church (the Fourth Presbyterian Church's from 1871), Cass and Indiana Streets",
       "sidecar": "sidecars/1871/north_presbyterian_church_1871.json",
       "asset": "gltf/north_presbyterian_church_1871__church_1866_1871.glb"
+    },
+    {
+      "id": "north_side_gas_works_1871",
+      "name": "The Chicago Gas Light and Coke Company's North Side works",
+      "sidecar": "sidecars/1871/north_side_gas_works_1871.json",
+      "asset": "gltf/north_side_gas_works_1871__gas_works_1867_1871.glb"
     },
     {
       "id": "nursery_half_orphan_asylum_1871",
@@ -1405,6 +1459,12 @@
       "asset": "gltf/st_vincent_house_of_providence_1871__asylum_1871.glb"
     },
     {
+      "id": "standard_club_house_1871",
+      "name": "The Standard Club (Standard Hall), Relief and Aid Society headquarters",
+      "sidecar": "sidecars/1871/standard_club_house_1871.json",
+      "asset": "gltf/standard_club_house_1871__club_house_1870_1871.glb"
+    },
+    {
       "id": "state_street_block_north_of_field_leiter_1871",
       "name": "Brick store block north of Field, Leiter & Co., State Street",
       "sidecar": "sidecars/1871/state_street_block_north_of_field_leiter_1871.json",
@@ -1477,10 +1537,22 @@
       "asset": "gltf/tribune_building_1871__office_1869_1871.glb"
     },
     {
+      "id": "trinity_east_neighbour_1871",
+      "name": "The brick house east of Trinity Church, Jackson Street",
+      "sidecar": "sidecars/1871/trinity_east_neighbour_1871.json",
+      "asset": "gltf/trinity_east_neighbour_1871__house_by_1871.glb"
+    },
+    {
       "id": "trinity_episcopal_church_1871",
       "name": "Trinity Church (Episcopal), Jackson Street",
       "sidecar": "sidecars/1871/trinity_episcopal_church_1871.json",
       "asset": "gltf/trinity_episcopal_church_1871__church_1861_1871.glb"
+    },
+    {
+      "id": "trinity_west_neighbour_1871",
+      "name": "The brick block west of Trinity Church, Jackson Street",
+      "sidecar": "sidecars/1871/trinity_west_neighbour_1871.json",
+      "asset": "gltf/trinity_west_neighbour_1871__block_by_1871.glb"
     },
     {
       "id": "union_park_congregational_church_1871",
@@ -1493,6 +1565,12 @@
       "name": "Union Park Police Sub-Station, West Lake and Paulina Streets",
       "sidecar": "sidecars/1871/union_park_police_station_1871.json",
       "asset": "gltf/union_park_police_station_1871__police_station_1871.glb"
+    },
+    {
+      "id": "union_rolling_mill_1871",
+      "name": "The Union Rolling Mill",
+      "sidecar": "sidecars/1871/union_rolling_mill_1871.json",
+      "asset": "gltf/union_rolling_mill_1871__rolling_mill_1862_1871.glb"
     },
     {
       "id": "unity_church_unitarian_1871",
@@ -1577,6 +1655,12 @@
       "name": "Wentworth Avenue Primary School",
       "sidecar": "sidecars/1871/wentworth_avenue_primary_1871.json",
       "asset": "gltf/wentworth_avenue_primary_1871__school_1871.glb"
+    },
+    {
+      "id": "west_division_railway_barn_1871",
+      "name": "West Division Railway car barn, West Madison Street at the city limits",
+      "sidecar": "sidecars/1871/west_division_railway_barn_1871.json",
+      "asset": "gltf/west_division_railway_barn_1871__stable_1871.glb"
     },
     {
       "id": "wheeler_elevator_franklin_1871",

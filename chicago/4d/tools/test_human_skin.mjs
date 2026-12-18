@@ -488,6 +488,15 @@ const faceMask = (u, v) => {
   // A pictured person whose sheet says how far its hair stands out: the twin's uniforms carry it.
   const tall = body(Object.assign(new THREE.MeshStandardMaterial(), { name: 'skin' }), null), grownBody = body(tall.material, grownSheet);
   const gs = compile(grownBody.material);
+  {
+    const { createEntryLight } = await import('../interiors/lib/lit.mjs');
+    const light = createEntryLight({ THREE, group: new THREE.Group(), batches: [] });
+    const mesh = new THREE.Mesh(undefined, grownBody.material), owned = [];
+    light.lightFigure(mesh, owned);
+    assert(compile(mesh.material).fragmentShader.includes('chiSkinSheen.y * chiRim * irradiance'), 'skin takes its edge light from the room');
+    assert(compile(grownBody.material).fragmentShader.includes('chiSkinSheen.y * chiRim * 3.0'), 'the shared outdoor skin keeps its fill');
+    mesh.material.dispose(); mesh.geometry.dispose(); light.dispose();
+  }
   assert.deepEqual(gs.uniforms.chiLikeGrow.value.toArray(), [0, 1.64, 0.03, 0.05]);
   assert.equal(gs.uniforms.chiLikeAxis.value, 0.07);
   assert.deepEqual(gs.uniforms.chiLikeHat.value.toArray().slice(1), [LIKENESS.under_hat_m, 528 / 768, 566 / 1024]);
@@ -742,6 +751,11 @@ const faceMask = (u, v) => {
       geo.setAttribute('position', new THREE.BufferAttribute(P,3)); geo.computeVertexNormals();
       return geo.attributes.normal;
     };
+    // T-4360: Force the fitter to clear stale normals outside the eyelid.
+    for (const name of ['eyeBlinkLeft','eyeBlinkRight']) {
+      const t = targets[mesh.morphTargetDictionary[name]];
+      for (let i = 0; i < n; i++) t.setXYZ(i, .25, .25, .25);
+    }
     const before = surface(positions), started = performance.now();
     assert(shapeBlink(mesh, root), `${asset}/${lod}: native eyelid target found`);
     for (const name of ['eyeBlinkLeft','eyeBlinkRight']) {
@@ -749,7 +763,18 @@ const faceMask = (u, v) => {
       assert.equal(delta, targets[id], 'existing normal attribute reused'); assert.equal(delta.array.byteLength,bytes[id],'no additional GPU bytes');
       const closed = Float32Array.from(positions, (v,i) => v + move.getComponent(Math.floor(i/3),i%3));
       const after = surface(closed), error = [];
+      // Stationary neighbours of a moving lid need their changed normals too.
+      // Compare to the whole closed surface above, independent of any sparse mask.
+      let boundary = 0;
+      const openN = new THREE.Vector3(), closedN = new THREE.Vector3();
       for (let i=0; i<n; i++) {
+        if (!move.getX(i) && !move.getY(i) && !move.getZ(i)) {
+          const turn = openN.fromBufferAttribute(before,i).distanceTo(closedN.fromBufferAttribute(after,i));
+          const change = Math.hypot(delta.getX(i),delta.getY(i),delta.getZ(i));
+          if (!turn) assert.equal(change, 0, 'unaffected normal target cleared');
+          if (turn > .05 && change > 0) boundary++;
+          continue;
+        }
         if (Math.hypot(move.getX(i),move.getY(i),move.getZ(i)) < 1e-5) continue;
         const a = new THREE.Vector3().fromBufferAttribute(before,i).normalize(), b = new THREE.Vector3().fromBufferAttribute(after,i).normalize();
         if(a.lengthSq()<.5 || b.lengthSq()<.5) continue;
@@ -758,6 +783,7 @@ const faceMask = (u, v) => {
         const actual = base.clone().add(new THREE.Vector3().fromBufferAttribute(delta,i)).normalize();
         error.push(want.angleTo(actual)*180/Math.PI);
       }
+      assert(boundary > 0, 'stationary neighbours of the eyelid still change normal');
       error.sort((a,b)=>a-b);
       const mean = error.reduce((a,b)=>a+b,0)/error.length, p95 = error[Math.floor(error.length*.95)];
       assert(error.length>40 && mean<2 && p95<5,`${asset}/${lod}/${name}: closed-lid shading follows its surface, mean ${mean}, p95 ${p95}`);
@@ -942,6 +968,28 @@ const faceMask = (u, v) => {
     assert(t.matrixWorld.equals(skin.matrixWorld) || (root.updateMatrixWorld(true), t.matrixWorld.equals(skin.matrixWorld)), `${what}: standing where the skin stands`);
     assert(t.visible === false && t.frustumCulled === false && !t.castShadow, `${what}: made hidden, and never dropped for its rest pose's bound`);
     assert.equal(t.geometry.attributes.position.count, 36, `${what}: two rows of nine points, twice`);
+    // A hidden tooth mesh used to make the hands take the coarsest
+    // finger spacing when it came after the body in traversal order.
+    if (asset === 'glessner_john_j_1904') {
+      const { clone } = await import(new URL('addons/utils/SkeletonUtils.js', vendor));
+      const { createHumanActions } = await import(new URL('renderers/web/js/human-actions.js', here));
+      function knuckles(order) {
+        const scene = clone(root), rows = scene.getObjectByName(t.name);
+        if (order === 'none') rows.removeFromParent();
+        if (order === 'first') {
+          const body = rows.parent.children.find(o => o !== rows && o.material === rows.material);
+          rows.parent.add(body);
+        }
+        const actions = createHumanActions({ id: asset, scene });
+        actions.hold('behind');
+        for (let i = 0; i < 10; i++) actions.apply(0.1, { root: scene });
+        return ['pinky_01_l', 'pinky_01_r'].map(n => scene.getObjectByName(n).position.toArray());
+      }
+      const bareHands = knuckles('none');
+      for (const order of ['first', 'last']) {
+        assert.deepEqual(knuckles(order), bareHands, `${what}: same finger spacing with teeth ${order}`);
+      }
+    }
     // The upper rows on the head's bone and the lower on the jaw's, their place on the map outside it.
     { const names = j => skin.skeleton.bones[t.geometry.attributes.skinIndex.getX(j)].name, tuv = t.geometry.attributes.uv;
       assert.deepEqual([names(0), names(17), names(18), names(35)], ['head', 'head', 'jaw', 'jaw'], `${what}: the upper teeth go with the head and the lower with the jaw`);

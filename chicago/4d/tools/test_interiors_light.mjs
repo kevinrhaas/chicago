@@ -7,7 +7,8 @@
  * The ticket: "A LightProbeGrid baked over a few frames at load; gas jets or oil lamps by room
  * kind; one box-projected reflection probe per room; one tone mapper and LUT shared with the
  * street." Acceptance: "No clipped blacks or blown windows at the critic anchors" and "Bake time
- * measured on the phone profile."
+ * measured on the phone profile." Kevin let the windows go white on Dec 11 2026 (T-4075): the
+ * windows may now blow, up to light.mjs WINDOW_OVER_STOPS past the old line, so the rooms read.
  *
  *   1. The lamps: every lamp kind a room library hangs is in the lamp kit; every basis's records
  *      resolve in data/sources and are cited only inside the years the basis speaks for; every
@@ -27,7 +28,7 @@
  *      building), at five hours of the scene's day (the scene's own 16:00 among them), shaded as
  *      lit.mjs shades (the grid's diffuse light, the sun's patches), its windows showing the
  *      street at its brightest, tone-mapped by the street's ACES Filmic at the metered exposure:
- *      no pixel clipped to black and no window pixel blown to white.
+ *      no pixel clipped to black, and the eye opened no further than the windows' allowance.
  *   6. What it costs: the grid and the reflection probes, CPU and GPU, of the two buildings held at
  *      once, and the bake's time on the phone profile, printed and held under stated limits.
  *   7. The page: a building installed with the light libraries bakes, relights and puts the
@@ -44,6 +45,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { register } from 'node:module';
 import { PerformanceObserver } from 'node:perf_hooks';
+import { asPlaced } from '../interiors/lib/critic.mjs';
 
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
 register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, c, next) {
@@ -75,7 +77,10 @@ const lamps = read('interiors/light/lamps.json');
 const kit = read('data/context/1871/kit.json');
 const library = read('interiors/library/rooms-1871.json');
 const context = read('data/context/1871.json');
-const buildings = context.buildings ?? context;
+// T-4075: the slice as the town places it (its street restyles it to a five-storey commercial_5:
+// critic.mjs asPlaced), as the page and the critic plan it.
+const buildings = (context.buildings ?? context).map((b) => (b.id === 'context1871_core_0108_006_n_r03'
+  ? asPlaced(b, read('data/context/1871/street_walls.json')) : b));
 const finishes = finishesOf(library);
 const sceneJson = read('data/scenes/1871.json');
 const datum = read('data/datum.json');
@@ -231,11 +236,15 @@ test("lit.mjs's patch takes the street's light off the rooms, and only theirs", 
   const sh = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader, vertexShader: THREE.ShaderLib.standard.vertexShader };
   const u = { uIPGrid: { value: null } };
   LT.patchShader(sh, u);
+  assert.doesNotMatch(sh.fragmentShader, /#define IP_CELL/);
+  assert.doesNotMatch(sh.vertexShader, /ipCell/);
   assert.equal(sh.uniforms.uIPGrid, u.uIPGrid, 'the building\'s uniforms, shared by reference');
   assert.match(sh.fragmentShader, /#include <lights_physical_pars_fragment>\n\n#undef RE_Direct/, 'direct lights (the sun, the night key) are off');
   assert.ok(!sh.fragmentShader.includes('#include <lights_fragment_maps>'), 'the environment map (the sky fill) is off');
-  assert.match(sh.fragmentShader, /irradiance = ipIrradiance\( ipP, ipN, ipRoom \);/);
-  assert.match(sh.fragmentShader, /radiance = mix\( ipReflect\(/);
+  assert.match(sh.fragmentShader, /irradiance = ipIrradiance\( ipP, ipN, ipNg, ipRoom \) \+ uIPFire;/, 'the probes\' light, and the fire\'s (T-4097)');
+  assert.match(sh.fragmentShader, /material\.diffuseColor \*= 1\.0 - 0\.88 \* uIPChar;/, 'charred as the fire passes');
+  assert.match(sh.fragmentShader, /uniform vec3 uIPFire;[^\n]*\nuniform float uIPChar;/);
+  assert.match(sh.fragmentShader, /vec3 ipSeen = min\( ipReflect\(.*\n.*radiance = mix\( ipSeen,/);
   assert.ok(!/IP_SUN/.test(sh.fragmentShader.split('\n')[0]), 'a room surface has no sun of its own');
   const sun = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
   LT.patchShader(sun, u, { sun: true });
@@ -245,6 +254,29 @@ test("lit.mjs's patch takes the street's light off the rooms, and only theirs", 
   for (const k of ['0.886227', '0.511664', '0.429043', '0.743125', '0.247708']) assert.ok(three.includes(k), `three's chunk has ${k}`);
   assert.match(three, /float paddedSlices = nz \+ 2\.0;/, 'three pads each z run by a slice either side, as light.mjs packs');
   assert.match(three, /float atlasDepth {2}= 7\.0 \* paddedSlices;/);
+});
+
+test('room occupants share the building light without changing an outdoor dress', () => {
+  const light = LT.createEntryLight({ THREE, group: new THREE.Group(), batches: [] });
+  const base = new THREE.MeshStandardMaterial(), street = { value: 1 };
+  base.customProgramCacheKey = () => 'cloth';
+  base.onBeforeCompile = (s) => {
+    s.uniforms.uFigK = street;
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', '$&\n#define RE_Direct chiSkinDirect');
+  };
+  const mesh = new THREE.Mesh(undefined, [base, base]), owned = [];
+  light.lightFigure(mesh, owned);
+  const m = mesh.material[0], sh = { uniforms: {}, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+  m.onBeforeCompile(sh);
+  assert.notEqual(m, base);
+  assert.deepEqual(owned, [m]);
+  assert.equal(mesh.material[1], m);
+  assert.match(m.customProgramCacheKey(), /^cloth\|.*figure$/);
+  assert.equal(sh.uniforms.uIPGrid, light.uniforms.uIPGrid);
+  assert.equal(sh.uniforms.uFigK.value, 0);
+  assert.equal(street.value, 1);
+  assert.match(sh.fragmentShader, /#define RE_Direct chiSkinDirect[\s\S]*#undef RE_Direct\n#include <lights_fragment_begin>/);
+  m.dispose(); base.dispose(); mesh.geometry.dispose(); light.dispose();
 });
 
 // --- 4. the bake ----------------------------------------------------------------------------------
@@ -383,7 +415,10 @@ function onPatch(patch, p, n) {
 const W = 64, H = 36, FOV = 62;
 const readings = [];
 
-test('no clipped blacks or blown windows at the critic anchors, at five hours of the scene\'s day', () => {
+// T-4075 (Kevin, Dec 11 2026, "Let windows go white"): a window may blow, the meter opening up
+// to WINDOW_OVER_STOPS past the line that kept it short of white, so the rooms read; no surface
+// of the room clips to black, and no room is held darker than the window allowance makes it.
+test('no clipped blacks at the critic anchors, windows no brighter than the allowance, at five hours of the scene\'s day', () => {
   const parts = surfaces(slice.mesh);
   const bake = L.createLightBake({ plan: slice.plan, panes: slice.mesh.daylight?.panes, kit: lamps, finishes });
   while (!bake.step());
@@ -397,6 +432,8 @@ test('no clipped blacks or blown windows at the critic anchors, at five hours of
     const keyPlan = L.toPlanDir(slice.frame, day.keyDir);
     const patches = grade.sunK > 0 && slice.mesh.daylight ? DL.sunPatches(slice.mesh.daylight, keyPlan.map((v) => -v)) : [];
     const v = bake.compose({ ...day, keyPlan }, patches);
+    // T-4191: the rooms' boxes, for lit.mjs's corners (cut to the room's toe, as the shader cuts)
+    const boxes = L.reflectionProbes(slice.plan, bake.layout, v.sh, { finishes, toe: v.toe }).boxes;
     for (const a of anchorsDoc.anchors) {
       const r = slice.plan.rooms.find((q) => q.id === a.room), ri = roomOf.get(a.room);
       const eye = [a.at[0], L.floorY(slice.plan, r) + anchorsDoc.eye_m, a.at[1]];
@@ -420,7 +457,11 @@ test('no clipped blacks or blown windows at the critic anchors, at five hours of
         if (!hit) rad = L.outsideLook({ ...day, keyPlan }, d[1]);
         else {
           const p = eye.map((x, k) => x + d[k] * hit.t);
-          const E = L.irradianceAt(bake.layout, v.sh, p, hit.n);
+          let E = L.irradianceAt(bake.layout, v.sh, p, hit.n);
+          if (hit.room !== undefined && hit.cls !== 'glass') {
+            const b = boxes.subarray(hit.room * 6, hit.room * 6 + 6);
+            E = LT.occluded(E, LT.cornerOf(p, [b[0], b[1], b[2]], [b[3], b[4], b[5]]), v.toe[hit.room]);
+          }
           if (hit.cls === 'glass') {
             glass = true;
             const out = L.outsideLook({ ...day, keyPlan }, d[1], hit.n);
@@ -448,10 +489,76 @@ test('no clipped blacks or blown windows at the critic anchors, at five hours of
       if (process.env.LIGHT_READINGS) console.log(JSON.stringify(reading));
       assert.equal(black, 0, `${hh} ${a.id}: ${black} pixels clipped to black (${JSON.stringify(reading)})`);
       assert.ok(lo >= 1, `${hh} ${a.id}: a pixel reads ${lo}, clipped (${JSON.stringify(reading)})`);
-      assert.equal(blown, 0, `${hh} ${a.id}: ${blown} window pixels blown to white (${JSON.stringify(reading)})`);
+      // the meter's own bound: never more stops than the allowance past the brightest window in view
+      const m = L.meterView(v.meter, ri, inView);
+      if (m.window > 0) {
+        const toWhite = Math.log2((L.acesInputFor(L.WINDOW_OUT) * 0.6) / (m.window * (1 - L.GLASS_OPACITY) * day.exposure));
+        assert.ok(stops <= toWhite + L.WINDOW_OVER_STOPS + 1e-9, `${hh} ${a.id}: the eye opens ${stops.toFixed(2)} stops, past the windows' allowance (${(toWhite + L.WINDOW_OVER_STOPS).toFixed(2)})`);
+      }
+      reading.blown = blown;
     }
   }
   assert.ok(readings.some((x) => x.windows > 0), 'some anchor looks at a window');
+});
+
+// --- 5b. daylight that reads indoors (T-4191) ----------------------------------------------------
+
+// T-4191 (the critic's lighting about 3 of 10 on the slice, Dec 13 2026: pale walls as bright at
+// the back of a deep shop as by its glass). At the scene's hour, in each of the slice's two deep
+// ground-floor rooms (the sales room, lit from Lake Street; the back store, from the alley), the
+// floor in the third of the room farthest from its windows takes at most half the light of the
+// floor within STRIP_M of them; a floor-wall join takes visibly less than the open floor beside
+// it, and no corner is taken under its room's toe (the light its darkest finish needs to show).
+test('daylight falls off from the windows: the back of a deep room a stop under the floor by its glass, its joins darker, no corner under its toe', async () => {
+  const { strictlyInside } = await import('../interiors/lib/geometry.mjs');
+  const STRIP_M = 2;
+  const bake = L.createLightBake({ plan: slice.plan, panes: slice.mesh.daylight?.panes, kit: lamps, finishes });
+  while (!bake.step());
+  const { day, grade } = streetAt(sceneJson.lighting.local_time);
+  const keyPlan = L.toPlanDir(slice.frame, day.keyDir);
+  const patches = grade.sunK > 0 ? DL.sunPatches(slice.mesh.daylight, keyPlan.map((v) => -v)) : [];
+  const v = bake.compose({ ...day, keyPlan }, patches);
+  const boxes = L.reflectionProbes(slice.plan, bake.layout, v.sh, { finishes, toe: v.toe }).boxes;
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  const floorE = (r, x, z) => L.luminance(L.irradianceAt(bake.layout, v.sh, [x, L.floorY(slice.plan, r) + 0.01, z], [0, 1, 0]));
+  for (const id of ['g_sales', 'g_back_store']) {
+    const ri = slice.plan.rooms.findIndex((q) => q.id === id), r = slice.plan.rooms[ri];
+    const panes = slice.mesh.daylight.panes.filter((q) => q.room === id);
+    assert.ok(panes.length, `${id}: lit by windows of its own`);
+    const n = panes[0].n, w0 = panes[0].pts[0];
+    const depth = (x, z) => (x - w0[0]) * n[0] + (z - w0[2]) * n[1];
+    const span = Math.max(...r.polygon.map((q) => depth(q[0], q[1])));
+    const xs = r.polygon.map((q) => q[0]), zs = r.polygon.map((q) => q[1]);
+    const front = [], back = [];
+    for (let x = Math.min(...xs); x <= Math.max(...xs); x += 0.25) for (let z = Math.min(...zs); z <= Math.max(...zs); z += 0.25) {
+      if (!strictlyInside([x, z], r.polygon, 0.5)) continue;       // the open floor, clear of the walls' joins
+      const d = depth(x, z);
+      if (d < STRIP_M) front.push(floorE(r, x, z)); else if (d > (2 * span) / 3) back.push(floorE(r, x, z));
+    }
+    const stops = Math.log2(mean(front) / mean(back));
+    console.log(`# T-4191 ${id}: floor within ${STRIP_M} m of the glass ${mean(front).toFixed(4)}, back third ${mean(back).toFixed(4)}: ${stops.toFixed(2)} stops; toe ${v.toe[ri].toFixed(4)}`);
+    assert.ok(stops >= 1, `${id}: the back third of its floor is ${stops.toFixed(2)} stops under the floor by its windows, not one`);
+    // the joins: the floor a hand from a side wall against the open floor across from it, at every depth
+    const b = boxes.subarray(ri * 6, ri * 6 + 6), bmin = [b[0], b[1], b[2]], bmax = [b[3], b[4], b[5]];
+    const ratios = [];
+    for (let z = Math.min(...zs) + 1; z < Math.max(...zs) - 1; z += 1) {
+      const x0 = Math.min(...r.polygon.filter((q) => Math.abs(q[1] - z) < 20).map((q) => q[0]));
+      if (!strictlyInside([x0 + 0.1, z], r.polygon, 0.05) || !strictlyInside([x0 + 1.5, z], r.polygon, 0.5)) continue;
+      const y = L.floorY(slice.plan, r) + 0.01;
+      const join = L.irradianceAt(bake.layout, v.sh, [x0 + 0.1, y, z], [0, 1, 0]), open = L.irradianceAt(bake.layout, v.sh, [x0 + 1.5, y, z], [0, 1, 0]);
+      const seen = LT.occluded(join, LT.cornerOf([x0 + 0.1, y, z], bmin, bmax), v.toe[ri]);
+      const seenOpen = LT.occluded(open, LT.cornerOf([x0 + 1.5, y, z], bmin, bmax), v.toe[ri]);
+      for (let c = 0; c < 3; c++) assert.ok(seen[c] >= Math.min(join[c], v.toe[ri]) - 1e-12, `${id} z ${z}: a join taken under its room's toe`);
+      ratios.push(L.luminance(seen) / L.luminance(seenOpen));
+    }
+    assert.ok(ratios.length >= 3, `${id}: joins measured`);
+    console.log(`# T-4191 ${id}: a join over the open floor beside it ${Math.min(...ratios).toFixed(2)}-${Math.max(...ratios).toFixed(2)}`);
+    assert.ok(Math.max(...ratios) <= 1 && mean(ratios) < 0.85, `${id}: its floor-wall joins read no darker than its open floor (${ratios.map((x) => x.toFixed(2)).join(' ')})`);
+    assert.ok(Math.min(...ratios) < 0.75, `${id}: no join reads a quarter darker than its open floor`);
+  }
+  // the shader carries the corners the tests read
+  const sh = LT.patchShader({ uniforms: {}, fragmentShader: '#include <lights_physical_pars_fragment>\n#include <lights_fragment_maps>' }, {});
+  assert.ok(sh.fragmentShader.includes(`#define IP_CORNER_K ${LT.CORNER.k.toFixed(3)}`) && sh.fragmentShader.includes('min( irradiance, vec3( ipToe ) )'), 'lit.mjs: the shader cuts its corners as cornerOf and occluded do');
 });
 
 // --- 6. what it costs ------------------------------------------------------------------------------
@@ -488,7 +595,8 @@ test('the page bakes, relights and lights a building\'s rooms a slice a frame, a
   const frame = D.contextFrame(b);
   const [fe, fn] = D.toWorld(frame, 0, -b.depth_m / 2 - 6);
   const { day } = streetAt(sceneJson.lighting.local_time);
-  const libs = { door: D, job, batched, kit, library, cells, light: L, lit: LT, daylight: DL, lamps };
+  const libs = { door: D, job, batched, kit, library, cells, light: L, lit: LT, daylight: DL, lamps,
+    lampDraw: await import('../interiors/lib/lamp-draw.mjs') };   // T-4075
   /** The building installed on a fresh page and stepped a frame at a time until lit. */
   async function page() {
     const scene = new THREE.Scene();
@@ -556,8 +664,71 @@ test('the page bakes, relights and lights a building\'s rooms a slice a frame, a
   assert.ok(meterMs * THROTTLE < GOVERNOR.budget60 / 20, `the meter in a frame: ${meterMs.toFixed(3)} ms`);
   const sunMeshes = x.group.children.filter((o) => o.name?.startsWith('interior_sun:'));
   assert.ok(sunMeshes.length > 0, 'the sun\'s patches are drawn at 16:00');
+  // T-4075: the lamps are drawn in the building, their fittings lit by its rooms, their globes set for the hour
+  assert.ok(x.lampFix?.count > 0, 'its lamps are drawn');
+  assert.ok(x.lampFix.meshes.every((m) => m.parent === x.group));
+  assert.match(x.lampFix.meshes[1].material.name, /_lit$/, 'the fittings take the rooms\' light');
+  assert.ok(x.lampFix.glowOf(x.light.bake.lamps.find((l) => lamps.lamps[l.kind].mount !== 'hearth').id).every(Number.isFinite));
   entry.dispose();
   assert.equal(x.light.draw.lit, false, 'let go, its light is let go too');
+});
+
+// T-4097: the fire, when its clock reaches a lit building with the visitor inside. Nothing moves
+// the visitor or shuts the building; the rooms take the fire's flickering light and char.
+test('the fire reaches a lit building: its rooms glow and char, and the visitor stays where they are', async () => {
+  const { createInteriorEntry } = await import('../renderers/web/js/interior-entry.js');
+  const batched = await import('../interiors/lib/batched.mjs');
+  const cells = await import('../interiors/lib/cells.mjs');
+  const job = await import('../interiors/lib/entry-job.mjs');
+  const b = slice.b;
+  const r = { id: b.id, t: { id: b.kit }, e: b.e, n: b.n, w: b.width_m, d: b.depth_m, h: b.eave_m, bearing: b.bearing_deg, base: b.base_m, row: b.row };
+  const frame = D.contextFrame(b);
+  const [se, sn] = D.toWorld(frame, 0, -b.depth_m / 2 + 3);   // in the sales room
+  const { day } = streetAt(sceneJson.lighting.local_time);
+  const libs = { door: D, job, batched, kit, library, cells, light: L, lit: LT, daylight: DL, lamps,
+    lampDraw: await import('../interiors/lib/lamp-draw.mjs') };   // T-4075
+  const state = { e: se, n: sn, groundY: frame.y, eyeY: frame.y + 1.6, flying: false };
+  const walker = { state, setSubsurface() {}, setContextFootprints() {} };
+  const world = { setIndoor() {}, setIndoorStops() {},
+    interiorDaylight: () => ({ key: day.key, keyDir: day.keyDir, fillUp: day.fillUp, ground: day.ground, exposure: day.exposure, sunK: day.sunK, nightK: 0 }) };
+  // city-fire's face as main.js has it: the fire's state at a place, by its clock
+  const fire = { phase: 'before', heat: 0, char: 0, asked: [] };
+  const face = { stateAt: (e, n) => { fire.asked.push([e, n]); return { phase: fire.phase, heat: fire.heat, char: fire.char, embers: 0, smoke: 0 }; } };
+  const entry = createInteriorEntry({ THREE, scene: new THREE.Scene(), walker, contextCity: { footprintsNear: () => [r] }, world, libs,
+    prepare: (p) => D.prepareEntry(p), fire: () => face });
+  entry.scan();
+  await entry.pending;
+  await new Promise((res) => setTimeout(res, 0));
+  const x = entry.entries.get(b.id);
+  for (let i = 0; i < 600 && (!x.light.draw.lit || x.light.job); i++) entry.update(1 / 60);
+  assert.ok(x.light.draw.lit, 'lit before the fire');
+  const u = x.light.draw.uniforms;
+  assert.ok(u.uIPFire && u.uIPChar, "the rooms' material takes the fire's light and char");
+  assert.equal(u.uIPFire.value.length(), 0, 'no fire light before it comes');
+  assert.equal(entry.fireOf(b.id).phase, 'before');
+  // the front reaches the building
+  Object.assign(fire, { phase: 'burning', heat: 0.8, char: 0.3 });
+  const glows = [];
+  for (let i = 0; i < 60; i++) { entry.update(1 / 60); if (i >= 16) glows.push(u.uIPFire.value.x); }   // read within a quarter second
+  const f = entry.fireOf(b.id);
+  assert.equal(f.phase, 'burning');
+  assert.ok(Math.min(...glows) > 0, 'the rooms take the fire\'s light');
+  assert.ok(Math.max(...glows) - Math.min(...glows) > 0.05, 'and it flickers');
+  assert.ok(u.uIPFire.value.x > u.uIPFire.value.y && u.uIPFire.value.y > u.uIPFire.value.z, 'an orange light');
+  assert.equal(u.uIPChar.value, 0.3, 'the rooms char as the shell does');
+  assert.ok(fire.asked.every(([e, n]) => e === b.e && n === b.n), 'asked at the building');
+  assert.ok(fire.asked.length <= (60 + 600) / 15 + 2, `read four times a second, not every frame (${fire.asked.length})`);
+  assert.equal(entry.census.fire.burning, 1);
+  // nothing moves the visitor or lets the building go
+  assert.deepEqual([state.e, state.n], [se, sn], 'the visitor stays where they stood');
+  assert.ok(entry.entries.has(b.id), 'the building stays installed');
+  assert.ok(D.inRoom(x.res, x.frame, state.e, state.n, state.groundY), 'and the visitor in its room');
+  // burnt out: the char stays, the light goes with the heat
+  Object.assign(fire, { phase: 'burnt', heat: 0, char: 1 });
+  for (let i = 0; i < 30; i++) entry.update(1 / 60);
+  assert.equal(u.uIPFire.value.length(), 0, 'the light goes with the heat');
+  assert.equal(u.uIPChar.value, 1);
+  entry.dispose();
 });
 
 // --- 8. the grid's window light and daylight.mjs's sun patches (T-4071) ----------------------------
@@ -571,6 +742,96 @@ function area3(pts) {
   }
   return Math.hypot(x, y, z) / 2;
 }
+
+test('hotel surfaces and sun patches share the repeat, scan and room bounds', async () => {
+  const { patternMaterials, toBatchedMeshes } = await import('../interiors/lib/batched.mjs');
+  const { HOTEL_PATTERN } = await import('../interiors/lib/hotel-patterns.mjs');
+  // Each beam spans the floor and both sides of the panelling rail. One draw
+  // spans two rooms, including corners closer to the other room's probes.
+  const ids = ['hall', 'annex'];
+  const plan = { building: 'palmer_house_1871', year: 1871, footprint: { width_m: 12, depth_m: 6 },
+    levels: [{ index: 0, floor_m: 0, height_m: 4 }],
+    rooms: ids.map((id, i) => ({ id, kind: 'hotel_hall', level: 0, ceiling: { form: 'flat', height_m: 4 },
+      polygon: [[-6, -3], [0, -3], [0, 3], [-6, 3]].map(([x, z]) => [x + i * 6, z]) })),
+    portals: ids.map((id, i) => ({ id: 'window' + i, kind: 'window', rooms: [id, 'outside'],
+      edge: [[-4 + i * 6, -3], [-2 + i * 6, -3]], sill_m: 0.4, head_m: 3.8, state: 'fixed' })),
+  };
+  const mesh = assembleInterior({ plan, finishes, cells: true });
+  const dir = [0, -0.2, 1], patches = DL.sunPatches(mesh.daylight, dir);
+  const layers = new Set([HOTEL_PATTERN.marble, HOTEL_PATTERN.panel, HOTEL_PATTERN.paper]);
+  assert.deepEqual(new Set(patches.map(p => p.pattern)), layers);
+  const plain = { ...patches[0], pattern: undefined };
+  assert.equal(DL.patchBuffers([plain])[0].pattern, undefined);
+  const mixed = DL.patchBuffers([plain, patches[0]])[0].pattern;
+  assert.equal(mixed.length, 2 * plain.pts.length);
+  assert.ok(mixed.slice(0, plain.pts.length).every(v => v === 0));
+  assert.ok(mixed.slice(plain.pts.length).every(v => v === patches[0].pattern));
+
+  const surfaces = S.createSurfaces({ THREE, manifest: surfaceManifest, textures: {} });
+  const materials = new Map(mesh.classes.map(({ material }) => [material, surfaces.apply(new THREE.MeshStandardMaterial(), material)]));
+  const repeats = patternMaterials(THREE, mesh.patterns, cls => materials.get(cls));
+  const batches = toBatchedMeshes(THREE, mesh, repeats.get);
+  const light = LT.createEntryLight({ THREE, group: new THREE.Group(), batches });
+  const bake = L.createLightBake({ plan, panes: mesh.daylight.panes, kit: lamps, finishes });
+  while (!bake.step());
+  const job = L.job(L.relighting(bake, plan, { daylight: streetAt('16:00').day, finishes, panes: mesh.daylight.panes }));
+  job.step();
+  light.apply(job.value, bake.layout);
+  const bytes = job.value.grid.bytes + job.value.refl.bytes;
+  let cellBytes = 0;
+  for (const b of batches) {
+    const { ipCell, position } = b.geometry.attributes;
+    assert.equal(ipCell.count, position.count);
+    cellBytes += ipCell.array.byteLength;
+    for (const p of b.userData.interior.levels) {
+      const { vertexStart, vertexCount } = b.getGeometryRangeAt(b.getGeometryIdAt(p.instance));
+      assert.ok(ipCell.array.subarray(vertexStart, vertexStart + vertexCount).every(v => v === p.room));
+    }
+  }
+  assert.ok(cellBytes > 0);
+  assert.equal(light.bytes, bytes + cellBytes);
+  const drawn = new Set();
+  for (const g of DL.patchBuffers(patches)) {
+    const sun = light.stageSun(g, dir.map(x => -x), [1, 1, 1]);
+    const { pattern, position, ipCell } = sun.geometry.attributes;
+    assert.equal(ipCell.count, position.count);
+    cellBytes += ipCell.array.byteLength;
+    assert.deepEqual(new Set(ipCell.array), new Set([0, 1]));
+    for (let i = 0; i < position.count; i++) assert.equal(ipCell.array[i], position.getX(i) < 0 ? 0 : 1);
+    assert.equal(pattern.count, position.count);
+    for (const layer of pattern.array) drawn.add(layer);
+    const shader = { ...THREE.ShaderLib.standard, uniforms: {} };
+    sun.material.onBeforeCompile(shader);
+    assert.ok(shader.uniforms.uRepeat && shader.uniforms.uIMBase && shader.uniforms.uIPSunE);
+    assert.equal(shader.uniforms.uRepeat.value.anisotropy, 4);
+    assert.match(shader.vertexShader, /vIPCell = ipCell/);
+    assert.match(shader.fragmentShader, /#define IP_CELL/);
+    assert.equal(shader.uniforms.uIPSunE.value.x, L.GLASS_T * (1 - L.HOTEL_SCATTER));
+    if (pattern.array.includes(HOTEL_PATTERN.marble)) assert.match(shader.fragmentShader, /textureGrad\(uRepeat/);
+  }
+  assert.deepEqual(drawn, layers);
+  assert.equal(light.bytes, bytes + cellBytes);
+
+  // With only the beam on, the average irradiance above the bounce
+  // returns exactly the energy withheld from the direct patches.
+  const beam = bake.compose({ fillUp: [0, 0, 0], ground: [0, 0, 0], key: [1, 1, 1],
+    keyPlan: dir.map(x => -x), exposure: 0, lampScale: 0 }, patches);
+  for (const [i, surface] of bake.surface.entries()) {
+    let sum = 0, count = 0;
+    bake.layout.room.forEach((room, k) => {
+      if (room !== i) return;
+      sum += L.shIrradiance(beam.sh, k * 27, [0, 1, 0])[0];
+      count++;
+    });
+    const scattered = (sum / count - Math.PI * beam.bounce[i][0]) * surface.area;
+    assert.ok(scattered > 0 && Math.abs(scattered - beam.sunIn[i][0] * L.HOTEL_SCATTER) < 1e-5);
+  }
+  const unpatterned = light.stageSun(DL.patchBuffers([plain])[0], dir.map(x => -x), [1, 1, 1]);
+  assert.equal(unpatterned.material.interiorSurface.key, S.SURFACE_KEY, 'plain patches still use the scan alone');
+  light.dispose(); repeats.dispose(); surfaces.dispose();
+  for (const b of batches) b.dispose();
+  for (const m of materials.values()) m.dispose();
+});
 
 test("the grid's sun is daylight.mjs's patches, the panes' own light, and the page draws the same patches", () => {
   // One daylight path (T-4071's): the probe grid's window light is baked from assemble.mjs's
@@ -634,4 +895,46 @@ test("the grid's sun is daylight.mjs's patches, the panes' own light, and the pa
   console.log(`# a room's patches over its panes' sun: ${over.length} room-hours, worst ${over[0].ratio.toFixed(3)} (${over[0].id} ${over[0].room} ${over[0].hour}), ${over.filter((x) => x.ratio > 1.001).length} over 1`);
   for (const o of over) assert.ok(o.ratio <= SUN_OVER, `${o.id} ${o.hour} ${o.room}: its patches carry ${o.ratio.toFixed(3)} of what its panes pass`);
   assert.ok(pct(shares, 0.5) >= 0.9, `the patches carry a median ${pct(shares, 0.5).toFixed(3)} of the panes' sun`);
+});
+
+test('the lamps are seen where they burn: a globe on its fitting, burning with its room (lamp-draw.mjs, T-4075)', async () => {
+  const LD = await import('../interiors/lib/lamp-draw.mjs');
+  const bake = L.createLightBake({ plan: slice.plan, panes: slice.mesh.daylight?.panes, kit: lamps, finishes });
+  while (!bake.done) bake.step();
+  const metal = new THREE.MeshStandardMaterial({ name: 'interior_cast_iron' });
+  const fix = LD.lampFixturesOf(THREE, bake.lamps, slice.plan, lamps, metal);
+  const drawn = bake.lamps.filter((l) => lamps.lamps[l.kind].mount !== 'hearth');
+  assert.ok(drawn.length > 0, 'the slice has lamps to draw');
+  assert.equal(fix.count, drawn.length, 'every lamp but a hearth\'s fire is drawn');
+  assert.equal(fix.meshes.length, 2, 'two draws: the globes and the fittings');
+  assert.ok(fix.meshes.every((m) => m.isInstancedMesh));
+  assert.equal(fix.show(new Set()), 0, 'no room in view, no draw');
+  assert.equal(fix.show(null), 2);
+  const room0 = slice.plan.rooms.findIndex((r) => r.id === drawn[0].room);
+  fix.show(new Set([room0]));
+  assert.equal(fix.meshes[0].count, drawn.filter((l) => l.room === drawn[0].room).length, 'the room\'s globes packed');
+  // every fitting reaches its globe; a bracket's arm reaches its wall; a pendant's rod its ceiling
+  for (const l of drawn) {
+    const r = slice.plan.rooms.find((x) => x.id === l.room), mount = lamps.lamps[l.kind].mount;
+    const rods = LD.fittingOf(slice.plan, r, l, mount);
+    if (mount === 'stand' || mount === 'wall') assert.ok(rods.length >= 1, `${l.id}: a ${mount} lamp stands on something`);
+    const g = LD.GLOBE_M[mount];
+    assert.ok(rods.some((rod) => Math.hypot(rod.b[0] - l.at[0], rod.b[1] - l.at[1], rod.b[2] - l.at[2]) <= g + 1e-6
+      || Math.hypot(rod.a[0] - l.at[0], rod.a[1] - l.at[1], rod.a[2] - l.at[2]) <= g + 1e-6) || rods.length === 0, `${l.id}: its fitting meets its globe`);
+  }
+  // by night the lamps burn: a globe at its candela over its area, far over the room's own light
+  const night = streetAt('21:00').day, scale = L.asDaylight(night).lampScale;
+  const v = bake.compose(night);
+  fix.glow(v, scale);
+  const l0 = drawn.find((l) => v.lit[slice.plan.rooms.findIndex((r) => r.id === l.room)]);
+  assert.ok(l0, 'a lamp burns by night');
+  const ri = slice.plan.rooms.findIndex((r) => r.id === l0.room), r0 = LD.GLOBE_M[lamps.lamps[l0.kind].mount];
+  const want = l0.candela * l0.rgb[1] * scale / (Math.PI * r0 * r0);
+  assert.ok(Math.abs(fix.glowOf(l0.id)[1] - want) <= 1e-6 * want, 'its globe at the lamp\'s candela over its projected area');
+  assert.ok(fix.glowOf(l0.id)[1] > 20 * v.meter[ri].key, 'far brighter than the room it lights');
+  // put out, the globe is frosted glass in its room's light
+  const out = { ...v, lit: new Uint8Array(v.lit.length) };
+  fix.glow(out, scale);
+  assert.ok(Math.abs(fix.glowOf(l0.id)[1] - LD.GLASS_OUT * v.meter[ri].key) <= 1e-6 * v.meter[ri].key, 'out, it is glass in the room\'s light');
+  fix.dispose();
 });

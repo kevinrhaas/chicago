@@ -76,6 +76,86 @@ const rec = (id, behaviour, at = [1150, 221, 0]) => ({ id: `hi_${id}`, person_id
 const OUT = (from, to, e, n, h, extra = {}) => ({ from, to, indoors: false, at: { local_e: e, local_n: n, heading_deg: h }, ...extra });
 const IN = (from, to, where) => ({ from, to, indoors: true, where });
 
+// T-4352. Use the actual schedule engine with two ordinary walkers and
+// compare it with the same day without the extra attention.
+{
+  const { createWalkViews } = await import(data(await js('walk-views.js')));
+  const clear = () => true, blocked = () => false;
+  const sign = { anchor_local_enu_m: [0, 0], facade_bearing_deg: 90, arm_height_m: 2.6 };
+  const view = (scene, sight = clear) => createWalkViews({ scene, signs: [sign], plants: [[4, 3]],
+    clear: sight, isWater: (e, n) => n > 8, engaged: a => a.busy });
+  const here = { e: 4, n: 0 };
+  assert.equal(view('1871'), null, 'town extras have their own window and conversation system');
+  assert.equal(view('1893'), null, 'the fair uses its own visitor routes');
+  assert.equal(view('1812').nearby(here).kind, 'water');
+  assert.equal(view('1835').nearby(here).kind, 'sign');
+  assert.equal(view('1835').nearby({ e: -4, n: 0 }).kind, 'water', 'cannot read the back of a sign');
+  assert.equal(view('1904').nearby(here).kind, 'garden');
+  for (const year of ['1812', '1835', '1904']) assert.equal(view(year, blocked).nearby(here), null);
+
+  function trace(scene, views, extra = {}) {
+    const a = actorOf({ ...rec('regular', { day: [{ spans: [OUT(8, 18, 4, 0, 90,
+      { activity: 'walk', to_point: { local_e: 9, local_n: 0 }, ...extra })] }] }, [4, 0, 90]), scene }, 'Walker');
+    a.distance = 3; a.root.visible = true; a.root.position = { y: 0 };
+    a.busy = extra.busy;
+    const visits = [], steps = [];
+    a.life.attend = (point, seconds) => visits.push([a.e, seconds]);
+    const routine = createHumanDays({ humans: { actors: [a], shown: true }, hour: () => 14,
+      date: () => scene + '-07-15', three, visitor: () => here, walkViews: views });
+    for (let i = 0; i < 520; i++) {
+      routine.update(0.1);
+      if (!a.pending) continue;
+      const leg = a.pending;
+      if (--leg.t > 0) continue;
+      steps.push([i, leg.end.e]);
+      a.pending = null; a.e = leg.end.e; a.n = leg.end.n; a.heading = leg.endHeading;
+      a.state = 'standing'; leg.onArrive?.(a);
+    }
+    return { steps, visits };
+  }
+  for (const year of ['1812', '1835', '1904']) {
+    const observed = trace(year, view(year));
+    assert(observed.visits.length > 0 && observed.visits.every(([, t]) => t <= 3));
+    assert(observed.steps.length > 2 && observed.visits.length < observed.steps.length);
+    assert.deepEqual(observed.steps, trace(year, null).steps, 'same schedule and destination after looking');
+    for (const skip of [{ duty: true }, { once: true }, { local: true }, { busy: true }])
+      assert.deepEqual(trace(year, view(year), skip).visits, []);
+  }
+
+  // A crowd handoff at the far end still has a return journey.
+  const actors = [];
+  const day = [{ spans: [OUT(0, 24, 4, 0, 90, { activity: 'walk', to_point: { local_e: 9, local_n: 0 } })] }];
+  const layer = createHumanDays({ humans: { actors, shown: true }, three, hour: () => 14,
+    date: () => '1835-07-15', visitor: () => here, walkViews: view('1835'),
+    inside: { people: [{ person: 'regular', home: 'house', asset_id: 'adult', day }] },
+    spawn(entry, door) {
+      const a = actorOf({ ...rec(entry.person, {}, [door.leaf.local_e, door.leaf.local_n, 90]), scene: '1835' }, 'Walker');
+      actors.push(a);
+      return a;
+    } });
+  const walker = layer.materialize('regular', { e: 9, n: 0, heading_deg: 90 });
+  for (let i = 0; i < 120 && !walker.walks.length; i++) layer.update(0.1);
+  assert.deepEqual(walker.walks[0]?.at(-1), [4, 0], 'walks back instead of pausing in place');
+
+  function passing(busy) {
+    const pair = [4, 6].map((e, i) => {
+      const heading = i ? 270 : 90;
+      const a = actorOf(rec('p' + i, { day: [{ spans: [OUT(0, 24, e, 0, heading,
+        { activity: 'walk', to_point: { local_e: i ? 1 : 9, local_n: 0 } })] }] }, [e, 0, heading]));
+      a.root.position = { y: 0 }; a.root.visible = true; a.distance = 4;
+      a.busy = i && busy;
+      return a;
+    });
+    const days = createHumanDays({ humans: { actors: pair, shown: true }, three,
+      hour: () => 14, visitor: () => here, date: () => '1812-07-15', walkViews: { nearby: () => null, engaged: a => a.busy } });
+    for (let i = 0; i < 100; i++) days.update(0.1);
+    return pair.map(a => [a.looks, a.nods, a.walks.length]);
+  }
+  assert.deepEqual(passing(false), [[1, 1, 1], [1, 0, 1]], 'one exchange without breaking stride');
+  assert.deepEqual(passing(true), [[0, 0, 1], [0, 0, 1]], 'leave an engaged resident alone');
+
+}
+
 const lalime = actorOf(rec('lalime_jean', { presence: { to: '1812-06-17' },
   day: [{ spans: [IN(0, 6, 'lalime_house_1812'), OUT(6, 20, 1103, 347, 0, { activity: 'work', spots: [{ local_e: 1105, local_n: 348 }] }), IN(20, 24, 'lalime_house_1812')] }] }), 'Jean Lalime');
 const kinzie = actorOf(rec('kinzie_john_elder', { ask_order: 1,
@@ -386,7 +466,8 @@ console.log('1904 seasonal coverage, door calls, temporary activities and jaunt 
   assert.equal(route.plan(from, to, { mode: 'walk' }), null);
   assert.equal(calls, 0, 'clear chores leave the cold grid alone');
   blocked = true;
-  assert.deepEqual(route.plan(from, to, { mode: 'walk' }), { from, to, options: { mode: 'walk' } });
+  // T-4164: a townsperson's way is asked in the visitor's window (inWindow: never moves it).
+  assert.deepEqual(route.plan(from, to, { mode: 'walk' }), { from, to, options: { mode: 'walk', inWindow: true } });
   assert.equal(calls, 1, 'an obstructed trip uses the planner');
   const legacy = days.createDayRouter({ router: () => router, clear: () => false });
   assert.equal(legacy.plan(from, to), null, 'other scenes retain their lazy routing');
@@ -406,8 +487,10 @@ console.log('1904 seasonal coverage, door calls, temporary activities and jaunt 
   const worker = make('worker', [IN(0, 9, house), OUT(9, 18, 1152, 332, 180, { activity: 'work' }), IN(18, 24, house)]);
   const sleeper = make('sleeper', [IN(0, 24, house)]);
   const actors = [asker, worker, sleeper];
+  for (const a of actors) { a.root.visible = true; a.distance = 3; }
   for (const a of actors) a.stopPath = () => { a.pending = null; a.path = null; };
   const layer = createHumanDays({ humans: { actors, isHeld: (a) => held.has(a) }, three,
+    walkViews: { nearby: () => null, engaged: () => false },
     hour: () => h, date: () => d, doors, visitor: () => ({ e: 1152, n: 332 }) });
   const tick = (seconds, arrive = true) => {
     for (let t = 0; t < seconds; t += 0.25) {
@@ -479,9 +562,12 @@ console.log('1904 seasonal coverage, door calls, temporary activities and jaunt 
   assert(!layer.people.some((p) => p.social), 'failed arrivals time out and release both people');
   assert(actors.every((a) => a.indoors), 'failed arrivals return to duties');
 
+  const nods = () => actors.reduce((sum, a) => sum + a.nods, 0);
+  const before = nods();
   h = 12.2; tick(5);
   assert(layer.people.some((p) => p.social), 'scheduled discussions also find a companion');
   tick(65);
+  assert(nods() > before && nods() - before <= 8, 'occasional listener nods, never every turn');
   assert(asker.indoors, 'a completed scheduled discussion does not restart endlessly');
   assert(!layer.people.some((p) => p.social));
   h = 23; tick(3);
