@@ -4535,6 +4535,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/lay_1871_animals.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/lay_1871_street_furniture.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -8363,6 +8367,10 @@
       "wrote_ignored": []
     },
     "tools/test_tour_offer.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_town_animals_1871.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

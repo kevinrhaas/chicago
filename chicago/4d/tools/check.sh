@@ -616,6 +616,8 @@ step "Non-fading tree tiers keep quiet boundaries and all shadow passes share le
   node tools/test_tree_motion.mjs
 step "1871 lot plants sway on the shared gust from a fixed foot; soil, fences and sheds stay rigid (T-3930)" \
   node tools/test_lots_1871_wind.mjs
+step "1871 town animals: the O'Leary herd in its yard, cows at sheds, pigs in pens, rigged bodies within budget (T-3553 P11)" \
+  node tools/test_town_animals_1871.mjs
 step "Paired cornice brackets and raised display sills on 1871 shops (T-4380)" \
   node tools/test_photo_shops_1871.mjs
 step "1871 garden silhouettes, flowers and winter branches (T-4380)" \
@@ -5324,6 +5326,9 @@ step "1933 fair streets rederive from the dated exhibit and neighborhood maps (T
 # is what the tool writes, and none of it stands on a building or a named structure.
 step "1871 house lots re-lay from the city and its households (T-3895)" \
   python3 tools/lay_1871_lots.py --check
+# T-3553 P11. The town's animals stand by the lots' own sheds, pens and coops, and none in a wall.
+step "1871 town animals re-lay from the lots, clear of every building, fence and shed (T-3553 P11)" \
+  python3 tools/lay_1871_animals.py --check
 
 # Kevin 2026-12-17 ("no alley furniture, horses, wagons"): a wagon and standing team down the
 # business district's alleys; the committed placements are what the tool writes.
