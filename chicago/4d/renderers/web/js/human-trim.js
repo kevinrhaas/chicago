@@ -133,7 +133,7 @@ const meanY = (l, P) => l.reduce((s, g) => s + P[g * 3 + 1], 0) / l.length;
 
 
 /** Trims refined, by piece name, at the levels in REFINE_LODS. */
-export const REFINE = /(lapels|revers|collar|stock|neckcloth|neckband|strap|frills?|four_in_hand_tie|waistcoat[a-z_0-9]*?)(_lod\d+)?$/;
+export const REFINE = /(lapels|revers|collar|stock|neckcloth|neckband|strap|frills?|white_cuffs|four_in_hand_tie|waistcoat[a-z_0-9]*?)(_lod\d+)?$/;
 export const REFINE_LODS = /_lod0$/;
 /** Edge relaxing before subdividing (Taubin pairs along the outline, in the cloth's plane). */
 export const OUTLINE_ITERS = 10;
@@ -284,10 +284,10 @@ function buildBackCollar(lapels, body, shirt, lod, tops = null) {
   // The coat's back neckline (its top, by angle) and the shirt collar's radius over it; round to
   // the lapels' gorges when they are known (a little past, under them).
   const K = C.K[Math.min(lod, 3)], taper = C.taper * Math.PI / 180;
-  const span = tops?.length ? Math.max(...tops.map((p) => Math.PI - Math.atan2(Math.abs(p[0]), p[2]))) + C.under * Math.PI / 180 : C.span * Math.PI / 180;
+  const span = tops?.length ? Math.max(...tops.map(({ point }) => Math.PI - Math.atan2(Math.abs(point[0]), point[2]))) + C.under * Math.PI / 180 : C.span * Math.PI / 180;
   const sector = (W, th, w) => { let best = null; for (let g = 0; g < W.G; g++) { let d = Math.abs(Math.atan2(W.P[g * 3], W.P[g * 3 + 2]) - th); if (d > Math.PI) d = 2 * Math.PI - d; if (d > w) continue; if (!best || W.P[g * 3 + 1] > W.P[best * 3 + 1]) best = g; } return best; };
   const cols = K + 1, rows = 5, P = [], N = [], UV = [], SI = [], SW = [], index = [];
-  const near = pointGrid(Wb.P, 0.02), part = Wb.parts[0], si = body.geometry.attributes.skinIndex, sw = body.geometry.attributes.skinWeight;
+  const part = Wb.parts[0], si = body.geometry.attributes.skinIndex, sw = body.geometry.attributes.skinWeight;
   const memberOf = new Int32Array(Wb.G); for (let i = 0; i < part.group.length; i++) memberOf[part.group[i]] = i;
   const ring = [], raw = [];
   for (let c = 0; c < cols; c++) {
@@ -326,13 +326,29 @@ function buildBackCollar(lapels, body, shirt, lod, tops = null) {
   }
   // Normals: outward, from the ring's own surface.
   const Pa = Float64Array.from(P), n = Pa.length / 3, Nn = new Float64Array(n * 3);
-  for (let r = 0; r < rows - 1; r++) for (let c = 0; c < K; c++) { const a = r * cols + c, b = a + 1, d = a + cols, e2 = d + 1; index.push(a, b, d, b, e2, d); }
+  for (let r = 0; r < rows - 1; r++) for (let c = 0; c < K; c++) { const a = r * cols + c, b = a + 1, d = a + cols, e2 = d + 1; index.push(a, d, b, b, d, e2); }
   for (let t = 0; t < index.length; t += 3) { const a = index[t] * 3, b = index[t + 1] * 3, c = index[t + 2] * 3; const ux = Pa[b] - Pa[a], uy = Pa[b + 1] - Pa[a + 1], uz = Pa[b + 2] - Pa[a + 2], vx = Pa[c] - Pa[a], vy = Pa[c + 1] - Pa[a + 1], vz = Pa[c + 2] - Pa[a + 2]; const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; for (const q of [a, b, c]) { Nn[q] += nx; Nn[q + 1] += ny; Nn[q + 2] += nz; } }
-  // Face away from the neck (the fall's outside is what shows).
-  let out = 0; for (let i = 0; i < n; i++) out += Nn[i * 3] * Pa[i * 3] + Nn[i * 3 + 2] * Pa[i * 3 + 2];
-  if (out < 0) { for (let t = 0; t < index.length; t += 3) { const q = index[t + 1]; index[t + 1] = index[t + 2]; index[t + 2] = q; } for (let i = 0; i < Nn.length; i++) Nn[i] = -Nn[i]; }
+  // T-4367: wind the stand from its inner face, over the fold and down the outside.
+  // The fall now faces out and its ends run opposite the lapel leaves at the seams.
   for (let i = 0; i < n; i++) { const l = Math.hypot(Nn[i * 3], Nn[i * 3 + 1], Nn[i * 3 + 2]) || 1; Nn[i * 3] /= l; Nn[i * 3 + 1] /= l; Nn[i * 3 + 2] /= l; }
-  void near;
+  // T-4367: the two leaves were cut short of this band by several millimetres.
+  // Join their last rows to its two ends with the original vertices, so the
+  // seam remains closed however the neck turns relative to the shoulders.
+  const first = lapels.geometry.attributes.position.count;
+  for (const { side, first: leaf } of tops ?? []) {
+    const end = side > 0 ? 0 : K, last = LAPEL.across.length - 1;
+    for (let i = 0, j = 0; i < last || j < rows - 1;) {
+      // appendGeometry offsets by first. Negative offsets name the existing leaf.
+      const a = leaf + i - first, b = end + j * cols;
+      if (i < last && (i + 1) * (rows - 1) <= (j + 1) * last) {
+        if (side > 0) index.push(a, a + 1, b); else index.push(a, b, a + 1);
+        i++;
+      } else {
+        if (side > 0) index.push(a, b + cols, b); else index.push(a, b, b + cols);
+        j++;
+      }
+    }
+  }
   appendGeometry(lapels, { P: Pa, N: Nn, UV, SI, SW, index });
   return { points: n, triangles: index.length / 3 };
 }
@@ -624,6 +640,89 @@ function evenShoulders(coat, J) {
   return active.length;
 }
 
+// T-4393. Folding this jacket down from its T pose doubles the cloth
+// back on itself in front of each sleeve. Ease that panel before the
+// underarm tuck, leaving the cut edges, lapels and bone weights alone.
+// Distances are in half shoulder spans, in the jacket's bind frame.
+function easeSleeveFront(W, joints, half) {
+  const band = [], { P, nb, edgeNb } = W;
+  for (let g = 0; g < W.G; g++) {
+    if (edgeNb[g].length || !nb[g].length) continue;
+    const i = 3 * g, x = P[i] / half;
+    const joint = x < 0 ? joints.upperarm_r : joints.upperarm_l;
+    const y = (P[i + 1] - joint[1]) / half, z = (P[i + 2] - joint[2]) / half;
+    const radius = Math.hypot((Math.abs(x) - 1.05) / 0.66, (y + 0.08) / 0.64, (z - 0.54) / 0.60);
+    if (radius < 1) band.push({ i, neighbours: nb[g], weight: 0.55 * (1 - THREE.MathUtils.smoothstep(radius, 0.53, 1)) });
+  }
+  // Read the previous pass throughout, so neither sleeve depends on
+  // vertex order. Only the moving strip needs a second copy. Stop at
+  // eight passes to keep the shirtwaist covered with hands behind.
+  const next = new Float64Array(band.length * 3);
+  for (let pass = 0; pass < 8; pass++) {
+    let k = 0;
+    for (const { i, neighbours, weight } of band) {
+      for (let c = 0; c < 3; c++) {
+        let sum = 0;
+        for (const j of neighbours) sum += P[3 * j + c];
+        next[k++] = P[i + c] + weight * (sum / neighbours.length - P[i + c]);
+      }
+    }
+    k = 0;
+    for (const { i } of band) for (let c = 0; c < 3; c++) P[i + c] = next[k++];
+  }
+}
+
+// T-4379. The shirtwaist is a separate piece. Dropping the arms pulled
+// the jacket's opening outwards at the clavicles and folded its revers
+// through the jacket. Move both edges together, keeping the lace tucked
+// inside the opening, and leave room for the thickness of the folded edge.
+function fitJacketFront(coat, revers) {
+  const J = bindJoints(coat), neck = J.neck_01;
+  if (!neck || !J.upperarm_l || !J.upperarm_r) return;
+  const half = Math.abs(J.upperarm_l[0] - J.upperarm_r[0]) / 2;
+  if (!(half > 0)) return;
+  const { skinIndex: si, skinWeight: sw } = coat.geometry.attributes;
+  const bones = coat.skeleton.bones;
+  for (const mesh of [coat, revers]) {
+    const W = weldMeshes([mesh]);
+    for (let g = 0; g < W.G; g++) {
+      const i = g * 3, x = W.P[i], y = W.P[i + 1] - neck[1], z = W.P[i + 2] - neck[2];
+      const span = Math.abs(x) / half;
+      if (span >= 0.84) continue;
+      // A 12 mm overlap at the corner of the V, fading across the shoulder.
+      const r = Math.hypot((span - 0.39) / 0.30, (y - 0.006) / 0.09, (z - 0.06) / 0.075);
+      const overlap = Math.max(0, 1 - r * r);
+      W.P[i] -= Math.sign(x) * 0.012 * overlap * overlap;
+      if (mesh === revers) {
+        const roll = THREE.MathUtils.smoothstep(y, -0.21, -0.06);
+        W.P[i + 1] += 0.0025 * roll;
+        W.P[i + 2] += 0.003 * roll;
+        continue;
+      }
+      // In the chest panel the clavicle carries the seam. Return the
+      // weight to the arm gradually before the sleeve starts.
+      const blend = (1 - THREE.MathUtils.smoothstep(span, 0.46, 0.84))
+        * THREE.MathUtils.smoothstep(y, -0.20, -0.10);
+      if (!blend) continue;
+      for (const [, v] of W.members[g]) {
+        let arm = -1, cl = -1;
+        for (let k = 0; k < 4; k++) {
+          const name = bones[si.getComponent(v, k)]?.name;
+          if (name?.startsWith('upperarm_')) arm = k;
+          if (name?.startsWith('clavicle_')) cl = k;
+        }
+        if (arm < 0 || cl < 0) continue;
+        const transfer = sw.getComponent(v, arm) * blend;
+        sw.setComponent(v, arm, sw.getComponent(v, arm) - transfer);
+        sw.setComponent(v, cl, sw.getComponent(v, cl) + transfer);
+      }
+    }
+    if (mesh === coat) easeSleeveFront(W, J, half);
+    writeBack(W, graphNormals(W.P, W.tris, W.G));
+  }
+  sw.needsUpdate = true;
+}
+
 /** A lapel lies on the chest: drawn, the peaks of a frock coat's reached up over the top of the
  * shoulder beside the neck and showed from behind. Its triangles lying wholly out past half the
  * shoulders' span and above the collarbone joints are left out. */
@@ -648,13 +747,24 @@ export const LAPEL = Object.freeze({ piece: /frock_coat_lapels(_lod\d+)?$/, coat
   across: [[-0.12, 0.0008], [0, 0.0034], [0.08, 0.0044], [0.22, 0.0038], [0.45, 0.0034], [0.7, 0.0033], [0.9, 0.0031], [1, 0.0016]], lods: [0, 0, 1, 2] });
 
 /** Before refining: the drawn lapels and their silk facings left out. Returns the break height. */
-function clearLapels(lapels, silk) {
-  const Pl = bindPositions(lapels), near = pointGrid(Pl, 0.02), idxL = lapels.geometry.index.array;
+function clearLapels(lapels, silk, fit) {
+  const Pl = bindPositions(lapels), idxL = lapels.geometry.index.array;
   const used = new Uint8Array(Pl.length / 3); for (let t = 0; t < idxL.length; t++) used[idxL[t]] = 1;
   let brk = Infinity; for (let i = 0; i < used.length; i++) if (used[i] && Pl[i * 3 + 2] > 0.05 && Math.abs(Pl[i * 3]) < 0.04) brk = Math.min(brk, Pl[i * 3 + 1]);
   if (silk) {
-    const Ps = bindPositions(silk), idx = silk.geometry.index.array, kept = [];
-    const onLapel = (i) => { const j = near(Ps[i * 3], Ps[i * 3 + 1], Ps[i * 3 + 2]); return j >= 0 && used[j] && Math.hypot(Pl[j * 3] - Ps[i * 3], Pl[j * 3 + 1] - Ps[i * 3 + 1], Pl[j * 3 + 2] - Ps[i * 3 + 2]) < FACING_COPY_M; };
+    const idx = silk.geometry.index.array, kept = [];
+    // The frock-coat pass appended its facings, then its hip buttons. Remove
+    // that exact facing span. A nearby-point test misses the turned edges.
+    const end = silk.geometry.attributes.position.count - (fit?.buttons?.vertices ?? 0), start = end - (fit?.facing?.vertices ?? 0);
+    let onLapel = (i) => i >= start && i < end;
+    if (!(start < end && start >= 0)) {
+      // Older or unfitted meshes have no recorded facing span.
+      const Ps = bindPositions(silk), near = pointGrid(Pl, 0.02);
+      onLapel = (i) => {
+        const j = near(Ps[i * 3], Ps[i * 3 + 1], Ps[i * 3 + 2]);
+        return j >= 0 && used[j] && Math.hypot(Pl[j * 3] - Ps[i * 3], Pl[j * 3 + 1] - Ps[i * 3 + 1], Pl[j * 3 + 2] - Ps[i * 3 + 2]) < FACING_COPY_M;
+      };
+    }
     for (let t = 0; t < idx.length; t += 3) if (!(onLapel(idx[t]) && onLapel(idx[t + 1]) && onLapel(idx[t + 2]))) kept.push(idx[t], idx[t + 1], idx[t + 2]);
     silk.geometry.setIndex(new THREE.BufferAttribute(new (idx.constructor)(kept), 1));
   }
@@ -683,6 +793,7 @@ function cutLapels(coat, silk, brk, lod, lapels = null) {
   const loops = loopsOf(W);
   const mk = () => ({ P: [], UV: [], SI: [], SW: [], index: [], RN: [], sides: [] });
   const lap = mk(), leaf = mk(), tops = [];
+  const chest = coat.skeleton.bones.findIndex((b) => b.name === 'spine_03');
   const smooth = (A, it) => { for (let k = 0; k < it; k++) { const B = A.map((p) => p.slice()); for (let i = 1; i + 1 < A.length; i++) for (let d = 0; d < 3; d++) B[i][d] = 0.25 * A[i - 1][d] + 0.5 * A[i][d] + 0.25 * A[i + 1][d]; A.splice(0, A.length, ...B); } };
   const ease = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
   const rN = Math.round(rows * C.notch), cols = C.across.length;
@@ -732,12 +843,29 @@ function cutLapels(coat, silk, brk, lod, lapels = null) {
     for (const [row, T, lift0, uvAt] of [[lapRows, lap, 0, (u, vv) => [0.05 + 0.4 * u, 0.05 + 0.1 * vv]], [leafRows, leaf, C.leafLift, (u, vv) => [0.5 + 0.2 * u, 0.02 + 0.03 * vv]]]) {
       const base = T.P.length / 3;
       for (const { u, p, o, out, n, bow: [bow] } of row) {
+        const gorge = T === lap ? ease((u / C.notch - 0.65) / 0.35) : 1 - ease(u);
         for (const [v, lift] of C.across) {
           T.RN.push(n[0], n[1], n[2]);
           const vv = Math.max(0, v), b = bow * 4 * vv * (1 - vv) + lift + lift0;
           const x = [p[0] + (out[0] - p[0]) * vv + o[0] * Math.min(0, v) * 0.06, p[1] + (out[1] - p[1]) * vv + o[1] * Math.min(0, v) * 0.06, p[2] + (out[2] - p[2]) * vv];
           T.P.push(x[0] + n[0] * b, x[1] + n[1] * b, x[2] + n[2] * b);
+          // T-4367. Carry the roll over the top of the waistcoat. Taper its
+          // lift across the first few columns and down the front of the coat.
+          if (v >= 0 && v < 0.45) T.P[T.P.length - 1] += 0.007 * gorge * (1 - ease(v / 0.45));
+          if (v < 0) {
+            // At the gorge the lapel's rolled front edge and the collar leaf meet.
+            // Seat them on the same seam, covering the top of the waistcoat.
+            const j = T.P.length - 3;
+            T.P[j] -= side * gorge * 0.012;
+            T.P[j + 2] += gorge * 0.014;
+            if (T === leaf && u === 0) for (let i = 0; i < 3; i++) T.P[j + i] = lap.P[lap.P.length - cols * 3 + i];
+          }
           S.skinAt(x, T.SI, T.SW);
+          // Keep the rolled edge on the chest. The nearest coat triangle can
+          // carry an upper arm weight that pulls the notch sideways when posed.
+          if (chest >= 0 && v <= 0.08) for (let i = T.SI.length - 4; i < T.SI.length; i++) {
+            if (/^upperarm_/.test(coat.skeleton.bones[T.SI[i]]?.name)) T.SI[i] = chest;
+          }
           T.UV.push(...uvAt(u, vv));
         }
       }
@@ -746,7 +874,7 @@ function cutLapels(coat, silk, brk, lod, lapels = null) {
       for (let r = 0; r + 1 < row.length; r++) for (let c = 0; c + 1 < cols; c++) { const i0 = base + r * cols + c, i1 = i0 + 1, i2 = i0 + cols, i3 = i2 + 1; T.index.push(i0, i2, i1, i1, i2, i3); }
       T.sides.push([t0, T.index.length]);
     }
-    if (leafRows.length) tops.push(leafRows.at(-1).p);
+    if (leafRows.length) tops.push({ point: leafRows.at(-1).p, side, first: leaf.P.length / 3 - cols });
   }
   if (!lap.index.length) return null;
   // Each strip evened over its grid, faced outward, shaded as pressed cloth.
@@ -786,7 +914,10 @@ function cutLapels(coat, silk, brk, lod, lapels = null) {
   };
   const L = finish(lap), F = leaf.index.length && lapels ? finish(leaf) : null;
   appendGeometry(silk, L, true);
-  if (F) appendGeometry(lapels, F);
+  if (F) {
+    for (const end of tops) end.first += lapels.geometry.attributes.position.count;
+    appendGeometry(lapels, F);
+  }
   // Faced in a faille's soft sheen, not a glaze: at the tie's drawn 0.45 each lapel shone as one
   // broad highlight, a blob on the chest (round 8).
   for (const m of [silk.material].flat()) if (m && 'roughness' in m) m.roughness = Math.max(m.roughness, C.silkRoughness);
@@ -955,12 +1086,20 @@ function buildRuffles(frills, strap, under, lod, yc, cleared) {
   const smooth = (A, it) => { for (let k = 0; k < it; k++) { const B = A.map((p) => p.slice()); for (let i = 1; i + 1 < A.length; i++) for (let d = 0; d < 3; d++) B[i][d] = 0.25 * A[i - 1][d] + 0.5 * A[i][d] + 0.25 * A[i + 1][d]; A.splice(0, A.length, ...B); } };
   for (const side of [1, -1]) {
     const ext = cleared.ext[side]; if (!ext) continue;
-    // The strap's outer edge on this side: its outline's points farthest out, angle by angle.
+    // Sample both edges at the same angles. Binning individual vertices can
+    // pick the inner edge where the outer edge has a long segment, kicking
+    // the gathers across the strap and back by its entire width.
     const bins = new Map();
-    for (const l of loops) for (const g of l) {
-      const p = [Ws.P[g * 3], Ws.P[g * 3 + 1], Ws.P[g * 3 + 2]]; if (side * p[0] <= 0) continue;
-      const a = angleOf(p, yc); if (a < ext[0] - 0.05 || a > ext[1] + 0.05) continue;
-      const k = Math.round(a / 0.05), b = bins.get(k); if (!b || side * p[0] > side * b[0]) bins.set(k, p);
+    for (const l of loops) for (const g of l) for (const h of Ws.edgeNb[g]) {
+      if (h < g || side * Ws.P[g * 3] <= 0 || side * Ws.P[h * 3] <= 0) continue;
+      const a = Ws.P.subarray(g * 3, g * 3 + 3), b = Ws.P.subarray(h * 3, h * 3 + 3);
+      const lo = angleOf(a, yc), hi = angleOf(b, yc);
+      if (Math.abs(lo - hi) > Math.PI || lo === hi) continue;
+      const first = Math.max(ext[0], Math.min(lo, hi)), last = Math.min(ext[1], Math.max(lo, hi));
+      for (let k = Math.ceil(first / 0.05); k * 0.05 <= last; k++) {
+        const f = (k * 0.05 - lo) / (hi - lo), x = a[0] + f * (b[0] - a[0]);
+        if (!bins.has(k) || side * x > side * bins.get(k)[0]) bins.set(k, [x, a[1] + f * (b[1] - a[1]), a[2] + f * (b[2] - a[2])]);
+      }
     }
     const edge = [...bins.entries()].sort((a, b) => a[0] - b[0]).map((e) => e[1]);
     if (edge.length < 6) continue;
@@ -983,8 +1122,12 @@ function buildRuffles(frills, strap, under, lod, yc, cleared) {
         const q = [p[0] + d[0] * v * w, p[1] + d[1] * v * w, p[2] + d[2] * v * w];
         const hit = S.hit([q[0] + n[0] * 0.06, q[1] + n[1] * 0.06, q[2] + n[2] * 0.06], [-n[0], -n[1], -n[2]], 0.12);
         const at = hit ? S.at(hit) : null, nn = at ? at.n : n, foot = hit ?? q;
-        const h = C.gap[Math.min(lod, 3)] + C.stand * vv ** 1.5 + C.depth[Math.min(lod, 3)] * wave * (0.2 + 0.8 * vv);
-        F.push({ foot, nn, h });
+        const h = C.gap[Math.min(lod, 3)] + C.stand * vv ** 1.5 + C.depth[Math.min(lod, 3)] * wave * (0.1 + 0.45 * vv);
+        // Sew the tuck into the strap, easing back onto the bodice by
+        // half width. The two pieces can otherwise part on a turn.
+        const seam = smooth01(1 - 2 * vv);
+        for (let j = 0; j < 3; j++) foot[j] += seam * (q[j] - foot[j]);
+        F.push({ foot, nn, h: h * (1 - seam) });
         S.skinAt(foot, SI, SW);
         UV.push(u0 + (u1 - u0) * u, v0 + (v1 - v0) * vv);
       }
@@ -992,12 +1135,16 @@ function buildRuffles(frills, strap, under, lod, yc, cleared) {
     // The cloth under it evened along the strip (a drawn bodice is bumpy), then the folds laid on.
     for (let it = 0; it < 6; it++) { const T = F.map((f) => ({ ...f, foot: f.foot.slice(), nn: f.nn.slice() })); for (let c = 1; c < K; c++) for (let r = 0; r <= rows; r++) { const a = F[(c - 1) * cols + r], b = F[c * cols + r], e = F[(c + 1) * cols + r], t2 = T[c * cols + r]; for (let d = 0; d < 3; d++) { t2.foot[d] = 0.25 * a.foot[d] + 0.5 * b.foot[d] + 0.25 * e.foot[d]; t2.nn[d] = 0.25 * a.nn[d] + 0.5 * b.nn[d] + 0.25 * e.nn[d]; } } F.splice(0, F.length, ...T); }
     for (const { foot, nn, h } of F) { const m = unit(nn); P.push(foot[0] + m[0] * h, foot[1] + m[1] * h, foot[2] + m[2] * h); }
-    for (let c = 0; c < K; c++) for (let r = 0; r < rows; r++) { const i0 = base + c * cols + r, i1 = i0 + 1, i2 = i0 + cols, i3 = i2 + 1; index.push(i0, i1, i2, i1, i3, i2); }
+    // The pattern runs back to front on both shoulders. Across the strap
+    // runs in opposite directions, so mirror the winding with the pattern.
+    for (let c = 0; c < K; c++) for (let r = 0; r < rows; r++) {
+      const i0 = base + c * cols + r, i1 = i0 + 1, i2 = i0 + cols, i3 = i2 + 1;
+      if (side > 0) index.push(i0, i2, i1, i1, i2, i3);
+      else index.push(i0, i1, i2, i1, i3, i2);
+    }
   }
   if (!index.length) return null;
   const Pa = Float64Array.from(P), n = Pa.length / 3, Nn = graphNormals(Pa, index, n);
-  let agree = 0; for (let i = 0; i < n; i++) { const at = S.at([Pa[i * 3], Pa[i * 3 + 1], Pa[i * 3 + 2]]); if (at) agree += Nn[i * 3] * at.n[0] + Nn[i * 3 + 1] * at.n[1] + Nn[i * 3 + 2] * at.n[2]; }
-  if (agree < 0) { for (let t = 0; t < index.length; t += 3) { const q = index[t + 1]; index[t + 1] = index[t + 2]; index[t + 2] = q; } for (let i = 0; i < Nn.length; i++) Nn[i] = -Nn[i]; }
   appendGeometry(frills, { P: Pa, N: Nn, UV, SI, SW, index });
   return { points: n, triangles: index.length / 3 };
 }
@@ -1190,7 +1337,8 @@ export function* refineTrimsSteps(root) {
     const coat = skinned.find((m) => LAPEL.coat.test(m.name) && sfx(m)), silk = skinned.find((m) => LAPEL.silk.test(m.name) && sfx(m));
     if (!coat || !silk) continue;
     yield;
-    tailor.push({ lapels, coat, silk, lod: +lod, brk: clearLapels(lapels, silk) });
+    const fit = root.userData.chicagoFrockCoat?.find((f) => f.facing?.mesh === silk.name);
+    tailor.push({ lapels, coat, silk, lod: +lod, brk: clearLapels(lapels, silk, fit) });
   }
   // An apron's drawn shoulder frills left out before refining (gathered again after).
   const ruffles = [];
@@ -1270,6 +1418,10 @@ export function* refineTrimsSteps(root) {
     const lod = (/_lod(\d+)$/.exec(piece.name) ?? [0, 0])[1], sfx = (m) => (/_lod(\d+)$/.exec(m.name) ?? [0, 0])[1] == lod;
     const on = skinned.find((m) => pr.on.test(m.name) && sfx(m)); if (!on) continue;
     yield;
+    if (/_lady_jacket_revers_lod[01]$/.test(piece.name)) {
+      fitJacketFront(on, piece);
+      yield;
+    }
     (report.pressed ??= []).push({ mesh: piece.name, points: weightsFrom(piece, on) });
   }
   root.userData.chicagoTrim = report;

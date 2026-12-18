@@ -16,9 +16,9 @@
 // (the page's materialFor), copied once a class with vertex colours on, so a texture bound to a
 // class is the furniture's too.
 
-import { buildModel, drawsInView, DRAWS_INSIDE, CONTACT } from './models.mjs';
+import { buildModel, drawsInView, DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor, CONTACT } from './models.mjs';
 
-export { DRAWS_INSIDE };
+export { DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor };
 
 /** The page's model kit: shared geometry, built on demand. */
 export function createModelKit(THREE, kit) {
@@ -123,11 +123,11 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
     contact: contact?.mesh ?? null,
     get dropped() { return dropped; },
     /** Draw the rooms in `rooms` (a Set of plan.rooms indices) seen from `eye` ([x, y, z], plan frame) within `allowance` draws. */
-    show(rooms, eye = null, allowance = Infinity) {
+    show(rooms, eye = null, allowance = Infinity, focus = null) {
       const key = [...rooms].sort((a, b) => a - b).join(',');
       // the patches take one of the draws allowed, while any lies in a room in view
       const patches = contact ? (key !== lastRooms ? contact.pack(rooms) : contact.mesh.count) : 0;
-      const pick = drawsInView(inst, rooms, eye, allowance - (patches > 0 ? 1 : 0));
+      const pick = drawsInView(inst, rooms, eye, allowance - (patches > 0 ? 1 : 0), focus);
       const on = new Set(pick.show);
       dropped = pick.dropped;
       for (const mesh of meshes) {

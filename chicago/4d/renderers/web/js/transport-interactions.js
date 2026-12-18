@@ -163,6 +163,14 @@ export function createTeamRide({ visitor = () => null, standFor = () => null, gr
     get view() { return driveCam.view; },
     /** T-4118: the next view (V, the bar's view key); null unless the visitor is on the seat. */
     cycleView() { return phase === 'seated' && actor ? driveCam.cycle() : null; },
+    // On the box the visitor is still a passenger until they take the reins. Offer the
+    // same choices as Interact, including Continue only when the way is clear.
+    barActions(interactions) {
+      if (!ride.aboard || actor.mode !== 'route' || actor.state !== 'stopped' || ride.reducedMotion()) return [];
+      const thing = interactions.get(`driver:${actor.id}`);
+      if (!thing || thing.running) return [];
+      return interactions.actionsOf(thing).filter(({ id }) => id === 'take-reins' || id === 'continue');
+    },
     get pullingUp() { return pulling; },
     /** T-3557: 'cab' while the visitor rides inside a closed carriage, else 'box'. */
     get seatKind() { return seatKind; },

@@ -1,0 +1,183 @@
+id,street,side,from_street,to_street,label,position,stories,kind,source_id,locator,note,height_m,sign,additional_sources
+imperial,Michigan,E,Twelfth,Thirteenth,Hotel Imperial,0,7,hotel,rand_mcnally_1893_downtown_views,"pp. 89–90 no. 6, 232","1891. Cut stone, brick and terra cotta, 100 × 135 ft.",32,,
+michigan_1217,Michigan,E,Twelfth,Thirteenth,1217 Michigan Avenue,0.26,3,house,greeley_carlson_1891_92_volume_1,§13 block 1,"Blue Book lines 21749, 98326.",,,blue_book_1893_downtown_addresses
+michigan_1219,Michigan,E,Twelfth,Thirteenth,1219 Michigan Avenue,0.29,3,house,greeley_carlson_1891_92_volume_1,§13 block 1,"Blue Book lines 21848, 88819.",,,blue_book_1893_downtown_addresses
+michigan_1223,Michigan,E,Twelfth,Thirteenth,1223 Michigan Avenue,0.37,2,house,greeley_carlson_1891_92_volume_1,§13 block 1,"Blue Book lines 21850, 88714.",,,blue_book_1893_downtown_addresses
+michigan_1231,Michigan,E,Twelfth,Thirteenth,1231 Michigan Avenue,0.465,3,house,greeley_carlson_1891_92_volume_1,§13 block 6,"Blue Book lines 21852, 99692.",,,blue_book_1893_downtown_addresses
+michigan_1239,Michigan,E,Twelfth,Thirteenth,1239 Michigan Avenue,0.59,3,house,greeley_carlson_1891_92_volume_1,§13 block 6,Blue Book line 21858.,,,blue_book_1893_downtown_addresses
+michigan_1243,Michigan,E,Twelfth,Thirteenth,1243 Michigan Avenue,0.67,3,house,greeley_carlson_1891_92_volume_1,§13 block 6,"Blue Book lines 21860, 100634.",,,blue_book_1893_downtown_addresses
+michigan_1245,Michigan,E,Twelfth,Thirteenth,1245 Michigan Avenue,0.72,3,house,greeley_carlson_1891_92_volume_1,§13 block 6,"Blue Book lines 21864, 85461.",,,blue_book_1893_downtown_addresses
+michigan_1249,Michigan,E,Twelfth,Thirteenth,1249 Michigan Avenue,0.76,3,house,greeley_carlson_1891_92_volume_1,§13 block 6,"Blue Book lines 21872, 123699.",,,blue_book_1893_downtown_addresses
+michigan_1259,Michigan,E,Twelfth,Thirteenth,1259 Michigan Avenue,0.935,3,house,greeley_carlson_1891_92_volume_1,§13 block 6,"Blue Book lines 21886, 95704.",,,blue_book_1893_downtown_addresses
+michigan_1261,Michigan,E,Twelfth,Thirteenth,1261 Michigan Avenue,1,3,house,greeley_carlson_1891_92_volume_1,§13 block 6,"Blue Book lines 21888, 86880.",,,blue_book_1893_downtown_addresses
+michigan_1303,Michigan,E,Thirteenth,Fourteenth,1303 Michigan Avenue,0.064,3,house,greeley_carlson_1891_92_volume_1,§13 block 7,Blue Book line 99369.,,,blue_book_1893_downtown_addresses
+michigan_1309,Michigan,E,Thirteenth,Fourteenth,1309 Michigan Avenue,0.15,3,house,greeley_carlson_1891_92_volume_1,§13 block 7,"Blue Book lines 21900, 107339.",,,blue_book_1893_downtown_addresses
+michigan_1311,Michigan,E,Thirteenth,Fourteenth,1311 Michigan Avenue,0.19,4,house,greeley_carlson_1891_92_volume_1,§13 block 7,"Blue Book lines 21904, 90959.",,,blue_book_1893_downtown_addresses
+michigan_1315,Michigan,E,Thirteenth,Fourteenth,1315 Michigan Avenue,0.27,2,house,greeley_carlson_1891_92_volume_1,§13 block 7,"Blue Book lines 21920, 98897.",,,blue_book_1893_downtown_addresses
+michigan_1321,Michigan,E,Thirteenth,Fourteenth,1321 Michigan Avenue,0.36,3,house,greeley_carlson_1891_92_volume_1,§13 block 7,"Blue Book lines 21930, 119388.",,,blue_book_1893_downtown_addresses
+michigan_1331,Michigan,E,Thirteenth,Fourteenth,1331 Michigan Avenue,0.53,3,house,greeley_carlson_1891_92_volume_1,§13 block 12,"Blue Book lines 21934, 97661.",,,blue_book_1893_downtown_addresses
+michigan_1335,Michigan,E,Thirteenth,Fourteenth,1335 Michigan Avenue,0.58,3,house,greeley_carlson_1891_92_volume_1,§13 block 12,"Blue Book lines 21938, 121301.",,,blue_book_1893_downtown_addresses
+michigan_1337,Michigan,E,Thirteenth,Fourteenth,1337 Michigan Avenue,0.63,3,house,greeley_carlson_1891_92_volume_1,§13 block 12,"Blue Book lines 21940, 111585.",,,blue_book_1893_downtown_addresses
+michigan_1341,Michigan,E,Thirteenth,Fourteenth,1341 Michigan Avenue,0.71,3,house,greeley_carlson_1891_92_volume_1,§13 block 12,"Blue Book lines 21946, 94334.",,,blue_book_1893_downtown_addresses
+michigan_1343,Michigan,E,Thirteenth,Fourteenth,1343 Michigan Avenue,0.75,3,house,greeley_carlson_1891_92_volume_1,§13 block 12,"Blue Book lines 21950, 96953.",,,blue_book_1893_downtown_addresses
+michigan_1347,Michigan,E,Thirteenth,Fourteenth,1347 Michigan Avenue,0.795,3,house,greeley_carlson_1891_92_volume_1,§13 block 12,"Blue Book lines 22024, 91224.",,,blue_book_1893_downtown_addresses
+michigan_1351,Michigan,E,Thirteenth,Fourteenth,1351 Michigan Avenue,0.87,3,house,greeley_carlson_1891_92_volume_1,§13 block 12,"Blue Book lines 22030, 128407.",,,blue_book_1893_downtown_addresses
+michigan_1409,Michigan,E,Fourteenth,Sixteenth,1409 Michigan Avenue,0.064,3,house,greeley_carlson_1891_92_volume_1,§13 block 15,"Blue Book lines 22032, 101679.",,,blue_book_1893_downtown_addresses
+michigan_1411,Michigan,E,Fourteenth,Sixteenth,1411 Michigan Avenue,0.088,2,house,greeley_carlson_1891_92_volume_1,§13 block 15,"Blue Book lines 22034, 103341.",,,blue_book_1893_downtown_addresses
+michigan_1415,Michigan,E,Fourteenth,Sixteenth,1415 Michigan Avenue,0.124,2,house,greeley_carlson_1891_92_volume_1,§13 block 15,"Blue Book lines 22035, 130765.",,,blue_book_1893_downtown_addresses
+michigan_1419,Michigan,E,Fourteenth,Sixteenth,1419 Michigan Avenue,0.146,3,house,greeley_carlson_1891_92_volume_1,§13 block 15,"Blue Book lines 22036, 112599.",,,blue_book_1893_downtown_addresses
+michigan_1421,Michigan,E,Fourteenth,Sixteenth,1421 Michigan Avenue,0.166,2,house,greeley_carlson_1891_92_volume_1,§13 block 15,"Blue Book lines 22038, 113291.",,,blue_book_1893_downtown_addresses
+clinton,Michigan,E,Fourteenth,Sixteenth,The Clinton,0.205,6,house,blue_book_1893_downtown_addresses,line 8249,1423–1429 Michigan. Six-storey fronts on §13 block 15. Blue Book Michigan listings for individual units.,,,greeley_carlson_1891_92_volume_1
+michigan_1441,Michigan,E,Fourteenth,Sixteenth,1441 Michigan Avenue,0.29,3,house,greeley_carlson_1891_92_volume_1,§13 block 15,"Blue Book lines 22076, 88198.",,,blue_book_1893_downtown_addresses
+michigan_1445,Michigan,E,Fourteenth,Sixteenth,1445 Michigan Avenue,0.318,3,house,greeley_carlson_1891_92_volume_1,§13 block 15,Blue Book line 22077.,,,blue_book_1893_downtown_addresses
+michigan_1459,Michigan,E,Fourteenth,Sixteenth,1459 Michigan Avenue,0.435,2,house,greeley_carlson_1891_92_volume_1,§13 block 20,Blue Book line 22078.,,,blue_book_1893_downtown_addresses
+michigan_1461,Michigan,E,Fourteenth,Sixteenth,1461 Michigan Avenue,0.46,3,house,greeley_carlson_1891_92_volume_1,§13 block 20,"Blue Book lines 22079, 107631.",,,blue_book_1893_downtown_addresses
+michigan_1463,Michigan,E,Fourteenth,Sixteenth,1463 Michigan Avenue,0.48,3,house,greeley_carlson_1891_92_volume_1,§13 block 20,"Blue Book lines 22081, 105643.",,,blue_book_1893_downtown_addresses
+michigan_1467,Michigan,E,Fourteenth,Sixteenth,1467 Michigan Avenue,0.51,3,house,greeley_carlson_1891_92_volume_1,§13 block 20,"Blue Book lines 22083, 109182.",,,blue_book_1893_downtown_addresses
+michigan_1475,Michigan,E,Fourteenth,Sixteenth,1475 Michigan Avenue,0.554,3,house,greeley_carlson_1891_92_volume_1,§13 block 20,Blue Book line 22085.,,,blue_book_1893_downtown_addresses
+michigan_1501,Michigan,E,Fourteenth,Sixteenth,1501 Michigan Avenue,0.575,3,house,greeley_carlson_1891_92_volume_1,§13 block 23,"Blue Book lines 22086, 124665.",,,blue_book_1893_downtown_addresses
+michigan_1503,Michigan,E,Fourteenth,Sixteenth,1503 Michigan Avenue,0.59,3,house,greeley_carlson_1891_92_volume_1,§13 block 23,"Blue Book lines 22087, 106631.",,,blue_book_1893_downtown_addresses
+michigan_1507,Michigan,E,Fourteenth,Sixteenth,1507 Michigan Avenue,0.625,3,house,greeley_carlson_1891_92_volume_1,§13 block 23,"Blue Book lines 22157, 117413.",,,blue_book_1893_downtown_addresses
+michigan_1509,Michigan,E,Fourteenth,Sixteenth,1509 Michigan Avenue,0.642,2,house,greeley_carlson_1891_92_volume_1,§13 block 23,"Blue Book lines 22159, 112652.",,,blue_book_1893_downtown_addresses
+michigan_1517,Michigan,E,Fourteenth,Sixteenth,1517 Michigan Avenue,0.689,3,house,greeley_carlson_1891_92_volume_1,§13 block 23,"Blue Book lines 22165, 94758.",,,blue_book_1893_downtown_addresses
+michigan_1521,Michigan,E,Fourteenth,Sixteenth,1521 Michigan Avenue,0.71,3,house,greeley_carlson_1891_92_volume_1,§13 block 28,"Blue Book lines 22169, 128880.",,,blue_book_1893_downtown_addresses
+michigan_1547,Michigan,E,Fourteenth,Sixteenth,1547 Michigan Avenue,0.901,4,house,greeley_carlson_1891_92_volume_1,§13 block 31,"Blue Book lines 22179, 100243.",,,blue_book_1893_downtown_addresses
+michigan_1551,Michigan,E,Fourteenth,Sixteenth,1551 Michigan Avenue,0.935,3,house,greeley_carlson_1891_92_volume_1,§13 block 31,"Blue Book lines 22187, 83451.",,,blue_book_1893_downtown_addresses
+michigan_1553,Michigan,E,Fourteenth,Sixteenth,1553 Michigan Avenue,0.95,3,house,greeley_carlson_1891_92_volume_1,§13 block 31,"Blue Book lines 22189, 89140.",,,blue_book_1893_downtown_addresses
+michigan_1557,Michigan,E,Fourteenth,Sixteenth,1557 Michigan Avenue,0.976,3,house,greeley_carlson_1891_92_volume_1,§13 block 31,Blue Book line 98408.,,,blue_book_1893_downtown_addresses
+maison_du_lac,Michigan,W,Harrison,Hubbard,Maison du Lac,0,4,house,greeley_carlson_1891_92_volume_1,"§11 block 13, 235–237",Four floors with basement on Harrison and three on the southern portion. Blue Book 1893 at 235.,,,blue_book_1893_downtown_addresses
+michigan_241,Michigan,W,Harrison,Hubbard,241 Michigan Avenue,0.35,2,house,greeley_carlson_1891_92_volume_1,§11 block 13,Blue Book 1893.,,,blue_book_1893_downtown_addresses
+michigan_243,Michigan,W,Harrison,Hubbard,243 Michigan Avenue,0.46,2,house,greeley_carlson_1891_92_volume_1,§11 block 13,Additional half storey and basement.,,,
+michigan_247,Michigan,W,Harrison,Hubbard,247 Michigan Avenue,0.65,2,house,greeley_carlson_1891_92_volume_1,§11 block 13,"Residence in Rand p. 231 and telephone lines 20614, 74358.",,,chicago_telephone_1892_downtown rand_mcnally_1893_downtown_views
+michigan_252,Michigan,W,Harrison,Hubbard,252 Michigan Avenue,0.87,2,house,greeley_carlson_1891_92_volume_1,§11 block 13,Telephone line 6238.,,,chicago_telephone_1892_downtown
+michigan_256,Michigan,W,Hubbard,Peck,256 Michigan Avenue,0.09,4,house,greeley_carlson_1891_92_volume_1,§11 block 16,Blue Book 1893. Distinct from smaller corner house.,,,blue_book_1893_downtown_addresses
+michigan_259,Michigan,W,Hubbard,Peck,259 Michigan Avenue,0.24,2,house,greeley_carlson_1891_92_volume_1,§11 block 16,Blue Book line 21710.,,,blue_book_1893_downtown_addresses
+michigan_262,Michigan,W,Hubbard,Peck,262 Michigan Avenue,0.33,2,house,greeley_carlson_1891_92_volume_1,§11 block 16,Telephone line 33147.,,,chicago_telephone_1892_downtown
+michigan_265,Michigan,W,Hubbard,Peck,265 Michigan Avenue,0.55,3,house,greeley_carlson_1891_92_volume_1,§11 block 16,Blue Book 1893 line 21720.,,,blue_book_1893_downtown_addresses
+michigan_267,Michigan,W,Hubbard,Peck,267 Michigan Avenue,0.64,3,house,greeley_carlson_1891_92_volume_1,§11 block 16,Telephone line 26836.,,,chicago_telephone_1892_downtown
+michigan_270,Michigan,W,Hubbard,Peck,270 Michigan Avenue,0.76,3,house,greeley_carlson_1891_92_volume_1,§11 block 16,Telephone line 28270.,,,chicago_telephone_1892_downtown
+michigan_271,Michigan,W,Hubbard,Peck,271 Michigan Avenue,0.82,2,house,greeley_carlson_1891_92_volume_1,§11 block 16,"Blue Book lines 21736, 84813.",,,blue_book_1893_downtown_addresses
+michigan_276,Michigan,W,Peck,Eldridge,276 Michigan Avenue,0,6,house,greeley_carlson_1891_92_volume_1,§11 block 17,"Six-storey frontage at 276–277. Blue Book lines 86813, 91308.",,,blue_book_1893_downtown_addresses
+michigan_281,Michigan,W,Peck,Eldridge,281 Michigan Avenue,0.3,4,house,greeley_carlson_1891_92_volume_1,§11 block 17,,,,
+michigan_284,Michigan,W,Peck,Eldridge,284 Michigan Avenue,0.42,3,house,greeley_carlson_1891_92_volume_1,§11 block 17,,,,
+michigan_287,Michigan,W,Peck,Eldridge,287 Michigan Avenue,0.62,3,house,greeley_carlson_1891_92_volume_1,§11 block 17,,,,
+michigan_291,Michigan,W,Peck,Eldridge,291 Michigan Avenue,0.94,3,house,greeley_carlson_1891_92_volume_1,§11 block 17,,,,
+michigan_306,Michigan,W,Eldridge,Harmon,306 Michigan Avenue,0.596,2,house,greeley_carlson_1891_92_volume_1,§11 block 20,Blue Book line 99563.,,,blue_book_1893_downtown_addresses
+michigan_309,Michigan,W,Eldridge,Harmon,309 Michigan Avenue,0.7,3,house,greeley_carlson_1891_92_volume_1,§11 block 20,Telephone line 31718.,,,chicago_telephone_1892_downtown
+michigan_313,Michigan,W,Eldridge,Harmon,313 Michigan Avenue,0.91,3,house,greeley_carlson_1891_92_volume_1,§11 block 20,Telephone line 48126.,,,chicago_telephone_1892_downtown
+kimball,Michigan,W,Harmon,Twelfth,Kimball Carriage Repository,0,7,industry,rand_mcnally_1893_downtown_views,"pp. 88–89 no. 2, 231","316 Michigan per §11 block 21. Erected 1892. About 80 × 160 ft. Granite, pressed brick and terra cotta. Clock tower rises to 140 ft.",35.05,,greeley_carlson_1891_92_volume_1
+michigan_321,Michigan,W,Harmon,Twelfth,321 Michigan Avenue,0.24,3,house,greeley_carlson_1891_92_volume_1,§11 block 21,"Telephone lines 31660, 74010.",,,chicago_telephone_1892_downtown
+michigan_323,Michigan,W,Harmon,Twelfth,323 Michigan Avenue,0.31,3,house,greeley_carlson_1891_92_volume_1,§11 block 21,Blue Book line 104318.,,,blue_book_1893_downtown_addresses
+michigan_325,Michigan,W,Harmon,Twelfth,325 Michigan Avenue,0.36,2,house,greeley_carlson_1891_92_volume_1,§11 block 21,"Blue Book line 21691, right column.",,,blue_book_1893_downtown_addresses
+michigan_329,Michigan,W,Harmon,Twelfth,329 Michigan Avenue,0.48,3,house,greeley_carlson_1891_92_volume_1,§11 block 21,Blue Book line 88818.,,,blue_book_1893_downtown_addresses
+michigan_331,Michigan,W,Harmon,Twelfth,331 Michigan Avenue,0.56,3,house,greeley_carlson_1891_92_volume_1,§11 block 21,Blue Book line 90818.,,,blue_book_1893_downtown_addresses
+bordeaux,Michigan,W,Harmon,Twelfth,Bordeaux Hotel,0.73,7,hotel,rand_mcnally_1893_downtown_views,"pp. 88–89 no. 3, 232","339 Michigan, 60 × 120 ft, 1891. Pressed brick and terra cotta with café. Atlas agrees with height. Blue Book line 8177 calls it Bordeaux Flats. Telephone lines 6895, 58329.",,,blue_book_1893_downtown_addresses chicago_telephone_1892_downtown greeley_carlson_1891_92_volume_1
+glencoe,Michigan,W,Harmon,Twelfth,Glencoe,0.86,5,house,greeley_carlson_1891_92_volume_1,"§11 block 21, 343","Blue Book at 343, lines 83570, 95824.",,,blue_book_1893_downtown_addresses
+manual_training,Michigan,W,Harmon,Twelfth,Chicago Manual Training School,1,4,school,rand_mcnally_1893_downtown_views,"pp. 88–90 no. 4, 232","1884. Cut stone, red brick and terra cotta. Basement below four floors. 60 × 160 ft.",,,
+michigan_1200,Michigan,W,Twelfth,Thirteenth,1200 Michigan Avenue,0,3,house,greeley_carlson_1891_92_volume_1,§13 block 2,"Blue Book lines 21953, 112203.",,,blue_book_1893_downtown_addresses
+michigan_1212,Michigan,W,Twelfth,Thirteenth,1212 Michigan Avenue,0.21,3,house,greeley_carlson_1891_92_volume_1,§13 block 2,"Blue Book lines 21954, 89299.",,,blue_book_1893_downtown_addresses
+michigan_1216,Michigan,W,Twelfth,Thirteenth,1216 Michigan Avenue,0.27,3,house,greeley_carlson_1891_92_volume_1,§13 block 2,"Blue Book lines 21959, 97188.",,,blue_book_1893_downtown_addresses
+michigan_1220,Michigan,W,Twelfth,Thirteenth,1220 Michigan Avenue,0.35,3,house,greeley_carlson_1891_92_volume_1,§13 block 2,"Blue Book lines 21960, 117587.",,,blue_book_1893_downtown_addresses
+michigan_1224,Michigan,W,Twelfth,Thirteenth,1224 Michigan Avenue,0.42,3,house,greeley_carlson_1891_92_volume_1,§13 block 2,"Blue Book lines 21965, 86970.",,,blue_book_1893_downtown_addresses
+michigan_1234,Michigan,W,Twelfth,Thirteenth,1234 Michigan Avenue,0.575,2,house,greeley_carlson_1891_92_volume_1,§13 block 5,"Blue Book lines 21967, 122374.",,,blue_book_1893_downtown_addresses
+michigan_1246,Michigan,W,Twelfth,Thirteenth,1246 Michigan Avenue,0.76,3,house,greeley_carlson_1891_92_volume_1,§13 block 5,Telephone line 7157.,,,chicago_telephone_1892_downtown
+stamford,Michigan,W,Twelfth,Thirteenth,Hotel Stamford,1,,hotel,rand_mcnally_1893_downtown_views,"pp. 89–90 no. 5, 232","1892. Light pressed brick and terra cotta, 100 × 171 ft. No floor count in description.",,,
+veterans,Michigan,W,Thirteenth,Fourteenth,Veteran Protective Association,0,2,office,rand_mcnally_1893_downtown_views,pp. 89–90 no. 9,"1875. Cut stone and brick, 80 × 100 ft. Basement restaurant.",,,
+michigan_1308,Michigan,W,Thirteenth,Fourteenth,1308 Michigan Avenue,0.185,3,house,greeley_carlson_1891_92_volume_1,§13 block 8,"Blue Book lines 21977, 98749.",,,blue_book_1893_downtown_addresses
+michigan_1322,Michigan,W,Thirteenth,Fourteenth,1322 Michigan Avenue,0.37,2,house,greeley_carlson_1891_92_volume_1,§13 block 8,"Blue Book lines 21979, 96524.",,,blue_book_1893_downtown_addresses
+michigan_1328,Michigan,W,Thirteenth,Fourteenth,1328 Michigan Avenue,0.51,3,house,greeley_carlson_1891_92_volume_1,§13 block 11,"Blue Book lines 21980, 96180.",,,blue_book_1893_downtown_addresses
+michigan_1332,Michigan,W,Thirteenth,Fourteenth,1332 Michigan Avenue,0.57,3,house,greeley_carlson_1891_92_volume_1,§13 block 11,"Blue Book lines 21981, 103266.",,,blue_book_1893_downtown_addresses
+michigan_1336,Michigan,W,Thirteenth,Fourteenth,1336 Michigan Avenue,0.62,3,house,greeley_carlson_1891_92_volume_1,§13 block 11,"Blue Book lines 21990, 119549.",,,blue_book_1893_downtown_addresses
+michigan_1340,Michigan,W,Thirteenth,Fourteenth,1340 Michigan Avenue,0.7,3,house,greeley_carlson_1891_92_volume_1,§13 block 11,Telephone line 75591.,,,chicago_telephone_1892_downtown
+michigan_1344,Michigan,W,Thirteenth,Fourteenth,1344 Michigan Avenue,0.79,3,house,greeley_carlson_1891_92_volume_1,§13 block 11,"Blue Book lines 21994, 105068.",,,blue_book_1893_downtown_addresses
+michigan_1420,Michigan,W,Fourteenth,Sixteenth,1420 Michigan Avenue,0.16,2,house,greeley_carlson_1891_92_volume_1,§13 block 16,"Blue Book lines 21999, 97765.",,,blue_book_1893_downtown_addresses
+michigan_1424,Michigan,W,Fourteenth,Sixteenth,1424 Michigan Avenue,0.19,2,house,greeley_carlson_1891_92_volume_1,§13 block 16,"Blue Book lines 22000, 99731.",,,blue_book_1893_downtown_addresses
+michigan_1428,Michigan,W,Fourteenth,Sixteenth,1428 Michigan Avenue,0.215,3,house,greeley_carlson_1891_92_volume_1,§13 block 16,"Blue Book lines 22006, 87950.",,,blue_book_1893_downtown_addresses
+trenton,Michigan,W,Fourteenth,Sixteenth,Trenton,0.24,4,house,greeley_carlson_1891_92_volume_1,"§13 block 16, lot 19","Blue Book lines 88976, 95963 at 1432.",,,blue_book_1893_downtown_addresses
+michigan_1436,Michigan,W,Fourteenth,Sixteenth,1436 Michigan Avenue,0.27,3,house,greeley_carlson_1891_92_volume_1,§13 block 16,"Blue Book lines 22012, 94831.",,,blue_book_1893_downtown_addresses
+michigan_1438,Michigan,W,Fourteenth,Sixteenth,1438 Michigan Avenue,0.285,3,house,greeley_carlson_1891_92_volume_1,§13 block 16,"Blue Book lines 22093, 117511.",,,blue_book_1893_downtown_addresses
+michigan_1444,Michigan,W,Fourteenth,Sixteenth,1444 Michigan Avenue,0.325,3,house,greeley_carlson_1891_92_volume_1,§13 block 16,Telephone line 23704.,,,chicago_telephone_1892_downtown
+michigan_1452,Michigan,W,Fourteenth,Sixteenth,1452 Michigan Avenue,0.395,2,house,greeley_carlson_1891_92_volume_1,§13 block 19,"Blue Book lines 22094, 111386.",,,blue_book_1893_downtown_addresses
+oxford,Michigan,W,Fourteenth,Sixteenth,Oxford,0.42,4,house,greeley_carlson_1891_92_volume_1,"§13 block 19, 1454–1456","Blue Book lines 87098, 106990.",,,blue_book_1893_downtown_addresses
+michigan_1458,Michigan,W,Fourteenth,Sixteenth,1458 Michigan Avenue,0.44,3,house,greeley_carlson_1891_92_volume_1,§13 block 19,"Blue Book lines 22100, 93848.",,,blue_book_1893_downtown_addresses
+michigan_1468,Michigan,W,Fourteenth,Sixteenth,1468 Michigan Avenue,0.51,3,house,greeley_carlson_1891_92_volume_1,§13 block 19,"Blue Book lines 22101, 107015.",,,blue_book_1893_downtown_addresses
+michigan_1474,Michigan,W,Fourteenth,Sixteenth,1474 Michigan Avenue,0.565,3,house,greeley_carlson_1891_92_volume_1,§13 block 19,Telephone line 22185.,,,chicago_telephone_1892_downtown
+michigan_1502,Michigan,W,Fourteenth,Sixteenth,1502 Michigan Avenue,0.59,2,house,greeley_carlson_1891_92_volume_1,§13 block 24,"Blue Book lines 22105, 116915.",,,blue_book_1893_downtown_addresses
+michigan_1508,Michigan,W,Fourteenth,Sixteenth,1508 Michigan Avenue,0.627,3,house,greeley_carlson_1891_92_volume_1,§13 block 24,"Blue Book lines 22107, 104463.",,,blue_book_1893_downtown_addresses
+michigan_1510,Michigan,W,Fourteenth,Sixteenth,1510 Michigan Avenue,0.645,4,house,greeley_carlson_1891_92_volume_1,§13 block 24,"Blue Book lines 22109, 109626.",,,blue_book_1893_downtown_addresses
+michigan_1516,Michigan,W,Fourteenth,Sixteenth,1516 Michigan Avenue,0.676,4,house,greeley_carlson_1891_92_volume_1,§13 block 24,"Blue Book lines 22115, 90716.",,,blue_book_1893_downtown_addresses
+michigan_1528,Michigan,W,Fourteenth,Sixteenth,1528 Michigan Avenue,0.764,3,house,greeley_carlson_1891_92_volume_1,§13 block 27,Telephone line 35287.,,,chicago_telephone_1892_downtown
+state_361,State,E,Harrison,Hubbard,361 State Street,0,2,store,greeley_carlson_1891_92_volume_1,§11 block 14,"Druggist. Telephone lines 42675, 61864.",,,chicago_telephone_1892_downtown
+state_373,State,E,Harrison,Hubbard,373 State Street,0.29,3,store,greeley_carlson_1891_92_volume_1,§11 block 14,Telephone line 69088.,,,chicago_telephone_1892_downtown
+washington_market,State,E,Hubbard,Peck,Washington Market,0.75,3,store,greeley_carlson_1891_92_volume_1,"§11 block 15, 431","Telephone lines 53038, 69164.",,,chicago_telephone_1892_downtown
+state_441,State,E,Hubbard,Peck,441 State Street,1,3,store,greeley_carlson_1891_92_volume_1,§11 block 15,"Druggists. Telephone lines 15796, 61424.",,,chicago_telephone_1892_downtown
+state_445,State,E,Peck,Eldridge,445 State Street,0,6,store,greeley_carlson_1891_92_volume_1,§11 block 18,Furniture store. Telephone line 64324.,,,chicago_telephone_1892_downtown
+state_503,State,E,Eldridge,Harmon,503 State Street,0.45,3,store,greeley_carlson_1891_92_volume_1,§11 block 19,Telephone line 63736.,,,chicago_telephone_1892_downtown
+state_511,State,E,Eldridge,Harmon,511 State Street,0.65,5,store,greeley_carlson_1891_92_volume_1,§11 block 19,Telephone line 61409.,,,chicago_telephone_1892_downtown
+state_557,State,E,Harmon,Twelfth,557 State Street,0.54,1,industry,greeley_carlson_1891_92_volume_1,§11 block 22,"Scrap metal and machinery. Telephone lines 49309–49311, 77018.",,,chicago_telephone_1892_downtown
+state_1319,State,E,Thirteenth,Fourteenth,1319 State Street,0.32,3,industry,greeley_carlson_1891_92_volume_1,§13 block 9,"Coal business. Telephone lines 39828, 59519.",,,chicago_telephone_1892_downtown
+state_1335,State,E,Thirteenth,Fourteenth,1335 State Street,0.57,2,industry,greeley_carlson_1891_92_volume_1,§13 block 10,"Coal business. Telephone lines 55671, 60032.",,,chicago_telephone_1892_downtown
+state_1339,State,E,Thirteenth,Fourteenth,1339 State Street,0.7,4,industry,greeley_carlson_1891_92_volume_1,§13 block 10,"1339–1341. Coal business. Telephone lines 14253, 59567.",,,chicago_telephone_1892_downtown
+state_1349,State,E,Thirteenth,Fourteenth,1349 State Street,0.85,3,store,greeley_carlson_1891_92_volume_1,§13 block 10,"Furniture. Telephone lines 48791, 64335.",,,chicago_telephone_1892_downtown
+state_1401,State,E,Fourteenth,Sixteenth,1401 State Street,0,2,store,greeley_carlson_1891_92_volume_1,§13 block 17,"Building materials. Telephone lines 42992, 67467.",,,chicago_telephone_1892_downtown
+state_1411,State,E,Fourteenth,Sixteenth,1411 State Street,0.073,1,store,greeley_carlson_1891_92_volume_1,§13 block 17,Telephone line 59676.,,,chicago_telephone_1892_downtown
+railroad_chapel,State,E,Fourteenth,Sixteenth,Railroad Chapel,0.14,3,church,greeley_carlson_1891_92_volume_1,"§13 block 17, 1419",Blue Book line 6658 confirms 1419. See discussion of competing directory entry.,,,blue_book_1893_downtown_addresses rand_mcnally_1893_downtown_views
+state_1461,State,E,Fourteenth,Sixteenth,1461 State Street,0.49,2,industry,greeley_carlson_1891_92_volume_1,§13 block 18,"Scrap iron. Telephone lines 32002, 77002.",,,chicago_telephone_1892_downtown
+state_1535,State,E,Fourteenth,Sixteenth,1535 State Street,0.72,4,industry,greeley_carlson_1891_92_volume_1,§13 block 26,"1535–1537. Packers. Telephone lines 18971, 36910, 70134.",,,chicago_telephone_1892_downtown
+state_356,State,W,Harrison,Hubbard,356 State Street,0,4,store,greeley_carlson_1891_92_volume_1,§26 block 136,"Frontage 356–358. Druggist at 358, telephone lines 33915, 61734.",,,chicago_telephone_1892_downtown
+state_366,State,W,Harrison,Hubbard,366 State Street,0.29,3,store,greeley_carlson_1891_92_volume_1,§26 block 136,,,,
+state_376,State,W,Harrison,Hubbard,376 State Street,0.59,3,store,greeley_carlson_1891_92_volume_1,§26 block 136,,,,
+state_384,State,W,Harrison,Hubbard,384 State Street,0.79,2,store,greeley_carlson_1891_92_volume_1,§26 block 136,,,,
+dearborn_hotel,State,W,Hubbard,Peck,Hotel Dearborn,0,4,hotel,greeley_carlson_1891_92_volume_1,"§26 block 135, lots 6–7",398–404 State. About 100 × 116 ft. Spans the projected centerline of Hubbard Court.,,,
+state_414,State,W,Hubbard,Peck,414 State Street,0.66,3,store,greeley_carlson_1891_92_volume_1,§26 block 135,,,,
+state_426,State,W,Hubbard,Peck,426 State Street,1,4,store,greeley_carlson_1891_92_volume_1,§26 block 135,At Polk opposite Peck Court.,,,
+state_440,State,W,Peck,Eldridge,440 State Street,0.27,3,store,greeley_carlson_1891_92_volume_1,§26 block 134,"Restaurant. Telephone lines 4988, 76114.",,,chicago_telephone_1892_downtown
+state_456,State,W,Peck,Eldridge,456 State Street,0.71,2,industry,greeley_carlson_1891_92_volume_1,§26 block 134,"Livery and boarding stable. Telephone lines 51707–51708, 67957.",,,chicago_telephone_1892_downtown
+state_468,State,W,Eldridge,Harmon,468 State Street,0,4,store,greeley_carlson_1891_92_volume_1,§26 block 133,,,,
+state_480,State,W,Eldridge,Harmon,480 State Street,0.32,3,store,greeley_carlson_1891_92_volume_1,§26 block 133,,,,
+state_488,State,W,Eldridge,Harmon,488 State Street,0.6,4,store,greeley_carlson_1891_92_volume_1,§26 block 133,,,,
+state_502,State,W,Eldridge,Harmon,502 State Street,1,2,store,greeley_carlson_1891_92_volume_1,§26 block 133,At Taylor opposite Harmon Court.,,,
+state_506,State,W,Harmon,Twelfth,506 State Street,0,4,store,greeley_carlson_1891_92_volume_1,§26 block 132,506–508 State.,,,
+state_512,State,W,Harmon,Twelfth,512 State Street,0.13,4,store,greeley_carlson_1891_92_volume_1,§26 block 132,,,,
+wabash_362,Wabash,E,Harrison,Hubbard,362 Wabash Avenue,0,4,store,greeley_carlson_1891_92_volume_1,§11 block 13,"Decorators. Blue Book lines 148159, 149024. Hotel Queen corner unresolved.",,,blue_book_1893_downtown_addresses rand_mcnally_1893_downtown_views
+wabash_390,Wabash,E,Harrison,Hubbard,390 Wabash Avenue,0.75,3,store,greeley_carlson_1891_92_volume_1,§11 block 13,Telephone line 79819.,,,chicago_telephone_1892_downtown
+panorama_east,Wabash,E,Hubbard,Peck,Hubbard Court Panorama,0,,store,rand_mcnally_1893_downtown_views,"pp. 86, 92, 252","East rotunda. See §11 block 16. Display changes in guide, so leave title unspecified.",,,greeley_carlson_1891_92_volume_1
+wabash_418,Wabash,E,Hubbard,Peck,418 Wabash Avenue,0.36,3,store,greeley_carlson_1891_92_volume_1,§11 block 16,Kennel supplies. Blue Book lines 147611–147613.,,,blue_book_1893_downtown_addresses
+wabash_430,Wabash,E,Hubbard,Peck,430 Wabash Avenue,0.68,5,store,greeley_carlson_1891_92_volume_1,§11 block 16,"430–434. Telephone lines 29950, 42190.",,,chicago_telephone_1892_downtown
+st_marys,Wabash,E,Eldridge,Harmon,St. Mary's Catholic Church,0,,church,rand_mcnally_1893_downtown_views,p. 252,§11 block 20 shows 80 × 120 ft. Earlier Plymouth plate suggests 84 × 120 ft and approximate eave height. Later tower treatment uncertain. See jevne_almini_1866_plymouth_congregational_plate.,12.7,,greeley_carlson_1891_92_volume_1 jevne_almini_1866_plymouth_congregational_plate
+wabash_506,Wabash,E,Eldridge,Harmon,506 Wabash Avenue,0.61,3,house,greeley_carlson_1891_92_volume_1,§11 block 20,Blue Book Wabash street list.,,,blue_book_1893_downtown_addresses
+wabash_526,Wabash,E,Harmon,Twelfth,526 Wabash Avenue,0.15,3,house,greeley_carlson_1891_92_volume_1,§11 block 21,Telephone line 48805.,,,chicago_telephone_1892_downtown
+wabash_1215,Wabash,E,Twelfth,Thirteenth,1215 Wabash Avenue,0.26,3,store,greeley_carlson_1891_92_volume_1,§13 block 2,"Water supplier. Telephone lines 14271, 69385.",,,chicago_telephone_1892_downtown
+wabash_1239,Wabash,E,Twelfth,Thirteenth,1239 Wabash Avenue,0.67,4,store,greeley_carlson_1891_92_volume_1,§13 block 5,"Grocery and market. Telephone lines 29177, 64921.",,,chicago_telephone_1892_downtown
+wabash_1251,Wabash,E,Twelfth,Thirteenth,1251 Wabash Avenue,0.86,3,house,greeley_carlson_1891_92_volume_1,§13 block 5,Blue Book line 116975.,,,blue_book_1893_downtown_addresses
+wabash_1257,Wabash,E,Twelfth,Thirteenth,1257 Wabash Avenue,1,2,store,greeley_carlson_1891_92_volume_1,§13 block 5,"Druggist. Telephone lines 55185, 62184.",,,chicago_telephone_1892_downtown
+wabash_1301,Wabash,E,Thirteenth,Fourteenth,1301 Wabash Avenue,0,2,house,greeley_carlson_1891_92_volume_1,§13 block 8,"Blue Book lines 87987, 126452. Telephone line 75790.",,,blue_book_1893_downtown_addresses chicago_telephone_1892_downtown
+wabash_1313,Wabash,E,Thirteenth,Fourteenth,1313 Wabash Avenue,0.24,1,store,greeley_carlson_1891_92_volume_1,§13 block 8,Telephone line 63748.,,,chicago_telephone_1892_downtown
+brown_exhibit,Wabash,E,Thirteenth,Fourteenth,John Brown’s Fort Exhibition,0.69,,store,rand_mcnally_1893_downtown_views,"pp. 89–90 no. 8, 252",1339–1343 Wabash. Exhibition shell 75 × 80 ft. Installation September 1892.,15.24,,
+wabash_1347,Wabash,E,Thirteenth,Fourteenth,1347 Wabash Avenue,0.81,2,industry,greeley_carlson_1891_92_volume_1,§13 block 11,"Laundry. Telephone lines 37253, 66606.",,,chicago_telephone_1892_downtown
+wabash_1355,Wabash,E,Thirteenth,Fourteenth,1355 Wabash Avenue,1,4,office,greeley_carlson_1891_92_volume_1,§13 block 11,Medical office. Blue Book line 149476.,,,blue_book_1893_downtown_addresses
+wabash_methodist,Wabash,E,Fourteenth,Sixteenth,Wabash Avenue Methodist Church,0,,church,rand_mcnally_1893_downtown_views,p. 252,"Brick and cut stone. See §13 block 16, lots 5–7. Blue Book line 6314.",,,blue_book_1893_downtown_addresses greeley_carlson_1891_92_volume_1
+grace_episcopal,Wabash,E,Fourteenth,Sixteenth,Grace Episcopal Church,0.34,,church,rand_mcnally_1893_downtown_views,p. 252,"Rough-hewn limestone. See §13 block 16, lots 15–16. Blue Book line 5301 at 1445.",,,blue_book_1893_downtown_addresses greeley_carlson_1891_92_volume_1
+libby_prison,Wabash,E,Fourteenth,Sixteenth,Libby Prison War Museum,0.45,3,store,rand_mcnally_1893_downtown_views,"pp. 91, 251",Castellated stone perimeter. §13 block 19 shows a three- and four-floor main structure behind the wall.,,,greeley_carlson_1891_92_volume_1
+wabash_1523,Wabash,E,Fourteenth,Sixteenth,1523 Wabash Avenue,0.74,2,office,greeley_carlson_1891_92_volume_1,§13 block 27,Express office. Telephone line 78813.,,,chicago_telephone_1892_downtown
+wabash_1549,Wabash,E,Fourteenth,Sixteenth,1549 Wabash Avenue,0.91,1,store,greeley_carlson_1891_92_volume_1,§13 block 32,"Feed and coal. Telephone lines 6270, 23615, 59643, 65218.",,,chicago_telephone_1892_downtown
+wabash_1559,Wabash,E,Fourteenth,Sixteenth,1559 Wabash Avenue,1,1,store,greeley_carlson_1891_92_volume_1,§13 block 32,Grocers. Telephone line 39200.,,,chicago_telephone_1892_downtown
+wabash_373,Wabash,W,Harrison,Hubbard,373 Wabash Avenue,0.27,4,store,greeley_carlson_1891_92_volume_1,§11 block 14,"Road cart business. Telephone lines 20594, 58693.",,,chicago_telephone_1892_downtown
+wabash_383,Wabash,W,Harrison,Hubbard,383 Wabash Avenue,0.6,2,store,greeley_carlson_1891_92_volume_1,§11 block 14,Carriage business. Telephone lines 48114–48116.,,,chicago_telephone_1892_downtown
+panorama_west,Wabash,W,Hubbard,Peck,Gettysburg Panorama,0,,store,rand_mcnally_1893_downtown_views,"pp. 92, 252",West rotunda at Hubbard Court. See §11 block 15.,,,greeley_carlson_1891_92_volume_1
+wabash_461,Wabash,W,Peck,Eldridge,461 Wabash Avenue,0.55,3,store,greeley_carlson_1891_92_volume_1,§11 block 18,Paired frontage at 461–463.,,,
+wabash_475,Wabash,W,Peck,Eldridge,475 Wabash Avenue,0.82,4,store,greeley_carlson_1891_92_volume_1,§11 block 18,,,,
+wabash_501,Wabash,W,Eldridge,Harmon,501 Wabash Avenue,0.49,2,store,greeley_carlson_1891_92_volume_1,§11 block 19,"Decorators. Telephone lines 24505, 70287.",,,chicago_telephone_1892_downtown
+wabash_515,Wabash,W,Eldridge,Harmon,515 Wabash Avenue,0.87,3,office,greeley_carlson_1891_92_volume_1,§11 block 19,Messenger office. Telephone lines 78908–78913.,,,chicago_telephone_1892_downtown
+ludington,Wabash,W,Harmon,Twelfth,Ludington Apartment Building,0,,house,rand_mcnally_1893_downtown_views,"pp. 164, 252",A fireproof high building at Harmon Court. Storey count unspecified.,,,
+cunningham,Wabash,W,Harmon,Twelfth,Carriage and harness showroom,0.66,4,store,blue_book_1893_downtown_addresses,lines 147172–147178,557–559 Wabash. §11 block 22.,,,greeley_carlson_1891_92_volume_1
+martinette,Wabash,W,Harmon,Twelfth,Hotel Martinette,1,8,hotel,rand_mcnally_1893_downtown_views,"pp. 89–90 no. 7, 252","1892. Dark pressed brick and cut stone, 50 × 100 ft.",35.05,,
+wabash_1254,Wabash,W,Twelfth,Thirteenth,1254 Wabash Avenue,1,1,industry,greeley_carlson_1891_92_volume_1,§13 block 4,"1254–1256. Livery. Telephone lines 9944, 67620.",,,chicago_telephone_1892_downtown
+wabash_1312,Wabash,W,Thirteenth,Fourteenth,1312 Wabash Avenue,0.23,3,house,greeley_carlson_1891_92_volume_1,§13 block 9,"Blue Book lines 121041, 121053.",,,blue_book_1893_downtown_addresses
+wabash_1314,Wabash,W,Thirteenth,Fourteenth,1314 Wabash Avenue,0.29,4,store,greeley_carlson_1891_92_volume_1,§13 block 9,"Plumbers and gasfitters. Telephone lines 44843, 71257.",,,chicago_telephone_1892_downtown
+libby_hotel,Wabash,W,Fourteenth,Sixteenth,Libby Hotel,0.12,5,hotel,rand_mcnally_1893_downtown_views,p. 63,"1414–1416 Wabash. West side and height from §13 block 17, lots 26–27.",,,greeley_carlson_1891_92_volume_1
+newsboys_home,Wabash,W,Fourteenth,Sixteenth,Newsboys’ and Bootblacks’ Home,0.14,3,house,blue_book_1893_downtown_addresses,lines 4467–4468,1418 Wabash. §13 block 17.,,,greeley_carlson_1891_92_volume_1
+wabash_1434,Wabash,W,Fourteenth,Sixteenth,1434 Wabash Avenue,0.26,3,store,greeley_carlson_1891_92_volume_1,§13 block 17,"Mattresses. Telephone lines 20274, 77559.",,,chicago_telephone_1892_downtown
+wabash_1448,Wabash,W,Fourteenth,Sixteenth,1448 Wabash Avenue,0.36,3,industry,greeley_carlson_1891_92_volume_1,§13 block 18,"Laundry. Telephone lines 38953–38954, 79249.",,,chicago_telephone_1892_downtown
+haven_school,Wabash,W,Fourteenth,Sixteenth,Haven School,0.52,4,school,chicago_board_education_1885,"Board of Education frontispiece and pp. 89–93, 104–105","The old school came down in 1884. The replacement opened in September 1885. Its projecting office, arched entrance and twin gables follow the Board’s engraving. The 84 × 132 ft plan follows the Board’s dimensions. Setback estimated from §13 block 18.",18.4,,greeley_carlson_1891_92_volume_1
+wabash_1558,Wabash,W,Fourteenth,Sixteenth,1558 Wabash Avenue,1,3,store,greeley_carlson_1891_92_volume_1,§13 block 33,"Druggists. Telephone lines 45216, 62022.",,,chicago_telephone_1892_downtown

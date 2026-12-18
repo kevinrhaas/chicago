@@ -1,0 +1,145 @@
+{
+  "schema": "interior-trades/1",
+  "id": "trades-1871",
+  "year": 1871,
+  "ticket": "T-4083",
+  "note": "The business placer (interiors/lib/business.mjs placeBusiness): which trade a shop block keeps and how its rooms are furnished and dressed for it. The trade is the one the building's card gives: the firm its sign letters (city-signs-1871.js, the directory's trade), else the business Edwards' 1871 directory lists at the building (data/context/1871/occupancy.json, kind L), else the trade its sign letters, else the trade estimated for it (kinds E and D); a shop block with none keeps the room library's own furnishing. `rooms` names, for a room kind on the street floor, the furnishing groups (period-kit.json `groups`) and the dressing family (dressing-kit.json `families`) that take the place of the kind's own. `above` says what the floors over the shop are: `home` (the keeper's family over a small shop: a frame shop or a two-storey block, and only where no firm is listed upstairs), `lodging` (a hotel's or a boarding house's chambers), or nothing (the plan's own offices, lofts and upper rooms). `words` reads a sign's trade (its words as the board letters them) into a trade, in order, the first that matches.",
+  "grade": "reconstructed",
+  "liberty": "L-1871-interior-trades-4083",
+  "sources": ["edwards_chicago_directory_1871"],
+  "above": {
+    "home": {
+      "kits": ["frame_shop", "commercial_2"],
+      "kinds": ["office", "upper_room"],
+      "first": { "furnishing": ["center_table", "rocking_chair", "chairs", "parlor_stove", "whatnot"], "dressing": "best_room" },
+      "rest": { "furnishing": ["bedstead", "washstand", "bureau", "chair", "trunk"], "dressing": "chamber" }
+    },
+    "lodging": {
+      "kinds": ["office", "upper_room"],
+      "rest": { "furnishing": ["bedstead", "washstand", "chair", "trunk"], "dressing": "chamber" }
+    }
+  },
+  "trades": {
+    "grocer": { "rooms": {
+      "sales_room": { "furnishing": ["counter_run", "wall_shelving", "crates_and_barrels", "kegs", "scales", "stool", "stove"], "dressing": "grocer" },
+      "back_store": { "furnishing": ["barrels", "bales_and_kegs", "rack_shelving", "hand_truck"], "dressing": "store" } }, "above": "home" },
+    "saloon": { "rooms": {
+      "sales_room": { "furnishing": ["bar", "back_bar", "tables", "kegs", "stove"], "dressing": "saloon" },
+      "back_store": { "furnishing": ["kegs", "barrels", "rack_shelving"], "dressing": "store" } }, "above": "home" },
+    "meat": { "rooms": {
+      "sales_room": { "furnishing": ["counter", "chopping_block", "meat_hooks", "barrels", "scales", "stove"], "dressing": "meat" },
+      "back_store": { "furnishing": ["chopping_block", "meat_hooks", "barrels"], "dressing": "store" } }, "above": "home" },
+    "bakery": { "rooms": {
+      "sales_room": { "furnishing": ["counter_run", "show_case", "stock_shelving", "stove"], "dressing": "bakery" },
+      "back_store": { "furnishing": ["work_tables", "cook_stove", "barrels", "rack_shelving"], "dressing": "workroom" } }, "above": "home" },
+    "druggist": { "rooms": {
+      "sales_room": { "furnishing": ["counter_run", "wall_shelving", "show_cases", "standing_desk", "stove"], "dressing": "druggist" } }, "above": "home" },
+    "hardware": { "rooms": {
+      "sales_room": { "furnishing": ["counter_run", "wall_shelving", "stoves_for_sale", "bales_and_kegs", "platform_scale"], "dressing": "hardware" },
+      "back_store": { "furnishing": ["barrels_and_boxes", "rack_shelving", "hand_truck"], "dressing": "store" } }, "above": "home" },
+    "books": { "rooms": {
+      "sales_room": { "furnishing": ["bookcases", "wall_shelving", "counter_run", "library_table", "stove"], "dressing": "books" } }, "above": "home" },
+    "jeweler": { "rooms": {
+      "sales_room": { "furnishing": ["show_cases", "wall_shelving", "workbench", "safe", "stool", "stove"], "dressing": "jeweler" } }, "above": "home" },
+    "milliner": { "rooms": {
+      "sales_room": { "furnishing": ["show_cases", "hat_stands", "work_tables", "work_table", "chairs", "stove"], "dressing": "milliner" } }, "above": "home" },
+    "tobacco": { "rooms": {
+      "sales_room": { "furnishing": ["counter_run", "wall_shelving", "show_case", "stove"], "dressing": "tobacco" } }, "above": "home" },
+    "drygoods": { "rooms": {
+      "sales_room": { "furnishing": ["counter_run", "wall_shelving", "show_case", "stool", "stove"], "dressing": "drygoods" } }, "above": "home" },
+    "clothing": { "rooms": {
+      "sales_room": { "furnishing": ["counter_run", "wall_shelving", "show_case", "hat_stands", "chairs", "stove"], "dressing": "drygoods" } }, "above": "home" },
+    "shoes": { "rooms": {
+      "sales_room": { "furnishing": ["counter", "shoe_shelves", "benches", "stove"], "dressing": "shoes" },
+      "back_store": { "furnishing": ["workbench", "bench", "rack_shelving"], "dressing": "workroom" } }, "above": "home" },
+    "tailor": { "rooms": {
+      "sales_room": { "furnishing": ["wall_shelving", "long_table", "counter", "work_table", "chairs", "stove"], "dressing": "tailor" } }, "above": "home" },
+    "confectioner": { "rooms": {
+      "sales_room": { "furnishing": ["show_cases", "counter", "cafe_tables", "stove"], "dressing": "confectioner" } }, "above": "home" },
+    "restaurant": { "rooms": {
+      "sales_room": { "furnishing": ["cafe_tables", "counter", "stove"], "dressing": "eating" },
+      "back_store": { "furnishing": ["cook_stove", "kitchen_table", "dresser", "sink_bench", "wood_box"], "dressing": "kitchen" } }, "above": "home" },
+    "hotel": { "rooms": {
+      "sales_room": { "furnishing": ["long_table", "chairs", "sideboard", "counter", "stove"], "dressing": "eating" },
+      "back_store": { "furnishing": ["cook_stove", "kitchen_table", "dresser", "sink_bench", "wood_box"], "dressing": "kitchen" } }, "above": "lodging" },
+    "boarding": { "rooms": {
+      "sales_room": { "furnishing": ["long_table", "chairs", "sideboard", "stove"], "dressing": "eating" },
+      "back_store": { "furnishing": ["cook_stove", "kitchen_table", "dresser", "sink_bench", "wood_box"], "dressing": "kitchen" } }, "above": "lodging" },
+    "bank": { "rooms": {
+      "sales_room": { "furnishing": ["counter_run", "standing_desk", "letter_press", "safe", "stool", "stove"], "dressing": "office" } } },
+    "barber": { "rooms": {
+      "sales_room": { "furnishing": ["barber_chairs", "washstand", "benches", "stove"], "dressing": "barber" } }, "above": "home" },
+    "laundry": { "rooms": {
+      "sales_room": { "furnishing": ["counter", "work_tables", "drying_racks", "laundry_stove"], "dressing": "wash_room" },
+      "back_store": { "furnishing": ["tubs", "copper_and_furnace", "mangle", "drying_lines"], "dressing": "wash_room" } }, "above": "home" },
+    "pawn": { "rooms": {
+      "sales_room": { "furnishing": ["wall_shelving", "show_cases", "counter", "safe", "stove"], "dressing": "pawn" } }, "above": "home" },
+    "auction": { "rooms": {
+      "sales_room": { "furnishing": ["counter", "benches", "crates_and_barrels", "furniture_for_sale", "stove"], "dressing": "store" } } },
+    "photographer": { "rooms": {
+      "sales_room": { "furnishing": ["show_case", "center_table", "chairs", "parlor_stove"], "dressing": "best_room" } } },
+    "furniture": { "rooms": {
+      "sales_room": { "furnishing": ["furniture_for_sale", "counter", "stove"], "dressing": "store" },
+      "back_store": { "furnishing": ["workbench", "stock_pile", "rack_shelving", "crates_and_barrels"], "dressing": "workroom" } }, "above": "home" },
+    "feed": { "rooms": {
+      "sales_room": { "furnishing": ["counter", "bales", "barrels_and_bales", "platform_scale", "stove"], "dressing": "feed" },
+      "back_store": { "furnishing": ["bales", "barrels", "hand_truck"], "dressing": "feed" } }, "above": "home" },
+    "commission": { "rooms": {
+      "sales_room": { "furnishing": ["counter", "standing_desk", "barrels_and_bales", "platform_scale", "stove"], "dressing": "store" } } },
+    "office": { "rooms": {
+      "sales_room": { "furnishing": ["counter", "standing_desk", "office_desk", "letter_files", "safe", "stove"], "dressing": "office" } } },
+    "yard": { "rooms": {
+      "sales_room": { "furnishing": ["counter", "standing_desk", "office_desk", "safe", "stove"], "dressing": "office" } } },
+    "livery": { "rooms": {
+      "sales_room": { "furnishing": ["counter", "standing_desk", "harness_pegs", "bench", "stove"], "dressing": "office" } } },
+    "smith": { "rooms": {
+      "sales_room": { "furnishing": ["forge_or_stove", "anvil", "workbench", "tool_rack", "coal_bin"], "dressing": "workroom" },
+      "back_store": { "furnishing": ["stock_pile", "rack_shelving", "barrels"], "dressing": "store" } } },
+    "builder": { "rooms": {
+      "sales_room": { "furnishing": ["workbench", "tool_rack", "stock_pile", "stove"], "dressing": "workroom" },
+      "back_store": { "furnishing": ["stock_pile", "rack_shelving", "barrels"], "dressing": "store" } } },
+    "maker": { "rooms": {
+      "sales_room": { "furnishing": ["counter", "workbench", "tool_rack", "work_tables", "stove"], "dressing": "workroom" },
+      "back_store": { "furnishing": ["stock_pile", "rack_shelving", "barrels"], "dressing": "store" } } },
+    "works": { "rooms": {
+      "sales_room": { "furnishing": ["workbench", "machines", "tool_rack", "stock_pile", "stove"], "dressing": "workroom" },
+      "back_store": { "furnishing": ["stock_pile", "rack_shelving", "barrels"], "dressing": "store" } } },
+    "shop": { "rooms": {
+      "sales_room": { "furnishing": ["wall_shelving", "workbench", "counter", "stove"], "dressing": "workroom" } }, "above": "home" }
+  },
+  "words": [
+    ["bank", "\\b(BANK|BANKING|BANKERS?|EXCHANGE|SAVINGS)\\b"],
+    ["office", "\\b(INSURANCE|REAL ESTATE|OFFICE|LAW(?!\\s+BOOKS)|LAWYERS?|ATTORNEYS?|DENTISTS?|PHYSICIANS?|TELEGRAPH|EXPRESS|AGENC\\w*|AGENTS?|BROKERS?|NOTARY|ARCHITECTS?)\\b"],
+    ["barber", "\\b(BARBERS?|HAIR\\s*DRESS\\w*|SHAVING|BATHS)\\b"],
+    ["restaurant", "\\b(RESTAURANTS?|EATING|MEALS|DINING|OYSTER HOUSE|CHOP HOUSE|LUNCH)\\b"],
+    ["hotel", "\\b(HOTEL|HOUSE OF ENTERTAINMENT)\\b"],
+    ["boarding", "\\b(BOARDING)\\b"],
+    ["saloon", "\\b(SALOONS?|SAMPLE ROOMS?|LAGER|BEER|ALES?|BILLIARD\\w*|WINE ROOMS?)\\b"],
+    ["druggist", "\\b(DRUGS?|DRUGGISTS?|CHEMISTS?|APOTHECAR\\w*|MEDICINES?|PERFUM\\w*)\\b"],
+    ["tobacco", "\\b(CIGARS?|SEGARS?|TOBACCO\\w*|SNUFF)\\b"],
+    ["milliner", "\\b(MILLINER\\w*|BONNETS?|STRAW GOODS|HAT AND BONNET)\\b"],
+    ["clothing", "\\b(CLOTHING|CLOTHIERS?|GENTS'? FURNISHING|HATS?|HATTERS?|CAPS?|FURS?|FURRIERS?|SHIRTS?|NECK TIES|UMBRELLAS?)\\b"],
+    ["shoes", "\\b(BOOTS?|SHOES?|SHOEMAKERS?|FINDINGS)\\b"],
+    ["tailor", "\\b(TAILORS?|MERCHANT TAILOR\\w*|DRESS\\s*MAK\\w*|CLOAKS?)\\b"],
+    ["jeweler", "\\b(JEWEL\\w*|WATCH\\w*|CLOCKS?|SILVER\\w*|PLATED)\\b"],
+    ["books", "\\b(BOOKS?|BOOKSELLERS?|STATIONERY|STATIONERS?|MUSIC\\w*|NEWS\\w*|MAPS?|PRINTS?|PICTURES?|ENGRAV\\w*)\\b"],
+    ["photographer", "\\b(PHOTOGRAPH\\w*|DAGUERRE\\w*|AMBROTYPE\\w*|GALLERY)\\b"],
+    ["pawn", "\\b(PAWN\\w*|LOAN OFFICE)\\b"],
+    ["auction", "\\b(AUCTION\\w*)\\b"],
+    ["commission", "\\b(COMMISSION|PRODUCE|WHOLESALE|IMPORTERS?|MERCHANTS?)\\b"],
+    ["confectioner", "\\b(CONFECTION\\w*|CANDY|FRUITS?|ICE CREAM)\\b"],
+    ["bakery", "\\b(BAKER\\w*|BREAD|CRACKERS?)\\b"],
+    ["meat", "\\b(MEATS?|MEAT MARKET|BUTCHERS?|PORK|PACKERS?|FISH)\\b"],
+    ["grocer", "\\b(GROCER\\w*|PROVISIONS?|TEAS?|COFFEES?|SPICES?|BUTTER|CHEESE)\\b"],
+    ["feed", "\\b(FLOUR|FEED|SEEDS?|GRAIN|HAY)\\b"],
+    ["laundry", "\\b(LAUNDR\\w*|WASHING)\\b"],
+    ["furniture", "\\b(FURNITURE|BEDDING|FEATHERS|CHAIRS?|UPHOLSTER\\w*|LOOKING GLASSES|CARPETS?|OIL CLOTHS|SPRING BEDS)\\b"],
+    ["drygoods", "\\b(DRY GOODS|CLOTHS?|TRIMMINGS?|LACES?|SILKS?|WOOLL?ENS?|NOTIONS|HOSIERY|LINENS?|SHAWLS?|YANKEE|FANCY GOODS|TOYS?)\\b"],
+    ["hardware", "\\b(HARDWARE|TOOLS?|STOVES?|TIN\\w*|IRON|CUTLERY|NAILS?|PLUMB\\w*|GAS FITT\\w*|SAFES?|SEWING MACHINES?|AGRICULTURAL|GUNS?|LOCKS?|BRASS|COPPER|WIRE|SCALES?|PAINTS?|OILS?|LAMPS?|KEROSENE|CROCKERY|CHINA|GLASS\\w*)\\b"],
+    ["livery", "\\b(LIVERY|STABLES?|HORSES?)\\b"],
+    ["yard", "\\b(COAL|WOOD YARD|LUMBER|STONE YARD)\\b"],
+    ["smith", "\\b(BLACKSMITH\\w*|HORSESHOE\\w*|WHEELWRIGHT\\w*|CARRIAGE\\s*MAK\\w*|WAGON\\s*MAK\\w*)\\b"],
+    ["builder", "\\b(BUILDERS?|CARPENTERS?|PAINTERS?|ROOF\\w*|MASONS?|GLAZIERS?|PLASTERERS?)\\b"],
+    ["maker", "\\b(MAK\\w*|MANUFACTUR\\w*|SADDL\\w*|HARNESS|TRUNKS?|COOPERS?|CABINET|PRINTERS?|BOOKBINDERS?|UNDERTAK\\w*|GUNSMITHS?|LOCKSMITHS?)\\b"]
+  ]
+}

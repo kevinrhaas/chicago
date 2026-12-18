@@ -23,6 +23,7 @@ import { asPlaced, checkAnchors, checkReferences, anchorPose, blankScoresheet, c
 import { formOf } from '../interiors/lib/exterior.mjs';
 import { finishesOf } from '../interiors/lib/assemble.mjs';
 
+import { asRecorded, businessOf, factsOf, placeBusiness, shopTrade } from '../interiors/lib/business.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 const argv = process.argv.slice(2);
@@ -37,7 +38,13 @@ const context = read('data/context/1871.json');
 const building = asPlaced((context.buildings ?? context).find((b) => b.id === anchorsDoc.building), read('data/context/1871/street_walls.json'));
 const generated = generatePlan(building, kit.templates.find((t) => t.id === building.kit), library);
 if (!generated.ok) { console.error(`the slice building does not plan: ${generated.errors.join('; ')}`); process.exit(1); }
-const plan = generated.plan;
+// T-4083: put to the use the page puts it to. A scored sheet names the business the run's page placed
+// (the page reads the sign's firm too); without one, the shop index's, as the page reads it unsigned.
+const trades = read('interiors/library/trades-1871.json');
+const scoredSheet = value('--score') ? JSON.parse(fs.readFileSync(value('--score'), 'utf8')) : null;
+const business = scoredSheet?.business ? asRecorded(scoredSheet.business, trades)
+  : businessOf(factsOf({ shop: shopTrade(read('interiors/library/shops-1871.json'), building.id) }), trades);
+const plan = placeBusiness(generated.plan, business, trades, { kit: building.kit });
 const planDigest = crypto.createHash('sha256').update(JSON.stringify(plan)).digest('hex');
 
 const rights = read('data/source.schema.json').properties.rights_status.enum;
@@ -72,7 +79,7 @@ if (out && !problems.length) {
 
 const scored = value('--score');
 if (scored) {
-  const sheet = JSON.parse(fs.readFileSync(scored, 'utf8'));
+  const sheet = scoredSheet;
   if (sheet.plan_digest !== planDigest) problems.push(`scores: judged plan ${String(sheet.plan_digest).slice(0, 12)}, the slice plans as ${planDigest.slice(0, 12)} now`);
   const c = checkScoresheet(sheet, anchorsDoc);
   problems.push(...c.errors);

@@ -1,0 +1,17 @@
+{
+  "id": "chicago_l_south_side_wood",
+  "type": "website",
+  "citation": "Chicago ‘L’.org, Wooden Rolling Stock, South Side Elevated Railroad.",
+  "date": "accessed 2026-12-15",
+  "describes_date": "1892–1898",
+  "url": "https://www.chicago-l.org/trains/roster/woods.html#southside",
+  "locator": "South Side Elevated Railroad, Specifications, Passenger Cars, Locomotives and History.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Facts from the text and tables only. No photograph or table reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read December 15, 2026. The South Side roster distinguishes 1892 trailers from later conversions. The dimensions are given for the class with some variation.",
+  "what_it_supplies": ["Baldwin Forney steam traction", "1892 wooden open-platform trailers, 46 to 48 feet long, 8 feet 8 inches wide and 12 feet 6 inches over the roof", "1898 conversion to electric traction"],
+  "what_it_does_not_supply": ["Exact locomotive dimensions, July 1 consist, livery or stopping point"]
+}

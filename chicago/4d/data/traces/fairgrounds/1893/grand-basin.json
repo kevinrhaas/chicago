@@ -1,0 +1,159 @@
+{
+  "axis": {
+    "administration": [
+      4716.82128771,
+      -12043.24029251
+    ],
+    "gate": [
+      5267.9085,
+      -11813.07225
+    ],
+    "yaw": 67.3315728
+  },
+  "centers": {
+    "republic": {
+      "union_px": [
+        4712,
+        2756
+      ],
+      "raymond_px": [
+        2850,
+        1626.5
+      ],
+      "along_m": 509.7,
+      "right_m": 0,
+      "e": 5187.147,
+      "n": -11846.803,
+      "yaw": 247.33157,
+      "union_residual_m": 9.424,
+      "raymond_residual_m": 2.533,
+      "wet_m": 29.748,
+      "terrain_m": -2.807,
+      "route_clear_m": 58.313,
+      "id": "grand_basin_republic",
+      "model": "republic",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "raymond_whitcomb_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "label": "Statue of the Republic",
+      "radius_m": 5.488,
+      "note": "Daniel Chester French’s 65-foot figure looked west along the Grand Basin. Her raised hands bear an eagle on a globe and a staff with a liberty cap. The folds, features and pedestal are reconstructed from period photographs."
+    },
+    "columbia": {
+      "union_px": [
+        4122,
+        3013
+      ],
+      "raymond_px": [
+        2513.5,
+        1775
+      ],
+      "along_m": 129.5,
+      "right_m": 0,
+      "e": 4836.317,
+      "n": -11993.331,
+      "yaw": 67.33157,
+      "union_residual_m": 5.66,
+      "raymond_residual_m": 5.902,
+      "wet_m": 12.324,
+      "terrain_m": -2.154,
+      "route_clear_m": 25.805,
+      "id": "grand_basin_columbia",
+      "model": "columbia",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "raymond_whitcomb_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "label": "Columbian Fountain",
+      "radius_m": 22.86,
+      "note": "Frederick MacMonnies imagined Columbia aboard a state barge with eight rowers. The 150-foot fountain stood between the electric displays. The poses and water arcs are reconstructed."
+    },
+    "north": {
+      "union_px": [
+        4103,
+        2892
+      ],
+      "raymond_px": [
+        2504.5,
+        1707.5
+      ],
+      "along_m": 147.5,
+      "right_m": -68.5,
+      "e": 4826.527,
+      "n": -11923.186,
+      "yaw": 67.33157,
+      "union_residual_m": 7.559,
+      "raymond_residual_m": 4.681,
+      "wet_m": -0.634,
+      "terrain_m": 0.314,
+      "route_clear_m": 26.467,
+      "id": "grand_basin_north",
+      "model": "electric",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "raymond_whitcomb_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "barrett_1894_electricity"
+      ],
+      "label": "North Electric Fountain",
+      "radius_m": 15.5,
+      "note": "Luther Stieringer’s pipework lay in a sixty-foot bed. Choose Night to see one arrangement of ruby, blue and yellow jets described by Barrett. The shows were intermittent. The terrace and operating times are estimates."
+    },
+    "south": {
+      "union_px": [
+        4194,
+        3105
+      ],
+      "raymond_px": [
+        2557.5,
+        1826.5
+      ],
+      "along_m": 147.5,
+      "right_m": 68.5,
+      "e": 4879.327,
+      "n": -12049.603,
+      "yaw": 67.33157,
+      "union_residual_m": 5.888,
+      "raymond_residual_m": 3.842,
+      "wet_m": 1.536,
+      "terrain_m": -0.099,
+      "route_clear_m": 17.335,
+      "id": "grand_basin_south",
+      "model": "electric",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "raymond_whitcomb_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "barrett_1894_electricity"
+      ],
+      "label": "South Electric Fountain",
+      "radius_m": 15.5,
+      "note": "Luther Stieringer’s pipework lay in a sixty-foot bed. Choose Night to see one arrangement of ruby, blue and yellow jets described by Barrett. The shows were intermittent. The terrace and operating times are estimates."
+    },
+    "lion_fountain": {
+      "union_px": [
+        4380,
+        3359
+      ],
+      "along_m": 188.4,
+      "right_m": 245.2,
+      "e": 4985.167,
+      "n": -12196.89,
+      "yaw": 337.33157,
+      "union_residual_m": 0.054,
+      "id": "grand_basin_lion_fountain",
+      "model": "obelisk",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "werner_1894_fair_photographs"
+      ],
+      "label": "Lion Fountain and Obelisk",
+      "radius_m": 7.3,
+      "note": "Four reclining lions guard the obelisk at the south end of the canal. Look above them for the eagles on globes. The carving, colors and steps are reconstructed from photographs. The guide does not give a July 1 spray schedule."
+    }
+  }
+}

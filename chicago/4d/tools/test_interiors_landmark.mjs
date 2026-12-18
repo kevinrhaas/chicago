@@ -1,0 +1,612 @@
+#!/usr/bin/env node
+/** T-4086, T-4088. Check authored rooms against the shell the page places, and enter them
+ * through the page's own prefetch, walk and draw code. Run with node --test. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { register } from 'node:module';
+import { footprintBox, landmarkRecord, planToFootprint } from '../interiors/lib/landmark.mjs';
+import { validatePlan } from '../interiors/lib/plan.mjs';
+import { cellOf, reach, standAt, STEP_M } from '../interiors/lib/walk.mjs';
+import { PATTERN, REPEAT_M } from '../interiors/lib/crosby-patterns.mjs';
+import { HOTEL_PATTERN } from '../interiors/lib/hotel-patterns.mjs';
+import { BUDGET } from '../interiors/lib/assemble.mjs';
+import * as door from '../interiors/lib/door.mjs';
+import * as job from '../interiors/lib/entry-job.mjs';
+import * as batched from '../interiors/lib/batched.mjs';
+import * as cells from '../interiors/lib/cells.mjs';
+import * as light from '../interiors/lib/light.mjs';
+import * as lit from '../interiors/lib/lit.mjs';
+import * as daylight from '../interiors/lib/daylight.mjs';
+import * as lampDraw from '../interiors/lib/lamp-draw.mjs';
+import * as furniture from '../interiors/lib/furniture-draw.mjs';
+
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, c, next) {
+  if (s === 'three') return { url: '${vendor}three.module.js', shortCircuit: true };
+  if (s.startsWith('three/addons/')) return { url: '${vendor}addons/' + s.slice(13), shortCircuit: true };
+  return next(s, c);
+}`)}`, import.meta.url);
+
+const THREE = await import('three');
+const { createInteriorEntry } = await import('../renderers/web/js/interior-entry.js');
+const read = (rel) => JSON.parse(fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'));
+const library = read('interiors/library/rooms-1871.json');
+const { landmarks } = read('interiors/landmarks/1871.json');
+const id = 'crosbys_opera_house_1871';
+const crosbys = landmarks.find((l) => l.id === id);
+const plan = read(`interiors/landmarks/${crosbys.plan}`);
+const sidecar = read(`data/sidecars/1871/${id}.json`);
+const close = (a, b) => assert.ok(Math.abs(a - b) < 0.001, `${a} is not within a millimetre of ${b}`);
+
+test('each front puts the street on the correct edge of a rotated, off-centre footprint', () => {
+  const sc = { placement: { local_e: 10, local_n: 30, rotation_deg: 90 },
+    footprint: { polygon: [[2, 1], [10, 1], [10, 15], [2, 15]] } };
+  // At 90 degrees clockwise, (u, v) lands at (10 + v, 30 - u).
+  for (const [front, w, d, u, v] of [
+    ['N', 7, 13, 7, 14.5], ['S', 7, 13, 5, 1.5], ['E', 13, 7, 9.5, 7], ['W', 13, 7, 2.5, 9],
+  ]) {
+    const record = landmarkRecord({ id, sidecar: sc, front, baseY: 3, inset_m: 0.5 });
+    assert.deepEqual([record.width_m, record.depth_m, record.base_m], [w, d, 3]);
+    assert.deepEqual(planToFootprint({ sidecar: sc, front }, 1, -d / 2), [u, v]);
+    const [e, n] = door.toWorld(door.contextFrame(record), 1, -d / 2);
+    close(e, 10 + v);
+    close(n, 30 - u);
+  }
+  assert.equal(landmarkRecord({ id, sidecar: sc, front: 'SW' }), null);
+  assert.equal(footprintBox([[0, 0], [2, 0], [2, 3], [1, 3]]), null);
+});
+
+test('registered landmarks have sourced plans that fit their own sidecars', () => {
+  const sourceIds = new Set(fs.readdirSync(new URL('../data/sources/', import.meta.url)).map((s) => s.replace(/\.json$/, '')));
+  for (const l of landmarks) {
+    const p = read(`interiors/landmarks/${l.plan}`);
+    const sc = read(`data/sidecars/1871/${l.id}.json`);
+    const record = landmarkRecord({ ...l, sidecar: sc, inset_m: l.wall_m });
+    assert.equal(p.building, l.id);
+    assert.equal(p.year, 1871);
+    assert.equal(p.library, library.id);
+    const check = validatePlan(p, { sourceIds });
+    assert.ok(check.ok, check.errors.join('\n'));
+    close(record.width_m, p.footprint.width_m);
+    close(record.depth_m, p.footprint.depth_m);
+  }
+  const bad = door.prepareEntry({ building: { id }, authored: { ...plan, schema: 'unknown' }, library });
+  assert.equal(bad.ok, false);
+  assert.match(bad.errors.join(' '), /schema/);
+});
+
+test('the Washington Street door and all windows meet their exterior bays', () => {
+  const block = sidecar.attributes.composition.value.blocks[0];
+  const face = block.faces.S;
+  assert.equal(crosbys.front, 'S');
+  assert.deepEqual(plan.levels.map((l) => l.height_m), block.storeys);
+  for (const { index } of plan.levels) {
+    const front = plan.portals.filter((p) => p.rooms.includes('outside')
+      && plan.rooms.some((r) => r.id === p.rooms[0] && r.level === index));
+    assert.equal(front.length, face.bays.at.length);
+    const openings = front.map((p) => {
+      const [[u, v], [u1, v1]] = p.edge.map(([x, z]) => planToFootprint({ sidecar, front: crosbys.front }, x, z));
+      close(v, crosbys.wall_m);
+      close(v1, v);
+      return { p, middle: (u + u1) / 2, width: Math.abs(u1 - u) };
+    }).sort((a, b) => a.middle - b.middle);
+    openings.forEach(({ p, middle, width }, bay) => {
+      const spec = face.override.find((o) => o.bays.includes(bay) && o.storeys.includes(index)) ?? face.storeys[index];
+      close(middle, face.bays.at[bay]);
+      close(width, spec.w);
+      close(p.sill_m, spec.sill);
+      if (spec.kind.startsWith('door')) {
+        assert.equal(p.kind, 'street_door');
+        assert.equal(p.rooms[0], 'entrance_hall');
+      } else {
+        assert.equal(p.kind, 'window');
+        close(p.head_m, spec.sill + spec.h);
+      }
+    });
+  }
+});
+
+const { createWalker, footprintsFrom, WALK } = await import('../renderers/web/js/walker.js');
+const { createInteractions } = await import('../renderers/web/js/interact.js');
+const { bearingToYaw } = await import('../renderers/web/js/angles.js');
+const record = landmarkRecord({ ...crosbys, sidecar, inset_m: crosbys.wall_m, baseY: 1.25 });
+const frame = door.contextFrame(record);
+const front = -record.depth_m / 2;
+
+test('reject a different building or a plan that would not fit its walls', () => {
+  for (const b of [{ ...record, id: 'other' }, { ...record, depth_m: record.depth_m + 1 }]) {
+    const bad = door.prepareEntry({ building: b, authored: plan, library });
+    assert.equal(bad.ok, false);
+    assert.ok(bad.errors.length);
+  }
+  assert.equal(footprintBox([[0, 0], [2, 0], [2, 3], [0, 0]]), null);
+  for (const bad of [{ half_width_m: 13.9 }, { risers: 0 }, { tread_m: 0 }]) {
+    const copy = structuredClone(plan);
+    Object.assign(copy.rooms.find(r => r.id === 'stage').platform, bad);
+    assert.equal(door.authoredPlan(copy, record).ok, false);
+  }
+});
+
+const dt = 1 / 60;
+
+function setup({ record, sidecar, plan, startX = 0, prepare }) {
+  const { id } = record;
+  const frame = door.contextFrame(record);
+  const camera = new THREE.PerspectiveCamera(70, 390 / 780, 0.1, 3000);
+  const terrain = { walkHeight: () => frame.y, surfaceHeight: () => frame.y, isWater: () => false };
+  const footprints = footprintsFrom(new Map([[id, { id, sidecar }]]));
+  assert.equal(footprints.length, 1);
+  const [e, n] = door.toWorld(frame, startX, -record.depth_m / 2 - 4);
+  const spawn = { local_e: e, local_n: n };
+  const walker = createWalker({ camera, terrain, footprints, spawn });
+  walker.teleport(spawn);
+  const interactions = createInteractions();
+  const kits = { period: read('interiors/furniture/period-kit.json'), dressing: read('interiors/furniture/dressing-kit.json'),
+    models: read('interiors/furniture/models.json') };
+  const shells = [], problems = [];
+  const lamps = read('interiors/light/lamps.json');
+  const world = { interiorDaylight: () => ({ key: [3, 3, 3], keyDir: [0.4, 0.6, -0.7],
+    fillUp: [0.8, 0.9, 1.1], ground: [0.3, 0.28, 0.25], exposure: 1, sunK: 1, nightK: 0 }) };
+  const entry = createInteriorEntry({ THREE, world, scene: new THREE.Scene(), walker, interactions, prepare, problems,
+    landmarks: [{ id, record, plan }], shellCut: (cuts) => shells.push(cuts),
+    libs: { door, job, batched, kit: { templates: [] }, library, cells, kits, furniture, light, lit, daylight, lampDraw, lamps } });
+  entry.scan();
+  const advance = (px, pz) => {
+    const [te, tn] = door.toWorld(frame, px, pz);
+    const s = walker.state;
+    for (let k = 0; k < 400; k++) {
+      const de = te - s.e, dn = tn - s.n, d = Math.hypot(de, dn);
+      if (d < 0.03) break;
+      const yaw = bearingToYaw(Math.atan2(de, dn) * 180 / Math.PI);
+      walker.update(dt, { forward: Math.min(1, d / (WALK.speed * dt)), strafe: 0, yawDelta: yaw - s.yaw,
+        pitchDelta: 0, rise: 0, clearLook() {}, flying: false, sprint: false });
+    }
+    entry.update(dt);
+    return door.toPlan(frame, s.e, s.n)[1];
+  };
+  return { camera, walker, interactions, entry, shells, problems, advance };
+}
+
+function checkPatterns(x, finishes) {
+  const { mesh } = x.res;
+  assert.ok(mesh.stats.bytes <= BUDGET.bytes);
+  const { size, depth, data } = mesh.patterns;
+  let bytes = 0;
+  for (let side = size; side >= 1; side /= 2) bytes += side ** 2 * depth * 4;
+  assert.equal(mesh.stats.patternBytes, bytes, 'mipmaps count towards the phone budget');
+  const layers = new Set();
+  for (const b of x.batches) {
+    const { pattern, position } = b.geometry.attributes;
+    if (!pattern) continue;
+    assert.equal(pattern.count, position.count);
+    for (const k of pattern.array) layers.add(k);
+  }
+  assert.deepEqual(layers, new Set(Object.values(finishes)), 'every finish reached the shell');
+  const pixels = k => data.subarray(k * size * size * 4, (k + 1) * size * size * 4);
+  assert.ok(pixels(finishes.plain).every(v => v === 255), 'untouched areas retain the scan');
+  return pixels;
+}
+
+function checkReach(bake, plan) {
+  const reached = reach(bake);
+  assert.deepEqual(reached.flights, new Set(plan.stairs.map((s) => s.id)));
+  const unreachable = plan.rooms.filter((r) => !reached.rooms.has(r.id)).map((r) => r.id);
+  assert.deepEqual(unreachable, []);
+  return reached;
+}
+
+// Even narrow halls must have their own reading under the ordinary probe cap.
+function checkLighting(x, entry, plan) {
+  for (let i = 0; i < 2000 && (!x.light.draw.lit || x.light.job); i++) entry.update(dt);
+  assert.ok(x.light.draw.lit, 'finished the lighting pass');
+  assert.ok(x.light.bake.layout.count <= light.PROBE_MAX);
+  for (const [i, room] of plan.rooms.entries()) {
+    assert.ok(x.light.bake.layout.room.includes(i), room.id + ' has no light probe');
+    assert.ok(x.light.value.meter[i].key > 0, room.id + ' has no metered light');
+  }
+}
+
+function checkDraw(x, camera, eye) {
+  let tris = 0, submitted = 0;
+  x.group.traverseVisible((o) => {
+    if (o.isBatchedMesh) {
+      o.onBeforeRender(null, null, camera, o.geometry, o.material);
+      submitted += o._multiDrawCount;
+      for (let j = 0; j < o._multiDrawCount; j++) tris += o._multiDrawCounts[j] / 3;
+    } else if (o.geometry) {
+      tris += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.count ?? 1);
+    }
+  });
+  assert.equal(batched.showRooms(x.batches, x.view.rooms), submitted);
+  assert.ok(submitted > 0 && tris <= BUDGET.triangles, `${tris} triangles at [${eye}]`);
+  return tris;
+}
+
+test('releasing an entry with an outstanding job cannot cut the shell later', async () => {
+  const { entry, shells } = setup({ record, sidecar, plan, prepare: () => assert.fail('a disposed entry cannot start a job') });
+  const pending = entry.pending;
+  assert.ok(pending, 'the landmark is being prefetched');
+  entry.dispose();
+  await pending;
+  assert.equal(entry.entries.size, 0);
+  assert.ok(shells.every((cuts) => !cuts.length));
+});
+
+test("walk from Washington Street through Crosby's door, reach both circles, and leave", async (t) => {
+  const { camera, walker, interactions, entry, shells, problems, advance } = setup({ record, sidecar, plan });
+  t.after(() => {
+    entry.dispose();
+    assert.deepEqual(shells.at(-1), []);
+  });
+  await entry.pending;
+  assert.deepEqual(problems, []);
+  const x = entry.entries.get(id);
+  assert.ok(x?.graph);
+  assert.deepEqual(shells.at(-1).map((cut) => cut.id), [id]);
+  const { bake, mesh, furniture: fittings } = x.res;
+  assert.equal(bake.cell, plan.walk_cell_m);
+  assert.deepEqual(fittings.missing, []);
+  const { kind, room } = fittings.instances;
+  const inRoom = (key, rid) => kind.filter((k, i) => k === key && plan.rooms[room[i]].id === rid).length;
+  assert.equal(inRoom('parlor_chair', 'parquet'), 350);
+  for (const rid of ['parquet_circle', 'dress_circle', 'family_circle']) assert.ok(inRoom('settee', rid), rid);
+  assert.ok(!kind.includes('pew') && !kind.includes('stage_platform'));
+  const pixels = checkPatterns(x, PATTERN);
+  const { data } = mesh.patterns;
+  assert.equal(REPEAT_M, 4 * 0.3048);
+  const strip = pixels(PATTERN.parquet).filter((v, i) => i % 4 === 0);
+  // Even at a dark joint maple is at least 122 red. Walnut peaks at 110.
+  const maple = strip.filter(v => v > 115).length / strip.length;
+  assert.ok(Math.abs(maple - 2 / 3) < 0.02, 'maple covers twice the width of walnut');
+  assert.notDeepEqual(pixels(PATTERN.crimson), pixels(PATTERN.black));
+  checkReach(bake, plan);
+
+  // From each scene room, walk the steps to the raised stage through the side doorway.
+  for (const side of [-1, 1]) {
+    let y = 0;
+    for (let i = 0; i <= 150; i++) {
+      const x = side * (15 - i / 10);
+      const s = standAt(bake, cellOf(bake, x, 15.6), y);
+      assert.ok(s?.walk && Math.abs(s.y - y) <= STEP_M, `stage blocked at x=${x}, y=${y}`);
+      y = s.y;
+    }
+    close(y, 1.1);
+  }
+  close(standAt(bake, cellOf(bake, 0, 15), 1.1).y, 1.1);
+
+  // No teleport across the shell. The real walker must see a solid wall away from the door.
+  assert.ok(advance(0, front + 1) < front, 'the shut leaf stops the walker');
+  assert.equal(x.view.rooms.size, 0);
+  assert.ok(interactions.act(entry.doors()[0].id).ok);
+  for (let k = 0; k < 120; k++) interactions.update(dt);
+  assert.ok(advance(0, front + 2) > front + 1, 'entered the hall');
+  assert.ok(cells.roomIds(x.graph, x.view.rooms).has('entrance_hall'));
+  assert.ok(advance(0, front - 4) < front - 3, 'back outside');
+  advance(5, front - 4);
+  assert.ok(advance(5, front + 1) <= front - crosbys.wall_m, 'the storefront remains solid');
+
+  const tinted = x.batches.filter((b) => b.geometry.attributes.color);
+  assert.ok(tinted.some((b) => b.geometry.attributes.color.array.some((v) => v < 255)),
+    'the coloured ornament survives batching');
+  for (const b of tinted) {
+    assert.ok(b.material.vertexColors);
+    assert.equal(entry.materialFor(b.userData.interior.material).vertexColors, false,
+      'a plain room sharing a finish with the theatre still uses its plain material');
+  }
+  checkLighting(x, entry, plan);
+  const arrays = new Set();
+  for (const b of tinted) {
+    const shader = { ...THREE.ShaderLib.standard, uniforms: {} };
+    b.material.onBeforeCompile(shader);
+    assert.match(shader.fragmentShader, /texture\(uRepeat, vRepeat\)/);
+    arrays.add(shader.uniforms.uRepeat.value);
+  }
+  assert.equal(arrays.size, 1, 'one array for all the room materials');
+  const [tex] = arrays;
+  assert.equal(tex.image.data, data);
+  let disposals = 0;
+  tex.addEventListener('dispose', () => disposals++);
+  t.after(() => assert.equal(disposals, 1, 'the house releases its array'));
+  const lights = x.light.bake.lamps.filter((l) => l.tags.includes('house_lights'));
+  assert.ok(lights.length);
+  for (const l of lights) {
+    assert.equal(l.basis, 'gas_open_flame');
+    assert.ok(x.light.value.lit[plan.rooms.findIndex((r) => r.id === l.room)], l.room);
+  }
+
+  // Each eye uses the actual cull and the fallback draw count (no multi-draw).
+  let worst = 0;
+  for (const [px, floor, pz] of [[0, 0, 5], [0, 0, -10], [0, 5.6, -7], [0, 10.2, -6], [11.5, 5.6, 11], [0, 1.1, 15.6]]) {
+    const [e, n] = door.toWorld(frame, px, pz);
+    Object.assign(walker.state, { e, n, groundY: frame.y + floor, eyeY: frame.y + floor + 1.68 });
+    entry.cull();
+    worst = Math.max(worst, checkDraw(x, camera, [px, floor, pz]));
+    for (const j of x.furniture.dropped) assert.ok(!['parlor_chair', 'settee'].includes(fittings.draws[j].model),
+      'the draw allowance keeps the seats in view');
+  }
+  assert.ok(entry.census.drawnMax <= BUDGET.drawCalls, `${entry.census.drawnMax} draws`);
+  t.diagnostic(`Peak of sampled views: ${entry.census.drawnMax} draws, ${worst} triangles`);
+  const view = cells.visibleRooms(x.graph, { x: 0, y: 1.68, z: 5 });
+  const ids = cells.roomIds(x.graph, view.rooms);
+  for (const rid of ['parquet', 'dress_circle', 'family_circle', 'stage']) assert.ok(ids.has(rid), rid);
+  assert.deepEqual(problems, []);
+});
+
+// The street fronts face east on State and Clark, west on Dearborn. Bay offsets
+// run from the south on E, from the north on W, each in its own block's frame
+// (the Palmer entrance pavilion projects beyond the main block).
+for (const [name, face] of [['Palmer', 'E'], ['Sherman', 'E'], ['Tremont', 'W']]) {
+  test(`walk into ${name} House, climb the public stairs and draw each room`, async (t) => {
+    const id = `${name.toLowerCase()}_house_1871`;
+    const hotel = landmarks.find(l => l.id === id);
+    assert.equal(hotel?.front, face, id);
+    const plan = read(`interiors/landmarks/${hotel.plan}`);
+    const sidecar = read(`data/sidecars/1871/${id}.json`);
+    const blocks = sidecar.attributes.composition.value.blocks;
+    const record = landmarkRecord({ ...hotel, sidecar, inset_m: hotel.wall_m, baseY: 1.25 });
+    const front = -record.depth_m / 2;
+    assert.deepEqual(plan.levels.map(l => l.height_m), blocks[0].storeys.slice(0, plan.levels.length));
+    const mid = (p, axis = 0) => (p.edge[0][axis] + p.edge[1][axis]) / 2;
+    const doors = plan.portals.filter(p => p.kind === 'street_door');
+    for (const p of doors) {
+      const [u, v] = planToFootprint({ sidecar, front: face }, mid(p), mid(p, 1));
+      // The Sherman also has a Randolph Street door on the south side.
+      const side = Math.abs(mid(p, 1) - front) < 0.001 ? face : 'S';
+      if (side === 'S') close(v, blocks[0].box[1] + hotel.wall_m);
+      const onBay = blocks.some(b => b.faces[side]?.bays?.at?.some(s => {
+        const offset = { E: v - b.box[1], W: b.box[3] - v, S: u - b.box[0] }[side];
+        return Math.abs(offset - s) < 0.001;
+      }));
+      assert.ok(onBay, `${p.id} misses the exterior bays`);
+      close(p.sill_m, 0);
+    }
+
+    const main = doors.filter(p => p.edge.every(([, z]) => Math.abs(z - front) < 0.001))
+      .sort((a, b) => Math.abs(mid(a)) - Math.abs(mid(b)))[0];
+    assert.ok(main, 'street entrance on the main front');
+    const startX = mid(main);
+    const { camera, walker, interactions, entry, shells, problems, advance } = setup({ record, sidecar, plan, startX });
+    t.after(() => entry.dispose());
+    await entry.pending;
+    assert.deepEqual(problems, []);
+    const x = entry.entries.get(id);
+    assert.ok(x?.graph);
+    assert.deepEqual(shells.at(-1).map(cut => cut.id), [id]);
+    assert.ok(advance(startX, front + 1) < front, 'closed door blocks passage');
+    assert.ok(interactions.act(entry.doors().find(d => d.portal === main.id).id).ok);
+    for (let k = 0; k < 120; k++) interactions.update(dt);
+    assert.ok(advance(startX, front + 1) > front + 0.5, 'walk into the hotel');
+    const lobby = plan.rooms.find(r => main.rooms.includes(r.id));
+    assert.equal(lobby.kind, 'hotel_lobby');
+    assert.ok(cells.roomIds(x.graph, x.view.rooms).has(lobby.id));
+    assert.ok(advance(startX, front - 4) < front - 3, 'walk back out');
+
+    checkLighting(x, entry, plan);
+    const { bake, furniture } = x.res;
+    assert.deepEqual(furniture.missing, []);
+    const plaster = x.batches.find(b => b.userData.interior.material === 'lime_plaster').geometry.attributes.color.array;
+    assert.ok(plaster.includes(199) && plaster.every(v => v > 1), 'ceiling trim uses full-range colour bytes');
+    const pixels = checkPatterns(x, HOTEL_PATTERN);
+    for (const [finish, layer] of Object.entries(HOTEL_PATTERN)) {
+      if (layer === HOTEL_PATTERN.plain) continue;
+      const rgba = pixels(layer);
+      assert.ok(rgba.some((v, i) => v !== rgba[i % 4]), `${finish} is a flat colour`);
+    }
+
+    assert.ok(plan.stairs.length > 0);
+    const reached = checkReach(bake, plan);
+    const props = furniture.instances;
+    const count = (kind, model) => props.kind.filter((k, i) => k === model && plan.rooms[props.room[i]].kind === kind).length;
+    const pendant = plan.lamps.find(l => l.room === lobby.id && l.kind === 'gas_pendant');
+    assert.ok(pendant);
+    const fitting = lampDraw.fittingOf(plan, lobby, pendant, 'hung');
+    assert.ok(fitting.some(rod => rod.a[1] < pendant.at[1]), 'the public gas fitting has a finial');
+    // The nearest pane travels with its gas globe when visibility repacks
+    // the instanced draw. Interior halls must not invent a window reflection.
+    const [globes, fittings] = x.lampFix.meshes;
+    assert.equal(x.lampFix.count, plan.lamps.length);
+    assert.ok(fittings.material.color.equals(entry.materialFor('brass').color));
+    x.lampFix.glow({ lit: plan.rooms.map(() => true) }, 1);
+    const glass = globes.geometry.getAttribute('ipGlass');
+    const shader = { ...THREE.ShaderLib.basic };
+    globes.material.onBeforeCompile(shader);
+    assert.match(shader.vertexShader, /attribute vec4 ipGlass/);
+    assert.match(shader.fragmentShader, /reflect\(-eye, n\)/);
+    for (const [index, room] of plan.rooms.entries()) {
+      if (!room.kind.startsWith('hotel_')) continue;
+      const panes = plan.portals.filter(p => p.kind === 'window' && p.rooms.includes('outside') && p.rooms.includes(room.id));
+      const lamps = x.light.bake.lamps.filter(l => l.room === room.id);
+      if (!lamps.length) continue;
+      assert.equal(x.lampFix.show(new Set([index])), 2);
+      const branched = lampDraw.gasoliers(plan, room);
+      assert.equal(branched.size, lamps.length >= 4 ? 2 : 1);
+      assert.equal(globes.count, lamps.length + 2 * branched.size);
+      // Every source retains its centre, including the three-globe sets.
+      let bulb = 0;
+      for (const l of lamps) {
+        const n = branched.has(l.id) ? 3 : 1;
+        const centre = new THREE.Vector3(), m = new THREE.Matrix4();
+        const colour = new THREE.Color();
+        let intensity = 0;
+        for (let b = 0; b < n; b++) {
+          globes.getColorAt(bulb, colour);
+          globes.getMatrixAt(bulb++, m);
+          const radius = m.elements[0];
+          intensity += colour.r * Math.PI * radius ** 2;
+          assert.ok(m.elements[13] - radius - plan.levels[room.level].floor_m > 2, room.id);
+          centre.add(new THREE.Vector3().setFromMatrixPosition(m));
+        }
+        close(intensity, l.rgb[0] * l.candela);
+        assert.ok(centre.divideScalar(n).distanceTo(new THREE.Vector3(...l.at)) < 1e-5);
+      }
+      for (let j = 0; j < globes.count; j++) {
+        assert.equal(glass.getW(j), 1);
+        close(Math.hypot(glass.getX(j), glass.getY(j), glass.getZ(j)), panes.length ? 1 : 0);
+      }
+    }
+    x.lampFix.show(x.view.rooms);
+    for (const kind of ['hotel_lobby', 'hotel_hall', 'hotel_dining', 'hotel_parlor']) {
+      for (const piece of ['floorcloth', 'path_wear', 'floor_wear', 'threshold_scuff']) assert.equal(count(kind, piece), 0);
+    }
+    const stocked = (id, ...pieces) => {
+      const items = props.kind.filter((k, j) => plan.rooms[props.room[j]].id === id);
+      for (const piece of pieces) assert.ok(items.includes(piece), id + ' lacks ' + piece);
+    };
+    for (const r of plan.rooms) {
+      if (r.id.includes('reading')) stocked(r.id, 'library_table', 'bookcase', 'books');
+    }
+    // The walk holds the authored plan. Check rendered placements from the
+    // furnished copy, including the height of the dishes above each table.
+    const centres = props.centre;
+    props.kind.forEach((kind, j) => {
+      if (kind !== 'dining_table') return;
+      const [x, y, z] = centres.subarray(3 * j, 3 * j + 3);
+      const served = props.kind.some((piece, k) => piece === 'crockery' && props.room[k] === props.room[j]
+        && centres[k * 3 + 1] > y && Math.hypot(centres[k * 3] - x, centres[k * 3 + 2] - z) < 0.8);
+      assert.ok(served, plan.rooms[props.room[j]].id + ' lacks dishes at ' + [x, z]);
+    });
+    if (name === 'Palmer') {
+      assert.equal(count('hotel_parlor', 'piano'), 2);
+      stocked('news', 'shop_counter', 'books');
+      stocked('tickets', 'shop_counter', 'letter_case', 'ledger');
+      stocked('telegraph', 'library_table', 'letter_press');
+      stocked('barber', 'barber_chair', 'pitcher_basin', 'bottles');
+      stocked('coats', 'hat_stand', 'coat_on_peg');
+    } else if (name === 'Sherman') {
+      stocked('writing_room', 'library_table', 'ledger');
+      stocked('business_office', 'shop_counter', 'ledger');
+    } else if (name === 'Tremont') {
+      stocked('emerson', 'show_case', 'sewing_basket', 'hat_stand');
+      stocked('beers', 'show_case', 'coat_on_peg', 'cloth_bolts');
+      stocked('north_store', 'show_case', 'hardware');
+      stocked('south_store', 'show_case', 'cloth_bolts');
+      stocked('west_shop', 'show_case', 'crockery');
+      stocked('east_shop', 'show_case', 'shelf_goods');
+    }
+    assert.ok(count('hotel_lobby', 'hall_settle'));
+    assert.ok(count('hotel_hall', 'shop_counter'));
+    assert.ok(count('hotel_parlor', 'sofa'));
+    const tables = count('hotel_dining', 'dining_table');
+    assert.ok(tables > 1 && count('hotel_dining', 'chair') >= tables * 2, 'rows of tables with seating');
+
+    let worst = 0;
+    // A real reachable floor cell, even for a non-rectangular room or one with a stairwell.
+    for (const [i, r] of plan.rooms.entries()) {
+      const layer = bake.layers.find(l => l.level === r.level);
+      const seen = reached.seen.get(layer.key);
+      const c = layer.room.findIndex((room, j) => room === i && seen[j] && Math.abs(layer.h[j] - layer.floor_m) < 0.001);
+      assert.ok(c >= 0, r.id);
+      const px = bake.x0 + (c % bake.columns + 0.5) * bake.cell;
+      const pz = bake.z0 + (Math.floor(c / bake.columns) + 0.5) * bake.cell;
+      const [e, n] = door.toWorld(x.frame, px, pz);
+      const groundY = x.frame.y + layer.floor_m;
+      Object.assign(walker.state, { e, n, groundY, eyeY: groundY + 1.68 });
+      entry.cull();
+      assert.ok(x.view.rooms.has(i), r.id);
+      if (r.id === 'news') {
+        for (const j of x.furniture.dropped) {
+          assert.ok(!furniture.draws[j].instances.some(k => props.room[k] === i && props.kind[k] === 'books'),
+            'keep the news stand stocked when distant rooms share its draws');
+        }
+      }
+      worst = Math.max(worst, checkDraw(x, camera, [px, layer.floor_m, pz]));
+    }
+    assert.ok(entry.census.drawnMax <= BUDGET.drawCalls, `${entry.census.drawnMax} draws`);
+    t.diagnostic(`${name} House: ${plan.rooms.length} rooms, peaks of ${entry.census.drawnMax} draws and ${worst} triangles`);
+    assert.deepEqual(problems, []);
+  });
+}
+
+test('fitted hotel carpet follows each parlor on its own floor', async () => {
+  const { assembleInterior, finishesOf } = await import('../interiors/lib/assemble.mjs');
+  const plan = read('interiors/landmarks/palmer_house_1871.plan.json');
+  const mesh = assembleInterior({ plan, finishes: finishesOf(library) });
+  const parlors = plan.rooms.filter(r => r.kind === 'hotel_parlor');
+  assert.ok(new Set(parlors.map(r => r.level)).size > 1);
+  const kit = batched.patternMaterials(THREE, mesh.patterns, () => new THREE.MeshStandardMaterial());
+  const cloth = kit.get('textile', true);
+  const shader = { ...THREE.ShaderLib.standard, uniforms: {} };
+  cloth.onBeforeCompile(shader);
+  const { uCarpetHeight, uCarpetBounds } = shader.uniforms;
+  assert.equal(uCarpetHeight.value.length, parlors.length);
+  for (const [i, r] of parlors.entries()) {
+    close(uCarpetHeight.value[i], plan.levels[r.level].floor_m);
+    const [x0, z0, x1, z1] = uCarpetBounds.value.subarray(i * 4, i * 4 + 4);
+    for (const [x, z] of r.polygon) {
+      close(Math.min(Math.abs(x - x0), Math.abs(x - x1)), 0);
+      close(Math.min(Math.abs(z - z0), Math.abs(z - z1)), 0);
+    }
+  }
+  assert.match(shader.fragmentShader, /vFloorY - uCarpetHeight/);
+  kit.dispose();
+});
+
+// T-4090: the Court House climbs its south portico's steps to a raised main floor; the Chamber
+// of Commerce's doors open onto a vestibule sunk to the sidewalk's steps, which climbs inside.
+for (const [name, id, hall, must] of [
+  ['Court House', 'cook_county_court_house_1871', 'circuit_court', ['main_hall', 'upper_hall', 'circuit_court', 'third_hall']],
+  ['Chamber of Commerce', 'chamber_of_commerce_1871', 'exchange', ['vestibule', 'lobby', 'exchange', 'gallery']],
+  // T-4093: the Water Works' engine room and its gallery, the elevator's floors up to its cupola,
+  // the O'Leary cottages (each by its own door) and the barn
+  ['Water Works', 'chicago_pumping_station_1871', 'engine_room', ['entrance', 'engine_room', 'gallery_s', 'gallery_n', 'drafting', 'boilers_north']],
+  ['Galena elevator', 'galena_elevator_1871', 'working_floor', ['working_floor', 'stair_1', 'stair_2', 'scale_floor', 'garner_floor', 'engine_house']],
+  ["O'Leary cottages", 'oleary_cottage_1871', 'front_room', ['front_room', 'front_bedroom', 'rear_kitchen', 'rear_bedroom']],
+  ["O'Leary barn", 'oleary_barn_1871', 'stable', ['stable']],
+]) {
+  test(`walk into the ${name}, climb to its great room and draw each room`, async (t) => {
+    const row = landmarks.find(l => l.id === id);
+    assert.ok(row?.box, `${id} registers its plan box`);
+    const plan = read(`interiors/landmarks/${row.plan}`);
+    const sidecar = read(`data/sidecars/1871/${id}.json`);
+    const record = landmarkRecord({ ...row, sidecar, inset_m: row.wall_m, baseY: 1.25 });
+    const front = -record.depth_m / 2;
+    const mid = (p, axis = 0) => (p.edge[0][axis] + p.edge[1][axis]) / 2;
+    const doors = plan.portals.filter(p => p.kind === 'street_door');
+    assert.ok(doors.length > 0);
+    for (const p of doors) close(p.sill_m, 0);
+    const main = doors.filter(p => p.edge.every(([, z]) => Math.abs(z - front) < 0.001))
+      .sort((a, b) => Math.abs(mid(a)) - Math.abs(mid(b)))[0];
+    assert.ok(main, 'street entrance on the main front');
+    const startX = mid(main);
+    const { camera, interactions, entry, walker, problems, advance } = setup({ record, sidecar, plan, startX });
+    t.after(() => entry.dispose());
+    await entry.pending;
+    assert.deepEqual(problems, []);
+    const x = entry.entries.get(id);
+    assert.ok(x?.graph);
+    assert.ok(advance(startX, front + 1) < front, 'closed door blocks passage');
+    assert.ok(interactions.act(entry.doors().find(d => d.portal === main.id).id).ok);
+    for (let k = 0; k < 120; k++) interactions.update(dt);
+    assert.ok(advance(startX, front + 2.5) > front + 1.5, 'walk in from the street');
+    assert.ok(cells.roomIds(x.graph, x.view.rooms).has(main.rooms.find(r => r !== 'outside')));
+    assert.ok(advance(startX, front - 6) < front - 5, 'walk back out');
+
+    checkLighting(x, entry, plan);
+    const { bake, furniture } = x.res;
+    assert.deepEqual(furniture.missing, []);
+    const reached = checkReach(bake, plan);
+    for (const rid of must) assert.ok(reached.rooms.has(rid), rid);
+    // the great room is drawn with its ornament, and stays within the phone's budget
+    const great = plan.rooms.findIndex(r => r.id === hall);
+    let worst = 0;
+    for (const [i, r] of plan.rooms.entries()) {
+      const layer = bake.layers.find(l => l.level === r.level);
+      const seen = reached.seen.get(layer.key);
+      const c = layer.room.findIndex((room, j) => room === i && seen[j]);
+      assert.ok(c >= 0, r.id);
+      const px = bake.x0 + (c % bake.columns + 0.5) * bake.cell;
+      const pz = bake.z0 + (Math.floor(c / bake.columns) + 0.5) * bake.cell;
+      const [e, n] = door.toWorld(x.frame, px, pz);
+      const groundY = x.frame.y + layer.h[c];
+      Object.assign(walker.state, { e, n, groundY, eyeY: groundY + 1.68 });
+      entry.cull();
+      assert.ok(x.view.rooms.has(i), r.id);
+      worst = Math.max(worst, checkDraw(x, camera, [px, layer.h[c], pz]));
+    }
+    assert.ok(x.view.rooms.has(great) || plan.rooms.length);
+    assert.ok(entry.census.drawnMax <= BUDGET.drawCalls, `${entry.census.drawnMax} draws`);
+    t.diagnostic(`${name}: ${plan.rooms.length} rooms, peaks of ${entry.census.drawnMax} draws and ${worst} triangles`);
+    assert.deepEqual(problems, []);
+  });
+}

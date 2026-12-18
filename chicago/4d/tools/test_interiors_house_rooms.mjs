@@ -121,6 +121,15 @@ test('each kind rendered standalone: planned, furnished by its own groups, dress
   }
 });
 
+test('a narrow servant’s room keeps its bed lengthwise against the wall and the aisle open', () => {
+  const { plan } = furnishPlan(standalone('servants_room'), { library, kit: periodKit });
+  const bed = plan.slots.find((s) => s.room === 'r' && s.piece === 'iron_bedstead');
+  assert.ok(bed);
+  assert.equal(bed.facing_deg % 180, 90, 'the long dimension runs down the room');
+  assert.ok(Math.abs(bed.at[0]) + bed.footprint[0] / 2 < HOUSE_ROOMS.servants_room[0] / 2, 'the side clears the wall');
+  assert.ok(reach(bakeWalk(plan)).rooms.has('r'));
+});
+
 // every eighth house of the town, as test_interiors_early.mjs samples them
 const sample = [];
 {

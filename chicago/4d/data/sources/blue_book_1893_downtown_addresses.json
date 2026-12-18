@@ -1,0 +1,25 @@
+{
+  "id": "blue_book_1893_downtown_addresses",
+  "type": "book",
+  "citation": "The Chicago Blue Book of Selected Names of Chicago and Suburban Towns, for the year ending 1893. Chicago, 1893. Commercial and residential entries.",
+  "author": "The Chicago Directory Company",
+  "date": "1893",
+  "describes_date": "1893",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/chicagobluebooko1893chic",
+  "locator": "Public Halls, Blocks, and Buildings, OCR lines 8125–8750. Ladies’ Shopping Guide, OCR lines 146820–149950. Sixteenth Street, p. 179, OCR lines 26621–26643 and street index line 2824. Also OCR lines 4467–4468, 5301, 6314, 6658, 21644–22190, 29901–29980 and alphabetical entries referenced individually in downtown/south_addresses.csv. Indiana Avenue, OCR lines 17758–17802, 17922–17966 and 111795. For 63 and 66 Eighteenth Street see 8197 and 13094–13130, including Carleton Flats.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in Chicago in 1893. Original factual address readings only.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Internet Archive OCR SHA-256 02d0762a8d43f8fb10c785ae1815d048dd48188c3de220891b7860bf68f3f112. Addresses compared with the Greeley–Carlson atlas and the 1893 Rand McNally guide. See downtown/FRONTAGES.md.",
+  "what_it_supplies": [
+    "Names and street addresses used to locate businesses and buildings within mapped blocks"
+  ],
+  "what_it_does_not_supply": [
+    "Building depths or storey counts",
+    "Surveyed entrances or historic lettering",
+    "Verified occupancy on July 1"
+  ]
+}

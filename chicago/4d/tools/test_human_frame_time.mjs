@@ -200,7 +200,8 @@ assert.throws(()=>horse.frame(NaN,{visualFrame:true}),/finite and nonnegative/);
 assert.throws(()=>horse.frame(-1,{visualFrame:true}),/finite and nonnegative/);
 
 const route = required(engine.match(/\n  walk\(dt\) \{([\s\S]*?)\n  \}\n\n  \/\*\*/), 'human route')[1];
-const walk = new Function('dt','findClip',route);
+// T-4109: walk() asks the module's keep-off test (humans.js keepOff/refusedStep) of a route beat; none here.
+const walk = new Function('dt','findClip','const keepOff = null, refusedStep = () => false;\n' + route);
 const walker = {state:'walking',route:[{local_e:0,local_n:0},{local_e:.2,local_n:0},{local_e:.2,local_n:.2}],
   body:{clips:new Map()},walkSpeed:1,leg:0,legT:0,e:0,n:0,placements:0,place(){this.placements++;}};
 walk.call(walker,.25,()=>null); assert.equal(walker.leg,1,'Slow frame consumes a route corner without losing elapsed time');
@@ -218,6 +219,19 @@ for (const [m, every] of [[10, 1], [29.9, 1], [40, 2], [60, 3]]) {
   assert(Math.abs(posed.reduce((x, y) => x + y, 0) - 12 * 0.016) < 1e-9 || every > 1 && Math.abs(posed.reduce((x, y) => x + y, 0) + far.animDt - 12 * 0.016) < 1e-9, `${m} m: no time lost to the stride`);
   assert(posed.every((v) => Math.abs(v - 0.016 * every) < 1e-9 || v === posed[0]), `${m} m: each pose carries the frames since the last`);
   assert.equal(far.counters.animated, posed.length);
+}
+// A newly drawn walk mesh cannot wait for a later pose slot. Include any
+// unspent time from the previous mesh once, then resume normal throttling.
+for (const m of [40, 60]) {
+  const far = actor(); far.state = 'walking'; far.clipName = 'walk'; far.inRange = true;
+  far.distanceForTest = m; far.animTurn = 0; far.animDt = .02; far.needsWalkPose = true;
+  far.step(.016, .016);
+  assert.equal(far.body.values.length, 1);
+  assert.ok(Math.abs(far.body.values[0] - .036) < 1e-9);
+  assert.equal(far.animDt, 0);
+  assert.equal(far.needsWalkPose, false);
+  far.step(.016,.016);
+  assert.equal(far.body.values.length, 1, 'resume the normal cadence');
 }
 { // a crowd at one distance is spread over the frames by id, not posed all on the same one
   const turns = new Set(); for (let i = 0; i < 40; i++) turns.add(Math.floor(hashPhaseT(`p${i}:pose`) * 6) % 3);

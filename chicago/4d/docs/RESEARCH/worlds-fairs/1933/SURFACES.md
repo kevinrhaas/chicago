@@ -1,0 +1,7 @@
+### Reading the finishes at walking height
+
+On North Bridge follow one plank across the walk, then look along the painted handrail. The modeled edges and fasteners define the joints. A continuous grain sample supplies the fibres on each board and on timber elsewhere, including the Lincoln cabins. It takes its direction from the geometry. The [April plan](https://www.loc.gov/resource/g4104cm.g017901933/?sp=1) identifies wooden crossings. The precise joinery and species are estimates.
+
+At Shedd and the Field Museum the joints on the walls follow the same dressed stone sample as the surface relief. [Adler](ADLER.md) has its own large slabs and veins. At the [Hall of Science](HALL-OF-SCIENCE.md) the guide describes a steel frame and plywood construction. The renderer estimates a 1.22 by 2.44 m module with a narrow recessed joint for painted panels. These dimensions and the strength of the finish are visual estimates. A second, finer pattern breaks up plaster, painted sheet and mineral surfaces at arm’s length.
+
+The modern samples supply texture. They cannot establish the 1933 materials or colors. The [Dark Wood scan](https://polyhaven.com/a/dark_wood) by Dario Barresi, Dimitrios Savva and Rico Cilliers, [White Stucco](https://polyhaven.com/a/white_stucco) by Amal Kumar, and [Sandstone Blocks 08](https://polyhaven.com/a/sandstone_blocks_08) are CC0. The renderer uses the existing project copies.

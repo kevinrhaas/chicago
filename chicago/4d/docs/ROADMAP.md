@@ -1,3 +1,215 @@
+## Passenger views at the 1933 fair (T-4382, 16 December 2026)
+
+Check the separation of the Sky Ride floors against a measured section
+when one becomes available. A future Daggett attendant should reach the
+push bar throughout the turn. Check the view down the rickshaw shafts
+before placing a runner in front of the seated visitor.
+
+## Open crowns along the street (T-4391, 16 December 2026)
+
+Follow the 1871 elms from the skyline toward the street in spring.
+Turn across the line of trees and compare the visible trunks before
+and after the branches come into view. Sparse groups can still lose
+a twig at shallow angles. Check those views alongside the fuller
+summer canopy when changing how much detail the distance permits.
+
+## Foliage from the cabins to the fairs (T-4387, 16 December 2026)
+
+Compare the July 1835 crown above the cabin roof with its autumn
+outline. Watch how the grass catches the light below it. Follow a
+street elm from a distance to the tips of its branches, then compare
+the stems and petals in the fair planters at both detail settings.
+The next useful reference is the same mature tree photographed from
+several angles in leaf and after leaf fall.
+
+## Moving around an elm (T-4381, 16 December 2026)
+
+Compare a walk under the street trees with a rising view in autumn
+and a low view of bare branches in winter. Check for isolated clumps
+and doubled branches between the outermost views. Keep physical
+phone timing and thermal performance on the field review list.
+
+## Vegetation across six landscapes (T-4366, 15 December 2026)
+
+Review the same tree from the street and from above when changing crown
+detail. Compare the 1812 cottonwood, 1835 prairie, 1871 elm, 1893 urn,
+1904 roses and 1933 petunias in the monthly calendar. Follow up on a
+physical phone, especially distant branches during a turn in winter.
+
+## Crowd detail on busy streets (15 December 2026)
+
+The shared crowd renderer now prioritizes people in view and keeps a 3D body
+through its fade to a distant image. Full and Balanced preserve more detail in
+faces and clothing. Full has room for 208 shared bodies plus 16 in transition.
+Light keeps its previous geometry and population limits.
+
+## Inside Crosby’s Opera House (15 December 2026)
+
+The first authored 1871 landmark uses the same door, lighting and walking
+code as generated interiors. Compare the tiers, boxes, stage and curtains
+against the 1866 engraving before closing T-4086. The gallery, studios and
+offices still await their separate T-4087 review.
+
+## The working river and public grounds of 1871 (T-4388, 16 December 2026)
+
+Extended the [street comparisons](RESEARCH/streets-1871/WORKS.md) to the working river, bridge houses, frame shops and rear yards. Kept the recorded lots and shorelines and corrected the bank orientation for wharf equipment. Eight new checks cover the generated forms, positions and renderer.
+
+## The streets of 1871 beyond the tour stops (T-4380, 16 December 2026)
+
+Extended residential detail to the surrounding neighborhoods, refined downtown shop trim and gave existing garden plots seasonal forms. The [source notes](RESEARCH/streets-1871/README.md) distinguish the details seen in period views from their inferred placement on other blocks.
+
+## Promenade crowds at the 1933 fair (T-4365, 15 December 2026)
+
+Start at the Hall of Science, then walk to the Sky Ride. Watch for people
+looking up at the towers and companions turning to talk. The reconstructed
+queues stay in place. Boarding remains a separate action.
+
+## What catches a walker’s eye (T-4352, 15 December 2026)
+
+Watch an 1835 return walk, a passing pair and a visitor under the 1893
+Wheel when changing the crowd renderer. Keep glances within residents'
+existing rests and keep fairgoers clear of lane ends. Extend this only
+where there are walking routes and a visible attraction.
+
+## Following a carried load (T-4361, 15 December 2026)
+
+The close shoulder and the shared body used different attachment points.
+Keep the joint samples with the pose data, including when moving a bake
+to another thread. Test both directions of the distance change and keep
+the load visible throughout the fade. T-4318 still covers hand placement,
+arm poses and clothing where the load touches the figure.
+
+## First views of 1871 streets (T-4360, 15 December 2026)
+
+Compare the limited result to the complete list sorted by distance, through
+a walk away and back. Preserve the seed indices, equal-distance order,
+railway clearance, street obstacles and the paths on the return trip.
+Profile the close actors separately from street selection. T-4325 still
+tracks the cost of loading bodies and showing everyone at the right detail.
+
+## Building selection during a cold turn (T-4363, 15 December 2026)
+
+On Prairie Avenue, keeping the building ID draws and omitting their readback
+still left long Metal waits. Skipping only the batched draws removed them.
+Keep the draws and their exact IDs. Compare cold arrival and a turn from
+Glessner House with the same visible scene and test the answers against
+the ray cast. T-4325 still tracks the time to see the people at full detail.
+
+## Preparing shared bodies on Full (T-4359)
+
+Compare the worker and page paths for cold arrivals on the same street.
+Track first visible body, last arrival, nearest rig wait, missing people,
+cloth, card pixels and actual presented frames. Check unsupported silver
+materials and changes of detail while sources are in flight. T-4325 stays
+open for the sustained scene budget and validation on the target devices.
+
+## Walking while a street loads (T-4346, 15 December 2026)
+
+Keep the straight crossings and competing arrivals in the gate. Track time
+to first person and the last waiting body alongside the longest build step.
+T-4318 still needs turns, loads, slopes and the far transition. T-4325 still
+needs busy-street frame budgets on each device. Retain the same scene clock,
+population, detail settings and drawing buffer in each comparison.
+
+## Reading the town in X-RAY (15 December 2026)
+
+In X-RAY, check that the buildings set to ghost remain visible through the
+first draw. In a touch view, try the bottom building tag with the walking
+tip open. Both controls should respond independently.
+
+## Keeping walkers in motion out of sight (15 December 2026)
+
+The nearest crowd now skips drawing unseen bodies while keeping their steps
+and shadows. The 150-degree view on Lake Street still exceeds the scene
+budget with shadows refreshed, even when the camera draws no walker skins.
+
+## Walking at different distances (T-4289, 15 December 2026)
+
+Use the clustered shoe and moving handoff checks for changes to shared
+walks. Review turns, carried items, stairs and transitions to distant cards
+under T-4318 before treating all crowd handoffs as verified.
+
+## More 3D pedestrians on fast frames (15 December 2026)
+
+Full and Ultra spend spare frame time on the street ahead while keeping
+the same population. The visitor's current conversation keeps its place.
+Turning can reclaim slots behind the viewer once their distant images are
+ready. Balanced and Light keep their limits. Use `tools/qa_crowd_walk.mjs`
+to repeat the walk across devices.
+
+## Ride controls and 1904 stories (15 December 2026)
+
+Interact lists the current ride’s actions before nearby people and places.
+On a stopped coach, the ride bar also offers the reins and, when the route
+is clear, the option to let the driver continue. Check both from the box
+on Prairie Avenue, including a camera view behind the carriage.
+
+In 1904, check both story choices with May Howe and switch reading ages
+during “A society wedding”. The words heard should follow the paragraphs
+on the card.
+
+## Life along the shop windows (15 December 2026)
+
+On a daytime walk through 1871 before the fire, look for someone slowing
+to study a display or two people stopping to chat. The people passing
+them continue on their errands. The new encounters use gestures alone.
+
+## Fort Dearborn's fire reaches the grass (14 December 2026)
+
+The 1812 battle jaunt now shows the fire spreading unevenly beyond the stockade as
+it falls. The later view from Ouilmette's uses the same effect. The extent of the
+burn is conjectural, as recorded in L-1812-fort-grass.
+
+## Six fair entrances (16 December 2026)
+
+The [entrance comparisons](RESEARCH/worlds-fairs/HANDOVER.md#six-fair-entrances-from-the-public-walks) leave three questions for a follow-up. Find a measured section through the Fisheries galleries, a July 1 schedule for the Horticultural Building flower displays and a dated view of the lettering around the north end of Chrysler Motors.
+
+## Evidence for the exhibition grounds (15 December 2026)
+
+Next compare the Cold Storage tower dimensions with a measured section. Check which seating sections and scenery were in place for the July 1 pageant. The [reference register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) lists the 170 sites still lacking a linked view.
+
+## Dating the fair entrances (15 December 2026)
+
+After [the six building comparisons](RESEARCH/worlds-fairs/HANDOVER.md#six-exhibition-buildings), look for a dated installation record for the illuminated Adler sign. Compare the entrances in General Motors photographs by tower position before assigning the lettering to a wall.
+
+## Comparing the two fairs (15 December 2026)
+
+T-4350 adds [six walks](RESEARCH/worlds-fairs/SIX-DISTRICTS.md) and a searchable list of sites with no linked view. Next seek a dated profile of the Flying Turns sign and a station photograph identifying the bank of the lagoon. Look for second angles before changing an inferred dimension.
+
+## Midway shops and shows (15 December 2026)
+
+T-4340 covers the village gates, shopping streets and ticket counters on both Midways. The [street views](RESEARCH/worlds-fairs/MIDWAY-VIEWS.md) give repeatable positions for comparing the two detail levels. A dated view of the actual shop displays would help settle the placement and colors of the goods.
+
+## Looking in from the fair walks (15 December 2026)
+
+The [entrance survey](RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md) ties each corrected position to paving or a landing and a wall. Compare further photographs before opening a doorway. In the [1933 home group](RESEARCH/worlds-fairs/1933/MODEL-HOMES.md), the Sloane and Cypress identifications need corroboration. Floor plans and interior photographs could refine the depth, furnishings and arrangement of the displays.
+
+## Walking the two fair waterfronts (15 December 2026)
+
+Check the [ten waterfront views](RESEARCH/worlds-fairs/WATERFRONT.md) against further close photographs of bridge fittings, boats, landing stages and the pier. The [1893 walking survey](RESEARCH/worlds-fairs/1893/WATERFRONT-WALKS.md) identifies the remaining lines to inspect. Verify the landing and the public passage separately before moving a building or a bank.
+
+## Evidence for the two July fairs (14 December 2026)
+
+Separate a survey projection from a place a visitor can stand. For both fairs the [comparison and site review](RESEARCH/worlds-fairs/VISUAL-REVIEW.md) records what's visible from each view, including foreground conflicts. At Anthropology, retaining the fitted position in the survey while moving the visitor to the adjacent terrace preserves both kinds of information.
+
+The [surface and arrival checks](RESEARCH/worlds-fairs/WALKING-DETAIL.md) keep shared relief independent of the walking footprint and test the first draw after a jump. Verify specific fixtures against a second view before changing an individual building. For opening and operating dates, consult the [July evidence](RESEARCH/worlds-fairs/JULY-FIRST.md).
+
+## Street doors in Nearby (14 December 2026)
+
+Nearby offers Open door and Close door on the first page, next to the matching business. Named visits and story-specific knocks remain available.
+
+## Interior walls and shelving (14 December 2026)
+
+Interior furniture now stands clear of wall faces and baseboards so its back stays hidden from the next room.
+
+## Pedestrians and indoor lighting (14 December 2026)
+
+Nearby passers-by now share the residents’ spacing checks. In 1871 the routes include clear turns past the goods at shop doors. People in furnished interiors now use the light of their own building.
+
+## Interact button (14 December 2026)
+
+Interact returns to the right edge by default. Settings › Display offers a smaller hand icon, the desktop crosshair position and an option to hide the button.
+
 ## T-4174 — Ultra graphics (12 December 2026)
 
 Done: Ultra above Full for strong computers (ambient occlusion, water reflections, finer sun shadows), opt-in only. Next: time Ultra on the MacBook's GPU and a mid desktop card and tune the occlusion radius and the reflections' strength by eye there; the trailer films are to be shot with it on.
@@ -7159,3 +7371,11 @@ Extend the route layer along Leif Eriksen Drive, the mainland approaches and Oak
 ### 1933 Burnham Park street context (T-4042)
 
 The first route layer traces the western approaches, mainland fair drive and Oakwood approaches on T-4028's ground with the shared renderer from T-4041. The grade-separated routes remain in the archive pending period crossing profiles. [Context research and reconstruction notes](RESEARCH/century_progress_1933_context.md)
+
+### 1933 fair travel and working entrances (T-4338, T-4349)
+
+The [ride guide](RESEARCH/worlds-fairs/1933/TRANSIT.md) connects the city trains, Cermak transfer, Greyhound circuits, lagoon craft, Sky Ride, hire vehicles and five amusements. The [visitor study](RESEARCH/worlds-fairs/1933/VISITORS.md) places summer outings and staffed windows. Seek July operating records for individual vehicles, the two island grades, concession staffing and the Cyclone parcel. The next passenger work is to follow individuals from platform to vehicle and onward to their destination.
+
+### 1933 exhibition fronts and the Science Bridge shops (T-4357)
+
+Check the Hall of Religion axis against a measured section and walks 118 and 129. Seek terrace lease plans for the booth divisions and grades, a section for the Italian sign height and July photographs of the two house gardens. See the [elevation studies](RESEARCH/worlds-fairs/1933/JULY-ELEVATIONS.md).

@@ -106,12 +106,62 @@ assert.equal(canopy.stats.triangles, canopy.group.children.filter((x) => x.visib
 canopy.dispose();
 assert.equal(canopy.group.children.length, 0);
 
-// The reach: past `blobM` a tree is one crown's mass of eight faces; past `reach` it is not drawn.
+// The reach: past `blobM` a tree is a multi-view silhouette on two triangles; past `reach` it is not drawn.
 const wide = Array.from({ length: 300 }, (_, i) => ({ e: (i % 30) * 100, n: -Math.floor(i / 30) * 100, y: 3.38, variant: i % 12, scale: 0.9, young: false }));
 const reach = createStreetCanopy({ rows: wide, spec, templates: kept, materials: { woodMat, leafMat }, rings: { far: 120 }, reach: 1200, blobM: 500 });
 const blob = reach.group.children.find((x) => x.name === 'street-canopy-blob');
 assert.ok(blob, 'a mass draw past blobM');
-assert.equal(blob.geometry.attributes.position.count / 3, 8, 'eight faces');
+assert.equal(blob.geometry.index.count/3,2,'one quad per skyline crown');
+const image = blob.material.map.image;
+assert.equal(image.width,17*32);
+assert.equal(image.height,kept.length*32);
+// T-4391. Between the two rings, the skyline plane carries just the
+// projected wood. Read the actual endpoints given to the vertex shader.
+const shader = {uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,
+  fragmentShader:THREE.ShaderLib.standard.fragmentShader};
+blob.material.onBeforeCompile(shader);
+assert.equal(shader.uniforms.uCanopyBand.value.x,120);
+assert.equal(shader.uniforms.uCanopyWoodEnd.value,500);
+const limbs=shader.uniforms.uCanopyLimbs.value;
+assert.equal(limbs.length,12*kept.length,'six spans per variant independent of tree count');
+for(let v=0;v<kept.length;v++) {
+  const p=kept[v].levels.distant.wood.attributes.position;
+  const xyz=i=>new THREE.Vector3().fromBufferAttribute(p,i);
+  const row=limbs.slice(12*v,12*(v+1));
+  for(let i=0;i<row.length;i+=2) {
+    const start=row[i], end=row[i+1];
+    if (!start.w) continue;
+    // Each endpoint stays on a true three-sided ring at its own radius.
+    const ring=(e,j)=>{
+      const c=new THREE.Vector3(e.x,e.y,e.z);
+      return [0,1,2].every(k=>Math.abs(xyz(j+k).distanceTo(c)-e.w)<1e-5);
+    };
+    let found=false;
+    for(let j=0;j+7<p.count;j+=8) if (ring(start,j) && ring(end,j+4)) found=true;
+    assert(found,'projected limb must match the retained wood');
+  }
+  assert(row[0].w>.1 && Math.abs(row[0].y)<1e-4,'the lower trunk reaches grade');
+  const shades=new Set();
+  for(let y=v*32;y<(v+1)*32;y++) for(let x=0;x<32;x++) {
+    const j=(y*image.width+x)*4;
+    if (image.data[j+3]===255) shades.add(image.data[j+1]);
+  }
+  assert(shades.size>5,'each sky silhouette has lit and shaded foliage');
+}
+const tile = (v,i) => {
+  const out=[];
+  for(let y=0;y<32;y++) for(let x=0;x<32;x++)
+    out.push(image.data[((v*32+y)*image.width+i*32+x)*4+3]);
+  return out;
+};
+for(let v=0;v<kept.length;v++) {
+  for(let i=0;i<17;i++) {
+    const count=tile(v,i).filter(alpha=>alpha>100).length;
+    assert(count>25 && count<600,'a distinct crown surrounded by sky');
+  }
+  assert.notDeepEqual(tile(v,0),tile(v,2),'quarter turn shows another side of this tree');
+  assert.notDeepEqual(tile(v,0),tile((v+1)%kept.length,0),'each variant has its own skyline');
+}
 assert.ok(blob.material.color.g > blob.material.color.b, 'the mass is a leaf colour');
 reach.update(new THREE.Vector3(0, 2, 0));
 const within = (r) => wide.filter((w) => Math.hypot(w.e, w.n) <= r).length;
@@ -122,6 +172,11 @@ assert.ok(crowns >= within(500) && crowns < blob.count, `the crowns draw the cel
 assert.ok(reach.stats.triangles < (24 * within(1200) + 8 * wide.length) * 2, 'the reading counts what is drawn');
 reach.update(new THREE.Vector3(2900, 2, 900));
 assert.ok(blob.count > 0 && blob.count < wide.length, 'the eye moved: the cells in reach are refilled');
+const variants = () => Array.from(blob.geometry.attributes.aCanopy.array.slice(0,blob.count),a=>Math.floor(a/4));
+const before = variants();
+assert.equal(new Set(before).size,kept.length);
 reach.setPooled(0, true); reach.flush();
+reach.setBare(()=>true);
+assert.deepEqual(before,variants(),'the pool and fire leave the atlas row alone');
 reach.dispose(); forest.dispose();
 console.log(`STREET CANOPY T-3885 PASS — ${rows.length} outer trees decoded; pool, kept crowns, reach and bare hold`);

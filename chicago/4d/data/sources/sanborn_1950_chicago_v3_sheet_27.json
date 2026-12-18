@@ -1,0 +1,24 @@
+{
+  "id": "sanborn_1950_chicago_v3_sheet_27",
+  "type": "map",
+  "author": "Sanborn Map Company",
+  "date": "1950",
+  "tier": 1,
+  "verified": true,
+  "citation": "Sanborn Map Company, Fire Insurance Map from Chicago, Cook County, Illinois, vol. 3, 1911 corrected to June 1950, sheet 27.",
+  "repository": "Library of Congress, Geography and Map Division",
+  "url": "https://www.loc.gov/resource/g4104cm.g01790195003/?sp=34",
+  "locator": "Image 34, printed sheet 27. East side of Indiana, 18th Street to Cullerton. Compare 1839 with 1911, image 32 of g4104cm.g01790191103. The 1927–28 corner work and 1929 extension supplant the earlier 1801–09 group. The building at 1917–21 bears the year 1930.",
+  "asset_use": "text_only",
+  "rights_status": "check_required",
+  "access_notes": "Compared the Library of Congress 1911 and June 1950 copies of printed sheet 27. The corrected volume reuses the earlier base. Matching footprints and new annotations support continuity but do not date individual changes of use or prove unchanged street elevations. Read at https://tile.loc.gov/image-services/iiif/service:gmd:gmd410m:g4104m:g4104cm:g01790195003:01790_03_1950-0027/full/pct:50/0/default.jpg. No map image distributed.",
+  "what_it_supplies": [
+    "The 1801–09 shops and lofts have a reinforced concrete frame, brick walls and 40-foot front. Their 1929 wing reaches the alley. The flats at 213–217 East 18th retain three separate fronts from 1911. A shop is marked at 213 in the later survey.",
+    "At 1917–21 Indiana the 1930 building has a 52-foot front, four main levels, a reinforced concrete frame and brick curtain walls. The later sheet records an elevated tank and wire-glass roof light.",
+    "The bank note works have a 66-foot block on Cullerton, a 16-foot press room marked full of wire-glass skylights, a 40-foot wing labelled built 1905–1920 and a 48-foot wing labelled built 1926. In 1911 both middle ranges appear as 16-foot press rooms and the later 1926 site still holds a house.",
+    "The corrected map labels Indiana Avenue 100 feet across. The 1911 map gives 66 feet. The changed setback affects the east side from 18th Street to Cullerton."
+  ],
+  "what_it_does_not_supply": [
+    "Exact date of the change in street width, shop conversions, July 1933 tenants, colours, signage or façade details."
+  ]
+}

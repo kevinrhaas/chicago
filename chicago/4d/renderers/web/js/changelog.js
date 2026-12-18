@@ -1,4 +1,781 @@
 export const CHANGELOG = [ // newest first
+  { v: 3937, ts: '2026-12-18T18:26:38.590Z', date: 'Dec 18, 2026, 12:26 PM CT', title: 'Walk into the Water Works, an elevator and O\'Leary\'s barn', kind: 'feature',
+    items: [
+      'Watch the four pumping engines from the Water Works gallery.',
+      'Climb the Galena elevator from its working floor to the scales in the cupola.',
+      'Step into the O\'Leary cottages and the barn where the fire began.',
+    ] },
+  { v: 3936, ts: '2026-12-18T17:02:08.184Z', date: 'Dec 18, 2026, 11:02 AM CT', title: 'Walk into the 1871 Court House and Chamber of Commerce', kind: 'feature',
+    items: [
+      'Climb the Court House steps to the Circuit Court and its 40-foot dome.',
+      'Climb from the Chamber of Commerce vestibule to the Board of Trade\'s frescoed hall and gallery.',
+    ] },
+  { v: 3935, ts: '2026-12-18T14:56:46.110Z', date: 'Dec 18, 2026, 8:56 AM CT', title: '1893\'s two Irish villages named apart and Mrs. Hart\'s rebuilt', kind: 'improvement',
+    items: [
+      'Mrs. Hart\'s Donegal village gains its painted-roof range, stepped battlements, lantern and boards from the photographs.',
+      'Lady Aberdeen\'s gate now stands east of Blarney Castle, as photographed, with her own signs and the cigar stand.',
+    ] },
+  { v: 3934, ts: '2026-12-18T03:38:22.037Z', date: 'Dec 17, 2026, 9:38 PM CT', title: 'A share link that plays just the trailer', kind: 'feature',
+    items: [
+      'chicago.polecat.live/trailer/ plays the trailer full screen on phones and computers, and always the current cut.',
+      'Add ?cut=30 for the short cut.',
+    ] },
+  { v: 3933, ts: '2026-12-18T02:38:52.409Z', date: 'Dec 17, 2026, 8:38 PM CT', title: '1933 fairgoers dress for 1933', kind: 'improvement',
+    items: [
+      'Every 1933 fairgoer now wears the fair\'s own clothing study: their colours, prints, hats or bare heads, and jackets or shirtsleeves.',
+      'Women\'s skirts stop at mid-calf; men wear lounge suits with felts, boaters and cloth caps, or walk in their shirtsleeves.',
+    ] },
+  { v: 3932, ts: '2026-12-18T00:01:21.856Z', date: 'Dec 17, 2026, 6:01 PM CT', title: 'Years in date order on the launcher', kind: 'improvement',
+    items: [
+      'The launcher lists 1893 before 1904, so every year reads in date order: 1812, 1835, 1871, 1893, 1904, 1933.',
+    ] },
+  { v: 3931, ts: '2026-12-17T20:37:55.871Z', date: 'Dec 17, 2026, 2:37 PM CT', title: 'No pause when new people walk into view', kind: 'fix',
+    items: [
+      'On slower PCs, a coachman or carriage coming into view no longer stops your walk.',
+      'Loading 1904 no longer stalls for seconds while the stock-yard pens get their windows and doors.',
+    ] },
+  { v: 3930, ts: '2026-12-17T13:05:31.045Z', date: 'Dec 17, 2026, 7:05 AM CT', title: 'Smoother walking on low-power PCs', kind: 'fix',
+    items: [
+      'Walking on a low-power PC no longer freezes for seconds when a new kind of person or object first comes into view.',
+      'The clock in the top-left corner shows your own time again as soon as a jaunt ends.',
+    ] },
+  { v: 3929, ts: '2026-12-17T10:25:18.135Z', date: 'Dec 17, 2026, 4:25 AM CT', title: 'Stairs glide, interiors steady, alley wagons hitched', kind: 'fix',
+    items: [
+      'Crosby\'s chairs and people no longer pop; Palmer House rooms have a way up, with railings and clear double doors.',
+      'Climbing a stair glides smoothly; Go to lands on the widest street, and alley wagons stand with their horses.',
+      'The 1933 fair has real people, and the skyline haze no longer draws lines.',
+    ] },
+  { v: 3928, ts: '2026-12-17T06:21:31.353Z', date: 'Dec 17, 2026, 12:21 AM CT', title: 'A softer curve to the fingers', kind: 'improvement',
+    items: [
+      'Watch John part his hands behind his back. His little fingers stay closer to the others and curl gently as he steps away.',
+    ] },
+  { v: 3927, ts: '2026-12-17T05:13:06.405Z', date: 'Dec 16, 2026, 11:13 PM CT', title: 'Five state buildings on the 1893 fairgrounds', kind: 'improvement',
+    items: [
+      'Look up at New York’s balconies, Michigan’s tower sign and Washington’s log walls and lookout.',
+      'Walk past the figures at Ohio and into the arches of Iowa’s old park shelter. Look for fuller plantings along the way.',
+    ] },
+  { v: 3926, ts: '2026-12-16T20:39:53.150Z', date: 'Dec 16, 2026, 2:39 PM CT', title: 'Explore three Chicago hotels before the fire', kind: 'feature',
+    items: [
+      'Climb from the Palmer House exchange to the carpeted parlors.',
+      'Enter Sherman House from Clark or Randolph and meet in the grand hall.',
+      'Follow Tremont House’s parquet floor into the dining room overlooking Lake Street.',
+    ] },
+  { v: 3925, ts: '2026-12-16T19:57:49.343Z', date: 'Dec 16, 2026, 1:57 PM CT', title: 'A more natural tip of the hat', kind: 'improvement',
+    items: [
+      'Watch a walker uncurl their fingers and lift a hand from behind their back to greet you.',
+      'Smiles reach the eyes sooner, and people hold your gaze as they nod.',
+      'Walkers roll onto their toes more smoothly, and Frances’s jacket folds more softly at the shoulder.',
+    ] },
+  { v: 3924, ts: '2026-12-16T19:41:48.466Z', date: 'Dec 16, 2026, 1:41 PM CT', title: 'Fair gardens, terrace walks and illuminated towers', kind: 'improvement',
+    items: [
+      'In 1893, look for carved entrances, patterned gallery screens and new planting at the Woman’s, Mines and Horticultural buildings.',
+      'Climb four ramps at General Exhibits in 1933. Visit the Hall of Religion gardens and Adler’s reflecting pools.',
+      'After dusk, look across the lagoon for red light between the Federal Building’s pale towers.',
+    ] },
+  { v: 3923, ts: '2026-12-16T19:21:27.347Z', date: 'Dec 16, 2026, 1:21 PM CT', title: 'Follow the branches of a distant tree', kind: 'improvement',
+    items: [
+      'Look down an 1871 street to see trunks beneath the distant crowns.',
+      'Watch the forks emerge between small groups of leaves as elms and oaks thin in autumn.',
+    ] },
+  { v: 3922, ts: '2026-12-16T18:27:52.287Z', date: 'Dec 16, 2026, 12:27 PM CT', title: 'New street views and pavilion details in 1893', kind: 'feature',
+    items: [
+      'Walk Indiana Avenue to Carleton Flats, see the rebuilt Haven School and find the Venetian Building on Washington Street.',
+      'Compare the towers and entrances of California, Indiana, Virginia, Brazil, Guatemala and Venezuela.',
+      'Round the corner at 57th and Stony Island for a closer look at the wooden shopfronts and window displays.',
+    ] },
+  { v: 3921, ts: '2026-12-16T17:29:33.963Z', date: 'Dec 16, 2026, 11:29 AM CT', title: 'Along the river and through Chicago’s 1871 neighborhoods', kind: 'improvement',
+    items: [
+      'Look for braced timber wharves, brick warehouse piers and bridge tenders’ cabins. Mooring posts and cranes now face the river on both banks.',
+      'Frame shops have divided display windows. Cottage yards have finer fences, open gates and boarded sheds.',
+      'Wind ripples the ponds in Union, Jefferson and Lincoln parks.',
+    ] },
+  { v: 3920, ts: '2026-12-16T17:29:33.963Z', date: 'Dec 16, 2026, 11:29 AM CT', title: 'A walk down the 1893 Midway', kind: 'improvement',
+    items: [
+      'Look up at the curved furniture sign in Old Vienna, the shuttered bays in Cairo and the balconies at Libbey Glass Works.',
+      'Walk beneath the ornaments at Java and Turkish Village, then explore the flower borders between the Irish cottages.',
+    ] },
+  { v: 3919, ts: '2026-12-16T17:15:46.271Z', date: 'Dec 16, 2026, 11:15 AM CT', title: 'Look through the branches above the cabins', kind: 'improvement',
+    items: [
+      'Follow smaller sprays of leaves back to their twigs and watch the outline of a distant elm change as you walk.',
+      'Look for overlapping grass blades on the prairie and the curled rims of petunias at the fair.',
+    ] },
+  { v: 3918, ts: '2026-12-16T16:25:26.950Z', date: 'Dec 16, 2026, 10:25 AM CT', title: 'Choose a deck on the 1933 Sky Ride', kind: 'feature',
+    items: [
+      'At either tower, choose the upper or lower deck and ride across the lagoon beside other fairgoers.',
+      'Look for drivers behind the Greyhound windscreens, tapered launch decks, and roller chair wheels that steer through the turns.',
+    ] },
+  { v: 3917, ts: '2026-12-16T15:01:53.783Z', date: 'Dec 16, 2026, 9:01 AM CT', title: 'A steadier glance and a softer step', kind: 'improvement',
+    items: [
+      'People keep their eyes on you as they nod, and their eyelids follow a downward glance.',
+      'Little fingers now sit in line with the palm when people rest their hands behind their backs.',
+      'Watch a walker’s knee bend as the foot lands and the fingers loosen as the arm swings.',
+      'Frances’s jacket lies closer to her lace collar, and Mary’s white cuffs curve around her wrists.',
+    ] },
+  { v: 3916, ts: '2026-12-16T14:48:44.562Z', date: 'Dec 16, 2026, 8:48 AM CT', title: 'Closer views of five fair buildings and their gardens', kind: 'improvement',
+    items: [
+      'In 1893, follow the trees to the Woman’s Building and look into the arcades at Manufactures and Electricity.',
+      'In 1933, compare the Federal entrance and General Exhibits terraces with period views.',
+      'Follow the clipped hedges around the Electrical Court fountain and beside Adler’s pools.',
+    ] },
+  { v: 3915, ts: '2026-12-16T14:28:33.406Z', date: 'Dec 16, 2026, 8:28 AM CT', title: 'A closer look at the 1893 fair', kind: 'improvement',
+    items: [
+      'Walk under the Forestry veranda and look up at its timber screens. Nearby, see the Dairy café railings and open Anthropology vents.',
+      'Look for recessed windows at Cold Storage and curved scrolls on the Government Building. Willow shoots now bend over the lagoon.',
+    ] },
+  { v: 3914, ts: '2026-12-16T13:58:56.110Z', date: 'Dec 16, 2026, 7:58 AM CT', title: 'Follow an elm from the skyline down to its roots', kind: 'improvement',
+    items: [
+      'Walk around the elms to see branches turn and dip at different heights. Look for snow on bent limbs.',
+      'Watch prairie flowers rise above the grass and petals fall onto the soil in fair planters.',
+    ] },
+  { v: 3913, ts: '2026-12-16T13:34:09.939Z', date: 'Dec 16, 2026, 7:34 AM CT', title: 'A closer look at Chicago’s streets in 1871', kind: 'improvement',
+    items: [
+      'Walk beyond the tour stops to see detailed doors, windows and porches on nearby homes.',
+      'Look up for paired cornice brackets and small attic windows above the downtown shopfronts.',
+      'Garden beds show clusters of flowers in summer and bare hedge branches in winter.',
+    ] },
+  { v: 3912, ts: '2026-12-16T13:09:56.376Z', date: 'Dec 16, 2026, 7:09 AM CT', title: 'Around the north lagoon in 1893', kind: 'improvement',
+    items: [
+      'Look for paired windows below the Fisheries dome, carved window surrounds at Illinois and curved braces along the Marine Café gallery.',
+      'Follow the planted edge of the Japanese pavilion, see cupped roses on Wooded Island and walk past feathered palms in the Court of Honor.',
+    ] },
+  { v: 3911, ts: '2026-12-16T13:00:52.784Z', date: 'Dec 16, 2026, 7:00 AM CT', title: 'Both fairs take less space offline', kind: 'improvement',
+    items: [
+      'Save the 1893 or 1933 fair on your device with a smaller download. The paths and buildings are unchanged.',
+    ] },
+  { v: 3910, ts: '2026-12-16T11:11:58.104Z', date: 'Dec 16, 2026, 5:11 AM CT', title: 'A walk back along the fair promenade', kind: 'fix',
+    items: [
+      'At the 1893 fair, visitors turn and walk back at open path ends without fading away or reappearing across the promenade.',
+    ] },
+  { v: 3909, ts: '2026-12-16T11:11:58.104Z', date: 'Dec 16, 2026, 5:11 AM CT', title: 'Crowds arriving on a busy street', kind: 'improvement',
+    items: [
+      'On Full, more of the work of preparing a new pedestrian happens in the background as you walk.',
+    ] },
+  { v: 3908, ts: '2026-12-16T07:28:58.780Z', date: 'Dec 16, 2026, 1:28 AM CT', title: 'Walk the Science Bridge shops', kind: 'feature',
+    items: [
+      'Climb to the shop windows above the lagoon and walk through the Hall of States arch.',
+      'See the 1933 Armco-Ferro and Common Brick houses, the Italian Pavilion and the Dairy Building from new angles.',
+      'Look for Brother Crawford on the Sky Ride, with a curved roof, ribbed waist and angled windows on both decks.',
+    ] },
+  { v: 3907, ts: '2026-12-16T07:11:09.532Z', date: 'Dec 16, 2026, 1:11 AM CT', title: 'Walk Indiana Avenue and the 1893 state grounds', kind: 'feature',
+    items: [
+      'Visit St Luke’s Hospital, the Fourteenth Street pumping station and more shops along South Water.',
+      'Compare the Texas lantern, New York terrace and Pennsylvania belfry, then see the French, Ottoman and Swedish pavilions.',
+      'Explore more houses and shops on Woodlawn, Ellis and Cottage Grove avenues.',
+    ] },
+  { v: 3906, ts: '2026-12-16T06:12:07.513Z', date: 'Dec 16, 2026, 12:12 AM CT', title: 'Watch the season turn on a single branch', kind: 'improvement',
+    items: [
+      'Look for green leaves among the gold on October elms, bent prairie grass and seed capsules in the fair planters.',
+    ] },
+  { v: 3905, ts: '2026-12-16T06:12:07.513Z', date: 'Dec 16, 2026, 12:12 AM CT', title: 'Walk past six fair entrances', kind: 'improvement',
+    items: [
+      'In 1893, follow the arches at Fisheries, look up at the Ho-o-den gable and approach the Illinois dome from the south.',
+      'In 1933, follow the red balconies at the Hall of Science, walk between the flower show trellises and look up at Chrysler’s stepped towers.',
+      'Open Photos to compare the buildings with period prints and photographs.',
+    ] },
+  { v: 3904, ts: '2026-12-16T05:41:24.436Z', date: 'Dec 15, 2026, 11:41 PM CT', title: 'Walk with the 1933 fair crowds', kind: 'improvement',
+    items: [
+      'Watch visitors circle the Hall of Science court, look up at the Sky Ride and queue for the Midway shows.',
+      'Companions glance at one another, slow down to talk and turn back together.',
+    ] },
+  { v: 3903, ts: '2026-12-16T05:18:33.669Z', date: 'Dec 15, 2026, 11:18 PM CT', title: 'Closer-fitting collars and more relaxed hands on the street', kind: 'improvement',
+    items: [
+      'Frances now rests one hand over the other without poking her fingertips through her cuff.',
+      'John’s collar meets his lapels, and Patrick’s red scarf lies over his shirt.',
+      'Loose hair trails a walk, and a trailing shoe stays on the upper step longer.',
+    ] },
+  { v: 3902, ts: '2026-12-16T04:57:22.945Z', date: 'Dec 15, 2026, 10:57 PM CT', title: 'Ride the 1933 fair', kind: 'feature',
+    items: [
+      'Open Go to and choose Stops. Board a Greyhound bus, electric train, launch, gondola, Sky Ride car or Midway ride.',
+      'Look for summer visitors, ticket clerks, guides, café workers and sweepers along the fair walks and at the entrances.',
+    ] },
+  { v: 3901, ts: '2026-12-16T04:29:48.456Z', date: 'Dec 15, 2026, 10:29 PM CT', title: 'Walk the Forestry veranda and compare six fair exhibits', kind: 'improvement',
+    items: [
+      'In 1893, walk among the bark-covered columns at Forestry and examine the Canada Pavilion and the intact Cold Storage House.',
+      'In 1933, look through the Wings of a Century seating toward the lake and inspect the States Building and Glass Block Building.',
+      'Open Photos to compare period views of all the state and territorial pavilions and three lagoon bridges.',
+    ] },
+  { v: 3900, ts: '2026-12-16T04:29:48.456Z', date: 'Dec 15, 2026, 10:29 PM CT', title: 'Wooded Island in July 1893', kind: 'improvement',
+    items: [
+      'Look across the lagoon at arching willow sprays and fans of rushes beneath varied tree crowns.',
+      'Look closely at the leaves on the garden shrubs. Four tree trunks and one shrub now stand clear of the paths.',
+    ] },
+  { v: 3899, ts: '2026-12-16T03:50:16.241Z', date: 'Dec 15, 2026, 9:50 PM CT', title: 'More room to explore Prairie Avenue in 32-bit Chrome', kind: 'fix',
+    items: [
+      'Loading the neighborhood now reserves less memory, leaving more room to open the map and inspect Glessner House.',
+      'Fences and yards now get a second chance to load if the server is briefly unavailable.',
+      'In 1871, pedestrians check railway crossings as needed, and 32-bit Chrome spreads preparation for the fire across more frames.',
+    ] },
+  { v: 3898, ts: '2026-12-16T03:03:22.915Z', date: 'Dec 15, 2026, 9:03 PM CT', title: 'Four views across the 1893 lagoons', kind: 'improvement',
+    items: [
+      'Look up at the glass dome of Horticulture and the shell above the Mines and Mining entrance.',
+      'Spot the open windows and planted urns at the Woman’s Building and the paired screens at the Palace of Fine Arts.',
+    ] },
+  { v: 3897, ts: '2026-12-16T02:49:28.240Z', date: 'Dec 15, 2026, 8:49 PM CT', title: 'Walking Lake Street and Prairie Avenue', kind: 'improvement',
+    items: [
+      'In 1871, the town finds the nearest walkers faster. The same people follow the same streets.',
+      'Watch a pedestrian carrying a bundle. It stays closer to their shoulder as they walk away.',
+      'Turning towards the houses on Prairie Avenue in 1904 is smoother on a Mac.',
+    ] },
+  { v: 3896, ts: '2026-12-16T02:39:44.202Z', date: 'Dec 15, 2026, 8:39 PM CT', title: 'Walk into Crosby’s Opera House in 1871', kind: 'feature',
+    items: [
+      'Enter from Washington Street and follow the aisle past 350 upholstered chairs.',
+      'Follow the walnut and maple stripes to the stage, or see the gold carpet medallions from the circle.',
+      'Look across the auditorium from a box or climb the steps onto the stage.',
+    ] },
+  { v: 3895, ts: '2026-12-16T02:39:44.202Z', date: 'Dec 15, 2026, 8:39 PM CT', title: 'Ride controls come first in Interact', kind: 'fix',
+    items: [
+      'While aboard, open Interact for your ride’s actions first. People and places nearby stay on the list.',
+      'On a stopped coach, take the reins or ask the driver to continue from the ride bar.',
+      'In 1904, an English voice on your device can read stories that have no recording for your reading age.',
+    ] },
+  { v: 3894, ts: '2026-12-16T02:27:11.284Z', date: 'Dec 15, 2026, 8:27 PM CT', title: 'Look closer at six fair buildings', kind: 'improvement',
+    items: [
+      'Follow the galleries at Machinery Hall and the Palace of Fine Arts, then look up at the Golden Door in 1893.',
+      'Compare the 1933 entrances at Adler Planetarium, Travel and Transport and General Motors with period views in Photos.',
+    ] },
+  { v: 3893, ts: '2026-12-16T02:27:11.284Z', date: 'Dec 15, 2026, 8:27 PM CT', title: 'Compare the two fairs with their original views', kind: 'improvement',
+    items: [
+      'In 1893, look up at the Court arches, visit the island galleries and walk beneath the Ferris Wheel.',
+      'In 1933, find the Arcturus display, Midway lights and open Sky Ride stations.',
+      'Follow links in Photos to period views of the buildings.',
+    ] },
+  { v: 3892, ts: '2026-12-16T01:21:56.172Z', date: 'Dec 15, 2026, 7:21 PM CT', title: 'Ride the Ferris Wheel on the 1893 Midway', kind: 'improvement',
+    items: [
+      'Visit the west booth at the north entrance. Pay a simulated 50¢, climb the stairs and board at the gate.',
+      'Look around from the car for two turns, or finish early and leave by the south stairs. Reduced motion gives you a still view from the top.',
+    ] },
+  { v: 3891, ts: '2026-12-16T01:12:41.770Z', date: 'Dec 15, 2026, 7:12 PM CT', title: 'A glance at the river or the Ferris Wheel', kind: 'improvement',
+    items: [
+      'Walkers in 1812, 1835 and 1904 can exchange a nod or pause to look at the river, a shop sign or a garden.',
+      'At the 1893 fair, watch visitors look up at the Wheel or admire the Grand Basin.',
+      'Walkers who come into focus at the far end of a stroll now walk back.',
+    ] },
+  { v: 3890, ts: '2026-12-16T01:12:41.770Z', date: 'Dec 15, 2026, 7:12 PM CT', title: 'Look down a tree-lined street', kind: 'improvement',
+    items: [
+      'Distant elm leaves now spread to either side of each branch. Walk around a corner and the leafy outline holds together as your view changes.',
+    ] },
+  { v: 3889, ts: '2026-12-16T00:49:25.035Z', date: 'Dec 15, 2026, 6:49 PM CT', title: 'From Woodlawn alleys to the lagoon in 1893', kind: 'feature',
+    items: [
+      'Explore a hundred Prairie carriage houses and the homes and warehouse on Sixteenth Street.',
+      'See fifty more downtown storefronts, cable cars and a steam train at Congress Street.',
+      'Find Woodlawn addresses from the city directory, walk the back lanes and cross to the eight towers of the Marine Café.',
+    ] },
+  { v: 3888, ts: '2026-12-15T23:36:19.003Z', date: 'Dec 15, 2026, 5:36 PM CT', title: 'A July outing at the 1893 fair', kind: 'improvement',
+    items: [
+      'Walk the Midway and the Court of Honor alongside summer visitors and families.',
+      'Look for ticket attendants at the wheel, aprons at the café entrances and street cleaners sweeping the walks.',
+    ] },
+  { v: 3887, ts: '2026-12-15T23:36:19.003Z', date: 'Dec 15, 2026, 5:36 PM CT', title: 'A steadier stride on busy streets', kind: 'improvement',
+    items: [
+      'In Full detail, watch a pedestrian walk away. Their feet keep time with their steps as they rejoin the crowd.',
+      'The first groups of pedestrians load in smaller batches as you enter a street.',
+    ] },
+  { v: 3886, ts: '2026-12-15T22:18:36.020Z', date: 'Dec 15, 2026, 4:18 PM CT', title: 'Look closer at the Grand Basin', kind: 'improvement',
+    items: [
+      'Three new photo stops lead to the Republic, Columbian Fountain and Lion Fountain.',
+      'Inspect the monuments for five historic photographs. Look for the raised lettering on Columbia’s barge.',
+      'Compare the Administration dome and the lower roof of Manufactures with period photographs.',
+    ] },
+  { v: 3885, ts: '2026-12-15T20:57:42.136Z', date: 'Dec 15, 2026, 2:57 PM CT', title: 'Walk Woodlawn and the hotels along the Midway', kind: 'feature',
+    items: [
+      'Explore 359 mapped homes and three more hotels near the fair. Inspect shows which house numbers appear in the 1893 directory.',
+      'Climb 60 more stairways in the Prairie Avenue district.',
+    ] },
+  { v: 3884, ts: '2026-12-15T20:57:42.136Z', date: 'Dec 15, 2026, 2:57 PM CT', title: 'Footsteps across the street', kind: 'improvement',
+    items: [
+      'Walk alongside a crowd and watch the feet. Shoes hold the ground more closely, and walkers keep moving as you approach or step away.',
+    ] },
+  { v: 3883, ts: '2026-12-15T20:57:42.136Z', date: 'Dec 15, 2026, 2:57 PM CT', title: 'X-RAY shows the missing outlines again', kind: 'fix',
+    items: [
+      'Buildings set to ghost in X-RAY appear on the first pass.',
+      'The walking tip leaves room to tap a building name at the bottom of the screen.',
+    ] },
+  { v: 3882, ts: '2026-12-15T20:33:32.790Z', date: 'Dec 15, 2026, 2:33 PM CT', title: 'Look up through the elm branches', kind: 'improvement',
+    items: [
+      'Some limbs now arch above their neighbours while others bend lower. Look up from the sidewalk to see daylight between the branches.',
+    ] },
+  { v: 3881, ts: '2026-12-15T20:07:13.266Z', date: 'Dec 15, 2026, 2:07 PM CT', title: 'Look inside the shops on both Midways', kind: 'improvement',
+    items: [
+      'In 1893, follow the striped awnings in Cairo, browse the bazaar displays and visit the Irish village gates.',
+      'In 1933, look across the Paris café counters, peer through a ticket window or walk between rows of games.',
+    ] },
+  { v: 3880, ts: '2026-12-15T19:51:21.751Z', date: 'Dec 15, 2026, 1:51 PM CT', title: 'Window shopping and sidewalk conversations in 1871', kind: 'improvement',
+    items: [
+      'Watch passersby glance into shops, slow down for a closer look or stop to chat before continuing on their way.',
+      'Look along Lake Street during the day before the fire.',
+    ] },
+  { v: 3879, ts: '2026-12-15T18:35:11.068Z', date: 'Dec 15, 2026, 12:35 PM CT', title: 'Look through the leaves and into the flowers', kind: 'improvement',
+    items: [
+      'Look up under the elms to see smaller forks, twisted leaves and sunlight between the branches.',
+      'Look closely at the fair gardens for curled petals and insects visiting open flowers on warm, dry days.',
+      'Fallen leaves, twigs and bark gather around trunks as the seasons change.',
+    ] },
+  { v: 3878, ts: '2026-12-15T17:52:16.990Z', date: 'Dec 15, 2026, 11:52 AM CT', title: 'At the doors of two Chicago fairs', kind: 'improvement',
+    items: [
+      'Look through the House of Tomorrow and into the Florida Tropical House’s two-story living room in 1933.',
+      'Follow the 1893 walks to the pavilion steps and look up at California’s three arches.',
+    ] },
+  { v: 3877, ts: '2026-12-15T17:38:37.496Z', date: 'Dec 15, 2026, 11:38 AM CT', title: 'Follow smoother bends around the 1933 fair', kind: 'feature',
+    items: [
+      'Another 69 paths round their corners along the lagoon, on Enchanted Island and around Flying Turns. Formal terraces keep straight edges.',
+    ] },
+  { v: 3876, ts: '2026-12-15T17:38:37.496Z', date: 'Dec 15, 2026, 11:38 AM CT', title: 'Explore Indiana Avenue in 1933', kind: 'feature',
+    items: [
+      'Find Western Bank Note & Engraving at Cullerton, corner lofts on 18th, the house at 2120 Prairie and 15 more alley buildings.',
+    ] },
+  { v: 3875, ts: '2026-12-15T17:38:37.496Z', date: 'Dec 15, 2026, 11:38 AM CT', title: 'Walk to the front steps on Prairie Avenue', kind: 'feature',
+    items: [
+      'Follow 39 stone paths past grassy verges in 1933. Look for brickwork and shop windows on the surrounding blocks.',
+    ] },
+  { v: 3874, ts: '2026-12-15T17:38:37.496Z', date: 'Dec 15, 2026, 11:38 AM CT', title: 'Crowds keep their stride as you turn', kind: 'improvement',
+    items: [
+      'Look down another street and the people ahead gain detail sooner. Walkers keep their step as you approach.',
+      'Full and Ultra can show more people in 3D when your computer has room. Ultra can keep up to 32 nearby people fully animated.',
+    ] },
+  { v: 3873, ts: '2026-12-15T15:39:39.819Z', date: 'Dec 15, 2026, 9:39 AM CT', title: 'Look up from the Court of Honor', kind: 'improvement',
+    items: [
+      'Compare the Administration Building’s gilded dome with its 1893 photograph from the north bank.',
+      'Look for Electricity’s awning, Agriculture’s globe ribs, the eagles on Manufactures and the three arches beneath each corner gallery at Machinery Hall.',
+      'Light detail keeps its matte surfaces visible when materials share a lighting effect.',
+    ] },
+  { v: 3872, ts: '2026-12-15T15:39:39.819Z', date: 'Dec 15, 2026, 9:39 AM CT', title: 'Walk from downtown to Central Station in 1893', kind: 'feature',
+    items: [
+      'Follow State, Wabash or Michigan past shops, hotels and houses between Congress and Sixteenth.',
+      'Jump to St Mary’s to see the former Plymouth church at Eldridge Court.',
+      'Explore Illinois Central’s carriage arch, glazed train shed and three stairways to the balcony.',
+    ] },
+  { v: 3871, ts: '2026-12-15T14:59:07.041Z', date: 'Dec 15, 2026, 8:59 AM CT', title: 'A closer look at Chicago’s fair waterfronts', kind: 'improvement',
+    items: [
+      'Look for the 1893 pier seats, the lamps on the canal bridges and launches reflected in both lagoons.',
+      'Follow the dry approaches along the canals and past the Casino, then try the bridges and the Swedish steps on the north grounds.',
+    ] },
+  { v: 3870, ts: '2026-12-15T14:02:04.533Z', date: 'Dec 15, 2026, 8:02 AM CT', title: 'Busy streets take less work to draw', kind: 'improvement',
+    items: [
+      'People behind you keep walking and casting shadows. Skipping their unseen detail leaves more room for the crowd ahead.',
+    ] },
+  { v: 3869, ts: '2026-12-15T13:27:46.483Z', date: 'Dec 15, 2026, 7:27 AM CT', title: 'Elm branches stay visible farther down the street', kind: 'improvement',
+    items: [
+      'Look down Indiana Avenue in 1904. As you step back, gaps between the leafy branches keep each elm’s familiar shape.',
+    ] },
+  { v: 3868, ts: '2026-12-15T11:24:58.070Z', date: 'Dec 15, 2026, 5:24 AM CT', title: 'Walk to Prairie Avenue in 1893', kind: 'feature',
+    items: [
+      'Continue south from downtown to see houses along Prairie, Indiana and Calumet.',
+      'Climb the measured front steps and compare period views at 29 properties.',
+    ] },
+  { v: 3867, ts: '2026-12-15T11:24:58.070Z', date: 'Dec 15, 2026, 5:24 AM CT', title: 'Trace buildings across years', kind: 'feature',
+    items: [
+      'Inspect the evidence behind an earlier exterior on Prairie Avenue. A later model can show the building without moving later residents into 1893.',
+    ] },
+  { v: 3866, ts: '2026-12-15T11:24:58.070Z', date: 'Dec 15, 2026, 5:24 AM CT', title: 'Look up at the Auditorium Building', kind: 'feature',
+    items: [
+      'See the triple doors on Congress, the arches along Michigan Avenue and the windows of the tower.',
+    ] },
+  { v: 3865, ts: '2026-12-15T10:19:31.657Z', date: 'Dec 15, 2026, 4:19 AM CT', title: 'Turn the corner at 57th and Stony Island', kind: 'feature',
+    items: [
+      'Walk past nine shop fronts on 57th Street and four on the return. Look into the recessed entrances from the boardwalk.',
+      'Find the Vendome Club Hotel and climb its front steps.',
+    ] },
+  { v: 3864, ts: '2026-12-15T10:19:31.657Z', date: 'Dec 15, 2026, 4:19 AM CT', title: 'See the whole Ferris Wheel from the Midway', kind: 'feature',
+    items: [
+      'Choose the full-wheel view or walk to the boarding platforms to see the gates, machinery and hanging cars.',
+      'Follow the lower walk under the Woodlawn crossing or take the upper route.',
+      'Enter the Irish courtyards and the Japanese Bazaar, walk the Turkish Village and climb the steps of the Indian Bazaar and Muybridge’s lecture hall.',
+    ] },
+  { v: 3863, ts: '2026-12-15T10:19:31.657Z', date: 'Dec 15, 2026, 4:19 AM CT', title: 'Visit the state houses on the north grounds', kind: 'feature',
+    items: [
+      'Look for the Nebraska porches, Indiana towers, Florida fort and Virginia’s Mount Vernon replica.',
+      'Climb the new entrance stairs and inspect the evidence for each building.',
+    ] },
+  { v: 3862, ts: '2026-12-15T10:19:31.657Z', date: 'Dec 15, 2026, 4:19 AM CT', title: 'Follow the Intramural Railway around the fair', kind: 'feature',
+    items: [
+      'Trace the double track and turning loops on the map. Look for the open-sided four-car electric train.',
+      'Take the station stairs and cross the footbridge by the terminal. The train is on display.',
+    ] },
+  { v: 3861, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Follow Michigan Avenue and East 22nd Street in 1933', kind: 'feature',
+    items: [
+      'Three street connections use earlier surveys checked against the later grid, with sidewalks continuing to the next junction.',
+    ] },
+  { v: 3860, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Find 40 earlier Chicago buildings in the 1933 walk', kind: 'feature',
+    items: [
+      'Find the buildings under Go to. Climb the stoops on Prairie Avenue and compare two industrial blocks with their Sanborn plans.',
+    ] },
+  { v: 3859, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Check which Chicago buildings survived until the 1933 fair', kind: 'feature',
+    items: [
+      'The building register now links dated reviews to the earlier models, including known demolitions and uncertain identifications.',
+    ] },
+  { v: 3858, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Walk the Shortall–Gregory property in 1933', kind: 'feature',
+    items: [
+      'Approach the gate and follow the driveway toward the side and rear of the house.',
+    ] },
+  { v: 3857, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Visit the Keith House in 1933', kind: 'feature',
+    items: [
+      'Follow the front garden path to the steps and inspect the base of the house.',
+    ] },
+  { v: 3856, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Examine the stonework at Glessner House in 1933', kind: 'feature',
+    items: [
+      'Approach the recessed arch from the street to see the masonry, windows and garden edge.',
+    ] },
+  { v: 3855, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Explore the exhibition gardens of 1933', kind: 'feature',
+    items: [
+      'Find the shade structures, pool hedges, vines and seating along the walks.',
+    ] },
+  { v: 3854, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Visit the former Pullman property in 1933', kind: 'feature',
+    items: [
+      'See the parking station and the changed frontage on Prairie Avenue. The number of parked cars is estimated.',
+    ] },
+  { v: 3853, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Visit the 1933 fair after dark', kind: 'feature',
+    items: [
+      'Compare illuminated signs, colored building fronts and light on the lagoon after sunset.',
+    ] },
+  { v: 3852, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Find the Whiting–Nash tower at the 1933 fair', kind: 'feature',
+    items: [
+      'Look through the glass toward the parking machinery, then compare the nearby railway exhibits and automobile displays.',
+    ] },
+  { v: 3851, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Read the signs along the 1933 Midway', kind: 'feature',
+    items: [
+      'Look for prices, awnings, ticket windows and separate shopfronts. The research guide records which exhibits still lack firm locations.',
+    ] },
+  { v: 3850, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Enter the 1933 Hall of Science gardens', kind: 'feature',
+    items: [
+      'Follow the flags to the northern entrance and compare the courtyard planting, glazing and tower.',
+    ] },
+  { v: 3849, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Follow the cables of the 1933 Sky Ride', kind: 'feature',
+    items: [
+      'Look up from the entrances to compare the car platforms, tower equipment and suspended cables. The cars remain stationary.',
+    ] },
+  { v: 3848, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Walk from the 1933 lagoon bridges to Adler', kind: 'feature',
+    items: [
+      'Compare the three crossings, the Science Bridge shops and the lamps reflected in Adler’s pools.',
+    ] },
+  { v: 3847, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'See the eleven homes listed in the 1933 guide', kind: 'feature',
+    items: [
+      'Compare the different rooflines, materials and window patterns on the island. Five locations are estimates.',
+    ] },
+  { v: 3846, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Look north from the 1933 fair', kind: 'feature',
+    items: [
+      'Find the stepped skyline beyond the railway platforms, overhead wires and yards. Distant buildings mark the skyline beyond the walking area.',
+    ] },
+  { v: 3845, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Cross the railway at the southern 1933 gates', kind: 'feature',
+    items: [
+      'Compare the two viaduct approaches at 31st Street and Oakwood with the July lake survey.',
+    ] },
+  { v: 3844, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Look behind the Flying Turns entrance', kind: 'feature',
+    items: [
+      'See how the banked wooden trough winds above the loading track on the 1933 Midway. The course is an estimate.',
+    ] },
+  { v: 3843, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Find a Greyhound auto-liner at the 1933 fair', kind: 'feature',
+    items: [
+      'See the two routes at the North Entrance and follow the fenced express lane past Soldier Field. Eight stationary buses represent the fleet.',
+    ] },
+  { v: 3842, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Find the 1933 lagoon landings', kind: 'feature',
+    items: [
+      'Trace the five shuttle stops and the Water Gate. Look for the launches, gondolas and moored expedition ship.',
+    ] },
+  { v: 3841, ts: '2026-12-15T09:57:26.387Z', date: 'Dec 15, 2026, 3:57 AM CT', title: 'Round the bends on the 1933 fair walks', kind: 'feature',
+    items: [
+      'Walk west of General Exhibits, around the lagoon and through the Midway. Curved paths follow the gardens and waterfront.',
+    ] },
+  { v: 3840, ts: '2026-12-15T09:04:40.203Z', date: 'Dec 15, 2026, 3:04 AM CT', title: 'Walk from downtown Chicago to Prairie Avenue in 1893', kind: 'feature',
+    items: [
+      'Explore State Street, climb the Congress terminal stairs and visit the houses along Prairie Avenue.',
+      'Cross the lagoon to Wooded Island and the Marine Café, then follow the pier into Lake Michigan.',
+      'Look inside five exhibition halls and compare state pavilions with period photographs.',
+    ] },
+  { v: 3839, ts: '2026-12-15T08:38:54.307Z', date: 'Dec 15, 2026, 2:38 AM CT', title: 'Reach the Annex stairs and the Anthropology photograph', kind: 'fix',
+    items: [
+      'Follow the public path around the Transportation Annex to the central stairs.',
+      'Try the repaired garden and pavilion approaches. The Anthropology photograph now offers a nearby estimated position outside the French Colonies building.',
+    ] },
+  { v: 3838, ts: '2026-12-15T08:38:54.307Z', date: 'Dec 15, 2026, 2:38 AM CT', title: 'Follow the Great Landing Pier into Lake Michigan', kind: 'feature',
+    items: [
+      'Walk out alongside the returning sidewalk to the passenger landings. The machinery stands still on July 1.',
+      'Look for electric launches, gondolas and the excursion steamer.',
+    ] },
+  { v: 3837, ts: '2026-12-15T08:38:54.307Z', date: 'Dec 15, 2026, 2:38 AM CT', title: 'See the Marine Café from the bridge', kind: 'feature',
+    items: [
+      'Walk onto the shaded dining terrace past turrets, striped awnings and the trees along the lagoon.',
+      'The revised banks give Music Hall and four other buildings room for their missing wings or corners.',
+    ] },
+  { v: 3836, ts: '2026-12-15T08:38:54.307Z', date: 'Dec 15, 2026, 2:38 AM CT', title: 'Cross the canals and walk to Wooded Island', kind: 'feature',
+    items: [
+      'Take three bridges between the exhibition halls and nine more around the island, Fisheries and the Japanese gardens.',
+      'Walk up the stairs by the lattice bridge and look for the pair of stags.',
+    ] },
+  { v: 3835, ts: '2026-12-15T07:47:42.059Z', date: 'Dec 15, 2026, 1:47 AM CT', title: 'Clearer people on crowded streets', kind: 'improvement',
+    items: [
+      'Crowds keep more detail in the direction you’re looking. People stay visible as you turn and change focus.',
+      'Full and Balanced show clearer faces. Full keeps more people in 3D on busy streets.',
+      'Distant people fade in once their models are ready.',
+    ] },
+  { v: 3834, ts: '2026-12-15T07:33:10.391Z', date: 'Dec 15, 2026, 1:33 AM CT', title: 'A closer look at Chicago’s two world’s fairs', kind: 'improvement',
+    items: [
+      'See the 1893 Anthropology Building from a nearby terrace.',
+      'Look for recessed windows and framed doorways at both fairs.',
+      'Paved walks meet the ground along their edges.',
+      'The ground and trees follow jumps between distant exhibits.',
+      'See the July 1893 flag with 44 stars.',
+    ] },
+  { v: 3833, ts: '2026-12-15T06:31:10.494Z', date: 'Dec 15, 2026, 12:31 AM CT', title: 'Fire scorches the grass around Fort Dearborn', kind: 'fix',
+    items: [
+      'From above in 1812, watch grass brown beside burning walls and char in uneven streaks where the stockade falls outward.',
+    ] },
+  { v: 3832, ts: '2026-12-15T06:22:00.431Z', date: 'Dec 15, 2026, 12:22 AM CT', title: 'Compare the Burlington engines and cross the lagoon in 1933', kind: 'feature',
+    items: [
+      'Use From this spot at the railway display to compare two Newberry photographs. Climb the steps beside the smaller engine.',
+      'Look up at the two tiers of Sky Ride windows, cross the timber bridges and follow Adler’s twelve gilded zodiac reliefs in Full mode.',
+    ] },
+  { v: 3831, ts: '2026-12-15T05:51:18.054Z', date: 'Dec 14, 2026, 11:51 PM CT', title: 'See what survives the winter', kind: 'feature',
+    items: [
+      'Walk around a street elm in 1871 or 1904. Its limbs fork at different heights and its leaves turn along smaller branches.',
+      'Compare the bare shrubs and seed heads of January with the leafy edge of the 1835 woods in July.',
+      'Look for arching rose canes on Indiana Avenue and folded petals in the gardens of both fairs.',
+      'Watch wet branches bend behind a gust. Recent warmth, frost and rain also affect how plants open and wilt.',
+    ] },
+  { v: 3830, ts: '2026-12-15T05:46:38.080Z', date: 'Dec 14, 2026, 11:46 PM CT', title: 'Follow the promenade past Germany and Spain', kind: 'feature',
+    items: [
+      'Take the broader lakeside walk under the trees, passing benches and tall lamps. Paved paths lead to the pavilion steps.',
+    ] },
+  { v: 3829, ts: '2026-12-15T05:46:38.080Z', date: 'Dec 14, 2026, 11:46 PM CT', title: 'Visit the national pavilions at the 1893 fair', kind: 'feature',
+    items: [
+      'Walk up the steps of Spain’s Silk Exchange, pass Haiti’s columned porch and look for the dragons on Norway’s roof.',
+      'Explore ten more period photographs in Inspect. Six offer an estimated place to stand, including the view of Germany beside Spain.',
+    ] },
+  { v: 3828, ts: '2026-12-15T05:46:38.080Z', date: 'Dec 14, 2026, 11:46 PM CT', title: 'Close the gaps at the ends of 1893 roofs', kind: 'fix',
+    items: [
+      'Look across the lagoon from above. The short ends of gabled and hipped roofs now stay visible as you circle them.',
+    ] },
+  { v: 3827, ts: '2026-12-15T04:45:40.420Z', date: 'Dec 14, 2026, 10:45 PM CT', title: 'Walk the 1933 Midway from Lindy Loop to Bozo', kind: 'feature',
+    items: [
+      'Climb the steps at Lindy Loop or take the ramp to Bozo. Across the drive, follow the wooden chute of Flying Turns.',
+      'Compare the miniature village gate with a 1933 postcard. Look above it for the Dance Ship’s crossed braces.',
+      'Find Clif Wilson’s Snake Show beside Ripley’s and look up at the raised letters on its wall of poles.',
+    ] },
+  { v: 3826, ts: '2026-12-15T04:45:40.420Z', date: 'Dec 14, 2026, 10:45 PM CT', title: 'Visit the 1933 fair after sunset', kind: 'feature',
+    items: [
+      'See the colored glass at Time and Fortune, the Hall of Science ribs and the Havoline thermometer light up as the sky darkens.',
+      'Visit Firestone for the illuminated sign, six domes of spray and central jet. Reduced motion holds the water and colors still.',
+    ] },
+  { v: 3825, ts: '2026-12-15T04:45:40.420Z', date: 'Dec 14, 2026, 10:45 PM CT', title: 'Find the 1933 guide views around the fair', kind: 'feature',
+    items: [
+      'Try From this spot at the museums, pavilions and model homes. Look for Shedd’s glass skylight and Adler’s bronze doors.',
+      'See the centered showroom names at General Motors, a steadier Sears tower and clear platforms beside the trains.',
+    ] },
+  { v: 3824, ts: '2026-12-15T04:22:20.886Z', date: 'Dec 14, 2026, 10:22 PM CT', title: 'Follow the grain up a street elm', kind: 'feature',
+    items: [
+      'Look up from the sidewalk in 1871 or 1904. The bark now follows the trunk into the fork, even when the leaves fall.',
+      'Look down by the Kinzie house for the ridges and shaded hollows where cottonwood roots meet the ground.',
+    ] },
+  { v: 3823, ts: '2026-12-15T03:51:49.266Z', date: 'Dec 14, 2026, 9:51 PM CT', title: 'Follow a gust through the prairie and the gardens', kind: 'feature',
+    items: [
+      'Brush past grass and garden plants to see them bend and rise. Nearby people and passing teams move the stems too.',
+      'Look up through uneven crowns for backlit leaf veins, small holes and patches of autumn colour.',
+      'Look closely at the centres of flowers, then change the date to compare buds, blossoms and seed heads.',
+      'Watch heat soften the leaves on dry afternoons and a thaw clear snow from the branches.',
+    ] },
+  { v: 3822, ts: '2026-12-15T03:22:31.592Z', date: 'Dec 14, 2026, 9:22 PM CT', title: 'Look up at the Germany Pavilion by the lagoon', kind: 'feature',
+    items: [
+      'Climb the three stairways under the tower. Look for the lantern above the figures and the weathercock on the pointed turret.',
+      'Walk around the corner to see the projecting windows, timber diamonds and patterned roof tiles.',
+    ] },
+  { v: 3821, ts: '2026-12-15T03:22:31.592Z', date: 'Dec 14, 2026, 9:22 PM CT', title: 'Cross the 1893 Water Gate promenade', kind: 'feature',
+    items: [
+      'Walk from Music Hall toward the Casino. From the crest, see the second bridge and the channel beneath the arch.',
+      'Look for the carved panels on the banks and the raised lettering on both faces of the arch in Full detail.',
+    ] },
+  { v: 3820, ts: '2026-12-15T02:53:22.994Z', date: 'Dec 14, 2026, 8:53 PM CT', title: 'See the lakeshore grove grow between 1812 and 1835', kind: 'feature',
+    items: [
+      'Follow sixty reconstructed shore cottonwoods as the grove grows taller.',
+      'Walk among layered prairie grasses and look closely at the folded leaves, flower buds and curved petals in the gardens and at both fairs.',
+      'Watch rain beads and autumn leaves fall from nearby plants. In winter, look for the fine forks at the ends of bare branches.',
+    ] },
+  { v: 3819, ts: '2026-12-15T02:10:11.504Z', date: 'Dec 14, 2026, 8:10 PM CT', title: 'Follow Chicago’s trees and gardens through the year', kind: 'feature',
+    items: [
+      'Pick a viewing date in Settings to see changing leaves, garden flowers and ground cover.',
+      'Find the same two cottonwoods behind the Kinzie house in 1812 and 1835.',
+      'Look closely for folded leaves, pollen, weathered bark and raindrops.',
+    ] },
+  { v: 3818, ts: '2026-12-14T23:49:12.187Z', date: 'Dec 14, 2026, 5:49 PM CT', title: 'From Cairo Street to the Water Gate in 1893', kind: 'feature',
+    items: [
+      'Follow the bands of glass above Manufactures, the gilded ribs of Administration and the deep arch at Electricity.',
+      'Find the corner spires of Terminal Station and the panels under the Water Gate. Watch the glass change as you move.',
+      'Step up to the Egyptian Theatre on the Midway. Look for the admission price in script, the painted chariot and the pierced balconies on the minaret.',
+    ] },
+  { v: 3817, ts: '2026-12-14T21:35:47.001Z', date: 'Dec 14, 2026, 3:35 PM CT', title: 'Explore the 1893 fair from the station to the Court', kind: 'feature',
+    items: [
+      'Find ten original viewpoints in Go to → Photos. Examine exhibits for pictures, stories and lettering from the fair.',
+      'Watch flags turn with the wind. Look for flowers in carved urns and light on the plaster, timber and paving.',
+      'Climb the elevated station stairs and cross the concourse. Try the bandstands, exhibition entrances and neighborhood stoops.',
+    ] },
+  { v: 3816, ts: '2026-12-14T21:07:18.377Z', date: 'Dec 14, 2026, 3:07 PM CT', title: 'Seasonal leaves and flowers across six eras', kind: 'change',
+    items: [
+      'Look closely at a rose, hydrangea or geranium in 1904 to see how the petals gather around each stem.',
+      'Tree crowns reach into gaps, thin twigs move in gusts and autumn leaves collect under the canopy.',
+      'The fair gardens grow individual leaves and flowers that change with the season.',
+    ] },
+  { v: 3815, ts: '2026-12-14T21:07:18.377Z', date: 'Dec 14, 2026, 3:07 PM CT', title: 'Quicker door access and a clearer street view', kind: 'change',
+    items: [
+      'Interact moves right. Settings › Display can move, shrink or hide it. Open door sits below the matching business in Nearby.',
+      'Passers-by step around people in conversation, crates and barrels.',
+      'Indoor lighting preserves detail in faces and clothing. Shelves in the next room no longer flicker through the wall.',
+    ] },
+  { v: 3814, ts: '2026-12-14T19:05:58.948Z', date: 'Dec 14, 2026, 1:05 PM CT', title: '1871 places for the Great Fire stories', kind: 'feature',
+    items: [
+      'Pinkerton\'s agency and the three abstract firms: signs and cards at their 1871 addresses, saying how their books were saved.',
+      'Standard Hall at Michigan and 13th, the Relief and Aid Society\'s office after the fire, built from Andreas\' engraving.',
+      'Lull & Holmes\' planing mill on Canal, where the Saturday fire began, and the Union Rolling Mill works.',
+    ] },
+  { v: 3813, ts: '2026-12-14T18:08:47.558Z', date: 'Dec 14, 2026, 12:08 PM CT', title: 'Follow the south walk at the 1893 fair', kind: 'feature',
+    items: [
+      'Follow the Stock Pavilion oval east to the Dairy and Anthropological buildings. Look for their new rooflines and entrance details.',
+    ] },
+  { v: 3812, ts: '2026-12-14T18:08:47.558Z', date: 'Dec 14, 2026, 12:08 PM CT', title: 'Walk the steps of the 1933 fair', kind: 'feature',
+    items: [
+      'Watch the flags respond to the wind. Look for fluted planters, flowers and clipped hedges along the walks.',
+      'Follow the stairs to the Hall of Science and the Maya Temple. Take an aisle up the Pageant grandstand or walk the platforms beside the trains.',
+      'See the grain in plaster, painted surfaces, paving and wood at walking distance.',
+    ] },
+  { v: 3811, ts: '2026-12-14T18:08:47.558Z', date: 'Dec 14, 2026, 12:08 PM CT', title: 'Compare the 1933 exhibition halls with their photographs', kind: 'feature',
+    items: [
+      'Look for the taller Dairy Building tower, the fluted entrances to General Exhibits and the stepped crowns of the Hall of Science.',
+      'Visit the railroad exhibits south of Travel and Transport and look for the overhead wires along the Illinois Central tracks west of the fair.',
+    ] },
+  { v: 3810, ts: '2026-12-14T18:08:47.558Z', date: 'Dec 14, 2026, 12:08 PM CT', title: 'Read the giant covers at Time and Fortune', kind: 'feature',
+    items: [
+      'Walk around the 1933 clubhouse to see two TIME portraits and two newly illustrated Fortune scenes, with raised lettering and borders.',
+      'Compare the patterned glass, terrace and striped parasols with photographs and hand-colored views in Inspect.',
+    ] },
+  { v: 3809, ts: '2026-12-14T18:08:47.558Z', date: 'Dec 14, 2026, 12:08 PM CT', title: 'See the 1933 fair through visitors’ eyes', kind: 'feature',
+    items: [
+      'Examine 121 fair sites for their stories and sources. Find them in Go to under Places.',
+      'Browse 47 historical views and try 32 estimated viewpoints with From this spot.',
+      'Look for the curved Wigwam lettering, Carter’s framed posters and the showroom signs at General Motors.',
+    ] },
+  { v: 3808, ts: '2026-12-14T16:46:26.462Z', date: 'Dec 14, 2026, 10:46 AM CT', title: 'Explore the 1933 Midway', kind: 'feature',
+    items: [
+      'Walk between the North Entrance ticket booths and look for the towers at 23rd Street.',
+      'Find four dinosaurs above Sinclair’s rock garden, then follow the Midway past the miniature village, Dance Ship and Carter’s Temple of Mystery.',
+      'Visit Rutledge Tavern and the Wigwam in the Lincoln Group.',
+    ] },
+  { v: 3807, ts: '2026-12-14T15:44:55.256Z', date: 'Dec 14, 2026, 9:44 AM CT', title: 'Walk through the gates of the 1893 Midway', kind: 'feature',
+    items: [
+      'Look up between the Chinese Village towers. Cross to Old Vienna, then follow the Ferris Wheel toward Cairo’s paired obelisks.',
+      'Pass under the German Village eagle, circle the Java ticket booth and find the tall chimney behind the Libbey Glass dome.',
+    ] },
+  { v: 3806, ts: '2026-12-14T15:17:01.534Z', date: 'Dec 14, 2026, 9:17 AM CT', title: 'Shop rooms darken toward the back, away from their windows', kind: 'improvement',
+    items: [
+      'Daylight inside 1871 buildings now falls off from the glass, so a deep shop\'s back reads dim.',
+      'Corners and the joins of floor and wall are darker, but never black.',
+    ] },
+  { v: 3805, ts: '2026-12-14T13:49:17.772Z', date: 'Dec 14, 2026, 7:49 AM CT', title: 'Walk the 1933 fair and the South Side', kind: 'feature',
+    items: [
+      'Cross the North Bridge to Northerly Island or follow the garden walk toward the Chrysler showroom.',
+      'Walk the Science and Venetian bridges, explore the Streets of Paris and visit the model homes and the Wings of a Century grandstand.',
+      'Follow the Illinois Central yards and the South Side blocks from Roosevelt Road to Oakwood Boulevard.',
+    ] },
+  { v: 3804, ts: '2026-12-14T11:13:00.500Z', date: 'Dec 14, 2026, 5:13 AM CT', title: 'Explore Hyde Park and Woodlawn outside the 1893 fair', kind: 'feature',
+    items: [
+      'Leave the Midway for the veranda on 59th Street, the shops at Stony Island and the residential blocks along Oglesby.',
+      'Follow the Illinois Central or fly over the Terminal Station tracks. Select a house to see which details are estimates.',
+    ] },
+  { v: 3803, ts: '2026-12-14T11:13:00.500Z', date: 'Dec 14, 2026, 5:13 AM CT', title: 'See the 1893 Republic and the Court of Honor fountains', kind: 'feature',
+    items: [
+      'Look east over the Grand Basin for the gilded Republic. From the Water Gate look back toward Columbia and her rowers.',
+      'Walk along the west bank to inspect the fountain terraces. Choose Night to see the electric jets in ruby, blue and yellow.',
+    ] },
+  { v: 3802, ts: '2026-12-14T10:28:02.207Z', date: 'Dec 14, 2026, 4:28 AM CT', title: 'Tour twelve exhibition halls at the 1893 fair', kind: 'feature',
+    items: [
+      'Look across the Grand Basin for Machinery Hall’s paired towers, then follow the lagoon to the gilded arches of the Golden Door.',
+      'Continue north to the glass dome of Horticulture and the Palace of Fine Arts. Find Japan’s pavilion on Wooded Island.',
+    ] },
+  { v: 3801, ts: '2026-12-14T08:12:09.230Z', date: 'Dec 14, 2026, 2:12 AM CT', title: 'People step aside for horses and wagons', kind: 'fix',
+    items: [
+      'People on foot wait for a passing team, step out of its road, and walk round one standing, in every year.',
+      'On the fire night the crowd no longer passes through the fire engines\' horses.',
+    ] },
+  { v: 3800, ts: '2026-12-14T07:07:11.630Z', date: 'Dec 14, 2026, 1:07 AM CT', title: 'Loading sound button works, night people no longer glow', kind: 'fix',
+    items: [
+      'The sound button on the loading screen turns the loading music off and on.',
+      'At night, people take window and lamp light softly instead of glowing.',
+      'In 1871 walkers step round porch columns and lamp posts.',
+    ] },
+  { v: 3799, ts: '2026-12-14T06:19:37.419Z', date: 'Dec 14, 2026, 12:19 AM CT', title: 'Nothing to see yet: street checks name their build', kind: 'chore',
+    items: [
+      'The 1871 coal smoke, shop windows and street trees already draw on phones; nothing here changes a frame.',
+      'The critic\'s street photographs now say which build they show and whether its smoke, walls, fronts and trees are in it.',
+    ] },
+  { v: 3798, ts: '2026-12-14T06:19:37.419Z', date: 'Dec 14, 2026, 12:19 AM CT', title: 'Step inside any 1871 building, in every district', kind: 'feature',
+    items: [
+      'Downtown and the river\'s works and yards: every shop, block, warehouse and works has its rooms.',
+      'The North, South and West Sides and the mixed blocks between: every house opens onto its rooms.',
+      'Out to the outer settlement: all 58,932 buildings of 1871 can be entered.',
+    ] },
+  { v: 3797, ts: '2026-12-14T06:19:37.419Z', date: 'Dec 14, 2026, 12:19 AM CT', title: '1871 shops are furnished for the trade they keep', kind: 'feature',
+    items: [
+      'Step into a saloon, grocer, meat market, barber or druggist and find its own counters, cases and stock.',
+      'The trade is the one the building\'s card names: its sign, its directory listing, or an estimate.',
+      'Over a small shop, the keeper\'s family lives upstairs.',
+    ] },
+  { v: 3796, ts: '2026-12-14T06:19:37.419Z', date: 'Dec 14, 2026, 12:19 AM CT', title: '1871 rooms get plaster cornices and darker far corners', kind: 'improvement',
+    items: [
+      'Finished rooms have a plaster cornice under the ceiling, and stairs a plastered underside.',
+      'Rooms darken toward the back and into their corners, away from the windows.',
+      'No more white line along shop skirtings or round arched windows; bench tools have handles.',
+    ] },
+  { v: 3795, ts: '2026-12-14T05:44:37.232Z', date: 'Dec 13, 2026, 11:44 PM CT', title: '1871 signs stay sharp up close on phones', kind: 'fix',
+    items: [
+      'Shop boards near you on a phone are lettered sharp again instead of staying blurred.',
+      'The coal yard at the foot of West Washington Street sits on the bank, so you can walk onto its South Branch dock.',
+    ] },
+  { v: 3794, ts: '2026-12-14T04:45:33.700Z', date: 'Dec 13, 2026, 10:45 PM CT', title: '1871 smoky sky reads pale, not deep blue', kind: 'fix',
+    items: [
+      'Over the 1871 town the coal smoke now pales the sky toward a milky grey-brown; before, it turned the sky a darker blue.',
+    ] },
+  { v: 3793, ts: '2026-12-14T04:12:51.741Z', date: 'Dec 13, 2026, 10:12 PM CT', title: 'Walk among the exhibition buildings at both Chicago fairs', kind: 'feature',
+    items: [
+      'Follow paved promenades past flower beds, trees, lamps and exhibition stands at both fairs.',
+      'In 1893, circle the Ferris Wheel or walk from the Elevated to the Water Gate.',
+      'In 1933, visit the Avenue of Flags, Sky Ride and House of Tomorrow. Select an exhibit for its sources.',
+    ] },
+  { v: 3792, ts: '2026-12-14T02:24:21.889Z', date: 'Dec 13, 2026, 8:24 PM CT', title: 'Enter the 1933 fair at the Hall of Science', kind: 'feature',
+    items: [
+      'Walk through the open court between two long wings and look up at the carillon tower.',
+      'The tour stops here too. Turn toward the lagoon to see how the hall framed the water.',
+    ] },
+  { v: 3791, ts: '2026-12-14T01:44:09.146Z', date: 'Dec 13, 2026, 7:44 PM CT', title: '1871 street-tree crowns lose their oversized leaf sprays', kind: 'fix',
+    items: [
+      'The 1871 street elms, maples and cottonwoods drop their enlarged leaf sprays; crowns keep the town\'s usual leaf size.',
+    ] },
+  { v: 3790, ts: '2026-12-14T01:44:09.146Z', date: 'Dec 13, 2026, 7:44 PM CT', title: '1871 landmarks lose their per-building coal soot tint', kind: 'fix',
+    items: [
+      'The Palmer House and the other 1871 landmarks keep their own colours again; the context fronts still carry the district soot.',
+    ] },
+  { v: 3789, ts: '2026-12-14T01:26:09.774Z', date: 'Dec 13, 2026, 7:26 PM CT', title: 'The Administration Building overlooks the 1893 Grand Basin', kind: 'feature',
+    items: [
+      'Look up at the gilded dome, then walk toward the arched entrances between the four office pavilions.',
+    ] },
+  { v: 3788, ts: '2026-12-14T00:26:06.430Z', date: 'Dec 13, 2026, 6:26 PM CT', title: 'One device: the arrival folds into the Navigator, Esc pauses', kind: 'feature',
+    items: [
+      'Loading wears the Navigator\'s rail with tips, then folds into the docked rail.',
+      'Riding, driving and treks show at the top left in one look; Interact sits by the crosshair.',
+      'Esc with nothing open pauses on the Navigator, full screen, its apps as tabs.',
+    ] },
+  { v: 3787, ts: '2026-12-14T00:04:24.784Z', date: 'Dec 13, 2026, 6:04 PM CT', title: '1871 air turns smoky: haze, pale sky, softer shadows', kind: 'improvement',
+    items: [
+      'Coal-smoke haze thickens with distance, heaviest downtown and by the river; the sky is paler, shadows weaker.',
+      'Walls darken where they meet the street, under ledges, in window reveals and doorways.',
+      'Window glass mirrors the fronts and roadway across the street.',
+    ] },
+  { v: 3786, ts: '2026-12-14T00:04:24.784Z', date: 'Dec 13, 2026, 6:04 PM CT', title: '1871 shop windows show their goods; State Street fronts vary', kind: 'improvement',
+    items: [
+      'Each shop window is dressed for its trade: bolts of cloth, hats, hardware, books, china, groceries, bottles or boots.',
+      'Neighbouring fronts differ in trim paint, cornice and roofline, on phones too.',
+      'Phones now show hanging shop boards over the walk near the stops.',
+    ] },
+  { v: 3785, ts: '2026-12-14T00:04:24.784Z', date: 'Dec 13, 2026, 6:04 PM CT', title: '1871 street trees read as trees; landmarks take soot', kind: 'improvement',
+    items: [
+      'Street elms, maples and cottonwoods have slimmer trunks, long interlacing bark ridges in place of the diamond pattern, and fuller mottled crowns.',
+      'The Palmer House and the other 1871 landmarks grey and darken with coal soot by district, heaviest downtown.',
+    ] },
   { v: 3784, ts: '2026-12-13T23:17:28.632Z', date: 'Dec 13, 2026, 5:17 PM CT', title: 'Everyone in 1812 and 1835 tells their own story', kind: 'feature',
     items: [
       'People of 1812 and 1835 tell their own life from their records, in their own words, instead of a town tale.',

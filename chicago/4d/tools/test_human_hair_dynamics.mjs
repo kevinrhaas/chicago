@@ -24,6 +24,25 @@ const make = (id, distance, triangles = 9000, tied = false) => {
   const runtime = new HairDynamics({ uniform, triangles, tied, phase: distance, setVisible: on => layer.visible = on });
   return { id, distance, root: { visible: true, position: { x: 0, z: 0 } }, heading: 0, inRange: true, hair: { runtime }, layer, uniform };
 };
+// T-4367. At constant world velocity the walk still generates relative air
+// flow. Check the physical tip, including body rotation and post-stop settling.
+for (const hz of [30, 60, 120]) {
+  for (const tied of [false, true]) {
+    const walker = make('walker', 1, 9000, tied), hair = walker.hair.runtime;
+    walker.heading = 90;
+    const step = () => hair.advance(1 / hz, walker, HAIR_QUALITY.full, 0, 0);
+    step();
+    for (let i = 1; i <= hz; i++) { walker.root.position.x = 1.4 * i / hz; step(); }
+    const tip = walker.uniform.value;
+    assert(Math.abs(tip.x) < 1e-8, 'relative wind is rotated into local hair space');
+    assert(tied ? Math.abs(tip.y) < 1e-8 : tip.y < -.002 && tip.y > -.003,
+      'only loose tips trail a steady walk by a few millimetres');
+    for (let i = 0; i < hz; i++) step();
+    assert(Math.abs(tip.y) < 1e-8, 'after stopping, the tip comes to rest in still air');
+    walker.root.position.x += 10; step();
+    assert.equal(Math.hypot(tip.x, tip.y), 0, 'teleport velocity never enters the airflow');
+  }
+}
 const actors = Array.from({ length: 60 }, (_, i) => make('person-'+i, 1 + i / 10));
 const budget = new HairBudget();
 let stats = budget.update(actors, .016, 'balanced');

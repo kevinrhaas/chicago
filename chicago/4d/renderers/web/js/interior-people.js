@@ -108,6 +108,7 @@ export function createInteriorPeople({ humans, parent = null, lib, D, routines, 
     try {
       actor = humans.createActor(instance, { identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
     } catch (error) { problems.push(`interior people: ${id} could not be made (${error?.message ?? error})`); return null; }
+    actor.roomLight = x.light?.draw;
     actor.e = w.e; actor.n = w.n; actor.heading = w.heading; actor.standY = w.y;
     // drawn by the rooms' own cull (show), never the street's (street-through.js keeps it whole)
     if (actor.root?.userData) actor.root.userData.streetKeep = true;
@@ -327,18 +328,20 @@ export function createInteriorPeople({ humans, parent = null, lib, D, routines, 
       const h = held.get(x.id);
       if (!h) return 0;
       const rooms = x.view?.rooms ?? new Set();
+      // a figure drawn last frame keeps its draws before a nearer one newly in view, so nobody
+      // blinks out as the rooms in view change under the ceiling (Kevin, 2026-12-17)
       const list = [...h.figs.values()].map((f) => ({ f, d: Math.hypot(f.actor.e - (eyePlan.e ?? 0), f.actor.n - (eyePlan.n ?? 0)) }))
-        .sort((a, b) => a.d - b.d);
+        .sort((a, b) => (b.f.shownLast ? 1 : 0) - (a.f.shownLast ? 1 : 0) || a.d - b.d);
       let used = 0, shown = 0;
       const budget = Math.min(DRAWS_MAX, Math.max(0, allowance));
       for (const { f } of list) {
         const root = f.actor.root;
         if (!root) continue;
         const i = roomIndex(x, f.room);
-        const want = !!root.visible && (x.view?.all || rooms.has(i));
+        const want = !!root.visible && f.actor.roomLight?.lit !== false && (x.view?.all || rooms.has(i));
         const n = want ? drawsOf(f) : 0;
-        if (!want || used + n > budget) { root.visible = false; continue; }
-        used += n; shown++;
+        if (!want || used + n > budget) { root.visible = false; f.shownLast = false; continue; }
+        used += n; shown++; f.shownLast = true;
       }
       census.shownMax = Math.max(census.shownMax, shown);
       census.drawsMax = Math.max(census.drawsMax, used);

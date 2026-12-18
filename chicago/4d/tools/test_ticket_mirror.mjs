@@ -31,7 +31,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = import.meta.dirname;
 const REPO = path.resolve(HERE, '..');
 
 let failures = 0;
@@ -188,6 +188,9 @@ try {
   // as if the work had been done alphabetically. `done` now stamps the instant,
   // and the board's finished section leads with the ticket that just closed.
   const mirror = JSON.parse(readFileSync(MIRROR, 'utf8'));
+  const text = readFileSync(MIRROR, 'utf8');
+  check('the published board omits indentation while keeping each field on its own line',
+    !/^ +/m.test(text) && /^"generated_ct": "[^"]+",$/.test(text.split('\n')[2]), 'tickets.json');
   const closedTicket = mirror.tickets.find((t) => t.id === victim);
   check('the closed ticket carries the instant it finished, not only the day',
     !!closedTicket?.closed_at && !Number.isNaN(Date.parse(closedTicket.closed_at)),

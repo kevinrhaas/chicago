@@ -280,6 +280,8 @@ selftest "…and an invented source, a paraphrased citation, a source no record 
 
 step "A patched plain lit material cannot be handed another layer's shader program (T-0053)" \
   node tools/test_program_cache_key.mjs
+step "A material drawn by a second kind of object (skinned, instanced, shadowed) waits for that program to link, not only its first (low-power PC walk freezes)" \
+  node tools/test_program_warm_kinds.mjs
 
 step "The grade colours are one set — gold, silver, bronze — legible on every machine's panel and apart under colour-vision deficiency (T-2671)" \
   node tools/check_grade_colors.mjs
@@ -598,12 +600,46 @@ selftest "1871 grounds stay over the terrain and under the streets; walks are on
   node tools/test_ground_layers_1871.mjs --self-test
 step "Seasonal dates and evergreen atlas tiles retain the four scene years' contracts (T-3748)" \
   node tools/test_vegetation_seasons.mjs
+step "All six planting calendars, weather effects and close tree leaf families" \
+  node tools/test_botanical_detail.mjs
+step "Broadleaf forks, blades and seasonal attachment (T-4286)" \
+  node tools/test_tree_forms_t4286.mjs
+step "Petal anatomy, overlapping flowers and fair planting budgets (T-4286)" \
+  node tools/test_flower_forms_t4286.mjs
+step "Dated litter, damp shade and folded ground debris (T-4286)" \
+  node tools/test_understory_t4286.mjs
+step "Nearby plant visitors, seed drift and release on season change (T-4286)" \
+  node tools/test_plant_visitors_t4286.mjs
 step "Dated tree leaf-out and shedding keep surviving buds and supporting limbs stable (T-3834)" \
   node tools/test_tree_phenology.mjs
 step "Non-fading tree tiers keep quiet boundaries and all shadow passes share leaf motion (T-3835)" \
   node tools/test_tree_motion.mjs
 step "1871 lot plants sway on the shared gust from a fixed foot; soil, fences and sheds stay rigid (T-3930)" \
   node tools/test_lots_1871_wind.mjs
+step "Paired cornice brackets and raised display sills on 1871 shops (T-4380)" \
+  node tools/test_photo_shops_1871.mjs
+step "1871 garden silhouettes, flowers and winter branches (T-4380)" \
+  node tools/test_photo_plantings_1871.mjs
+step "1871 house fronts follow the walker beyond the fixed tour stops (T-4380)" \
+  node tools/test_neighbourhood_fronts_1871.mjs
+step "1871 house entrances and window treatments from period views (T-4380)" \
+  node tools/test_photo_homes_1871.mjs
+step "1871 open wharves and timber cribs follow both banks (T-4388)" \
+  node tools/test_photo_quays_1871.mjs
+step "1871 moorings, freight and crane positions face the same river as the docks (T-4388)" \
+  python3 tools/test_photo_wharves_1871.py
+step "1871 industrial bays, loft sills and raised end walls on the actual kit (T-4388)" \
+  python3 tools/test_photo_works_1871.py
+step "1871 pond shallows, sky and bridge boards stay within the traced grounds (T-4388)" \
+  node tools/test_photo_grounds_1871.mjs
+step "1871 frame stores use divided displays and boarded bases (T-4388)" \
+  node tools/test_photo_frame_shops_1871.mjs
+step "1871 iron and picket fences admit the original garden walks (T-4388)" \
+  node tools/test_photo_fences_1871.mjs
+step "1871 rear sheds and cottages meet their pitched roofs (T-4388)" \
+  node tools/test_photo_sheds_1871.mjs
+step "1871 bridge tenders have doors and sash at their actual huts (T-4388)" \
+  node tools/test_photo_bridge_houses_1871.mjs
 
 step "1871 context trees retain dimensions, cards and the live forest through seasonal/detail rebuilds (T-3760)" \
   node tools/test_1871_tree_handoff.mjs
@@ -922,6 +958,18 @@ step "1812 people keep their day: off their dates nowhere (Lalime gone by 14 Aug
   node tools/test_human_days.mjs
 step "The town at a distance: every person has one tier at every distance, middle bodies and far cards handed over without a gap or a double, a templated day read one span at a time is its whole day's, only people out and not built are read, a shared body folds inner layers under outer ones and walks, and every team has a card to bake (T-3555)" \
   node tools/test_crowd.mjs
+step "1933 fair visitors turn, pause and talk while leaving room for each other (T-4365)" \
+  node tools/test_fair_people_1933.mjs
+step "1933 promenade routes and queues clear transit and service posts on Light (T-4365)" \
+  node tools/test_fair_strollers_1933.mjs
+step "1933 promenade routes and queues clear transit and service posts on Full (T-4365)" \
+  node tools/test_fair_strollers_1933.mjs --full
+step "Walking shoes on the shared crowd bodies hold the ground through a full cycle at three sizes and speeds (T-4289)" \
+  node tools/test_crowd_stride.mjs
+step "Walking out and back on Full keeps the last displayed stride within five percent of the next pose (T-4318)" \
+  node tools/test_crowd_crossings.mjs
+step "Shared walks and runs take turns with other builds, cancel cleanly and reproduce the same meshes (T-4325)" \
+  node tools/test_crowd_build_pacing.mjs
 step "People, horses and driven vehicles catch the lamps', the lit windows' and the burning city's light at night from one small map round the eye: the houses lit are the ones the window shader lights, a light falls off to nothing at its reach, the shader is added once to lit materials behind a strength that is 0 by day, and by day nothing is baked (T-4030)" \
   node tools/test_figure_light.mjs
 step "The fire night's crowd: at every Great Fire stop the streets in reach carry the night's people, fleeing the way the fire comes later (laden, running near it), sightseers the other way on the other walk and short of the heat, nobody in the burnt district or the roadway's middle, fewer at the lighter details and never none (T-3816)" \
@@ -948,6 +996,8 @@ step "The burnt district's streets burn with the fire: plank walks char and go t
   node tools/test_fire_ground.mjs
 step "Someone at home is found and followed: they come out of their own door on a walk round the block by its sidewalks (a walk about the place in 1812), on while followed, back in after; away people stay away (T-3573)" \
   node tools/test_step_out.mjs
+step "Walking up a flight the eye glides up the line of the nosings, not a riser at a time, and settles on the landing; a lone curb keeps its quick ease (Kevin 2026-12-17, the Palmer guest stair filmed)" \
+  node tools/test_walker_flight_glide.mjs
 step "Prairie Avenue roster casting, aliases, portraits and seasonal days remain consistent (T-3548)" \
   python3 tools/test_prairie_people.py
 step "Prairie Avenue generated residents and appearance profiles reproduce (T-3547, T-3548)" \
@@ -956,6 +1006,8 @@ step "Prairie Avenue child source recipes match their pinned bodies (T-3548)" \
   python3 tools/prairie_children_source.py --check
 step "Nobody stands in anybody else's place: a talk in a ring, people standing together talk, one alone is at a job, and every year's figures kept a body's width apart through the day, and nobody stands in a mat or bark lodge wall (T-3504, T-3520)" \
   node tools/test_human_spacing.mjs
+step "Nobody walks through a horse: walkers wait for a team going by at walk, trot and gallop, people standing in its road step out of it (the other way where a wall is), walkers go round one standing, and no push puts anyone into a team (T-4109)" \
+  node tools/test_team_bodies.mjs
 step "People step up a kerb and off it over a pace, never turn more than a step's worth in one frame however long the frame, stand on the ground after a walk out of a door, and slide along a wall when pressed against it (T-3553)" \
   node tools/test_human_kerbs.mjs
 step "The visitor on foot never walks into a person: held off every drawn figure, sliding round them, never tunnelling at a sprint on a slow device, a wall winning over a person, and passers-by stepping round the visitor (T-3553)" \
@@ -1000,8 +1052,12 @@ step "Every Prairie Avenue lady her own dress, trims and hat for summer, spring/
   node tools/test_human_finery.mjs
 step "Every man his own coat cut, cloth, shirt, tie, waistcoat, trousers and hat, dealt by his id from the menswear sources; recorded and chosen dress kept; sack coats cut at the hip and the lapel silk split from the tie (T-3553)" \
   node tools/test_human_menswear.mjs
+step "1933's visitors dressed for 1933: skirts cut to mid-calf and girls' frocks to the knee in the cloth, frock coats cut to lounge-suit length, every man a suit and a felt, boater or Panama, every woman her own colour or print and a small hat, 1904 as drawn (L-1933-fair-people-dress)" \
+  node tools/test_wear_1933.mjs
 step "People on foot walk heel to toe at a real pace and stride, the stance foot planted, the pelvis turning and rising over it, deterministic across LOD swaps; a child at a child's pace and stride, never on its knees, even nudged aside (T-3472, T-3520, T-3529)" \
   node tools/test_human_gait.mjs
+step "Human shoe travel separates planted load from touchdown, push-off and swing, preserving every quarter-speed review interval (T-4290)" \
+  node tools/test_human_walk_contacts.mjs
 step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
   node tools/test_human_skirt.mjs
 step "A Potawatomi man's belt sits on his shirt or blanket at every level, standing and walking, the shirt's skirt under it; his trade silver engraved by shader, no texture (T-3553)" \
@@ -5215,8 +5271,70 @@ step "1871 street furniture and street trees re-lay from the city (T-3686)" \
 step "Jackson Park streets and storefronts rederive from the dated readings (T-4041)" \
   sh -c 'python3 docs/RESEARCH/worlds-fairs/1893/terrain/build-terrain-inputs.py --context-only --check && python3 tools/build_fair_context_1893.py --check'
 
+step "The cross-year inventory separates building histories, sightings and Great Fire outcomes (T-4270)" \
+  python3 tools/test_structure_timeline.py
+step "Chicago streets from Congress to Prairie meet the earlier street network and clear the later parcels (T-4271)" \
+  python3 tools/test_prairie_streets_1893.py
+step "South cross streets join Congress and Sixteenth without entering Prairie lots (T-4279)" \
+  python3 tools/test_south_streets_1893.py
+step "South State, Wabash and Michigan retain historical addresses, dated footprints and openings (T-4279)" \
+  python3 tools/test_south_fronts_1893.py
+step "Southern downtown elevations keep their profiles and inspection targets in both detail settings (T-4279)" \
+  node tools/test_south_fronts_1893.mjs
+step "South sidewalks connect across the blocks and keep trees and lamps clear (T-4279)" \
+  node tools/test_south_walks_1893.mjs
+step "Illinois Central Station connects both approaches to the platform stairs (T-4281)" \
+  node tools/test_south_station_1893.mjs
+step "Prairie Avenue houses and directory estimates can be inspected and keep their footprints in both detail settings (T-4271)" \
+  node tools/test_prairie_houses_1893.mjs
+step "Prairie Avenue street trees and paved walks clear the house fronts, bays and stoops (T-4271)" \
+  node tools/test_prairie_walks_1893.mjs
+step "Commercial fronts match the atlas lots and directory addresses along the downtown walk (T-4262)" \
+  node tools/test_downtown_fronts_1893.mjs
+step "Congress Street terminal stairs meet both platforms (T-4262)" \
+  node tools/test_congress_terminal_1893.mjs
+step "The downtown river bridges and cable lines connect with the July streets (T-4262)" \
+  node tools/test_downtown_transit_1893.mjs
+step "The two dated Illinois Central grain elevators clear the 1893 harbor slips (T-4262)" \
+  node tools/test_central_elevators_1893.mjs
+step "Thirty-six state and territorial buildings retain distinct, sourced elevations (T-4260)" \
+  node tools/test_state_pavilions_1893.mjs
+step "Sixteen national pavilions follow their documented plans and roof heights (T-4225)" \
+  node tools/test_foreign_pavilions_1893.mjs
+
+step "July 1893 shoreline readings keep registered hall and station walls on dry ground (T-4235)" \
+  node tools/test_shoreline_1893.mjs
+step "Eight Midway concessions keep their gates and distinctive fronts in both detail tiers (T-4261)" \
+  node tools/test_midway_fronts_1893.mjs
+step "Visitors can see into five 1893 exhibition halls in both detail settings (T-4264)" \
+  node tools/test_hall_interiors_1893.mjs
+step "Wooded Island planting stays on dry ground and clear of walking routes (T-4265)" \
+  node tools/test_wooded_island_1893.mjs
+step "The north inlet lighthouse and life-saving station meet their shore (T-4265)" \
+  node tools/test_north_inlet_1893.mjs
+step "The 1893 stock yards retain their walking lanes and intact Cold Storage exterior (T-4265)" \
+  node tools/test_stock_yards_1893.mjs
+
 step "1933 fair streets rederive from the dated exhibit and neighborhood maps (T-4042)" \
   python3 tools/build_fair_context_1933.py --check
+step "1933 fair parking fields, west fence and 18th Street footbridge rederive from the April 1933 plan (T-4399)" \
+  python3 tools/edges_1933.py --check
+step "1933 parking fields keep their cars off the tracks and halls, the fence has no gaps and the footbridge stairs climb evenly (T-4399)" \
+  node tools/test_edges_1933.mjs
+step "1933 South Side lots, alleys, houses and shops keep to their blocks and off the landmarks (T-4400)" \
+  node tools/test_south_fabric_1933.mjs
+step "1933 South Side landmarks stand clear of the streets and the block fill (T-4401)" \
+  python3 tools/test_south_landmarks_1933.py
+step "1933 Saturday crowd circuits are what fair_crowd_1933.mjs writes (T-4403)" \
+  node tools/fair_crowd_1933.mjs --check
+step "1933 lagoon launches and the gondola can be steered by the water, banks and bridges (T-4413)" \
+  node tools/test_lagoon_helm_1933.mjs
+step "Boats with a crew can be ridden while her people sail her, out and back or round her course (T-4413)" \
+  node tools/test_boat_captain.mjs
+step "1893 lagoon boats can be steered or ridden with their pilot (T-4413)" \
+  node tools/test_fair_boats_helm_1893.mjs
+step "1933 buses, trains, streetcars, chairs and parked cars can be driven, and streetcars and cars ridden (T-4413)" \
+  node tools/test_land_drive_1933.mjs
 
 # T-3895. The 1871 house lots (owner, 2026-11-29: "alleys and front yards and fences and gardens
 # and furniture all over the city is missing"): every house's fences, yards, outbuildings,
@@ -5224,6 +5342,11 @@ step "1933 fair streets rederive from the dated exhibit and neighborhood maps (T
 # is what the tool writes, and none of it stands on a building or a named structure.
 step "1871 house lots re-lay from the city and its households (T-3895)" \
   python3 tools/lay_1871_lots.py --check
+
+# Kevin 2026-12-17 ("no alley furniture, horses, wagons"): a wagon and standing team down the
+# business district's alleys; the committed placements are what the tool writes.
+step "1871 alley wagons and teams re-lay from the city's alleys (Kevin 2026-12-17)" \
+  python3 tools/lay_alley_stands_1871.py --check
 
 # T-4007 (owner, 2026-12-04: "Do we have a place to live for all 300k people in chicago?"). The 1871
 # city's homes counted against the 1870 census (families and dwellings, Table XXI; occupations, Table
@@ -9621,6 +9744,9 @@ selftest "…and a misspelt locked term, a retired or renamed word, an id and a 
   python3 tools/check_strings.py --self-test
 step "string table: sections register and extend, placeholders fill, no key ever shown (T-2624)" \
   node tools/test_strings.mjs
+# T-4188 (Kevin, 2026-12-13): the arrival wears the Navigator's rail and its tips.
+step "the arrival's rail shows the simple Navigator's apps, lights only come on, every tip has its words (T-4188)" \
+  node tools/test_gate_device.mjs
 
 # T-2668 (NAV-1003). The visitor-UI lint: no file path, link, id, snake_case word, ticket
 # number, or the words "tier", "ticket" or "order book" in what a visitor reads — the string
@@ -9810,6 +9936,11 @@ step "The Milky Way picture holds its band, its star clouds and rifts, and no br
 step "1933 Sanborn registration and shore traces rederive from the dated readings (T-4039)" \
   python3 tools/register_century_progress_1933.py --check
 
+step "Authored landmark plans agree with their builders (T-4086)" \
+  node tools/build_landmark_interiors_1871.mjs --check
+step "Crosby’s entry, tiers and raised stage work inside the landmark shell (T-4086)" \
+  node --test tools/test_interiors_landmark.mjs
+
 # T-4055, T-4057: an interior plan is checked against its own geometry and against the
 # outside the town already draws (storey bands and bay kinds, ported and cross-checked
 # with the Python generator); the anachronism gate keeps undated things out of a room.
@@ -9896,6 +10027,15 @@ step "Every room is dressed with textiles, wall pieces, small objects and wear, 
 # shared kit, the slice inside T-4056's phone allowances (kit 40 MiB, 60 draws, 150,000 triangles).
 step "Every furniture and dressing piece has a dated, referenced model, drawn instanced inside the phone's allowances (T-4116)" \
   node --test tools/test_interiors_models.mjs
+# T-4083: every 1871 shop block is put to the use of the business its card names (firm, listing,
+# sign, estimate): its street rooms furnished and dressed from that trade's recipe, the keeper's
+# home above a small shop; the shop index the page reads is what the occupancy layer gives today.
+step "Every 1871 shop is furnished for the trade its card names, the keeper living above (T-4083)" \
+  node --test tools/test_interiors_business.mjs
+# T-4098: 1871's interiors open district by district: every building of every district has a planner
+# and plans (central business and river industry whole, every 8th building elsewhere).
+step "Every 1871 district: its buildings enterable and planned, none failing (T-4098)" \
+  node --test tools/test_interiors_districts.mjs
 # T-4068: the door transition: a building prepared on a worker 40 m out, its stoop climbed, its
 # leaf swung by Interact, the exposure eased street to room in a second, every crossing frame light.
 step "From the street up the stoop, through the door and into the room, every frame light (T-4068)" \
@@ -9948,6 +10088,140 @@ step "1868-9 Sanborn sheet registration rederives from its dated readings (T-406
   python3 tools/register_sanborn_1868_9.py --check
 selftest "1868-9 Sanborn registration recovers a known fit and refuses uncleared or bad sheets (T-4060)" \
   python3 tools/register_sanborn_1868_9.py --self-test
+
+step "Close garden and fair flowers keep their shape through bud and bloom" \
+  node tools/test_living_flowers.mjs
+step "Prairie fans and prostrate mats stay rooted in their recorded communities" \
+  node tools/test_living_ground.mjs
+
+step "Both fairs retain their credited photographs, measured controls and walkable views (T-4228)" \
+  node tools/check_fair_photos.mjs
+step "Exposition windows and entrances have depth in both detail tiers (T-4230)" \
+  node tools/test_fair_openings.mjs
+step "Both fairs' pavement meets the ground without raising the walking surface (T-4231)" \
+  node tools/test_fair_paving.mjs
+step "The July 1 fair inventories keep the dated evidence and exclusions (T-4233)" \
+  python3 tools/check_fair_dates.py
+step "Dated exposition flags use the right stars for the day (T-4233)" \
+  node tools/test_fair_dates.mjs
+step "Fair arrivals update the ground and water before a frame is drawn (T-4232)" \
+  node tools/test_fair_reach.mjs
+
+step "Cairo shop shades, recessed counters and the street passage remain visible (T-4340)" \
+  node tools/test_cairo_detail_1893.mjs
+step "The Japanese and Indian displays have clear thresholds and distinct fronts (T-4340)" \
+  node tools/test_bazaars_midway_1893.mjs
+step "The Turkish Village retains its court displays and entrance passage (T-4340)" \
+  node tools/test_turkish_midway_1893.mjs
+step "The Donegal booths and Irish Industries gate leave the approaches clear (T-4340)" \
+  node tools/test_irish_midway_1893.mjs
+step "The Midway show entrances retain their signs and relief (T-4340)" \
+  node tools/test_shows_midway_1893.mjs
+step "The Paris café counters and liner entrance retain their depth (T-4340)" \
+  node tools/test_paris_detail_1933.mjs
+step "Show ticket windows and the Carter booth match their visitor views (T-4340)" \
+  node tools/test_show_detail_1933.mjs
+step "Visitors can walk between the games and see the food counters (T-4340)" \
+  node tools/test_midway_counters_1933.mjs
+step "The village arcade has open stalls and a closed tower end (T-4340)" \
+  node tools/test_village_arcade_1933.mjs
+
+step "Registry phases join dated survival decisions to the placed buildings (T-4342)" \
+  python3 tools/test_structure_registry.py
+step "July 1893 reuse distinguishes held sites and replaced buildings (T-4342)" \
+  python3 tools/test_context_reuse_1893.py
+step "Prairie carriage houses clear front lots, walks and alleys (T-4342)" \
+  python3 tools/test_prairie_loans.py
+step "Verify Woodlawn street numbers against the Lakeside directory (T-4344)" \
+  python3 tools/test_woodlawn_addresses_1893.py
+step "Walk both island cafés and check the eight Marine towers (T-4344)" \
+  node tools/test_marine_cafe_1893.mjs
+
+step "Indiana Avenue façades follow the lots around St Luke’s and the pumping station (T-4353)" \
+  python3 tools/test_south_additions_1893.py
+step "Check the New York, Pennsylvania and Texas elevations against period views (T-4354)" \
+  node tools/test_first_states_1893.mjs
+step "French, Swedish and Ottoman pavilions retain their individual entrances and skylines (T-4354)" \
+  node tools/test_europe_1893.mjs
+
+step "Haven School uses the 1885 replacement plan and entrance on Wabash (T-4374)" \
+  node tools/test_haven_school_1893.mjs
+step "California, Indiana and Virginia retain their photographed entrances and roof details (T-4375)" \
+  node tools/test_state_houses_two_1893.mjs
+step "Brazil, Guatemala and Venezuela follow their photographed elevations (T-4375)" \
+  node tools/test_americas_1893.mjs
+step "Nine 57th Street shops and four Stony Island returns retain their displays and clear walks (T-4376)" \
+  node tools/test_gibbs_shops_1893.mjs
+
+step "Woodlawn addresses and door paths agree with the survey (T-4335)" \
+  python3 tools/test_woodlawn_lots_1893.py
+step "Woodlawn house details fit their plots and stairs at both grades (T-4335)" \
+  node tools/test_neighbor_1893.mjs
+step "Walk the World’s Inn courts and Thomas Hotel stairs (T-4335)" \
+  node tools/test_midway_hotels_1893.mjs
+step "Prairie entrance heights agree with the borrowed exteriors (T-4336)" \
+  python3 tools/build_prairie_stairs_1893.py --check
+step "Climb the Prairie stairs and check the substitute fronts (T-4336)" \
+  node tools/test_prairie_loans.mjs --stairs
+
+step "Court windows, arch coffers and entrance proportions follow the 1893 photographs (T-4350)" \
+  node tools/test_honor_views_1893.mjs
+step "The Ho-o-den, Fisheries and Marine Café retain their galleries and roof details (T-4350)" \
+  node tools/test_island_views_1893.mjs
+step "The Ferris entrance and Midway concessions retain their measured street fronts (T-4350)" \
+  node tools/test_plaisance_views_1893.mjs
+step "The Hall of Science keeps its open railings and two-sided display (T-4350)" \
+  node tools/test_science_views_1933.mjs
+step "Flying Turns and its neighbors keep their signs, openings and walking space (T-4350)" \
+  node tools/test_amusement_views_1933.mjs
+step "Sky Ride entrances and observatory profiles remain visible at both detail settings (T-4350)" \
+  node tools/test_lagoon_views_1933.mjs
+step "The two Loop crowns have distinct profiles from the 1933 shore (T-4350)" \
+  node tools/test_midcity_1933.mjs
+
+step "The Machinery Hall gallery carries the six shafts and hood seen from the basin (T-4356)" \
+  node tools/test_machinery_views_1893.mjs
+step "The Golden Door keeps its stepped approach and paired kiosks (T-4356)" \
+  node tools/test_golden_views_1893.mjs
+step "The Fine Arts south galleries retain eleven columns and low end roofs (T-4356)" \
+  node tools/test_palace_views_1893.mjs
+step "The Adler entrance retains paired doors, a display case and fluted reveals (T-4356)" \
+  node tools/test_adler_views_1933.mjs
+step "The Travel and Transport entrance keeps the fan and its supporting lattice (T-4356)" \
+  node tools/test_travel_views_1933.mjs
+step "The General Motors south glazing stops below the roof at the curved return (T-4356)" \
+  node tools/test_motors_views_1933.mjs
+
+step "The intact Cold Storage House keeps its arcade, cupola and concentric entrance (T-4364)" \
+  node tools/test_cold_views_1893.mjs
+step "The Canadian pavilion has its three front doors, end entrances and tower lights (T-4364)" \
+  node tools/test_canada_views_1893.mjs
+step "The Forestry Building retains its tree columns and walkable veranda (T-4364)" \
+  node tools/test_forestry_views_1893.mjs
+step "The States Building retains paired openings, divided fields and shield clearances (T-4364)" \
+  node tools/test_states_views_1933.mjs
+step "The Glass Block Building keeps the stepped shaft, glass courses and entrance canopy (T-4364)" \
+  node tools/test_glass_views_1933.mjs
+step "Wings of a Century preserves the open stage, seat backs and staggered eaves (T-4364)" \
+  node tools/test_pageant_views_1933.mjs
+
+step "Fisheries preserves the portal colonnade and open gallery arches (T-4368)" \
+  node tools/test_fisheries_views_1893.mjs
+step "The Ho-o-den keeps its east gable and covered links (T-4368)" \
+  node tools/test_japan_views_1893.mjs
+step "The Illinois Building keeps its stepped entrance, dome and lantern (T-4368)" \
+  node tools/test_illinois_views_1893.mjs
+step "The Hall of Science retains eleven balcony recesses and the court relief (T-4369)" \
+  node tools/test_science_court_views_1933.mjs
+step "The flower show entrance keeps the trellis walk and the photographed sign (T-4369)" \
+  node tools/test_horticulture_views_1933.mjs
+step "Chrysler Motors keeps the stepped pylons and recessed display windows (T-4369)" \
+  node tools/test_chrysler_views_1933.mjs
+
+step "The Hall of Religion keeps the stepped opening and shaded east windows (T-4389)" \
+  node tools/test_lagoon_temples_1933.mjs
+step "Visitors can climb and descend all four General Exhibits ramps (T-4389)" \
+  node tools/test_gallery_walks_1933.mjs
 
 check_summary
 exit $CHECK_FAILED

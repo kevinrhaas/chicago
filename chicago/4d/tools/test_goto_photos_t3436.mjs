@@ -149,3 +149,19 @@ assert(/\.welcome-quick-start \{ flex-direction: column;/.test(phone) && !/overf
   assert(!find(plain.children[0], (n) => n.className === 'ph-hero'), 'no picture is featured unless one was gone to');
 }
 console.log('test_goto_photos_t3436: 1904 viewpoints by short name and glyph, six featured, Photos listed at their cameras and gone to like any place');
+
+// The fair is one set of district tiles. An exhibit has no separate scene
+// registry entry. A drawing and an unknown site must not become destinations.
+{
+  const fair = createDestinations({ terrain, index: { intersections: [] }, registry: new Map(),
+    scene: { id: '1893', anchors: [] },
+    exhibitRecord: id => id === 'midway_24' ? record('Java Village', placement(30, 70)) : null });
+  const plate = { ...shared, id: 'java', title: 'Java Village', years: [1893, 1893] };
+  const drawing = { ...plate, id: 'drawing', kind: 'DRAWING', spot: null };
+  assert.equal(fair.addPhotos({ image_store: pictures.image_store, by_structure: {
+    midway_24: [plate, drawing], unknown: [{ ...plate, id: 'lost' }],
+  } }), 1);
+  const view = fair.byId('photo', 'java');
+  assert.deepEqual([view.of, view.label, view.e, view.n, view.yaw_deg, view.pitch_deg],
+    ['midway_24', 'Java Village · 1893', 40, 50, 30, 4]);
+}

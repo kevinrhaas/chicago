@@ -29,15 +29,15 @@
   }
  },
  "summary": {
-  "numbers": 4,
+  "numbers": 5,
   "forms": {
-   "leaf": 4
+   "leaf": 5
   },
   "hands": {
-   "white_block": 3,
+   "white_block": 4,
    "white_roman": 1
   },
-  "skipped": 263
+  "skipped": 265
  },
  "numbers": [
   {
@@ -136,6 +136,32 @@
     "loc_cph_3b04891_oleary_cottage"
    ],
    "note": "No. 137 DeKoven Street: printed as 'No. 137' in data/structures/oleary_cottage_1871.json's reading of andreas_1885_v2, loc_cph_3b04891_oleary_cottage; the figures' form and paint are reconstructed."
+  },
+  {
+   "structure": "lull_holmes_planing_mill_1871",
+   "street": "South Canal Street",
+   "number": "209",
+   "at": [
+    38.212,
+    3.38,
+    -6.967
+   ],
+   "normal": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "height_m": 0.1,
+   "form": "leaf",
+   "hand": "white_block",
+   "grade": "reconstructed",
+   "number_grade": "attested",
+   "sources": [
+    "andreas_1885_v2",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "note": "No. 209 South Canal Street: printed as 'No. 209' in data/structures/lull_holmes_planing_mill_1871.json's reading of andreas_1885_v2, edwards_chicago_directory_1871, mitchell_1870_chicago_map; the figures' form and paint are reconstructed."
   }
  ],
  "skipped": [
@@ -1028,6 +1054,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "standard_club_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "state_street_block_north_of_field_leiter_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -1089,6 +1119,10 @@
   },
   {
    "structure": "union_park_police_station_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "union_rolling_mill_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {

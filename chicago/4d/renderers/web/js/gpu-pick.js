@@ -134,27 +134,29 @@ void main() {
  * The batch's id material: a (non-raw) ShaderMaterial, so three prepends
  * `USE_BATCHING` and binds the batch's matrix and indirect textures, and the
  * instance a draw belongs to is read the way `<batching_vertex>` reads it.
+ *
+ * T-4363: Every vertex of a batched triangle has the same instance id. Send its four
+ * RGBA8 lanes from the vertex stage so the draw needs no flat varying. ANGLE
+ * on Metal can otherwise spend hundreds of milliseconds on a one-pixel pick.
+ * Pack before interpolation so even a large id is carried as individual bytes.
+ * The plain chunk above still needs its provoking vertex for the face number.
  */
 const VERT_BATCHED = /* glsl */`
 #include <batching_pars_vertex>
-flat out highp uint vVertex;
+out highp vec4 vBatchId;
 out vec3 vView;
+${BYTES}
 void main() {
-  #ifdef USE_BATCHING
-    float pickBatchId = getIndirectIndex( gl_DrawID );
-    vec4 mv = modelViewMatrix * getBatchingMatrix( pickBatchId ) * vec4( position, 1.0 );
-    vVertex = uint( pickBatchId );
-  #else
-    vec4 mv = modelViewMatrix * vec4( position, 1.0 );
-    vVertex = uint( gl_VertexID );
-  #endif
+  float pickBatchId = getIndirectIndex( gl_DrawID );
+  vec4 mv = modelViewMatrix * getBatchingMatrix( pickBatchId ) * vec4( position, 1.0 );
+  vBatchId = bytes(uint(pickBatchId));
   vView = mv.xyz;
   gl_Position = projectionMatrix * mv;
 }`;
 
 const FRAG_BATCHED = /* glsl */`
 uniform highp uint uSlot;
-flat in highp uint vVertex;
+in highp vec4 vBatchId;
 in vec3 vView;
 layout(location = 0) out highp vec4 pickSlot;
 layout(location = 1) out highp vec4 pickId;
@@ -162,7 +164,7 @@ layout(location = 2) out highp vec4 pickDistance;
 ${BYTES}
 void main() {
   pickSlot = bytes(uSlot);
-  pickId = bytes(vVertex);
+  pickId = vBatchId;
   pickDistance = bytes(floatBitsToUint(length(vView)));
 }`;
 

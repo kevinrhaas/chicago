@@ -1,0 +1,23 @@
+{
+  "id": "usgs_englewood_1929",
+  "type": "map",
+  "citation": "USGS. Englewood, Ill., 1:24,000. Survey of 1926, edition of 1929.",
+  "author": "U.S. Geological Survey",
+  "date": "1929",
+  "describes_date": "1926",
+  "repository": "USGS Historical Topographic Map Collection, 307540",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/IL/24000/IL_Englewood_307540_1929_24000_geo.pdf",
+  "locator": "Northeastern edge of the sheet along State Street from Roosevelt Road to 39th Street.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "USGS federal publication.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Inspected the original sheet stamped DEC 9 1929. The other two scans in the catalogue are later reprints. GeoPDF SHA-256 738115401bf3f68c0307180f132b184d86d475ca296a08d0e05a4f0f0d904673.",
+  "what_it_supplies": [
+    "Broad areas of development and open space near the South Side Elevated before the fair."
+  ],
+  "what_it_does_not_supply": [
+    "Lot lines, individual building heights, facades or proof of survival on July 1, 1933."
+  ]
+}

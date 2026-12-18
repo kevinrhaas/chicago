@@ -1,0 +1,25 @@
+{
+  "id": "sheahan_1866_06_sherman_house",
+  "type": "book",
+  "citation": "James W. Sheahan, 'The Sherman House', Chicago Illustrated (Chicago: Jevne & Almini, June 1866).",
+  "author": "James W. Sheahan",
+  "date": "1866-06",
+  "describes_date": "1866",
+  "repository": "Chicagology, Sherman House I & II, transcription of the letterpress.",
+  "url": "https://chicagology.com/prefire/prefire056/",
+  "locator": "Under Chicago Illustrated, June, 1866, the third and fourth paragraphs, on the route from Clark Street to the grand hall and the disposition of rooms.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The 1866 US publication is in the public domain. Factual description only. No image or transcription is reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read the Chicagology transcription on 2026-12-16 (T-4088). The original June printing has not been checked.",
+  "note": "Sheahan gives the Randolph frontage including an addition as 161 feet. The model retains the 150-foot frontage used by the exterior from Andreas and the 1861 opening report. The main entrance, office and reception floor in the two contemporary descriptions agree.",
+  "what_it_supplies": [
+    "The broad flight under the Clark portico, the office in an alcove opposite and a hall averaging 30 feet wide running north to south the length of the hotel.",
+    "Parlors, reception and dining rooms on the hall floor with guest rooms above."
+  ],
+  "what_it_does_not_supply": [
+    "Partition lines, measured stair dimensions or the hall's appearance in October 1871."
+  ]
+}

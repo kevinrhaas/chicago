@@ -55,6 +55,7 @@ import { definitelyCutByRedMask } from './pedestrian-ground.js';
 import { spatialBatch, spatialBatchAsync, batchPieces } from './spatial-batch.js';
 import { splitLongEdges } from './split-long-edges.js';
 import { adaptiveGroundGrid } from './terrain-base.js';
+import { guardFairProjection, isFairScene } from './fair-arrival.js';
 import { keepDry } from './rain-wet.js';
 import { contextSample, replaceApron } from './coast-extension.js';
 import { apronGeometry, apronCut } from './terrain-apron.js';
@@ -478,7 +479,9 @@ export async function createTerrain({
   const farSward = farSwardGround();
   // T-4140: the watered ground (parks, squares), filled by the scene (`setWatered`).
   const watered = wateredGround();
-  const groundMat = groundMaterial(zones, lakeShore, { turf, farSward, watered });
+  const fairScene = isFairScene(sceneId);
+  const groundMat = groundMaterial(zones, lakeShore, { turf, farSward, watered,
+    swardTex: epochId === 'e1933_burnham_park' ? swardTexture(true) : null });
   let walkOffset = null;
   let passageGround = [];
   /** The radius around the eye inside which the 15 m base is not drawn. See
@@ -490,6 +493,7 @@ export async function createTerrain({
   disposables.push(groundMat, groundMat.userData.groundTex, groundMat.userData.swardTex, turf,
     farSward, watered);
   confidence?.patch(groundMat);
+  if (fairScene) guardFairProjection(groundMat);
 
   let ground = null;
   const groundPath = meta?.glb?.ground;
@@ -687,6 +691,7 @@ export async function createTerrain({
         swardTex: groundMat.userData.swardTex, turf, farSward, watered });
     disposables.push(baseMat);
     confidence?.patch(baseMat);
+    if (fairScene) guardFairProjection(baseMat);
     const baseName = `terrain_base__${epochId ?? 'field'}`;
     if (prebuiltBase) {
       const offered = await prebuiltBase;
@@ -727,6 +732,7 @@ export async function createTerrain({
   const waterMat = waterMaterial();
   disposables.push(waterMat, waterMat.normalMap);
   confidence?.patch(waterMat);
+  if (fairScene) guardFairProjection(waterMat);
 
   let water = null;
   let waterFollow = null;
@@ -1004,6 +1010,10 @@ export async function createTerrain({
       // T-1631: the same per-frame moment, and the cheapest place to land a
       // haze the material was not yet compiled to receive. A colour compare.
       applyHaze();
+      // Three uploads dynamic positions while collecting the render list,
+      // before mesh.onBeforeRender. Put the fine water cells under the new
+      // eye before upload, even on the first frame after a long fair jump.
+      if (fairScene) waterFollow?.move(eye.x - water.position.x, eye.z - water.position.z);
       if (!groundBounds.length) return groundReachM;
       let drawn = 0;
       let held = 0;
@@ -1807,18 +1817,21 @@ export function followEyeWater(mesh) {
   place(Math.min(x1, Math.max(x0, (x0 + x1) / 2)), Math.min(z1, Math.max(z0, (z0 + z1) / 2)));
   mesh.geometry = g;
   src.dispose();
+  const move = (ex, ez) => {
+    const cx = Math.round(ex / WATER_STEP_M) * WATER_STEP_M, cz = Math.round(ez / WATER_STEP_M) * WATER_STEP_M;
+    if (cx !== state.cx || cz !== state.cz) place(cx, cz);
+  };
   const prior = mesh.onBeforeRender;
   mesh.onBeforeRender = function (renderer, scene, camera, ...rest) {
     if (camera?.isPerspectiveCamera) {
       // The eye in the mesh's own frame (it is only ever translated).
       const m = this.matrixWorld.elements;
       const ex = camera.matrixWorld.elements[12] - m[12], ez = camera.matrixWorld.elements[14] - m[14];
-      const cx = Math.round(ex / WATER_STEP_M) * WATER_STEP_M, cz = Math.round(ez / WATER_STEP_M) * WATER_STEP_M;
-      if (cx !== state.cx || cz !== state.cz) place(cx, cz);
+      move(ex, ez);
     }
     if (typeof prior === 'function') prior.call(this, renderer, scene, camera, ...rest);
   };
-  return { state };
+  return { state, move };
 }
 
 /**
@@ -2398,7 +2411,13 @@ export const PRAIRIE_FRAGMENT = /* glsl */`
   float chiSwardClump = clamp(dot(chiTex, vec3(0.2126, 0.7152, 0.0722))
                               / max(uPrairieLuma, 1e-6) - 0.45, 0.0, 1.0);
   float chiSwardK = mix(0.20, 0.44, chiSwardClump) * (1.0 - 0.55 * chiWet);
-  float chiSwardTone = mix(1.0, chiSwardGrain, chiSwardK);
+  // Use the same strokes that raised the normal. Gold collects in the
+  // openings, green runners catch light along their arch. The neutral band
+  // removes both marks as mipmaps average the fine strokes at a distance.
+  float chiShoot = (chiSward.a*255.-192.)/63.;
+  vec3 chiSwardTone = vec3(mix(1.0, chiSwardGrain, chiSwardK));
+  chiSwardTone += smoothstep(.14,.85,chiShoot) * vec3(.22,.38,.07)
+    + smoothstep(.16,.94,-chiShoot) * (1.-.59*chiWet) * vec3(.82,.24,-.15);
   chiPrairie *= chiSwardTone;
   // How much of the sward a fragment carries: 1 on grass, taken down by any
   // substrate zone that is not sward (zoneGlsl).
@@ -2536,6 +2555,10 @@ const TURF_FRAGMENT = /* glsl */`
       // sunlit third green on a blade tip: the grain decides which, steeply.
       vec3 chiTurfGreen = mix(uTurfSodDark * 0.62, uTurfSodLight,
                               clamp((chiTurfG - 0.22) * 2.1 + 0.30 * chiTurfVig, 0.0, 1.0));
+      // Only the sod receives shoots. At its worn margin last season's
+      // dry blades show through. Reuse the prairie sample above.
+      chiTurfGreen *= 1. + smoothstep(.18,.9,chiShoot) * vec3(.18,.29,.08)
+        + smoothstep(.16,.94,-chiShoot) * (1.-.72*chiTurfSod) * vec3(.74,.17,-.18);
       // Bare ground takes the crumbs and not the blades: a blade stroke in the
       // dirt would read as a scratch.
       vec3 chiTurfSoil = mix(uTurfBare, uTurfDust,
@@ -3210,12 +3233,12 @@ export function prairieTexture() {
  * The grass grain as a texture (T-2089) — `grass-grain.js`'s pixels on a
  * runtime canvas, the way the grit is drawn for the road: no image fetch and no
  * wire bytes, 256 KiB of texture (a third more with its mips). Data, not colour
- * (`NoColorSpace`): R is a height and G/B a normal. Anisotropy 4, for the reason
+ * (`NoColorSpace`): R is a height, G/B a normal, A the shoot mask. Anisotropy 4, for the reason
  * the prairie tile gives above. `userData.mean` is the divisor the shader reads
  * the grain over, measured from the pixels.
  */
-export function swardTexture() {
-  const data = grassGrainPixels();
+export function swardTexture(shortLawn = false) {
+  const data = grassGrainPixels({ surface: true, shortLawn });
   const c = document.createElement('canvas');
   c.width = c.height = GRASS_GRAIN_PX;
   c.getContext('2d').putImageData(new ImageData(data, GRASS_GRAIN_PX, GRASS_GRAIN_PX), 0, 0);

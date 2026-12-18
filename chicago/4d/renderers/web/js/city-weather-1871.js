@@ -170,8 +170,7 @@ export const sootState = { field: sootField, box: sootBox };
 export function setSootField(rows, extent, cells = SOOT_CELLS) {
   const [e0, e1] = extent?.e ?? [0, 0], [n0, n1] = extent?.n ?? [0, 0];
   if (!(e1 > e0) || !(n1 > n0)) return null;
-  const bytes = sootGrid(rows, extent, cells);
-  const texture = new THREE.DataTexture(bytes, cells, cells, THREE.RedFormat, THREE.UnsignedByteType);
+  const texture = new THREE.DataTexture(sootGrid(rows, extent, cells), cells, cells, THREE.RedFormat, THREE.UnsignedByteType);
   texture.name = 'city-1871-soot-field';
   texture.magFilter = THREE.LinearFilter; texture.minFilter = THREE.LinearFilter; texture.generateMipmaps = false;
   texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
@@ -179,37 +178,7 @@ export function setSootField(rows, extent, cells = SOOT_CELLS) {
   texture.needsUpdate = true;
   sootField.value = texture;
   sootBox.value.set(e0, n0, 1 / (e1 - e0), 1 / (n1 - n0));
-  sootCpu = { bytes, cells, e0, n0, de: e1 - e0, dn: n1 - n0 };
-  for (const watch of [...sootWatchers]) {
-    try { watch(); } catch (err) { console.warn('soot field watcher failed', err); }
-  }
   return texture;
-}
-
-/** T-4179: the field's bytes as laid, for the CPU's readers (landmark-soot-1871.js); null until set. */
-let sootCpu = null;
-const sootWatchers = new Set();
-
-/**
- * T-4179: the soot field at (e, n), 0 to 1, read as the shader reads it (linear between cell
- * centres, clamped at the edge); null before the city has laid it.
- */
-export function sootAt(e, n) {
-  if (!sootCpu || !Number.isFinite(e) || !Number.isFinite(n)) return null;
-  const { bytes, cells, e0, n0, de, dn } = sootCpu;
-  const x = Math.min(cells - 1, Math.max(0, (e - e0) / de * cells - 0.5));
-  const y = Math.min(cells - 1, Math.max(0, (n - n0) / dn * cells - 0.5));
-  const i = Math.floor(x), j = Math.floor(y), i1 = Math.min(cells - 1, i + 1), j1 = Math.min(cells - 1, j + 1);
-  const fx = x - i, fy = y - j, at = (a, b) => bytes[b * cells + a] / 255;
-  return (at(i, j) * (1 - fx) + at(i1, j) * fx) * (1 - fy) + (at(i, j1) * (1 - fx) + at(i1, j1) * fx) * fy;
-}
-
-/** T-4179: call `watch` whenever the field is laid (at once if it already is). Returns the unwatch. */
-export function onSootField(watch) {
-  if (typeof watch !== 'function') return () => {};
-  sootWatchers.add(watch);
-  if (sootCpu) watch();
-  return () => { sootWatchers.delete(watch); };
 }
 
 /**
@@ -316,7 +285,11 @@ function vertexBody(atlas) {
  */
 export const HOLD_CUT_MAX = 4;
 export const HOLD_CUT_BAND_M = [0.05, 0.5];
-export const HOLD_WALL = { in_m: 0.02, grow_m: 0.03, band_m: [-0.1, 1.2] };
+export const HOLD_WALL = { in_m: 0.02, grow_m: -0.018, band_m: [-0.1, 1.2] };
+/** T-4075 (critic round 1, a white line along the shop's skirting): a flat face is dropped out to the
+ *  building's outline, the cut's outline (inset GROUND_CUT_INSET_M) grown back by this much. At the
+ *  inset alone (then 5 cm) the base's top kept a band round the room, standing out past the skirting. */
+export const HOLD_FLAT_GROW_M = 0.002;
 const holdCut = {
   quads: { value: Array.from({ length: HOLD_CUT_MAX * 2 }, () => new THREE.Vector4()) },
   floors: { value: new Array(HOLD_CUT_MAX).fill(0) },
@@ -448,7 +421,7 @@ function fragmentBody(atlas, front) {
     if (uCwHoldN > 0.5) {
       bool cwFlat = cwUp > 0.9;
       // a wall counts a few centimetres nearer the outline than a flat face (HOLD_WALL)
-      float cwGrow = cwFlat ? 0.0 : ${HOLD_WALL.grow_m.toFixed(3)};
+      float cwGrow = cwFlat ? ${HOLD_FLAT_GROW_M.toFixed(3)} : ${HOLD_WALL.grow_m.toFixed(3)};
       for (int i = 0; i < ${HOLD_CUT_MAX}; i++) {
         if (float(i) >= uCwHoldN) break;
         float cwHh = vCwP.y - uCwHoldY[i];

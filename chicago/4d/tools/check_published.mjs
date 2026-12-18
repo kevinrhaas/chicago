@@ -87,7 +87,7 @@ const COPIES = [
   ['data/guide/', 'data/guide/'],
   ['data/residents/', 'data/residents/'],
   // T-3265: a later scene's own household cards, which a person's card in Inspect › People reads;
-  // copied verbatim by publish.sh's loop over data/residents_<scene>/ (1871's town: 9.5 MB, T-3690).
+  // copied by publish.sh's loop over data/residents_<scene>/ and compacted below.
   ['data/residents_1812/', 'data/residents_1812/'],
   ['data/residents_1904/', 'data/residents_1904/'],
   ['data/residents_1871/', 'data/residents_1871/'],
@@ -182,10 +182,43 @@ const packedHeightfields = existsSync(path.join(HERE, 'pack_heightfields.mjs'))
   ? await import('./pack_heightfields.mjs') : null;
 const compactGeometry = existsSync(path.join(HERE, 'compact_published_geometry.mjs'))
   ? await import('./compact_published_geometry.mjs') : null;
+const sourceDir = 'data/sidecars/1835/sources';
+const sourceDetails = existsSync(path.join(REPO, sourceDir))
+  ? await import('../renderers/web/js/sources.js') : null;
 let photoFaceSheetProof;
 const sha = (p) => createHash('sha1').update(readFileSync(p)).digest('hex');
 let bakedRooms = null;   // T-4077: one fresh bake of the fake rooms, for both files
+function verifyCompactRecord(rel) {
+  const src = path.join(REPO, rel);
+  if (!existsSync(src)) return rel + ': missing source for compact record';
+  const record = JSON.parse(readFileSync(src, 'utf8'));
+  const shipped = JSON.parse(readFileSync(path.join(SITE, rel), 'utf8'));
+  return isDeepStrictEqual(record, shipped) ? null : rel + ': compact record differs from source';
+}
+const compactInteriors = /^(?:interiors\/(?:landmarks|library|furniture)\/.+|data\/context\/1871\/(?:residents|occupancy))\.json$/;
+const fairContext = 'data/context/1893.json';
+const paving = existsSync(path.join(REPO, fairContext))
+  ? await import('../renderers/web/js/paving-data.js') : null;
 const TRANSFORMED = [
+  { re: /^data\/context\/1893\.json$/,
+    what: 'T-4377: the 1893 fair ships with delta-encoded paving like 1933',
+    gate: 'Decode with the walk reader and compare the full context, including vertex and triangle order',
+    verify: rel => {
+      if (!paving) return rel + ': missing source for packed fair context';
+      const source = JSON.parse(readFileSync(path.join(REPO, rel), 'utf8'));
+      const shipped = JSON.parse(readFileSync(path.join(SITE, rel), 'utf8'));
+      for (const layer of shipped.fair_walks) {
+        if ('en_cm' in layer || 'triangles' in layer ||
+            typeof layer.delta_cm !== 'string' || typeof layer.delta_triangles !== 'string')
+          return rel + ': expected only packed coordinates and indices for ' + layer.finish;
+        const {coords, indices} = paving.pavingData(layer);
+        layer.en_cm = coords.join(' ');
+        layer.triangles = indices.join(' ');
+        delete layer.delta_cm;
+        delete layer.delta_triangles;
+      }
+      return isDeepStrictEqual(source, shipped) ? null : rel + ': decoded fair context differs from source';
+    } },
   ...(compactGeometry ? [{ re: compactGeometry.COMPACT_GEOMETRY_FILES,
     what: 'publish.sh removes JSON whitespace inside the declared machine geometry values',
     gate: 'check_published compares all parsed values and checks the byte-exact compaction of only the declared value spans',
@@ -193,6 +226,10 @@ const TRANSFORMED = [
   ...(packedHeightfields ? [{ re: packedHeightfields.PACKED_HEIGHTFIELD_FILES,
     what: 'tools/pack_heightfields.mjs stores the bounded fair heightfields as signed int16 runs',
     gate: 'verifyPackedHeightfields requires each published pair, compares its metadata and checks every decoded sample byte against the canonical field' }] : []),
+  { re: compactInteriors,
+    what: 'T-4088: publish interior plans, room types, furniture and 1871 occupancy and resident records without indentation',
+    gate: 'Compare every parsed field and list in the published records to its source',
+    verify: verifyCompactRecord },
   { re: /^interiors\/fake-rooms\/\d{4}\.(?:json|png)$/,
     what: 'tools/bake_fake_rooms.mjs (run by publish.sh, T-4076/T-4077) bakes the room kinds behind the 1871 town\'s windows into an atlas and each form\'s table of which kind stands behind which window, from the room library and its planner',
     gate: 'checked here: baked again into a temporary directory and compared byte for byte; tools/test_interiors_fake_rooms.mjs holds the table to the plans and the atlas to its budget',
@@ -281,6 +318,19 @@ const TRANSFORMED = [
     gate: 'tools/strip_page_comments.mjs --check (check.sh) asserts the PUBLISHED page is the source with '
         + 'exactly those two transforms and nothing else, byte for byte, and that every year door is it plus '
         + 'its <base>; tools/test_dev_preview.mjs asserts the stamp the dev preview rewrites' },
+  { re: /^data\/street\/[^/]+\.json$/,
+    what: 'T-4371: the street narration tables ship without indentation',
+    gate: 'Every voice, line and conversation must match the source in its original order',
+    verify: rel => {
+      const src = path.join(REPO, 'data/narration/street', path.basename(rel));
+      if (!existsSync(src)) return rel + ': missing street narration source';
+      return isDeepStrictEqual(JSON.parse(readFileSync(src, 'utf8')),
+        JSON.parse(readFileSync(path.join(SITE, rel), 'utf8'))) ? null : rel + ': street narration differs from source';
+    } },
+  { re: /^data\/(?:residents_(?:1812|1871|1904)\/(?:households\/[^/]+|stories)|context\/(?:1893_downtown|1933)|(?:enclosures|reconstruction)\/[^/]+|yard\/town_(?:woodpiles|trade_goods)|(?:gardens|flora|businesses|reading|signage|street_grid|back_yards)\/.+)\.json$/,
+    what: 'T-4189, T-4202, T-4175, T-4364: fair and downtown context, household cards, enclosures, reconstruction tables, gardens, flora, woodpiles, trade goods, businesses, reading, signage, street grids and back yards ship without indentation',
+    gate: 'Every published field, including the order of each list, must equal its authored value',
+    verify: verifyCompactRecord },
   { re: /^data\/residents\/letter_list\/[^/]+\.json$/,
     what: 'tools/pack_letter_list.py packs the letter-list cohort into a roster of the strings it '
         + 'repeats and a shard per initial, and takes those households\' own files out (T-0438)',
@@ -323,6 +373,17 @@ const TRANSFORMED = [
         + 'loader knows the packed copies exist without probing for them (T-2315)',
     gate: 'pack_boot_sidecars.mjs --check (check.sh) asserts the shipped index is its source plus exactly '
         + 'that key.' },
+  { re: /^data\/sidecars\/1835\/sources\/(?!index\.json$)[^/]+\.json$/,
+    what: 'tools/pack_source_edges.mjs shares ordered field names and the citation ID across repeated source uses',
+    gate: 'The Sources panel decoder must reproduce every detail, including all edges and their order',
+    verify: rel => {
+      try {
+        const source = JSON.parse(readFileSync(path.join(REPO, rel), 'utf8'));
+        const published = JSON.parse(readFileSync(path.join(SITE, rel), 'utf8'));
+        return isDeepStrictEqual(source, sourceDetails.unpackSourceEdges(published))
+          ? null : `${rel}: decoded source detail differs from source`;
+      } catch (error) { return `${rel}: ${error.message}`; }
+    } },
   { re: /^data\/sidecars\/[^/]+\/.+\.json$/,
     what: 'T-3548: remaining sidecars ship without JSON indentation; earlier transforms retain their own stronger checks',
     gate: 'Every parsed field is compared with its source; no field is omitted or rewritten',
@@ -445,6 +506,21 @@ const walk = (dir, base = '') => {
 
 
 const problems = packedHeightfields?.verifyPackedHeightfields(REPO, SITE) ?? [];
+if (paving && !existsSync(path.join(SITE, fairContext)))
+  problems.push(fairContext + ': packed fair context is missing');
+
+// T-4377: the ordinary mirror comparison below also checks the contents of
+// each retained catalogue. Check membership here to catch an over-broad prune.
+if (existsSync(path.join(REPO, 'assets/humans/web/photo_faces'))) {
+  for (const library of ['pilot', 'children', 'historical']) {
+    for (const file of ['runtime.json', 'review.json', 'recipe.json']) {
+      const rel = 'data/humans/web/photo_faces/' + library + '/' + file;
+      const required = file === 'runtime.json' || (library === 'historical' && file === 'review.json');
+      if (existsSync(path.join(SITE, rel)) !== required)
+        problems.push(rel + (required ? ': missing visitor catalogue' : ': authoring file in published mirror'));
+    }
+  }
+}
 if (existsSync(path.join(REPO,'tools/audio-hosting.json')) && !existsSync(path.join(SITE,'walk/audio/catalog.json')))
   problems.push('Published audio catalogue is missing');
 
@@ -558,9 +634,22 @@ for (const rel of ['data/transport/driven/loops.json', 'data/transport/driven/hi
   }
 }
 
+for (const rel of [...walk(path.join(REPO, 'interiors'), 'interiors'),
+  'data/context/1871/residents.json', 'data/context/1871/occupancy.json']) {
+  if (compactInteriors.test(rel) && existsSync(path.join(REPO, rel)) && !existsSync(path.join(SITE, rel))) {
+    problems.push(rel + ' is missing from the published mirror');
+  }
+}
+
 for (const rel of compactGeometry?.COMPACT_GEOMETRY_PATHS ?? []) {
   if (existsSync(path.join(REPO, rel)) && !existsSync(path.join(SITE, rel))) {
     problems.push(`${rel} is missing from the published mirror`);
+  }
+}
+
+if (sourceDetails) {
+  for (const rel of ['walk/js/sources.js', ...walk(path.join(REPO, sourceDir), sourceDir)]) {
+    if (!existsSync(path.join(SITE, rel))) problems.push(`${rel} is missing from the published mirror`);
   }
 }
 

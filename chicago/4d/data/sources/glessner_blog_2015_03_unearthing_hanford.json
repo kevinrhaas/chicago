@@ -1,0 +1,21 @@
+{
+  "id": "glessner_blog_2015_03_unearthing_hanford",
+  "type": "website",
+  "citation": "Glessner House Museum, The Story of a House, Unearthing Hanford.",
+  "date": "2015-03",
+  "describes_date": "1883–1953",
+  "url": "https://glessnerhouse.blogspot.com/2015/03/unearthing-hanford.html",
+  "locator": "Opening description and loss paragraph.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Historical references only. No source images or text reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read the cited page and section for the standing or loss evidence.",
+  "what_it_supplies": [
+    "The 1883 residence at 2008 Calumet was abandoned for decades, damaged by fire and demolished in 1953. The fire date is unspecified."
+  ],
+  "what_it_does_not_supply": [
+    "A measured survey of the property on July 1, 1933."
+  ]
+}

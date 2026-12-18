@@ -53,7 +53,7 @@ import {enclosureReview} from './photo_match_enclosures.mjs';
 import {floraReview} from './photo_match_flora.mjs';
 import {testRenderGroups} from './test_photo_match_group.mjs';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(import.meta.dirname, '..');
 export let VIEWS_DIR = path.join(ROOT, 'data/reference_views');   // the self-test points it at a temp copy
 const CAMERA_KEYS = ['structure_id', 'photo', 'image_px', 'principal_px', 'focal_px', 'eye', 'yaw_deg', 'solve'];
 const VERDICTS = ['unreviewed', 'differs', 'matches'];

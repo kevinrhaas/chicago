@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// T-4284, T-4333. Use --json for the first stopping point in each direction.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { register } from 'node:module';
+import { loadHeightfield } from './measure_anchors.mjs';
+
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c,next) {
+  if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
+  return next(s,c);
+}`)}`, import.meta.url);
+const THREE = await import('three');
+const { createContext } = await import('../renderers/web/js/context.js');
+const { insideDeck, deckHeightAt } = await import('../renderers/web/js/deck-surface.js');
+const { createWalker, WALK } = await import('../renderers/web/js/walker.js');
+
+const dataBase = new URL('../data/', import.meta.url);
+const scene = JSON.parse(await readFile(new URL('scenes/1893.json', dataBase), 'utf8'));
+
+const required = new Set([
+  'Electricity canal promenade', 'South Canal east landing', 'Implements and South Pond',
+  'Casino south terrace', 'North Canal east bank', 'La Rábida inlet bank',
+  'East wing forecourt', 'Spanish court approach', 'Fine Arts viewpoint walk',
+  'Swedish approach', 'Fifty-ninth Street entrance boulevard', 'Western concessions',
+  'Choral Hall south entrance', 'Swedish restaurant', 'Fisheries lagoon walk',
+  'Federal approach from the inlet', 'North Lagoon promenade', 'North Lagoon federal landing',
+  'Island central loop', 'Island south landing path', 'Germany, oriel end to the avenue'
+]);
+const paths = [], stops = [];
+for (const district of ['honor','north','midway']) {
+  const url = new URL('traces/fairgrounds/1893/'+district+'-walks.json',dataBase);
+  // Use district and row, since the names need not be unique. Keep polygons
+  // out of the pedestrian test. They describe paving, not directed walks.
+  const {features} = JSON.parse(await readFile(url));
+  features.forEach(({name,line,start_at,end_at},row)=>{
+    if (start_at) stops.push({name,point:line[0],target:start_at});
+    if (end_at) stops.push({name,point:line.at(-1),target:end_at});
+    if (line) paths.push({district,row:row+1,name,line});
+  });
+}
+assert.ok(paths.length>=467);
+assert.ok(stops.length>=57);
+assert.ok(stops.filter(s=>s.target.includes(':stairs:')).length>=13);
+assert.deepEqual(new Set(paths.map(p=>p.name).filter(n=>required.has(n))),required);
+const field = await loadHeightfield(scene.terrain_epoch);
+const dry = (e,n) => field.contains(e,n) && field.sample(e,n)>field.meta.water_surface_m;
+const terrain = {surfaceHeight:field.sample,walkHeight:field.sample,isWater:(e,n)=>!dry(e,n)};
+const {bearingToYaw}=await import('../renderers/web/js/terrain.js');
+const move={forward:1,strafe:0,yawDelta:0,pitchDelta:0,flying:false,clearLook(){}};
+
+for(const detail of ['full','light']){
+  const original=globalThis.fetch;
+  let city;
+  try{
+    globalThis.fetch=async url=>new Response(await readFile(url));
+    city=await createContext({sceneId:'1893',dataBase,terrain,detail});
+  }finally{globalThis.fetch=original;}
+  const camera=new THREE.PerspectiveCamera();
+  const walker=createWalker({camera,terrain,decks:city.decks,spawn:scene.spawn});
+  walker.setContextFootprints((e,n)=>city.footprintsNear(e,n));
+  const {state}=walker;
+
+  const idle = {...move,forward:0};
+  function walk(line) {
+    assert.ok(line.length>=2 && line.every(p=>p.every(Number.isFinite)));
+    const [x,y] = line[0];
+    const location = () => [state.e,state.n].map(x=>+x.toFixed(2));
+    if (!dry(x,y)) return {reason:'wet start',at:line[0]};
+    walker.teleport({local_e:x,local_n:y});
+    walker.update(.05,idle);
+    if (Math.hypot(x-state.e,y-state.n)>.01) return {reason:'displaced start',at:location()};
+    for (const [e,n] of line) {
+      const distance = () => Math.hypot(e-state.e,n-state.n);
+      while (distance()>.19) {
+        const before = distance(), grade = state.groundY;
+        state.yaw = bearingToYaw(Math.atan2(e-state.e,n-state.n)*180/Math.PI);
+        walker.update(.05,move);
+        if (!dry(state.e,state.n)) return {reason:'wet',at:location()};
+        if (state.flying || Math.abs(grade-state.groundY)>.35) return {reason:'height',at:location()};
+        if (distance()>before-.005) return {reason:'stalled',at:location()};
+      }
+    }
+    return null;
+  }
+  // Keep the visitor at the named facade. Moving an endpoint far down
+  // the walk could make a round trip pass while losing the approach.
+  const paving = city.group.children.filter(m=>m.name.startsWith('context:fair:walk:'));
+  const ray = new THREE.Raycaster();
+  ray.ray.direction.set(0,-1,0);
+  for (const {name,point:[e,n],target} of stops) {
+    const id = target.split(':stairs:')[0];
+    const fp = city.footprintsNear(e,n).find(f=>f.id===id);
+    assert.ok(fp,name+' missing '+id);
+    const faces = fp.walls ?? fp.pts.map((a,i)=>({a,b:fp.pts[(i+1)%fp.pts.length]}));
+    const gap = Math.min(...faces.map(({a,b,half=0})=>{
+      const p = new THREE.Vector2(e,n), start = new THREE.Vector2(...a);
+      const span = new THREE.Vector2(...b).sub(start);
+      const delta = p.sub(start);
+      const t = THREE.MathUtils.clamp(delta.dot(span)/(span.lengthSq() || 1),0,1);
+      return delta.addScaledVector(span,-t).length()-half;
+    }));
+    assert.ok(gap>WALK.radius && gap<1,name+' wall clearance '+gap);
+    if (target!==id) {
+      const top = city.decks.find(d=>d.id===target);
+      assert.ok(top && insideDeck(e,n,top.pts),name+' off the landing');
+      walker.teleport({local_e:e,local_n:n});
+      assert.ok(Math.abs(state.groundY-deckHeightAt(top,e,n))<.01,name+' landing height');
+    } else {
+      ray.ray.origin.set(e,field.sample(e,n)+1,-n);
+      assert.ok(ray.intersectObjects(paving,false).length,name+' off the paving');
+    }
+  }
+
+  const misses = [];
+  for (const {line,...p} of paths) {
+    const forward = walk(line), reverse = walk([...line].reverse());
+    if (forward || reverse) misses.push({...p,forward,reverse});
+  }
+  const result = {detail,total:paths.length,clear:paths.length-misses.length,
+    checkedStops:stops.length,misses};
+  if (process.argv.includes('--json')) console.log(JSON.stringify(result));
+  else console.log(detail, result.clear, 'of', result.total, 'complete lines in both directions,',
+    stops.length, 'wall and landing checks');
+  assert.deepEqual(misses,[],detail+' complete routes');
+  city.dispose();
+}

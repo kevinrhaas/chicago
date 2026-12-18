@@ -1,0 +1,27 @@
+{
+  "id": "chicago_tribune_1871_09_29_crosbys_opera_house",
+  "type": "newspaper",
+  "citation": "'The Opera House Restored. The Faded Splendor of its Auditorium Renewed.' Chicago Tribune, 29 September 1871. Press visit to Crosby's Opera House on 28 September.",
+  "author": "Chicago Tribune",
+  "date": "1871-09-29",
+  "describes_date": "1871-09-28",
+  "repository": "Chicago Tribune, headline clipping and transcription on Chicagology's Crosby Opera House page.",
+  "url": "https://chicagology.com/prefire/prefire083/",
+  "locator": "Under Chicago Tribune, September 29, 1871, from the account of the works since mid-July through the new stage curtain. See also the July 16 and October 5 Tribune notices and the account of the Sunday lighting in Theodore Thomas, vol. I, on the same page.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The 1871 US newspaper article is in the public domain. Used for factual description only. No clipping or transcription is reproduced.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read the Chicagology transcription and checked its headline against the clipping on 2026-12-15 (T-4086). The full newspaper page has not been checked. Finishes are inferred because the reporter saw scaffolding and some work was still planned.",
+  "note": "Work began in mid-July 1871 and preserved the architectural lines and stage dimensions. For the scene at 16:00 on Sunday 8 October, use the renewed finishes with the layout visible in the 1866 engraving. The first lighting for guests came that evening. The fire prevented the advertised Monday 9 October reopening with Theodore Thomas.",
+  "what_it_supplies": [
+    "A raised parquet with walnut and maple stripes, 350 crimson plush chairs with gilded frames, and a low black walnut orchestra rail with white posts.",
+    "Four-foot black walnut wainscoting with maple borders, scarlet dress-circle seats, white and gilt proscenium boxes lined in crimson and a scarlet curtain with a four-foot plush flounce.",
+    "Gas jets and silver reflectors in the frescoed dome, six chandeliers over the balcony boxes, and bronze and gilt details in the entrance halls."
+  ],
+  "what_it_does_not_supply": [
+    "A measured plan, exact colours or a photographic view.",
+    "Confirmation that every proposed fitting was in place at 16:00 on 8 October."
+  ]
+}

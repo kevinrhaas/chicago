@@ -19,13 +19,12 @@
  *    read as a lattice of diamonds. Run along about three and a half circumferences, the lenses
  *    are the long interlacing ridges of an elm's bark and the deep furrows of a cottonwood's, and
  *    the mirror falls a few metres apart instead of every metre. Same atlas, same UVs' cost.
- *  - CANOPY (`leafScaleK`, `mottle`). An October crown keeps full-size leaves (tree-phenology.js
- *    datedTreeCrown draws the fall's at 0.9); the sprays here are drawn a little larger, so the
- *    mid level's cards close up into a crown with sky in its gaps rather than cards with sky
- *    between them. And each mass of leaves leans toward a second palette (the summer's green
+ *  - CANOPY (`mottle`). Each mass of leaves leans toward a second palette (the summer's green
  *    still on the inside of an October crown; in July, a yellower green), so the one spray the
  *    atlas paints, drawn on many cards, is not one colour repeated across the crown. Same
- *    cards, same triangles, the same draw calls.
+ *    cards, same triangles, the same draw calls. (The first cut also drew the sprays 1.15x
+ *    larger; that was taken out when the 1871 shared phone leg read over its memory ceiling,
+ *    as the one part of the change that adds per-frame work: more leaf area to fill.)
  *
  * A reconstruction, as the planting is (docs/LIBERTIES.md L-1871-streetscape): no record measures
  * the 1871 trees' girth or crowns.
@@ -35,8 +34,6 @@
 export const GIRTH_K_1871 = Object.freeze({ ulmus_americana: 0.7, acer_saccharinum: 0.6, populus_deltoides: 0.6 });
 /** Circumferences of wood one bark tile runs along (tree-model.js tube draws 1.5). */
 export const BARK_RUN_1871 = Object.freeze({ ulmus_americana: 3.5, acer_saccharinum: 3.0, populus_deltoides: 3.5 });
-/** The leaf sprays' size against the dated crown's, in leaf (spring's tufts and winter are left alone). */
-export const LEAF_SCALE_K_1871 = 1.15;
 /** How far a mass of leaves may lean toward the second palette (0 none, 1 all the way). */
 export const MOTTLE_K_1871 = Object.freeze({ summer: 0.45, fall: 0.6 });
 /** July's second palette: a yellower, sun-faded green. */
@@ -56,7 +53,6 @@ export function streetHabit1871(spec, mode) {
   const run = BARK_RUN_1871[id];
   if (run) out.barkRun = run;
   if (mode === 'summer' || mode === 'fall') {
-    out.leafScaleK = LEAF_SCALE_K_1871;
     // fall: toward the summer's own green, which an October crown still holds inside; summer: a yellower green
     const second = mode === 'fall' ? (spec.summerPalette ?? null) : SUMMER_MOTTLE;
     if (second && Number.isFinite(second.dark) && Number.isFinite(second.light)) {

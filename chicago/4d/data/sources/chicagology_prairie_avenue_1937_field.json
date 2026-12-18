@@ -1,0 +1,21 @@
+{
+  "id": "chicagology_prairie_avenue_1937_field",
+  "type": "website",
+  "citation": "Chicagology, Prairie Avenue. Chicago Tribune, December 12, 1937.",
+  "date": "undated",
+  "describes_date": "1937",
+  "url": "https://chicagology.com/chicagostreets/prairieavenue/",
+  "locator": "1937 Tribune article after its introduction, on 1905 Prairie.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Historical references only. No source images or text reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read the cited page and section for the standing or loss evidence.",
+  "what_it_supplies": [
+    "The former Field mansion had been vacant for a long period before its remodeling for the Association of Arts and Industries. This article does not establish occupancy on the fair date."
+  ],
+  "what_it_does_not_supply": [
+    "A measured survey of the property on July 1, 1933."
+  ]
+}

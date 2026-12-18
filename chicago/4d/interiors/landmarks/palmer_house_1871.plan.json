@@ -1,0 +1,4108 @@
+{
+ "schema": "interior-plan/1",
+ "building": "palmer_house_1871",
+ "year": 1871,
+ "kit": "landmark",
+ "library": "rooms-1871",
+ "label": "Palmer House",
+ "note": "The first Palmer House at State and Quincy opened on 26 September 1870. The New Orleans Republican places the grand exchange on the street floor and the parlors one flight above. Partitions, the stair, furnishings and lighting are reconstructed. One guest floor is drawn over the State Street parlors, reached by a second flight from the reception floor; the basement, elevator and the other guest floors are omitted.",
+ "grade": "reconstructed",
+ "sources": [
+  "new_orleans_republican_1870_10_19_palmer_house",
+  "greene_1871_palmer_house_no142",
+  "andreas_1885_v2_downtown_plates",
+  "andreas_1885_v2_buildings"
+ ],
+ "footprint": {
+  "width_m": 24.36,
+  "depth_m": 49.36,
+  "eave_m": 24.2
+ },
+ "walk_cell_m": 0.1,
+ "levels": [
+  {
+   "index": 0,
+   "height_m": 5.2,
+   "floor_m": 0
+  },
+  {
+   "index": 1,
+   "height_m": 5.2,
+   "floor_m": 5.2
+  },
+  {
+   "index": 2,
+   "height_m": 4.9,
+   "floor_m": 10.4
+  }
+ ],
+ "rooms": [
+  {
+   "id": "lobby",
+   "level": 0,
+   "kind": "hotel_lobby",
+   "label": "State Street entrance",
+   "polygon": [
+    [
+     -4,
+     -24.68
+    ],
+    [
+     4,
+     -24.68
+    ],
+    [
+     4,
+     -11.6
+    ],
+    [
+     -4,
+     -11.6
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 4.9,
+    "cove_m": 0.2
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house",
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ],
+   "note": "The State Street front and the balcony over the entrance place the lobby here. The southern of the two glazed pavilion bays is taken as the door."
+  },
+  {
+   "id": "office",
+   "level": 0,
+   "kind": "office",
+   "label": "Hotel office",
+   "polygon": [
+    [
+     -12.18,
+     -24.68
+    ],
+    [
+     -4,
+     -24.68
+    ],
+    [
+     -4,
+     -11.6
+    ],
+    [
+     -12.18,
+     -11.6
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.9
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "Room and floor from the opening account. Position and size reconstructed."
+  },
+  {
+   "id": "reading",
+   "level": 0,
+   "kind": "hotel_parlor",
+   "label": "Reading and sitting room",
+   "polygon": [
+    [
+     4,
+     -24.68
+    ],
+    [
+     12.18,
+     -24.68
+    ],
+    [
+     12.18,
+     -11.6
+    ],
+    [
+     4,
+     -11.6
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 4.9,
+    "cove_m": 0.2
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "Room and floor from the opening account. Position and size reconstructed.",
+   "use": {
+    "furnishing": [
+     "library_table",
+     "leather_chairs",
+     "bookcases",
+     "parlor_suite",
+     "writing_desk",
+     "easy_chairs"
+    ],
+    "dressing": "library_room",
+    "display": [
+     {
+      "piece": "books",
+      "on": "bookcase",
+      "n": 6
+     }
+    ]
+   }
+  },
+  {
+   "id": "exchange",
+   "level": 0,
+   "kind": "hotel_hall",
+   "label": "Grand exchange",
+   "polygon": [
+    [
+     -12.18,
+     -11.6
+    ],
+    [
+     12.18,
+     -11.6
+    ],
+    [
+     12.18,
+     1
+    ],
+    [
+     -12.18,
+     1
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 4.9,
+    "cove_m": 0.2
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "Room and floor from the opening account. Position and size reconstructed."
+  },
+  {
+   "id": "news",
+   "level": 0,
+   "kind": "hotel_hall",
+   "label": "News stand",
+   "polygon": [
+    [
+     -4,
+     1
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     24.68
+    ],
+    [
+     -4,
+     24.68
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 4.9,
+    "cove_m": 0.2
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "The news stand is placed in a passage serving the other street-floor businesses.",
+   "use": {
+    "furnishing": [
+     "counter_run",
+     "bookcases",
+     "library_table",
+     "stool",
+     "name_board"
+    ],
+    "dressing": "books",
+    "display": [
+     {
+      "piece": "books",
+      "on": "counter",
+      "n": 3
+     },
+     {
+      "piece": "ledger",
+      "on": "table"
+     }
+    ]
+   }
+  },
+  {
+   "id": "telegraph",
+   "level": 0,
+   "kind": "office",
+   "label": "Telegraph office",
+   "polygon": [
+    [
+     -12.18,
+     1
+    ],
+    [
+     -4,
+     1
+    ],
+    [
+     -4,
+     13
+    ],
+    [
+     -12.18,
+     13
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.9
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "Room and floor from the opening account. Position and size reconstructed.",
+   "use": {
+    "furnishing": [
+     "library_table",
+     "chairs",
+     "standing_desk",
+     "letter_files",
+     "office_desk",
+     "letter_press"
+    ],
+    "dressing": "office",
+    "display": [
+     {
+      "piece": "ledger",
+      "on": "table"
+     },
+     {
+      "piece": "candlestick",
+      "on": "table"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tickets",
+   "level": 0,
+   "kind": "office",
+   "label": "Railroad ticket office",
+   "polygon": [
+    [
+     -12.18,
+     13
+    ],
+    [
+     -4,
+     13
+    ],
+    [
+     -4,
+     24.68
+    ],
+    [
+     -12.18,
+     24.68
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.9
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "Room and floor from the opening account. Position and size reconstructed.",
+   "use": {
+    "furnishing": [
+     "counter_run",
+     "stool",
+     "letter_files",
+     "standing_desk",
+     "safe",
+     "hall_settle",
+     "name_board"
+    ],
+    "dressing": "office",
+    "display": [
+     {
+      "piece": "ledger",
+      "on": "counter",
+      "n": 2
+     },
+     {
+      "piece": "shelf_goods",
+      "on": "pigeonholes",
+      "n": 3
+     }
+    ]
+   }
+  },
+  {
+   "id": "barber",
+   "level": 0,
+   "kind": "sales_room",
+   "label": "Barber shop",
+   "polygon": [
+    [
+     4,
+     1
+    ],
+    [
+     12.18,
+     1
+    ],
+    [
+     12.18,
+     13
+    ],
+    [
+     4,
+     13
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.9
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "Room and floor from the opening account. Position and size reconstructed.",
+   "use": {
+    "trade": "barber",
+    "furnishing": [
+     "barber_chairs",
+     "washstand",
+     "benches",
+     "stove",
+     "hall_table"
+    ],
+    "dressing": "barber",
+    "display": [
+     {
+      "piece": "pitcher_basin"
+     },
+     {
+      "piece": "bottles",
+      "on": "table",
+      "n": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "coats",
+   "level": 0,
+   "kind": "hotel_lobby",
+   "label": "Coat room",
+   "polygon": [
+    [
+     4,
+     13
+    ],
+    [
+     12.18,
+     13
+    ],
+    [
+     12.18,
+     24.68
+    ],
+    [
+     4,
+     24.68
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 4.9,
+    "cove_m": 0.2
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "Room and floor from the opening account. Position and size reconstructed.",
+   "use": {
+    "furnishing": [
+     "counter_run",
+     "hat_stands",
+     "pegs",
+     "hall_settle",
+     "umbrella_stand",
+     "trunks"
+    ],
+    "dressing": "office_hall",
+    "display": [
+     {
+      "piece": "coat_on_peg",
+      "n": 6
+     },
+     {
+      "piece": "ledger",
+      "on": "counter"
+     }
+    ]
+   }
+  },
+  {
+   "id": "north_parlor",
+   "level": 1,
+   "kind": "hotel_parlor",
+   "label": "North parlor",
+   "polygon": [
+    [
+     -12.18,
+     -24.68
+    ],
+    [
+     0,
+     -24.68
+    ],
+    [
+     0,
+     -11.6
+    ],
+    [
+     -12.18,
+     -11.6
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 4.9,
+    "cove_m": 0.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "Room and floor from the opening account. Position and size reconstructed.",
+   "use": {
+    "furnishing": [
+     "piano",
+     "parlor_suite",
+     "center_table",
+     "leather_chairs",
+     "settee",
+     "whatnot",
+     "writing_desk",
+     "easy_chairs"
+    ],
+    "dressing": "best_room"
+   }
+  },
+  {
+   "id": "south_parlor",
+   "level": 1,
+   "kind": "hotel_parlor",
+   "label": "South parlor",
+   "polygon": [
+    [
+     0,
+     -24.68
+    ],
+    [
+     12.18,
+     -24.68
+    ],
+    [
+     12.18,
+     -11.6
+    ],
+    [
+     0,
+     -11.6
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 4.9,
+    "cove_m": 0.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "Room and floor from the opening account. Position and size reconstructed.",
+   "use": {
+    "furnishing": [
+     "piano",
+     "parlor_suite",
+     "center_table",
+     "leather_chairs",
+     "settee",
+     "whatnot",
+     "writing_desk",
+     "easy_chairs"
+    ],
+    "dressing": "best_room"
+   }
+  },
+  {
+   "id": "reception",
+   "level": 1,
+   "kind": "hotel_parlor",
+   "label": "Reception room",
+   "polygon": [
+    [
+     -12.18,
+     -11.6
+    ],
+    [
+     12.18,
+     -11.6
+    ],
+    [
+     12.18,
+     1
+    ],
+    [
+     -12.18,
+     1
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 3.6,
+    "cove_m": 0.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "Room and floor from the opening account. Position and size reconstructed."
+  },
+  {
+   "id": "dining",
+   "level": 1,
+   "kind": "hotel_dining",
+   "label": "Dining room",
+   "polygon": [
+    [
+     -12.18,
+     1
+    ],
+    [
+     12.18,
+     1
+    ],
+    [
+     12.18,
+     16
+    ],
+    [
+     -12.18,
+     16
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 3.6,
+    "cove_m": 0.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "Room and floor from the opening account. Position and size reconstructed."
+  },
+  {
+   "id": "tea",
+   "level": 1,
+   "kind": "hotel_dining",
+   "label": "Tea room",
+   "polygon": [
+    [
+     -12.18,
+     16
+    ],
+    [
+     12.18,
+     16
+    ],
+    [
+     12.18,
+     24.68
+    ],
+    [
+     -12.18,
+     24.68
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 3.6,
+    "cove_m": 0.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "Room and floor from the opening account. Position and size reconstructed."
+  },
+  {
+   "id": "guest_201",
+   "level": 2,
+   "kind": "chamber",
+   "label": "Room 201",
+   "polygon": [
+    [
+     6.7,
+     -24.68
+    ],
+    [
+     12.18,
+     -24.68
+    ],
+    [
+     12.18,
+     -19.12
+    ],
+    [
+     6.7,
+     -19.12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.6
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+  },
+  {
+   "id": "guest_202",
+   "level": 2,
+   "kind": "chamber",
+   "label": "Room 202",
+   "polygon": [
+    [
+     0,
+     -24.68
+    ],
+    [
+     6.7,
+     -24.68
+    ],
+    [
+     6.7,
+     -19.12
+    ],
+    [
+     0,
+     -19.12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.6
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+  },
+  {
+   "id": "guest_203",
+   "level": 2,
+   "kind": "chamber",
+   "label": "Room 203",
+   "polygon": [
+    [
+     -7.15,
+     -24.68
+    ],
+    [
+     0,
+     -24.68
+    ],
+    [
+     0,
+     -19.12
+    ],
+    [
+     -7.15,
+     -19.12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.6
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+  },
+  {
+   "id": "guest_204",
+   "level": 2,
+   "kind": "chamber",
+   "label": "Room 204",
+   "polygon": [
+    [
+     -12.18,
+     -24.68
+    ],
+    [
+     -7.15,
+     -24.68
+    ],
+    [
+     -7.15,
+     -19.12
+    ],
+    [
+     -12.18,
+     -19.12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.6
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+  },
+  {
+   "id": "guest_hall",
+   "level": 2,
+   "kind": "hotel_hall",
+   "label": "Guest corridor",
+   "polygon": [
+    [
+     -12.18,
+     -19.12
+    ],
+    [
+     12.18,
+     -19.12
+    ],
+    [
+     12.18,
+     -17.78
+    ],
+    [
+     -12.18,
+     -17.78
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 4.6,
+    "cove_m": 0.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "A corridor along the State Street rooms, reconstructed."
+  },
+  {
+   "id": "guest_205",
+   "level": 2,
+   "kind": "chamber",
+   "label": "Room 205",
+   "polygon": [
+    [
+     6.7,
+     -17.78
+    ],
+    [
+     12.18,
+     -17.78
+    ],
+    [
+     12.18,
+     -11.6
+    ],
+    [
+     6.7,
+     -11.6
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.6
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+  },
+  {
+   "id": "guest_206",
+   "level": 2,
+   "kind": "chamber",
+   "label": "Room 206",
+   "polygon": [
+    [
+     0.5,
+     -17.78
+    ],
+    [
+     6.7,
+     -17.78
+    ],
+    [
+     6.7,
+     -11.6
+    ],
+    [
+     0.5,
+     -11.6
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.6
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+  },
+  {
+   "id": "guest_207",
+   "level": 2,
+   "kind": "chamber",
+   "label": "Room 207",
+   "polygon": [
+    [
+     -3.3,
+     -17.78
+    ],
+    [
+     0.5,
+     -17.78
+    ],
+    [
+     0.5,
+     -11.6
+    ],
+    [
+     -3.3,
+     -11.6
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.6
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+  },
+  {
+   "id": "guest_208",
+   "level": 2,
+   "kind": "chamber",
+   "label": "Room 208",
+   "polygon": [
+    [
+     -7.18,
+     -17.78
+    ],
+    [
+     -3.3,
+     -17.78
+    ],
+    [
+     -3.3,
+     -11.6
+    ],
+    [
+     -7.18,
+     -11.6
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.6
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "A guest chamber. The hotel’s rooms are reported; this partition and furnishing are reconstructed."
+  },
+  {
+   "id": "guest_stairs",
+   "level": 2,
+   "kind": "stair_hall",
+   "label": "Guest stair hall",
+   "polygon": [
+    [
+     -12.18,
+     -17.78
+    ],
+    [
+     -7.18,
+     -17.78
+    ],
+    [
+     -7.18,
+     -0.6
+    ],
+    [
+     -12.18,
+     -0.6
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.6
+   },
+   "grade": "inferred",
+   "sources": [
+    "new_orleans_republican_1870_10_19_palmer_house"
+   ],
+   "note": "The landing of the flight up from the reception floor, reconstructed."
+  }
+ ],
+ "portals": [
+  {
+   "id": "p1",
+   "kind": "archway",
+   "rooms": [
+    "lobby",
+    "exchange"
+   ],
+   "edge": [
+    [
+     -1.6,
+     -11.6
+    ],
+    [
+     1.6,
+     -11.6
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p2",
+   "kind": "doorway",
+   "rooms": [
+    "lobby",
+    "office"
+   ],
+   "edge": [
+    [
+     -4,
+     -19.85
+    ],
+    [
+     -4,
+     -18.15
+    ]
+   ],
+   "head_m": 2.6,
+   "sill_m": 0,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p3",
+   "kind": "doorway",
+   "rooms": [
+    "lobby",
+    "reading"
+   ],
+   "edge": [
+    [
+     4,
+     -19.85
+    ],
+    [
+     4,
+     -18.15
+    ]
+   ],
+   "head_m": 2.6,
+   "sill_m": 0,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p4",
+   "kind": "archway",
+   "rooms": [
+    "exchange",
+    "news"
+   ],
+   "edge": [
+    [
+     -1.6,
+     1
+    ],
+    [
+     1.6,
+     1
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p5",
+   "kind": "doorway",
+   "rooms": [
+    "news",
+    "telegraph"
+   ],
+   "edge": [
+    [
+     -4,
+     5.15
+    ],
+    [
+     -4,
+     6.85
+    ]
+   ],
+   "head_m": 2.6,
+   "sill_m": 0,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p6",
+   "kind": "doorway",
+   "rooms": [
+    "news",
+    "tickets"
+   ],
+   "edge": [
+    [
+     -4,
+     17.15
+    ],
+    [
+     -4,
+     18.85
+    ]
+   ],
+   "head_m": 2.6,
+   "sill_m": 0,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p7",
+   "kind": "doorway",
+   "rooms": [
+    "news",
+    "barber"
+   ],
+   "edge": [
+    [
+     4,
+     5.15
+    ],
+    [
+     4,
+     6.85
+    ]
+   ],
+   "head_m": 2.6,
+   "sill_m": 0,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p8",
+   "kind": "doorway",
+   "rooms": [
+    "news",
+    "coats"
+   ],
+   "edge": [
+    [
+     4,
+     17.15
+    ],
+    [
+     4,
+     18.85
+    ]
+   ],
+   "head_m": 2.6,
+   "sill_m": 0,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p9",
+   "kind": "archway",
+   "rooms": [
+    "north_parlor",
+    "reception"
+   ],
+   "edge": [
+    [
+     -6.6,
+     -11.6
+    ],
+    [
+     -3.4,
+     -11.6
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p10",
+   "kind": "archway",
+   "rooms": [
+    "south_parlor",
+    "reception"
+   ],
+   "edge": [
+    [
+     3.4,
+     -11.6
+    ],
+    [
+     6.6,
+     -11.6
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p11",
+   "kind": "sliding_doors",
+   "rooms": [
+    "north_parlor",
+    "south_parlor"
+   ],
+   "edge": [
+    [
+     0,
+     -20
+    ],
+    [
+     0,
+     -16
+    ]
+   ],
+   "head_m": 3.5,
+   "sill_m": 0,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p12",
+   "kind": "archway",
+   "rooms": [
+    "reception",
+    "dining"
+   ],
+   "edge": [
+    [
+     -1.6,
+     1
+    ],
+    [
+     1.6,
+     1
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p13",
+   "kind": "archway",
+   "rooms": [
+    "dining",
+    "tea"
+   ],
+   "edge": [
+    [
+     -7.6,
+     16
+    ],
+    [
+     -4.4,
+     16
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p14",
+   "kind": "archway",
+   "rooms": [
+    "dining",
+    "tea"
+   ],
+   "edge": [
+    [
+     4.4,
+     16
+    ],
+    [
+     7.6,
+     16
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p15",
+   "kind": "doorway",
+   "rooms": [
+    "guest_201",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     8.99,
+     -19.12
+    ],
+    [
+     9.89,
+     -19.12
+    ]
+   ],
+   "head_m": 2.4,
+   "sill_m": 0,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p16",
+   "kind": "doorway",
+   "rooms": [
+    "guest_202",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     2.9,
+     -19.12
+    ],
+    [
+     3.8,
+     -19.12
+    ]
+   ],
+   "head_m": 2.4,
+   "sill_m": 0,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p17",
+   "kind": "doorway",
+   "rooms": [
+    "guest_203",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     -4.025,
+     -19.12
+    ],
+    [
+     -3.125,
+     -19.12
+    ]
+   ],
+   "head_m": 2.4,
+   "sill_m": 0,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p18",
+   "kind": "doorway",
+   "rooms": [
+    "guest_204",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     -10.115,
+     -19.12
+    ],
+    [
+     -9.215,
+     -19.12
+    ]
+   ],
+   "head_m": 2.4,
+   "sill_m": 0,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p19",
+   "kind": "doorway",
+   "rooms": [
+    "guest_205",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     8.99,
+     -17.78
+    ],
+    [
+     9.89,
+     -17.78
+    ]
+   ],
+   "head_m": 2.4,
+   "sill_m": 0,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p20",
+   "kind": "doorway",
+   "rooms": [
+    "guest_206",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     3.15,
+     -17.78
+    ],
+    [
+     4.05,
+     -17.78
+    ]
+   ],
+   "head_m": 2.4,
+   "sill_m": 0,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p21",
+   "kind": "doorway",
+   "rooms": [
+    "guest_207",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     -1.85,
+     -17.78
+    ],
+    [
+     -0.95,
+     -17.78
+    ]
+   ],
+   "head_m": 2.4,
+   "sill_m": 0,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p22",
+   "kind": "doorway",
+   "rooms": [
+    "guest_208",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     -5.69,
+     -17.78
+    ],
+    [
+     -4.79,
+     -17.78
+    ]
+   ],
+   "head_m": 2.4,
+   "sill_m": 0,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p23",
+   "kind": "archway",
+   "rooms": [
+    "guest_stairs",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     -11.18,
+     -17.78
+    ],
+    [
+     -8.2,
+     -17.78
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p24",
+   "kind": "window",
+   "rooms": [
+    "reading",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.1,
+     -24.68
+    ],
+    [
+     9.7,
+     -24.68
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p25",
+   "kind": "window",
+   "rooms": [
+    "reading",
+    "outside"
+   ],
+   "edge": [
+    [
+     9.3,
+     -24.68
+    ],
+    [
+     6.9,
+     -24.68
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p26",
+   "kind": "window",
+   "rooms": [
+    "reading",
+    "outside"
+   ],
+   "edge": [
+    [
+     6.5,
+     -24.68
+    ],
+    [
+     4.1,
+     -24.68
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p27",
+   "kind": "window",
+   "rooms": [
+    "office",
+    "outside"
+   ],
+   "edge": [
+    [
+     -4.6,
+     -24.68
+    ],
+    [
+     -7,
+     -24.68
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p28",
+   "kind": "window",
+   "rooms": [
+    "office",
+    "outside"
+   ],
+   "edge": [
+    [
+     -7.3,
+     -24.68
+    ],
+    [
+     -9.7,
+     -24.68
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p29",
+   "kind": "window",
+   "rooms": [
+    "office",
+    "outside"
+   ],
+   "edge": [
+    [
+     -10.02,
+     -24.68
+    ],
+    [
+     -12.18,
+     -24.68
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p30",
+   "kind": "window",
+   "rooms": [
+    "south_parlor",
+    "outside"
+   ],
+   "edge": [
+    [
+     11.75,
+     -24.68
+    ],
+    [
+     10.05,
+     -24.68
+    ]
+   ],
+   "head_m": 4.2,
+   "sill_m": 0.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p31",
+   "kind": "window",
+   "rooms": [
+    "south_parlor",
+    "outside"
+   ],
+   "edge": [
+    [
+     8.95,
+     -24.68
+    ],
+    [
+     7.25,
+     -24.68
+    ]
+   ],
+   "head_m": 4.2,
+   "sill_m": 0.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p32",
+   "kind": "window",
+   "rooms": [
+    "south_parlor",
+    "outside"
+   ],
+   "edge": [
+    [
+     6.15,
+     -24.68
+    ],
+    [
+     4.45,
+     -24.68
+    ]
+   ],
+   "head_m": 4.2,
+   "sill_m": 0.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p33",
+   "kind": "window",
+   "rooms": [
+    "north_parlor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -4.95,
+     -24.68
+    ],
+    [
+     -6.65,
+     -24.68
+    ]
+   ],
+   "head_m": 4.2,
+   "sill_m": 0.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p34",
+   "kind": "window",
+   "rooms": [
+    "north_parlor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -7.65,
+     -24.68
+    ],
+    [
+     -9.35,
+     -24.68
+    ]
+   ],
+   "head_m": 4.2,
+   "sill_m": 0.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p35",
+   "kind": "window",
+   "rooms": [
+    "north_parlor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -10.25,
+     -24.68
+    ],
+    [
+     -11.95,
+     -24.68
+    ]
+   ],
+   "head_m": 4.2,
+   "sill_m": 0.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p36",
+   "kind": "window",
+   "rooms": [
+    "guest_201",
+    "outside"
+   ],
+   "edge": [
+    [
+     11.75,
+     -24.68
+    ],
+    [
+     10.05,
+     -24.68
+    ]
+   ],
+   "head_m": 4,
+   "sill_m": 0.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p37",
+   "kind": "window",
+   "rooms": [
+    "guest_201",
+    "outside"
+   ],
+   "edge": [
+    [
+     8.95,
+     -24.68
+    ],
+    [
+     7.25,
+     -24.68
+    ]
+   ],
+   "head_m": 4,
+   "sill_m": 0.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p38",
+   "kind": "window",
+   "rooms": [
+    "guest_202",
+    "outside"
+   ],
+   "edge": [
+    [
+     6.15,
+     -24.68
+    ],
+    [
+     4.45,
+     -24.68
+    ]
+   ],
+   "head_m": 4,
+   "sill_m": 0.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p39",
+   "kind": "window",
+   "rooms": [
+    "guest_203",
+    "outside"
+   ],
+   "edge": [
+    [
+     -4.95,
+     -24.68
+    ],
+    [
+     -6.65,
+     -24.68
+    ]
+   ],
+   "head_m": 4,
+   "sill_m": 0.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p40",
+   "kind": "window",
+   "rooms": [
+    "guest_204",
+    "outside"
+   ],
+   "edge": [
+    [
+     -7.65,
+     -24.68
+    ],
+    [
+     -9.35,
+     -24.68
+    ]
+   ],
+   "head_m": 4,
+   "sill_m": 0.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p41",
+   "kind": "window",
+   "rooms": [
+    "guest_204",
+    "outside"
+   ],
+   "edge": [
+    [
+     -10.25,
+     -24.68
+    ],
+    [
+     -11.95,
+     -24.68
+    ]
+   ],
+   "head_m": 4,
+   "sill_m": 0.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p42",
+   "kind": "street_door",
+   "rooms": [
+    "lobby",
+    "outside"
+   ],
+   "edge": [
+    [
+     2.8,
+     -24.68
+    ],
+    [
+     0.4,
+     -24.68
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p43",
+   "kind": "window",
+   "rooms": [
+    "lobby",
+    "outside"
+   ],
+   "edge": [
+    [
+     -0.4,
+     -24.68
+    ],
+    [
+     -2.8,
+     -24.68
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p44",
+   "kind": "window",
+   "rooms": [
+    "south_parlor",
+    "outside"
+   ],
+   "edge": [
+    [
+     2.6,
+     -24.68
+    ],
+    [
+     0.6,
+     -24.68
+    ]
+   ],
+   "head_m": 4.2,
+   "sill_m": 0.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p45",
+   "kind": "window",
+   "rooms": [
+    "north_parlor",
+    "outside"
+   ],
+   "edge": [
+    [
+     -0.6,
+     -24.68
+    ],
+    [
+     -2.6,
+     -24.68
+    ]
+   ],
+   "head_m": 4.2,
+   "sill_m": 0.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p46",
+   "kind": "window",
+   "rooms": [
+    "guest_202",
+    "outside"
+   ],
+   "edge": [
+    [
+     2.6,
+     -24.68
+    ],
+    [
+     0.6,
+     -24.68
+    ]
+   ],
+   "head_m": 4,
+   "sill_m": 0.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p47",
+   "kind": "window",
+   "rooms": [
+    "guest_203",
+    "outside"
+   ],
+   "edge": [
+    [
+     -0.6,
+     -24.68
+    ],
+    [
+     -2.6,
+     -24.68
+    ]
+   ],
+   "head_m": 4,
+   "sill_m": 0.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p48",
+   "kind": "window",
+   "rooms": [
+    "coats",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     24.68
+    ],
+    [
+     12.18,
+     22.32
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p49",
+   "kind": "window",
+   "rooms": [
+    "coats",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     21.7
+    ],
+    [
+     12.18,
+     19.3
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p50",
+   "kind": "window",
+   "rooms": [
+    "coats",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     18.7
+    ],
+    [
+     12.18,
+     16.3
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p51",
+   "kind": "window",
+   "rooms": [
+    "coats",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     15.7
+    ],
+    [
+     12.18,
+     13.3
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p52",
+   "kind": "window",
+   "rooms": [
+    "barber",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     12.7
+    ],
+    [
+     12.18,
+     10.3
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p53",
+   "kind": "window",
+   "rooms": [
+    "barber",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     9.7
+    ],
+    [
+     12.18,
+     7.3
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p54",
+   "kind": "window",
+   "rooms": [
+    "barber",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     6.7
+    ],
+    [
+     12.18,
+     4.3
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p55",
+   "kind": "window",
+   "rooms": [
+    "barber",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     3.7
+    ],
+    [
+     12.18,
+     1.3
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p56",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     0.7
+    ],
+    [
+     12.18,
+     -1.7
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p57",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -2.5
+    ],
+    [
+     12.18,
+     -4.5
+    ]
+   ],
+   "head_m": 4.4,
+   "sill_m": 0.5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p58",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -5.5
+    ],
+    [
+     12.18,
+     -7.5
+    ]
+   ],
+   "head_m": 4.4,
+   "sill_m": 0.5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p59",
+   "kind": "window",
+   "rooms": [
+    "exchange",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -8.5
+    ],
+    [
+     12.18,
+     -10.5
+    ]
+   ],
+   "head_m": 4.4,
+   "sill_m": 0.5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p60",
+   "kind": "window",
+   "rooms": [
+    "tea",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     24.2
+    ],
+    [
+     12.18,
+     22.8
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p61",
+   "kind": "window",
+   "rooms": [
+    "tea",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     21.2
+    ],
+    [
+     12.18,
+     19.8
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p62",
+   "kind": "window",
+   "rooms": [
+    "tea",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     18.2
+    ],
+    [
+     12.18,
+     16.8
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p63",
+   "kind": "window",
+   "rooms": [
+    "dining",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     15.2
+    ],
+    [
+     12.18,
+     13.8
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p64",
+   "kind": "window",
+   "rooms": [
+    "dining",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     12.2
+    ],
+    [
+     12.18,
+     10.8
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p65",
+   "kind": "window",
+   "rooms": [
+    "dining",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     9.2
+    ],
+    [
+     12.18,
+     7.8
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p66",
+   "kind": "window",
+   "rooms": [
+    "dining",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     6.2
+    ],
+    [
+     12.18,
+     4.8
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p67",
+   "kind": "window",
+   "rooms": [
+    "dining",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     3.2
+    ],
+    [
+     12.18,
+     1.8
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p68",
+   "kind": "window",
+   "rooms": [
+    "reception",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     0.2
+    ],
+    [
+     12.18,
+     -1.2
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p69",
+   "kind": "window",
+   "rooms": [
+    "reception",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -2.8
+    ],
+    [
+     12.18,
+     -4.2
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p70",
+   "kind": "window",
+   "rooms": [
+    "reception",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -5.8
+    ],
+    [
+     12.18,
+     -7.2
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p71",
+   "kind": "window",
+   "rooms": [
+    "reception",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -8.8
+    ],
+    [
+     12.18,
+     -10.2
+    ]
+   ],
+   "head_m": 3.2,
+   "sill_m": 0.7,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p72",
+   "kind": "window",
+   "rooms": [
+    "reading",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -12.8
+    ],
+    [
+     12.18,
+     -14.8
+    ]
+   ],
+   "head_m": 4.4,
+   "sill_m": 0.5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p73",
+   "kind": "window",
+   "rooms": [
+    "reading",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -15.9
+    ],
+    [
+     12.18,
+     -17.9
+    ]
+   ],
+   "head_m": 4.4,
+   "sill_m": 0.5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p74",
+   "kind": "window",
+   "rooms": [
+    "reading",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -19
+    ],
+    [
+     12.18,
+     -21
+    ]
+   ],
+   "head_m": 4.4,
+   "sill_m": 0.5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p75",
+   "kind": "window",
+   "rooms": [
+    "reading",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -21.9
+    ],
+    [
+     12.18,
+     -24.3
+    ]
+   ],
+   "head_m": 4.6,
+   "sill_m": 0.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p76",
+   "kind": "window",
+   "rooms": [
+    "south_parlor",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -12.95
+    ],
+    [
+     12.18,
+     -14.65
+    ]
+   ],
+   "head_m": 4.2,
+   "sill_m": 0.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p77",
+   "kind": "window",
+   "rooms": [
+    "south_parlor",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -16.05
+    ],
+    [
+     12.18,
+     -17.75
+    ]
+   ],
+   "head_m": 4.2,
+   "sill_m": 0.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p78",
+   "kind": "window",
+   "rooms": [
+    "south_parlor",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -19.15
+    ],
+    [
+     12.18,
+     -20.85
+    ]
+   ],
+   "head_m": 4.2,
+   "sill_m": 0.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p79",
+   "kind": "window",
+   "rooms": [
+    "south_parlor",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -22.25
+    ],
+    [
+     12.18,
+     -23.95
+    ]
+   ],
+   "head_m": 4.2,
+   "sill_m": 0.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p80",
+   "kind": "window",
+   "rooms": [
+    "guest_205",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -12.95
+    ],
+    [
+     12.18,
+     -14.65
+    ]
+   ],
+   "head_m": 4,
+   "sill_m": 0.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p81",
+   "kind": "window",
+   "rooms": [
+    "guest_205",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -16.05
+    ],
+    [
+     12.18,
+     -17.75
+    ]
+   ],
+   "head_m": 4,
+   "sill_m": 0.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p82",
+   "kind": "window",
+   "rooms": [
+    "guest_201",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -19.15
+    ],
+    [
+     12.18,
+     -20.85
+    ]
+   ],
+   "head_m": 4,
+   "sill_m": 0.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  },
+  {
+   "id": "p83",
+   "kind": "window",
+   "rooms": [
+    "guest_201",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -22.25
+    ],
+    [
+     12.18,
+     -23.95
+    ]
+   ],
+   "head_m": 4,
+   "sill_m": 0.8,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "greene_1871_palmer_house_no142",
+    "andreas_1885_v2_downtown_plates"
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "main_stair",
+   "from": {
+    "level": 0,
+    "room": "exchange"
+   },
+   "to": {
+    "level": 1,
+    "room": "reception"
+   },
+   "polygon": [
+    [
+     -1.6,
+     -9.8
+    ],
+    [
+     1.6,
+     -9.8
+    ],
+    [
+     1.6,
+     -1.1
+    ],
+    [
+     -1.6,
+     -1.1
+    ]
+   ],
+   "width_m": 3.2,
+   "risers": 30,
+   "tread_m": 0.3,
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "guest_stair",
+   "from": {
+    "level": 1,
+    "room": "reception"
+   },
+   "to": {
+    "level": 2,
+    "room": "guest_stairs"
+   },
+   "polygon": [
+    [
+     -12.18,
+     -10.3
+    ],
+    [
+     -10.18,
+     -10.3
+    ],
+    [
+     -10.18,
+     -1.3
+    ],
+    [
+     -12.18,
+     -1.3
+    ]
+   ],
+   "width_m": 2,
+   "risers": 30,
+   "tread_m": 0.3,
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "slots": [],
+ "lamps": [
+  {
+   "id": "gas_1",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "lobby",
+   "at": [
+    0,
+    4.12,
+    -21.41
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_2",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "lobby",
+   "at": [
+    0,
+    4.12,
+    -14.87
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_3",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "office",
+   "at": [
+    -8.09,
+    4.12,
+    -21.41
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_4",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "office",
+   "at": [
+    -8.09,
+    4.12,
+    -14.87
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_5",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "reading",
+   "at": [
+    8.09,
+    4.12,
+    -21.41
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_6",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "reading",
+   "at": [
+    8.09,
+    4.12,
+    -14.87
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_7",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "exchange",
+   "at": [
+    -8.12,
+    4.12,
+    -8.45
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_8",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "exchange",
+   "at": [
+    -8.12,
+    4.12,
+    -2.15
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_9",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "exchange",
+   "at": [
+    8.12,
+    4.12,
+    -8.45
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_10",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "exchange",
+   "at": [
+    8.12,
+    4.12,
+    -2.15
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_11",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "news",
+   "at": [
+    0,
+    4.12,
+    4.947
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_12",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "news",
+   "at": [
+    0,
+    4.12,
+    12.84
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_13",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "news",
+   "at": [
+    0,
+    4.12,
+    20.733
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_14",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "telegraph",
+   "at": [
+    -8.09,
+    4.12,
+    4
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_15",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "telegraph",
+   "at": [
+    -8.09,
+    4.12,
+    10
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_16",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "tickets",
+   "at": [
+    -8.09,
+    4.12,
+    15.92
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_17",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "tickets",
+   "at": [
+    -8.09,
+    4.12,
+    21.76
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_18",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "barber",
+   "at": [
+    8.09,
+    4.12,
+    4
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_19",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "barber",
+   "at": [
+    8.09,
+    4.12,
+    10
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_20",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "coats",
+   "at": [
+    8.09,
+    4.12,
+    15.92
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_21",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "coats",
+   "at": [
+    8.09,
+    4.12,
+    21.76
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_22",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "north_parlor",
+   "at": [
+    -9.135,
+    9.32,
+    -21.41
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_23",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "north_parlor",
+   "at": [
+    -9.135,
+    9.32,
+    -14.87
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_24",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "north_parlor",
+   "at": [
+    -3.045,
+    9.32,
+    -21.41
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_25",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "north_parlor",
+   "at": [
+    -3.045,
+    9.32,
+    -14.87
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_26",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "south_parlor",
+   "at": [
+    3.045,
+    9.32,
+    -21.41
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_27",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "south_parlor",
+   "at": [
+    3.045,
+    9.32,
+    -14.87
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_28",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "south_parlor",
+   "at": [
+    9.135,
+    9.32,
+    -21.41
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_29",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "south_parlor",
+   "at": [
+    9.135,
+    9.32,
+    -14.87
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_30",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "reception",
+   "at": [
+    -8.12,
+    8.02,
+    -8.45
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_31",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "reception",
+   "at": [
+    -8.12,
+    8.02,
+    -2.15
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_32",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "reception",
+   "at": [
+    8.12,
+    8.02,
+    -8.45
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_33",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "reception",
+   "at": [
+    8.12,
+    8.02,
+    -2.15
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_34",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "dining",
+   "at": [
+    -8.12,
+    8.02,
+    4.75
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_35",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "dining",
+   "at": [
+    -8.12,
+    8.02,
+    12.25
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_36",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "dining",
+   "at": [
+    0,
+    8.02,
+    4.75
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_37",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "dining",
+   "at": [
+    0,
+    8.02,
+    12.25
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_38",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "dining",
+   "at": [
+    8.12,
+    8.02,
+    4.75
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_39",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "dining",
+   "at": [
+    8.12,
+    8.02,
+    12.25
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_40",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "tea",
+   "at": [
+    -8.12,
+    8.02,
+    18.17
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_41",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "tea",
+   "at": [
+    -8.12,
+    8.02,
+    22.51
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_42",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "tea",
+   "at": [
+    0,
+    8.02,
+    18.17
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_43",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "tea",
+   "at": [
+    0,
+    8.02,
+    22.51
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_44",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "tea",
+   "at": [
+    8.12,
+    8.02,
+    18.17
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_45",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "tea",
+   "at": [
+    8.12,
+    8.02,
+    22.51
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_46",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "guest_201",
+   "at": [
+    9.44,
+    14.22,
+    -21.9
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_47",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "guest_202",
+   "at": [
+    3.35,
+    14.22,
+    -21.9
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_48",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "guest_203",
+   "at": [
+    -3.575,
+    14.22,
+    -21.9
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_49",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "guest_204",
+   "at": [
+    -9.665,
+    14.22,
+    -21.9
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_50",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "guest_hall",
+   "at": [
+    -8.12,
+    14.22,
+    -18.45
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_51",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "guest_hall",
+   "at": [
+    0,
+    14.22,
+    -18.45
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_52",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "guest_hall",
+   "at": [
+    8.12,
+    14.22,
+    -18.45
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_53",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "guest_205",
+   "at": [
+    9.44,
+    14.22,
+    -14.69
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_54",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "guest_206",
+   "at": [
+    3.6,
+    14.22,
+    -14.69
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_55",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "guest_207",
+   "at": [
+    -1.4,
+    14.22,
+    -14.69
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_56",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "guest_208",
+   "at": [
+    -5.24,
+    14.22,
+    -14.69
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_57",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "guest_stairs",
+   "at": [
+    -9.68,
+    14.22,
+    -14.917
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_58",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "guest_stairs",
+   "at": [
+    -9.68,
+    14.22,
+    -9.19
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_59",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "room": "guest_stairs",
+   "at": [
+    -9.68,
+    14.22,
+    -3.463
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "fittings": [],
+ "seats": []
+}

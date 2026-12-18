@@ -107,7 +107,7 @@ export function createSound({ audio = () => null, unlock = null, early = false,
     get nodes() { return ctx ? { master, effects, ambience: bed, music, narration: speech } : null; },
     /** T-3578: the context and bus narration plays into, and whether it would be heard now. */
     // Audible is the visitor's levels and a visible page, not the context's state, which can lag a tap's resume.
-    get speech() { return ctx ? { ctx, bus: speech, audible: levels.master > 0 && levels.narration > 0 && !doc?.hidden && doc?.visibilityState !== 'hidden' } : null; },
+    get speech() { return ctx ? { ctx, bus: speech, volume: curve(levels.master) * curve(levels.narration), audible: levels.master > 0 && levels.narration > 0 && !doc?.hidden && doc?.visibilityState !== 'hidden' } : null; },
     dispose() { disposed = true; cancelEvery(timer); offJourney?.(); recorded?.dispose();
       doc?.removeEventListener?.('visibilitychange', sync); ctx?.removeEventListener?.('statechange', sync);
       // Let the environmental fade finish before releasing its destination.

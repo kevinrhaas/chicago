@@ -1,0 +1,10 @@
+{
+  "_doc": "The Prairie parkway bands supply reconstructed stems for the seasonal elm renderer. See PRAIRIE-STREETS.md for the 1892 view and its limits.",
+  "scene": "1893_downtown",
+  "ticket": "T-4271",
+  "placement": {
+    "variants": 3,
+    "liberty": "L-1893-downtown-street-bands"
+  },
+  "trees": []
+}

@@ -164,7 +164,7 @@ try {
     bufferViews: [{ buffer: 0, byteLength: 4 }, { buffer: 1, byteOffset: 2, byteLength: 4 }, { buffer: 2, byteLength: 8 }] } });
   check(Buffer.from(await parser.loadBufferView(1)).toString() === 'cdef', 'T-3617: a sheet view is sliced as GLTFLoader slices it');
   check(parser.loadBufferView(0) === null && parser.loadBufferView(2) === null, 'T-3617: the GLB chunk and non-sheet buffers keep GLTFLoader\'s own path');
-  const capability = JSON.parse(execFileSync(process.execPath, [new URL('./write_year_packs.mjs', import.meta.url).pathname, '--asset-alias-capability']));
+  const capability = JSON.parse(execFileSync(process.execPath, [path.join(import.meta.dirname, 'write_year_packs.mjs'), '--asset-alias-capability']));
   check(capability.logicalPackSources && capability.ktx2Aliases && capability.logicalGltfResources && capability.textureBufferAliases, 'actual native capability handshake');
   console.log(JSON.stringify({ status: 'PASS', checks, realHTTP: true, browserOffline: 'separate required fixture', threeYears: Object.keys(summary), requestCount: requests.length }));
 } finally {

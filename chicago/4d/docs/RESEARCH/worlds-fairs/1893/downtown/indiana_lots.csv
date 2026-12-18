@@ -1,0 +1,57 @@
+key,section,x0,x1,y0,y1,stories,kind,style,face,label
+pumps,13,126,426,103,330,2,industry,brick,S,Fourteenth Street pumping station
+corner,13,100,438,585,676,2,industry,brick,E,Indiana Avenue at Fourteenth Street
+1406,13,314,438,682,717,2,house,frame,E,1406 Indiana Avenue
+1408,13,302,419,732,765,1,house,frame,E,Indiana Avenue · lot 25
+1410,13,317,422,796,824,1,house,frame,E,1410 Indiana Avenue
+1412,13,322,424,835,866,2,house,frame,E,1412 Indiana Avenue
+1416,13,322,441,886,922,2,house,frame,E,1416 Indiana Avenue
+1418,13,302,442,931,975,3,house,frame,E,1418 Indiana Avenue
+luke,13,356,444,975,1277,5,hospital,brick,E,St Luke’s Hospital · 1430 Indiana Avenue
+ward,13,109,210,975,1177,6,hospital,brick,W,St Luke’s Hospital · west wing
+link,13,210,356,1064,1177,6,hospital,brick,S,St Luke’s Hospital · connecting range
+1436,13,351,432,1286,1318,2,house,frame,E,1436 Indiana Avenue
+1438,13,334,432,1334,1369,2,house,frame,E,Indiana Avenue · lot 32
+1440,13,227,429,1390,1427,3,house,brick,E,1440 Indiana Avenue
+1442,13,227,429,1427,1465,3,house,brick,E,Indiana Avenue · lot 33
+1444,13,366,429,1484,1514,2,house,frame,E,1444 Indiana Avenue
+1448,13,351,424,1532,1562,1,house,frame,E,1448 Indiana Avenue
+paper,13,108,443,1585,1702,4,industry,brick,E,Wholesale paper · Indiana Avenue
+1458,13,292,412,1708,1757,2,house,brick,E,1458 Indiana Avenue
+1462,13,282,422,1798,1833,2,house,frame,E,1462 Indiana Avenue
+1466,13,325,441,1881,1920,3,house,brick,E,1466 Indiana Avenue
+1468,13,289,441,1936,1967,3,house,brick,E,1468 Indiana Avenue
+1470,13,273,442,1967,2016,4,house,brick,E,Indiana Avenue · lot 5
+1474,13,331,443,2024,2064,3,house,brick,E,1474 Indiana Avenue
+1500,13,331,438,2082,2115,1,house,frame,E,1500 Indiana Avenue
+1508,13,374,431,2232,2260,1,house,frame,E,1508 Indiana Avenue
+1512,13,336,417,2290,2324,2,house,brick,E,1512 Indiana Avenue
+ice,13,117,256,2355,2689,1,industry,frame,E,Ice house · 1522 Indiana Avenue
+1522,13,411,450,2582,2609,2,house,frame,E,1522 Indiana Avenue · street building
+rear25,13,113,191,724,764,1,outbuilding,frame,W,Block 15 · rear of lot 25
+rear24,13,115,169,788,824,1,outbuilding,frame,W,Block 15 · rear of lot 24
+rear22,13,116,189,882,922,1,outbuilding,frame,W,Block 15 · rear of lot 22
+rear21,13,107,184,931,975,2,outbuilding,frame,W,Block 15 · rear of lot 21
+rear32,13,107,244,1327,1364,2,outbuilding,frame,W,Rear building near 1436 Indiana
+rear34,13,107,226,1478,1573,5,industry,brick,W,Block 15 · rear of lot 34
+rear1458,13,109,236,1702,1747,1,outbuilding,brick,W,Rear building behind 1458 Indiana
+rear1462,13,109,214,1798,1834,1,outbuilding,frame,W,Rear building behind 1462 Indiana
+rear1464,13,120,235,1834,1866,1,outbuilding,frame,W,Block 20 · rear of lot 2
+rear1466,13,120,188,1882,1913,2,outbuilding,frame,W,Rear building behind 1466 Indiana
+rear1468,13,120,231,1937,1968,1,outbuilding,frame,W,Rear building behind 1468 Indiana
+rear1470,13,119,194,1976,2011,1,outbuilding,frame,W,Block 20 · rear of lot 5
+rear1474,13,185,259,2031,2064,2,outbuilding,frame,W,Rear building behind 1474 Indiana
+rear1500,13,120,193,2075,2115,2,outbuilding,frame,W,Rear building behind 1500 Indiana
+rear1508,13,288,342,2232,2267,1,outbuilding,frame,W,Rear building behind 1508 Indiana
+rear1512,13,116,320,2285,2333,1,outbuilding,frame,W,Rear building behind 1512 Indiana
+shops,14,122,267,973,1338,1,industry,brick,W,Illinois Central repair shops
+office,14,397,466,1037,1314,1,office,brick,W,Illinois Central offices
+oil,14,415,570,1351,1407,1,industry,frame,W,Illinois Central oil house
+1475,14,139,211,1689,1723,2,house,frame,W,1475 Indiana Avenue
+1477,14,138,211,1739,1770,1,house,frame,W,1477 Indiana Avenue
+1505,14,188,258,1836,1867,1,house,frame,W,1505 Indiana Avenue
+1509,14,139,211,1912,1943,2,house,frame,W,1509 Indiana Avenue
+1511,14,137,213,1961,1993,2,house,frame,W,1511 Indiana Avenue
+1515,14,138,198,2027,2063,1,house,frame,W,1515 Indiana Avenue
+1517,14,136,224,2074,2109,1,house,frame,W,1517 Indiana Avenue
+1519,14,138,222,2129,2157,1,house,frame,W,1519 Indiana Avenue

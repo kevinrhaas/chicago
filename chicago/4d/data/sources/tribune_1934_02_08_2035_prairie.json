@@ -1,0 +1,18 @@
+{
+  "id": "tribune_1934_02_08_2035_prairie",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, 1934-02-08, 2035 South Prairie Avenue.",
+  "date": "1934-02-08",
+  "describes_date": "1934-02-08",
+  "url": "https://archive.org/details/per_chicago-daily-tribune_1934-02-08_93_34/page/n25/mode/1up",
+  "locator": "Item nps-2035-tribune-1934-02-08-rooming-house-30-rooms-corner. Rooming house advertisement.",
+  "tier": 1,
+  "rights_status": "check_required",
+  "rights_note": "Facts only. No newspaper text or images reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Consulted the project reading in chicago/prairie_1904_v1/research/images/stream-newspapers-south.json. The listing is transcribed there. The original issue was not independently re-read for 1933.",
+  "what_it_supplies": [
+    "The corner house was offered for rooming house use in 1934."
+  ]
+}

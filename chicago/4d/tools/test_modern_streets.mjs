@@ -7,7 +7,7 @@ import path from 'node:path';
 import { createModernStreets, houseNumber, todayText, withLotNumber, sameStreet } from '../renderers/web/js/modern-streets.js';
 import { createWhere } from '../renderers/web/js/where.js';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = import.meta.dirname;
 const doc = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'data', 'modern', 'streets.json'), 'utf8'));
 const m = createModernStreets(doc);
 const fails = [];

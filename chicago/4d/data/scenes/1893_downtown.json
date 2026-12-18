@@ -10,9 +10,15 @@
   "layers": [
     "terrain",
     "water",
-    "context"
+    "context",
+    "street_trees"
   ],
-  "structure_ids": [],
+  "structure_ids": [
+    "goodman_house_1612_prairie",
+    "shortall_gregory_house_1638_prairie_front",
+    "glessner_house",
+    "keith_house_1808_prairie"
+  ],
   "spawn": {
     "local_e": 874.88,
     "local_n": -1235.04,
@@ -42,7 +48,107 @@
       "local_e": 1200,
       "local_n": -700,
       "yaw_deg": 90
+    },
+    {
+      "id": "prairie_1800",
+      "label": "1800 Prairie Avenue",
+      "short": "1800 Prairie",
+      "local_e": 1402.08,
+      "local_n": -3229,
+      "yaw_deg": 270
+    },
+    {
+      "id": "prairie_2100",
+      "label": "2100 Prairie Avenue",
+      "short": "2100 Prairie",
+      "local_e": 1406.03,
+      "local_n": -3629,
+      "yaw_deg": 270
+    },
+    {
+      "id": "central_station_approach",
+      "label": "Illinois Central Station at Lake Park Place",
+      "short": "Central Station",
+      "local_e": 1224,
+      "local_n": -1974,
+      "yaw_deg": 172,
+      "pitch_deg": 17
+    },
+    {
+      "id": "wabash_eldridge",
+      "label": "St Mary’s at Wabash and Eldridge",
+      "short": "St Mary’s",
+      "local_e": 985.7,
+      "local_n": -1772,
+      "yaw_deg": 147,
+      "pitch_deg": 12
+    },
+    {
+      "id": "state_cable",
+      "label": "On State Street beside the cable tracks",
+      "short": "Cable cars",
+      "local_e": 832,
+      "local_n": -747,
+      "yaw_deg": 315,
+      "pitch_deg": -2
+    },
+    {
+      "id": "prairie_alley",
+      "label": "Carriage houses between 20th and 21st streets",
+      "short": "Prairie alley",
+      "local_e": 1473.55,
+      "local_n": -3594,
+      "yaw_deg": 358,
+      "pitch_deg": 5
+    },
+    {
+      "id": "indiana_hospital",
+      "label": "St Luke’s Hospital on Indiana Avenue",
+      "short": "St Luke’s Hospital",
+      "local_e": 1266.4,
+      "local_n": -2581.7,
+      "yaw_deg": 211,
+      "pitch_deg": 16
+    },
+    {
+      "id": "south_water_michigan",
+      "label": "Loyal Hotel at Michigan and South Water",
+      "short": "Loyal Hotel",
+      "local_e": 1112,
+      "local_n": 14,
+      "yaw_deg": 228,
+      "pitch_deg": 15
+    },
+    {
+      "id": "venetian_washington",
+      "label": "Venetian Building on Washington Street",
+      "short": "Venetian Building",
+      "local_e": 870,
+      "local_n": -375,
+      "yaw_deg": 175,
+      "pitch_deg": 27
+    },
+    {
+      "id": "haven_school",
+      "label": "Haven School on Wabash Avenue",
+      "short": "Haven School",
+      "local_e": 1004.25,
+      "local_n": -2751.7,
+      "yaw_deg": 283,
+      "pitch_deg": 21
+    },
+    {
+      "id": "carleton_flats",
+      "label": "Carleton Flats at 63 Eighteenth Street",
+      "short": "Carleton Flats",
+      "local_e": 1230,
+      "local_n": -3203,
+      "yaw_deg": 217,
+      "pitch_deg": 18
     }
   ],
-  "note": "Terrain and period street context for downtown Chicago from the river to Congress. The Congress waypoint is at street grade."
+  "note": "Downtown and Prairie Avenue on July 1, 1893. The Congress waypoint is at street grade. The two Prairie Avenue stops face west. The alley stop looks north.",
+  "structure_versions": {
+    "glessner_house": "pre-v4"
+  }
 }

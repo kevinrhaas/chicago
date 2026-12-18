@@ -26,10 +26,12 @@ const VIADUCT_ORDER=10.5;
 export const PLANK_FLOOR_SIDE=THREE.DoubleSide;
 /** A shop's walk apron draws just before the walk it meets (STREET_DECAL_ORDER.walks), never in turn with it. */
 const APRON_BEFORE_WALK=0.005;
-import { buildFrontsAsync, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
+import { neighbourhoodFronts } from './neighbourhood-fronts-1871.js';
+import { buildFrontsAsync, shopWindows, shopFrames, farShopFrames, farWallAds, kerbFinder, facadeOf, facadeTint, jitterOf, FAMILY_ROW, FACADE_ROW, FRAME_PAINT, ringedShop } from './city-fronts.js';
 import { planSigns, paintSigns, matchFronts, joinStorefrontNames, matchBlocks, planFasciae, paintFasciae, buildFasciae, FAR_SHOW_M, FAR_CELL_M, FAR_DISTRICTS } from './city-signs-1871.js';
 import { createSignCloseups } from './sign-closeups-1871.js';
 import { buildViaducts } from './viaduct-1871.js';
+import { bridgeHouses, collectHouseFrames } from './bridge-houses-1871.js';
 import { buildRiverFront } from './river-front-1871.js';
 import { weatherCity, weatherParts, setHoldCut, setSootField } from './city-weather-1871.js';
 import { loadFakeRooms } from './fake-rooms-1871.js';
@@ -487,9 +489,15 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
     confidence:'inferred',sources:f.placementEvidence?.sources ?? [source],
     note:f.placementEvidence?.note ?? 'The block and side are inferred from historical street numbering; the position within the block is estimated and matched to a generated storefront, not a surveyed parcel.'
   });
+  // T-4175: the researched notes on a listed firm (its business, its office, the fire), cited
+  const researched=(f,prefix)=>{
+    for (const [k,v] of Object.entries(f?.research?.attributes ?? {})) if (k!=='modeled_premises') firmAttrs[prefix+k]=v;
+  };
+  const firmCitations=[...(sign?.firm?.research?.citations ?? []),...(sign?.upper && sign.signs?.some(s=>s.kind==='upper') ? sign.upper.research?.citations ?? [] : [])];
   if (sign?.firm) {
     firmAttrs.firm=listed(sign.firm,'Business listed');
     firmAttrs.firm_place=position(sign.firm);
+    researched(sign.firm,'firm_');
   } else if (sign?.trade) {
     firmAttrs.trade={value:sign.trade,confidence:'reconstructed',sources:[source],
       note:'A period trade selected from the classified directory. No particular proprietor, business address or occupancy is established for this storefront.'};
@@ -497,6 +505,7 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
   if (sign?.upper && sign.signs.some(s=>s.kind==='upper')) {
     firmAttrs.upstairs=listed(sign.upper,'Upstairs business listed');
     firmAttrs.upstairs_place=position(sign.upper);
+    researched(sign.upper,'upstairs_');
   }
   if (sign?.advertiser && sign.signs.some(s=>s.kind==='wall')) {
     firmAttrs.advertiser=listed(sign.advertiser,'Business named in reconstructed wall advertisement');
@@ -537,7 +546,7 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
     change_note:`A reconstructed ${r.t.name.toLowerCase()} in ${district.name ?? r.district}. Its footprint, height, facade and exact position are context choices, not an identified historical parcel.`,
     placement:{symbolic_location:district.name ?? r.district,position_confidence:'reconstructed',position_sources:district.sources ?? [],position_note:district.note ?? doc.source_limit ?? 'District-scale reconstruction from the pre-fire city evidence.'},
     attributes:{...wallAttrs,...firmAttrs,...occAttrs,...resAttrs,form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},
-    citations:resAttrs.household ? [...(doc.citations ?? definition.citations ?? []),HOUSEHOLD_CITATION] : doc.citations ?? definition.citations ?? [],research_note:'The whole-city context is a liberty recorded in the project’s liberties register. Named, documented structures can replace these forms as research and modelling continue.'}};
+    citations:[...(doc.citations ?? definition.citations ?? []),...(resAttrs.household ? [HOUSEHOLD_CITATION] : []),...firmCitations],research_note:'The whole-city context is a liberty recorded in the project’s liberties register. Named, documented structures can replace these forms as research and modelling continue.'}};
 }
 
 /**
@@ -741,7 +750,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.holdCut=(cuts)=>setHoldCut(cuts);
   out.census.walkSurfaces=doc.walk_surfaces?.length ?? 0;
   out.census.floorCells=floors.cells;
-  const infrastructureMeshes=[];
+  const infrastructureMeshes=[], houseFrames=[];
   const PLANK_FLOOR=new Map();
   let walkMaterial=null;
   out.census.infrastructureSourceMeshes=0;
@@ -773,7 +782,9 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       // A GLB node transform is part of the asset. Bake it into this assembled
       // draw buffer once; position, normal, tangent and all other attributes keep
       // their meanings, including the custom confidence and original UVs.
-      batch.parts.push(object.geometry.clone().applyMatrix4(object.matrixWorld));
+      const part=object.geometry.clone().applyMatrix4(object.matrixWorld);
+      batch.parts.push(part);
+      if (doc.scene==='1871' && layer==='bridge_tender' && object.material.name==='1871_iron') collectHouseFrames(part,houseFrames);
       batch.layers.add(layer);
       for (const source of object.userData.sources ?? object.parent?.userData.sources ?? []) batch.sources.add(source);
       sourceGeometries.add(object.geometry);
@@ -835,6 +846,13 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     out.census.infrastructureTriangles+=mesh.userData.triangles;
   }
   out.census.streetSurfaces=surfacing.census;
+  const houses=bridgeHouses(houseFrames,detail==='light');
+  if (houses) {
+    remember(houses);
+    infrastructureMeshes.push(houses); group.add(houses);
+    out.census.bridgeHouses=houses.count;
+    out.census.infrastructureTriangles+=houses.userData.triangles;
+  }
   // Kevin 2026-12-11: the burnt district's walks, crossings, kerbs and roadways burn with it
   // (fire-ground.js): plank charred and gone to ash, stone smoked, the dirt strewn with brick.
   if (doc.scene==='1871') {
@@ -1406,7 +1424,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   out.census.apronMeshes=apronMeshes.length;
   out.census.apronTriangles=apronMeshes.reduce((sum,m)=>sum+m.userData.triangles,0);
   // T-3686: full detail within the jaunt stops' rings (city-fronts.js).
-  let fronts=null;
+  let fronts=null, neighbourhood=null, fireActive=false;
   let closeups=null;
   // T-3885: the downtown fronts' own name boards outside the rings (city-signs-1871.js).
   let farSigns=null;
@@ -1455,7 +1473,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         out.census.storefrontFaceFirms=joinStorefrontNames(directory,storefrontNames);
         out.businessCatalog=catalog;
         out.businessPlacements=crosswalk;
-        const annotations=new Map((catalog?.firms ?? []).filter(f=>f.name_note || f.research?.modeled_structure_id).map(f=>[f.id,f]));
+        const annotations=new Map((catalog?.firms ?? []).filter(f=>f.name_note || f.research?.modeled_structure_id || f.research?.attributes).map(f=>[f.id,f]));
         for (const firm of directory.firms ?? []) {
           const correction=annotations.get(firm.id);
           if (correction?.name_note) {
@@ -1465,6 +1483,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
           }
           const evidence=crosswalk?.placements?.[firm.id];
           if (evidence) firm.placementEvidence=evidence;
+          // T-4175: what the firm was and how it came through the fire, researched beyond the listing
+          if (correction?.research?.attributes) firm.research=correction.research;
           const premises=correction?.research?.attributes?.modeled_premises;
           if (premises) firm.placementEvidence={label:'documented address on this block face',
             sources:premises.sources,note:`This generated sign represents the directory listing. ${premises.note}`};
@@ -1533,14 +1553,19 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
       }
     }
     out.businessFronts=businessFronts;
+    out.shopWindows=shopWindows(directoryFrames);
     directoryFrames=[];
     out.census.detail={...fronts.census,showM:fronts.showM};
+    if (doc.scene==='1871') {
+      neighbourhood=neighbourhoodFronts({group,collisions,collisionCellM,rings,detail,value,fronts:definition.fronts,materials:frontMaterials,rooms});
+      out.census.neighbourhood=neighbourhood.census;
+    }
   }
   await pause();
   // T-3947: the docks' cribs and posts, and the goods and gear on them (river-front-1871.js).
   let riverFront=null;
   if (doc.scene==='1871') try {
-    riverFront=buildRiverFront({decks:doc.walk_decks ?? [],props:riverDoc?.props ?? null,detail,confidence});
+    riverFront=buildRiverFront({terrain,decks:doc.walk_decks ?? [],props:riverDoc?.props ?? null,detail,confidence});
     for (const material of riverFront.materials) materials.add(material);
     for (const mesh of riverFront.meshes) { geometries.add(mesh.geometry); group.add(mesh); }
     out.census.riverFront=riverFront.census;
@@ -1559,7 +1584,11 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   // T-3863: `fn(cell)` true hides that cell's detailed fronts (the burnt district after the fire),
   // read once a cell until it is set again; null shows them all as before.
   let detailHide=null;
-  out.hideDetail=fn=>{ detailHide=typeof fn==='function'?fn:null; for (const cell of fronts?.cells??[]) cell.burnt=undefined; };
+  out.hideDetail=fn=>{
+    detailHide=typeof fn==='function'?fn:null;
+    if (detailHide) neighbourhood?.clear();
+    for (const cell of fronts?.cells??[]) cell.burnt=undefined;
+  };
   out.update=(_dt,camera)=>{
     if (!camera) return;
     camera.updateMatrixWorld();
@@ -1604,8 +1633,13 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
           if (show && frustum.intersectsObject(mesh)) { detailTriangles+=mesh.userData.triangles; detailMeshes++; }
         }
       }
+      if (neighbourhood && !fireActive && !detailHide) {
+        const extra=neighbourhood.update(camera,detail,frustum);
+        detailTriangles+=extra.triangles; detailMeshes+=extra.draws;
+      }
       activeTriangles+=detailTriangles; activeMeshes+=detailMeshes;
     }
+    houses?.selectHouses(frustum,camera.position,nearReach+tileM*.35);
     if (riverFront) { const seen=riverFront.update(camera,frustum); activeTriangles+=seen.triangles; activeMeshes+=seen.draws; }
     // T-4001: at `light` the walks' kerb boards, crossing planks, kerbstones and gutters, a few
     // centimetres each, draw only in the kilometre cells within LIGHT_EDGE_REACH_M of the eye.
@@ -1636,7 +1670,13 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   };
   out.treeStems=()=>treeStems;
   /** T-3885: the far boards the fire has been through are gone (`test(e, n)`; null: all up). */
-  out.setSignsBurnt=test=>{ const gone=farSigns?.setBurnt(typeof test==='function'?test:null) ?? 0; if (out.census.farSigns) out.census.farSigns.burnt=gone; return gone; };
+  out.setSignsBurnt=test=>{
+    fireActive=typeof test==='function';
+    if (fireActive) neighbourhood?.clear();
+    const gone=farSigns?.setBurnt(fireActive?test:null) ?? 0;
+    if (out.census.farSigns) out.census.farSigns.burnt=gone;
+    return gone;
+  };
   // T-3856: the winter snow each street, walk and deck keeps (street-surfaces-1871.js SNOW_KIND).
   out.snowKind=mesh=>snowKind(mesh);
   // T-4007: who occupied each shop, block and works (data/context/1871/occupancy.json).
@@ -1680,6 +1720,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
     return JSON.stringify(record.sidecar.attributes)!==before;
   };
   out.occupancyOf=id=>occupancy.doc ? occupancyOf(occupancy,id) : null;
+  // T-4083: the sign plan a front letters (its firm and trade), for the business placer inside.
+  out.signOf=id=>fronts?.signPlans?.get(id) ?? farSigns?.plans?.get(id) ?? null;
   out.residentsOf=id=>residents.doc ? residentsOf(residents,id) : null;
   const raycaster=new THREE.Raycaster();
   out.pickAt=(ndc,camera)=>{
@@ -1715,6 +1757,8 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
   let disposed=false;
   out.dispose=()=>{
     if (disposed) return; disposed=true;
+    houses?.dispose();
+    neighbourhood?.dispose();
     closeups?.dispose(); closeups=null;
     roomsLoading.then(rooms=>rooms?.dispose());
     for (const mesh of meshes) mesh.dispose?.();

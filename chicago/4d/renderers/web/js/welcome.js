@@ -8,6 +8,7 @@ import { formatDistance } from './units.js';
 import { SORTS, normal } from './destinations.js';
 import { t } from './strings/index.js';
 import './strings/arrival.js';
+import { settleFold } from './gate-device.js';
 
 /** T-2740: the chosen order lasts the session (a tab), like the rest of an outing. */
 const SORT_KEY = 'chicago4d.goto.sort';
@@ -46,6 +47,11 @@ export const QUICK_STARTS = {
   1871: [['start_court_house', 'Court House', 'court'], ['start_state_street', 'State Street', 'street'],
     ['start_river_mouth', 'River mouth', 'wharf'], ['start_ball_grounds', 'Ball grounds', 'park'],
     ['sunday_water_tower', 'Water Tower', 'view'], ['whole_city', 'From above', 'aerial']],
+  // T-4405 (the owner, 2026-12-18: "open at a great fair entrance by default"): 1933 opens at the
+  // North Entrance's pylons; the same places Free roam can start at.
+  1933: [['start_north_entrance', 'North Entrance', 'gate'], ['start_avenue_of_flags', 'Avenue of Flags', 'street'],
+    ['jaunt_hall_of_science_court', 'Hall of Science', 'court'], ['jaunt_sky_ride_west', 'Sky Ride', 'view'],
+    ['jaunt_adler_approach', 'Adler', 'view'], ['jaunt_travel_and_transport_view', 'Travel and Transport', 'view']],
 };
 export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-07-01' }, sceneDate = () => scene.target_date, destinations, enter, resume, pause, hasEntered, onJaunts = () => {}, onExplore = () => {}, onYears = null, isTouch = false,
   // T-2630: told before the card shows, so the Navigator's Jaunts app hands back the
@@ -264,6 +270,8 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
     }
   }
   function show({ focus = true } = {}) {
+    // T-4188: a card still folding into the Navigator comes home first.
+    try { settleFold(); } catch { /* the card is home either way */ }
     try { onShow(); } catch { /* the card shows regardless */ }
     pause(); state = 'welcome'; gate.hidden = false; gate.dataset.state = state;
     delete gate.dataset.region;

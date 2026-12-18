@@ -20,9 +20,9 @@
   },
   "summary": {
     "sheets_in_scope": 30,
-    "sheets_registered": 19,
-    "areas_registered": 22,
-    "fit_controls": 128,
+    "sheets_registered": 26,
+    "areas_registered": 33,
+    "fit_controls": 192,
     "footprints_read": 396,
     "footprints_matched": 7
   },
@@ -3144,8 +3144,130 @@
         ],
         "rendered_sha256": "a454fd354f88ab7df80755014a55599d61ec362ab9b945c4f184b86726285d28"
       },
-      "registered": false,
-      "reason": "1 fit controls; a fit needs 4: the only crossing of lettered streets the 1871 town draws on this sheet is Michigan Avenue at South Water Street; Central Avenue, the depot tracks and the lake-shore line are not streets in the town, so the depot grounds need a period depot or harbour plan as control, and are left for manual review"
+      "registered": true,
+      "fit": {
+        "model": "similarity",
+        "formula": "local_e = a*px + b*py + c; local_n = d*px + e*py + f; px,py on the 2000-px rendering",
+        "coefficients": {
+          "a": 0.0026374316,
+          "b": -0.2704134867,
+          "c": 1500.726185,
+          "d": -0.2704134867,
+          "e": -0.0026374316,
+          "f": 239.400261
+        },
+        "scale_m_per_px": 0.27042635,
+        "rotation_deg": -89.441,
+        "fit_controls": 4,
+        "rms_m": 0.35,
+        "max_residual_m": 0.46,
+        "residuals": [
+          {
+            "id": "s12_mi_sw",
+            "streets": [
+              "Michigan Avenue",
+              "South Water Street"
+            ],
+            "pixel": [
+              867,
+              1442
+            ],
+            "what": "Michigan Avenue x South Water Street, centre of the street opening",
+            "fitted_en_m": [
+              1113.08,
+              1.15
+            ],
+            "target_en_m": [
+              1113.0,
+              1.6
+            ],
+            "residual_m": 0.46
+          },
+          {
+            "id": "s12_mi_lk",
+            "streets": [
+              "Michigan Avenue",
+              "Lake Street"
+            ],
+            "pixel": [
+              1298,
+              1442
+            ],
+            "what": "Michigan Avenue x Lake Street, centre of the street opening",
+            "fitted_en_m": [
+              1114.21,
+              -115.4
+            ],
+            "target_en_m": [
+              1114.3,
+              -115.6
+            ],
+            "residual_m": 0.22
+          },
+          {
+            "id": "s12_l_sw",
+            "streets": [
+              "line",
+              "South Water Street"
+            ],
+            "pixel": [
+              867,
+              1300
+            ],
+            "what": "a point on the centre line of South Water Street, between its block faces",
+            "fitted_en_m": [
+              1151.48,
+              1.52
+            ],
+            "target_en_m": [
+              1151.47,
+              1.08
+            ],
+            "residual_m": 0.45,
+            "kind": "line"
+          },
+          {
+            "id": "s12_l_lk",
+            "streets": [
+              "line",
+              "Lake Street"
+            ],
+            "pixel": [
+              1298,
+              1300
+            ],
+            "what": "a point on the centre line of Lake Street, between its block faces",
+            "fitted_en_m": [
+              1152.61,
+              -115.03
+            ],
+            "target_en_m": [
+              1152.61,
+              -114.83
+            ],
+            "residual_m": 0.2,
+            "kind": "line"
+          }
+        ],
+        "checks": [],
+        "control_kinds": {
+          "drawn": 2,
+          "line": 2
+        },
+        "held_out_m": [
+          null,
+          null,
+          0.99,
+          0.43
+        ],
+        "held_out_rms_m": 0.76,
+        "control_spread": 0.329,
+        "control_geometry": "spread",
+        "control_method": "T-4182: centre of the printed street opening, read between the two block faces on enlarged crops of the 2000-px rendering, as T-4181. `modern` crossings are of today's City centrelines (data/context/1871/modern_clip*.json, the lines the 1871 streets are drawn on) where the town draws the street unnamed or the sheet letters an old name; `line` picks are one point on a street's centre between its faces, which hold the fit across that street only.",
+        "note": "Michigan Avenue's west face is off the sheet: its centre is the east face moved by half the 66 ft the sheet prints for it. The controls lie along Michigan Avenue; the depot grounds and basins toward the river and lake rest on the fit's turn, which the two crossings 117 m apart and the cross streets hold."
+      },
+      "footprints_read": 0,
+      "footprints_matched": 0
     },
     {
       "sheet": 13,
@@ -3177,13 +3299,13 @@
           "area": "north_water",
           "covers": "North Water Street from St. Clair Street east toward the lake (lumber yards, the sugar refinery, McCormick reaper works)",
           "registered": false,
-          "reason": "1 fit controls; a fit needs 4: St. Clair Street at Illinois Street, in the sheet's corner, is the one crossing the town draws; the town's St. Clair Street stops short of North Water Street and Seneca Street is not drawn"
+          "reason": "1 fit controls; a fit needs 4: St. Clair Street at Illinois Street is the one crossing the town draws; St. Clair and Illinois Streets give turn but no scale, Seneca Street has no successor line, and the sheet's North Water Street, about 100 m south of Illinois at the atlas's 50 ft scale, does not fall on the town's North Water Street (today's line, about 150 m south of Illinois), so it cannot serve as control; this disagreement is for T-4183"
         },
         {
           "area": "michigan_rush",
           "covers": "Inset: the north bank at Michigan and Rush Streets",
           "registered": false,
-          "reason": "1 fit controls; a fit needs 4: the inset letters Michigan and Rush Streets only, one crossing"
+          "reason": "1 fit controls; a fit needs 4: the lower plan is drawn with north at the foot: North Water, Michigan (Hubbard today), Pine (Michigan Avenue north of the river) and Rush Streets; its faces are too faint to read to the metre on this rendering and Pine Street has no line the town draws by that name"
         }
       ]
     },
@@ -3636,8 +3758,197 @@
         {
           "area": "state_eldridge_twelfth",
           "covers": "State Street, Eldridge Court to Twelfth Street",
-          "registered": false,
-          "reason": "3 fit controls; a fit needs 4: three crossings at State Street (Eldridge Court, Harmon Court, Twelfth Street); Taylor Street does not cross State in the town's streets"
+          "registered": true,
+          "fit": {
+            "model": "similarity",
+            "formula": "local_e = a*px + b*py + c; local_n = d*px + e*py + f; px,py on the 2000-px rendering",
+            "coefficients": {
+              "a": 0.0043533873,
+              "b": -0.2808461209,
+              "c": 929.40269,
+              "d": -0.2808461209,
+              "e": -0.0043533873,
+              "f": -1682.738617
+            },
+            "scale_m_per_px": 0.28087986,
+            "rotation_deg": -89.112,
+            "fit_controls": 7,
+            "rms_m": 2.58,
+            "max_residual_m": 5.4,
+            "residuals": [
+              {
+                "id": "s15_state_eldridge_twelfth_el",
+                "streets": [
+                  "State Street",
+                  "Eldridge Court"
+                ],
+                "pixel": [
+                  431,
+                  277
+                ],
+                "what": "State Street x Eldridge Court, centre of the street opening",
+                "fitted_en_m": [
+                  853.48,
+                  -1804.99
+                ],
+                "target_en_m": [
+                  854.4,
+                  -1803.74
+                ],
+                "residual_m": 1.55
+              },
+              {
+                "id": "s15_state_eldridge_twelfth_hm",
+                "streets": [
+                  "State Street",
+                  "Harmon Court"
+                ],
+                "pixel": [
+                  948,
+                  277
+                ],
+                "what": "State Street x Harmon Court, centre of the street opening",
+                "fitted_en_m": [
+                  855.74,
+                  -1950.19
+                ],
+                "target_en_m": [
+                  855.6,
+                  -1947.7
+                ],
+                "residual_m": 2.49
+              },
+              {
+                "id": "s15_state_eldridge_twelfth_tw",
+                "streets": [
+                  "State Street",
+                  "Twelfth Street"
+                ],
+                "pixel": [
+                  1657,
+                  277
+                ],
+                "what": "State Street x Twelfth Street, centre of the street opening",
+                "fitted_en_m": [
+                  858.82,
+                  -2149.31
+                ],
+                "target_en_m": [
+                  858.1,
+                  -2150.0
+                ],
+                "residual_m": 1.0
+              },
+              {
+                "id": "s15_state_eldridge_twelfth_l_ta",
+                "streets": [
+                  "line",
+                  "Taylor Street"
+                ],
+                "pixel": [
+                  652,
+                  380
+                ],
+                "what": "a point on the centre line of Taylor Street, between its block faces; Taylor Street ends at State Street from the west",
+                "fitted_en_m": [
+                  825.52,
+                  -1867.5
+                ],
+                "target_en_m": [
+                  825.52,
+                  -1872.9
+                ],
+                "residual_m": 5.4,
+                "kind": "line"
+              },
+              {
+                "id": "s15_state_eldridge_twelfth_l_tw",
+                "streets": [
+                  "line",
+                  "Twelfth Street"
+                ],
+                "pixel": [
+                  1657,
+                  380
+                ],
+                "what": "a point on the centre line of Twelfth Street, between its block faces",
+                "fitted_en_m": [
+                  829.89,
+                  -2149.75
+                ],
+                "target_en_m": [
+                  829.9,
+                  -2150.3
+                ],
+                "residual_m": 0.55,
+                "kind": "line"
+              },
+              {
+                "id": "s15_state_eldridge_twelfth_l_el",
+                "streets": [
+                  "line",
+                  "Eldridge Court"
+                ],
+                "pixel": [
+                  431,
+                  150
+                ],
+                "what": "a point on the centre line of Eldridge Court, between its block faces",
+                "fitted_en_m": [
+                  889.15,
+                  -1804.44
+                ],
+                "target_en_m": [
+                  889.15,
+                  -1804.28
+                ],
+                "residual_m": 0.15,
+                "kind": "line"
+              },
+              {
+                "id": "s15_state_eldridge_twelfth_l_hm",
+                "streets": [
+                  "line",
+                  "Harmon Court"
+                ],
+                "pixel": [
+                  948,
+                  150
+                ],
+                "what": "a point on the centre line of Harmon Court, between its block faces",
+                "fitted_en_m": [
+                  891.4,
+                  -1949.63
+                ],
+                "target_en_m": [
+                  891.34,
+                  -1946.89
+                ],
+                "residual_m": 2.74,
+                "kind": "line"
+              }
+            ],
+            "checks": [],
+            "control_kinds": {
+              "drawn": 3,
+              "line": 4
+            },
+            "held_out_m": [
+              4.46,
+              2.91,
+              5.47,
+              6.95,
+              0.99,
+              0.23,
+              3.27
+            ],
+            "held_out_rms_m": 4.11,
+            "control_spread": 0.167,
+            "control_geometry": "spread",
+            "control_method": "T-4182: centre of the printed street opening, read between the two block faces on enlarged crops of the 2000-px rendering, as T-4181. `modern` crossings are of today's City centrelines (data/context/1871/modern_clip*.json, the lines the 1871 streets are drawn on) where the town draws the street unnamed or the sheet letters an old name; `line` picks are one point on a street's centre between its faces, which hold the fit across that street only."
+          },
+          "footprints_read": 0,
+          "footprints_matched": 0
         }
       ]
     },
@@ -3791,8 +4102,176 @@
         {
           "area": "state_twelfth_fourteenth",
           "covers": "State Street, Twelfth to Fourteenth Street",
-          "registered": false,
-          "reason": "2 fit controls; a fit needs 4: two crossings at State Street (Fourteenth and Thirteenth Streets); Twelfth Street at State falls on the sheet edge with no face drawn"
+          "registered": true,
+          "fit": {
+            "model": "similarity",
+            "formula": "local_e = a*px + b*py + c; local_n = d*px + e*py + f; px,py on the 2000-px rendering",
+            "coefficients": {
+              "a": -0.001190019,
+              "b": 0.266577984,
+              "c": 788.962506,
+              "d": 0.266577984,
+              "e": 0.001190019,
+              "f": -2735.777359
+            },
+            "scale_m_per_px": 0.26658064,
+            "rotation_deg": 90.256,
+            "fit_controls": 6,
+            "rms_m": 1.01,
+            "max_residual_m": 1.66,
+            "residuals": [
+              {
+                "id": "s16_state_twelfth_fourteenth_fo",
+                "streets": [
+                  "State Street",
+                  "Fourteenth Street"
+                ],
+                "pixel": [
+                  796,
+                  274
+                ],
+                "what": "State Street x Fourteenth Street, centre of the street opening",
+                "fitted_en_m": [
+                  861.06,
+                  -2523.26
+                ],
+                "target_en_m": [
+                  861.6,
+                  -2523.3
+                ],
+                "residual_m": 0.54
+              },
+              {
+                "id": "s16_state_twelfth_fourteenth_th",
+                "streets": [
+                  "State Street",
+                  "Thirteenth Street"
+                ],
+                "pixel": [
+                  1499,
+                  274
+                ],
+                "what": "State Street x Thirteenth Street, centre of the street opening",
+                "fitted_en_m": [
+                  860.22,
+                  -2335.85
+                ],
+                "target_en_m": [
+                  859.7,
+                  -2335.6
+                ],
+                "residual_m": 0.58
+              },
+              {
+                "id": "s16_state_twelfth_fourteenth_l_fo_e",
+                "streets": [
+                  "line",
+                  "Fourteenth Street"
+                ],
+                "pixel": [
+                  788,
+                  165
+                ],
+                "what": "a point on the centre line of Fourteenth Street, between its block faces, east of State",
+                "fitted_en_m": [
+                  832.01,
+                  -2525.52
+                ],
+                "target_en_m": [
+                  831.98,
+                  -2523.85
+                ],
+                "residual_m": 1.66,
+                "kind": "line"
+              },
+              {
+                "id": "s16_state_twelfth_fourteenth_l_fo_w",
+                "streets": [
+                  "line",
+                  "Fourteenth Street"
+                ],
+                "pixel": [
+                  802,
+                  375
+                ],
+                "what": "a point on the centre line of Fourteenth Street, between its block faces, west of State",
+                "fitted_en_m": [
+                  887.97,
+                  -2521.54
+                ],
+                "target_en_m": [
+                  887.98,
+                  -2523.18
+                ],
+                "residual_m": 1.65,
+                "kind": "line"
+              },
+              {
+                "id": "s16_state_twelfth_fourteenth_l_th_e",
+                "streets": [
+                  "line",
+                  "Thirteenth Street"
+                ],
+                "pixel": [
+                  1497,
+                  165
+                ],
+                "what": "a point on the centre line of Thirteenth Street, between its block faces, east of State",
+                "fitted_en_m": [
+                  831.17,
+                  -2336.51
+                ],
+                "target_en_m": [
+                  831.17,
+                  -2336.54
+                ],
+                "residual_m": 0.03,
+                "kind": "line"
+              },
+              {
+                "id": "s16_state_twelfth_fourteenth_l_th_w",
+                "streets": [
+                  "line",
+                  "Thirteenth Street"
+                ],
+                "pixel": [
+                  1501,
+                  375
+                ],
+                "what": "a point on the centre line of Thirteenth Street, between its block faces, west of State",
+                "fitted_en_m": [
+                  887.14,
+                  -2335.2
+                ],
+                "target_en_m": [
+                  887.14,
+                  -2335.39
+                ],
+                "residual_m": 0.2,
+                "kind": "line"
+              }
+            ],
+            "checks": [],
+            "control_kinds": {
+              "drawn": 2,
+              "line": 4
+            },
+            "held_out_m": [
+              6.8,
+              7.42,
+              2.68,
+              2.6,
+              0.04,
+              0.31
+            ],
+            "held_out_rms_m": 4.38,
+            "control_spread": 0.244,
+            "control_geometry": "spread",
+            "control_method": "T-4182: centre of the printed street opening, read between the two block faces on enlarged crops of the 2000-px rendering, as T-4181. `modern` crossings are of today's City centrelines (data/context/1871/modern_clip*.json, the lines the 1871 streets are drawn on) where the town draws the street unnamed or the sheet letters an old name; `line` picks are one point on a street's centre between its faces, which hold the fit across that street only.",
+            "note": "Twelfth Street falls on the sheet edge with no face drawn; the two crossings and the cross streets either side of State hold the strip."
+          },
+          "footprints_read": 0,
+          "footprints_matched": 0
         },
         {
           "area": "insets",
@@ -3952,14 +4431,392 @@
         {
           "area": "clark_van_buren_polk",
           "covers": "Clark Street, Van Buren to Polk Street",
-          "registered": false,
-          "reason": "3 fit controls; a fit needs 4: three crossings at Clark Street (Van Buren, Harrison, Polk), in one line; a fit needs four"
+          "registered": true,
+          "fit": {
+            "model": "similarity",
+            "formula": "local_e = a*px + b*py + c; local_n = d*px + e*py + f; px,py on the 2000-px rendering",
+            "coefficients": {
+              "a": 0.0038732951,
+              "b": -0.272017999,
+              "c": 782.071654,
+              "d": -0.272017999,
+              "e": -0.0038732951,
+              "f": -1082.269524
+            },
+            "scale_m_per_px": 0.27204557,
+            "rotation_deg": -89.184,
+            "fit_controls": 7,
+            "rms_m": 1.58,
+            "max_residual_m": 2.76,
+            "residuals": [
+              {
+                "id": "s17_clark_van_buren_polk_vb",
+                "streets": [
+                  "Clark Street",
+                  "Van Buren Street"
+                ],
+                "pixel": [
+                  47,
+                  709
+                ],
+                "what": "Clark Street x Van Buren Street, centre of the street opening",
+                "fitted_en_m": [
+                  589.39,
+                  -1097.8
+                ],
+                "target_en_m": [
+                  589.4,
+                  -1096.5
+                ],
+                "residual_m": 1.3
+              },
+              {
+                "id": "s17_clark_van_buren_polk_ha",
+                "streets": [
+                  "Clark Street",
+                  "Harrison Street"
+                ],
+                "pixel": [
+                  1001.5,
+                  708
+                ],
+                "what": "Clark Street x Harrison Street, centre of the street opening",
+                "fitted_en_m": [
+                  593.36,
+                  -1357.44
+                ],
+                "target_en_m": [
+                  593.7,
+                  -1358.9
+                ],
+                "residual_m": 1.5
+              },
+              {
+                "id": "s17_clark_van_buren_polk_po",
+                "streets": [
+                  "Clark Street",
+                  "Polk Street"
+                ],
+                "pixel": [
+                  1940,
+                  706
+                ],
+                "what": "Clark Street x Polk Street, centre of the street opening",
+                "fitted_en_m": [
+                  597.54,
+                  -1612.72
+                ],
+                "target_en_m": [
+                  597.2,
+                  -1613.2
+                ],
+                "residual_m": 0.59
+              },
+              {
+                "id": "s17_clark_van_buren_polk_l_vb",
+                "streets": [
+                  "line",
+                  "Van Buren Street"
+                ],
+                "pixel": [
+                  47,
+                  600
+                ],
+                "what": "a point on the centre line of Van Buren Street, between its block faces",
+                "fitted_en_m": [
+                  619.04,
+                  -1097.38
+                ],
+                "target_en_m": [
+                  619.04,
+                  -1096.43
+                ],
+                "residual_m": 0.95,
+                "kind": "line"
+              },
+              {
+                "id": "s17_clark_van_buren_polk_l_ha_e",
+                "streets": [
+                  "line",
+                  "Harrison Street"
+                ],
+                "pixel": [
+                  1001.5,
+                  600
+                ],
+                "what": "a point on the centre line of Harrison Street, between its block faces, east of Clark",
+                "fitted_en_m": [
+                  622.74,
+                  -1357.02
+                ],
+                "target_en_m": [
+                  622.76,
+                  -1358.62
+                ],
+                "residual_m": 1.6,
+                "kind": "line"
+              },
+              {
+                "id": "s17_clark_van_buren_polk_l_ha_w",
+                "streets": [
+                  "line",
+                  "Harrison Street"
+                ],
+                "pixel": [
+                  1001.5,
+                  800
+                ],
+                "what": "a point on the centre line of Harrison Street, between its block faces, west of Clark",
+                "fitted_en_m": [
+                  568.34,
+                  -1357.79
+                ],
+                "target_en_m": [
+                  568.36,
+                  -1359.26
+                ],
+                "residual_m": 1.47,
+                "kind": "line"
+              },
+              {
+                "id": "s17_clark_van_buren_polk_l_po",
+                "streets": [
+                  "line",
+                  "Polk Street"
+                ],
+                "pixel": [
+                  1940,
+                  600
+                ],
+                "what": "a point on the centre line of Polk Street, between its block faces",
+                "fitted_en_m": [
+                  626.38,
+                  -1612.31
+                ],
+                "target_en_m": [
+                  626.34,
+                  -1609.55
+                ],
+                "residual_m": 2.76,
+                "kind": "line"
+              }
+            ],
+            "checks": [],
+            "control_kinds": {
+              "drawn": 3,
+              "line": 4
+            },
+            "held_out_m": [
+              2.18,
+              1.78,
+              2.01,
+              1.57,
+              1.88,
+              1.73,
+              4.56
+            ],
+            "held_out_rms_m": 2.44,
+            "control_spread": 0.1,
+            "control_geometry": "spread",
+            "control_method": "T-4182: centre of the printed street opening, read between the two block faces on enlarged crops of the 2000-px rendering, as T-4181. `modern` crossings are of today's City centrelines (data/context/1871/modern_clip*.json, the lines the 1871 streets are drawn on) where the town draws the street unnamed or the sheet letters an old name; `line` picks are one point on a street's centre between its faces, which hold the fit across that street only."
+          },
+          "footprints_read": 0,
+          "footprints_matched": 0
         },
         {
           "area": "clark_polk_twelfth",
           "covers": "Clark Street, Polk to Twelfth Street",
-          "registered": false,
-          "reason": "3 fit controls; a fit needs 4: three crossings at Clark Street (Polk, Taylor, Twelfth), in one line; a fit needs four"
+          "registered": true,
+          "fit": {
+            "model": "similarity",
+            "formula": "local_e = a*px + b*py + c; local_n = d*px + e*py + f; px,py on the 2000-px rendering",
+            "coefficients": {
+              "a": 0.0037352846,
+              "b": -0.2920292792,
+              "c": 672.711277,
+              "d": -0.2920292792,
+              "e": -0.0037352846,
+              "f": -1594.535268
+            },
+            "scale_m_per_px": 0.29205317,
+            "rotation_deg": -89.267,
+            "fit_controls": 7,
+            "rms_m": 1.95,
+            "max_residual_m": 3.68,
+            "residuals": [
+              {
+                "id": "s17_clark_polk_twelfth_po",
+                "streets": [
+                  "Clark Street",
+                  "Polk Street"
+                ],
+                "pixel": [
+                  54,
+                  253
+                ],
+                "what": "Clark Street x Polk Street, centre of the street opening",
+                "fitted_en_m": [
+                  599.03,
+                  -1611.25
+                ],
+                "target_en_m": [
+                  597.2,
+                  -1613.2
+                ],
+                "residual_m": 2.67
+              },
+              {
+                "id": "s17_clark_polk_twelfth_ta",
+                "streets": [
+                  "Clark Street",
+                  "Taylor Street"
+                ],
+                "pixel": [
+                  951.5,
+                  262
+                ],
+                "what": "Clark Street x Taylor Street, centre of the street opening",
+                "fitted_en_m": [
+                  599.75,
+                  -1873.38
+                ],
+                "target_en_m": [
+                  603.4,
+                  -1872.9
+                ],
+                "residual_m": 3.68
+              },
+              {
+                "id": "s17_clark_polk_twelfth_tw",
+                "streets": [
+                  "Clark Street",
+                  "Twelfth Street"
+                ],
+                "pixel": [
+                  1907,
+                  240.5
+                ],
+                "what": "Clark Street x Twelfth Street, centre of the street opening",
+                "fitted_en_m": [
+                  609.6,
+                  -2152.33
+                ],
+                "target_en_m": [
+                  607.8,
+                  -2152.6
+                ],
+                "residual_m": 1.82
+              },
+              {
+                "id": "s17_clark_polk_twelfth_l_po",
+                "streets": [
+                  "line",
+                  "Polk Street"
+                ],
+                "pixel": [
+                  54,
+                  130
+                ],
+                "what": "a point on the centre line of Polk Street, between its block faces",
+                "fitted_en_m": [
+                  634.95,
+                  -1610.79
+                ],
+                "target_en_m": [
+                  634.93,
+                  -1609.43
+                ],
+                "residual_m": 1.36,
+                "kind": "line"
+              },
+              {
+                "id": "s17_clark_polk_twelfth_l_ta_e",
+                "streets": [
+                  "line",
+                  "Taylor Street"
+                ],
+                "pixel": [
+                  951.5,
+                  130
+                ],
+                "what": "a point on the centre line of Taylor Street, between its block faces, east of Clark",
+                "fitted_en_m": [
+                  638.3,
+                  -1872.89
+                ],
+                "target_en_m": [
+                  638.3,
+                  -1872.9
+                ],
+                "residual_m": 0.01,
+                "kind": "line"
+              },
+              {
+                "id": "s17_clark_polk_twelfth_l_ta_w",
+                "streets": [
+                  "line",
+                  "Taylor Street"
+                ],
+                "pixel": [
+                  951.5,
+                  330
+                ],
+                "what": "a point on the centre line of Taylor Street, between its block faces, west of Clark",
+                "fitted_en_m": [
+                  579.9,
+                  -1873.63
+                ],
+                "target_en_m": [
+                  579.9,
+                  -1872.9
+                ],
+                "residual_m": 0.73,
+                "kind": "line"
+              },
+              {
+                "id": "s17_clark_polk_twelfth_l_tw",
+                "streets": [
+                  "line",
+                  "Twelfth Street"
+                ],
+                "pixel": [
+                  1907,
+                  130
+                ],
+                "what": "a point on the centre line of Twelfth Street, between its block faces",
+                "fitted_en_m": [
+                  641.87,
+                  -2151.92
+                ],
+                "target_en_m": [
+                  641.87,
+                  -2152.27
+                ],
+                "residual_m": 0.35,
+                "kind": "line"
+              }
+            ],
+            "checks": [],
+            "control_kinds": {
+              "drawn": 3,
+              "line": 4
+            },
+            "held_out_m": [
+              10.8,
+              5.5,
+              10.76,
+              2.23,
+              0.02,
+              0.86,
+              0.58
+            ],
+            "held_out_rms_m": 6.2,
+            "control_spread": 0.107,
+            "control_geometry": "spread",
+            "control_method": "T-4182: centre of the printed street opening, read between the two block faces on enlarged crops of the 2000-px rendering, as T-4181. `modern` crossings are of today's City centrelines (data/context/1871/modern_clip*.json, the lines the 1871 streets are drawn on) where the town draws the street unnamed or the sheet letters an old name; `line` picks are one point on a street's centre between its faces, which hold the fit across that street only."
+          },
+          "footprints_read": 0,
+          "footprints_matched": 0
         }
       ]
     },
@@ -3986,8 +4843,212 @@
         ],
         "rendered_sha256": "82be45c079f98669a7d0de72873ee62249008748fd1c864b43fa5305a72b75c2"
       },
-      "registered": false,
-      "reason": "2 fit controls; a fit needs 4: two crossings of the sheet's lettered streets are drawn in the town (Clark at Twelfth, Fourth Avenue at Fourteenth); Clark at Thirteenth and Fourteenth and Fourth Avenue at Twelfth are not crossings in the town's streets"
+      "registered": true,
+      "areas": [
+        {
+          "area": "clark_fourth_avenue",
+          "covers": "Clark Street and Fourth Avenue from Twelfth to Fourteenth Street, with the South Branch, the Rock Island freight depots and Flint & Thompson's elevators",
+          "registered": true,
+          "fit": {
+            "model": "similarity",
+            "formula": "local_e = a*px + b*py + c; local_n = d*px + e*py + f; px,py on the 2000-px rendering",
+            "coefficients": {
+              "a": 0.0019429606,
+              "b": 0.2815179289,
+              "c": 376.988622,
+              "d": 0.2815179289,
+              "e": -0.0019429606,
+              "f": -2691.510369
+            },
+            "scale_m_per_px": 0.28152463,
+            "rotation_deg": 89.605,
+            "fit_controls": 6,
+            "rms_m": 2.15,
+            "max_residual_m": 3.74,
+            "residuals": [
+              {
+                "id": "s18_clark_fourth_avenue_cl12",
+                "streets": [
+                  "Clark Street",
+                  "Twelfth Street"
+                ],
+                "pixel": [
+                  1920,
+                  807
+                ],
+                "what": "Clark Street x Twelfth Street, centre of the street opening",
+                "fitted_en_m": [
+                  607.9,
+                  -2152.56
+                ],
+                "target_en_m": [
+                  607.8,
+                  -2152.6
+                ],
+                "residual_m": 0.11
+              },
+              {
+                "id": "s18_clark_fourth_avenue_f414",
+                "streets": [
+                  "Fourth Avenue",
+                  "Fourteenth Street"
+                ],
+                "pixel": [
+                  593,
+                  1114
+                ],
+                "what": "Fourth Avenue x Fourteenth Street, centre of the street opening",
+                "fitted_en_m": [
+                  691.75,
+                  -2526.73
+                ],
+                "target_en_m": [
+                  691.5,
+                  -2526.5
+                ],
+                "residual_m": 0.34
+              },
+              {
+                "id": "s18_clark_fourth_avenue_l_clark",
+                "streets": [
+                  "line",
+                  "S Clark St"
+                ],
+                "pixel": [
+                  1250,
+                  807
+                ],
+                "what": "a point on the centre line of Clark Street, between its block faces",
+                "fitted_en_m": [
+                  606.6,
+                  -2341.18
+                ],
+                "target_en_m": [
+                  610.34,
+                  -2341.13
+                ],
+                "residual_m": 3.74,
+                "kind": "line"
+              },
+              {
+                "id": "s18_clark_fourth_avenue_l_fourth",
+                "streets": [
+                  "line",
+                  "S Federal St"
+                ],
+                "pixel": [
+                  1250,
+                  1114
+                ],
+                "what": "a point on the centre line of S Federal St (lettered Fourth Avenue), between its block faces",
+                "fitted_en_m": [
+                  693.03,
+                  -2341.78
+                ],
+                "target_en_m": [
+                  689.63,
+                  -2341.81
+                ],
+                "residual_m": 3.4,
+                "kind": "line"
+              },
+              {
+                "id": "s18_clark_fourth_avenue_l_twelfth",
+                "streets": [
+                  "line",
+                  "W Roosevelt Rd"
+                ],
+                "pixel": [
+                  1920,
+                  1000
+                ],
+                "what": "a point on the centre line of W Roosevelt Rd (lettered Twelfth Street), between its block faces",
+                "fitted_en_m": [
+                  662.24,
+                  -2152.94
+                ],
+                "target_en_m": [
+                  662.23,
+                  -2152.07
+                ],
+                "residual_m": 0.87,
+                "kind": "line"
+              },
+              {
+                "id": "s18_clark_fourth_avenue_l_fourteenth",
+                "streets": [
+                  "line",
+                  "Fourteenth Street"
+                ],
+                "pixel": [
+                  593,
+                  950
+                ],
+                "what": "a point on the centre line of Fourteenth Street, between its block faces",
+                "fitted_en_m": [
+                  645.58,
+                  -2526.42
+                ],
+                "target_en_m": [
+                  645.61,
+                  -2527.5
+                ],
+                "residual_m": 1.09,
+                "kind": "line"
+              }
+            ],
+            "checks": [
+              {
+                "id": "s18_clark_fourth_avenue_f414_today",
+                "streets": [
+                  "S Federal St",
+                  "W 14th St"
+                ],
+                "pixel": [
+                  593,
+                  1114
+                ],
+                "what": "S Federal St x W 14th St (lettered Fourth Avenue and Fourteenth Street), centre of the street opening",
+                "fitted_en_m": [
+                  691.75,
+                  -2526.73
+                ],
+                "target_en_m": [
+                  691.5,
+                  -2526.5
+                ],
+                "residual_m": 0.34,
+                "kind": "modern"
+              }
+            ],
+            "control_kinds": {
+              "drawn": 2,
+              "line": 4
+            },
+            "check_rms_m": 0.34,
+            "held_out_m": [
+              0.45,
+              0.91,
+              5.08,
+              4.61,
+              1.7,
+              2.12
+            ],
+            "held_out_rms_m": 3.04,
+            "control_spread": 0.21,
+            "control_geometry": "spread",
+            "control_method": "T-4182: centre of the printed street opening, read between the two block faces on enlarged crops of the 2000-px rendering, as T-4181. `modern` crossings are of today's City centrelines (data/context/1871/modern_clip*.json, the lines the 1871 streets are drawn on) where the town draws the street unnamed or the sheet letters an old name; `line` picks are one point on a street's centre between its faces, which hold the fit across that street only."
+          },
+          "footprints_read": 0,
+          "footprints_matched": 0
+        },
+        {
+          "area": "insets",
+          "covers": "The framed insets above and below the plan: works on the North Branch, on Archer Avenue and Wallace Street, on West Pearson and North Wells Street, on Scott Street and on Wallace and McGregor Streets",
+          "registered": false,
+          "reason": "0 fit controls; a fit needs 4: each inset is framed apart from the plan and letters one or two streets; none has four crossings or street lines the town or today's centrelines draw"
+        }
+      ]
     },
     {
       "sheet": 19,
@@ -4012,8 +5073,191 @@
         ],
         "rendered_sha256": "b702bb7e983e3e2f8f1de7974a0973182c53cc71dccfa7a5a6cb4493688366a3"
       },
-      "registered": false,
-      "reason": "0 fit controls; a fit needs 4: three crossings, all on Clark Street (Sixteenth, Seventeenth, Eighteenth); Arnold and Butterfield Streets, the sheet's other lettered streets, are not drawn in the town"
+      "registered": true,
+      "areas": [
+        {
+          "area": "clark_sixteenth_eighteenth",
+          "covers": "Clark Street from Sixteenth to Eighteenth Street between Arnold and Butterfield Streets, and the South Branch lumber and coal yards north to Burnside Street",
+          "registered": true,
+          "fit": {
+            "model": "similarity",
+            "formula": "local_e = a*px + b*py + c; local_n = d*px + e*py + f; px,py on the 2000-px rendering",
+            "coefficients": {
+              "a": 0.0039720472,
+              "b": 0.2857282755,
+              "c": 367.243193,
+              "d": 0.2857282755,
+              "e": -0.0039720472,
+              "f": -3234.912381
+            },
+            "scale_m_per_px": 0.28575588,
+            "rotation_deg": 89.204,
+            "fit_controls": 6,
+            "rms_m": 1.54,
+            "max_residual_m": 2.29,
+            "residuals": [
+              {
+                "id": "s19_clark_sixteenth_eighteenth_18",
+                "streets": [
+                  "S Clark St",
+                  "W 18th St"
+                ],
+                "pixel": [
+                  65,
+                  873
+                ],
+                "what": "S Clark St x W 18th St (lettered Clark and Eighteenth Streets), centre of the street opening",
+                "fitted_en_m": [
+                  616.94,
+                  -3219.81
+                ],
+                "target_en_m": [
+                  617.3,
+                  -3218.0
+                ],
+                "residual_m": 1.84,
+                "kind": "modern"
+              },
+              {
+                "id": "s19_clark_sixteenth_eighteenth_17",
+                "streets": [
+                  "S Clark St",
+                  "W 17th St"
+                ],
+                "pixel": [
+                  536,
+                  865
+                ],
+                "what": "S Clark St x W 17th St (lettered Clark and Seventeenth Streets), centre of the street opening",
+                "fitted_en_m": [
+                  616.53,
+                  -3085.2
+                ],
+                "target_en_m": [
+                  615.9,
+                  -3087.4
+                ],
+                "residual_m": 2.29,
+                "kind": "modern"
+              },
+              {
+                "id": "s19_clark_sixteenth_eighteenth_16",
+                "streets": [
+                  "S Clark St",
+                  "W 16th St"
+                ],
+                "pixel": [
+                  979,
+                  856
+                ],
+                "what": "S Clark St x W 16th St (lettered Clark and Sixteenth Streets), centre of the street opening",
+                "fitted_en_m": [
+                  615.72,
+                  -2958.58
+                ],
+                "target_en_m": [
+                  616.0,
+                  -2958.0
+                ],
+                "residual_m": 0.65,
+                "kind": "modern"
+              },
+              {
+                "id": "s19_clark_sixteenth_eighteenth_l_18",
+                "streets": [
+                  "line",
+                  "W 18th St"
+                ],
+                "pixel": [
+                  65,
+                  700
+                ],
+                "what": "a point on the centre line of W 18th St (lettered Eighteenth Street), between its block faces",
+                "fitted_en_m": [
+                  567.51,
+                  -3219.12
+                ],
+                "target_en_m": [
+                  567.51,
+                  -3219.01
+                ],
+                "residual_m": 0.11,
+                "kind": "line"
+              },
+              {
+                "id": "s19_clark_sixteenth_eighteenth_l_17",
+                "streets": [
+                  "line",
+                  "W 17th St"
+                ],
+                "pixel": [
+                  537,
+                  1000
+                ],
+                "what": "a point on the centre line of W 17th St (lettered Seventeenth Street), between its block faces",
+                "fitted_en_m": [
+                  655.1,
+                  -3085.45
+                ],
+                "target_en_m": [
+                  655.11,
+                  -3087.21
+                ],
+                "residual_m": 1.76,
+                "kind": "line"
+              },
+              {
+                "id": "s19_clark_sixteenth_eighteenth_l_16",
+                "streets": [
+                  "line",
+                  "W 16th St"
+                ],
+                "pixel": [
+                  980,
+                  1000
+                ],
+                "what": "a point on the centre line of W 16th St (lettered Sixteenth Street), between its block faces",
+                "fitted_en_m": [
+                  656.86,
+                  -2958.87
+                ],
+                "target_en_m": [
+                  656.84,
+                  -2957.41
+                ],
+                "residual_m": 1.46,
+                "kind": "line"
+              }
+            ],
+            "checks": [],
+            "control_kinds": {
+              "modern": 3,
+              "line": 3
+            },
+            "held_out_m": [
+              4.63,
+              2.81,
+              2.33,
+              0.2,
+              2.2,
+              2.5
+            ],
+            "held_out_rms_m": 2.77,
+            "control_spread": 0.217,
+            "control_geometry": "spread",
+            "control_method": "T-4182: centre of the printed street opening, read between the two block faces on enlarged crops of the 2000-px rendering, as T-4181. `modern` crossings are of today's City centrelines (data/context/1871/modern_clip*.json, the lines the 1871 streets are drawn on) where the town draws the street unnamed or the sheet letters an old name; `line` picks are one point on a street's centre between its faces, which hold the fit across that street only.",
+            "note": "The town draws Clark Street here but not its crossings with Sixteenth to Eighteenth Streets by name; today's centrelines keep both lines."
+          },
+          "footprints_read": 0,
+          "footprints_matched": 0
+        },
+        {
+          "area": "insets",
+          "covers": "The framed insets above and below the plan: planing mills, breweries and packing houses on Franklin, Burnside, South Canal and West Twelfth Streets and elsewhere",
+          "registered": false,
+          "reason": "0 fit controls; a fit needs 4: each inset is framed apart from the plan and letters one or two streets; none has four crossings or street lines the town or today's centrelines draw"
+        }
+      ]
     },
     {
       "sheet": 20,
@@ -4247,8 +5491,194 @@
         ],
         "rendered_sha256": "6b71e4ed0ec04f71c481842caae125e328a13140b087ca7fea6504b67b6016a4"
       },
-      "registered": false,
-      "reason": "0 fit controls; a fit needs 4: the lumber district's lettered streets (Beach Street, Stewart Avenue, Dodge, Stevenson and Maxwell Streets, Wells south of Polk) are not drawn in the town, which gives only Polk Street at Fifth Avenue and at Sherman Street; a period lumber-district plan is needed as control"
+      "registered": true,
+      "areas": [
+        {
+          "area": "south_branch_polk_twelfth",
+          "covers": "The South Branch lumber district from Polk Street to the Twelfth Street slips, between Wells and Sherman Streets and Beach Street and Stewart Avenue",
+          "registered": true,
+          "fit": {
+            "model": "similarity",
+            "formula": "local_e = a*px + b*py + c; local_n = d*px + e*py + f; px,py on the 2000-px rendering",
+            "coefficients": {
+              "a": 0.0123321874,
+              "b": -0.5465992931,
+              "c": 583.43442,
+              "d": -0.5465992931,
+              "e": -0.0123321874,
+              "f": -1567.919854
+            },
+            "scale_m_per_px": 0.54673839,
+            "rotation_deg": -88.708,
+            "fit_controls": 6,
+            "rms_m": 1.03,
+            "max_residual_m": 2.03,
+            "residuals": [
+              {
+                "id": "s21_south_branch_polk_twelfth_po_we",
+                "streets": [
+                  "Polk Street",
+                  "Fifth Avenue"
+                ],
+                "pixel": [
+                  85,
+                  428
+                ],
+                "what": "Polk Street x Fifth Avenue (lettered Polk and Wells Streets), centre of the street opening",
+                "fitted_en_m": [
+                  350.54,
+                  -1619.66
+                ],
+                "target_en_m": [
+                  351.2,
+                  -1620.3
+                ],
+                "residual_m": 0.92
+              },
+              {
+                "id": "s21_south_branch_polk_twelfth_l_we",
+                "streets": [
+                  "line",
+                  "S Wells St"
+                ],
+                "pixel": [
+                  300,
+                  428
+                ],
+                "what": "a point on the centre line of S Wells St (lettered Wells Street), between its block faces; today's line stops at Polk Street and is carried on south along its last segment",
+                "fitted_en_m": [
+                  353.19,
+                  -1737.18
+                ],
+                "target_en_m": [
+                  352.8,
+                  -1737.18
+                ],
+                "residual_m": 0.39,
+                "kind": "line"
+              },
+              {
+                "id": "s21_south_branch_polk_twelfth_l_ta",
+                "streets": [
+                  "line",
+                  "Taylor Street"
+                ],
+                "pixel": [
+                  554,
+                  340
+                ],
+                "what": "a point on the centre line of Taylor Street, between its block faces; the town's Taylor Street, east of Clark, carried on west along its line",
+                "fitted_en_m": [
+                  404.42,
+                  -1874.93
+                ],
+                "target_en_m": [
+                  404.42,
+                  -1872.9
+                ],
+                "residual_m": 2.03,
+                "kind": "line"
+              },
+              {
+                "id": "s21_south_branch_polk_twelfth_l_sh",
+                "streets": [
+                  "line",
+                  "S Financial Pl"
+                ],
+                "pixel": [
+                  750,
+                  279
+                ],
+                "what": "a point on the centre line of S Financial Pl (lettered Sherman Street), between its block faces; Sherman Street's line, carried on south of Polk Street",
+                "fitted_en_m": [
+                  440.18,
+                  -1981.31
+                ],
+                "target_en_m": [
+                  439.87,
+                  -1981.31
+                ],
+                "residual_m": 0.31,
+                "kind": "line"
+              },
+              {
+                "id": "s21_south_branch_polk_twelfth_l_tw",
+                "streets": [
+                  "line",
+                  "W Roosevelt Rd"
+                ],
+                "pixel": [
+                  1065,
+                  450
+                ],
+                "what": "a point on the centre line of W Roosevelt Rd (lettered Twelfth Street), between its block faces",
+                "fitted_en_m": [
+                  350.6,
+                  -2155.6
+                ],
+                "target_en_m": [
+                  350.63,
+                  -2156.61
+                ],
+                "residual_m": 1.02,
+                "kind": "line"
+              },
+              {
+                "id": "s21_south_branch_polk_twelfth_l_po",
+                "streets": [
+                  "line",
+                  "Polk Street"
+                ],
+                "pixel": [
+                  85,
+                  600
+                ],
+                "what": "a point on the centre line of Polk Street, between its block faces, at its bridge",
+                "fitted_en_m": [
+                  256.52,
+                  -1621.78
+                ],
+                "target_en_m": [
+                  256.53,
+                  -1622.14
+                ],
+                "residual_m": 0.36,
+                "kind": "line"
+              }
+            ],
+            "checks": [],
+            "expected_m_per_px": [
+              0.45,
+              0.75
+            ],
+            "control_kinds": {
+              "drawn": 1,
+              "line": 5
+            },
+            "held_out_m": [
+              null,
+              0.6,
+              2.98,
+              2.29,
+              5.62,
+              0.76
+            ],
+            "held_out_rms_m": 3.05,
+            "control_spread": 0.241,
+            "control_geometry": "spread",
+            "control_method": "T-4182: centre of the printed street opening, read between the two block faces on enlarged crops of the 2000-px rendering, as T-4181. `modern` crossings are of today's City centrelines (data/context/1871/modern_clip*.json, the lines the 1871 streets are drawn on) where the town draws the street unnamed or the sheet letters an old name; `line` picks are one point on a street's centre between its faces, which hold the fit across that street only.",
+            "note": "One crossing the town draws by name (Polk at Wells, which the town calls Fifth Avenue) and five street lines: Wells and Sherman Streets south of Polk are taken on today's lines carried straight on, as the sheet draws them straight; Twelfth Street is today's Roosevelt Road."
+          },
+          "footprints_read": 0,
+          "footprints_matched": 0
+        },
+        {
+          "area": "insets",
+          "covers": "The insets: a distillery and tannery on the North Branch (upper left), works on Indiana Avenue and Twenty-second Street (right), and the North Division horse railway stables and tanneries on Division Street, Elston Road, Maple Street and Archer Avenue (along the foot)",
+          "registered": false,
+          "reason": "0 fit controls; a fit needs 4: each inset is framed apart from the plan and letters one or two streets; none has four crossings or street lines the town or today's centrelines draw"
+        }
+      ]
     },
     {
       "sheet": 22,
@@ -4274,7 +5704,7 @@
         "rendered_sha256": "31012d50e263f5281f213bbb5231e536f13be7b695365d465b63d589b323696a"
       },
       "registered": false,
-      "reason": "0 fit controls; a fit needs 4: the lumber district's lettered streets (Grove, Blackwell, Purple, Seward Streets, Stewart and Washington Avenues) are not drawn in the town; only Clark at Sixteenth Street crosses"
+      "reason": "0 fit controls; a fit needs 4: the district's lettered streets (Grove, Blackwell, Purple and Seward Streets, Stewart and Washington Avenues) were later taken by railway yards and have no successor line; the numbered streets cross the sheet at a slant and today's lines for them stop east of the river"
     },
     {
       "sheet": 23,
@@ -4300,7 +5730,7 @@
         "rendered_sha256": "c18fbd265f287c9d45ba97f9ef537818a71a379987f2a3f883a94aa1b3fafda2"
       },
       "registered": false,
-      "reason": "0 fit controls; a fit needs 4: the town draws one crossing among the sheet's lettered streets (Archer Road at Halsted Street); Jefferson, Grove, Todd, Cologne and Lime Streets are not drawn there"
+      "reason": "0 fit controls; a fit needs 4: Halsted Street, Archer Road and Grove Street are the only lines with successors, and they cross each other off the sheet; Jefferson, Todd, Cologne and Lime Streets have no successor line here"
     },
     {
       "sheet": 24,
@@ -4325,8 +5755,149 @@
         ],
         "rendered_sha256": "b747713b62a3069559feccf7fe5f5836ac0fbedb2797b6b2fe50ae261c4eeccf"
       },
-      "registered": false,
-      "reason": "0 fit controls; a fit needs 4: the town draws one crossing on the sheet (West Twenty-second at South Morgan Street); Centre, Fisk, Quarry, Main and Cologne Streets are not drawn there"
+      "registered": true,
+      "areas": [
+        {
+          "area": "lumber_slips",
+          "covers": "The West Side lumber slips south of West Twenty-second Street from Centre Avenue to Morgan Street (Allen's, Mason's and Joy's canals) down to the South Branch and Lumber Street",
+          "registered": true,
+          "fit": {
+            "model": "similarity",
+            "formula": "local_e = a*px + b*py + c; local_n = d*px + e*py + f; px,py on the 2000-px rendering",
+            "coefficients": {
+              "a": 0.5729993963,
+              "b": 0.0139830356,
+              "c": -2016.964954,
+              "d": 0.0139830356,
+              "e": -0.5729993963,
+              "f": -3711.708538
+            },
+            "scale_m_per_px": 0.57316999,
+            "rotation_deg": 1.398,
+            "fit_controls": 4,
+            "rms_m": 2.94,
+            "max_residual_m": 4.33,
+            "residuals": [
+              {
+                "id": "s24_lumber_slips_ce22",
+                "streets": [
+                  "S Racine Ave",
+                  "W Cermak Rd"
+                ],
+                "pixel": [
+                  813,
+                  158
+                ],
+                "what": "S Racine Ave x W Cermak Rd (lettered Centre Avenue and West Twenty-second Street), centre of the street opening",
+                "fitted_en_m": [
+                  -1548.91,
+                  -3790.87
+                ],
+                "target_en_m": [
+                  -1548.3,
+                  -3788.6
+                ],
+                "residual_m": 2.35,
+                "kind": "modern"
+              },
+              {
+                "id": "s24_lumber_slips_mo22",
+                "streets": [
+                  "S Morgan St",
+                  "W Cermak Rd"
+                ],
+                "pixel": [
+                  1524,
+                  158
+                ],
+                "what": "S Morgan St x W Cermak Rd (lettered Morgan and West Twenty-second Streets), centre of the street opening",
+                "fitted_en_m": [
+                  -1141.5,
+                  -3780.93
+                ],
+                "target_en_m": [
+                  -1145.5,
+                  -3782.6
+                ],
+                "residual_m": 4.33,
+                "kind": "modern"
+              },
+              {
+                "id": "s24_lumber_slips_l_mo",
+                "streets": [
+                  "line",
+                  "S Morgan St"
+                ],
+                "pixel": [
+                  1522,
+                  700
+                ],
+                "what": "a point on the centre line of S Morgan St (lettered Morgan Street), between its block faces",
+                "fitted_en_m": [
+                  -1135.07,
+                  -4091.53
+                ],
+                "target_en_m": [
+                  -1131.92,
+                  -4091.49
+                ],
+                "residual_m": 3.15,
+                "kind": "line"
+              },
+              {
+                "id": "s24_lumber_slips_l_lu",
+                "streets": [
+                  "line",
+                  "S Lumber St"
+                ],
+                "pixel": [
+                  1880,
+                  740
+                ],
+                "what": "a point on the centre line of S Lumber St (lettered Lumber Street), between its block faces; today's line stops some 70 m east of the sheet edge and is carried on along its last segment",
+                "fitted_en_m": [
+                  -929.38,
+                  -4109.44
+                ],
+                "target_en_m": [
+                  -929.14,
+                  -4110.08
+                ],
+                "residual_m": 0.68,
+                "kind": "line"
+              }
+            ],
+            "checks": [],
+            "expected_m_per_px": [
+              0.45,
+              0.75
+            ],
+            "control_kinds": {
+              "modern": 2,
+              "line": 2
+            },
+            "held_out_m": [
+              null,
+              null,
+              9.92,
+              3.3
+            ],
+            "held_out_rms_m": 7.39,
+            "control_spread": 0.39,
+            "control_geometry": "spread",
+            "control_method": "T-4182: centre of the printed street opening, read between the two block faces on enlarged crops of the 2000-px rendering, as T-4181. `modern` crossings are of today's City centrelines (data/context/1871/modern_clip*.json, the lines the 1871 streets are drawn on) where the town draws the street unnamed or the sheet letters an old name; `line` picks are one point on a street's centre between its faces, which hold the fit across that street only.",
+            "note": "Centre Avenue is taken on the line of today's Racine Avenue: at Twenty-second Street it lies one-eighth mile (two lettered streets, Fisk between) west of Morgan, where Racine runs today; today's Racine stops at Cermak Road, so only its crossing is used. Fisk Street has no successor line."
+          },
+          "footprints_read": 0,
+          "footprints_matched": 0
+        },
+        {
+          "area": "insets",
+          "covers": "The insets in the left column and along the foot: planing mills, pork houses and the Union Rolling Mill on Quarry Street, Archer Avenue and Twenty-second Street, and the planing mills by Twenty-second and Loomis Streets",
+          "registered": false,
+          "reason": "0 fit controls; a fit needs 4: each inset letters one or two streets (Quarry, Cologne and Main Streets have no successor line); none has four crossings or street lines the town or today's centrelines draw"
+        }
+      ]
     },
     {
       "sheet": 25,
@@ -4351,20 +5922,199 @@
         ],
         "rendered_sha256": "d9f989383a659990207f9937d5d96e040853f5a0bd512af102a02b6e169f607f"
       },
-      "registered": false,
-      "reason": "no area of the sheet has a fit; each area says why",
+      "registered": true,
       "areas": [
         {
           "area": "lumber",
           "covers": "The West Side lumber slips by West Twenty-second Street, Laflin to Throop Street",
-          "registered": false,
-          "reason": "2 fit controls; a fit needs 4: two crossings, both on West Twenty-second Street (Loomis, Throop); Laflin and Lumber Streets are not drawn there"
+          "registered": true,
+          "fit": {
+            "model": "similarity",
+            "formula": "local_e = a*px + b*py + c; local_n = d*px + e*py + f; px,py on the 2000-px rendering",
+            "coefficients": {
+              "a": 0.5958475646,
+              "b": 0.0069153556,
+              "c": -2815.279853,
+              "d": 0.0069153556,
+              "e": -0.5958475646,
+              "f": -3767.566013
+            },
+            "scale_m_per_px": 0.59588769,
+            "rotation_deg": 0.665,
+            "fit_controls": 6,
+            "rms_m": 1.31,
+            "max_residual_m": 2.03,
+            "residuals": [
+              {
+                "id": "s25_lumber_w22_la",
+                "streets": [
+                  "S Laflin St",
+                  "W Cermak Rd"
+                ],
+                "pixel": [
+                  1103,
+                  61
+                ],
+                "what": "S Laflin St x W Cermak Rd (lettered Laflin and West Twenty-second Streets), centre of the street opening",
+                "fitted_en_m": [
+                  -2157.64,
+                  -3796.29
+                ],
+                "target_en_m": [
+                  -2158.6,
+                  -3796.6
+                ],
+                "residual_m": 1.01,
+                "kind": "modern"
+              },
+              {
+                "id": "s25_lumber_w22_lo",
+                "streets": [
+                  "S Loomis St",
+                  "W Cermak Rd"
+                ],
+                "pixel": [
+                  1440,
+                  61
+                ],
+                "what": "S Loomis St x W Cermak Rd (lettered Loomis and West Twenty-second Streets), centre of the street opening",
+                "fitted_en_m": [
+                  -1956.84,
+                  -3793.95
+                ],
+                "target_en_m": [
+                  -1955.2,
+                  -3793.9
+                ],
+                "residual_m": 1.64,
+                "kind": "modern"
+              },
+              {
+                "id": "s25_lumber_w22_th",
+                "streets": [
+                  "S Throop St",
+                  "W Cermak Rd"
+                ],
+                "pixel": [
+                  1787,
+                  61
+                ],
+                "what": "S Throop St x W Cermak Rd (lettered Throop and West Twenty-second Streets), centre of the street opening",
+                "fitted_en_m": [
+                  -1750.08,
+                  -3791.55
+                ],
+                "target_en_m": [
+                  -1751.1,
+                  -3791.3
+                ],
+                "residual_m": 1.05,
+                "kind": "modern"
+              },
+              {
+                "id": "s25_lumber_l_la",
+                "streets": [
+                  "line",
+                  "S Laflin St"
+                ],
+                "pixel": [
+                  1102,
+                  1300
+                ],
+                "what": "a point on the centre line of S Laflin St (lettered Laflin Street), between its block faces",
+                "fitted_en_m": [
+                  -2149.67,
+                  -4534.55
+                ],
+                "target_en_m": [
+                  -2150.56,
+                  -4534.56
+                ],
+                "residual_m": 0.89,
+                "kind": "line"
+              },
+              {
+                "id": "s25_lumber_l_lo",
+                "streets": [
+                  "line",
+                  "S Loomis St"
+                ],
+                "pixel": [
+                  1440,
+                  760
+                ],
+                "what": "a point on the centre line of S Loomis St (lettered Loomis Street), between its block faces",
+                "fitted_en_m": [
+                  -1952.0,
+                  -4210.45
+                ],
+                "target_en_m": [
+                  -1949.98,
+                  -4210.43
+                ],
+                "residual_m": 2.03,
+                "kind": "line"
+              },
+              {
+                "id": "s25_lumber_l_th",
+                "streets": [
+                  "line",
+                  "S Throop St"
+                ],
+                "pixel": [
+                  1787,
+                  700
+                ],
+                "what": "a point on the centre line of S Throop St (lettered Throop Street), between its block faces",
+                "fitted_en_m": [
+                  -1745.66,
+                  -4172.3
+                ],
+                "target_en_m": [
+                  -1746.44,
+                  -4172.31
+                ],
+                "residual_m": 0.79,
+                "kind": "line"
+              }
+            ],
+            "checks": [],
+            "expected_m_per_px": [
+              0.45,
+              0.75
+            ],
+            "control_kinds": {
+              "modern": 3,
+              "line": 3
+            },
+            "held_out_m": [
+              3.39,
+              2.32,
+              2.13,
+              3.09,
+              2.58,
+              1.59
+            ],
+            "held_out_rms_m": 2.59,
+            "control_spread": 0.555,
+            "control_geometry": "spread",
+            "control_method": "T-4182: centre of the printed street opening, read between the two block faces on enlarged crops of the 2000-px rendering, as T-4181. `modern` crossings are of today's City centrelines (data/context/1871/modern_clip*.json, the lines the 1871 streets are drawn on) where the town draws the street unnamed or the sheet letters an old name; `line` picks are one point on a street's centre between its faces, which hold the fit across that street only.",
+            "note": "West Twenty-second Street's north face is not drawn; its centre is taken half its printed width north of the south face, between the hydrants on its north side."
+          },
+          "footprints_read": 0,
+          "footprints_matched": 0
         },
         {
           "area": "north_division_insets",
           "covers": "Insets of North Division breweries (Huck's, Schoenhofen's and others) on North State, Astor, Banks and Schiller Streets",
           "registered": false,
           "reason": "0 fit controls; a fit needs 4: insets of North Division breweries on North State, Astor, Banks, Schiller and Grand Haven Streets; the town draws none of their crossings except Schiller at North Dearborn, which it draws twice (a jog)"
+        },
+        {
+          "area": "other_insets",
+          "covers": "Insets of planing mills by Twenty-second Street and North Dearborn and North Clark Streets (Wiggins & Co., Pomeroy & Co., Sinclair & Rose) and Stein, Hirsch & Co.'s starch factory by the North Branch",
+          "registered": false,
+          "reason": "0 fit controls; a fit needs 4: each inset letters one or two streets, some with no successor line; none has four crossings or street lines the town or today's centrelines draw"
         }
       ]
     },
@@ -4743,8 +6493,165 @@
         ],
         "rendered_sha256": "a7b924adfcf732575e594a2d613acc80697448564f694222a5e01abdcca8d015"
       },
-      "registered": false,
-      "reason": "0 fit controls; a fit needs 4: two crossings (West Kinzie at North Union and at North Halsted Street); Carroll Street, Hawthorn Avenue and North Branch Street are not drawn in the town here"
+      "registered": true,
+      "areas": [
+        {
+          "area": "kinzie_union_halsted",
+          "covers": "The Chicago & North Western car shops (Galena Division) between West Kinzie and Carroll Streets, North Union to North Halsted Street",
+          "registered": true,
+          "fit": {
+            "model": "similarity",
+            "formula": "local_e = a*px + b*py + c; local_n = d*px + e*py + f; px,py on the 2000-px rendering",
+            "coefficients": {
+              "a": -0.0024936254,
+              "b": -0.2755352567,
+              "c": -396.088951,
+              "d": -0.2755352567,
+              "e": 0.0024936254,
+              "f": 301.590911
+            },
+            "scale_m_per_px": 0.27554654,
+            "rotation_deg": -90.519,
+            "fit_controls": 5,
+            "rms_m": 1.86,
+            "max_residual_m": 2.77,
+            "residuals": [
+              {
+                "id": "s28_kinzie_union_halsted_ku",
+                "streets": [
+                  "West Kinzie Street",
+                  "North Union Street"
+                ],
+                "pixel": [
+                  147,
+                  911.5
+                ],
+                "what": "West Kinzie Street x North Union Street, centre of the street opening",
+                "fitted_en_m": [
+                  -647.61,
+                  263.36
+                ],
+                "target_en_m": [
+                  -648.2,
+                  266.06
+                ],
+                "residual_m": 2.77
+              },
+              {
+                "id": "s28_kinzie_union_halsted_kh",
+                "streets": [
+                  "West Kinzie Street",
+                  "North Halsted Street"
+                ],
+                "pixel": [
+                  147,
+                  1450
+                ],
+                "what": "West Kinzie Street x North Halsted Street, centre of the street opening",
+                "fitted_en_m": [
+                  -795.98,
+                  264.7
+                ],
+                "target_en_m": [
+                  -797.1,
+                  264.6
+                ],
+                "residual_m": 1.12
+              },
+              {
+                "id": "s28_kinzie_union_halsted_l_un",
+                "streets": [
+                  "line",
+                  "N Union Ave"
+                ],
+                "pixel": [
+                  450,
+                  911.5
+                ],
+                "what": "a point on the centre line of N Union Ave (lettered Union Street), between its block faces",
+                "fitted_en_m": [
+                  -648.36,
+                  179.87
+                ],
+                "target_en_m": [
+                  -647.8,
+                  179.87
+                ],
+                "residual_m": 0.57,
+                "kind": "line"
+              },
+              {
+                "id": "s28_kinzie_union_halsted_l_ha",
+                "streets": [
+                  "line",
+                  "N Halsted St"
+                ],
+                "pixel": [
+                  450,
+                  1450
+                ],
+                "what": "a point on the centre line of N Halsted St (lettered North Halsted Street), between its block faces",
+                "fitted_en_m": [
+                  -796.74,
+                  181.22
+                ],
+                "target_en_m": [
+                  -795.62,
+                  181.24
+                ],
+                "residual_m": 1.12,
+                "kind": "line"
+              },
+              {
+                "id": "s28_kinzie_union_halsted_l_ki",
+                "streets": [
+                  "line",
+                  "W Kinzie St"
+                ],
+                "pixel": [
+                  147,
+                  700
+                ],
+                "what": "a point on the centre line of W Kinzie St (lettered West Kinzie Street), between its block faces",
+                "fitted_en_m": [
+                  -589.33,
+                  262.83
+                ],
+                "target_en_m": [
+                  -589.31,
+                  260.21
+                ],
+                "residual_m": 2.62,
+                "kind": "line"
+              }
+            ],
+            "checks": [],
+            "control_kinds": {
+              "drawn": 2,
+              "line": 3
+            },
+            "held_out_m": [
+              4.67,
+              5.4,
+              1.29,
+              2.54,
+              6.51
+            ],
+            "held_out_rms_m": 4.5,
+            "control_spread": 0.457,
+            "control_geometry": "spread",
+            "control_method": "T-4182: centre of the printed street opening, read between the two block faces on enlarged crops of the 2000-px rendering, as T-4181. `modern` crossings are of today's City centrelines (data/context/1871/modern_clip*.json, the lines the 1871 streets are drawn on) where the town draws the street unnamed or the sheet letters an old name; `line` picks are one point on a street's centre between its faces, which hold the fit across that street only."
+          },
+          "footprints_read": 0,
+          "footprints_matched": 0
+        },
+        {
+          "area": "north_branch",
+          "covers": "The North Branch at Hawthorn Avenue, North Branch Street and Indiana Avenue, with the railway shops and round houses below, and the inset on Market Street",
+          "registered": false,
+          "reason": "0 fit controls; a fit needs 4: Hawthorn Avenue, North Branch Street and the sheet's Indiana Avenue have no line the town or today's centrelines draw here, and Larrabee Street enters only at the sheet corner"
+        }
+      ]
     },
     {
       "sheet": 29,
@@ -4931,12 +6838,27 @@
           "area": "specials",
           "covers": "Specials: Illinois Central machine shops on Kankakee Avenue at the lake; Chicago & North Western shops at Chicago Avenue; Union Hide & Leather Co. on Elston Road at Wade Street",
           "registered": false,
-          "reason": "0 fit controls; a fit needs 4: specials lettering one or two streets each (Kankakee Avenue; Chicago Avenue; Elston Road with Wade, Union and West Erie Streets); the town draws no four of their crossings"
+          "reason": "0 fit controls; a fit needs 4: three specials: the Illinois Central machine shops letter Kankakee Avenue only; the Union Hide & Leather works letter Elston Road and Wade Street, which has no successor line; the Chicago & North Western shops give one crossing (Union at West Erie Street) and two street lines, an exact fit with no check whose scale comes out 5 per cent below the atlas's, so it is not used"
         }
       ]
     }
   ],
   "cross_sheet_checks": [
+    {
+      "streets": [
+        "Clark Street",
+        "Twelfth Street"
+      ],
+      "sheets": [
+        17,
+        18
+      ],
+      "ids": [
+        "s17_clark_polk_twelfth_tw",
+        "s18_clark_fourth_avenue_cl12"
+      ],
+      "apart_m": 1.72
+    },
     {
       "streets": [
         "State Street",

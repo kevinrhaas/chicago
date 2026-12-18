@@ -27,7 +27,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = import.meta.dirname;
 const APP = path.resolve(HERE, '..');
 const read = (p) => readFileSync(path.join(APP, p), 'utf8');
 

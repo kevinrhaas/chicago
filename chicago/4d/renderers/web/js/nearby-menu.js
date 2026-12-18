@@ -13,7 +13,7 @@
  * So the menu lives on the right, under the Nearby key (index.html `#nearby-panel`), for the
  * controller, the keyboard, the mouse and a finger alike, and it is a stack of pages:
  *
- *   Nearby            people, then buildings, then other things with actions, then Around you
+ *   Nearby            current ride actions, transit, entrances, people, buildings, other things, then Around you
  *   └ a person        Examine, Greet, Tell me a story, Ask a question …
  *   └ Around you      trees, streets, lamps … grouped by kind where there are several
  *     └ Trees         each tree: Examine
@@ -110,6 +110,33 @@ export function createNearbyMenu({ targets, show, leave, origin, attend = () => 
     refreshTop() { if (pages[0]?.fresh) pages[0].fresh(); },
   };
   return api;
+}
+
+// The camera can be several metres behind the seat. Look up the ride itself instead
+// of guessing from the nearest vehicle or the direction of the view.
+export function nearbyRide(api, interactions) {
+  const team = api.townTransport?.ride?.aboard;
+  if (team) return interactions.get(`driver:${team.id}`);
+  if (api.trainRide?.seated) return interactions.get('train:aboard');
+  if (api.transitRide?.aboard) return api.transitRide.thing;
+  if (api.riding?.active) return api.riding.horse?.thing;
+  const boat = api.pilot?.craft;
+  if (!boat) return null;
+  if (boat.layer === 'fleet') return interactions.get('fleet:helm');
+  return interactions.get(boat.layer === 'crossings' ? `boat:${boat.id}` : `vessel:${boat.id}`);
+}
+
+/** A physical entrance gets one direct Open/Close choice and any named visits. Leave
+ * knock-only calls, gates and carriage menus alone. Only the ground-floor card can own
+ * the door: the upstairs tenant and wall advertiser have separate, suffixed record IDs. */
+export function nearbyEntrance(thing, actions, registered) {
+  if (thing.kind !== 'door') return null;
+  const swing = actions.find((a) => a.id === 'open' || a.id === 'close');
+  if (!swing) return null;
+  const visits = actions.filter((a) => a !== swing && a.id !== 'knock');
+  const id = thing.structureId;
+  const placeId = !id || registered ? id : `context:1871:${id}`;
+  return { thing, placeId, swing, visits };
 }
 
 /** A building's long name split for a narrow row: "1801 Prairie Avenue — W. W. Kimball's …". */

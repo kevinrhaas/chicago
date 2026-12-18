@@ -1,0 +1,16 @@
+{
+  "id": "swedish_norwegian_flag_circular_1899",
+  "type": "illustration",
+  "citation": "Swedish–Norwegian foreign ministry, Swedish and Norwegian flags, circular plate, 1899. Pavillon de la Marine marchande de Suède.",
+  "date": "1899",
+  "repository": "Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:Flaggsirkul%C3%A6re_1899.jpg",
+  "locator": "Lower left, Swedish merchant flag. Compare Official Views, plate 75 and Handy's Official Directory, p. 142, for the flag on Sweden's building.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in 1899. Only proportions and color relationships inform the independently modeled flag.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": ["Swedish civil flag colors, yellow cross and the union badge that remained on Sweden's flag through 1905"],
+  "what_it_does_not_supply": ["Flag dimensions at the exposition", "Norwegian civil colors as flown in July 1893"]
+}

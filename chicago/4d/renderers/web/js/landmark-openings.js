@@ -72,10 +72,49 @@ export function boxFaces(p) {
   ];
 }
 
+/*
+ * The low-power PC, 2026-12-17: the 1904 stock-yard pens (thousands of parts) took 1 s here in the
+ * cloud and 3-20 s on the PC, in one task, because every face and every opening scanned every part.
+ * Parts are found through a grid of their footprints instead (same answers, same order).
+ */
+const CELL = 4;
+let grids = new WeakMap(); // parts array -> { boxes: Map cell -> [part index], pieces: Map, n }
+function gridOf(parts) {
+  let g = grids.get(parts);
+  if (!g) { g = { boxes: new Map(), pieces: new Map(), n: 0 }; grids.set(parts, g); }
+  // `out` grows as openings are laid: index what was added since the last look
+  for (; g.n < parts.length; g.n += 1) {
+    const q = parts[g.n];
+    const [shape, qx, qz, , qw, , qd, mat] = q;
+    if (shape === 'box' && !OPENING_MATS.has(mat) && !TRIM_MATS.has(mat) && mat !== 'sash') {
+      for (let i = Math.floor((qx - qw / 2) / CELL); i <= Math.floor((qx + qw / 2) / CELL); i += 1) {
+        for (let j = Math.floor((qz - qd / 2) / CELL); j <= Math.floor((qz + qd / 2) / CELL); j += 1) {
+          const k = `${i},${j}`; let a = g.boxes.get(k); if (!a) g.boxes.set(k, a = []); a.push(g.n);
+        }
+      }
+    }
+    if (PIECE_SHAPES.has(shape) && OPENING_MATS.has(mat)) {
+      const k = `${Math.floor(qx / CELL)},${Math.floor(qz / CELL)}`; let a = g.pieces.get(k); if (!a) g.pieces.set(k, a = []); a.push(g.n);
+    }
+  }
+  return g;
+}
+/** Indices of a grid's entries in the cells over x0..x1, z0..z1, in part order. */
+function near(cells, x0, x1, z0, z1) {
+  const found = [];
+  for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i += 1) {
+    for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j += 1) {
+      const a = cells.get(`${i},${j}`); if (a) found.push(...a);
+    }
+  }
+  return found.length > 1 ? [...new Set(found)].sort((m, n) => m - n) : found;
+}
+
 /** Is the point (x, y, z) of the landmark's frame inside a box part other than `skip`? */
 function inside(parts, skip, x, y, z) {
-  for (const q of parts) {
-    if (q === skip || q[0] !== 'box' || OPENING_MATS.has(q[7]) || TRIM_MATS.has(q[7]) || q[7] === 'sash') continue;
+  for (const i of near(gridOf(parts).boxes, x, x, z, z)) {
+    const q = parts[i];
+    if (q === skip) continue;
     const [, qx, qz, qy, qw, qh, qd] = q;
     if (Math.abs(x - qx) < qw / 2 && Math.abs(z - qz) < qd / 2 && y > qy && y < qy + qh) return true;
   }
@@ -326,8 +365,12 @@ function wallBoxes(parts) {
 
 /** Does face f already have an opening laid on it (a landmark's own windows, as church_parts lays them)? */
 function faceOpenings(parts, f) {
-  return parts.filter((q) => {
-    if (!PIECE_SHAPES.has(q[0]) || !OPENING_MATS.has(q[7])) return false;
+  // a piece on this face stands within 0.5 m of its plane (thin, at most 0.4 m, and 0.3 m off) and
+  // its centre within the face's span: only the cells over that strip can hold one
+  const lo = f.plane - 0.5, hi = f.plane + 0.5, a0 = f.c - f.span / 2, a1 = f.c + f.span / 2;
+  const g = gridOf(parts);
+  const cand = f.axis === 'x' ? near(g.pieces, lo, hi, a0, a1) : near(g.pieces, a0, a1, lo, hi);
+  return cand.map((i) => parts[i]).filter((q) => {
     const [, qx, qz, qy, qw, qh, qd] = q;
     // a piece on this face is thin across it and stands at its plane
     const across = f.axis === 'x' ? qw <= 0.4 && Math.abs(qx - f.plane) <= qw / 2 + 0.3 : qd <= 0.4 && Math.abs(qz - f.plane) <= qd / 2 + 0.3;
@@ -419,6 +462,7 @@ function covered(parts, box, f, a, y) {
  */
 export function openingParts(L, { light = false } = {}) {
   if (L.dress) return [];
+  grids = new WeakMap(); // fresh each call: a landmark's parts may have changed since
   const parts = L.parts ?? [];
   const out = [];
   const walls = wallBoxes(parts);
@@ -492,6 +536,7 @@ export function bareFaces(L, all) {
   const bad = [];
   if (L.dress) return bad;
   const parts = all ?? [...(L.parts ?? []), ...openingParts(L)];
+  grids = new WeakMap();
   for (const box of wallBoxes(parts)) {
     for (const f of boxFaces(box)) {
       if (L.blank_faces?.[f.side]) continue;

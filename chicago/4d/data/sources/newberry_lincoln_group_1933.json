@@ -1,0 +1,24 @@
+{
+  "id": "newberry_lincoln_group_1933",
+  "type": "illustration",
+  "citation": "Abraham Lincoln Group at the Century of Progress. Newberry postcards 416716, 417270, 417580, 417475, 415510, 416218, 417642, 414889, 415272 and 415160.",
+  "author": "Multiple postcard publishers",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "Newberry Library, Curt Teich Postcard Archives, via Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_Group,_%22_A_Century_Of_Progress.%22_(NBY_416716).jpg",
+  "locator": "NBY 416716, whole group. NBY 417270, color view https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_Group,_Chicago_Worlds_Fair_(NBY_417270).jpg. NBY 417580, Wigwam front and side, Chicago 1933 World’s Fair https://upload.wikimedia.org/wikipedia/commons/a/a7/Replica_Of_Wigwam_In_Which_Lincoln_Was_Nominated_For_President_In_Chicago%2C_Century_Of_Progress%2C..._%28NBY_417580%29.jpg. NBY 417475, south view https://commons.wikimedia.org/wiki/File:Replica_Of_The_Wigwam,_(A_Two-Fifths_Size_Model_Of_Original)_Historic_Convention_Hall_In_Which..._(NBY_417475).jpg. NBY 415510, birthplace and roof poles https://commons.wikimedia.org/wiki/File:Abraham_Lincolns_Birthplace_(NBY_415510).jpg. NBY 416218, Indiana home and birthplace https://commons.wikimedia.org/wiki/File:Abraham_Lincolns_Indiana_Home_(NBY_416218).jpg. NBY 417642, timber entrance and rooflines https://commons.wikimedia.org/wiki/File:Lincoln_Group_(NBY_417642).jpg. NBY 414889, birthplace and adjoining gable https://commons.wikimedia.org/wiki/File:Replica_Of_Abraham_Lincolns_Birthplace_In_Hodgenville,_Ky.,_Chicago_1933_Worlds_Fair_(NBY_414889).jpg. NBY 415272, north and west lettering https://commons.wikimedia.org/wiki/File:The_Wigwam,_Lincoln_Group_(NBY_415272).jpg. NBY 415160, color view https://commons.wikimedia.org/wiki/File:The_Wigwam,_Abraham_Lincoln_Group,_Chicago_Worlds_Fair_(NBY_415160).jpg.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Individual postcards have separate rights records. See data/traces/fairgrounds/1933/photos.json for the US status of the visitor copies and their credits. Other views remain study references.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Images checked (SHA-256). 0.jpg 2ebb7e493454f77d43bdb056c2ff647984a04fae3918c7b14c535b574f1a1bbf. 1.jpg 22742115cb24b4cd89dd100bc816376cf3ef5092261814d483851e7fc92a5ec6. 8.jpg 6504bb8d10ef6585b279925e892e642df6b9aa9cde9e5d04c8cf3a8858181648. 7.jpg 641269d14157ec81c57068bce6b5f9a97a825fa393d474218c4a7dff16fa329e. 2.jpg 0dac2cf83c36ccad7abd65c6fb6f522e47974890fb6bd833f7228ac9641e062a. 3.jpg e99a7669cb68daa0db882c73120e7fda8e55da3c93b8573b3cfc366734d483a7. 5.jpg 993bbc58b9f35b9915c792f0f4b0e5732957d6e23a16b1d063424ff07eebfd97. 6.jpg 4d4e8e79ac6a62195024a22edead64fc4b2f3d00a38ae6081e7a67b2b2554752. The eight digests follow the first eight catalogue numbers above. The color plates may contain artistic changes.",
+  "what_it_supplies": [
+    "Placement of the buildings along the street and the form of the tavern roof, corner piers and openings of the Wigwam.",
+    "Gable directions and materials on three smaller structures. The timber gate, signboard, entrance kiosk and stockade along the drive."
+  ],
+  "what_it_does_not_supply": [
+    "Measured elevations, original paint specifications or accurate dimensions of the site entrance."
+  ]
+}

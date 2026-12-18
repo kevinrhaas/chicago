@@ -273,6 +273,13 @@ export function segmentsCross(p0, p1, a, b) {
  *  and how fast: the time constant of the ease, seconds (most of a step in ~0.2 s). */
 export const STEP_EASE_MIN_M = 0.02;
 export const STEP_EASE_S = 0.07;
+/** Kevin 2026-12-17 (the Palmer guest stair, filmed): on a flight the eye followed every riser,
+ *  a jump at each step, and the wall's lines jumped with it. The eye now rides the mean of the
+ *  floor over RAMP_HALF_M behind and ahead along the way it walks (RAMP_SAMPLES a side), so a
+ *  flight reads as the line of its nosings, a curb as a short rise. Only floors within a step of
+ *  the feet count; it never lags behind the stair, so the near plane stays clear of the treads. */
+export const RAMP_HALF_M = 0.15;
+export const RAMP_SAMPLES = 4;
 
 /** T-3442: the outline the walker keeps a capsule out of at (e, n): a doorway's notched
  *  footprint inside its zone (open or shut as its door is), else the footprint's own. */
@@ -343,7 +350,10 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
    *  reach the band of heights y0..y1 (the visitor's feet to eye). Null: nobody is solid. */
   let bodiesNear = typeof bodies === 'function' ? bodies : null;
   let contextFootprints = null;
+  // T-4086: a held landmark's rooms take over at its entrance.
+  let skipFootprint = null;
   let contextFloor = null;
+  let onTeleport = null;
   /**
    * T-3887: ground UNDER the ground — the 1871 river tunnels' covered ways and the Lake
    * Tunnel, below the street and the lake. A plan point there has two floors (the street and
@@ -377,6 +387,10 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     bob: 0,
     /** T-3442: what is left of the last floor jump, metres, eased out in apply() only. */
     stepEase: 0,
+    /** Seconds since the last eased floor jump, and the time constant easing it. */
+    rampY: NaN,
+    rampE: 0,
+    rampN: 0,
     /** T-3553: set when the last frame held the visitor off a person. */
     bumped: false,
   };
@@ -430,11 +444,13 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
   // point-in-polygon can still say yes for it; then every point asks every deck,
   // exactly as before. No dataset deck is like that.
   let deckGridAll = false;
+  let guardedSteps = false;
   const deckKey = (ix, iy) => (ix + 32768) * 65536 + (iy + 32768);
   function decksNear(e, n) {
     if (deckGridLength !== decks.length) {
       deckGrid = new Map();
       deckGridAll = false;
+      guardedSteps = decks.some(d => d?.noFall);
       for (const d of decks) {
         if (!d?.pts?.length) continue;
         let w = Infinity, s = Infinity, east = -Infinity, north = -Infinity;
@@ -458,6 +474,14 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     return deckGrid.get(deckKey(Math.floor(e / DECK_CELL_M), Math.floor(n / DECK_CELL_M))) ?? NO_DECKS;
   }
 
+  // An elevated station can stand over another public walk. Match its
+  // floor and guards to the visitor's current level. Near a stair foot,
+  // where the space beneath cannot clear the visitor, retain both.
+  function overhead(deck,e,n) {
+    if (!deck?.allowUnder) return false;
+    const reference = state.flying ? state.eyeY-WALK.eyeHeight : state.groundY;
+    return deckHeightAt(deck,e,n) > reference+WALK.eyeHeight+.5;
+  }
   function surfaceAt(e, n) {
     if (subsurface) {
       const y = subsurface.floorAt(e, n, state.groundY);
@@ -472,12 +496,26 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       if (Number.isFinite(y)) deckY=y;
     }
     for (const d of decksNear(e, n)) {
-      if (!inside(e, n, d.pts)) continue;
+      if (!inside(e, n, d.pts) || overhead(d,e,n)) continue;
       const y = deckHeightAt(d, e, n);
       if (typeof y === 'number' && (deckY === null || y > deckY)) deckY = y;
     }
     if (deckY === null) return terrain.walkHeight(e, n);
     return terrain.isWater(e, n) ? deckY : Math.max(deckY, terrain.surfaceHeight(e, n));
+  }
+
+  /** Kevin 2026-12-17: the mean floor over RAMP_HALF_M either side of (e, n) along the way
+   *  last walked; a sample more than a step from the feet counts as the feet's own floor. */
+  function rampAt(e, n, y) {
+    if (!state.rampE && !state.rampN) return y;
+    let sum = 0;
+    for (let k = -RAMP_SAMPLES; k <= RAMP_SAMPLES; k++) {
+      if (!k) continue;
+      const t = RAMP_HALF_M * k / RAMP_SAMPLES;
+      const d = surfaceAt(e + state.rampE * t, n + state.rampN * t) - y;
+      if (Number.isFinite(d) && Math.abs(d) <= WALK.stepUp + 0.05) sum += d;
+    }
+    return y + sum / (2 * RAMP_SAMPLES + 1);
   }
 
   state.groundY = surfaceAt(state.e, state.n);
@@ -537,8 +575,8 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
   }
 
   /** T-3319: does a step from (e0, n0) to (e1, n1) pass through a wall that blocks? */
-  function crossesWall(e0, n0, e1, n1) {
-    for (const fp of enclosures()) {
+  function crossesWall(e0, n0, e1, n1, barriers) {
+    for (const fp of barriers) {
       for (const w of fp.walls) {
         if (wallBlocks(w) && segmentsCross([e0, n0], [e1, n1], w.a, w.b)) return true;
       }
@@ -561,7 +599,10 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     const candidates = contextFootprints ? footprints.concat(contextFootprints(e, n)) : footprints;
     for (const fp of candidates) {
       // T-3319: a parade is ground; an enclosure is its walls, not its plan.
-      if (fp.ground) continue;
+      // Low railway posts may share their plan with a separate high
+      // platform. Keep the post solid to visitors on the ground.
+      if (fp.ground || (fp.clearAbove && state.groundY > fp.top) || overhead(fp.guardDeck,e,n)) continue;
+      if (skipFootprint?.(fp.id, e, n)) continue;
       if (fp.walls) { ({ e, n } = keepOffWalls(fp.walls, e, n)); continue; }
       const lane = laneAt(fp, e, n);
       if (lane) { ({ e, n } = keepInLane(lane, e, n)); continue; }
@@ -585,8 +626,48 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     return { e, n };
   }
 
+  // On a marked flight, a fall beyond a single step is an edge.
+  // Elsewhere the existing free downhill rule still applies.
+  function canStep(e, n, to, here) {
+    const rise = surfaceAt(to.e, to.n) - here;
+    if (rise > WALK.stepUp) return false;
+    if (guardedSteps && rise < -WALK.stepUp) {
+      for (const d of decksNear(e, n)) if (d.noFall && inside(e, n, d.pts) && !overhead(d,e,n)) return false;
+    }
+    return true;
+  }
+
+  // At a sprint on a long frame one stride can span several narrow
+  // treads. Test each rise without changing the visitor's overall speed.
+  function walkStride(e, n, de, dn) {
+    const length = Math.hypot(de, dn);
+    const stairs = guardedSteps &&
+        (decksNear(e,n).some(d => d.noFall) || decksNear(e+de,n+dn).some(d => d.noFall));
+    // Context walls live in the city's spatial index. Collect them once
+    // per stride near a stair, so even a long stride across a low tread
+    // cannot finish on the other side of the aisle's rail. Check long
+    // strides at the rear walls too, beyond the stair landing.
+    let barriers = enclosures();
+    if (guardedSteps && contextFootprints && (stairs || length >= WALK.radius)) {
+      const walls = contextFootprints(e, n).filter(fp => !fp.ground && fp.walls && !overhead(fp.guardDeck,e,n));
+      if (walls.length) barriers = barriers.concat(walls);
+    }
+    if (stairs && length > .10) {
+      const count = Math.ceil(length / .10);
+      let ok = true;
+      for (let i=0;i<count;i++) {
+        const step = tryStep(e, n, de / count, dn / count, barriers);
+        if (!step.ok) ok = false;
+        e = step.e;
+        n = step.n;
+      }
+      return {e,n,ok};
+    }
+    return tryStep(e, n, de, dn, barriers);
+  }
+
   /** One axis at a time, so you slide along a slope instead of sticking to it. */
-  function tryStep(e, n, de, dn) {
+  function tryStep(e, n, de, dn, barriers) {
     let ok = true;
     const here = surfaceAt(e, n);
     let next = { e, n };
@@ -594,13 +675,13 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     // T-3319: and never through an enclosure's wall, or a gate that is shut.
     if (de !== 0) {
       const cand = { e: e + de, n };
-      if (surfaceAt(cand.e, cand.n) - here <= WALK.stepUp && !crossesWall(e, n, cand.e, cand.n)
+      if (canStep(e, n, cand, here) && !crossesWall(e, n, cand.e, cand.n, barriers)
           && (terrain.walkSegment?.(e, n, cand.e, cand.n, WALK.stepUp) ?? true)) next = cand;
       else ok = false;
     }
     if (dn !== 0) {
       const cand = { e: next.e, n: n + dn };
-      if (surfaceAt(cand.e, cand.n) - here <= WALK.stepUp && !crossesWall(next.e, n, cand.e, cand.n)
+      if (canStep(next.e, n, cand, here) && !crossesWall(next.e, n, cand.e, cand.n, barriers)
           && (terrain.walkSegment?.(next.e, n, cand.e, cand.n, WALK.stepUp) ?? true)) next = cand;
       else ok = false;
     }
@@ -614,10 +695,14 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     /** T-3553: who is solid — `(e, n, y0, y1) => [{ e, n, r }]`, or null for nobody. */
     /** Spatially indexed context buildings, queried only around the current step. */
     setContextFootprints(fn) { contextFootprints = typeof fn === 'function' ? fn : null; },
+    /** T-4086: `(id, e, n) => boolean`, where room walls replace a landmark footprint, or null. */
+    setFootprintSkip(fn) { skipFootprint = typeof fn === 'function' ? fn : null; },
     /** Highest drawn context floor at (e,n), or null where none is present. */
     setContextFloor(fn) { contextFloor = typeof fn === 'function' ? fn : null; },
     /** T-3887: ground under the ground (see `subsurface` above); null removes it. */
     setSubsurface(provider) { subsurface = provider && typeof provider.floorAt === 'function' ? provider : null; },
+    /** T-4232: prepare position-dependent layers before the first draw at a new stop. */
+    setOnTeleport(fn) { onTeleport = typeof fn === 'function' ? fn : null; },
     setBodies(fn) { bodiesNear = typeof fn === 'function' ? fn : null; },
     get position() { return world.clone(); },
     get enu() { return { e: state.e, n: state.n, y: state.eyeY }; },
@@ -630,8 +715,10 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
      * some grass.
      */
     teleport({ local_e = state.e, local_n = state.n, yaw_deg = null,
-               altitude_m = null, pitch_deg = null } = {}) {
+               altitude_m = null, pitch_deg = null, platformY = null } = {}) {
       turn = null;
+      // A guided turn also calls teleport every frame, without moving the eye.
+      const oldE = state.e, oldN = state.n, oldY = state.eyeY;
       state.e = local_e;
       state.n = local_n;
       if (yaw_deg !== null) state.yaw = bearingToYaw(yaw_deg);
@@ -646,10 +733,16 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
         state.pitch = 0;
       }
       // T-3887: an arrival below the street (a tunnel's floor) says which floor it means.
+      // An explicit platform arrival chooses between two walkable levels.
+      // surfaceAt still requires a real deck underfoot.
+      if (Number.isFinite(platformY)) {
+        state.groundY = platformY;
+        state.eyeY = platformY + WALK.eyeHeight;
+      }
       const below = subsurface?.arrive?.(state.e, state.n);
       if (Number.isFinite(below)) state.groundY = below;
       state.groundY = surfaceAt(state.e, state.n);
-      state.stepEase = 0;
+      state.stepEase = 0; state.rampY = NaN;
       if (altitude_m !== null) {
         this.setFlying(true);
         state.eyeY = state.groundY + Math.max(FLY.minClearance, altitude_m);
@@ -660,6 +753,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
         state.altitude = 0;
       }
       this.apply();
+      if (oldE !== state.e || oldN !== state.n || oldY !== state.eyeY) onTeleport?.(camera);
     },
 
     /** Stand `distance` metres from a world point, looking at it. */
@@ -675,7 +769,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       if (state.flying) return false;
       state.groundY = surfaceAt(state.e, state.n);
       state.eyeY = state.groundY + WALK.eyeHeight;
-      state.stepEase = 0;
+      state.stepEase = 0; state.rampY = NaN;
       this.apply();
       return true;
     },
@@ -716,7 +810,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       const rad = bearing * DEG;
       state.e = te + Math.sin(rad) * distance;
       state.n = tn + Math.cos(rad) * distance;
-      state.stepEase = 0;
+      state.stepEase = 0; state.rampY = NaN;
       state.groundY = surfaceAt(state.e, state.n);
       state.eyeY = state.groundY + WALK.eyeHeight;
 
@@ -745,7 +839,7 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       if (next === state.flying) return next;
       state.flying = next;
       state.blocked = false;
-      state.stepEase = 0;
+      state.stepEase = 0; state.rampY = NaN;
       if (!next) {
         // Landing inside a building is possible — nothing pushed you out while
         // you were in the air — so clear the footprints before settling.
@@ -805,14 +899,14 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
     },
 
     /** Write the camera. The ONLY place the camera transform is authored. */
-    apply() {
+    apply(ridePitch = 0, rideRoll = 0) {
       let eye = state.eyeY + state.bob + (state.flying ? 0 : state.stepEase);
       // T-3887: in a low bore the eye stoops (or sits) under its crown; eyeY stays the stature.
       const cap = !state.flying && subsurface?.eyeCap ? subsurface.eyeCap(state.e, state.n, state.groundY) : null;
       if (Number.isFinite(cap)) eye = Math.min(eye, state.groundY + cap);
       enuToWorld(state.e, state.n, eye, world);
       camera.position.copy(world);
-      euler.set(state.pitch, state.yaw, 0, 'YXZ');
+      euler.set(state.pitch + ridePitch, state.yaw, rideRoll, 'YXZ');
       camera.quaternion.setFromEuler(euler);
     },
 
@@ -858,7 +952,9 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
         const dx = (fx * f + rx * s) * speed * dt;
         const dz = (fz * f + rz * s) * speed * dt;
 
-        const step = tryStep(state.e, state.n, dx, -dz);   // world -z is north
+        const step = walkStride(state.e, state.n, dx, -dz);   // world -z is north
+        const way = Math.hypot(dx, dz);
+        if (way > 1e-6) { state.rampE = dx / way; state.rampN = -dz / way; }
         state.blocked = !step.ok;
         state.e = step.e;
         state.n = step.n;
@@ -893,10 +989,22 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       state.eyeY = state.groundY + WALK.eyeHeight;
       state.altitude = 0;
       // T-3442: and where one does, the camera takes it over STEP_EASE_S, not in a frame.
-      const jump = state.groundY - wasGround;
-      if (Math.abs(jump) > STEP_EASE_MIN_M && Math.abs(jump) <= WALK.stepUp + 0.05) state.stepEase -= jump;
-      state.stepEase = Math.abs(state.stepEase) < 1e-4 ? 0
-        : Math.max(-0.5, Math.min(0.5, state.stepEase * Math.exp(-Math.max(0, dt) / STEP_EASE_S)));
+      // Kevin 2026-12-17: the eye follows the floor's mean along the way walked (RAMP_HALF_M).
+      const eased = wasGround + state.stepEase;
+      // only while the walk carries the visitor on: stopped (or held at a wall or a shut leaf)
+      // the eye settles back over its own floor
+      const along = !state.blocked && Math.hypot(state.e - e0, state.n - n0) > 1e-4;
+      const ramp = along ? rampAt(state.e, state.n, state.groundY) : state.groundY;
+      const jump = ramp - state.rampY;
+      let lag = 0;
+      if (Number.isFinite(jump) && Math.abs(jump) <= WALK.stepUp + 0.05) {
+        // the ramp itself is the glide along a walk; anything else eases over STEP_EASE_S
+        lag = Math.abs(jump) > STEP_EASE_MIN_M && !along ? eased - ramp : eased + jump - ramp;
+        lag = Math.abs(lag) < 1e-4 ? 0
+          : Math.max(-0.5, Math.min(0.5, lag * Math.exp(-Math.max(0, dt) / STEP_EASE_S)));
+      }
+      state.rampY = ramp;
+      state.stepEase = ramp + lag - state.groundY;
 
       this.apply();
     },

@@ -98,6 +98,9 @@ function foreignLayerResource(url, sceneId) {
 // Three calls onUpload after the GPU has received the attribute, immediately before
 // the production release callback discards its CPU array. Retain only the verdict
 // and version, so a missing, altered or unobserved channel still fails the test.
+// The reader answers 'valid', 'invalid', 'mismatch' (the channel does not cover the
+// mesh's vertices) or 'empty' (a mesh with no vertices and a zero-length channel,
+// such as the sign close-ups' carriers between boards: it draws nothing to grade).
 function observeConfidence({ BufferGeometry, BufferAttribute }) {
   const grades = new WeakSet(), uploads = new WeakMap();
   const set = BufferGeometry.prototype.setAttribute, onUpload = BufferAttribute.prototype.onUpload;
@@ -120,10 +123,12 @@ function observeConfidence({ BufferGeometry, BufferAttribute }) {
       return callback.apply(this, args);
     });
   };
-  return attr => {
-    if (attr.array) return reconstructed(attr);
+  return (attr, vertices) => {
+    if (vertices === 0 && attr.count === 0) return 'empty';
+    if (attr.count !== vertices) return 'mismatch';
+    if (attr.array) return reconstructed(attr) ? 'valid' : 'invalid';
     const read = uploads.get(attr);
-    return read?.version === attr.version && read?.valid === true;
+    return read?.version === attr.version && read?.valid === true ? 'valid' : 'invalid';
   };
 }
 
@@ -167,15 +172,22 @@ export async function selfTest() {
   for (const values of [[1, 1], [1, 0], [NaN]]) {
     const attr = new three.Float32BufferAttribute(values, 1);
     new three.BufferGeometry().setAttribute('_confidence', attr);
-    const expected = values.every(v => v === 1);
-    assert.equal(readGrade(attr), expected);
+    const expected = values.every(v => v === 1) ? 'valid' : 'invalid';
+    assert.equal(readGrade(attr, values.length), expected);
+    assert.equal(readGrade(attr, values.length + 1), 'mismatch');
     attr.onUpload(function () { this.array = null; });
     attr.onUploadCallback();
     assert.equal(attr.array, null);
-    assert.equal(readGrade(attr), expected);
+    assert.equal(readGrade(attr, values.length), expected);
     attr.needsUpdate = true;
-    assert.equal(readGrade(attr), false);
+    assert.equal(readGrade(attr, values.length), 'invalid');
   }
+  // T-4013: an empty carrier is told apart, never read as graded; an empty channel on drawn
+  // vertices is a mismatch, not an empty mesh.
+  const none = new three.Float32BufferAttribute([], 1);
+  new three.BufferGeometry().setAttribute('_confidence', none);
+  assert.equal(readGrade(none, 0), 'empty');
+  assert.equal(readGrade(none, 3), 'mismatch');
   console.log('CITY 1871 SELF-TEST PASS — bridges, placements, district uses, scene provenance and live/released confidence grades');
 }
 
@@ -456,28 +468,32 @@ async function run(opts) {
           const hiddenPick = a.contextCity.pickAt(null, a.camera);
           a.confidence.setHidden('reconstructed', false); const restored = q.frame();
           const diff = (x, y) => { let changed = 0; for (let i = 0; i < x.length; i += 4) if (Math.max(...[0, 1, 2].map(k => Math.abs(x[i + k] - y[i + k]))) > 8) changed++; return changed; };
-          const missingChannels = [], invalidGrades = [];
+          const missingChannels = [], invalidGrades = [], emptyChannels = [];
           let liveGrades = 0, releasedGrades = 0;
           a.contextCity.group.traverse(o => {
             if (!o.isMesh) return;
             const attr = o.geometry.getAttribute('_confidence');
             if (!attr) { missingChannels.push(o.name); return; }
+            const verdict = readGrade(attr, o.geometry.getAttribute('position')?.count ?? 0);
+            if (verdict === 'empty') { emptyChannels.push(o.name); return; }
             if (attr.array) liveGrades++;
             else releasedGrades++;
-            if (!readGrade(attr)) invalidGrades.push(o.name);
+            if (verdict !== 'valid') invalidGrades.push(`${o.name}: ${verdict}`);
           });
           const hit = a.contextCity.pickAt(null, a.camera);
           a.contextCity.group.visible = false;
           const hiddenLayerPick = a.contextCity.pickAt(null, a.camera);
           a.contextCity.group.visible = true;
           return { pixels: original.pixels.length / 4, changed: diff(original.pixels, hidden.pixels), restoredChanged: diff(original.pixels, restored.pixels),
-            missingChannels, invalidGrades, liveGrades, releasedGrades, hiddenPick: hiddenPick?.id ?? null, hiddenLayerPick: hiddenLayerPick?.id ?? null,
+            missingChannels, invalidGrades, emptyChannels, liveGrades, releasedGrades, hiddenPick: hiddenPick?.id ?? null, hiddenLayerPick: hiddenLayerPick?.id ?? null,
             pick: hit ? { id: hit.id, record: hit.record } : null };
         }, { stand: stands.find(s => s.name === 'commercial'), readGrade: confidenceReader });
         check(row.confidence.changed > row.confidence.pixels * .01 && row.confidence.restoredChanged < row.confidence.pixels * .001,
           `${vp.name}: hiding reconstructed geometry changes pixels and restores the same frame`);
         check(row.confidence.liveGrades + row.confidence.releasedGrades > 0
-          && !row.confidence.missingChannels.length && !row.confidence.invalidGrades.length, `${vp.name}: buildings and infrastructure retain reconstructed channels`);
+          && !row.confidence.missingChannels.length && !row.confidence.invalidGrades.length,
+        `${vp.name}: buildings and infrastructure retain reconstructed channels (${row.confidence.liveGrades} live, ${row.confidence.releasedGrades} released, ${row.confidence.emptyChannels.length} empty carriers)${
+          [...row.confidence.missingChannels.map(n => `${n}: missing`), ...row.confidence.invalidGrades].slice(0, 6).map(t => `; ${t}`).join('')}`);
         check(!row.confidence.hiddenPick && !row.confidence.hiddenLayerPick,
           `${vp.name}: hidden context cannot intercept inspection`);
         check(row.confidence.pick?.record?.sidecar?.placement?.position_confidence === 'reconstructed'

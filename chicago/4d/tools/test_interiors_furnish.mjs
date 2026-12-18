@@ -35,6 +35,7 @@ import { validatePlan, GRADES, PORTALS } from '../interiors/lib/plan.mjs';
 import { anachronisms } from '../interiors/lib/anachronism.mjs';
 import { furnishPlan, groupOf, holdFurniture, slotCells } from '../interiors/lib/furnish.mjs';
 import { bakeWalk, reach } from '../interiors/lib/walk.mjs';
+import { SKIRTING, wallFaceInset } from '../interiors/lib/assemble.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
@@ -181,6 +182,19 @@ test('the kit: every furnishing group of every room library is pieces with a rul
       }
     }
   }
+  // a trade's recipe (T-4083) furnishes a shop's rooms by the business that keeps them
+  for (const y of YEARS) {
+    const tf = path.join(ROOT, `interiors/library/trades-${y}.json`);
+    if (!fs.existsSync(tf)) continue;
+    const t = JSON.parse(fs.readFileSync(tf, 'utf8'));
+    const recipes = [...Object.values(t.trades).flatMap((x) => Object.entries(x.rooms)), ...Object.values(t.above).flatMap((a) => [['upper_room', a.first], ['upper_room', a.rest]]).filter(([, r]) => r)];
+    // kind names the room in messages only
+    for (const [kind, r] of recipes) for (const g of r.furnishing ?? []) {
+      const es = groupOf(kit, y, null, g); // a recipe's groups are its own, not the room kind's
+      assert.ok(es?.length, `${y} trades ${kind}: group ${g} is not in the kit`);
+      for (const e of es) { assert.ok(pieces.get(e.piece), `${y} trades ${g}: piece ${e.piece}`); used.add(e.piece); }
+    }
+  }
   used.add(kit.fallback);
   assert.deepEqual(kit.pieces.filter((p) => !used.has(p.id)).map((p) => p.id), [], 'pieces no room uses');
 });
@@ -212,6 +226,22 @@ test('the slice: every room furnished, every object graded, every route walked a
   const xs = hall.polygon.map((p) => p[0]), zs = hall.polygon.map((p) => p[1]);
   const edge = Math.min(br.at[0] - Math.min(...xs), Math.max(...xs) - br.at[0], br.at[2] - Math.min(...zs), Math.max(...zs) - br.at[2]);
   assert.ok(edge < 0.2, `the hall's gas bracket hangs on a wall (${edge.toFixed(2)} m off it)`);
+});
+
+test('Fifth and Randolph: the sales shelves and open stock rack clear opposite faces of their partition', () => {
+  const { plan, template: form } = plan1871(buildings.find((b) => b.id === 'context1871_core_0074_036_n_r03'));
+  const f = furnish(plan, 1871, form);
+  const sales = plan.rooms.find((r) => r.id === 'g_sales');
+  const partition = Math.max(...sales.polygon.map((p) => p[1]));
+  const shelf = f.plan.slots.find((s) => s.room === sales.id && s.piece === 'wall_shelves' && s.facing_deg === 270);
+  const rack = f.plan.slots.find((s) => s.room === 'g_back_store' && s.piece === 'rack' && s.facing_deg === 90);
+  assert.ok(shelf && rack && Math.abs(shelf.at[0] - rack.at[0]) < (shelf.footprint[0] + rack.footprint[0]) / 2);
+  assert.ok(shelf.at[1] + shelf.footprint[1] / 2 < partition - SKIRTING.proud_m);
+  assert.ok(rack.at[1] - rack.footprint[1] / 2 > partition + SKIRTING.proud_m);
+  const side = f.plan.slots.find((s) => s.room === sales.id && s.piece === 'wall_shelves' && s.facing_deg === 180);
+  const inset = wallFaceInset(plan, sales, 1);
+  assert.ok(inset > 0 && side.at[0] + side.footprint[1] / 2 < sales.polygon[1][0] - inset - SKIRTING.proud_m);
+  assert.deepEqual(faultsOf(plan, f, { template: form }), []);
 });
 
 test('the same plan is furnished the same way every time', () => {

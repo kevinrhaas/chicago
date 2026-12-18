@@ -1,0 +1,27 @@
+{
+  "id": "chicago_tribune_1870_02_24_court_house_wings",
+  "type": "newspaper",
+  "citation": "Description of the interior arrangements of the Court House wings, Chicago Tribune, 24 February 1870. Transcribed on chicagology.com, \"Court House\" (pre-fire series, page prefire003).",
+  "author": "Chicago Tribune",
+  "date": "1870-02-24",
+  "describes_date": "1870-02 (the wings nearly finished; rooms as assigned for May 1870)",
+  "repository": "Chicago Tribune; transcription on chicagology.com.",
+  "url": "https://chicagology.com/prefire/prefire003/",
+  "locator": "On the Chicagology Court House page: corridors fourteen feet wide from Clark Street to LaSalle Street; in the county half of the old building the Treasurer's office and vault on the main floor, \"the Circuit Court, which remains as now\" on the second floor with side halls to the jury rooms, and the Superior Court room \"as now\" on the third floor; in the city half the Mayor's office and City Clerk on the main floor, the Board of Education in the north half and the Board of Public Works in the south half on the second, the Corporation Counsel's four rooms, the Board of Health and a Recorder's Court jury room on the third; corridors and stairways floored with iron, rooms with alternate oak and black walnut.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "A US newspaper article published in 1870, in the public domain. Read for the assignment of rooms; no asset is derived from it.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "undated; read 2026-12-18 (T-4090) from the chicagology.com transcription. To be checked against the Tribune's own page.",
+  "note": "Room assignments as planned for May 1870, sixteen months before the fire. Positions within each half are named only as north, south, left and right of the corridor.",
+  "what_it_supplies": [
+    "which offices and courts stood in which half and storey of the old building in 1870",
+    "the corridors' width and their iron floors",
+    "oak and black walnut floors in the wings' rooms"
+  ],
+  "what_it_does_not_supply": [
+    "the old building's own room sizes after 1858",
+    "colours, furniture or lighting"
+  ]
+}

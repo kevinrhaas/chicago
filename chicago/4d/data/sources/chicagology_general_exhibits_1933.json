@@ -1,0 +1,24 @@
+{
+  "id": "chicagology_general_exhibits_1933",
+  "type": "illustration",
+  "citation": "American Asphalt Paint Co. General Exhibits Group. A Century of Progress, Chicago. Reproduced by Chicagology.",
+  "author": "American Asphalt Paint Co., as credited by Chicagology",
+  "date": "Undated",
+  "describes_date": "1933",
+  "repository": "Chicagology, A Century of Progress",
+  "url": "https://chicagology.com/centuryprogress/1933fair40/",
+  "archived_url": "https://chicagology.com/wp-content/themes/revolution-20/century/generalexhibits3.jpg",
+  "locator": "The third illustration, captioned American Asphalt Paint Co., shows the numbered entrances, terrace rails and fluted towers along Leif Eriksen Drive.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Chicagology identifies the illustration’s source. Reproduction rights are unconfirmed. This image is for comparison only.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Checked generalexhibits3.jpg, SHA-256 259312695e66ad05681adf58a67bd6375615a5b1402245a524a87647e4de699f. Compared the rail mounting and stepped upper walls with the 1933 Official Guide, printed pages 97 and 99.",
+  "what_it_supplies": [
+    "The hooked supports belong to three rails above the terrace wall. The entrance roof projects over the terrace. The tall flat wall and fluted strip rise above a lower blue shoulder and a rounded return."
+  ],
+  "what_it_does_not_supply": [
+    "Measured dimensions, evidence of completion on a particular date, verified paint colors or the photographer’s location."
+  ]
+}

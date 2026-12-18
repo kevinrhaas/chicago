@@ -83,3 +83,20 @@ export function testFloraReviews() {
   } finally { fs.rmSync(root, {recursive: true, force: true}); }
 }
 if (import.meta.url === `file://${process.argv[1]}`) testFloraReviews();
+
+// Every era has an independently sourced visual reference. Keep this
+// offline so an external host cannot make a build fail.
+{
+  const {default:refs}=await import('./review_flora_references.cjs');
+  const plants=JSON.parse(fs.readFileSync(new URL('./flora_references.json',import.meta.url)));
+  assert.deepEqual(Object.keys(plants),['1812','1835','1871','1893','1904','1933']);
+  const html=refs.report([],[]);
+  for(const p of Object.values(plants)){
+    assert(p.pose.length===6 && p.pose.every(Number.isFinite));
+    for(const src of [p.page,p.photo]){
+      const url=new URL(src);
+      assert(url.protocol==='https:' && !url.search);
+    }
+    assert(html.includes(p.source) && html.includes(p.name));
+  }
+}

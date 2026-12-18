@@ -30,6 +30,9 @@ export const EXPRESSION_TARGETS = Object.freeze(['chiExprInnerBrow', 'chiExprOut
 export const EXPRESSION_LIMITS = Object.freeze({ inner_brow_m: .004, outer_brow_m: .004, cheek_m: .0025, corner_m: .004, width_m: .003,
   full_heads: 4, balanced_heads: 2, full_bytes: 32 * 1024 ** 2, balanced_bytes: 16 * 1024 ** 2 });
 const N = EXPRESSION_TARGETS.length, LID = 6, JAW = 7, FITTED = 8, CONTROL = 9, LAUGH = 10, CHANNELS = 11;
+// T-4393: Extra scalar weights for faces with their own fitted smile, including after
+// a level change mid-transition. These use the same six geometry fields.
+const CHEEK = 2, CORNER = 3, WIDTH = 4, PORTRAIT = CHANNELS, TOTAL = PORTRAIT + 3;
 // Inner brow, outer brow, cheek, lip corner, width/funnel, tension; then lid, jaw degrees,
 // pictured smile, control of the automatic smile, and the share of the laugh's jaw pulse.
 const POSES = Object.freeze({
@@ -44,6 +47,14 @@ const POSES = Object.freeze({
 });
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+// Accelerate for one sixth of the gesture, glide, then spend the back half
+// settling. The mirrored curve follows it. Both leave and arrive at rest,
+// with the same peak speed (1.5) as the usual smoothstep.
+function early(t) {
+  if (t < 1 / 6) return 4.5 * t * t;
+  if (t < .5) return 1.5 * t - .125;
+  return 1 - 1.5 * (1 - t) * (1 - t);
+}
 const finite = (x, fallback) => Number.isFinite(x) ? x : fallback;
 const expressionSources = new WeakMap();
 
@@ -293,7 +304,7 @@ function unprepare(binding) {
  * Without a scheduler, a CPU harness drains the same bounded generator synchronously.
  */
 export function createHumanExpression({ id = 'human', scene = null, pool = null, schedule = null, prepare = null } = {}) {
-  const from = new Float64Array(CHANNELS), target = new Float64Array(CHANNELS), current = new Float64Array(CHANNELS);
+  const from = new Float64Array(TOTAL), target = new Float64Array(TOTAL), current = new Float64Array(TOTAL);
   const mouthPose = { weight: 0, smile: 0, jaw: 0 };
   const phase = seededRandom(`expression:${id}`)() * Math.PI * 2;
   let root = null, candidates = [], shape = null, bindings = [], price = null, priceTexture = 0, admitted = false, disposed = false;
@@ -367,6 +378,12 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
     const strength = next === 'neutral' ? 0 : clamp(finite(options?.intensity, .7), 0, 1);
     from.set(current);
     for (let k = 0; k < CHANNELS; k++) target[k] = pose[k] * (k === CONTROL ? 1 : strength);
+    // Resolve the fitted smile at the endpoint. Suppressing the lip fields
+    // as soon as a smile became nonzero erased a wide mouth in one frame.
+    const fitted = target[FITTED] > 0;
+    target[PORTRAIT] = target[CHEEK] * (fitted ? .35 : 1);
+    target[PORTRAIT + 1] = fitted ? 0 : target[CORNER];
+    target[PORTRAIT + 2] = fitted ? 0 : target[WIDTH];
     name = next === 'neutral' ? 'indifferent' : next; intensity = strength; elapsed = 0;
     transition = Math.max(0, finite(options?.transition_s, next === 'surprise' ? .2 : next === 'sad' ? .65 : .38));
     hold = Math.max(0, finite(options?.hold_s, Infinity)); manual = commanded;
@@ -395,7 +412,9 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
     /** Natural blink is 0..1. Even a surprised face shuts at exactly 1. */
     composeBlink(natural, rest = 0) {
       const b = clamp(finite(natural, 0), 0, 1), at = clamp(finite(rest, 0) + (nearNow ? current[LID] : 0), -.22, .65);
-      return at + (1 - at) * b;
+      // At contact the rest contribution is exactly zero, including when
+      // looking up or widening the eyes has moved the resting weight below zero.
+      return b + (1 - b) * at;
     },
     apply(dt, { near = false, distance = Infinity, mouth = root?.userData?.chiMouth ?? null } = {}) {
       if (disposed) return;
@@ -411,7 +430,21 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
       if (!building) {
         clock += dt; elapsed += dt;
         const blend = transition ? smooth(0, transition, elapsed) : 1;
-        for (let k = 0; k < CHANNELS; k++) current[k] = from[k] + (target[k] - from[k]) * blend;
+        if (blend === 1) current.set(target);
+        else {
+          // The corners lead the cheeks into a smile. In surprise the brows
+          // and lids lead the jaw. Both curves keep the requested duration
+          // and land gently at the same endpoints, including on interruption.
+          const mouthFirst = name === 'smile' || name === 'laugh';
+          const eyesFirst = name === 'surprise' || name === 'scared';
+          const t = elapsed / transition;
+          const upper = eyesFirst ? early(t) : mouthFirst ? 1 - early(1 - t) : blend;
+          const lower = mouthFirst ? early(t) : eyesFirst ? 1 - early(1 - t) : blend;
+          for (let k = 0; k < TOTAL; k++) {
+            const w = k <= CHEEK || k === LID || k === PORTRAIT ? upper : lower;
+            current[k] = from[k] + (target[k] - from[k]) * w;
+          }
+        }
         if (blend === 1 && hold !== Infinity && dt > 0) {
           hold -= dt;
           if (hold <= 0) command('neutral', { transition_s: .65 }, false);
@@ -419,11 +452,8 @@ export function createHumanExpression({ id = 'human', scene = null, pool = null,
         if (admitted) geometryBlend = Math.min(1, geometryBlend + dt / .2);
       }
       if (admitted) for (const binding of bindings) for (let k = 0; k < N; k++) {
-        let weight = current[k] * geometryBlend;
-        // A portrait's fitted smile already knows its own lips. Keep that shape, with only a
-        // little generic cheek support, instead of pulling its mouth twice.
-        if (binding.picturedSmile && current[FITTED] > 0) { if (k === 3 && weight > 0 || k === 4 && weight > 0) weight = 0; else if (k === 2) weight *= .35; }
-        binding.mesh.morphTargetInfluences[binding.slots[k]] = weight;
+        const channel = binding.picturedSmile && k >= CHEEK && k <= WIDTH ? PORTRAIT + k - CHEEK : k;
+        binding.mesh.morphTargetInfluences[binding.slots[k]] = current[channel] * geometryBlend;
       }
       if (mouth !== lastMouth) { lastMouth?.express?.(null); lastMouth = mouth; }
       if (lastMouth?.express) {

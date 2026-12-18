@@ -1,0 +1,26 @@
+{
+  "id": "loc_chicago_midway_1933",
+  "type": "photograph",
+  "citation": "Crowded midway scene at the Chicago World’s Fair. Library of Congress, LOT 6818, LC-USZ62-30120, [1933].",
+  "author": "Photographer unidentified",
+  "date": "1933",
+  "describes_date": "1933",
+  "repository": "Library of Congress, Prints and Photographs Division",
+  "url": "https://www.loc.gov/pictures/item/2017658565/",
+  "archived_url": "https://hdl.loc.gov/loc.pnp/cph.3a30789",
+  "locator": "Library of Congress 2017658565, cph.3a30789. The Flying Turns sign and pennants occupy the far left, between x 15–240 and y 170–530 in the 1,536 × 1,079 scan.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "The Library of Congress reports that rights status has not been evaluated. The scan was used for visual comparison and is not distributed with the model.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "The catalogue assigns 1933 in brackets and cautions that caption data remain unverified. Examined 3a30789u.tif. SHA-256 3476e4b0b11a8e87efabe79b7c2068957086c4aa61d9636a5560d6328522fbcd.",
+  "what_it_supplies": [
+    "The north end of the Flying Turns canopy, framed lettering, long tapered pennants on tall poles and three short horizontal lines near the corner.",
+    "A street view of the Midway with the village tower, ride enclosures and light standards.",
+    "The inclined approach, flags and scalloped profile of Bozo, and the rows of lamps on the arches over the cars at Lindy Loop."
+  ],
+  "what_it_does_not_supply": [
+    "Paint colors, exact dimensions, the exposure date or an unobstructed view of the whole length of the canopy."
+  ]
+}

@@ -20,7 +20,7 @@ naming itself:
 
 | rule | what it catches |
 |---|---|
-| routed | the page reads 32-bit and boots `weak`, memory diet on, one transcoder thread |
+| routed | the page reads 32-bit and boots `weak`, memory diet on, at most one job worker and one texture worker with a 96 MB heap ceiling |
 | no module asks for room | a WebAssembly heap over 256 MB, started on the page or handed to a thread (the T-4132 crash), or a shipped module that asks for more and is never seen capped |
 | room set aside | the address space every thread and heap would take in a 32-bit tab (priced from the test PC, `tools/wasm_room.mjs`) over the year's ceiling, or more threads than the ceiling |
 | load peak | the renderer's committed memory at its highest, from the first byte to 15 s after entering the town, over the year's ceiling |
@@ -54,11 +54,14 @@ Control session on the PC runs, from a checkout of `dev`:
 node chicago/4d/tools/pc_32bit_check.mjs --runs 1904x3,1871x2
 ```
 
-It starts that Chrome on CDP port 9223 if nothing answers there (refusing a chrome.exe that is
-not i386), cold-loads each year from `dev.chicago.polecat.live/4d/dev/`, enters at spawn,
+It starts that Chrome on a free CDP port (default 9223), refusing an existing browser or a
+non-i386 executable. Chrome's `--enable-automation` selects the site's robot mode so that
+clearing storage does not leave the check waiting for sign-in. This does not test account features.
+It cold-loads each year from `dev.chicago.polecat.live/4d/dev/`, enters at spawn,
 settles 30 s, and samples the renderer's VIRTUAL size (the 32-bit tab's whole address space,
 which is what ran out). A run fails on a crash, an unresponsive tab, no ready in 10 minutes, a
-page error, or a page that did not read 32-bit; it is marked THIN above 3,450 MB virtual (tabs
+page error, a missing renderer memory sample, a missing or lost WebGL context, the wrong scene,
+failure to enter and remain in the world, or a page that did not read 32-bit; it is marked THIN above 3,450 MB virtual (tabs
 died at 3.42-3.61 GB; dev passed at 3.28-3.44 on 2026-12-11, first run of this tool 3/3 PASS). Results go to
 `Documents\release-check-<date>\pc-32bit-*.json`.
 

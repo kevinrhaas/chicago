@@ -21,7 +21,7 @@
  * none. Nobody is named: they open no card. T-4185: a source's standing people near the visitor
  * are made whole figures standing where they are (`stand`), on the same terms.
  *
- * What it costs: CAP[tier] whole figures at most, nearest first, as human-days.js's `crowdNear`
+ * What it costs: CAP[tier] whole figures plus any Full headroom, nearest first, as human-days.js's `crowdNear`
  * is for the carded town's people; a phone keeps the fewest, never none. Only the walkers of a
  * crowd source are made so (the 1871 fire night and the days after); no other year has any.
  */
@@ -33,6 +33,8 @@
  * integrated GPU) twelve, a phone six, the nearest (SWAP_M); the rest are the crowd's bodies.
  */
 
+import * as THREE from 'three';
+import { streetLife } from './street-life.js';
 import { extraId } from './stand-ins.js';
 export const CAP = Object.freeze({ full: 24, balanced: 12, light: 6 });
 /** At the cap, the furthest figure is given back for a walker this much nearer (m). */
@@ -73,16 +75,35 @@ export function routeRest(route, cum, s) {
   return out.length >= 2 ? out : null;
 }
 
+// The rest pose cannot bound moving limbs. Give each cloned skin the same generous
+// walking envelope in actor metres, converted once per level to mesh coordinates
+// (some assets are quantised). Three tests it independently for the eye and each
+// shadow camera. Keep the actor walking and carrying goods even behind the eye.
+function boundWalker(actor) {
+  const { root, body } = actor;
+  if (!body?.meshes?.length) return;
+  root.updateWorldMatrix(true, true);
+  const local = new THREE.Matrix4();
+  for (const mesh of body.meshes) {
+    if (!mesh.isSkinnedMesh || mesh.frustumCulled) continue;
+    local.copy(mesh.matrixWorld).invert().multiply(root.matrixWorld);
+    mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.2).applyMatrix4(local);
+    mesh.frustumCulled = true;
+  }
+}
+
 /**
  * @param {object} o
  * @param {object} o.humans        the people layer (createActor)
  * @param {object} o.parent        the group the figures are drawn in
  * @param {string} [o.scene]       the scene id the dresses are of
+ * @param {() => number} [o.extra]  additional rig slots allowed by measured headroom
  * @param {() => string} [o.tier]  the scene detail now
  * @param {(e: number, n: number) => number} [o.groundAt]  a dragged trunk's ground
  */
-export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'full', groundAt = null, problems = null } = {}) {
+export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'full', extra = () => 0, groundAt = null, problems = null, engaged = null } = {}) {
   const held = new Map();          // crowd key -> walker
+  const street = streetLife(held, engaged);
   let props = null, propsAsked = false;
   const wantProps = () => {
     if (propsAsked) return;
@@ -92,7 +113,9 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
 
   function give(w) {
     if (!w || w.gone) return;
+    street.release(w);
     w.gone = true;
+    w.unpin?.();
     held.delete(w.key);
     try { w.actor?.dispose(); } catch { /* gone already */ }
     w.goods?.removeFromParent();
@@ -155,8 +178,9 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
 
   const api = {
     /** How many may be whole figures now. */
-    get cap() { return CAP[tier()] ?? CAP.light; },
+    get cap() { return (CAP[tier()] ?? CAP.light) + extra(); },
     get count() { return held.size; },
+    addToSpacing(list) { for (const w of held.values()) if (!w.gone) list.push(w.actor); },
     /** The walker of crowd key `key`, if one is a figure now. */
     of(key) { return held.get(key) ?? null; },
     /**
@@ -164,20 +188,25 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
      * s, pace, load) a whole figure where they are, walking on along the rest of their stretch.
      * Null when the cap is reached or they cannot be made.
      */
-    take(p) {
+    take(p, heightScale = p.look?.scale) {
       if (!humans?.createActor || held.size >= api.cap || held.has(p.key) || !p.assetId || !p.route) return null;
       const rest = routeRest(p.route, p.cum, p.s);
       if (!rest) return null;
       const id = `walker:${p.key}`;
       const instance = { id, contract_version: 1, display: 'shown', scene: String(scene ?? ''),
-        appearance: { asset_id: p.assetId, ...(p.dressOf && p.dressOf !== p.key ? { dress_of: p.dressOf } : {}) },
+        appearance: { asset_id: p.assetId, ...(p.dressOf && p.dressOf !== p.key ? { dress_of: p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}) },
         placement: { local_e: rest[0].e, local_n: rest[0].n, heading_deg: p.heading ?? 0, anchor: 'terrain' },
-        behaviour: { state: 'walking' }, animation: { clip: 'walk', loop: true, phase: ((p.phase ?? 0) * 0.97) % 1 }, lod: { policy: 'auto' },
+        behaviour: { state: 'walking' }, animation: { clip: 'walk', loop: true, phase: p.cycle ?? p.phase ?? 0 }, lod: { policy: 'auto' },
         interaction: { opens: 'none', selectable: false, radius_m: 0 }, review_required: false, provenance: null };
       let actor;
       try {
-        actor = humans.createActor(instance, { identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
+        // T-4404: and a source person's own looks (complexion, hair), as crowd.js draws them.
+        const own = p.ownLooks ?? null;
+        const variationRecord = Number.isFinite(heightScale) || own
+          ? { looks: { ...(own ?? {}), ...(Number.isFinite(heightScale) ? { height_scale: heightScale } : {}) } } : null;
+        actor = humans.createActor(instance, { variationRecord, identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
       } catch (err) { problems?.push?.(`crowd walkers: ${p.key} could not be made (${err?.message ?? err})`); return null; }
+      actor.routeWalker = true;
       actor.e = rest[0].e; actor.n = rest[0].n; actor.heading = p.heading ?? 0; actor.standY = null;
       actor.crowdShown = true;
       // Kevin 2026-12-09: someone you can still greet, hear a story from and ask (stand-ins.js).
@@ -185,7 +214,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       parent?.add?.(actor.root);
       actor.place?.();
       if (!actor.walkPath(rest, { speed: p.pace })) { try { actor.dispose(); } catch { /* */ } return null; }
-      const w = { key: p.key, actor, route: p.route, cum: p.cum, load: CARRY[p.load] ?? null, spec: null, goods: null, cord: null, gone: false, since: 0 };
+      const w = { key: p.key, actor, source: p, route: p.route, cum: p.cum, load: CARRY[p.load] ?? null, spec: null, goods: null, cord: null, gone: false, since: 0 };
       if (w.load) wantProps();
       held.set(p.key, w);
       return w;
@@ -202,13 +231,14 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       if (!humans?.createActor || held.size >= api.cap || held.has(p.key) || !p.assetId) return null;
       const id = `stander:${p.key}`;
       const instance = { id, contract_version: 1, display: 'shown', scene: String(scene ?? ''),
-        appearance: { asset_id: p.assetId, ...(p.dressOf && p.dressOf !== p.key ? { dress_of: p.dressOf } : {}) },
+        appearance: { asset_id: p.assetId, ...(p.dressOf && p.dressOf !== p.key ? { dress_of: p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}) },
         placement: { local_e: p.e, local_n: p.n, heading_deg: p.heading ?? 0, anchor: 'terrain' },
         behaviour: { state: 'standing' }, animation: { clip: 'idle', loop: true, phase: ((p.phase ?? 0) * 0.97) % 1 }, lod: { policy: 'auto' },
         interaction: { opens: 'none', selectable: false, radius_m: 0 }, review_required: false, provenance: null };
       let actor;
       try {
-        actor = humans.createActor(instance, { identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
+        actor = humans.createActor(instance, { variationRecord: p.ownLooks ? { looks: { ...p.ownLooks } } : null,
+          identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
       } catch (err) { problems?.push?.(`crowd walkers: ${p.key} could not be stood (${err?.message ?? err})`); return null; }
       actor.e = p.e; actor.n = p.n; actor.heading = p.heading ?? 0;
       actor.standY = Number.isFinite(y) ? y : null;
@@ -216,8 +246,12 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       actor.extraId = extraId(p.key, p.assetId);
       parent?.add?.(actor.root);
       actor.place?.();
+      if (p.task) {
+        actor.setState('working');
+        actor.setTask(p.task);
+      }
       const w = { key: p.key, actor, route: null, cum: null, load: CARRY[p.load] ?? null, spec: null, goods: null, cord: null, gone: false, since: 0,
-        standing: true, at: { e: p.e, n: p.n } };
+        standing: true, outfitPin:p.outfitPin, at: { e: p.e, n: p.n } };
       if (w.load) wantProps();
       held.set(p.key, w);
       return w;
@@ -231,10 +265,18 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
     give,
     /** One frame: every figure walked, levelled for the eye and carrying what it carries. */
     update(dt, eyeAt) {
+      street.update(dt);
       for (const w of held.values()) {
         if (w.actor.disposed) { give(w); continue; }
         w.since += dt;
+        if (w.route && !w.boundBody && w.actor.body) w.actor.gait?.resumeAt(w.actor.phase);
         w.actor.update(dt, eyeAt, dt);
+        if (w.boundBody !== w.actor.body) {
+          w.unpin?.();
+          w.unpin = w.outfitPin?.(w.actor.body);
+          boundWalker(w.actor);
+          w.boundBody = w.actor.body;
+        }
         goodsFrame(w);
       }
     },

@@ -1,0 +1,28 @@
+{
+  "id": "kf_time_fortune_1933",
+  "type": "photograph",
+  "citation": "Kaufmann & Fabry Co. “Time and Fortune Buildings.” Official Pictures of a Century of Progress Exposition. Chicago, 1934.",
+  "author": "Kaufmann & Fabry Co., official photographers",
+  "date": "1934",
+  "describes_date": "1933",
+  "repository": "University of Illinois at Urbana-Champaign, digitized by Internet Archive",
+  "url": "https://archive.org/details/officialpicture0chic/page/n17/mode/1up",
+  "locator": "Upper photograph on digital leaf n17 (PDF page 18), above The Christian Science Monitor Building. The title page on leaf n2 credits Kaufmann & Fabry Co. and bears a 1934 copyright.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The University of Illinois reports no US renewal. The image repository holds a credited study copy. The exposure date is unknown.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "The 1934 volume does not date this exposure. Its daylight street view agrees with the 1933 Official Guide night photograph on printed page 104. Checked officialpicture0chic.pdf, SHA-256 92e759961634658f12839c3c67a7842ab776b008004f4706464df8e7ecf536f2.",
+  "what_it_supplies": [
+    "The street elevation in daylight, including the large TIME portrait, the upper portion of the Fortune comet design, the raised cover panels, the projections in front of them and the patterned walls."
+  ],
+  "what_it_does_not_supply": [
+    "An exposure date, measured dimensions, exact colors, a view of the opposite elevation or evidence of how often the covers changed."
+  ],
+  "rights_checked": {
+    "date": "2026-12-14",
+    "method": "Read the digitizing library’s rights statement at https://archive.org/metadata/officialpicture0chic .",
+    "outcome": "The library records this volume as public domain in the US. The rights of the depicted works are separate."
+  }
+}

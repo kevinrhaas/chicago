@@ -6,8 +6,8 @@
   "tiers": {
     "full": {
       "path": "assets/gltf/goodman_house_1612_prairie__as_built_1869.glb",
-      "bytes": 5263048,
-      "sha256": "9a9ac8f5d525a390a2f4b1c0f12b5ef9e7d8482510dd8a948db431327e56e198",
+      "bytes": 5263064,
+      "sha256": "8261d51a7fbc7cb491735d228b81568ad6ff1fc105e7600a0b57b3b303e1b06a",
       "generator": "chicago-4d generators/archetypes/k01_frontage.py (K01, T-2266)",
       "extensions_required": [],
       "nodes": [
@@ -256,8 +256,8 @@
     },
     "web": {
       "path": "assets/web/goodman_house_1612_prairie__as_built_1869.glb",
-      "bytes": 3650428,
-      "sha256": "7d8cd4b88540ea4dcf167fa3d6c4967cf2982d8b7ea1fd7fed2fa7062fd0d7e7",
+      "bytes": 3648124,
+      "sha256": "718bb5a9ff4cf43bfcdc4fd9ed0b660aa19d7ddfd81b944d99b7c96721481c51",
       "generator": "glTF-Transform v4.5.0",
       "extensions_required": [
         "EXT_meshopt_compression",
@@ -282,7 +282,7 @@
       "texture": {
         "images": 14,
         "textures": 14,
-        "encoded_bytes": 3129437,
+        "encoded_bytes": 3127119,
         "pixels": 13107200,
         "gpu_rgba8_mip_bytes": 69905067,
         "largest_px": 2048

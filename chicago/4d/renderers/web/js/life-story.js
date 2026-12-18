@@ -21,7 +21,7 @@
  * not say, beyond the library's colour (liberty L-life-stories-3553).
  *
  * The voice says only the library's segments that are recorded (`say`): the facts are each
- * person's own and are text only until voicing is approved.
+ * person's own. In 1904 the card can also read the full text with a local device voice.
  */
 import { hash, suits, readTeller } from './tales.js';
 import { standInOf, isExtra } from './stand-ins.js';

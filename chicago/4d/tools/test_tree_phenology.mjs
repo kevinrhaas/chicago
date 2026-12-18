@@ -308,3 +308,117 @@ for (const level of ['full', 'balanced', 'light']) {
   } finally { for (const rig of builds) rig.dispose(); for (const mat of Object.values(mats)) mat.dispose(); }
 }
 console.log('PASS clipped evergreen leaf masks without opaque green wood, all LOD/tier paths, Cunningham summer/winter and fire/reset');
+
+// T-4366. On the same boughs, exposed buds open early and drop early.
+// Hold leaf size constant to compare the actual vertices as buds come
+// and go. A change of date cannot rotate or reassign surviving sprays.
+{
+  const elm = { ...spec('ulmus_americana_vase'), dark:0x9a7420, light:0xe8c45a,
+    summerPalette:{dark:0x345028,light:0x738c4b}, h:[20,20], form:'gallery' };
+  const make = (name, leafCover, skeleton) => buildTreeTemplate(elm, 7, 'near',
+    {skeleton, leafCover, season:{name,date:name==='fall' ? '1904-10-15' : '1904-04-15'}});
+  const first = make('spring',.45);
+  const last = make('fall',.45,first.skeleton);
+  const middle = make('fall',.8,first.skeleton);
+  const repeat = make('spring',.45,first.skeleton);
+  const a = vertices(first.leaves), b = vertices(last.leaves), c = vertices(middle.leaves);
+  assert([...b].every(key=>c.has(key)) && b.size<c.size);
+  assert([...a].some(key=>!b.has(key)) && [...b].some(key=>!a.has(key)));
+  const colors = last.leaves.attributes.color;
+  let green=0, gold=0;
+  for (let i=0;i<colors.count;i++) {
+    const r=colors.getX(i), g=colors.getY(i);
+    if (r>g*1.1) gold++;
+    if (g>r*1.1) green++;
+  }
+  assert(green>0 && gold>0,'both sheltered green and turned leaves on a single dated elm');
+  sameGeometry(first.leaves, repeat.leaves, 'returning to April restores the exact leaves');
+  retire(first,last,middle,repeat);
+}
+console.log('PASS staggered opening, shedding and local autumn colour on one dated elm');
+
+// T-4381. Let the real calendar change both coverage and scale. A small
+// April spray and the same long July spray must start on the same wood.
+// The fixture exercises each calendar without asserting any planting date.
+for (const year of [1812,1835,1871,1893,1904,1933]) {
+  const elm = {...spec('ulmus_americana_vase'), form:'gallery', h:[18,18]};
+  for (const lod of ['near','mid']) {
+    let skeleton, summer;
+    for (const [name,md] of [['summer','07-15'],['spring','04-25'],['fall','10-15'],['winter','02-15']]) {
+      const season = seasonCrown(name,year+'-'+md);
+      const t = buildTreeTemplate(elm,year,lod,{skeleton,season,...datedTreeCrown(elm,year,season)});
+      skeleton = t.skeleton;
+      const {position,uv} = t.leaves.attributes;
+      if (name==='winter') {
+        assert.equal(position.count,3,'only the empty leaf batch remains');
+        assert(skeleton.winter.fringe.length>0);
+      } else {
+        const sites = [];
+        for (let i=0;i<position.count;i+=lod==='near' ? 8 : 4) {
+          const u=uv.getX(i), centre=(Math.floor(u*4)+.5)/4;
+          const p = new THREE.Vector3().fromBufferAttribute(position,i);
+          const q = new THREE.Vector3().fromBufferAttribute(position,i+1);
+          sites.push(p.lerp(q,(centre-u)/(uv.getX(i+1)-u)));
+        }
+        if (name==='summer') summer=sites;
+        else {
+          assert(sites.length>0 && sites.length<summer.length);
+          let k=0;
+          for (const site of sites) {
+            while (k<summer.length && site.distanceTo(summer[k])>1e-5) k++;
+            assert(k<summer.length && site.distanceTo(summer[k])<=1e-5,
+              season.date+' '+lod+' bud stays on its summer twig');
+            k++;
+          }
+        }
+      }
+      retire(t);
+    }
+  }
+}
+console.log('PASS elm bud positions through six seasonal calendars');
+
+// An opening or thinning crown is the hardest time to hide a missing
+// fork. Read the real taper axes and measure both leafy sides of every
+// tuft against the nearest available wood in 3D.
+{
+  const elm={speciesId:'ulmus_americana_vase',form:'gallery',h:[20,20],
+    dbh:[.45,.7],lean:.05,spreadK:.85};
+  for (const lod of ['far','distant']) {
+    for (const [leafCover,leafScale] of [[.56,.62],[.34,1]]) {
+      let supported=0, total=0, gap=0;
+      for(const seed of [0,1,2,3,5,7,12,15,17,20,26,41,713]) {
+        const full=buildTreeTemplate(elm,seed,lod);
+        const tree=buildTreeTemplate(elm,seed,lod,{leafCover,leafScale,skeleton:full.skeleton});
+        const cost = t=>t.wood.index.count+t.leaves.index.count;
+        assert(cost(tree)<=cost(full),'new shoots use the triangles freed by leaf fall');
+        const wood=tree.wood.attributes.position;
+        const leaf=tree.leaves.attributes.position;
+        const point=(p,i)=>new THREE.Vector3().fromBufferAttribute(p,i);
+        const centre=i=>point(wood,i).add(point(wood,i+1)).add(point(wood,i+2)).divideScalar(3);
+        const arms=[];
+        for(let i=0;i<wood.count;i+=8) {
+          arms.push(new THREE.Line3(centre(i),centre(i+4)));
+        }
+        for(let i=0;i<leaf.count;i+=4) {
+          const ridge=point(leaf,i+1).lerp(point(leaf,i+2),.5);
+          let d=Infinity;
+          for (const j of [i,i+3]) {
+            const tip=ridge.clone().lerp(point(leaf,j),.30);
+            for(const arm of arms) {
+              const at=arm.closestPointToPoint(tip,true,new THREE.Vector3());
+              d=Math.min(d,tip.distanceTo(at));
+            }
+          }
+          total++;
+          if (d<tree.skeleton.R*.12) supported++;
+          gap+=d/tree.skeleton.R;
+        }
+        for(const t of [full,tree]) { t.wood.dispose(); t.leaves.dispose(); }
+      }
+      assert(supported>.75*total && gap/total<.08,
+        lod+' crown leaves too many detached shoots '+JSON.stringify({leafCover,supported,total,gap}));
+      console.log('PASS',lod,leafCover,supported,'of',total,'groups within 12% of crown radius from wood');
+    }
+  }
+}

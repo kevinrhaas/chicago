@@ -15,6 +15,7 @@
 import { decideWeather, describeWeather, WEATHER_DEFAULTS } from './weather.js';
 import { createPrecipitation } from './precipitation.js';
 import { setTownWind, gustAtScene } from './wind-gust.js';
+import { plantWeather } from './season.js';
 import { createWetness } from './rain-wet.js';
 import { createLightning } from './lightning.js';
 
@@ -61,6 +62,7 @@ export function createWeatherView({ scene, renderer, world, flags = null, settin
     inputs = key;
     const prevAt = minutesAt(world.sunDate, world.sunTime);
     current = decideWeather({ date: world.sunDate, hhmm: world.sunTime, jaunt: held(), settings: s });
+    plantWeather(current,world.sunTime,world.sunDate);
     if (current.key !== appliedKey) {
       appliedKey = current.key;
       const w = current;

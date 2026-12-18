@@ -1,0 +1,13 @@
+{
+ "structure_id": "standard_club_house_1871",
+ "scene": "1871",
+ "source_id": "andreas_1886_v3_standard_club_plate",
+ "photo": "../../sources/assets/landmarks_1871_t4175/andreas_1886_v3_p409_standard_club.jpg",
+ "image_px": [1000, 1080],
+ "principal_px": [500.0, 764.2],
+ "focal_px": 1128.0,
+ "eye": [58.2, 24.62, 1.7],
+ "yaw_deg": 244.66,
+ "sky": "overcast",
+ "solve": "Fitted by T-4175 to Andreas's engraving 'STANDARD CLUB HOUSE.' (vol. 3, p. 409), cropped from the Internet Archive's page image (historyofchicago03andruoft, leaf 443) and committed at 1000 x 1080 px. The view is from across Michigan Avenue north-east of the house, looking south-west at its stone front and its long brick side. A level camera with its eye fixed at 1.7 m and its principal point on the crop's centre column was solved by least squares on nine points: the foot, belt and cornice top at the front's south corner, at the corner where the front meets the side, and at the side's far end (read at x 166 / 630 / 828, y 398-830 px). The house's size was solved with the camera: the front came out 15.3 m (about 50 ft), the side 30.7 m (about 100 ft), the cornice top 13.2 m and the belt 6.3 m over the ground; RMS residual 3.7 px, the largest 10 px at the far end's cornice, drawn soft. UNCERTAINTY: high; the engraving is drawn, not photographed, and its sizes are read through it. It is black and white; the light is read as overcast (no cast shadows on the walls)."
+}

@@ -34,6 +34,7 @@ DATA = ROOT / "data"
 
 sys.path.insert(0, str(ROOT / "tools"))
 from occupied_footprints import additional_parts  # noqa: E402
+from period_models import period_models  # noqa: E402
 from review_constraint import record_reason  # noqa: E402
 from tiers import tier_ladder, tier_label  # noqa: E402
 from exclusion_scope import ruled_for  # noqa: E402
@@ -3436,6 +3437,7 @@ def compile_scene(scene_id: str, sources: dict, exclusions: dict) -> int:
         "street_standard": street_standard,
         "streets": streets,
         "structures": index,
+        **period_models(scene, records, sources, resolve_phase, build_sidecar, ROOT),
         "excluded_by_date": skipped,
         **({"excluded_by_scope": scoped_out} if "structure_ids" in scene else {}),
     })

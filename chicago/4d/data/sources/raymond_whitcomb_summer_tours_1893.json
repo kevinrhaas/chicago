@@ -1,0 +1,23 @@
+{
+  "id": "raymond_whitcomb_summer_tours_1893",
+  "type": "book",
+  "citation": "Raymond & Whitcomb. A Series of Summer and Autumn Tours to the Yellowstone National Park, Colorado, the Pacific Northwest, California, and the World's Columbian Exposition. Boston, 1893.",
+  "author": "Raymond & Whitcomb",
+  "date": "1893",
+  "repository": "Harold B. Lee Library via Internet Archive",
+  "url": "https://archive.org/details/seriesofsummerau61raym",
+  "locator": "Plate facing page 9 (scan /page/8.jpg) and printed pages 12–14, The Raymond & Whitcomb Grand Hotel. Compare the view with the same company's April 1 tour map.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "US publication from 1893. Uses independent geometry and dimensions. No scans distributed.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "The proprietors name their four-storey pressed brick hotel and describe 300 feet on 59th, 250 on Washington and 100 on Madison, with 45-foot courts.",
+    "The engraving shows two name panels on 59th and a third on Washington above the veranda."
+  ],
+  "what_it_does_not_supply": [
+    "A dated photograph, completion certificate or confirmation of the operating arrangements on July 1.",
+    "Exact colour, as-built dimensions or final room count."
+  ]
+}

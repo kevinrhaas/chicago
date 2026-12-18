@@ -12,7 +12,7 @@
  *    the tips. Beards, moustaches and whiskers are grown the same way from the face's skin.
  *  - Strands: a card carries no texture. Its shader cuts it into strands, each of its own
  *    length, tapering to a tip, so the edge of the hair breaks up; strands too fine for a
- *    pixel give way to their mean coverage, and coverage goes to a hashed alpha (no sorting).
+ *    pixel give way to their mean coverage, and MSAA resolves the coverage without sorting.
  *  - Light: the cards take the cap's two Kajiya-Kay lobes (human-skin.js), along the card's
  *    own strand direction, and the scalp's normal, so the hair shades as one mass.
  *  - Skinning: each card is bound to the body's own skeleton with the weights of the cap or
@@ -250,8 +250,10 @@ function combed(cut, f, p, n) {
     // T-3520: parted in the middle and worn loose: on top combed to either side of the parting,
     // over the ears and at the back falling straight down (a girl's hair to the neck or shoulders).
     const across = f.x.clone().multiplyScalar(lx >= 0 ? 1 : -1);
-    const onTop = across.addScaledVector(f.z, -.25).normalize();
-    const sides = down.clone().addScaledVector(f.z, -.12).addScaledVector(f.x, (lx >= 0 ? 1 : -1) * .08).normalize();
+    // Sweep locks away from the brow before they turn down at the temple.
+    const front = smooth(-.045, .005, l.dot(f.z));
+    const onTop = across.addScaledVector(f.z, -.25 - front * .65).normalize();
+    const sides = down.clone().addScaledVector(f.z, -.12 - front * .7).addScaledVector(f.x, (lx >= 0 ? 1 : -1) * .08).normalize();
     return onTop.multiplyScalar(top).add(sides.multiplyScalar(1 - top)).normalize();
   }
   if (cut.flow === 'swept_back') {
@@ -275,7 +277,7 @@ function combed(cut, f, p, n) {
 }
 
 /** Lay one card: a ribbon from `root` along the comb, a few millimetres off the surface. */
-function layCard(out, { start, n0, length, segments, width, lift, dir, surface, nearest, project = null, reach, rand, curl, weights, seed, layer, hang = false, wave = 0, waveLen = .06 }) {
+function layCard(out, { start, n0, length, segments, width, lift, dir, surface, nearest, project = null, reach, rand, curl, weights, seed, layer, hang = false, taper = false, wave = 0, waveLen = .06 }) {
   const p = start.clone().addScaledVector(n0, lift.root), n = n0.clone();
   const step = length / segments, wob = (rand() - .5) * 2 * curl;
   // T-3553: a wave (William Grey's sheet): the strand bends one way and back along its length,
@@ -317,7 +319,11 @@ function layCard(out, { start, n0, length, segments, width, lift, dir, surface, 
   const base = out.position.length / 3;
   for (let s = 0; s <= segments; s++) {
     const b = new THREE.Vector3().crossVectors(nrm[s], tan[s]).normalize();
-    const w = width * (1 - .55 * s / segments) / 2;
+    // A free lock narrows from its fullest section into both the rooted
+    // end and a fine tip, even if individual strands fall below a pixel.
+    const t = s / segments;
+    const edge = taper ? (.45 + .55 * smooth(0, .27, t)) * (1 - .89 * smooth(.35, .89, t)) : 1;
+    const w = width * (1 - .55 * s / segments) * edge / 2;
     for (const side of [-1, 1]) {
       const v = pts[s].clone().addScaledVector(b, side * w);
       out.position.push(v.x, v.y, v.z);
@@ -461,10 +467,16 @@ export function* growHairSteps({ hair, skin = null, root, style, lod, seed = 'pe
     // A cut may ask for finer cards (`card_mm`, T-3440: an old man's thin, soft fringe).
     const width = Math.max(.002, Math.min((cut.card_mm ?? level.width_mm) / 1000, level.width_mm / 1000, len * .35)) * (.8 + .4 * rand());
     laid += len * width * .8;
+    // At the leading edge of a thinning fringe, soften the sparse temple
+    // wisps against skin without removing roots or changing the card budget.
+    const fringe = cut.bald ? smooth(0, .024, cut.bald.front_z_cm / 100 - (s.p.dot(f.z) - f.o.dot(f.z))) : 1;
     layCard(out, {
-      start: s.p, n0: s.n, length: len, segments: Math.max(2, Math.min(level.segments + (cut.wave ? 3 : 0), Math.round(len / .01) + 1)), width,
+      start: s.p, n0: s.n, length: len * (.65 + .35 * fringe), width: width * (.25 + .75 * fringe),
+      segments: Math.max(2, Math.min(level.segments + (cut.wave ? 3 : 0), Math.round(len / .01) + 1)),
       lift: { root: cut.lift_mm.root / 1000 * (.6 + .8 * rand()), tip: cut.lift_mm.tip / 1000 * (.6 + .8 * rand()) },
-      dir: (p, n) => combed(cut, f, p, n), surface: scalp, nearest: nearScalp, reach: CARDS.shell_reach_m, rand, curl: cut.curl, hang: !!cut.hang && s.n.dot(f.z) < .25, wave: cut.wave ?? 0, waveLen: (cut.wave_cm ?? 6) / 100,  // never down over the brow
+      dir: (p, n) => combed(cut, f, p, n), surface: scalp, nearest: nearScalp, reach: CARDS.shell_reach_m, rand, curl: cut.curl,
+      taper: cut.flow === 'centre_part_down' || !!cut.bald, hang: !!cut.hang && s.n.dot(f.z) < .25, // never down over the brow
+      wave: cut.wave ?? 0, waveLen: (cut.wave_cm ?? 6) / 100,
       weights: weightsOf(hair, s.vertex, same), seed: rand(), layer: rand(),
     });
     grown.scalp++;
@@ -761,13 +773,18 @@ varying vec4 vChiCard;
 // Cut the card into strands: each its own length, tapering to its tip; under a pixel, its mean.
 const STRAND_COLOR = `
   {
-    if ( vChiSkinP.y > chiCards.z ) discard;
     float s = vChiCard.x * chiCards.x;
+    // Take derivatives before the non-uniform discard at the brim.
+    float rate = fwidth( s );
+    float unresolved = smoothstep( 1.25, 4.5, rate );
+    if ( vChiSkinP.y > chiCards.z ) discard;
     float id = floor( s );
     float h = chiSkinHash( vec3( id + 0.5, vChiCard.z * 97.0, 3.7 ) );
     float h2 = chiSkinHash( vec3( id + 11.5, vChiCard.z * 53.0, 1.3 ) );
     float tipAt = 1.0 - h * 0.45;
-    float along = vChiCard.y / tipAt;
+    // One sample of a strand id cannot represent several neighbouring tips.
+    // Use the mean length (uniformly 0.55..1) for their taper as they recede.
+    float along = vChiCard.y / mix( tipAt, 0.775, unresolved );
     float wave = ( chiSkinNoise( vec3( id * 1.7, vChiCard.y * 5.0, vChiCard.z * 31.0 ) ) - 0.5 ) * 0.7 * vChiCard.y;
     float f = abs( fract( s + wave ) - 0.5 ) * 2.0;
     // A solid core; the strands part toward the tip and the card's two edges.
@@ -775,10 +792,10 @@ const STRAND_COLOR = `
     // ...and at the root, so a card grows out of the skin or cap with no edge to it.
     float thin = smoothstep( 0.5, 1.0, along ) * ( 1.6 - edgeX ) + 1.0 - smoothstep( 0.0, 0.18, vChiCard.y );
     float w = clamp( 1.08 - thin * 0.8, 0.18, 1.08 );
-    float rate = fwidth( s );
     float aa = clamp( rate * 1.5, 0.04, 1.0 );
     float cov = ( 1.0 - smoothstep( w - aa, w + aa, f ) ) * ( 1.0 - smoothstep( 0.97, 1.0, along ) );
-    float mean = clamp( w, 0.0, 1.0 ) * ( 1.0 - smoothstep( 0.7, 1.0, along ) );
+    float tipFade = mix( smoothstep( 0.7, 1.0, along ), smoothstep( 0.55, 1.0, vChiCard.y ), unresolved );
+    float mean = clamp( w, 0.0, 1.0 ) * ( 1.0 - tipFade );
     cov = mix( cov, mean, smoothstep( 0.5, 1.5, rate ) );
     diffuseColor.a *= cov * chiCards.y;
     // Darker at the roots and in the lower layers, lighter strand to strand.
@@ -786,7 +803,11 @@ const STRAND_COLOR = `
     float streak = chiSkinNoise( vec3( s * 1.3, vChiCard.y * 3.0, vChiCard.z * 17.0 ) );
     // A layer of 2 or more (T-3553) is a grey hair: the same card, its colour gone to grey.
     float greyHair = step( 1.5, vChiCard.w );
-    diffuseColor.rgb *= ( 0.8 + 0.3 * h2 + 0.25 * streak ) * root * mix( 0.8, 1.1, vChiCard.w - 2.0 * greyHair );
+    // Keep the card's own depth and root shading. Average only the subpixel
+    // variation and blend covered roots into the shade below a worn brim.
+    float pigment = mix( 0.8 + 0.3 * h2 + 0.25 * streak, 1.075, unresolved );
+    float brim = mix( 0.6, 1.0, smoothstep( 0.0, 0.045, chiCards.z - vChiSkinP.y ) );
+    diffuseColor.rgb *= pigment * brim * root * mix( 0.8, 1.1, vChiCard.w - 2.0 * greyHair );
     diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 1.0, 0.93, 0.84 ) * ( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) * 1.7 + 0.03 ), greyHair * 0.75 );
   }`;
 // A card is lit as the scalp under it: both faces take its outward normal.
@@ -932,12 +953,12 @@ export function fitPhotoHairline(root, face) {
   return hair.userData.chiPhotoHairline;
 }
 
-// A child keeps its native head, eyes and hairline. Only the existing cap needs
+// A child keeps its native head and eyes. Only the existing cap needs
 // clearance: the native Light review found it up to 1.15 mm inside the skull.
 // Work in build slices and retain the same UVs, indices and vertex count.
 const childHairCaps = new WeakMap();
-export function fitChildHairCap(root, face) { return drive(fitChildHairCapSteps(root, face)); }
-export function* fitChildHairCapSteps(root, face) {
+export function fitChildHairCap(root, face, cut) { return drive(fitChildHairCapSteps(root, face, cut)); }
+export function* fitChildHairCapSteps(root, face, cut) {
   if (face?.population !== 'child' || root?.userData?.chiLikenessSkin) return null;
   let hair = null, skin = null;
   root.traverse(o => {
@@ -946,7 +967,8 @@ export function* fitChildHairCapSteps(root, face) {
     if (/^skin($|__)/.test(o.material?.name ?? '') && (!skin || o.geometry.attributes.position.count > skin.geometry.attributes.position.count)) skin = o;
   });
   if (!hair?.visible || !skin || hair.userData.chiPhotoChildCap) return null;
-  const source = hair.geometry, key = `${face.id}:${skin.geometry.uuid}`, ease = .0025;
+  const curls = cut === 'girl_curls_1812' && hair.material.name === 'hair__makehuman_short04';
+  const source = hair.geometry, key = `${face.id}:${skin.geometry.uuid}:${curls}`, ease = .0025;
   let cache = childHairCaps.get(source);
   if (!cache) {
     cache = new Map(); childHairCaps.set(source, cache);
@@ -971,6 +993,15 @@ export function* fitChildHairCapSteps(root, face) {
       v.fromArray(scalp.P, 3 * i).sub(f.o);
       if (v.dot(f.y) < .025 || v.lengthSq() > .2 ** 2) continue;
       let x = scalp.P[3 * i], y = scalp.P[3 * i + 1], z = scalp.P[3 * i + 2], moved = false;
+      if (curls) {
+        // Ease the stock straight edge down into two shallow arcs either
+        // side of the part. Fade into the crown and temples before fitting
+        // clearance so the cap and its rooted curls still share one surface.
+        const across = Math.abs(v.dot(f.x)), up = v.dot(f.y);
+        const front = smooth(-.032, -.005, v.dot(f.z)) * (1 - smooth(.067, .094, up)) * smooth(.025, .055, up);
+        const drop = front * (.003 * (1 - smooth(0, .018, across)) + .006 * smooth(.017, .048, across));
+        if (drop > 0) { x -= f.y.x * drop; y -= f.y.y * drop; z -= f.y.z * drop; moved = true; }
+      }
       for (let pass = 0; pass < 2; pass++) {
         let best = -1, distance = Infinity;
         for (const j of points) {
@@ -1215,7 +1246,7 @@ export function* dressHairSteps(root, { lod = 0, person = null, year = null, sty
   if (HAIR_CUTS[style.cut]?.bald) root.traverse(o => { if (o.isMesh && /^hair($|__)/.test(o.material?.name ?? '')) o.visible = false; });
   if(!grown&&!HAIR_CUTS[style.cut]?.bald){
     fitPhotoHairline(root,root.userData?.chiPhotoFace);
-    yield* fitChildHairCapSteps(root,root.userData?.chiPhotoFace);yield;
+    yield* fitChildHairCapSteps(root, photo, style.cut); yield;
   }
   // T-3553: a cut that wears the cap's own bun high on the crown (`bun_to_crown_deg`, Sarah
   // Grey's top knot) turns the bun up over the back of the head, at every level.

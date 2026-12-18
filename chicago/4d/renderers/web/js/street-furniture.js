@@ -1129,6 +1129,10 @@ export async function createStreetFurniture({
   /* ---- the deal: which lamps each level draws, from where the eye is ----- */
   let tier = RINGS[detail] ? detail : 'full';
   let burnt = null;
+  const goneAt = (p) => (burnt && burnt(p.x, -p.z)) || fireStage(p) === 2;
+  // Share the drawn goods' lifetime with the walkers, including through the fire.
+  out.walkGoods = placed.filter(({ it }) => ['packing_case', 'crate', 'barrel', 'sack'].includes(it.kind))
+    .map((p) => ({ e: p.it.e, n: p.it.n, kind: p.it.kind, gone: () => goneAt(p) }));
   const last = new THREE.Vector3(Infinity, 0, 0);
   const m4 = new THREE.Matrix4(); const pos = new THREE.Vector3(); const one = new THREE.Vector3(1, 1, 1); const tint = new THREE.Color();
   const deal = (eye) => {
@@ -1145,7 +1149,7 @@ export async function createStreetFurniture({
         if (!part.on(p.it)) continue;
         // T-3863: the wooden poles the fire went through are gone (setBurnt), or stand as charred
         // sticks (setFire); the wooden goods on the walks are gone; a lamp's panes broke in the heat.
-        const gone = (burnt && burnt(p.x, -p.z)) || fireStage(p) === 2;
+        const gone = goneAt(p);
         if (part.burnt) { if (!gone || !p.stump) continue; }
         else if (gone && (part.name.startsWith('pole-') || (part.dress && FIRE_WOOD_DRESS.has(p.it.kind)))) continue;
         if (part.name === 'lamp-glass' && fireStage(p) > 0 && fireAge(p) > FIRE_CHAR_MIN) continue;

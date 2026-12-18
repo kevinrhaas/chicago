@@ -66,7 +66,8 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const CORE = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head', 'clavicle_l', 'clavicle_r'];
 const LEGS = ['thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r'];
 const ARMS = ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'hand_l', 'hand_r'];
-const OPTIONAL = [...LEGS, ...ARMS, 'eye_l', 'eye_r'];
+const EYES = ['eye_l', 'eye_r'];
+const OPTIONAL = [...LEGS, ...ARMS, ...EYES];
 
 /** What each behaviour state gets. `working` and `seated` keep their clip's body. */
 export const LIFE_MODES = Object.freeze({
@@ -169,11 +170,22 @@ export const TRUNK = Object.freeze({
 export const RUN_LEAN = Object.freeze({ at25: 8, at60: 15 });
 const fin = (x, d = 0) => (Number.isFinite(x) ? x : d);
 
+// T-4393: A short dip, then a longer return. The head leads the neck by 60 ms,
+// with both hinges slowing to rest at the bottom and the end of the nod.
+function nodCurve(t) {
+  if (t <= 0 || t >= .84) return 0;
+  const w = t < .36 ? t / .36 : (.84 - t) / .48;
+  return w * w * (3 - 2 * w);
+}
+
 /** One natural blink, 0..1..0 over its duration: a fast close and a slower open. */
 function blinkCurve(t, dur = 0.2) {
   if (t < 0 || t >= dur) return 0;
-  const close = dur * 0.35;
-  return t < close ? Math.sin((t / close) * Math.PI / 2) : Math.cos(((t - close) / (dur - close)) * Math.PI / 2);
+  // T-4379: the top of a single arc was almost never sampled. Allow contact
+  // for one frame at 30 Hz and ease away from both the open and shut poses.
+  const close = dur * 0.32, open = close + 1 / 30;
+  const w = t < close ? t / close : t < open ? 1 : (dur - t) / (dur - open);
+  return w * w * (3 - 2 * w);
 }
 
 /**
@@ -222,9 +234,18 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
     const left = found.eye_l ? at('eye_l').applyMatrix4(next.matrix) : null;
     const rightEye = found.eye_r ? at('eye_r').applyMatrix4(next.matrix) : null;
     gazeOrigin.copy(left && rightEye ? left.clone().add(rightEye).multiplyScalar(.5) : at('head').applyMatrix4(next.matrix));
-    eyeHalf = left && rightEye ? left.distanceTo(rightEye) / 2 : 0;
     eyeHome = {};
-    for (const name of ['eye_l', 'eye_r']) {
+    eyePaths = {};
+    for (const name of EYES) {
+      if (!found[name]) continue;
+      // Include the fitted socket carrier and the clone's scale, but not
+      // the actor root. Its heading has already been taken out of the target.
+      const path = [];
+      for (let node = found[name]; node; node = node.parent) {
+        path.push(node);
+        if (node === next) break;
+      }
+      eyePaths[name] = path.reverse();
       const f = next.userData.chiEyeForward?.[name];
       if (!Array.isArray(f) || f.length !== 3 || !f.every(Number.isFinite)) continue;
       const d = new THREE.Vector3(...f).transformDirection(next.matrix);
@@ -256,7 +277,8 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
   }
   let hipHalf = 0.1, legLen = 0.86, pelvisUpScale = 1;
   const gazeOrigin = new THREE.Vector3();
-  let eyeHalf = 0, eyeHome = {};
+  let eyeHome = {}, eyePaths = {}, lidFollow = 0;
+  const aim = new THREE.Vector3(), ray = new THREE.Vector3();
   let hipY0 = 0.94, thighLen = 0.45, shinLen = 0.41, ankleY = 0.08;
   let pelvisUpLocal = new THREE.Vector3(0, 1, 0), pelvisRightLocal = new THREE.Vector3(-1, 0, 0);
 
@@ -368,7 +390,9 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
   let time = rand() * 100;
   const breathRate = between(0.21, 0.26); // breaths a second standing, about 13-16 a minute
   const swayPhase = [rand() * 6.28, rand() * 6.28, rand() * 6.28];
-  const gaze = { yaw: S(), pitch: S(), eyeYaw: S(), eyePitch: S(), torso: S(), vergence: S() };
+  const effort = S(), sway = S();
+  let breathPhase = null;
+  const gaze = { yaw: S(), pitch: S(), eyeYaw: S(), eyePitch: S(), torso: S(), tracking: S(), inverseRange: S() };
   let gazeTarget = { yaw: 0, pitch: -4 * DEG }, gazeHold = between(0.5, 2), gazeKind = 'ahead';
   let micro = { yaw: 0, pitch: 0 }, microNext = between(0.3, 0.9);
   let lookedAtVisitor = 0; // seconds since the visitor was last looked at
@@ -446,16 +470,22 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       const gw = gait ? clamp(fin(gait.weight), 0, 1) : 0;
       const pYaw = gait ? fin(gait.pelvisYaw) * gw : 0, pRoll = gait ? fin(gait.pelvisRoll) * gw : 0, bob = gait ? fin(gait.bob) * gw : 0;
       const speed = gait ? fin(gait.speed, 1.25) : 0;
+      if (breathPhase === null) {
+        effort.x = mode.breath; sway.x = mode.sway;
+        breathPhase = time * 2 * Math.PI * breathRate * effort.x;
+      }
       time += dt;
       lookedAtVisitor += dt;
       rebase();
 
       // Where the visitor (or the thing attended to) is, in the figure's frame: the root
       // turns only about up, so undo its yaw instead of inverting a matrix.
+      const drop = pose?.def.planted ? Math.max(0, hipY0 - hipIn(pose.def)) * pose.w : 0;
       const toFigure = (p) => {
         if (!root || !p) return null;
         v.copy(p).sub(root.position).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -root.rotation.y);
         v.sub(gazeOrigin);
+        v.y += drop;
         const dist = v.length();
         return { dist, yaw: Math.atan2(v.x, v.z), pitch: Math.atan2(v.y, Math.hypot(v.x, v.z)) };
       };
@@ -477,8 +507,16 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       if (microNext <= 0) { micro = { yaw: between(-0.7, 0.7) * DEG, pitch: between(-0.5, 0.5) * DEG }; microNext = between(0.25, 0.9); }
       const ty = target.yaw, tp = target.pitch;
       const eyeYaw = spring(gaze.eyeYaw, ty + micro.yaw, 30, dt), eyePitch = spring(gaze.eyePitch, tp + micro.pitch, 30, dt);
-      const vergence = spring(gaze.vergence, follow && Math.abs(follow.yaw) < 85*DEG ? Math.atan2(eyeHalf, Math.max(.35, follow.dist)) : 0, 20, dt);
-      const headYaw = spring(gaze.yaw, ty, walking ? 5 : 4.2, dt), headPitch = spring(gaze.pitch, tp, walking ? 5 : 4.2, dt);
+      const tracking = follow && Math.abs(follow.yaw) <= 85 * DEG && !pose?.def.root && !pose?.def.frame;
+      const blend = spring(gaze.tracking, tracking ? 1 : 0, 20, dt);
+      const inverseRange = spring(gaze.inverseRange, tracking ? 1 / Math.max(.35, follow.dist) : 0, 20, dt);
+      // Turn the chin up from a seated or kneeling lean when attending to
+      // someone. Otherwise the eyes can hit their upper stop during a nod.
+      const posturePitch = pose?.def.planted ? (pose.def.lean + pose.def.look) * DEG * pose.w * blend : 0;
+      // The neck follows a glance without turning the nose all the way to
+      // the target. Small shifts stay mostly in the eyes as the head catches up.
+      const headYaw = spring(gaze.yaw, ty - clamp(ty * .25, -8 * DEG, 8 * DEG), walking ? 5 : 4.2, dt);
+      const headPitch = spring(gaze.pitch, tp - clamp(tp * .35, -6 * DEG, 6 * DEG), walking ? 5 : 4.2, dt);
       const wide = walking ? 45 : 30;
       const torso = spring(gaze.torso, Math.abs(ty) > wide * DEG ? (ty - Math.sign(ty) * wide * DEG) * 0.5 : 0, 2.4, dt);
 
@@ -497,11 +535,14 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       const side = spring(weight.side, mode.weight ? weightTarget.side : 0, 1.3, dt) * own; // +1: weight on the RIGHT leg
       const wYaw = spring(weight.yaw, mode.weight ? weightTarget.yaw : 0, 1.1, dt) * own;
 
-      // Breathing and sway.
-      const rate = breathRate * mode.breath;
-      const ph = time * 2 * Math.PI * rate;
+      // Keep the same breath when setting off or coming to rest. Multiplying
+      // the whole elapsed clock by a new rate could drop the shoulders from
+      // full inhale to full exhale in one frame. Only advance by this tick.
+      const depth = spring(effort, mode.breath, 7, dt);
+      breathPhase += dt * 2 * Math.PI * breathRate * depth;
+      const ph = breathPhase;
       const breath = (Math.sin(ph) + 0.18 * Math.sin(2 * ph + 0.6)) * calm; // a quicker in, a longer out
-      const sw = mode.sway * calm;
+      const sw = spring(sway, mode.sway, 10, dt) * calm;
       const swayRoll = sw * (0.35 * Math.sin(time * 0.37 + swayPhase[0]) + 0.2 * Math.sin(time * 0.71 + swayPhase[1])) * DEG;
       const swayPitch = sw * (0.3 * Math.sin(time * 0.29 + swayPhase[2]) + 0.15 * Math.sin(time * 0.83 + swayPhase[0])) * DEG;
 
@@ -561,32 +602,72 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       // The spine counters the hips so the shoulders sit level; the chest breathes. The
       // walk's lean is a forward (negative) pitch, mostly low in the back.
       turn('spine_01', -wYaw * 0.4, swayPitch * 0.4 - trunkLean * 0.45, -tip * 0.45 + swayRoll * 0.3 + rollBack * 0.45);
-      turn('spine_02', torso * 0.35 + twist * 0.4, breath * 0.9 * DEG * mode.breath + swayPitch * 0.4 - trunkLean * 0.35, -tip * 0.35 + swayRoll * 0.4 + rollBack * 0.35);
+      turn('spine_02', torso * 0.35 + twist * 0.4, breath * 0.9 * DEG * depth + swayPitch * 0.4 - trunkLean * 0.35, -tip * 0.35 + swayRoll * 0.4 + rollBack * 0.35);
       turn('spine_03', torso * 0.65 - wYaw * 0.3 + twist * 0.6, breath * 0.55 * DEG + swayPitch * 0.2 - trunkLean * 0.2, -tip * 0.2 + swayRoll * 0.3 + rollBack * 0.2);
-      let nod = 0;
-      if (nodT >= 0) { nodT += dt; nod = nodT < 0.9 ? Math.sin(nodT / 0.9 * Math.PI) * 9 * DEG : 0; if (nodT >= 0.9) nodT = -1; }
+      let neckDip = 0, headDip = 0;
+      if (nodT >= 0) {
+        nodT += dt;
+        // A smaller acknowledgement on the move leaves the eyes room to
+        // keep looking up through the stride without hitting their stops.
+        const dip = (9 - 3 * gw) * DEG;
+        headDip = dip * .6 * nodCurve(nodT);
+        neckDip = dip * .4 * nodCurve(nodT - .06);
+        if (nodT >= .9) nodT = -1;
+      }
       // The head is held level against the chest's breath, the hips and the sway. On the
       // gait layer's walk it is held steady in the world: it takes out the pelvis's turn and
       // roll that the thorax left, the trunk's lean, and pitches down as the body rises so
       // the eyes keep the same point of the way ahead (all 0 with no gait).
       const steadyRoll = -swayRoll * 0.6 - (pRoll + rollBack);
-      const steadyPitch = -(breath * 1.1 * DEG + swayPitch) + trunkLean - Math.atan2(bob, TRUNK.fixation_m);
+      const steadyPitch = -(breath * 1.1 * DEG + swayPitch) - posturePitch + trunkLean - Math.atan2(bob, TRUNK.fixation_m);
       const headTurn = (headYaw - torso - twist - pYaw) * calm;
-      turn('neck_01', headTurn * 0.4, (headPitch * 0.35 + steadyPitch * 0.5 - nod * 0.4) * calm, steadyRoll * 0.5 * calm);
-      turn('head', headTurn * 0.6, (headPitch * 0.65 + steadyPitch * 0.5 - nod * 0.6) * calm, (steadyRoll * 0.5 + headTurn * -0.05) * calm);
-      // The eyes make what is left of the turn.
-      const ey = clamp(eyeYaw - headYaw, -28 * DEG, 28 * DEG) * calm, ep = clamp(eyePitch - headPitch, -18 * DEG, 18 * DEG) * calm;
-      for (const [name, sign] of [['eye_l', -1], ['eye_r', 1]]) {
-        const home = eyeHome[name];
-        turn(name, ey + (sign*vergence - (home?.yaw ?? 0))*calm, ep - (home?.pitch ?? 0)*calm);
-      }
+      turn('neck_01', headTurn * 0.4, (headPitch * 0.35 + steadyPitch * 0.5 - neckDip) * calm, steadyRoll * 0.5 * calm);
+      turn('head', headTurn * 0.6, (headPitch * 0.65 + steadyPitch * 0.5 - headDip) * calm, (steadyRoll * 0.5 + headTurn * -0.05) * calm);
       // The shoulders lift with each breath.
-      turn('clavicle_l', 0, 0, -breath * 0.8 * DEG * mode.breath);
-      turn('clavicle_r', 0, 0, breath * 0.8 * DEG * mode.breath);
+      turn('clavicle_l', 0, 0, -breath * 0.8 * DEG * depth);
+      turn('clavicle_r', 0, 0, breath * 0.8 * DEG * depth);
 
       // T-3553: a held posture over all of it: the legs folded and the pelvis brought down to
       // where the planted leg (or the knees, or the seat) holds it; the spine and the look.
       if (pose) postureOn(pose.def, pose.w); else sunk = 0;
+
+      // T-4379: solve a directed look from both moving sockets, after the nod,
+      // weight shift and seated pose. Fade the correction out when attention
+      // lapses. A free glance needs only the difference between eyes and head.
+      if (blend > .0001) {
+        // A homogeneous point with w = inverse range, so distant looks tend
+        // smoothly to parallel rays. Keep the small fixational movements.
+        const c = Math.cos(eyePitch);
+        aim.set(c * Math.sin(eyeYaw), Math.sin(eyePitch), c * Math.cos(eyeYaw)).addScaledVector(gazeOrigin, inverseRange);
+        aim.y -= drop * inverseRange;
+      }
+      let pitchSum = 0;
+      for (const name of EYES) {
+        if (!bones[name]) continue;
+        const home = eyeHome[name], ax = axes[name];
+        let yaw = eyeYaw - headYaw, pitch = eyePitch - headPitch;
+        if (blend > .0001) {
+          // Transform just this ray into the eye's posed frame. No update
+          // of the whole skeleton or allocation of world matrices per tick.
+          ray.copy(aim);
+          for (const node of eyePaths[name]) {
+            ray.addScaledVector(node.position, -inverseRange).applyQuaternion(qa.copy(node.quaternion).invert()).divide(node.scale);
+          }
+          const x = -ray.dot(ax.right), y = ray.dot(ax.up), z = ray.dot(ax.forward);
+          yaw += (Math.atan2(x, z) - yaw) * blend;
+          pitch += (Math.atan2(y, Math.hypot(x, z)) - pitch) * blend;
+        }
+        yaw = clamp(yaw, -28 * DEG, 28 * DEG);
+        pitch = clamp(pitch, -18 * DEG, 18 * DEG);
+        // Undo the fitted iris axis in reverse order. Simply subtracting
+        // its yaw before pitching sends left and right rays to different depths.
+        turn(name, yaw * calm, (pitch - (home?.pitch ?? 0)) * calm);
+        if (home) turn(name, -home.yaw * calm);
+        pitchSum += pitch;
+      }
+      // Move the lids with the vertical eye motion, before age, emotion and
+      // blink are composed. This is a fraction of the existing fitted target.
+      lidFollow = clamp(-pitchSum * .35, -.07, .20) * calm;
 
       // Blinks: irregular, sometimes doubled, and one when the gaze jumps.
       blinkNext -= dt;
@@ -599,6 +680,7 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       if (blinkT >= 0) { blinkT += dt; if (blinkT >= blinkDur) blinkT = -1; }
       settle();
     },
+    get lidFollow() { return lidFollow; },
     /** The eyelids now, 0 open .. 1 shut, for humans.js to write into the face. */
     get blink() { return blinkT >= 0 ? blinkCurve(blinkT, blinkDur) : 0; },
     snapshot() {

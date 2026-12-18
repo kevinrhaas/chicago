@@ -269,6 +269,32 @@ a theatre, the Tribune, an engine house, marble works and the Custom House). Whe
 follow the sheets, so those interiors can follow them too, is the owner's to decide; this
 ticket changes no kit, lot or exterior.
 
+### Every building on the sheets, traced (T-4182)
+
+T-4085's readings are the main block round each building the town already drew. T-4182 traces
+every building a registered sheet draws: `data/traces/sanborn_1868_9/tracings/sheet_NN.json`
+holds each outline the sheet's walls close, read on the full-resolution scan, with its
+construction from the key's colours, its storeys (null with `figure` saying why: none found,
+not legible, or two figures in one outline where the scan's party wall did not close) and any
+printed name. `tools/register_sanborn_1868_9.py` projects them with their sheet's fit into
+`tracings.json` and names the 1871 structures, town buildings and T-4085 readings each falls on;
+`ledger.json` carries each sheet's counts. No generator reads `tracings.json` yet, so neither
+the exteriors nor the interiors above change; T-4183 draws the town to it.
+
+T-4182 also registers the sheets the town's named crossings could not hold (the owner asked,
+2026-12-13). Two more kinds of control join T-4181's: a crossing of today's City centrelines
+(`modern`, the lines the 1871 streets are drawn on) where the town draws the street unnamed or
+the sheet letters an old name, and a pick on one street's centre line (`line`), which holds the
+fit across that street only. A fit needs four controls and either two crossings, or one
+crossing and three street lines; a sheet at the lumber districts' smaller scale carries its own
+expected scale. This added the river-front depot grounds (sheet 12), Clark Street and Fourth
+Avenue south of Twelfth (18), Clark from Sixteenth to Eighteenth (19), the South Branch lumber
+district from Polk to Twelfth (21), the West Side slips by Twenty-second Street (24, 25), the
+North Western car shops by Kinzie and Halsted (28) and the State and Clark Street strips on
+15-17. Sheets 13, 22, 23 and 30 and the framed insets stay out, each with its reason in the
+ledger; one is a disagreement for T-4183 (sheet 13 puts North Water Street east of St. Clair
+some 50 m north of the town's).
+
 ### The exteriors follow the sheets (T-4113)
 
 The owner chose on 2026-12-08 to match the sheets. `generators/city_1871_emit.py`
@@ -1286,6 +1312,18 @@ building; `interiors/light/lamps.json` is the lamp kit.
   the bounce's weights averaging 1 over the room so its flux is the sphere's, the lift's never
   under the room's lift), so a side-lit room is brightest by its windows and doors and dimmest in
   its far corners, as the critic asked ("evenly lit", Dec 11 2026). The weights are ours.
+  T-4191 (the critic's lighting still about 3 of 10, Dec 13 2026: a deep shop's pale walls as
+  bright at its back as by its glass) goes further. The bounce's weights are all fall-off
+  (`BOUNCE_FALLOFF` share 1, power 0.6), and an opening counts toward them by how bright the room
+  beyond it is beside a window (`glow`: what a window lets in, spread over that room by the
+  sphere), so a doorway into a dim back store no longer lights up the back of the shop. The lift
+  of a room with windows of its own is now a toe, not a fill: each probe's dimmest way, m, is
+  raised to m + T exp(-m / T), T the irradiance the room's darkest finish needs to show at sRGB 1
+  (`DARK_OUT`, no margin), so its deepest shade is held off black and the lit part keeps its
+  fall-off; a room with no window keeps T-4075's lift (sRGB 2, a quarter stop over). On the
+  slice at the scene's hour the sales room's floor in its back third takes 2.9 stops less light
+  than its floor within 2 m of the front glass (1.4 under T-4075), the back store's 1.1 (it was
+  -0.2: brighter at the back); `tools/test_interiors_light.mjs` holds both to a stop.
 - **Spread over frames.** The bake and each hour's relight run at most `SLICE_MS` (1 ms) a frame
   for all the buildings held, nearest first, in units of a probe or a few dozen; the sun's patches
   are clipped a pane at a time, and the hour's light reaches the page a piece a frame (the
@@ -1464,8 +1502,8 @@ windows' line (above, "The eye's adaptation"); and every wall carries a pine ski
 (`SKIRTING`, 18 cm high and 2 cm proud, tagged `skirting`) along its foot, cut where its openings
 are, drawn in the floors' class so it costs no draw of its own. The town's field lay level with the
 ground floor (laid at the base) and drew over its boards, so the sales floor read as paving:
-`interior-entry.js` now hands main.js the held buildings' footprints (`GROUND_CUT_INSET_M`, 5 cm
-inside the walls) and the field is cut out under them with `terrain.setPassageGround`, after the
+`interior-entry.js` now hands main.js the held buildings' footprints (`GROUND_CUT_INSET_M`, then 5 cm
+inside the walls, 2 mm since the fix round below) and the field is cut out under them with `terrain.setPassageGround`, after the
 town's own pieces. In 1871 the tunnels' own pieces (four approaches, two shafts, two stair wells)
 filled the field's eight quads, so the buildings' were dropped and the field still drew, lit by the
 street, white once the eye adapted to the room: `terrain.js` `PASS_CUT_MAX` is 16, warns past it,
@@ -1531,7 +1569,38 @@ the ceiling comes down; grained wood where the walls are finished, plain boards 
 The probe grid (a probe a metre) cannot hold the dark in a room's corners, so `lit.mjs ipCorner`
 takes it from the room's box, the reflection probe's: within `IP_CORNER_M` (0.55 m) of two of
 its faces the probes' light falls by up to `IP_CORNER_K` (38%), a little more in a three-face
-corner. The sun's patches are added after it, undimmed.
+corner. The sun's patches are added after it, undimmed. T-4191 deepens it (`lit.mjs CORNER`: 55%
+within 0.75 m) and stops it at the room's toe, which the reflection probe's box carries: a join
+is cut to max(E k, min(E, toe)), so a floor-wall join reads half to three quarters of the open
+floor beside it and no corner is cut to black. The floor under what stands on it is the
+furniture's own contact patches' (T-4075, models.mjs `CONTACT`).
+
+### The fix round and the verdict (2026-12-14)
+
+An independent critic scored the run's phone frames at a mean of 4.3 of 10 (every axis 4 to 4.6).
+Kevin chose one fix round on its top five and then the landmark interiors ("One fix round, then
+landmarks"). The round: a plaster cove cornice (`assemble.mjs CORNICE`) in every finished room
+under a flat plastered ceiling, made shallower over a wall whose casings rise near the ceiling and
+left off a wall that something hangs high against; the white line along a shop's skirting, which
+was the street's field and the town's stone base showing in the 5 cm band the ground cut left
+inside the walls (`GROUND_CUT_INSET_M` 0.05 -> 0.002 m, flat faces dropped out to the outline,
+`HOLD_FLAT_GROW_M`); a cased window's reveal lined in the casing's wood, so no plaster seam shows
+under a wooden arch; a flight's soffit and head plastered, so it reads as a stair's underside;
+bench tools drawn as handles with iron heads (`models.json tool_row`); the daylight bounce's
+fall-off steepened (`BOUNCE_FALLOFF` 0.7/0.6 -> 0.85/0.9) and the corners darkened more
+(`IP_CORNER_K` 0.38 -> 0.5 over 0.7 m; T-4191 then took both further, above); every anchor tipped 6 degrees down.
+
+A second independent critic on the new phone frames scored a mean of 4.33 (lighting 4.0, material
+4.5, texture 4.7, geometry 3.9, atmosphere 4.1, post 4.5, composition 4.6, history 4.4). The fixes
+show in the frames, but they are small against what the critic weighs, so the slice is NOT signed
+off, and per Kevin's choice no further round is run now. What the critic still names, for whoever
+takes the slice up again: the light reads flat and bright (walls and ceilings near white, lamps
+unlit, sun patches clipped); window casings read as flat boards with no reveal; several anchors
+miss what their labels promise (the stair from `stair_hall_first`, the hoist door, the sliding
+doors), and two pairs of anchors share poses; props read poorly at a glance (bench tools, a coat on
+its peg, the stove's mottled iron); bare white walls and empty shop shelves. A thin white line
+still shows along the back store's rear skirting. Scores: `/mnt/project-files/interiors-1871-T-4075/`
+(`critic1-scores-phone.json`, `critic2-scores-phone.json`).
 The phone's ceiling of 60 draws inside counts every draw the interiors make, so `interior-entry.js
 cull()` takes the sun's patches (now shown only on the levels in view, `lit.mjs showSun(visible,
 levels)`) and each street door's leaf and mask (while its building's rooms are in view) out of
@@ -1661,3 +1730,187 @@ inside the slice").
   the share lit at each hour is ours, not a record. The street walls' named buildings stand on kit
   forms and are covered; the tall landmarks `landmarks.js` draws from primitives (churches, towers)
   keep their dark glass.
+
+## The public rooms of three hotels in 1871 (T-4088)
+
+Each hotel has two walkable floors. Start at the entrance listed below.
+The room counts include connecting halls and the shops or offices that
+share the entrance floor. Guest rooms belong to T-4089.
+
+| Hotel | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| Palmer | State at Quincy | 14 | 1 | The ground-floor exchange serves the news stand and telegraph office. Go upstairs to the two parlors and the dining and tea rooms. |
+| Sherman | Clark or Randolph | 19 | 3 | The flights meet the upper reception floor. Follow the long hall to the dining room or turn back toward Clark for the parlors. |
+| Tremont | Dearborn | 22 | 1 | The rotunda leads up to the exchange. The large dining hall on Lake connects to a smaller dining room called the ordinary and a private dining room. |
+
+The first Palmer opened September 26, 1870. See
+[the opening reports](RESEARCH/palmer_house_1871.md) for why the State
+and Monroe project is a different building. The New Orleans Republican
+locates the rooms by floor. The September 27 Chicago Tribune reported a
+grand and a square piano. Both use the kit's upright model here. The
+elevator and basement are outside this plan.
+
+The July 8, 1861 Chicago Tribune gives Sherman's dining room as 40 by
+108 feet. Sheahan described the view across the hall from the office in
+1866. The positions of partitions between windows are estimates. The
+plan omits the street shops and service wing.
+
+The January 22, 1861 Tribune gives proposed dimensions for the Tremont
+improvements. The fitted dining hall is 11.515 by 33.528 metres. Its
+width falls short of the proposed 40 feet to keep the partitions between
+Lake Street windows. The ordinary has 19 metres of frontage instead of
+60 feet. The model allows 3.4 metres of clear height in the hall against
+the proposed 16 feet. Sliding doors stand in for folding doors. The
+stained glass and most service rooms remain unmodeled.
+
+The plan files grade every room. The Palmer room uses and floors are
+inferred from the opening account. The Sherman and Tremont rooms are
+graded reconstructed. All three plans reconstruct the partitions,
+entrance openings, lighting and furniture layouts. The April 30, 1860
+Tribune described proposed marble tiling at Sherman. The October 12,
+1870 Steuben Republican reported fitted carpets at the Palmer. Neither
+fixes a pattern or color here. See L-1871-hotel-public-rooms-4088.
+
+Each house dyes the material scans with its own six-layer array. Marble
+checks, dado panels, wallpaper, carpet and parquet share the same draws
+as the surfaces that carry them. The plain layer keeps unpatterned areas
+in the same batch. The array uses 524,280 bytes including mipmaps. Sunlit
+patches keep the receiving surface's pattern and coordinates. The
+entrance stairs use a pale mineral finish at Sherman and wood at Palmer
+and Tremont. The joints follow individual marble tiles. The parquet grain
+turns with each board and carpet borders follow the parlor walls.
+
+In the larger public rooms, a pair of branched brass gasoliers hangs
+near the center. Smaller rooms have one. Each cluster divides the light
+of one pendant among three frosted globes. The fluting, etched bands,
+stepped plaster ceiling roses and colors are estimates. Each globe takes
+a soft highlight from the nearest exterior window in its room. This uses
+the direction to the middle of the pane and ignores obstructions such as
+blinds. The lighting model treats 15 percent of the daylight transmitted
+by the hotel windows as diffuse. This fraction is an estimate.
+
+The reading rooms have open bookcases, library tables and upholstered
+seats. Each dining table has serving dishes. At Palmer, bound print
+stands in for the news sheets. The letter press and ledgers in the
+telegraph office suggest clerical work. The telegraph key is missing.
+At Tremont, the two named businesses display clothing and millinery
+supplies. The other four shops show examples of stock. Their tenants
+and trades remain unknown.
+
+Two phone reviews covered one view per room with eight scores per view.
+The reviewers used the same camera rule on different builds. Changes to
+furnishings can shift the nearest walkable camera position.
+
+| Hotel | First review | Second review |
+| --- | ---: | ---: |
+| Palmer | 4.72 | 5.54 |
+| Sherman | 5.25 | 5.74 |
+| Tremont | 5.30 | 5.40 |
+| All 55 rooms | 5.14 | 5.55 |
+
+T-4088 remains open. Each hotel needs a mean of 8 out of 10 and at
+least 7 on every axis. The second review rated materials lowest at
+4.60. Check the missing shadow under Palmer’s stairs, grain on the
+Sherman chairs and the shape of the Tremont millinery stock. The
+offices also need views that show the working surfaces.
+
+Run `node tools/build_landmark_interiors_1871.mjs --check` to compare
+the registered plans to the builders. The landmark tests enter the hotels
+through the street doors and sample a reachable position in every room.
+After publishing, `node tools/shoot_landmark_interior_1871.mjs /tmp/palmer
+mobile all palmer` walks in and records those rooms for visual review.
+Use `sherman` or `tremont` for the others. Replace `all` with room ids
+separated by commas for another look at the same camera positions.
+
+## The Water Works, the Galena elevator and the O'Leary cottage and barn in 1871 (T-4093)
+
+| Place | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| Water Works engine house | Pine Street, the pavilion's centre door | 17 | 2 | Through the entrance to the aisle under the gallery's arcade, among the four beam engines; either front-corner stair climbs to the gallery that runs round the whole engine room. Boiler rooms behind, offices and drafting room in the front's two storeys. |
+| Galena elevator | the car doors on the track side | 7 | 4 | Onto the working floor among the legs' boots and the bin hoppers, up the stair between the bins (three flights with landings) to the scale floor in the cupola, one more flight to the garner floor. The engine house opens off the working floor. |
+| O'Leary cottages | DeKoven Street, up the stoop | 4 | 0 | The McLaughlins' front room and bedroom; the O'Learys' kitchen and bedroom behind, up their own stoop. |
+| O'Leary barn | the south door | 1 | 0 | Four cow stalls along one wall, the horse's stall, the feed bin, hay, and the ladder to the loft. |
+
+The plans are written by `interiors/lib/works-1871.mjs`; `interiors/lib/works-decor.mjs`
+draws the beam engines (bed, cylinder, columns, beam, flywheel, pump rods), the gallery's
+rail over each void, the elevator's posts, hoppers, leg boots and trunks, the scale floor's
+measure, scale beam and figure board, the garner floor's leg heads and belts, and the barn's
+loft ladder and hay. The engine room is one room two levels high; the galleries look into it
+through void openings.
+
+A narrow room in a large or tall building can fall between the light probes' grid; such a
+room now takes the nearest probe that stands in a wall or in a well-covered room, moved to
+the room's inside (`light.mjs probeLayout`).
+
+See L-1871-fire-places-interiors-4093.
+
+## The Court House and the Chamber of Commerce in 1871 (T-4090)
+
+| Building | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| Court House | Washington Street (south portico) or Randolph (north) | 30 | 2 | Up the portico's flight to the principal hall, up the broad stair to the second story, east to the Circuit Court under its dome. The north stair climbs to the third story's halls. |
+| Chamber of Commerce | Washington Street at LaSalle | 21 | 4 | Through the street doors onto the sunk vestibule, up its steps to the entrance hall, up either north stairway to the Board of Trade's hall. The south stair climbs to the gallery. |
+
+The plans are written by `interiors/lib/civic-1871.mjs` and registered with a
+plan `box` (`landmark.mjs planBox`): the Court House plan covers only the 1853
+house and its porticos, not the 1870 wings round it. `interiors/lib/civic-decor.mjs`
+draws the court room's flat ceiling, its dome of 78 panels in six rings of
+thirteen, the 10-foot light and the eight iron columns, and the exchange hall's
+frieze, dado, coffered ceiling and gallery front.
+
+A room may now stand sunk below its level (`sunk_m`, T-4100) and assemble.mjs
+draws its floor and its steps; the Chamber's vestibule uses this, sunk to the head
+of the exterior flight so the street doors open onto it level.
+
+The Court House's court room has no outside window: the wings cover the old
+house's east and west faces. Its daylight comes only from the dome's light.
+See L-1871-court-chamber-interiors-4090.
+
+## Crosby’s Opera House on October 8, 1871 (T-4086)
+
+Enter through the central Washington Street door. The hall leads to a foyer and the
+central aisle. Both stairs lead to the balcony and family circles. The lowest boxes
+open onto the same level as the parquet. Backstage, the steps up to the boards are
+walkable from either side.
+
+**Dating the refit.** The [Tribune’s September 29 report](https://chicagology.com/prefire/prefire083/)
+describes the previous afternoon’s press visit. Work began in July. The paper
+describes the old architectural lines and stage dimensions surviving new finishes.
+Its account gives 350 crimson chairs in the parquet, a scarlet curtain, white and
+gold boxes and a gas-lit dome. Upton’s later account places the first evening
+lighting on October 8. We show the refit complete and make the house lights
+available to daytime visitors. No concert is in progress.
+
+The Tribune also gives the parquet's maple stripes twice the width of the walnut,
+and describes walnut panels framed in maple to a height of four feet. The dress
+circle has black Brussels carpet with gold medallions. The balcony repeats the
+figure on crimson. The exact repeats, carving, shades, wall stencil and painted
+dome pattern are reconstructions. The entry worker makes these patterns once per
+visit, over the room kit's wood grain, cloth and plaster. One shared texture array
+uses 961,180 bytes including mipmaps and adds no draw calls.
+
+The [1866 engraving](https://hd.housedivided.dickinson.edu/node/45796) shows the
+stacked boxes flanking the proscenium, gallery fronts, tall columns and swagged
+curtain. Sheahan’s March 1866 account places the dress circle on the main floor,
+the balcony above it and the family circle above that. The plan keeps the draft’s
+internal IDs `parquet_circle` and `dress_circle` for the first two respectively.
+The separate concert wing faced State Street. It falls outside this model.
+The level rows, simplified box fronts, painted stage scenery, six chandelier
+locations, floor heights and partition lines are reconstructions. The interior
+remains open for visual comparison with the engraving. The exterior’s reference
+views judge only the street front.
+
+**Rebuilding and checking.** Run `node tools/build_landmark_interiors_1871.mjs`
+to write the plans and register under `interiors/landmarks/`. With `--check` it
+validates the geometry and compares the committed output. Each entry places a
+plan relative to its exterior sidecar, inset behind the reveals. A held plan
+supplies collision walls in place of the footprint. The exterior still draws on
+the street. The room batches include the decorative surfaces, and the walk and
+mesh use the same platform dimensions. The theatre-only rooms stay out of the
+street window atlas.
+
+Run `node --test tools/test_interiors_landmark.mjs` for placement, openings,
+travel, light and draw counts. After publishing, run
+`node tools/shoot_landmark_interior_1871.mjs /tmp/crosby mobile` or replace
+`mobile` with `desktop`. An optional last argument such as `engraving,stage`
+selects views. The script opens the door and walks in before taking pictures.

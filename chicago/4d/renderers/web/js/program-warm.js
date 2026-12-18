@@ -31,8 +31,36 @@
  */
 
 const GIVE_UP_MS = 4000;
+/*
+ * A person (a skinned mesh) waits longer (the low-power PC, 2026-12-17, round 2: on Edge the
+ * first coachman's skin gave up at 4 s with 40 batches queued and its link then blocked the
+ * frame 1.7 s). Someone stepping into view a few seconds late is not noticed; a frozen walk is.
+ */
+const SKINNED_GIVE_UP_MS = 12000;
+const NO_TONE_MAPPING = 0; // three's NoToneMapping
+/*
+ * A program's FIRST USE costs on its own (the low-power PC, 2026-12-17, round 3: on Edge, ANGLE
+ * over D3D11, a program three reports ready still blocks ~100-130 ms the first time its uniforms
+ * and attributes are read; a coachman brought six into one frame, a 1.0-1.5 s freeze). Round 4
+ * paced first uses in the frame instead: worse, since one read alone took 0.5-0.8 s behind the
+ * GPU process's frames, and the extra holds pushed a carriage past its give-up. So the boot reads
+ * every program it built while the loader still shows (`primeBoot`), when the GPU has no frames
+ * queued, and after it programs built later are read in the background, newest first; a draw
+ * that meets one still unread waits while it is read in a task of its own (round 5).
+ */
+const BOOT_PRIME_MS = 45000; // the boot reads programs at most this long; the rest go to the background
+const PRIME_TASK_MS = 8;   // a background task reads programs until it has spent this long
+const PRIME_SLOW_MS = 20;  // a read that took longer lets PRIME_FRAMES frames go by before the next
+const PRIME_FRAMES = 2;
+const WORKING_SPACE = 'srgb-linear'; // three's working colour space (ColorManagement), which a target is drawn in
 /** prewarmLights compiles its stand-ins in slices of about this long, a frame between. */
 const SLICE_MS = 24;
+
+// T-4286. A season change can retire a shared program between polls.
+// Three clears .program on destroy, but the isReady closure retains
+// the deleted WebGL handle. A retired program leaves the queue just
+// like a missing one. It cannot authorize a new draw.
+const retired = p => !p || ('program' in p && p.program === undefined);
 
 /** A detail change can dispose materials while Three's async compiler is polling. */
 export function installDisposalSafeCompilation(renderer) {
@@ -43,7 +71,7 @@ export function installDisposalSafeCompilation(renderer) {
     while (materials.size) {
       for (const material of materials) {
         const program = this.properties.get(material).currentProgram;
-        if (!program || program.isReady()) materials.delete(material);
+        if (retired(program) || program.isReady()) materials.delete(material);
       }
       if (materials.size) await waitForPoll();
     }
@@ -80,7 +108,7 @@ export async function compileInTurn(renderer, layer, camera, scene, { width = 2,
   const settle = () => {
     for (const m of pending) {
       const program = properties.get(m).currentProgram;
-      if (!program || program.isReady()) pending.delete(m);
+      if (retired(program) || program.isReady()) pending.delete(m);
     }
   };
   const below = async (n) => {
@@ -113,7 +141,7 @@ export async function compileInTurn(renderer, layer, camera, scene, { width = 2,
     try { materials = renderer.compile(piece, camera, scene); } catch { continue; /* the frame builds what is missing */ }
     for (const m of materials) {
       const program = properties.get(m).currentProgram;
-      if (program && !program.isReady()) pending.add(m);
+      if (!retired(program) && !program.isReady()) pending.add(m);
     }
     const p = pause?.(); if (p) await p;
   }
@@ -130,7 +158,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   const active = !!(enabled && scene && renderer?.extensions?.has?.('KHR_parallel_shader_compile'));
   /** Without parallel links there is nothing to build ahead: the changes are made at once. */
   const changeNow = async (changes) => { for (const [m, c] of changes) c.change(m); };
-  if (!active) return { active, counters, rekey: changeNow, prewarm: async () => {}, prewarmLights: async () => {}, dispose() {} };
+  if (!active) return { active, counters, rekey: changeNow, prewarm: async () => {}, prewarmLights: async () => {}, primeBoot: async () => ({ read: 0, ms: 0 }), afterBoot() {}, dispose() {} };
 
   const properties = renderer.properties;
   const draw = renderer.renderBufferDirect;
@@ -147,16 +175,75 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     while (pending.size) {
       for (const m of pending) {
         const program = properties.get(m).currentProgram;
-        if (!program || program.isReady()) pending.delete(m);
+        if (retired(program) || program.isReady()) pending.delete(m);
       }
       if (pending.size) await new Promise((r) => setTimeout(r, 10));
     }
   }
+  const used = new WeakSet();     // programs whose uniforms and attributes have been read (drawn, or primed)
+  let paced = false;              // after the boot: programs nobody drew yet are read in the background
+  let primeStop = false, primeTimer = null;
+  const nextFrame = (fn) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fn) : setTimeout(fn, 16));
+  /** One background task: read the next programs never used, until PRIME_TASK_MS is spent. */
+  function primeSome() {
+    primeTimer = null;
+    if (primeStop) return;
+    // Newest first: a program built after the boot is for something about to come into view.
+    const list = [...(renderer.info?.programs ?? [])].reverse();
+    const start = performance.now();
+    let slow = false, left = false;
+    for (const program of list) {
+      if (used.has(program) || retired(program)) continue;
+      if (!program.isReady()) { left = true; continue; }
+      if (performance.now() - start > PRIME_TASK_MS) { left = true; break; }
+      const t0 = performance.now();
+      try { program.getUniforms(); program.getAttributes(); } catch { /* its draw reads it, as before */ }
+      used.add(program); counters.primed = (counters.primed ?? 0) + 1;
+      if (performance.now() - t0 > PRIME_SLOW_MS) { slow = true; left = true; break; }
+    }
+    // Programs keep coming (a walk builds more): look again now and then, sooner while some wait.
+    const again = () => { if (!primeStop && primeTimer === null) primeTimer = setTimeout(primeSome, left ? 0 : 1000); };
+    if (slow) { let n = PRIME_FRAMES; const tick = () => (--n > 0 ? nextFrame(tick) : again()); nextFrame(tick); }
+    else again();
+  }
+  /*
+   * Round 5 (the low-power PC, 2026-12-17): the boot's own programs are read before the first frame,
+   * but a coachman's and his brougham's are built after the boot, and their first draws still read
+   * several in one frame (1.1-2.7 s on Edge). So after the boot a world draw whose program is linked
+   * but never read is held, and the program is read in a task of its own, one a task, a frame between
+   * slow ones: a long freeze becomes a few short ones, and the draw comes a frame or two later.
+   */
+  const toRead = new Set();
+  const unreadFrom = new WeakMap(); // material -> the frame its unread program first held it
+  const UNREAD_FRAMES = 12;
+  let readTimer = null;
+  function readNext() {
+    readTimer = null;
+    if (primeStop) return;
+    for (const program of toRead) {
+      toRead.delete(program);
+      if (used.has(program) || retired(program)) continue;
+      const t0 = performance.now();
+      try { program.getUniforms(); program.getAttributes(); } catch { /* its draw reads it, as before */ }
+      used.add(program); counters.readHeld = (counters.readHeld ?? 0) + 1;
+      const slow = performance.now() - t0 > PRIME_SLOW_MS;
+      // After a slow read, a frame's time before the next (a timer, not a frame callback: those stop
+      // while the page draws no frames, and the held draws would wait for ever).
+      if (toRead.size) readTimer = setTimeout(readNext, slow ? 16 : 0);
+      return;
+    }
+  }
+  const readSoon = (program) => {
+    toRead.add(program);
+    if (readTimer === null) readTimer = setTimeout(readNext, 0);
+  };
   const waiting = new Map();      // material -> first time it was held back
   const drawAnyway = new WeakSet(); // materials whose compile failed or took too long
   const queued = new Set();       // objects to compile at the next flush
   const compiling = new WeakSet(); // objects whose compile is in flight
   let camera = worldCamera, flushing = false;
+  let worldTarget = null;   // the render target the world's held draws were drawn into
+  let worldLights = null;   // the world's lights state, as three last stamped a world draw's material
 
   const owns = (object, material) => object.material === material
     || (Array.isArray(object.material) && object.material.includes(material));
@@ -175,11 +262,73 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   const ready = (material) => {
     const mp = properties.get(material);
     const program = mp.currentProgram;
-    if (!program || !program.isReady()) return false;
+    if (retired(program) || !program.isReady()) return false;
     if (mp.__version !== undefined && mp.__version !== material.version
+      // Keep the already drawn furniture visible on the first X-RAY switch.
+      // Only a single switch to dither qualifies. Cold programs, other
+      // pending updates and later changes still warm asynchronously.
+      && !(material.version === material.ghostDitherVersion && mp.__version === material.version - 1)
       && builtFor.get(material) !== material.version
       && (versionHolds.get(material) ?? 0) < VOLATILE_HOLDS) return false;
     return true;
+  };
+
+  /*
+   * ONE MATERIAL, SEVERAL PROGRAMS (Kevin 2026-12-17, the low-power PC: walking 1904 froze
+   * 1-6 s; its profile put the time in getProgramParameter under this module's own draw, one of
+   * them a person's first skinned draw). Readiness was the material's CURRENT program, but three
+   * keys a program on the mesh as well as the material: a material that had drawn a plain mesh
+   * and then met a skinned, instanced, batched or morphed one, or one receiving shadows, or with
+   * vertex alphas, tangents or more uv sets, was let through and its new program linked inside
+   * the frame. So a material remembers the kinds of mesh it has drawn, and a mesh of a kind it
+   * has not drawn yet is held back and built off the frame, as a new material is. A material
+   * that has drawn nothing through here yet is judged by its program alone, as before.
+   */
+  const kindCache = new WeakMap(); // mesh -> { geometry, receiveShadow, key }: a draw asks every frame
+  const variantOf = (o) => {
+    const hit = kindCache.get(o);
+    if (hit && hit.geometry === o.geometry && hit.receiveShadow === o.receiveShadow && hit.morph === o.morphTexture) return hit.key;
+    const key = kindKey(o);
+    kindCache.set(o, { geometry: o.geometry, receiveShadow: o.receiveShadow, morph: o.morphTexture, key });
+    return key;
+  };
+  const kindKey = (o) => {
+    const g = o.geometry?.attributes ?? {}, mo = o.geometry?.morphAttributes ?? {};
+    return [o.isBatchedMesh ? (o._colorsTexture ? 2 : 1) : 0,
+      o.isInstancedMesh ? (o.instanceColor ? 2 : 1) + (o.morphTexture ? 4 : 0) : 0, o.isSkinnedMesh ? 1 : 0,
+      mo.position?.length ?? 0, mo.normal?.length ?? 0, mo.color?.length ?? 0, o.receiveShadow ? 1 : 0,
+      g.color?.itemSize === 4 ? 1 : 0, g.tangent ? 1 : 0, g.uv1 ? 1 : 0, g.uv2 ? 1 : 0, g.uv3 ? 1 : 0].join(',');
+  };
+  const drawnKinds = new WeakMap(); // material -> the kinds of mesh it has drawn (variantOf)
+  const drewKind = (material, object) => {
+    let kinds = drawnKinds.get(material);
+    if (!kinds) drawnKinds.set(material, kinds = new Set());
+    kinds.add(variantOf(object));
+  };
+  const newKind = (material, object) => {
+    const kinds = drawnKinds.get(material);
+    return !!kinds && kinds.size > 0 && !kinds.has(variantOf(object));
+  };
+
+  /*
+   * A PROGRAM SWITCH THE MATERIAL DOES NOT SHOW (the low-power PC, 2026-12-17, round 2: a
+   * coachman's hair linked 389 ms inside the frame though its program was ready and his kind
+   * of mesh drawn). Besides the mesh, three changes a material's program when the frame's state
+   * is not the one its program was built in: the lights, the target's colour space and tone
+   * mapping, the fog. A material last built elsewhere (another scene's lights, a bake into a
+   * target) still holds a ready program, the wrong one. Read the state three stamped on it
+   * against the world's own, and hold it back while the right one is built.
+   */
+  const switching = (material, drawScene) => {
+    const mp = properties.get(material);
+    if (!mp || retired(mp.currentProgram)) return false;
+    if (mp.needsLights && worldLights !== null && mp.lightsStateVersion !== worldLights) return true;
+    const rt = renderer.getRenderTarget?.() ?? null, xr = rt?.isXRRenderTarget === true;
+    const space = rt === null ? renderer.outputColorSpace : xr ? rt.texture.colorSpace : WORKING_SPACE;
+    if (mp.outputColorSpace !== undefined && space !== undefined && mp.outputColorSpace !== space) return true;
+    const tone = material.toneMapped && (rt === null || xr) ? renderer.toneMapping : NO_TONE_MAPPING;
+    if (mp.toneMapping !== undefined && tone !== undefined && mp.toneMapping !== tone) return true;
+    return material.fog === true && 'fog' in mp && mp.fog !== (drawScene.fog ?? null);
   };
 
   function flush() {
@@ -201,6 +350,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
         for (const m of [].concat(o.material)) {
           if (!m) continue;
           if (!ok) drawAnyway.add(m);
+          else drewKind(m, o);
           if (waiting.delete(m)) counters.warmed += ok ? 1 : 0;
           const mp = properties.get(m);
           if (mp.__version !== undefined && mp.__version !== m.version) {
@@ -213,7 +363,13 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       if (!ok) counters.failed += 1;
     };
     let job;
-    try { job = renderer.compileAsync(root, camera, scene); } catch { done(false); return; }
+    // Built for the target the world draws into (a program's key reads it), as the shadows are.
+    const before = renderer.getRenderTarget?.() ?? null, face = renderer.getActiveCubeFace?.() ?? 0, mip = renderer.getActiveMipmapLevel?.() ?? 0;
+    const retarget = before !== worldTarget && typeof renderer.setRenderTarget === 'function';
+    try {
+      if (retarget) renderer.setRenderTarget(worldTarget);
+      job = renderer.compileAsync(root, camera, scene);
+    } catch { done(false); return; } finally { if (retarget) renderer.setRenderTarget(before, face, mip); }
     job.then(() => done(true), () => done(false));
   }
 
@@ -298,7 +454,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
     const check = shadowCheckFor(object, material);
     if (check.ready) return false;
     if (check.program) {
-      if (check.program.isReady() || performance.now() - check.since > GIVE_UP_MS) {
+      if (retired(check.program) || check.program.isReady() || performance.now() - check.since > GIVE_UP_MS) {
         settle(check);
         counters.shadowWarmed = (counters.shadowWarmed ?? 0) + 1;
         return false;
@@ -314,14 +470,19 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
   renderer.renderBufferDirect = function warmedDraw(cam, drawScene, geometry, material, object, group) {
     if (drawScene === null && object && material && (material.isMeshDepthMaterial || material.isMeshDistanceMaterial)
       && holdShadow(material, object)) return undefined;
-    if (drawScene === scene && object && material && !drawAnyway.has(material) && owns(object, material)
-      && !ready(material)) {
+    const world = drawScene === scene && object && material && owns(object, material);
+    if (world && !drawAnyway.has(material)
+      && (!ready(material) || newKind(material, object) || switching(material, drawScene))
+      // X-RAY borrows a ghost twin for this pass only. Like an override it must
+      // draw now. By the time flush() runs, object.material is the ordinary
+      // material again, so queuing it compiles the wrong shader every frame.
+      && material.defines?.CHICAGO_GHOST_PASS === undefined) {
       const now = performance.now();
       const since = waiting.get(material);
       if (since === undefined) waiting.set(material, now);
-      if (since === undefined || now - since < GIVE_UP_MS) {
+      if (since === undefined || now - since < (object.isSkinnedMesh ? SKINNED_GIVE_UP_MS : GIVE_UP_MS)) {
         counters.deferredDraws += 1;
-        camera = cam;
+        camera = cam; worldTarget = renderer.getRenderTarget?.() ?? null;
         if (!compiling.has(object)) queued.add(object);
         // After this render returns: compile() resets the render state a draw is using.
         if (!flushing) { flushing = true; queueMicrotask(flush); }
@@ -329,12 +490,70 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
       }
       waiting.delete(material); drawAnyway.add(material); counters.gaveUp += 1;
     }
-    return draw.call(this, cam, drawScene, geometry, material, object, group);
+    if (paced && world && !drawAnyway.has(material) && material.defines?.CHICAGO_GHOST_PASS === undefined) {
+      const program = properties.get(material)?.currentProgram;
+      if (program && !used.has(program) && !retired(program) && program.isReady()) {
+        const now = performance.now(), frame = renderer.info?.render?.frame ?? 0;
+        const since = waiting.get(material);
+        if (since === undefined) { waiting.set(material, now); unreadFrom.set(material, frame); }
+        // Given up only after the time AND some frames: a read waits for a task between frames,
+        // and several frames drawn in one task (a harness) must not use its time up.
+        if (since === undefined || now - since < (object.isSkinnedMesh ? SKINNED_GIVE_UP_MS : GIVE_UP_MS)
+          || frame - (unreadFrom.get(material) ?? frame) < UNREAD_FRAMES) {
+          counters.unreadHeld = (counters.unreadHeld ?? 0) + 1;
+          readSoon(program);
+          return undefined;
+        }
+        waiting.delete(material); counters.gaveUp += 1;
+      } else if (program && used.has(program) && waiting.has(material) && !compiling.has(object)) waiting.delete(material);
+    }
+    if (!world) {
+      const result = draw.call(this, cam, drawScene, geometry, material, object, group);
+      const program = material ? properties.get(material)?.currentProgram : undefined;
+      if (program) used.add(program); // a pass outside the world read it: the primer skips it
+      return result;
+    }
+    drewKind(material, object);
+    const result = draw.call(this, cam, drawScene, geometry, material, object, group);
+    const mp = properties.get(material);
+    if (mp?.currentProgram) used.add(mp.currentProgram);
+    if (mp?.needsLights && mp.lightsStateVersion !== undefined) worldLights = mp.lightsStateVersion;
+    return result;
   };
 
   return {
     active,
     counters,
+    /**
+     * Before the first frame, while the loader still paints: read every program the boot built
+     * that nobody has drawn, waiting on any still linking, for at most `budgetMs`. `pause()` may
+     * return a promise to let the loader paint between reads. Resolves to { read, ms }.
+     */
+    async primeBoot({ pause, budgetMs = BOOT_PRIME_MS } = {}) {
+      const start = performance.now();
+      let read = 0;
+      for (;;) {
+        let waitingOn = 0, did = false;
+        for (const program of [...(renderer.info?.programs ?? [])]) {
+          if (used.has(program) || retired(program)) continue;
+          if (!program.isReady()) { waitingOn += 1; continue; }
+          try { program.getUniforms(); program.getAttributes(); } catch { /* its draw reads it, as before */ }
+          used.add(program); read += 1; did = true;
+          const p = pause?.(); await (p ?? new Promise((r) => setTimeout(r, 0)));
+          if (performance.now() - start > budgetMs) break;
+        }
+        if (!waitingOn || performance.now() - start > budgetMs) break;
+        if (!did) await new Promise((r) => setTimeout(r, 20));
+      }
+      counters.bootPrimed = read;
+      return { read, ms: Math.round(performance.now() - start) };
+    },
+    /** After the boot's first frame: read the programs built since, nobody drew yet, in the background. */
+    afterBoot() {
+      if (paced) return;
+      paced = true;
+      primeTimer = setTimeout(primeSome, 0);
+    },
     /**
      * `changes`: Map of material -> { change(material), objects: [the meshes drawing it] }. Each
      * change is first made to a copy of its material (the same hooks, so the same program key
@@ -405,7 +624,7 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
      * ask for the moment those lights come. The copies are kept (they hold the programs) until
      * the next call. Resolves once every program is linked.
      */
-    async prewarmLights(extra) {
+    async prewarmLights(extra, { width = 0 } = {}) {
       if (!camera || !extra?.length) return;
       counters.lightPrewarms = (counters.lightPrewarms ?? 0) + 1;
       for (const c of heldCopies.splice(0)) { try { c.dispose(); } catch { /* nothing to free */ } }
@@ -431,20 +650,35 @@ export function warmBeforeDraw(renderer, { scene, camera: worldCamera = null, en
         copyOf.set(m, c);
         return c;
       };
-      const stand = [];
+      // The fire can need hundreds of variants. On 32-bit Chrome slice the copies
+      // too and give the driver the same link budget as the initial load.
+      const stand = [], objects = [];
       scene.traverse((o) => {
-        if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material) return;
-        const material = Array.isArray(o.material) ? o.material.map(copy) : copy(o.material);
-        if (Array.isArray(material) ? material.some((x) => !x) : !material) return;
-        stand.push(Object.create(o, { material: { value: material, writable: true } }));
+        if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material) objects.push(o);
       });
+      let since = performance.now();
+      const pause = () => {
+        if (performance.now() - since < 8) return null;
+        return new Promise(resolve => setTimeout(() => { since = performance.now(); resolve(); }, 30));
+      };
+      for (const o of objects) {
+        if (width > 0) { const rest = pause(); if (rest) await rest; }
+        const material = Array.isArray(o.material) ? o.material.map(copy) : copy(o.material);
+        if (Array.isArray(material) ? material.some((x) => !x) : !material) continue;
+        stand.push(Object.create(o, { material: { value: material, writable: true } }));
+      }
       for (const c of copyOf.values()) if (c) heldCopies.push(c);
       if (!stand.length) return;
+      if (width > 0) {
+        const layer = { traverse(cb) { for (const o of stand) cb(o); } };
+        await compileInTurn(renderer, layer, camera, target, { width, pause });
+        return;
+      }
       // A few stand-ins at a time, the frame let through between (Bill's PC, 2026-12-07): choosing
       // and starting every lit program of 1871 in one task stood the town still 2.6 s just after
       // the welcome. The links still run off the frame; this resolves once every one is ready.
       await compileSliced(stand, target);
     },
-    dispose() { if (renderer.renderBufferDirect !== draw) renderer.renderBufferDirect = draw; },
+    dispose() { primeStop = true; if (primeTimer !== null) clearTimeout(primeTimer); if (readTimer !== null) clearTimeout(readTimer); if (renderer.renderBufferDirect !== draw) renderer.renderBufferDirect = draw; },
   };
 }

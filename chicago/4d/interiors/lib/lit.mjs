@@ -23,11 +23,33 @@
 // surface lit, tone-mapped once, not a second layer added after the tone mapper.
 
 /** The program key of the patched materials: one program a class, whichever building. */
-export const LIT_KEY = 't4072-probe-grid-3';
-const SUN_KEY = 't4072-probe-grid-sun-3';
+export const LIT_KEY = 't4191-probe-grid-4';
+const SUN_KEY = 't4191-probe-grid-sun-4';
+
+/**
+ * T-4075's dark in a room's corners and along its edges (ipCorner below): within M metres of two
+ * of the room box's faces a surface's light is cut by up to K. T-4191 deepens it (it was K 0.38
+ * over 0.55 m) so the joins of floor and wall read, and stops it at the room's toe (light.mjs
+ * compose `toe`, the light its darkest finish needs to show), so no corner clips to black.
+ */
+export const CORNER = Object.freeze({ k: 0.55, m: 0.75 });
+const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+/** ipCorner's factor in JS, for the tests: p a point, bmin and bmax its room's box (plan frame). */
+export function cornerOf(p, bmin, bmax) {
+  const d = [0, 1, 2].map((i) => Math.max(0, Math.min(p[i] - bmin[i], bmax[i] - p[i]))).sort((x, y) => x - y);
+  const near = (1 - smooth(0, CORNER.m, d[0])) * (1 - smooth(0, CORNER.m, d[1]));
+  return 1 - CORNER.k * near * (0.75 + 0.25 * (1 - smooth(0, CORNER.m, d[2])));
+}
+/** The occluded irradiance (rgb) as the shader takes it: cut by the corner, never under the toe. */
+export function occluded(e, corner, toe) {
+  return e.map((v) => Math.max(v * corner, Math.min(v, toe)));
+}
 
 const PARS = /* glsl */ `
 #undef RE_Direct
+#ifdef IP_CELL
+flat varying float vIPCell;
+#endif
 uniform highp sampler3D uIPGrid;
 uniform vec3 uIPMin;
 uniform vec3 uIPMax;
@@ -39,14 +61,14 @@ uniform mat4 uIPWorldToPlan;
 uniform vec3 uIPFire;     // T-4097: the fire's light in the room, from every way at once
 uniform float uIPChar;    // T-4097: how far the room's surfaces are charred (0..1)
 #define IP_REFL_MAX 1.5
-#define IP_CORNER_K 0.38
-#define IP_CORNER_M 0.55
+#define IP_CORNER_K ${CORNER.k.toFixed(3)}
+#define IP_CORNER_M ${CORNER.m.toFixed(3)}
 #ifdef IP_SUN
 uniform vec3 uIPSunDir;
 uniform vec3 uIPSunE;
 #endif
 // three's getLightProbeGridIrradiance (0.185), on our grid, in the plan's frame; and the room
-// of the probe nearest the sample (light.mjs packs it in the slot three leaves spare). The probe
+// of the receiving surface if known, else the nearest probe's (packed in its spare slot). The probe
 // is found from the surface's own normal (ng), not the relief's: a normal map moved the lookup
 // across a probe's edge grain by grain and drew the room's edge torn (T-4075).
 vec3 ipIrradiance( vec3 p, vec3 n, vec3 ng, out float room ) {
@@ -55,8 +77,12 @@ vec3 ipIrradiance( vec3 p, vec3 n, vec3 ng, out float room ) {
 	vec3 q = p + ng * ( range / rm1 ) * 0.5;
 	vec3 uvw = clamp( ( q - uIPMin ) / range, 0.0, 1.0 );
 	float pz = uIPRes.z + 2.0;
+	#ifdef IP_CELL
+	room = vIPCell;
+	#else
 	ivec3 ni = ivec3( floor( uvw * rm1 + 0.5 ) );
 	room = texelFetch( uIPGrid, ivec3( ni.x, ni.y, int( 6.0 * pz ) + ni.z + 1 ), 0 ).w - 1.0;
+	#endif
 	uvw = uvw * rm1 / uIPRes + 0.5 / uIPRes;
 	float atlasDepth = 7.0 * pz;
 	float zb = uvw.z * uIPRes.z + 1.0;
@@ -77,12 +103,16 @@ vec3 ipIrradiance( vec3 p, vec3 n, vec3 ng, out float room ) {
 }
 // T-4075: the dark in a room's corners and along its edges, which the probe grid (a probe a metre)
 // cannot hold: the two nearest of the room box's faces, each counting within IP_CORNER_M of it, so
-// a wall darkens toward the ceiling, the floor and the next wall, and a floor toward its walls
-float ipCorner( vec3 p, float room ) {
+// a wall darkens toward the ceiling, the floor and the next wall, and a floor toward its walls.
+// T-4191: toe is the room's toe (light.mjs), which the dark never takes the light under.
+float ipCorner( vec3 p, float room, out float toe ) {
+	toe = 0.0;
 	if ( room < -0.5 ) return 1.0;
 	float F = uIPFace;
 	float row = floor( room + 0.5 ) * F;
-	vec3 bmin = texelFetch( uIPRefl, ivec2( int( 6.0 * F ), int( row ) ), 0 ).xyz;
+	vec4 bmin4 = texelFetch( uIPRefl, ivec2( int( 6.0 * F ), int( row ) ), 0 );
+	vec3 bmin = bmin4.xyz;
+	toe = bmin4.w;
 	vec3 bmax = texelFetch( uIPRefl, ivec2( int( 6.0 * F ) + 1, int( row ) ), 0 ).xyz;
 	vec3 d = max( min( p - bmin, bmax - p ), vec3( 0.0 ) );
 	float a = min( d.x, min( d.y, d.z ) ), c = max( d.x, max( d.y, d.z ) ), b = d.x + d.y + d.z - a - c;
@@ -119,7 +149,9 @@ const MAPS = /* glsl */ `
 	vec3 ipNg = normalize( mat3( uIPWorldToPlan ) * ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).xyz );
 	float ipRoom;
 	irradiance = ipIrradiance( ipP, ipN, ipNg, ipRoom ) + uIPFire;
-	irradiance *= ipCorner( ipP, ipRoom );
+	float ipToe;
+	float ipC = ipCorner( ipP, ipRoom, ipToe );
+	irradiance = max( irradiance * ipC, min( irradiance, vec3( ipToe ) ) );
 	material.diffuseColor *= 1.0 - 0.88 * uIPChar;
 	#ifdef IP_SUN
 		irradiance += uIPSunE * max( dot( ipN, uIPSunDir ), 0.0 );
@@ -138,7 +170,7 @@ const MAPS = /* glsl */ `
 `;
 
 /** The patch applied to a MeshStandardMaterial's shader (exported for the tests). */
-export function patchShader(shader, uniforms, { sun = false } = {}) {
+export function patchShader(shader, uniforms, { sun = false, room = false } = {}) {
   Object.assign(shader.uniforms, uniforms);
   const pars = '#include <lights_physical_pars_fragment>';
   const maps = '#include <lights_fragment_maps>';
@@ -148,6 +180,14 @@ export function patchShader(shader, uniforms, { sun = false } = {}) {
   shader.fragmentShader = (sun ? '#define IP_SUN\n' : '') + shader.fragmentShader
     .replace(pars, `${pars}\n${PARS}`)
     .replace(maps, MAPS);
+  if (room) {
+    // T-4088: a hotel probe can stand over three metres from the next.
+    // Using its room to choose the dark corners switches boxes in the
+    // middle of a floor or ceiling. The diffuse grid remains continuous.
+    shader.vertexShader = 'attribute float ipCell; flat varying float vIPCell;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vIPCell = ipCell;');
+    shader.fragmentShader = '#define IP_CELL\n' + shader.fragmentShader;
+  }
   return shader;
 }
 
@@ -171,18 +211,24 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
   const sunMeshes = [], staged = [];
   let grid = null, refl = null, lit = false, sunShown = true, sunLevels = null;
 
-  function litMaterial(base, sun) {
+  let hotel, cellBytes = 0;
+  const roomBuffer = count => hotel.roomIndex.size <= 256 ? new Uint8Array(count) : new Uint16Array(count);
+  function litMaterial(base, { sun = false, patterned = false, room = false }) {
     const m = base.clone();
     m.name = `${base.name}_lit${sun ? '_sun' : ''}`;
     const u = sun ? { ...uniforms, uIPSunDir: { value: new THREE.Vector3(0, 1, 0) }, uIPSunE: { value: new THREE.Vector3() } } : uniforms;
     m.userData.ipUniforms = u;
     // T-4115: a surfaced material (surfaces.mjs: the library's layer) keeps its patch, first;
     // clone() copies neither it nor the program key
-    const surface = base.interiorSurface ?? null;
+    // A plain sun patch can share a class with a patterned floor on another level.
+    // Keep the building's repeat shader only when its layer attribute is present.
+    const surface = (sun && !patterned && base.interiorSurface && 'scan' in base.interiorSurface
+      ? base.interiorSurface.scan : base.interiorSurface) ?? null;
     if (surface) m.interiorSurface = surface;
-    m.onBeforeCompile = (shader) => { surface?.patch(shader); patchShader(shader, u, { sun }); };
-    m.customProgramCacheKey = () => (sun ? SUN_KEY : LIT_KEY) + (surface ? `+${surface.key}` : '');
+    m.onBeforeCompile = (shader) => { surface?.patch(shader); patchShader(shader, u, { sun, room }); };
+    m.customProgramCacheKey = () => (sun ? SUN_KEY : LIT_KEY) + (room ? '+cell' : '') + (surface ? `+${surface.key}` : '');
     if (sun) {
+      m.vertexColors = false;   // T-4086: sun patches have no vertex tints, even over a tinted batch.
       m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4;
       m.depthWrite = false;
     }
@@ -216,8 +262,47 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
   return {
     uniforms,
     get lit() { return lit; },
-    /** What the two textures hold on the GPU (bytes). */
-    get bytes() { return (grid?.image.data.byteLength ?? 0) + (refl?.image.data.byteLength ?? 0); },
+    // Each body owns its copies. A dress can also be worn on the street or in another
+    // building, and all three need different light even when they share a shader program.
+    lightFigure(root, owned) {
+      const copies = new Map();
+      function roomMaterial(base) {
+        if (!base?.isMeshStandardMaterial) return base;
+        if (copies.has(base)) return copies.get(base);
+        const m = base.clone();
+        const prior = base.onBeforeCompile, key = base.customProgramCacheKey();
+        m.onBeforeCompile = function (shader, renderer) {
+          // Keep the face, hair and weave hooks. Skin and hair redefine RE_Direct
+          // after the physical chunk, so turn it off just before the light loop.
+          prior.call(this, shader, renderer);
+          patchShader(shader, uniforms);
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <lights_fragment_begin>', '#undef RE_Direct\n#include <lights_fragment_begin>');
+          // The skin shader gives the soft edge of a face a constant outdoor fill.
+          // Indoors that edge sees the same irradiance as the rest of the face.
+          if (shader.uniforms.chiSkinSheen) shader.fragmentShader = shader.fragmentShader.replace(
+            'chiSkinSheen.y * chiRim * 3.0', 'chiSkinSheen.y * chiRim * irradiance');
+          // Scale the cloth's sheen by the room's diffuse brightness as well.
+          if (shader.uniforms.chiFabricWear) shader.fragmentShader = shader.fragmentShader.replace(
+            /float chiShe = [^;]+;/, '$&\n    chiShe *= dot( irradiance, vec3( 0.2126, 0.7152, 0.0722 ) ) * RECIPROCAL_PI;');
+          // Some shared materials have already been worn under street lamps.
+          if (shader.uniforms.uFigK) shader.uniforms.uFigK = { value: 0 };
+        };
+        m.customProgramCacheKey = () => key + '|' + LIT_KEY + '|figure';
+        copies.set(base, m);
+        owned.push(m);
+        return m;
+      }
+      root.traverse((o) => {
+        if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(roomMaterial) : roomMaterial(o.material);
+      });
+    },
+    /** What the two textures and room attributes hold on the GPU (bytes). */
+    get bytes() {
+      let bytes = (grid?.image.data.byteLength ?? 0) + (refl?.image.data.byteLength ?? 0) + cellBytes;
+      for (const m of [...sunMeshes, ...staged]) bytes += m.geometry.attributes.ipCell?.array.byteLength ?? 0;
+      return bytes;
+    },
     apply(value, layout) {
       uniforms.uIPMin.value.fromArray(layout.min);
       uniforms.uIPMax.value.fromArray(layout.max);
@@ -226,9 +311,23 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
       uniforms.uIPWorldToPlan.value.copy(group.matrixWorld).invert();
       upload(value);
       if (!lit) {
+        hotel = layout.hotel;
         for (const b of batches) {
           if (!b.material?.isMeshStandardMaterial) continue;
-          own.set(b, { street: b.material, lit: litMaterial(b.material, false) });
+          // A coalesced draw can span rooms. Store the cell per vertex,
+          // never by draw id. Furniture and moving objects keep the grid.
+          const parts = hotel && b.isBatchedMesh && b.userData.interior?.levels;
+          const room = !!parts && parts.every(p => p.room >= 0 && p.room < hotel.roomIndex.size);
+          if (room) {
+            const cell = roomBuffer(b.geometry.attributes.position.count);
+            for (const p of parts) {
+              const { vertexStart, vertexCount } = b.getGeometryRangeAt(b.getGeometryIdAt(p.instance));
+              cell.fill(p.room, vertexStart, vertexStart + vertexCount);
+            }
+            cellBytes += cell.byteLength;
+            b.geometry.setAttribute('ipCell', new THREE.BufferAttribute(cell, 1));
+          }
+          own.set(b, { street: b.material, lit: litMaterial(b.material, { room }) });
           b.material = own.get(b).lit;
         }
         lit = true;
@@ -255,9 +354,16 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
       geo.setAttribute('normal', new THREE.BufferAttribute(g.normal, 3));
       geo.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2));
       geo.setIndex(new THREE.BufferAttribute(g.index, 1));
-      const m = litMaterial(base, true);
+      if (g.pattern) geo.setAttribute('pattern', new THREE.BufferAttribute(g.pattern, 1));
+      const room = !!hotel && !!g.ranges?.length && g.ranges.every(r => hotel.roomIndex.has(r.room));
+      if (room) {
+        const cell = roomBuffer(g.position.length / 3);
+        g.ranges.forEach((r, i) => cell.fill(hotel.roomIndex.get(r.room), r.start, g.ranges[i + 1]?.start));
+        geo.setAttribute('ipCell', new THREE.BufferAttribute(cell, 1));
+      }
+      const m = litMaterial(base, { sun: true, patterned: !!g.pattern, room });
       m.userData.ipUniforms.uIPSunDir.value.fromArray(keyPlan).normalize();
-      m.userData.ipUniforms.uIPSunE.value.fromArray(keyRgb.map((v) => v * glassT));
+      m.userData.ipUniforms.uIPSunE.value.fromArray(keyRgb.map((v) => v * glassT * (1 - (hotel?.scatter ?? 0))));
       const mesh = new THREE.Mesh(geo, m);
       mesh.name = `interior_sun:${g.cls}:${g.level}`;
       mesh.userData.interiorSun = { cls: g.cls, level: g.level };
@@ -293,7 +399,7 @@ export function createEntryLight({ THREE, group, batches, glassT = 0.85 }) {
       for (const [b, o] of own) { if (b.material === o.lit) b.material = o.street; o.lit.dispose(); }
       own.clear();
       grid?.dispose(); refl?.dispose(); grid = refl = null;
-      lit = false;
+      cellBytes = 0; lit = false;
     },
   };
 }

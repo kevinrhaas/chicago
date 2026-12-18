@@ -19,7 +19,39 @@ The two registered sheets place four independently read coastal features 10.7 to
 
 The Department of Works’ Drawing 489 corroborates the dry Midway, Lake Michigan bank, North Inlet, shore at the Peristyle Water Gate, North Pond, Grand Basin, South Pond, and Wooded Island. William Henry Jackson’s fair-season photo and the official guide confirm the water entrance under the Peristyle. The drawn piers and bridge decks stay separate from terrain. Water continues under the mapped spans in the mask, with the covered bank lines and widths graded as inferred. The South Canal is a dead end by the Obelisk. The north and south northwest exhibit pond reaches appear on the Union News and official sheets. [Chicago Park District Records, Drawing 489](https://www.chipublib.org/blogs/post/happy-birthday-frederick-law-olmsted/), [Water Gate photograph](https://commons.wikimedia.org/wiki/File:Water_Gate_and_Peristyle,_from_Grand_Basin,_William_Henry_Jackson,_1893.jpg), [official guide, printed description of the Peristyle](https://upload.wikimedia.org/wikipedia/commons/1/12/Official_guide_to_the_World%27s_Columbian_exposition_%28IA_officialguidetow00flin%29.pdf#page=172).
 
-The mask clips Lake Michigan at the stated working extent. Inside the extent, its complement is land. Wooded Island and the large block between the Lagoon and the lake appear as land exclusions in the connected water polygon. The preview opens on the dry west bank of the Grand Basin at 4800.00 m east and −11901.89 m north. The west fair entrance near Stony Island remains a stop. Fixed wet and dry samples in `field-notes.json` cover that entrance, the Midway, island, four named bodies, canals, Water Gate and open lake. Informal small ornamental features, piers, bridge decks, and station grade separation need their own readings before they are built.
+The mask clips Lake Michigan at the stated working extent. Inside the extent, its complement is land. Wooded Island, Hunters’ Camp and the large block between the Lagoon and the lake appear as land exclusions in the connected water polygon. The preview opens on the dry west bank of the Grand Basin at 4800.00 m east and −11901.89 m north. The west fair entrance near Stony Island remains a stop. Fixed wet and dry samples in `field-notes.json` cover that entrance, the Midway, island, four named bodies, canals, Water Gate and open lake. Informal small ornamental features, piers, bridge decks, and station grade separation need their own readings before they are built.
+
+## Water Gate checks
+
+On the Union News sheet, (4850, 2739) falls on the horizontal paving lines south of the channel. Earlier work treated this pixel as water. Retain it in the checks as `peristyle_south_paving` and test each visible reach of the channel separately. The former mask extended nearly 20 m south of the Water Gate axis at the Basin crossing and submerged part of its approach.
+
+The printed center (4854.7, 2700.8) and the center of the modeled opening (4857.45, 2712.55) differ by about 7.1 m, comparable to the sheet’s overall RMS error. The channel is narrower than twice that offset. For the two wet checks only, translate the center of the printed arch onto the modeled center before applying the common registration. Union News shows the channel at (4832, 2710) on the arch side of the outer bridge and at (4788, 2726) on the Basin side. These two readings keep their original pixels in `terrain-pixels.json`. The four corners of the modeled opening, the holdouts and the citywide registration stay fixed. Two additional dry checks on the paving use the unchanged sheet registration at (4798, 2701) and (4824, 2763).
+
+The [April plan](https://www.lib.uchicago.edu/e/collections/maps/chi1890/G4104-C6-2W95-1893-R2.html) and the Union News sheet agree on a narrow passage. The latter breaks the water symbol at about 25–35 m toward the Basin. The [harbor view](https://commons.wikimedia.org/wiki/File:Columbian_Arch_and_Columbus_Quadriga-back.jpg) and [Jackson’s photograph of the Republic](https://commons.wikimedia.org/wiki/File:Statue_of_the_Republic,_William_Henry_Jackson,_1893_%28cropped%29.jpg) show the inner and outer spans. The reconstruction continues the 8 m channel under both. On the Basin side, the banks meet the earlier outline with a flared return beginning about 57 m from the gate. The width beneath each span and the transition into the inherited Basin polygon are inferred. The 2.5 m terrain grid cannot resolve a vertical quay face.
+
+## Harbor, inlet and island banks
+
+Re-read the Union News sheet at the harbor, South Inlet, Illinois and the two ends of the Wooded Island crossing system. The `revised_banks` entries in `terrain-pixels.json` replace inclusive runs between two original pixels. The other changes there describe the harbor edge, the inlet channel and the separate Hunters’ Camp island. The original eight traces and both map registrations stay fixed.
+
+- **Court of Honor.** Union News shows the north end of Music Hall inside the quay at (4782, 2495) and the Casino inside the opposite bend near (4954, 2887). The April Raymond & Whitcomb sheet also gives both buildings full end walls. Its small block on a projecting quay matches the second fire and guard station marked *a* near (4797, 2991) on Union News. The inlet continues past this station, between Agriculture and the stepped headland at La Rábida. The covered banks beneath crossings and small projections around the convent are estimates. The Water Gate opening and both Peristyle landings retain the previous geometry.
+- **North Pond.** Both plans give Illinois a square northeast corner beside a narrow apron. Follow Union News at (3502, 1139). The water bends around the corner and continues to the bridge.
+- **Wooded Island.** Union News shows an unlettered stepped mark near (3547, 1539) on the north bridge approach. Its use is unknown. At the opposite end, both sheets show a smaller island separated by water from Wooded Island and the mainland. Union News places *ez*, the Australian Squatters’ Hut, east of the bridge at (3698, 2468). The April plan shows a small rectangle west of the bridge. Its identity is unclear, so the model leaves that area open. The mask simplifies the irregular fringe of tiny islets.
+
+Compared with the Water Gate revision, the new mask gains 2,275 m² of water and gives up 12,458 m², a net reduction of 10,183 m². Areas below use the union of ground-contact polygons per site. The overlap column measures where the **restored** outlines would have intersected the **earlier** water mask. All nine sites now clear the mask. Distances quantify this reconstruction at the registered scale. The 7.31 m registration error and uncertainty in quay edges limit historical accuracy.
+
+| Site | Ground area gained (m²) | Earlier overlap (m²) | Nearest water (m) |
+| --- | ---: | ---: | ---: |
+| Music Hall | 784.5 | 638.6 | 17.1 |
+| Casino | 15.4 | 2.4 | 2.4 |
+| Peristyle | 0 | 0 | 2.5 |
+| Agriculture | 190.8 | 123.3 | 5.5 |
+| La Rábida | 98.3 | 62.6 | 6.3 |
+| Fire and guard station by Agriculture | 216.7 | 216.7 | 5.2 |
+| Illinois | 140.8 | 18.9 | 3.0 |
+| Unnamed building by the north bridge | 85.7 | 63.1 | 7.2 |
+| Australian Squatters’ Hut | 144.6 | 144.6 | 3.1 |
+
+Nine new dry checks cover buildings and island ground. Five wet checks cover the head, narrows and return of the inlet and both channels at Hunters’ Camp. The main lagoon, canals, Water Gate and lake form one connected water polygon. The two smaller northwest ponds remain separate.
 
 ## Working heights
 

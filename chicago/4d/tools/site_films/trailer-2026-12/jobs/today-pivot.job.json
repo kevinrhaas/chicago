@@ -1,0 +1,9 @@
+{"id": "today-pivot", "seconds": 12, "fps": 24, "settle": 12, "path": "spline", "ease_ends": 0.1, "ui": true, "crf": 16,
+ "setup": "document.getElementById('panel-close')?.click(); const sw=(s,v)=>{const x=document.getElementById('s-weather'+s); if(!x) return; x.value=v; for (const e of ['input','change']) x.dispatchEvent(new Event(e,{bubbles:true}))}; window.__sw=sw; sw('','manual'); sw('-cloud','fair'); sw('-precip','none'); sw('-intensity','0.8'); sw('-wind','4'); api.weather.refresh(); await api.timeOfDay.set('15:30'); api.researcher.set(true); api.hud.settings.todayView=true; api.todayView.setShown(true); api.todayView.setExpanded(true); api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.walker.teleport({local_e:4544.81,local_n:-10899.62,yaw_deg:312,pitch_deg:3}); for (let i=0;i<10;i++){api.step(); await new Promise(r=>setTimeout(r,150));} await new Promise(r=>setTimeout(r,3000)); window.__stage=0; return {w: api.weather.current.key, ultra: api.ultraState.drawn, today: !!document.querySelector('.gm-style')}",
+ "each": "if(u>=0.30&&window.__stage===0){window.__stage=1; api.navigator.select('settings').then(()=>{document.getElementById('set-tab-show')?.click(); setTimeout(()=>document.getElementById('s-weather-group')?.scrollIntoView({block:'start'}),250);});} if(u>=0.46&&window.__stage===1){window.__stage=2; window.__sw('-cloud','overcast'); api.weather.refresh();} if(u>=0.60&&window.__stage===2){window.__stage=3; window.__sw('-precip','rain'); window.__sw('-intensity','0.8'); api.weather.refresh();} if(u>=0.70&&window.__stage===3){window.__stage=4; window.__sw('-wind','12'); api.weather.refresh();}",
+ "keys": [
+  {"yaw": 312, "pitch": 3, "e": 4544.81, "n": -10899.62},
+  {"yaw": 345, "pitch": 3, "e": 4544.81, "n": -10899.62},
+  {"yaw": 18, "pitch": 3, "e": 4544.81, "n": -10899.62},
+  {"yaw": 40, "pitch": 3, "e": 4544.81, "n": -10899.62}
+ ]}

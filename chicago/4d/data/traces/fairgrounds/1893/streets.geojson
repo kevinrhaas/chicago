@@ -1,0 +1,311 @@
+{
+  "type": "FeatureCollection",
+  "coordinate_frame": {
+    "crs": "EPSG:26916",
+    "origin_projected_m": [
+      447072.7,
+      4637395.8
+    ],
+    "axes": [
+      "east_m",
+      "north_m"
+    ],
+    "rfc7946": false
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "64th_st_west",
+      "properties": {
+        "id": "64th_st_west",
+        "name": "64th Street west of the Illinois Central",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3390.32,
+            -12015.83
+          ],
+          [
+            3521.28,
+            -12015.41
+          ],
+          [
+            3652.24,
+            -12014.98
+          ],
+          [
+            3781.09,
+            -12014.53
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "monroe_north",
+      "properties": {
+        "id": "monroe_north",
+        "name": "Monroe Avenue north of the Midway",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3637.339,
+            -10405.26
+          ],
+          [
+            3639.55,
+            -10599.31
+          ],
+          [
+            3641.8,
+            -10804.72
+          ],
+          [
+            3645.11,
+            -11008.03
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "madison_north",
+      "properties": {
+        "id": "madison_north",
+        "name": "Madison Avenue north of the Midway",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3773.583,
+            -10405.26
+          ],
+          [
+            3775.79,
+            -10598.96
+          ],
+          [
+            3778.03,
+            -10806.47
+          ],
+          [
+            3780.31,
+            -11006.61
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "washington_north",
+      "properties": {
+        "id": "washington_north",
+        "name": "Washington Avenue north of the Midway",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3883.452,
+            -10405.26
+          ],
+          [
+            3885.63,
+            -10598.26
+          ],
+          [
+            3887.87,
+            -10805.77
+          ],
+          [
+            3890.16,
+            -11003.81
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sheridan_south",
+      "properties": {
+        "id": "sheridan_south",
+        "name": "Sheridan Avenue south of the Midway",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3518.58,
+            -11199.14
+          ],
+          [
+            3517.61,
+            -11417.14
+          ],
+          [
+            3518.83,
+            -11617.26
+          ],
+          [
+            3520.05,
+            -11816.33
+          ],
+          [
+            3521.28,
+            -12015.41
+          ],
+          [
+            3523.52,
+            -12223.97
+          ],
+          [
+            3526.86,
+            -12420.96
+          ],
+          [
+            3529.1,
+            -12629.52
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "oglesby_south",
+      "properties": {
+        "id": "oglesby_south",
+        "name": "Oglesby Avenue south of the Midway",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3649.55,
+            -11197.66
+          ],
+          [
+            3650.68,
+            -11417.8
+          ],
+          [
+            3652.97,
+            -11615.83
+          ],
+          [
+            3654.19,
+            -11814.9
+          ],
+          [
+            3652.24,
+            -12014.98
+          ],
+          [
+            3655.54,
+            -12223.56
+          ],
+          [
+            3656.77,
+            -12421.58
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "madison_south",
+      "properties": {
+        "id": "madison_south",
+        "name": "Madison Avenue south of the Midway",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3781.57,
+            -11196.2
+          ],
+          [
+            3782.7,
+            -11417.39
+          ],
+          [
+            3786.04,
+            -11615.43
+          ],
+          [
+            3786.22,
+            -11811.33
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "washington_south",
+      "properties": {
+        "id": "washington_south",
+        "name": "Washington Avenue south of the Midway",
+        "role": "street",
+        "confidence": "inferred",
+        "source_ids": [
+          "raymond_whitcomb_jackson_park_1893",
+          "sanborn_1895_woodlawn_volume16",
+          "tribune_fair_hotels_1893"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            3874.4,
+            -11194.93
+          ],
+          [
+            3875.53,
+            -11416.77
+          ]
+        ]
+      }
+    }
+  ]
+}

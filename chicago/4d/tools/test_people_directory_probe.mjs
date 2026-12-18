@@ -2,15 +2,17 @@
 // Execute the actual main.js directory closure with controlled response timing.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { isFairScene } from '../renderers/web/js/fair-arrival.js';
 const main = fs.readFileSync(new URL('../renderers/web/js/main.js', import.meta.url), 'utf8');
 const begin = main.indexOf('const peopleDirectory = (() => {');
 const end = main.indexOf('\n  })();', begin);
 assert(begin >= 0 && end > begin, 'Actual people-directory closure is present');
 const source = main.slice(begin, end + '\n  })();'.length);
 const tick = () => new Promise(resolve => setImmediate(resolve));
-function directory(code, fetch, people = null) {
-  return new Function('fetch', 'people', 'loaded', 'YEAR', 'bases', code + '\nreturn peopleDirectory;')(
-    fetch, people, { scene: { id: '1904' } }, '1904', { dataBase: 'https://example.invalid/data/' });
+function directory(code, fetch, people = null, scene = { id: '1904' }) {
+  return new Function('fetch', 'people', 'loaded', 'YEAR', 'bases', 'draws', 'isFairScene', code + '\nreturn peopleDirectory;')(
+    fetch, people, { scene }, scene.id, { dataBase: 'https://example.invalid/data/' },
+    layer => scene.layers?.includes(layer), isFairScene);
 }
 async function delayedBody(code) {
   let finish, bodies = 0, requests = 0;
@@ -28,6 +30,17 @@ async function delayedBody(code) {
   assert.equal(probe.known, true, 'Completed successful response enables People');
 }
 await delayedBody(source);
+// A shared house mesh must not activate a different year's directory.
+for (const id of ['1893_downtown', '1933']) {
+  const scene = JSON.parse(fs.readFileSync(new URL(`../data/scenes/${id}.json`, import.meta.url)));
+  assert(scene.structure_ids.length > 0, 'Exercise the reuse path with actual models');
+  let requests = 0;
+  const fairDirectory = directory(source, () => { requests++; throw Error(`Unexpected ${id} directory request`); }, null, scene);
+  fairDirectory.ask();
+  assert.equal(await fairDirectory.load(), null);
+  assert.equal(fairDirectory.known, false);
+  assert.equal(requests, 0, `No HEAD or GET for ${id}`);
+}
 const unhandled = [], onUnhandled = error => unhandled.push(String(error));
 process.on('unhandledRejection', onUnhandled);
 try {

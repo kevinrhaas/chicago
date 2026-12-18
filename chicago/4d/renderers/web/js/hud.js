@@ -21,6 +21,7 @@ import { jauntsFollowFrom } from './getting-there.js';
 import { versionBadge } from './structure-versions.js';
 import { wireSettingsApp, wireSettingsTabs, SOUND_DEFAULTS, soundLevelsFrom, EXPERT_SETTINGS_TABS } from './settings-app.js';
 import { wireSettingsSearch } from './settings-search.js'; // T-4048
+import { letterKeysOn, onLetterKeysChange } from './letter-keys.js';
 import { storedPacing, storedAntialias, resolvePacing, autoAntialias, resolveSharpen } from './graphics-settings.js';
 import { t as str } from './strings/index.js';
 import './strings/hud.js';
@@ -84,6 +85,7 @@ const DEFAULT_SETTINGS = {
   // 'centre' under the crosshair (T-2627's place), 'bottom' — and whether it 'fade's after a
   // few seconds (default, T-2736) or is 'always' shown while the building is in the reticle.
   lookTagPlace: 'right', lookTagHold: 'fade',
+  interactButton: 'right',
   // T-4034 (owner, 2026-12-06, after The Dark Mod's frob outline: "lets make that an option we
   // can turn on or off"): a fine light line round the door, gate, person or team Interact would
   // work now (use-outline.js); on by default, Settings › Show › On screen turns it off.
@@ -175,6 +177,10 @@ function readStored(key, fallback) {
 function store(key, value) {
   try { window.localStorage.setItem(key, value); } catch { /* private mode */ }
 }
+
+/** T-4188: a word in a ride's note that is a key on the keyboard. */
+const KEY_CAP = /^(?:[A-Z]|[A-Z]\/[A-Z]|Shift|Space|Esc|Enter|Tab|Ctrl|Alt|[↑↓←→](?:\/[↑↓←→])?)$/;
+const STOP_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h4a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 18 19h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/></svg>';
 
 export function createHud({
   root, destinations, scene, registry, intersections = [], people = null, positionOf = null, visitor = null,
@@ -869,6 +875,23 @@ export function createHud({
   wireToggle('s-name-cards-inferred', 'nameCardsInferred');
   wireToggle('s-name-cards-reconstructed', 'nameCardsReconstructed');
   wireSelect('s-look-tag-place', 'lookTagPlace', 'right');
+  // Keep Nearby reachable without R. A temporary fallback must not overwrite a saved choice.
+  const interactButton = $('s-interact-button');
+  if (interactButton) {
+    if (isTouch) interactButton.querySelectorAll('[value="centre"], [value="hidden"]').forEach((option) => option.remove());
+    const hidden = interactButton.querySelector('[value="hidden"]');
+    function paintInteractButton() {
+      if (hidden) hidden.disabled = !letterKeysOn();
+      interactButton.value = settings.interactButton;
+      if (interactButton.selectedIndex < 0) interactButton.value = 'right';
+      if (hidden?.disabled && hidden.selected) interactButton.value = 'compact';
+      $('quick-column')?.setAttribute('data-interact-button', interactButton.value);
+    }
+    wireSelect('s-interact-button', 'interactButton', 'right');
+    interactButton.addEventListener('change', paintInteractButton);
+    if (hidden) onLetterKeysChange(paintInteractButton);
+    paintInteractButton();
+  }
   wireSelect('s-pick-mark', 'pickMark', 'card');
   wireSelect('s-look-tag-hold', 'lookTagHold', 'fade');
   // T-2741: the toggle names the scene's own year — "1904 / current street names" — not
@@ -1063,15 +1086,47 @@ export function createHud({
     if (dest) { dest.textContent = state.dest ?? ''; dest.title = state.destTitle ?? ''; }
     // T-3557: aboard a team the same bar says what the visitor is doing there (a short note in
     // place of the distance) and its key gets them down.
-    if (dist) dist.textContent = typeof state.note === 'string' ? state.note
-      : Number.isFinite(state.dist_m) ? formatDistance(state.dist_m, settings.units) : '';
+    // T-4188 (Kevin, 2026-12-13: "clean and technical"): a ride's keys are key caps, not a
+    // sentence; the words and their order are the string table's (kitNote, below).
+    if (dist) {
+      if (typeof state.note === 'string') kitNote(dist, state.note);
+      else dist.textContent = Number.isFinite(state.dist_m) ? formatDistance(state.dist_m, settings.units) : '';
+    }
     const stopKey = $('travel-stop');
-    if (stopKey) stopKey.textContent = state.stop ?? 'Stop';
+    if (stopKey) {
+      const word = state.stop ?? 'Stop';
+      if (stopKey.dataset.word !== word) {
+        stopKey.dataset.word = word;
+        stopKey.innerHTML = `${STOP_ICON}<span class="tb-stop-word"></span>`;
+        stopKey.querySelector('.tb-stop-word').textContent = word;
+      }
+    }
     paintViewKey(state.view ?? null, stopKey);
+    paintRideActions(state.rideActions ?? []);
     banner.dataset.kind = state.kind ?? 'travel';
     banner.removeAttribute('hidden');
   }
   $('travel-stop')?.addEventListener('click', () => onTravelStop?.());
+  /** A note's ' · ' parts, each a span; a key named in one (W, A/D, Shift, Esc…) is a key cap.
+   *  Its text reads exactly as the note did, separators included. */
+  function kitNote(el, note) {
+    if (el.dataset.note === note) return;
+    el.dataset.note = note; el.replaceChildren();
+    note.split(' · ').forEach((part, i) => {
+      if (i) { const sep = doc.createElement('span'); sep.className = 'tb-sep'; sep.textContent = ' · '; el.append(sep); }
+      const seg = doc.createElement('span'); seg.className = 'tb-seg';
+      let keyed = false;
+      for (const bit of part.split(/(\s+)/)) {
+        const m = /^([^\s:,]+)([:,]?)$/.exec(bit);
+        if (m && KEY_CAP.test(m[1])) {
+          const k = doc.createElement('kbd'); k.className = 'kit-key'; k.textContent = m[1];
+          seg.append(k); if (m[2]) seg.append(m[2]); keyed = true;
+        } else seg.append(bit);
+      }
+      if (keyed) seg.classList.add('tb-keys');
+      el.append(seg);
+    });
+  }
   // T-4118 (Kevin, 2026-12-09: "switch the camera ... for anything that you drive"): while driving,
   // the bar's view key steps the camera (the helm's, behind, overhead), as V does. `view` is
   // `{ label, title, press }`; made here on first use (index.html is at its byte floor).
@@ -1095,6 +1150,28 @@ export function createHud({
     viewKey.querySelector('.tb-view-word').textContent = view.label ?? '';
     viewKey.title = view.title ?? view.label ?? '';
     viewKey.setAttribute('aria-label', view.title ?? view.label ?? '');
+  }
+
+  // Keep the same buttons across the tracker's periodic repaints so a press or keyboard
+  // focus survives. Other travel modes clear the row.
+  let rideKeys = null, rideActions = [];
+  function paintRideActions(actions) {
+    const same = actions.length === rideActions.length && actions.every((a, i) => a.id === rideActions[i].id && a.label === rideActions[i].label);
+    rideActions = actions;
+    if (same) return;
+    if (!rideKeys) {
+      rideKeys = doc.createElement('div');
+      rideKeys.className = 'tb-actions';
+      banner.append(rideKeys);
+    }
+    rideKeys.replaceChildren(...actions.map(({ label }, i) => {
+      const key = doc.createElement('button');
+      key.type = 'button';
+      key.className = 'tb-view';
+      key.textContent = label;
+      key.addEventListener('click', () => rideActions[i]?.press());
+      return key;
+    }));
   }
 
   // ---- Go to ---------------------------------------------------------------

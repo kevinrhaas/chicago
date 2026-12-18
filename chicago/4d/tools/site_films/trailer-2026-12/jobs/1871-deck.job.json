@@ -1,0 +1,48 @@
+{
+ "id": "1871-deck",
+ "seconds": 4.0,
+ "fps": 24,
+ "settle": 6,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "state": "Oct 8, 17:05 inherited",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1871/deck.json)",
+ "setup": "api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm};",
+ "keys": [
+  {
+   "e": 691.0,
+   "n": 49.0,
+   "alt": 6.0,
+   "yaw": 263.0,
+   "pitch": -1.0
+  },
+  {
+   "e": 680.0,
+   "n": 49.0,
+   "alt": 8.0,
+   "yaw": 262.0,
+   "pitch": -6.0
+  },
+  {
+   "e": 671.0,
+   "n": 49.0,
+   "alt": 21.0,
+   "yaw": 246.0,
+   "pitch": -35.0
+  },
+  {
+   "e": 661.0,
+   "n": 42.0,
+   "alt": 51.0,
+   "yaw": 240.0,
+   "pitch": -71.0
+  },
+  {
+   "e": 658.0,
+   "n": 36.5,
+   "alt": 83.0,
+   "yaw": 240.0,
+   "pitch": -89.0
+  }
+ ]
+}

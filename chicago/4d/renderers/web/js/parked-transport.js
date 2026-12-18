@@ -13,6 +13,11 @@ import { disposeLoadedAsset } from './scene-loader.js';
  * nearer, never not at all: horses and carriages are the town's core (owner, 2026-11-10). */
 const REACH = { full: 100, balanced: 65, light: 50 };
 const draws = t => (REACH[t] ?? 0) > 0;
+/** Kevin 2026-12-17 (the 1871 alley wagons, 1871 desktop memory): a row may draw within a
+ *  shorter `reach_m` than its tier's REACH (a wagon down a narrow alley is seen from the alley
+ *  or its mouth), and is then fetched within ROW_LOAD_MARGIN_M of that reach, not the scene's
+ *  whole prefetch margin, so a team behind the business fronts costs nothing until it can be seen. */
+const ROW_LOAD_MARGIN_M = 10;
 
 /** T-3300: with `loadWithin` set, a vehicle's GLB is fetched only once the camera
  * comes within its tier's REACH plus that many metres, not at boot. The 1835 boot
@@ -47,7 +52,7 @@ function broughamMidDistance(camera, drawingBufferHeight) {
  * accounting, and resolve embedded relative resources from the asset directory.
  */
 async function loadBrougham(file, expectedHash = null) {
-  const loader = new GLTFLoader(), manager = loader.manager;
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), manager = loader.manager;
   const assetUrl = new URL(file, new URL('../', import.meta.url));
   const requestUrl = manager.resolveURL(assetUrl.href);
   manager.itemStart(requestUrl);
@@ -206,6 +211,8 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
   const standIns = new Set();
   const ray = new THREE.Raycaster();
   const deferred = Number.isFinite(loadWithin) && loadWithin >= 0;
+  const reachOf = (row, fallback = 0) => Math.min(REACH[tier] ?? fallback, row?.reach_m ?? Infinity);
+  const marginOf = (row) => Number.isFinite(row?.reach_m) ? Math.min(loadWithin ?? 0, ROW_LOAD_MARGIN_M) : (loadWithin ?? 0);
   const requested = new Set(), finished = new Set();
   const out = { group, instances, replacementIds, retiredIds, records: [], requested,
     // Vehicles asked for and not yet placed (or refused): a scripted view waits on 0.
@@ -258,14 +265,13 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
       lastCamera = camera;
       if (!shown) return;
       if (deferred && (REACH[tier] ?? REACH.full) > 0) {
-        const within = (REACH[tier] ?? REACH.full) + loadWithin;
-        void load(row => horizontalDistance(camera, row) < within);
+        void load(row => horizontalDistance(camera, row) < reachOf(row, REACH.full) + marginOf(row));
       }
       for (const instance of instances) {
         const visible = (REACH[tier] ?? REACH.full) > 0 && !standIns.has(instance.row.id)
-          && camera.position.distanceTo(instance.group.position) < REACH[tier];
+          && camera.position.distanceTo(instance.group.position) < reachOf(instance.row);
         instance.group.visible = visible;
-        if (instance.team && horizontalDistance(camera, instance.row) > (REACH[tier] ?? 0) + (loadWithin ?? 0)) {
+        if (instance.team && horizontalDistance(camera, instance.row) > reachOf(instance.row) + marginOf(instance.row)) {
           instance.teamRevision++; instance.team.dispose(); instance.team = null;
           instance.card = card(instance.row, instance.spec);
           instance.static_support = instance.original_unhitched_static_support ?? instance.static_support;
@@ -345,11 +351,13 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
   // its deferred update() still calls load(), which must find an empty list
   // rather than a binding still in its temporal dead zone.
   let record = null, rows = [];
+  // the wagon files a standing team in this scene is bound to (any tier's)
+  const teamFiles = new Set();
   let teamTools = null;
   function ensureTeam(instance) {
     if (!stationaryTeams || !instance.row.stationary_team || !instance.retainedPole
       || !shown || confidence?.hidden?.reconstructed || !draws(tier) || disposed || !lastCamera
-      || horizontalDistance(lastCamera, instance.row) >= (REACH[tier] ?? 0)
+      || horizontalDistance(lastCamera, instance.row) >= reachOf(instance.row)
       || instance.team || instance.teamAttempted === instance.teamRevision) {
       return instance.teamPending ?? Promise.resolve(instance.team ?? null);
     }
@@ -358,7 +366,9 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
     instance.teamAttempted = revision;
     instance.teamPending = (async () => {
       const spec = instance.row.stationary_team;
-      if (instance.vehicleHashes.near !== spec.vehicles.near.sha256
+      // a phone's Light tier stands the wagon's own light file, bound by its own hash
+      const nearHash = instance.lightFile ? spec.vehicles.light?.sha256 : spec.vehicles.near.sha256;
+      if (instance.vehicleHashes.near !== nearHash
         || (instance.midVehicle && instance.vehicleHashes.mid !== spec.vehicles.mid.sha256)) {
         throw Error('current delivery geometry is not the reviewed team binding');
       }
@@ -368,7 +378,7 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
         vehicle: instance.vehicle, midVehicle: instance.midVehicle, dataBase,
         heightAt, confidence });
       if (disposed || !shown || !draws(tier) || instance.teamRevision !== revision
-        || !lastCamera || horizontalDistance(lastCamera, instance.row) >= (REACH[tier] ?? 0)) {
+        || !lastCamera || horizontalDistance(lastCamera, instance.row) >= reachOf(instance.row)) {
         team.dispose(); instance.teamAttempted = null; return null;
       }
       instance.team = team; instance.card = card(instance.row, instance.spec, team);
@@ -390,6 +400,11 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
     record = await response.json();
   } catch (error) { problems.push(`parked transport: ${error.message}`); return out; }
   rows = (record.scenes[String(sceneId)] ?? []).filter(row => !hostMissing(row.belongs_to));
+  for (const row of rows) if (row.stationary_team && row.model !== 'studebaker_brougham_1893') {
+    const m = record.models[row.model];
+    if (m?.file) teamFiles.add(m.file);
+    if (m?.file_light) teamFiles.add(m.file_light);
+  }
   for (const row of rows) if (row.replaces) replacementIds.add(row.replaces);
   for (const id of record.retired_yard_wagons?.[String(sceneId)] ?? []) {
     if (typeof id === 'string' && !replacementIds.has(id)) retiredIds.add(id);
@@ -416,12 +431,17 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
         // (the farm-box master under every covered wagon) decode and upload it once.
         // Light (phones) takes a model's own `file_light` when it names one: the farm-box
         // master's mid level carries a quarter of the near level's texture memory.
-        const file = (tier === 'light' && spec.file_light) || spec.file;
+        // A row marked `light_model` takes it at every tier (the 1871 alley wagons, seen down
+        // an alley, never at a carriage card's distance).
+        const file = ((tier === 'light' || row.light_model) && spec.file_light) || spec.file;
         const assetKey = row.model === 'studebaker_brougham_1893' ? row.model : `file:${file}`;
         let pending = assets.get(assetKey);
         if (!pending) {
+          // Kevin 2026-12-17 (the 1871 alley wagons): where standing teams are drawn, a shared
+          // wagon file is read whole and hashed once, so a team bound to it can prove its bytes.
           pending = row.model === 'studebaker_brougham_1893' ? loadBrougham(spec.file,
             stationaryTeams ? row.stationary_team?.vehicles?.near?.sha256 : null)
+            : stationaryTeams && teamFiles.has(file) ? loadBrougham(file, 'hash')
             : new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(new URL(file, new URL('../', import.meta.url)).href);
           assets.set(assetKey, pending);
         }
@@ -472,7 +492,8 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
           if (!gaps.every(Number.isFinite) || Math.min(...gaps) < -0.001 || Math.max(...gaps) > 0.03) throw Error('Static support exceeds 1mm penetration/30mm gap limits');
           staticSupport = { minimum_gap_m: Math.min(...gaps), maximum_gap_m: Math.max(...gaps) };
         }
-        const parking = parkTongue(root, row, terrain, base);
+        // a wagon with its standing team keeps its tongue up for the hitch, not lowered to the ground
+        const parking = stationaryTeams && row.stationary_team ? null : parkTongue(root, row, terrain, base);
         let midAsset = null;
         if (row.model === 'studebaker_brougham_1893'
           && spec.delivery_lods?.runtime_distance_selection_enabled) {
@@ -502,6 +523,7 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
           retainedPole: Boolean(nearPole && (!midRoot || midPole)), team: null,
           teamRevision: 0, teamAttempted: null, teamPending: null,
           vehicleHashes: { near: asset.parkedDeliverySha256, mid: midAsset?.parkedDeliverySha256 },
+          lightFile: file !== spec.file,
           card: card(row, spec), parking, wheel_clearance_m: wheelGap,
           static_support: staticSupport, ownedBatches: [] };
         building = instance;

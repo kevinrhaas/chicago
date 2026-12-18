@@ -479,6 +479,28 @@ test('a packed town row keeps its row, so an attached building is planned attach
   assert.equal(JSON.stringify(page.portals), JSON.stringify(sheet.portals), 'the page plans the slice as the critic sheet does');
 });
 
+// T-4083: a building a Sanborn sheet reads at one storey (T-4113 `sheet_storeys`) is drawn by the
+// town as the kit's one-storey variant; the page's record carries the reading, so it is planned so
+// too (before, the record dropped it, the kit's two storeys did not fit under its eave, and the
+// building never prepared).
+test('a packed town row keeps its sheet\'s storeys, so a one-storey shop is planned (T-4083)', async () => {
+  const { recordOfRow } = await import('../renderers/web/js/interior-entry.js');
+  const ctx = JSON.parse(fs.readFileSync(new URL('data/context/1871.json', `file://${ROOT}`), 'utf8'));
+  const b = ctx.buildings.find((x) => x.id === 'context1871_core_0074_030_s_r04');
+  assert.equal(b.sheet_storeys, 1);
+  const fields = ['id', 'row', 'sheet_storeys'], columns = Object.fromEntries(fields.map((k, i) => [k, i]));
+  const rowValue = (row, key, fallback = null) => (columns[key] == null ? fallback : row[columns[key]]);
+  const placed = { id: b.id, row: fields.map((k) => b[k]), t: { id: b.kit }, e: b.e, n: b.n, w: b.width_m, d: b.depth_m, h: b.eave_m, base: b.base_m, bearing: b.bearing_deg };
+  const rec = recordOfRow(placed, rowValue);
+  assert.equal(rec.sheet_storeys, 1);
+  assert.equal(recordOfRow({ ...placed, row: b }).sheet_storeys, 1, 'an unpacked row is read as it was');
+  const lib = JSON.parse(fs.readFileSync(new URL('interiors/library/rooms-1871.json', `file://${ROOT}`), 'utf8'));
+  const kit = JSON.parse(fs.readFileSync(new URL('data/context/1871/kit.json', `file://${ROOT}`), 'utf8'));
+  const { generatePlan } = await import('../interiors/lib/generate.mjs');
+  const t = kit.templates.find((x) => x.id === b.kit);
+  assert.ok(generatePlan(rec, t, lib).ok, 'the page record plans');
+});
+
 // T-4075 (the sign-off run, CI 2026-12-11): a job that lands after the visitor has gone on is let
 // go, and the building they now stand at is asked for at once, even on a page whose clock is held
 // (dt 0: the smoke steps it by hand), where no quarter-second rescan would come.
@@ -582,6 +604,8 @@ test('the town\'s stone base under a held ground floor is cut out with the field
   const { in_m, grow_m } = W.HOLD_WALL;
   assert.ok(Math.abs(GROUND_CUT_INSET_M - grow_m - in_m) < 1e-9, `the cut's outline ${GROUND_CUT_INSET_M} m in, grown ${grow_m} m, is ${in_m} m in`);
   assert.ok(in_m > 0 && in_m < PARTY_INSET_M, `walls dropped ${in_m} m in: inside the outline, outside the party face's ${PARTY_INSET_M} m`);
+  // a flat face is dropped right out to the outline, never past it (the base's top outside the wall stays)
+  assert.ok(Math.abs(W.HOLD_FLAT_GROW_M - GROUND_CUT_INSET_M) < 1e-9, `flat faces cut ${GROUND_CUT_INSET_M - W.HOLD_FLAT_GROW_M} m in from the outline`);
   let wide = -Infinity;
   for (const p of g.meshes[node.mesh].primitives) for (const v of read(p.attributes.POSITION)) if (v[1] < 0.31) wide = Math.max(wide, Math.abs(v[0]));
   const proud = wide - t.width_m / 2;

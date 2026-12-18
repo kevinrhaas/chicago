@@ -26,6 +26,20 @@
    }
   },
   {
+   "id": "larmon_block",
+   "name": "Larmon Block",
+   "lettering": "LARMON BLOCK",
+   "face": "clark_e_randolph_washington",
+   "along": 0.96,
+   "placed_by": "corner",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 54,
+    "line": 7250,
+    "text": "LARMON BLOCK— Clark, ne. cor. Washington."
+   }
+  },
+  {
    "id": "morrison_building",
    "name": "Morrison Building",
    "lettering": "MORRISON BUILDING",

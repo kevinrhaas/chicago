@@ -1,3 +1,417 @@
+## Riding at the 1933 fair (16 December 2026)
+
+T-4382 offers both Sky Ride decks at both entrances. The cars carry
+small groups of seated visitors. Greyhound cabs have drivers, lagoon
+boats have fitted decks and the roller chair steers through its turns.
+The visitors stay aboard and the lift transfer remains abbreviated.
+[Views and sources](RESEARCH/worlds-fairs/1933/RIDING-VIEWS.md)
+
+## Distant trees through the seasons (16 December 2026)
+
+T-4391 keeps wood below the outer 1871 street crowns. On a distant
+elm, the remaining leaves reveal small forks as the canopy thins.
+Look for the lower shoots on an oak and the way a willow trails
+over its stems. At some angles the sparse crowns still show gaps.
+The sites, species and dates of the plantings remain unchanged.
+See L-seasonal-shoots for the limits of the reconstruction.
+
+## Foliage at walking distance (16 December 2026)
+
+T-4387 carries small leaf clusters on tapered twigs above the cabins.
+The street elms show shoots at different angles and heights as the
+viewer turns. The closest leaves have a short stalk that moves with
+the wood. The outer crowns still simplify whole groups of twigs.
+
+Low blades overlap across the prairie. Look for the turn of a flower
+stem and the lip of a petunia at the fairs. These details illustrate
+the existing plantings and seasons. See L-seasonal-shoots.
+
+## Branches, prairie and planters (16 December 2026)
+
+T-4381 carries the turn of an elm shoot from the close fork through
+the middle distance. The outermost street trees now blend adjacent
+views as the camera moves. The silhouette can still soften at a turn.
+Snow on nearby bark follows the same load as the bending wood.
+The soil covers the ends of the woodland roots.
+
+The prairie has staggered shoots and spring flower stalks. Geraniums,
+roses and petunias keep their existing planting and flowering dates.
+Individual flowers open and fade unevenly. The nearby fair planters
+catch shed petals. See L-seasonal-shoots for the reconstruction limits.
+
+## Seasonal growth from the ground to the skyline (15 December 2026)
+
+T-4366 estimates shelter from the summer branches. It varies bud timing,
+leaf size, shade and autumn colour within a tree. Near leaves use the
+existing colour sample for surface relief. The last street ring projects
+the far model into 17 views per variant, including bare wood. The views
+are discrete, so gaps can still change at an angle boundary.
+
+The close trees have fluted roots. Soil rises in the woods and stays level
+at streets. The light tier omits ground patches. Grass bends in patches,
+roses carry woody canes and the fair planters have shaped soil. Petunias
+retain capsules as the petals drop. See L-seasonal-shoots for the limits.
+
+Run `SPECIMENS=1 WEATHER=none node tools/review_botanical_calendar.cjs`
+for all twelve months and six landscapes. Use `ELMS=avenue DISTANCES=4.8,8.5`
+without SPECIMENS for the street approaches. Physical phone frame times
+and battery cost remain unverified.
+
+## Distant broadleaf crowns (15 December 2026)
+
+T-4345 puts a separate leaf silhouette on each face of a distant spray.
+The two faces share an edge and turn in different directions. At the
+same triangle count this covers more surface area. Device frame times
+and the effect on battery life are unverified. The most distant street
+canopy still switches to a solid mass in the haze.
+
+Run `node tools/test_tree_forms_t4286.mjs` for 36 horizontal views of
+each reduced leaf group and `node tools/test_leaf_lighting_browser.mjs`
+for the colour and shadow masks. See L-distant-sprays for the limits
+of the reconstruction.
+
+## Hotel interiors in 1871 (16 December 2026)
+
+The first Palmer House, Sherman House and Tremont House have 55 walkable
+rooms across their public floors. The tests enter all three and reach
+five stair flights. Reading rooms have stocked shelves. Three-globe gas
+fixtures hang over the public rooms. The finishes, furnishings, shop
+displays and room divisions are reconstructions.
+See INTERIORS.md for the routes, measurements and gaps in the evidence.
+
+## Inside Crosby’s Opera House (15 December 2026)
+
+The Washington Street entrance at Crosby’s leads into a reconstructed
+40-room plan. Visitors can climb both staircases and reach the stage from
+either wing. The refit follows the September 29 Tribune account. The earlier
+engraving still needs a visual match assessment. See INTERIORS.md for the
+comparison views and LIBERTIES.md for the reconstructed details.
+
+## Heights of broadleaf branches (15 December 2026)
+
+T-4341 varies the elevation of limbs and shoots and follows their sockets into
+the foliage. In the ten 20 m vase elms in tools/test_tree_forms_t4286.mjs,
+46 of 629 secondary branches end within 20 cm of their starting height.
+The same ten trees had 185 such branches before this change. The comparison
+uses the summer skeleton. Winter keeps the main limbs and grows its own fringe.
+See L-elm-height for the limits of this reconstruction.
+
+Run `ELMS=street MONTHS=1,4,7,10 WEATHER=none DISTANCES=1,2.4 OUT=/tmp/elm-heights node tools/review_botanical_calendar.cjs 1871 1904`
+to compare the two street cameras. Distant clusters still use cutout textures.
+The phone checks use emulation. Physical device performance is unverified.
+
+## Planting detail and seasonal movement (15 December 2026)
+
+T-4286 keeps the planting records and dates. On Full detail the close broadleaf
+shoots fork in wood and carry individual blades. More distant sprays still
+use textures. The flower and ground changes use existing planting batches.
+Folded debris requires a ground sampler and Full or Balanced detail. Nearby
+visits and drift use at most one extra draw, hidden with reconstructed detail
+and reduced motion. See L-plant-visits for the limits of the evidence.
+
+For matching views run `SPECIMENS=1 MONTHS=1,4,7,10 WEATHER=none OUT=/tmp/specimens node tools/review_botanical_calendar.cjs`.
+Repeat with `VIEWPORT=mobile TIERS=light` and a different directory.
+Set `BASELINE` to the old output directory on a second run for a camera,
+weather and triangle comparison. Inspect pairs by eye for visual defects.
+For a look up through individual crowns, use `CANOPY=1` in place of
+`SPECIMENS=1`. Use `MONTHS=7,10,7,10` and year 1871 to exercise seasonal
+shader replacement. Review a year's twelve dates by omitting MONTHS.
+Use `FRAMES=0 OUT=/tmp/specimens node tools/review_flora_references.cjs`
+to add the historical camera pairs to a completed specimen set. None of
+these comparisons certifies a historical match or measures a physical phone.
+
+## X-RAY and building tags (15 December 2026)
+
+The X-RAY pass now draws its temporary ghost materials while they are still
+on the building. A deferred draw would find the ordinary materials restored.
+The bottom building tag and the first-use walking tip share a column.
+Published browser checks exercise both controls together, aim above street
+traffic, and wait for road marker shaders before measuring the road surface.
+
+## Elm crowns down the street (15 December 2026)
+
+Mature vase elms keep their fork and a few smaller branches when the viewer
+steps back. At the two farthest levels, groups of shoots follow the distribution
+and direction of the tree's summer twigs. The same buds open and drop on
+seasonal dates. These groups still use textured geometry. Individual leaves
+and the fine structure of the branches belong to closer views.
+
+Run `ELMS=avenue MONTHS=1,4,7,10 DISTANCES=1,1.55,2.4 WEATHER=none OUT=/tmp/elm-avenue node tools/review_botanical_calendar.cjs` for the 1871 and 1904 views.
+Use `VIEWPORT=mobile TIERS=light` with a separate output directory for the
+touch viewport. Compare the gaps between arms as the trees recede.
+
+## The working river and public grounds of 1871 (T-4388, 16 December 2026)
+
+The [1871 waterfront and yards](RESEARCH/streets-1871/WORKS.md) now include the corrected working edges on 306 quay sections, raised warehouse walls, detailed bridge houses, timber shops and yard buildings. Union, Lincoln and Jefferson park ponds reflect the sky within their traced banks.
+
+## The streets of 1871 beyond the tour stops (T-4380, 16 December 2026)
+
+Nearby 1871 homes outside the tour stops now receive detailed fronts as the visitor walks. The city reuses its collision index and releases the geometry behind the walker. Generic masonry shops and existing garden plots draw on the [period street views](RESEARCH/streets-1871/README.md).
+
+## Promenade crowds at the 1933 fair (T-4365, 15 December 2026)
+
+The 1933 fair adds 594 walkers on 234 circuits and 36 visitors in attraction
+queues. Companions turn to talk. Sightseers pause to look up at landmarks.
+Both detail levels check full journeys and clearance from transit, furnishings,
+other visitors and staff. See [the visitor notes](RESEARCH/worlds-fairs/1933/VISITORS.md).
+
+## What catches a walker’s eye (T-4352, 15 December 2026)
+
+Residents on ordinary walks in 1812 and 1835 can look toward the river.
+An 1835 sign or a 1904 garden can catch the eye. Walkers may exchange
+a nod. The original route survives the change to a detailed figure, even
+at its far end. At the 1893 fair, a passing visitor can look up at the
+Ferris Wheel or stop to admire the fountain or the Republic.
+
+## A shoulder bundle at different distances (T-4361, 15 December 2026)
+
+The shared walker now carries a bundle on the same shoulder joint as the
+close figure. The pose bake records the right upper arm for each frame.
+A walker between frames blends those positions along with the body. A
+figure without that joint keeps the height-based attachment. The main
+calico shape has the close bundle’s dimensions and offset. The knot still
+belongs to the close model. The distant arm does not have a separate
+carrying pose.
+
+The crossing test checks that the attachment moves less than 5 cm relative
+to the walker at each change of detail. It also checks a runner, a standing
+carrier and a body without a skeleton. Foot contact on steps remains open.
+
+## Arrivals on Lake Street (T-4360, 15 December 2026)
+
+In 1871 the town now looks for the nearest walks in successively wider
+areas. It can stop once no remaining street section can reach the last
+place in the crowd. The distances still come from the walking lanes. On
+Lake Street at 09:15 on 15 July, the Full comparison kept the same 1,560
+walkers in order, including their paths. The search and a coarser first
+check for railway clearance cut track queries from 59,442 to 4,840 in
+that fixture. A route near the tracks still receives the point checks.
+
+A nearby face now fits the eyelid normals only where closing the eye can
+change a triangle. Stationary neighbours still include all adjacent faces.
+Both blink targets matched the former positions and normals byte for byte
+on all 35 figures at the two close levels. These measurements cover setup.
+A crowded street can still miss the display budget.
+
+## Turning towards Prairie Avenue (T-4363, 15 December 2026)
+
+The town draws a one-pixel view to identify a building under the pointer.
+On a cold turn in 1904 that draw could hold up the next frame for hundreds
+of milliseconds on Metal. Every vertex of a batched triangle identifies the
+same building instance. Its shader now passes the four bytes of that number
+as colour channels. Ordinary meshes still use the last vertex of a triangle
+to identify a face. Tap and gaze keep the same geometry and distance test.
+
+The upload check compares the two answers across the 255 and 65,535
+boundaries, including a run without multi-draw. A cold arrival can still
+pause for other work. The display's refresh rate is not the town's frame rate.
+
+## Preparing shared bodies on Full (T-4359)
+
+On Full, the worker that fits a shared body's clothing can prepare its
+geometry and animation texture too. The page applies the measured colours.
+A separate short-lived worker parses the appearance table and returns up
+to 32 records per message. Shared model parses start in separate tasks.
+If the worker cannot carry a material or the pieces differ, the page builds
+the same body in steps, including its garment binding. The existing task
+queue still chooses which ready body goes next. The immediate view, the
+distant cards and the frame budget still need a hardware comparison.
+
+## Walking while a street loads (T-4346, 15 December 2026)
+
+In Full detail, a moving route walker refreshes a held pose after 1/75 s
+or 3.5% of a stride. The last pose before rejoining the shared mesh was
+sometimes a frame behind. Across 160 level crossings at simulated rates of
+20, 30, 60 and 120 Hz the worst drawn phase error fell from 6.86% to 1.14%
+of a cycle. Balanced and Light keep their pose schedules.
+
+Shared bodies now take short turns in distance order. A frame-only queue
+left 746 people waiting after 15 seconds on Lake Street while nearby rigs
+took the frame budget. Browser tasks let shared work proceed between frames.
+The 3 ms target is checked between steps. A single operation such as fitting
+a skirt can take longer. The colour and mask atlases still draw every pose
+and heading but rebuild each mip chain just once per complete row. A
+one-pixel draw during crowd setup lets the renderer check the colour sampler
+before the first real textures arrive. The same shader measures every map.
+
+## Walking at different distances (T-4289, 15 December 2026)
+
+Shared walkers now advance their sampled pose by distance and scaled stride.
+At a change of detail, the rig recovers the current foot plant and takes its
+first pose immediately. On return, the shared body walks the current tick.
+The shoe check covers 35 bodies, three scales and three speeds on level ground.
+The checks do not establish a frame budget or cover every slope and outfit.
+
+## Crowd detail on busy streets (15 December 2026)
+
+The crowd assigns detail by distance and camera direction. A pedestrian who
+gives up a detailed slot rejoins the shared group that frame. Fades wait for
+the replacement image to be ready. Full and Balanced use smaller cells for
+heads than for clothing. The renderer skips offscreen shared meshes while
+their animation and movement continue. The population limits are unchanged.
+
+Tested in Chromium at all three detail levels with the crowd lineup. The two
+Full models in the close view went from 2,497 to 5,976 triangles combined.
+On Lake Street in 1871 (377.9, -122.6, 15 July at 9:15 am), Full listed 1,560
+people. At 1280 × 800, mean frame intervals over 120 frames east and west were
+48.2 and 52.8 ms before, 48.4 and 52.1 ms after. These are single local samples.
+The crowd's estimated memory rose from 6.0 to 9.0 MB. The west view peaked
+at 5.82 million triangles (5.79 before), above the 5.615 million budget for
+1871 in both runs. No release ceiling changed.
+
+The crowd test exercises a late model load, half-rate distant images, a turn
+with 620 people and a swap between two full stands. Related street, fire,
+ball grounds, lighting, spacing, jaunt and render budget tests passed.
+On the published Lake Street build, desktop Full peaked at 5.05 million
+triangles and emulated mobile Balanced at 2.86 million. No crowd loads were
+pending in either direction. The separate 1835 mobile inspector smoke hit a
+pointer lock error on both this branch and unchanged dev. Local macOS asset
+checks also fail on unchanged dev. Physical mobile and headset tests have
+not run. The Linux PR checks report separately.
+
+## Offscreen walkers on Lake Street (15 December 2026)
+
+The nearest crowd members keep moving while each camera skips skins beyond
+a 2.2 m sphere around the walking pose. The renderer checks shadow cameras
+independently. Each level gets its own bound in the skin's local coordinates.
+
+Compared 30 pairs of renders of the same poses on 1871 Lake Street at 09:15
+in Chromium, Full, 1280 by 800, across four headings. All pairs matched
+pixel for pixel. The main camera submitted an average of 144,209 triangles
+for these skins, down from 506,202. Shadow triangle counts matched. With
+a shadow update on every render, 5 of 30 frames exceeded the scene budget
+of 5,615,000 triangles, down from 19. All five faced 150 degrees. This
+measures drawing work. Frame rate was not sampled.
+
+## Crowd detail during turns (15 December 2026)
+
+Full starts at 208 shared figures, 16 transition slots and 24 nearby rigs.
+Each step adds 32 shared figures, two rigs, eight metres of shared reach
+and two metres of rig reach. Full allows two steps and Ultra four. Growth
+requires two seconds of spare frame time, draw calls and triangles. A slow
+second drops one step. Changes reuse the same meshes and atlas. A camera
+turn of about 16 degrees can start a handoff after 120 ms. A conversation
+protects its walker from replacement when the budget tightens.
+
+After publishing, run `node tools/qa_crowd_walk.mjs` from chicago/4d. Repeat
+with `--phone` and `--ultra`. Chromium walked east and west on 1871 Lake
+Street at 09:15. The Full, Balanced phone emulation and Ultra trials found
+no missing frames across sampled changes between walkers and shared bodies.
+No sampled route walker inside 28 m relied mainly on a flat image. These
+tests check transitions, not every pixel of a person's silhouette. The
+1893 fair has no crowd source and serves as a camera and timing control.
+
+The test Mac stayed at the base allowance in ordinary 1871 runs. Supplying
+fast frame readings to the same layer in Chromium reached 32 rigs with
+no missed handoff in the sample. This proves the allocation path. Sustained
+upper levels on a faster physical machine remain to be measured.
+
+## Interact aboard and story playback in 1904 (15 December 2026)
+
+Ride actions use the same controls and movement checks as the vehicle’s
+own menu. The boarding test exercises stopping Hans’s brougham, climbing
+up and setting off with either the reins or the driver.
+
+In Chrome on macOS, May Howe’s 8–10 wedding story and her life story
+started with a local English voice. Switching to 11+ started her recorded
+wedding story. Closing the card stopped playback. Devices without a local
+English voice still need a matching recording. Physical phones are untested.
+
+## Window shopping and passing conversations (15 December 2026)
+
+The 1871 town crowd uses the actual shop bays between 08:00 and 18:00.
+At most one pair and one other shopper pause nearby. A stop keeps the
+walker's path, yields to the visitor's interaction and ends for both
+partners if one leaves the detailed crowd. Named residents keep their
+daily schedules. The fire and its aftermath use separate crowds.
+
+Run `node tools/test_crowd.mjs` and `node tools/test_town_crowd_1871.mjs`.
+For a visual check, look along Lake Street at e 377.9, n -122.6 at 09:15
+on 15 July 1871. Watch the turn towards the glass, a listener's nod and
+the return to the walk. See L-1871-shop-windows-4337.
+
+## The ground around the burning fort (14 December 2026)
+
+In the 1812 battle jaunt, the foot of each burning wall discolors the turf and
+grass blades. Sections that fall outward leave tapering patches of char and a few
+fallen timbers. The grass between those patches survives. Leaving the stop restores
+the ground. The pattern is a visual reconstruction (L-1812-fort-grass).
+
+The fort test checks local spread, the outward fall, unburned gaps, replay from
+the later stop and cleanup. The jaunt stage tests cover both tellings. Checked the
+overhead view in Chromium at full and light detail. The full release checks have
+not run for this change.
+
+## Plant calendar and shelter (14 December 2026)
+
+The woodland edge in 1835, the Indiana Avenue rose in 1904 and the fair plantings are close views of L-plant-calendar. Branching, foliage and the preceding weather are reconstructions. Growth uses the automatic weather history even when the current hour has a manual override. Crown orientation estimates gaps in the horizontal plane and keeps assigned bearings. The filtered light at the roots approximates the colour beneath a canopy. The shadow map still supplies direct shade.
+
+For twelve monthly views in each of the six years run `TIERS=full,balanced,light OUT=/tmp/plant-desktop node tools/review_botanical_calendar.cjs` and repeat with `VIEWPORT=mobile` and a separate `OUT`. These are browser viewport checks. They do not measure a physical handset. Resume an interrupted sweep with `RESUME=1` only against the same build.
+
+Check the same street elms from two bearings with `ELMS=street MONTHS=1,7,10 WEATHER=none OUT=/tmp/elm-street node tools/review_botanical_calendar.cjs` and repeat with `ELMS=side OUT=/tmp/elm-side` keeping the months and weather. Look at the uneven forks, secondary wood and twist of the leaf sprays in 1871 and 1904.
+
+## Elm forks and exposed roots (14 December 2026)
+
+Look up at the first fork of the 1871 and 1904 street elms in summer and winter. At close range the leading stem continues the trunk surface. The other limbs still intersect the parent stem. The cottonwoods at the Kinzie house show the root contours at Full detail. Individual forks, bark and roots remain reconstructed under L-elm-forks.
+
+## Six fair entrances from the public walks (16 December 2026)
+
+T-4368 revises Fisheries, the Ho-o-den and Illinois. T-4369 revises the Hall of Science, Horticultural Building and Chrysler Motors. The [six studies](RESEARCH/worlds-fairs/HANDOVER.md#six-fair-entrances-from-the-public-walks) include photographs, measurements and repeatable camera positions. The [register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) covers 187 of 347 sites. The 98 new reference links include multiple comparisons and shared plates. Ten sites gained their first linked view. The exact Flower Show display on July 1 and finishes such as the color of the Chrysler glazing remain uncertain.
+
+## Verandas, exhibition halls and the pageant (15 December 2026)
+
+T-4364 opens the Forestry veranda and revises the Canada Pavilion, intact Cold Storage House, States Building, Glass Block Building and Wings of a Century. The [six studies](RESEARCH/worlds-fairs/HANDOVER.md#verandas-exhibition-halls-and-the-pageant) include the controls and uncertainties. The [reference register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) at that point linked at least one view for 177 of 347 sites.
+
+## Six exhibition buildings (15 December 2026)
+
+T-4356 revisits the Machinery Hall gallery, the Golden Door, the Palace of Fine Arts, Adler Planetarium, Travel and Transport and General Motors. The [six comparisons](RESEARCH/worlds-fairs/HANDOVER.md#six-exhibition-buildings) identify the observed features and the depths, colors and hidden faces that remain estimates.
+
+## Six fair districts and their photographs (15 December 2026)
+
+T-4350 revisits the Court of Honor, Wooded Island, both Midways, the Hall of Science and the Sky Ride. The [reference register](RESEARCH/worlds-fairs/FAIR-REFERENCE-REGISTER.md) covers all 347 sites in the two fair catalogues. The Photos tab links visitors to additional book pages and archive records.
+
+## Shopping on both Midways (15 December 2026)
+
+T-4340 adds depth to the booths, signs, gates and displays along the two fair walks. The [Midway viewing guide](RESEARCH/worlds-fairs/MIDWAY-VIEWS.md) links the historic views and identifies the details we have had to estimate.
+
+## Fair entrances and exhibition houses (15 December 2026)
+
+All 467 [1893 fair paths](RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md) pass both ways in Full and Light. The 57 former endpoint misses now have 13 stair landings and 44 paved standing spots. Five pavilion entrances have new relief. [Visitor views](RESEARCH/worlds-fairs/ENTRANCE-VIEWS.md) also cover the eleven 1933 guide houses and four related displays. Rooms behind the windows are partial reconstructions. The houses remain closed to entry.
+
+## Waterfronts at both fairs (15 December 2026)
+
+The [waterfront inspection](RESEARCH/worlds-fairs/WATERFRONT.md) covers the 1893 pier, canal and island crossings, both fleets, the 1933 lagoon bridges and the small craft reflected in the water. Six [1893 shore walks](RESEARCH/worlds-fairs/1893/WATERFRONT-WALKS.md) now pass in both directions in Full and Light. Fifteen additional corrections cover the north grounds and Wooded Island. The Casino walk joins the timber apron by three treads. The date of the first moving sidewalk ride remains uncertain.
+
+## Windows, walks and photo views at both fairs (14 December 2026)
+
+The 1893 Anthropology photograph now opens on the entrance terrace, 2.6 m from the fitted camera inside French Colonies. The camera and footprint are preserved in the [photo comparison](RESEARCH/worlds-fairs/PHOTO-CHECKS.md). The [site review](RESEARCH/worlds-fairs/VISUAL-REVIEW.md) covers 113 links to 86 distinct plates and records unresolved foreground conflicts.
+
+Windows sit inside the walls and paving returns to grade. The new [street details](RESEARCH/worlds-fairs/WALKING-DETAIL.md) are visual estimates. A jump now refreshes nearby ground, water, foliage and shadows before the first draw. Checks cover 26 spawn and anchor positions across the two fairgrounds and 1893 downtown. [July 1 checks](RESEARCH/worlds-fairs/JULY-FIRST.md) preserve the intact Cold Storage Building and flag uncertainties about which exhibits were open.
+
+## Inspecting plant form and motion (14 December 2026)
+
+In the six landscapes, look for differences in the outline of the crown, relief on the bark and light across individual leaves. Weather, flowering and leaf colour follow the viewing date. Grass bends near moving people and teams. The plant forms and their response to weather and traffic are reconstructed.
+
+Run `OUT=/tmp/chicago-field node tools/review_flora_references.cjs` from chicago/4d with Playwright available. Open the resulting index.html to compare the six cameras in January, April, July and October. The botanical photographs load on request. A separate section pairs three historical photographs with renders from the project's 1904 camera solves. This writes no curator verdict. For other viewing conditions, set the calendar tool's MONTHS, HOURS, WEATHER, TIERS and DISTANCES lists, using a fresh output directory for each study. HISTORY=all runs every historical camera with planting enabled.
+
+## Lakeshore trees, prairie and garden flowers (14 December 2026)
+
+The sixty shore cottonwoods shared by the 1812 and 1835 plantings now keep their branching pattern and orientation as they grow. The younger grove is a reconstruction. No locations or planting records changed. At close range, roots flow into the trunk, bare twigs fork, grass blades fan out, and leaves and flowers show folds under changing light. Watch the ground beneath a tree in rain or during leaf fall.
+
+Local review covered 27 paired views, a full monthly cycle for each of the six eras, and 42 variations in weather, time, distance or detail. The paired views used the same cameras and dates at Full detail. None added draw calls. The two fair scenes remain development views.
+
+## Viewing dates and plant detail in six eras (14 December 2026)
+
+Choose a viewing date under The town to follow growth within the selected year. The two Kinzie cottonwoods retain their distinctive forks from 1812 to 1835. Close views show bark grain, root flares, individual leaf margins, fine prairie shoots and flowers at different stages. Weather affects the surfaces and posture of plants. The fair beds go dormant in winter. See L-botanical-calendar for the limits of the reconstruction.
+
+Local review covered 25 summer comparisons, 72 monthly views across 1812, 1835, 1871, 1893, 1904 and 1933, and 42 views varying weather, time, distance or detail. The two fair scenes are development views. Use `tools/review_botanical_calendar.cjs` to repeat a calendar sweep. All 22 targeted checks passed. On the 1280 × 800 West Prairie source build, settled Full fell from 3,700,619 to 3,609,103 triangles, Balanced from 2,717,681 to 2,631,655 and Light from 1,341,124 to 1,294,453. Each garden now refines its soil independently. These counts measure one view, with the existing ceilings unchanged.
+
+## Seasonal plant detail in six eras (14 December 2026)
+
+Full detail now gives nearby foliage curved surfaces, roses cupped petals, hydrangeas clusters of florets and geraniums separate flowers. Prairie plants, street trees and fair beds respond to the seasonal controls. Nearby stems shade the ground and leaves collect beneath trees in autumn. Crown orientation accounts for neighbouring stems and available roof heights. Light keeps simpler geometry.
+
+Compared local Full detail in 1812, 1835, 1871, 1893, 1904 and 1933 across four seasons. The two fair scenes are development views. The separate 1893 downtown scene has no planting layer. The 1933 scene keeps its own species and pots, with seasonal colour and motion on its existing meshes. Close-ups of the 1893 borders cost more triangles. Device frame times remain unmeasured. The planting detail is a visual reconstruction, as recorded in L-planting-detail.
+
 ## T-4167 — 1871 streets and lots cleaned up: buildings off walks, church hedges, alarm boxes, car barns, numbers (12 December 2026)
 
 Leftovers from earlier 1871 work, listed for the owner on 12 December. Named structures: `tools/seat_1871_structures_off_streets.py` moves any named 1871 structure whose footprint lay on a walk or roadway back onto its own ground (78 moved, three of them T-4166's new Grace Methodist church, North Side gas works and Trinity neighbour; the Rock Island depot, Moseley School and the Protestant Orphan Asylum are refused because the drawn streets beside them are doubled and no clear ground is left), and `build_landmarks.py` steps generated landmarks off walks and scene structures; `--check` (0 left) and `--self-test` run in the gate. Hedges: `lay_1871_lots.py` now hedges the street fronts of 51 churches, schools and institutions (about 1,066 m) as the lot writer already did house lots (L-1871-institution-hedges-4167). Pine Street: `street_names_1871.json` clips it north of North Water Street (`clip_n`), so it no longer runs through the McCormick works to the river; the clipped end is kept from the stub pruner.
@@ -7,6 +421,40 @@ Fire alarm boxes: `lay_1871_street_furniture.py` matches station names against e
 Already done or not reproduced: the Water Works' ground and yard ground in boxes were fixed on dev by T-3870; no lake-edge fill steps were seen in the before pictures, and walk corners are decals with no doubled ground (`test_ground_overlaps.mjs`).
 
 Cost: site 782.83 to 783.21 MB (budget 790). Pictures: desktop renders in the cloud, not measured on a phone or a UHD 630.
+
+## Street doors in Nearby (14 December 2026)
+
+Nearby now puts Open door directly beneath the matching building’s Examine row. It becomes Close door in place. Only a reachable door can appear, and a street entrance belongs to the ground-floor card. A named household visit still works, and story choices can still use Knock.
+
+Checked in 1871 at the Billiard & Sample Room on Lake Street in local Chromium with keyboard, mouse and touch emulation. Examine opened the correct business. Opening and closing kept the same menu and focus. The gamepad, household, interaction, accessibility and jaunt checks passed.
+
+## Interior walls and shelving (14 December 2026)
+
+At Fifth Avenue and Randolph Street the back of a sales room shelf shared the plaster’s plane. It flickered through the open rack in the stockroom when both rooms were visible. The furniture planner now places each piece by its actual depth and leaves 5 mm clear of the wall or baseboard, allowing for inset side walls. Furniture, its contents and the walking checks use the same placement.
+
+Reproduced in local Chromium with the 1871 shop at 9:15 on 15 July. Checked the repair at 279° and 318° from the stockroom and from the sales room. The furniture test covers both pieces and the inset wall.
+
+## Pedestrians and indoor lighting (14 December 2026)
+
+The street crowd now gives residents room, including someone stopped in conversation. The 1871 routes check the short turns into and out of storefronts as well as the length of the walk. Walkers also check the display when choosing which side to pass on.
+
+People in furnished interiors use the building’s lighting grid. Skin and cloth highlights follow the room’s light. Each figure owns its material copies so the same clothes can still be worn outdoors.
+
+Checked the 1871 Lake Street shops at 9:15 on 15 July in local Chromium. A walker sent straight toward William Chapman passed on the open side, at least 0.64 m away, with the barrels on the other side. The daylight view at 177 Lake Street retained face and clothing detail. These are local renderer checks. The full release gate remains untested.
+
+## Interact button (14 December 2026)
+
+The desktop layout in kit.css used to place every Interact prompt beside the crosshair. That position is now optional. Settings › Display also offers a hand icon or a hidden menu button. R still opens Nearby. Picks and pending actions keep their labels. Touch keeps a tappable button, and switching Letter keys off restores the icon if the button was hidden.
+
+Checked the 1893 scene in Chromium at 3410×1314, 1280×800 and 390×780 with touch emulation. Verified the right edge, the icon, R, persistence after reload and the fallback with Letter keys off. The full release gate and physical touch devices remain untested.
+
+## T-4013 — the formal 1871 city smoke run end to end; phone sign close-ups and a blocked South Branch quay fixed (14 December 2026)
+
+`tools/smoke_city_1871.mjs` (T-3654) had been corrected in #2683 (scene provenance against the manifest, the human layer checked for foreign years, river lots in the census, confidence grades read through the production memory release), but no uninterrupted run on a current build was on record. Run on dev 4abb9ac2a, published, at 390×780 and 1280×800 and all three tiers, both viewports now complete every assertion: provenance, census (58,932 rows + 136 wall fronts + 406 river lots − 1,535 overlaps), townspeople, confidence hide/restore (188,178 of 304,200 phone pixels change, none after restore), pick, a card with 11 citation links, walking, 22 bridges both ways and all 574 quays.
+
+The run found two real faults, both fixed here. **Phone sign close-ups (T-4120) never worked on a phone**: a phone lets go of the 1871 city's uvs after upload (`upload-release.js` RELEASE_KEEP), the close-ups rewrite a sign mesh's uvs to hide a board, so the first board threw "Cannot read properties of null (reading '200')" and the layer switched itself off. Sign meshes now keep their uvs and normals as read-back arrays (copied off the GPU only when a board is near, so nothing is held at spawn). **F. A. Mange & Co.'s coal yard** (T-4007, foot of West Washington Street) stood 7 m out on the South Branch quay deck, so a walker from the shore was pushed along the yard and stopped 1.7 m short; it now stands on the bank (`research.json` `at`, note says why). The empty close-up carrier meshes carry a zero-length `_confidence` channel, and the check now tells such an empty carrier from a missing, mismatched or wrong grade (self-tested).
+
+Recorded unchanged, not fixed here: the whole-city overview is over the triangle budget at every tier on both viewports (phone Light 2,028,685 against 1,305,000; desktop Light 2,549,974), and the desktop residential stand is over at every tier (Light 1,436,399); one of 1,205 town households has no walk near its place; the external narration index host is refused in the cloud container. Ten other T-4007 works (Engle, Turner, Star & Crescent Mills, Earnshaw & Atkinson, Gibson, Illinois Stone, Dewey, Kellogg, Indiana Pioneer, Duguid & Crighton) overlap quay decks without blocking a declared access path. Reports and pictures: chicago-evidence `evidence/1871-city-smoke-T-4013-2026-12-14/`.
 
 ## T-4174 — Ultra graphics: shade in corners, reflections on water, crisper sun shadows (12 December 2026)
 
@@ -28835,3 +29283,11 @@ The Shortall–Gregory, Osborn Keith and Glessner houses have dated exteriors al
 ## 1871 shore, cemetery, church and trees (T-4147)
 
 The Lake Park lagoon is a murky, wind-ruffled basin with a silty shelf and a wandering edge of bared mud (lagoon-1871.js, chained onto the water sheet inside the plan's lagoon only). The working ground is laid on the terrain's own triangle lines where the terrain bends, so the Sands and every other ground show no seams or creases; the made land's shore stone reaches a wandering height. The old City Cemetery's 96 headstones are tablets, obelisks, box tombs and table tombs as NPS Preservation Brief 48 sorts the period's markers, lettered and weathered, and its head-boards are shaped boards. Church-class context landmarks draw their own window slots as traceried, glazed lancets and their belfries with louvres. The grown trees' leaves, every year, drop edge-on cards, shade toward the twig and antialias their rims with multisampling. Liberties: L-1871-lagoon-water-4147, L-church-lights-4147, L-old-city-cemetery-markers-4147.
+
+## The 1933 walks and South Side
+
+The [walking audit](RESEARCH/worlds-fairs/1933/ROUTE-AUDIT.md) identifies the 59 flagged lines among 294 current walks. Of those 294 walks, 128 have rounded bends. The [building register](RESEARCH/worlds-fairs/1933/STRUCTURES.md) explains the 56 earlier models used at the fair date. The [South Side views](RESEARCH/worlds-fairs/1933/SOUTH-SIDE.md) show the reconstructions along Indiana and Prairie. The [exhibit review](RESEARCH/worlds-fairs/1933/EXHIBIT-REVIEW.md) separates located attractions from those still awaiting evidence. Downtown remains a distant skyline. The [transit guide](RESEARCH/worlds-fairs/1933/TRANSIT.md) covers boarding, riding and leaving the Greyhound buses, electric railway, Sky Ride, lagoon boats and Midway attractions. Many smaller buildings and garden details still lack photographs or a precise July position.
+
+The [July visitor study](RESEARCH/worlds-fairs/1933/VISITORS.md) covers 423 people across the 1933 grounds and approaches at 9:15 a.m. The walking parties, guides, gate officers, food service, cashiers and sweepers are anonymous reconstructions. Waiting travelers stay on the platforms. Shift timing, placement and finishes remain illustrative.
+
+The [July 1933 elevation studies](RESEARCH/worlds-fairs/1933/JULY-ELEVATIONS.md) include the upper Science Bridge shops, Hall of States access, Italy, Dairy, two lagoon elevations and the first-season fronts of two demonstration houses. The Hall of Religion tower position is still under review.

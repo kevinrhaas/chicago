@@ -1,0 +1,1468 @@
+{
+  "date": "1893-07-01",
+  "source_scene": "1904",
+  "scope": "Reconstructed exteriors between Sixteenth and Twenty-second on the 1893 downtown map. A number alone gives the Prairie Avenue address. Partial numbers, lot divisions and street numbers inferred across later maps remain approximate. The 1904 phase identifies only the geometry. The 1911 insurance maps supply later details and dimensions.",
+  "models": [
+    {
+      "id": "house_1601_indiana",
+      "address": "1601 Indiana",
+      "note": "The 1891 atlas shows the long brick frontage at the southeast corner of Sixteenth and Indiana. Its 1893 use and the division of the frontage are uncertain.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "robinson_1886_chicago_plate_10"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "ic_16th_street_station_1605_prairie",
+      "address": "1605",
+      "note": "The 1891–92 atlas labels an Illinois Central station on lot 1 beside the tracks. The earlier and later maps agree on the use and timber construction. The two floors and roofline are inferred from the later station.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "robinson_1886_chicago_plate_10",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1608_prairie",
+      "address": "1608",
+      "note": "The atlas shows a two-storey masonry house with a projecting bay at 1608. The model uses the later surveyed outline. Its porch, roof and window trim are reconstructed.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1609_prairie",
+      "address": "1609",
+      "note": "Two small frame homes shared lot 6. This was the northern one, marked 1609 in the 1891–92 atlas. The roof, steps and clapboard details are estimates. A loft occupied the site by 1911.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "robinson_1886_chicago_plate_10"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1611_prairie",
+      "address": "1611",
+      "note": "The 1891–92 atlas shows this two-storey frame home attached to 1609. Its address follows the reconstructed lot pair. The windows and paint colors are estimates.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "robinson_1886_chicago_plate_10"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1615_indiana",
+      "address": "1615–1617 Indiana",
+      "note": "The 1891 atlas shows adjoining masonry fronts at lots 10 and 21, above the cross-shaped house. The later survey suggests the plan. Window spacing and roof heights are estimates.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1616_prairie",
+      "address": "1616",
+      "note": "An 1883 permit describes two floors. The 1891–92 atlas shows a masonry house here with three levels. The model follows the later survey with two full floors and a dormer in the roof. The exact attic form is uncertain.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "chicagology_1616_prairie_permit"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1619_indiana",
+      "address": "1619 Indiana",
+      "note": "The 1891 atlas shows adjoining masonry fronts at lots 10 and 21, above the cross-shaped house. The later survey suggests the plan. Window spacing and roof heights are estimates.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "law_house_1620_prairie",
+      "address": "1620",
+      "note": "A May 1874 engraving shows Law’s mansard roof and hooded bay. Robinson maps the house in 1886. The olive color comes from an 1887 newspaper transcription. A later sketch supports the north projection. The 1911 survey shows the site after the house disappeared.",
+      "source_ids": [
+        "inter_ocean_1887_01_02_prairie_avenue_homes",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "robinson_1886_chicago_plate_10",
+        "land_owner_1874_05_homes_of_chicago_1620_law",
+        "inter_ocean_1887_1620_prairie_olive_green",
+        "chicago_tribune_1898_01_09_prairie_widows"
+      ],
+      "phase": "restored_1904"
+    },
+    {
+      "id": "house_1621_prairie",
+      "address": "1621",
+      "note": "A drawing by Treat and Foltz shows the Hamline house with a curved bay and a steep roof. The atlas shows the gap in the row on its south. The model counts the roof rooms as the third level. Rear details are inferred.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "building_budget_1886_06_hamline_farwell_houses",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1623_prairie",
+      "address": "1623",
+      "note": "The middle home in this row had an oriel and arched doorway. Its attribution to the Farwell design follows the drawing and a neighboring house in a January 1890 photograph. The precise numbering is inferred.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "building_budget_1886_06_hamline_farwell_houses",
+        "inland_architect_1890_01_mcbirney_residence",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1623_indiana",
+      "address": "1623 Indiana",
+      "note": "Robinson in 1886 and the 1891 atlas both show the cross-shaped house, also drawn on Sanborn sheet 20. The projecting bay follows the later sheet. The cornice and porch are reconstructed.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "robinson_1886_chicago_plate_10"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1625_prairie",
+      "address": "1625",
+      "note": "The January 1890 photograph of the McBirney house shows a stone front and a high roof. The atlas marks four levels. The reconstruction follows three full floors and an upper roof storey. The colors are estimates.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "inland_architect_1890_01_mcbirney_residence",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1626_prairie",
+      "address": "1626",
+      "note": "The 1891–92 atlas shows two attached three-storey masonry houses. This is the north half of the pair. The later survey supplies the bay and the rear outline. The window pattern is inferred.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1628_prairie",
+      "address": "1628",
+      "note": "An 1887 transcription describes a three-storey pressed brick house. The 1891 map shows a brick pair here. Openings and stoop follow a later reconstruction.",
+      "source_ids": [
+        "inter_ocean_1887_01_02_prairie_avenue_homes",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "carlson_greeley_1891_prairie_environs"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1630_prairie",
+      "address": "1630",
+      "note": "A small two-storey frame house stood between the masonry pairs at 1626–1628 and 1634–1636. Its timber siding, porch and roof are reconstructed from local examples.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1634_prairie",
+      "address": "1634",
+      "note": "The atlas shows the north half of an attached three-storey pair. The later survey supplies the stone front and longer rear wing. The cornice and window trim are inferred.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "forsyth_house_1635_prairie",
+      "address": "1635",
+      "note": "The 1891–92 atlas shows a two-storey masonry house on lot 6 south of the attached row. A March 1893 advertisement describes a brick house. A later lease report disagrees on its material. The Italianate details are inferred.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "robinson_1886_chicago_plate_10"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1636_prairie",
+      "address": "1636",
+      "note": "The atlas shows this three-storey house against 1634 with a shorter rear projection. The stone front follows a later survey. The sash, stoop and roofline are inferred.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1637_indiana",
+      "address": "1637 Indiana",
+      "note": "In 1891 two separate houses stood across lots 27 to 30, each set back from Indiana. The model follows the later brick outlines. The street elevations are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "robinson_1886_chicago_plate_10"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1641_indiana",
+      "address": "1641 Indiana",
+      "note": "In 1891 two separate houses stood across lots 27 to 30, each set back from Indiana. The model follows the later brick outlines. The street elevations are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "robinson_1886_chicago_plate_10"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "hibbard_house_1701_prairie",
+      "address": "1701",
+      "note": "The 1869 Hibbard house appears in the 1893 guide. The rear range dates to 1874. The later survey supplies dimensions.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_east_1701_1815",
+        "hmdb_prairie_lost_houses_1600_1700",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1703_indiana",
+      "address": "1703 Indiana",
+      "note": "The 1891 atlas shows two broad houses on the east side of Indiana at lots 31 to 36, with service buildings behind. The frontages follow the later survey. Openings and roof profiles are reconstructed.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "kellogg_house_1709_prairie",
+      "address": "1709",
+      "note": "The 1893 illustration controls the projecting south corner, dormers and north porch. The rear plan is inferred from a later survey.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_east_1701_1815",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1712_prairie",
+      "address": "1712",
+      "note": "The guide’s three bays, central stair, paired arches and balcony constrain the later reconstruction. Depth and materials are estimates.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_west_1702_1812",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1713_indiana",
+      "address": "1713 Indiana",
+      "note": "The 1891 atlas shows two broad houses on the east side of Indiana at lots 31 to 36, with service buildings behind. The frontages follow the later survey. Openings and roof profiles are reconstructed.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_20"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "walker_house_1720_prairie",
+      "address": "1720",
+      "note": "The guide shows the broad porch of the Italianate house built for John Tyrrell in 1868. Garden and boundary details are inferred.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_west_1702_1812",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "glessner_blog_2022_01_burley_tyrrell",
+        "encyclopedia_chicago_worlds_of_prairie_avenue"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "dexter_house_1721_prairie",
+      "address": "1721",
+      "note": "An 1891 plate shows Arthur Little’s 1889 front at the Dexter residence. The 1893 guide confirms the site. The later plan supplies scale.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_east_1701_1815",
+        "hmdb_prairie_lost_houses_1600_1700",
+        "inter_ocean_1887_01_02_prairie_avenue_homes",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "inland_architect_1891_06_dexter_plate"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1726_prairie",
+      "address": "1726",
+      "note": "The 1891 plan shows projecting bays, and the guide labels the front. The stair and openings are estimated from later evidence.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_west_1702_1812",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "carlson_greeley_1891_prairie_environs"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1727_indiana",
+      "address": "1727 Indiana",
+      "note": "The 1891 atlas marks two detached frame houses near Eighteenth, on lots 41 to 43. The later survey suggests the footprints. Roof details and trim are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "robinson_1886_chicago_plate_10"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "pullman_house_1729_prairie",
+      "address": "1729",
+      "note": "The guide describes Pullman’s brownstone mansion and its 1892 alterations. Massing follows a later view. Only the main building is represented.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_east_1701_1815",
+        "rand_mcnally_1893_guide_prairie_avenue_text",
+        "hmdb_prairie_lost_houses_1600_1700",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "loc_det_4a08065_pullman_residence"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1730_prairie",
+      "address": "1730",
+      "note": "The guide labels the house between 1726 and 1736. A main body and rear range appear on the 1891 plan. Trim and stair details are estimated.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_west_1702_1812",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "carlson_greeley_1891_prairie_environs"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1735_indiana",
+      "address": "1735 Indiana",
+      "note": "The 1891 atlas marks two detached frame houses near Eighteenth, on lots 41 to 43. The later survey suggests the footprints. Roof details and trim are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "robinson_1886_chicago_plate_10"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1736_prairie",
+      "address": "1736",
+      "note": "The guide marks the corner house. Its veranda appears in a photograph dated around 1890. The date of the mansard remains uncertain.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_west_1702_1812",
+        "sanborn_1911_chicago_v3_sheet_20",
+        "glessner_blog_1736_mcbirney_c1890_photo"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "kimball_house_1801_prairie",
+      "address": "1801",
+      "note": "Kimball’s mansion was complete by 1892. The guide locates it at Eighteenth Street. A photograph dated around 1895 guides the stonework and roof proportions.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_east_1701_1815",
+        "sanborn_1911_chicago_v3_sheet_28",
+        "hmdb_prairie_heritage_preserved",
+        "glessner_blog_2013_05_kimball_house",
+        "taylor_c1895_kimball_residence_1801"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1801_indiana",
+      "address": "1801 Indiana",
+      "note": "Four masonry fronts line the first four lots below Eighteenth in the 1891 atlas. The individual plans follow the later survey. Sash and stone details are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1803_indiana",
+      "address": "1803 Indiana",
+      "note": "Four masonry fronts line the first four lots below Eighteenth in the 1891 atlas. The individual plans follow the later survey. Sash and stone details are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1805_indiana",
+      "address": "1805 Indiana",
+      "note": "Four masonry fronts line the first four lots below Eighteenth in the 1891 atlas. The individual plans follow the later survey. Sash and stone details are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1807_indiana",
+      "address": "1807 Indiana",
+      "note": "Four masonry fronts line the first four lots below Eighteenth in the 1891 atlas. The individual plans follow the later survey. Sash and stone details are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1809_indiana",
+      "address": "1809 Indiana",
+      "note": "The 1891 atlas shows the attached range south of the first four houses on Indiana. The later brick plans suggest the frontage divisions. Heights and party lines in 1893 are uncertain.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "coleman_ames_house_1811_prairie",
+      "address": "1811",
+      "note": "A house is shown on the 1891 plan and labelled in the 1893 guide. The later survey helps reconstruct its depth and the stone front.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_east_1701_1815",
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_28",
+        "hmdb_prairie_heritage_preserved"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "wheeler_house_1812_prairie",
+      "address": "1812",
+      "note": "The 1884 Wheeler house appears in the 1893 guide. The shaped gable and stair follow period photographs. Rear work is estimated.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_west_1702_1812",
+        "hmdb_prairie_lost_houses_1800_1900_west",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "as_built_1884"
+    },
+    {
+      "id": "house_1813_indiana",
+      "address": "1813 Indiana",
+      "note": "The 1891 atlas shows the attached range south of the first four houses on Indiana. The later brick plans suggest the frontage divisions. Heights and party lines in 1893 are uncertain.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1815_indiana",
+      "address": "1815 Indiana",
+      "note": "The 1891 atlas shows the attached range south of the first four houses on Indiana. The later brick plans suggest the frontage divisions. Heights and party lines in 1893 are uncertain.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "henderson_house_1816_prairie",
+      "address": "1816",
+      "note": "The guide labels Henderson’s site. A period photograph and later survey support the bay and mansard. Their precise dates are uncertain.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_west_1816_1936",
+        "sanborn_1911_chicago_v3_sheet_28",
+        "land_owner_1874_05_homes_of_chicago_1816_henderson",
+        "chicagology_1816_henderson_photo"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "dent_house_1823_prairie",
+      "address": "1823",
+      "note": "The district marker dates the Dent house to 1881. The 1891 plan shows a masonry dwelling. Its stone front and stair use later evidence.",
+      "source_ids": [
+        "hmdb_prairie_lost_houses_1800_1900_east",
+        "sanborn_1911_chicago_v3_sheet_28",
+        "carlson_greeley_1891_prairie_environs"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "marsh_house_1824_prairie",
+      "address": "1824",
+      "note": "The guide labels Pomeroy’s 1857 house. Its stone front was added after 1880. The exact date and facing details are uncertain.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_west_1816_1936",
+        "hmdb_prairie_lost_houses_1800_1900_west",
+        "sanborn_1911_chicago_v3_sheet_28",
+        "glessner_blog_1824_pomeroy_italianate",
+        "chicagology_1828_shipman_automobile"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1825_indiana",
+      "address": "1825 Indiana",
+      "note": "The 1891 atlas shows adjoining masonry houses near lot 61, with an offset in the rear wall. The model follows the later survey. The bays and roof profiles are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "doane_house_1827_prairie",
+      "address": "1827",
+      "note": "The 1882 Doane residence appears on the 1891 plan. The later survey and photographs inform the corner tower and stonework.",
+      "source_ids": [
+        "hmdb_prairie_lost_houses_1800_1900_east",
+        "sanborn_1911_chicago_v3_sheet_28",
+        "carlson_greeley_1891_prairie_environs",
+        "chicagology_1827_doane_exterior"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1828_prairie",
+      "address": "1828",
+      "note": "The 1891 plan and guide record the Shipman site. The porch and canted bays follow a later photograph and survey.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_west_1816_1936",
+        "sanborn_1911_chicago_v3_sheet_28",
+        "carlson_greeley_1891_prairie_environs",
+        "chicagology_1828_shipman_automobile"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1829_indiana",
+      "address": "1829 Indiana",
+      "note": "The 1891 atlas shows adjoining masonry houses near lot 61, with an offset in the rear wall. The model follows the later survey. The bays and roof profiles are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1830_calumet",
+      "address": "1830 Calumet",
+      "note": "The 1891 atlas shows two masonry fronts on the diagonal part of Calumet, on lots 6 and 7. The later plans guide the outlines. Heights and detailing are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1832_calumet",
+      "address": "1832 Calumet",
+      "note": "The 1891 atlas shows two masonry fronts on the diagonal part of Calumet, on lots 6 and 7. The later plans guide the outlines. Heights and detailing are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1833_indiana",
+      "address": "1833 Indiana",
+      "note": "The 1891 atlas marks masonry houses on lots 1 and 3 with a frame house between. The later plans guide the footprints. The street elevations are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "jones_house_1834_prairie",
+      "address": "1834",
+      "note": "The guide shows clustered dormers above Jones’s 1886 mansard addition. Side elevations and colours are estimates.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_west_1816_1936",
+        "hmdb_prairie_lost_houses_1800_1900_west",
+        "sanborn_1911_chicago_v3_sheet_28",
+        "cchal_1973_prairie_avenue_gold_coast",
+        "chicagology_1834_jones_photo"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1836_calumet",
+      "address": "1836 Calumet",
+      "note": "The 1891 atlas shows two separate masonry houses immediately south of the bend in Calumet. The later survey suggests the footprints. The roof heights and trim are estimates.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1837_indiana",
+      "address": "1837 Indiana",
+      "note": "The 1891 atlas marks the frame house on lot 2 between two masonry houses. The model follows the later plan. Timber siding and openings are reconstructed.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1839_indiana",
+      "address": "1839 Indiana",
+      "note": "The 1891 atlas marks masonry houses on lots 1 and 3 with a frame house between. The later plans guide the footprints. The street elevations are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1840_calumet",
+      "address": "1840 Calumet",
+      "note": "The 1891 atlas shows two separate masonry houses immediately south of the bend in Calumet. The later survey suggests the footprints. The roof heights and trim are estimates.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "elbridge_keith_house_1900_prairie",
+      "address": "1900",
+      "note": "The guide shows a steep mansard and arched openings at Elbridge Keith’s house. Stoops and cornice dimensions are estimated.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_west_1816_1936",
+        "sanborn_1911_chicago_v3_sheet_28",
+        "hmdb_prairie_heritage_preserved",
+        "glessner_blog_1900_keith_oblique_photo"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1900_calumet",
+      "address": "1900 Calumet",
+      "note": "The 1891 atlas shows detached masonry houses along Calumet on lots 13 and 11, with lot 12 open. The plans follow the later survey. Bay details and roof profiles are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "ream_house_1901_prairie",
+      "address": "1901",
+      "note": "An 1893 photograph shows Ream’s porch and mansard after the 1887 rebuilding. The 1898 view confirms the composition. Side details are estimated.",
+      "source_ids": [
+        "rand_mcnally_pictorial_chicago_1893_ream",
+        "hmdb_prairie_lost_houses_1800_1900_east",
+        "sanborn_1911_chicago_v3_sheet_28",
+        "chicagology_1901_ream_1898"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "marshall_field_house_1905_prairie",
+      "address": "1905",
+      "note": "An 1893 photograph shows Field’s angled corner, conservatory and iron cresting. Colours and secondary dimensions are inferred.",
+      "source_ids": [
+        "rand_mcnally_pictorial_chicago_1893_field",
+        "hmdb_prairie_lost_houses_1800_1900_east",
+        "inter_ocean_1887_01_02_prairie_avenue_homes",
+        "sanborn_1911_chicago_v3_sheet_28",
+        "chicago_tribune_1898_01_09_residence_district"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "edson_keith_house_1906_prairie",
+      "address": "1906",
+      "note": "The 1893 guide marks the Keith frontage as 1906 where the earlier map gives 1908. A later vignette supports the tower and cornice.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_west_1816_1936",
+        "sanborn_1911_chicago_v3_sheet_28",
+        "carlson_greeley_1891_prairie_environs",
+        "chicago_tribune_1898_01_09_residence_district"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1910_calumet",
+      "address": "1910 Calumet",
+      "note": "The 1891 atlas shows detached masonry houses along Calumet on lots 13 and 11, with lot 12 open. The plans follow the later survey. Bay details and roof profiles are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "moulton_lowden_house_1912_prairie",
+      "address": "1912",
+      "note": "The 1882 Moulton residence appears in the 1893 guide. An 1883 vignette corroborates the roofline. Its detailing is estimated.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_west_1816_1936",
+        "hmdb_prairie_lost_houses_1800_1900_west",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1913_indiana",
+      "address": "1913 Indiana",
+      "note": "The 1891 atlas shows a continuous range on lots 10 to 13 along Indiana. The later survey suggests the separate fronts. The 1893 divisions, openings and roof heights are uncertain.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1915_indiana",
+      "address": "1915 Indiana",
+      "note": "The 1891 atlas shows a continuous range on lots 10 to 13 along Indiana. The later survey suggests the separate fronts. The 1893 divisions, openings and roof heights are uncertain.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1917_indiana",
+      "address": "1917–1919 Indiana",
+      "note": "The 1891 atlas shows a continuous range on lots 10 to 13 along Indiana. The later survey suggests the separate fronts. The 1893 divisions, openings and roof heights are uncertain.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1921_indiana",
+      "address": "1921–1923 Indiana",
+      "note": "The 1891 atlas shows a continuous range on lots 10 to 13 along Indiana. The later survey suggests the separate fronts. The 1893 divisions, openings and roof heights are uncertain.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1922_calumet",
+      "address": "1922 Calumet",
+      "note": "The 1891 atlas shows three masonry houses approaching Twentieth on the west of Calumet. The later survey suggests their outlines. Projecting bays, heights and trim are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "kellogg_house_1923_prairie",
+      "address": "1923",
+      "note": "Rand McNally’s 1893 guide shows a broad front with a high stoop, a balustraded porch and a dormered mansard. The 1893 Blue Book lists Mrs. Sarah H. Kellogg and her daughter here. The window details, rear ranges and colors are inferred from later evidence.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_east_1823_1945",
+        "chicago_blue_book_1893",
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_28",
+        "chicago_tribune_1898_01_09_residence_district"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_1928_calumet",
+      "address": "1928 Calumet",
+      "note": "The 1891 atlas shows three masonry houses approaching Twentieth on the west of Calumet. The later survey suggests their outlines. Projecting bays, heights and trim are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1931_indiana",
+      "address": "1931–1933 Indiana",
+      "note": "The 1891 atlas shows the joined masonry fronts on the approach to Twentieth. The later survey suggests the shared footprint. The frontage divisions and openings are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_27"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1932_calumet",
+      "address": "1932 Calumet",
+      "note": "The 1891 atlas shows three masonry houses approaching Twentieth on the west of Calumet. The later survey suggests their outlines. Projecting bays, heights and trim are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_28"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_1918_prairie",
+      "address": "1936",
+      "note": "The guide labels Allerton’s residence 1936, north of the lawn on the 1891 plan. The later plan key 1918 identifies the same property. The tower details follow an undated photograph.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_west_1816_1936",
+        "hmdb_prairie_lost_houses_1800_1900_west",
+        "inter_ocean_1887_01_02_prairie_avenue_homes",
+        "chicagology_1936_prairie_exterior_photo",
+        "sanborn_1911_chicago_v3_sheet_28",
+        "carlson_greeley_1891_prairie_environs"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "armour_corwith_house_1945_prairie",
+      "address": "1945",
+      "note": "The 1893 guide shows the corner house at 20th Street with paired windows, projecting bays and cresting along its mansard. The Blue Book lists Mrs. Henry Corwith here in its 1893 edition. The bay dimensions, finishes and rear wing are inferred from later records.",
+      "source_ids": [
+        "rand_mcnally_1893_views_prairie_east_1823_1945",
+        "chicago_blue_book_1893",
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_28",
+        "chicago_tribune_1928_07_29_famous_homes_corwith"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2000_prairie",
+      "address": "2000",
+      "note": "The 1892 telephone directory lists Clark here. Plate 16 and the later survey agree on a frame corner house with a south bay. Clapboard and trim are estimates.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "inter_ocean_1887_01_02_prairie_avenue_homes",
+        "chicagology_prairie_2000_2100_address_files"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2000_calumet",
+      "address": "2000 Calumet",
+      "note": "The 1891 atlas marks two masonry houses below Twentieth on the west side of Calumet. The later survey suggests the plans. Bays and cornices are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_2001_prairie",
+      "address": "2001",
+      "note": "Plate 16 and the later survey show the same narrow masonry corner frontage and depth on Twentieth. The stone facing, roof and stoop are inferred.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "chicagology_prairie_2000_2100_address_files"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2004_calumet",
+      "address": "2004 Calumet",
+      "note": "The 1891 atlas marks two masonry houses below Twentieth on the west side of Calumet. The later survey suggests the plans. Bays and cornices are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_2007_indiana",
+      "address": "2007 Indiana",
+      "note": "In 1891 a brick row ran south from Twentieth. The later survey suggests the frontage widths. Rear ranges and individual doors are reconstructed.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "hanford_house_2008_calumet",
+      "address": "2008 Calumet",
+      "note": "An 1883 perspective shows Hanford’s house by Jaffray and Scott. The 1891 atlas shows the projecting front on Calumet. Dimensions and the rear range draw on the later survey.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "inland_architect_1883_12_hanford_plate"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "mayer_house_2009_prairie",
+      "address": "2009",
+      "note": "The district marker dates Max Mayer’s French Gothic house to 1888. The plaque spells his name Meyer. A photograph fixes the steep gable. Rear dimensions and colors are estimates.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "hmdb_prairie_lost_houses_2000_2100",
+        "chicagology_2009_prairie_meyer_photo"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2009_indiana",
+      "address": "2009 Indiana",
+      "note": "In 1891 a brick row ran south from Twentieth. The later survey suggests the frontage widths. Rear ranges and individual doors are reconstructed.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_2010_prairie",
+      "address": "2010",
+      "note": "Grey appears at this address before and after the fair. Both plans show a detached frame house with a narrow rear wing. The woodwork and colours are estimates.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "chicagology_prairie_2000_2100_address_files"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2011_prairie",
+      "address": "2011",
+      "note": "A retrospective account identifies the Storey house here in 1890. Plate 16 shows its stepped rear beside Mayer’s house. The turret and stonework follow later photographs.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "chicagology_prairie_2000_2100_address_files",
+        "chicagology_2009_prairie_meyer_photo"
+      ],
+      "phase": "as_mapped_1904",
+      "north_offset_m": -0.05,
+      "placement_note": "Shift 5 cm south to keep the survey outlines clear of one another at the adjoining wall with Mayer at 2009. The adjustment is below the map resolution."
+    },
+    {
+      "id": "house_2011_indiana",
+      "address": "2011 Indiana",
+      "note": "In 1891 a brick row ran south from Twentieth. The later survey suggests the frontage widths. Rear ranges and individual doors are reconstructed.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_2013_indiana",
+      "address": "2013 Indiana",
+      "note": "The 1891 atlas shows a continuous masonry row on Indiana up to the church, with a break in the rear building line. The individual plans follow a later survey. Window spacing and cornices are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_2016_calumet",
+      "address": "2016 Calumet",
+      "note": "The 1891 atlas shows the two masonry fronts on lots 12 and 13. The plans follow the later survey. Elevations and materials are reconstructed.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_2017_prairie",
+      "address": "2017",
+      "note": "The 1887 account places William Armour here. Both plans show the projecting south end of the stone front. Porch details and the mansard are inferred.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "inter_ocean_1887_01_02_prairie_avenue_homes"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2017_indiana",
+      "address": "2017 Indiana",
+      "note": "The 1891 atlas shows a continuous masonry row on Indiana up to the church, with a break in the rear building line. The individual plans follow a later survey. Window spacing and cornices are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_2018_prairie",
+      "address": "2018",
+      "note": "Plate 16 shows a long, narrow masonry house with a stone front and a south bow. Its position and proportions match the later plan. Roof and openings are estimates.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "wheeler_kohn_house_2018_calumet",
+      "address": "2018 Calumet",
+      "note": "The 1891 atlas shows the two masonry fronts on lots 12 and 13. The plans follow the later survey. Elevations and materials are reconstructed.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_2019_indiana",
+      "address": "2019 Indiana",
+      "note": "The 1891 atlas shows a continuous masonry row on Indiana up to the church, with a break in the rear building line. The individual plans follow a later survey. Window spacing and cornices are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "high_house_2021_prairie",
+      "address": "2021",
+      "note": "High’s 1887 rear addition permit and the south bay on both plans support continuity. The precise date of the turreted front remains uncertain.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "chicagology_prairie_2000_2100_address_files"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2021_indiana",
+      "address": "2021 Indiana",
+      "note": "The 1891 atlas shows a continuous masonry row on Indiana up to the church, with a break in the rear building line. The individual plans follow a later survey. Window spacing and cornices are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_2023_indiana",
+      "address": "2023 Indiana",
+      "note": "The 1891 atlas shows a continuous masonry row on Indiana up to the church, with a break in the rear building line. The individual plans follow a later survey. Window spacing and cornices are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_2026_prairie",
+      "address": "2026",
+      "note": "The 1887 account identifies Wahl’s former house. An earlier engraving shows its tower behind Buckingham’s house. Rear details and colours are estimated.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "inter_ocean_1887_01_02_prairie_avenue_homes",
+        "chicagology_2000_block_prairie_engraving_1880",
+        "land_owner_1874_05_homes_of_chicago_2026_wahl"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2027_prairie",
+      "address": "2027",
+      "note": "Walker appears here in the 1887 account. The plans agree on the broad masonry front, north projection and narrower rear. Windows and roof are inferred.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "inter_ocean_1887_01_02_prairie_avenue_homes"
+      ],
+      "phase": "as_mapped_1904",
+      "north_offset_m": 0.07,
+      "placement_note": "Shift 7 cm north to keep the survey outlines clear of one another at the adjoining wall with Tolman at 2031. The adjustment is below the map resolution."
+    },
+    {
+      "id": "house_2027_indiana",
+      "address": "2027 Indiana",
+      "note": "The 1891 atlas shows a continuous masonry row on Indiana up to the church, with a break in the rear building line. The individual plans follow a later survey. Window spacing and cornices are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "first_presbyterian_church_2029_indiana",
+      "address": "2029 Indiana",
+      "note": "An 1887 photograph shows the west gable and tower. The atlas marks First Presbyterian at Twenty-first in 1891 and the 1893 guide names the same corner. The later survey and 1912 photograph guide the less visible walls.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "otis_1913_first_presbyterian_21st_indiana_1887",
+        "otis_1913_first_presbyterian_21st_indiana_1912",
+        "rand_mcnally_1893_guide_prairie_avenue_text"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "tolman_house_2031_prairie",
+      "address": "2031",
+      "note": "Tolman appears here before and after the fair. Plate 16 shows the northern end of the three-house stone-front row. The bay and trim are reconstructed.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "chicagology_prairie_2000_2100_address_files",
+        "nrhp_2003_reid_house_nomination"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2032_calumet",
+      "address": "2032 Calumet",
+      "note": "The 1891 atlas places a detached masonry house on lot 17, just above Twenty-first. The larger footprint and projecting bays follow the later survey. Their exact dates are uncertain.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "otis_house_2033_prairie",
+      "address": "2033",
+      "note": "The 1887 account places Otis in the middle of the row. A 1946 photograph guides the surviving facade. The neighbours and rear use the earlier plans.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "inter_ocean_1887_01_02_prairie_avenue_homes",
+        "chicagology_prairie_2000_2100_address_files",
+        "walker_evans_1946_2033_prairie_otis",
+        "nrhp_2003_reid_house_nomination"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "stone_house_2035_prairie",
+      "address": "2035",
+      "note": "An 1887 account puts Stone at this corner of Twenty-first. Plate 16 shows the row ending here. Side windows and the later rear arrangement are estimates.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "inter_ocean_1887_01_02_prairie_avenue_homes",
+        "chicagology_prairie_2000_2100_address_files",
+        "nrhp_2003_reid_house_nomination",
+        "chicago_tribune_1898_01_09_residence_district"
+      ],
+      "phase": "as_mapped_1904",
+      "north_offset_m": -0.01,
+      "placement_note": "Shift 1 cm south to keep the survey outlines clear of one another at the adjoining wall with Otis at 2033. The adjustment is below the map resolution."
+    },
+    {
+      "id": "buckingham_house_2036_prairie",
+      "address": "2036",
+      "note": "The 1887 account names Buckingham here. The corner house appears in an earlier engraving and an early 1890s street view. Roof and boundary details are estimated.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "inter_ocean_1887_01_02_prairie_avenue_homes",
+        "chicagology_2000_block_prairie_engraving_1880",
+        "glessner_blog_2100_block_looking_nw_1890s"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "sherman_house_2100_prairie",
+      "address": "2100",
+      "note": "The district marker dates Sherman’s house to 1874. The early 1890s street view shows it opposite Buckingham’s. Rear dimensions and materials are inferred.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "hmdb_prairie_lost_houses_2000_2100",
+        "glessner_blog_2100_block_looking_nw_1890s"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2100_calumet",
+      "address": "2100 Calumet",
+      "note": "The 1891 atlas shows three detached masonry fronts along Calumet below Twenty-first. The later survey suggests the outlines. Heights and trim are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_2101_prairie",
+      "address": "2101",
+      "note": "Pike’s 1884 rear addition permit and an 1891 report locate his house here. Both plans show a corner house with a wider rear. The facade is inferred.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "chicagology_prairie_2000_2100_address_files",
+        "glessner_blog_2100_block_looking_nw_1890s"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2106_calumet",
+      "address": "2106 Calumet",
+      "note": "The 1891 atlas shows three detached masonry fronts along Calumet below Twenty-first. The later survey suggests the outlines. Heights and trim are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_2107_indiana",
+      "address": "2107 Indiana",
+      "note": "The 1891 atlas shows frame houses on lots 17, 16 and 14, south of Twenty-first. The model uses later plans. Roof and trim details are reconstructed.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "mark_kimball_house_2108_prairie",
+      "address": "2108",
+      "note": "An early 1890s photograph identifies Mark Kimball’s house immediately north of Rees’s. Both plans show the narrower rear wing. Trim and colours are estimated.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "glessner_blog_2100_block_looking_nw_1890s",
+        "glessner_blog_2014_10_rees_coach_house_relocated",
+        "chicago_tribune_1898_01_09_residence_district"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "roloson_house_2109_prairie",
+      "address": "2109",
+      "note": "Directories and an 1891 report identify Roloson north of Armour. Plate 16 numbers this stepped house 2107. The veranda and roof follow later evidence.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "chicagology_prairie_2000_2100_address_files",
+        "glessner_blog_2100_block_looking_nw_1890s"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "rees_house_2110_prairie",
+      "address": "2110",
+      "note": "Cobb and Frost’s 1888 Rees house stands here in an early 1890s view, before its move in 2014. Carving and the stoop use later photographs.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "glessner_blog_2100_block_looking_nw_1890s",
+        "hmdb_prairie_outside_district",
+        "glessner_blog_2014_10_rees_coach_house_relocated"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2111_indiana",
+      "address": "2111 Indiana",
+      "note": "The 1891 atlas shows frame houses on lots 17, 16 and 14, south of Twenty-first. The model uses later plans. Roof and trim details are reconstructed.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "rothschild_house_2112_prairie",
+      "address": "2112",
+      "note": "The early 1890s street view and atlas place a house just south of Rees’s. An account from September 1893 helps identify it. The stone bow and roof details remain estimates for July.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "chicagology_prairie_2000_2100_address_files",
+        "glessner_blog_2100_block_looking_nw_1890s"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2114_calumet",
+      "address": "2114 Calumet",
+      "note": "The 1891 atlas shows three detached masonry fronts along Calumet below Twenty-first. The later survey suggests the outlines. Heights and trim are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "armour_house_2115_prairie",
+      "address": "2115",
+      "note": "The 1893 guide passes Armour’s residence. An 1891 report gives the address and the marker dates the Kelley house to 1871. Colours and rear details are inferred.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "glessner_blog_2100_block_looking_nw_1890s",
+        "hmdb_prairie_lost_houses_2000_2100",
+        "rand_mcnally_1893_guide_prairie_avenue_text"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2115_indiana",
+      "address": "2115–2117 Indiana",
+      "note": "The 1891 atlas marks the paired brick frontage between frame houses on lots 16 and 14. The later survey guides the footprint. The division of the two entrances is inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_2119_indiana",
+      "address": "2119 Indiana",
+      "note": "The 1891 atlas shows frame houses on lots 17, 16 and 14, south of Twenty-first. The model uses later plans. Roof and trim details are reconstructed.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_212_e22nd",
+      "address": "212 East 22nd",
+      "note": "The 1891 atlas shows the frame outbuilding fronting Twenty-second immediately east of the corner block. The later plan suggests a dwelling. Its 1893 use is uncertain. The entrance facing the east yard is inferred.",
+      "face_yard": true,
+      "placement_note": "Neither plan fixes the doorway. The generic west stoop would run into the adjoining 2133 Indiana block. Turn the draft half a revolution on the mapped rectangle to face the open yard to the east.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_2123_prairie",
+      "address": "2123",
+      "note": "An 1887 permit places a house at this address. Both plans show a narrow stone front and a south projection. The bow and mansard details use the later survey.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "chicagology_prairie_2000_2100_address_files"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2124_calumet",
+      "address": "2124 Calumet",
+      "note": "The 1891 atlas shows west-side houses on lots 6, 7 and 9 with lot 8 open near Twenty-second. The footprints follow the later survey. Bay details and roof profiles are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_2125_prairie",
+      "address": "2125",
+      "note": "Wheeler appears here in the 1885 directory. Both plans show a detached frame house with a narrow rear wing. Siding, roof and windows are estimates.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "chicagology_prairie_2000_2100_address_files"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2128_calumet",
+      "address": "2128 Calumet",
+      "note": "The 1891 atlas shows west-side houses on lots 6, 7 and 9 with lot 8 open near Twenty-second. The footprints follow the later survey. Bay details and roof profiles are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_213_e20th",
+      "address": "213 East 20th",
+      "note": "The 1891 atlas shows the westernmost of three narrow houses at the street edge on Twentieth. The four-level front comes from the later house. The earlier storey count is uncertain.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "as_mapped_1904",
+      "north_offset_m": -1.43,
+      "placement_note": "The wall line on the later plan puts the projecting stoops across the walk on East Twentieth Street. Set the three houses 1.43 m farther south as a group to clear the path. The 1893 setback is uncertain."
+    },
+    {
+      "id": "murdoch_house_2130_prairie",
+      "address": "2130",
+      "note": "A history dates Murdoch’s corner-towered house to 1890. Both plans show its unusually long, narrow rear. The stone surface is uncertain and may have been smoother.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "chicagology_prairie_2000_2100_address_files"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "corner_block_2133_indiana",
+      "address": "2133 Indiana",
+      "note": "The 1891 atlas shows a five-storey corner block wrapping along Twenty-second. The later survey suggests the wings and inner court. The shopfronts and tenants in 1893 are uncertain.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "tucker_smith_house_2140_prairie",
+      "address": "2140",
+      "note": "Tucker’s house dates to 1876. Its three flat, crested tower tops appear in a photograph published in 1898. The house next door, built in 1890, is absent from the view, suggesting an earlier exposure. The exact July roof details are uncertain.",
+      "source_ids": [
+        "greeley_carlson_1891_92_volume_1",
+        "sanborn_1911_chicago_v3_sheet_35",
+        "hmdb_prairie_lost_houses_2000_2100",
+        "inter_ocean_1887_01_02_prairie_avenue_homes",
+        "aic_quarter_century_1898_tucker_residence"
+      ],
+      "phase": "as_mapped_1904"
+    },
+    {
+      "id": "house_2140_calumet",
+      "address": "2140 Calumet",
+      "note": "The 1891 atlas shows west-side houses on lots 6, 7 and 9 with lot 8 open near Twenty-second. The footprints follow the later survey. Bay details and roof profiles are inferred.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "draft_1904"
+    },
+    {
+      "id": "house_215_e20th",
+      "address": "215 East 20th",
+      "note": "The 1891 atlas shows three narrow fronts facing Twentieth just east of Indiana. The model follows a later plan. Surviving details are carried back provisionally.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "as_mapped_1904",
+      "north_offset_m": -1.43,
+      "placement_note": "The wall line on the later plan puts the projecting stoops across the walk on East Twentieth Street. Set the three houses 1.43 m farther south as a group to clear the path. The 1893 setback is uncertain."
+    },
+    {
+      "id": "house_217_e20th",
+      "address": "217 East 20th",
+      "note": "The 1891 atlas shows three narrow fronts facing Twentieth just east of Indiana. The model follows a later plan. Surviving details are carried back provisionally.",
+      "source_ids": [
+        "carlson_greeley_1891_prairie_environs",
+        "sanborn_1911_chicago_v3_sheet_35"
+      ],
+      "phase": "as_mapped_1904",
+      "north_offset_m": -1.43,
+      "placement_note": "The wall line on the later plan puts the projecting stoops across the walk on East Twentieth Street. Set the three houses 1.43 m farther south as a group to clear the path. The 1893 setback is uncertain."
+    }
+  ]
+}

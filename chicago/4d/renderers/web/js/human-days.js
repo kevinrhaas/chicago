@@ -856,7 +856,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   interactions = null, visitor = () => null, eye = () => null, router = null, hostRouter = null, problems = [],
   inside = null, spawn = null, despawn = null, openCard = () => {}, openResident = () => {}, clear = () => true, held = () => false, passages = null, followed = () => false,
   standClear = null, residentsNear = 3, prefer = null, crowdNear = 8, tasks = null, drawnAt = null, householdOut = Infinity,
-  away = null } = {}) {
+  away = null, walkViews = null } = {}) {
   // T-4149 (the owner's 1871 walk, 2026-12-11: "during the Great Fire people idle and walk calmly"):
   // `away(person)` true takes that person's everyday day away (AWAY_DAY: not out, not drawn) while
   // it holds. main.js says so in the Great Fire roam for whoever's home or work the fire has reached
@@ -1432,6 +1432,21 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const route = [pt(span.at), ...(span.via ?? []).map(pt), pt(span.to_point)];
       p.job = { kind: 'walk', route, at: 0, dir: 1, once: !!span.once, until: clock + (span.once ? 0 : between(p, WALK.pause_s)),
         moving: false, face: span.at.heading_deg, task: spanTask };
+      // A handoff can happen halfway along a walk or at its far end.
+      // Keep the two real endpoints, otherwise the return leg shrinks to
+      // the takeover position and someone at the far end never moves.
+      if (span.walkStart && !spanTask && !p.child && !p.entry?.supervised) {
+        const start = pt(span.walkStart), end = route[1];
+        const from = standClear?.(start) ?? start;
+        if (clear(from, end)) {
+          route[0] = from;
+          p.job.face = span.walkStart.heading_deg;
+          const h = a.heading * Math.PI / 180;
+          const returning = (end.e - from.e) * Math.sin(h) + (end.n - from.n) * Math.cos(h) < 0;
+          if (dist(a, end) < 0.4 || (dist(a, from) >= 0.4 && returning)) p.job.at = 1;
+          if (Math.min(dist(a, from), dist(a, end)) >= 0.4) p.job.until = clock;
+        }
+      }
       if (task) a.setState?.('working');
     }
   }
@@ -1467,6 +1482,54 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
   }
 
   const between = (p, [lo, hi]) => lo + (hi - lo) * p.rand();
+
+  // T-4352: the ordinary town walks already rest at their ends. Use those
+  // seconds only. A duty, a load, a child's outing or a visitor owns its
+  // own timing and attention. A turn must never replace a path in progress.
+  // Keep these small variations out of the random stream for the day's work.
+  const noticeDelay = p => 12 + 6 * (p.noticeRand ??= seededRandom('notice:' + p.id))();
+  let nextNotice = 0;
+  function noticeOnWalks() {
+    if (!walkViews || !Vec || clock < nextNotice || humans.shown === false) return;
+    nextNotice = clock + 0.35;
+    const walkers = people.filter(p => {
+      const a = p.actor, j = p.job;
+      return j?.kind === 'walk' && !j.once && !j.task && !p.child && !p.entry?.supervised
+        && !p.round && !p.soldier && !p.span?.duty && !p.span?.local && !p.absent && p.mode === 'out'
+        && !a.indoors && !a.disposed && !a.mounted && !a.tow && a.standY == null && a.root?.visible
+        && a.distance <= 22 && !a.waitingFor && !p.pendingHostMove && free(p) && !walkViews.engaged(a);
+    });
+    for (const p of walkers) {
+      const a = p.actor, j = p.job;
+      if (clock < j.noticeAfter) continue;
+      // A passing glance and nod. Neither person has to leave their route.
+      const other = walkers.find(q => {
+        if (p === q || q.job.noticeAfter > clock || !(j.moving || q.job.moving)) return false;
+        const b = q.actor, d = dist(a, b);
+        if (d < 1.2 || d > 3.4 || Math.abs(a.root.position.y - b.root.position.y) > 0.65) return false;
+        const h = bearing(b.e - a.e, b.n - a.n);
+        return Math.cos((a.heading - h) * Math.PI / 180) > -0.1
+          && Math.cos((b.heading - h) * Math.PI / 180) < 0.1 && clear(a, b);
+      });
+      if (other) {
+        look(a, other.actor, 1.1);
+        look(other.actor, a, 1.3);
+        a.life?.nod?.();
+        j.noticeAfter = clock + noticeDelay(p);
+        other.job.noticeAfter = clock + noticeDelay(other);
+        continue;
+      }
+      if (j.moving || a.path || a.state !== 'standing' || j.until - clock < 1.8 || j.lookedAt === j.until) continue;
+      j.lookedAt = j.until;
+      const view = walkViews.nearby(a);
+      if (!view) continue;
+      const h = bearing(view.e - a.e, view.n - a.n);
+      const seconds = Math.min(3, j.until - clock - 0.2);
+      a.turnTo?.(h);
+      a.life?.attend?.(new Vec(view.e, a.root.position.y + view.height, -view.n), seconds);
+      j.noticeAfter = clock + noticeDelay(p);
+    }
+  }
 
   function stepJob(p) {
     const j = p.job;
@@ -1732,7 +1795,18 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       const off = Math.abs((((want - (a.heading ?? want)) % 360) + 540) % 360 - 180);
       if (off > FACE.slack_deg && !a.path) a.turnTo?.(want);
       // T-3812: while street talk voices this chat, its voice says who is talking.
-      if (!s.voiced) talk(a, Math.floor((clock - (s.chatting ?? clock)) / 4) % 2 === i);
+      if (!s.voiced) {
+        const elapsed = clock - (s.chatting ?? clock), turn = Math.floor(elapsed / 4);
+        talk(a, turn % 2 === i);
+        // A listener acknowledges the speaker just before taking a turn.
+        // Recorded dialogue, hosted visits and supervised walks keep their cues.
+        if (walkViews && !s.visitorRequested && !s.outing && !s.supervised && turn % 2 !== i
+          && elapsed % 4 > 3.1 && clock >= (s.nextNod ?? 0) && off <= FACE.slack_deg
+          && a.root?.visible && a.distance <= 22 && !walkViews.engaged(a) && !walkViews.engaged(other)) {
+          s.nextNod = clock + noticeDelay(m) * 0.6;
+          a.life?.nod?.();
+        }
+      }
       look(a, other, 1);
     }
   }
@@ -2339,6 +2413,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       p.inside = null;
       // Out where the crowd had them, and on with their hour from there.
       const here = { ...span, at: { ...span.at, local_e: at.e, local_n: at.n, heading_deg: heading } };
+      if (walkViews && span.activity === 'walk' && !span.once && !span.via?.length && !span.duty) here.walkStart = span.at;
       enter(p, here);
       if (p.span === here) p.span = span;
       return p.actor;
@@ -2699,6 +2774,7 @@ export function createHumanDays({ humans, three = null, hour = () => null, date 
       }
       stepWaits();
       stepTalks(dt);
+      noticeOnWalks();
       stepResidents();
     },
     /** Ask for someone at their door now, as the door's Ask for does: { ok, why }. */

@@ -25,7 +25,10 @@ WHAT JOINS A PICTURE TO A BUILDING, and nothing else does:
     whose `building_ids` name a building at that number (buildings-index.tsv) are its
     pictures. A building the index marks demolished before 1904 or absent from the site
     is a different house on the same lot, so its pictures are not this one's.
-  - every scene: a photograph or illustration record in data/sources/ that the
+  - 1893_downtown: only reviewed Prairie plates of the same property in or before
+    the fair year. The downtown sidecar index identifies the modeled houses. Neither
+    a 1904 camera nor a shared address can identify the appearance of an earlier house.
+  - other scenes: a photograph or illustration record in data/sources/ that the
     structure record names, and the picture named by a reference view's camera
     (data/reference_views/<id>/<view>.json, the image gate).
   - a group camera's `card_members` (T-3335): the `also_render` members that camera's
@@ -64,6 +67,7 @@ import re
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 LIBRARY = ROOT.parent / "prairie_1904_v1"
@@ -277,6 +281,76 @@ def is_picture(r):
     return True
 
 
+# T-4271. The 1893 district uses some of the same structure IDs as 1904.
+# Keep these joins independent of later parcel histories, citations and cameras.
+# The single-property plates precede the street views on each card.
+DOWNTOWN = "1893_downtown"
+PRAIRIE_PLATES = {
+    "a16-cgy-landowner-1874-1620-law": ("law_house_1620_prairie",),
+    "a16-inland-1890-hj-mcbirney-residence": ("house_1625_prairie",),
+    # The edge of this plate shows Pullman before the 1892 remodeling.
+    "a16-inland-1891-dexter-residence": ("dexter_house_1721_prairie",),
+    "a16-cgy-landowner-1874-1730-dewey": ("house_1730_prairie",),
+    "a18-rba-taylor-2135-glessner-ne": ("glessner_house", "keith_house_1808_prairie"),
+    "a18-rba-ia-1888-glessner": ("glessner_house",),
+    "a18-cornell-adw-glessner": ("glessner_house",),
+    "a18-gh-cornell-glessner-rear-c1887": ("glessner_house",),
+    "dw-rb-inland-kimball-1801-entrance-plate": ("kimball_house_1801_prairie",),
+    "a18-rba-ia-1888-keith-1808": ("keith_house_1808_prairie",),
+    "dw-rb-inland-ames-coleman-1811-plate": ("coleman_ames_house_1811_prairie",),
+    "cgn-1816-landowner-1874-henderson": ("henderson_house_1816_prairie",),
+    "a19-pictorial-1893-ream": ("ream_house_1901_prairie",),
+    "a19-pictorial-1893-field": ("marshall_field_house_1905_prairie",),
+    "a20-chicagology-2026-wahl-landowner-1874": ("house_2026_prairie",),
+    "dw-aabn-1876-09-30-sherman-2100-plate": ("sherman_house_2100_prairie",),
+    "a19-nby-newchicagoalbum-1883-residences": (
+        "dent_house_1823_prairie", "marshall_field_house_1905_prairie", "moulton_lowden_house_1912_prairie"),
+    "st-picturesque-chicago-1892-prairie-avenue-p199": (
+        "glessner_house", "keith_house_1808_prairie", "wheeler_house_1812_prairie"),
+    # The 1893 guide numbers these fronts along each curb. Omit the uncertain
+    # succession at 1709, the earlier house at 1726 and the renumbered Allerton lot.
+    "st-randmcnally-1893-p233-east-1700-1800": (
+        "hibbard_house_1701_prairie", "dexter_house_1721_prairie", "pullman_house_1729_prairie",
+        "kimball_house_1801_prairie", "coleman_ames_house_1811_prairie"),
+    "st-randmcnally-1893-p233-west-1700-1800": (
+        "house_1712_prairie", "walker_house_1720_prairie", "house_1730_prairie", "house_1736_prairie",
+        "glessner_house", "keith_house_1808_prairie", "wheeler_house_1812_prairie"),
+    "st-randmcnally-1893-p269-east-1800-1900": (
+        "dent_house_1823_prairie", "doane_house_1827_prairie", "ream_house_1901_prairie",
+        "marshall_field_house_1905_prairie", "kellogg_house_1923_prairie", "armour_corwith_house_1945_prairie"),
+    "st-randmcnally-1893-p269-west-1800-1900": (
+        "henderson_house_1816_prairie", "marsh_house_1824_prairie", "house_1828_prairie",
+        "jones_house_1834_prairie", "elbridge_keith_house_1900_prairie", "edson_keith_house_1906_prairie",
+        "moulton_lowden_house_1912_prairie"),
+}
+
+
+def downtown_structure_ids(index):
+    return {row["id"] for key in ("structures", "context_models") for row in index.get(key, [])}
+
+
+def prairie_pictures(sids, records, store):
+    """Use the held, credited plates directly, without importing the 1904 gallery."""
+    cards = {}
+    for iid, subjects in PRAIRIE_PLATES.items():
+        row = records.get(iid)
+        if not row or not is_picture(row):
+            continue
+        lo, hi = row.get("date_earliest"), row.get("date_latest")
+        if not (isinstance(lo, int) and isinstance(hi, int) and lo <= hi <= 1893):
+            continue
+        if row.get("rights") not in {"public domain", "no known restrictions"}:
+            continue
+        picture = library_entry(row, store)
+        if not (picture.get("held") and picture["url"] and picture["holder"]):
+            continue
+        picture.pop("_sort")
+        for sid in subjects:
+            if sid in sids:
+                cards.setdefault(sid, []).append({k: v for k, v in picture.items() if v})
+    return cards
+
+
 def derive(images, tsv_text, sources, structure_texts, scenes, views):
     """-> {scene: {"image_store": ..., "by_structure": {sid: [entry, ...]}}}.
 
@@ -327,6 +401,19 @@ def derive(images, tsv_text, sources, structure_texts, scenes, views):
     out = {}
     for scene, sids in sorted(scenes.items()):
         by_structure = {}
+        out[scene] = {
+            "_doc": "GENERATED by chicago/4d/tools/compile_pictures.py at publish — the pictures of each "
+                    "building for its card's Images tab, with their credits. Not committed; edit the "
+                    "Prairie library's streams or data/sources/, not this file.",
+            "scene": scene,
+            "image_store": {"base_url": store.get("base_url"), "repository": store.get("repository")}
+            if store.get("base_url") else None,
+            "library_viewer": "../prairie-1904/" if scene == "1904" else None,
+            "by_structure": by_structure,
+        }
+        if scene == DOWNTOWN:
+            out[scene]["by_structure"] = prairie_pictures(sids, recs, store)
+            continue  # Never run the ordinary source or camera joins for these houses.
         for sid in sorted(sids):
             entries, seen_urls = {}, set()
             number, accessory = structure_place(sid)
@@ -377,16 +464,6 @@ def derive(images, tsv_text, sources, structure_texts, scenes, views):
                         if k not in ("held",):
                             del e[k]
                 by_structure[sid] = ordered
-        out[scene] = {
-            "_doc": "GENERATED by chicago/4d/tools/compile_pictures.py at publish — the pictures of each "
-                    "building for its card's Images tab, with their credits. Not committed; edit the "
-                    "Prairie library's streams or data/sources/, not this file.",
-            "scene": scene,
-            "image_store": {"base_url": store.get("base_url"), "repository": store.get("repository")}
-            if store.get("base_url") else None,
-            "library_viewer": "../prairie-1904/" if scene == "1904" else None,
-            "by_structure": by_structure,
-        }
     return out
 
 
@@ -403,6 +480,9 @@ def read_tree():
     scenes = {}
     for d in sorted(p for p in SIDECARS.iterdir() if p.is_dir() and re.fullmatch(r"\d{4}", p.name)):
         scenes[d.name] = [f.stem for f in d.glob("*.json") if f.stem not in skip]
+    downtown = SIDECARS / DOWNTOWN / "index.json"
+    if downtown.exists():
+        scenes[DOWNTOWN] = downtown_structure_ids(load_json(downtown))
     views = {}
     if VIEWS.exists():
         for f in sorted(VIEWS.glob("*/*.json")):
@@ -527,6 +607,26 @@ def self_test():
            f"a camera whose photo is not the copy keeps its own source entry ({sorted(stale)})")
     tilt = camera_spot({"eye": [0, 0, 2], "basis_right_up_forward": [[1, 0, 0], [0, 0, 1], [0, -0.9950042, 0.0998334]]})
     expect(tilt and tilt["bearing"] == 180.0 and tilt["pitch"] == 5.7, f"a basis camera's bearing and pitch ({tilt})")
+    # T-4271. One published sidecar and one additional model. The two scenes
+    # can share the very same plate without sharing the camera or the gallery.
+    house, loan = "glessner_house", "dexter_house_1721_prairie"
+    ids = downtown_structure_ids({"structures": [{"id": house}], "context_models": [{"id": loan}]})
+    taylor, dexter = "a18-rba-taylor-2135-glessner-ne", "a16-inland-1891-dexter-residence"
+    later = "a18-rba-ia-1888-glessner"
+    def plate(i, end):
+        return img(i, date_earliest=1887, date_latest=end, repository="Museum", local=held,
+                   rights="public domain", catalog_url="https://holder.test/" + i)
+    photos = {"image_store": store, "images": [
+        plate(taylor, 1889), plate(dexter, 1891), plate(later, 1904), plate("other", 1888)]}
+    views = {house: [{"library_image": taylor, "eye": [1, 2, 3], "yaw_deg": 90},
+                     {"library_image": "other", "eye": [2, 0, 3], "yaw_deg": 60}]}
+    both = derive(photos, "", sources, {house: '"plate"'}, {"1904": [house], DOWNTOWN: ids}, views)
+    prairie = both[DOWNTOWN]["by_structure"]
+    expect({s: [p["id"] for p in items] for s, items in prairie.items()} == {house: [taylor], loan: [dexter]},
+           "Prairie cards require a reviewed subject and a plate dated through 1893")
+    expect(not both[DOWNTOWN]["library_viewer"] and not any("spot" in p for v in prairie.values() for p in v)
+           and any(p.get("spot") for p in both["1904"]["by_structure"][house]),
+           "the 1904 camera and gallery stay in 1904")
     for fail in fails:
         print(f"FAIL: {fail}")
     if fails:
@@ -545,6 +645,256 @@ def add_place_names(out, names):
     return out
 
 
+
+# The fair is a set of named buildings in a district mesh, without individual
+# sidecar files. Join by explicit exhibit and sightline, never by title or lot.
+# Only the reviewed pedestrian cameras below may offer From this spot.
+GALLERY_1893 = {
+    "stock": "This is an architectural drawing. It has no camera position.",
+    "agriculture": "The fitted camera falls inside the Manufactures and Liberal Arts Building.",
+    **dict.fromkeys(("machinery", "mines", "transportation", "arts", "japan"),
+                    "The fitted camera position is over water."),
+    **dict.fromkeys(("horticulture", "manufactures", "government"),
+                    "The photograph was fitted from an elevated viewpoint."),
+}
+# Ground distance toward the subject on the horizontal center ray. These
+# visitor comparisons preserve the survey fit in sightlines.json. See
+# docs/RESEARCH/worlds-fairs/1893/EXHIBIT-PHOTOS.md for the obstructions.
+COMPARISON_M_1893 = {
+    "anthropology": 6, "cairo": 22, "cairo_minaret": 10, "libbey_field": 29,
+}
+WALK_1893 = {"electricity", "woman", "illinois", "chinese", "vienna", "german",
+             "java", "libbey", "dairy", *COMPARISON_M_1893}
+
+
+def add_exposition(doc, images, sources):
+    # The sparse browser builds omit research documents. Like 1933, keep
+    # both compiler inputs with the fair survey.
+    folder = ROOT / "data/traces/fairgrounds/1893"
+    notes = load_json(folder / "exhibits.json")
+    controls = load_json(folder / "sightlines.json")
+    if not isinstance(notes, dict) or not isinstance(controls, dict):
+        raise ValueError(f"Missing 1893 exhibits.json or sightlines.json in {folder}")
+    context = load_json(ROOT / "data/context/1893.json")
+    sites = [b for district in context["fair_districts"] for b in district["buildings"]]
+    sites.extend(context["fair_basin"]["sites"])
+    sites.append(context["fair_landmark"])
+    by_id = {b["id"]: b for b in sites}
+    if set(by_id) != set(notes) or len(sites) != len(notes):
+        raise ValueError("1893 exhibit notes must identify every site exactly once")
+    titles = {"flinn_1893_official_guide": "Flinn, Official Guide (1893)",
+              "union_news_jackson_park_1893": "Union News fair plan (1893)",
+              "official_directory_columbian_1893": "Handy, Official Directory (1893)",
+              "official_views_columbian_1893": "Official Views (1893), with Andrews (1905)",
+              "tribune_ferris_wheel_1893": "Chicago Tribune (1893)",
+              "barrett_1894_electricity": "Barrett, Electricity at the Columbian Exposition (1894)"}
+    doc["exhibitSources"] = {k: {"title": title, "url": sources[k]["url"]} for k, title in titles.items()}
+    doc["exhibits"] = {}
+    for sid, (text, source, page) in notes.items():
+        if not text.strip() or source not in titles or not page.strip():
+            raise ValueError(f"Missing visitor text or source locator for {sid}")
+        doc["exhibits"][sid] = {"text": text, "source": source, "page": page}
+    if not images:
+        return
+    seen = set()
+    for row in images["images"]:
+        key = row.get("fair_1893_sightline")
+        if not key:
+            continue
+        sid = row["fair_1893_structure"]
+        view = controls[key]
+        if key in seen or sid != view["structure_id"]:
+            raise ValueError(f"Duplicate or mismatched 1893 plate {key}")
+        seen.add(key)
+        picture = library_entry(row, images["image_store"])
+        picture.pop("_sort")
+        picture["street"] = False
+        # Several views have the same kind and orientation. Give the two
+        # Cairo and Libbey plates their distinct, reviewed display titles.
+        picture["exhibit_caption"] = row["title"]
+        if not picture.get("held") or not picture["holder"] or not picture["url"]:
+            raise ValueError(f"Missing held copy or credit for {key}")
+        if key in WALK_1893:
+            if row["kind"] != "photograph":
+                raise ValueError(f"A drawn view cannot have a photo spot ({key})")
+            # Local ENU axes. Retain the survey's height for evidence. As for
+            # Prairie photographs, visitors stand at their own eye height.
+            u, v = by_id[sid]["parts"][0]["pts"][0]
+            e, n = view["origin_en"]
+            x, y, h = (value / view["scale"] for value in view["eye"])
+            # The scans include shift and cropping. Aim at the ray through
+            # the image center, which can differ from the optical axis.
+            right, up, axis = view["basis_right_up_forward"]
+            w, height = view["image_px"]
+            cx, cy = view["principal_px"]
+            forward = [a + (r * (w / 2 - cx) + b * (cy - height / 2)) / view["focal_px"]
+                       for a, r, b in zip(axis, right, up)]
+            bearing = math.atan2(forward[0], forward[1])
+            closer = COMPARISON_M_1893.get(key, 0)
+            x += closer * math.sin(bearing)
+            y += closer * math.cos(bearing)
+            picture["spot"] = {
+                "u": round(e + x - u, 4), "v": round(n + y - v, 4), "h": round(h, 3),
+                "bearing": round(math.degrees(bearing) % 360, 4),
+                "pitch": round(math.degrees(math.atan2(forward[2], math.hypot(*forward[:2]))), 4),
+            }
+            if closer:
+                picture["spot"]["closer_m"] = closer
+        else:
+            picture["view_note"] = GALLERY_1893[key]
+        doc["by_structure"].setdefault(sid, []).append(picture)
+    if seen != WALK_1893 | GALLERY_1893.keys() or WALK_1893 & GALLERY_1893.keys():
+        raise ValueError("Every registered 1893 plate needs a unique viewpoint decision")
+
+
+def add_reference_views(doc, scene, names):
+    """Public reading links. Keep external sources separate from stored plates and cameras."""
+    rows = load_json(ROOT / f"data/traces/fairgrounds/{scene}/reference-views.json")
+    teich_views = {
+        "teich-417261": "Circular Court of the Electrical Building · COP133",
+        "teich-416852": "Entrance to Horticultural Building · COP1148",
+        "teich-417028": "Entrance to Hall of Religion · COP1352",
+        "teich-417071": "East Entrance to Hall of Religion · COP1164",
+        "teich-415152": "Hall of Religion from Board Walk · COP1353",
+    }
+    doc["fairReferences"] = {}
+    for sid, pages in rows.items():
+        if sid not in names or not pages:
+            raise ValueError(f"Unknown or empty {scene} reference subject {sid}")
+        references = []
+        for key, entry in pages.items():
+            caption = entry.get("caption") if isinstance(entry, dict) else entry
+            if not isinstance(caption, str) or not caption.strip():
+                raise ValueError(f"Missing {scene} comparison for {sid} on {key}")
+            years = [int(scene), int(scene)]
+            if isinstance(entry, dict):
+                # Individually credited, dated views outside the numbered guide series.
+                if not re.fullmatch(r"[a-z]+-[a-z0-9]+", key) or not all(
+                        isinstance(entry.get(k), str) and entry[k].strip()
+                        for k in ("url", "title", "holder")):
+                    raise ValueError(f"Incomplete reference {scene} {sid} {key}")
+                url, title, holder = entry["url"], entry["title"], entry["holder"]
+                # A later view can document surviving fabric. Preserve the date
+                # of the evidence separately from the date of the scene.
+                if "years" in entry:
+                    years = entry["years"]
+                    if not (isinstance(years, list) and len(years) == 2 and
+                            all(type(y) is int for y in years) and 1800 <= years[0] <= years[1] <= 2100):
+                        raise ValueError(f"Invalid dating for {scene} {sid} {key}")
+                link = urlsplit(url)
+                if link.scheme != "https" or link.netloc not in {
+                        "upload.wikimedia.org", "chicagology.com", "archive.org", "calisphere.org"}:
+                    raise ValueError(f"Unexpected reference URL for {scene} {sid} {key}")
+            elif scene == "1893" and re.fullmatch(r"shepp-[0-9]{3}", key):
+                page = int(key[6:])
+                if page not in range(23, 526, 2):
+                    raise ValueError(f"Invalid Shepp page for {sid} on {key}")
+                title = f"Shepp’s World’s Fair Photographed · Page {page}"
+                holder = "James W. and Daniel B. Shepp via Internet Archive"
+                url = f"https://archive.org/download/sheppsworldsfair00shep_0/page/{page}.jpg"
+            elif scene == "1933" and re.fullmatch(r"viewbook-[1-9][0-9]?", key):
+                scan = int(key[9:])
+                if not 4 <= scan <= 69:
+                    raise ValueError(f"Invalid Official View Book scan for {sid} on {key}")
+                title = f"A Century of Progress, Official View Book · Scan {scan}"
+                holder = "A Century of Progress via Internet Archive"
+                url = f"https://archive.org/details/officialviewbook00cent/page/n{scan}/mode/1up"
+            elif re.fullmatch(r"loc-[0-9]{10}", key):
+                url = f"https://www.loc.gov/pictures/item/{key[4:]}/"
+                title = f"Photographs and prints · Item {key[4:]}"
+                holder = "Library of Congress"
+            elif scene == "1933" and key in ("uic-44", "uic-45", "uic-50", "uic-1131", "uic-1133", "uic-1533"):
+                url = f"https://collections.carli.illinois.edu/digital/collection/uic_cop/id/{key[4:]}"
+                title = f"A Century of Progress · UIC {key[4:]}"
+                holder = "University of Illinois Chicago Library"
+                years = [1932, 1932] if key in ("uic-1131", "uic-1133") else [1933, 1934]
+            elif scene == "1933" and key in teich_views:
+                url = f"https://collections.carli.illinois.edu/digital/collection/nby_teich/id/{key[6:]}"
+                title = teich_views[key]
+                holder = "Newberry Library, Curt Teich Postcard Archives"
+                if key == "teich-417261":
+                    years = [1933, 1934]  # The card does not distinguish the two seasons.
+            elif not re.fullmatch(r"[1-9][0-9]*", key) or int(key) > (115 if scene == "1893" else 235):
+                raise ValueError(f"Invalid {scene} reference for {sid} on {key}")
+            elif scene == "1893":
+                url = f"https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_{key}"
+                title = f"Official Views of the World’s Columbian Exposition · Plate {key}"
+                holder = "Project Gutenberg"
+            else:
+                url = f"https://archive.org/details/officialguideboo00centu/page/n{key}/mode/1up"
+                title = f"A Century of Progress, Official Guide · Scan {key}"
+                holder = "University of Illinois Urbana-Champaign via Internet Archive"
+            references.append(dict(id=f"source-{scene}-{key}", title=title, url=url, holder=holder,
+                                   caption=caption, years=years))
+        doc["fairReferences"][sid] = references
+
+
+def add_fair_pictures(out, scene):
+    """Scene positions for fair exteriors that have no individual house placement."""
+    doc = out[scene]
+    context = load_json(ROOT / f"data/context/{scene}.json")
+    sites_by_id = {item["id"]: item for district in context["fair_districts"] for item in district["buildings"]}
+    names = {key: item["label"] for key, item in sites_by_id.items()}
+    # These freestanding landmarks use a centre rather than a district polygon.
+    centred = {site["id"]: site for site in (context["fair_landmark"], *context.get("fair_basin", {}).get("sites", []))}
+    names.update({sid: site["label"] for sid, site in centred.items()})
+    # Bridge records have axes, not district polygons. They support reading
+    # links independently of the camera and footprint checks for held plates.
+    bridge_ids = {b["id"] for b in context.get("lagoon_bridges", [])}
+    if context.get("north_bridge"):
+        bridge_ids.add(context["north_bridge"]["id"])
+    add_reference_views(doc, scene, names.keys() | bridge_ids)
+    base = f"https://kevinrhaas.github.io/chicago-images/fair-{scene}/files/"
+    if not doc.get("image_store"):
+        doc["image_store"] = {"base_url": base, "repository": "kevinrhaas/chicago-images"}
+    seen = {entry["id"] for rows in doc["by_structure"].values() for entry in rows}
+    for row in load_json(ROOT / f"data/traces/fairgrounds/{scene}/photos.json"):
+        key, sites = row["id"], row["sites"]
+        if (key in seen or not re.fullmatch(r"[a-z0-9-]+", key) or not sites
+                or len(set(sites)) != len(sites) or not set(sites) <= names.keys()):
+            raise ValueError(f"Duplicate or unknown fair picture or building: {key}, {sites}")
+        seen.add(key)
+        if (not all(row.get(k) for k in ("title", "caption", "credit", "rights", "rights_basis"))
+                or not all(row[k].startswith("https://") for k in ("catalog_url", "image_url", "fetched_from"))
+                or not all(re.fullmatch("[0-9a-f]{64}", row[k]) for k in ("display_sha256", "thumb_sha256"))
+                or (row["rights"] != "public domain" and not row.get("reference_copy"))):
+            raise ValueError(f"Missing fair picture provenance: {key}")
+        if "spot" in row:
+            spot = row["spot"]
+            if (row["kind"] == "PRINT" or spot["frame"] != "scene"
+                    or not all(math.isfinite(spot[k]) for k in ("u", "v", "bearing", "pitch", "h", "fov"))
+                    or not (0 < spot["h"] < 2.1 and 0 < spot["fov"] < 180 and -90 < spot["pitch"] < 90)):
+                raise ValueError(f"Invalid fair walking viewpoint: {key}")
+        entry = {k: row[k] for k in ("id", "kind", "title", "caption", "creator", "rights",
+                                     "reference_copy", "years", "spot") if k in row}
+        entry.update(holder=row["credit"], url=row["catalog_url"],
+                     date=str(row["years"][0]) if row.get("years") else None,
+                     held={"f": base + key + ".jpg", "t": base + key + "-thumb.jpg"})
+        for sid in sites:
+            doc["names"][sid] = names[sid]
+            picture = entry
+            if scene == "1893":
+                # From this spot uses the same first surveyed vertex as the
+                # 1893 fitted views. A shared plate has one walking destination,
+                # on the first (central) exhibit, and stays visible on the others.
+                picture = dict(entry)
+                spot = picture.pop("spot", None)
+                if spot and sid == sites[0]:
+                    # Match recordFor in context.js for all centre-based sites.
+                    if sid in centred:
+                        u, v = centred[sid]["e"], centred[sid]["n"]
+                    else:
+                        u, v = sites_by_id[sid]["parts"][0]["pts"][0]
+                    picture["spot"] = {k: spot[k] for k in ("bearing", "pitch", "h", "fov")}
+                    picture["spot"].update(u=round(spot["u"] - u, 4), v=round(spot["v"] - v, 4))
+                    picture["view_note"] = "Estimated position at walking height."
+                elif spot:
+                    picture["view_note"] = f"Open {names[sites[0]]} to stand near the camera position."
+                else:
+                    picture["view_note"] = row["view_note"]
+            doc["by_structure"].setdefault(sid, []).append(picture)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true")
@@ -552,7 +902,11 @@ def main():
     a = ap.parse_args()
     if a.self_test:
         return self_test()
-    out = add_place_names(derive(*read_tree()), load_json(PLACE_NAMES) if PLACE_NAMES.exists() else None)
+    inputs = read_tree()
+    out = add_place_names(derive(*inputs), load_json(PLACE_NAMES) if PLACE_NAMES.exists() else None)
+    add_exposition(out["1893"], inputs[0], inputs[2])
+    for scene in ("1893", "1933"):
+        add_fair_pictures(out, scene)
     if not IMAGES.exists():
         print(f"   note: {IMAGES.relative_to(ROOT.parent)} is absent — 1904 has only its cited sources")
     if a.check:

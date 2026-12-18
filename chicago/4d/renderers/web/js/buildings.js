@@ -69,7 +69,6 @@ import { drawsLeaves as leavesHungElsewhere, standsOpen, paradeLaidAsGround, par
 import { takeDoorLeaf, doorLeafMaterial } from './house-doors.js';
 import { cheapenGlass, DEFAULT_GLASS, writePaneAttributes } from './glass.js';
 import { patchNightWindows } from './night-lights.js';
-import { landmarkSootKind, watchLandmarkSoot } from './landmark-soot-1871.js';
 import { layerPick } from './gpu-pick.js';
 import { shortIndexRuns } from './short-index.js';
 import {
@@ -88,6 +87,12 @@ function packedConfidenceReader(scalar) {
 
 /** How the confidence view reads this batch's packed channel (T-2574). */
 const PACKED_CONFIDENCE = { read: SCALARS_GLSL.confidence, declare: SCALARS_GLSL.declare };
+
+/** Check the phase baked into the mesh. A reviewed loan has its own
+ * source phase even when the visitor sees an earlier reconstruction. */
+export function assetPhase(sidecar) {
+  return sidecar.model_reuse?.phase ?? sidecar.phase;
+}
 
 /** Walk up until something claims a structure_id. Returns null if nothing does. */
 export function structureIdOf(object) {
@@ -381,6 +386,61 @@ function perVertexScalars(material) {
 }
 
 /**
+ * T-4086: while the camera is inside a held landmark, discard the exterior window backing,
+ * glazing and door leaves inside the shell and up to 12 cm beyond. The plan stands 32 cm
+ * behind the façade and the glass 30 cm (landmark_1871.py opening_fill), so the stone stays.
+ * The two held entries (interior-entry.js HELD) share these uniforms across this scene's batches.
+ */
+const SHELL_CUT = { max: 2, grow_m: 0.12 };
+function createShellCut() {
+  const boxes = { value: Array.from({ length: SHELL_CUT.max * 2 }, () => new THREE.Vector4()) };
+  const count = { value: 0 };
+  function set(cuts = []) {
+    count.value = Math.min(cuts.length, SHELL_CUT.max);
+    for (let i = 0; i < count.value; ++i) {
+      const c = cuts[i];
+      // World x is east and z is south. Turn the plan's across-front axis with them.
+      boxes.value[2 * i].set(c.e, -c.n, c.axis[0], -c.axis[1]);
+      boxes.value[2 * i + 1].set(c.hw, c.hd, c.y0, c.y1);
+    }
+  }
+  function patch(material) {
+    const prior = material.onBeforeCompile, key = programKeyOf(material);
+    material.onBeforeCompile = (shader, renderer) => {
+      prior?.call(material, shader, renderer);
+      shader.uniforms.uLmCut = boxes;
+      shader.uniforms.uLmCutN = count;
+      shader.vertexShader = 'varying vec3 vLmW;\n' + shader.vertexShader
+        .replace('#include <project_vertex>', `#include <project_vertex>${SHELL_CUT_VERTEX}`);
+      shader.fragmentShader = `varying vec3 vLmW;\nuniform vec4 uLmCut[${SHELL_CUT.max * 2}];\nuniform int uLmCutN;\n`
+        + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${SHELL_CUT_FRAGMENT}`);
+    };
+    material.customProgramCacheKey = () => `chicago4d-landmarks|${key}`;
+  }
+  return { patch, set };
+}
+const SHELL_CUT_VERTEX = `
+  vec4 lmW = vec4( transformed, 1.0 );
+#ifdef USE_BATCHING
+  lmW = batchingMatrix * lmW;
+#endif
+#ifdef USE_INSTANCING
+  lmW = instanceMatrix * lmW;
+#endif
+  vLmW = ( modelMatrix * lmW ).xyz;`;
+const SHELL_CUT_FRAGMENT = `
+  for ( int i = 0; i < ${SHELL_CUT.max}; i ++ ) {
+    if ( i >= uLmCutN ) break;
+    vec4 lmA = uLmCut[ 2 * i ], lmB = uLmCut[ 2 * i + 1 ];
+    vec2 lmV = vec2( - lmA.w, lmA.z );
+    vec2 lmC = cameraPosition.xz - lmA.xy;
+    if ( abs( dot( lmC, lmA.zw ) ) > lmB.x || abs( dot( lmC, lmV ) ) > lmB.y || cameraPosition.y < lmB.z || cameraPosition.y > lmB.w ) continue;
+    vec2 lmP = vLmW.xz - lmA.xy;
+    if ( abs( dot( lmP, lmA.zw ) ) < lmB.x + ${SHELL_CUT.grow_m.toFixed(2)} && abs( dot( lmP, lmV ) ) < lmB.y + ${SHELL_CUT.grow_m.toFixed(2)}
+      && vLmW.y > lmB.z && vLmW.y < lmB.w ) discard;
+  }`;
+
+/**
  * Two materials that render identically should not cost two draw calls — and
  * NEITHER COLOUR NOR ROUGHNESS IS PART OF THE ANSWER, because both are carried
  * per vertex.
@@ -531,7 +591,8 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
   onProgress = () => {}, preserveMaterials = false, lowSpec = false, glass = DEFAULT_GLASS,
   spatialCells = null, collectViewBackings = false, shadowCasters = null,
   colourTwins = false, coarseTwins = false, farColourTier = null, farColourMaxPixels = FAR_COLOUR_MAX_PIXELS,
-  releaseSource = null }) {
+  releaseSource = null, landmarkInteriors = false }) {
+  const shellCut = landmarkInteriors ? createShellCut() : null;
   const group = new THREE.Group();
   group.name = 'structures';
   const problems = [];
@@ -646,11 +707,6 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
    *  `batch[k]`, `id[k]` … `toneFirst[k]`. */
   const toneRanges = { batch: [], id: [], instanceId: [], count: [], base: [], factors: [],
     toneSum: [], toneFirst: [] };
-  /** T-4179: the 1871 landmarks' sooted surfaces (landmark-soot-1871.js), { k, kind, base, e, n }
-   *  for tone row k, and each one's soot factor once the city's soot field is laid. */
-  const sootRows = [];
-  const sootOf = new Map();
-  let unwatchSoot = () => {};
   /** T-3173: one `[lo, hi]` array per distinct confidence range, shared by every
    *  instance that has it. The values are decoded from a packed byte (T-2574), so a
    *  town of some 78,000 pieces has a handful of ranges, and an array apiece was
@@ -732,10 +788,10 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       problems.push(`${record.id}: no extras.structure_id anywhere in the GLB — `
         + 'identity fell back to the file it came from');
     }
-    if (node.userData?.phase_id && record.sidecar.phase
-        && node.userData.phase_id !== record.sidecar.phase) {
+    const expectedPhase = assetPhase(record.sidecar);
+    if (node.userData?.phase_id && expectedPhase && node.userData.phase_id !== expectedPhase) {
       problems.push(`${record.id}: GLB is phase '${node.userData.phase_id}' but the sidecar `
-        + `says '${record.sidecar.phase}' — the asset and the record disagree`);
+        + `says '${expectedPhase}' — the asset and the record disagree`);
     }
 
     const meshes = masonry.off ? collectMeshes(node) : masonryMeshes(collectMeshes(node), record.sidecar);
@@ -897,6 +953,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
         // value is left where it is rather than whitened the way colour is:
         // it is a straight substitution, not a multiply, so the uniform is
         // simply never read once the patch is installed.
+        shellCut?.patch(material);
         perVertexScalars(material);
         confidence.patch(material, { packed: PACKED_CONFIDENCE });
         bucket = { material, entries: [], boundsRigid };
@@ -1543,13 +1600,6 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       toneRanges.toneSum.push(+toneSum);
       toneRanges.toneFirst.push(count ? +scalar('_tone', 0) : 1);
       batch.setColorAt(instanceId, new THREE.Color(...albedoOf(base, factors)));
-      // T-4179: an 1871 landmark's walls, trim and iron take the city's soot once its field is laid.
-      const sootKind = landmarkSootKind(record, bodyRole);
-      if (sootKind) {
-        const at = placements.get(record.id);
-        if (at) sootRows.push({ k: toneRanges.batch.length - 1, kind: sootKind, base,
-          e: at.elements[12], n: -at.elements[14] });
-      }
       batch.setMatrixAt(instanceId, frame.matrix);
       batch.userData.positionScale[instanceId] = frame.scale;
       // `placement` below is the INSTANCE matrix, dequantize included, which is
@@ -1795,17 +1845,9 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
     const { batch: rowBatch, instanceId: rowInstance, base: rowBase, factors: rowFactors } = toneRanges;
     for (let k = 0; k < rowBatch.length; k += 1) {
       rowBatch[k].setColorAt(rowInstance[k], colour.setRGB(...albedoOf(rowBase[k], rowFactors[k], t)));
-      const soot = sootOf.get(k);
-      if (soot) rowBatch[k].setColorAt(rowInstance[k], colour.setRGB(colour.r * soot[0], colour.g * soot[1], colour.b * soot[2]));
     }
     weathering = t;
     return weathering;
-  }
-  /** T-4179: the soot factor of tone row k, multiplied into its colour at the weathering as it stands. */
-  function sootRow(k, factor) {
-    sootOf.set(k, factor);
-    const c = new THREE.Color(...albedoOf(toneRanges.base[k], toneRanges.factors[k], weathering));
-    toneRanges.batch[k].setColorAt(toneRanges.instanceId[k], c.setRGB(c.r * factor[0], c.g * factor[1], c.b * factor[2]));
   }
 
   /**
@@ -1870,8 +1912,6 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
   });
 
   occluderPlacements = occluderPlacements.slice(0, occluderPlacementCount * 16);
-  // T-4179: the landmarks' soot, as soon as the 1871 city lays its field (or now, if it has).
-  unwatchSoot = watchLandmarkSoot(sootRows, sootRow);
   return {
     group,
     batches,
@@ -1989,8 +2029,6 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
      *  back on its archetype's flat colour. */
     setWeathering,
     get weathering() { return weathering; },
-    /** T-4179: the 1871 landmarks' sooted surfaces and how many have their factor. */
-    get landmarkSoot() { return { surfaces: sootRows.length, sooted: sootOf.size }; },
     /** T-3527: draw the structures dated `drawn_only_within` for `date`; the ids hidden. */
     setDate,
     get datedIds() { return [...datedIds]; },
@@ -2092,6 +2130,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
      *  uniform dequantize scale; a point in the structure's frame goes through
      *  this one, a stored batch position through the instance matrix. */
     matrixOf(id) { return placements.get(id) ?? null; },
+    setShellCut: shellCut?.set,
     /** T-4030: every glazed structure standing: { id, matrix, min, max } (its frame and plan box). */
     glazed() {
       const out = [];
@@ -2126,7 +2165,6 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
     },
 
     dispose() {
-      unwatchSoot();
       for (const b of batches) {
         b.dispose?.();
         b.geometry.dispose();

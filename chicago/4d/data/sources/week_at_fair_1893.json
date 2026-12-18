@@ -1,0 +1,27 @@
+{
+  "id": "week_at_fair_1893",
+  "type": "book",
+  "citation": "Rand, McNally & Co. A Week at the Fair, Illustrating Exhibits and Wonders of the World's Columbian Exposition. Chicago, 1893.",
+  "author": "Rand, McNally & Co.",
+  "date": "1893",
+  "repository": "State Library of Pennsylvania via Internet Archive",
+  "url": "https://archive.org/details/weekatfairillust00unse",
+  "locator": "World’s Inn advertisement at the foot of p. 10. Printed page 21, Arrival in the World's Fair City, columns headed Name and Location. See especially Hotel Ingram, The Portland and The Raymond and Whitcomb Grand. Printed p. 167 describes the Marine Café and illustrates the Polish Café, described on p. 168.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "US publication from 1893. Factual readings and independent geometry from the illustrations. No image is redistributed.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "The Hotel Ingram and the Portland at 60th and Washington. The insurance atlas distinguishes the two properties.",
+    "The Raymond and Whitcomb Grand at 59th and Washington, with a special rate for excursion parties.",
+    "The Marine Café dimensions, tower counts, materials, south entrance, stair and open interior balcony.",
+    "An illustration of the Polish Café and its location northeast of Fisheries.",
+    "A view of the World’s Inn, with steel and tile specification and the southwest corner of Madison and 60th stated in the advertisement."
+  ],
+  "what_it_does_not_supply": [
+    "The exact corner or individual footprints.",
+    "Surveyed café plans, paint colors or the disposition of tables on July 1.",
+    "Verified room numbers or a register of guests on July 1."
+  ]
+}

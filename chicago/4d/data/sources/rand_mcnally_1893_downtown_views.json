@@ -1,0 +1,29 @@
+{
+  "id": "rand_mcnally_1893_downtown_views",
+  "type": "book",
+  "citation": "Rand, McNally & Co.’s Bird’s-Eye Views and Guide to Chicago. Chicago, 1893. Downtown commercial streets, plates and keys.",
+  "author": "Rand, McNally & Co.",
+  "date": "1893",
+  "describes_date": "1892–1893",
+  "repository": "University of Illinois at Chicago Library, Lawrence J. Gutter Collection of Chicagoana, via Internet Archive",
+  "url": "https://archive.org/details/randmcnallycosbi00lawr",
+  "locator": "Printed pages 22, 24, 30–32, 46–48, 53–58, 61–66, 69, 76, 83–84, 86–92, 107, 118, 124–128, 139, 148–150, 152–153, 156–164, 212, 216, 231–232, 251–252, 295, 297. View 89 shows Twelfth Street and the lakefront from the north. See the numbered views on pp. 47, 55, 125 and 149. PDF scan pages 59, 67, 137 and 161 respectively.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in Chicago in 1893. Original geometric readings only. No scan reproduced.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Same edition as rand_mcnally_1893_guide_chicago. The new readings cover the keyed street views and downtown building descriptions. Internet Archive OCR SHA-256 924c6299c7b495b6cbba2a63f6b1ee5ffe0191a0112246c42caa7d4d12f22a9f.",
+  "what_it_supplies": [
+    "Named intersections, sides and street frontages",
+    "Central Elevators A and B dimensions, capacity, fire history and materials on p. 158, with both elevations numbered 3 in the river view on p. 159",
+    "Auditorium Extension on the former Michigan Avenue Hotel corner, fire loss of the Wabash church used as a post office and the later church at Fourteenth Street",
+    "Storeys and heights of principal buildings",
+    "Rooflines, street-wall continuity and selected materials"
+  ],
+  "what_it_does_not_supply": [
+    "Surveyed parcel corners",
+    "A complete July 1 occupancy list",
+    "Measured openings, signs or colour schedules"
+  ]
+}

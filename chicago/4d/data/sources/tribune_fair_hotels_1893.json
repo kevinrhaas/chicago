@@ -1,0 +1,26 @@
+{
+  "id": "tribune_fair_hotels_1893",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, March 16 and May 6, 1893 and January 26, 1894. Fair hotel survey, inquiries on room rates and Hotel Thomas fire report, transcribed by Chicagology.",
+  "author": "Chicago Tribune",
+  "date": "1893",
+  "repository": "Chicagology, Columbian Exposition series",
+  "url": "https://chicagology.com/columbiaexpo/fair103/",
+  "locator": "March 16 entries for W. W. Ingram, Hotel Thomas No. 1, Manitoba Exhibit Hotel and Raymond & Whitcomb Grand. May 6 rate inquiries for the Thomas hotels and the Manitoba. See also the March and May entries for the World’s Inn and the January 26, 1894 Hotel Thomas fire report.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "US newspaper of 1893. Uses architectural observations only. No photographs or transcription distributed.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "Four storeys and a 100 by 150 ft envelope at Madison for the stone-faced Thomas, planned for conversion to flats.",
+    "Six storeys and a basement, brick and a 106 by 156 ft envelope at Washington for Ingram.",
+    "May rate inquiries and evidence of the earlier legal uncertainty at the Grand.",
+    "A 300 ft front and eight detached-at-rear 240 ft wings for the World’s Inn, steel framing and fireproof tile."
+  ],
+  "what_it_does_not_supply": [
+    "Reliable corner directions for Ingram, exact room counts, a completion schedule or a July 1 inspection.",
+    "Individual entrances, window profiles, rooftop equipment or company lettering.",
+    "An exact storey count for the World’s Inn or a record of changes between the Thomas fire and the 1895 plan."
+  ]
+}

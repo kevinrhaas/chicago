@@ -139,6 +139,39 @@ function snapshot(scene) {
   return out;
 }
 
+// Body variation must not drag skin off the fixed finger pivots. The same
+// reference field reaches the coat and shirt cuffs, even on a shorter rig.
+{
+  const bytes = new Uint8Array(kit.axes.find(a => a.pos).pos.delta.buffer), original = bytes.slice();
+  const refs = kit.refs.slice();
+  for (const [key, assetId] of [['glessner_john_j', 'glessner_john_j_1904'], ['glessner_frances_m', 'glessner_frances_m_1904']]) {
+    const p = V.personVariation({ kit, key, record: persons[key], assetId, sceneYear: 1904 });
+    for (const lod of [0, 1, 2, 3]) {
+      const scene = await figure(assetId, lod), before = snapshot(scene);
+      V.applyVariation(scene, kit, p);
+      scene.scale.setScalar(1);
+      const after = snapshot(scene), wrist = scene.getObjectByName('hand_l').getWorldPosition(new THREE.Vector3()).x;
+      let fingers = 0, cuffs = 0, arm = 0;
+      for (const [name, b] of before) {
+        const skin = b.slot === 'skin';
+        if (!skin && !/^garment/.test(b.slot)) continue;
+        const a = after.get(name).pos;
+        for (let i = 0; i < a.length; i += 3) {
+          const x = Math.abs(b.pos[i]);
+          if (x < wrist * .62) continue;
+          const d = Math.hypot(a[i] - b.pos[i], a[i + 1] - b.pos[i + 1], a[i + 2] - b.pos[i + 2]);
+          if (skin && x >= wrist) { fingers++; assert(d < .0001, `${key} lod${lod}: skin moved ${d} m beyond the wrist`); }
+          if (!skin && x > wrist - .020) { cuffs++; assert(d < .003, `${key} lod${lod}: cuff moved ${d} m`); }
+          if (skin && x < wrist * .8) arm = Math.max(arm, d);
+        }
+      }
+      assert(fingers > 0 && cuffs > 0 && arm > .001, `${key} lod${lod}: checked fingers and cuffs on a varied arm`);
+    }
+  }
+  assert.deepEqual(kit.refs, refs, 'shared kit positions unchanged');
+  assert.deepEqual(bytes, original, 'shared kit deltas unchanged');
+}
+
 // A seated driver: his face changes; nothing below his chin moves (seat, reins, livery).
 for (const lod of [0, 3]) {
   const scene = await figure('anonymous_working_driver_1904', lod), before = snapshot(scene);

@@ -1,0 +1,178 @@
+/**
+ * Kevin 2026-12-17 (the low-power PC: walking 1904 froze 1-6 s, the profile in a program link
+ * under program-warm's own draw, one of them a person's first skinned draw). three keys a program
+ * on the mesh as well as the material, so a material that has drawn one kind of mesh and meets
+ * another (skinned, instanced, receiving shadows, ...) needs a new program. That draw is held
+ * back and its program built off the frame, as a new material's is; the kinds it has drawn pass.
+ */
+import assert from 'node:assert/strict';
+import { register } from 'node:module';
+
+const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+register(`data:text/javascript,${encodeURIComponent(`export function resolve(s, c, next) {
+  if (s === 'three') return { url: '${vendor}three.module.js', shortCircuit: true };
+  if (s.startsWith('three/addons/')) return { url: '${vendor}addons/' + s.slice(13), shortCircuit: true };
+  return next(s, c);
+}`)}`, import.meta.url);
+const THREE = await import('three');
+const { warmBeforeDraw } = await import('../renderers/web/js/program-warm.js');
+
+let checks = 0;
+const ok = (cond, msg) => { assert(cond, msg); checks += 1; console.log('ok   ' + msg); };
+
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera();
+const shared = new THREE.MeshStandardMaterial();
+const plain = new THREE.Mesh(new THREE.BoxGeometry(), shared);
+const skinned = new THREE.Mesh(new THREE.BoxGeometry(), shared);
+skinned.isSkinnedMesh = true;   // the kind three reads, not a working skeleton
+scene.add(plain, skinned);
+
+const built = new WeakMap();   // material -> its program state, as three stamps it
+const drawn = [], compiled = [];
+const r = {
+  extensions: { has: (name) => name === 'KHR_parallel_shader_compile' },
+  toneMapping: 4, outputColorSpace: 'srgb', lights: 1, ready: true,
+  properties: { get: (m) => built.get(m) ?? {} },
+  async compileAsync(root) { root.traverse((o) => { compiled.push(o); stamp(o.material); }); if (!r.ready) await new Promise(() => {}); },
+  compile() { return new Set(); },
+  renderBufferDirect(camera, world, geometry, material, object) { drawn.push(object); stamp(material); },
+  getRenderTarget() { return null; }, getActiveCubeFace() { return 0; }, getActiveMipmapLevel() { return 0; },
+};
+const stamp = (m) => built.set(m, { currentProgram: { isReady: () => r.ready }, __version: m.version, needsLights: true,
+  lightsStateVersion: r.lights, toneMapping: r.toneMapping, outputColorSpace: r.outputColorSpace, fog: scene.fog });
+const warm = warmBeforeDraw(r, { scene, camera: cam });
+ok(warm.active, 'the warm-up runs where the GPU links in parallel');
+
+const frame = (...meshes) => { for (const m of meshes) r.renderBufferDirect(cam, scene, m.geometry, m.material, m); };
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+// the plain mesh: a new material is held once, built, then drawn
+frame(plain); await settle(); frame(plain);
+ok(drawn.length === 1 && drawn[0] === plain, 'a new material is built off the frame, then drawn');
+
+// the same material on a skinned mesh: held back, built, then drawn — and the plain one never waits
+const deferredBefore = warm.counters.deferredDraws;
+frame(plain, skinned);
+ok(drawn.at(-1) === plain && warm.counters.deferredDraws === deferredBefore + 1,
+  'a kind of mesh the material has not drawn is held back, the kind it has drawn is not');
+await settle();
+ok(compiled.at(-1) === skinned, 'and that mesh is the one built off the frame');
+frame(plain, skinned);
+ok(drawn.at(-1) === skinned, 'it draws from the frame its program is built');
+
+// receiving shadows is a kind of its own too
+const deferredMid = warm.counters.deferredDraws;
+plain.receiveShadow = true;
+frame(plain);
+ok(warm.counters.deferredDraws === deferredMid + 1, 'a mesh that starts receiving shadows is held back while its program is built');
+await settle();
+frame(plain);
+ok(drawn.at(-1) === plain && warm.counters.gaveUp === 0, 'and then draws, nothing given up');
+
+// A program built under another frame state (another scene's lights, a target's tone mapping)
+// is ready but is not the one this frame draws with: held back while the right one is built.
+const other = new THREE.MeshStandardMaterial(), otherMesh = new THREE.Mesh(new THREE.BoxGeometry(), other);
+scene.add(otherMesh);
+frame(otherMesh); await settle(); frame(otherMesh);
+r.lights = 2; frame(otherMesh);           // the world's lights change: this draw stamps the new state
+const deferredLights = warm.counters.deferredDraws;
+frame(plain);
+ok(warm.counters.deferredDraws === deferredLights + 1, 'a material built under the old lights is held back once the world has new ones');
+await settle(); frame(plain);
+ok(drawn.at(-1) === plain, 'and drawn once its program for those lights is built');
+built.get(shared).toneMapping = 0;         // last built into an untoned target (a bake)
+const deferredTone = warm.counters.deferredDraws;
+frame(plain);
+ok(warm.counters.deferredDraws === deferredTone + 1, 'a material last built for an untoned target is held back from the screen');
+await settle(); frame(plain);
+ok(drawn.at(-1) === plain && warm.counters.gaveUp === 0, 'and drawn once built for the screen');
+
+// A person waits past the 4 s give-up while their program still links; anything else does not.
+const realNow = performance.now.bind(performance);
+let clock = realNow();
+performance.now = () => clock;
+r.ready = false;
+const person = new THREE.MeshStandardMaterial(), personMesh = new THREE.Mesh(new THREE.BoxGeometry(), person);
+personMesh.isSkinnedMesh = true;
+const wall = new THREE.MeshStandardMaterial(), wallMesh = new THREE.Mesh(new THREE.BoxGeometry(), wall);
+scene.add(personMesh, wallMesh);
+frame(personMesh, wallMesh); await settle();
+clock += 5000; frame(personMesh, wallMesh);
+ok(drawn.at(-1) === wallMesh && !drawn.includes(personMesh), 'after 5 s a wall still linking is drawn anyway, a person is still held');
+clock += 8000; frame(personMesh);
+ok(drawn.at(-1) === personMesh, 'and the person is drawn anyway after 12 s, so nobody is held for ever');
+performance.now = realNow; r.ready = true;
+
+// The boot reads every program it built and nobody drew (its uniforms: ~110 ms a program on the
+// PC's Edge, up to 0.8 s once frames are queued) before the first frame; draws are never held for
+// a first use (round 4 held them, and a carriage went past its give-up); later programs are read in
+// the background, and a program another pass drew is never read again.
+{
+  let now = 0;
+  const realNow2 = performance.now.bind(performance);
+  performance.now = () => now;
+  const programs = [], reads = [];
+  const programOf = new Map();
+  const programFor = (m, ready = true) => {
+    if (!programOf.has(m)) {
+      let read = false;
+      const p = { ready, isReady() { return p.ready; }, getUniforms() { if (!read) { read = true; reads.push(p); now += 110; } return {}; }, getAttributes() { return {}; } };
+      programOf.set(m, p); programs.push(p);
+    }
+    return programOf.get(m);
+  };
+  const scene2 = new THREE.Scene(), other = new THREE.Scene(), drawn2 = [];
+  const r2 = {
+    extensions: { has: () => true }, info: { programs, render: { frame: 0 } },
+    toneMapping: 4, outputColorSpace: 'srgb',
+    properties: { get: (m) => ({ currentProgram: programFor(m), __version: m.version, toneMapping: 4, outputColorSpace: 'srgb' }) },
+    async compileAsync() {}, compile() { return new Set(); },
+    renderBufferDirect(c, w, g, m, o) { programFor(m).getUniforms(); drawn2.push(o); },
+    getRenderTarget() { return null; }, getActiveCubeFace() { return 0; }, getActiveMipmapLevel() { return 0; },
+  };
+  const meshes = [0, 1, 2].map(() => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));
+  scene2.add(...meshes);
+  const warm2 = warmBeforeDraw(r2, { scene: scene2, camera: cam });
+  const post = new THREE.MeshBasicMaterial(), postMesh = new THREE.Mesh(new THREE.BoxGeometry(), post);
+  r2.renderBufferDirect(cam, other, postMesh.geometry, post, postMesh); // a pass outside the world
+  for (const m of meshes) programFor(m.material);
+  const late = new THREE.MeshStandardMaterial(); programFor(late, false); // still linking
+  setTimeout(() => { programOf.get(late).ready = true; }, 30);
+  const pauses = [];
+  const primed = await warm2.primeBoot({ pause: () => { pauses.push(reads.length); } });
+  ok(primed.read === 4 && meshes.every((m) => reads.includes(programOf.get(m.material))) && reads.includes(programOf.get(late)),
+    'the boot reads every program it built, waiting for one still linking');
+  ok(reads.filter((p) => p === programOf.get(post)).length === 1 && pauses.length === 4, 'not one another pass drew, and the loader may paint between reads');
+  // after the boot, a draw whose program is linked but never read waits while it is read in a task
+  // of its own (round 5: a coachman's programs, built after the boot, read several in one frame)
+  warm2.afterBoot();
+  const fresh = [0, 1, 2, 3].map(() => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));
+  scene2.add(...fresh);
+  for (const m of fresh) programFor(m.material);
+  drawn2.length = 0;
+  const readsBefore = reads.length;
+  r2.info.render.frame += 1;
+  for (const m of fresh) r2.renderBufferDirect(cam, scene2, m.geometry, m.material, m);
+  ok(drawn2.length === 0 && reads.length === readsBefore && warm2.counters.unreadHeld === 4, 'after the boot an unread program is not read inside the frame: its draw waits');
+  for (let i = 0; i < 20 && fresh.some((m) => !reads.includes(programOf.get(m.material))); i += 1) await new Promise((res) => setTimeout(res, 20));
+  ok(fresh.every((m) => reads.includes(programOf.get(m.material))), 'each is read in a task of its own');
+  r2.info.render.frame += 1;
+  for (const m of fresh) r2.renderBufferDirect(cam, scene2, m.geometry, m.material, m);
+  ok(fresh.every((m) => drawn2.includes(m)), 'and drawn on the next frame');
+  // the background reads a program nobody drew
+  const unseen = new THREE.MeshStandardMaterial(); programFor(unseen);
+  const before = reads.length;
+  for (let i = 0; i < 6 && !reads.includes(programOf.get(unseen)); i += 1) await new Promise((res) => setTimeout(res, 1100));
+  ok(reads.length > before && reads.includes(programOf.get(unseen)), 'a program built after the boot and never drawn is read in the background');
+  // a budget bounds the boot's reads
+  warm2.dispose();
+  const warm3 = warmBeforeDraw(r2, { scene: scene2, camera: cam });
+  const more = [0, 1, 2, 3, 4].map(() => new THREE.MeshStandardMaterial()); for (const m of more) programFor(m);
+  await warm3.primeBoot({ budgetMs: 200 });
+  const moreRead = more.filter((m) => reads.includes(programOf.get(m))).length;
+  ok(moreRead >= 1 && moreRead < 5, 'the boot stops reading at its budget and leaves the rest to the background');
+  warm3.dispose();
+  performance.now = realNow2;
+}
+
+console.log(`PASS: ${checks} checks — a material's new kind of mesh is built off the frame, not linked inside it`);

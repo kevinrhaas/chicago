@@ -1835,3 +1835,16 @@ default), #2869 (depot trains) and #2870 (burnt streets) each stood at the line 
 The owner chose "Raise to 790 MB" on a decision card on 2026-12-12. The allowance moves to
 **790 MiB**: 790 + 138.5 = 928.5 MiB, 25 MiB under the deploy's 1,000,000,000-byte limit
 (953.674 MiB). Storage only; every other gate is unchanged.
+
+## 27. Smaller fair downloads at the same 790 MiB limit (T-4377)
+
+On the December 16 build of dev, the 1893 fair context took 2,421,825 bytes
+after whitespace removal. Using the 1933 paving format brings it to 1,077,364.
+The source stays in centimetre text. The mirror check decodes each surface
+through the browser reader and compares the entire context with the source.
+
+The year packs also included 5,669,567 bytes of workshop records under
+`photo_faces`. All three recipes and the pilot and children review tables
+remain in the repository. Visitors use the three runtime tables and the
+historical review table for the reference cards. The mirror check requires
+those four files and verifies their contents.

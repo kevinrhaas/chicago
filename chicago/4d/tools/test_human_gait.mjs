@@ -66,8 +66,21 @@ async function load(asset, lod = 0) {
   return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(bytes), '');
 }
 
+// Handoff from an animated shared body partway through a stride.
+for (const phase of [0, 0.24, 0.51, 0.93]) {
+  const { scene } = await load('bardwell_otis_1835', 2);
+  scene.updateMatrixWorld(true);
+  const gait = createHumanGait({ scene });
+  gait.resumeAt(phase);
+  gait.apply(1 / 60, { state: 'walking', moved: 0.02 });
+  assert.ok(Math.abs(gait.phase - ((phase + 0.02 / gait.strideNow) % 1)) < 1e-6);
+  assert.equal(gait.pace, 1, 'a person already walking does not start from rest');
+  assert.equal(gait.weight, 1, 'draw the gait on the first handoff frame');
+  assert.ok(Math.abs(gait.speedNow - 1.2) < 1e-6, 'keep the incoming speed without easing up from idle');
+}
+
 /** Walk `asset` for `seconds` along a path (a straight line, or an arc of `turn` deg/s), then stop. */
-async function walk(asset, { profile, seconds = 6, turn = 0, lod = 0, swapAt = null, scale = 1, speed = null, accel = 0, contactGeometry = false } = {}) {
+async function walk(asset, { profile, seconds = 6, turn = 0, lod = 0, swapAt = null, scale = 1, speed = null, accel = 0, contactGeometry = false, hz = 60 } = {}) {
   let gltf = await load(asset, lod);
   const root = new THREE.Group(); root.position.set(3, 0.2, -2); root.rotation.y = 0.4; root.add(gltf.scene);
   gltf.scene.scale.setScalar(scale);
@@ -95,10 +108,10 @@ async function walk(asset, { profile, seconds = 6, turn = 0, lod = 0, swapAt = n
   };
   pickSoles();
   const v = new THREE.Vector3();
-  const dt = 1 / 60;
+  const dt = 1 / hz;
   const log = [];
   let state = 'standing', walked = 0, vRun = 0;
-  for (let f = 0; f < 60 * (seconds + 3); f++) {
+  for (let f = 0; f < hz * (seconds + 3); f++) {
     const t = f * dt;
     state = t > 0.4 && t < 0.4 + seconds ? 'walking' : 'standing';
     let moved = 0;
@@ -418,6 +431,69 @@ for (const [label, speed, lo, hi] of [['jog', 2.6, 75, 115], ['run', 3.6, 85, 12
   judgeRun(`Otis Bardwell, ${label}`, await walk('bardwell_otis_1835', { profile: { sex: 'male', age: 30, height: 1.75 }, speed, accel: 0.35 }), { speed, height: 1.75, swingLo: lo, swingHi: hi });
 }
 judgeRun('child_boy_1812 (8), run', await walk('child_boy_1812', { profile: { sex: 'male', age: 8 }, speed: 3.0, accel: 0.35 }), { speed: 3.0, height: 1.25, swingLo: 70, swingHi: 130, cadenceHi: 250 });  // a child's quick short steps
+
+// T-4379. A planted foot could pass every slip test while the knee snapped
+// straight before heel strike. Measure the actual bones, including both sides
+// of every plant and push-off, on a 120 Hz clock.
+for (const [asset, profile, speed] of [
+  ['glessner_john_j_1904', { age: 61 }, null],
+  ['reynolds_mary_1904_maid', { age: 25, skirt: true }, null],
+  ['child_girl_1812', { age: 8, sex: 'female' }, null],
+  ['child_toddler_1812', { age: 3 }, null],
+  ['private_first_infantry_1812', { age: 35 }, null],
+  ['bardwell_otis_1835', { age: 30 }, 3.6],
+]) {
+  const { log } = await walk(asset, { profile, speed, seconds: 4, hz: 120 });
+  const steady = log.filter(r => r.state === 'walking' && r.weight === 1 && r.t > 2);
+  let knee = 0, hip = 0, landing = 0, strikes = 0;
+  for (let i = 1; i < steady.length; i++) {
+    const a = steady[i - 1], b = steady[i];
+    hip = Math.max(hip, Math.abs(b.pelvis - a.pelvis));
+    for (const s of ['l', 'r']) {
+      knee = Math.max(knee, Math.abs(b.knee[s] - a.knee[s]));
+      if (a.snap.stance[s] || !b.snap.stance[s]) continue;
+      strikes++;
+      landing = Math.max(landing, Math.abs(b.foot[s].y - a.foot[s].y));
+    }
+  }
+  assert.ok(strikes >= 4, `${asset}: exercise repeated heel strikes`);
+  assert.ok(knee < (speed ? 14 : 7), `${asset}: knee snapped ${knee.toFixed(1)} degrees`);
+  assert.ok(hip < (speed ? 0.010 : 0.005), `${asset}: pelvis jumped ${(1000 * hip).toFixed(1)} mm`);
+  assert.ok(landing < (speed ? 0.012 : 0.004), `${asset}: ankle dropped ${(1000 * landing).toFixed(1)} mm on landing`);
+  // Mary is in early swing here and the private is about to land.
+  // Both the airborne ankle and the supporting hip must carry into the stop.
+  const last = log.findLastIndex(r => r.state === 'walking');
+  const close = log[last + 1], prev = log[last];
+  assert.ok(Math.abs(close.pelvis - prev.pelvis) < 0.005, `${asset}: pelvis jumped on the closing step`);
+  for (const s of ['l', 'r']) {
+    assert.ok(Math.abs(close.foot[s].y - prev.foot[s].y) < 0.012, `${asset}: ankle jumped on stopping`);
+  }
+  console.log(`${asset} at 120 Hz, worst step between frames: knee ${knee.toFixed(1)} deg, pelvis ${(1000 * hip).toFixed(1)} mm, ankle at contact ${(1000 * landing).toFixed(1)} mm: PASS`);
+}
+
+// T-4393. At 30 Hz the shoe could whip down and back between two samples.
+// Measure the ankle-to-ball line in world space and the skinned sole through push-off.
+for (const [asset, age] of [['child_toddler_1904', 3], ['child_boy_1812', 8], ['mahoney_patrick_1835', 35]]) {
+  const { log } = await walk(asset, { profile: { age }, seconds: 4, hz: 30 });
+  const steady = log.filter(r => r.state === 'walking' && r.weight === 1 && r.t > 1.5);
+  let rotation = 0, lowest = Infinity;
+  for (const s of ['l', 'r']) {
+    let previous = null, contacts = 0;
+    for (const r of steady) {
+      const d = r.ball[s].clone().sub(r.foot[s]);
+      const pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)) * 180 / Math.PI;
+      if (previous !== null) rotation = Math.max(rotation, Math.abs(pitch - previous));
+      previous = pitch;
+      const c = (r.phase + (s === 'l' ? 0 : 0.5)) % 1;
+      if (c < 0.1 && Number.isFinite(r.low[s])) contacts++;
+      lowest = Math.min(lowest, r.low[s]);
+    }
+    assert.ok(contacts >= 2, `${asset}: sample both heel strikes`);
+  }
+  console.log(`${asset} at 30 Hz, max pitch change ${rotation.toFixed(1)} deg, lowest sole ${(lowest * 1000).toFixed(1)} mm`);
+  assert.ok(rotation < 17, `${asset}: shoe rotated ${rotation.toFixed(1)} degrees in one walking frame`);
+  assert.ok(lowest > -0.001, `${asset}: sole sank ${(-1000 * lowest).toFixed(1)} mm`);
+}
 
 // Deterministic.
 {

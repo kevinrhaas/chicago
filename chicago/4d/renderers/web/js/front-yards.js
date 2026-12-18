@@ -87,7 +87,7 @@ export const YARD_PLANTS = {
     crownW: [1.1, 1.5], dbh: [0.012, 0.02], dark: 0x35552a, light: 0x88a85e, bark: 0x7a6a56,
     bloom: { shape: 'head', rgb: [236, 234, 214], size_m: [0.12, 0.18], height_frac: 0.55 } },
   rose: { speciesId: 'rosa_garden', common: 'garden rose', h: [0.9, 1.3], crownW: [0.8, 1.2],
-    dbh: [0.01, 0.018], dark: 0x2b4622, light: 0x6c8a46, bark: 0x5f5a3e,
+    dbh: [0.01, 0.018], dark: 0x2b4622, light: 0x6c8a46, bark: 0x684732, barkUpper: 0x696339,
     bloom: { shape: 'cup', rgb: [196, 30, 52], size_m: [0.08, 0.11], height_frac: 0.4 } },
   arborvitae: { speciesId: 'thuja_occidentalis', common: 'American arborvitae', h: [2.0, 3.2],
     crownW: [0.9, 1.3], dbh: [0.05, 0.08], dark: 0x1f361b, light: 0x4f6c34, bark: 0x6b5444, evergreen: true },
@@ -372,7 +372,7 @@ function bedPlanting(b) {
  */
 export async function createFrontYards({
   dataBase, sceneId, terrain, confidence = null, problems = [], detail = 'full', levelAt = null,
-  lowSpec = false, mode = 'summer', grownMaterials = null, checkpoint = () => null, back = null,
+  lowSpec = false, mode = 'summer', initialDate = null, grownMaterials = null, checkpoint = () => null, back = null,
 } = {}) {
   // T-3732: the empty layer is built in inert-layers.js, the one source main.js stands in from.
   const out = inertFrontYards({ detail, mode });
@@ -583,7 +583,7 @@ export async function createFrontYards({
       if (disposed || mine !== buildRevision) return;
       try {
         const lvl = YARD_LEVELS[wantDetail] ? wantDetail : 'full';
-        const grown = new TreeInstances({ level: lvl, shadowM: SHADOW_M[lvl], name: 'front-yards',
+        const grown = new TreeInstances({ level: lvl, shadowM: SHADOW_M[lvl], name: 'front-yards', groundAt, confidence,
           levels: YARD_LEVELS, cull: true, fadeS: FADE_S });
         for (const p of placed) {
           if (p.tub && wantMode !== 'summer') continue;
@@ -600,7 +600,7 @@ export async function createFrontYards({
           }
           const spec = seasonSpec(p.plant, specOf(p.plant, p.conf), wantMode, date);
           const own = spec.own && p.w ? { crownW: [p.w, p.w], own: `${p.h}x${p.w}` } : {};
-          grown.add({ ...spec, h: [p.h, p.h], ...own }, p.x, p.y, p.z, 1, { crownW: p.w ?? null });
+          grown.add({ ...spec, h: [p.h, p.h], ...own }, p.x, p.y, p.z, 1, { crownW: p.w ?? null, raised: !!p.tub });
         }
         const pause = grow(); if (pause) await pause;
         const candidate = await grown.build({ ...mats, checkpoint: grow,
@@ -627,7 +627,7 @@ export async function createFrontYards({
     });
     return pending;
   };
-  await build(SEASON[mode] ? mode : 'summer', detail);
+  await build(SEASON[mode] ? mode : 'summer', detail, initialDate);
 
   let wind = 0;
   out.update = (dt, camera = null) => {

@@ -7,7 +7,7 @@
   "describes_date": "1893 (the edition 'for the year ending 1893', canvassed from the September before)",
   "repository": "Internet Archive",
   "url": "https://archive.org/details/chicagobluebooko1893chic",
-  "locator": "T-3266: the PRAIRIE AVENUE street-and-number list, numbers 1600-2140, and every line of the alphabetical list of names that gives a Prairie Avenue number in that range; each reading is a row of docs/RESEARCH/prairie-former-residents-3266/blue_book_prairie_readings.tsv.",
+  "locator": "T-3266: the PRAIRIE AVENUE street-and-number list, numbers 1600-2140, and every line of the alphabetical list of names that gives a Prairie Avenue number in that range; each reading is a row of docs/RESEARCH/prairie-former-residents-3266/blue_book_prairie_readings.tsv. Woodlawn Park, pp. 785–788, and street and alphabetical listings for the adjoining blocks of Hyde Park. See the OCR line references in docs/RESEARCH/worlds-fairs/1893/north_lots.csv, south_lots.csv and woodlawn_lots.csv. See HYDE-LOTS.md for the unmatched blocks. These refer to addresses, not building designs.",
   "tier": 2,
   "rights_status": "public_domain",
   "rights_note": "A United States publication of 1893; public domain.",

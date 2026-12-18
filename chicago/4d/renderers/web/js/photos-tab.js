@@ -15,11 +15,12 @@
  * EACH PICTURE CARRIES
  *   - its YEAR from the data (`years`, the library's own earliest and latest): "1888",
  *     "1887–1892", "1887 or later"; "Undated" where the data has no year. Never guessed.
- *   - a CAPTION templated from its recorded view and kind ("The back, a photo."), never cut
- *     from its archival title, which is a catalogue line. The full title is in the viewer.
+ *   - a CAPTION written for the view, else one templated from its recorded view and kind.
+ *     The unabridged archival title is in the viewer.
  *   - its CREDIT.
- *   - "FROM THIS SPOT" only where a solved camera of this building (data/reference_views/,
- *     the image gate) records where it was taken (`spot`). It stands the visitor there,
+ *   - "FROM THIS SPOT" for a solved camera or a labelled estimate of a fair viewpoint.
+ *     "Compare views" marks a closer public vantage when an exhibit blocks the fit.
+ *     It stands the visitor at the recorded position (`spot`),
  *     facing the way the camera faced, with Show me's glide (show-me.js; a cut with reduced
  *     motion). On foot, at eye height: the camera's own height is not used.
  *
@@ -75,8 +76,10 @@ function sortYear(p) {
   return lo ?? hi;
 }
 
-/** The templated caption: what the picture shows and what kind of picture it is. */
+/** A visitor caption, never the catalogue title. */
 export function captionOf(p) {
+  if (p?.exhibit_caption) return p.exhibit_caption;
+  if (typeof p?.caption === 'string' && p.caption.trim()) return p.caption.trim();
   const subject = t(`photos.view.${VIEW_KEY[p?.view] ?? 'other'}`);
   const noun = t(`photos.kind.${KIND_KEY[p?.kind] ?? 'other'}`);
   return t('photos.cap', { subject, noun });
@@ -85,24 +88,33 @@ export function captionOf(p) {
 /** The tile's credit: its creator, else its holder (the holder's first clause). */
 export function creditOf(p) {
   const holder = String(p?.holder ?? '').split(' — ')[0].trim();
-  return String(p?.creator ?? '').trim() || holder || '';
+  const creator = String(p?.creator ?? '').trim();
+  if (p?.exhibit_caption && creator && holder && creator !== holder) return creator + ' · ' + holder;
+  return creator || holder || '';
 }
 
-/** A recorded spot, or null: a solved camera's position and heading in the footprint frame. */
+/** A camera position and heading in the footprint or scene frame. */
 export function spotOf(p) {
   const s = p?.spot;
   if (!s || ![s.u, s.v, s.bearing].every(Number.isFinite)) return null;
   return { u: s.u, v: s.v, bearing: s.bearing, pitch: Number.isFinite(s.pitch) ? s.pitch : 0 };
 }
 
+/** A comparison stand lies on the same sightline, closer to the exhibit. */
+export function comparisonNote(p) {
+  return p?.spot?.closer_m ? t('photos.compare.note', { metres: p.spot.closer_m }) : '';
+}
+
 /**
  * Where From this spot stands the visitor: the spot carried from the building's footprint
  * frame into the field by its placement (the same turn walker.js and navigation.js give a
  * footprint: clockwise from north by `rotation_deg`), facing the camera's bearing turned
- * the same way. Null without a spot or a placement.
+ * the same way. Fair sites can instead give east and north directly in the scene
+ * frame. Those are estimates at walking height, independent of building placement.
  */
 export function spotTarget(p, placement) {
   const s = spotOf(p);
+  if (p?.spot?.frame === 'scene') placement = { local_e: 0, local_n: 0 };
   if (!s || !placement || !Number.isFinite(placement.local_e) || !Number.isFinite(placement.local_n)) return null;
   const turn = Number.isFinite(placement.rotation_deg) ? placement.rotation_deg : 0;
   const cos = Math.cos(turn * DEG), sin = Math.sin(turn * DEG);
@@ -168,7 +180,9 @@ export function photosTab(doc, id, sceneYear) {
   if (!doc || typeof doc !== 'object' || !doc.by_structure) return null;
   const list = Array.isArray(doc.by_structure[id]) ? doc.by_structure[id] : [];
   const held = list.filter((p) => p.held && storeUrl(doc, p.held.t));
-  const shown = [], links = [];
+  // Guide pages can cover several structures. Keep them out of the
+  // numbered gallery so the held pictures and their spots stay in sync.
+  const shown = [], links = [...(doc.fairReferences?.[id] ?? [])];
   held.forEach((p, at) => { if (creditOf(p)) shown.push({ ...p, at }); else links.push(p); });
   for (const p of list) if (!held.includes(p)) links.push(p);
   const best = chooseBest(shown, Number(sceneYear)).sort(byDate);
@@ -201,11 +215,18 @@ function tile(doc, pics, p, { onSpot }) {
   open.append(img, badge);
   li.append(open, el(doc, 'p', 'ph-cap', caption), el(doc, 'p', 'ph-credit', creditOf(p)));
   if (spotOf(p) && onSpot) {
-    const b = el(doc, 'button', 'ph-spot', t('photos.spot'));
+    const estimate = p.spot.frame === 'scene';
+    const note = comparisonNote(p);
+    if (note || estimate) li.append(el(doc, 'p', 'ph-credit', note || t('photos.estimate')));
+    const b = el(doc, 'button', 'ph-spot', note ? t('photos.compare') : t('photos.spot'));
     b.type = 'button';
-    b.setAttribute('aria-label', t('photos.spot.label', { caption }));
+    b.setAttribute('aria-label', note
+      ? t('photos.compare.label', { metres: p.spot.closer_m, caption })
+      : t(estimate ? 'photos.estimate.label' : 'photos.spot.label', { caption }));
     b.addEventListener('click', () => onSpot(p));
     li.append(b);
+  } else if (p.view_note) {
+    li.append(el(doc, 'p', 'ph-credit', p.view_note));
   }
   return li;
 }
@@ -236,7 +257,8 @@ function hero(doc, pics, p) {
   }
   open.append(img, el(doc, 'span', 'ph-year', year));
   const cap = el(doc, 'figcaption', 'ph-hero-cap');
-  cap.append(el(doc, 'span', 'ph-hero-k', t('photos.here')), el(doc, 'p', 'ph-cap', caption), el(doc, 'p', 'ph-credit', creditOf(p)));
+  const where = comparisonNote(p) || (p.spot?.frame === 'scene' ? t('photos.estimate') : t('photos.here'));
+  cap.append(el(doc, 'span', 'ph-hero-k', where), el(doc, 'p', 'ph-cap', caption), el(doc, 'p', 'ph-credit', creditOf(p)));
   const a = el(doc, 'a', 'ph-hero-full', t('photos.full'));
   a.href = full;
   a.target = '_blank';

@@ -58,6 +58,11 @@ PHOTO = [{"name": "Speed's Block", "face": "dearborn_e_washington_madison", "alo
           "locator": "the photograph's CHICAGO REAL ESTATE JOURNAL, lettered on a raised band between the upper "
                      "storeys of the corner block in its right foreground, the east side of Dearborn at Madison"}]
 
+# T-4175: blocks the city record prints in capitals with a dash ("LARMON BLOCK— Clark, ne. cor.
+# Washington."), which HEAD does not read. Each is the printed entry as the OCR line gives it, placed
+# by place() like any other. The Larmon Block held Shortall & Hoard's abstract office (rooms 1, 9, 10).
+CITY_RECORD = [{"name": "Larmon Block", "line": 7250, "loc": "Clark, ne. cor. Washington."}]
+
 
 def face_of(faces, street, side=None, cross=None, num=None):
     for f in faces:
@@ -146,6 +151,17 @@ def extract(ocr):
                     "lettering": name.upper(), "face": f["id"], "along": along, "placed_by": how,
                     "source_id": "edwards_chicago_directory_1871",
                     "listing": {"page": pages[i], "line": i + 1, "text": re.sub(r"\s+", " ", l.strip())}})
+    for c in CITY_RECORD:
+        l = lines[c["line"] - 1].strip()
+        hit = place(faces, c["loc"])
+        if c["name"] in seen or not hit or c["name"].lower() not in l.lower().replace("  ", " "):
+            raise SystemExit(f"city record {c['name']}: line {c['line']} does not read {c['name']}, {c['loc']}")
+        f, along, how = hit
+        seen.add(c["name"])
+        out.append({"id": re.sub(r"[^a-z0-9]+", "_", c["name"].lower()).strip("_"), "name": c["name"],
+                    "lettering": c["name"].upper(), "face": f["id"], "along": along, "placed_by": how,
+                    "source_id": "edwards_chicago_directory_1871",
+                    "listing": {"page": pages[c["line"] - 1], "line": c["line"], "text": re.sub(r"\s+", " ", l)}})
     for p in PHOTO:
         if p["name"] in seen:
             continue
@@ -188,7 +204,7 @@ def check():
             errs.append(f"{b['id']}: source {b['source_id']} does not resolve")
         if b["source_id"] == "edwards_chicago_directory_1871":
             said = b.get("listing", {}).get("text", "")
-            if b["name"] not in said or not b["listing"].get("line"):
+            if b["name"].lower() not in said.lower() or not b["listing"].get("line"):
                 errs.append(f"{b['id']}: its name is not its listing's")
         elif not b.get("locator"):
             errs.append(f"{b['id']}: no locator")

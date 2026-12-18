@@ -113,8 +113,10 @@ const problems = [];
 const camera = new THREE.PerspectiveCamera();
 const interactions = createInteractions();
 const rides = [];
+let pilot = null;
 const crossings = await createCrossings({
   dataBase: 'http://x/data/', terrain, problems, walkEye: () => WALK.eyeHeight,
+  pilot: () => pilot,
   onRide: (boat, on) => rides.push([boat.boat.id, on]),
 });
 ok(problems.length === 0, `problems: ${problems.join('; ')}`);
@@ -317,5 +319,18 @@ ok(!!cardEntry, 'no attested boat to card');
   ok(entry.bank === home, 'let go, it is laid back where it was');
   ok(crossings.boats.every((e) => !e.boat.id || e.pose), 'every boat keeps a pose');
 }
+
+// At the helm the current boat must offer Going ashore, not boarding a second time.
+pilot = {
+  take(craft) { this.craft = craft; craft.begin(); },
+  leave() { this.craft.end(); this.craft = null; },
+};
+ok(interactions.act(t1, 'pilot').ok, 'take the paddle');
+interactions.update(.1);
+assert.deepEqual(interactions.actionsOf(t1).map(a => a.id), ['ashore']);
+ok(interactions.act(t1, 'ashore').ok, 'leave the current boat from Interact');
+interactions.update(.1);
+assert.equal(pilot.craft, null);
+assert(interactions.actionsOf(t1).some(a => a.id === 'pilot'));
 
 console.log(`test_crossings: ${checks} checks pass — ${crossings.boats.length} boats crossed both ways`);

@@ -813,8 +813,75 @@ DOC = ("T-3803. The firms Edwards' 1871 directory lists at numbered addresses on
        "with a word the book prints only once is left out as a likely misreading.")
 
 
+# T-4175 (Kevin, 2026-12-14: the places the 1871 story campaigns need). Firms read off the
+# book's page images where the OCR cuts or misreads the entry, so the extraction above drops
+# them. Each is the printed entry as the scan shows it (`scan_image` is the archive.org leaf);
+# it takes its face and number as the numbering model gives them, and displaces whichever firm
+# the OCR put on the same face, number and floor. A firm whose entry names only a block gets the
+# number of that block's front on the face (`number_note` says how it was found); its address
+# stays the printed one.
+SCAN_READINGS = [
+    {"face": "washington_s_dearborn_clark", "name": "Pinkerton's National Detective Agency",
+     "trade": "Detective Agency", "heading": "Detective Agencies", "numbers": [92, 94], "street": "Washington",
+     "floor": "upstairs",
+     "listings": [
+         {"section": "alphabetical", "page": 719, "line": 189209, "scan_image": 715, "reading": "scan",
+          "text": "PINKERTON'S NATIONAL DETECTIVE AGENCY, Allan Pinkerton, principal, Geo. H. Bangs, genl. supt. "
+                  "... Chicago, 92 and 94 Washington"},
+         {"section": "classified", "page": 1008, "line": 266912, "scan_image": 1006, "reading": "scan",
+          "text": "Detective Agencies. Pinkerton's National Detective Agency. Allan Pinkerton, principal, "
+                  "Geo. H. Bangs, gen. supt. 92 and 94 Washington"}]},
+    {"face": "washington_s_state_dearborn", "name": "Jones & Sellers", "trade": "Abstracts of Title",
+     "numbers": [70], "street": "Washington", "floor": "upstairs",
+     "listings": [{"section": "alphabetical", "page": 482, "line": 124142, "scan_image": 476, "reading": "ocr, mended",
+                   "text": "Jones & Sellers, abstracts, 70 Washington"}]},
+    {"face": "clark_e_randolph_washington", "name": "Shortall & Hoard", "trade": "Abstracts of Title",
+     "numbers": [97], "street": "Clark", "floor": "upstairs",
+     "number_note": "The Larmon Block stood at the north-east corner of Clark and Washington (city record, p. 54). "
+                    "Eddy & Stevens are 'room 13, Larmon blk.' in the alphabetical list and 'room 13, 97 Clark' in "
+                    "the classified list (line 263462), so the block's Clark number was 97.",
+     "address": "rooms 1, 9 and 10, Larmon Block (Clark, ne. cor. Washington)",
+     "listings": [{"section": "alphabetical", "page": 821, "line": 217060, "end_line": 217062, "scan_image": 817,
+                   "reading": "scan", "text": "Shortall & Hoard, conveyancers, rooms 1, 9 and 10 Larmon blk"},
+                  {"section": "city record", "page": 54, "line": 7250, "reading": "ocr",
+                   "text": "Larmon Block - Clark, ne. cor. Washington. (Shortall & Hoard ... Larmon blk)"}]},
+]
+# The trade a scan reading gives a firm the OCR already holds (Chase Bros.' only listing is under
+# the classified heading "Abstracts of Title", p. 977, which the extraction files as Conveyancers).
+SCAN_TRADES = {"chase_bros_co_48_lasalle": "Abstracts of Title"}
+
+
+def apply_scan_readings(faces, firms):
+    """The OCR's firms with SCAN_READINGS put in (see above)."""
+    byface = {f["id"]: f for f in faces}
+    out = [dict(r) for r in firms]
+    for r in out:
+        if r["id"] in SCAN_TRADES:
+            r["trade"] = SCAN_TRADES[r["id"]]
+    for s in SCAN_READINGS:
+        f = byface[s["face"]]
+        lo, hi = f["numbers"]
+        along = round((s["numbers"][0] + (s["numbers"][-1] - s["numbers"][0]) / 2 - lo) / max(1, hi - lo), 3)
+        out = [r for r in out if not (r["face"] == s["face"] and r["floor"] == s["floor"]
+                                      and r["numbers"][0] in s["numbers"])]
+        ident = re.sub(r"[^a-z0-9]+", "_", s["name"].lower()).strip("_")[:36]
+        row = {"id": f"{ident}_{s['numbers'][0]}_{f['directory_street'].split()[0].lower()}",
+               "face": s["face"], "name": s["name"], "trade": s["trade"]}
+        if s.get("heading"):
+            row["heading"] = s["heading"]
+        row.update({"address": s.get("address") or f"{' and '.join(map(str, s['numbers']))} {s['street']}",
+                    "numbers": s["numbers"], "floor": s["floor"], "along": along})
+        if s.get("number_note"):
+            row["number_note"] = s["number_note"]
+        row["listings"] = s["listings"]
+        out.append(row)
+    out.sort(key=lambda r: (r["face"], r["numbers"][0], r["floor"]))
+    return out
+
+
 def write(ocr, preserve_face_geometry=False):
     faces, firms, trades, weights, fallback, examples, streets_seen = extract(ocr)
+    read = apply_scan_readings(faces, firms)
     if preserve_face_geometry:
         # T-3969 is a trade-frequency refresh, not a re-georeferencing pass.
         # Keep the established face endpoints so this change cannot move named
@@ -823,11 +890,12 @@ def write(ocr, preserve_face_geometry=False):
         previous = json.loads(OUT.read_text())
         def without_endpoints(rows):
             return [{k: v for k, v in row.items() if k not in ("a", "b")} for row in rows]
-        if (previous["firms"] != firms
+        if (previous["firms"] not in (firms, read)
                 or previous["numbering"]["streets"] != NUMBERING
                 or without_endpoints(previous["faces"]) != without_endpoints(faces)):
             raise ValueError("Historical firms, numbering or face attributes changed; use full rebuild and review")
         faces = previous["faces"]
+    firms = read
     doc = {
         "_doc": DOC,
         "schema": "chicago-1871-directory-fronts-v1",

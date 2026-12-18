@@ -1,0 +1,27 @@
+{
+ "id": "1871-goods",
+ "seconds": 2.5,
+ "fps": 24,
+ "settle": 6,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "state": "09:10 inherited",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1871/goods.json)",
+ "setup": "await (async (e,n,alt,yaw,pitch)=>{api.setFly(true);api.walker.teleport({local_e:e,local_n:n,altitude_m:alt,yaw_deg:yaw,pitch_deg:pitch});for(let i=0;i<48;i++){api.step();await new Promise(r=>setTimeout(r,24))}})(617,-117,1.72,164,2);api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm};",
+ "keys": [
+  {
+   "e": 617.0,
+   "n": -117.0,
+   "alt": 1.72,
+   "yaw": 164.0,
+   "pitch": 2.0
+  },
+  {
+   "e": 621.0,
+   "n": -117.0,
+   "alt": 1.72,
+   "yaw": 164.0,
+   "pitch": 2.0
+  }
+ ]
+}

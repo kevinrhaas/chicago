@@ -542,6 +542,9 @@ pre.code b{color:var(--accent);font-weight:400}pre.code i{color:var(--ink-faint)
 .launch-years.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:980px){.launch-years.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.launch-years.four{grid-template-columns:1fr}}
+.launch-years.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:980px){.launch-years.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.launch-years.six{grid-template-columns:1fr}}
 .yearband figure{margin:0}
 .yearband>figure{display:grid}
 .yearband>figure .film{aspect-ratio:auto;height:100%;min-height:320px}
@@ -657,3 +660,8 @@ pre.code{max-width:100%;font-size:12.5px}
 .xlinks small code{font:400 .92em var(--mono);color:var(--accent)}
 .pshot img.tall{aspect-ratio:auto;max-height:520px;width:auto;max-width:100%}
 @media(max-width:760px){.pshots{grid-template-columns:1fr}}
+
+/* Home #inside (Kevin 2026-12-17): two ride/drive films under the people feature. */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:clamp(28px,4vw,48px)}
+.duo figure{margin:0}
+@media(max-width:620px){.duo{grid-template-columns:1fr}}

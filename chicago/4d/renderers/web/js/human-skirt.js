@@ -283,10 +283,21 @@ function rides(g, sk, bindMatrix) {
  * garments sewn to them at the waist; `tubes` stay on the legs.
  */
 export function skirtMeshes(scene) {
+  return finish(skirtMeshSteps(scene));
+}
+
+// The close rig still binds synchronously. The crowd owns a private clone
+// and may pause between garment pieces without exposing half a binding.
+function finish(steps) {
+  for (;;) { const step = steps.next(); if (step.done) return step.value; }
+}
+
+function* skirtMeshSteps(scene) {
   const all = [];
   scene?.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) all.push(o); });
   const assetId = scene?.userData?.chicago4d_human?.asset_id ?? null;
-  const kind = new Map(all.map((m) => [m, garmentKind(m, assetId)]));
+  const kind = new Map();
+  for (const m of all) { kind.set(m, garmentKind(m, assetId)); yield; }
   const hanging = all.filter((m) => kind.get(m).kind === 'hang');
   if (!hanging.length) return null;
   // The longest (within a fifth) and the fullest of them: a coat's skirts, not its turnbacks.
@@ -310,8 +321,7 @@ function spring(x, v, i, target, omega, dt) {
  * Build the panels on one body. Returns the binding, or null when the body has no skirt or
  * not the contract's leg bones.
  */
-function makeBinding(scene) {
-  const found = skirtMeshes(scene);
+function* makeBindingSteps(scene, found) {
   if (!found) return null;
   const { skirt, hanging, driven, body } = found;
   const sk = skirt.skeleton, index = new Map(sk.bones.map((b, i) => [b.name, i]));
@@ -340,7 +350,9 @@ function makeBinding(scene) {
   const upParent = U.clone().applyQuaternion(pelvisBindQ);
 
   // Each driven mesh's vertices in the figure frame, at bind.
-  const meshes = driven.map((mesh) => {
+  const meshes = [];
+  for (const mesh of driven) {
+    yield;
     const msk = mesh.skeleton, mIndex = new Map(msk.bones.map((b, i) => [b.name, i]));
     const Ipm = msk.boneInverses[mIndex.get('pelvis')];
     const M = new THREE.Matrix4().copy(Ipm).multiply(mesh.bindMatrix);
@@ -350,8 +362,9 @@ function makeBinding(scene) {
     const legW = new Float32Array(n);
     const legIdx = new Set(LEGS.map((b) => mIndex.get(b)));
     for (let i = 0; i < n; i++) for (let c = 0; c < 4; c++) if (legIdx.has(si.getComponent(i, c))) legW[i] += sw.getComponent(i, c);
-    return { mesh, F, legW, n, Ipm, mIndex };
-  });
+    meshes.push({ mesh, F, legW, n, Ipm, mIndex });
+  }
+  yield;
   // The hanging cloth, every layer of it (a coat's skirts over a waistcoat's, an apron over
   // a skirt, a blanket over a shirt's tail and a breechcloth): the legs stay inside them all.
   // The longest of them sets the bell's length, from the top of the cloth the legs carried
@@ -384,6 +397,7 @@ function makeBinding(scene) {
     rMin[c] = Math.min(rMin[c], r); rSum[c] += r; rN[c]++;
   }
   for (const H of hangs) {
+    yield;
     if (H === S) continue;
     const own = new Float32Array(cells).fill(Infinity);
     for (let i = 0; i < H.n; i++) { const c = cellOf(H, i); if (c >= 0) own[c] = Math.min(own[c], Math.hypot(H.F[i * 3], H.F[i * 3 + 2])); }
@@ -396,6 +410,7 @@ function makeBinding(scene) {
   // the body, between a fifth and four fifths of its length. An open garment does not shift
   // as a whole with the legs' mean push: moving its edges sideways would slide them off the
   // leg beside them.
+  yield;
   const around = [];
   for (let i = 0; i < S.n; i++) { const t = (yTop - S.F[i * 3 + 1]) / len; if (t > 0.2 && t < 0.8) around.push(Math.atan2(S.F[i * 3], S.F[i * 3 + 2])); }
   around.sort((p, q) => p - q);
@@ -422,13 +437,15 @@ function makeBinding(scene) {
     const r = Math.hypot(H.F[i * 3], H.F[i * 3 + 2]);
     if (!(rOut[c] >= r)) rOut[c] = r;
   }
+  yield;
   fillGrid(rOut);
   const rowAt = (y) => clamp((y - yHem) / dy, 0, ROWS - 1);
   const look = (grid, j, y) => { const f = rowAt(y), i0 = Math.min(ROWS - 2, Math.floor(f)), a = f - i0; return grid[i0 * RAYS + j] * (1 - a) + grid[(i0 + 1) * RAYS + j] * a; };
   const lookAngle = (grid, theta, y) => { const f = ((theta / TAU) * RAYS % RAYS + RAYS) % RAYS, j0 = Math.floor(f) % RAYS, a = f - Math.floor(f); return look(grid, j0, y) * (1 - a) + look(grid, (j0 + 1) % RAYS, y) * a; };
 
   // The legs' girth along each bone, from the body as drawn (or a woman's, without one).
-  const girth = legGirth(owned.get(skirt)?.origGeometry ?? skirt.geometry, [body, ...found.tubes].filter(Boolean), { hip, knee, ankle });
+  yield;
+  const girth = yield* legGirthSteps(owned.get(skirt)?.origGeometry ?? skirt.geometry, [body, ...found.tubes].filter(Boolean), { hip, knee, ankle });
   // The legs as drawn: what the cloth already clears standing is never a push.
   const restExit = new Float32Array(cells).fill(-Infinity);
   const f3 = [0, 0, 0], c3 = new THREE.Vector3();
@@ -436,6 +453,7 @@ function makeBinding(scene) {
     const segs = [[hip[s], knee[s], girth[s].thigh], [knee[s], ankle[s], girth[s].calf]];
     if (ball[s]) segs.push([ankle[s], ball[s], girth[s].foot]);
     for (const [a, b, g] of segs) {
+      yield;
       const steps = Math.max(2, Math.ceil(a.distanceTo(b) / 0.015));
       for (let q = 0; q <= steps; q++) {
         const u = q / steps; toF(c3.copy(a).lerp(b, u), f3);
@@ -448,6 +466,7 @@ function makeBinding(scene) {
       }
     }
   }
+  yield;
   const allow = new Float64Array(cells);
   for (let row = 0; row < ROWS; row++) for (let j = 0; j < RAYS; j++) {
     let e = -Infinity;
@@ -475,7 +494,12 @@ function makeBinding(scene) {
   hang.updateMatrixWorld(true);
 
   // Each driven mesh: its own skin weights on the panels, and a skeleton with them.
-  const own = meshes.map((m) => rebind(m, { waist, hem, P, Q, yTop, yHem, len, wA, wB, off, vent: m === S ? vent : null, pelvisIndex: m.mIndex.get('pelvis') }));
+  const own = [];
+  for (const m of meshes) {
+    const opts = { waist, hem, P, Q, yTop, yHem, len, wA, wB, off, vent: m === S ? vent : null, pelvisIndex: m.mIndex.get('pelvis') };
+    own.push(yield* rebindSteps(m, opts));
+  }
+  yield;
   // T-3639: the pieces whose panel skeletons come out the same (one body skeleton under them,
   // the same panel binds) are bound to one, so the figure's panel bones upload once a frame.
   for (let i = 1; i < own.length; i++) {
@@ -628,7 +652,7 @@ const girthCache = new WeakMap(); // the hanging cloth's geometry -> girth (one 
  * The leg's radius along each bone: the most of the body's own skin about it, or of a tube
  * worn over it (loose trousers, breeches, leggings stand off the skin), binned.
  */
-function legGirth(key, meshes, { hip, knee, ankle }) {
+function* legGirthSteps(key, meshes, { hip, knee, ankle }) {
   const fallback = { l: { ...DEFAULT_GIRTH }, r: { ...DEFAULT_GIRTH } };
   if (!meshes.length) return fallback;
   if (girthCache.has(key)) return girthCache.get(key);
@@ -643,6 +667,7 @@ function legGirth(key, meshes, { hip, knee, ankle }) {
     const of = new Map();
     for (const s of SIDES) { of.set(idx.get(`thigh_${s}`), [s, 'thigh', hip[s], knee[s]]); of.set(idx.get(`calf_${s}`), [s, 'calf', knee[s], ankle[s]]); }
     for (let i = 0; i < pos.count; i++) {
+      if ((i & 511) === 0) yield;
       let best = -1, bw = 0;
       for (let c = 0; c < 4; c++) { const w = sw.getComponent(i, c), b = si.getComponent(i, c); if (w > bw && of.has(b)) { bw = w; best = b; } }
       if (bw < 0.5) continue;
@@ -670,7 +695,7 @@ function girthAt(g, u) {
 }
 
 /** One garment on the panels: its own skin weights and a skeleton with the panel bones. */
-function rebind(m, { waist, hem, P, Q, yTop, len, wA, wB, off = 0, vent = null, pelvisIndex }) {
+function* rebindSteps(m, { waist, hem, P, Q, yTop, len, wA, wB, off = 0, vent = null, pelvisIndex }) {
   const { mesh, F, legW, n, Ipm } = m;
   const src = mesh.geometry, osk = mesh.skeleton, nb = osk.bones.length;
   const total = nb + 2 * N_PANELS;
@@ -680,6 +705,7 @@ function rebind(m, { waist, hem, P, Q, yTop, len, wA, wB, off = 0, vent = null, 
   const leg = new Set(LEGS.map((b) => m.mIndex.get(b)));
   const ids = [], ws = [];
   for (let i = 0; i < n; i++) {
+    if ((i & 127) === 0) yield;
     const X = F[i * 3], y = F[i * 3 + 1], Z = F[i * 3 + 2], t = (yTop - y) / len;
     ids.length = 0; ws.length = 0;
     if (legW[i] <= 1e-4 && t <= 0) {
@@ -783,15 +809,21 @@ function unbind(b) {
  * new LOD and keeps its state; `apply(dt, { state, root, gait })` runs after the clip, the
  * gait and the arm layers each frame.
  */
-export function createHumanSkirt({ id = 'human', scene = null, maxLod = 3 } = {}) {
+export function createHumanSkirt(options) {
+  return finish(createHumanSkirtSteps(options));
+}
+
+export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 } = {}) {
   void id; // nothing here is drawn at random: the same legs give the same skirt
-  if (!scene || !(bindings.has(scene) || skirtMeshes(scene))) return null;
+  if (!scene) return null;
+  const initial = bindings.has(scene) ? null : yield* skirtMeshSteps(scene);
+  if (!initial && !bindings.has(scene)) return null;
   let cur = null;
   // State, in metres and radians, carried across a LOD swap: per panel, the waist and hem
   // displacement (2 x 2 numbers: left, front) and their velocities; the pendulum; the pace.
   const X = new Float64Array(N_PANELS * 4), V = new Float64Array(N_PANELS * 4);
   const pend = { f: 0, l: 0, vf: 0, vl: 0 }, pace = { x: new Float64Array(1), v: new Float64Array(1) };
-  const prev = { p: new THREE.Vector3(), v: new THREE.Vector3(), has: 0 };
+  const prev = { p: new THREE.Vector3(), v: new THREE.Vector3(), dt: 0, has: 0 };
   let mode = 'bell', seated = false;
   // Scratch, so a frame allocates nothing.
   const need = new Float64Array(N_PANELS * SAMPLES), sy = new Float64Array(SAMPLES), sX = new Float64Array(SAMPLES), sZ = new Float64Array(SAMPLES), sR = new Float64Array(SAMPLES);
@@ -803,12 +835,17 @@ export function createHumanSkirt({ id = 'human', scene = null, maxLod = 3 } = {}
   const qW = new THREE.Quaternion(), vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3(), f3 = [0, 0, 0];
   const pw = new THREE.Vector3(), vel = new THREE.Vector3(), acc = new THREE.Vector3();
 
-  function bind(next) {
+  function bind(next) { return finish(bindSteps(next)); }
+  function* bindSteps(next, found = null) {
     const lod = next?.userData?.chicago4d_human?.lod;
     cur = null;
     if (!next || (Number.isFinite(lod) && lod > maxLod)) return false;
     let b = bindings.get(next);
-    if (!b || b.freed) { b = makeBinding(next); if (b) bindings.set(next, b); }
+    if (!b || b.freed) {
+      b = yield* makeBindingSteps(next, found ?? (yield* skirtMeshSteps(next)));
+      if (b) bindings.set(next, b);
+      yield;
+    }
     if (!b) return false;
     cur = b;
     useCur(mode === 'bell');
@@ -880,6 +917,10 @@ export function createHumanSkirt({ id = 'human', scene = null, maxLod = 3 } = {}
       // K = now^-1 * swing' * twist * bind
       qK.copy(now).invert().multiply(qUp).multiply(qb).multiply(b.pelvisBindQ);
     }
+    applySway(b);
+  }
+
+  function applySway(b) {
     qa.setFromAxisAngle(b.Lf, -pend.f);
     qb.setFromAxisAngle(b.Fw, pend.l);
     qHang.copy(qK).multiply(qa).multiply(qb);
@@ -898,12 +939,15 @@ export function createHumanSkirt({ id = 'human', scene = null, maxLod = 3 } = {}
       tmp2.copy(vel).applyQuaternion(qW).applyQuaternion(qHangInv);
       vf = tmp2.dot(b.Fw);
       if (prev.has > 1) {
-        acc.subVectors(vel, prev.v).divideScalar(dt);
+        // T-4367. Each velocity belongs to the middle of its interval.
+        // Dividing by the latest frame alone exaggerates the tug on the
+        // cloth on the short frame after a long one.
+        acc.subVectors(vel, prev.v).divideScalar((prev.dt + dt) * 0.5);
         const m = acc.length(); if (m > PENDULUM.maxAccel) acc.multiplyScalar(PENDULUM.maxAccel / m);
         tmp2.copy(acc).applyQuaternion(qW).applyQuaternion(qHangInv);
         af = tmp2.dot(b.Fw); al = tmp2.dot(b.Lf);
       }
-      prev.v.copy(vel); prev.has = 2;
+      prev.v.copy(vel); prev.dt = dt; prev.has = 2;
     } else prev.has = 1;
     prev.p.copy(pw);
     const { omega, zeta, length } = PENDULUM, max = b.swingMax;
@@ -977,10 +1021,12 @@ export function createHumanSkirt({ id = 'human', scene = null, maxLod = 3 } = {}
     }
   }
 
-  /** Set the bones from the state (no time passes). */
+  /** Set the bones, advancing the cloth only on a timed frame. */
   function pose(dt) {
     const b = cur; if (!b) return;
     hangRotation(b);
+    // Only the swing changes during this step. Keep the pelvis rotation.
+    if (dt > 0) { motion(b, dt); applySway(b); }
     b.hang.quaternion.copy(qHang);
     const n = sampleLegs(b);
     measure(b, n); solve(b, n);
@@ -1055,8 +1101,6 @@ export function createHumanSkirt({ id = 'human', scene = null, maxLod = 3 } = {}
       prev.has = 0; // the pelvis's last place is stale: no kick when the bell comes back
     }
     if (mode === 'asset') return;
-    hangRotation(cur);
-    motion(cur, dt);
     pose(dt);
   }
 
@@ -1121,7 +1165,7 @@ export function createHumanSkirt({ id = 'human', scene = null, maxLod = 3 } = {}
   }
 
   const beyond = (sc) => Number.isFinite(sc?.userData?.chicago4d_human?.lod) && sc.userData.chicago4d_human.lod > maxLod;
-  if (!bind(scene) && !beyond(scene)) return null;
+  if (!(yield* bindSteps(scene, initial)) && !beyond(scene)) return null;
   return {
     bind, apply, snapshot, release, depth,
     /** Put the drawn body back as the asset draws it and stop. */

@@ -1,0 +1,203 @@
+{
+  "adler_planetarium": {
+    "adler-plan": {
+      "title": "Adler Planetarium floor plans · 1933",
+      "holder": "Philip Fox via Chicagology",
+      "url": "https://chicagology.com/wp-content/themes/revolution-20/century/adlerplanetariumfloorplan1933.jpg",
+      "caption": "Find the west entrance and stair. The lower flight's relationship to the fairground grade is uncertain."
+    },
+    "adler-day": {
+      "title": "Adler Planetarium by day · Kaufmann & Fabry",
+      "holder": "The Official Pictures of Century of Progress Exposition via Chicagology",
+      "url": "https://chicagology.com/wp-content/themes/revolution-20/century/planetariumday.jpg",
+      "caption": "Look between the hedges for the pale snowflake and the dark branching pattern in the next pool."
+    },
+    "adler-night": {
+      "title": "Adler Planetarium at night · Kaufmann & Fabry",
+      "holder": "The Official Pictures of Century of Progress Exposition via Chicagology",
+      "url": "https://chicagology.com/wp-content/themes/revolution-20/century/planetariumnight.jpg",
+      "caption": "Compare the two door banks. The date of the illuminated sign is uncertain."
+    },
+    "viewbook-40": "Compare the dome and drum with the lit steps and reflecting pools."
+  },
+  "avenue_of_flags_booths": {"24": "The avenue view shows the pole spacing and pennants. It does not resolve the individual booths."},
+  "hall_of_science_1933": {
+    "28": "Compare the tower with the low rostrum in the Court of Honor.",
+    "29": "Count the tall fins on the northern approach.",
+    "124": "The upper night view shows bands of light reflected across the lagoon.",
+    "uic-44": "Look at the frame of the Arcturus display facing the hall. Its July 1 program is unknown.",
+    "uic-45": "Use the opening ceremony view to check which side of the board faced the lagoon.",
+    "viewbook-19": "Follow the colored panels between the tall fins on the north face.",
+    "viewbook-20": "Compare the height of the carillon tower with the long wings of the hall.",
+    "uic-50": "Compare the upper fins with the entrance and the open gap at the foot of the stairs.",
+    "uic-1131": "March 14, 1932. Check the stepped parapet from below. Later colors and signs cannot be inferred from this early photograph.",
+    "uic-1133": "March 28, 1932. Look at the shoulders of the entrance fins before the fair opened."
+  },
+  "administration_1933": {"30": "Look for the entrance and roofline on the east front at the foot of the page."},
+  "general_motors": {
+    "keystone-gm": {
+      "title": "The General Motors Building, A Century of Progress · 1933",
+      "holder": "Keystone-Mast Collection, UCR/California Museum of Photography, University of California at Riverside.",
+      "url": "https://calisphere.org/item/ark:/13030/kt967nc4nf/",
+      "caption": "The inscription here differs from the south entrance in the guide. Compare the position of the tower."
+    },
+    "viewbook-38": "Compare the illustrated entrance with the glazing and curved return in the guide photograph."
+  },
+  "travel_and_transport": {
+    "52": "Compare the central fan and stepped shoulders on the drum.",
+    "53": "Look along the canopy edge at the repeated supports below the roof.",
+    "54": "Follow the diagonal lattice over the fan and the striped return at the entrance.",
+    "234": "The plan labels the east bus stop and south entrance. The heading lists exterior colors."
+  },
+  "chrysler_motors": {
+    "59": "Compare the upper corner and long horizontal wall at the bottom of the page.",
+    "chrysler-north": {
+      "title": "Chrysler Motors Building from the fountains · June 20, 1933",
+      "url": "https://calisphere.org/item/ark:/13030/kt2k401308/",
+      "holder": "Keystone-Mast Collection, UCR ARTS via Calisphere",
+      "caption": "Look for the narrow vertical flutes between the broad tower faces and the upper step below the tallest blade."
+    },
+    "chrysler-exhibit": {
+      "title": "Chrysler Exhibit Building · 1933",
+      "url": "https://calisphere.org/item/ark:/13030/kt9m3nc3xq/",
+      "holder": "Keystone-Mast Collection, UCR ARTS via Calisphere",
+      "caption": "Follow the projecting roof of the low showroom beneath the tall pylons."
+    },
+    "chrysler-maya": {
+      "title": "Chrysler Exhibit from the Maya Temple · 1933",
+      "url": "https://calisphere.org/item/ark:/13030/kt1199p554/",
+      "holder": "Keystone-Mast Collection, UCR ARTS via Calisphere",
+      "caption": "Compare the relative heights of the blades beyond the tree and road."
+    }
+  },
+  "maya_temple": {"69": "The Nunnery at Uxmal appears at the foot of the page. Compare its steps and upper relief."},
+  "general_houses": {"81": "The All Steel House at upper left shows the low canopy and grouped windows."},
+  "armco_ferro_house": {"81": "The Ferro Enamel House is at the top centre. Compare the dark roof edge and window groups."},
+  "design_for_living": {"81": "At upper right, follow the projecting upper floor over the entrance."},
+  "house_of_tomorrow": {
+    "81": "Look at the glazed drum and the outside stairs in the large central photograph.",
+    "viewbook-45": "Look for the projecting upper floor and round rooftop room at lower left."
+  },
+  "sample_residence_a": {"81": "Masonite House appears below Tomorrow. Look at the tree in front of the long ground floor."},
+  "sample_residence_b": {"81": "Compare the roof and sunroom of Rostone House at lower right."},
+  "sample_residence_c": {"81": "Look for the pitched roof of the Lumber Industries House at lower left."},
+  "common_brick_house": {"81": "The bottom centre picture shows the deep rounded balconies above the stairs."},
+  "stransteel_house": {"81": "Find the Good Housekeeping House in the right column. Compare the length of the main floor with the roof terrace."},
+  "japanese_pavilion": {"102": "The Japanese pavilion at upper right has broad eaves over a low wall."},
+  "electrical_court": {
+    "teich-417261": "Follow the curve of the clipped hedge around the fountain. The postcard does not establish the exact positions of the openings."
+  },
+  "federal_building": {
+    "94": "Compare the dark vertical grooves with the pale outer edges of the pylons.",
+    "96": "Look across the lagoon for the steps in the roof below the gold dome.",
+    "124": "In the lower night view, look for red light between the pale faces of the three towers.",
+    "viewbook-58": "Compare the tower group with the two lower wings across the water."
+  },
+  "sky_ride_1933": {
+    "131": "This night view shows the two illuminated towers, cable lines and station roofs. Turn the page sideways.",
+    "viewbook-14": "Compare the tower positions with the two bridge approaches in this illustrated aerial."
+  },
+  "flying_turns_entrance": {"loc-2017658565": "At the left of the picture, compare the sign height and small hoods on the Flying Turns fascia."},
+  "bozo_1933": {"loc-2017658565": "Look below the canopy for the scallops and hanging lights."},
+  "lindy_loop_1933": {
+    "loc-2017658565": "Follow the bright hoops around the cars at the right of the street.",
+    "loc-2025665694": "Compare the center of the circular ride with its outer cars."
+  },
+  "midway_funhouse": {"loc-2025665694": "Find the fan above the Duke Mills show and trace the strips running out to the rim."},
+  "edwards_rancho": {"145": "The Adobe House at centre left has projecting roof beams. Its identification with this stand is tentative."},
+  "blue_ribbon_restaurant": {
+    "145": "The Pabst Blue Ribbon Casino at lower left shows the curved sign above the windows.",
+    "viewbook-23": "Follow the curved blue sign along the windows at upper left."
+  },
+  "heidelberg_1933": {
+    "145": "Compare the painted arch and small gate of Old Heidelberg Inn at lower right.",
+    "viewbook-23": "Look at the height of the gable and clock above the approach at lower left."
+  },
+  "hall_of_religion": {
+    "teich-417028": "Look at the stepped arch around the entrance and the shrubs on each side.",
+    "teich-417071": "Trace the narrow windows behind the planting along the east terrace.",
+    "teich-415152": "Compare the seats on the boardwalk with the entrance beyond the stairs.",
+    "158": "Compare the illuminated upper walls with the dark foreground planting.",
+    "viewbook-22": "Compare the steeple and entrance with the low wings around the lawn."
+  },
+  "north_bridge_1933": {"viewbook-14": "Trace the low crossing between the northern entrance and the planetarium. The aerial illustration compresses distances."},
+  "science_bridge_1933": {
+    "viewbook-14": "Follow the narrower crossing past the Sky Ride toward the Federal and States buildings.",
+    "keystone-science": {
+      "title": "16th Street Bridge from the Court of the Hall of Science",
+      "url": "https://calisphere.org/item/ark:/13030/kt8489p94c/",
+      "holder": "Keystone-Mast Collection, UCR/California Museum of Photography, University of California at Riverside.",
+      "caption": "Compare the pale handrail with the close row of supports and braces."
+    },
+    "keystone-east": {
+      "title": "Looking east from the Sky Ride tower",
+      "url": "https://calisphere.org/item/ark:/13030/kt3g5012xd/",
+      "holder": "Keystone-Mast Collection, UCR/California Museum of Photography, University of California at Riverside.",
+      "caption": "Follow the open deck across the lagoon toward the island."
+    }
+  },
+  "american_radiator": {"viewbook-21": "In the lower right view, compare the planting and low roof behind the exhibition garden."},
+  "time_fortune_1933": {"viewbook-21": "Compare the end towers with the entrance and open forecourt at upper right."},
+  "firestone_1933": {"viewbook-21": "Look for the long red sign above the low roof at lower left."},
+  "sears_roebuck": {"viewbook-21": "Compare the pale projecting tower with the long horizontal frontage at upper left."},
+  "christian_science_pavilion": {"viewbook-22": "Compare the porch and broad roofline at upper left."},
+  "general_exhibits": {
+    "108": "Find the open rail above the long strip of shade to the right of the first tower.",
+    "viewbook-24": "Compare the high entrance canopy with the repeated storefronts."
+  },
+  "czechoslovak_pavilion": {"viewbook-25": "Compare the lettering with the height of the projecting upper wall at upper right."},
+  "italian_pavilion": {"viewbook-25": "Compare the height of the tower with the low exhibition wing at upper left."},
+  "swedish_pavilion": {"viewbook-25": "Look below the large name on the yellow wall for the two entrance banks."},
+  "diorama_world_million": {
+    "viewbook-27": "Look behind the low roof for the red dome to the right of the thermometer.",
+    "viewbook-29": "Look for the domed roof beside the lagoon near the lower left edge of the illustration."
+  },
+  "havoline_thermometer": {"viewbook-27": "Compare the narrow face and stepped crown with the exhibition roofs behind them."},
+  "oriental_village_1933": {"viewbook-33": "Compare the two domes of the entrance with the long covered street behind them."},
+  "streets_paris": {"viewbook-34": "Look across the cafe tables toward the illuminated shopfronts. The illustration shows an evening scene."},
+  "pageant_grandstand": {
+    "viewbook-42": "Compare the stepped dark canopies, pale screen and green and gold bands behind the seats.",
+    "keystone-pageant": {
+      "title": "Wings of a Century · Catalogue dates 1930–1940",
+      "url": "https://calisphere.org/item/ark:/13030/kt9q2nc3xc/",
+      "holder": "Keystone-Mast Collection, UCR/California Museum of Photography, University of California at Riverside.",
+      "caption": "Look at the timber seat backs. The catalogue date range cannot establish the day of the performance.",
+      "years": [
+        1930,
+        1940
+      ]
+    }
+  },
+  "pageant_stage": {"viewbook-42": "Look across the tracks toward the broad stage with the lake behind it."},
+  "pageant_stage_north": {"viewbook-42": "Compare the pale inner returns and the dark coping above the scenery on the left."},
+  "pageant_stage_south": {"viewbook-42": "Compare the stage wall with the stepped end of the scenery on the right."},
+  "home_planning_hall": {"viewbook-45": "Compare the lettered entrance and the blank upper walls with the group of flags above."},
+  "owens_illinois_glass": {"viewbook-46": "Look at the dark stripe splitting the shaft, its stepped outline and the cool wings to either side."},
+  "johns_manville": {"viewbook-46": "Compare the dark grilles over the blue doors with the curved wall and lettering."},
+  "vienna_garden_cafe": {"viewbook-50": "Compare the red vertical sign and the low horizontal roof in the lower left illustration."},
+  "horticultural_1933": {
+    "teich-416852": "The card names the 1933 fair. Look at the Flower Show sign and the separate trellises framing the walk. The exact display date is unknown.",
+    "89": "Compare the rendering at the foot of printed page 80 with the photographed entrance.",
+    "uic-1533": "In this color drawing the trellises and wing lettering differ from the photographed entrance.",
+    "viewbook-51": "Find the red frame between the two pairs of blue trellises facing the lagoon."
+  },
+  "gate_23rd_1933": {"viewbook-52": "Compare the gateway pylons with the rising approach across the railway."},
+  "states_building": {
+    "viewbook-57": "Compare the paired doors, shields, colored fields and terrace openings on the garden side.",
+    "viewbook-58": "Follow the diagonals and divided panels on the two wings from across the lagoon.",
+    "96": "Look above the Federal Building wings for the arch and bands of light and dark panels."
+  },
+  "john_g_shedd_aquarium": {"viewbook-62": "Compare the portico and low dome of the aquarium at upper left."},
+  "field_museum_natural_history": {"viewbook-62": "Compare the long colonnade and raised entrance at upper right."},
+  "soldier_field": {"viewbook-62": "Trace the stadium rim across the bottom illustration."},
+  "foods_agriculture": {"viewbook-63": "Look down the long roof and compare the projecting bays of the exhibition wing."},
+  "dairy_exhibit": {"viewbook-64": "Look for the tower over the low wing on the left."},
+  "venetian_bridge_1933": {
+    "keystone-venetian": {
+      "title": "Approach to 23rd Street Bridge",
+      "url": "https://calisphere.org/item/ark:/13030/kt2b69p5km/",
+      "holder": "Keystone-Mast Collection, UCR/California Museum of Photography, University of California at Riverside.",
+      "caption": "Follow the continuous shade above the shop windows."
+    }
+  }
+}

@@ -229,7 +229,9 @@ export function createFleet({
   /* ---------------------------------------------------------------- the helm (fleet-helm.js) */
   // routeAt is a hoisted function below.
   const helm = createFleetHelm({ vessels, byId, routeAt: (route, s) => routeAt(route, s), terrain, city, people, rail, horse,
-    confidence, problems, season });
+    confidence, problems, season,
+    // T-4413 boats: riding with her master: her round's points, the hour and the sailing hours
+    routePoints: (id) => routes[id]?.points ?? null, hour, sailing: [sailFrom, sailTo] });
   helm.setPilot(pilot);
   group.add(helm.group);
   out.things.push(helm.thing);

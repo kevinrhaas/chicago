@@ -1,0 +1,17 @@
+{
+  "id": "official_views_columbian_1893",
+  "type": "book",
+  "citation": "C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian Exposition. Department of Photography, 1893.",
+  "author": "C. D. Arnold and H. D. Higinbotham",
+  "date": "1893",
+  "repository": "Project Gutenberg, ebook 22847",
+  "url": "https://www.gutenberg.org/files/22847/22847-h/22847-h.htm",
+  "locator": "Plates 18, 24, 36, 46, 53, 57, 64–65, 66–70, 74, 76, 78, 82–83, 91–95, 98, 102, 104–105, 110–111. The electronic edition appends E. Benjamin Andrews, History of the United States, vol. V (1905), ch. V. The Cold Storage fire date comes from that later account.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "US publications from 1893 and 1905. The reconstruction uses observations and cites the plates.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": ["Photographic views of the grounds, equipment, vessels and exhibits"],
+  "what_it_does_not_supply": ["A common exposure date or a July 1 operating schedule"]
+}

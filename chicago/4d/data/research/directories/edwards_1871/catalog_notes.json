@@ -4,13 +4,19 @@
       "directory_reading": {
         "value": "Farmers Hotel, also recorded as DuPage House",
         "confidence": "attested",
-        "sources": ["edwards_chicago_directory_1871", "chicago_directory_1870_71_dupage_house"],
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "chicago_directory_1870_71_dupage_house"
+        ],
         "note": "The printed 1871 Hotels listing gives John Kessel as proprietor at 192 West Randolph. Its OCR misreads 192 as 102. The preceding directory names Kessel as proprietor of DuPage House at 190 and 192 West Randolph."
       },
       "block_evidence": {
         "value": "Inferred south side of West Randolph, between Union and Halsted, toward Halsted",
         "confidence": "inferred",
-        "sources": ["edwards_1873_west_randolph_guide", "lakeside_1885_west_randolph_guide"],
+        "sources": [
+          "edwards_1873_west_randolph_guide",
+          "lakeside_1885_west_randolph_guide"
+        ],
         "note": "The 1873 and 1885 guides bracket 192 between Union and Halsted, nearer Halsted. The 1885 guide puts even numbers on the south side. The hotel's lot, entrance and coordinates remain unresolved."
       }
     },
@@ -69,6 +75,147 @@
         "source_id": "edwards_chicago_directory_1871",
         "citation": "Edwards’ 1871 directory, p. 665, alphabetical entry, OCR line 174911, and p. 1044, Livery, Boarding and Sale Stables, OCR line 275169.",
         "url": "https://archive.org/details/edwardsannualdir141871chic"
+      }
+    ]
+  },
+  "chase_bros_co_48_lasalle": {
+    "attributes": {
+      "business": {
+        "value": "Abstracts of title: indexed copies of the county's land records, from which the firm wrote out the chain of title to any lot",
+        "confidence": "attested",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "note": "Andreas calls the abstract business “an adjunct of the Recorder’s office”: the firms kept private indexes of every recorded deed and mortgage in Chicago and Cook County and sold examinations of title made from them. The directory lists the firm as conveyancers or abstract makers."
+      },
+      "office_in_the_fire": {
+        "value": "Metropolitan Block, west side of LaSalle just south of the alley between Lake and Randolph",
+        "confidence": "attested",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "note": "Andreas, p. 588: the office stood “at the time of the fire of 1871, in the Metropolitan Block, just south of the same alley”. Before that it had been on Randolph opposite the Court House, then on LaSalle just north of the alley."
+      },
+      "books_in_the_fire": {
+        "value": "Part of the books saved; the fire burned nearly all the county's own records",
+        "confidence": "attested",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "note": "Andreas, pp. 586 and 588: the fire “destroyed nearly the whole of the records of the county then in existence”. Each of the three abstract firms saved some of its records, and after the fire the fragments of the three sets were combined into one complete chain of title, which Eastern lenders accepted for the loans that rebuilt the city. After a year the combined books were leased to Handy, Simmons & Co."
+      }
+    },
+    "citations": [
+      {
+        "source_id": "andreas_1885_v2",
+        "citation": "A. T. Andreas, History of Chicago, vol. 2 (1885), pp. 586-589, “The Abstract Business”.",
+        "url": "https://archive.org/details/historyofchicago02andr"
+      }
+    ]
+  },
+  "jones_sellers_70_washington": {
+    "attributes": {
+      "business": {
+        "value": "Abstracts of title: indexed copies of the county's land records, from which the firm wrote out the chain of title to any lot",
+        "confidence": "attested",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "note": "Andreas calls the abstract business “an adjunct of the Recorder’s office”: the firms kept private indexes of every recorded deed and mortgage in Chicago and Cook County and sold examinations of title made from them. The directory lists the firm as conveyancers or abstract makers."
+      },
+      "the_firm": {
+        "value": "Fernando Jones and Alfred H. Sellers; Jones began his set of abstract books in 1854",
+        "confidence": "attested",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "note": "Andreas, p. 588: Fernando Jones & Co. from 1854, Jones & Sellers after Alfred H. Sellers joined in 1862, “and so remained till the fire of 1871”."
+      },
+      "books_in_the_fire": {
+        "value": "Part of the books saved, then joined with the other two firms' books",
+        "confidence": "attested",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "note": "Andreas, pp. 586 and 588: each of the three firms preserved some of its records; after the fire they were consolidated, and the business was leased to Handy, Simmons & Co. Andreas does not say how Jones & Sellers carried theirs out."
+      }
+    },
+    "citations": [
+      {
+        "source_id": "andreas_1885_v2",
+        "citation": "A. T. Andreas, History of Chicago, vol. 2 (1885), pp. 586-589, “The Abstract Business”.",
+        "url": "https://archive.org/details/historyofchicago02andr"
+      }
+    ]
+  },
+  "pinkerton_s_national_detective_agenc_92_washington": {
+    "attributes": {
+      "the_agency": {
+        "value": "Allan Pinkerton, principal; George H. Bangs, general superintendent; offices in Chicago, New York and Philadelphia",
+        "confidence": "attested",
+        "sources": [
+          "edwards_chicago_directory_1871"
+        ],
+        "note": "Edwards 1871, p. 719, a display entry: “Pinkerton’s National Detective Agency ... Chicago, 92 and 94 Washington”. Allan Pinkerton’s house was at 554 West Monroe."
+      },
+      "in_the_fire": {
+        "value": "The office burned; almost nothing of the agency's early papers survived",
+        "confidence": "inferred",
+        "sources": [
+          "loc_blog_2023_pinkerton_records",
+          "edwards_chicago_directory_1871"
+        ],
+        "note": "Washington Street between Dearborn and Clark lay inside the burnt district. The Library of Congress, which holds the agency's records, says Allan Pinkerton's letterpress copybooks were “among the few items of early Pinkerton history to survive the Chicago Fire of 1871”, because they had been lent away to Springfield. How the office itself was emptied is not recorded here."
+      }
+    },
+    "citations": [
+      {
+        "source_id": "loc_blog_2023_pinkerton_records",
+        "citation": "“The Eye That Never Sleeps”: Pinkerton’s National Detective Agency Records, Library of Congress Manuscripts blog, October 2023.",
+        "url": "https://blogs.loc.gov/manuscripts/2023/10/the-eye-that-never-sleeps-pinkertons-national-detective-agency-records/"
+      }
+    ]
+  },
+  "shortall_hoard_97_clark": {
+    "attributes": {
+      "business": {
+        "value": "Abstracts of title: indexed copies of the county's land records, from which the firm wrote out the chain of title to any lot",
+        "confidence": "attested",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "note": "Andreas calls the abstract business “an adjunct of the Recorder’s office”: the firms kept private indexes of every recorded deed and mortgage in Chicago and Cook County and sold examinations of title made from them. The directory lists the firm as conveyancers or abstract makers."
+      },
+      "the_firm": {
+        "value": "John G. Shortall and Louis D. Hoard; from 1 September 1871 the books were worked under lease by Handy, Pasdeloup & Co.",
+        "confidence": "attested",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "note": "Andreas, p. 587: about a month before the fire Shortall & Hoard leased the indexes to four of their own men (Henry H. Handy, Francis Pasdeloup, Henry Fuller, Frederic H. Wait). After the fire Shortall & Hoard took the books back. The directory, compiled before September, still lists Shortall & Hoard."
+      },
+      "books_in_the_fire": {
+        "value": "Saved: John G. Shortall and men of his office carried the abstract books out to a place of safety",
+        "confidence": "attested",
+        "sources": [
+          "andreas_1885_v2"
+        ],
+        "note": "Andreas, p. 587: “Mr. Shortall was alert to the danger from the beginning, and, with the assistance of gentlemen connected with his office, and other friends, succeeded in rescuing these records, and removing them to a place of safety.” Andreas points to a 1872 history of the fire for the full story, which this record has not read."
+      },
+      "office": {
+        "value": "Rooms 1, 9 and 10, Larmon Block, north-east corner of Clark and Washington",
+        "confidence": "attested",
+        "sources": [
+          "edwards_chicago_directory_1871"
+        ],
+        "note": "Edwards 1871, p. 821: “Shortall & Hoard, conveyancers, rooms 1, 9 and 10 Larmon blk”; the city record (p. 54) places the Larmon Block at Clark, ne. cor. Washington. Eddy & Stevens' room 13 in the same block is '97 Clark' in the classified list, which gives the block's number. The rooms' floor is not stated."
+      }
+    },
+    "citations": [
+      {
+        "source_id": "andreas_1885_v2",
+        "citation": "A. T. Andreas, History of Chicago, vol. 2 (1885), pp. 586-589, “The Abstract Business”.",
+        "url": "https://archive.org/details/historyofchicago02andr"
       }
     ]
   }

@@ -10,13 +10,14 @@
   "layers": [
     "terrain",
     "water",
-    "context"
+    "context",
+    "street_trees"
   ],
   "structure_ids": [],
   "spawn": {
     "local_e": 4800.0,
     "local_n": -11901.89,
-    "yaw_deg": 90
+    "yaw_deg": 210.5
   },
   "anchors": [
     {
@@ -60,10 +61,21 @@
       "yaw_deg": 78
     },
     {
+      "id": "ferris_wheel_from_above",
+      "label": "Ferris Wheel and the Midway from above",
+      "short": "Full Ferris Wheel",
+      "glyph": "aerial",
+      "local_e": 3198,
+      "local_n": -11209,
+      "yaw_deg": 2.5,
+      "altitude_m": 68,
+      "pitch_deg": -14
+    },
+    {
       "id": "jaunt_ferris_wheel_site",
       "label": "Ferris Wheel site on the Midway",
       "short": "Ferris Wheel site",
-      "local_e": 3230.0,
+      "local_e": 3230.5,
       "local_n": -11104.39,
       "yaw_deg": 270
     },
@@ -74,6 +86,14 @@
       "local_e": 5236.98,
       "local_n": -11883.27,
       "yaw_deg": 17
+    },
+    {
+      "id": "great_landing_pier_approach",
+      "label": "Great Landing Pier beside the Casino",
+      "short": "Great Landing Pier",
+      "local_e": 5303.871,
+      "local_n": -11876.659,
+      "yaw_deg": 85
     },
     {
       "id": "jaunt_north_inlet_bank",
@@ -98,6 +118,96 @@
       "local_e": 4182.0,
       "local_n": -10602.0,
       "yaw_deg": 236
+    },
+    {
+      "id": "hotel_grand_59th",
+      "label": "Raymond & Whitcomb Grand on 59th Street",
+      "short": "59th Street hotels",
+      "local_e": 3816,
+      "local_n": -11025,
+      "yaw_deg": 27,
+      "pitch_deg": 12
+    },
+    {
+      "id": "hotel_ingram_60th",
+      "label": "Thomas and Ingram hotels on 60th Street",
+      "short": "60th Street hotels",
+      "local_e": 3829,
+      "local_n": -11181,
+      "yaw_deg": 158,
+      "pitch_deg": 15
+    },
+    {
+      "id": "woodlawn_oglesby",
+      "label": "Oglesby Avenue at 64th Street in Woodlawn",
+      "short": "Oglesby Avenue",
+      "local_e": 3654,
+      "local_n": -12017,
+      "yaw_deg": 137,
+      "pitch_deg": 6
+    },
+    {
+      "id": "woodlawn_alley",
+      "label": "Between Sheridan and Oglesby south of 64th",
+      "short": "Woodlawn alley",
+      "local_e": 3587.2,
+      "local_n": -12054,
+      "yaw_deg": 161,
+      "pitch_deg": 8
+    },
+    {
+      "id": "new_york_terrace",
+      "label": "The terrace of the New York State Building",
+      "short": "New York State",
+      "local_e": 4530.75,
+      "local_n": -10598.42,
+      "yaw_deg": 359.6,
+      "pitch_deg": 22
+    },
+    {
+      "id": "france_portico",
+      "label": "Looking across the approach to the French Pavilion",
+      "short": "French Pavilion",
+      "local_e": 4725.32,
+      "local_n": -10597.55,
+      "yaw_deg": 204.9,
+      "pitch_deg": 13
+    },
+    {
+      "id": "woodlawn_62nd",
+      "label": "Woodlawn Avenue south of 62nd Street",
+      "short": "Woodlawn Avenue",
+      "local_e": 3388,
+      "local_n": -11672,
+      "yaw_deg": 138,
+      "pitch_deg": 5
+    },
+    {
+      "id": "virginia_piazza",
+      "label": "Virginia Building at the Mount Vernon piazza",
+      "short": "Virginia Building",
+      "local_e": 4576.5,
+      "local_n": -10483,
+      "yaw_deg": 334,
+      "pitch_deg": 9
+    },
+    {
+      "id": "brazil_facade",
+      "label": "Brazil Pavilion from the west approach",
+      "short": "Brazil Pavilion",
+      "local_e": 4540.48,
+      "local_n": -10921.18,
+      "yaw_deg": 89.77,
+      "pitch_deg": 12
+    },
+    {
+      "id": "gibbs_corner",
+      "label": "202 East 57th Street at Stony Island Avenue",
+      "short": "Gibbs shops",
+      "local_e": 4172,
+      "local_n": -10606,
+      "yaw_deg": 183,
+      "pitch_deg": 9
     }
   ],
   "note": "Walk the fairgrounds, the Midway and the surrounding streets. Open the ground evidence for the map registration, working lake stage and reconstructed grades."

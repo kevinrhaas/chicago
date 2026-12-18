@@ -1,0 +1,9182 @@
+{
+  "year": "1893",
+  "district": "midway",
+  "label": "Midway Plaisance and the south grounds",
+  "source_ids": [
+    "union_news_jackson_park_1893",
+    "flinn_1893_official_guide",
+    "tribune_ferris_wheel_1893",
+    "higinbotham_1898_fair_report",
+    "official_views_columbian_1893"
+  ],
+  "buildings": [
+    {
+      "id": "ferris_wheel",
+      "label": "Ferris Wheel",
+      "note": "The Ferris Wheel opened June 21, 1893. Six cars at a time took passengers on the north side and let them off to the south. Fifty cents bought two turns in about 25 minutes. The platforms and stop times are estimates.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "raymond_whitcomb_jackson_park_1893",
+        "tribune_ferris_wheel_1893",
+        "higinbotham_1898_fair_report"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3194.74,
+              -11128.308
+            ],
+            [
+              3209.98,
+              -11128.308
+            ],
+            [
+              3209.98,
+              -11116.116
+            ],
+            [
+              3194.74,
+              -11116.116
+            ]
+          ],
+          "pixels": [
+            [
+              1361,
+              1462
+            ],
+            [
+              1428,
+              1462
+            ],
+            [
+              1428,
+              1538
+            ],
+            [
+              1361,
+              1538
+            ]
+          ],
+          "height_m": 80.772,
+          "style": "flat"
+        },
+        {
+          "pts": [
+            [
+              3194.74,
+              -11105.616
+            ],
+            [
+              3209.98,
+              -11105.616
+            ],
+            [
+              3209.98,
+              -11093.424
+            ],
+            [
+              3194.74,
+              -11093.424
+            ]
+          ],
+          "pixels": [
+            [
+              1361,
+              1462
+            ],
+            [
+              1428,
+              1462
+            ],
+            [
+              1428,
+              1538
+            ],
+            [
+              1361,
+              1538
+            ]
+          ],
+          "height_m": 80.772,
+          "style": "flat"
+        },
+        {
+          "pts": [
+            [
+              3184.36,
+              -11116.116
+            ],
+            [
+              3220.36,
+              -11116.116
+            ],
+            [
+              3220.36,
+              -11105.616
+            ],
+            [
+              3184.36,
+              -11105.616
+            ]
+          ],
+          "pixels": [
+            [
+              1361,
+              1462
+            ],
+            [
+              1428,
+              1462
+            ],
+            [
+              1428,
+              1538
+            ],
+            [
+              1361,
+              1538
+            ]
+          ],
+          "height_m": 1.42,
+          "style": "flat"
+        }
+      ],
+      "custom": "ferris_wheel"
+    },
+    {
+      "id": "midway_3",
+      "label": "Blue Grotto of Capri",
+      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              2745.492,
+              -11031.285
+            ],
+            [
+              2745.773,
+              -11096.27
+            ],
+            [
+              2773.17,
+              -11096.082
+            ],
+            [
+              2772.889,
+              -11031.098
+            ]
+          ],
+          "height_m": 9,
+          "style": "gable",
+          "wall": "#e2d7c8",
+          "roof": "#4b7182",
+          "pixels": [
+            [
+              628,
+              1360
+            ],
+            [
+              628,
+              1470
+            ],
+            [
+              674,
+              1470
+            ],
+            [
+              674,
+              1360
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_1",
+      "label": "American Indian Village exhibit",
+      "note": "The fair used this name on the map. The model marks only the exhibit frontage. The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              2844.051,
+              -11097.369
+            ],
+            [
+              2885.146,
+              -11097.088
+            ],
+            [
+              2885.031,
+              -11070.503
+            ],
+            [
+              2843.936,
+              -11070.784
+            ]
+          ],
+          "height_m": 7,
+          "style": "pavilion",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              793,
+              1473
+            ],
+            [
+              862,
+              1473
+            ],
+            [
+              862,
+              1428
+            ],
+            [
+              793,
+              1428
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_8",
+      "label": "Chinese Village and Theater",
+      "note": "The entrance to the theater and temple stood between two tiered towers. This reconstruction follows the open front in a period photograph. Tower heights and colours are estimates.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              2960.513,
+              -11033.948
+            ],
+            [
+              2960.713,
+              -11080.028
+            ],
+            [
+              2998.829,
+              -11079.767
+            ],
+            [
+              2998.63,
+              -11033.687
+            ]
+          ],
+          "height_m": 11,
+          "style": "pavilion",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              989,
+              1367
+            ],
+            [
+              989,
+              1445
+            ],
+            [
+              1053,
+              1445
+            ],
+            [
+              1053,
+              1367
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              2959.008,
+              -11098.945
+            ],
+            [
+              3000.102,
+              -11098.663
+            ],
+            [
+              3000.044,
+              -11085.075
+            ],
+            [
+              2958.949,
+              -11085.357
+            ]
+          ],
+          "height_m": 18.74,
+          "style": "pavilion",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              986,
+              1477
+            ],
+            [
+              1055,
+              1477
+            ],
+            [
+              1055,
+              1454
+            ],
+            [
+              986,
+              1454
+            ]
+          ],
+          "base_m": 3.55
+        },
+        {
+          "pts": [
+            [
+              2971.1,
+              -11097.772
+            ],
+            [
+              2977.55,
+              -11097.728
+            ],
+            [
+              2977.496,
+              -11085.298
+            ],
+            [
+              2971.046,
+              -11085.342
+            ]
+          ],
+          "height_m": 3.55,
+          "style": "flat",
+          "note": "Ground beneath the paired gallery towers."
+        },
+        {
+          "pts": [
+            [
+              2981.55,
+              -11097.7
+            ],
+            [
+              2988.0,
+              -11097.656
+            ],
+            [
+              2987.946,
+              -11085.226
+            ],
+            [
+              2981.496,
+              -11085.27
+            ]
+          ],
+          "height_m": 3.55,
+          "style": "flat",
+          "note": "Ground beneath the paired gallery towers."
+        }
+      ]
+    },
+    {
+      "id": "midway_10",
+      "label": "Panorama of the Volcano of Kilauea",
+      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3085.692,
+              -11057.903
+            ],
+            [
+              3084.304,
+              -11051.131
+            ],
+            [
+              3080.402,
+              -11045.409
+            ],
+            [
+              3074.591,
+              -11041.603
+            ],
+            [
+              3067.748,
+              -11040.303
+            ],
+            [
+              3060.916,
+              -11041.696
+            ],
+            [
+              3055.138,
+              -11045.582
+            ],
+            [
+              3051.286,
+              -11051.357
+            ],
+            [
+              3049.957,
+              -11058.148
+            ],
+            [
+              3051.344,
+              -11064.921
+            ],
+            [
+              3055.246,
+              -11070.642
+            ],
+            [
+              3061.058,
+              -11074.449
+            ],
+            [
+              3067.901,
+              -11075.749
+            ],
+            [
+              3074.732,
+              -11074.355
+            ],
+            [
+              3080.511,
+              -11070.469
+            ],
+            [
+              3084.363,
+              -11064.695
+            ]
+          ],
+          "height_m": 18,
+          "style": "rotunda",
+          "wall": "#eedfc4",
+          "roof": "#527d6e",
+          "pixels": [
+            [
+              1199.0,
+              1409.0
+            ],
+            [
+              1196.72,
+              1397.52
+            ],
+            [
+              1190.21,
+              1387.79
+            ],
+            [
+              1180.48,
+              1381.28
+            ],
+            [
+              1169.0,
+              1379.0
+            ],
+            [
+              1157.52,
+              1381.28
+            ],
+            [
+              1147.79,
+              1387.79
+            ],
+            [
+              1141.28,
+              1397.52
+            ],
+            [
+              1139.0,
+              1409.0
+            ],
+            [
+              1141.28,
+              1420.48
+            ],
+            [
+              1147.79,
+              1430.21
+            ],
+            [
+              1157.52,
+              1436.72
+            ],
+            [
+              1169.0,
+              1439.0
+            ],
+            [
+              1180.48,
+              1436.72
+            ],
+            [
+              1190.21,
+              1430.21
+            ],
+            [
+              1196.72,
+              1420.48
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3053.088,
+              -11093.574
+            ],
+            [
+              3085.249,
+              -11093.354
+            ],
+            [
+              3085.186,
+              -11078.584
+            ],
+            [
+              3053.024,
+              -11078.805
+            ]
+          ],
+          "height_m": 7,
+          "style": "pavilion",
+          "wall": "#eedfc4",
+          "roof": "#527d6e",
+          "pixels": [
+            [
+              1144,
+              1469
+            ],
+            [
+              1198,
+              1469
+            ],
+            [
+              1198,
+              1444
+            ],
+            [
+              1144,
+              1444
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_16",
+      "label": "Algeria and Tunis",
+      "note": "Flinn describes a dome, towers, ornamental minarets, vendors and a café concert hall at the Algerian exhibit. The court, arcades, heights and colors are estimates.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "higinbotham_1898_fair_report"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3097.0,
+              -11056.053
+            ],
+            [
+              3173.234,
+              -11055.531
+            ],
+            [
+              3173.131,
+              -11031.9
+            ],
+            [
+              3096.898,
+              -11032.423
+            ]
+          ],
+          "height_m": 16.66,
+          "style": "dome",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              1218,
+              1406
+            ],
+            [
+              1346,
+              1406
+            ],
+            [
+              1346,
+              1366
+            ],
+            [
+              1218,
+              1366
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3097.064,
+              -11070.823
+            ],
+            [
+              3120.887,
+              -11070.659
+            ],
+            [
+              3120.826,
+              -11056.481
+            ],
+            [
+              3097.002,
+              -11056.644
+            ]
+          ],
+          "height_m": 19.28,
+          "style": "tower",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              1218,
+              1431
+            ],
+            [
+              1258,
+              1431
+            ],
+            [
+              1258,
+              1407
+            ],
+            [
+              1218,
+              1407
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3155.43,
+              -11070.423
+            ],
+            [
+              3173.298,
+              -11070.3
+            ],
+            [
+              3173.236,
+              -11056.122
+            ],
+            [
+              3155.369,
+              -11056.244
+            ]
+          ],
+          "height_m": 19.28,
+          "style": "tower",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              1316,
+              1431
+            ],
+            [
+              1346,
+              1431
+            ],
+            [
+              1346,
+              1407
+            ],
+            [
+              1316,
+              1407
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_42",
+      "label": "Indian Bazaar",
+      "note": "A stereograph shows the recessed porch and striped window shades at the Indian Bazaar. The minaret visible beyond belonged to the neighboring concession. The porch steps are inferred.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3095.998,
+              -11099.779
+            ],
+            [
+              3110.292,
+              -11099.681
+            ],
+            [
+              3110.23,
+              -11085.502
+            ],
+            [
+              3095.937,
+              -11085.6
+            ]
+          ],
+          "height_m": 9.46,
+          "style": "pavilion",
+          "wall": "#eedfc4",
+          "roof": "#527d6e",
+          "pixels": [
+            [
+              1216,
+              1480
+            ],
+            [
+              1240,
+              1480
+            ],
+            [
+              1240,
+              1456
+            ],
+            [
+              1216,
+              1456
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_41",
+      "label": "Vienna Café",
+      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3133.512,
+              -11097.749
+            ],
+            [
+              3133.632,
+              -11125.515
+            ],
+            [
+              3148.521,
+              -11125.413
+            ],
+            [
+              3148.401,
+              -11097.647
+            ]
+          ],
+          "height_m": 7,
+          "style": "pavilion",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              1279,
+              1477
+            ],
+            [
+              1279,
+              1524
+            ],
+            [
+              1304,
+              1524
+            ],
+            [
+              1304,
+              1477
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_18",
+      "label": "Street in Cairo",
+      "note": "The temple front with paired obelisks faces the wheel. The minaret and street shops follow period photographs. Their relative positions and depth are estimates.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3189.851,
+              -11041.829
+            ],
+            [
+              3356.613,
+              -11040.687
+            ],
+            [
+              3356.554,
+              -11027.099
+            ],
+            [
+              3189.792,
+              -11028.242
+            ]
+          ],
+          "height_m": 14.58,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              1374,
+              1383
+            ],
+            [
+              1654,
+              1383
+            ],
+            [
+              1654,
+              1360
+            ],
+            [
+              1374,
+              1360
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3189.953,
+              -11065.46
+            ],
+            [
+              3231.644,
+              -11065.174
+            ],
+            [
+              3231.544,
+              -11042.134
+            ],
+            [
+              3189.854,
+              -11042.42
+            ]
+          ],
+          "height_m": 16.93,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              1374,
+              1423
+            ],
+            [
+              1444,
+              1423
+            ],
+            [
+              1444,
+              1384
+            ],
+            [
+              1374,
+              1384
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3242.886,
+              -11047.965
+            ],
+            [
+              3242.96,
+              -11065.097
+            ],
+            [
+              3256.062,
+              -11065.007
+            ],
+            [
+              3255.988,
+              -11047.875
+            ]
+          ],
+          "height_m": 29.65,
+          "style": "tower",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              1463,
+              1394
+            ],
+            [
+              1463,
+              1423
+            ],
+            [
+              1485,
+              1423
+            ],
+            [
+              1485,
+              1394
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3286.437,
+              -11064.799
+            ],
+            [
+              3356.715,
+              -11064.318
+            ],
+            [
+              3356.641,
+              -11047.185
+            ],
+            [
+              3286.363,
+              -11047.667
+            ]
+          ],
+          "height_m": 10.83,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              1536,
+              1423
+            ],
+            [
+              1654,
+              1423
+            ],
+            [
+              1654,
+              1394
+            ],
+            [
+              1536,
+              1394
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_39",
+      "label": "Persian concession",
+      "note": "Spiral bands climbed the two towers at the Persian Palace. A photograph shows a lion and sun above the entrance. The depth of the vestibule and the colors are estimated.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3269.906,
+              -11098.587
+            ],
+            [
+              3296.112,
+              -11098.408
+            ],
+            [
+              3296.02,
+              -11077.14
+            ],
+            [
+              3269.814,
+              -11077.319
+            ]
+          ],
+          "height_m": 22.38,
+          "style": "dome",
+          "wall": "#eedfc4",
+          "roof": "#527d6e",
+          "pixels": [
+            [
+              1508,
+              1480
+            ],
+            [
+              1552,
+              1480
+            ],
+            [
+              1552,
+              1444
+            ],
+            [
+              1508,
+              1444
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_38",
+      "label": "Zoopraxiscope lecture hall",
+      "note": "Eadweard Muybridge illustrated animal locomotion here. A view from the Ferris Wheel shows a recessed portico and a flat roof. The colors, entrance steps and side walls are estimates.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3309.813,
+              -11098.905
+            ],
+            [
+              3358.65,
+              -11098.57
+            ],
+            [
+              3358.558,
+              -11077.302
+            ],
+            [
+              3309.72,
+              -11077.637
+            ]
+          ],
+          "height_m": 14.92,
+          "style": "gable",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              1575,
+              1481
+            ],
+            [
+              1657,
+              1481
+            ],
+            [
+              1657,
+              1445
+            ],
+            [
+              1575,
+              1445
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_21",
+      "label": "German Village",
+      "note": "The eagle gateway and timbered wings face the Midway. The village also included a museum and concert garden. The castle and garden-facing wings are fitted to the mapped enclosure.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3387.608,
+              -11046.382
+            ],
+            [
+              3608.567,
+              -11044.869
+            ],
+            [
+              3608.488,
+              -11026.555
+            ],
+            [
+              3387.529,
+              -11028.068
+            ]
+          ],
+          "height_m": 11,
+          "style": "gable",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              1706,
+              1393
+            ],
+            [
+              2077,
+              1393
+            ],
+            [
+              2077,
+              1362
+            ],
+            [
+              1706,
+              1362
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3387.611,
+              -11046.973
+            ],
+            [
+              3387.779,
+              -11085.964
+            ],
+            [
+              3415.771,
+              -11085.772
+            ],
+            [
+              3415.603,
+              -11046.781
+            ]
+          ],
+          "height_m": 13,
+          "style": "gable",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              1706,
+              1394
+            ],
+            [
+              1706,
+              1460
+            ],
+            [
+              1753,
+              1460
+            ],
+            [
+              1753,
+              1394
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3445.55,
+              -11085.568
+            ],
+            [
+              3474.138,
+              -11085.372
+            ],
+            [
+              3474.033,
+              -11061.151
+            ],
+            [
+              3445.445,
+              -11061.347
+            ]
+          ],
+          "height_m": 12,
+          "style": "gable",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              1803,
+              1460
+            ],
+            [
+              1851,
+              1460
+            ],
+            [
+              1851,
+              1419
+            ],
+            [
+              1803,
+              1419
+            ]
+          ],
+          "base_m": 3.18
+        },
+        {
+          "pts": [
+            [
+              3573.431,
+              -11045.7
+            ],
+            [
+              3573.599,
+              -11084.691
+            ],
+            [
+              3608.738,
+              -11084.45
+            ],
+            [
+              3608.57,
+              -11045.459
+            ]
+          ],
+          "height_m": 15,
+          "style": "gable",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              2018,
+              1394
+            ],
+            [
+              2018,
+              1460
+            ],
+            [
+              2077,
+              1460
+            ],
+            [
+              2077,
+              1394
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3445.55,
+              -11085.568
+            ],
+            [
+              3453.549812,
+              -11085.513153
+            ],
+            [
+              3453.444812,
+              -11061.292153
+            ],
+            [
+              3445.445,
+              -11061.347
+            ]
+          ],
+          "height_m": 3.18,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3457.069729,
+              -11085.48902
+            ],
+            [
+              3474.138,
+              -11085.372
+            ],
+            [
+              3474.033,
+              -11061.151
+            ],
+            [
+              3456.964729,
+              -11061.26802
+            ]
+          ],
+          "height_m": 3.18,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        }
+      ]
+    },
+    {
+      "id": "midway_24",
+      "label": "Javanese and South Sea exhibits",
+      "note": "The entrance towers flank two passages past a ticket booth. The village stands on the north side of the avenue. This reconstruction estimates the spacing, materials and position within the concession.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3622.191,
+              -11027.642
+            ],
+            [
+              3622.426,
+              -11081.993
+            ],
+            [
+              3670.668,
+              -11081.663
+            ],
+            [
+              3670.433,
+              -11027.312
+            ]
+          ],
+          "height_m": 9,
+          "style": "pavilion",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              2100,
+              1364
+            ],
+            [
+              2100,
+              1456
+            ],
+            [
+              2181,
+              1456
+            ],
+            [
+              2181,
+              1364
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3683.029,
+              -11047.903
+            ],
+            [
+              3756.881,
+              -11047.397
+            ],
+            [
+              3756.791,
+              -11026.72
+            ],
+            [
+              3682.94,
+              -11027.226
+            ]
+          ],
+          "height_m": 7,
+          "style": "pavilion",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              2202,
+              1399
+            ],
+            [
+              2326,
+              1399
+            ],
+            [
+              2326,
+              1364
+            ],
+            [
+              2202,
+              1364
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3711.763,
+              -11081.381
+            ],
+            [
+              3757.027,
+              -11081.071
+            ],
+            [
+              3756.937,
+              -11060.394
+            ],
+            [
+              3711.673,
+              -11060.704
+            ]
+          ],
+          "height_m": 8,
+          "style": "pavilion",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              2250,
+              1456
+            ],
+            [
+              2326,
+              1456
+            ],
+            [
+              2326,
+              1421
+            ],
+            [
+              2250,
+              1421
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3651.937,
+              -11157.412
+            ],
+            [
+              3691.245,
+              -11157.143
+            ],
+            [
+              3691.125,
+              -11129.377
+            ],
+            [
+              3651.817,
+              -11129.646
+            ]
+          ],
+          "height_m": 7,
+          "style": "pavilion",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              2149,
+              1584
+            ],
+            [
+              2215,
+              1584
+            ],
+            [
+              2215,
+              1537
+            ],
+            [
+              2149,
+              1537
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3705.539,
+              -11157.045
+            ],
+            [
+              3757.949,
+              -11156.686
+            ],
+            [
+              3757.829,
+              -11128.92
+            ],
+            [
+              3705.419,
+              -11129.279
+            ]
+          ],
+          "height_m": 8,
+          "style": "pavilion",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              2239,
+              1584
+            ],
+            [
+              2327,
+              1584
+            ],
+            [
+              2327,
+              1537
+            ],
+            [
+              2239,
+              1537
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3692.089,
+              -11080.266
+            ],
+            [
+              3694.479,
+              -11080.249
+            ],
+            [
+              3694.461,
+              -11076.079
+            ],
+            [
+              3692.071,
+              -11076.096
+            ]
+          ],
+          "height_m": 3.08,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3687.634,
+              -11079.016
+            ],
+            [
+              3688.994,
+              -11079.007
+            ],
+            [
+              3688.983,
+              -11076.387
+            ],
+            [
+              3687.623,
+              -11076.396
+            ]
+          ],
+          "height_m": 10.0,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3697.544,
+              -11081.358
+            ],
+            [
+              3698.904,
+              -11081.349
+            ],
+            [
+              3698.888,
+              -11077.519
+            ],
+            [
+              3697.528,
+              -11077.528
+            ]
+          ],
+          "height_m": 10.0,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3686.014,
+              -11079.027
+            ],
+            [
+              3687.634,
+              -11079.016
+            ],
+            [
+              3687.633,
+              -11078.726
+            ],
+            [
+              3686.013,
+              -11078.737
+            ]
+          ],
+          "height_m": 2.05,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3698.894,
+              -11078.939
+            ],
+            [
+              3700.514,
+              -11078.928
+            ],
+            [
+              3700.513,
+              -11078.638
+            ],
+            [
+              3698.893,
+              -11078.649
+            ]
+          ],
+          "height_m": 7.8,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3677.264,
+              -11079.087
+            ],
+            [
+              3686.014,
+              -11079.027
+            ],
+            [
+              3686.013,
+              -11078.737
+            ],
+            [
+              3677.263,
+              -11078.797
+            ]
+          ],
+          "height_m": 1.77,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3700.514,
+              -11078.928
+            ],
+            [
+              3707.664,
+              -11078.879
+            ],
+            [
+              3707.663,
+              -11078.589
+            ],
+            [
+              3700.513,
+              -11078.638
+            ]
+          ],
+          "height_m": 1.77,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        }
+      ]
+    },
+    {
+      "id": "midway_25",
+      "label": "Japanese Bazaar",
+      "note": "The Japanese Bazaar sold goods along both sides of its court. Look through the timber gateway toward the rear shops. The gate follows period photographs. The depth of the sales stalls is estimated.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3786.049,
+              -11043.653
+            ],
+            [
+              3786.22,
+              -11083.234
+            ],
+            [
+              3813.617,
+              -11083.047
+            ],
+            [
+              3813.445,
+              -11043.465
+            ]
+          ],
+          "height_m": 11.82,
+          "style": "pavilion",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              2375,
+              1393
+            ],
+            [
+              2375,
+              1460
+            ],
+            [
+              2421,
+              1460
+            ],
+            [
+              2421,
+              1393
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_37",
+      "label": "Mrs. Hart’s Irish Village (Donegal Castle)",
+      "note": "Mrs. Ernest Hart's Donegal Industrial Village. Round towers flanked a copy of the St. Lawrence Gate at Drogheda. East of it, behind a lawn, a long whitewashed range had DONEGAL CASTLE and IRISH VILLAGE painted on its slate roof. A garden and cottages stood between the gate and a half-size Donegal Castle at the back. The arrangement behind the gate is approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "higinbotham_1898_fair_report"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3819.984,
+              -11040.466
+            ],
+            [
+              3820.125,
+              -11072.959
+            ],
+            [
+              3846.33,
+              -11072.779
+            ],
+            [
+              3846.189,
+              -11040.287
+            ]
+          ],
+          "height_m": 15.24,
+          "style": "hall",
+          "wall": "#eee0c9",
+          "roof": "#708183",
+          "pixels": [
+            [
+              2432,
+              1388
+            ],
+            [
+              2432,
+              1443
+            ],
+            [
+              2476,
+              1443
+            ],
+            [
+              2476,
+              1388
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3820.168,
+              -11083.002
+            ],
+            [
+              3831.484,
+              -11082.924
+            ],
+            [
+              3831.443,
+              -11073.472
+            ],
+            [
+              3820.127,
+              -11073.55
+            ]
+          ],
+          "height_m": 18.28,
+          "style": "tower",
+          "wall": "#eee0c9",
+          "roof": "#708183",
+          "pixels": [
+            [
+              2432,
+              1460
+            ],
+            [
+              2451,
+              1460
+            ],
+            [
+              2451,
+              1444
+            ],
+            [
+              2432,
+              1444
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_29",
+      "label": "Libbey Glass Company",
+      "note": "Visitors watched glass being molded, blown and cut. Photographs show two pointed corner towers, round windows and a chimney. The rear of the factory is inferred.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3855.65,
+              -11024.271
+            ],
+            [
+              3855.877,
+              -11076.849
+            ],
+            [
+              3907.097,
+              -11076.498
+            ],
+            [
+              3906.869,
+              -11023.92
+            ]
+          ],
+          "height_m": 30.48,
+          "style": "gable",
+          "wall": "#b0654c",
+          "roof": "#564e4d",
+          "pixels": [
+            [
+              2492,
+              1361
+            ],
+            [
+              2492,
+              1450
+            ],
+            [
+              2578,
+              1450
+            ],
+            [
+              2578,
+              1361
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_30",
+      "label": "International Dress and Costume Company",
+      "note": "Official Views, plate 92 shows the International Dress and Costume Exhibit with four arches, striped awnings and painted lettering. The depth of the entrance gallery and rear hall is inferred.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "higinbotham_1898_fair_report"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4099.846,
+              -11024.961
+            ],
+            [
+              4099.979,
+              -11055.681
+            ],
+            [
+              4118.442,
+              -11055.555
+            ],
+            [
+              4118.309,
+              -11024.835
+            ]
+          ],
+          "height_m": 12.7,
+          "style": "hall",
+          "wall": "#eee0c9",
+          "roof": "#708183",
+          "pixels": [
+            [
+              2902,
+              1365
+            ],
+            [
+              2902,
+              1417
+            ],
+            [
+              2933,
+              1417
+            ],
+            [
+              2933,
+              1365
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_36",
+      "label": "Workingman’s Home",
+      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4128.411,
+              -11019.448
+            ],
+            [
+              4128.467,
+              -11032.445
+            ],
+            [
+              4134.423,
+              -11032.404
+            ],
+            [
+              4134.367,
+              -11019.407
+            ]
+          ],
+          "height_m": 6,
+          "style": "gable",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              2950,
+              1356
+            ],
+            [
+              2950,
+              1378
+            ],
+            [
+              2960,
+              1378
+            ],
+            [
+              2960,
+              1356
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_32",
+      "label": "Diamond Match Company",
+      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4139.193,
+              -11033.553
+            ],
+            [
+              4152.295,
+              -11033.464
+            ],
+            [
+              4152.244,
+              -11021.648
+            ],
+            [
+              4139.141,
+              -11021.738
+            ]
+          ],
+          "height_m": 7,
+          "style": "pavilion",
+          "wall": "#e2d7c8",
+          "roof": "#4b7182",
+          "pixels": [
+            [
+              2968,
+              1380
+            ],
+            [
+              2990,
+              1380
+            ],
+            [
+              2990,
+              1360
+            ],
+            [
+              2968,
+              1360
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_14",
+      "label": "Hungarian National Orpheum",
+      "note": "The Orpheum combined a restaurant and a music hall. The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              2788.404,
+              -11175.734
+            ],
+            [
+              2837.242,
+              -11175.4
+            ],
+            [
+              2837.076,
+              -11137.0
+            ],
+            [
+              2788.238,
+              -11137.334
+            ]
+          ],
+          "height_m": 11,
+          "style": "hall",
+          "wall": "#eedfc4",
+          "roof": "#527d6e",
+          "pixels": [
+            [
+              699,
+              1605
+            ],
+            [
+              781,
+              1605
+            ],
+            [
+              781,
+              1540
+            ],
+            [
+              699,
+              1540
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_11",
+      "label": "Lapland Village exhibit",
+      "note": "Official Views, plate 111 shows an arched sign over the entrance to the Lapland exhibit and painted panels along the front. Building depths and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "higinbotham_1898_fair_report"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              2852.561,
+              -11136.894
+            ],
+            [
+              2852.66,
+              -11159.934
+            ],
+            [
+              2872.91,
+              -11159.795
+            ],
+            [
+              2872.81,
+              -11136.755
+            ]
+          ],
+          "height_m": 9.85,
+          "style": "gable",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              807,
+              1540
+            ],
+            [
+              807,
+              1579
+            ],
+            [
+              841,
+              1579
+            ],
+            [
+              841,
+              1540
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_5",
+      "label": "Dahomey Village exhibit",
+      "note": "Timber platforms flanked the Dahomey ticket booths. The concession charged a quarter to see performances and craft demonstrations by people from West Africa during France’s war with Dahomey. The yard behind the photographed gate is compressed here.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "higinbotham_1898_fair_report"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              2881.23,
+              -11155.602
+            ],
+            [
+              2919.347,
+              -11155.341
+            ],
+            [
+              2919.265,
+              -11136.437
+            ],
+            [
+              2881.148,
+              -11136.698
+            ]
+          ],
+          "height_m": 9.37,
+          "style": "pavilion",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              855,
+              1572
+            ],
+            [
+              919,
+              1572
+            ],
+            [
+              919,
+              1540
+            ],
+            [
+              855,
+              1540
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_7",
+      "label": "Old Vienna",
+      "note": "The towered entrance frames the passage into the courtyard. The Austrian Village plan and photographs inform the gateway. The rear wings and exact position are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              2934.149,
+              -11135.153
+            ],
+            [
+              2934.331,
+              -11177.098
+            ],
+            [
+              2966.492,
+              -11176.877
+            ],
+            [
+              2966.311,
+              -11134.933
+            ]
+          ],
+          "height_m": 13,
+          "style": "gable",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              944,
+              1538
+            ],
+            [
+              944,
+              1609
+            ],
+            [
+              998,
+              1609
+            ],
+            [
+              998,
+              1538
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              2967.683,
+              -11176.869
+            ],
+            [
+              3073.696,
+              -11176.143
+            ],
+            [
+              3073.627,
+              -11160.192
+            ],
+            [
+              2967.614,
+              -11160.918
+            ]
+          ],
+          "height_m": 10,
+          "style": "gable",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              1000,
+              1609
+            ],
+            [
+              1178,
+              1609
+            ],
+            [
+              1178,
+              1582
+            ],
+            [
+              1000,
+              1582
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3031.934,
+              -11159.887
+            ],
+            [
+              3073.624,
+              -11159.601
+            ],
+            [
+              3073.514,
+              -11134.198
+            ],
+            [
+              3031.824,
+              -11134.484
+            ]
+          ],
+          "height_m": 11,
+          "style": "gable",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              1108,
+              1581
+            ],
+            [
+              1178,
+              1581
+            ],
+            [
+              1178,
+              1538
+            ],
+            [
+              1108,
+              1538
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3031.8163,
+              -11135.0241
+            ],
+            [
+              3027.0715,
+              -11135.0566
+            ],
+            [
+              3027.1051,
+              -11142.8285
+            ],
+            [
+              3031.85,
+              -11142.796
+            ]
+          ],
+          "height_m": 11.697,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3027.0793,
+              -11136.8596
+            ],
+            [
+              3025.1913,
+              -11136.8725
+            ],
+            [
+              3025.2205,
+              -11143.6125
+            ],
+            [
+              3027.1084,
+              -11143.5995
+            ]
+          ],
+          "height_m": 17.718,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3021.9814,
+              -11136.8946
+            ],
+            [
+              3020.0934,
+              -11136.9075
+            ],
+            [
+              3020.1226,
+              -11143.6475
+            ],
+            [
+              3022.0106,
+              -11143.6345
+            ]
+          ],
+          "height_m": 17.718,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3020.0856,
+              -11135.1045
+            ],
+            [
+              3015.4967,
+              -11135.136
+            ],
+            [
+              3015.5304,
+              -11142.9079
+            ],
+            [
+              3020.1193,
+              -11142.8765
+            ]
+          ],
+          "height_m": 7.24,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3015.4967,
+              -11135.136
+            ],
+            [
+              3005.381,
+              -11135.2054
+            ],
+            [
+              3005.4146,
+              -11142.9773
+            ],
+            [
+              3015.5304,
+              -11142.9079
+            ]
+          ],
+          "height_m": 12.895,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3027.0715,
+              -11135.0686
+            ],
+            [
+              3025.3625,
+              -11135.0803
+            ],
+            [
+              3025.3703,
+              -11136.8713
+            ],
+            [
+              3027.0793,
+              -11136.8596
+            ]
+          ],
+          "height_m": 3.21,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        },
+        {
+          "pts": [
+            [
+              3021.7946,
+              -11135.1048
+            ],
+            [
+              3020.0857,
+              -11135.1165
+            ],
+            [
+              3020.0934,
+              -11136.9075
+            ],
+            [
+              3021.8024,
+              -11136.8958
+            ]
+          ],
+          "height_m": 3.21,
+          "style": "flat",
+          "note": "Reconstructed gate footprint from the Midway entrance survey."
+        }
+      ]
+    },
+    {
+      "id": "midway_17",
+      "label": "Fire and Guard Station",
+      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3092.041,
+              -11148.841
+            ],
+            [
+              3111.1,
+              -11148.711
+            ],
+            [
+              3111.02,
+              -11130.397
+            ],
+            [
+              3091.962,
+              -11130.527
+            ]
+          ],
+          "height_m": 9,
+          "style": "gable",
+          "wall": "#b0654c",
+          "roof": "#564e4d",
+          "pixels": [
+            [
+              1209,
+              1563
+            ],
+            [
+              1241,
+              1563
+            ],
+            [
+              1241,
+              1532
+            ],
+            [
+              1209,
+              1532
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_13",
+      "label": "French Cider Press",
+      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3123.655,
+              -11159.849
+            ],
+            [
+              3137.354,
+              -11159.756
+            ],
+            [
+              3137.307,
+              -11149.122
+            ],
+            [
+              3123.609,
+              -11149.216
+            ]
+          ],
+          "height_m": 6,
+          "style": "pavilion",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              1262,
+              1582
+            ],
+            [
+              1285,
+              1582
+            ],
+            [
+              1285,
+              1564
+            ],
+            [
+              1262,
+              1564
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_35",
+      "label": "St. Peter’s model",
+      "note": "This attraction displayed a miniature of the church in Rome. The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3159.39,
+              -11159.605
+            ],
+            [
+              3227.881,
+              -11159.135
+            ],
+            [
+              3227.833,
+              -11147.911
+            ],
+            [
+              3159.341,
+              -11148.38
+            ]
+          ],
+          "height_m": 7,
+          "style": "gable",
+          "wall": "#e2d7c8",
+          "roof": "#4b7182",
+          "pixels": [
+            [
+              1322,
+              1582
+            ],
+            [
+              1437,
+              1582
+            ],
+            [
+              1437,
+              1563
+            ],
+            [
+              1322,
+              1563
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_19",
+      "label": "Moorish Palace",
+      "note": "The palace housed a museum, theaters and a restaurant. The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3248.133,
+              -11159.588
+            ],
+            [
+              3352.955,
+              -11158.869
+            ],
+            [
+              3352.837,
+              -11131.694
+            ],
+            [
+              3248.016,
+              -11132.412
+            ]
+          ],
+          "height_m": 12,
+          "style": "hall",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              1471,
+              1583
+            ],
+            [
+              1647,
+              1583
+            ],
+            [
+              1647,
+              1537
+            ],
+            [
+              1471,
+              1537
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3248.228,
+              -11181.446
+            ],
+            [
+              3308.381,
+              -11181.034
+            ],
+            [
+              3308.289,
+              -11159.766
+            ],
+            [
+              3248.136,
+              -11160.178
+            ]
+          ],
+          "height_m": 9,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              1471,
+              1620
+            ],
+            [
+              1572,
+              1620
+            ],
+            [
+              1572,
+              1584
+            ],
+            [
+              1471,
+              1584
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3278.49,
+              -11155.244
+            ],
+            [
+              3295.166,
+              -11155.13
+            ],
+            [
+              3295.097,
+              -11139.179
+            ],
+            [
+              3278.421,
+              -11139.293
+            ]
+          ],
+          "height_m": 20,
+          "style": "dome",
+          "wall": "#eedfc4",
+          "roof": "#527d6e",
+          "pixels": [
+            [
+              1522,
+              1576
+            ],
+            [
+              1550,
+              1576
+            ],
+            [
+              1550,
+              1549
+            ],
+            [
+              1522,
+              1549
+            ]
+          ],
+          "base_m": 12
+        }
+      ]
+    },
+    {
+      "id": "midway_20",
+      "label": "Turkish Village",
+      "note": "The guide describes free access to the bazaar and no public entry into the mosque. Three passages lead past a mosque and shops with striped awnings. A fair photograph shows the projecting upper bay and street entrance. The layout beyond them is a reconstruction.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3387.378,
+              -11130.867
+            ],
+            [
+              3387.56,
+              -11172.811
+            ],
+            [
+              3404.236,
+              -11172.697
+            ],
+            [
+              3404.054,
+              -11130.752
+            ]
+          ],
+          "height_m": 10.01,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              1705,
+              1536
+            ],
+            [
+              1705,
+              1607
+            ],
+            [
+              1733,
+              1607
+            ],
+            [
+              1733,
+              1536
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3404.831,
+              -11172.693
+            ],
+            [
+              3493.572,
+              -11172.085
+            ],
+            [
+              3493.488,
+              -11152.59
+            ],
+            [
+              3404.747,
+              -11153.198
+            ]
+          ],
+          "height_m": 15.11,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              1734,
+              1607
+            ],
+            [
+              1883,
+              1607
+            ],
+            [
+              1883,
+              1574
+            ],
+            [
+              1734,
+              1574
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3445.737,
+              -11128.694
+            ],
+            [
+              3445.796,
+              -11142.282
+            ],
+            [
+              3456.516,
+              -11142.209
+            ],
+            [
+              3456.457,
+              -11128.621
+            ]
+          ],
+          "height_m": 21.69,
+          "style": "tower",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              1803,
+              1533
+            ],
+            [
+              1803,
+              1556
+            ],
+            [
+              1821,
+              1556
+            ],
+            [
+              1821,
+              1533
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3461.915,
+              -11151.034
+            ],
+            [
+              3504.796,
+              -11150.74
+            ],
+            [
+              3504.704,
+              -11129.472
+            ],
+            [
+              3461.823,
+              -11129.766
+            ]
+          ],
+          "height_m": 12.87,
+          "style": "dome",
+          "wall": "#eee0c9",
+          "roof": "#708183",
+          "pixels": [
+            [
+              1830,
+              1571
+            ],
+            [
+              1902,
+              1571
+            ],
+            [
+              1902,
+              1535
+            ],
+            [
+              1830,
+              1535
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_22",
+      "label": "Panorama of the Bernese Alps",
+      "note": "The panorama put a view of the Bernese Alps inside a circular building. Look for the lantern above the roof, visible behind the Turkish Village in a photograph. The entrance below is inferred.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3563.748,
+              -11147.973
+            ],
+            [
+              3562.361,
+              -11141.2
+            ],
+            [
+              3558.459,
+              -11135.478
+            ],
+            [
+              3552.647,
+              -11131.672
+            ],
+            [
+              3545.804,
+              -11130.372
+            ],
+            [
+              3538.973,
+              -11131.766
+            ],
+            [
+              3533.194,
+              -11135.651
+            ],
+            [
+              3529.342,
+              -11141.426
+            ],
+            [
+              3528.013,
+              -11148.218
+            ],
+            [
+              3529.401,
+              -11154.99
+            ],
+            [
+              3533.303,
+              -11160.712
+            ],
+            [
+              3539.114,
+              -11164.518
+            ],
+            [
+              3545.957,
+              -11165.818
+            ],
+            [
+              3552.789,
+              -11164.424
+            ],
+            [
+              3558.567,
+              -11160.539
+            ],
+            [
+              3562.419,
+              -11154.764
+            ]
+          ],
+          "height_m": 25.68,
+          "style": "rotunda",
+          "wall": "#e2d7c8",
+          "roof": "#4b7182",
+          "pixels": [
+            [
+              2001.0,
+              1567.0
+            ],
+            [
+              1998.72,
+              1555.52
+            ],
+            [
+              1992.21,
+              1545.79
+            ],
+            [
+              1982.48,
+              1539.28
+            ],
+            [
+              1971.0,
+              1537.0
+            ],
+            [
+              1959.52,
+              1539.28
+            ],
+            [
+              1949.79,
+              1545.79
+            ],
+            [
+              1943.28,
+              1555.52
+            ],
+            [
+              1941.0,
+              1567.0
+            ],
+            [
+              1943.28,
+              1578.48
+            ],
+            [
+              1949.79,
+              1588.21
+            ],
+            [
+              1959.52,
+              1594.72
+            ],
+            [
+              1971.0,
+              1597.0
+            ],
+            [
+              1982.48,
+              1594.72
+            ],
+            [
+              1992.21,
+              1588.21
+            ],
+            [
+              1998.72,
+              1578.48
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_23",
+      "label": "Vienna Restaurant and Natatorium",
+      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3571.58,
+              -11168.597
+            ],
+            [
+              3639.476,
+              -11168.132
+            ],
+            [
+              3639.292,
+              -11125.596
+            ],
+            [
+              3571.396,
+              -11126.061
+            ]
+          ],
+          "height_m": 10,
+          "style": "glass",
+          "wall": "#eedfc4",
+          "roof": "#527d6e",
+          "pixels": [
+            [
+              2014,
+              1602
+            ],
+            [
+              2128,
+              1602
+            ],
+            [
+              2128,
+              1530
+            ],
+            [
+              2014,
+              1530
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_26",
+      "label": "Hagenbeck’s Animal Show",
+      "note": "Hagenbeck’s arena offered a museum, menagerie and circus. Three pairs of windows framed each side of Hagenbeck’s striped awning. A ventilated lantern crowned the arena roof. Its position, paint and rear walls are estimated.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "higinbotham_1898_fair_report"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3789.574,
+              -11170.057
+            ],
+            [
+              3839.602,
+              -11169.715
+            ],
+            [
+              3839.411,
+              -11125.407
+            ],
+            [
+              3789.382,
+              -11125.749
+            ]
+          ],
+          "height_m": 23.23,
+          "style": "hall",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              2380,
+              1607
+            ],
+            [
+              2464,
+              1607
+            ],
+            [
+              2464,
+              1532
+            ],
+            [
+              2380,
+              1532
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_28",
+      "label": "Venice and Murano Glass",
+      "note": "The concession exhibited glassware. The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3851.982,
+              -11140.09
+            ],
+            [
+              3888.907,
+              -11139.837
+            ],
+            [
+              3888.828,
+              -11121.523
+            ],
+            [
+              3851.902,
+              -11121.776
+            ]
+          ],
+          "height_m": 9,
+          "style": "gable",
+          "wall": "#b0654c",
+          "roof": "#564e4d",
+          "pixels": [
+            [
+              2485,
+              1557
+            ],
+            [
+              2547,
+              1557
+            ],
+            [
+              2547,
+              1526
+            ],
+            [
+              2485,
+              1526
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_33",
+      "label": "Adams Express Company",
+      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4080.233,
+              -11172.202
+            ],
+            [
+              4104.652,
+              -11172.034
+            ],
+            [
+              4104.547,
+              -11147.813
+            ],
+            [
+              4080.128,
+              -11147.98
+            ]
+          ],
+          "height_m": 8,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              2868,
+              1614
+            ],
+            [
+              2909,
+              1614
+            ],
+            [
+              2909,
+              1573
+            ],
+            [
+              2868,
+              1573
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midway_34",
+      "label": "Lady Aberdeen’s Irish Village (Blarney Castle)",
+      "note": "The Irish Industries Association's village, under the Countess of Aberdeen. A pointed gateway modeled on Cormac's Chapel at Cashel stood toward the east end; the thatched range, a copy of Blarney Castle and the pinnacled cigar and cider stands stood to its west. Inside were workshops, a cloister and cottages. The route around the court is reconstructed from descriptions and photographs.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "higinbotham_1898_fair_report"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4110.035,
+              -11177.315
+            ],
+            [
+              4150.534,
+              -11177.037
+            ],
+            [
+              4150.399,
+              -11145.726
+            ],
+            [
+              4109.899,
+              -11146.004
+            ]
+          ],
+          "height_m": 23.25,
+          "style": "tower",
+          "wall": "#eee0c9",
+          "roof": "#708183",
+          "pixels": [
+            [
+              2918,
+              1623
+            ],
+            [
+              2986,
+              1623
+            ],
+            [
+              2986,
+              1570
+            ],
+            [
+              2918,
+              1570
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4111.091,
+              -11145.996
+            ],
+            [
+              4127.171,
+              -11145.885
+            ],
+            [
+              4127.146,
+              -11139.978
+            ],
+            [
+              4111.065,
+              -11140.088
+            ]
+          ],
+          "height_m": 6.4,
+          "style": "gable",
+          "wall": "#eee0c9",
+          "roof": "#708183",
+          "pixels": [
+            [
+              2920,
+              1570
+            ],
+            [
+              2947,
+              1570
+            ],
+            [
+              2947,
+              1560
+            ],
+            [
+              2920,
+              1560
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carpenter_shop",
+      "label": "Carpenter Shop",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4231.137,
+              -12323.795
+            ],
+            [
+              4231.51,
+              -12410.047
+            ],
+            [
+              4264.863,
+              -12409.819
+            ],
+            [
+              4264.489,
+              -12323.566
+            ]
+          ],
+          "height_m": 9,
+          "style": "gable",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              3113,
+              3565
+            ],
+            [
+              3113,
+              3711
+            ],
+            [
+              3169,
+              3711
+            ],
+            [
+              3169,
+              3565
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kitchens",
+      "label": "Kitchens",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4233.363,
+              -12425.395
+            ],
+            [
+              4233.747,
+              -12514.01
+            ],
+            [
+              4270.673,
+              -12513.758
+            ],
+            [
+              4270.289,
+              -12425.142
+            ]
+          ],
+          "height_m": 8,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3116,
+              3737
+            ],
+            [
+              3116,
+              3887
+            ],
+            [
+              3178,
+              3887
+            ],
+            [
+              3178,
+              3737
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smith_crimp_eastman",
+      "label": "Smith, Crimp & Eastman’s Shop",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4234.981,
+              -12524.045
+            ],
+            [
+              4235.25,
+              -12586.076
+            ],
+            [
+              4271.58,
+              -12585.827
+            ],
+            [
+              4271.312,
+              -12523.797
+            ]
+          ],
+          "height_m": 7,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3118,
+              3904
+            ],
+            [
+              3118,
+              4009
+            ],
+            [
+              3179,
+              4009
+            ],
+            [
+              3179,
+              3904
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bonded_warehouse_a",
+      "label": "U.S. Bonded Warehouse A",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4317.138,
+              -12515.802
+            ],
+            [
+              4317.434,
+              -12584.332
+            ],
+            [
+              4350.787,
+              -12584.103
+            ],
+            [
+              4350.49,
+              -12515.574
+            ]
+          ],
+          "height_m": 10,
+          "style": "gable",
+          "wall": "#b0654c",
+          "roof": "#564e4d",
+          "pixels": [
+            [
+              3256,
+              3891
+            ],
+            [
+              3256,
+              4007
+            ],
+            [
+              3312,
+              4007
+            ],
+            [
+              3312,
+              3891
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warehouse_b",
+      "label": "Warehouse B",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4798.745,
+              -12462.877
+            ],
+            [
+              4897.015,
+              -12462.204
+            ],
+            [
+              4896.943,
+              -12445.662
+            ],
+            [
+              4798.673,
+              -12446.335
+            ]
+          ],
+          "height_m": 8,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4065,
+              3807
+            ],
+            [
+              4230,
+              3807
+            ],
+            [
+              4230,
+              3779
+            ],
+            [
+              4065,
+              3779
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warehouse_c",
+      "label": "Warehouse C",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4686.181,
+              -12463.648
+            ],
+            [
+              4783.26,
+              -12462.983
+            ],
+            [
+              4783.188,
+              -12446.441
+            ],
+            [
+              4686.109,
+              -12447.106
+            ]
+          ],
+          "height_m": 8,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3876,
+              3807
+            ],
+            [
+              4039,
+              3807
+            ],
+            [
+              4039,
+              3779
+            ],
+            [
+              3876,
+              3779
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signal_station",
+      "label": "Signal Station",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4341.942,
+              -12467.188
+            ],
+            [
+              4342.032,
+              -12487.865
+            ],
+            [
+              4348.583,
+              -12487.82
+            ],
+            [
+              4348.494,
+              -12467.143
+            ]
+          ],
+          "height_m": 7,
+          "style": "gable",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              3298,
+              3809
+            ],
+            [
+              3298,
+              3844
+            ],
+            [
+              3309,
+              3844
+            ],
+            [
+              3309,
+              3809
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oil_industries",
+      "label": "Oil Industries",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4807.233,
+              -12360.022
+            ],
+            [
+              4740.657,
+              -12390.017
+            ],
+            [
+              4757.491,
+              -12426.531
+            ],
+            [
+              4825.264,
+              -12397.709
+            ]
+          ],
+          "height_m": 11,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4080,
+              3633
+            ],
+            [
+              3968,
+              3683
+            ],
+            [
+              3996,
+              3745
+            ],
+            [
+              4110,
+              3697
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saw_mill",
+      "label": "Saw Mill",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4874.419,
+              -12332.976
+            ],
+            [
+              4823.294,
+              -12355.185
+            ],
+            [
+              4835.341,
+              -12386.415
+            ],
+            [
+              4887.059,
+              -12363.61
+            ]
+          ],
+          "height_m": 10,
+          "style": "gable",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              4193,
+              3588
+            ],
+            [
+              4107,
+              3625
+            ],
+            [
+              4127,
+              3678
+            ],
+            [
+              4214,
+              3640
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "electrical_office",
+      "label": "Electrical Department Office",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4942.174,
+              -12300.018
+            ],
+            [
+              4889.857,
+              -12322.236
+            ],
+            [
+              4895.269,
+              -12334.015
+            ],
+            [
+              4946.391,
+              -12311.215
+            ]
+          ],
+          "height_m": 7,
+          "style": "gable",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              4307,
+              3533
+            ],
+            [
+              4219,
+              3570
+            ],
+            [
+              4228,
+              3590
+            ],
+            [
+              4314,
+              3552
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shop_office",
+      "label": "Westinghouse Company Office",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4667.541,
+              -12423.011
+            ],
+            [
+              4655.65,
+              -12427.819
+            ],
+            [
+              4658.654,
+              -12433.706
+            ],
+            [
+              4669.952,
+              -12429.494
+            ]
+          ],
+          "height_m": 6,
+          "style": "gable",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              3845,
+              3738
+            ],
+            [
+              3825,
+              3746
+            ],
+            [
+              3830,
+              3756
+            ],
+            [
+              3849,
+              3749
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crane_store",
+      "label": "Crane Company Store",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4707.371,
+              -12405.606
+            ],
+            [
+              4718.792,
+              -12429.75
+            ],
+            [
+              4730.09,
+              -12425.537
+            ],
+            [
+              4719.857,
+              -12400.794
+            ]
+          ],
+          "height_m": 7,
+          "style": "gable",
+          "wall": "#b0654c",
+          "roof": "#564e4d",
+          "pixels": [
+            [
+              3912,
+              3709
+            ],
+            [
+              3931,
+              3750
+            ],
+            [
+              3950,
+              3743
+            ],
+            [
+              3933,
+              3701
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coal_shed",
+      "label": "Coal Shed",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4646.829,
+              -12453.874
+            ],
+            [
+              4668.27,
+              -12453.727
+            ],
+            [
+              4668.247,
+              -12448.41
+            ],
+            [
+              4646.806,
+              -12448.557
+            ]
+          ],
+          "height_m": 4,
+          "style": "gable",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              3810,
+              3790
+            ],
+            [
+              3846,
+              3790
+            ],
+            [
+              3846,
+              3781
+            ],
+            [
+              3810,
+              3781
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "express_building",
+      "label": "Express Building",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4526.709,
+              -12497.825
+            ],
+            [
+              4465.822,
+              -12603.993
+            ],
+            [
+              4476.573,
+              -12611.009
+            ],
+            [
+              4536.261,
+              -12503.076
+            ]
+          ],
+          "height_m": 8,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3608,
+              3863
+            ],
+            [
+              3505,
+              4042
+            ],
+            [
+              3523,
+              4054
+            ],
+            [
+              3624,
+              3872
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "westinghouse_storehouse",
+      "label": "Westinghouse Company Storehouse",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4463.703,
+              -12527.205
+            ],
+            [
+              4492.291,
+              -12527.009
+            ],
+            [
+              4492.235,
+              -12514.012
+            ],
+            [
+              4463.647,
+              -12514.208
+            ]
+          ],
+          "height_m": 6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3502,
+              3912
+            ],
+            [
+              3550,
+              3912
+            ],
+            [
+              3550,
+              3890
+            ],
+            [
+              3502,
+              3890
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stock_pavilion",
+      "label": "Stock Pavilion",
+      "note": "The Stock Pavilion stood near Machinery Hall. The fair scheduled livestock shows for specific dates. The roof and finish here are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5089.984,
+              -12294.841
+            ],
+            [
+              5088.632,
+              -12286.609
+            ],
+            [
+              5083.552,
+              -12279.973
+            ],
+            [
+              5075.087,
+              -12275.388
+            ],
+            [
+              5063.821,
+              -12273.155
+            ],
+            [
+              5050.516,
+              -12273.441
+            ],
+            [
+              5036.085,
+              -12276.222
+            ],
+            [
+              5021.503,
+              -12281.302
+            ],
+            [
+              5007.77,
+              -12288.344
+            ],
+            [
+              4995.823,
+              -12296.857
+            ],
+            [
+              4986.471,
+              -12306.273
+            ],
+            [
+              4980.355,
+              -12315.939
+            ],
+            [
+              4977.893,
+              -12325.207
+            ],
+            [
+              4979.245,
+              -12333.439
+            ],
+            [
+              4984.324,
+              -12340.075
+            ],
+            [
+              4992.79,
+              -12344.66
+            ],
+            [
+              5004.056,
+              -12346.893
+            ],
+            [
+              5017.361,
+              -12346.607
+            ],
+            [
+              5031.792,
+              -12343.826
+            ],
+            [
+              5046.374,
+              -12338.746
+            ],
+            [
+              5060.107,
+              -12331.704
+            ],
+            [
+              5072.054,
+              -12323.192
+            ],
+            [
+              5081.406,
+              -12313.775
+            ],
+            [
+              5087.522,
+              -12304.109
+            ]
+          ],
+          "height_m": 17,
+          "style": "rotunda",
+          "wall": "#eedfc4",
+          "roof": "#527d6e",
+          "pixels": [
+            [
+              4555.21,
+              3525.95
+            ],
+            [
+              4553.0,
+              3512.0
+            ],
+            [
+              4544.52,
+              3500.71
+            ],
+            [
+              4530.34,
+              3492.85
+            ],
+            [
+              4511.44,
+              3488.94
+            ],
+            [
+              4489.1,
+              3489.27
+            ],
+            [
+              4464.85,
+              3493.81
+            ],
+            [
+              4440.33,
+              3502.24
+            ],
+            [
+              4417.22,
+              3514.0
+            ],
+            [
+              4397.1,
+              3528.27
+            ],
+            [
+              4381.33,
+              3544.1
+            ],
+            [
+              4370.99,
+              3560.39
+            ],
+            [
+              4366.79,
+              3576.05
+            ],
+            [
+              4369.0,
+              3590.0
+            ],
+            [
+              4377.48,
+              3601.29
+            ],
+            [
+              4391.66,
+              3609.15
+            ],
+            [
+              4410.56,
+              3613.06
+            ],
+            [
+              4432.9,
+              3612.73
+            ],
+            [
+              4457.15,
+              3608.19
+            ],
+            [
+              4481.67,
+              3599.76
+            ],
+            [
+              4504.78,
+              3588.0
+            ],
+            [
+              4524.9,
+              3573.73
+            ],
+            [
+              4540.67,
+              3557.9
+            ],
+            [
+              4551.01,
+              3541.61
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "great_white_horse_inn",
+      "label": "Great White Horse Inn",
+      "note": "The guide puts this inn west of the windmill exhibit. The map outlines the inn but does not give its elevation.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5171.284,
+              -12392.975
+            ],
+            [
+              5200.467,
+              -12392.775
+            ],
+            [
+              5200.342,
+              -12363.827
+            ],
+            [
+              5171.159,
+              -12364.027
+            ]
+          ],
+          "height_m": 10,
+          "style": "pavilion",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              4691,
+              3693
+            ],
+            [
+              4740,
+              3693
+            ],
+            [
+              4740,
+              3644
+            ],
+            [
+              4691,
+              3644
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5164.055,
+              -12374.119
+            ],
+            [
+              5164.104,
+              -12385.344
+            ],
+            [
+              5170.655,
+              -12385.299
+            ],
+            [
+              5170.607,
+              -12374.074
+            ]
+          ],
+          "height_m": 7,
+          "style": "gable",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              4679,
+              3661
+            ],
+            [
+              4679,
+              3680
+            ],
+            [
+              4690,
+              3680
+            ],
+            [
+              4690,
+              3661
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "south_distillery",
+      "label": "Distillery",
+      "note": "The map marks this building near the tracks with the code vv. Its roof and colors are inferred.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5343.025,
+              -12441.425
+            ],
+            [
+              5361.534,
+              -12451.932
+            ],
+            [
+              5365.087,
+              -12447.181
+            ],
+            [
+              5346.575,
+              -12436.083
+            ]
+          ],
+          "height_m": 6,
+          "style": "gable",
+          "wall": "#b0654c",
+          "roof": "#564e4d",
+          "pixels": [
+            [
+              4979,
+              3777
+            ],
+            [
+              5010,
+              3795
+            ],
+            [
+              5016,
+              3787
+            ],
+            [
+              4985,
+              3768
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ruins_of_yucatan",
+      "label": "Ruins of Yucatan exhibit",
+      "note": "The plan shows a circular exhibit and low surrounding elements here. These are outlines of a fair display, not reconstructions of ancient buildings.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5446.325,
+              -12364.505
+            ],
+            [
+              5445.674,
+              -12361.343
+            ],
+            [
+              5443.858,
+              -12358.673
+            ],
+            [
+              5441.147,
+              -12356.902
+            ],
+            [
+              5437.952,
+              -12356.292
+            ],
+            [
+              5434.762,
+              -12356.946
+            ],
+            [
+              5432.066,
+              -12358.754
+            ],
+            [
+              5430.273,
+              -12361.449
+            ],
+            [
+              5429.649,
+              -12364.62
+            ],
+            [
+              5430.3,
+              -12367.782
+            ],
+            [
+              5432.116,
+              -12370.451
+            ],
+            [
+              5434.828,
+              -12372.223
+            ],
+            [
+              5438.023,
+              -12372.833
+            ],
+            [
+              5441.213,
+              -12372.179
+            ],
+            [
+              5443.909,
+              -12370.371
+            ],
+            [
+              5445.702,
+              -12367.676
+            ]
+          ],
+          "height_m": 7,
+          "style": "cylinder",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              5153.0,
+              3648.0
+            ],
+            [
+              5151.93,
+              3642.64
+            ],
+            [
+              5148.9,
+              3638.1
+            ],
+            [
+              5144.36,
+              3635.07
+            ],
+            [
+              5139.0,
+              3634.0
+            ],
+            [
+              5133.64,
+              3635.07
+            ],
+            [
+              5129.1,
+              3638.1
+            ],
+            [
+              5126.07,
+              3642.64
+            ],
+            [
+              5125.0,
+              3648.0
+            ],
+            [
+              5126.07,
+              3653.36
+            ],
+            [
+              5129.1,
+              3657.9
+            ],
+            [
+              5133.64,
+              3660.93
+            ],
+            [
+              5139.0,
+              3662.0
+            ],
+            [
+              5144.36,
+              3660.93
+            ],
+            [
+              5148.9,
+              3657.9
+            ],
+            [
+              5151.93,
+              3653.36
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5412.347,
+              -12357.649
+            ],
+            [
+              5412.403,
+              -12370.646
+            ],
+            [
+              5415.977,
+              -12370.621
+            ],
+            [
+              5415.92,
+              -12357.624
+            ]
+          ],
+          "height_m": 4,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              5096,
+              3636
+            ],
+            [
+              5096,
+              3658
+            ],
+            [
+              5102,
+              3658
+            ],
+            [
+              5102,
+              3636
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5422.559,
+              -12377.665
+            ],
+            [
+              5433.279,
+              -12377.592
+            ],
+            [
+              5433.269,
+              -12375.229
+            ],
+            [
+              5422.548,
+              -12375.302
+            ]
+          ],
+          "height_m": 4,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              5113,
+              3670
+            ],
+            [
+              5131,
+              3670
+            ],
+            [
+              5131,
+              3666
+            ],
+            [
+              5113,
+              3666
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5426.02,
+              -12351.647
+            ],
+            [
+              5437.931,
+              -12351.566
+            ],
+            [
+              5437.918,
+              -12348.612
+            ],
+            [
+              5426.007,
+              -12348.693
+            ]
+          ],
+          "height_m": 4,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              5119,
+              3626
+            ],
+            [
+              5139,
+              3626
+            ],
+            [
+              5139,
+              3621
+            ],
+            [
+              5119,
+              3621
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "french_colonies",
+      "label": "French Colonies exhibit",
+      "note": "The map labels the exhibit west of the Yucatan display. This approximate building represents its frontage within the marked grounds.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5323.164,
+              -12393.707
+            ],
+            [
+              5407.736,
+              -12393.128
+            ],
+            [
+              5407.639,
+              -12370.678
+            ],
+            [
+              5323.067,
+              -12371.258
+            ]
+          ],
+          "height_m": 8,
+          "style": "pavilion",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              4946,
+              3696
+            ],
+            [
+              5088,
+              3696
+            ],
+            [
+              5088,
+              3658
+            ],
+            [
+              4946,
+              3658
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dairy_1893",
+      "label": "Dairy Building",
+      "note": "A dairy school tested breeds of cattle for milk and butter production. Upstairs, a café looked toward Lake Michigan. The height and finish are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5498.58,
+              -12328.109
+            ],
+            [
+              5462.053,
+              -12282.869
+            ],
+            [
+              5441.88,
+              -12300.731
+            ],
+            [
+              5480.785,
+              -12344.773
+            ]
+          ],
+          "height_m": 13,
+          "style": "pavilion",
+          "wall": "#e2d7c8",
+          "roof": "#4b7182",
+          "pixels": [
+            [
+              5241,
+              3587
+            ],
+            [
+              5180,
+              3510
+            ],
+            [
+              5146,
+              3540
+            ],
+            [
+              5211,
+              3615
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anthropology",
+      "label": "Anthropological Building",
+      "note": "The 1893 guide gives dimensions of 415 by 255 feet. A gallery overlooked exhibits on the main floor. The roof and wall details are reconstructed.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5592.559,
+              -12436.761
+            ],
+            [
+              5509.958,
+              -12342.21
+            ],
+            [
+              5451.208,
+              -12391.648
+            ],
+            [
+              5534.399,
+              -12485.013
+            ]
+          ],
+          "height_m": 16,
+          "style": "hall",
+          "wall": "#eee0c9",
+          "roof": "#708183",
+          "pixels": [
+            [
+              5398,
+              3772
+            ],
+            [
+              5260,
+              3611
+            ],
+            [
+              5161,
+              3694
+            ],
+            [
+              5300,
+              3853
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cliff_dwellers",
+      "label": "Cliff Dwellers exhibit",
+      "note": "The fair exhibited a staged version of cliff dwellings here. The two stepped blocks indicate the exhibit perimeter. Its form and height are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5425.728,
+              -12421.953
+            ],
+            [
+              5439.562,
+              -12453.17
+            ],
+            [
+              5452.023,
+              -12442.45
+            ],
+            [
+              5439.398,
+              -12415.361
+            ]
+          ],
+          "height_m": 14,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              5118,
+              3745
+            ],
+            [
+              5141,
+              3798
+            ],
+            [
+              5162,
+              3780
+            ],
+            [
+              5141,
+              3734
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5439.562,
+              -12453.17
+            ],
+            [
+              5466.419,
+              -12465.983
+            ],
+            [
+              5472.914,
+              -12452.941
+            ],
+            [
+              5452.023,
+              -12442.45
+            ]
+          ],
+          "height_m": 11,
+          "style": "flat",
+          "wall": "#e5c390",
+          "roof": "#a85c46",
+          "pixels": [
+            [
+              5141,
+              3798
+            ],
+            [
+              5186,
+              3820
+            ],
+            [
+              5197,
+              3798
+            ],
+            [
+              5162,
+              3780
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rail_power_house",
+      "label": "Intramural Railway Power House",
+      "note": "The power house supplied the elevated railway that carried visitors around the grounds. The guide gives a 128 by 140 foot plan. Its height is reconstructed.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5659.999,
+              -12468.793
+            ],
+            [
+              5629.139,
+              -12494.408
+            ],
+            [
+              5654.872,
+              -12522.589
+            ],
+            [
+              5685.142,
+              -12498.16
+            ]
+          ],
+          "height_m": 12,
+          "style": "gable",
+          "wall": "#b0654c",
+          "roof": "#564e4d",
+          "pixels": [
+            [
+              5511,
+              3827
+            ],
+            [
+              5459,
+              3870
+            ],
+            [
+              5502,
+              3918
+            ],
+            [
+              5553,
+              3877
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "car_shops",
+      "label": "Car Shops",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5467.319,
+              -12536.281
+            ],
+            [
+              5542.957,
+              -12535.763
+            ],
+            [
+              5542.817,
+              -12503.27
+            ],
+            [
+              5467.178,
+              -12503.788
+            ]
+          ],
+          "height_m": 8,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              5187,
+              3939
+            ],
+            [
+              5314,
+              3939
+            ],
+            [
+              5314,
+              3884
+            ],
+            [
+              5187,
+              3884
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "green_house",
+      "label": "Green House",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5453.12,
+              -12558.237
+            ],
+            [
+              5453.276,
+              -12594.274
+            ],
+            [
+              5486.628,
+              -12594.046
+            ],
+            [
+              5486.472,
+              -12558.009
+            ]
+          ],
+          "height_m": 7,
+          "style": "glass",
+          "wall": "#eedfc4",
+          "roof": "#527d6e",
+          "pixels": [
+            [
+              5163,
+              3976
+            ],
+            [
+              5163,
+              4037
+            ],
+            [
+              5219,
+              4037
+            ],
+            [
+              5219,
+              3976
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sewage_cleansing_works",
+      "label": "Sewage Cleansing Works",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5558.074,
+              -12588.239
+            ],
+            [
+              5596.191,
+              -12587.978
+            ],
+            [
+              5596.079,
+              -12561.984
+            ],
+            [
+              5557.962,
+              -12562.245
+            ]
+          ],
+          "height_m": 9,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              5339,
+              4028
+            ],
+            [
+              5403,
+              4028
+            ],
+            [
+              5403,
+              3984
+            ],
+            [
+              5339,
+              3984
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oil_tank_vault",
+      "label": "Oil Tank Vault",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5636.693,
+              -12588.291
+            ],
+            [
+              5655.751,
+              -12588.161
+            ],
+            [
+              5655.68,
+              -12571.619
+            ],
+            [
+              5636.621,
+              -12571.75
+            ]
+          ],
+          "height_m": 5,
+          "style": "flat",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              5471,
+              4029
+            ],
+            [
+              5503,
+              4029
+            ],
+            [
+              5503,
+              4001
+            ],
+            [
+              5471,
+              4001
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dwelling_south",
+      "label": "South Pump House",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5664.703,
+              -12592.235
+            ],
+            [
+              5675.423,
+              -12592.162
+            ],
+            [
+              5675.382,
+              -12582.709
+            ],
+            [
+              5664.662,
+              -12582.783
+            ]
+          ],
+          "height_m": 6,
+          "style": "gable",
+          "wall": "#bf905f",
+          "roof": "#754f3c",
+          "pixels": [
+            [
+              5518,
+              4036
+            ],
+            [
+              5536,
+              4036
+            ],
+            [
+              5536,
+              4020
+            ],
+            [
+              5518,
+              4020
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "south_pump_house",
+      "label": "Engle’s Garbage Furnace",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5716.446,
+              -12575.338
+            ],
+            [
+              5716.523,
+              -12593.062
+            ],
+            [
+              5727.839,
+              -12592.984
+            ],
+            [
+              5727.762,
+              -12575.261
+            ]
+          ],
+          "height_m": 6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              5605,
+              4008
+            ],
+            [
+              5605,
+              4038
+            ],
+            [
+              5624,
+              4038
+            ],
+            [
+              5624,
+              4008
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stock_sheds_1",
+      "label": "Stock exhibit sheds, group 1",
+      "note": "The rows and inner passages follow the Union News plan. The sheds have simple reconstructed roofs. The main livestock show was scheduled to begin in August.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4591.655,
+              -12503.878
+            ],
+            [
+              4625.007,
+              -12503.65
+            ],
+            [
+              4624.941,
+              -12488.29
+            ],
+            [
+              4591.589,
+              -12488.518
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3717,
+              3874
+            ],
+            [
+              3773,
+              3874
+            ],
+            [
+              3773,
+              3848
+            ],
+            [
+              3717,
+              3848
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4591.965,
+              -12575.362
+            ],
+            [
+              4625.317,
+              -12575.133
+            ],
+            [
+              4625.25,
+              -12559.773
+            ],
+            [
+              4591.898,
+              -12560.002
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3717,
+              3995
+            ],
+            [
+              3773,
+              3995
+            ],
+            [
+              3773,
+              3969
+            ],
+            [
+              3717,
+              3969
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4633.346,
+              -12503.593
+            ],
+            [
+              4666.698,
+              -12503.364
+            ],
+            [
+              4666.631,
+              -12488.004
+            ],
+            [
+              4633.279,
+              -12488.233
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3787,
+              3874
+            ],
+            [
+              3843,
+              3874
+            ],
+            [
+              3843,
+              3848
+            ],
+            [
+              3787,
+              3848
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4633.655,
+              -12575.076
+            ],
+            [
+              4667.007,
+              -12574.847
+            ],
+            [
+              4666.941,
+              -12559.487
+            ],
+            [
+              4633.588,
+              -12559.716
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3787,
+              3995
+            ],
+            [
+              3843,
+              3995
+            ],
+            [
+              3843,
+              3969
+            ],
+            [
+              3787,
+              3969
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4591.655,
+              -12503.878
+            ],
+            [
+              4591.76,
+              -12528.1
+            ],
+            [
+              4607.245,
+              -12527.994
+            ],
+            [
+              4607.14,
+              -12503.772
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3717,
+              3874
+            ],
+            [
+              3717,
+              3915
+            ],
+            [
+              3743,
+              3915
+            ],
+            [
+              3743,
+              3874
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4591.791,
+              -12535.189
+            ],
+            [
+              4591.898,
+              -12560.002
+            ],
+            [
+              4607.383,
+              -12559.895
+            ],
+            [
+              4607.276,
+              -12535.083
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3717,
+              3927
+            ],
+            [
+              3717,
+              3969
+            ],
+            [
+              3743,
+              3969
+            ],
+            [
+              3743,
+              3927
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4651.213,
+              -12503.47
+            ],
+            [
+              4651.318,
+              -12527.692
+            ],
+            [
+              4666.803,
+              -12527.586
+            ],
+            [
+              4666.698,
+              -12503.364
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3817,
+              3874
+            ],
+            [
+              3817,
+              3915
+            ],
+            [
+              3843,
+              3915
+            ],
+            [
+              3843,
+              3874
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4651.348,
+              -12534.781
+            ],
+            [
+              4651.456,
+              -12559.594
+            ],
+            [
+              4666.941,
+              -12559.487
+            ],
+            [
+              4666.833,
+              -12534.675
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3817,
+              3927
+            ],
+            [
+              3817,
+              3969
+            ],
+            [
+              3843,
+              3969
+            ],
+            [
+              3843,
+              3927
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4621.475,
+              -12513.127
+            ],
+            [
+              4621.636,
+              -12550.345
+            ],
+            [
+              4637.121,
+              -12550.239
+            ],
+            [
+              4636.96,
+              -12513.021
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3767,
+              3890
+            ],
+            [
+              3767,
+              3953
+            ],
+            [
+              3793,
+              3953
+            ],
+            [
+              3793,
+              3890
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stock_sheds_2",
+      "label": "Stock exhibit sheds, group 2",
+      "note": "The rows and inner passages follow the Union News plan. The sheds have simple reconstructed roofs. The main livestock show was scheduled to begin in August.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4680.992,
+              -12503.266
+            ],
+            [
+              4714.344,
+              -12503.038
+            ],
+            [
+              4714.278,
+              -12487.678
+            ],
+            [
+              4680.925,
+              -12487.906
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3867,
+              3874
+            ],
+            [
+              3923,
+              3874
+            ],
+            [
+              3923,
+              3848
+            ],
+            [
+              3867,
+              3848
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4681.301,
+              -12574.75
+            ],
+            [
+              4714.653,
+              -12574.521
+            ],
+            [
+              4714.587,
+              -12559.161
+            ],
+            [
+              4681.235,
+              -12559.39
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3867,
+              3995
+            ],
+            [
+              3923,
+              3995
+            ],
+            [
+              3923,
+              3969
+            ],
+            [
+              3867,
+              3969
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4722.682,
+              -12502.981
+            ],
+            [
+              4756.63,
+              -12502.748
+            ],
+            [
+              4756.563,
+              -12487.388
+            ],
+            [
+              4722.616,
+              -12487.621
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3937,
+              3874
+            ],
+            [
+              3994,
+              3874
+            ],
+            [
+              3994,
+              3848
+            ],
+            [
+              3937,
+              3848
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4722.991,
+              -12574.464
+            ],
+            [
+              4756.939,
+              -12574.231
+            ],
+            [
+              4756.873,
+              -12558.871
+            ],
+            [
+              4722.925,
+              -12559.104
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3937,
+              3995
+            ],
+            [
+              3994,
+              3995
+            ],
+            [
+              3994,
+              3969
+            ],
+            [
+              3937,
+              3969
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4680.992,
+              -12503.266
+            ],
+            [
+              4681.096,
+              -12527.488
+            ],
+            [
+              4696.581,
+              -12527.382
+            ],
+            [
+              4696.477,
+              -12503.16
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3867,
+              3874
+            ],
+            [
+              3867,
+              3915
+            ],
+            [
+              3893,
+              3915
+            ],
+            [
+              3893,
+              3874
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4681.127,
+              -12534.577
+            ],
+            [
+              4681.235,
+              -12559.39
+            ],
+            [
+              4696.72,
+              -12559.283
+            ],
+            [
+              4696.612,
+              -12534.471
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3867,
+              3927
+            ],
+            [
+              3867,
+              3969
+            ],
+            [
+              3893,
+              3969
+            ],
+            [
+              3893,
+              3927
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4741.145,
+              -12502.854
+            ],
+            [
+              4741.25,
+              -12527.076
+            ],
+            [
+              4756.735,
+              -12526.97
+            ],
+            [
+              4756.63,
+              -12502.748
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3968,
+              3874
+            ],
+            [
+              3968,
+              3915
+            ],
+            [
+              3994,
+              3915
+            ],
+            [
+              3994,
+              3874
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4741.28,
+              -12534.165
+            ],
+            [
+              4741.388,
+              -12558.977
+            ],
+            [
+              4756.873,
+              -12558.871
+            ],
+            [
+              4756.765,
+              -12534.059
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3968,
+              3927
+            ],
+            [
+              3968,
+              3969
+            ],
+            [
+              3994,
+              3969
+            ],
+            [
+              3994,
+              3927
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4710.811,
+              -12512.515
+            ],
+            [
+              4710.972,
+              -12549.733
+            ],
+            [
+              4726.457,
+              -12549.627
+            ],
+            [
+              4726.296,
+              -12512.409
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              3917,
+              3890
+            ],
+            [
+              3917,
+              3953
+            ],
+            [
+              3943,
+              3953
+            ],
+            [
+              3943,
+              3890
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stock_sheds_3",
+      "label": "Stock exhibit sheds, group 3",
+      "note": "The rows and inner passages follow the Union News plan. The sheds have simple reconstructed roofs. The main livestock show was scheduled to begin in August.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4769.733,
+              -12502.658
+            ],
+            [
+              4807.254,
+              -12502.401
+            ],
+            [
+              4807.187,
+              -12487.041
+            ],
+            [
+              4769.666,
+              -12487.298
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4016,
+              3874
+            ],
+            [
+              4079,
+              3874
+            ],
+            [
+              4079,
+              3848
+            ],
+            [
+              4016,
+              3848
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4770.101,
+              -12587.729
+            ],
+            [
+              4807.622,
+              -12587.472
+            ],
+            [
+              4807.556,
+              -12572.112
+            ],
+            [
+              4770.034,
+              -12572.369
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4016,
+              4018
+            ],
+            [
+              4079,
+              4018
+            ],
+            [
+              4079,
+              3992
+            ],
+            [
+              4016,
+              3992
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4815.592,
+              -12502.344
+            ],
+            [
+              4853.113,
+              -12502.087
+            ],
+            [
+              4853.047,
+              -12486.727
+            ],
+            [
+              4815.526,
+              -12486.984
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4093,
+              3874
+            ],
+            [
+              4156,
+              3874
+            ],
+            [
+              4156,
+              3848
+            ],
+            [
+              4093,
+              3848
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4815.96,
+              -12587.415
+            ],
+            [
+              4853.481,
+              -12587.158
+            ],
+            [
+              4853.415,
+              -12571.798
+            ],
+            [
+              4815.894,
+              -12572.055
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4093,
+              4018
+            ],
+            [
+              4156,
+              4018
+            ],
+            [
+              4156,
+              3992
+            ],
+            [
+              4093,
+              3992
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4769.733,
+              -12502.658
+            ],
+            [
+              4769.868,
+              -12533.969
+            ],
+            [
+              4785.353,
+              -12533.863
+            ],
+            [
+              4785.218,
+              -12502.552
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4016,
+              3874
+            ],
+            [
+              4016,
+              3927
+            ],
+            [
+              4042,
+              3927
+            ],
+            [
+              4042,
+              3874
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4769.899,
+              -12541.058
+            ],
+            [
+              4770.034,
+              -12572.369
+            ],
+            [
+              4785.519,
+              -12572.263
+            ],
+            [
+              4785.384,
+              -12540.952
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4016,
+              3939
+            ],
+            [
+              4016,
+              3992
+            ],
+            [
+              4042,
+              3992
+            ],
+            [
+              4042,
+              3939
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4837.628,
+              -12502.193
+            ],
+            [
+              4837.764,
+              -12533.504
+            ],
+            [
+              4853.249,
+              -12533.398
+            ],
+            [
+              4853.113,
+              -12502.087
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4130,
+              3874
+            ],
+            [
+              4130,
+              3927
+            ],
+            [
+              4156,
+              3927
+            ],
+            [
+              4156,
+              3874
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4837.795,
+              -12540.593
+            ],
+            [
+              4837.93,
+              -12571.904
+            ],
+            [
+              4853.415,
+              -12571.798
+            ],
+            [
+              4853.279,
+              -12540.487
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4130,
+              3939
+            ],
+            [
+              4130,
+              3992
+            ],
+            [
+              4156,
+              3992
+            ],
+            [
+              4156,
+              3939
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4803.721,
+              -12511.878
+            ],
+            [
+              4803.941,
+              -12562.684
+            ],
+            [
+              4819.426,
+              -12562.578
+            ],
+            [
+              4819.206,
+              -12511.772
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4073,
+              3890
+            ],
+            [
+              4073,
+              3976
+            ],
+            [
+              4099,
+              3976
+            ],
+            [
+              4099,
+              3890
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stock_sheds_4",
+      "label": "Stock exhibit sheds, group 4",
+      "note": "The rows and inner passages follow the Union News plan. The sheds have simple reconstructed roofs. The main livestock show was scheduled to begin in August.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4868.003,
+              -12501.985
+            ],
+            [
+              4904.928,
+              -12501.732
+            ],
+            [
+              4904.862,
+              -12486.372
+            ],
+            [
+              4867.936,
+              -12486.625
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4181,
+              3874
+            ],
+            [
+              4243,
+              3874
+            ],
+            [
+              4243,
+              3848
+            ],
+            [
+              4181,
+              3848
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4868.371,
+              -12587.056
+            ],
+            [
+              4905.297,
+              -12586.803
+            ],
+            [
+              4905.23,
+              -12571.443
+            ],
+            [
+              4868.304,
+              -12571.696
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4181,
+              4018
+            ],
+            [
+              4243,
+              4018
+            ],
+            [
+              4243,
+              3992
+            ],
+            [
+              4181,
+              3992
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4913.267,
+              -12501.675
+            ],
+            [
+              4950.788,
+              -12501.418
+            ],
+            [
+              4950.721,
+              -12486.058
+            ],
+            [
+              4913.2,
+              -12486.315
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4257,
+              3874
+            ],
+            [
+              4320,
+              3874
+            ],
+            [
+              4320,
+              3848
+            ],
+            [
+              4257,
+              3848
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4913.635,
+              -12586.746
+            ],
+            [
+              4951.156,
+              -12586.489
+            ],
+            [
+              4951.09,
+              -12571.129
+            ],
+            [
+              4913.568,
+              -12571.386
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4257,
+              4018
+            ],
+            [
+              4320,
+              4018
+            ],
+            [
+              4320,
+              3992
+            ],
+            [
+              4257,
+              3992
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4868.003,
+              -12501.985
+            ],
+            [
+              4868.138,
+              -12533.296
+            ],
+            [
+              4883.623,
+              -12533.19
+            ],
+            [
+              4883.488,
+              -12501.879
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4181,
+              3874
+            ],
+            [
+              4181,
+              3927
+            ],
+            [
+              4207,
+              3927
+            ],
+            [
+              4207,
+              3874
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4868.169,
+              -12540.385
+            ],
+            [
+              4868.304,
+              -12571.696
+            ],
+            [
+              4883.789,
+              -12571.59
+            ],
+            [
+              4883.654,
+              -12540.279
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4181,
+              3939
+            ],
+            [
+              4181,
+              3992
+            ],
+            [
+              4207,
+              3992
+            ],
+            [
+              4207,
+              3939
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4935.303,
+              -12501.524
+            ],
+            [
+              4935.438,
+              -12532.835
+            ],
+            [
+              4950.923,
+              -12532.729
+            ],
+            [
+              4950.788,
+              -12501.418
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4294,
+              3874
+            ],
+            [
+              4294,
+              3927
+            ],
+            [
+              4320,
+              3927
+            ],
+            [
+              4320,
+              3874
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4935.469,
+              -12539.924
+            ],
+            [
+              4935.605,
+              -12571.235
+            ],
+            [
+              4951.09,
+              -12571.129
+            ],
+            [
+              4950.954,
+              -12539.818
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4294,
+              3939
+            ],
+            [
+              4294,
+              3992
+            ],
+            [
+              4320,
+              3992
+            ],
+            [
+              4320,
+              3939
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4901.396,
+              -12511.209
+            ],
+            [
+              4901.616,
+              -12562.015
+            ],
+            [
+              4917.101,
+              -12561.909
+            ],
+            [
+              4916.881,
+              -12511.103
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4237,
+              3890
+            ],
+            [
+              4237,
+              3976
+            ],
+            [
+              4263,
+              3976
+            ],
+            [
+              4263,
+              3890
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stock_sheds_5",
+      "label": "Stock exhibit sheds, group 5",
+      "note": "The rows and inner passages follow the Union News plan. The sheds have simple reconstructed roofs. The main livestock show was scheduled to begin in August.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4965.358,
+              -12427.47
+            ],
+            [
+              5002.284,
+              -12427.217
+            ],
+            [
+              5002.217,
+              -12411.857
+            ],
+            [
+              4965.291,
+              -12412.11
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4345,
+              3749
+            ],
+            [
+              4407,
+              3749
+            ],
+            [
+              4407,
+              3723
+            ],
+            [
+              4345,
+              3723
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4966.045,
+              -12586.387
+            ],
+            [
+              5002.971,
+              -12586.134
+            ],
+            [
+              5002.905,
+              -12570.774
+            ],
+            [
+              4965.979,
+              -12571.027
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4345,
+              4018
+            ],
+            [
+              4407,
+              4018
+            ],
+            [
+              4407,
+              3992
+            ],
+            [
+              4345,
+              3992
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5010.622,
+              -12427.16
+            ],
+            [
+              5047.547,
+              -12426.907
+            ],
+            [
+              5047.481,
+              -12411.547
+            ],
+            [
+              5010.555,
+              -12411.8
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4421,
+              3749
+            ],
+            [
+              4483,
+              3749
+            ],
+            [
+              4483,
+              3723
+            ],
+            [
+              4421,
+              3723
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5011.309,
+              -12586.077
+            ],
+            [
+              5048.235,
+              -12585.824
+            ],
+            [
+              5048.169,
+              -12570.464
+            ],
+            [
+              5011.243,
+              -12570.717
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4421,
+              4018
+            ],
+            [
+              4483,
+              4018
+            ],
+            [
+              4483,
+              3992
+            ],
+            [
+              4421,
+              3992
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4965.358,
+              -12427.47
+            ],
+            [
+              4965.488,
+              -12457.599
+            ],
+            [
+              4980.973,
+              -12457.493
+            ],
+            [
+              4980.843,
+              -12427.364
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4345,
+              3749
+            ],
+            [
+              4345,
+              3800
+            ],
+            [
+              4371,
+              3800
+            ],
+            [
+              4371,
+              3749
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4965.519,
+              -12464.688
+            ],
+            [
+              4965.805,
+              -12530.855
+            ],
+            [
+              4981.29,
+              -12530.749
+            ],
+            [
+              4981.004,
+              -12464.582
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4345,
+              3812
+            ],
+            [
+              4345,
+              3924
+            ],
+            [
+              4371,
+              3924
+            ],
+            [
+              4371,
+              3812
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4965.836,
+              -12537.944
+            ],
+            [
+              4965.979,
+              -12571.027
+            ],
+            [
+              4981.464,
+              -12570.921
+            ],
+            [
+              4981.321,
+              -12537.838
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4345,
+              3936
+            ],
+            [
+              4345,
+              3992
+            ],
+            [
+              4371,
+              3992
+            ],
+            [
+              4371,
+              3936
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5032.062,
+              -12427.013
+            ],
+            [
+              5032.193,
+              -12457.142
+            ],
+            [
+              5047.678,
+              -12457.036
+            ],
+            [
+              5047.547,
+              -12426.907
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4457,
+              3749
+            ],
+            [
+              4457,
+              3800
+            ],
+            [
+              4483,
+              3800
+            ],
+            [
+              4483,
+              3749
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5032.223,
+              -12464.231
+            ],
+            [
+              5032.51,
+              -12530.398
+            ],
+            [
+              5047.995,
+              -12530.292
+            ],
+            [
+              5047.708,
+              -12464.125
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4457,
+              3812
+            ],
+            [
+              4457,
+              3924
+            ],
+            [
+              4483,
+              3924
+            ],
+            [
+              4483,
+              3812
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5032.54,
+              -12537.487
+            ],
+            [
+              5032.684,
+              -12570.57
+            ],
+            [
+              5048.169,
+              -12570.464
+            ],
+            [
+              5048.025,
+              -12537.381
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4457,
+              3936
+            ],
+            [
+              4457,
+              3992
+            ],
+            [
+              4483,
+              3992
+            ],
+            [
+              4483,
+              3936
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4998.751,
+              -12436.694
+            ],
+            [
+              4998.999,
+              -12493.998
+            ],
+            [
+              5014.484,
+              -12493.892
+            ],
+            [
+              5014.236,
+              -12436.588
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4401,
+              3765
+            ],
+            [
+              4401,
+              3862
+            ],
+            [
+              4427,
+              3862
+            ],
+            [
+              4427,
+              3765
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              4999.03,
+              -12501.088
+            ],
+            [
+              4999.298,
+              -12563.118
+            ],
+            [
+              5014.783,
+              -12563.012
+            ],
+            [
+              5014.515,
+              -12500.982
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4401,
+              3874
+            ],
+            [
+              4401,
+              3979
+            ],
+            [
+              4427,
+              3979
+            ],
+            [
+              4427,
+              3874
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stock_sheds_6",
+      "label": "Stock exhibit sheds, group 6",
+      "note": "The rows and inner passages follow the Union News plan. The sheds have simple reconstructed roofs. The main livestock show was scheduled to begin in August.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5063.628,
+              -12426.797
+            ],
+            [
+              5100.554,
+              -12426.544
+            ],
+            [
+              5100.487,
+              -12411.184
+            ],
+            [
+              5063.561,
+              -12411.437
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4510,
+              3749
+            ],
+            [
+              4572,
+              3749
+            ],
+            [
+              4572,
+              3723
+            ],
+            [
+              4510,
+              3723
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5064.316,
+              -12585.714
+            ],
+            [
+              5101.241,
+              -12585.461
+            ],
+            [
+              5101.175,
+              -12570.101
+            ],
+            [
+              5064.249,
+              -12570.354
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4510,
+              4018
+            ],
+            [
+              4572,
+              4018
+            ],
+            [
+              4572,
+              3992
+            ],
+            [
+              4510,
+              3992
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5108.892,
+              -12426.487
+            ],
+            [
+              5146.413,
+              -12426.229
+            ],
+            [
+              5146.347,
+              -12410.869
+            ],
+            [
+              5108.825,
+              -12411.126
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4586,
+              3749
+            ],
+            [
+              4649,
+              3749
+            ],
+            [
+              4649,
+              3723
+            ],
+            [
+              4586,
+              3723
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5109.579,
+              -12585.404
+            ],
+            [
+              5147.101,
+              -12585.147
+            ],
+            [
+              5147.034,
+              -12569.787
+            ],
+            [
+              5109.513,
+              -12570.044
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4586,
+              4018
+            ],
+            [
+              4649,
+              4018
+            ],
+            [
+              4649,
+              3992
+            ],
+            [
+              4586,
+              3992
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5063.628,
+              -12426.797
+            ],
+            [
+              5063.758,
+              -12456.926
+            ],
+            [
+              5079.243,
+              -12456.82
+            ],
+            [
+              5079.113,
+              -12426.691
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4510,
+              3749
+            ],
+            [
+              4510,
+              3800
+            ],
+            [
+              4536,
+              3800
+            ],
+            [
+              4536,
+              3749
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5063.789,
+              -12464.015
+            ],
+            [
+              5064.075,
+              -12530.181
+            ],
+            [
+              5079.56,
+              -12530.075
+            ],
+            [
+              5079.274,
+              -12463.909
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4510,
+              3812
+            ],
+            [
+              4510,
+              3924
+            ],
+            [
+              4536,
+              3924
+            ],
+            [
+              4536,
+              3812
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5064.106,
+              -12537.271
+            ],
+            [
+              5064.249,
+              -12570.354
+            ],
+            [
+              5079.734,
+              -12570.248
+            ],
+            [
+              5079.591,
+              -12537.165
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4510,
+              3936
+            ],
+            [
+              4510,
+              3992
+            ],
+            [
+              4536,
+              3992
+            ],
+            [
+              4536,
+              3936
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5130.928,
+              -12426.336
+            ],
+            [
+              5131.058,
+              -12456.465
+            ],
+            [
+              5146.543,
+              -12456.359
+            ],
+            [
+              5146.413,
+              -12426.229
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4623,
+              3749
+            ],
+            [
+              4623,
+              3800
+            ],
+            [
+              4649,
+              3800
+            ],
+            [
+              4649,
+              3749
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5131.089,
+              -12463.554
+            ],
+            [
+              5131.375,
+              -12529.72
+            ],
+            [
+              5146.86,
+              -12529.614
+            ],
+            [
+              5146.574,
+              -12463.448
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4623,
+              3812
+            ],
+            [
+              4623,
+              3924
+            ],
+            [
+              4649,
+              3924
+            ],
+            [
+              4649,
+              3812
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5131.406,
+              -12536.81
+            ],
+            [
+              5131.549,
+              -12569.893
+            ],
+            [
+              5147.034,
+              -12569.787
+            ],
+            [
+              5146.891,
+              -12536.704
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4623,
+              3936
+            ],
+            [
+              4623,
+              3992
+            ],
+            [
+              4649,
+              3992
+            ],
+            [
+              4649,
+              3936
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5097.021,
+              -12436.02
+            ],
+            [
+              5097.269,
+              -12493.325
+            ],
+            [
+              5112.754,
+              -12493.219
+            ],
+            [
+              5112.506,
+              -12435.914
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4566,
+              3765
+            ],
+            [
+              4566,
+              3862
+            ],
+            [
+              4592,
+              3862
+            ],
+            [
+              4592,
+              3765
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5097.3,
+              -12500.414
+            ],
+            [
+              5097.568,
+              -12562.445
+            ],
+            [
+              5113.053,
+              -12562.339
+            ],
+            [
+              5112.785,
+              -12500.308
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4566,
+              3874
+            ],
+            [
+              4566,
+              3979
+            ],
+            [
+              4592,
+              3979
+            ],
+            [
+              4592,
+              3874
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stock_sheds_7",
+      "label": "Stock exhibit sheds, group 7",
+      "note": "The rows and inner passages follow the Union News plan. The sheds have simple reconstructed roofs. The main livestock show was scheduled to begin in August.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5162.811,
+              -12499.375
+            ],
+            [
+              5198.545,
+              -12499.13
+            ],
+            [
+              5198.479,
+              -12483.77
+            ],
+            [
+              5162.744,
+              -12484.015
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4676,
+              3873
+            ],
+            [
+              4736,
+              3873
+            ],
+            [
+              4736,
+              3847
+            ],
+            [
+              4676,
+              3847
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5163.174,
+              -12583.264
+            ],
+            [
+              5198.908,
+              -12583.019
+            ],
+            [
+              5198.842,
+              -12567.659
+            ],
+            [
+              5163.107,
+              -12567.904
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4676,
+              4015
+            ],
+            [
+              4736,
+              4015
+            ],
+            [
+              4736,
+              3989
+            ],
+            [
+              4676,
+              3989
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5206.883,
+              -12499.073
+            ],
+            [
+              5242.618,
+              -12498.828
+            ],
+            [
+              5242.551,
+              -12483.468
+            ],
+            [
+              5206.817,
+              -12483.713
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4750,
+              3873
+            ],
+            [
+              4810,
+              3873
+            ],
+            [
+              4810,
+              3847
+            ],
+            [
+              4750,
+              3847
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5207.246,
+              -12582.962
+            ],
+            [
+              5242.981,
+              -12582.717
+            ],
+            [
+              5242.914,
+              -12567.357
+            ],
+            [
+              5207.18,
+              -12567.602
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4750,
+              4015
+            ],
+            [
+              4810,
+              4015
+            ],
+            [
+              4810,
+              3989
+            ],
+            [
+              4750,
+              3989
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5162.811,
+              -12499.375
+            ],
+            [
+              5162.944,
+              -12530.095
+            ],
+            [
+              5178.429,
+              -12529.989
+            ],
+            [
+              5178.296,
+              -12499.269
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4676,
+              3873
+            ],
+            [
+              4676,
+              3925
+            ],
+            [
+              4702,
+              3925
+            ],
+            [
+              4702,
+              3873
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5162.974,
+              -12537.184
+            ],
+            [
+              5163.107,
+              -12567.904
+            ],
+            [
+              5178.592,
+              -12567.798
+            ],
+            [
+              5178.459,
+              -12537.078
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4676,
+              3937
+            ],
+            [
+              4676,
+              3989
+            ],
+            [
+              4702,
+              3989
+            ],
+            [
+              4702,
+              3937
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5227.133,
+              -12498.934
+            ],
+            [
+              5227.266,
+              -12529.654
+            ],
+            [
+              5242.751,
+              -12529.548
+            ],
+            [
+              5242.618,
+              -12498.828
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4784,
+              3873
+            ],
+            [
+              4784,
+              3925
+            ],
+            [
+              4810,
+              3925
+            ],
+            [
+              4810,
+              3873
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5227.297,
+              -12536.743
+            ],
+            [
+              5227.429,
+              -12567.464
+            ],
+            [
+              5242.914,
+              -12567.357
+            ],
+            [
+              5242.781,
+              -12536.637
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4784,
+              3937
+            ],
+            [
+              4784,
+              3989
+            ],
+            [
+              4810,
+              3989
+            ],
+            [
+              4810,
+              3937
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5195.013,
+              -12508.607
+            ],
+            [
+              5195.227,
+              -12558.232
+            ],
+            [
+              5210.712,
+              -12558.125
+            ],
+            [
+              5210.498,
+              -12508.501
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4730,
+              3889
+            ],
+            [
+              4730,
+              3973
+            ],
+            [
+              4756,
+              3973
+            ],
+            [
+              4756,
+              3889
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stock_sheds_8",
+      "label": "Stock exhibit sheds, group 8",
+      "note": "The rows and inner passages follow the Union News plan. The sheds have simple reconstructed roofs. The main livestock show was scheduled to begin in August.",
+      "source_ids": [
+        "union_news_jackson_park_1893",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5259.882,
+              -12496.937
+            ],
+            [
+              5295.021,
+              -12496.697
+            ],
+            [
+              5294.954,
+              -12481.337
+            ],
+            [
+              5259.815,
+              -12481.577
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4839,
+              3870
+            ],
+            [
+              4898,
+              3870
+            ],
+            [
+              4898,
+              3844
+            ],
+            [
+              4839,
+              3844
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5260.25,
+              -12582.008
+            ],
+            [
+              5295.389,
+              -12581.768
+            ],
+            [
+              5295.323,
+              -12566.408
+            ],
+            [
+              5260.184,
+              -12566.648
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4839,
+              4014
+            ],
+            [
+              4898,
+              4014
+            ],
+            [
+              4898,
+              3988
+            ],
+            [
+              4839,
+              3988
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5303.359,
+              -12496.64
+            ],
+            [
+              5339.094,
+              -12496.395
+            ],
+            [
+              5339.027,
+              -12481.035
+            ],
+            [
+              5303.293,
+              -12481.28
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4912,
+              3870
+            ],
+            [
+              4972,
+              3870
+            ],
+            [
+              4972,
+              3844
+            ],
+            [
+              4912,
+              3844
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5303.727,
+              -12581.711
+            ],
+            [
+              5339.462,
+              -12581.466
+            ],
+            [
+              5339.395,
+              -12566.106
+            ],
+            [
+              5303.661,
+              -12566.351
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4912,
+              4014
+            ],
+            [
+              4972,
+              4014
+            ],
+            [
+              4972,
+              3988
+            ],
+            [
+              4912,
+              3988
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5259.882,
+              -12496.937
+            ],
+            [
+              5260.017,
+              -12528.248
+            ],
+            [
+              5275.502,
+              -12528.142
+            ],
+            [
+              5275.367,
+              -12496.831
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4839,
+              3870
+            ],
+            [
+              4839,
+              3923
+            ],
+            [
+              4865,
+              3923
+            ],
+            [
+              4865,
+              3870
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5260.048,
+              -12535.338
+            ],
+            [
+              5260.184,
+              -12566.648
+            ],
+            [
+              5275.669,
+              -12566.542
+            ],
+            [
+              5275.533,
+              -12535.231
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4839,
+              3935
+            ],
+            [
+              4839,
+              3988
+            ],
+            [
+              4865,
+              3988
+            ],
+            [
+              4865,
+              3935
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5323.609,
+              -12496.501
+            ],
+            [
+              5323.744,
+              -12527.812
+            ],
+            [
+              5339.229,
+              -12527.706
+            ],
+            [
+              5339.094,
+              -12496.395
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4946,
+              3870
+            ],
+            [
+              4946,
+              3923
+            ],
+            [
+              4972,
+              3923
+            ],
+            [
+              4972,
+              3870
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5323.775,
+              -12534.901
+            ],
+            [
+              5323.91,
+              -12566.212
+            ],
+            [
+              5339.395,
+              -12566.106
+            ],
+            [
+              5339.26,
+              -12534.795
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4946,
+              3935
+            ],
+            [
+              4946,
+              3988
+            ],
+            [
+              4972,
+              3988
+            ],
+            [
+              4972,
+              3935
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5291.488,
+              -12506.174
+            ],
+            [
+              5291.708,
+              -12556.98
+            ],
+            [
+              5307.193,
+              -12556.874
+            ],
+            [
+              5306.973,
+              -12506.067
+            ]
+          ],
+          "height_m": 6.6,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4892,
+              3886
+            ],
+            [
+              4892,
+              3972
+            ],
+            [
+              4918,
+              3972
+            ],
+            [
+              4918,
+              3886
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dairy_barns",
+      "label": "Dairy barns",
+      "note": "The Union News map locates this structure. Its height and finishes are approximate.",
+      "source_ids": [
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              5350.967,
+              -12487.452
+            ],
+            [
+              5351.118,
+              -12522.307
+            ],
+            [
+              5364.22,
+              -12522.217
+            ],
+            [
+              5364.069,
+              -12487.362
+            ]
+          ],
+          "height_m": 7,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4992,
+              3855
+            ],
+            [
+              4992,
+              3914
+            ],
+            [
+              5014,
+              3914
+            ],
+            [
+              5014,
+              3855
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5374.79,
+              -12487.288
+            ],
+            [
+              5374.941,
+              -12522.144
+            ],
+            [
+              5387.448,
+              -12522.058
+            ],
+            [
+              5387.297,
+              -12487.203
+            ]
+          ],
+          "height_m": 7,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              5032,
+              3855
+            ],
+            [
+              5032,
+              3914
+            ],
+            [
+              5053,
+              3914
+            ],
+            [
+              5053,
+              3855
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5351.148,
+              -12529.396
+            ],
+            [
+              5351.302,
+              -12564.843
+            ],
+            [
+              5364.404,
+              -12564.753
+            ],
+            [
+              5364.251,
+              -12529.307
+            ]
+          ],
+          "height_m": 7,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              4992,
+              3926
+            ],
+            [
+              4992,
+              3986
+            ],
+            [
+              5014,
+              3986
+            ],
+            [
+              5014,
+              3926
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5374.971,
+              -12529.233
+            ],
+            [
+              5375.125,
+              -12564.679
+            ],
+            [
+              5387.632,
+              -12564.594
+            ],
+            [
+              5387.478,
+              -12529.147
+            ]
+          ],
+          "height_m": 7,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              5032,
+              3926
+            ],
+            [
+              5032,
+              3986
+            ],
+            [
+              5053,
+              3986
+            ],
+            [
+              5053,
+              3926
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5404.111,
+              -12518.99
+            ],
+            [
+              5452.353,
+              -12518.66
+            ],
+            [
+              5452.297,
+              -12505.663
+            ],
+            [
+              5404.055,
+              -12505.993
+            ]
+          ],
+          "height_m": 7,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              5081,
+              3909
+            ],
+            [
+              5162,
+              3909
+            ],
+            [
+              5162,
+              3887
+            ],
+            [
+              5081,
+              3887
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              5404.216,
+              -12543.212
+            ],
+            [
+              5452.458,
+              -12542.881
+            ],
+            [
+              5452.404,
+              -12530.475
+            ],
+            [
+              5404.162,
+              -12530.806
+            ]
+          ],
+          "height_m": 7,
+          "style": "gable",
+          "wall": "#cbb998",
+          "roof": "#6e6c65",
+          "pixels": [
+            [
+              5081,
+              3950
+            ],
+            [
+              5162,
+              3950
+            ],
+            [
+              5162,
+              3929
+            ],
+            [
+              5081,
+              3929
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "label": "French Bakery",
+      "reason": "The guide locates the bakery east of the Stock Pavilion, but the numbered outline needs confirmation."
+    },
+    {
+      "label": "Midway subdivisions",
+      "reason": "Maps generally identify concession parcels rather than individual houses. Garden huts, rear sheds, fenced plots and unmapped subdivisions remain open."
+    },
+    {
+      "label": "Nursery exhibit and captive balloon",
+      "reason": "The plan marks grounds, not specific buildings. A balloon requires a separate airborne model."
+    },
+    {
+      "label": "Ice Railway and Sliding Railway",
+      "reason": "Higinbotham describes an 875-foot Ice Railway but gives no exact alignment or opening date. The separate Barre Sliding Railway never operated. Its extent on July 1 is unknown."
+    },
+    {
+      "label": "Model Eiffel Tower",
+      "reason": "The twenty-foot model was at one fiftieth scale. Its base and precise position still need confirmation."
+    },
+    {
+      "label": "Ferris Wheel machinery",
+      "reason": "The underground engines, link belts and ticket enclosure layout need further evidence."
+    },
+    {
+      "label": "West and east Midway entrance structures",
+      "reason": "The Illinois Central subways, circular crossing and numbered east gate service buildings need confirmation. The map and the April plan differ."
+    },
+    {
+      "label": "South exhibit auxiliaries",
+      "reason": "The map does not isolate roofs for the outside machinery, foreign, windmill or distillery displays. The stock silos, installation tracks and service gates await closer readings."
+    },
+    {
+      "label": "Additional buildings at the edge of the south grounds",
+      "reason": "The map includes small symbols along 67th Street. Service and waste structures without a clear outline or identity are left unmodeled."
+    }
+  ]
+}

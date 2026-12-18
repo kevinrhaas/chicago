@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { jauntInvestigation as gossipInvestigation, jauntInvestigation, CASES, createInvestigationDraft, investigationNote, saveInvestigation, CASE_LIMITS } from '../renderers/web/js/jaunt-investigation.js';
 import { createFieldNotebook, NOTEBOOK_KEY, LIMITS } from '../renderers/web/js/field-notebook.js';
 import { notebookHTML } from '../renderers/web/js/field-notebook-view.js';
 
-const root = process.env.C4D_TEST_ROOT || path.resolve(new URL('..', import.meta.url).pathname);
+const root = process.env.C4D_TEST_ROOT || fileURLToPath(new URL('..', import.meta.url));
 const dir = path.join(root, 'data/sidecars/1835/jaunts');
 const names = fs.readdirSync(dir).filter(name => /^gossip-or-notice(?:-.+)?\.json$/.test(name));
 const session = jaunt => ({ session: 'one-outing', jaunt, phase: 'outcome',

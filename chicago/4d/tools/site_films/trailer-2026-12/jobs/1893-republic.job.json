@@ -1,0 +1,41 @@
+{
+ "id": "1893-republic",
+ "seconds": 4.0,
+ "fps": 24,
+ "settle": 6,
+ "path": "spline",
+ "ease_ends": 0.04,
+ "state": "Default fair light",
+ "source": "16 Dec review archive, data/takes.csv + keys.csv (archive job jobs/1893/republic.json)",
+ "setup": "api.nameCards?.setShown?.(false); api.targetTag?.setTagShown?.(false); await api.setUltra(true); api.step(); return {ultra: api.ultraState.drawn, shadowMap: api.ultraState.shadowMap, t: api.timeOfDay.current?.hhmm};",
+ "keys": [
+  {
+   "e": 5210.0,
+   "n": -11840.0,
+   "alt": 15.0,
+   "yaw": 253.0,
+   "pitch": 11.0
+  },
+  {
+   "e": 5201.0,
+   "n": -11840.0,
+   "alt": 27.0,
+   "yaw": 248.0,
+   "pitch": -5.0
+  },
+  {
+   "e": 5190.0,
+   "n": -11845.0,
+   "alt": 38.0,
+   "yaw": 247.0,
+   "pitch": -10.0
+  },
+  {
+   "e": 5162.0,
+   "n": -11856.0,
+   "alt": 44.0,
+   "yaw": 247.0,
+   "pitch": -11.0
+  }
+ ]
+}

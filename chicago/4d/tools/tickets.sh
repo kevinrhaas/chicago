@@ -56,7 +56,7 @@ rm -rf "$DIR"
 for attempt in 1 2 3 4; do
   filter=--filter=blob:none
   [ "${CHICAGO_TICKETS_FULL:-}" = 1 ] && filter=
-  if git clone --quiet $filter "$REMOTE" "$DIR"; then
+  if git clone --quiet --config core.autocrlf=input $filter "$REMOTE" "$DIR"; then
     echo "tickets: cloned $REMOTE → $DIR/ ($(find "$DIR" -name 'T-[0-9]*.md' | wc -l | tr -d ' ') tickets)"
     exit 0
   fi

@@ -161,6 +161,17 @@ def main():
     # clipping. A walk overhanging a riverbank by metres must fail even if a
     # runtime floor callback would keep the visitor on the floating planks.
     surfaces=doc.get("walk_surfaces",[])
+    # T-4175: a long road can pass right through the works with both ends outside.
+    west,east,south,north=recipe.rolling_mill_bounds()
+    yard=[(west,south),(east,south),(east,north),(west,north)]
+    for surface in surfaces:
+        a,b=surface["a"],surface["b"]
+        half=surface["width_m"]/2
+        if (max(a[0],b[0])+half<west or min(a[0],b[0])-half>east or
+                max(a[1],b[1])+half<south or min(a[1],b[1])-half>north):
+            continue
+        check(recipe.deck_cut(a,b,half,yard) is None,
+              f"{surface['id']} runs into the Union Rolling Mill yard")
     # One road floor per drawn segment; walks are cut where they cross another
     # street's carriageway (T-3684), so a segment has zero or more walk pieces.
     roads_ids=[x["id"][:-5] for x in surfaces if x["kind"]=="road"]

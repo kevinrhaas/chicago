@@ -1,0 +1,22 @@
+{
+  "id": "aic_reed_prairie_1820_1941",
+  "type": "photograph",
+  "citation": "Earl H. Reed, Chicago Plan Commission. Prairie Avenue looking north from approximately 1820 S. Prairie. Art Institute of Chicago, Ryerson & Burnham Archives, mqc 65672.",
+  "author": "Earl H. Reed",
+  "date": "1941–1942",
+  "describes_date": "1941–1942",
+  "url": "https://artic.contentdm.oclc.org/digital/collection/mqc/id/65672",
+  "locator": "West verge at left, north to the Keith and Glessner houses and across to Kimball.",
+  "tier": 1,
+  "rights_status": "check_required",
+  "rights_note": "Late photographic comparison only. No image, texture or tracing used.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Reference checked in kevinrhaas/chicago-images, prairie-1904/files/a18-rba-reed-1941-prairie-north-from-1820.jpg, against the Prairie library catalogue.",
+  "what_it_supplies": [
+    "Open street edges and uneven grass near a pole, years after the fair. Building losses and industrial additions in this print are not backdated."
+  ],
+  "what_it_does_not_supply": [
+    "A July 1933 census of street plantings, exact trunk locations, heights or species."
+  ]
+}

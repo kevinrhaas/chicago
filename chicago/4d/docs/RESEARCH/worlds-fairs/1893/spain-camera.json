@@ -1,0 +1,291 @@
+{
+  "source": "https://commons.wikimedia.org/wiki/File:Spanish_Government_Building_-_Chicago_World%27s_Fair_1893.jpg",
+  "comparison_px": [
+    740,
+    989
+  ],
+  "units": "Metres. O is the outer tower corner [4888.361,-10875.407]. x follows the front wall northwest, z points into the building, y is height.",
+  "model": "Level pinhole with shifted principal point. For s and c the sine and cosine of the fitted angle, let k = scale*distance / (distance+x*s+z*c). Pixel u = cx + k*(x*c-z*s), v = cy - k*(y-eye).",
+  "parameters": [
+    "angle_deg",
+    "distance_m",
+    "scale_px_per_m",
+    "cx_px",
+    "cy_px",
+    "eye_m"
+  ],
+  "fit": [
+    53.6,
+    41.4,
+    25.56546,
+    340.08749,
+    678.16767,
+    1.68
+  ],
+  "camera_en_yaw": [
+    4929.353,
+    -10881.202,
+    278.047
+  ],
+  "rms_px": 14.96,
+  "caveat": "Approximate fit to the scan and assumed geometry. The 1.68 m eye is fixed. The two main roof corners and their reference positions are approximate. The original mounting tilts slightly. Treat the result as a comparison, not a historical station.",
+  "controls": [
+    {
+      "point": "tower near corner",
+      "local_xzy": [
+        0,
+        0,
+        19.812
+      ],
+      "photo_px": [
+        329,
+        215
+      ],
+      "projected_px": [
+        340.1,
+        214.6
+      ]
+    },
+    {
+      "point": "tower left corner",
+      "local_xzy": [
+        0,
+        7.131179776166744,
+        19.812
+      ],
+      "photo_px": [
+        224,
+        272
+      ],
+      "projected_px": [
+        207.0,
+        257.6
+      ]
+    },
+    {
+      "point": "tower right corner",
+      "local_xzy": [
+        7.131179776166744,
+        0,
+        19.812
+      ],
+      "photo_px": [
+        451,
+        274
+      ],
+      "projected_px": [
+        435.1,
+        271.1
+      ]
+    },
+    {
+      "point": "tower foot",
+      "local_xzy": [
+        0,
+        0,
+        0
+      ],
+      "photo_px": [
+        321,
+        730
+      ],
+      "projected_px": [
+        340.1,
+        721.1
+      ]
+    },
+    {
+      "point": "tower screen sill left",
+      "local_xzy": [
+        0,
+        3.565589888083372,
+        9
+      ],
+      "photo_px": [
+        270,
+        493
+      ],
+      "projected_px": [
+        270.3,
+        500.1
+      ]
+    },
+    {
+      "point": "tower screen sill right",
+      "local_xzy": [
+        3.565589888083372,
+        0,
+        9
+      ],
+      "photo_px": [
+        390,
+        495
+      ],
+      "projected_px": [
+        390.7,
+        503.2
+      ]
+    },
+    {
+      "point": "lower lancet sill left",
+      "local_xzy": [
+        0,
+        3.565589888083372,
+        3.85
+      ],
+      "photo_px": [
+        270,
+        631
+      ],
+      "projected_px": [
+        270.3,
+        625.4
+      ]
+    },
+    {
+      "point": "lower lancet sill right",
+      "local_xzy": [
+        3.565589888083372,
+        0,
+        3.85
+      ],
+      "photo_px": [
+        389,
+        631
+      ],
+      "projected_px": [
+        390.7,
+        626.3
+      ]
+    },
+    {
+      "point": "nearest battlement",
+      "local_xzy": [
+        8.282,
+        0,
+        15.85
+      ],
+      "photo_px": [
+        461,
+        358
+      ],
+      "projected_px": [
+        448.3,
+        366.1
+      ]
+    },
+    {
+      "point": "last battlement",
+      "local_xzy": [
+        32.061,
+        -0.693,
+        15.85
+      ],
+      "photo_px": [
+        640,
+        431
+      ],
+      "projected_px": [
+        650.4,
+        453.6
+      ]
+    },
+    {
+      "point": "hall corner foot",
+      "local_xzy": [
+        33.394,
+        -0.693,
+        0
+      ],
+      "photo_px": [
+        645,
+        714
+      ],
+      "projected_px": [
+        657.8,
+        704.4
+      ]
+    },
+    {
+      "point": "entrance apex",
+      "local_xzy": [
+        17.67,
+        0,
+        7.69
+      ],
+      "photo_px": [
+        551,
+        548
+      ],
+      "projected_px": [
+        539.6,
+        563.8
+      ]
+    },
+    {
+      "point": "entrance landing",
+      "local_xzy": [
+        17.67,
+        0,
+        1.05
+      ],
+      "photo_px": [
+        551,
+        702
+      ],
+      "projected_px": [
+        539.6,
+        690.2
+      ]
+    },
+    {
+      "point": "left window sill",
+      "local_xzy": [
+        11.82,
+        0,
+        1.86
+      ],
+      "photo_px": [
+        481,
+        673
+      ],
+      "projected_px": [
+        485.9,
+        674.4
+      ]
+    },
+    {
+      "point": "right window sill",
+      "local_xzy": [
+        26.429,
+        -0.693,
+        1.86
+      ],
+      "photo_px": [
+        609,
+        680
+      ],
+      "projected_px": [
+        616.2,
+        675.1
+      ]
+    }
+  ],
+  "mast_check": {
+    "point": "mast tip",
+    "local_xzy": [
+      6.19,
+      1.2,
+      28.952
+    ],
+    "photo_px": [
+      402,
+      66
+    ],
+    "projected_px": [
+      400.9,
+      65.3
+    ],
+    "assumption": "Roof setback fixed to 1.20 m. Used to estimate the mast height and offset, excluded from the 15-point building fit."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "chicago_tribune_1861_01_22_tremont_house",
+  "type": "newspaper",
+  "citation": "‘The Tremont House Improvement.’ Chicago Tribune, 22 January 1861, as transcribed by Chicagology.",
+  "author": "Chicago Tribune",
+  "date": "1861-01-22",
+  "describes_date": "Works contracted for February to May 1861",
+  "repository": "Chicagology, Tremont House, transcription of the newspaper report.",
+  "url": "https://chicagology.com/prefire/prefire021/",
+  "locator": "Under Chicago Tribune, January 22, 1861, from the signing of the contracts to the proposed refurnishing. For the subsequent remodelling see also the January 1866 Chicago Illustrated account on the same page (chicagology_prefire021).",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The 1861 US newspaper article is public domain. Used for facts only. No image or transcription is reproduced.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read the Chicagology transcription on 2026-12-16 (T-4088). The original page has not been checked. There are transcription errors in the dining paragraph including ‘Late’ for Lake and a garbled word after the private room dimensions.",
+  "note": "These were proposals. Sheahan in January 1866 confirms an extensive remodelling in 1861 but does not confirm the particulars or supply a floor plan. Placement and survival to October 1871 are reconstructed.",
+  "what_it_supplies": [
+    "Enlarged office or rotunda and a broad stair to a 40 by 60 foot exchange in the court, with stained glass, an adjoining oyster saloon and billiard room.",
+    "Dining hall 40 feet on Lake Street by 110 deep with a 16 foot ceiling, a 60 by 24 foot ordinary for ladies’ breakfasts and five o’clock dinners, and a private dining room apparently 23 by 21 feet. Folding doors connect both smaller rooms to the large hall.",
+    "Dearborn Street entrance, reception, writing and reading room, further parlours, kitchen and service rooms."
+  ],
+  "what_it_does_not_supply": [
+    "An as-built plan, exact stair location, confirmation of the rooms’ storeys or their condition in 1871."
+  ]
+}
