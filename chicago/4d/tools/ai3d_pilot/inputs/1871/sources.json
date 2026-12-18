@@ -1,0 +1,236 @@
+[
+ {
+  "piece": "churn_aic73415",
+  "kind": "churn",
+  "new_kind": true,
+  "source": "aic73415",
+  "title": "Butter churn",
+  "url": "https://www.artic.edu/iiif/2/09f8c9f6-43ab-972e-905a-ee09689104eb/full/1686,/0/default.jpg",
+  "height_m": 0.45
+ },
+ {
+  "piece": "fire_screen_aic74059",
+  "kind": "fire_screen",
+  "new_kind": true,
+  "source": "aic74059",
+  "title": "Fire Screen",
+  "url": "https://www.artic.edu/iiif/2/d54e4ddf-850c-54a6-b7d1-ca2a7ae82322/full/1686,/0/default.jpg",
+  "height_m": 1.2
+ },
+ {
+  "piece": "inkstand_aic67443",
+  "kind": "inkstand",
+  "new_kind": true,
+  "source": "aic67443",
+  "title": "Inkstand",
+  "url": "https://www.artic.edu/iiif/2/a42990fd-6f44-5a41-0151-0bf90ddcccc5/full/1686,/0/default.jpg",
+  "height_m": 0.15
+ },
+ {
+  "piece": "sewing_machine_si_NMAH-AHB2020q127096",
+  "kind": "sewing_machine",
+  "new_kind": true,
+  "source": "si:NMAH-AHB2020q127096",
+  "title": "si:NMAH-AHB2020q127096",
+  "url": "https://ids.si.edu/ids/deliveryService?id=NMAH-AHB2020q127096&max=1600",
+  "height_m": 0.75
+ },
+ {
+  "piece": "table_lamp_aic150061",
+  "kind": "table_lamp",
+  "new_kind": true,
+  "source": "aic150061",
+  "title": "Sicilian Glass Lamp",
+  "url": "https://www.artic.edu/iiif/2/9ecf6bc0-b455-e240-9083-8a3a3742959f/full/1686,/0/default.jpg",
+  "height_m": 0.6
+ },
+ {
+  "piece": "bench_met459",
+  "kind": "bench",
+  "new_kind": false,
+  "source": "met459",
+  "title": "Bench",
+  "url": "https://images.metmuseum.org/CRDImages/ad/original/190602.jpg",
+  "height_m": 0.45
+ },
+ {
+  "piece": "bookcase_met560",
+  "kind": "bookcase",
+  "new_kind": false,
+  "source": "met560",
+  "title": "Bookcase",
+  "url": "https://images.metmuseum.org/CRDImages/ad/original/ADA3165.jpg",
+  "height_m": 2
+ },
+ {
+  "piece": "bureau_met2021",
+  "kind": "bureau",
+  "new_kind": false,
+  "source": "met2021",
+  "title": "Chest of Drawers",
+  "url": "https://images.metmuseum.org/CRDImages/ad/original/ADA3658.jpg",
+  "height_m": 1.1
+ },
+ {
+  "piece": "chair_aic154050",
+  "kind": "chair",
+  "new_kind": false,
+  "source": "aic154050",
+  "title": "Side Chair",
+  "url": "https://www.artic.edu/iiif/2/754e62a5-5b47-1fcd-253c-208ee9cefc4a/full/1686,/0/default.jpg",
+  "height_m": 0.9
+ },
+ {
+  "piece": "crockery_aic66070",
+  "kind": "crockery",
+  "new_kind": false,
+  "source": "aic66070",
+  "title": "Pitcher",
+  "url": "https://www.artic.edu/iiif/2/7cb74425-b97b-abf8-0202-ae22ab0a94ca/full/1686,/0/default.jpg",
+  "height_m": 0.2
+ },
+ {
+  "piece": "easy_chair_aic40232",
+  "kind": "easy_chair",
+  "new_kind": false,
+  "source": "aic40232",
+  "title": "Armchair",
+  "url": "https://www.artic.edu/iiif/2/ba6b423e-2cbf-fc39-06dd-e9d7fd23069e/full/1686,/0/default.jpg",
+  "height_m": 0.95
+ },
+ {
+  "piece": "hall_chair_aic145133",
+  "kind": "hall_chair",
+  "new_kind": false,
+  "source": "aic145133",
+  "title": "Side Chair",
+  "url": "https://www.artic.edu/iiif/2/d3173f43-069d-d70c-1dfc-b3f3993496b1/full/1686,/0/default.jpg",
+  "height_m": 1
+ },
+ {
+  "piece": "hall_settle_aic209921",
+  "kind": "hall_settle",
+  "new_kind": false,
+  "source": "aic209921",
+  "title": "Hall Stand",
+  "url": "https://www.artic.edu/iiif/2/5ad15cef-58f9-ccfd-f1bf-940289ad313e/full/1686,/0/default.jpg",
+  "height_m": 2.2
+ },
+ {
+  "piece": "hall_table_aic70175",
+  "kind": "hall_table",
+  "new_kind": false,
+  "source": "aic70175",
+  "title": "Table",
+  "url": "https://www.artic.edu/iiif/2/ee4640fe-92a7-7150-6264-f45b87b8a866/full/1686,/0/default.jpg",
+  "height_m": 0.8
+ },
+ {
+  "piece": "leather_chair_aic122135",
+  "kind": "leather_chair",
+  "new_kind": false,
+  "source": "aic122135",
+  "title": "Armchair",
+  "url": "https://www.artic.edu/iiif/2/9b7b6f54-9e56-316b-6bf6-bd979ec60b6d/full/1686,/0/default.jpg",
+  "height_m": 0.9
+ },
+ {
+  "piece": "library_table_aic121580",
+  "kind": "library_table",
+  "new_kind": false,
+  "source": "aic121580",
+  "title": "Center Table",
+  "url": "https://www.artic.edu/iiif/2/758fac0d-1e3d-dcee-af5c-9162e8584f4b/full/1686,/0/default.jpg",
+  "height_m": 0.76
+ },
+ {
+  "piece": "looking_glass_aic146865",
+  "kind": "looking_glass",
+  "new_kind": false,
+  "source": "aic146865",
+  "title": "Mirror",
+  "url": "https://www.artic.edu/iiif/2/e4c29b6d-aa33-fadf-5da9-cf3a6a002a0a/full/1686,/0/default.jpg",
+  "height_m": 0.6
+ },
+ {
+  "piece": "pitcher_basin_aic40347",
+  "kind": "pitcher_basin",
+  "new_kind": false,
+  "source": "aic40347",
+  "title": "Pitcher",
+  "url": "https://www.artic.edu/iiif/2/45c734b3-83e3-5cc8-aafa-78fb50b2ec53/full/1686,/0/default.jpg",
+  "height_m": 0.3
+ },
+ {
+  "piece": "rocking_chair_aic103115",
+  "kind": "rocking_chair",
+  "new_kind": false,
+  "source": "aic103115",
+  "title": "Rocking Chair",
+  "url": "https://www.artic.edu/iiif/2/6deaafe6-c2c0-de56-591b-8bdb3d48d002/full/1686,/0/default.jpg",
+  "height_m": 1
+ },
+ {
+  "piece": "settee_aic103857",
+  "kind": "settee",
+  "new_kind": false,
+  "source": "aic103857",
+  "title": "Sofa",
+  "url": "https://www.artic.edu/iiif/2/7be913b6-aec0-7f32-8d64-ad3efa2b53c5/full/1686,/0/default.jpg",
+  "height_m": 0.95
+ },
+ {
+  "piece": "sewing_table_met10008",
+  "kind": "sewing_table",
+  "new_kind": false,
+  "source": "met10008",
+  "title": "Sewing Table",
+  "url": "https://images.metmuseum.org/CRDImages/ad/original/213693.jpg",
+  "height_m": 0.75
+ },
+ {
+  "piece": "shelf_clock_aic49773",
+  "kind": "shelf_clock",
+  "new_kind": false,
+  "source": "aic49773",
+  "title": "Mantel Clock",
+  "url": "https://www.artic.edu/iiif/2/2a5d9a4a-f2f0-0b6a-8baf-b4e3f8fa064b/full/1686,/0/default.jpg",
+  "height_m": 0.45
+ },
+ {
+  "piece": "sideboard_aic142408",
+  "kind": "sideboard",
+  "new_kind": false,
+  "source": "aic142408",
+  "title": "Sideboard",
+  "url": "https://www.artic.edu/iiif/2/f538ed82-4035-28ed-d803-9cb54efabe70/full/1686,/0/default.jpg",
+  "height_m": 1
+ },
+ {
+  "piece": "stable_bucket_si_NMAH-AHB2014q063048-000001",
+  "kind": "stable_bucket",
+  "new_kind": false,
+  "source": "si:NMAH-AHB2014q063048-000001",
+  "title": "si:NMAH-AHB2014q063048-000001",
+  "url": "https://ids.si.edu/ids/deliveryService?id=NMAH-AHB2014q063048-000001&max=1600",
+  "height_m": 0.3
+ },
+ {
+  "piece": "whatnot_met3557",
+  "kind": "whatnot",
+  "new_kind": false,
+  "source": "met3557",
+  "title": "\u00c9tag\u00e8re Shelves",
+  "url": "https://images.metmuseum.org/CRDImages/ad/original/ADA44.jpg",
+  "height_m": 1.5
+ },
+ {
+  "piece": "writing_desk_met10414",
+  "kind": "writing_desk",
+  "new_kind": false,
+  "source": "met10414",
+  "title": "Desk",
+  "url": "https://images.metmuseum.org/CRDImages/ad/original/DT257587.jpg",
+  "height_m": 1.1
+ }
+]

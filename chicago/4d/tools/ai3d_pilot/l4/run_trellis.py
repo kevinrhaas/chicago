@@ -44,9 +44,12 @@ for job in jobs:
         req = urllib.request.Request(job['image_url'], headers={'User-Agent': 'chicago-4d-ai3d'})
         img = Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=60).read()))
         img.thumbnail((1536, 1536))
-        cut = cutout(img); cut.save(os.path.join(out, job['name'] + '-cutout.png'))
-        torch.manual_seed(job.get('seed', 1))
-        mesh = pipe.run(cut)[0]
+        # "cutout": false: the picture was cut out and checked by hand already (RGBA, square)
+        cut = img.convert('RGBA') if job.get('cutout', True) is False else cutout(img)
+        cut.save(os.path.join(out, job['name'] + '-cutout.png'))
+        seed = job.get('seed', 1); torch.manual_seed(seed)
+        try: mesh = pipe.run(cut, seed=seed)[0]   # the pipeline reseeds itself unless told
+        except TypeError: mesh = pipe.run(cut)[0]
         mesh.simplify(16777216)
         glb = o_voxel.postprocess.to_glb(
             vertices=mesh.vertices, faces=mesh.faces, attr_volume=mesh.attrs, coords=mesh.coords,
@@ -55,7 +58,8 @@ for job in jobs:
             remesh=True, remesh_band=1, remesh_project=0)
         path = os.path.join(out, job['name'] + '.glb'); glb.export(path, extension_webp=False)
         receipt.append({'name': job['name'], 'seconds': round(time.time() - t0), 'bytes': os.path.getsize(path),
-                        'height_m': job.get('height_m'), 'image_url': job['image_url']})
+                        'height_m': job.get('height_m'), 'image_url': job['image_url'],
+                        'kind': job.get('kind'), 'seed': job.get('seed', 1)})
     except Exception as e:  # one bad piece never sinks the batch
         receipt.append({'name': job['name'], 'error': str(e)[:400]})
     print(receipt[-1], flush=True)
