@@ -3,7 +3,7 @@
 // as the portable humans. See VISITORS.md for the date and clothing evidence.
 import * as T from 'three';
 import {summerClothes} from './summer-clothes-1933.js';
-import {summerFace} from './summer-faces-1933.js';
+import {summerFace,capOf} from './summer-faces-1933.js';
 
 const tau=Math.PI*2;
 const complexions=[0xc38660,0xe3ac81,0x935736,0xdb9670,0xc98b64,0xf2c8a1,0x73452f,0xe5ab8d,0xb87549,0xd59971];
@@ -19,6 +19,25 @@ export function appearance(record,seed){
   return {role,sex,child,variant,skin:complexions[(seed>>>5)%complexions.length],
     cloth:uniforms[role] ?? palette[(seed>>>9)%palette.length],
     accent:role==='visitor'?trims[(seed>>>14)%trims.length]:0xa33329};
+}
+
+// The study's outfit for one figure, as summerClothes and summerFace cut it,
+// for the shared people who now walk the fair (fair-people-1933.js): which
+// figures wear a jacket, the cloth, trousers and shirt, a print, the hat.
+// sRGB hex, as above; human-wear-1933.js and human-menswear.js lay it on.
+const ivory=0xf5ebd6, bone=0xe9e5db, coal=0x22222a;
+export function studyLook(record,seed){
+  const a=appearance(record,seed);
+  const {role,sex,child,variant:v,accent}=a;
+  const police=role==='police',guide=role==='guide',female=sex==='f',visitor=role==='visitor';
+  const cloth=police||guide?0xb6332a:role==='usher'?0x535f67:a.cloth;
+  const formal=police||guide||role==='usher'||role==='operator'||role==='ticket';
+  const jacket=(!female||police||guide)&&!child&&(formal||role==='waiter'||(visitor&&[0,1,3,5,6,8,10].includes(v)));
+  const print=female&&visitor&&v%3===1;
+  const trousers=police||guide||role==='waiter'?coal:role==='vendor'?0x3a4149:cloth;
+  const shirt=role==='grounds'?new T.Color(cloth).lerp(new T.Color(ivory),.32).getHex():
+    !female&&visitor&&!jacket?[ivory,0xc8d4dd,bone][v%3]:police?0xc8d4dd:cloth;
+  return {role,sex,child,variant:v,cloth,accent,trousers,shirt,jacket,print,cap:capOf(a)};
 }
 
 // Retarget the shared anonymous portable actor's actual walk. A dress or

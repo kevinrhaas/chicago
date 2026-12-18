@@ -36,5 +36,5 @@ for (const slot of Object.keys(FATIGUE_SHADES)) ok(FATIGUE_SHADES[slot].length >
 // 4. Nothing else changes: a private's coat, a townsman, an undressed record.
 for (const id of ['adams_george', 'heald_nathan', 'kinzie_john_elder']) ok(fatigueShades(persons[id]?.dress, id) === persons[id]?.dress, `${id}: as he was`);
 ok(fatigueShades(null, 'x') === null, 'no dress, nothing');
-ok(/return fatigueShades\(tailorDress\(mergeDress\(worn, recorded\)/.test(fs.readFileSync(new URL('../renderers/web/js/human-wear.js', import.meta.url), 'utf8')), 'wornDress shades the fatigue linen');
+ok(/return fatigueShades\(tailorDress\(mergeDress\(worn, recorded\)|tailorDress\(mergeDress\(worn, recorded\)[^;]*;[\s\S]{0,200}return fatigueShades\(dress, key\);/.test(fs.readFileSync(new URL('../renderers/web/js/human-wear.js', import.meta.url), 'utf8')), 'wornDress shades the fatigue linen');
 console.log(`fatigue shades: ${fatigue.length} men, ${seen.s.size} shirts, ${seen.t.size} trousers, ${[...kinds].sort().join('/')}: ${checks} checks PASS`);

@@ -203,6 +203,53 @@ const BLACK_HAT = [0.014, 0.013, 0.013];
 const TOP_HAT = Object.freeze({ kind: 'round', rgb: [0.012, 0.012, 0.014], band: [0.008, 0.008, 0.009], crown_m: 0.152, brim_m: 0.048, taper: 1.04, roll: 0.5, droop: 0, stuff: 'plush' });
 const BOATER = Object.freeze({ kind: 'straw', rgb: [0.5, 0.42, 0.25], band: [0.02, 0.022, 0.05], crown_m: 0.072, brim_m: 0.062, taper: 1, roll: 0, droop: 0 });
 
+// 1933 (the owner, 2026-12-18: "the people walking around in 1933 are not in 1933 period
+// clothing"). A Century of Progress was walked by men in the soft sack suit of the 1930s, nearly
+// all hatted: snap-brim felts in grey, brown and tan, straw boaters and Panamas in July, light
+// greys, tans and linens beside the navy and brown (docs/RESEARCH/worlds-fairs/1933/VISITORS.md, "What people wore"). No frock
+// coat, silk hat or derby is dealt from 1920 on. Shades and shares are reconstructed (liberty
+// L-1933-fair-people-dress).
+export const MODERN_FROM = 1920;
+const SUITINGS_1933 = Object.freeze([
+  ['light grey', [0.2, 0.2, 0.195], 16], ['mid grey', [0.13, 0.125, 0.12], 12], ['tan', [0.26, 0.2, 0.13], 12],
+  ['linen', [0.52, 0.48, 0.38], 7], ['navy', [0.022, 0.03, 0.068], 14], ['blue serge', [0.03, 0.042, 0.09], 7],
+  ['brown', [0.1, 0.064, 0.038], 10], ['charcoal', [0.04, 0.04, 0.04], 7], ['oxford grey', [0.07, 0.07, 0.072], 8],
+  ['olive', [0.05, 0.05, 0.03], 3], ['fawn', [0.3, 0.23, 0.15], 4],
+]);
+const FELTS_1933 = Object.freeze([
+  ['grey', [0.11, 0.11, 0.105], 30], ['brown', [0.07, 0.045, 0.028], 24], ['tan', [0.22, 0.16, 0.1], 14],
+  ['charcoal', [0.035, 0.035, 0.037], 16], ['navy', [0.025, 0.03, 0.06], 8], ['pearl', [0.34, 0.33, 0.31], 8],
+]);
+const fedora = (rgb, band) => Object.freeze({ kind: 'round', rgb, band, crown_m: 0.112, brim_m: 0.058, taper: 0.9, roll: 0.15, droop: 0.22, stuff: 'felt' });
+const PANAMA = Object.freeze({ kind: 'straw', rgb: [0.6, 0.55, 0.42], band: [0.015, 0.015, 0.017], crown_m: 0.1, brim_m: 0.066, taper: 0.92, roll: 0.1, droop: 0.2 });
+
+// The fair's clothing study (fair-wardrobe-1933.js studyLook, after the Midway photograph LOC
+// 2017658565 and VISITORS.md): where a 1933 figure carries it, his cloth, trousers, shirt and hat
+// are the study's, not a draw. Its colours are sRGB hex; the dress files keep a linear albedo
+// (their white is about 0.7), so they are linearised and scaled to match.
+export function studyRgb(hex) {
+  const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255].map((c) => Math.round(lin(c / 255) * 0.78 * 1000) / 1000);
+}
+const STUDY_FELTS = Object.freeze([0x3e3b37, 0x87684e, 0xb6a183, 0x635951, 0x93775e, 0x373735]);
+const UNIFORM_WORDS = Object.freeze({ police: 'a red police tunic', guide: 'a red wooden-soldier tunic', usher: 'a grey guide\'s uniform',
+  operator: 'an operator\'s blue uniform', ticket: 'a ticket taker\'s blue uniform', waiter: 'a waiter\'s white jacket' });
+/** A man's hat in the study, by its cap (summer-faces-1933.js capOf): { hat, words } or null (bare-headed). */
+function studyHat(study) {
+  const v = study.variant ?? 0, cloth = studyRgb(study.cloth), trim = [0.016, 0.015, 0.018];
+  switch (study.cap) {
+    case 'soft': { const felt = studyRgb(STUDY_FELTS[v % 6]); return { hat: fedora(felt, trim), words: 'a soft felt hat' }; }
+    case 'boater': return { hat: BOATER, words: 'a straw boater' };
+    case 'flat': return { hat: { kind: 'cap', rgb: studyRgb(STUDY_FELTS[v % 6]), band: studyRgb(STUDY_FELTS[v % 6]), crown_m: 0.045, brim_m: 0.05, pull_m: 0.035, puff: 0.12 }, words: 'a cloth cap' };
+    case 'peak': return { hat: { kind: 'cap', rgb: cloth, band: trim, crown_m: 0.06, brim_m: 0.05, pull_m: 0.01, puff: 0.02 }, words: 'a peaked cap' };
+    case 'white': return { hat: { kind: 'cap', rgb: [0.72, 0.7, 0.66], band: [0.72, 0.7, 0.66], crown_m: 0.05, brim_m: 0.03, pull_m: 0.02, puff: 0.2 }, words: 'a white cap' };
+    case 'pith': return { hat: { kind: 'round', rgb: [0.72, 0.7, 0.62], band: [0.5, 0.45, 0.33], crown_m: 0.12, brim_m: 0.07, taper: 0.86, roll: 0, droop: 0.3 }, words: 'a white helmet' };
+    case 'shako': return { hat: { kind: 'round', rgb: trim, band: [0.6, 0.42, 0.12], crown_m: 0.18, brim_m: 0.02, taper: 1.04, roll: 0, droop: 0 }, words: 'a tall black shako' };
+    default: return null;
+  }
+}
+const near = (rgb, list) => list.reduce((b, s) => { const d = s[1].reduce((t, x, i) => t + (x - rgb[i]) ** 2, 0); return d < b[0] ? [d, s[0]] : b; }, [Infinity, ''])[1];
+
 // ---- the deal -------------------------------------------------------------------------------
 const PATTERN_WORD = /(check|stripe|plaid|spot|figur|calico|print|gingham|tartan|flower|sprig)/i;
 const COLOUR_WORD = /(white|black|blue|red|green|grey|gray|brown|buff|drab|tan|yellow|purple|plum|maroon|navy|butternut|nankeen|scarlet|crimson|pink|olive)/i;
@@ -218,7 +265,7 @@ function clauseOf(worn, noun) {
  * it. Returns { dress, words } (words: the pieces dealt, for his card), or null when nothing is
  * his to deal (not a man's body).
  */
-export function dealSuit(dress, { key = '', asset = null, year = null, season = null, chosen = false } = {}) {
+export function dealSuit(dress, { key = '', asset = null, year = null, season = null, chosen = false, study = null } = {}) {
   const id = bodyOf(asset, dress);
   const B = id ? BODIES[id] : null;
   if (!B || !dress) return null;
@@ -237,28 +284,44 @@ export function dealSuit(dress, { key = '', asset = null, year = null, season = 
     const yr = Number(year) || 1904;
     // The cut: a record that set the skirts aside (or kept them) in a year other than 1904 chose
     // it; a Prairie Avenue man of 1904 is dealt one, most in the sack coat of the street.
-    if (yr >= 1890 && !working && !servant && !hidden(B.skirts) && draw(key, 'cut') < 0.58) out.hide.push(B.skirts);
-    const frock = !hidden(B.skirts);
+    const modern = yr >= MODERN_FROM;
+    // From MODERN_FROM the frock coat's own skirts are cut to the sack coat's length in the cloth
+    // (human-hem.js), so every man of the year wears a sack coat and they are not set aside (the
+    // sack coat's own copy, cut again from them, would be too short).
+    if (modern) out.hide = out.hide.filter((h) => h !== B.skirts);
+    else if (yr >= 1890 && !working && !servant && !hidden(B.skirts) && draw(key, 'cut') < 0.58) out.hide.push(B.skirts);
+    const frock = !modern && !hidden(B.skirts);
     // The coat's colour: the record's (a family kept, in his own shade); a Prairie record's own
     // four colours open to the run of suitings, as its words are rewritten (suitWords).
     const recorded = rgbOk(out.colours[B.coat]) ? out.colours[B.coat] : B.coatRgb;
     let family = familyOf(recorded), coat;
     const minimal = /^[a-z ]+ coat and trousers$/.test(dress.worn ?? '');
-    if (minimal && !servant) {
+    const uniform = modern && study && UNIFORM_WORDS[study.role];
+    if (modern && study && !working) {
+      // The study's own cloth (a uniform's colour, or his suit's).
+      coat = studyRgb(study.cloth);
+      family = near(coat, SUITINGS_1933.map(([n, rgb]) => [n, rgb]));
+    } else if (modern && !working) {
+      // A record of 1904 lends the body only: the man of 1933 is dealt a suiting of his own year.
+      const [name, rgb] = pick(key, 'suiting1933', SUITINGS_1933.map((s) => [s, s[2]]));
+      family = name; coat = shade(key, 'coat', rgb);
+    } else if (minimal && !servant) {
       const [name, rgb] = pick(key, 'suiting', SUITINGS.filter(([n]) => !frock || !['fawn', 'mid grey', 'brown', 'olive'].includes(n)).map((s) => [s, s[2]]));
       family = name; coat = shade(key, 'coat', rgb);
     } else coat = servant ? [0.014, 0.014, 0.016] : shade(key, 'coat', recorded);
-    if (servant) family = 'black';
+    if (servant && !modern) family = 'black';
     out.colours[B.coat] = coat;
-    const cloth = servant ? { kind: 'plain', words: '', spec: null } : suitCloth(key, coat, { frock, working });
+    const cloth = servant && !modern ? { kind: 'plain', words: '', spec: null } : suitCloth(key, coat, { frock, working });
     if (cloth.spec) out.finery[B.coat] = cloth.spec;
     out.colours[FACING] = frock ? [0.012, 0.012, 0.014] : coat;
     if (!frock && cloth.spec) out.finery[FACING] = cloth.spec;
-    if (minimal) words.push(`${an(family)} ${frock ? 'frock coat' : 'sack coat'}${cloth.words ? ` ${cloth.words}` : ''}`);
+    if (uniform) words.push(uniform);
+    else if (minimal || modern) words.push(`${an(family)} ${frock ? 'frock coat' : modern ? 'suit' : 'sack coat'}${cloth.words ? ` ${cloth.words}` : ''}`);
     else if (cloth.words) words.push(`the coat ${cloth.words}`);
     // The waistcoat: of the coat's cloth, or another.
     const recordedVest = out.pieces[B.waistcoat];
-    if (!rgbOk(recordedVest)) {
+    if (modern && !working) out.pieces[B.waistcoat] = coat;
+    else if (!rgbOk(recordedVest)) {
       const own = !servant && !working && draw(key, 'vest') < (frock ? 0.5 : 0.3);
       if (own) {
         const [name, rgb, fin] = pick(key, 'vestkind', WAISTCOATS.filter(([n]) => n !== 'cream' || season === 'summer').map((w) => [w, w[3]]));
@@ -268,8 +331,13 @@ export function dealSuit(dress, { key = '', asset = null, year = null, season = 
       } else if (minimal) words.push('a waistcoat to match');
     }
     // Trousers: of the coat's cloth, or grey (a frock coat's striped grey).
-    if (!rgbOk(dress.colours?.[B.trousers])) {
-      const t = servant ? 'match' : pick(key, 'trousers', frock ? [['striped', 50], ['grey', 30], ['match', 20]] : [['match', 74], ['grey', 16], ['check', 10]]);
+    if (modern && study && !working) {
+      const tr = studyRgb(study.trousers);
+      out.colours[B.trousers] = tr;
+      if (study.trousers === study.cloth) { if (cloth.spec) out.finery[B.trousers] = cloth.spec; if (!uniform) words.push('trousers to match'); }
+      else if (!uniform) words.push(`${near(tr, SUITINGS_1933.map(([n, rgb]) => [n, rgb]))} trousers`);
+    } else if (modern || !rgbOk(dress.colours?.[B.trousers])) {
+      const t = modern ? (working ? 'grey' : pick(key, 'trousers1933', [['match', 84], ['grey', 16]])) : servant ? 'match' : pick(key, 'trousers', frock ? [['striped', 50], ['grey', 30], ['match', 20]] : [['match', 74], ['grey', 16], ['check', 10]]);
       if (t === 'match') { out.colours[B.trousers] = coat; if (cloth.spec) out.finery[B.trousers] = cloth.spec; words.push('trousers to match'); }
       else if (t === 'striped') { out.colours[B.trousers] = [0.12, 0.118, 0.11]; out.finery[B.trousers] = { pattern: { kind: 'stripe', rgb: [0.025, 0.025, 0.027], repeat_m: 0.011, contrast: 0.42 } }; words.push('striped grey trousers'); }
       else if (t === 'check') { out.colours[B.trousers] = [0.11, 0.105, 0.095]; out.finery[B.trousers] = { pattern: { kind: 'windowpane', rgb: [0.05, 0.045, 0.04], repeat_m: 0.045, contrast: 0.5 } }; words.push('grey check trousers'); }
@@ -277,19 +345,38 @@ export function dealSuit(dress, { key = '', asset = null, year = null, season = 
     }
     if (!working) {
       // His shirt (its collar and cuffs white) and his tie.
-      const recordedShirt = dress.colours?.[B.shirt];
+      const recordedShirt = modern ? null : dress.colours?.[B.shirt];
       if (!rgbOk(recordedShirt)) {
-        const shirt = shirtFor(key, servant);
+        const shirt = shirtFor(key, servant && !modern);
         out.colours[B.shirt] = shirt.rgb;
         if (shirt.finery) out.finery[B.shirt] = shirt.finery;
         words.push(shirt.name === 'white' ? 'a white shirt and collar' : `a ${shirt.name} shirt with a white collar`);
       }
-      if (!rgbOk(dress.colours?.[B.tie]) && !dress.finery?.[B.tie]) {
-        const tie = tieFor(key, servant);
+      if (modern || (!rgbOk(dress.colours?.[B.tie]) && !dress.finery?.[B.tie])) {
+        const tie = tieFor(key, servant && !modern);
         out.colours[B.tie] = tie.rgb;
         if (tie.finery) out.finery[B.tie] = tie.finery;
         words.push(`a ${tie.figure === 'plain' ? '' : `${tie.figure} `}${tie.name} silk tie`);
       }
+    }
+    // His hat: in 1933 a felt, a boater or a Panama, never the body's derby.
+    if (modern && !working && study) {
+      if (!hidden(B.hatMesh)) out.hide.push(B.hatMesh);
+      const h = studyHat(study);
+      if (h) { out.hat = h.hat; words.push(h.words); } else { delete out.hat; words.push('no hat'); }
+      return { dress: tidy(out), words };
+    }
+    if (modern && !working) {
+      if (!hidden(B.hatMesh)) out.hide.push(B.hatMesh);
+      const straw = season === 'summer' ? draw(key, 'straw1933') : 1;
+      if (straw < 0.22) { out.hat = BOATER; words.push('a straw boater'); }
+      else if (straw < 0.4) { out.hat = PANAMA; words.push('a Panama hat'); }
+      else {
+        const [name, rgb] = pick(key, 'felt1933', FELTS_1933.map((f) => [f, f[2]]));
+        out.hat = fedora(shade(key, 'felt', rgb), lum(rgb) > 0.1 ? [0.02, 0.02, 0.022] : scale(rgb, 0.5));
+        words.push(`a ${name} felt hat`);
+      }
+      return { dress: tidy(out), words };
     }
     // His hat, where the record names none of its own.
     if (!out.hat && !hidden(B.hatMesh) && !working) {
@@ -326,6 +413,18 @@ export function dealSuit(dress, { key = '', asset = null, year = null, season = 
       out.finery[B.trousers] = { pattern: draw(key, 'trouserskind') < 0.6 ? { kind: 'check', rgb: scale(tr, 0.55), repeat_m: 0.012, contrast: 0.45 } : { kind: 'stripe', rgb: scale(tr, 0.6), repeat_m: 0.01, contrast: 0.4 } };
       words.push('trousers in a check');
     }
+    return { dress: tidy(out), words };
+  }
+  // A man of the fair in his shirtsleeves (the study's figures without a jacket): his shirt, the
+  // body's waistcoat in the shirt's colour so it reads as the shirt, his trousers, his hat.
+  if (B.kind === 'labour' && study && Number(year) >= MODERN_FROM) {
+    const shirt = studyRgb(study.shirt), tr = studyRgb(study.trousers);
+    out.colours[B.shirt] = shirt; out.colours[B.vest] = shirt; out.colours[B.trousers] = tr;
+    delete out.finery[B.shirt]; delete out.finery[B.vest]; delete out.finery[B.trousers];
+    words.push(`shirtsleeves, ${an(near(shirt, [['white', [0.7, 0.68, 0.6]], ['pale blue', [0.45, 0.5, 0.55]], ['cream', [0.6, 0.55, 0.45]], ['khaki', [0.35, 0.3, 0.2]], ['grey', [0.25, 0.25, 0.25]]]))} shirt`);
+    words.push(`${near(tr, SUITINGS_1933.map(([n, rgb]) => [n, rgb]))} trousers`);
+    const h = studyHat(study);
+    if (h) { out.hat = h.hat; words.push(h.words); } else { delete out.hat; words.push('no hat'); }
     return { dress: tidy(out), words };
   }
   // Shirt and waistcoat: a working shirt in a stripe or check where its words name no colour of

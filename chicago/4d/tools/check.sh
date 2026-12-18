@@ -1052,6 +1052,8 @@ step "Every Prairie Avenue lady her own dress, trims and hat for summer, spring/
   node tools/test_human_finery.mjs
 step "Every man his own coat cut, cloth, shirt, tie, waistcoat, trousers and hat, dealt by his id from the menswear sources; recorded and chosen dress kept; sack coats cut at the hip and the lapel silk split from the tie (T-3553)" \
   node tools/test_human_menswear.mjs
+step "1933's visitors dressed for 1933: skirts cut to mid-calf and girls' frocks to the knee in the cloth, frock coats cut to lounge-suit length, every man a suit and a felt, boater or Panama, every woman her own colour or print and a small hat, 1904 as drawn (L-1933-fair-people-dress)" \
+  node tools/test_wear_1933.mjs
 step "People on foot walk heel to toe at a real pace and stride, the stance foot planted, the pelvis turning and rising over it, deterministic across LOD swaps; a child at a child's pace and stride, never on its knees, even nudged aside (T-3472, T-3520, T-3529)" \
   node tools/test_human_gait.mjs
 step "Human shoe travel separates planted load from touchdown, push-off and swing, preserving every quarter-speed review interval (T-4290)" \

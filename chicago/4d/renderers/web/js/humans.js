@@ -75,6 +75,7 @@ import { tailor1835 } from './human-tailor-1835.js';
 import { easeCloth } from './human-ease.js';
 import { fitRegulars } from './human-regulars.js';
 import { fitFrockCoat } from './human-frockcoat.js';
+import { hemSkirts } from './human-hem.js';
 import { fitGown } from './human-gown.js';
 import { dressGarrison, garrisonCarry, createArmsPiles } from './human-garrison.js';
 import { clothHuman } from './fabric.js';
@@ -526,6 +527,7 @@ export function createHumanAssets({ assetBase, loader = registerKTX2(new GLTFLoa
     markTies(gltf.scene); fitFrockCoat(gltf.scene);
     fitGown(gltf.scene);
     fitWaist(gltf.scene);
+    hemSkirts(gltf.scene, { sceneId }); // 2026-12-18: a 1933 skirt to the calf (human-hem.js)
     engraveSilver(gltf.scene);
     if (!globalThis.CHICAGO_NO_DRAPE) {
       await sliced(fairOuterSteps(gltf.scene));
