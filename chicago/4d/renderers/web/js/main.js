@@ -12192,7 +12192,9 @@ async function boot() {
     terrain.updateGroundReach(camera.position);
     contextCity.update?.(dt, camera, fairWindMps);
     api.fairPeople?.update(visualDt,camera,api.timeOfDay.current.hhmm,detailLevel);
-    contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime);
+    contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime, api.timeOfDay?.current?.date);
+    // T-4416: the 1893 illumination, on the evenings the fair was lit (fair-lighting-1893.js).
+    contextCity.illumination?.update(visualDt, world.sun?.elevationDeg, world.sunTime, api.timeOfDay?.current?.date);
     contextCity.updateRide?.(visualDt, world.sun?.elevationDeg, animationHold || gateOpen || document.hidden);
     flora.update(dt, camera, floraBudget);
     trees.update(dt, camera, scene3d.fog?.color);
