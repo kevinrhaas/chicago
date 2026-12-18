@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1532,
+  "count": 1533,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -96799,6 +96799,61 @@
         "T-4369",
         "T-4384",
         "T-4389"
+      ]
+    },
+    {
+      "id": "L-1871-fire-places-interiors-4093",
+      "title": "Inside the Water Works, the Galena elevator and the O'Leary cottage and barn",
+      "section": "per_subject",
+      "subjects": [
+        "galena_elevator_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "galena_elevator_1871",
+          "phase": "elevator_1871",
+          "aspect": "underpinning"
+        }
+      ],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Walk three places of the Great Fire as they stood on the evening of October 8, 1871: the Water Works' engine house on Pine Street with its four engines, the Galena elevator on the North Branch, and the O'Leary cottages and barn on DeKoven Street. The pump wells under the engine room and the elevator's bins are not entered."
+        },
+        {
+          "label": "What is attested",
+          "text": "Andreas (vol. 2, pp. 69-70) gives the engine room of 142 by 60 feet and 36 feet in the clear, the two-storey centre of the front with the main entrance, a reception room and the engineers' offices below and drafting and sleeping rooms above, a gallery midway between floor and ceiling round the whole interior from which the engines could be watched, the boiler rooms behind, and the engines: two of the old works, Quintard's of 1867 and a fourth from Pittsburgh nearly ready in 1871. Trollope (North America, vol. 1, ch. XI) describes an elevator's working in October 1861: buckets on a band in a divided wooden trunk, a forty-bushel measure weighed before the porter, the teller writing the figure, and spouts to the bins or the vessel. Andreas (vol. 2, pp. 707-708) gives the barn of wood, 16 by 20 feet and 14 feet high, its loft lately filled with hay, several cows, a calf and a horse, and the two households in the front and rear houses."
+        },
+        {
+          "label": "What is inferred",
+          "text": "The gallery runs on all four sides at the height of the front's second floor, joined to the floor by two stairs at the front corners. The elevator's car doors open onto a working floor with the legs' boots, and its scales and garners stand in the cupola, as Trollope's elevator worked."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The engines' form, size and places (beam engines drawn after the type, not after drawings of these engines), the arcade under the gallery, partitions, the boilers, the elevator's floor heights, posts, bins, legs, scales, spouts, stair and line shafting, the cottages' rooms, the barn's stalls and loft ladder, all furniture, colours and lamp positions, and the stone underpinning that carries the Galena elevator's walls 0.05 m over the track-side ground (the bank falls 1.47 m to the river under them, and bedded at its lowest corner the car doors stood half in the ground)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A plan or interior view of the engine house, a drawing of the Pittsburgh or Quintard engine, a section of a Chicago elevator of the 1860s, or a description of the O'Leary houses' rooms."
+        },
+        {
+          "label": "Covers",
+          "text": "`galena_elevator_1871.elevator_1871.underpinning`."
+        },
+        {
+          "label": "Review",
+          "text": "Enter the Water Works from Pine Street, go up to the gallery and look down on the engines. Enter the Galena elevator from the track side and climb to the scale floor. Step into the O'Leary barn and look along the stalls."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4093"
       ]
     },
     {
