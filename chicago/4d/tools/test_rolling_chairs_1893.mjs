@@ -6,8 +6,8 @@
  *
  * The owner, 2026-12-18 ("Almost nobody is there"), and his rule for every year: "everything you
  * could board or drive you should be able to do both". Checks, on the published context:
- *   1. the round (rolling-chairs-1893-route.js) is what tools/lay_rolling_chairs_1893.mjs lays,
- *      and a chair on it, out and back, its wheels and its attendant, stands on the fair's paving
+ *   1. a chair on the round (rolling-chairs-1893-route.js; its own gate step asks that it is what
+ *      tools/lay_rolling_chairs_1893.mjs lays), out and back, its wheels and its attendant, stands on the fair's paving
  *      or a canal bridge's carriageway, never on a furnishing, in the water or in a building;
  *   2. the chairs run: each calls at the stations, none closes on the one ahead, wheels turn;
  *   3. hire one at every station and ride to the next; take the push bar, push it on, hand it
@@ -20,7 +20,6 @@
  */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { execFileSync } from 'node:child_process';
 import { register } from 'node:module';
 
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
@@ -41,8 +40,6 @@ let checks = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
 
 // 1. The round on the paving.
-execFileSync(process.execPath, [new URL('./lay_rolling_chairs_1893.mjs', import.meta.url).pathname, '--check'], { stdio: 'pipe' });
-checks++;
 const paving = T.pavingOf(doc.fair_walks);
 const onBridge = (e, n) => canalCrossings.some(({ a, b, width }) => {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), de = (b[0] - a[0]) / L, dn = (b[1] - a[1]) / L;

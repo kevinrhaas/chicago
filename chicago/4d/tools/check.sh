@@ -964,6 +964,8 @@ step "The 1893 fair's crowd follows the day's paid admissions and the hour (the 
   node tools/test_fair_throng_1893.mjs
 step "The 1893 rolling chairs go round the Court of Honor on its paving and bridges (the round is what the layer lays), call at six stations without closing on each other, carry riders with an attendant at every push bar, and the visitor can ride one from any station or push it and hand it back (T-4415)" \
   node tools/test_rolling_chairs_1893.mjs
+step "The 1893 rolling chairs' round is what tools/lay_rolling_chairs_1893.mjs lays on the published context's paving and canal bridges, clear of every furnishing (T-4415)" \
+  node tools/lay_rolling_chairs_1893.mjs --check
 step "1933 fair visitors turn, pause and talk while leaving room for each other (T-4365)" \
   node tools/test_fair_people_1933.mjs
 step "1933 promenade routes and queues clear transit and service posts on Light (T-4365)" \
