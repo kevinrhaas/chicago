@@ -196,6 +196,27 @@
       "phase_id": "as_standing_1904",
       "structure_id": "armour_house_2115_prairie_coach_house"
     },
+    "baptist_theological_seminary_1871__school_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1254208,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "9cb4f0c55d92a1267240b5213a529e86ecdc2a1d1199f9a018f77041a7da3f4e",
+      "kind": "generated",
+      "phase_id": "school_1871",
+      "structure_id": "baptist_theological_seminary_1871"
+    },
+    "baptist_theological_seminary_1871__school_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 967520,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "9cb4f0c55d92a1267240b5213a529e86ecdc2a1d1199f9a018f77041a7da3f4e",
+      "kind": "generated",
+      "phase_id": "school_1871",
+      "structure_id": "baptist_theological_seminary_1871"
+    },
     "batehams_match_factory_1871__factory_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -726,6 +747,27 @@
       "phase_id": "log_1833",
       "structure_id": "chappel_infant_school"
     },
+    "chicago_academy_1871__school_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 745208,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "fbf35274f0f1cc7d8be004303148dc1fc5401d743c04611e725f11c90b35aaeb",
+      "kind": "generated",
+      "phase_id": "school_1871",
+      "structure_id": "chicago_academy_1871"
+    },
+    "chicago_academy_1871__school_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 623624,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "fbf35274f0f1cc7d8be004303148dc1fc5401d743c04611e725f11c90b35aaeb",
+      "kind": "generated",
+      "phase_id": "school_1871",
+      "structure_id": "chicago_academy_1871"
+    },
     "chicago_american_office__frame_1835.glb": {
       "archetype": "frame_storefront",
       "baked_ao": false,
@@ -845,6 +887,27 @@
       "kind": "generated",
       "phase_id": "works_1869_1871",
       "structure_id": "chicago_pumping_station_1871"
+    },
+    "chicago_theological_seminary_1871__school_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1456148,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "830440a5a4dca6b29bf6693e003661f5f2f51141d02ee1991614c01b0e44c88e",
+      "kind": "generated",
+      "phase_id": "school_1871",
+      "structure_id": "chicago_theological_seminary_1871"
+    },
+    "chicago_theological_seminary_1871__school_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1088508,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "830440a5a4dca6b29bf6693e003661f5f2f51141d02ee1991614c01b0e44c88e",
+      "kind": "generated",
+      "phase_id": "school_1871",
+      "structure_id": "chicago_theological_seminary_1871"
     },
     "chicago_times_building_1871__office_1871.glb": {
       "archetype": "landmark_1871",
@@ -1445,6 +1508,27 @@
       "kind": "generated",
       "phase_id": "block_1866_1871",
       "structure_id": "dearborn_randolph_corner_1871"
+    },
+    "dearborn_seminary_1871__school_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 817052,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "26349bfb59243dbdfd41973b383597f03fa70021305238de100e9b5e066b1b99",
+      "kind": "generated",
+      "phase_id": "school_1871",
+      "structure_id": "dearborn_seminary_1871"
+    },
+    "dearborn_seminary_1871__school_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 672688,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "26349bfb59243dbdfd41973b383597f03fa70021305238de100e9b5e066b1b99",
+      "kind": "generated",
+      "phase_id": "school_1871",
+      "structure_id": "dearborn_seminary_1871"
     },
     "dearborn_street_drawbridge__draw_1834.glb": {
       "archetype": "bridge_timber",
@@ -2882,6 +2966,27 @@
       "phase_id": "shop_1833",
       "structure_id": "goss_cobb_saddlery"
     },
+    "grace_episcopal_church_1871__church_1869_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 912628,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "6a0fb01db950ea78fbc5b19c866f3450a7899c20d90ce19b7899bbef553ed21e",
+      "kind": "generated",
+      "phase_id": "church_1869_1871",
+      "structure_id": "grace_episcopal_church_1871"
+    },
+    "grace_episcopal_church_1871__church_1869_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 890628,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "6a0fb01db950ea78fbc5b19c866f3450a7899c20d90ce19b7899bbef553ed21e",
+      "kind": "generated",
+      "phase_id": "church_1869_1871",
+      "structure_id": "grace_episcopal_church_1871"
+    },
     "grace_methodist_church_1871__church_1868_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -3393,6 +3498,27 @@
       "kind": "generated",
       "phase_id": "school_1871",
       "structure_id": "holy_name_school_1871"
+    },
+    "home_for_the_friendless_1871__asylum_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1150016,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "de0d4dc88bfd9b1987a998605923bb608ca1e021348cfa31155434185a43a28d",
+      "kind": "generated",
+      "phase_id": "asylum_1871",
+      "structure_id": "home_for_the_friendless_1871"
+    },
+    "home_for_the_friendless_1871__asylum_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 887056,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "de0d4dc88bfd9b1987a998605923bb608ca1e021348cfa31155434185a43a28d",
+      "kind": "generated",
+      "phase_id": "asylum_1871",
+      "structure_id": "home_for_the_friendless_1871"
     },
     "honore_block_1871__block_1871.glb": {
       "archetype": "landmark_1871",
@@ -14381,6 +14507,27 @@
       "kind": "generated",
       "phase_id": "as_standing_1904",
       "structure_id": "spalding_house_1637_prairie_coach_house"
+    },
+    "st_agatha_academy_1871__school_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 961680,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "8d1a4e685ab1cdefe6e52c8411f25caf5d8da8eb430e73a9ca62ee3c55260dd5",
+      "kind": "generated",
+      "phase_id": "school_1871",
+      "structure_id": "st_agatha_academy_1871"
+    },
+    "st_agatha_academy_1871__school_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 772392,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "8d1a4e685ab1cdefe6e52c8411f25caf5d8da8eb430e73a9ca62ee3c55260dd5",
+      "kind": "generated",
+      "phase_id": "school_1871",
+      "structure_id": "st_agatha_academy_1871"
     },
     "st_boniface_school_1871__school_1871.glb": {
       "archetype": "landmark_1871",

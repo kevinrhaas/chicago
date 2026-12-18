@@ -145,6 +145,12 @@
       "asset": "gltf/armour_dole_elevator_1871__elevator_1871.glb"
     },
     {
+      "id": "baptist_theological_seminary_1871",
+      "name": "Baptist Theological Seminary, Rhodes Avenue",
+      "sidecar": "sidecars/1871/baptist_theological_seminary_1871.json",
+      "asset": "gltf/baptist_theological_seminary_1871__school_1871.glb"
+    },
+    {
       "id": "batehams_match_factory_1871",
       "name": "The match factory behind Bateham's mills",
       "sidecar": "sidecars/1871/batehams_match_factory_1871.json",
@@ -265,6 +271,12 @@
       "asset": "gltf/chamber_of_commerce_1871__chamber_1865_1871.glb"
     },
     {
+      "id": "chicago_academy_1871",
+      "name": "Chicago Academy, Eighteenth Street",
+      "sidecar": "sidecars/1871/chicago_academy_1871.json",
+      "asset": "gltf/chicago_academy_1871__school_1871.glb"
+    },
+    {
       "id": "chicago_city_railway_barn_1871",
       "name": "Chicago City Railway car barn, State and Twentieth Streets",
       "sidecar": "sidecars/1871/chicago_city_railway_barn_1871.json",
@@ -287,6 +299,12 @@
       "name": "The Water Works engine house (W. W. Boyington, 1869), Pine Street at Chicago Avenue",
       "sidecar": "sidecars/1871/chicago_pumping_station_1871.json",
       "asset": "gltf/chicago_pumping_station_1871__works_1869_1871.glb"
+    },
+    {
+      "id": "chicago_theological_seminary_1871",
+      "name": "Chicago Theological Seminary, Ashland and Warren Avenues",
+      "sidecar": "sidecars/1871/chicago_theological_seminary_1871.json",
+      "asset": "gltf/chicago_theological_seminary_1871__school_1871.glb"
     },
     {
       "id": "chicago_times_building_1871",
@@ -437,6 +455,12 @@
       "name": "Corner block, Dearborn and Randolph Streets (57 to 63 Dearborn)",
       "sidecar": "sidecars/1871/dearborn_randolph_corner_1871.json",
       "asset": "gltf/dearborn_randolph_corner_1871__block_1866_1871.glb"
+    },
+    {
+      "id": "dearborn_seminary_1871",
+      "name": "Dearborn Seminary, Wabash Avenue and Twenty-second Street",
+      "sidecar": "sidecars/1871/dearborn_seminary_1871.json",
+      "asset": "gltf/dearborn_seminary_1871__school_1871.glb"
     },
     {
       "id": "dore_school_1871",
@@ -619,6 +643,12 @@
       "asset": "gltf/gillett_stable_1871__stable_1871.glb"
     },
     {
+      "id": "grace_episcopal_church_1871",
+      "name": "Grace Church (Episcopal), Wabash Avenue near Fourteenth Street",
+      "sidecar": "sidecars/1871/grace_episcopal_church_1871.json",
+      "asset": "gltf/grace_episcopal_church_1871__church_1869_1871.glb"
+    },
+    {
       "id": "grace_methodist_church_1871",
       "name": "Grace Methodist Episcopal Church, La Salle Street and Chicago Avenue",
       "sidecar": "sidecars/1871/grace_methodist_church_1871.json",
@@ -725,6 +755,12 @@
       "name": "Holy Name School, Huron Street",
       "sidecar": "sidecars/1871/holy_name_school_1871.json",
       "asset": "gltf/holy_name_school_1871__school_1871.glb"
+    },
+    {
+      "id": "home_for_the_friendless_1871",
+      "name": "Chicago Home for the Friendless, Wabash Avenue",
+      "sidecar": "sidecars/1871/home_for_the_friendless_1871.json",
+      "asset": "gltf/home_for_the_friendless_1871__asylum_1871.glb"
     },
     {
       "id": "honore_block_1871",
@@ -1331,6 +1367,12 @@
       "name": "South Branch Police Sub-Station, Archer Avenue",
       "sidecar": "sidecars/1871/south_branch_police_station_1871.json",
       "asset": "gltf/south_branch_police_station_1871__police_station_1871.glb"
+    },
+    {
+      "id": "st_agatha_academy_1871",
+      "name": "Academy of St. Agatha (Sisters of Mercy), Michigan Avenue",
+      "sidecar": "sidecars/1871/st_agatha_academy_1871.json",
+      "asset": "gltf/st_agatha_academy_1871__school_1871.glb"
     },
     {
       "id": "st_boniface_school_1871",
