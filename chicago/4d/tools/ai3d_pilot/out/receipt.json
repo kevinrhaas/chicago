@@ -1,0 +1,66 @@
+[
+  {
+    "name": "horse_car-trellis2",
+    "model": "fal-ai/trellis-2",
+    "request_id": "01a28742-4e48-7570-89f1-cadc86b7ba76",
+    "seconds": 22,
+    "bytes": 3320484,
+    "list_usd": 0.3
+  },
+  {
+    "name": "steam_fire_engine-trellis2",
+    "model": "fal-ai/trellis-2",
+    "request_id": "01a28742-4e59-7922-a977-296e7b1e6a58",
+    "seconds": 42,
+    "bytes": 3753224,
+    "list_usd": 0.3
+  },
+  {
+    "name": "brougham-trellis2",
+    "model": "fal-ai/trellis-2",
+    "request_id": "01a28742-4e82-7580-b222-dc9d2925495d",
+    "seconds": 58,
+    "bytes": 4004460,
+    "list_usd": 0.3
+  },
+  {
+    "name": "water_tower-trellis2",
+    "model": "fal-ai/trellis-2",
+    "request_id": "01a28742-4e82-71a0-831c-cfbf54d90551",
+    "seconds": 62,
+    "bytes": 3866512,
+    "list_usd": 0.3
+  },
+  {
+    "name": "crosbys_opera_house-trellis2",
+    "model": "fal-ai/trellis-2",
+    "request_id": "01a28742-4ead-7651-9afc-29c9f9083a5f",
+    "seconds": 67,
+    "bytes": 4289936,
+    "list_usd": 0.3
+  },
+  {
+    "name": "horse_car-tripo_p2",
+    "model": "tripo3d/p2/image-to-3d",
+    "request_id": "01a28742-4e69-7671-9138-47c9915f6ede",
+    "seconds": 68,
+    "bytes": 4265236,
+    "list_usd": 1.1
+  },
+  {
+    "name": "brougham-tripo_p2",
+    "model": "tripo3d/p2/image-to-3d",
+    "request_id": "01a28742-4eaf-7321-837e-e36f3e7b8a15",
+    "seconds": 68,
+    "bytes": 6770004,
+    "list_usd": 1.1
+  },
+  {
+    "name": "steam_fire_engine-tripo_p2",
+    "model": "tripo3d/p2/image-to-3d",
+    "request_id": "01a28742-4e91-74b0-9601-413778e5de15",
+    "seconds": 99,
+    "bytes": 6741616,
+    "list_usd": 1.1
+  }
+]
