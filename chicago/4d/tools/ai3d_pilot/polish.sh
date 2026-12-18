@@ -1,0 +1,18 @@
+#!/bin/bash
+# Polish one generated model for the town (AI 3D pilot):
+#   1. polish_islands.py   drop loose bits (islands under 1% of the largest's area), stand it on
+#                          the floor centred, scale to the museum's catalogued height
+#   2. gltf-transform      weld, simplify to about RATIO of its triangles (error-bounded), cut
+#                          textures to 1024 px, prune
+#   bash tools/ai3d_pilot/polish.sh in.glb out.glb HEIGHT_M [RATIO]
+set -euo pipefail
+in=$1 out=$2 h=$3 ratio=${4:-0.15}
+tmp=$(mktemp -d)
+python3 "$(dirname "$0")/polish_islands.py" "$in" "$tmp/a.glb" "$h"
+GT=(npx --yes --package @gltf-transform/cli@4.5.0 gltf-transform)
+"${GT[@]}" weld "$tmp/a.glb" "$tmp/b.glb" >/dev/null
+"${GT[@]}" simplify "$tmp/b.glb" "$tmp/c.glb" --ratio "$ratio" --error 0.002 >/dev/null
+"${GT[@]}" resize "$tmp/c.glb" "$tmp/d.glb" --width 1024 --height 1024 >/dev/null
+"${GT[@]}" prune "$tmp/d.glb" "$out" >/dev/null
+rm -rf "$tmp"
+echo "polished $(basename "$in") -> $(basename "$out") ($(stat -c %s "$out") bytes)"

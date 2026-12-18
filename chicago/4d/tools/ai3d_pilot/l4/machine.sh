@@ -1,0 +1,36 @@
+#!/bin/bash
+# Startup script of the AI 3D batch machine (a Spot g2-standard-4, one L4, in chicago-stream).
+# The workflow chicago-4d-ai3d-l4.yml creates it with this script, run_trellis.py and jobs.json as
+# metadata and a results bucket path; it installs TRELLIS.2 on first boot (about 30-40 min; a
+# saved image can skip that later), runs the batch, copies the results and a DONE mark to the
+# bucket, and powers off. The workflow deletes it either way; --max-run-duration ends it at 3 h.
+set -euxo pipefail
+exec > >(tee -a /var/log/ai3d.log) 2>&1
+MD=http://metadata.google.internal/computeMetadata/v1/instance/attributes
+md() { curl -sf -H 'Metadata-Flavor: Google' "$MD/$1"; }
+OUT=$(md results)                      # gs://bucket/run-id
+mark() { echo "$1" | gcloud storage cp - "$OUT/STATUS" || true; }
+trap 'gcloud storage cp /var/log/ai3d.log "$OUT/machine.log" || true; mark failed; poweroff' ERR
+mark installing
+W=/opt/ai3d; mkdir -p $W; cd $W
+md run_trellis > run_trellis.py; md jobs > jobs.json
+for i in $(seq 1 30); do nvidia-smi && break; sleep 10; done
+if [ ! -f /opt/ai3d/.installed ]; then
+  # Deep Learning VM images carry conda and CUDA 12.4; TRELLIS.2's setup builds its extensions.
+  export CUDA_HOME=${CUDA_HOME:-/usr/local/cuda-12.4}
+  git clone -b main --recursive https://github.com/microsoft/TRELLIS.2.git
+  cd TRELLIS.2
+  source /opt/conda/etc/profile.d/conda.sh
+  . ./setup.sh --new-env --basic --flash-attn --nvdiffrast --nvdiffrec --cumesh --o-voxel --flexgemm
+  conda activate trellis2
+  pip install "rembg[gpu]" scipy
+  touch /opt/ai3d/.installed
+  cd $W
+fi
+source /opt/conda/etc/profile.d/conda.sh; conda activate trellis2
+mark running
+cd $W/TRELLIS.2 && python $W/run_trellis.py $W/jobs.json $W/out
+gcloud storage cp -r $W/out/* "$OUT/"
+gcloud storage cp /var/log/ai3d.log "$OUT/machine.log"
+mark done
+poweroff
