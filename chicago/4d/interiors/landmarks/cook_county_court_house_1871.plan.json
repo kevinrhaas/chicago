@@ -1,0 +1,7317 @@
+{
+ "schema": "interior-plan/1",
+ "building": "cook_county_court_house_1871",
+ "year": 1871,
+ "kit": "landmark",
+ "library": "rooms-1871",
+ "label": "Court House",
+ "note": "The 1853 house between the county (Clark Street) and city (LaSalle Street) wings, entered up the south portico's flight from Washington Street. The Tribune's 1853 description gives the Circuit Court room, its dome and jury rooms, and the halls; its 1870 account of the enlarged building gives which offices stood where. The basement, the wings and the cupola stair are not planned. Partitions, the stair's position, furniture and colours are reconstructed. See L-1871-court-chamber-interiors-4090.",
+ "grade": "reconstructed",
+ "sources": [
+  "chicago_tribune_1853_01_25_court_house",
+  "chicago_tribune_1870_02_24_court_house_wings",
+  "loc_stereo_1s12325_court_house",
+  "andreas_1885_v2_court_house_plate",
+  "andreas_1885_v2_buildings"
+ ],
+ "footprint": {
+  "width_m": 29.84,
+  "depth_m": 38.98,
+  "eave_m": 22,
+  "parts": [
+   {
+    "id": "house",
+    "polygon": [
+     [
+      -14.92,
+      -14.92
+     ],
+     [
+      14.92,
+      -14.92
+     ],
+     [
+      14.92,
+      14.92
+     ],
+     [
+      -14.92,
+      14.92
+     ]
+    ]
+   },
+   {
+    "id": "south_portico",
+    "polygon": [
+     [
+      -8.825,
+      -19.49
+     ],
+     [
+      8.825,
+      -19.49
+     ],
+     [
+      8.825,
+      -10.92
+     ],
+     [
+      -8.825,
+      -10.92
+     ]
+    ]
+   },
+   {
+    "id": "north_portico",
+    "polygon": [
+     [
+      -8.825,
+      10.92
+     ],
+     [
+      8.825,
+      10.92
+     ],
+     [
+      8.825,
+      19.49
+     ],
+     [
+      -8.825,
+      19.49
+     ]
+    ]
+   }
+  ]
+ },
+ "walk_cell_m": 0.1,
+ "levels": [
+  {
+   "index": 0,
+   "floor_m": 3,
+   "height_m": 5.4
+  },
+  {
+   "index": 1,
+   "floor_m": 8.4,
+   "height_m": 6.4
+  },
+  {
+   "index": 2,
+   "floor_m": 14.8,
+   "height_m": 7.2
+  }
+ ],
+ "rooms": [
+  {
+   "id": "mayor_private",
+   "level": 0,
+   "kind": "office",
+   "label": "Mayor's private room",
+   "polygon": [
+    [
+     6,
+     -6
+    ],
+    [
+     14.92,
+     -6
+    ],
+    [
+     14.92,
+     0
+    ],
+    [
+     6,
+     0
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "county_room",
+   "level": 0,
+   "kind": "public_office",
+   "label": "County office",
+   "polygon": [
+    [
+     -14.92,
+     -1
+    ],
+    [
+     -2.13,
+     -1
+    ],
+    [
+     -2.13,
+     14.92
+    ],
+    [
+     -14.92,
+     14.92
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "treasurer",
+   "level": 0,
+   "kind": "public_office",
+   "label": "County Treasurer's office",
+   "polygon": [
+    [
+     -14.92,
+     -14.92
+    ],
+    [
+     -2.13,
+     -14.92
+    ],
+    [
+     -2.13,
+     -1
+    ],
+    [
+     -14.92,
+     -1
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "tax_commissioner",
+   "level": 0,
+   "kind": "public_office",
+   "label": "Tax Commissioner's rooms",
+   "polygon": [
+    [
+     2.13,
+     6
+    ],
+    [
+     14.92,
+     6
+    ],
+    [
+     14.92,
+     14.92
+    ],
+    [
+     2.13,
+     14.92
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "city_clerk",
+   "level": 0,
+   "kind": "public_office",
+   "label": "City Clerk's office",
+   "polygon": [
+    [
+     6,
+     0
+    ],
+    [
+     14.92,
+     0
+    ],
+    [
+     14.92,
+     6
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "mayor",
+   "level": 0,
+   "kind": "public_office",
+   "label": "Mayor's office",
+   "polygon": [
+    [
+     2.13,
+     -14.92
+    ],
+    [
+     14.92,
+     -14.92
+    ],
+    [
+     14.92,
+     -6
+    ],
+    [
+     2.13,
+     -6
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "main_hall",
+   "level": 0,
+   "kind": "public_corridor",
+   "label": "Principal hall",
+   "polygon": [
+    [
+     -2.13,
+     -14.92
+    ],
+    [
+     2.13,
+     -14.92
+    ],
+    [
+     2.13,
+     -6
+    ],
+    [
+     6,
+     -6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     2.13,
+     6
+    ],
+    [
+     2.13,
+     14.92
+    ],
+    [
+     -2.13,
+     14.92
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1853_01_25_court_house",
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "north_hall",
+   "level": 0,
+   "kind": "public_corridor",
+   "label": "North entrance hall",
+   "polygon": [
+    [
+     -8.825,
+     14.92
+    ],
+    [
+     8.825,
+     14.92
+    ],
+    [
+     8.825,
+     19.49
+    ],
+    [
+     -8.825,
+     19.49
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1853_01_25_court_house"
+   ]
+  },
+  {
+   "id": "south_hall",
+   "level": 0,
+   "kind": "public_corridor",
+   "label": "South entrance hall",
+   "polygon": [
+    [
+     -8.825,
+     -19.49
+    ],
+    [
+     8.825,
+     -19.49
+    ],
+    [
+     8.825,
+     -14.92
+    ],
+    [
+     -8.825,
+     -14.92
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 5.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1853_01_25_court_house"
+   ]
+  },
+  {
+   "id": "upper_hall",
+   "level": 1,
+   "kind": "public_corridor",
+   "label": "Second-story hall",
+   "polygon": [
+    [
+     -2.13,
+     -14.92
+    ],
+    [
+     2.13,
+     -14.92
+    ],
+    [
+     2.13,
+     -6
+    ],
+    [
+     6,
+     -6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     2.13,
+     6
+    ],
+    [
+     2.13,
+     14.92
+    ],
+    [
+     -2.13,
+     14.92
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1853_01_25_court_house",
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "north_stair",
+   "level": 1,
+   "kind": "public_corridor",
+   "label": "North stair hall",
+   "polygon": [
+    [
+     -8.825,
+     14.92
+    ],
+    [
+     8.825,
+     14.92
+    ],
+    [
+     8.825,
+     19.49
+    ],
+    [
+     -8.825,
+     19.49
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.1
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "circuit_court",
+   "level": 1,
+   "kind": "court_room",
+   "label": "Circuit Court room",
+   "polygon": [
+    [
+     -14.92,
+     -10.67
+    ],
+    [
+     -2.13,
+     -10.67
+    ],
+    [
+     -2.13,
+     10.67
+    ],
+    [
+     -14.92,
+     10.67
+    ]
+   ],
+   "ceiling": {
+    "form": "void",
+    "height_m": 10.668000000000001
+   },
+   "grade": "inferred",
+   "sources": [
+    "chicago_tribune_1853_01_25_court_house",
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ],
+   "spans_levels": 1,
+   "note": "The 1853 court room of 56 by 70 feet is fitted to the old building between the hall and the county wing (42 by 70 feet); its 40-foot dome on eight iron columns, 78 stucco panels and 10-foot light are drawn as described."
+  },
+  {
+   "id": "judges_chamber",
+   "level": 1,
+   "kind": "judges_room",
+   "label": "Judges' chamber",
+   "polygon": [
+    [
+     -8.5,
+     -14.92
+    ],
+    [
+     -2.13,
+     -14.92
+    ],
+    [
+     -2.13,
+     -10.67
+    ],
+    [
+     -8.5,
+     -10.67
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1853_01_25_court_house"
+   ]
+  },
+  {
+   "id": "superintendent",
+   "level": 1,
+   "kind": "office",
+   "label": "County Superintendent",
+   "polygon": [
+    [
+     -8.5,
+     10.67
+    ],
+    [
+     -2.13,
+     10.67
+    ],
+    [
+     -2.13,
+     14.92
+    ],
+    [
+     -8.5,
+     14.92
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "grand_jury",
+   "level": 1,
+   "kind": "jury_room",
+   "label": "Grand jury room",
+   "polygon": [
+    [
+     -8.825,
+     -19.49
+    ],
+    [
+     1.42,
+     -19.49
+    ],
+    [
+     1.42,
+     -14.92
+    ],
+    [
+     -8.825,
+     -14.92
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1853_01_25_court_house"
+   ]
+  },
+  {
+   "id": "public_works",
+   "level": 1,
+   "kind": "public_office",
+   "label": "Board of Public Works",
+   "polygon": [
+    [
+     2.13,
+     -14.92
+    ],
+    [
+     14.92,
+     -14.92
+    ],
+    [
+     14.92,
+     -6
+    ],
+    [
+     2.13,
+     -6
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "schools",
+   "level": 1,
+   "kind": "office",
+   "label": "Superintendent of Schools",
+   "polygon": [
+    [
+     6,
+     0
+    ],
+    [
+     14.92,
+     0
+    ],
+    [
+     14.92,
+     6
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "education",
+   "level": 1,
+   "kind": "public_office",
+   "label": "Board of Education",
+   "polygon": [
+    [
+     2.13,
+     6
+    ],
+    [
+     14.92,
+     6
+    ],
+    [
+     14.92,
+     14.92
+    ],
+    [
+     2.13,
+     14.92
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "jury_south",
+   "level": 1,
+   "kind": "jury_room",
+   "label": "Petit jury room",
+   "polygon": [
+    [
+     -14.92,
+     -14.92
+    ],
+    [
+     -8.5,
+     -14.92
+    ],
+    [
+     -8.5,
+     -10.67
+    ],
+    [
+     -14.92,
+     -10.67
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1853_01_25_court_house"
+   ]
+  },
+  {
+   "id": "jury_north",
+   "level": 1,
+   "kind": "jury_room",
+   "label": "Petit jury room",
+   "polygon": [
+    [
+     -14.92,
+     10.67
+    ],
+    [
+     -8.5,
+     10.67
+    ],
+    [
+     -8.5,
+     14.92
+    ],
+    [
+     -14.92,
+     14.92
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1853_01_25_court_house"
+   ]
+  },
+  {
+   "id": "works_front",
+   "level": 1,
+   "kind": "office",
+   "label": "Board of Public Works",
+   "polygon": [
+    [
+     1.42,
+     -19.49
+    ],
+    [
+     8.825,
+     -19.49
+    ],
+    [
+     8.825,
+     -14.92
+    ],
+    [
+     1.42,
+     -14.92
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "engineer",
+   "level": 1,
+   "kind": "office",
+   "label": "City Engineer's room",
+   "polygon": [
+    [
+     6,
+     -6
+    ],
+    [
+     14.92,
+     -6
+    ],
+    [
+     14.92,
+     0
+    ],
+    [
+     6,
+     0
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.1
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "third_hall",
+   "level": 2,
+   "kind": "public_corridor",
+   "label": "Third-story hall",
+   "polygon": [
+    [
+     -2.13,
+     -14.92
+    ],
+    [
+     2.13,
+     -14.92
+    ],
+    [
+     2.13,
+     -2.13
+    ],
+    [
+     14.92,
+     -2.13
+    ],
+    [
+     14.92,
+     2.13
+    ],
+    [
+     2.13,
+     2.13
+    ],
+    [
+     2.13,
+     14.92
+    ],
+    [
+     -2.13,
+     14.92
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.9
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "north_landing",
+   "level": 2,
+   "kind": "public_corridor",
+   "label": "North landing",
+   "polygon": [
+    [
+     -8.825,
+     14.92
+    ],
+    [
+     8.825,
+     14.92
+    ],
+    [
+     8.825,
+     19.49
+    ],
+    [
+     -8.825,
+     19.49
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.9
+   },
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "law_institute",
+   "level": 2,
+   "kind": "office",
+   "label": "Law Institute",
+   "polygon": [
+    [
+     -14.92,
+     -14.92
+    ],
+    [
+     -2.13,
+     -14.92
+    ],
+    [
+     -2.13,
+     -10.67
+    ],
+    [
+     -14.92,
+     -10.67
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.9
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "chancery",
+   "level": 2,
+   "kind": "public_office",
+   "label": "Superior Court chancery chamber",
+   "polygon": [
+    [
+     -14.92,
+     10.67
+    ],
+    [
+     -2.13,
+     10.67
+    ],
+    [
+     -2.13,
+     14.92
+    ],
+    [
+     -14.92,
+     14.92
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.9
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "counsel",
+   "level": 2,
+   "kind": "public_office",
+   "label": "Corporation Counsel",
+   "polygon": [
+    [
+     2.13,
+     -14.92
+    ],
+    [
+     14.92,
+     -14.92
+    ],
+    [
+     14.92,
+     -2.13
+    ],
+    [
+     2.13,
+     -2.13
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.9
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "health",
+   "level": 2,
+   "kind": "public_office",
+   "label": "Board of Health",
+   "polygon": [
+    [
+     2.13,
+     2.13
+    ],
+    [
+     14.92,
+     2.13
+    ],
+    [
+     14.92,
+     14.92
+    ],
+    [
+     2.13,
+     14.92
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.9
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "court_clerk",
+   "level": 2,
+   "kind": "office",
+   "label": "Superior Court clerk's room",
+   "polygon": [
+    [
+     -8.825,
+     -19.49
+    ],
+    [
+     1.42,
+     -19.49
+    ],
+    [
+     1.42,
+     -14.92
+    ],
+    [
+     -8.825,
+     -14.92
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.9
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  },
+  {
+   "id": "recorders_jury",
+   "level": 2,
+   "kind": "jury_room",
+   "label": "Recorder's Court jury room",
+   "polygon": [
+    [
+     1.42,
+     -19.49
+    ],
+    [
+     8.825,
+     -19.49
+    ],
+    [
+     8.825,
+     -14.92
+    ],
+    [
+     1.42,
+     -14.92
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.9
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1870_02_24_court_house_wings"
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "id": "p1",
+   "kind": "archway",
+   "rooms": [
+    "south_hall",
+    "main_hall"
+   ],
+   "edge": [
+    [
+     -2.13,
+     -14.92
+    ],
+    [
+     2.13,
+     -14.92
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.6,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p2",
+   "kind": "archway",
+   "rooms": [
+    "north_hall",
+    "main_hall"
+   ],
+   "edge": [
+    [
+     -2.13,
+     14.92
+    ],
+    [
+     2.13,
+     14.92
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.6,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p3",
+   "kind": "doorway",
+   "rooms": [
+    "south_hall",
+    "mayor"
+   ],
+   "edge": [
+    [
+     4,
+     -14.92
+    ],
+    [
+     5.2,
+     -14.92
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p4",
+   "kind": "doorway",
+   "rooms": [
+    "north_hall",
+    "tax_commissioner"
+   ],
+   "edge": [
+    [
+     4,
+     14.92
+    ],
+    [
+     5.2,
+     14.92
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p5",
+   "kind": "doorway",
+   "rooms": [
+    "south_hall",
+    "treasurer"
+   ],
+   "edge": [
+    [
+     -5.2,
+     -14.92
+    ],
+    [
+     -4,
+     -14.92
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p6",
+   "kind": "doorway",
+   "rooms": [
+    "north_hall",
+    "county_room"
+   ],
+   "edge": [
+    [
+     -5.2,
+     14.92
+    ],
+    [
+     -4,
+     14.92
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p7",
+   "kind": "doorway",
+   "rooms": [
+    "main_hall",
+    "mayor"
+   ],
+   "edge": [
+    [
+     2.13,
+     -9.6
+    ],
+    [
+     2.13,
+     -8.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p8",
+   "kind": "doorway",
+   "rooms": [
+    "mayor",
+    "mayor_private"
+   ],
+   "edge": [
+    [
+     9.6,
+     -6
+    ],
+    [
+     10.8,
+     -6
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p9",
+   "kind": "doorway",
+   "rooms": [
+    "mayor_private",
+    "city_clerk"
+   ],
+   "edge": [
+    [
+     11,
+     0
+    ],
+    [
+     12.2,
+     0
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p10",
+   "kind": "doorway",
+   "rooms": [
+    "main_hall",
+    "city_clerk"
+   ],
+   "edge": [
+    [
+     6,
+     4.2
+    ],
+    [
+     6,
+     5.4
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p11",
+   "kind": "doorway",
+   "rooms": [
+    "main_hall",
+    "tax_commissioner"
+   ],
+   "edge": [
+    [
+     2.13,
+     9.6
+    ],
+    [
+     2.13,
+     10.8
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p12",
+   "kind": "doorway",
+   "rooms": [
+    "main_hall",
+    "treasurer"
+   ],
+   "edge": [
+    [
+     -2.13,
+     -8.4
+    ],
+    [
+     -2.13,
+     -7
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p13",
+   "kind": "doorway",
+   "rooms": [
+    "main_hall",
+    "county_room"
+   ],
+   "edge": [
+    [
+     -2.13,
+     7
+    ],
+    [
+     -2.13,
+     8.4
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p14",
+   "kind": "doorway",
+   "rooms": [
+    "upper_hall",
+    "circuit_court"
+   ],
+   "edge": [
+    [
+     -2.13,
+     -8.6
+    ],
+    [
+     -2.13,
+     -6.8
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p15",
+   "kind": "doorway",
+   "rooms": [
+    "upper_hall",
+    "judges_chamber"
+   ],
+   "edge": [
+    [
+     -2.13,
+     -13.6
+    ],
+    [
+     -2.13,
+     -12.4
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p16",
+   "kind": "doorway",
+   "rooms": [
+    "judges_chamber",
+    "circuit_court"
+   ],
+   "edge": [
+    [
+     -7.4,
+     -10.67
+    ],
+    [
+     -6.2,
+     -10.67
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p17",
+   "kind": "doorway",
+   "rooms": [
+    "jury_south",
+    "circuit_court"
+   ],
+   "edge": [
+    [
+     -12.6,
+     -10.67
+    ],
+    [
+     -11.4,
+     -10.67
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p18",
+   "kind": "doorway",
+   "rooms": [
+    "jury_north",
+    "circuit_court"
+   ],
+   "edge": [
+    [
+     -12.6,
+     10.67
+    ],
+    [
+     -11.4,
+     10.67
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p19",
+   "kind": "doorway",
+   "rooms": [
+    "superintendent",
+    "upper_hall"
+   ],
+   "edge": [
+    [
+     -2.13,
+     12.4
+    ],
+    [
+     -2.13,
+     13.6
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p20",
+   "kind": "doorway",
+   "rooms": [
+    "superintendent",
+    "jury_north"
+   ],
+   "edge": [
+    [
+     -8.5,
+     12.4
+    ],
+    [
+     -8.5,
+     13.6
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p21",
+   "kind": "doorway",
+   "rooms": [
+    "upper_hall",
+    "grand_jury"
+   ],
+   "edge": [
+    [
+     -1.8,
+     -14.92
+    ],
+    [
+     -0.6,
+     -14.92
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p22",
+   "kind": "doorway",
+   "rooms": [
+    "public_works",
+    "works_front"
+   ],
+   "edge": [
+    [
+     4,
+     -14.92
+    ],
+    [
+     5.2,
+     -14.92
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p23",
+   "kind": "doorway",
+   "rooms": [
+    "upper_hall",
+    "public_works"
+   ],
+   "edge": [
+    [
+     2.13,
+     -9.6
+    ],
+    [
+     2.13,
+     -8.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p24",
+   "kind": "doorway",
+   "rooms": [
+    "public_works",
+    "engineer"
+   ],
+   "edge": [
+    [
+     9.6,
+     -6
+    ],
+    [
+     10.8,
+     -6
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p25",
+   "kind": "doorway",
+   "rooms": [
+    "upper_hall",
+    "schools"
+   ],
+   "edge": [
+    [
+     6,
+     4.2
+    ],
+    [
+     6,
+     5.4
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p26",
+   "kind": "doorway",
+   "rooms": [
+    "upper_hall",
+    "education"
+   ],
+   "edge": [
+    [
+     2.13,
+     9.6
+    ],
+    [
+     2.13,
+     10.8
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p27",
+   "kind": "archway",
+   "rooms": [
+    "upper_hall",
+    "north_stair"
+   ],
+   "edge": [
+    [
+     -2.13,
+     14.92
+    ],
+    [
+     2.13,
+     14.92
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.6,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p28",
+   "kind": "doorway",
+   "rooms": [
+    "third_hall",
+    "law_institute"
+   ],
+   "edge": [
+    [
+     -2.13,
+     -13.6
+    ],
+    [
+     -2.13,
+     -12.4
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p29",
+   "kind": "doorway",
+   "rooms": [
+    "third_hall",
+    "chancery"
+   ],
+   "edge": [
+    [
+     -2.13,
+     12.4
+    ],
+    [
+     -2.13,
+     13.6
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p30",
+   "kind": "doorway",
+   "rooms": [
+    "third_hall",
+    "counsel"
+   ],
+   "edge": [
+    [
+     2.13,
+     -9.6
+    ],
+    [
+     2.13,
+     -8.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p31",
+   "kind": "doorway",
+   "rooms": [
+    "third_hall",
+    "health"
+   ],
+   "edge": [
+    [
+     2.13,
+     8.2
+    ],
+    [
+     2.13,
+     9.6
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p32",
+   "kind": "doorway",
+   "rooms": [
+    "counsel",
+    "recorders_jury"
+   ],
+   "edge": [
+    [
+     4,
+     -14.92
+    ],
+    [
+     5.2,
+     -14.92
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p33",
+   "kind": "doorway",
+   "rooms": [
+    "third_hall",
+    "court_clerk"
+   ],
+   "edge": [
+    [
+     -1.8,
+     -14.92
+    ],
+    [
+     -0.6,
+     -14.92
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p34",
+   "kind": "archway",
+   "rooms": [
+    "third_hall",
+    "north_landing"
+   ],
+   "edge": [
+    [
+     -2.13,
+     14.92
+    ],
+    [
+     2.13,
+     14.92
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.6,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p35",
+   "kind": "window",
+   "rooms": [
+    "mayor",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.94,
+     -14.92
+    ],
+    [
+     11.54,
+     -14.92
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 4.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p36",
+   "kind": "window",
+   "rooms": [
+    "treasurer",
+    "outside"
+   ],
+   "edge": [
+    [
+     -11.54,
+     -14.92
+    ],
+    [
+     -12.94,
+     -14.92
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 4.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p37",
+   "kind": "window",
+   "rooms": [
+    "public_works",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.89,
+     -14.92
+    ],
+    [
+     11.59,
+     -14.92
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p38",
+   "kind": "window",
+   "rooms": [
+    "jury_south",
+    "outside"
+   ],
+   "edge": [
+    [
+     -11.59,
+     -14.92
+    ],
+    [
+     -12.89,
+     -14.92
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p39",
+   "kind": "window",
+   "rooms": [
+    "counsel",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.89,
+     -14.92
+    ],
+    [
+     11.59,
+     -14.92
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p40",
+   "kind": "window",
+   "rooms": [
+    "law_institute",
+    "outside"
+   ],
+   "edge": [
+    [
+     -11.59,
+     -14.92
+    ],
+    [
+     -12.89,
+     -14.92
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p41",
+   "kind": "window",
+   "rooms": [
+    "county_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.94,
+     14.92
+    ],
+    [
+     -11.54,
+     14.92
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 4.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p42",
+   "kind": "window",
+   "rooms": [
+    "tax_commissioner",
+    "outside"
+   ],
+   "edge": [
+    [
+     11.54,
+     14.92
+    ],
+    [
+     12.94,
+     14.92
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 4.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p43",
+   "kind": "window",
+   "rooms": [
+    "jury_north",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.89,
+     14.92
+    ],
+    [
+     -11.59,
+     14.92
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p44",
+   "kind": "window",
+   "rooms": [
+    "education",
+    "outside"
+   ],
+   "edge": [
+    [
+     11.59,
+     14.92
+    ],
+    [
+     12.89,
+     14.92
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p45",
+   "kind": "window",
+   "rooms": [
+    "chancery",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.89,
+     14.92
+    ],
+    [
+     -11.59,
+     14.92
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p46",
+   "kind": "window",
+   "rooms": [
+    "health",
+    "outside"
+   ],
+   "edge": [
+    [
+     11.59,
+     14.92
+    ],
+    [
+     12.89,
+     14.92
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p47",
+   "kind": "window",
+   "rooms": [
+    "south_hall",
+    "outside"
+   ],
+   "edge": [
+    [
+     6.74,
+     -19.49
+    ],
+    [
+     5.34,
+     -19.49
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 4.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p48",
+   "kind": "window",
+   "rooms": [
+    "south_hall",
+    "outside"
+   ],
+   "edge": [
+    [
+     3.54,
+     -19.49
+    ],
+    [
+     2.14,
+     -19.49
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 4.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p49",
+   "kind": "street_door",
+   "rooms": [
+    "south_hall",
+    "outside"
+   ],
+   "edge": [
+    [
+     1.29,
+     -19.49
+    ],
+    [
+     -1.31,
+     -19.49
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.05,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p50",
+   "kind": "window",
+   "rooms": [
+    "south_hall",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.16,
+     -19.49
+    ],
+    [
+     -3.56,
+     -19.49
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 4.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p51",
+   "kind": "window",
+   "rooms": [
+    "south_hall",
+    "outside"
+   ],
+   "edge": [
+    [
+     -5.36,
+     -19.49
+    ],
+    [
+     -6.76,
+     -19.49
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 4.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p52",
+   "kind": "window",
+   "rooms": [
+    "works_front",
+    "outside"
+   ],
+   "edge": [
+    [
+     6.69,
+     -19.49
+    ],
+    [
+     5.39,
+     -19.49
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p53",
+   "kind": "window",
+   "rooms": [
+    "works_front",
+    "outside"
+   ],
+   "edge": [
+    [
+     3.49,
+     -19.49
+    ],
+    [
+     2.19,
+     -19.49
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p54",
+   "kind": "window",
+   "rooms": [
+    "grand_jury",
+    "outside"
+   ],
+   "edge": [
+    [
+     0.64,
+     -19.49
+    ],
+    [
+     -0.66,
+     -19.49
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p55",
+   "kind": "window",
+   "rooms": [
+    "grand_jury",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.21,
+     -19.49
+    ],
+    [
+     -3.51,
+     -19.49
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p56",
+   "kind": "window",
+   "rooms": [
+    "grand_jury",
+    "outside"
+   ],
+   "edge": [
+    [
+     -5.41,
+     -19.49
+    ],
+    [
+     -6.71,
+     -19.49
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p57",
+   "kind": "window",
+   "rooms": [
+    "recorders_jury",
+    "outside"
+   ],
+   "edge": [
+    [
+     6.69,
+     -19.49
+    ],
+    [
+     5.39,
+     -19.49
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p58",
+   "kind": "window",
+   "rooms": [
+    "recorders_jury",
+    "outside"
+   ],
+   "edge": [
+    [
+     3.49,
+     -19.49
+    ],
+    [
+     2.19,
+     -19.49
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p59",
+   "kind": "window",
+   "rooms": [
+    "court_clerk",
+    "outside"
+   ],
+   "edge": [
+    [
+     0.64,
+     -19.49
+    ],
+    [
+     -0.66,
+     -19.49
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p60",
+   "kind": "window",
+   "rooms": [
+    "court_clerk",
+    "outside"
+   ],
+   "edge": [
+    [
+     -2.21,
+     -19.49
+    ],
+    [
+     -3.51,
+     -19.49
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p61",
+   "kind": "window",
+   "rooms": [
+    "court_clerk",
+    "outside"
+   ],
+   "edge": [
+    [
+     -5.41,
+     -19.49
+    ],
+    [
+     -6.71,
+     -19.49
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p62",
+   "kind": "window",
+   "rooms": [
+    "north_hall",
+    "outside"
+   ],
+   "edge": [
+    [
+     -6.75,
+     19.49
+    ],
+    [
+     -5.35,
+     19.49
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 4.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p63",
+   "kind": "window",
+   "rooms": [
+    "north_hall",
+    "outside"
+   ],
+   "edge": [
+    [
+     -3.55,
+     19.49
+    ],
+    [
+     -2.15,
+     19.49
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 4.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p64",
+   "kind": "street_door",
+   "rooms": [
+    "north_hall",
+    "outside"
+   ],
+   "edge": [
+    [
+     -1.3,
+     19.49
+    ],
+    [
+     1.3,
+     19.49
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 5.05,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p65",
+   "kind": "window",
+   "rooms": [
+    "north_hall",
+    "outside"
+   ],
+   "edge": [
+    [
+     2.15,
+     19.49
+    ],
+    [
+     3.55,
+     19.49
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 4.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p66",
+   "kind": "window",
+   "rooms": [
+    "north_hall",
+    "outside"
+   ],
+   "edge": [
+    [
+     5.35,
+     19.49
+    ],
+    [
+     6.75,
+     19.49
+    ]
+   ],
+   "sill_m": 1.1,
+   "head_m": 4.9,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p67",
+   "kind": "window",
+   "rooms": [
+    "north_stair",
+    "outside"
+   ],
+   "edge": [
+    [
+     -6.7,
+     19.49
+    ],
+    [
+     -5.4,
+     19.49
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p68",
+   "kind": "window",
+   "rooms": [
+    "north_stair",
+    "outside"
+   ],
+   "edge": [
+    [
+     -3.5,
+     19.49
+    ],
+    [
+     -2.2,
+     19.49
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p69",
+   "kind": "window",
+   "rooms": [
+    "north_stair",
+    "outside"
+   ],
+   "edge": [
+    [
+     -0.65,
+     19.49
+    ],
+    [
+     0.65,
+     19.49
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p70",
+   "kind": "window",
+   "rooms": [
+    "north_stair",
+    "outside"
+   ],
+   "edge": [
+    [
+     2.2,
+     19.49
+    ],
+    [
+     3.5,
+     19.49
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p71",
+   "kind": "window",
+   "rooms": [
+    "north_stair",
+    "outside"
+   ],
+   "edge": [
+    [
+     5.4,
+     19.49
+    ],
+    [
+     6.7,
+     19.49
+    ]
+   ],
+   "sill_m": 1.2,
+   "head_m": 5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p72",
+   "kind": "window",
+   "rooms": [
+    "north_landing",
+    "outside"
+   ],
+   "edge": [
+    [
+     -6.7,
+     19.49
+    ],
+    [
+     -5.4,
+     19.49
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p73",
+   "kind": "window",
+   "rooms": [
+    "north_landing",
+    "outside"
+   ],
+   "edge": [
+    [
+     -3.5,
+     19.49
+    ],
+    [
+     -2.2,
+     19.49
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p74",
+   "kind": "window",
+   "rooms": [
+    "north_landing",
+    "outside"
+   ],
+   "edge": [
+    [
+     -0.65,
+     19.49
+    ],
+    [
+     0.65,
+     19.49
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p75",
+   "kind": "window",
+   "rooms": [
+    "north_landing",
+    "outside"
+   ],
+   "edge": [
+    [
+     2.2,
+     19.49
+    ],
+    [
+     3.5,
+     19.49
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  },
+  {
+   "id": "p76",
+   "kind": "window",
+   "rooms": [
+    "north_landing",
+    "outside"
+   ],
+   "edge": [
+    [
+     5.4,
+     19.49
+    ],
+    [
+     6.7,
+     19.49
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12325_court_house",
+    "andreas_1885_v2_court_house_plate"
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "main_stair",
+   "from": {
+    "level": 0,
+    "room": "main_hall"
+   },
+   "to": {
+    "level": 1,
+    "room": "upper_hall"
+   },
+   "polygon": [
+    [
+     2.6,
+     -5.6
+    ],
+    [
+     5.6,
+     -5.6
+    ],
+    [
+     5.6,
+     3.4
+    ],
+    [
+     2.6,
+     3.4
+    ]
+   ],
+   "width_m": 3,
+   "risers": 32,
+   "tread_m": 0.28,
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1853_01_25_court_house"
+   ]
+  },
+  {
+   "id": "north_stair",
+   "from": {
+    "level": 1,
+    "room": "north_stair"
+   },
+   "to": {
+    "level": 2,
+    "room": "north_landing"
+   },
+   "polygon": [
+    [
+     -5.1,
+     16.52
+    ],
+    [
+     5.1,
+     16.52
+    ],
+    [
+     5.1,
+     18.52
+    ],
+    [
+     -5.1,
+     18.52
+    ]
+   ],
+   "width_m": 2,
+   "risers": 37,
+   "tread_m": 0.28,
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "lamps": [
+  {
+   "id": "gas_1",
+   "room": "south_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.883,
+    7.2,
+    -17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_2",
+   "room": "south_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    7.2,
+    -17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_3",
+   "room": "south_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.883,
+    7.2,
+    -17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_4",
+   "room": "north_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.883,
+    7.2,
+    17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_5",
+   "room": "north_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    7.2,
+    17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_6",
+   "room": "north_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.883,
+    7.2,
+    17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_7",
+   "room": "main_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    1.935,
+    7.2,
+    -11.19
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_8",
+   "room": "main_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    1.935,
+    7.2,
+    -3.73
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_9",
+   "room": "main_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    1.935,
+    7.2,
+    3.73
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_10",
+   "room": "main_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    1.935,
+    7.2,
+    11.19
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_11",
+   "room": "mayor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.328,
+    7.2,
+    -10.46
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_12",
+   "room": "mayor",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    11.723,
+    7.2,
+    -10.46
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_13",
+   "room": "mayor_private",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.46,
+    7.2,
+    -3
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_14",
+   "room": "city_clerk",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.46,
+    7.2,
+    3
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_15",
+   "room": "tax_commissioner",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.328,
+    7.2,
+    10.46
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_16",
+   "room": "tax_commissioner",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    11.723,
+    7.2,
+    10.46
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_17",
+   "room": "treasurer",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -11.722,
+    7.2,
+    -11.44
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_18",
+   "room": "treasurer",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -11.722,
+    7.2,
+    -4.48
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_19",
+   "room": "treasurer",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.328,
+    7.2,
+    -11.44
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_20",
+   "room": "treasurer",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.328,
+    7.2,
+    -4.48
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_21",
+   "room": "county_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -11.722,
+    7.2,
+    2.98
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_22",
+   "room": "county_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -11.722,
+    7.2,
+    10.94
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_23",
+   "room": "county_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.328,
+    7.2,
+    2.98
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_24",
+   "room": "county_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.328,
+    7.2,
+    10.94
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_25",
+   "room": "upper_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    1.935,
+    12.6,
+    -11.19
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_26",
+   "room": "upper_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    1.935,
+    12.6,
+    -3.73
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_27",
+   "room": "upper_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    1.935,
+    12.6,
+    3.73
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_28",
+   "room": "upper_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    1.935,
+    12.6,
+    11.19
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_29",
+   "room": "judges_chamber",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.315,
+    12.6,
+    -12.795
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_30",
+   "room": "jury_south",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -11.71,
+    12.6,
+    -12.795
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_31",
+   "room": "jury_north",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -11.71,
+    12.6,
+    12.795
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_32",
+   "room": "superintendent",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.315,
+    12.6,
+    12.795
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_33",
+   "room": "grand_jury",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -3.702,
+    12.6,
+    -17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_34",
+   "room": "works_front",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.123,
+    12.6,
+    -17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_35",
+   "room": "public_works",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.328,
+    12.6,
+    -10.46
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_36",
+   "room": "public_works",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    11.723,
+    12.6,
+    -10.46
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_37",
+   "room": "engineer",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.46,
+    12.6,
+    -3
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_38",
+   "room": "schools",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.46,
+    12.6,
+    3
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_39",
+   "room": "education",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.328,
+    12.6,
+    10.46
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_40",
+   "room": "education",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    11.723,
+    12.6,
+    10.46
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_41",
+   "room": "north_stair",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.883,
+    12.6,
+    17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_42",
+   "room": "north_stair",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    12.6,
+    17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_43",
+   "room": "north_stair",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.883,
+    12.6,
+    17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_44",
+   "room": "law_institute",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -11.722,
+    19,
+    -12.795
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_45",
+   "room": "law_institute",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.328,
+    19,
+    -12.795
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_46",
+   "room": "chancery",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -11.722,
+    19,
+    12.795
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_47",
+   "room": "chancery",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.328,
+    19,
+    12.795
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_48",
+   "room": "counsel",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.328,
+    19,
+    -11.722
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_49",
+   "room": "counsel",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.328,
+    19,
+    -5.328
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_50",
+   "room": "counsel",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    11.723,
+    19,
+    -11.722
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_51",
+   "room": "counsel",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    11.723,
+    19,
+    -5.328
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_52",
+   "room": "health",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.328,
+    19,
+    5.328
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_53",
+   "room": "health",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.328,
+    19,
+    11.723
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_54",
+   "room": "health",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    11.723,
+    19,
+    5.328
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_55",
+   "room": "health",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    11.723,
+    19,
+    11.723
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_56",
+   "room": "recorders_jury",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.123,
+    19,
+    -17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_57",
+   "room": "court_clerk",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -3.702,
+    19,
+    -17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_58",
+   "room": "north_landing",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.883,
+    19,
+    17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_59",
+   "room": "north_landing",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    19,
+    17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_60",
+   "room": "north_landing",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.883,
+    19,
+    17.205
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_61",
+   "room": "circuit_court",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -8.525,
+    15.8,
+    0
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_62",
+   "room": "circuit_court",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -12.025,
+    13,
+    -7.5
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_63",
+   "room": "circuit_court",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.025,
+    13,
+    -7.5
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_64",
+   "room": "circuit_court",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -12.025,
+    13,
+    7.5
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_65",
+   "room": "circuit_court",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -5.025,
+    13,
+    7.5
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "slots": [],
+ "fittings": [],
+ "seats": [
+  {
+   "id": "bench",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "master_desk",
+   "anchor": "centre",
+   "at": [
+    -8.525,
+    9.2
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 270,
+   "footprint": [
+    3.6,
+    0.95
+   ],
+   "height_m": 1.15,
+   "blocks": true,
+   "tags": [
+    "desk",
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "chicago_tribune_1853_01_25_court_house"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "judge_chair",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -8.525,
+    10
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 270,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "clerk_desk",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "desk",
+   "anchor": "centre",
+   "at": [
+    -8.525,
+    7.4
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 270,
+   "footprint": [
+    2.2,
+    0.8
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "witness",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -11.725,
+    8.2
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "juror_0_0",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -14.22,
+    0.8
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "juror_0_1",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -14.22,
+    1.65
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "juror_0_2",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -14.22,
+    2.5
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "juror_0_3",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -14.22,
+    3.35
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "juror_0_4",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -14.22,
+    4.2
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "juror_0_5",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -14.22,
+    5.05
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "juror_1_0",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -13.37,
+    0.8
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "juror_1_1",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -13.37,
+    1.65
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "juror_1_2",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -13.37,
+    2.5
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "juror_1_3",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -13.37,
+    3.35
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "juror_1_4",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -13.37,
+    4.2
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "juror_1_5",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -13.37,
+    5.05
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "counsel_table_0",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -10.525,
+    3.6
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    2.4,
+    0.9
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "counsel_chair_0_0",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -11.225,
+    2.7
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    0.55,
+    0.55
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "counsel_chair_0_1",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -9.825,
+    2.7
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    0.55,
+    0.55
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "counsel_table_1",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -6.525,
+    3.6
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    2.4,
+    0.9
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "counsel_chair_1_0",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -7.225,
+    2.7
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    0.55,
+    0.55
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "counsel_chair_1_1",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -5.825,
+    2.7
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    0.55,
+    0.55
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "spectators_0_0",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.87,
+    -9.9
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    4.4,
+    0.5
+   ],
+   "height_m": 0.88,
+   "blocks": true,
+   "tags": [
+    "bench",
+    "seating"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "spectators_0_1",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -5.43,
+    -9.9
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    4.4,
+    0.5
+   ],
+   "height_m": 0.88,
+   "blocks": true,
+   "tags": [
+    "bench",
+    "seating"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "spectators_1_0",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.87,
+    -8.9
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    4.4,
+    0.5
+   ],
+   "height_m": 0.88,
+   "blocks": true,
+   "tags": [
+    "bench",
+    "seating"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "spectators_1_1",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -5.43,
+    -8.9
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    4.4,
+    0.5
+   ],
+   "height_m": 0.88,
+   "blocks": true,
+   "tags": [
+    "bench",
+    "seating"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "spectators_2_0",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.87,
+    -7.9
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    4.4,
+    0.5
+   ],
+   "height_m": 0.88,
+   "blocks": true,
+   "tags": [
+    "bench",
+    "seating"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "spectators_2_1",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -5.43,
+    -7.9
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    4.4,
+    0.5
+   ],
+   "height_m": 0.88,
+   "blocks": true,
+   "tags": [
+    "bench",
+    "seating"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "spectators_3_0",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.87,
+    -6.9
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    4.4,
+    0.5
+   ],
+   "height_m": 0.88,
+   "blocks": true,
+   "tags": [
+    "bench",
+    "seating"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "spectators_3_1",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -5.43,
+    -6.9
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    4.4,
+    0.5
+   ],
+   "height_m": 0.88,
+   "blocks": true,
+   "tags": [
+    "bench",
+    "seating"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "spectators_4_0",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.87,
+    -5.9
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    4.4,
+    0.5
+   ],
+   "height_m": 0.88,
+   "blocks": true,
+   "tags": [
+    "bench",
+    "seating"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "spectators_4_1",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -5.43,
+    -5.9
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    4.4,
+    0.5
+   ],
+   "height_m": 0.88,
+   "blocks": true,
+   "tags": [
+    "bench",
+    "seating"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "spectators_5_0",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -11.87,
+    -4.9
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    4.4,
+    0.5
+   ],
+   "height_m": 0.88,
+   "blocks": true,
+   "tags": [
+    "bench",
+    "seating"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "spectators_5_1",
+   "room": "circuit_court",
+   "group": "authored",
+   "piece": "pew",
+   "anchor": "centre",
+   "at": [
+    -5.43,
+    -4.9
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    4.4,
+    0.5
+   ],
+   "height_m": 0.88,
+   "blocks": true,
+   "tags": [
+    "bench",
+    "seating"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_south_table",
+   "room": "jury_south",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -11.71,
+    -12.795
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    3.5,
+    1
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "table",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_south_chair_0",
+   "room": "jury_south",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -13.11,
+    -13.615
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_south_chair_1",
+   "room": "jury_south",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -12.41,
+    -13.615
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_south_chair_2",
+   "room": "jury_south",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -11.71,
+    -13.615
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_south_chair_3",
+   "room": "jury_south",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -11.01,
+    -13.615
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_south_chair_4",
+   "room": "jury_south",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -10.31,
+    -13.615
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_south_chair_5",
+   "room": "jury_south",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -13.11,
+    -11.975
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_south_chair_6",
+   "room": "jury_south",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -12.41,
+    -11.975
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_south_chair_7",
+   "room": "jury_south",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -11.71,
+    -11.975
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_south_chair_8",
+   "room": "jury_south",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -11.01,
+    -11.975
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_south_chair_9",
+   "room": "jury_south",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -10.31,
+    -11.975
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_south_chair_end_0",
+   "room": "jury_south",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -13.96,
+    -12.795
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_south_chair_end_1",
+   "room": "jury_south",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -9.46,
+    -12.795
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_north_table",
+   "room": "jury_north",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -11.71,
+    12.795
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    3.5,
+    1
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "table",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_north_chair_0",
+   "room": "jury_north",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -13.11,
+    11.975
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_north_chair_1",
+   "room": "jury_north",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -12.41,
+    11.975
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_north_chair_2",
+   "room": "jury_north",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -11.71,
+    11.975
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_north_chair_3",
+   "room": "jury_north",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -11.01,
+    11.975
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_north_chair_4",
+   "room": "jury_north",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -10.31,
+    11.975
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_north_chair_5",
+   "room": "jury_north",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -13.11,
+    13.615
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_north_chair_6",
+   "room": "jury_north",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -12.41,
+    13.615
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_north_chair_7",
+   "room": "jury_north",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -11.71,
+    13.615
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_north_chair_8",
+   "room": "jury_north",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -11.01,
+    13.615
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_north_chair_9",
+   "room": "jury_north",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -10.31,
+    13.615
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_north_chair_end_0",
+   "room": "jury_north",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -13.96,
+    12.795
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "jury_north_chair_end_1",
+   "room": "jury_north",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -9.46,
+    12.795
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_table",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    -3.702,
+    -17.205
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    7.22,
+    1
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "table",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_0",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -6.984,
+    -18.025
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_1",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -6.328,
+    -18.025
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_2",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -5.672,
+    -18.025
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_3",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -5.015,
+    -18.025
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_4",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -4.359,
+    -18.025
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_5",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -3.702,
+    -18.025
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_6",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -3.046,
+    -18.025
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_7",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -2.39,
+    -18.025
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_8",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -1.733,
+    -18.025
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_9",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -1.077,
+    -18.025
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_10",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -0.421,
+    -18.025
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_11",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -6.984,
+    -16.385
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_12",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -6.328,
+    -16.385
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_13",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -5.672,
+    -16.385
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_14",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -5.015,
+    -16.385
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_15",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -4.359,
+    -16.385
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_16",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -3.702,
+    -16.385
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_17",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -3.046,
+    -16.385
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_18",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -2.39,
+    -16.385
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_19",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -1.733,
+    -16.385
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_20",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -1.077,
+    -16.385
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_end_0",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    -7.812,
+    -17.205
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 90,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "grand_jury_chair_end_1",
+   "room": "grand_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    0.408,
+    -17.205
+   ],
+   "floor_m": 8.4,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "recorders_jury_table",
+   "room": "recorders_jury",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    5.123,
+    -17.205
+   ],
+   "floor_m": 14.8,
+   "facing_deg": 0,
+   "footprint": [
+    3.5,
+    1
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "table",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "recorders_jury_chair_0",
+   "room": "recorders_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    3.722,
+    -18.025
+   ],
+   "floor_m": 14.8,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "recorders_jury_chair_1",
+   "room": "recorders_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    4.422,
+    -18.025
+   ],
+   "floor_m": 14.8,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "recorders_jury_chair_2",
+   "room": "recorders_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    5.123,
+    -18.025
+   ],
+   "floor_m": 14.8,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "recorders_jury_chair_3",
+   "room": "recorders_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    5.823,
+    -18.025
+   ],
+   "floor_m": 14.8,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "recorders_jury_chair_4",
+   "room": "recorders_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    6.522,
+    -18.025
+   ],
+   "floor_m": 14.8,
+   "facing_deg": 0,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "recorders_jury_chair_5",
+   "room": "recorders_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    3.722,
+    -16.385
+   ],
+   "floor_m": 14.8,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "recorders_jury_chair_6",
+   "room": "recorders_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    4.422,
+    -16.385
+   ],
+   "floor_m": 14.8,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "recorders_jury_chair_7",
+   "room": "recorders_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    5.123,
+    -16.385
+   ],
+   "floor_m": 14.8,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "recorders_jury_chair_8",
+   "room": "recorders_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    5.823,
+    -16.385
+   ],
+   "floor_m": 14.8,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "recorders_jury_chair_9",
+   "room": "recorders_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    6.522,
+    -16.385
+   ],
+   "floor_m": 14.8,
+   "facing_deg": 180,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "recorders_jury_chair_end_0",
+   "room": "recorders_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    2.872,
+    -17.205
+   ],
+   "floor_m": 14.8,
+   "facing_deg": 90,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "recorders_jury_chair_end_1",
+   "room": "recorders_jury",
+   "group": "authored",
+   "piece": "office_chair",
+   "anchor": "centre",
+   "at": [
+    7.373,
+    -17.205
+   ],
+   "floor_m": 14.8,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair",
+    "jury"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  }
+ ],
+ "stoop": [
+  {
+   "kind": "landing",
+   "side": "front",
+   "y": 2.8,
+   "pts": [
+    [
+     2.54,
+     -19.49
+    ],
+    [
+     -2.56,
+     -19.49
+    ],
+    [
+     -2.56,
+     -20.15
+    ],
+    [
+     2.54,
+     -20.15
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2.6,
+   "pts": [
+    [
+     2.54,
+     -20.15
+    ],
+    [
+     -2.56,
+     -20.15
+    ],
+    [
+     -2.56,
+     -20.49
+    ],
+    [
+     2.54,
+     -20.49
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2.4,
+   "pts": [
+    [
+     2.54,
+     -20.49
+    ],
+    [
+     -2.56,
+     -20.49
+    ],
+    [
+     -2.56,
+     -20.83
+    ],
+    [
+     2.54,
+     -20.83
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2.2,
+   "pts": [
+    [
+     2.54,
+     -20.83
+    ],
+    [
+     -2.56,
+     -20.83
+    ],
+    [
+     -2.56,
+     -21.17
+    ],
+    [
+     2.54,
+     -21.17
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2,
+   "pts": [
+    [
+     2.54,
+     -21.17
+    ],
+    [
+     -2.56,
+     -21.17
+    ],
+    [
+     -2.56,
+     -21.51
+    ],
+    [
+     2.54,
+     -21.51
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.8,
+   "pts": [
+    [
+     2.54,
+     -21.51
+    ],
+    [
+     -2.56,
+     -21.51
+    ],
+    [
+     -2.56,
+     -21.85
+    ],
+    [
+     2.54,
+     -21.85
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.6,
+   "pts": [
+    [
+     2.54,
+     -21.85
+    ],
+    [
+     -2.56,
+     -21.85
+    ],
+    [
+     -2.56,
+     -22.19
+    ],
+    [
+     2.54,
+     -22.19
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.4,
+   "pts": [
+    [
+     2.54,
+     -22.19
+    ],
+    [
+     -2.56,
+     -22.19
+    ],
+    [
+     -2.56,
+     -22.53
+    ],
+    [
+     2.54,
+     -22.53
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.2,
+   "pts": [
+    [
+     2.54,
+     -22.53
+    ],
+    [
+     -2.56,
+     -22.53
+    ],
+    [
+     -2.56,
+     -22.87
+    ],
+    [
+     2.54,
+     -22.87
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1,
+   "pts": [
+    [
+     2.54,
+     -22.87
+    ],
+    [
+     -2.56,
+     -22.87
+    ],
+    [
+     -2.56,
+     -23.21
+    ],
+    [
+     2.54,
+     -23.21
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.8,
+   "pts": [
+    [
+     2.54,
+     -23.21
+    ],
+    [
+     -2.56,
+     -23.21
+    ],
+    [
+     -2.56,
+     -23.55
+    ],
+    [
+     2.54,
+     -23.55
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.6,
+   "pts": [
+    [
+     2.54,
+     -23.55
+    ],
+    [
+     -2.56,
+     -23.55
+    ],
+    [
+     -2.56,
+     -23.89
+    ],
+    [
+     2.54,
+     -23.89
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.4,
+   "pts": [
+    [
+     2.54,
+     -23.89
+    ],
+    [
+     -2.56,
+     -23.89
+    ],
+    [
+     -2.56,
+     -24.23
+    ],
+    [
+     2.54,
+     -24.23
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.2,
+   "pts": [
+    [
+     2.54,
+     -24.23
+    ],
+    [
+     -2.56,
+     -24.23
+    ],
+    [
+     -2.56,
+     -24.57
+    ],
+    [
+     2.54,
+     -24.57
+    ]
+   ]
+  },
+  {
+   "kind": "landing",
+   "side": "front",
+   "y": 3.04,
+   "pts": [
+    [
+     4.85,
+     19.49
+    ],
+    [
+     8.45,
+     19.49
+    ],
+    [
+     8.45,
+     20.19
+    ],
+    [
+     4.85,
+     20.19
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2.85,
+   "pts": [
+    [
+     4.85,
+     20.19
+    ],
+    [
+     8.45,
+     20.19
+    ],
+    [
+     8.45,
+     20.57
+    ],
+    [
+     4.85,
+     20.57
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2.66,
+   "pts": [
+    [
+     4.85,
+     20.57
+    ],
+    [
+     8.45,
+     20.57
+    ],
+    [
+     8.45,
+     20.95
+    ],
+    [
+     4.85,
+     20.95
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2.47,
+   "pts": [
+    [
+     4.85,
+     20.95
+    ],
+    [
+     8.45,
+     20.95
+    ],
+    [
+     8.45,
+     21.33
+    ],
+    [
+     4.85,
+     21.33
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2.28,
+   "pts": [
+    [
+     4.85,
+     21.33
+    ],
+    [
+     8.45,
+     21.33
+    ],
+    [
+     8.45,
+     21.71
+    ],
+    [
+     4.85,
+     21.71
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 2.09,
+   "pts": [
+    [
+     4.85,
+     21.71
+    ],
+    [
+     8.45,
+     21.71
+    ],
+    [
+     8.45,
+     22.09
+    ],
+    [
+     4.85,
+     22.09
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.9,
+   "pts": [
+    [
+     4.85,
+     22.09
+    ],
+    [
+     8.45,
+     22.09
+    ],
+    [
+     8.45,
+     22.47
+    ],
+    [
+     4.85,
+     22.47
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.71,
+   "pts": [
+    [
+     4.85,
+     22.47
+    ],
+    [
+     8.45,
+     22.47
+    ],
+    [
+     8.45,
+     22.85
+    ],
+    [
+     4.85,
+     22.85
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.52,
+   "pts": [
+    [
+     4.85,
+     22.85
+    ],
+    [
+     8.45,
+     22.85
+    ],
+    [
+     8.45,
+     23.23
+    ],
+    [
+     4.85,
+     23.23
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.33,
+   "pts": [
+    [
+     4.85,
+     23.23
+    ],
+    [
+     8.45,
+     23.23
+    ],
+    [
+     8.45,
+     23.61
+    ],
+    [
+     4.85,
+     23.61
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 1.14,
+   "pts": [
+    [
+     4.85,
+     23.61
+    ],
+    [
+     8.45,
+     23.61
+    ],
+    [
+     8.45,
+     23.99
+    ],
+    [
+     4.85,
+     23.99
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.95,
+   "pts": [
+    [
+     4.85,
+     23.99
+    ],
+    [
+     8.45,
+     23.99
+    ],
+    [
+     8.45,
+     24.37
+    ],
+    [
+     4.85,
+     24.37
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.76,
+   "pts": [
+    [
+     4.85,
+     24.37
+    ],
+    [
+     8.45,
+     24.37
+    ],
+    [
+     8.45,
+     24.75
+    ],
+    [
+     4.85,
+     24.75
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.57,
+   "pts": [
+    [
+     4.85,
+     24.75
+    ],
+    [
+     8.45,
+     24.75
+    ],
+    [
+     8.45,
+     25.13
+    ],
+    [
+     4.85,
+     25.13
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.38,
+   "pts": [
+    [
+     4.85,
+     25.13
+    ],
+    [
+     8.45,
+     25.13
+    ],
+    [
+     8.45,
+     25.51
+    ],
+    [
+     4.85,
+     25.51
+    ]
+   ]
+  },
+  {
+   "kind": "step",
+   "side": "front",
+   "y": 0.19,
+   "pts": [
+    [
+     4.85,
+     25.51
+    ],
+    [
+     8.45,
+     25.51
+    ],
+    [
+     8.45,
+     25.89
+    ],
+    [
+     4.85,
+     25.89
+    ]
+   ]
+  }
+ ]
+}

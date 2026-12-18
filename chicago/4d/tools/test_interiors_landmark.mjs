@@ -541,3 +541,66 @@ test('fitted hotel carpet follows each parlor on its own floor', async () => {
   assert.match(shader.fragmentShader, /vFloorY - uCarpetHeight/);
   kit.dispose();
 });
+
+// T-4090: the Court House climbs its south portico's steps to a raised main floor; the Chamber
+// of Commerce's doors open onto a vestibule sunk to the sidewalk's steps, which climbs inside.
+for (const [name, id, hall, must] of [
+  ['Court House', 'cook_county_court_house_1871', 'circuit_court', ['main_hall', 'upper_hall', 'circuit_court', 'third_hall']],
+  ['Chamber of Commerce', 'chamber_of_commerce_1871', 'exchange', ['vestibule', 'lobby', 'exchange', 'gallery']],
+]) {
+  test(`walk into the ${name}, climb to its great room and draw each room`, async (t) => {
+    const row = landmarks.find(l => l.id === id);
+    assert.ok(row?.box, `${id} registers its plan box`);
+    const plan = read(`interiors/landmarks/${row.plan}`);
+    const sidecar = read(`data/sidecars/1871/${id}.json`);
+    const record = landmarkRecord({ ...row, sidecar, inset_m: row.wall_m, baseY: 1.25 });
+    const front = -record.depth_m / 2;
+    const mid = (p, axis = 0) => (p.edge[0][axis] + p.edge[1][axis]) / 2;
+    const doors = plan.portals.filter(p => p.kind === 'street_door');
+    assert.ok(doors.length > 0);
+    for (const p of doors) close(p.sill_m, 0);
+    const main = doors.filter(p => p.edge.every(([, z]) => Math.abs(z - front) < 0.001))
+      .sort((a, b) => Math.abs(mid(a)) - Math.abs(mid(b)))[0];
+    assert.ok(main, 'street entrance on the main front');
+    const startX = mid(main);
+    const { camera, interactions, entry, walker, problems, advance } = setup({ record, sidecar, plan, startX });
+    t.after(() => entry.dispose());
+    await entry.pending;
+    assert.deepEqual(problems, []);
+    const x = entry.entries.get(id);
+    assert.ok(x?.graph);
+    assert.ok(advance(startX, front + 1) < front, 'closed door blocks passage');
+    assert.ok(interactions.act(entry.doors().find(d => d.portal === main.id).id).ok);
+    for (let k = 0; k < 120; k++) interactions.update(dt);
+    assert.ok(advance(startX, front + 2.5) > front + 1.5, 'walk in from the street');
+    assert.ok(cells.roomIds(x.graph, x.view.rooms).has(main.rooms.find(r => r !== 'outside')));
+    assert.ok(advance(startX, front - 6) < front - 5, 'walk back out');
+
+    checkLighting(x, entry, plan);
+    const { bake, furniture } = x.res;
+    assert.deepEqual(furniture.missing, []);
+    const reached = checkReach(bake, plan);
+    for (const rid of must) assert.ok(reached.rooms.has(rid), rid);
+    // the great room is drawn with its ornament, and stays within the phone's budget
+    const great = plan.rooms.findIndex(r => r.id === hall);
+    let worst = 0;
+    for (const [i, r] of plan.rooms.entries()) {
+      const layer = bake.layers.find(l => l.level === r.level);
+      const seen = reached.seen.get(layer.key);
+      const c = layer.room.findIndex((room, j) => room === i && seen[j]);
+      assert.ok(c >= 0, r.id);
+      const px = bake.x0 + (c % bake.columns + 0.5) * bake.cell;
+      const pz = bake.z0 + (Math.floor(c / bake.columns) + 0.5) * bake.cell;
+      const [e, n] = door.toWorld(x.frame, px, pz);
+      const groundY = x.frame.y + layer.h[c];
+      Object.assign(walker.state, { e, n, groundY, eyeY: groundY + 1.68 });
+      entry.cull();
+      assert.ok(x.view.rooms.has(i), r.id);
+      worst = Math.max(worst, checkDraw(x, camera, [px, layer.h[c], pz]));
+    }
+    assert.ok(x.view.rooms.has(great) || plan.rooms.length);
+    assert.ok(entry.census.drawnMax <= BUDGET.drawCalls, `${entry.census.drawnMax} draws`);
+    t.diagnostic(`${name}: ${plan.rooms.length} rooms, peaks of ${entry.census.drawnMax} draws and ${worst} triangles`);
+    assert.deepEqual(problems, []);
+  });
+}

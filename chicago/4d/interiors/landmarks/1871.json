@@ -26,6 +26,30 @@
    "front": "W",
    "wall_m": 0.32,
    "plan": "tremont_house_1871.plan.json"
+  },
+  {
+   "id": "cook_county_court_house_1871",
+   "front": "S",
+   "wall_m": 0.32,
+   "box": [
+    29.38,
+    0,
+    59.86,
+    39.62
+   ],
+   "plan": "cook_county_court_house_1871.plan.json"
+  },
+  {
+   "id": "chamber_of_commerce_1871",
+   "front": "N",
+   "wall_m": 0.32,
+   "box": [
+    0,
+    0,
+    28.35,
+    55.77
+   ],
+   "plan": "chamber_of_commerce_1871.plan.json"
   }
  ]
 }

@@ -34,14 +34,33 @@ export function footprintBox(polygon) {
 }
 
 /**
+ * T-4090: the rectangle a landmark's plan stands in. A footprint that is not one rectangle (the
+ * Court House's wings and porticos) names the part its rooms fill in the register (`box`, [u0, v0,
+ * u1, v1] in the footprint's metres); a register `box` may also reach a little past a
+ * rectangular footprint to take in a projecting porch (the Chamber of Commerce's centre bay).
+ * The box must stand within the footprint's bounds grown by 2 m, so it never moves a plan off
+ * its building.
+ */
+export function planBox(sidecar, part = null) {
+  if (part == null) return footprintBox(sidecar?.footprint?.polygon);
+  const poly = sidecar?.footprint?.polygon;
+  if (!Array.isArray(part) || part.length !== 4 || !part.every(Number.isFinite) || !Array.isArray(poly) || !poly.length) return null;
+  const [u0, v0, u1, v1] = part;
+  if (!(u1 > u0 && v1 > v0)) return null;
+  const us = poly.map((q) => q[0]), vs = poly.map((q) => q[1]);
+  if (u0 < Math.min(...us) - 2 || u1 > Math.max(...us) + 2 || v0 < Math.min(...vs) - 2 || v1 > Math.max(...vs) + 2) return null;
+  return { u0, u1, v0, v1 };
+}
+
+/**
  * The building record of a landmark (walk.mjs contextFrame: e, n the plan's centre, bearing_deg,
  * base_m the world height of its walls' base) from its sidecar, the world height buildings.js
  * placed it at (`baseY`), the side its plan fronts, and how far inside the exterior's walls its
  * rooms stand (`inset_m`, the plan's footprint is the landmark's less that on every side). Null where the footprint is not a
  * rectangle or the front is not one of FRONTS.
  */
-export function landmarkRecord({ id, sidecar, baseY = 0, front = 'S', eave_m = null, inset_m = 0 }) {
-  const p = sidecar?.placement ?? {}, box = footprintBox(sidecar?.footprint?.polygon);
+export function landmarkRecord({ id, sidecar, baseY = 0, front = 'S', eave_m = null, inset_m = 0, box: part = null }) {
+  const p = sidecar?.placement ?? {}, box = planBox(sidecar, part);
   if (!box || !FRONTS.includes(front)) return null;
   if (![p.local_e ?? 0, p.local_n ?? 0, p.rotation_deg ?? 0, baseY, inset_m].every(Number.isFinite) || inset_m < 0) return null;
   const rot = p.rotation_deg ?? 0, th = (-rot * Math.PI) / 180;
@@ -58,8 +77,8 @@ export function landmarkRecord({ id, sidecar, baseY = 0, front = 'S', eave_m = n
 }
 
 /** Where on the landmark's own footprint (u, v) a point of its plan (x, z) falls: for the tests. */
-export function planToFootprint({ sidecar, front = 'S' }, x, z) {
-  const box = footprintBox(sidecar?.footprint?.polygon);
+export function planToFootprint({ sidecar, front = 'S', box: part = null }, x, z) {
+  const box = planBox(sidecar, part);
   if (!box || !FRONTS.includes(front)) return null;
   const cu = (box.u0 + box.u1) / 2, cv = (box.v0 + box.v1) / 2;
   return { S: [cu - x, cv + z], N: [cu + x, cv - z], E: [cu - z, cv - x], W: [cu + z, cv + x] }[front];
