@@ -1,14 +1,10 @@
 [
   {
-    "name": "steam_fire_engine-hunyuan21",
-    "error": "Error: steam_fire_engine-hunyuan21: submit failed {\"detail\":\"Application \\\"hunyuan3d-v21\\\" not found\"}"
-  },
-  {
-    "name": "horse_car-hunyuan21",
-    "error": "Error: horse_car-hunyuan21: submit failed {\"detail\":\"Application \\\"hunyuan3d-v21\\\" not found\"}"
-  },
-  {
-    "name": "brougham-hunyuan21",
-    "error": "Error: brougham-hunyuan21: submit failed {\"detail\":\"Application \\\"hunyuan3d-v21\\\" not found\"}"
+    "name": "steam_fire_engine-hunyuan36",
+    "model": "hunyuan-3d/v3.6/image-to-3d",
+    "request_id": "01a2874d-ede4-7f73-9f1e-7cc3b95fadf3",
+    "seconds": 313,
+    "bytes": 6145680,
+    "list_usd": 1.4
   }
 ]
