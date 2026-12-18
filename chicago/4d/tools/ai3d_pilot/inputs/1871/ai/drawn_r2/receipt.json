@@ -1,0 +1,46 @@
+[
+  {
+    "name": "office_chair",
+    "error": "Error: office_chair: submit failed {\"detail\":\"User is locked. Reason: Exhausted balance. Top up your balance at fal.ai/dashboard/billing.\"}"
+  },
+  {
+    "name": "washbasin",
+    "error": "Error: washbasin: no image in {\"detail\":\"User is locked. Reason: Exhausted balance. Top up your balance at fal.ai/dashboard/billing.\"}"
+  },
+  {
+    "name": "platform_scale",
+    "error": "Error: platform_scale: no image in {\"detail\":\"User is locked. Reason: Exhausted balance. Top up your balance at fal.ai/dashboard/billing.\"}"
+  },
+  {
+    "name": "safe",
+    "error": "Error: safe: submit failed {\"detail\":\"User is locked. Reason: Exhausted balance. Top up your balance at fal.ai/dashboard/billing.\"}"
+  },
+  {
+    "name": "steam_engine",
+    "error": "Error: steam_engine: submit failed {\"detail\":\"User is locked. Reason: Exhausted balance. Top up your balance at fal.ai/dashboard/billing.\"}"
+  },
+  {
+    "name": "hoist_crab",
+    "error": "Error: hoist_crab: submit failed {\"detail\":\"User is locked. Reason: Exhausted balance. Top up your balance at fal.ai/dashboard/billing.\"}"
+  },
+  {
+    "name": "kettle",
+    "error": "Error: kettle: submit failed {\"detail\":\"User is locked. Reason: Exhausted balance. Top up your balance at fal.ai/dashboard/billing.\"}"
+  },
+  {
+    "name": "spittoon",
+    "error": "Error: spittoon: submit failed {\"detail\":\"User is locked. Reason: Exhausted balance. Top up your balance at fal.ai/dashboard/billing.\"}"
+  },
+  {
+    "name": "umbrella_stand",
+    "error": "Error: umbrella_stand: submit failed {\"detail\":\"User is locked. Reason: Exhausted balance. Top up your balance at fal.ai/dashboard/billing.\"}"
+  },
+  {
+    "name": "hand_truck",
+    "error": "Error: hand_truck: submit failed {\"detail\":\"User is locked. Reason: Exhausted balance. Top up your balance at fal.ai/dashboard/billing.\"}"
+  },
+  {
+    "name": "forge",
+    "error": "Error: forge: submit failed {\"detail\":\"User is locked. Reason: Exhausted balance. Top up your balance at fal.ai/dashboard/billing.\"}"
+  }
+]
