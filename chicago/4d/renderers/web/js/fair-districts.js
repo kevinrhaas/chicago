@@ -36,6 +36,7 @@ import { drawMiniature } from './miniature-1933.js';
 import { drawDanceShip } from './dance-ship-1933.js';
 import { drawCareBuildings } from './care-1933.js';
 import { drawIndiana } from "./indiana-1933.js";
+import { urbanColours } from './fair-colours-1933.js';
 
 // Keep these distinctive elevations in the same pickable tile as their neighbours.
 const facades = new Map([
@@ -290,6 +291,92 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       }
     } else peak(pts,y,center,high,roof);
   }
+  // T-4402. The guide calls the 1933 halls windowless, lit and ventilated
+  // by machinery (Official Guide p. 23; Sears "has a circulating air
+  // plant", p. 101). Their flat roofs carry ventilator hoods and a fan
+  // housing. Form, count and placement are reconstructed (a liberty).
+  function inside(p, ring) {
+    let hit = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i], [xj, yj] = ring[j];
+      if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) hit = !hit;
+    }
+    return hit;
+  }
+  function clearance(p, ring) {
+    let best = Infinity;
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length];
+      const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l));
+      best = Math.min(best, Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy));
+    }
+    return best;
+  }
+  const galvanised = '#bfc8c5', housing = '#9da3a0', louvre = '#4c5657';
+  function ring(c, r, sides) {
+    return Array.from({length: sides}, (_, i) => {
+      const a = i * 2 * Math.PI / sides;
+      return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
+    });
+  }
+  function ventilator(c, y) {
+    const sides = 8, stem = ring(c, .3, sides), hood = ring(c, .58, sides), top = ring(c, .16, sides);
+    for (let i = 0; i < sides; i++) {
+      const k = (i + 1) % sides;
+      strip(stem[i], stem[k], y, y + .78, galvanised);
+      strip(hood[i], hood[k], y + .78, y + .9, galvanised);
+      strip(hood[i], hood[k], y + .9, y + 1.16, galvanised, top[k], top[i]);
+    }
+    slab(top, y + 1.16, galvanised);
+    // Close the underside of the hood so it reads from the street below.
+    for (let i = 0; i < sides; i++) {
+      const k = (i + 1) % sides;
+      vertex(stem[i], y + .78, louvre); vertex(hood[k], y + .78, louvre); vertex(stem[k], y + .78, louvre);
+      vertex(stem[i], y + .78, louvre); vertex(hood[i], y + .78, louvre); vertex(hood[k], y + .78, louvre);
+    }
+  }
+  function fanHouse(c, angle, y) {
+    const [u, v] = [Math.cos(angle), Math.sin(angle)];
+    const at = (x, d) => [c[0] + x * u - d * v, c[1] + x * v + d * u];
+    const box = [at(-1.7, -1.15), at(1.7, -1.15), at(1.7, 1.15), at(-1.7, 1.15)];
+    for (let i = 0; i < 4; i++) strip(box[i], box[(i + 1) % 4], y, y + 1.9, housing);
+    slab(box, y + 1.9, housing);
+    // Louvred intakes on the two long sides.
+    for (const d of [-1.16, 1.16]) {
+      const a = at(d < 0 ? -1.3 : 1.3, d), b = at(d < 0 ? 1.3 : -1.3, d);
+      strip(a, b, y + .45, y + 1.5, louvre);
+    }
+  }
+  function roofKit(pts, y) {
+    const size = Math.abs(area(pts));
+    if (size < 320) return;
+    let e0 = Infinity, e1 = -Infinity, n0 = Infinity, n1 = -Infinity;
+    for (const [e, n] of pts) { e0 = Math.min(e0, e); e1 = Math.max(e1, e); n0 = Math.min(n0, n); n1 = Math.max(n1, n); }
+    const pitch = size > 4000 ? 19 : 15;
+    // The longest wall sets the grid's direction so rows follow the hall.
+    let angle = 0, longest = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length], l = distance(a, b);
+      if (l > longest) { longest = l; angle = Math.atan2(b[1] - a[1], b[0] - a[0]); }
+    }
+    const c = pts.reduce(([x, z], p) => [x + p[0] / pts.length, z + p[1] / pts.length], [0, 0]);
+    const [u, v] = [Math.cos(angle), Math.sin(angle)];
+    const reach = Math.hypot(e1 - e0, n1 - n0) / 2 + pitch;
+    const seed = Math.abs(Math.round(pts[0][0] * 7 + pts[0][1] * 13)) % 97 / 97;
+    let placed = 0;
+    const house = size > 1500 && inside(c, pts) && clearance(c, pts) > 3.2;
+    if (house) fanHouse(c, angle, y);
+    for (let x = -reach + seed * pitch; x < reach && placed < 16; x += pitch) {
+      for (let d = -reach + pitch / 2; d < reach && placed < 16; d += pitch * .8) {
+        const p = [c[0] + x * u - d * v, c[1] + x * v + d * u];
+        if (!inside(p, pts) || clearance(p, pts) < 2.4) continue;
+        if (house && distance(p, c) < 4.5) continue;
+        ventilator(p, y);
+        placed++;
+      }
+    }
+  }
   function draw(part, groundY, bottom) {
     const kind = part.style;
     const wall = part.wall ?? (modern ? '#f2dfbc' : cream);
@@ -458,6 +545,9 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       if (!door && !light) plinth(0,len);
     }
     topOf(pts,eave,high,roof,wall,kind);
+    if (modern && !light && !pitched && kind !== 'cylinder' && part.walkable !== true && part.height_m >= 4.5) {
+      roofKit(pts, high);
+    }
   }
   return {
     add(record, datum, bottom, stair, ground) {
@@ -504,6 +594,7 @@ const specialists = {
   soldier_field: () => import('./soldier-field-1933.js'),
   sky_ride: () => import('./sky-ride-1933.js'),
   southern_landmark: () => import('./southern-landmarks-1933.js'),
+  south_side_landmark: () => import('./south-landmarks-1933.js'),
 };
 
 export async function createFairDistricts(districts, ground, confidence, detail, flags, topiary) {
@@ -532,6 +623,7 @@ export async function createFairDistricts(districts, ground, confidence, detail,
   material.addEventListener('dispose',()=>map.dispose());
   for (const district of districts) {
     for (const record of district.buildings) {
+      if (modern) urbanColours(record);
       const pts = record.parts.flatMap(part => part.pts);
       const heights = pts.map(([e,n]) => ground(e,n));
       const datum = Math.max(...heights);

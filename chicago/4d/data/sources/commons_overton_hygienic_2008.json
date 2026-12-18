@@ -1,0 +1,21 @@
+{
+  "id": "commons_overton_hygienic_2008",
+  "type": "photograph",
+  "citation": "Wikimedia Commons, File:Overton Hygienic Building Chicago IL.jpg (State Street and 36th Street corner).",
+  "author": "Wikimedia Commons contributor (as credited on the file page)",
+  "date": "c. 2008",
+  "describes_date": "1923 fabric as restored",
+  "url": "https://commons.wikimedia.org/wiki/File:Overton_Hygienic_Building_Chicago_IL.jpg",
+  "locator": "Whole image: the State Street front (right) and the 36th Street side (left).",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "cross_check",
+  "note": "Read 2026-12-18. Four storeys of dark red-brown brick with white terra-cotta window surrounds, a continuous sill band over the shopfronts, shaped parapets with scrolled crests at the corners, a raised central parapet on State Street, and paired and triple windows. Storefronts are restored.",
+  "what_it_supplies": [
+    "Facade composition, bay counts, parapet profile, colours."
+  ],
+  "what_it_does_not_supply": [
+    "1933 shopfront details or signs."
+  ],
+  "verified": true
+}
