@@ -35,17 +35,17 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1330,
+    "structures_placed": 1337,
     "structures_reached": 175,
     "structures_reached_by_grade": {
       "inferred": 56,
       "reconstructed": 119
     },
     "structures_unreached_by_section": {
-      "09": 631,
+      "09": 636,
       "10": 4,
       "15": 21,
-      "16": 105,
+      "16": 107,
       "outside the four sections": 394
     },
     "school_section": {
@@ -40157,6 +40157,7 @@
     "09": [
       "agency_striker_log_house",
       "bates_auction_room",
+      "bee_hive_bank_1871",
       "blacksmith_shop_state_st",
       "brickyard_north_side",
       "briggs_house_1871",
@@ -40184,6 +40185,7 @@
       "elston_ash_house",
       "elston_soap_candle_manufactory",
       "estray_pen",
+      "exchange_bank_building_1871",
       "exchange_coffee_house",
       "exchange_coffee_house_stable",
       "first_national_bank_1871",
@@ -40197,6 +40199,7 @@
       "harmon_log_cabin",
       "harmon_loomis_store",
       "hogan_store",
+      "hooleys_opera_house_1871",
       "hose_elevator_house_1871",
       "howes_stable_1871",
       "illinois_river_elevator_1871",
@@ -40237,6 +40240,7 @@
       "landing_camp_west",
       "lasalle_lake_house",
       "lasalle_slough_crossing",
+      "lind_block_1871",
       "log_jail",
       "log_jail_keeper_house",
       "long_john_engine_house_1871",
@@ -40773,6 +40777,7 @@
       "tremont_house_1",
       "tremont_house_1871",
       "tremont_house_1_stable",
+      "union_national_bank_building_1871",
       "walker_meeting_house",
       "west_approach_wagon_camp",
       "western_hotel",
@@ -40833,6 +40838,7 @@
       "clinton_mather_drug_store_1871",
       "clinton_mather_se_row_1871",
       "clinton_street_row_1871",
+      "culver_page_hoyne_building_1871",
       "dalton_cottage_1871",
       "dalton_shed_1871",
       "dearborn_front_south_of_tribune_1871",
@@ -40904,6 +40910,7 @@
       "recon_1835_blk_school_section_tier_95_d5_02",
       "recon_1835_blk_school_section_tier_95_d6_06",
       "recon_1835_blk_school_section_tier_95_d6_07",
+      "republic_life_building_1871",
       "rice_engine_house_1871",
       "rinne_stable_1871",
       "rock_island_elevator_a_1871",

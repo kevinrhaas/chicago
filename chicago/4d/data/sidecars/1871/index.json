@@ -169,6 +169,12 @@
       "asset": "gltf/batehams_yard_1871__yard_1871.glb"
     },
     {
+      "id": "bee_hive_bank_1871",
+      "name": "The State Savings Institution (the \"Bee Hive\"), 80-82 LaSalle Street",
+      "sidecar": "sidecars/1871/bee_hive_bank_1871.json",
+      "asset": "gltf/bee_hive_bank_1871__bank_1868_1871.glb"
+    },
+    {
       "id": "bennett_stable_1871",
       "name": "H. J. Bennett's Livery Stable, State Street",
       "sidecar": "sidecars/1871/bennett_stable_1871.json",
@@ -391,6 +397,12 @@
       "asset": "gltf/crosbys_west_neighbour_1871__block_1865_1871.glb"
     },
     {
+      "id": "culver_page_hoyne_building_1871",
+      "name": "Culver, Page, Hoyne & Co.'s building, 118-120 Monroe Street",
+      "sidecar": "sidecars/1871/culver_page_hoyne_building_1871.json",
+      "asset": "gltf/culver_page_hoyne_building_1871__building_by_1871.glb"
+    },
+    {
       "id": "dalton_cottage_1871",
       "name": "Dalton's cottage, 135 DeKoven Street",
       "sidecar": "sidecars/1871/dalton_cottage_1871.json",
@@ -491,6 +503,12 @@
       "name": "Erring Woman's Refuge, Indiana Avenue and Thirty-first",
       "sidecar": "sidecars/1871/erring_womans_refuge_1871.json",
       "asset": "gltf/erring_womans_refuge_1871__asylum_1871.glb"
+    },
+    {
+      "id": "exchange_bank_building_1871",
+      "name": "The Exchange Bank Building, Lake and Clark Streets",
+      "sidecar": "sidecars/1871/exchange_bank_building_1871.json",
+      "asset": "gltf/exchange_bank_building_1871__bank_building_by_1871.glb"
     },
     {
       "id": "eye_ear_infirmary_1871",
@@ -715,6 +733,12 @@
       "asset": "gltf/honore_block_1871__block_1871.glb"
     },
     {
+      "id": "hooleys_opera_house_1871",
+      "name": "Hooley's Opera House (the old Bryan Hall), Clark Street",
+      "sidecar": "sidecars/1871/hooleys_opera_house_1871.json",
+      "asset": "gltf/hooleys_opera_house_1871__opera_house_1871.glb"
+    },
+    {
       "id": "hose_elevator_house_1871",
       "name": "Hose Elevator House, Franklin and Washington Streets",
       "sidecar": "sidecars/1871/hose_elevator_house_1871.json",
@@ -833,6 +857,12 @@
       "name": "Lincoln Street Primary School",
       "sidecar": "sidecars/1871/lincoln_street_primary_1871.json",
       "asset": "gltf/lincoln_street_primary_1871__school_1871.glb"
+    },
+    {
+      "id": "lind_block_1871",
+      "name": "The Lind Block, Randolph and Market Streets",
+      "sidecar": "sidecars/1871/lind_block_1871.json",
+      "asset": "gltf/lind_block_1871__block_by_1871.glb"
     },
     {
       "id": "lingle_stable_1871",
@@ -1157,6 +1187,12 @@
       "name": "Jacob Rehm Engine House, Larrabee Street and North Avenue",
       "sidecar": "sidecars/1871/rehm_engine_house_1871.json",
       "asset": "gltf/rehm_engine_house_1871__engine_house_1871.glb"
+    },
+    {
+      "id": "republic_life_building_1871",
+      "name": "The Republic Life Building, 159-163 LaSalle Street",
+      "sidecar": "sidecars/1871/republic_life_building_1871.json",
+      "asset": "gltf/republic_life_building_1871__office_building_1871.glb"
     },
     {
       "id": "rescue_hook_ladder_1871",
@@ -1553,6 +1589,12 @@
       "name": "The brick block west of Trinity Church, Jackson Street",
       "sidecar": "sidecars/1871/trinity_west_neighbour_1871.json",
       "asset": "gltf/trinity_west_neighbour_1871__block_by_1871.glb"
+    },
+    {
+      "id": "union_national_bank_building_1871",
+      "name": "The Union National Bank Building, LaSalle and Washington Streets",
+      "sidecar": "sidecars/1871/union_national_bank_building_1871.json",
+      "asset": "gltf/union_national_bank_building_1871__bank_building_by_1871.glb"
     },
     {
       "id": "union_park_congregational_church_1871",

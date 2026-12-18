@@ -82,6 +82,10 @@
       "name": "Col. Jean Baptiste Beaubien's Trading Post"
     },
     {
+      "id": "bee_hive_bank_1871",
+      "name": "The State Savings Institution (the \"Bee Hive\"), 80-82 LaSalle Street"
+    },
+    {
       "id": "bennett_stable_1871",
       "name": "H. J. Bennett's Livery Stable, State Street"
     },
@@ -310,6 +314,10 @@
       "name": "Brick block west of Crosby's Opera House, Washington Street"
     },
     {
+      "id": "culver_page_hoyne_building_1871",
+      "name": "Culver, Page, Hoyne & Co.'s building, 118-120 Monroe Street"
+    },
+    {
       "id": "dalton_cottage_1871",
       "name": "Dalton's cottage, 135 DeKoven Street"
     },
@@ -436,6 +444,10 @@
     {
       "id": "estray_pen",
       "name": "Estray pen"
+    },
+    {
+      "id": "exchange_bank_building_1871",
+      "name": "The Exchange Bank Building, Lake and Clark Streets"
     },
     {
       "id": "exchange_coffee_house",
@@ -904,6 +916,10 @@
     {
       "id": "honore_block_1871",
       "name": "The Honoré Block, Dearborn and Monroe Streets"
+    },
+    {
+      "id": "hooleys_opera_house_1871",
+      "name": "Hooley's Opera House (the old Bryan Hall), Clark Street"
     },
     {
       "id": "hose_elevator_house_1871",
@@ -1980,6 +1996,10 @@
     {
       "id": "lincoln_street_primary_1871",
       "name": "Lincoln Street Primary School"
+    },
+    {
+      "id": "lind_block_1871",
+      "name": "The Lind Block, Randolph and Market Streets"
     },
     {
       "id": "lingle_stable_1871",
@@ -4086,6 +4106,10 @@
       "name": "2013 Prairie Avenue — William H. Reid house (Beers, Clay & Dutton, 1894)"
     },
     {
+      "id": "republic_life_building_1871",
+      "name": "The Republic Life Building, 159-163 LaSalle Street"
+    },
+    {
       "id": "rescue_hook_ladder_1871",
       "name": "Rescue Hook and Ladder House, Chicago Avenue"
     },
@@ -4488,6 +4512,10 @@
     {
       "id": "tucker_smith_house_2140_prairie_coach_house",
       "name": "2140 Prairie Avenue: the brick stable standing free in the yard"
+    },
+    {
+      "id": "union_national_bank_building_1871",
+      "name": "The Union National Bank Building, LaSalle and Washington Streets"
     },
     {
       "id": "union_park_congregational_church_1871",
@@ -98186,6 +98214,121 @@
         }
       ],
       "work_refs": []
+    },
+    {
+      "id": "L-1871-downtown-4192",
+      "title": "The Lind Block, Hooley's Opera House and five banks and office blocks of 1871 from Andreas's engravings, and the city record's named blocks and halls on their fronts",
+      "section": "per_subject",
+      "subjects": [
+        "bee_hive_bank_1871",
+        "culver_page_hoyne_building_1871",
+        "exchange_bank_building_1871",
+        "hooleys_opera_house_1871",
+        "lind_block_1871",
+        "republic_life_building_1871",
+        "union_national_bank_building_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "bee_hive_bank_1871",
+          "phase": "bank_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "culver_page_hoyne_building_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "culver_page_hoyne_building_1871",
+          "phase": "building_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "exchange_bank_building_1871",
+          "phase": "bank_building_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "hooleys_opera_house_1871",
+          "phase": "opera_house_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "hooleys_opera_house_1871",
+          "phase": "opera_house_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "lind_block_1871",
+          "phase": "block_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "republic_life_building_1871",
+          "phase": "office_building_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "union_national_bank_building_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "union_national_bank_building_1871",
+          "phase": "bank_building_by_1871",
+          "aspect": "footprint"
+        }
+      ],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-14, filing the missing 1871 places as grouped pieces of work (\"File all five groups\";, the downtown group). The Lind Block at the north-west corner of Randolph and Market Streets is built standing through the fire: it is one of the fire's survivors (the 1871 fire data `survivors`) with a spared ring at its middle, so the after-fire walk finds it whole. The Exchange Bank Building, the Union National Bank Building, the State Savings Institution's \"Bee Hive\" banking house, the Republic Life Building, Culver, Page, Hoyne & Co.'s building and Hooley's Opera House are built where the 1871 directory and Andreas put them, each on the 1871 plan's building lines, and the generated fronts under them give way. The rest of the city record's list of public halls, blocks and buildings that stand on the shop faces round the jaunt stops is lettered on its fronts as “The 1871 business blocks' names lettered across their fronts, and the shops' awnings to the photograph of Dearborn Street” letters the others (the 1871 block names generator), with the small hotels of the directory's classified \"Hotels\" (p. 1030) that stand there, and a front's card names its block."
+        },
+        {
+          "label": "Not invented",
+          "text": "the places: Lind's Block, Randolph, north-west corner of Market; the Exchange Bank Building, Lake, south-west corner of Clark; the Union Building, La Salle, south-west corner of Washington; Hooley's Opera House, 89 South Clark (the city record of Edwards' 1871 directory, pp. 54-55); the State Savings Institution at 80 and 82 La Salle, the Republic Life Building at 159 to 163 La Salle, Culver, Page, Hoyne & Co. at 118 and 120 Monroe (Andreas vol. 2 and the directory's body). What the engravings show (Andreas vol. 2, pp. 753, 619, 620, 628, 637 and 487): each front's storeys, bays, window heads, pavilions, mansard, steps and the names lettered on them; the Lind Block standing after the fire (\"Lind's Block remained, a monument to its own isolation\", p. 754). Hooley's opened on 2 January 1871 in the old Bryan Hall (Andreas). Each named block's name and where its entry puts it, read off the page images of pp. 54-55 and 1030 where the scanned text garbles a letter or a number (each such entry keeps the line as scanned and the reading beside it, read as)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every footprint's depth, and its width where no number or corner fixes it; every colour and material the black-and-white engravings cannot give; Hooley's Opera House's whole front, for no picture of it was found (a three-storey brick front with a tall hall storey and its name over the door); which corner of Monroe and its numbers' side Culver, Page, Hoyne & Co. stood on (the even numbers taken as the south side); the Union National Bank Building's rear block; the letters' faces on every lettered board. For the named blocks, the front each is lettered on: the corner front the entry names, the front at its number's share of the face, or a front about the middle of a face it is between the ends of; a corner block whose street has no face here (Monroe) wears its name on the cross street's front, and of the Fullerton Block and King's Block, both printed at Washington's north-west corner of Dearborn, the Fullerton Block is set on the Dearborn Street front."
+        },
+        {
+          "label": "Not drawn (left over)",
+          "text": "the Second and Fifth National Banks, the Insurance Building, the Lakeside Building, Pullman's offices and Fisk's building, which Andreas shows only in ruins; Blaney Hall, which he shows only within; Walsh's store, whose engraving is of a store of before 1871; the city record's halls and blocks off the shop faces."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of Clark Street opposite the Court House showing Hooley's front; a Sanborn-type plan of these blocks for the footprints; a picture of the Second or Fifth National Bank before the fire."
+        },
+        {
+          "label": "Covers",
+          "text": "`lind_block_1871.block_by_1871.footprint`, `exchange_bank_building_1871.bank_building_by_1871.footprint`, `union_national_bank_building_1871.bank_building_by_1871.footprint`, `bee_hive_bank_1871.bank_1868_1871.footprint`, `republic_life_building_1871.office_building_1871.footprint`, `culver_page_hoyne_building_1871.building_by_1871.footprint`, `hooleys_opera_house_1871.opera_house_1871.footprint`, `hooleys_opera_house_1871.opera_house_1871.form.composition`, `union_national_bank_building_1871.built`, `culver_page_hoyne_building_1871.built`."
+        },
+        {
+          "label": "Review",
+          "text": "node the downtown shots 1871 tool../../site <out> --label after, and with `--fire 1871-10-11T10:00 --stands lind-block` for the block after the fire; python3 the 1871 block names generator --check."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18 (T-4192)."
+        }
+      ],
+      "work_refs": [
+        "T-4192"
+      ]
     },
     {
       "id": "L-kinzie-house-1812-2497",

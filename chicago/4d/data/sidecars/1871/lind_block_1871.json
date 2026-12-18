@@ -1,0 +1,643 @@
+{
+  "id": "lind_block_1871",
+  "phase": "block_by_1871",
+  "name": "The Lind Block, Randolph and Market Streets",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/lind_block_1871__block_by_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1860-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "Standing in Edwards' 1871 directory; the Highland Guards drilled in their armory in Lind's Block in 1861 (Andreas vol. 2), so it was built by then (the year it went up is not read). It came through the fire and stood after it; the range ends with the year the 1871 scene covers."
+  },
+  "change_note": "",
+  "history": "Sylvester Lind built this block on the ground of his old lumber yard, by the Randolph Street bridge. Wholesale grocers, a piano factory and a job printer kept its floors. On the night of the fire the buildings round it burned, but the Lind Block, alone on its strip by the river, came through.",
+  "placement": {
+    "local_e": 38.246,
+    "local_n": -237.307,
+    "rotation_deg": 4.39,
+    "position_confidence": "attested",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "'LIND'S BLOCK— Randolph, nw. cor. Market' (Edwards 1871, City and County Record, public halls, blocks and buildings); 'the Lind Block, on the corner of Randolph and Market streets' (Andreas). Set on the corner's building lines: its long front on Market Street's west line, its short front on Randolph's north line. The footprint's origin is local E 38.25 N -237.31.",
+    "symbolic_location": "North-west corner of Randolph and Market Streets, on the fractional block between Lake, Randolph, Market and the South Branch.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        -0.45
+      ],
+      [
+        20.6,
+        -0.45
+      ],
+      [
+        20.6,
+        46.0
+      ],
+      [
+        0,
+        46.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_lind_block_plate"
+    ],
+    "note": "20.6 m on Randolph Street by 46.0 m on Market Street, read from the engraving's bays against its storeys' height; no text read gives the lot (L-1871-downtown-4192)."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "andreas_1885_v2",
+            "andreas_1885_v2_lind_block_plate"
+          ],
+          "note": "'The fire was burning along Market Street, and many were the conjectures whether Lind's Block, on the fractional block between Lake, Randolph, Market and the river, would go. The buildings opposite burned with a furnace heat, but Lind's Block remained, a monument to its own isolation' (Andreas vol. 2, p. 754, quoting an eyewitness); the Corn Exchange National Bank had 'office No. 1, Lind's Block' by 12 December 1871 (Andreas vol. 2)."
+        },
+        "blocks": [
+          {
+            "name": "the block",
+            "box": [
+              0.0,
+              0.0,
+              20.6,
+              46.0
+            ],
+            "storeys": [
+              4.6,
+              3.9,
+              3.7,
+              3.6,
+              3.0
+            ],
+            "wall": "brick_red",
+            "belts": [
+              1,
+              4
+            ],
+            "water_table": 0.3,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.75,
+              "brackets": 0.6
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "at": [
+                    2.3,
+                    5.3,
+                    15.3,
+                    18.3
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 2.6,
+                    "h": 3.7,
+                    "sill": 0.25,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.9,
+                    "h": 2.6,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.9,
+                    "h": 2.5,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.9,
+                    "h": 2.4,
+                    "sill": 0.75,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 0.42,
+                    "h": 1.5,
+                    "sill": 0.7,
+                    "hood": "none",
+                    "bays": {
+                      "at": [
+                        1.7,
+                        2.3,
+                        2.9,
+                        4.7,
+                        5.3,
+                        5.9,
+                        14.7,
+                        15.3,
+                        15.9,
+                        17.7,
+                        18.3,
+                        18.9
+                      ]
+                    }
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.35,
+                    "w": 0.7,
+                    "proj": 0.15
+                  },
+                  {
+                    "s": 20.25,
+                    "w": 0.7,
+                    "proj": 0.15
+                  }
+                ],
+                "awnings": [
+                  0,
+                  3
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    1.9,
+                    5.42,
+                    8.93,
+                    12.45,
+                    15.97,
+                    19.48,
+                    23.0,
+                    26.52,
+                    30.03,
+                    33.55,
+                    37.07,
+                    40.58,
+                    44.1
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "store",
+                    "w": 2.6,
+                    "h": 3.7,
+                    "sill": 0.25,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.9,
+                    "h": 2.6,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.9,
+                    "h": 2.5,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.9,
+                    "h": 2.4,
+                    "sill": 0.75,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 0.42,
+                    "h": 1.5,
+                    "sill": 0.7,
+                    "hood": "none",
+                    "bays": {
+                      "at": [
+                        1.3,
+                        1.9,
+                        2.5,
+                        4.82,
+                        5.42,
+                        6.02,
+                        8.33,
+                        8.93,
+                        9.53,
+                        11.85,
+                        12.45,
+                        13.05,
+                        15.37,
+                        15.97,
+                        16.57,
+                        18.88,
+                        19.48,
+                        20.08,
+                        22.4,
+                        23.0,
+                        23.6,
+                        25.92,
+                        26.52,
+                        27.12,
+                        29.43,
+                        30.03,
+                        30.63,
+                        32.95,
+                        33.55,
+                        34.15,
+                        36.47,
+                        37.07,
+                        37.67,
+                        39.98,
+                        40.58,
+                        41.18,
+                        43.5,
+                        44.1,
+                        44.7
+                      ]
+                    }
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.35,
+                    "w": 0.8,
+                    "proj": 0.15
+                  },
+                  {
+                    "s": 14.2,
+                    "w": 0.8,
+                    "proj": 0.15
+                  },
+                  {
+                    "s": 28.4,
+                    "w": 0.8,
+                    "proj": 0.15
+                  },
+                  {
+                    "s": 45.65,
+                    "w": 0.8,
+                    "proj": 0.15
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      6
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_flat",
+                    "w": 1.6,
+                    "h": 3.2,
+                    "sill": 0.0
+                  }
+                ],
+                "awnings": [
+                  0,
+                  1,
+                  2,
+                  4,
+                  5,
+                  8,
+                  9
+                ]
+              },
+              "N": "blank",
+              "W": "blank"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_lind_block_plate"
+            ],
+            "note": "Five storeys of brick with pale stone strips at the corners and between the sections, shop fronts in the ground storey, three storeys of paired round-headed windows under moulded arches and a top storey of small arched lights in threes, under a bracketed cornice, as Andreas's engraving 'LIND BLOCK, CORNER RANDOLPH AND MARKET STREETS' draws it (vol. 2, p. 753). Its two fronts' lengths are read from their bays (five on Randolph Street with the middle pavilion, thirteen pairs on Market Street) against the storeys' height; the depth and colours are reconstructed."
+          },
+          {
+            "name": "the Randolph Street pavilion",
+            "box": [
+              7.75,
+              -0.45,
+              12.85,
+              1.0
+            ],
+            "storeys": [
+              4.6,
+              3.9,
+              3.7,
+              3.6,
+              4.4
+            ],
+            "wall": "limestone_pale",
+            "water_table": 0.3,
+            "quoins": true,
+            "cornice": {
+              "kind": "light",
+              "proj": 0.35,
+              "material": "stone_trim"
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "stone_trim"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "at": [
+                    2.55
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 1.8,
+                    "h": 3.6,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.9,
+                    "h": 2.6,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.9,
+                    "h": 2.5,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.9,
+                    "h": 2.4,
+                    "sill": 0.75,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 2.9,
+                    "sill": 0.6,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": "blank",
+              "W": "blank",
+              "N": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_lind_block_plate"
+            ],
+            "note": "The narrow pavilion in the middle of the Randolph Street front, in pale stone, standing a little forward and rising above the cornice to a parapet cut in battlements, its door in the ground storey and one pair of arched windows over another to the top, a single tall arched light under the parapet, as the engraving draws it; its stone and height are read from the engraving's light tone and drawing."
+          }
+        ],
+        "sheet": "lind_block_1871",
+        "lettered": [
+          {
+            "board": "hall_pavilion",
+            "block": 1,
+            "face": "S",
+            "s0": 0.35,
+            "s1": 4.75,
+            "z": [
+              17.6,
+              18.35
+            ],
+            "d": 0.05,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_lind_block_plate"
+            ],
+            "note": "'Z. M. HALL' on the pavilion's parapet, as the engraving letters it on a board standing there; painted here on the pavilion's top storey under its cornice, face and colours reconstructed (L-1871-downtown-4192)."
+          },
+          {
+            "board": "wholesale_s",
+            "block": 0,
+            "face": "S",
+            "s0": 0.9,
+            "s1": 6.9,
+            "z": [
+              17.85,
+              18.55
+            ],
+            "d": 0.04,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_lind_block_plate"
+            ],
+            "note": "'WHOLESALE' over the west section of the Randolph Street front, as the engraving letters it on the roof's edge; painted under the cornice, face and colours reconstructed (L-1871-downtown-4192)."
+          },
+          {
+            "board": "grocery_s",
+            "block": 0,
+            "face": "S",
+            "s0": 13.7,
+            "s1": 19.7,
+            "z": [
+              17.85,
+              18.55
+            ],
+            "d": 0.04,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_lind_block_plate"
+            ],
+            "note": "'GROCERY.' over the corner section of the Randolph Street front, as the engraving letters it; face and colours reconstructed (L-1871-downtown-4192)."
+          },
+          {
+            "board": "wholesale_grocery_e",
+            "block": 0,
+            "face": "E",
+            "s0": 0.8,
+            "s1": 14.0,
+            "z": [
+              17.85,
+              18.55
+            ],
+            "d": 0.04,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_lind_block_plate"
+            ],
+            "note": "'WHOLESALE GROCERY' along the Market Street front from the corner, as the engraving letters it on the roof's edge; painted under the cornice, face and colours reconstructed (L-1871-downtown-4192)."
+          },
+          {
+            "board": "coffees_e",
+            "block": 0,
+            "face": "E",
+            "s0": 0.6,
+            "s1": 13.6,
+            "z": [
+              4.0,
+              4.55
+            ],
+            "d": 0.06,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_lind_block_plate"
+            ],
+            "note": "'Z. M. HALL. 259' and 'COFFEES, TEAS & GROCERIES' over the corner shop, as the engraving letters its sign boards; face and colours reconstructed (L-1871-downtown-4192)."
+          },
+          {
+            "board": "pianos_e",
+            "block": 0,
+            "face": "E",
+            "s0": 0.8,
+            "s1": 12.0,
+            "z": [
+              11.55,
+              12.1
+            ],
+            "d": 0.04,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_lind_block_plate"
+            ],
+            "note": "'PIANO FORTE MANUFACTORY' across the Market Street front between the second and third storeys, as the engraving letters it; face and colours reconstructed (L-1871-downtown-4192)."
+          }
+        ],
+        "note": "Built to Andreas's engraving of the Lind Block (vol. 2, p. 753), the five-storey brick block Sylvester Lind built on his old lumber yard at the corner of Randolph and Market Streets (Andreas vol. 1; vol. 2), which the fire passed by. The engraving letters a wholesale grocer's (Z. M. Hall, 259 and 261 Randolph; Edwards 1871 lists Z. M. Hall at 261 Randolph) and a piano factory.",
+        "sources": [
+          "andreas_1885_v2_lind_block_plate",
+          "andreas_1885_v2",
+          "edwards_chicago_directory_1871"
+        ]
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_lind_block_plate",
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "Built to Andreas's engraving of the Lind Block (vol. 2, p. 753), the five-storey brick block Sylvester Lind built on his old lumber yard at the corner of Randolph and Market Streets (Andreas vol. 1; vol. 2), which the fire passed by. The engraving letters a wholesale grocer's (Z. M. Hall, 259 and 261 Randolph; Edwards 1871 lists Z. M. Hall at 261 Randolph) and a piano factory."
+    },
+    "function": {
+      "value": "store",
+      "confidence": "attested",
+      "sources": [
+        "andreas_1885_v2_lind_block_plate",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "A business block: the engraving letters a wholesale grocery, a piano factory and a job printing office in it."
+    },
+    "built": {
+      "value": 1860,
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "Standing by 1861, when the Highland Guards had their armory in it (Andreas vol. 2); the year it was built is not read."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_lind_block_plate",
+      "citation": "Wood engraving 'LIND BLOCK, CORNER RANDOLPH AND MARKET STREETS.' in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 753.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the block's two fronts, storeys and paired arched windows",
+        "the pavilion and its battlemented parapet",
+        "the tenants' lettered boards"
+      ],
+      "what_it_does_not_supply": [
+        "dimensions",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "THE LIND BLOCK, built by T-4192 for the 1871 scene: the business block at the north-west corner of Randolph and Market Streets (Edwards 1871), which Sylvester Lind built on the ground of his old lumber yard (Andreas). An eyewitness Andreas quotes watched the fire burn along Market Street: 'The buildings opposite burned with a furnace heat, but Lind's Block remained, a monument to its own isolation' (vol. 2, p. 754). Andreas engraves it standing (p. 753): five storeys of brick, a stone pavilion in the middle of its Randolph Street front, Z. M. Hall's wholesale grocery at the corner and a piano factory upstairs. It is one of the few buildings inside the burnt district the fire passed by, and the scene keeps it standing after the fire.",
+  "research_doc": "",
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/lind_block_1871__block_by_1871.light.glb"
+  }
+}
