@@ -4682,7 +4682,7 @@ async function boot() {
         if (previous.launches) {
           // T-4407: the launches are drawn again too; a visitor at one's wheel steps off where they stand.
           if (api.pilot?.craft?.layer === 'fair-launch') api.pilot.leave({ land: false });
-          for (const service of [previous.launches, ...(previous.gondolas ?? [])]) interactions.remove(service.thing.id);
+          for (const service of [previous.launches, ...(previous.gondolas ?? []), ...(previous.lakeCraft ?? [])]) interactions.remove(service.thing.id);
           api.wireLaunches?.(contextCity);
         }
         if (previous.fairTransit) {
@@ -5729,7 +5729,7 @@ async function boot() {
   api.wireLaunches = (city) => {
     if (!city?.launches) return;
     // T-4407: the gondolas are the same service with an oar (gondolas-1893.js)
-    for (const service of [city.launches, ...(city.gondolas ?? [])]) {
+    for (const service of [city.launches, ...(city.gondolas ?? []), ...(city.lakeCraft ?? [])]) {
       service.connect({ pilot: () => api.pilot ?? helmUnloaded, ride: () => api.transitRide, say: (text) => hud.say(text),
         source: () => api.contextCity?.fairTransit ?? null });
       interactions.add(service.thing);
@@ -12152,7 +12152,7 @@ async function boot() {
     contextCity.fairTransit?.update(visualDt);
     transitRide.aim(walker.state.e, walker.state.n, { groundY:walker.state.groundY, onFoot: !walker.state.flying && !api.trainRide?.active && !api.townTransport?.ride?.actor && !api.pilot?.active && !api.riding?.active });
     contextCity.launches?.observe(walker.state.e, walker.state.n);
-    if (contextCity.gondolas) for (const g of contextCity.gondolas) g.observe(walker.state.e, walker.state.n);
+    for (const g of [...(contextCity.gondolas ?? []), ...(contextCity.lakeCraft ?? [])]) g.observe(walker.state.e, walker.state.n);
     interactions.update(frameDt);
     // The inspect KEY toggles: the reach that opened the card also closes it
     // (T-0108). Since T-2954 a click or tap on the scene does too: an open card

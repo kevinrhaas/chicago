@@ -50881,3 +50881,11 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Move a stage or a trip where a view, plan or account shows where the gondolas took on passengers or where they went.
 **Ticket:** T-4407.
 **Recorded:** 2026-12-18.
+
+### L-1893-lake-craft — The Columbus's and the Viking's trips, the Viking's stage and the helms
+**Decision:** The whaleback *Christopher Columbus* makes a reconstructed loop of about 2.4 km on the open lake from her berth on the north side of the Landing Pier, at 4.5 m/s with a 90-second wait alongside. Her berth stands 2 m further off the pier than the study drew it, so her stern clears the deck as she sheers away. The Viking lies beside a plank landing stage from the paved shore, about 30 m in from where she was drawn off it, and her crew row her round a loop of about 770 m at 1.8 m/s with a minute at the stage. Visitors board from the pier or the stage and ride with the captain or the crew, or take the wheel or the steering oar and hand her back. Both keep to the open lake, off the pier and out of the lagoons' inlets.
+**Evidence:** Official Views plate 82 (the Columbus alongside the pier) and plate 70 (the Viking at anchor off the paved shore); Kevin, 2026-12-18 ("And the steamship?"; "everything you could board or drive you should be able to do both"; "Or just ride if there is a captain also").
+**What is reconstructed:** Both trips, the pace and the waits, the Columbus's berth offset, the Viking's landing stage and berth, the wheelhouse and steering-oar helms, the visitor's control and the hand-back. The real Columbus ran between the city and the fair, far beyond the scene; the Viking was at anchor, not taking passengers.
+**How to resolve:** Replace the loops with the Columbus's run to the city if the scene ever reaches it, and move the Viking back to her anchorage if visitors can be put aboard another way.
+**Ticket:** T-4407.
+**Recorded:** 2026-12-18.

@@ -124,7 +124,7 @@ function insidePoly(e, n, pts) {
  *   craft ({ id, e, n, bearing, length, beam }) · ground (e, n) => the bed's height (m)
  */
 export function launchCircuit1893({ pieces, level, decks = [], craft = [], ground = () => -3, circuit = LAUNCH_CIRCUIT_1893,
-  profile = LAUNCH_PROFILE, only = null, stops: given = null } = {}) {
+  profile = LAUNCH_PROFILE, only = null, stops: given = null, obstacles = [], bounds = null } = {}) {
   const P = profile;
   // the other craft: a list that stands still, or a function for those that move too
   const others = () => (typeof craft === 'function' ? craft() : craft);
@@ -144,7 +144,8 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
   const bed = (e, n) => ground(e, n) - level;
   const floats = decks.filter((d) => /_landing:/.test(d.id ?? '')).map((d, i) => ({ id: 'float:' + i, kind: 'float', pts: d.pts }));
   const gates = (circuit.gates ?? []).map((g) => ({ id: 'gate:' + g.id, kind: 'lake', pts: g.pts }));
-  const nav = { kinds: { [P.navKind]: P.spec }, under_keel_m: 0.2, channel: null, obstacles: [...gates, ...floats] };
+  // the lake craft (lake-craft-1893.js) bring their own: the pier, the inlets, the edge of the map
+  const nav = { kinds: { [P.navKind]: P.spec }, under_keel_m: 0.2, channel: null, obstacles: [...gates, ...floats, ...obstacles], ...(bounds ? { bounds } : {}) };
 
   // Narrows: where the circuit passes the same water twice (out to the North Pond and back, the
   // North Canal and the Grand Basin's bridge), one way at a time, as a pilot waits at a bridge.
@@ -199,7 +200,11 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
     }
     wake.mesh.visible = Math.abs(b.v) > 0.35;
     const c = b.car;
-    c.e = c.body.e = p.e; c.n = c.body.n = p.n; c.heading = p.bearing; c.speed = Math.abs(b.v);
+    // her rider's seat: amidships, or where her profile puts it (the Viking's mast stands amidships)
+    const ahead = P.seatX ?? 0;
+    c.body.e = p.e; c.body.n = p.n;
+    c.e = p.e + Math.sin(p.bearing * DEG) * ahead; c.n = p.n + Math.cos(p.bearing * DEG) * ahead;
+    c.heading = p.bearing; c.speed = Math.abs(b.v);
     c.stop = moored ? b.stop : null;
     c.nextStop = b.mode === 'circuit' ? nextStop(b.s).stop : null;
   }
@@ -439,7 +444,8 @@ export function launchCircuit1893({ pieces, level, decks = [], craft = [], groun
     visitor = { e, n };
     const wheel = atWheel(), riding = ridingLaunch();
     if (wheel) { near = wheel; thing.state = 'aboard'; thing.at = [wheel.pose.e, wheel.pose.n]; thing.reach = wheel.L / 2 + 6; return; }
-    if (riding) { near = riding; thing.state = 'riding'; thing.at = [e, n]; thing.reach = 2; return; }
+    // riding, the helm stays with the visitor, wherever the view stands (a long hull's view from behind is far aft)
+    if (riding) { near = riding; thing.state = 'riding'; thing.at = [e, n]; thing.reach = 8; return; }
     thing.state = 'here';
     let best = null, bd = Infinity;
     for (const b of boats) {

@@ -31,6 +31,14 @@ Flinn gives 50 cents for a gondola round trip (p. 20) and nothing about where th
 
 The gondolas row at 1.1 m/s (about 2.5 mph) and wait 25 seconds at their stages, so each comes round about ten times an hour. A visitor can step aboard from the stage and ride the round trip with the gondolier, take the oar and row anywhere on the inland water, then hand her back to the gondolier or go ashore. The stages, the trips, the pace and the rowing are all reconstructed.
 
+## The lake craft (T-4407)
+
+The whaleback *Christopher Columbus* carried fairgoers between the city and the Landing Pier, where plate 82 of Official Views shows her alongside. The city is far outside the scene, so [lake-craft-1893.js](../../../../renderers/web/js/lake-craft-1893.js) gives her a reconstructed loop of about 2.4 km on the open lake. She leaves her berth bow to the shore, sheers away to starboard on a turn eased in gently enough that her stern clears the pier, runs north up the lake, swings round to the east and comes back in alongside from the pier head. At 4.5 m/s (about 10 mph) and 90 seconds alongside, she comes round about five times an hour. Her berth stands 2 m further off the pier than the study drew it.
+
+Plate 70 shows the Viking at anchor off the paved shore. Here she lies beside a plank landing stage about 30 m nearer the shore, and her crew row her round a loop of about 770 m east into the lake and back, at 1.8 m/s with a minute at the stage.
+
+A visitor boards the Columbus from the pier deck beside her, or the Viking from her stage, and rides the loop with the captain or the crew. Either can be steered from the wheelhouse or the steering oar and handed back. Both keep to the open lake: off the pier, out of the lagoons' inlets and inside the map. The loops, the pace, the berths and the stage are reconstructed (L-1893-lake-craft).
+
 ## Checks
 
 Run from the 4D directory.
@@ -43,6 +51,7 @@ python3 tools/lay_launch_circuit_1893.py --check
 node tools/test_launch_circuit_1893.mjs
 python3 tools/lay_gondola_loops_1893.py --check
 node tools/test_gondolas_1893.mjs
+node tools/test_lake_craft_1893.mjs
 ```
 
 The compiler checks the hull, wake and float outlines against the water mask, the other registered berths and the basin monuments. The water transport test loads the full scene at both detail settings. It encloses each rendered hull, wake and boarding platform in a circle with 25 cm of extra room for motion. Each of the ten circles must clear every other boat by at least 5 m and stay at least 5 m outside the twelve bridge widths. These conservative checks use the bridge axes from the scene and the world positions of the seven vessels in the pier study.
@@ -52,3 +61,5 @@ At each landing the walker starts on dry ground. It descends onto the float and 
 The launch test checks the awning under every bridge on the loop, runs two and a half hours of service (every launch afloat, apart, lapping and calling at both landings), rides from Horticulture to the Woman's Building, drives a launch, finds the lake gates and floats barred, and sees her back on the circuit after a hand-back and after the visitor walks away.
 
 The gondola test checks that no trip crosses a bridge and runs an hour of service with the launches: every gondola stays afloat under her whole outline, keeps clear of every other moving hull and comes round to her stage. It rides one round trip from the North Pond stage, rows a gondola, hands her back and sees her rejoin her trip, and finds Row the gondola offered from the stage.
+
+The lake craft test poses each hull every metre along her loop and through an hour of service: every point of her outline must have her draft and 20 cm more under it, lie off the pier deck and inside the map, and her line never enters an inlet. It rides each loop from the pier or the stage, steers each, hands her back and sees her on her trip and offering her helm at her berth again.

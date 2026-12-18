@@ -5324,6 +5324,8 @@ step "The 1893 gondola trips stay afloat hull and all, clear of the launches, th
   python3 tools/lay_gondola_loops_1893.py --check
 step "The 1893 gondolas row their round trips, carry riders and can be rowed and handed back (T-4407)" \
   node tools/test_gondolas_1893.mjs
+step "The 1893 Christopher Columbus and Viking make their lake trips afloat and off the pier, carry riders and can be steered and handed back (T-4407)" \
+  node tools/test_lake_craft_1893.mjs
 step "The 1893 stock yards retain their walking lanes and intact Cold Storage exterior (T-4265)" \
   node tools/test_stock_yards_1893.mjs
 

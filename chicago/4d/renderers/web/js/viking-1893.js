@@ -12,7 +12,9 @@
 // size, colours and carving are our reconstruction.
 import { sculpture } from './basin-mesh.js';
 
-export const VIKING = Object.freeze({ e: 4999, n: -11042, bearing: 0, length: 23.8, beam: 5.1 });
+// T-4407: she lies beside a plank landing stage from the paved shore, a little in from plate 70's
+// anchorage, so that visitors can board her (lake-craft-1893.js).
+export const VIKING = Object.freeze({ e: 4977, n: -11060, bearing: 0, length: 23.8, beam: 5.1 });
 const tar = '#2f241b', oak = '#5b4129', strake = '#6e4e31', deck = '#8b6a48', gold = '#c99a3e';
 const red = '#a8322b', cream = '#eee4cf', ink = '#1f1d1a', blue = '#253a66', rope = '#7a6a52';
 const signs = [-1, 1];
@@ -22,7 +24,8 @@ export const VIKING_SITE = Object.freeze({
   note: 'A Norwegian copy of the Gokstad ship, sailed across the Atlantic for the fair. '
     + 'Plate 70 of Official Views shows it at anchor off this paved shore, sail set and shields along its sides. '
     + 'It was welcomed at Chicago on 12 July; here it is shown from 8 July as a liberty. '
-    + 'Its berth, rigging, colors and carving are reconstructions.',
+    + 'Here it lies beside a plank landing stage and its crew row it out and back; you can ride along or take the steering oar. '
+    + 'Its berth, landing stage, trips, rigging, colors and carving are reconstructions.',
   confidence: 'reconstructed', source_ids: Object.freeze(['official_views_columbian_1893']),
 });
 

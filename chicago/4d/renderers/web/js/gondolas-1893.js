@@ -45,13 +45,17 @@ export function gondolaProfile(id, i = 0) {
   });
 }
 
-/** A plank stage from the bank out to where she comes alongside: its mesh and its walkable deck. */
-function stage(loop, level, material) {
+/**
+ * A plank stage from the bank out to where she comes alongside: its mesh and its walkable deck.
+ * `loop` is { id, route: [[e, n], …] (her berth first), stop: { e, n, y } (on the bank) }; the
+ * Viking's landing (lake-craft-1893.js) is one too, for a wider hull.
+ */
+export function plankStage(loop, level, material, { halfBeam = 0.72, idPrefix = 'gondola_stage:' } = {}) {
   const [we, wn] = loop.route[0];
   const { e: se, n: sn, y: gy } = loop.stop;
   const L0 = Math.hypot(we - se, wn - sn) || 1;
   const fe = (we - se) / L0, fn = (wn - sn) / L0;
-  const end = L0 - 0.72 - 0.35;              // her side, and a hand's gap
+  const end = L0 - halfBeam - 0.35;          // her side, and a hand's gap
   const start = -0.8;                        // onto the bank
   const y = Math.max(gy, level + 0.25) + 0.08;
   const w = 0.7;
@@ -72,7 +76,7 @@ function stage(loop, level, material) {
   mesh.castShadow = mesh.receiveShadow = true;
   // the rider waits at its outer end, a step from her side
   const [stopE, stopN] = pt(end - 0.35, 0);
-  return { mesh, deck: { id: 'gondola_stage:' + loop.id, pts, y }, stop: { e: stopE, n: stopN, y } };
+  return { mesh, deck: { id: idPrefix + loop.id, pts, y }, stop: { e: stopE, n: stopN, y } };
 }
 
 /**
@@ -83,7 +87,7 @@ export function gondolas1893({ pieces, level, ground, craft = [], movers = () =>
   const services = [], stages = [];
   for (const loop of loops) {
     if (!pieces.some((p) => p.site.id === loop.id)) continue;
-    const st = stage(loop, level, material);
+    const st = plankStage(loop, level, material);
     st.mesh.name = 'context:fair:gondola-stage:' + loop.id;
     stages.push(st);
     const profile = gondolaProfile(loop.id, services.length);

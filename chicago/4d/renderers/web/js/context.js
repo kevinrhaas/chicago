@@ -677,7 +677,22 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       out.census.triangles += st.mesh.geometry.index.count / 3;
     }
     out.decks.push(...gondolas.decks);
-    out.fairTransit = fairTransit1933([out.launches.line, ...gondolas.services.map((g) => g.line)], undefined, { year: '1893' });
+    // ...and on the lake the Christopher Columbus and the Viking make their trips (lake-craft-1893.js).
+    out.lakeCraft = [];
+    if (landing) {
+      const { lakeCraft1893 } = await import('./lake-craft-1893.js');
+      const lake = lakeCraft1893({ pieces: landing.pieces, decks: out.decks, lake: 0.193, ground,
+        material: boats.pieces[0].mesh.material, bounds: { e: [2470, 5985], n: [-12645, -10400] } });
+      out.lakeCraft = lake.services;
+      for (const st of lake.stages) {
+        out.group.add(st.mesh);
+        meshes.push(st.mesh);
+        out.census.triangles += st.mesh.geometry.index.count / 3;
+      }
+      out.decks.push(...lake.decks);
+    }
+    out.fairTransit = fairTransit1933([out.launches.line, ...gondolas.services.map((g) => g.line),
+      ...out.lakeCraft.map((c) => c.line)], undefined, { year: '1893' });
     const before = out.update;
     out.update = (dt, camera, windMps) => {
       before?.(dt, camera, windMps);
