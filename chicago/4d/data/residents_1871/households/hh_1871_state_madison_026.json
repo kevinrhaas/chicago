@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_026",
  "scene": "1871",
- "name": "The Halligan household at 3 Madison",
+ "name": "The Simmons household at 84 Adams",
  "head": "hh_1871_state_madison_026_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s10_t0060",
+   "place_or_structure_id": "context1871_core_0040_020_n_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas Halligan at 3 Madison (p. 390); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph Simmons at 84 Adams (p. 825); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 390",
-   "claim": "The head of the household as the alphabetical directory prints them: Halligan Thomas Rev, no calling printed, r. 3 Madison. The rest of the household is reconstructed."
+   "locator": "p. 825",
+   "claim": "The head of the household as the alphabetical directory prints them: Simmons Joseph, Chicago Base Ball Clnb, r. 84 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_026_1",
-   "name": "Thomas Halligan",
+   "name": "Joseph Simmons",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 390: printed 'Halligan Thomas Rev', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 825: printed 'Simmons Joseph', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 390)",
+     "value": "As Edwards' 1871 directory prints it (p. 825)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "3 Madison",
+     "value": "84 Adams",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 390",
-     "claim": "Halligan Thomas Rev, no calling printed, r. 3 Madison"
+     "locator": "p. 825",
+     "claim": "Simmons Joseph, Chicago Base Ball Clnb, r. 84 Adams"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas Halligan living at 3 Madison (p. 390). He was born about 1843 in England and came to Chicago about 1853. The family's church is St. James's."
+     "Edwards' 1871 directory prints Joseph Simmons living at 84 Adams (p. 825). He was born about 1843 in England and came to Chicago about 1853. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_026_2",
-   "name": "Ann Halligan",
+   "name": "Ann Simmons",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in England and came to Chicago about 1853. She keeps house for her husband Thomas and their family in the blocks about State and Madison streets. The family's church is St. James's."
+     "She was born about 1843 in England and came to Chicago about 1853. She keeps house for her husband Joseph and their family in the blocks about State and Madison streets. The family's church is St. James's."
     ]
    }
   }

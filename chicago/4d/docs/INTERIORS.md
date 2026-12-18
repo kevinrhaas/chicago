@@ -342,11 +342,11 @@ prints on a building (a firm, a hotel, a block) is kept as `sanborn_name`;
 `tools/check_1871_sanborn_names.py` looks each up in Edwards 1871 (`names_1871.json`).
 `data/traces/sanborn_1868_9/drawn_1871.json` lists every outline's outcome.
 
-The census, 2026-12-18: 4,921 generated buildings are drawn to an outline, and 3,328 of their
-interiors are `inferred` (315 before). The rest stay reconstructed: 1,337 with no storey figure
-legible, 188 with a use the generators do not plan, 56 with a half storey no kit form draws
-(built at the whole storeys below), 10 with no construction legible and 2 frame buildings
-taller than any frame form.
+The census, 2026-12-18: 4,681 generated buildings are drawn to an outline, and 3,152 of their
+interiors are `inferred` (315 before). The rest stay reconstructed: 1,288 with no storey figure
+legible, 179 with a use the generators do not plan, 50 with a half storey no kit form draws
+(built at the whole storeys below), 10 with no construction legible, one with more storeys
+than any form draws and one frame building taller than any frame form.
 
 ## Rooms under the roof (T-4082)
 
@@ -678,6 +678,11 @@ count and must only fall. Each is the planners', not the walk's:
 
 Putting the foot in the contract (a `from` end on each flight) would let the planners state
 the way up rather than the assembler guess it.
+
+**A hung piece stops short of a door's casing (T-4183).** `furnish.mjs` `wallRuns` keeps a hung
+piece (a stair rail, a lamp) off the casing of a door on the neighbouring wall, which stands
+`CASING.w_m` past the opening and `CASING.proud_m` into the room: in a hall barely wider than
+its door (a 4.8 m cottage's) the casing reaches the corner the rail ran into.
 
 **Dog-legs mended (T-4183).** A flight may now say which way it climbs: `climbs`, a direction
 in the plan (`[0, 1]` climbs toward +z), which `flightDirection` takes over any landing. The

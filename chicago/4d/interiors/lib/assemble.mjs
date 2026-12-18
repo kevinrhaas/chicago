@@ -107,7 +107,7 @@ function ceilingRoses(B, plan, r, cls, y0, regions, stairs) {
 export const CORNICE = { depth_m: 0.24, bed_m: 0.06, fascia_m: 0.035, proud_m: 0.18, least_m: 0.1 };
 /** T-4075: a door's casing, its width on the wall and how far it stands out (prouder than SKIRTING). */
 export const CASING = { w_m: 0.1, proud_m: 0.028 };
-const CASED = new Set(['doorway', 'archway', 'sliding_doors', 'street_door', 'hoist_door']);
+export const CASED = new Set(['doorway', 'archway', 'sliding_doors', 'street_door', 'hoist_door']);
 const partyEdge = (fp, p, q) => {
   const hw = (fp?.width_m ?? 0) / 2;
   return hw > 0 && [hw, -hw].some((x) => Math.abs(p[0] - x) < 0.02 && Math.abs(q[0] - x) < 0.02);

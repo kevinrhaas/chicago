@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_033",
  "scene": "1871",
- "name": "The Carpenter household at 204 Washington av.",
+ "name": "The Newton household at 127 Lake av.",
  "head": "hh_1871_court_house_033_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0210_008_s_r06",
+   "place_or_structure_id": "context1871_core_0052_040_s_r09",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Carpenter at 204 Washington av. (p. 184); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John T. Newton at 127 Lake av. (p. 666); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 184",
-   "claim": "The head of the household as the alphabetical directory prints them: Carpenter John, no calling printed, r. 204 Washington av.. The rest of the household is reconstructed."
+   "locator": "p. 666",
+   "claim": "The head of the household as the alphabetical directory prints them: Newton John T, no calling printed, r. 127 Lake av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_033_1",
-   "name": "John Carpenter",
+   "name": "John T. Newton",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 184: printed 'Carpenter John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 666: printed 'Newton John T', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 184)",
+     "value": "As Edwards' 1871 directory prints it (p. 666)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "204 Washington av.",
+     "value": "127 Lake av.",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 184",
-     "claim": "Carpenter John, no calling printed, r. 204 Washington av."
+     "locator": "p. 666",
+     "claim": "Newton John T, no calling printed, r. 127 Lake av."
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Carpenter living at 204 Washington av. (p. 184). He was born about 1838 in Wales and came to Chicago about 1862. The family's church is St. James's."
+     "Edwards' 1871 directory prints John T. Newton living at 127 Lake av. (p. 666). He was born about 1838 in Wales and came to Chicago about 1862. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_033_2",
-   "name": "Ann Carpenter",
+   "name": "Ann Newton",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +202,7 @@
   },
   {
    "id": "hh_1871_court_house_033_3",
-   "name": "John Carpenter",
+   "name": "John Newton",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

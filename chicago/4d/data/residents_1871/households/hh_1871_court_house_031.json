@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_031",
  "scene": "1871",
- "name": "The Weber household at 121 5th av.",
+ "name": "The Weller household at 38 5th av.",
  "head": "hh_1871_court_house_031_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0045_011_s_r00",
+   "place_or_structure_id": "context1871_core_0074_038_n_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Weber at 121 5th av. (p. 930); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Otto Weller at 38 5th av. (p. 935); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 930",
-   "claim": "The head of the household as the alphabetical directory prints them: Weber John, bartender, Clemens Kuheue, r. 121 5th av.. The rest of the household is reconstructed."
+   "locator": "p. 935",
+   "claim": "The head of the household as the alphabetical directory prints them: Weller Otto, clerk Frederick Bnrcky, r. 38 5th av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_031_1",
-   "name": "John Weber",
+   "name": "Otto Weller",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "bartender",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 930."
+    "note": "As Edwards' 1871 directory prints the calling, p. 935."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 930: printed 'Weber John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 935: printed 'Weller Otto', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 930)",
+     "value": "As Edwards' 1871 directory prints it (p. 935)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "121 5th av.",
+     "value": "38 5th av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Bartender",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A saloon at 56 Gurley",
+     "value": "A commission house at 251 Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 930",
-     "claim": "Weber John, bartender, Clemens Kuheue, r. 121 5th av."
+     "locator": "p. 935",
+     "claim": "Weller Otto, clerk Frederick Bnrcky, r. 38 5th av."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Weber, bartender, living at 121 5th av. (p. 930). He was born about 1840 in Hanover and came to Chicago about 1866. He works as a bartender, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a saloon at 56 Gurley. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Otto Weller, clerk, living at 38 5th av. (p. 935). He was born about 1840 in Hanover and came to Chicago about 1866. He works as a clerk, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a commission house at 251 Lake. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_031_2",
-   "name": "Johanna Weber",
+   "name": "Johanna Weller",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in Hanover and came to Chicago about 1866. She keeps house for her husband John and their family near the Court House square. The family's church is St. Michael's."
+     "She was born about 1843 in Hanover and came to Chicago about 1866. She keeps house for her husband Otto and their family near the Court House square. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_031_3",
-   "name": "Friedrich Weber",
+   "name": "Friedrich Weller",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_court_house_031_4",
-   "name": "Christian Weber",
+   "name": "Christian Weller",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

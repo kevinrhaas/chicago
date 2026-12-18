@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_14_001",
  "scene": "1871",
- "name": "The Burns household at rear 258 Franklin",
+ "name": "The Shannon household at rear 232 Sherman",
  "head": "hh_1871_city_14_001_1",
  "division": "city_14",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0080_014_n_r05",
+   "place_or_structure_id": "context1871_core_0173_000_s_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas Burns at rear 258 Franklin (p. 169); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles Shannon at rear 232 Sherman (p. 813); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 169",
-   "claim": "The head of the household as the alphabetical directory prints them: Burns Thomas, blacksmith, r. rear 258 Franklin. The rest of the household is reconstructed."
+   "locator": "p. 813",
+   "claim": "The head of the household as the alphabetical directory prints them: Shannon Charles, laborer, r. rear 232 Sherman. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_14_001_1",
-   "name": "Thomas Burns",
+   "name": "Charles Shannon",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "blacksmith",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 169."
+    "note": "As Edwards' 1871 directory prints the calling, p. 813."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 169: printed 'Burns Thomas', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 813: printed 'Shannon Charles', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 169)",
+     "value": "As Edwards' 1871 directory prints it (p. 813)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "rear 258 Franklin",
+     "value": "rear 232 Sherman",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Blacksmith",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A builder's shop at 98 S. Desplaines",
+     "value": "A commission house at 91 S. Water",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 169",
-     "claim": "Burns Thomas, blacksmith, r. rear 258 Franklin"
+     "locator": "p. 813",
+     "claim": "Shannon Charles, laborer, r. rear 232 Sherman"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas Burns, blacksmith, living at rear 258 Franklin (p. 169). He was born about 1829 in Pennsylvania and came to Chicago about 1866. He works as a blacksmith, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a builder's shop at 98 S. Desplaines. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Charles Shannon, laborer, living at rear 232 Sherman (p. 813). He was born about 1829 in Pennsylvania and came to Chicago about 1866. He works as a laborer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a commission house at 91 S. Water. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_14_001_2",
-   "name": "Emma Burns",
+   "name": "Emma Shannon",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in Pennsylvania and came to Chicago about 1866. She keeps house for her husband Thomas and their family in the city's outer streets. The family's church is Second Presbyterian."
+     "She was born about 1829 in Pennsylvania and came to Chicago about 1866. She keeps house for her husband Charles and their family in the city's outer streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_city_14_001_3",
-   "name": "William Burns",
+   "name": "William Shannon",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_city_14_001_4",
-   "name": "Mary Burns",
+   "name": "Mary Shannon",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_055",
  "scene": "1871",
- "name": "Frank W. Brown's lodging at 195 Randolph",
+ "name": "Daniel Perry's lodging at 167 Lake av.",
  "head": "hh_1871_court_house_055_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_013_n_r02",
+   "place_or_structure_id": "context1871_core_0108_010_s_r03",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frank W. Brown at 195 Randolph (p. 154); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Daniel Perry at 167 Lake av. (p. 710); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 154",
-   "claim": "The head of the household as the alphabetical directory prints them: Brown Frank W, no calling printed, r. 195 Randolph. The rest of the household is reconstructed."
+   "locator": "p. 710",
+   "claim": "The head of the household as the alphabetical directory prints them: Perry Daniel, Mrs, r. 167 Lake av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_055_1",
-   "name": "Frank W. Brown",
+   "name": "Daniel Perry",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 154: printed 'Brown Frank W', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 710: printed 'Perry Daniel', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 154)",
+     "value": "As Edwards' 1871 directory prints it (p. 710)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "195 Randolph",
+     "value": "167 Lake av.",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 154",
-     "claim": "Brown Frank W, no calling printed, r. 195 Randolph"
+     "locator": "p. 710",
+     "claim": "Perry Daniel, Mrs, r. 167 Lake av."
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank W. Brown living at 195 Randolph (p. 154). He was born about 1848 in County Galway, Ireland and came to Chicago about 1860. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Daniel Perry living at 167 Lake av. (p. 710). He was born about 1848 in County Galway, Ireland and came to Chicago about 1860. The family's church is Holy Family."
     ]
    }
   }

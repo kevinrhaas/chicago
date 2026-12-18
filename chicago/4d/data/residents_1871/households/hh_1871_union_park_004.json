@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_004",
  "scene": "1871",
- "name": "Charles S. Hurlev's lodging at 7 Walnut",
+ "name": "David Spencer's lodging at 639 W. Washington",
  "head": "hh_1871_union_park_004_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_5673_r_003",
+   "place_or_structure_id": "context1871_core_0672_010_s_08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles S. Hurlev at 7 Walnut (p. 457); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints David Spencer at 639 W. Washington (p. 845); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 457",
-   "claim": "The head of the household as the alphabetical directory prints them: Hurlev Charles S., jr. clerk Hamlin, Hale & Co, r. 7 Walnut. The rest of the household is reconstructed."
+   "locator": "p. 845",
+   "claim": "The head of the household as the alphabetical directory prints them: Spencer David, commission merchant tiS Monroe, r. 639 W. Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_004_1",
-   "name": "Charles S. Hurlev",
+   "name": "David Spencer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 457: printed 'Hurlev Charles S.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 845: printed 'Spencer David', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 457)",
+     "value": "As Edwards' 1871 directory prints it (p. 845)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "7 Walnut",
+     "value": "639 W. Washington",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A hardware and stove store at 202 Lake",
+     "value": "A clothing store at 223 Randolph",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 457",
-     "claim": "Hurlev Charles S., jr. clerk Hamlin, Hale & Co, r. 7 Walnut"
+     "locator": "p. 845",
+     "claim": "Spencer David, commission merchant tiS Monroe, r. 639 W. Washington"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles S. Hurlev living at 7 Walnut (p. 457). He was born about 1852 in the North of Ireland and came to Chicago about 1856. On a working day he leaves home in the morning for work at a hardware and stove store at 202 Lake. The family's church is St. James's."
+     "Edwards' 1871 directory prints David Spencer living at 639 W. Washington (p. 845). He was born about 1852 in the North of Ireland and came to Chicago about 1856. On a working day he leaves home in the morning for work at a clothing store at 223 Randolph. The family's church is St. James's."
     ]
    }
   }

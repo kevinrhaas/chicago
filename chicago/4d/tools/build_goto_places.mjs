@@ -263,7 +263,10 @@ function standFor(place, { free, walksNear, obstacles }) {
     if (back) return back;
   }
   let best = null;
-  const consider = (p, how) => {
+  const consider = (q, how) => {
+    // T-4183: the point the row will carry (to the centimetre), so rounding never sets it inside
+    // a footprint's clearance
+    const p = [r2(q[0]), r2(q[1])];
     if (place.inside === false && place.poly && inPolygon(p, place.poly)) return;
     if (!free.ok(p)) return;
     const d = placeDist(p, place);

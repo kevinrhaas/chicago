@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_074",
  "scene": "1871",
- "name": "The White household at Clark, se. cor. Calhoun",
+ "name": "The Robinson household at 45 Monroe",
  "head": "hh_1871_state_madison_074_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s9_t0325",
+   "place_or_structure_id": "context1871_core_0130_001_n_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George White at Clark, se. cor. Calhoun (p. 944); the drawn home there: Near the cross street the book prints ('nr.'), on the side it names; how near is not printed (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Robinson at 45 Monroe (p. 762); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 944",
-   "claim": "The head of the household as the alphabetical directory prints them: White George, waiter, Phillip Conley, r. Clark, se. cor. Calhoun. The rest of the household is reconstructed."
+   "locator": "p. 762",
+   "claim": "The head of the household as the alphabetical directory prints them: Robinson William, printer, A. M. Wood, r. 45 Monroe. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_074_1",
-   "name": "George White",
+   "name": "William Robinson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "waiter",
+    "value": "printer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 944."
+    "note": "As Edwards' 1871 directory prints the calling, p. 762."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 944: printed 'White George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 762: printed 'Robinson William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 944)",
+     "value": "As Edwards' 1871 directory prints it (p. 762)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Clark, se. cor. Calhoun",
+     "value": "45 Monroe",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Near the cross street the book prints ('nr.'), on the side it names; how near is not printed",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Waiter",
+     "value": "Printer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An eating house on State Street",
+     "value": "A builder's shop at 55 N. Wells",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 944",
-     "claim": "White George, waiter, Phillip Conley, r. Clark, se. cor. Calhoun"
+     "locator": "p. 762",
+     "claim": "Robinson William, printer, A. M. Wood, r. 45 Monroe"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George White, waiter, living at Clark, se. cor. Calhoun (p. 944). He was born about 1822 in Norway and came to Chicago about 1866. He works as a waiter, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to an eating house on State Street. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints William Robinson, printer, living at 45 Monroe (p. 762). He was born about 1822 in Norway and came to Chicago about 1866. He works as a printer, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a builder's shop at 55 N. Wells. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_074_2",
-   "name": "Christine White",
+   "name": "Christine Robinson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1826 in Norway and came to Chicago about 1866. She keeps house for her husband George and their family in the blocks about State and Madison streets. The family's church is Our Saviour's."
+     "She was born about 1826 in Norway and came to Chicago about 1866. She keeps house for her husband William and their family in the blocks about State and Madison streets. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_074_3",
-   "name": "Erik White",
+   "name": "Erik Robinson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

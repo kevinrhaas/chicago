@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_017",
  "scene": "1871",
- "name": "James Carroll's lodging at 178 State",
+ "name": "Michael Mulvey's lodging at rear 107 Washington av.",
  "head": "hh_1871_state_madison_017_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s10_t0537",
+   "place_or_structure_id": "context1871_core_0210_006_n_r02",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Carroll at 178 State (p. 185); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Mulvey at rear 107 Washington av. (p. 650); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 185",
-   "claim": "The head of the household as the alphabetical directory prints them: Carroll James, no calling printed, r. 178 State. The rest of the household is reconstructed."
+   "locator": "p. 650",
+   "claim": "The head of the household as the alphabetical directory prints them: Mulvey Michael, Waterworks, r. rear 107 Washington av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_017_1",
-   "name": "James Carroll",
+   "name": "Michael Mulvey",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 185: printed 'Carroll James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 650: printed 'Mulvey Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 185)",
+     "value": "As Edwards' 1871 directory prints it (p. 650)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "178 State",
+     "value": "rear 107 Washington av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 185",
-     "claim": "Carroll James, no calling printed, r. 178 State"
+     "locator": "p. 650",
+     "claim": "Mulvey Michael, Waterworks, r. rear 107 Washington av."
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Carroll living at 178 State (p. 185). He was born about 1849 in County Sligo, Ireland and came to Chicago about 1856. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Mulvey living at rear 107 Washington av. (p. 650). He was born about 1849 in County Sligo, Ireland and came to Chicago about 1856. The family's church is Holy Family."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_141",
  "scene": "1871",
- "name": "The Moloney household at 75 Washington av.",
+ "name": "The Alston household at Adams",
  "head": "hh_1871_state_madison_141_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0210_005_n_r01",
+   "place_or_structure_id": "context1871_core_0040_021_n_r04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Moloney at 75 Washington av. (p. 637); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Alston at Adams (p. 75); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 637",
-   "claim": "The head of the household as the alphabetical directory prints them: Moloney John, moulder, r. 75 Washington av.. The rest of the household is reconstructed."
+   "locator": "p. 75",
+   "claim": "The head of the household as the alphabetical directory prints them: Alston John, (Alston, Devoe & Co.), r. Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_141_1",
-   "name": "John Moloney",
+   "name": "John Alston",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 30,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "moulder",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 637."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 637: printed 'Moloney John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 75: printed 'Alston John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 637)",
+     "value": "As Edwards' 1871 directory prints it (p. 75)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "75 Washington av.",
+     "value": "Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Moulder",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 228 Washington",
+     "value": "An office at 104 W. Washington",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 637",
-     "claim": "Moloney John, moulder, r. 75 Washington av."
+     "locator": "p. 75",
+     "claim": "Alston John, (Alston, Devoe & Co.), r. Adams"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Moloney, moulder, living at 75 Washington av. (p. 637). He was born about 1841 in Scotland and came to Chicago about 1867. He works as a moulder, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a manufacturer's shop at 228 Washington. The family's church is St. James's."
+     "Edwards' 1871 directory prints John Alston living at Adams (p. 75). He was born about 1841 in Scotland and came to Chicago about 1867. On a working day he leaves home in the morning for work at an office at 104 W. Washington. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_141_2",
-   "name": "Jane Moloney",
+   "name": "Jane Alston",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -218,7 +207,7 @@
   },
   {
    "id": "hh_1871_state_madison_141_3",
-   "name": "James Moloney",
+   "name": "James Alston",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -287,85 +276,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "He was born about 1865 in Scotland and came to Chicago about 1867."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_state_madison_141_10",
-   "name": "Alexander Mitchell",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "25-25",
-    "low": 25,
-    "high": 25,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "stableman",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the British and Canadian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 25",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Canada West",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "British and Canadian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Stableman",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1846 in Canada West. He boards with the Moloney household and works as a stableman."
     ]
    }
   }

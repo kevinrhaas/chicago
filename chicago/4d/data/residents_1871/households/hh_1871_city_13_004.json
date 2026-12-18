@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_13_004",
  "scene": "1871",
- "name": "The Patterson household at 283 S. Clinton",
+ "name": "The Patterson household at 95 W. Harrison",
  "head": "hh_1871_city_13_004_1",
  "division": "city_13",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0177_013_n_04",
+   "place_or_structure_id": "context1871_core_0224_003_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Patterson at 283 S. Clinton (p. 704); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Patterson at 95 W. Harrison (p. 704); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -37,7 +37,7 @@
   {
    "source_id": "edwards_chicago_directory_1871",
    "locator": "p. 704",
-   "claim": "The head of the household as the alphabetical directory prints them: Patterson James, wagonmaker, r. 283 S. Clinton. The rest of the household is reconstructed."
+   "claim": "The head of the household as the alphabetical directory prints them: Patterson James, commission merchant, r. 95 W. Harrison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
@@ -59,7 +59,7 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "wagonmaker",
+    "value": "commission merchant",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
     "note": "As Edwards' 1871 directory prints the calling, p. 704."
@@ -91,7 +91,7 @@
     },
     {
      "label": "Lives at",
-     "value": "283 S. Clinton",
+     "value": "95 W. Harrison",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Wagonmaker",
+     "value": "Commission merchant",
      "grade": "attested"
     },
     {
@@ -121,7 +121,7 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 415 Illinois",
+     "value": "A dry goods store at 4 Washington",
      "grade": "reconstructed"
     }
    ],
@@ -129,7 +129,7 @@
     {
      "source_id": "edwards_chicago_directory_1871",
      "locator": "p. 704",
-     "claim": "Patterson James, wagonmaker, r. 283 S. Clinton"
+     "claim": "Patterson James, commission merchant, r. 95 W. Harrison"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Patterson, wagonmaker, living at 283 S. Clinton (p. 704). He was born about 1826 in Sweden and came to Chicago about 1867. He works as a wagonmaker, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at works at 415 Illinois. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints James Patterson, commission merchant, living at 95 W. Harrison (p. 704). He was born about 1826 in Sweden and came to Chicago about 1867. He works as a commission merchant, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a dry goods store at 4 Washington. The family's church is Our Saviour's."
     ]
    }
   },
@@ -212,7 +212,86 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in Sweden and came to Chicago about 1867. She keeps house for her husband James and their family in the city's outer streets. The family's church is Our Saviour's."
+     "She was born about 1834 in Sweden and came to Chicago about 1867. She keeps house for her husband James and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on State Street and along the street. The family's church is Our Saviour's."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_city_13_004_9",
+   "name": "Barbara Neumann",
+   "relationship": "servant",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "26-26",
+    "low": 26,
+    "high": 26,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "servant",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 26",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Holstein",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Servant",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1845 in Holstein. She is the hired girl of the Patterson household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

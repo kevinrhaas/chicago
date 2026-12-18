@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_water_works_027",
  "scene": "1871",
- "name": "The Smith household at 212 Pine",
+ "name": "The Doyle household at Pine, se. cor. Chicago av.",
  "head": "hh_1871_water_works_027_1",
  "division": "water_works",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0161_014_n_08",
+   "place_or_structure_id": "context1871_core_0161_016_n_01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Smith at 212 Pine (p. 838); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Doyle at Pine, se. cor. Chicago av. (p. 274); the drawn home there: Near the cross street the book prints ('nr.'), on the side it names; how near is not printed (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 838",
-   "claim": "The head of the household as the alphabetical directory prints them: Smith Patrick, laborer, r. 212 Pine. The rest of the household is reconstructed."
+   "locator": "p. 274",
+   "claim": "The head of the household as the alphabetical directory prints them: Doyle James, laborer, r. Pine, se. cor. Chicago av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_water_works_027_1",
-   "name": "Patrick Smith",
+   "name": "James Doyle",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 838."
+    "note": "As Edwards' 1871 directory prints the calling, p. 274."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 838: printed 'Smith Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 274: printed 'Doyle James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 838)",
+     "value": "As Edwards' 1871 directory prints it (p. 274)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "212 Pine",
+     "value": "Pine, se. cor. Chicago av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "Near the cross street the book prints ('nr.'), on the side it names; how near is not printed",
      "grade": "reconstructed"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on South Water Street, where its dray stands",
+     "value": "A commission house's door on North Water Street, where its dray stands",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 838",
-     "claim": "Smith Patrick, laborer, r. 212 Pine"
+     "locator": "p. 274",
+     "claim": "Doyle James, laborer, r. Pine, se. cor. Chicago av."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Smith, laborer, living at 212 Pine (p. 838). He was born about 1829 in County Sligo, Ireland and came to Chicago about 1853. He works as a laborer, and the household lives on the North Side near the Water Works. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is Holy Family."
+     "Edwards' 1871 directory prints James Doyle, laborer, living at Pine, se. cor. Chicago av. (p. 274). He was born about 1829 in County Sligo, Ireland and came to Chicago about 1853. He works as a laborer, and the household lives on the North Side near the Water Works. On a working day he leaves home in the morning for work at a commission house's door on North Water Street, where its dray stands. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_water_works_027_2",
-   "name": "Winifred Smith",
+   "name": "Winifred Doyle",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1830 in County Sligo, Ireland and came to Chicago about 1853. She keeps house for her husband Patrick and their family on the North Side near the Water Works. The family's church is Holy Family."
+     "She was born about 1830 in County Sligo, Ireland and came to Chicago about 1853. She keeps house for her husband James and their family on the North Side near the Water Works. The family's church is Holy Family."
     ]
    }
   }

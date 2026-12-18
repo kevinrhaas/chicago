@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_033",
  "scene": "1871",
- "name": "The Quinn household at 24 Bunker",
+ "name": "The Hunt household at 391 S. Desplaines",
  "head": "hh_1871_dekoven_033_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0044_000_n_07",
+   "place_or_structure_id": "context1871_core_0180_015_s_04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Quinn at 24 Bunker (p. 735); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Hunt at 391 S. Desplaines (p. 456); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 735",
-   "claim": "The head of the household as the alphabetical directory prints them: Quinn Michael, laborer, r. 24 Bunker. The rest of the household is reconstructed."
+   "locator": "p. 456",
+   "claim": "The head of the household as the alphabetical directory prints them: Hunt Michael, blacksmith, r. 391 S. Desplaines. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_033_1",
-   "name": "Michael Quinn",
+   "name": "Michael Hunt",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "blacksmith",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 735."
+    "note": "As Edwards' 1871 directory prints the calling, p. 456."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 735: printed 'Quinn Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 456: printed 'Hunt Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 735)",
+     "value": "As Edwards' 1871 directory prints it (p. 456)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "24 Bunker",
+     "value": "391 S. Desplaines",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Blacksmith",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A yard at 93 N. Sangamon",
+     "value": "Works at 209 Kinzie",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 735",
-     "claim": "Quinn Michael, laborer, r. 24 Bunker"
+     "locator": "p. 456",
+     "claim": "Hunt Michael, blacksmith, r. 391 S. Desplaines"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Quinn, laborer, living at 24 Bunker (p. 735). He was born about 1829 in County Kerry, Ireland and came to Chicago about 1854. He works as a laborer, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a yard at 93 N. Sangamon. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Hunt, blacksmith, living at 391 S. Desplaines (p. 456). He was born about 1829 in County Kerry, Ireland and came to Chicago about 1854. He works as a blacksmith, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at works at 209 Kinzie. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_033_2",
-   "name": "Norah Quinn",
+   "name": "Norah Hunt",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [

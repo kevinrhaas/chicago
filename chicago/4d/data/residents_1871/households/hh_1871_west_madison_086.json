@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_086",
  "scene": "1871",
- "name": "The Green household at 163 W. Jackson",
+ "name": "The Butterfield household at S. Peoria",
  "head": "hh_1871_west_madison_086_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0226_006_n_14",
+   "place_or_structure_id": "context1871_core_0621_002_s_13",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Daniel Green at 163 W. Jackson (p. 372); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Butterfield at S. Peoria (p. 173); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 372",
-   "claim": "The head of the household as the alphabetical directory prints them: Green Daniel, cooper, r. 163 W. Jackson. The rest of the household is reconstructed."
+   "locator": "p. 173",
+   "claim": "The head of the household as the alphabetical directory prints them: Butterfield John, carpenter, r. S. Peoria. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_086_1",
-   "name": "Daniel Green",
+   "name": "John Butterfield",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "cooper",
+    "value": "carpenter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 372."
+    "note": "As Edwards' 1871 directory prints the calling, p. 173."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,27 +76,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 372: printed 'Green Daniel', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 173: printed 'Butterfield John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 372)",
+     "value": "As Edwards' 1871 directory prints it (p. 173)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "163 W. Jackson",
+     "value": "S. Peoria",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Cooper",
+     "value": "Carpenter",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 226 Washington",
+     "value": "A frame building going up on the West Side near Halsted and Madison streets",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 372",
-     "claim": "Green Daniel, cooper, r. 163 W. Jackson"
+     "locator": "p. 173",
+     "claim": "Butterfield John, carpenter, r. S. Peoria"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Daniel Green, cooper, living at 163 W. Jackson (p. 372). He was born about 1833 in Michigan. He works as a cooper, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a manufacturer's shop at 226 Washington. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Butterfield, carpenter, living at S. Peoria (p. 173). He was born about 1833 in Michigan. He works as a carpenter, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a frame building going up on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_086_2",
-   "name": "Lucy Green",
+   "name": "Lucy Butterfield",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,7 +207,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1841 in Michigan. She keeps house for her husband Daniel and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1841 in Michigan. She keeps house for her husband John and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   }

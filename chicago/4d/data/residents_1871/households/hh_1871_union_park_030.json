@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_030",
  "scene": "1871",
- "name": "The Booth household at 505 W. Lake",
+ "name": "The Peabody household at 513 W. Madison",
  "head": "hh_1871_union_park_030_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0660_017_n_02",
+   "place_or_structure_id": "context1871_core_0661_018_s_04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry Booth at 505 W. Lake (p. 135); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James B. Peabody at 513 W. Madison (p. 705); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 135",
-   "claim": "The head of the household as the alphabetical directory prints them: Booth Henry, judge, Circuit Court, office, room 6, 155 Washington, r. 505 W. Lake. The rest of the household is reconstructed."
+   "locator": "p. 705",
+   "claim": "The head of the household as the alphabetical directory prints them: Peabody James B., (Mugridge & Peabody), r. 513 W. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_030_1",
-   "name": "Henry Booth",
+   "name": "James B. Peabody",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 135: printed 'Booth Henry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 705: printed 'Peabody James B.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 135)",
+     "value": "As Edwards' 1871 directory prints it (p. 705)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "505 W. Lake",
+     "value": "513 W. Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "6 Washington",
-     "grade": "inferred"
+     "value": "An office at 10 Madison",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 135",
-     "claim": "Booth Henry, judge, Circuit Court, office, room 6, 155 Washington, r. 505 W. Lake"
+     "locator": "p. 705",
+     "claim": "Peabody James B., (Mugridge & Peabody), r. 513 W. Madison"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry Booth living at 505 W. Lake (p. 135). He was born about 1830 in Wales and came to Chicago about 1865. On a working day he leaves home in the morning for work at 6 Washington (the directory prints it). The family's church is St. James's."
+     "Edwards' 1871 directory prints James B. Peabody living at 513 W. Madison (p. 705). He was born about 1830 in Wales and came to Chicago about 1865. On a working day he leaves home in the morning for work at an office at 10 Madison. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_030_2",
-   "name": "Agnes Booth",
+   "name": "Agnes Peabody",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,7 +201,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1837 in Wales and came to Chicago about 1865. She keeps house for her husband Henry and their family on the West Side near Union Park. On a weekday afternoon she goes down town to the stores, to a clothing store on Randolph Street and along the street. The family's church is St. James's."
+     "She was born about 1837 in Wales and came to Chicago about 1865. She keeps house for her husband James and their family on the West Side near Union Park. On a weekday afternoon she goes down town to the stores, to a clothing store on Randolph Street and along the street. The family's church is St. James's."
     ]
    }
   },
@@ -280,7 +280,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1845 in Hesse-Darmstadt. She is the hired girl of the Booth household, living in, and has Sunday afternoons to herself."
+     "She was born about 1845 in Hesse-Darmstadt. She is the hired girl of the Peabody household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

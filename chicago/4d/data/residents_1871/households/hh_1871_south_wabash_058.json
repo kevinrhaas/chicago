@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_058",
  "scene": "1871",
- "name": "Albert Brown's lodging at 288 State",
+ "name": "Sidney W. Spencer's lodging at 326 State",
  "head": "hh_1871_south_wabash_058_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s15_t1591",
+   "place_or_structure_id": "context1871_sanborn_s15_t0974",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Albert Brown at 288 State (p. 153); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Sidney W. Spencer at 326 State (p. 845); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 153",
-   "claim": "The head of the household as the alphabetical directory prints them: Brown Albert, 11. printer, r. 288 State. The rest of the household is reconstructed."
+   "locator": "p. 845",
+   "claim": "The head of the household as the alphabetical directory prints them: Spencer Sidney W., meat market, 3i3 S;ate, r. 326 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_058_1",
-   "name": "Albert Brown",
+   "name": "Sidney W. Spencer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 153: printed 'Brown Albert', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 845: printed 'Spencer Sidney W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 153)",
+     "value": "As Edwards' 1871 directory prints it (p. 845)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "288 State",
+     "value": "326 State",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "Works at 38 5th av.",
+     "value": "A meat market at 125 12th",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 153",
-     "claim": "Brown Albert, 11. printer, r. 288 State"
+     "locator": "p. 845",
+     "claim": "Spencer Sidney W., meat market, 3i3 S;ate, r. 326 State"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Albert Brown living at 288 State (p. 153). He was born about 1837 in Vermont and came to Chicago about 1855. On a working day he leaves home in the morning for work at works at 38 5th av.. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Sidney W. Spencer living at 326 State (p. 845). He was born about 1837 in Vermont and came to Chicago about 1855. On a working day he leaves home in the morning for work at a meat market at 125 12th. The family's church is Second Presbyterian."
     ]
    }
   }

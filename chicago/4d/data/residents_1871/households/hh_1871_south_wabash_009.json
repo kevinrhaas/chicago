@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_009",
  "scene": "1871",
- "name": "The Fulton household at 432 State",
+ "name": "The Winslow household at 534 State",
  "head": "hh_1871_south_wabash_009_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s15_t1019",
+   "place_or_structure_id": "context1871_core_0193_015_s_02",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Mary Fulton at 432 State (p. 340); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Olive J. Winslow at 534 State (p. 960); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 340",
-   "claim": "The head of the household as the alphabetical directory prints them: Fulton Mary Mrs, no calling printed, r. 432 State. The rest of the household is reconstructed."
+   "locator": "p. 960",
+   "claim": "The head of the household as the alphabetical directory prints them: Winslow Olive J. Mrs, no calling printed, r. 534 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_009_1",
-   "name": "Mrs. Mary Fulton",
+   "name": "Mrs. Olive J. Winslow",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 340: printed 'Fulton Mary Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 960: printed 'Winslow Olive J. Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 340)",
+     "value": "As Edwards' 1871 directory prints it (p. 960)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "432 State",
+     "value": "534 State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Work",
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 340",
-     "claim": "Fulton Mary Mrs, no calling printed, r. 432 State"
+     "locator": "p. 960",
+     "claim": "Winslow Olive J. Mrs, no calling printed, r. 534 State"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Mary Fulton living at 432 State (p. 340). She was born about 1827 in the North of Ireland and came to Chicago about 1865. The family's church is St. James's."
+     "Edwards' 1871 directory prints Mrs. Olive J. Winslow living at 534 State (p. 960). She was born about 1827 in the North of Ireland and came to Chicago about 1865. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_009_3",
-   "name": "John Fulton",
+   "name": "John Winslow",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

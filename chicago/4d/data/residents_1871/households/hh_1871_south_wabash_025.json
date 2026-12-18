@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_025",
  "scene": "1871",
- "name": "The Brown household at 209 Michigan av.",
+ "name": "The Clark household at 401 3d av.",
  "head": "hh_1871_south_wabash_025_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_michigan_0125_057",
+   "place_or_structure_id": "context1871_core_0196_005_n_09",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frank Brown at 209 Michigan av. (p. 154); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Peter Clark at 401 3d av. (p. 203); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 154",
-   "claim": "The head of the household as the alphabetical directory prints them: Brown Frank, no calling printed, r. 209 Michigan av.. The rest of the household is reconstructed."
+   "locator": "p. 203",
+   "claim": "The head of the household as the alphabetical directory prints them: Clark Peter, boarding house, r. 401 3d av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_025_1",
-   "name": "Frank Brown",
+   "name": "Peter Clark",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 154: printed 'Brown Frank', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 203: printed 'Clark Peter', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 154)",
+     "value": "As Edwards' 1871 directory prints it (p. 203)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "209 Michigan av.",
+     "value": "401 3d av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 154",
-     "claim": "Brown Frank, no calling printed, r. 209 Michigan av."
+     "locator": "p. 203",
+     "claim": "Clark Peter, boarding house, r. 401 3d av."
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank Brown living at 209 Michigan av. (p. 154). He was born about 1815 in Illinois. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Peter Clark living at 401 3d av. (p. 203). He was born about 1815 in Illinois. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_025_2",
-   "name": "Anna Brown",
+   "name": "Anna Clark",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1820 in Illinois. She keeps house for her husband Frank and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1820 in Illinois. She keeps house for her husband Peter and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_025_3",
-   "name": "Martha Brown",
+   "name": "Martha Clark",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +271,7 @@
   },
   {
    "id": "hh_1871_south_wabash_025_4",
-   "name": "Thomas Brown",
+   "name": "Thomas Clark",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +355,7 @@
   },
   {
    "id": "hh_1871_south_wabash_025_5",
-   "name": "Benjamin Brown",
+   "name": "Benjamin Clark",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

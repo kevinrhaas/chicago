@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_058",
  "scene": "1871",
- "name": "The Katz household at 96 W. Jackson",
+ "name": "The Beidler household at 261 W. Washington",
  "head": "hh_1871_west_madison_058_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0226_005_n_09",
+   "place_or_structure_id": "context1871_core_0673_004_s_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Joseph Katz at 96 W. Jackson (p. 489); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jacob Beidler at 261 W. Washington (p. 112); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 489",
-   "claim": "The head of the household as the alphabetical directory prints them: Katz Joseph, (Katz Sons), r. 96 W. Jackson. The rest of the household is reconstructed."
+   "locator": "p. 112",
+   "claim": "The head of the household as the alphabetical directory prints them: Beidler Jacob, (J. Beidler & Bro. Lumber Co.t, r. 261 W. Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_058_1",
-   "name": "Joseph Katz",
+   "name": "Jacob Beidler",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 489: printed 'Katz Joseph', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 112: printed 'Beidler Jacob', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 489)",
+     "value": "As Edwards' 1871 directory prints it (p. 112)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "96 W. Jackson",
+     "value": "261 W. Washington",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 162 LaSalle",
+     "value": "A yard at 165 W. Adams",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 489",
-     "claim": "Katz Joseph, (Katz Sons), r. 96 W. Jackson"
+     "locator": "p. 112",
+     "claim": "Beidler Jacob, (J. Beidler & Bro. Lumber Co.t, r. 261 W. Washington"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Joseph Katz living at 96 W. Jackson (p. 489). He was born about 1827 in Saxony and came to Chicago about 1856. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Jacob Beidler living at 261 W. Washington (p. 112). He was born about 1827 in Saxony and came to Chicago about 1856. On a working day he leaves home in the morning for work at a yard at 165 W. Adams. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_058_2",
-   "name": "Sophia Katz",
+   "name": "Sophia Beidler",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,7 +201,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Saxony and came to Chicago about 1856. She keeps house for her husband Joseph and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a clothing store on LaSalle Street and along the street. The family's church is St. Michael's."
+     "She was born about 1832 in Saxony and came to Chicago about 1856. She keeps house for her husband Jacob and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a clothing store on LaSalle Street and along the street. The family's church is St. Michael's."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_046",
  "scene": "1871",
- "name": "The Reinhardt household at 208 Chicago av.",
+ "name": "The Baer household at 111 Chicago av.",
  "head": "hh_1871_north_clark_046_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0051_014_s_02",
+   "place_or_structure_id": "context1871_core_0051_020_s_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Ferdinand Reinhardt at 208 Chicago av. (p. 748); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank Baer at 111 Chicago av. (p. 91); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 748",
-   "claim": "The head of the household as the alphabetical directory prints them: Reinhardt Ferdinand, saloon, 230 Randolph, r. 208 Chicago av.. The rest of the household is reconstructed."
+   "locator": "p. 91",
+   "claim": "The head of the household as the alphabetical directory prints them: Baer Frank, clerk Charles Hoffman, r. 111 Chicago av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_046_1",
-   "name": "Ferdinand Reinhardt",
+   "name": "Frank Baer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "saloon",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 748."
+    "note": "As Edwards' 1871 directory prints the calling, p. 91."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 748: printed 'Reinhardt Ferdinand', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 91: printed 'Baer Frank', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 748)",
+     "value": "As Edwards' 1871 directory prints it (p. 91)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "208 Chicago av.",
+     "value": "111 Chicago av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Saloon",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "230 Randolph",
-     "grade": "inferred"
+     "value": "A grocery at 113 N. Clark",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 748",
-     "claim": "Reinhardt Ferdinand, saloon, 230 Randolph, r. 208 Chicago av."
+     "locator": "p. 91",
+     "claim": "Baer Frank, clerk Charles Hoffman, r. 111 Chicago av."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Ferdinand Reinhardt, saloon, living at 208 Chicago av. (p. 748). He was born about 1831 in Württemberg and came to Chicago about 1857. He works as a saloon, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at 230 Randolph (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Frank Baer, clerk, living at 111 Chicago av. (p. 91). He was born about 1831 in Württemberg and came to Chicago about 1857. He works as a clerk, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a grocery at 113 N. Clark. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_046_2",
-   "name": "Elisabeth Reinhardt",
+   "name": "Elisabeth Baer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in Württemberg and came to Chicago about 1857. She keeps house for her husband Ferdinand and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1831 in Württemberg and came to Chicago about 1857. She keeps house for her husband Frank and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_046_3",
-   "name": "Dorothea Reinhardt",
+   "name": "Dorothea Baer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

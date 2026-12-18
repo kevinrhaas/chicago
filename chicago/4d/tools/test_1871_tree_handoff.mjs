@@ -72,12 +72,15 @@ const streetDoc=read('data/street_trees/1871.json');
 // T-4167: Pine Street drawn through the works and named buildings set back off the walks re-lay the
 // town, so the context planting reads 3390 and the walks 9522 (the probe pair keep their places as
 // .01973/.01974).
-assert.equal(doc.trees.length,3390,'the current context planting is preserved');
-assert.equal(streetDoc.trees.length,9522,'the current street planting is preserved');
+// T-4183: the town drawn to the 1868-9 Sanborn sheets takes the context tree an added building
+// stands on, and the walks before its redrawn and added fronts are planted by the same rule:
+// 3389 and 9536 (the probe pair keep their places as .01983/.01984).
+assert.equal(doc.trees.length,3389,'the current context planting is preserved');
+assert.equal(streetDoc.trees.length,9536,'the current street planting is preserved');
 assert.equal(streetDoc.withdrawn?.length ?? 0,0,'superseded prototype deletions are absent');
 // T-3740 moves .01162 1.2 m along its walk, out of the house's way in;
 // both formerly withdrawn IDs still stand, with their original identities.
-for (const [id,e,n] of [['tree.01973',301.1,811.53],['tree.01974',292.07,811.43]])
+for (const [id,e,n] of [['tree.01983',301.1,811.53],['tree.01984',292.07,811.43]])
   assert(streetDoc.trees.some(t=>t.id===id&&t.e===e&&t.n===n),'reassigned valid tree IDs must not be withdrawn');
 assert(!doc.trees.some(t=>t.id==='tree1871_8387'),'the old pumping-works tree is not reintroduced');
 const row=doc.trees.find(r=>r.id==='tree1871_9715');assert(row,'the current generic context probe remains in data');

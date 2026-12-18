@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_012",
  "scene": "1871",
- "name": "The Smith household at 2 LaSalle",
+ "name": "The Cary household at 140 LaSalle",
  "head": "hh_1871_court_house_012_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0107_012_s_r04",
+   "place_or_structure_id": "context1871_core_0107_004_s_r05",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William B. Smith at 2 LaSalle (p. 839); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John M. Cary at 140 LaSalle (p. 187); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 839",
-   "claim": "The head of the household as the alphabetical directory prints them: Smith William B., clerk R. .). Smith, r. 2 LaSalle. The rest of the household is reconstructed."
+   "locator": "p. 187",
+   "claim": "The head of the household as the alphabetical directory prints them: Cary John M, roofer, r. 140 LaSalle. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_012_1",
-   "name": "William B. Smith",
+   "name": "John M. Cary",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "roofer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 839."
+    "note": "As Edwards' 1871 directory prints the calling, p. 187."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 839: printed 'Smith William B.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 187: printed 'Cary John M', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 839)",
+     "value": "As Edwards' 1871 directory prints it (p. 187)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "2 LaSalle",
+     "value": "140 LaSalle",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Roofer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A hardware and stove store at 363 S. Canal",
+     "value": "A frame building going up near the Court House square",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 839",
-     "claim": "Smith William B., clerk R. .). Smith, r. 2 LaSalle"
+     "locator": "p. 187",
+     "claim": "Cary John M, roofer, r. 140 LaSalle"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William B. Smith, clerk, living at 2 LaSalle (p. 839). He was born about 1826 in Wales and came to Chicago about 1854. He works as a clerk, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a hardware and stove store at 363 S. Canal. The family's church is St. James's."
+     "Edwards' 1871 directory prints John M. Cary, roofer, living at 140 LaSalle (p. 187). He was born about 1826 in Wales and came to Chicago about 1854. He works as a roofer, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a frame building going up near the Court House square. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_012_2",
-   "name": "Isabella Smith",
+   "name": "Isabella Cary",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in Wales and came to Chicago about 1854. She keeps house for her husband William and their family near the Court House square. The family's church is St. James's."
+     "She was born about 1827 in Wales and came to Chicago about 1854. She keeps house for her husband John and their family near the Court House square. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_012_3",
-   "name": "Jane Smith",
+   "name": "Jane Cary",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_court_house_012_4",
-   "name": "Henry Smith",
+   "name": "Henry Cary",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_court_house_012_5",
-   "name": "Isabella Smith",
+   "name": "Isabella Cary",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
