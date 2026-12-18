@@ -370,6 +370,26 @@ export function probeLayout(plan) {
       if (strictlyInside([p[0], p[2]], q.r.polygon, 0.02)) { room[k] = q.i; break; }
     }
   }
+  // T-4093: a room narrower than a large building's spacing (an aisle under a gallery, a stair
+  // between an elevator's bins) can fall between the probes; it takes the probe nearest a point
+  // inside it that stands in a wall, or in a room that keeps another, so every room has a reading.
+  const held = new Int32Array(rooms.length);
+  for (let k = 0; k < count; k++) if (room[k] >= 0) held[room[k]]++;
+  for (const q of rooms) {
+    if (held[q.i]) continue;
+    const [px, pz] = interiorPoint(q.r.polygon);
+    const py = Math.min(Math.max(q.y0 + 1.2, min[1]), max[1]);
+    let best = -1, bestD = Infinity;
+    for (let k = 0; k < count; k++) {
+      if (room[k] >= 0 && held[room[k]] < 2) continue;
+      const d = (pos[k * 3] - px) ** 2 + 0.25 * (pos[k * 3 + 1] - py) ** 2 + (pos[k * 3 + 2] - pz) ** 2;
+      if (d < bestD) { bestD = d; best = k; }
+    }
+    if (best < 0) continue;
+    if (room[best] >= 0) held[room[best]]--;
+    room[best] = q.i; held[q.i] = 1;
+    pos[best * 3] = px; pos[best * 3 + 2] = pz;   // read where the room is
+  }
   return { schema: LIGHT, res, min, max, count, room, pos };
 }
 const lerp = (a, b, t) => a + (b - a) * t;

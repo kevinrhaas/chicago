@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3937, ts: '2026-12-18T18:26:38.590Z', date: 'Dec 18, 2026, 12:26 PM CT', title: 'Walk into the Water Works, an elevator and O\'Leary\'s barn', kind: 'feature',
+    items: [
+      'Watch the four pumping engines from the Water Works gallery.',
+      'Climb the Galena elevator from its working floor to the scales in the cupola.',
+      'Step into the O\'Leary cottages and the barn where the fire began.',
+    ] },
   { v: 3936, ts: '2026-12-18T17:02:08.184Z', date: 'Dec 18, 2026, 11:02 AM CT', title: 'Walk into the 1871 Court House and Chamber of Commerce', kind: 'feature',
     items: [
       'Climb the Court House steps to the Circuit Court and its 40-foot dome.',
