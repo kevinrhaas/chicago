@@ -30,6 +30,17 @@ export { DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor };
  * installed, so furnitureOf stays synchronous; a model whose GLB is not there (not loaded, failed,
  * a phone) keeps its procedural model, which is always built, so nothing is ever missing.
  */
+/** A generated piece's region tint: its instance colour on the texels whose base-colour alpha is under 0.75. */
+export function regionPatch(shader) {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
+#if defined( USE_MAP ) && ( defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR ) )
+	diffuseColor.rgb *= mix( vec3( 1.0 ), vColor.rgb, 1.0 - smoothstep( 0.65, 0.85, sampledDiffuseColor.a ) );
+#else
+	#include <color_fragment>
+#endif
+	diffuseColor.a = opacity;`);
+}
+
 /** How far past its procedural model's footprint a generated piece may reach, scaled to its height. */
 export const FIT_SPILL = 1.15;
 
@@ -62,6 +73,14 @@ export function createModelKit(THREE, kit, generated = null) {
     const material = m.material.clone();
     material.name = `interior_generated:${spec.glb.file}`;
     material.vertexColors = false;
+    // its colour region (polish_regions.py: the base colour's alpha, the frame 1): the instance
+    // colour tints only the region, so a room may re-colour a sofa's cloth and keep its wood.
+    // Set as an interiorSurface so lit.mjs's lit copy runs it first, as it runs a surfaced class's.
+    if (spec.glb.regions?.length) {
+      material.interiorSurface = { key: 'generated-region', patch: regionPatch };
+      material.onBeforeCompile = regionPatch;
+      material.customProgramCacheKey = () => 'generated-region';
+    }
     let tb = 0;
     for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) {
       const t = material[k];
@@ -181,12 +200,14 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
     mesh.castShadow = false; mesh.receiveShadow = true;
     mesh.frustumCulled = false;   // the rooms' portals cull it (cells.mjs); its bounds move as the view packs it
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    const tinted = !gen || !!modelKit.kit.models[d.model]?.glb?.tint;
+    // a generated piece takes its own region tints (models.mjs regionTintOf), or none
+    const tints = gen ? (d.gtints ?? null) : d.tints, tinted = !!tints;
+    if (gen) d = { ...d, tints: tints ?? d.tints };
     for (let j = 0; j < n; j++) {
       const t = d.tints.subarray(j * 3, j * 3 + 3);
       mesh.setColorAt(j, tinted ? colour.setRGB(t[0], t[1], t[2]) : colour.setRGB(1, 1, 1));
     }
-    mesh.userData.furniture = { draw: k, model: d.model, cls: d.cls, shown: null, generated: !!gen, off, tinted };
+    mesh.userData.furniture = { draw: k, model: d.model, cls: d.cls, shown: null, generated: !!gen, off, tinted, d };
     pack(mesh, d, null);
     return mesh;
   });
@@ -213,7 +234,7 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       const t = tintOf(modelKit.kit, withId, cls, classesOf(modelKit.kit, withId).get(cls), null);
       for (let j = 0; j < n; j++) mesh.setColorAt(j, colour.setRGB(t[0], t[1], t[2]));
-      mesh.userData.furniture = { draw: k, model: withId, cls, shown: null, generated: false, off: false, tinted: false, companion: true };
+      mesh.userData.furniture = { draw: k, model: withId, cls, shown: null, generated: false, off: false, tinted: false, companion: true, d };
       pack(mesh, d, null);
       meshes.push(mesh);
     }
@@ -253,7 +274,7 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
       dropped = pick.dropped;
       for (const mesh of meshes) {
         const u = mesh.userData.furniture;
-        if (key !== lastRooms) u.shown = pack(mesh, inst.draws[u.draw], rooms);
+        if (key !== lastRooms) u.shown = pack(mesh, u.d ?? inst.draws[u.draw], rooms);
         mesh.visible = !u.off && on.has(u.draw) && u.shown > 0;
       }
       if (contact) contact.mesh.visible = patches > 0;

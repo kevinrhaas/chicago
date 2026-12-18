@@ -5836,7 +5836,18 @@
     "file": "1871/parlor_chair_aic36520.glb",
     "source": "aic:36520",
     "credit": "Side Chair, John and Joseph W. Meeks Company, New York, 1856-65 (Art Institute of Chicago 1971.442, public domain)",
-    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)"
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "regions": [
+     {
+      "role": "cloth",
+      "alpha": 0.5,
+      "mean": [
+       0.233,
+       0.3672,
+       0.4191
+      ]
+     }
+    ]
    }
   },
   "sofa_g1871": {
@@ -5868,7 +5879,18 @@
     "file": "1871/sofa_aic36230.glb",
     "source": "aic:36230",
     "credit": "Sofa, John and Joseph W. Meeks Company, New York, 1856-65 (Art Institute of Chicago 1971.343, public domain)",
-    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)"
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "regions": [
+     {
+      "role": "cloth",
+      "alpha": 0.5,
+      "mean": [
+       0.1702,
+       0.3158,
+       0.357
+      ]
+     }
+    ]
    }
   },
   "center_table_g1871": {

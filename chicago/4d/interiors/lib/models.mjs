@@ -1326,6 +1326,20 @@ export function tintOf(kit, model, cls, roles, entry) {
 }
 
 /**
+ * A generated piece's tint on its colour region (models.json glb.regions[0]: { role, alpha, mean
+ * (the photo's sRGB mean there) }), linear: the colour the kind's entry wants for that role over
+ * the photo's own, or 1 (the piece as photographed) when the entry leaves the role alone.
+ */
+export function regionTintOf(kit, model, entry) {
+  const r = kit.models[model]?.glb?.regions?.[0];
+  if (!r || !entry?.materials?.[r.role]) return [1, 1, 1];
+  const m = partMaterial(kit, model, r.role, entry);
+  const c = m?.colour ?? (m?.tint ? null : null);
+  if (!c) return [1, 1, 1];
+  return c.map((v, k) => Math.min(8, lin(v) / Math.max(0.02, lin(r.mean[k]))));
+}
+
+/**
  * The instances a furnished and dressed plan draws. Answers { year, models: [model ids],
  * draws: [{ model, cls, stand_in, instances: Uint32Array, tints: Float32Array (rgb, one an
  * instance) }], instances: { model: Uint16Array, room: Uint16Array (plan.rooms index, 0xffff for
@@ -1413,7 +1427,11 @@ export function instancesOf(plan, kit) {
         ix.push(i);
         tints.push(...tintOf(kit, id, cls, roles, x.entry));
       });
-      draws.push({ model: id, cls, stand_in: cls === STAND_IN, instances: Uint32Array.from(ix), tints: new Float32Array(tints) });
+      const draw = { model: id, cls, stand_in: cls === STAND_IN, instances: Uint32Array.from(ix), tints: new Float32Array(tints) };
+      // a generated piece's own instance colours (furniture-draw.mjs draws them on its region, not
+      // the procedural fallback's): 1 unless the kind's entry re-colours the region's role
+      if (kit.models[id]?.glb?.regions?.length) draw.gtints = Float32Array.from(ix.flatMap((i) => regionTintOf(kit, id, list[i].entry)));
+      draws.push(draw);
     }
   });
   return { year, models, draws, instances, contact, missing: [...missing] };
