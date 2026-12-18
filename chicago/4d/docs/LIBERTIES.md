@@ -50872,3 +50872,19 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Model 1933 summer dresses, men's lounge suits and hats as their own bodies from dated photographs of the fair's crowds, and draw the crowd's middle-distance hats from them (at middle distance a put-by hat is drawn in the new hat's colour on the old hat's shape).
 **Ticket:** none (Kevin's "Chicago This Week", 2026-12-17; the project thread, 2026-12-18).
 **Recorded:** 2026-12-17; dressed for 1933 2026-12-18, in the fair's clothing study the same day.
+
+### L-1893-illumination-4416 — The fair lit after dark
+**Decision:** Light the 1893 fair from 1 June to 30 October, once the sun is three degrees down, from 16:00 to 23:00: incandescent lamps along the Court of Honor's cornices, the Administration dome's ribs and rings, the Basin's balustrades and the Midway's fronts; a glow at every lantern and globe post and every canal-bridge lamp; four searchlights on the Manufactures roof, one on the Colonnade, and three small tinted lights resting on the Court's fountains in turn. The electric fountains keep the same evenings.
+**Evidence:** Barrett, *Electricity at the Columbian Exposition* (1894), pp. 7, 27-31, 63-64, 72; Report of the President (1898), pp. 246-248, 253 ([NIGHT.md](RESEARCH/worlds-fairs/1893/NIGHT.md)).
+**What is reconstructed:** Which cornices carried lamps and at what height; the spacing (one drawn point stands for one to several lamps, held within a factor of two of Barrett's counts where he gives them); Manufactures', Electricity's, the Peristyle's and the Midway's lamps, which he does not count; the beams' width, reach, sweep and colours and where the tinted lights rest; the posts' glow and pools. Which evenings were dark is not modelled. The Ferris Wheel's lamps and the Wooded Island's coloured globes are left out.
+**How to resolve:** A dated photograph of the Court at night, Barrett's Manufactures figure from a clean scan, or a programme of the illuminations would fix the lines, counts and nights.
+**Ticket:** T-4416.
+**Recorded:** 2026-12-18.
+
+### L-1893-sound-4416 — The fair heard
+**Decision:** Play the fair's crowd and its feet from the people the scene draws, the launches' motors from a launch under way, the Street in Cairo's, Algeria and Tunis's and the Javanese village's music from their buildings, barkers at the Midway's show fronts, and band concerts at the Court of Honor's two stands (alternating, afternoons, and evenings from June) and at the lake shore's stand east of Manufactures (evenings).
+**Evidence:** Report of the President (1898), pp. 219, 248, 253; Barrett (1894), pp. 385-388; the recordings and their licences in assets/audio/intake.json and assets/LICENSES.md ([NIGHT.md](RESEARCH/worlds-fairs/1893/NIGHT.md)).
+**What is reconstructed:** Every recording is a proxy: a modern picnic crowd, a courtyard's footsteps, an electric ferry, a Cairo bazaar and a Marrakesh street band of today, a Yogyakarta gamelan, a vintage film library's carnival barkers, and two Sousa marches of 1892 in a modern Marine Band performance. The levels, reaches, the Midway's hours (09:00-23:00), the concert hours (14:00-17:00 and 19:30-22:00), the programme of two marches and the rests between numbers are our choices. No day's actual programme is claimed.
+**How to resolve:** The Bureau of Music's report (George H. Wilson) for the bands, hours and programmes; period descriptions of each village's music for better-matched recordings.
+**Ticket:** T-4416.
+**Recorded:** 2026-12-18.
