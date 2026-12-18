@@ -5549,10 +5549,22 @@ async function boot() {
     fairFooting = fair.fairFooting;
     const fairPeople = daysScene === '1933'
       ? (await import('./fair-people-1933.js')).createFairPeople1933(sunHour) : fair.createFairPeople(sunHour);
+    // T-4415 (the owner, 2026-12-18: "Almost nobody is there ... The fair drew more than 100,000
+    // visits a day"): the 1893 day's own crowd, sized from the paid admissions of the fair day
+    // and the hour, densest at the Court of Honor, the Midway and Wooded Island, with the
+    // Columbian Guard at posts and on rounds (fair-throng-1893.js, fair-attendance-1893.js).
+    const fairThrong = daysScene === '1893' && contextCity?.doc?.fair_walks
+      ? (await import('./fair-throng-1893.js')).createFairThrong({ doc: contextCity.doc, day: loaded.scene.target_date, hour: sunHour,
+        // On the paving itself, never on a gallery, deck or awning roof drawn over it.
+        standable: (e, n) => figureGround(e, n) - (fairFooting?.(contextCity, e, n) ?? terrain.surfaceHeight(e, n)) < 0.5 })
+      : null;
+    api.fairThrong = fairThrong;
     api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene,
-      heightAt: figureGround, assetIds: fairPeople.assetIds, problems: layerProblems('context'),
+      heightAt: figureGround, assetIds: [...new Set([...fairPeople.assetIds, ...(fairThrong?.assetIds ?? [])])],
+      problems: layerProblems('context'),
       engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) });
     api.crowd.addSource(fairPeople);
+    if (fairThrong) api.crowd.addSource(fairThrong);
     scene3d.add(api.crowd.group);
   }
   // T-3504 (owner, 2026-11-08: "two people occupying the same space? Prevent that"): every year's

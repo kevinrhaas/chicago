@@ -23,6 +23,7 @@
 
 import { tailorDress } from './human-menswear.js';
 import { dress1933, MODERN_FROM } from './human-wear-1933.js';
+import { dress1893, YEAR as FAIR_1893 } from './human-wear-1893.js';
 
 const SHIRT_OAT = Object.freeze([0.42, 0.395, 0.34]);
 const SHIRT_GREY = Object.freeze([0.3, 0.3, 0.29]);
@@ -46,6 +47,8 @@ const DOVE = Object.freeze([0.16, 0.155, 0.15]);
 const CALICO = Object.freeze([0.09, 0.12, 0.19]);
 const MADDER = Object.freeze([0.15, 0.045, 0.04]);
 const BUTTERNUT = Object.freeze([0.2, 0.13, 0.07]);
+const GUARD_BLUE = Object.freeze([0.2, 0.27, 0.4]);
+const CHAIR_BLUE = Object.freeze([0.3, 0.38, 0.52]);
 
 const cap = (rgb) => Object.freeze({ kind: 'cap', rgb: rgb === TWEED ? CAP_TWEED : rgb });
 // T-3830: a fireman's red flannel shirt (fresh, and washed and smoked), and his helmet.
@@ -127,6 +130,34 @@ export const WEARS = Object.freeze({
     ]),
   }),
 
+  // T-4415: the Columbian Guard of the 1893 fair, on the 1904 gentleman's body with the frock
+  // coat's skirts, the tie and the derby set aside: a short coat and trousers in the Guard's light
+  // blue (Official Directory, p. 196) and a cap of the same. And the Columbian Roller Chair
+  // Company's attendants, "a light-blue uniform and cap" (Report of the President, printed p. 312),
+  // in a paler blue. Shades and cut are reconstructed (L-1893-fair-crowd).
+  guard_1893: Object.freeze({
+    label: 'Columbian Guard',
+    worn: 'The Columbian Guard\'s light blue coat and trousers, and a cap.',
+    base: Object.freeze({
+      hide: Object.freeze(['frock_coat_skirts', 'four_in_hand_tie', 'headwear_derby']),
+      colours: Object.freeze({ garment_outer__frock_coat_black: GUARD_BLUE, garment_upper__shirt_linen_1904: LINEN,
+        garment_lower__trousers_grey_1904: GUARD_BLUE, footwear__black_boots: BOOT }),
+      hat: Object.freeze({ kind: 'cap', rgb: GUARD_BLUE, crown_m: 0.06, brim_m: 0.045, puff: 0.02 }),
+    }),
+    looks: Object.freeze([]),
+  }),
+  chair_1893: Object.freeze({
+    label: 'Rolling chair attendant',
+    worn: 'The Roller Chair Company\'s light-blue uniform and cap.',
+    base: Object.freeze({
+      hide: Object.freeze(['frock_coat_skirts', 'four_in_hand_tie', 'headwear_derby']),
+      colours: Object.freeze({ garment_outer__frock_coat_black: CHAIR_BLUE, garment_upper__shirt_linen_1904: LINEN,
+        garment_lower__trousers_grey_1904: CHAIR_BLUE, footwear__black_boots: BOOT }),
+      hat: Object.freeze({ kind: 'cap', rgb: CHAIR_BLUE, crown_m: 0.05, brim_m: 0.04, puff: 0.04 }),
+    }),
+    looks: Object.freeze([]),
+  }),
+
   // The dresses the visitor may choose (data/humans/visitor_person.json `dress.wear`), each in
   // the colourings its cloth was worn in. Worn only where an outfit names them: the town's people
   // in these bodies keep their own dress.
@@ -204,6 +235,9 @@ export const WEARS = Object.freeze({
 });
 
 /** The bodies that wear a wear unless their figure names another (or none). */
+/** The year a scene id names (as human-regulars.js sceneYear), or null; kept here so this stays pure. */
+const sceneYear = (id) => { const m = /(1[6-9]\d\d|20\d\d)/.exec(String(id ?? '')); return m ? Number(m[1]) : null; };
+
 export const ASSET_WEAR = Object.freeze({ anonymous_working_driver_1904: 'working_1904' });
 
 /** A small stable number for a key (FNV-1a). */
@@ -265,13 +299,17 @@ export function wornDress(recorded, actor = null) {
   // from MODERN_FROM a body of 1904 lends only its cut; a record's own dress, words or portrait
   // do not carry the year over, and only a dress chosen for the figure itself (`look`) is kept.
   const year = actor?.instance?.scene ?? null, modern = Number(year) >= MODERN_FROM;
-  const chosen = modern ? !!a.look : !!recorded && (recorded.wear !== undefined || recorded.look !== undefined || /portrait/.test(recorded.worn ?? '')) || !!a.look;
+  // T-4415: at the 1893 fair everyone in the crowd is dealt by their own id, as in 1933 (many share
+  // one 1904 body's record); a figure given a wear by name (a Columbian Guard) wears it as chosen.
+  const fair = sceneYear(year) === FAIR_1893, named = fair && a.wear != null && Object.prototype.hasOwnProperty.call(a, 'wear');
+  const chosen = modern || fair ? !!a.look || named : !!recorded && (recorded.wear !== undefined || recorded.look !== undefined || /portrait/.test(recorded.worn ?? '')) || !!a.look;
   // A 1933 figure is dealt by their own id (many share one 1904 body's record), in the fair's
   // clothing study where their source carries it (fair-wardrobe-1933.js studyLook).
-  const key = (modern ? actor?.personId ?? a.dress_of : a.dress_of ?? actor?.personId) ?? actor?.id ?? '', asset = a.asset_id ?? recorded?.asset ?? null;
+  const key = (modern || fair ? actor?.personId ?? a.dress_of : a.dress_of ?? actor?.personId) ?? actor?.id ?? '', asset = a.asset_id ?? recorded?.asset ?? null;
   const study = modern ? a.look1933 ?? null : null;
   let dress = tailorDress(mergeDress(worn, recorded), { key, asset, year, chosen, study });
   if (modern && !a.look) dress = dress1933(dress, { key, asset, year, study });
+  if (fair && !chosen) dress = dress1893(dress, { key, asset, year: FAIR_1893 });
   return fatigueShades(dress, key);
 }
 
