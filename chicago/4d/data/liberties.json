@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1529,
+  "count": 1531,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94250,6 +94250,83 @@
       "work_refs": [
         "T-4153",
         "T-4123"
+      ]
+    },
+    {
+      "id": "L-1893-treks-4410",
+      "title": "Treks at the World's Columbian Exposition: four game-like walks from the Midway gate, their errands, choices, clocks and stars",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-18, asked for about five short treks at the 1893 fair covering the Grand Basin, the Midway and the state and national buildings, offered when you land beside Free roam and starting at one shared gate. Every 1893 trek starts at the Midway gate on Stony Island Avenue. The Court of Honor trek waits for the Intramural's trains to carry riders, because on foot it runs over seven minutes. Each trek in the 1893 treks data runs on the 1871 trek engine (the walkthrough's trek code); the Ferris Wheel is a board goal (the walkthrough's ferris ride 1893 code)."
+        },
+        {
+          "label": "What is attested",
+          "text": "every fact a goal tells, from the record its evidence cites, nearly all from Flinn's Official Guide at the pages already cited in the exhibits data: the Midway's prices (Libbey's glass works, the German Village, Cairo's temple and tombs, Hagenbeck's circus, the hall of animals in motion, the Moorish Palace, St. Peter's in miniature, the Kīlauea panorama); the state houses (Illinois' aquarium, Independence Hall and the Liberty Bell, the Hancock House's garden, Mount Vernon's lent silver, Utah's Eagle Gate and miniature lake); the nations' pavilions (Brazil's gold pyramid, Haiti's porch and flag, Spain's Silk Exchange, Germany's entrances and tower, France's colonnades). The Ferris Wheel's cars, chairs and windows are from the Chicago Tribune of 18 June 1893."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every premise and closing line, and every keepsake; the goals, their order, where each is checked and how near counts; the choices and what they cost or carry (the spun-glass souvenir, a quarter for the concert garden, a glimpse of the Liberty Bell, a circus seat, the guess at Spain's model). Frederick Douglass at the Haitian Pavilion is left out until a source here supports it. The par times, the clocks and the stars, the goal light and the bell are game marks, as in 1871 (`“Treks: game-like walks with goals through the 1871 town, their errands, goal light, clocks and stars”`)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a visitor's account of a day at the fair along one of these ways could give a trek its own story."
+        },
+        {
+          "label": "Review",
+          "text": "node the treks test, the 1893 treks data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18 (T-4410)."
+        }
+      ],
+      "work_refs": [
+        "T-4407",
+        "T-4410"
+      ]
+    },
+    {
+      "id": "L-1933-treks-4409",
+      "title": "Treks at A Century of Progress: six game-like walks from the fair's gates, their errands, choices, clocks and stars",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-18, asked for about five short treks at each fair, covering its showpieces, its Midway oddities and its national buildings, offered when you land beside Free roam and starting at one shared gate unless another is better. He added General Motors and the transport buildings, and approved the build (\"So yes the do those treks\"). Five 1933 treks start inside the 23rd Street gate; Wheels of a Century starts at the 31st Street gate, because General Motors is 1.6 km south of 23rd Street. Each trek in the 1933 treks data runs on the 1871 trek engine (the walkthrough's trek code)."
+        },
+        {
+          "label": "What is attested",
+          "text": "every fact a goal tells, from the record its evidence cites, nearly all from the 1933 Official Guide (archive.org text, printed pages given): the Havoline Thermometer, the fair's motto, the Sky Ride's towers, cables and cars, the Midway's shows and the Midget Village, the Greyhound auto-liners and the island bus line, the Federal Building's pylons, the rickshaws, the Court of States, the Lama Temple, the Japanese, Czechoslovak, Swedish and Italian pavilions, Fort Dearborn, the Wigwam, the House of Tomorrow, General Motors' assembly line, Chrysler, the Travel and Transport dome, Wings of a Century and the Royal Scot. The Midway's row of show fronts and Snakeoid come from The Billboard (3 June 1933, p. 61); the Florida Show's lettering from Newberry postcards; General Motors' 176-foot tower from the April 1933 Sanborn plan; the dime turnstiles from the Midget Village News."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every premise and closing line, and every keepsake; the goals, their order, where each is checked and how near counts; the choices and what they cost or carry (the Two-Headed Baby piece of work, Ripley's program, the rickshaw ride, the General Motors folder swapped at the Royal Scot): no real visitor's day is told. What waited inside the Two-Headed Baby show is not said, because no source here says it. The par times, the clocks and the stars, the goal light and the bell are game marks, as in 1871 (`“Treks: game-like walks with goals through the 1871 town, their errands, goal light, clocks and stars”`)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a visitor's account of a day at the fair along one of these ways could give a trek its own story."
+        },
+        {
+          "label": "Review",
+          "text": "node the treks test, the 1933 treks data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18 (T-4409)."
+        }
+      ],
+      "work_refs": [
+        "T-4409"
       ]
     },
     {

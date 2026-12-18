@@ -42,7 +42,7 @@ const shot = async (name) => { const file = path.join(out, `${tag}-${name}.jpg`)
 const state = () => page.evaluate(() => {
   const a = window.__chicago4d, b = document.getElementById('trek-banner');
   return { trek: a.treks?.state ?? null, at: { e: Math.round(a.walker.state.e), n: Math.round(a.walker.state.n) },
-    aboard: a.transitRide?.aboard ?? null,
+    aboard: a.transitRide?.aboard ?? (a.ferrisRide?.active ? { word: 'ferris', phase: a.ferrisRide.phase } : null),
     banner: b && !b.hidden ? [...b.querySelectorAll('.tb-n, .tb-goal, .tb-clock, .tb-dir, .tb-left')].map((x) => x.textContent).join(' | ') : null,
     modal: document.querySelector('.trek-modal h2')?.textContent ?? null };
 });
@@ -104,14 +104,27 @@ try {
       let s;
       if (g.kind === 'board') {
         s = await stand(g.at[0], g.at[1], bearing(prev, g.at));
-        await page.keyboard.press('r'); await settle(500); await frames(5);
-        await page.keyboard.press('Enter'); await settle(2500);
+        if (g.vehicle === 'ferris_wheel') {
+          // 1893: buy the ticket at the west booth, climb to a landing, wait for the car, board.
+          const w = await page.evaluate(() => { const f = window.__chicago4d.contextCity.group.getObjectByName('context:fair:ferris-wheel-1893')?.userData.ferris;
+            return f && { e: f.e, n: f.n, p: f.platforms.map((p) => ({ e: p.e, n: p.n, y: p.y })) }; });
+          await stand(w.e - 4.76, w.n + 19.066, 180);
+          await page.evaluate(() => window.__chicago4d.ferrisRide.act('pay'));
+          const p = w.p[2];
+          await page.evaluate((p) => window.__chicago4d.walker.teleport({ local_e: p.e + 1, local_n: p.n, platformY: p.y, yaw_deg: 180 }), p);
+          for (let j = 0; j < 8; j++) { await frames(20); await settle(250); }
+          await page.evaluate(() => window.__chicago4d.ferrisRide.act('board'));
+        } else {
+          await page.keyboard.press('r'); await settle(500); await frames(5);
+          await page.keyboard.press('Enter');
+        }
+        await settle(2500);
         for (let j = 0; j < 4; j++) { await frames(10); await settle(300); }
         s = await state();
         await shot(`${k.id}-${i + 1}-${g.id}`);
         await choose();
         // Off again: the next goal stands where the ride sets down.
-        await page.evaluate(() => { const t = window.__chicago4d.transitRide; if (t?.aboard) t.leave?.('travel', { land: false }); });
+        await page.evaluate(() => { const a = window.__chicago4d, t = a.transitRide; if (t?.aboard) t.leave?.('travel', { land: false }); if (a.ferrisRide?.active) a.ferrisRide.cancel?.(); });
         await settle(500); await frames(10);
       } else {
         const yaw = g.look_at ? bearing(g.at, g.look_at) : bearing(prev, g.at);

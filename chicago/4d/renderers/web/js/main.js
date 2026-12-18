@@ -6840,13 +6840,13 @@ async function boot() {
       // the Sky Ride's rocket cars, the island's Greyhound auto-liner, the Flying Turns, and 1893's
       // Ferris Wheel (ferris-ride-1893.js). A fair board goal's light stands at its stop (`at`).
       vehicles: () => {
-        const on = api.transitRide?.aboard ?? null;
+        const seat = api.transitRide?.aboard ?? null;
         return {
           switching_engine: !!api.trainRide?.active && api.trainRide.car?.tripId === 'cnw_north_water',
-          sky_ride: on?.word === 'Sky Ride car',
-          island_bus: on?.word === 'bus' && /island/i.test(on.name ?? ''),
-          mainland_bus: on?.word === 'bus' && /mainland/i.test(on.name ?? ''),
-          flying_turns: on?.word === 'bobsled',
+          sky_ride: seat?.word === 'Sky Ride car',
+          island_bus: seat?.word === 'bus' && /island/i.test(seat.name ?? ''),
+          mainland_bus: seat?.word === 'bus' && /mainland/i.test(seat.name ?? ''),
+          flying_turns: seat?.word === 'bobsled',
           ferris_wheel: !!api.ferrisRide?.active,
         };
       },

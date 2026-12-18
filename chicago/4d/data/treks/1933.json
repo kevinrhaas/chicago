@@ -18,7 +18,7 @@
       "kind": "trek",
       "length": "short",
       "minutes": 5,
-      "par_s": 270,
+      "par_s": 300,
       "title": "Rocket Car Over the Lagoon",
       "premise": "Two steel towers stand over everything at the fair. Walk up the lagoon from the 23rd Street gate and catch a rocket car across.",
       "start": {
@@ -878,7 +878,7 @@
       "kind": "trek",
       "length": "short",
       "minutes": 5,
-      "par_s": 270,
+      "par_s": 300,
       "title": "From the Fort to the Future",
       "premise": "Walk a hundred and thirty years in five minutes, from a log fort to a house of glass.",
       "start": {
@@ -918,8 +918,8 @@
           "id": "wigwam",
           "kind": "look",
           "at": [
-            2290.0,
-            -4590.0
+            2334.0,
+            -4596.0
           ],
           "r": 22,
           "look_at": [
