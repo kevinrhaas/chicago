@@ -59,6 +59,11 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if [ -z "$HF_TOKEN" ]; then echo "::error::The L4 batch needs the repository secret HF_TOKEN: a Hugging Face read token from an account that accepted the DINOv3 licence (huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m)."; exit 1; fi
+          # Meta reviews DINOv3 access requests by hand: stop before paying for a machine until it is granted.
+          code=$(curl -s -o /dev/null -w '%{http_code}' -I -L -H "Authorization: Bearer $HF_TOKEN" \
+                 https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m/resolve/main/config.json)
+          if [ "$code" != 200 ]; then echo "::error::Hugging Face answers $code for DINOv3: the access request is not granted yet (or the token is wrong)."; exit 1; fi
+          echo "DINOv3 access: granted"
           gcloud config set project "$PROJECT"
           gcloud storage buckets describe "$BUCKET" >/dev/null 2>&1 || gcloud storage buckets create "$BUCKET" --location=us-central1
           # The newest Deep Learning VM family with CUDA 12 on Ubuntu 22.04 (names move with each release).
