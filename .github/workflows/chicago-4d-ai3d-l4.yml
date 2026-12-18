@@ -17,6 +17,11 @@ on:
     paths:
       - 'chicago/4d/tools/ai3d_pilot/l4/jobs.json'
   workflow_dispatch:
+    inputs:
+      provisioning:
+        description: 'Machine kind(s) to try in order: "STANDARD SPOT" (default) or "SPOT"'
+        required: false
+        default: 'STANDARD SPOT'
 
 concurrency:
   group: chicago-4d-ai3d-l4
@@ -57,6 +62,7 @@ jobs:
         working-directory: chicago/4d/tools/ai3d_pilot/l4
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          PROVISIONING: ${{ inputs.provisioning }}
         run: |
           if [ -z "$HF_TOKEN" ]; then echo "::error::The L4 batch needs the repository secret HF_TOKEN: a Hugging Face read token from an account that accepted the DINOv3 licence (huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m)."; exit 1; fi
           # Meta reviews DINOv3 access requests by hand: stop before paying for a machine until it is granted.
@@ -74,20 +80,25 @@ jobs:
           name="ai3d-$GITHUB_RUN_ID"; out="$BUCKET/$GITHUB_RUN_ID"
           echo "name=$name" >> "$GITHUB_OUTPUT"; echo "out=$out" >> "$GITHUB_OUTPUT"
           printf %s "$HF_TOKEN" | gcloud storage cp - "$out/hf_token" >/dev/null
-          # Cloud play's L4 zones, nearest first (tools/stream/starter/lib.mjs ZONES); Spot L4s come and go.
+          # Cloud play's L4 zones, nearest first (tools/stream/starter/lib.mjs ZONES). A plain (on-demand)
+          # machine is asked for first: Spot ones were taken back twice in the first half hour on
+          # 2026-12-18, losing the install. Plain costs about $0.71/h against Spot's $0.42/h; Spot is
+          # the fallback when no plain L4 is free. PROVISIONING=SPOT on dispatch skips plain.
+          for model in ${PROVISIONING:-STANDARD SPOT}; do
           for zone in us-central1-a us-central1-b us-central1-c us-east4-a us-east4-c us-east1-b us-east1-c us-east1-d \
                       northamerica-northeast2-a northamerica-northeast2-b northamerica-northeast1-b northamerica-northeast1-c \
                       us-west1-a us-west1-b us-west1-c us-west4-a us-west4-c; do
             if gcloud compute instances create "$name" --zone "$zone" --machine-type g2-standard-4 \
-                 --provisioning-model SPOT --instance-termination-action DELETE --max-run-duration 6h \
+                 --provisioning-model "$model" --instance-termination-action DELETE --max-run-duration 6h \
                  --maintenance-policy TERMINATE --image-family "$fam" --image-project "$IMAGE_PROJECT" \
                  --boot-disk-size 200GB --scopes cloud-platform --labels purpose=ai3d \
                  --metadata "results=$out,install-nvidia-driver=True" \
                  --metadata-from-file startup-script=machine.sh,run_trellis=run_trellis.py,jobs=jobs.json; then
-              echo "zone=$zone" >> "$GITHUB_OUTPUT"; exit 0
+              echo "zone=$zone" >> "$GITHUB_OUTPUT"; echo "machine: $model in $zone"; exit 0
             fi
           done
-          echo "::error::No Spot L4 free in any of our zones (or cloud play holds the one GPU). Try again later."; exit 1
+          done
+          echo "::error::No L4 free in any of our zones (or cloud play holds the one GPU). Try again later."; exit 1
       - name: Wait for the batch (polls the bucket every minute, 5 h 40 min at most)
         env:
           OUT: ${{ steps.vm.outputs.out }}
@@ -102,7 +113,7 @@ jobs:
             # its first half hour): stop waiting once it no longer exists.
             if ! gcloud compute instances describe "$NAME" --zone "$ZONE" --format='value(status)' >/dev/null 2>&1; then
               sleep 30; [ "$(gcloud storage cat "$OUT/STATUS" 2>/dev/null)" = done ] && exit 0
-              echo "::error::the Spot machine was reclaimed by Google; dispatch the workflow again"; exit 1
+              echo "::error::the machine is gone (a Spot machine Google took back); dispatch the workflow again"; exit 1
             fi
             sleep 60
           done
