@@ -50502,6 +50502,18 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **Ticket:** T-4189, T-4190, T-4199, T-4206, T-4208, T-4210, T-4211, T-4213, T-4215, T-4216, T-4238, T-4240, T-4241, T-4242, T-4246, T-4247, T-4248, T-4251, T-4252, T-4253, T-4334, T-4340, T-4350, T-4356, T-4364, T-4369, T-4384, T-4389.
 **Recorded:** 2026-12-16.
 
+### L-1871-fire-places-interiors-4093 — Inside the Water Works, the Galena elevator and the O'Leary cottage and barn
+
+**Decision:** Walk three places of the Great Fire as they stood on the evening of October 8, 1871: the Water Works' engine house on Pine Street with its four engines, the Galena elevator on the North Branch, and the O'Leary cottages and barn on DeKoven Street. The pump wells under the engine room and the elevator's bins are not entered.
+**What is attested:** Andreas (vol. 2, pp. 69-70) gives the engine room of 142 by 60 feet and 36 feet in the clear, the two-storey centre of the front with the main entrance, a reception room and the engineers' offices below and drafting and sleeping rooms above, a gallery midway between floor and ceiling round the whole interior from which the engines could be watched, the boiler rooms behind, and the engines: two of the old works, Quintard's of 1867 and a fourth from Pittsburgh nearly ready in 1871. Trollope (North America, vol. 1, ch. XI) describes an elevator's working in October 1861: buckets on a band in a divided wooden trunk, a forty-bushel measure weighed before the porter, the teller writing the figure, and spouts to the bins or the vessel. Andreas (vol. 2, pp. 707-708) gives the barn of wood, 16 by 20 feet and 14 feet high, its loft lately filled with hay, several cows, a calf and a horse, and the two households in the front and rear houses.
+**What is inferred:** The gallery runs on all four sides at the height of the front's second floor, joined to the floor by two stairs at the front corners. The elevator's car doors open onto a working floor with the legs' boots, and its scales and garners stand in the cupola, as Trollope's elevator worked.
+**What is reconstructed:** The engines' form, size and places (beam engines drawn after the type, not after drawings of these engines), the arcade under the gallery, partitions, the boilers, the elevator's floor heights, posts, bins, legs, scales, spouts, stair and line shafting, the cottages' rooms, the barn's stalls and loft ladder, all furniture, colours and lamp positions, and the stone underpinning that carries the Galena elevator's walls 0.05 m over the track-side ground (the bank falls 1.47 m to the river under them, and bedded at its lowest corner the car doors stood half in the ground).
+**How to resolve:** A plan or interior view of the engine house, a drawing of the Pittsburgh or Quintard engine, a section of a Chicago elevator of the 1860s, or a description of the O'Leary houses' rooms.
+**Covers:** `galena_elevator_1871.elevator_1871.underpinning`.
+**Ticket:** T-4093.
+**Review:** Enter the Water Works from Pine Street, go up to the gallery and look down on the engines. Enter the Galena elevator from the track side and climb to the scale floor. Step into the O'Leary barn and look along the stalls.
+**Recorded:** 2026-12-18.
+
 ### L-1871-court-chamber-interiors-4090 — Inside the Court House and the Chamber of Commerce
 
 **Decision:** Walk the 1853 Court House between its 1870 wings, entered up either portico, and the Chamber of Commerce from Washington Street, as they stood on October 8, 1871. Only the old house of the Court House is planned; the city and county wings, the basement jail and the cupola stair are not entered.

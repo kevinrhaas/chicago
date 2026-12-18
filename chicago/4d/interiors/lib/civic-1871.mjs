@@ -23,13 +23,13 @@ const CH_STEREO = 'loc_stereo_1s12325_court_house';
 const CH_PLATE = 'andreas_1885_v2_court_house_plate';
 const ANDREAS = 'andreas_1885_v2_buildings';
 const CARBUTT = 'nypl_carbutt_140_chamber_of_commerce';
-const r3 = (n) => Math.round(n * 1000) / 1000;
-const bounds = (pts) => [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))];
-const rect = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]].map((p) => p.map(r3));
-const REC = { grade: 'reconstructed', sources: [] };
+export const r3 = (n) => Math.round(n * 1000) / 1000;
+export const bounds = (pts) => [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))];
+export const rect = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]].map((p) => p.map(r3));
+export const REC = { grade: 'reconstructed', sources: [] };
 
 /** The face's frame (generators/archetypes/landmark_1871.py face_frame): where s along it falls. */
-function faceAt(box, face, s) {
+export function faceAt(box, face, s) {
   const [x0, y0, x1, y1] = box;
   return { S: [x0 + s, y0], N: [x1 - s, y1], E: [x1, y0 + s], W: [x0, y1 - s] }[face];
 }
@@ -38,9 +38,9 @@ function faceAt(box, face, s) {
  * The rooms, portals, lamps and seats of one plan, and the helpers that add them.
  * `toPlan(u, v)` maps the footprint's metres to the plan's.
  */
-function planner(levels) {
+export function planner(levels) {
   const rooms = [], portals = [], lamps = [], seats = [], stairs = [];
-  const room = (id, level, kind, label, polygon, { sources = [], ceiling = null, grade = 'reconstructed', lampsEvery = 7, ...more } = {}) => {
+  const room = (id, level, kind, label, polygon, { sources = [], ceiling = null, grade = 'reconstructed', lampsEvery = 7, lamp = ['gas_pendant', 'gas'], ...more } = {}) => {
     const height_m = ceiling?.height_m ?? r3(levels[level].height_m - 0.3);
     rooms.push({ id, level, kind, label, polygon, ceiling: ceiling ?? { form: 'flat', height_m }, grade, sources, ...more });
     if (!lampsEvery) return;
@@ -50,8 +50,8 @@ function planner(levels) {
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
       const x = a + (i + 0.5) * (c - a) / nx, z = b + (j + 0.5) * (d - b) / nz;
       if (!inside([x, z], polygon)) continue;
-      lamps.push({ id: 'gas_' + (lamps.length + 1), room: id, kind: 'gas_pendant', fixed: true,
-        at: [x, levels[level].floor_m + Math.min(height_m - 0.8, 4.2), z].map(r3), tags: ['gas'], ...REC });
+      lamps.push({ id: 'gas_' + (lamps.length + 1), room: id, kind: lamp[0], fixed: true,
+        at: [x, levels[level].floor_m + Math.min(height_m - 0.8, 4.2), z].map(r3), tags: [lamp[1]], ...REC });
     }
   };
   const join = (a, b, edge, kind = 'doorway', head = 2.7) => {
@@ -65,7 +65,7 @@ function planner(levels) {
   return { rooms, portals, lamps, seats, stairs, room, join, seat };
 }
 
-function inside([x, z], poly) {
+export function inside([x, z], poly) {
   let c = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [xi, zi] = poly[i], [xj, zj] = poly[j];
@@ -80,16 +80,27 @@ function inside([x, z], poly) {
  * storey's base over the level's floor, or null; `clamp(level, room)` the highest head the room
  * takes. An opening whose room cannot be found is an error: every one must open into a room.
  */
-function openings(P, { blocks, faces, toPlan, levels, map, base = () => 0, edgeAt, skip = () => false, sources, name }) {
+/** Where a face's bays stand along it (landmark_1871.py bay_centres): listed, or n spread between margins. */
+export function bayCentres(spec, length) {
+  if (!spec) return [];
+  if (spec.at) return spec.at;
+  const n = spec.n, [ml, mr] = Array.isArray(spec.margin) ? [spec.margin[0], spec.margin[1] ?? spec.margin[0]] : [spec.margin ?? 1.5, spec.margin ?? 1.5];
+  if (n === 1) return [length / 2];
+  const step = (length - ml - mr) / (n - 1);
+  return Array.from({ length: n }, (_, i) => ml + step * i);
+}
+
+export function openings(P, { blocks, faces, toPlan, levels, map, base = () => 0, edgeAt, skip = () => false, sources, name }) {
   for (const [bi, face] of faces) {
     const b = blocks[bi], f = b.faces[face];
-    if (!f?.bays?.at) continue;
-    const bases = f.levels ? f.levels.reduce((a, h) => [...a, a.at(-1) + h], [0]) : b.storeys.reduce((a, h) => [...a, a.at(-1) + h], [0]);
+    if (!f?.bays?.at && !f?.bays?.n) continue;
+    const z0 = b.z0 ?? 0;
+    const bases = f.levels ? f.levels.reduce((a, h) => [...a, a.at(-1) + h], [z0]) : b.storeys.reduce((a, h) => [...a, a.at(-1) + h], [z0]);
     f.storeys.forEach((spec, storey) => {
       if (!spec || spec === 'blank') return;
       const where = map(storey, bi);
       if (!where) return;
-      const ats = spec.bays?.at ?? f.bays.at;
+      const ats = bayCentres(spec.bays ?? f.bays, face === 'S' || face === 'N' ? b.box[2] - b.box[0] : b.box[3] - b.box[1]);
       for (const [bay, s] of ats.entries()) {
         const over = (f.override ?? []).find((o) => o.storeys.includes(storey) && o.bays.includes(bay));
         const o = { ...spec, ...over };
@@ -122,9 +133,9 @@ function openings(P, { blocks, faces, toPlan, levels, map, base = () => 0, edgeA
  * neighbouring rooms in one call (batched.mjs showRooms), so a hall and the rooms opening off it
  * sit side by side, and each level's hall next to the level above's (the stairs look between them).
  */
-function drawOrder(P) {
+export function drawOrder(P, halls_ = ['public_corridor']) {
   const halls = new Set(), byLevel = new Map();
-  for (const r of P.rooms) if (r.kind === 'public_corridor') halls.add(r.id);
+  for (const r of P.rooms) if (halls_.includes(r.kind)) halls.add(r.id);
   const nextTo = (id) => P.portals.some((p) => p.rooms.includes(id) && p.rooms.some((o) => halls.has(o) && o !== id));
   const rank = (r) => (halls.has(r.id) ? 0 : nextTo(r.id) ? 1 : 2);
   for (const r of P.rooms) byLevel.set(r.level, [...(byLevel.get(r.level) ?? []), r]);
@@ -137,7 +148,7 @@ function drawOrder(P) {
 }
 
 /** The steps the exterior draws up to a door (landmark_1871.py steps), as the plan's stoop. */
-function stoopOf(step, box, toPlan, wallZ) {
+export function stoopOf(step, box, toPlan, wallZ) {
   const n = step.n, rise = step.rise ?? 0.17, tread = step.tread ?? 0.32, out = [];
   for (let i = 0; i < n; i++) {
     const near = i === 0 ? 0 : tread * i, far = tread * (i + 1);

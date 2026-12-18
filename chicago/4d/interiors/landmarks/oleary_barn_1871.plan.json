@@ -1,0 +1,475 @@
+{
+ "schema": "interior-plan/1",
+ "building": "oleary_barn_1871",
+ "year": 1871,
+ "kit": "landmark",
+ "library": "rooms-1871",
+ "label": "The O'Leary barn",
+ "note": "The barn where the fire began, a frame building sixteen by twenty feet and fourteen feet high on the alley: Andreas (vol. 2, pp. 707-708) gives the cows, the calf and the horse, the hay recently put up in the loft and the litter on the floor. The stalls, their places and the loft's ladder are reconstructed; no picture of the barn is known. See L-1871-fire-places-interiors-4093.",
+ "grade": "reconstructed",
+ "sources": [
+  "andreas_1885_v2"
+ ],
+ "footprint": {
+  "width_m": 4.24,
+  "depth_m": 5.46,
+  "eave_m": 4
+ },
+ "walk_cell_m": 0.1,
+ "levels": [
+  {
+   "index": 0,
+   "floor_m": 0,
+   "height_m": 2.5
+  }
+ ],
+ "rooms": [
+  {
+   "id": "stable",
+   "level": 0,
+   "kind": "stable_floor",
+   "label": "Stable",
+   "polygon": [
+    [
+     -2.12,
+     -2.73
+    ],
+    [
+     2.12,
+     -2.73
+    ],
+    [
+     2.12,
+     2.73
+    ],
+    [
+     -2.12,
+     2.73
+    ]
+   ],
+   "ceiling": {
+    "form": "open_joists",
+    "height_m": 2.15
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2"
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "id": "p1",
+   "kind": "street_door",
+   "rooms": [
+    "stable",
+    "outside"
+   ],
+   "edge": [
+    [
+     1.64,
+     -2.73
+    ],
+    [
+     0.64,
+     -2.73
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2,
+   "state": "closed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p2",
+   "kind": "street_door",
+   "rooms": [
+    "stable",
+    "outside"
+   ],
+   "edge": [
+    [
+     -1.2,
+     2.73
+    ],
+    [
+     1.2,
+     2.73
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.1,
+   "state": "closed",
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "stairs": [],
+ "lamps": [
+  {
+   "id": "lantern_1",
+   "room": "stable",
+   "kind": "lantern",
+   "fixed": true,
+   "at": [
+    0.3,
+    1.85,
+    -0.6
+   ],
+   "tags": [
+    "kerosene"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "slots": [],
+ "fittings": [],
+ "seats": [
+  {
+   "id": "cow_stall_0",
+   "room": "stable",
+   "group": "authored",
+   "piece": "horse_stall",
+   "anchor": "centre",
+   "at": [
+    -1.27,
+    -2.08
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    1.15,
+    1.7
+   ],
+   "height_m": 1.4,
+   "blocks": true,
+   "tags": [
+    "stall",
+    "cow"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cow_stall_1",
+   "room": "stable",
+   "group": "authored",
+   "piece": "horse_stall",
+   "anchor": "centre",
+   "at": [
+    -1.27,
+    -0.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    1.15,
+    1.7
+   ],
+   "height_m": 1.4,
+   "blocks": true,
+   "tags": [
+    "stall",
+    "cow"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cow_stall_2",
+   "room": "stable",
+   "group": "authored",
+   "piece": "horse_stall",
+   "anchor": "centre",
+   "at": [
+    -1.27,
+    0.28
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    1.15,
+    1.7
+   ],
+   "height_m": 1.4,
+   "blocks": true,
+   "tags": [
+    "stall",
+    "cow"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "cow_stall_3",
+   "room": "stable",
+   "group": "authored",
+   "piece": "horse_stall",
+   "anchor": "centre",
+   "at": [
+    -1.27,
+    1.46
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    1.15,
+    1.7
+   ],
+   "height_m": 1.4,
+   "blocks": true,
+   "tags": [
+    "stall",
+    "cow"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "horse_stall",
+   "room": "stable",
+   "group": "authored",
+   "piece": "horse_stall",
+   "anchor": "centre",
+   "at": [
+    1.32,
+    0.55
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    1.3,
+    1.6
+   ],
+   "height_m": 1.5,
+   "blocks": true,
+   "tags": [
+    "stall",
+    "horse"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "feed",
+   "room": "stable",
+   "group": "authored",
+   "piece": "feed_bin",
+   "anchor": "centre",
+   "at": [
+    0.05,
+    -2.38
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.8,
+    0.6
+   ],
+   "height_m": 0.8,
+   "blocks": true,
+   "tags": [
+    "feed"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "hay",
+   "room": "stable",
+   "group": "authored",
+   "piece": "hay",
+   "anchor": "centre",
+   "at": [
+    1.67,
+    2.28
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.8,
+    0.7
+   ],
+   "height_m": 0.8,
+   "blocks": true,
+   "tags": [
+    "hay"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "pail_1",
+   "room": "stable",
+   "group": "authored",
+   "piece": "pail",
+   "anchor": "centre",
+   "at": [
+    1.82,
+    -1.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.3,
+    0.3
+   ],
+   "height_m": 0.3,
+   "blocks": true,
+   "tags": [
+    "pail"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "pail_2",
+   "room": "stable",
+   "group": "authored",
+   "piece": "stable_bucket",
+   "anchor": "centre",
+   "at": [
+    -0.4,
+    1.4
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    0.35,
+    0.35
+   ],
+   "height_m": 0.35,
+   "blocks": true,
+   "tags": [
+    "pail"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "fork",
+   "room": "stable",
+   "group": "authored",
+   "piece": "pitchfork",
+   "anchor": "centre",
+   "at": [
+    2.02,
+    -0.4
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.2,
+    1.4
+   ],
+   "height_m": 1.8,
+   "blocks": true,
+   "tags": [
+    "fork"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "pegs",
+   "room": "stable",
+   "group": "authored",
+   "piece": "harness_pegs",
+   "anchor": "centre",
+   "at": [
+    2.04,
+    1.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    1,
+    0.15
+   ],
+   "height_m": 1.6,
+   "blocks": true,
+   "tags": [
+    "harness"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "litter",
+   "room": "stable",
+   "group": "authored",
+   "piece": "straw",
+   "anchor": "centre",
+   "at": [
+    0,
+    0.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    1.3,
+    2.4
+   ],
+   "height_m": 0.05,
+   "blocks": true,
+   "tags": [
+    "litter"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1885_v2"
+   ],
+   "basis": "reconstructed"
+  }
+ ],
+ "loft": {
+  "ladder": [
+   0.97,
+   0,
+   2.43
+  ],
+  "hatch": [
+   [
+    0.22,
+    1.83
+   ],
+   [
+    1.12,
+    1.83
+   ],
+   [
+    1.12,
+    2.63
+   ],
+   [
+    0.22,
+    2.63
+   ]
+  ]
+ }
+}

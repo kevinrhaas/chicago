@@ -21,6 +21,7 @@ import { shermanHouse } from '../interiors/lib/sherman-house.mjs';
 import { tremontHouse } from '../interiors/lib/tremont-house.mjs';
 import { crosbyLamps } from '../interiors/lib/crosby-decor.mjs';
 import { courtHouse, chamberOfCommerce } from '../interiors/lib/civic-1871.mjs';
+import { pumpingStation, galenaElevator, olearyCottage, olearyBarn } from '../interiors/lib/works-1871.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -257,7 +258,7 @@ function crosbys() {
 // --- writing --------------------------------------------------------------------------------------
 
 const hotels = [palmerHouse, shermanHouse, tremontHouse];
-const built = [crosbys(), ...[...hotels, courtHouse, chamberOfCommerce].map(build => build({ sidecarOf, library, trades, WALL_M, SCHEMA }))];
+const built = [crosbys(), ...[...hotels, courtHouse, chamberOfCommerce, pumpingStation, galenaElevator, olearyCottage, olearyBarn].map(build => build({ sidecarOf, library, trades, WALL_M, SCHEMA }))];
 const register = {
   schema: 'interior-landmarks/1', year: 1871,
   note: 'The 1871 landmarks a visitor can walk into: each its structure id, the side its plan fronts (S, N, E or W of its footprint), how far inside the exterior its rooms stand, and its plan (interiors/landmarks/<file>). Written by tools/build_landmark_interiors_1871.mjs.',
