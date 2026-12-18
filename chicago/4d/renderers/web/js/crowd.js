@@ -1137,6 +1137,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.assetId = o.asset_id;
         p.dressOf = o.dress_of ?? o.person;
         p.lookKey = o.dress_of ?? null;
+        p.look1933 = o.look1933 ?? null;
         p.farOnly = o.far !== false;
         p.load = LOADS[o.load] ? o.load : null;
         p.kind = o.kind ?? null;
@@ -1189,6 +1190,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           heading, y: null, phase: hash01(`p:${o.person}`), walk: 0 }; });
         p.assetId = o.asset_id;
         p.dressOf = o.dress_of ?? o.person;
+        p.look1933 = o.look1933 ?? null;
         // T-4149: a source's standing people (the fire's refugees, fire-refuges.js) may be drawn only
         // here (`far`), never handed over, and hold what they carried (`load`); the day's never do.
         p.farOnly = o.far === true;
@@ -2055,7 +2057,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           p.ydAt = drawNo; p.yde = p.e; p.ydn = p.n;
         }
         if (!p.look || (!p.look.looked && kit) || p.look.body !== b.body || p.look.season !== (humans?.season ?? 'summer')) p.look = looksOf(p.lookKey ?? p.key, b.body, p.dressOf ?? p.key,
-          p.actor ?? { personId: p.key, instance: { scene, appearance: { asset_id: p.assetId, ...(scene === '1893' || scene === '1933' ? { dress_of:p.dressOf } : {}) } } });
+          p.actor ?? { personId: p.key, instance: { scene, appearance: { asset_id: p.assetId, ...(scene === '1893' || scene === '1933' ? { dress_of:p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}) } } });
         const want = p.heading ?? 0;
         if (p.hd == null || drawNo - (p.hdAt ?? -9) > 3) p.hd = want;
         else { const d = ((want - p.hd + 540) % 360) - 180, most = Math.min(TURN_DEG_S * step, TURN_FRAME_DEG); p.hd = (p.hd + Math.max(-most, Math.min(most, d)) + 360) % 360; }

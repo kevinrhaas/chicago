@@ -151,5 +151,57 @@ const w33 = wornDress(lady, as('1933')), w04 = wornDress(lady, as('1904'));
 ok(w33?.hat && w33.hide.includes('lady_hat_plumes') && /calf/.test(w33.worn), `wornDress in 1933: ${w33?.worn}`);
 ok(!w04?.hat || !(w04.hide ?? []).includes('lady_hat_plumes'), 'wornDress in 1904: her own dress');
 
+// 5. The fair's own clothing study (fair-wardrobe-1933.js studyLook, the Midway photograph): every
+// fair person carries it, and wears its cloth, its hat and its jacket or shirtsleeves at every distance.
+{
+  const { createFairPeople1933 } = await import('../renderers/web/js/fair-people-1933.js');
+  const { studyRgb } = await import('../renderers/web/js/human-menswear.js');
+  const people = createFairPeople1933(() => 12.5).people;
+  const tally = { men: 0, suit: 0, sleeves: 0, women: 0, kids: 0, hats: {}, bare: 0 };
+  const same = (a, b) => a && b && a.every((x, i) => Math.abs(x - b[i]) < 1e-6);
+  for (const row of people) {
+    const s = row.look1933;
+    ok(s && Number.isFinite(s.cloth) && s.cap, `${row.person} carries the study's look`);
+    const actor = { personId: row.person, instance: { scene: '1933', appearance: { asset_id: row.asset_id, dress_of: row.dress_of, look1933: s } } };
+    const d = wornDress({ colours: {}, hide: [], worn: 'From the record.' }, actor);
+    ok(d, `${row.person} is dressed`);
+    const words = (d.tailored ?? []).join('; ');
+    tally.hats[s.cap] = (tally.hats[s.cap] ?? 0) + 1;
+    if (s.cap === 'bare') { ok(!d.hat, `${row.person}: bare-headed as the study has (${words})`); tally.bare++; }
+    if (row.record.child) { tally.kids++; continue; }
+    if (s.sex === 'm') {
+      tally.men++;
+      if (s.jacket) {
+        ok(row.asset_id === 'glessner_john_j_1904', `${row.person}: a jacket is worn on the suit's body`);
+        ok(same(d.colours.garment_outer__frock_coat_black, studyRgb(s.cloth)), `${row.person}: the coat in the study's cloth`);
+        ok(same(d.colours.garment_lower__trousers_striped_grey ?? d.colours[Object.keys(d.colours).find((k) => /trousers/.test(k))], studyRgb(s.trousers)), `${row.person}: the study's trousers`);
+        tally.suit++;
+      } else {
+        ok(row.asset_id === 'anonymous_working_driver_1904', `${row.person}: shirtsleeves on the working man's body`);
+        ok(same(d.colours.garment_upper__shirt_linen, studyRgb(s.shirt)) && same(d.colours.garment_lower__highwaist_pantaloons, studyRgb(s.trousers)), `${row.person}: the study's shirt and trousers (${words})`);
+        ok(/shirtsleeves/.test(words), `${row.person}: in his shirtsleeves (${words})`);
+        tally.sleeves++;
+      }
+      if (s.cap !== 'bare') ok(d.hat, `${row.person}: his ${s.cap} hat (${words})`);
+      if (s.cap === 'boater') ok(d.hat.kind === 'straw', `${row.person}: a boater`);
+      if (s.cap === 'soft') ok(d.hat.kind === 'round', `${row.person}: a felt`);
+    } else {
+      tally.women++;
+      const dressRgb = Object.entries(d.colours).find(([k]) => /skirt|errand_skirt|lady_skirt/.test(k))?.[1];
+      if (['glessner_frances_m_1904', 'nelson_christine_1904_errand'].includes(row.asset_id)) {
+        ok(same(dressRgb, studyRgb(s.cloth)), `${row.person}: her dress in the study's colour (${words})`);
+        ok(!!d.finery?.[Object.keys(d.colours).find((k) => /skirt/.test(k))]?.pattern === !!s.print, `${row.person}: printed as the study prints`);
+      }
+      if (row.asset_id === 'glessner_frances_m_1904') {
+        if (s.cap === 'cloche') ok(d.hat?.kind === 'toque', `${row.person}: a cloche`);
+        if (s.cap === 'straw') ok(d.hat?.kind === 'picture' && d.hat.brim_m <= 0.09, `${row.person}: a straw`);
+      }
+    }
+  }
+  ok(tally.suit > 100 && tally.sleeves > 50, `jackets and shirtsleeves both (${tally.suit} suits, ${tally.sleeves} in shirtsleeves)`);
+  ok(tally.women > 200 && tally.bare > 50, `the study's women and bare heads (${tally.women} women, ${tally.bare} bare-headed)`);
+  report.push(`study: ${people.length} fair people; ${tally.men} men (${tally.suit} jackets, ${tally.sleeves} shirtsleeves), ${tally.women} women, ${tally.kids} children; hats ${JSON.stringify(tally.hats)}`);
+}
+
 console.log(report.join('\n'));
 console.log(`1933 wear: skirts to the calf, sack suits and felts, the women's own prints and small hats: ${checks} checks PASS`);

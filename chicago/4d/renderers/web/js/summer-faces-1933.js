@@ -10,6 +10,18 @@ const mix=(a,b,w)=>a+(b-a)*w;
 const bell=(x,d)=>Math.exp(-(x*x)/(d*d));
 const clip=x=>Math.min(1,Math.max(0,x));
 
+// The hat a July 1933 figure wears, by role and outfit (also read by human-wear-1933.js and
+// human-menswear.js, which dress the shared people in the same study).
+export function capOf({role,sex,child,variant}){
+  const f=sex==='f', v=variant;
+  return role==='police'?'pith':role==='guide'?'shako':
+    role==='vendor'?'white':role==='waiter'?'bare':
+    role==='grounds'?'flat':role==='operator'||role==='usher'&&!f?'peak':
+    role==='ticket'?(f?'bare':'peak'):child?(v%3===1?'bare':f?'straw':'flat'):
+    f?['cloche','bare','straw','bare','cloche','bare','cloche','straw','bare','cloche','straw','bare'][v]:
+    ['soft','boater','bare','flat','soft','bare','boater','soft','bare','flat','soft','soft'][v];
+}
+
 export function summerFace({part,role,sex,child,variant,skin,cloth,accent,light,providedFace=false}){
   const head=part('head'), f=sex==='f', v=variant;
   const positions=[],indices=[],colors=[];
@@ -161,12 +173,7 @@ export function summerFace({part,role,sex,child,variant,skin,cloth,accent,light,
 
   // A side part turns over the forehead. On the bob the last wave
   // curls under just at the jaw. Hair stays close beneath a crown.
-  const cap=role==='police'?'pith':role==='guide'?'shako':
-    role==='vendor'?'white':role==='waiter'?'bare':
-    role==='grounds'?'flat':role==='operator'||role==='usher'&&!f?'peak':
-    role==='ticket'?(f?'bare':'peak'):child?(v%3===1?'bare':f?'straw':'flat'):
-    f?['cloche','bare','straw','bare','cloche','bare','cloche','straw','bare','cloche','straw','bare'][v]:
-    ['soft','boater','bare','flat','soft','bare','boater','soft','bare','flat','soft','soft'][v];
+  const cap=capOf({role,sex,child,variant});
   const covered=cap!=='bare';
   const phase=[.18,-.11,.25,-.31,.41][v%5],side=v%2?1:-1;
   const strands=light?18:48;

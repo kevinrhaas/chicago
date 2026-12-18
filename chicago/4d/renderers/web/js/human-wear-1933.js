@@ -99,6 +99,37 @@ function clothFor(key) {
   return { rgb, finery: pattern ? { pattern } : null, words };
 }
 
+// The fair's clothing study (fair-wardrobe-1933.js studyLook): where a figure carries it, her
+// dress colour, print and hat are the study's (sRGB hex, linearised to the dress files' albedo).
+export function studyRgb(hex) {
+  const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255].map((c) => Math.round(lin(c / 255) * 0.78 * 1000) / 1000);
+}
+const nearest = (rgb, list) => list.reduce((b, s) => { const d = s[1].reduce((t, x, i) => t + (x - rgb[i]) ** 2, 0); return d < b[0] ? [d, s[0]] : b; }, [Infinity, ''])[1];
+/** Her dress's cloth in the study: its colour, and a small print where the study prints it. */
+function studyCloth(key, study) {
+  const rgb = studyRgb(study.cloth), name = nearest(rgb, GROUNDS);
+  if (!study.print) return { rgb, finery: null, words: name };
+  const light = lum(rgb) > 0.3, ink = light ? studyRgb(study.accent) : WHITE;
+  const [figure] = pick(key, 'studyfigure', [['dot', 2], ['sprig', 2], ['check', 1]]);
+  const pattern = { dot: { kind: 'dot', rgb: ink, repeat_m: 0.018, contrast: 1 }, sprig: { kind: 'sprig', rgb: ink, repeat_m: 0.03, contrast: 0.9 },
+    check: { kind: 'check', rgb: ink, repeat_m: 0.012, contrast: 0.6 } }[figure];
+  return { rgb, finery: { pattern }, words: `${figure === 'dot' ? 'polka-dot' : figure === 'sprig' ? 'flowered' : 'gingham'} ${name}` };
+}
+/** Her hat in the study (summer-faces-1933.js capOf): a cloche, a wide straw, or none. */
+function studyHat(key, study) {
+  const v = study.variant ?? 0, band = studyRgb(study.accent);
+  if (study.cap === 'cloche') {
+    const rgb = v % 3 ? studyRgb(study.cloth) : band;
+    return { hat: { kind: 'toque', rgb, band: v % 3 ? band : [0.6, 0.58, 0.55], crown_m: 0.065, puff: 0.04, perch_m: 0, finish: 0.6 }, words: `a ${nearest(rgb, HAT_COLOURS)} cloche` };
+  }
+  if (study.cap === 'straw') {
+    const rgb = v % 3 === 1 ? [0.66, 0.58, 0.39] : [0.56, 0.4, 0.19];
+    return { hat: { kind: 'picture', rgb, band, crown_m: 0.055, brim_m: 0.085, perch_m: 0.006, cock: (draw(key, 'cock') - 0.5) * 0.5, tilt: 0.05, finish: 0.7 }, words: 'a wide straw hat' };
+  }
+  return null;
+}
+
 /** A small hat of 1933, as human-hats.js reads a lady's: { hat, words }. */
 function hatFor(key) {
   const [name, rgb] = pick(key, 'hatcolour', HAT_COLOURS);
@@ -125,7 +156,7 @@ export function bodyOf(asset, dress) {
  * The cloth pass cuts every long skirt in a 1933 scene to the year's hem, so a body's skirt is
  * never shown at its 1904 length there.
  */
-export function dress1933(dress, { key = '', asset = null, year = null } = {}) {
+export function dress1933(dress, { key = '', asset = null, year = null, study = null } = {}) {
   const id = bodyOf(asset, dress);
   if (!id || !(Number(year) >= MODERN_FROM)) return dress;
   const B = BODIES[id];
@@ -136,15 +167,18 @@ export function dress1933(dress, { key = '', asset = null, year = null } = {}) {
     out.worn = 'A working dress to the calf, an apron and a cap.';
     return { ...out, tailored: ['a working dress to the calf'] };
   }
-  const cloth = clothFor(key);
+  const cloth = study ? studyCloth(key, study) : clothFor(key);
   out.colours[B.dress] = cloth.rgb;
   if (cloth.finery) out.finery[B.dress] = cloth.finery; else delete out.finery[B.dress];
   if (B.kind === 'frock') {
     out.colours[B.bodice] = cloth.rgb;
     if (cloth.finery) out.finery[B.bodice] = cloth.finery; else delete out.finery[B.bodice];
     out.colours[B.stockings] = draw(key, 'socks') < 0.6 ? WHITE : [0.5, 0.4, 0.3];
-    out.worn = `A ${cloth.words} frock to the knee.`;
-    return { ...out, tailored: [`a ${cloth.words} frock to the knee`] };
+    const fw = [`a ${cloth.words} frock to the knee`];
+    const h = study ? studyHat(key, study) : null;
+    if (h) { out.hat = h.hat; fw.push(h.words); } else delete out.hat;
+    out.worn = `A ${cloth.words} frock to the knee${h ? `, ${h.words}` : ''}.`;
+    return { ...out, tailored: fw };
   }
   words.push(`a ${cloth.words} dress to the calf`);
   if (B.kind === 'ensemble') {
@@ -162,8 +196,8 @@ export function dress1933(dress, { key = '', asset = null, year = null } = {}) {
   if (B.ribbon) { out.colours[B.ribbon] = lum(cloth.rgb) > 0.3 ? [0.03, 0.04, 0.1] : cloth.rgb; words.push('a straw hat'); }
   else {
     for (const piece of B.hide) if (!out.hide.includes(piece)) out.hide.push(piece);
-    const { hat, words: hw } = hatFor(key);
-    out.hat = hat; words.push(hw);
+    const h = study ? studyHat(key, study) : hatFor(key);
+    if (h) { out.hat = h.hat; words.push(h.words); } else { delete out.hat; words.push('no hat'); }
   }
   delete out.headcloth;
   out.worn = `${words[0][0].toUpperCase()}${words[0].slice(1)}${words.length > 1 ? `, ${words.slice(1).join(', ')}` : ''}.`;

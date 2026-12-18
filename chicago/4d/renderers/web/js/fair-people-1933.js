@@ -3,7 +3,7 @@
 // VISITORS.md records the period evidence and the operating assumptions.
 import * as T from 'three';
 import {reducedMotion} from './motion.js';
-import {appearance,readStride,wardrobe} from './fair-wardrobe-1933.js';
+import {appearance,readStride,wardrobe,studyLook} from './fair-wardrobe-1933.js';
 import {fairStrollers1933} from './fair-strollers-1933.js';
 import {fairUshers1933} from './fair-ushers-1933.js';
 import {fairVendors1933} from './fair-vendors-1933.js';
@@ -226,20 +226,28 @@ const women1933=[[day1933,'bellas_emeline_c'],[blouse1933,'rothschild_mrs_m_m_c1
   [day1933,'bellas_mrs_t_h'],[blouse1933,'shortall_john_l_c1900_ellen_downey'],[day1933,'armour_mrs_philip_d']];
 const aprons1933=[['ryan_kate_1904_cook','mcbirney_hugh_j_c1900_mary_cainey'],
   ['reynolds_mary_1904_maid','buckingham_e_c1900_anna_anderson']];
-function outfit1933(r,seed){
+// Kevin 2026-12-18 ("there was a whole clothing study"): the body follows the clothing study (fair-wardrobe-1933.js studyLook): a
+// man with a jacket (a suit, a uniform's tunic, a waiter's white coat) walks
+// on the suit's body, a man in his shirtsleeves on the working man's.
+function outfit1933(r,seed,look){
   if(r.child)return r.sex==='f'?['child_girl_1904','glessner_elizabeth']:['child_boy_1904','field_henry'];
-  if(r.role==='vendor'||r.role==='waiter')return r.sex==='f'?aprons1933[seed%2]:[worker1933];
-  if(r.role==='grounds'||r.role==='operator'||r.role==='police')return [worker1933];
-  if(r.role==='visitor')return (r.sex==='f'?women1933:men1933)[(seed>>>7)%(r.sex==='f'?women1933.length:men1933.length)];
-  return r.sex==='f'?[blouse1933,'nelson_christine']:[suit1933];
+  if(r.sex==='f'){
+    if(r.role==='vendor'||r.role==='waiter')return aprons1933[seed%2];
+    if(r.role==='visitor')return women1933[(seed>>>7)%women1933.length];
+    return [blouse1933,'nelson_christine'];
+  }
+  if(!look.jacket)return [worker1933];
+  const suits=men1933.filter(([a])=>a===suit1933);
+  return r.role==='visitor'?suits[(seed>>>7)%suits.length]:[suit1933];
 }
 
 export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairUshers1933,...fairVendors1933]){
   const people=records.map(r=>{
     const seed=hash(r.id);
-    const [asset_id,dress]=outfit1933(r,seed);
+    const look1933=studyLook(r,seed);
+    const [asset_id,dress]=outfit1933(r,seed,look1933);
     const row={person:'fair1933-'+r.id,asset_id,role:r.role,site:r.site,far:true,
-      at:{e:r.e,n:r.n,heading_deg:r.yaw},...(dress?{dress_of:'pa1904_'+dress}:{}),record:r};
+      at:{e:r.e,n:r.n,heading_deg:r.yaw},...(dress?{dress_of:'pa1904_'+dress}:{}),look1933,record:r};
     if(r.path?.length>1){
       // A circuit is closed, so it is its own way back; an out-and-back
       // walk returns on the same stretch reversed. Parties keep one phase.

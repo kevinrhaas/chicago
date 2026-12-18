@@ -266,9 +266,12 @@ export function wornDress(recorded, actor = null) {
   // do not carry the year over, and only a dress chosen for the figure itself (`look`) is kept.
   const year = actor?.instance?.scene ?? null, modern = Number(year) >= MODERN_FROM;
   const chosen = modern ? !!a.look : !!recorded && (recorded.wear !== undefined || recorded.look !== undefined || /portrait/.test(recorded.worn ?? '')) || !!a.look;
-  const key = a.dress_of ?? actor?.personId ?? actor?.id ?? '', asset = a.asset_id ?? recorded?.asset ?? null;
-  let dress = tailorDress(mergeDress(worn, recorded), { key, asset, year, chosen });
-  if (modern && !a.look) dress = dress1933(dress, { key, asset, year });
+  // A 1933 figure is dealt by their own id (many share one 1904 body's record), in the fair's
+  // clothing study where their source carries it (fair-wardrobe-1933.js studyLook).
+  const key = (modern ? actor?.personId ?? a.dress_of : a.dress_of ?? actor?.personId) ?? actor?.id ?? '', asset = a.asset_id ?? recorded?.asset ?? null;
+  const study = modern ? a.look1933 ?? null : null;
+  let dress = tailorDress(mergeDress(worn, recorded), { key, asset, year, chosen, study });
+  if (modern && !a.look) dress = dress1933(dress, { key, asset, year, study });
   return fatigueShades(dress, key);
 }
 
