@@ -1,0 +1,7 @@
+{
+  "title": "Phones keep the playable years on the first screen",
+  "kind": "fix",
+  "items": [
+    "With the years in date order, a phone still shows 1812, 1835, 1871 and 1904 first; the 1893 and 1933 previews follow."
+  ]
+}

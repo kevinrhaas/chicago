@@ -292,6 +292,8 @@ body[data-selected=""] .hero-year{font-size:calc(var(--hy) * .6);letter-spacing:
   /* Teen playtest, 2026-12-05: four tall tiles were three screens of scrolling on a phone. Two by
      two, a little shorter, all four fit in about one screen; a chosen tile still keeps its size. */
   .year-rail{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;--tile-h:158px}
+  /* Date order everywhere else; on a phone the fair previews follow the open years so all four fit the first screen. */
+  .year-tile[data-state="IN DEVELOPMENT"]{order:1}
   .year-tile{--depart-h:88px}
   .tile-body{padding:10px 11px}
   .tile-year{font-size:28px}

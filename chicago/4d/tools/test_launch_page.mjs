@@ -410,6 +410,8 @@ if (process.argv.includes('--browser')) {
           bottom: Math.round(Math.max(...tiles.map((t) => t.bottom))) };
       });
       check(fit.account <= width && fit.brand <= fit.tools && fit.wide <= 1, `${width} px: the header does not fit (${JSON.stringify(fit)})`);
+      // The tiles are in date order (1893 before 1904); on a phone CSS draws the two fair previews after
+      // the open years, so the four playable years still fill the first screen.
       check(fit.rail <= 780 * 0.6, `${width} px: the four years take ${fit.rail} px, more than about half a screen`);
       check(fit.bottom <= 780, `${width} px: the last year ends at ${fit.bottom} px, below the first screen (780)`);
       await c.close();
