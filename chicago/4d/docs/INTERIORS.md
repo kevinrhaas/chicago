@@ -1867,7 +1867,21 @@ within the 60-draw ceiling.
 
 Review round (one fix round, no re-grade): an independent critic gave the first pictures 4.1
 (Sherman 3.9, Tremont 4.3), for bare chambers, unpapered walls and marble corridors. The fix round
-above answers those; numbered doors, curtains over the blinds and lit chamber globes are left.
+above answers those.
+
+Kevin's leftovers round (2026-12-19: "room numbers on the doors, curtains, chamber lamps that look
+unlit, and a taller bed headboard"):
+- **Headboard.** Guest chambers take the kind's `hotel` model (`models.mjs` reads a `guest_`
+  chamber as `hotel_chamber`): `bed_hotel_carved`, a walnut bedstead whose panelled headboard
+  rises 2.3 m to a carved crest, drawn at its own height (`scale: xz`). Before, the 1.9 m
+  headboard was squashed to the bedstead piece's 1.2 m.
+- **Lamps.** Guest-floor gas carries `house_lights` (`guestLampTags`), so it burns for a visit by
+  day as the auditorium's does; the visitor can still put it out.
+- **Curtains.** A guest chamber's window (`hotelFinish` → `windows`) hangs crimson drapes 20 % in
+  over the glass under a valance, over a blind half down; the daylight is cut where they hang.
+- **Numbers.** `hotel-guest-decor.mjs` folds each chamber's panelled leaf back against the
+  chamber wall and paints the number in gilt on a black plate over the door on the corridor side,
+  or beside it at eye level where the corridor is too low (the Tremont).
 
 See L-1871-hotel-guest-floors-4089.
 

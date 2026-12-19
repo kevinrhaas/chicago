@@ -27,6 +27,7 @@ import { shapedCeiling } from './shapes.mjs';
 import { drawStage } from './stage.mjs';
 import { houseFinish, housePatterns, PATTERN, REPEAT_M } from './crosby-patterns.mjs';
 import { hotelFinish, hotelPatterns, hotelStairFinish } from './hotel-patterns.mjs';
+import { drawGuestDecor } from './hotel-guest-decor.mjs';
 import { gasoliers } from './lamp-draw.mjs';
 import { drawCrosbyDecor } from './crosby-decor.mjs';
 import { drawCrosbyRoomsDecor } from './crosby-rooms-decor.mjs';
@@ -795,6 +796,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     drawWorksDecor(B, plan, r, TAG);
     drawCommerceDecor(B, plan, r, TAG);
     drawChurchDecor(B, plan, r, TAG);
+    if (hotel) drawGuestDecor(B, plan, r, TAG);
     const tris = triangulate(r.polygon);
     // the floor, with the well of every flight that arrives in this room cut out
     let floor = tris;
@@ -866,11 +868,11 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
           const ex = o.exterior ? glazings.get(`${o.exterior.side}/${o.exterior.floor}/${o.exterior.bay}`) : null;
           const wf = finishes?.[r.kind]?.walls;
           const w = drawWindow({
-            put: (cls, pts, uvs, nrm, tag) => B.poly(cls, L, pts, uvs, nrm, tag),
+            put: (cls, pts, uvs, nrm, tag, tint) => B.poly(cls, L, pts, uvs, nrm, tag, tint),
             p: pw, d, n: inward, y0, u0, u1, sill: v0, head: v1, top, span: [0, len], glazing: ex ?? PLAIN,
             wallClass: wc === 'wainscot' ? 'lime_plaster' : wc, fine: FINE_WALLS.has(wf),
             sashClass: FINE_WALLS.has(wf) ? 'grained_wood' : 'pine_boards',
-            dressing: finishes?.[r.kind]?.windows ?? null, seed: `${plan.building ?? ''}/${o.id}`,
+            dressing: finish?.windows ?? finishes?.[r.kind]?.windows ?? null, seed: `${plan.building ?? ''}/${o.id}`,
             tags: { sash: TAG.sash, trim: TAG.trim, dressing: TAG.dressing, glass: TAG.glass, wall: TAG.wall },
             clear: clearOf(plan.slots, r.id, pw, d, inward, y0),
           });

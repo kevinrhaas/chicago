@@ -13,6 +13,10 @@
 const CHAMBER_USE = { furnishing: ['bedstead', 'bureau', 'washstand', 'wardrobe', 'rocking_chair', 'chair'], dressing: 'chamber' };
 const HALL_USE = { furnishing: ['hall_settle', 'hall_table'], dressing: 'house_hall' };
 
+/** A room's gas: on the guest floors it burns for a visit, as the auditorium's house lights do
+ * (light.mjs), so a chamber's globes are seen alight by day (Kevin, 2026-12-19). */
+export const guestLampTags = (id) => (id.startsWith('guest_') ? ['gas', 'house_lights'] : ['gas']);
+
 const r3 = (n) => Math.round(n * 1000) / 1000;
 const rect = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]].map((p) => p.map(r3));
 

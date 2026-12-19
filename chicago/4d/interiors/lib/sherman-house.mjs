@@ -3,7 +3,7 @@
 // The opening report counts the approaches and sizes the dining rooms. Sheahan
 // places the hall and the office. Partition lines and the entrance bays are ours.
 import { segmentOnEdge } from './geometry.mjs';
-import { guestFloor } from './hotel-guest-floor.mjs';
+import { guestFloor, guestLampTags } from './hotel-guest-floor.mjs';
 
 const TRIBUNE = 'chicago_tribune_1861_07_08_sherman_house';
 const SHEAHAN = 'sheahan_1866_06_sherman_house';
@@ -29,7 +29,7 @@ export function shermanHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
     // space them along the long axis, including over the three stair wells.
     const points = n => Math.ceil(n / 6.5);
     const lamp = (x, z) => lamps.push({ id: 'gas_' + (lamps.length + 1), room: rid, kind: 'gas_pendant', fixed: true,
-      at: [x, levels[level].floor_m + height_m - 1, z].map(r3), tags: ['gas'], ...rec });
+      at: [x, levels[level].floor_m + height_m - 1, z].map(r3), tags: guestLampTags(rid), ...rec });
     if (!level) {
       if (rid === 'randolph_lobby') {
         for (const x of [14, 19, 24]) lamp(x, -2);

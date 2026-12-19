@@ -2848,6 +2848,34 @@
    },
    "reference": "downing_1850"
   },
+  "bed_hotel_carved": {
+   "family": "bed",
+   "size": [
+    1.45,
+    2.3,
+    2.0
+   ],
+   "scale": "xz",
+   "params": {
+    "style": "headboard",
+    "rail_h": 0.42,
+    "crest": true
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.62,
+      0.46,
+      0.38
+     ]
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "downing_1850"
+  },
   "bed_panel_oak": {
    "family": "bed",
    "size": [
@@ -5914,7 +5942,10 @@
      1846,
      1885
     ],
-    "model": "bed_high_headboard"
+    "model": "bed_high_headboard",
+    "hotel": {
+     "model": "bed_hotel_carved"
+    }
    },
    {
     "years": [
