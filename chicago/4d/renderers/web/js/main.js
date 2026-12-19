@@ -4666,6 +4666,7 @@ async function boot() {
         contextCity.fairFigures?.attach(api.humans?.assets);
         contextCity.rideFigures?.attach(api.humans?.assets);
         contextCity.cityTraffic?.setBlockers?.(cityTrafficBlockers);
+        contextCity.rollingChairs?.park(!!api.fairClosed);
         if (previous.fairTransit) {
           // Switching detail replaces all the vehicles. Return any passenger
           // to a public landing before dropping the old meshes and decks.
@@ -5653,6 +5654,11 @@ async function boot() {
     // T-4404: the South Side's own people on the walks, at the shop doors, corners and houses.
     const cityPeople = daysScene === '1933' && contextCity?.cityTraffic
       ? (await import('./city-people-1933.js')).createCityPeople1933(sunHour, contextCity.cityTraffic) : null;
+    // T-4415: on a day the fair was shut the rolling chairs stand at their stations.
+    if (daysScene === '1893' && contextCity?.rollingChairs) {
+      api.fairClosed = (await import('./fair-attendance-1893.js')).crowdAt(loaded.scene.target_date, 12).closed;
+      contextCity.rollingChairs.park(api.fairClosed);
+    }
     api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene,
       heightAt: figureGround, assetIds: [...new Set([...fairPeople.assetIds, ...(fairThrong?.assetIds ?? []), ...(cityPeople?.assetIds ?? [])])],
       problems: layerProblems('context'),
@@ -5704,7 +5710,9 @@ async function boot() {
   }
   api.teamBodies = createTeamBodies({ sources: () => [...(api.townTransport?.bodies?.() ?? []),
     ...(api.horseRailway?.bodies?.() ?? []), ...(api.riding?.bodies?.() ?? []),
-    ...(api.contextCity?.cityTraffic?.bodies?.() ?? [])] });   // T-4404: 1933's cars and streetcars
+    ...(api.contextCity?.cityTraffic?.bodies?.() ?? []),   // T-4404: 1933's cars and streetcars
+    // T-4415: and the 1893 rolling chairs with their attendants
+    ...(api.contextCity?.rollingChairs?.bodies?.() ?? [])] });
   // T-4404: and the cars and streetcars stop for the people (and the visitor) in their way.
   api.contextCity?.cityTraffic?.setBlockers?.(cityTrafficBlockers);
   const keepOffWay = (e, n) => !!api.trains1871?.trainAt?.(e, n, TRAIN_KEEP_OFF_M) || api.teamBodies.at(e, n);

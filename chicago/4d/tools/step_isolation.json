@@ -4603,6 +4603,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/lay_rolling_chairs_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/lay_street_signs.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -8043,6 +8047,10 @@
       "wrote_ignored": []
     },
     "tools/test_roam_tip.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_rolling_chairs_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
