@@ -123,23 +123,41 @@ for (const x of rooms.placed) {
   assert.ok(here.includes(x));
   const rc=cityContextCard({...r,id:x.building},city,{},null,null,occupancyOf(occ,x.building),null,here);
   const a=rc.sidecar.attributes;
-  assert.equal(a.rooms_and_offices.confidence,'attested');
-  assert.ok(a.rooms_and_offices.value.includes(`${x.name} — ${x.what}`),`${x.id}: name and what it was on the card`);
-  assert.ok(a.rooms_and_offices.note.includes(x.printed) && a.rooms_and_offices.note.includes(`p. ${x.page}`) && a.rooms_and_offices.note.includes(x.image),`${x.id}: printed line, page and page image`);
-  assert.notEqual(a.rooms_and_offices_place.confidence,'attested',`${x.id}: the building is never attested`);
-  assert.ok(a.rooms_and_offices_place.note.includes(x.place_note));
-  assert.ok(rc.libertyIds.includes('L-1871-rooms-4193'));
+  // T-4192 round 4: a hotel named as the whole building has its own rows, and heads the card
+  const key=x.whole ? 'hotel' : 'rooms_and_offices';
+  assert.equal(a[key].confidence,'attested');
+  assert.ok(a[key].value.includes(`${x.name} — ${x.what}`),`${x.id}: name and what it was on the card`);
+  assert.ok(a[key].note.includes(x.printed) && a[key].note.includes(`p. ${x.page}`) && a[key].note.includes(x.image),`${x.id}: printed line, page and page image`);
+  assert.notEqual(a[`${key}_place`].confidence,'attested',`${x.id}: the building is never attested`);
+  assert.ok(a[`${key}_place`].note.includes(x.place_note));
+  assert.ok(rc.libertyIds.includes(x.liberty ?? 'L-1871-rooms-4193'),`${x.id}: its liberty on the card`);
+  if (x.whole) {
+    assert.equal(rc.sidecar.name,x.name,`${x.id}: the hotel heads its building's card`);
+    const o2=occupancyOf(occ,x.building);
+    if (o2 && o2.kind!=='L') assert.ok(!a.use,`${x.id}: a hotel's building takes no estimated trade`);
+  }
   for (const c of x.citations ?? []) assert.ok(rc.sidecar.citations.some(y=>y.source_id===c.source_id),`${x.id}: ${c.source_id} cited`);
   // a firm-lettered front keeps its firm and title, and gains the room row
   const fc=cityContextCard({...r,id:x.building},city,{},{firm,signs:[{kind:'fascia'}]},null,null,null,here).sidecar;
   assert.equal(fc.name,firm.name);
-  assert.ok(fc.attributes.firm && fc.attributes.rooms_and_offices);
+  assert.ok(fc.attributes.firm && (fc.attributes.rooms_and_offices || fc.attributes.hotel));
+}
+// a hotel named as the whole building (no hotel line qualifies yet): its own rows, its name heading the
+// card, and no estimated trade beside it
+{
+  const card0=y=>cityContextCard({...r,id:y.building},city,{},null,null,occupancyOf(occ,y.building),null,[y]).sidecar;
+  const x=rooms.placed.find(y=>card0(y).attributes.use);
+  assert.ok(x,'a room building with an estimated trade to test against');
+  const hc=cityContextCard({...r,id:x.building},city,{},null,null,occupancyOf(occ,x.building),null,[{...x,whole:true}]).sidecar;
+  assert.ok(hc.attributes.hotel && hc.attributes.hotel_place && !hc.attributes.rooms_and_offices,'a whole hotel has its own rows');
+  assert.equal(hc.name,x.name,'a whole hotel heads its building\'s card');
+  assert.ok(!hc.attributes.use,'a whole hotel\'s building takes no estimated trade');
 }
 // with no rooms, nothing changes
 const plain=cityContextCard({...r,id:listed[0]},city,{},null,null,o,null,[]).sidecar;
 assert.deepEqual(plain,card,'no rooms, no change to the card');
 // a building whose only listing is a room is titled by it
-const lone=rooms.placed.find(x=>!occupancyOf(occ,x.building) || occupancyOf(occ,x.building).kind!=='L');
+const lone=rooms.placed.find(x=>!x.whole && !roomsOf(occ,x.building)[0].whole && (!occupancyOf(occ,x.building) || occupancyOf(occ,x.building).kind!=='L'));
 if (lone) assert.equal(cityContextCard({...r,id:lone.building},city,{},null,null,occupancyOf(occ,lone.building),null,roomsOf(occ,lone.building)).sidecar.name,roomsOf(occ,lone.building)[0].name);
 console.log(`PASS T-4193 rooms on the 1871 card: ${rooms.placed.length} placed, ${rooms.not_placed.length} not placed with their reasons`);
 console.log(`PASS T-4007 occupancy on the 1871 card: ${doc.stats.fillers_listed} listed, ${doc.stats.fillers_estimated} estimated; firm-lettered fronts unchanged`);

@@ -248,18 +248,28 @@ export function roomsOf(occ, id) {
 }
 
 const ROOM_GRADE = { attested: 0, inferred: 1, reconstructed: 2 };
-/** The card rows for a building's named rooms: the printed lines (attested), the building (inferred). */
+/** The liberties a building's named rooms rest on (round 3's list, and round 4's offices and hotels). */
+export function roomLiberties(rooms) {
+  return [...new Set((rooms ?? []).map(x => x.liberty ?? 'L-1871-rooms-4193'))];
+}
+/** The card rows for a building's named rooms: the printed lines (attested), the building (inferred).
+ * T-4192 round 4: a hotel the directory names as the whole building (`whole`) takes its own `hotel`
+ * rows; the other rooms stay under "rooms and offices". */
 export function roomsAttrs(rooms) {
   if (!rooms?.length) return {};
-  const worst = rooms.map(x => x.grade).sort((a, b) => (ROOM_GRADE[b] ?? 2) - (ROOM_GRADE[a] ?? 2))[0];
-  return {
-    rooms_and_offices: { value: rooms.map(x => `${x.name} — ${x.what} (${x.address})`).join('; '), confidence: 'attested',
-      sources: [OCC_SOURCE],
-      note: `Listed in ${rooms.map(x => `Edwards' 1871 directory, ${x.heading}, p. ${x.page} (OCR line ${x.line}), which prints "${x.printed}" (read on the page image, ${x.image})`).join('; ')}. The directory prints the address, not the floor.` },
-    rooms_and_offices_place: { value: `${[...new Set(rooms.map(x => x.address))].join('; ')} — this building`,
-      confidence: worst ?? 'inferred', sources: [...new Set(rooms.flatMap(x => x.place_sources ?? [OCC_SOURCE]))],
-      note: `${[...new Set(rooms.map(x => x.place_note))].join(' ')} The listing is attested; which generated building it was is not (L-1871-rooms-4193).` },
+  const rows = (list, key) => {
+    if (!list.length) return {};
+    const worst = list.map(x => x.grade).sort((a, b) => (ROOM_GRADE[b] ?? 2) - (ROOM_GRADE[a] ?? 2))[0];
+    return {
+      [key]: { value: list.map(x => `${x.name} — ${x.what} (${x.address})`).join('; '), confidence: 'attested',
+        sources: [OCC_SOURCE],
+        note: `Listed in ${list.map(x => `Edwards' 1871 directory, ${x.heading}, p. ${x.page} (OCR line ${x.line}), which prints "${x.printed}" (read on the page image, ${x.image})`).join('; ')}. The directory prints the address, not the floor.` },
+      [`${key}_place`]: { value: `${[...new Set(list.map(x => x.address))].join('; ')} — this building`,
+        confidence: worst ?? 'inferred', sources: [...new Set(list.flatMap(x => x.place_sources ?? [OCC_SOURCE]))],
+        note: `${[...new Set(list.map(x => x.place_note))].join(' ')} The listing is attested; which generated building it was is not (${roomLiberties(list).join(', ')}).` },
+    };
   };
+  return { ...rows(rooms.filter(x => x.whole), 'hotel'), ...rows(rooms.filter(x => !x.whole), 'rooms_and_offices') };
 }
 
 const OCC_SOURCE = 'edwards_chicago_directory_1871';
@@ -596,7 +606,9 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
   }
   // T-4007: the building's occupancy. A front the directory signs letter with a firm keeps its
   // firm alone (T-3803); a front with only a sign's generic trade takes a listing, never an estimate.
-  const occAttrs=(!sign?.firm && occ && !(sign?.trade && occ.kind!=='L')) ? occupancyAttrs(occ,r) : {};
+  // T-4192 round 4: a hotel the directory names as the whole building takes no estimated trade.
+  const wholeRoom=rooms?.find(x=>x.whole) ?? null;
+  const occAttrs=(!sign?.firm && occ && !(sign?.trade && occ.kind!=='L') && !(wholeRoom && occ.kind!=='L')) ? occupancyAttrs(occ,r) : {};
   const libs00=Object.keys(firmAttrs).length ? [...libertyIds,'L-1871-directory-signs'] : libertyIds;
   const libs0=Object.keys(occAttrs).length ? [...libs00,'L-1871-occupancy-4007',
     ...(occAttrs.occupant && occ.listings.some(l=>l.alpha) ? ['L-1871-vice-4196'] : [])] : libs00;
@@ -605,7 +617,7 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
   const libs1=Object.keys(resAttrs).length ? [...libs0,'L-1871-residents-4014'] : libs0;
   // T-4193: the named rooms the directory prints in it.
   const roomAttrs=roomsAttrs(rooms);
-  const libs2=rooms?.length ? [...libs1,'L-1871-rooms-4193'] : libs1;
+  const libs2=rooms?.length ? [...libs1,...roomLiberties(rooms)] : libs1;
   const libs3=r.wall ? [...libs2,'L-1871-street-walls','L-1871-side-walls-3843'] : libs2;
   const libs=Object.keys(sbAttrs).length ? [...libs3,'L-1871-sanborn-drawn-4183'] : libs3;
   // T-4196: an alphabetical line's other sources, so the card names them by their titles.
@@ -614,7 +626,7 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
     : occAttrs.use ? `${occ.trade} — estimated` : null;
   // a building whose only name is a room's takes it before a sign's generic trade or an estimate
   const listedTitle=occAttrs.occupant || occAttrs.upstairs_offices ? occTitle : null;
-  const businessTitle=sign?.firm ? sign.firm.name : listedTitle || (rooms?.length ? rooms[0].name : null) || sign?.trade || occTitle || null;
+  const businessTitle=sign?.firm ? sign.firm.name : wholeRoom?.name || listedTitle || (rooms?.length ? rooms[0].name : null) || sign?.trade || occTitle || null;
   const name=selectedKind==='wall' && sign?.advertiser ? `${sign.advertiser.name} — wall advertisement`
     : selectedKind==='upper' && sign?.upper ? `${sign.upper.name} — upstairs business`
     : selectedKind && selectedKind!=='landmark' && businessTitle ? businessTitle

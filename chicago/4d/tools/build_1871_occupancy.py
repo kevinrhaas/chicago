@@ -1062,13 +1062,14 @@ ROOMS = [
     {"id": "becker_baths_1871", "name": "John Becker", "what": "baths",
      "heading": "classified directory, 'Baths'", "page": 982, "image": "n977", "line": 261155,
      "printed": "Becker John, Clark, ne. cor. Randolph",
-     "not_placed": "Printed at a corner, not a number; this round takes baths, banks and telegraph offices only at a "
-                   "printed number."},
+     # round 4: re-read at the corner it prints, as the round-3 rules read a corner (UNDER_STRUCTURES).
+     "at": {"street": "|clark|", "corner": "ne", "cross": "|randolph|"}},
     {"id": "petillon_baths_1871", "name": "Petillon Bros.", "what": "baths",
      "heading": "classified directory, 'Baths'", "page": 982, "image": "n977", "line": 261165,
      "printed": "Petillon Bros. Dearborn, se. cor. Madison",
-     "not_placed": "Printed at a corner, not a number; this round takes baths, banks and telegraph offices only at a "
-                   "printed number."},
+     "not_placed": "Its corner is the Tribune building's: the same directory prints the Chicago Tribune at 'Dearborn, se. "
+                   "cor. Madison' (p. 1054), and the Tribune building is drawn as a structure of its own "
+                   "(tribune_building_1871) with its own card.", "liberty": "L-1871-offices-4192-r4"},
     {"id": "bennett_baths_1871", "name": "C. E. Bennett", "what": "baths",
      "heading": "classified directory, 'Baths'", "page": 982, "image": "n977", "line": 261156,
      "printed": "Bennett C. E. 100 State",
@@ -1171,6 +1172,475 @@ BLOCK_NAMES = ROOT / "data" / "context" / "1871" / "block_names.json"
 # A front takes a room when the number's place along its face falls within this share of the
 # face of the front's own span (the directory signs' slack for a street firm, city-signs-1871.js).
 ROOM_SLACK = 0.06
+# T-4192 round 4: on an anchored street, a printed number past the book's last anchor is read on at
+# the anchors' rate no further than this (about a block and a half at the book's 34 numbers a
+# block). Round 3 found Clark Street's No. 441, 282 numbers past its last anchor, a block out.
+ROOM_REACH = 50
+OFFICE_LIBERTY = "L-1871-offices-4192-r4"
+
+# T-4192 round 4 (and T-4193): the newspaper and publication offices and the small hotels of Edwards'
+# classified directory, each line read on the printed page image (leaves n1050-n1051 for 'Newspapers
+# and Publications', pp. 1053-1054; leaves n1027-n1028 for 'Hotels', pp. 1030-1031). The Tribune and
+# the Times are drawn as structures of their own and are not repeated here. A hotel (`whole`) takes the
+# whole building, its name heading the card, where that building is a lodging form nothing else names;
+# otherwise it is one of the building's rooms (place_rooms; docs/LIBERTIES.md L-1871-offices-4192-r4).
+PAPERS = "classified directory, 'Newspapers and Publications'"
+HOTELS = "classified directory, 'Hotels'"
+NO_SIDE = ("{st}'s numbers are read only at the pooled rate and have no side, so the block face is not known.")
+NO_SIDE_ANCHORED = ("{st}'s numbers are anchored but have no side, so the block face is not known.")
+
+
+def _r4(rid, name, what, heading, line, printed, at=None, why=None, whole=False):
+    if heading == PAPERS:
+        page, image = (1053, "n1050") if line < 277400 else (1054, "n1051")
+    else:
+        page, image = (1030, "n1027") if line < 272160 else (1031, "n1028")
+    r = {"id": rid, "name": name, "what": what, "heading": heading, "page": page, "image": image, "line": line,
+         "printed": printed, "liberty": OFFICE_LIBERTY}
+    if why:
+        r["not_placed"] = why
+    else:
+        r["at"] = at
+    if whole:
+        r["whole"] = True
+    return r
+
+
+def _m(*n, **kw):
+    return {"street": "|madison|", "numbers": list(n), **kw}
+
+
+def _w(*n, **kw):
+    return {"street": "|washington|", "numbers": list(n), **kw}
+
+
+def _c(*n, **kw):
+    return {"street": "|clark|", "numbers": list(n), **kw}
+
+
+def _d(*n, **kw):
+    return {"street": "|dearborn|", "numbers": list(n), **kw}
+
+
+def _l(*n, **kw):
+    return {"street": "|lasalle|", "numbers": list(n), **kw}
+
+
+def _rd(*n, **kw):
+    return {"street": "|randolph|", "numbers": list(n), **kw}
+
+
+N_CLARK = NO_SIDE.format(st="North Clark Street")
+MONROE = NO_SIDE.format(st="Monroe Street")
+FIFTH = NO_SIDE.format(st="Fifth Avenue")
+SHERMAN = NO_SIDE.format(st="Sherman Street")
+N_WELLS = NO_SIDE.format(st="North Wells Street")
+W_LAKE = NO_SIDE.format(st="West Lake Street")
+W_RANDOLPH = NO_SIDE_ANCHORED.format(st="West Randolph Street")
+KINZIE = ("Kinzie Street's numbers rest on one anchor and the numbering's origin, with no side, so the block "
+          "face is not known.")
+ARCADE = ("No number: the Young Men's Christian Association's rooms on Arcade Court, which is not one of the town's "
+          "numbered faces (the round-3 library line has the same reason).")
+LOMBARD = ("No number: rooms in the Lombard Block, which the directory's list of blocks as read for the town "
+           "(block_names.json) does not place on a drawn front.")
+NO_QUARTER = "Printed at a corner without its quarter, so which of the four corners is not known."
+ALREADY = "Already named on its building's card: the occupancy carries this line as that building's business ({how})."
+
+ROOMS_R4 = [
+    # Daily papers (the Tribune and the Times are structures of their own).
+    _r4("evening_journal_1871", "Chicago Evening Journal", "a newspaper office", PAPERS, 277372,
+        "CHICAGO EVENING JOURNAL, C. L. Wilson, editor and propr, 46 Dearborn", _d(46)),
+    _r4("evening_mail_1871", "Chicago Evening Mail", "a newspaper office", PAPERS, 277376,
+        "CHICAGO EVENING MAIL, Chicago Evening Mail Co. publishers, 106 Madison", _m(106)),
+    _r4("evening_post_1871", "Chicago Evening Post", "a newspaper office", PAPERS, 277381,
+        "CHICAGO EVENING POST, Post Printing Co. publishers, 104 Madison", _m(104)),
+    _r4("chicago_republican_1871", "Chicago Republican", "a daily and weekly newspaper's office", PAPERS, 277422,
+        "CHICAGO REPUBLICAN, (dailey and weekly), 93 Washington", _w(93)),
+    _r4("chicago_union_1871", "Chicago Union", "a newspaper office", PAPERS, 277425,
+        "Chicago Union, R. Michaelis, editor, 231 Randolph, and 106 Madison",
+        _m(106, note="The line prints a second address, 231 Randolph; the card is on the building at 106 Madison, the "
+                     "one of the two on the directory's numbered faces.")),
+    _r4("chicago_commercial_bulletin_1871", "Chicago Commercial Bulletin", "a daily and weekly paper's office", PAPERS,
+        277355, "Chicago Commercial Bulletin (daily and weekly), Howard, White & Crowell, publishers, 156 Washington", _w(156)),
+    _r4("journal_of_commerce_1871", "Chicago Journal of Commerce", "a newspaper office", PAPERS, 277387,
+        "CHICAGO JOURNAL OF COMMERCE, Tappan, McKillop & Co. proprs. entrance, 67 State",
+        {"street": "|state|", "numbers": [67]}),
+    _r4("freie_presse_1871", "Die Freie Presse", "a German newspaper's office", PAPERS, 277437,
+        "Die Frie Presse, Richard Michaelis, editor, office 172 Washington", _w(172)),
+    _r4("evening_lamp_1871", "Evening Lamp", "a publication's office", PAPERS, 277440,
+        "Evening Lamp, A. N. Kellogg, propr. 110 and 112 Madison",
+        why="No shop or business block of two storeys or more stands where the directory's numbering of the face puts "
+            "No. 110 (the fronts there are drawn as dwellings, to their 1868-9 Sanborn outlines), so the building is not known."),
+    _r4("illinois_staats_zeitung_1871", "Illinois Staats Zeitung", "a German newspaper's office", PAPERS, 277461,
+        "ILLINOIS STAATS ZEITUNG, Illinois Staats Zeitung Co. publishers, A. C. Hesing, pres. C. P. Pietsch, sec. 104 Madison",
+        why="Already lettered on its front: the directory signs letter the Illinois Staats Zeitung Co. at 104 Madison "
+            "(directory_fronts.json), and the Staats Zeitung Building's name is lettered on that block face (block_names.json)."),
+    _r4("illinois_volks_zeitung_1871", "Illinois Volks Zeitung", "a German newspaper's office", PAPERS, 277466,
+        "ILLINOIS VOLKS ZEITUNG, German Printing and Publishing Co. publishers, 124 5th av.", why=FIFTH),
+    # Weekly, monthly and other papers and publications.
+    _r4("art_review_1871", "Art Review", "a publication's office", PAPERS, 277335,
+        "Art Review. J. J. Ormand, publisher. 115 Madison", _m(115)),
+    _r4("augustana_1871", "Augustana", "a Swedish paper's office", PAPERS, 277336,
+        "Augustana, T. N. Hasselquist and A. R. Cervin, editors, 139 N. Clark", why=N_CLARK),
+    _r4("boquet_programme_1871", "Boquet Programme", "a publication's office", PAPERS, 277339,
+        "Boquet Programme, J. J. Ormand, publisher, 115 Madison", _m(115)),
+    _r4("chicago_advertiser_1871", "Chicago Advertiser", "a paper's office", PAPERS, 277342,
+        "Chicago Advertiser, Cass & Co. proprs. 172 LaSalle", _l(172)),
+    _r4("board_of_trade_report_1871", "Chicago Board of Trade Report", "a market paper's office", PAPERS, 277344,
+        "CHICAGO BOARD OF TRADE REPORT, Joel Henry Wells, publisher, 114 Madison", _m(114)),
+    _r4("chicago_city_directory_1871", "Chicago City Directory", "the directory's office", PAPERS, 277349,
+        "CHICAGO CITY DIRECTORY, Richard Edwards, publisher, office, 164 Clark",
+        why=ALREADY.format(how="placed by Clark Street's anchored numbering")),
+    _r4("chicago_collector_1871", "Chicago Collector", "a publication's office, in room 9", PAPERS, 277352,
+        "Chicago Collector, Morse, Hanna & Co. publishers, room 9, 145 Madison", _m(145)),
+    _r4("commercial_express_1871", "Chicago Commercial Express", "a market paper's office", PAPERS, 277361,
+        "CHICAGO COMMERCIAL EXPRESS, Joel Henry Wells, editor and publisher, 114 Madison", _m(114)),
+    _r4("chicago_democrat_1871", "Chicago Democrat", "a weekly paper's office", PAPERS, 277366,
+        "Chicago Democrat, H. S. Knapp, editor, published weekly, 154 Washington", _w(154)),
+    _r4("dry_goods_price_list_1871", "Chicago Dry Goods Price List", "a trade paper's office", PAPERS, 277369,
+        "Chicago Dry Goods Price List, Aug. C. Schooley, publisher, 45 Madison",
+        why="No front looks onto Madison Street where the directory's numbering of the face puts No. 45, and no corner "
+            "building's side fills that stretch, so the building is not known."),
+    _r4("chicago_home_journal_1871", "Chicago Home Journal", "a paper's office", PAPERS, 277384,
+        "Chicago Home Journal, J. H. Bascom, propr. 166 Randolph", _rd(166)),
+    _r4("chicago_legal_news_1871", "Chicago Legal News", "a law paper's office, edited by Myra Bradwell", PAPERS, 277391,
+        "Chicago Legal News, Mrs. Myra Bradwell, editress, 80 Washington", _w(80)),
+    _r4("chicago_magazine_1871", "Chicago Magazine", "a magazine's office", PAPERS, 277394,
+        "CHICAGO MAGAZINE, Mrs. M. L. Rayne, editor and propr. 110 Dearborn", _d(110)),
+    _r4("chicago_medical_times_1871", "Chicago Medical Times", "a monthly's office", PAPERS, 277415,
+        "Chicago Medical Times (monthly), John E. Hurlbut, editor, 129 Clark", _c(129)),
+    _r4("chicago_railway_review_1871", "Chicago Railway Review", "a railway paper's office", PAPERS, 277418,
+        "Chicago Railway Review, D. C. Brooks, publisher, rooms 49, 52 and 53, Lombard blk.", why=LOMBARD),
+    _r4("chicago_cynosure_1871", "Chicago Cynosure", "a paper's office", PAPERS, 277428,
+        "Chicago Cynosure, Rev. J. Blanchard, editor, 88 LaSalle", _l(88)),
+    _r4("commercial_report_1871", "Commercial Report and Market Review", "a market paper's office", PAPERS, 277431,
+        "Commercial Report and Market Review, Daley, Cowles & Dunkley, publishers, 84 and 86 LaSalle", _l(84, 86)),
+    _r4("congregational_review_1871", "Congregational Review", "a bi-monthly's office", PAPERS, 277434,
+        "Congregational Review, bi-monthly, G. S. F. Savage, publisher, 84 Washington", _w(84)),
+    _r4("everybodys_paper_1871", "Everybody's Paper", "a paper's office", PAPERS, 277443,
+        "Everybodys Paper, published by F. H. Revell, Y. M. C. A. 6 Arcade ct.", why=ARCADE),
+    _r4("fremad_1871", "Fremad", "a Scandinavian paper's office, in room 5", PAPERS, 277446,
+        "Fremad (Scandinavian), S. Beder, propr. room 5, 1 N. Clark", why=N_CLARK),
+    _r4("hemlandet_1871", "Gamla och Nya Hemlandet", "a Swedish paper's office", PAPERS, 277449,
+        "Gamla Och Nya Hemlandet, J. A. Enander, editor, 139 N. Clark", why=N_CLARK),
+    _r4("gem_of_the_west_1871", "Gem of the West and Soldiers Friend", "a paper's office, in room 21", PAPERS, 277452,
+        "Gem of the West and Soldiers Friend, C. A. Haviland, editor, room 21, Shepard blk",
+        {"block": "shepard_building"}),
+    _r4("heavenly_tidings_1871", "Heavenly Tidings", "a paper's office", PAPERS, 277455,
+        "Heavenly Tidings, published by Y. M. C. A. 6 Arcade ct.", why=ARCADE),
+    _r4("home_circle_1871", "Home Circle and Temperance Oracle", "a monthly's office, in room 12", PAPERS, 277457,
+        "Home Circle and Temperance Oracle (monthly), room 12, 194 Clark", _c(194)),
+    _r4("lakeside_monthly_1871", "Lakeside Monthly", "a monthly's office, in room 18", PAPERS, 277471,
+        "Lakeside Monthly, Reed, Browne & Co. publishers, room 18, Tribune bldg.",
+        why="Its room is in the Tribune building, which the town draws as a structure of its own "
+            "(tribune_building_1871) with its own card."),
+    _r4("life_boat_1871", "Life Boat", "a paper's office", PAPERS, 277474,
+        "Life Boat, 115 and 117 Dearborn, E. C. Eggleston & John W. Dean, editors and proprs.", _d(115, 117)),
+    _r4("lyceum_banner_1871", "Lyceum Banner", "a paper's office, in room 85", PAPERS, 277477,
+        "Lyceum Banner, room 85, 137½ Madison", _m(137, display="137½ Madison")),
+    _r4("manfords_magazine_1871", "Manford's Magazine", "a magazine's office, in room 32", PAPERS, 277478,
+        "Manford's Magazine, E. Manford, publisher, 32 Reynolds blk.", {"block": "reynolds_block", "block_at": "Dearborn, sw. cor. Madison"}),
+    _r4("missionaren_1871", "Missionaren", "a Swedish paper's office", PAPERS, 277481,
+        "Missionaren, E. Norelius, editor, 139 N. Clark", why=N_CLARK),
+    _r4("national_prohibitionist_1871", "National Prohibitionist", "a temperance paper's office, in room 1", PAPERS,
+        277483, "NATIONAL PROHIBITIONIST, Prohibitionist Co. publishers, room 1, 169 Clark", _c(169)),
+    _r4("sunday_school_teacher_1871", "National Sunday School Teacher", "a publication's office", PAPERS, 277488,
+        "National Sunday School Teacher, Adams, Blackmer & Lyon Publishing Co. proprs. office 162 Clark", _c(162)),
+    _r4("nw_christian_advocate_1871", "Northwestern Christian Advocate", "a church paper's office", PAPERS, 277492,
+        "Northwestern Christian Advocate, Hitchcock & Walden, publishers, 66 Washington", _w(66)),
+    _r4("nw_review_1871", "Northwestern Review", "a monthly's office", PAPERS, 277495,
+        "Northwestern Review (monthly), R. R. Dearden, publisher, 33 Union bldg.",
+        why="No street number: a room in the Union building, which the directory's list of blocks as read for the "
+            "town (block_names.json) does not place on a drawn front."),
+    _r4("nya_verlden_1871", "Nya Verlden", "a Swedish paper's office, in room 4", PAPERS, 277498,
+        "Nya Verlden, A. Chaiser, propr. room 4, 1 N. Clark", why=N_CLARK),
+    _r4("our_boys_1871", "Our Boys", "a paper's office", PAPERS, 277500,
+        "Our Boys, F. K. Morrill, ed. and propr. 854 W. Madison", why=NO_SIDE_ANCHORED.format(st="West Madison Street")),
+    _r4("present_age_madison_1871", "Present Age", "a publication's office", PAPERS, 277503,
+        "Present Age, J. J. Ormond, publisher, 115 Madison", _m(115)),
+    _r4("railroad_gazette_1871", "Railroad Gazette", "a railway paper's office", PAPERS, 277506,
+        "RAILROAD GAZETTE, A. N. Kellogg, publisher and propr. 110 and 112 Madison",
+        why="No shop or business block of two storeys or more stands where the directory's numbering of the face puts "
+            "No. 110 (the fronts there are drawn as dwellings, to their 1868-9 Sanborn outlines), so the building is not known."),
+    _r4("real_estate_journal_1871", "Real Estate and Building Journal", "a trade paper's office", PAPERS, 277511,
+        "Real Estate and Building Journal, T. A. Hungerford & Co. publishers, 160 Washington", _w(160)),
+    _r4("religio_philosophical_1871", "Religio-Philosophical Journal", "a paper's office", PAPERS, 277514,
+        "Religio-Philosophical Journal, S. S. Jones, editor and propr. John Francis, associate editor, 187 Clark",
+        why="No shop or business block of two storeys or more stands on the east side of Clark Street within 20 m of "
+            "where the street's numbering, read on past its last anchor (No. 159), puts No. 187."),
+    _r4("school_festival_1871", "School Festival", "a quarterly's office", PAPERS, 277518,
+        "School Festival (quarterly), Alfred L. Sewell & Co. publishers, 80 Washington", _w(80)),
+    _r4("showmans_guide_1871", "Showman's Rail Road Guide", "a guide's office, in room 18", PAPERS, 277521,
+        "Showman's Rail Road Guide, A. W. Hall & Co. proprs. room 18, Crosby Opera House",
+        why="Its room is in Crosby's Opera House, which the town draws as a structure of its own "
+            "(crosbys_opera_house_1871) with its own card."),
+    _r4("svenska_amerikanaren_1871", "Svenska Amerikanaren", "a Swedish weekly's office", PAPERS, 277524,
+        "Svenska Amerikanaren (Swedish), published weekly, 158 Clark", _c(158)),
+    _r4("the_advance_1871", "The Advance", "a church paper's office", PAPERS, 277527,
+        "THE ADVANCE, W. H. Schuyler, publisher, 25 Lombard blk.", why=LOMBARD),
+    _r4("american_builder_1871", "The American Builder", "a monthly's office", PAPERS, 277531,
+        "The American Builder (monthly), Charles D. Lakey, publisher, 151 Monroe", why=MONROE),
+    _r4("the_arts_1871", "The Arts", "a publication's office", PAPERS, 277534,
+        "THE ARTS, J. M. Hirsch, publisher, 183 Lake", {"street": "|lake|", "numbers": [183]}),
+    _r4("the_bright_side_1871", "The Bright Side", "a paper's office", PAPERS, 277538,
+        "THE BRIGHT SIDE, The Bright Side Co. pub. 114 Madison", _m(114)),
+    _r4("catholic_weekly_1871", "The Catholic Weekly", "a weekly's office", PAPERS, 277543,
+        "The Catholic Weekly, Francis X. Brandecker, editor, 47 LaSalle", _l(47)),
+    _r4("chicago_ledger_1871", "The Chicago Ledger", "a paper's office", PAPERS, 277546,
+        "The Chicago Ledger, Bassett Bros. publishers, 95 and 97 W. Randolph", why=W_RANDOLPH),
+    _r4("mercantile_journal_1871", "The Chicago Mercantile Journal", "a trade paper's office", PAPERS, 277550,
+        "THE CHICAGO MERCANTILE JOURNAL, Jefferson & Wroe, publishers and proprs. 47 LaSalle", _l(47)),
+    _r4("chicago_sun_1871", "The Chicago Sun", "a paper's office", PAPERS, 277554,
+        "The Chicago Sun, H. L. & H. P. Goodall, publishers, Union Stock Yards",
+        why="No street or number: printed only at the Union Stock Yards."),
+    _r4("the_chronicle_1871", "The Chronicle", "a paper's office, in rooms 54 to 56", PAPERS, 277566,
+        "The Chronicle, John J. W. O'Donoghue, propr. rooms 54, 55 and 56, 145 Madison", _m(145)),
+    _r4("the_detector_1871", "The Detector", "a publication's office", PAPERS, 277569,
+        "The Detector, Lunt, Tisher & Co. publishers, 166 Washington", _w(166)),
+    _r4("family_circle_1871", "The Family Circle", "a paper's office", PAPERS, 277572,
+        "The Family Circle, C. G. G. Paine, editor, 85 Washington", _w(85)),
+    _r4("the_herald_1871", "The Herald", "a monthly's office", PAPERS, 277575,
+        "The Herald (monthly), George I. Yeager, editor and publisher, 76 and 78 LaSalle", _l(76, 78)),
+    _r4("trade_register_1871", "The Independent Trade Register", "a trade paper's office", PAPERS, 277578,
+        "The Independent Trade Register, Lunt, Tisher & Co. publishers, 166 Washington", _w(166)),
+    _r4("the_interior_1871", "The Interior", "a church paper's office, in room 6", PAPERS, 277582,
+        "THE INTERIOR, W. S. Mills, publisher, room 6, 177 S. Clark", _c(177, display="177 S. Clark")),
+    _r4("land_owner_1871", "The Land Owner", "a monthly's office, in room 15", PAPERS, 277585,
+        "The Land Owner (monthly), J. M. Wing & Co. publishers and proprs. room 15, Shepard bldg.",
+        {"block": "shepard_building"}),
+    _r4("landwirth_1871", "Der Landwirth und Hausfreund", "a German paper's office", PAPERS, 277588,
+        "The Landwirth & Hausfreund, published, 124 5th av",
+        why=FIFTH + " (The occupancy already carries this line as a business, reconstructed.)"),
+    _r4("little_corporal_1871", "The Little Corporal", "a children's magazine's office", PAPERS, 277590,
+        "THE LITTLE CORPORAL, John C. Miller, pub. 6 Custom House pl.",
+        why="Custom House Place is not drawn as a named street in the town, so the building is not known."),
+    _r4("mechanic_inventor_1871", "The Mechanic and Inventor", "a monthly's office, in room 19", PAPERS, 277593,
+        "The Mechanic and Inventor (monthly), Thomas S. Sprague, editor, room 19, 154 Madison",
+        why="No front stands within reach of where the directory's numbering of the face puts No. 154 (the south side of "
+            "Madison between Clark and LaSalle), so the building is not known."),
+    _r4("the_national_1871", "The National", "a monthly's office", PAPERS, 277596,
+        "The National (monthly), National Life Ins. Co. publishers, 109 Monroe", why=MONROE),
+    _r4("new_covenant_1871", "The New Covenant", "a church paper's office", PAPERS, 277599,
+        "The New Covenant, The N. W. Universalist Pub House, pubs. 144 Madison", _m(144)),
+    _r4("prairie_farmer_1871", "The Prairie Farmer", "a weekly paper's office", PAPERS, 277602,
+        "The Prairie Farmer, published weekly, Prairie Farmer Co. pubs. and props. 112 Monroe",
+        why=MONROE + " (The occupancy already carries this line as a business, reconstructed.)"),
+    _r4("peoples_weekly_1871", "The People's Weekly", "a weekly's office", PAPERS, 277605,
+        "The People's Weekly, E. Searle, editor, 165 Washington", _w(165)),
+    _r4("present_age_randolph_1871", "The Present Age", "a publication's office", PAPERS, 277608,
+        "The Present Age, 106 Randolph", _rd(106)),
+    _r4("the_reporter_1871", "The Reporter", "a paper's office", PAPERS, 277609,
+        "The Reporter, Nichols & Co. pubs. 20 N. Clark", why=N_CLARK),
+    _r4("the_restitution_1871", "The Restitution", "a church paper's office", PAPERS, 277610,
+        "The Restitution, Thomas Wilson, editor, 191 Dearborn", _d(191)),
+    _r4("the_spectator_1871", "The Spectator", "a paper's office", PAPERS, 277612,
+        "The Spectator, J. H. & C. M. Goodsell, pubs. 156 and 158 Washington", _w(156, 158)),
+    _r4("the_standard_1871", "The Standard", "a church paper's office", PAPERS, 277615,
+        "The Standard, Church & Goodman, editors and proprs. 110 Dearborn", _d(110)),
+    _r4("sunday_school_helper_1871", "The Sunday School Helper", "a publication's office", PAPERS, 277618,
+        "The Sunday School Helper, S. A. Briggs, editor, 144 Madison", _m(144)),
+    _r4("workingmans_advocate_1871", "The Workingman's Advocate", "a labour paper's office", PAPERS, 277622,
+        "THE WORKINGMAN'S ADVOCATE, A. C. Cameron, pub. 155 Clark", _c(155)),
+    _r4("young_messenger_1871", "The Young Messenger", "a paper's office, in room 21", PAPERS, 277625,
+        "The Young Messenger, W. T. Dwight, editor, 21 Larmon blk.", {"block": "larmon_block"}),
+    _r4("western_catholic_1871", "Western Catholic", "a church paper's office", PAPERS, 277628,
+        "Western Catholic, Dee & Co. publishers, 141 Madison", _m(141)),
+    _r4("western_railway_guide_1871", "Western Railway Guide", "a monthly railway guide's office", PAPERS, 277631,
+        "WESTERN RAILWAY GUIDE, monthly, Rand, McNally & Co. pubs. 49, 51 and 53 Clark",
+        _c(49, 51, 53, display="49, 51 and 53 Clark")),
+    _r4("western_rural_1871", "Western Rural", "a farm paper's office", PAPERS, 277636,
+        "WESTERN RURAL, H. N. F. Lewis, editor and propr. 113 Madison", _m(113)),
+    _r4("young_folks_rural_1871", "Young Folks' Rural", "a children's paper's office", PAPERS, 277640,
+        "YOUNG FOLKS' RURAL, H. N. F. Lewis, editor and propr. 113 Madison", _m(113)),
+    _r4("young_pilot_1871", "Young Pilot", "a monthly's office, in room 7", PAPERS, 277643,
+        "Young Pilot (monthly), Franklin H. Tinker, pub. room 7, 148 Madison", _m(148)),
+    # The small hotels of the classified 'Hotels' heading that no drawn structure, named block or listing
+    # names (the Tremont, Sherman, Briggs, Palmer and the rest stand as structures of their own).
+    _r4("brevoort_house_1871", "Brevoort House", "a hotel", HOTELS, 272077,
+        "Brevoort House, G. A. Farnham, propr. 5th av. sw. cor. Monroe",
+        {"street": "|5|av", "corner": "sw", "cross": "|monroe|", "display": "5th av., sw. cor. Monroe"}, whole=True),
+    _r4("hutchinsons_european_hotel_1871", "Hutchinson's European Hotel", "a hotel", HOTELS, 272183,
+        "Hutchinson's European Hotel, E. H. Hutchinson & Co. propr. State, ne. cor. Monroe",
+        {"street": "|state|", "corner": "ne", "cross": "|monroe|"}, whole=True),
+    _r4("massasoit_house_1871", "Massasoit House", "a hotel", HOTELS, 272196,
+        "Massasoit House, C. S. Munson, Clark & Co. proprs. S. Water, sw. cor. Central av.",
+        why="Central Avenue is not drawn in the town, so the corner is not."),
+    _r4("eagle_hotel_1871", "Eagle Hotel", "a hotel", HOTELS, 272122,
+        "Eagle Hotel, W. P. Ellison, propr. Kinzie, nw. cor. W. Water",
+        why="West Water Street is not drawn in the town, so the corner is not."),
+    _r4("rock_island_rr_house_1871", "Rock Island R. R. House", "a hotel", HOTELS, 272235,
+        "Rock Island R. R. House, J. Kundinger, propr. Pacific av. se. cor. Van Buren",
+        why="Pacific Avenue is not drawn in the town, so the corner is not."),
+    _r4("schalls_house_1871", "Schall's House", "a hotel", HOTELS, 272241,
+        "Schall's House, George Koch, propr. 207 and 209 Randolph", _rd(207, 209), whole=True),
+    _r4("new_york_house_1871", "New York House", "a hotel", HOTELS, 272213,
+        "New York House, Peter Drendel, propr. 227, 229 and 231 Randolph",
+        _rd(227, 229, 231, display="227, 229 and 231 Randolph"), whole=True),
+    _r4("washington_house_1871", "Washington House", "a hotel", HOTELS, 272272,
+        "Washington House, Jacob Becker, propr. 244 Randolph", _rd(244), whole=True),
+    _r4("allen_house_1871", "Allen House", "a hotel", HOTELS, 272056,
+        "Allen House, C. E. Shaw, propr. 54 and 56 Sherman", why=SHERMAN),
+    _r4("american_hotel_1871", "American Hotel", "a hotel", HOTELS, 272057,
+        "American Hotel, Thomas McDonald, propr. 105 and 107 N. Water", why=NO_SIDE.format(st="North Water Street")),
+    _r4("arctic_house_1871", "Arctic House", "a hotel", HOTELS, 272066,
+        "ARCTIC HOUSE, Schreiber & Rommel, proprs. 95 and 97 Canal",
+        why="The line prints no division (North or South Canal), and both are numbered only at the pooled rate with "
+            "no side, so neither the block face nor the building is known."),
+    _r4("baltimore_house_1871", "Baltimore House", "a hotel", HOTELS, 272069,
+        "Baltimore House, F. C. Freyholz, propr. 64 N. Canal", why=NO_SIDE.format(st="North Canal Street")),
+    _r4("barnes_house_1871", "Barnes House", "a hotel", HOTELS, 272070,
+        "Barnes House, W. K. Swallow, propr. Randolph, cor. Canal", why=NO_QUARTER),
+    _r4("blenis_house_1871", "Blenis House", "a hotel", HOTELS, 272073,
+        "Blenis House, Louis Blenis, propr. 27 and 29 W. Randolph", why=W_RANDOLPH),
+    _r4("blue_island_house_1871", "Blue Island House", "a hotel", HOTELS, 272076,
+        "Blue Island House, N. Till, propr. 76 Sherman", why=SHERMAN),
+    _r4("burlington_house_1871", "Burlington House", "a hotel", HOTELS, 272090,
+        "Burlington House, Levi Pritchard, propr. 680 S. Canal", why=NO_SIDE.format(st="South Canal Street")),
+    _r4("chicago_bethel_home_1871", "Chicago Bethel Home", "a sailors' home", HOTELS, 272093,
+        "Chicago Bethel Home, B. Frankland, gen. supt. 112 and 114 Franklin", why=NO_SIDE.format(st="Franklin Street")),
+    _r4("clarendon_house_1871", "Clarendon House", "a hotel", HOTELS, 272100,
+        "CLARENDON HOUSE, J. R. Long & Co. proprs. 152 N. Clark", why=N_CLARK),
+    _r4("cleveland_house_1871", "Cleveland House", "a hotel", HOTELS, 272103,
+        "Cleveland House, A. Hendrich, propr. 34 Kinzie",
+        why=ALREADY.format(how="placed by Kinzie Street's numbering from one anchor")),
+    _r4("denmark_and_sweden_1871", "Denmark and Sweden", "a hotel", HOTELS, 272110,
+        "Denmark and Sweden, R. Lansing, propr. 126 Van Buren", why=NO_SIDE.format(st="Van Buren Street")),
+    _r4("desplaines_house_1871", "Desplaines House", "a hotel", HOTELS, 272113,
+        "Desplaines House, H. F. Mahler, 129, 131 and 133 W. Lake", why=W_LAKE),
+    _r4("donegana_hotel_1871", "Donegana Hotel", "a hotel", HOTELS, 272116,
+        "Donegana Hotel, Newman & Downs, proprs. 412 Clark",
+        why="No. 412 is 253 numbers past the last number the book anchors on Clark Street (No. 159), too far to read "
+            "on at the anchors' rate (round 3 found No. 441 a block out that way)."),
+    _r4("eagle_house_1871", "Eagle House", "a hotel", HOTELS, 272125,
+        "Eagle House, Christian Pfeiffer, propr. 93 S. Canal",
+        why=ALREADY.format(how="placed by South Canal Street's pooled rate, reconstructed")),
+    _r4("french_hotel_1871", "French Hotel", "a hotel", HOTELS, 272141,
+        "French Hotel, B. Janssens, propr. 37 and 39 Kinzie", why=KINZIE),
+    _r4("german_hotel_1871", "German Hotel", "a hotel", HOTELS, 272145,
+        "German Hotel, Charles Praegef 103 Kinzie",
+        why=ALREADY.format(how="placed by Kinzie Street's numbering from one anchor")),
+    _r4("girard_house_1871", "Girard House", "a hotel", HOTELS, 272146,
+        "Girard House, I. Halloran, propr. 2 and 4 S. Water", why=NO_SIDE_ANCHORED.format(st="South Water Street")),
+    _r4("hampshire_house_1871", "Hampshire House", "a hotel", HOTELS, 272148,
+        "HAMPSHIRE HOUSE, George Baxter, propr. 270 and 272 N. Union", why=NO_SIDE.format(st="North Union Street")),
+    _r4("hatch_house_1871", "Hatch House", "a hotel", HOTELS, 272151,
+        "Hatch House, John T. Corcoran, propr. 29 and 31 N. Wells", why=N_WELLS),
+    _r4("hotel_denmark_1871", "Hotel Denmark", "a hotel", HOTELS, 272172,
+        "Hotel Denmark, A. Westergaard, propr. 7, 9 and 11 Milwaukee av.",
+        why=NO_SIDE.format(st="Milwaukee Avenue")),
+    _r4("hotel_garni_1871", "Hotel Garni", "a hotel", HOTELS, 272175,
+        "Hotel Garni, Ibach & Schick, propr. 73 and 75, 5th av.", why=FIFTH),
+    _r4("howard_house_1871", "Howard House", "a hotel", HOTELS, 272178,
+        "Howard House, M. E. Collins, propr. 280 State",
+        why="No. 280 is 104 numbers past the last number the book anchors on State Street (No. 176), too far to read "
+            "on at the anchors' rate."),
+    _r4("huber_house_1871", "Huber House", "a hotel", HOTELS, 272180,
+        "HUBER HOUSE, J. P. Niederhofer, propr. 106 and 108 N. Clark", why=N_CLARK),
+    _r4("jaques_hotel_1871", "Jaques Hotel", "a hotel", HOTELS, 272186,
+        "Jaques Hotel, James Jaques, propr. 183 W. Lake", why=W_LAKE),
+    _r4("madison_house_1871", "Madison House", "a hotel", HOTELS, 272193,
+        "Madison House, J. Latham, propr. 124 and 126 W. Madison", why=NO_SIDE_ANCHORED.format(st="West Madison Street")),
+    _r4("maulton_house_1871", "Maulton House", "a hotel", HOTELS, 272202,
+        "Maulton House, J. H. Maulton, propr. 22 and 24 N. Wells", why=N_WELLS),
+    _r4("michigan_southern_house_1871", "Michigan Southern House", "a hotel", HOTELS, 272210,
+        "Michigan Southern House, 46 Sherman", why=SHERMAN),
+    _r4("north_western_hotel_1871", "North Western Hotel", "a hotel", HOTELS, 272216,
+        "North Western Hotel, R. Hannigan propr. 82, 84 and 86 W. Water",
+        why="West Water Street is not drawn in the town, so the building is not known."),
+    _r4("orient_house_1871", "Orient House", "a hotel", HOTELS, 272219,
+        "Orient House, Danolds & Grant, proprs. 285 State",
+        why="No. 285 is 109 numbers past the last number the book anchors on State Street (No. 176), too far to read "
+            "on at the anchors' rate. The OCR reads the number as 985, and the occupancy places its listing by that "
+            "misreading; the page image prints 285."),
+    _r4("rock_island_house_1871", "Rock Island House", "a hotel", HOTELS, 272232,
+        "Rock Island House, F. Schneider, propr. 52 Sherman", why=SHERMAN),
+    _r4("san_francisco_house_1871", "San Francisco House", "a hotel", HOTELS, 272238,
+        "SanFrancisco House, E. Raushert, propr. 42 Sherman", why=SHERMAN),
+    _r4("schaumberg_hotel_1871", "Schaumberg Hotel", "a hotel", HOTELS, 272244,
+        "Schaumberg Hotel, Henry Hannening, propr. 110 and 112 W. Lake", why=W_LAKE),
+    _r4("st_carolines_court_1871", "St. Caroline's Court", "a hotel", HOTELS, 272250,
+        "St. Carolines Court, Almon C. Messenger, prop. Elizabeth, bet. Randolph and Washington",
+        why="No number and no side: printed only as on Elizabeth Street between Randolph and Washington."),
+    _r4("transit_house_1871", "Transit House", "a hotel", HOTELS, 272256,
+        "Transit House, Union Stock Yards", why="No street or number: printed only at the Union Stock Yards."),
+    _r4("union_hotel_1871", "Union Hotel", "a hotel", HOTELS, 272264,
+        "Union Hotel, J. P. Morast, propr. 100 W. Water",
+        why="West Water Street is not drawn in the town, so the building is not known."),
+    _r4("union_house_1871", "Union House", "a hotel", HOTELS, 272266,
+        "Union House, Osgood & Colquhoun, proprs. Canal, cor. Madison", why=NO_QUARTER),
+    _r4("union_pacific_hotel_1871", "Union Pacific Hotel", "a hotel", HOTELS, 272269,
+        "Union Pacific Hotel, J. S. Gaytes, 38 and 46 Pacific av.",
+        why="Pacific Avenue is not drawn in the town, so the building is not known."),
+    _r4("western_eagle_1871", "Western Eagle", "a hotel", HOTELS, 272275,
+        "Western Eagle, J. Burbash, propr. 38 Kinzie", why=KINZIE),
+    _r4("william_tell_house_1871", "William Tell House", "a hotel", HOTELS, 272277,
+        "William Tell House, Hennes & Voll, proprs. 84 Sherman", why=SHERMAN),
+    _r4("wrights_hotel_1871", "Wright's Hotel", "a hotel", HOTELS, 272280,
+        "Wrights Hotel, Edward Harity, propr. 16 and 18 N. Wells", why=N_WELLS),
+    _r4("broadway_house_1871", "Broadway House", "a hotel", HOTELS, 272086,
+        "Broadway House, M. C. Stender, propr. 830 State",
+        why=ALREADY.format(how="placed by State Street's anchored numbering")),
+    _r4("brighton_house_1871", "Brighton House", "a hotel", HOTELS, 272083,
+        "Brighton House, J. L. Baker, propr. Archer av. cor. Western av.", why=NO_QUARTER),
+    _r4("cottage_grove_hotel_1871", "Cottage Grove Hotel", "a hotel", HOTELS, 272107,
+        "Cottage Grove Hotel, M. Crean, propr. Cottage Grove av. cor. 32d", why=NO_QUARTER),
+    _r4("douglas_house_1871", "Douglas House", "a hotel", HOTELS, 272119,
+        "Douglas House, M. Carr, propr. Vincennes av. cor. Douglas pl.", why=NO_QUARTER),
+    _r4("farmers_hotel_kessel_1871", "Farmers Hotel", "a hotel, kept by John Kessel", HOTELS, 272137,
+        "FARMERS HOTEL, John Kessel, propr. 192 W. Randolph", why=W_RANDOLPH),
+]
+ROOMS += ROOMS_R4
+
+# T-4192 round 4: a line whose address reaches only ground the town draws a structure of its own on (a
+# landmark with its own card, city-context.js droppedByStructure): the generated building the address would
+# take is not stood there, so nobody could open a card for the room. Set down as not placed, naming the
+# structure; the build confirms the structure still takes that ground and that nothing else now fits.
+UNDER = ("Its address ({where}) reaches only ground where the town draws {name} ({sid}), a structure with its own "
+         "card, so no generated building stands there to carry the line.")
+UNDER_STRUCTURES = {
+    # round 3's rooms, re-read
+    "hettich_baths_1871": ("sherman_house_1871", "the Sherman House"),
+    "becker_baths_1871": ("randolph_front_west_of_woods_museum_1871", "Baker's Wood Engraving Rooms block"),
+    "city_national_bank_1871": ("union_national_bank_building_1871", "the Union National Bank Building"),
+    "commercial_national_bank_1871": ("dearborn_51_55_block_1871", "the bank and railroad-office block, 51 to 55 Dearborn"),
+    "germania_bank_1871": ("exchange_bank_building_1871", "the Exchange Bank Building"),
+    "national_loan_trust_1871": ("merchants_insurance_building_1871", "the Merchants' Insurance Company's Building"),
+    "union_insurance_trust_1871": ("tribune_building_1871", "the Tribune building"),
+    "great_western_telegraph_1871": ("bee_hive_bank_1871", "the State Savings Institution (the Bee Hive)"),
+    "pacific_atlantic_telegraph_1871": ("hooleys_opera_house_1871", "Hooley's Opera House"),
+    "western_union_telegraph_1871": ("merchants_insurance_building_1871", "the Merchants' Insurance Company's Building"),
+    "chicago_library_association_1871": ("metropolitan_hall_1871", "Metropolitan Hall"),
+    "prescott_baths_1871": ("works4007_cummings_hagane_1871", "the Cummings & Hagane works"),
+    # round 4's papers and hotels
+    "life_boat_1871": ("dearborn_theatre_1871", "the Dearborn Theatre"),
+    "svenska_amerikanaren_1871": ("olympic_theatre_1871", "the Olympic Theatre"),
+    "brevoort_house_1871": ("works4007_giles_acton_1871", "the Giles & Acton works"),
+    "chicago_commercial_bulletin_1871": ("union_national_bank_building_1871", "the Union National Bank Building"),
+    "chicago_democrat_1871": ("union_national_bank_building_1871", "the Union National Bank Building"),
+    "chicago_legal_news_1871": ("titsworth_engine_house_1871", "the A. D. Titsworth engine house"),
+    "chicago_magazine_1871": ("chicago_times_building_1871", "the Chicago Times building"),
+    "chicago_cynosure_1871": ("bee_hive_bank_1871", "the State Savings Institution (the Bee Hive)"),
+    "commercial_report_1871": ("bee_hive_bank_1871", "the State Savings Institution (the Bee Hive)"),
+    "manfords_magazine_1871": ("madison_dearborn_sw_corner_block_1871",
+                               "the four-storey block at the south-west corner of Madison and Dearborn"),
+    "real_estate_journal_1871": ("union_national_bank_building_1871", "the Union National Bank Building"),
+    "school_festival_1871": ("titsworth_engine_house_1871", "the A. D. Titsworth engine house"),
+    "new_covenant_1871": ("farwell_hall_1871", "Farwell Hall"),
+    "the_spectator_1871": ("union_national_bank_building_1871", "the Union National Bank Building"),
+    "the_standard_1871": ("chicago_times_building_1871", "the Chicago Times building"),
+    "sunday_school_helper_1871": ("farwell_hall_1871", "Farwell Hall"),
+    "young_pilot_1871": ("farwell_hall_1871", "Farwell Hall"),
+}
+for _r in ROOMS:
+    if _r["id"] in UNDER_STRUCTURES:
+        _sid, _name = UNDER_STRUCTURES[_r["id"]]
+        _a = _r["at"]
+        _st = {v: k.replace(" Street", "") for k, v in FRONT_STREETS.items()}
+        _where = (_a.get("display") or _a.get("block_at") or (f"{_st[_a['street']]}, {_a['corner']}. cor. {_st[_a['cross']]}"
+                  if "corner" in _a else f"{' and '.join(map(str, _a['numbers']))} {_st[_a['street']]}"))
+        _r["at"] = {**_a, "under": _sid}
+        _r["not_placed"] = UNDER.format(where=_where, name=_name, sid=_sid)
+        _r["liberty"] = OFFICE_LIBERTY
 
 
 def _wall_kit(walls, fid, kit):
@@ -1266,37 +1736,109 @@ def _on_face(rows, along, ok, slack=ROOM_SLACK):
     return best[1] if best else None
 
 
-def place_rooms(B, walls, walls_doc_buildings, fronts, groups, index, models, front, by_group, cache):
-    """T-4193: each reviewed room's building, or why none. Returns the doc's `rooms`."""
-    blocks = {b["id"]: b for b in json.loads(BLOCK_NAMES.read_text())["blocks"]}
+def dropped_by_structures(B, walls_doc_buildings):
+    """T-4192 round 4: the generated rows the renderer does not stand because a drawn structure takes
+    their ground (city-context.js droppedByStructure, with the skyline landmarks and clearing grounds of
+    landmarks.js; tools/check_1871_filler_overlaps.py reads the same rule for the structures): a row whose
+    middle is in a structure's footprint, a structure's corner within 0.25 m of the
+    row, or, for a row no named building of street_walls.json is built on, a corner of the row taken
+    REACH_M in from its walls inside the footprint. A room is never put on one: nobody could open it."""
+    if str(ROOT / "tools") not in sys.path:
+        sys.path.insert(0, str(ROOT / "tools"))
+    from build_1871_street_walls import REACH_M, inside, landmark_polys  # noqa: E402
+    owned = {rid for nb in walls_doc_buildings for rid in nb.get("rows", [])}
+    cell = 50.0
+    cells = defaultdict(list)
+    polys = landmark_polys()
+    # and the skyline landmarks no structure touches (landmarks.js keeps those), and the grounds marked
+    # `clears` (a depot's yard), which take the stand-ins off them as a footprint does
+    lm = json.loads(LANDMARKS.read_text())
+    placed = [P for _, P in polys]
+    touches = lambda a, b: any(inside(e, n, b) for e, n in a) or any(inside(e, n, a) for e, n in b)
+    for L in lm.get("landmarks", []):
+        P = [tuple(q) for q in L.get("pts") or []]
+        if len(P) >= 3 and not any(touches(P, Q) for Q in placed):
+            polys.append((f"{L['id']}", P))
+    for g in lm.get("grounds", []):
+        if g.get("clears"):
+            for P in ([g["clears_pts"]] if g.get("clears_pts") else [q["pts"] for q in g["polys"]]):
+                polys.append((f"ground:{g['id']}", [tuple(q) for q in P]))
+    for k, (_, P) in enumerate(polys):
+        for i in range(int(min(p[0] for p in P) // cell), int(max(p[0] for p in P) // cell) + 1):
+            for j in range(int(min(p[1] for p in P) // cell), int(max(p[1] for p in P) // cell) + 1):
+                cells[(i, j)].append(k)
+    out = {}
+    for b in B:
+        r = -math.radians(b["bearing_deg"])
+        c, s = math.cos(r), math.sin(r)
+        w2, d2 = b["width_m"] / 2, b["depth_m"] / 2
+
+        def inbox(e, n, pad):
+            dx, dz = e - b["e"], -(n - b["n"])
+            return abs(c * dx - s * dz) < w2 + pad and abs(s * dx + c * dz) < d2 + pad
+        rad = math.hypot(w2, d2)
+        near = {k for i in range(int((b["e"] - rad) // cell), int((b["e"] + rad) // cell) + 1)
+                for j in range(int((b["n"] - rad) // cell), int((b["n"] + rad) // cell) + 1) for k in cells.get((i, j), [])}
+        w, d = max(w2 - REACH_M, 0), max(d2 - REACH_M, 0)
+        inner = [(b["e"] + c * sx * w + s * sz * d, b["n"] + s * sx * w - c * sz * d)
+                 for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        for k in sorted(near):
+            P = polys[k][1]
+            if (inside(b["e"], b["n"], P) or any(inbox(e, n, .25) for e, n in P)
+                    or b["id"] not in owned and any(inside(e, n, P) for e, n in inner)):
+                out[b["id"]] = polys[k][0]
+                break
+    return out
+
+
+def place_rooms(B, walls, walls_doc_buildings, fronts, groups, index, models, front, by_group, cache,
+                taken=frozenset(), signs_own=frozenset()):
+    """T-4193: each reviewed room's building, or why none. Returns the doc's `rooms`.
+    T-4192 round 4: a `whole` line (a hotel the directory names) takes, as the whole building, one of a
+    lodging form (FORMS["lodging"]: a block, a shop or a dwelling) that no listing (`taken`) or directory
+    sign (`signs_own`) already names, one hotel to a building; where every building its address reaches
+    already carries another listed business, it is kept among that building's rooms instead, as any other
+    room. A number read on an anchored street past its last anchor is read on only ROOM_REACH numbers, a
+    number at the end of two faces is looked for on both, and a named block's lettering-only face
+    (block_names.json `faces`) is a face too."""
+    bn = json.loads(BLOCK_NAMES.read_text())
+    blocks = {b["id"]: b for b in bn["blocks"]}
     faces = fronts["faces"]
     rows_of = face_fronts(B, faces, walls)
+    have = {f["id"] for f in faces}
+    extra = [f for f in bn.get("faces", []) if f["id"] not in have]
+    if extra:
+        for k, v in face_fronts(B, extra, walls).items():
+            rows_of.setdefault(k, v)
     flanks_of = face_flanks(B, faces)
     bmap = {b["id"]: b for b in B}
+    gone = dropped_by_structures(B, walls_doc_buildings)
 
     def upstairs_ok(fid):   # a room is kept in a shop or business block of two storeys or more
         kit = _wall_kit(walls, fid, bmap[fid]["kit"])
-        return KIT_FORM.get(kit) in ("shop", "block") and STOREYS.get(kit, 1) >= 2
+        return KIT_FORM.get(kit) in ("shop", "block") and STOREYS.get(kit, 1) >= 2 and fid not in gone
 
-    placed, not_placed = [], []
-    for r in ROOMS:
-        base = {k: r[k] for k in ("id", "name", "what", "heading", "printed", "page", "line")}
-        base["image"] = IA_PAGE.format(r["image"])
-        if "not_placed" in r:
-            not_placed.append({**base, "why": r["not_placed"]})
-            continue
+    hotels = set()
+
+    def whole_ok(fid):      # a hotel is a whole building of a lodging form nothing else names
+        kit = _wall_kit(walls, fid, bmap[fid]["kit"])
+        return (KIT_FORM.get(kit) in FORMS["lodging"] and fid not in taken and fid not in signs_own
+                and fid not in hotels and fid not in gone)
+
+    def find(r, ok, kind):
         at = r["at"]
-        fid = how = address = None
         if "block" in at:
             bk = blocks.get(at["block"])
             if not bk:
                 raise SystemExit(f"ROOMS {r['id']}: no named block {at['block']}")
-            fid = _on_face(rows_of.get(bk["face"], []), bk["along"], upstairs_ok, 0.04 if bk["placed_by"] != "between" else 0.25)
-            address = f"the {bk['name']}"
-            how = (f"In the {bk['name']}, which the directory prints at {bk['listing']['text'].split('—')[-1].strip().rstrip('.')} "
-                   f"(its list of blocks, p. {bk['listing']['page']}); this is the building that stands at that corner "
-                   f"(inferred).")
-        elif "corner" in at:
+            fid = _on_face(rows_of.get(bk["face"], []), bk["along"], ok, 0.04 if bk["placed_by"] != "between" else 0.25)
+            said = at.get("block_at") or re.split(r"—|\. (?=[A-Z])", bk["listing"]["text"], maxsplit=1)[-1].strip().rstrip(".")
+            pg = bk["listing"]["page"]
+            return fid, f"the {bk['name']}", (
+                f"In the {bk['name']}, which the directory prints at {said} "
+                f"({'its list of blocks, ' if pg < 100 else ''}p. {pg}); this is the building that stands at that corner "
+                f"(inferred).")
+        if "corner" in at:
             key = resolve(at["street"], groups, index)
             x = resolve(at["cross"], groups, index)
             P = crossing(groups[key], groups[x], cache) if key and x else None
@@ -1308,62 +1850,107 @@ def place_rooms(B, walls, walls_doc_buildings, fronts, groups, index, models, fr
                 g = groups[k]
                 t = chain(g, P)
                 for ft, fside, b_id in by_group.get(k, []):
-                    if abs(ft - t) > 30 or not upstairs_ok(b_id):
+                    if abs(ft - t) > 30 or not ok(b_id):
                         continue
                     b = bmap[b_id]
                     if (q[0] == "n") != (b["n"] > P[1]) or (q[1] == "e") != (b["e"] > P[0]):
                         continue
                     best.append((math.hypot(b["e"] - P[0], b["n"] - P[1]), b_id))
-            fid = min(best)[1] if best else None
-            address = f"{street_display(at['street'])}, {q}. cor. {street_display(at['cross'])}"
-            how = (f"At the corner the book prints, in its {q}. quarter: the building of two storeys or more nearest "
-                   f"the crossing of the drawn streets (inferred).")
+            return (min(best)[1] if best else None, f"{street_display(at['street'])}, {q}. cor. {street_display(at['cross'])}",
+                    f"At the corner the book prints, in its {q}. quarter: {kind} nearest the crossing of the drawn "
+                    f"streets (inferred).")
+        nums = at["numbers"]
+        mid = (nums[0] + nums[-1]) / 2
+        address = at.get("display") or f"{' and '.join(map(str, nums))} {street_display(at['street'])}"
+        ds = {v: k for k, v in FRONT_STREETS.items()}.get(at["street"])
+        on = [f for f in faces if ds and f["directory_street"] == ds and f["numbers"][0] <= nums[0] <= f["numbers"][1]
+              and (nums[0] % 2 == 0) == (f["parity"] == "even")]
+        if on and at.get("within"):
+            # a named building of street_walls.json whose own source puts this number in it
+            face = on[0]
+            nb = next(x for x in walls_doc_buildings if x["id"] == at["within"])
+            lo, hi = face["numbers"]
+            along = (mid - lo) / max(1, hi - lo)
+            fid = _on_face(rows_of.get(face["id"], []), along, lambda f: f in nb["rows"] and upstairs_ok(f), 0.25)
+            return fid, address, (f"In the {nb['name']}: {at['why']} This is the hotel's front nearest No. {nums[0]} by the "
+                                  f"directory's numbering of the face (inferred).")
+        for face in on:     # a number at the end of one face is the start of the next
+            lo, hi = face["numbers"]
+            along = (mid - lo) / max(1, hi - lo)
+            fid = _on_face(rows_of.get(face["id"], []), along, ok)
+            where = "this is the front that stands there"
+            if not fid:
+                # no front looks at the street there: the corner building whose side fills that stretch
+                fid = _on_face(flanks_of.get(face["id"], []), along, ok)
+                where = "no front looks onto the street there, and this is the corner building whose side fills that stretch"
+            if fid:
+                break
+        if on:
+            return fid, address, (
+                f"By the directory's numbering of the downtown faces (directory_fronts.json): No. {nums[0]} is on the "
+                f"{face['side']}. side of {face['street']} between {face['between'][0]} and {face['between'][1]} "
+                f"(Nos. {lo}-{hi}), about {round(along * 100)} per cent of the way along; {where} (inferred).")
+        key = resolve(at["street"], groups, index)
+        m = models.get(key) if key else None
+        if not m or m.get("tier") not in ("anchors", "anchor_origin") or not m.get("odd"):
+            raise SystemExit(f"ROOMS {r['id']}: its street is not numbered from anchors with a side")
+        last = max(a[1] for a in m["anchors"])
+        if nums[-1] > last + ROOM_REACH:
+            raise SystemExit(f"ROOMS {r['id']}: No. {nums[-1]} is more than {ROOM_REACH} past the last anchor ({last})")
+        g = groups[key]
+        t = m["origin_t"] + m["dir"] * number_at(m, mid)
+        sides = ("n", "s") if g["ew"] else ("e", "w")
+        side = m["odd"] if nums[0] % 2 else (sides[1] if m["odd"] == sides[0] else sides[0])
+        best = [(abs(ft - t), b_id) for ft, fside, b_id in by_group.get(key, [])
+                if fside == side and abs(ft - t) <= 20 and ok(b_id)]
+        past = (f" No. {last} is the last number the book anchors on the street, so No. {nums[-1]} is read on "
+                f"from it at the anchors' rate, which may put it a front or two off." if nums[-1] > last else "")
+        return (min(best)[1] if best else None, address,
+                f"By the street's own numbering, fitted through the book's anchors: No. {nums[0]} on the {side}. "
+                f"side; {kind} nearest it (inferred).{past}")
+
+    placed, not_placed = [], []
+    for r in ROOMS:
+        base = {k: r[k] for k in ("id", "name", "what", "heading", "printed", "page", "line")}
+        base["image"] = IA_PAGE.format(r["image"])
+        base["liberty"] = r.get("liberty", ROOM_LIBERTY)
+        if "not_placed" in r:
+            if r.get("at", {}).get("under"):
+                fid, address, _ = find(r, upstairs_ok, "")
+                if fid:
+                    raise SystemExit(f"ROOMS {r['id']}: {fid} now stands at {address}; take it off UNDER_STRUCTURES")
+                fid = find(r, lambda f: f in gone and KIT_FORM.get(_wall_kit(walls, f, bmap[f]["kit"])) in ("shop", "block"),
+                           "")[0]
+                if gone.get(fid) != r["at"]["under"]:
+                    raise SystemExit(f"ROOMS {r['id']}: {r['at']['under']} no longer takes the ground at {address} "
+                                     f"({fid}: {gone.get(fid)})")
+            not_placed.append({**base, "why": r["not_placed"]})
+            continue
+        at = r["at"]
+        whole = bool(r.get("whole"))
+        if whole:
+            fid, address, how = find(r, whole_ok, "a building of a lodging form that no listing or sign already names")
+            if not fid:
+                whole = False
+                fid, address, how = find(r, upstairs_ok, "the building of two storeys or more")
+                how += (" Every building the address reaches already carries another business the directory lists or a "
+                        "directory sign, so the hotel is kept among this building's rooms, not as the whole building.")
         else:
-            nums = at["numbers"]
-            mid = (nums[0] + nums[-1]) / 2
-            address = f"{' and '.join(map(str, nums))} {street_display(at['street'])}"
-            ds = {v: k for k, v in FRONT_STREETS.items()}.get(at["street"])
-            face = next((f for f in faces if ds and f["directory_street"] == ds and f["numbers"][0] <= nums[0] <= f["numbers"][1]
-                         and (nums[0] % 2 == 0) == (f["parity"] == "even")), None)
-            if face and at.get("within"):
-                # a named building of street_walls.json whose own source puts this number in it
-                nb = next(x for x in walls_doc_buildings if x["id"] == at["within"])
-                lo, hi = face["numbers"]
-                along = (mid - lo) / max(1, hi - lo)
-                fid = _on_face(rows_of.get(face["id"], []), along, lambda f: f in nb["rows"] and upstairs_ok(f), 0.25)
-                how = (f"In the {nb['name']}: {at['why']} This is the hotel's front nearest No. {nums[0]} by the "
-                       f"directory's numbering of the face (inferred).")
-            elif face:
-                lo, hi = face["numbers"]
-                along = (mid - lo) / max(1, hi - lo)
-                fid = _on_face(rows_of.get(face["id"], []), along, upstairs_ok)
-                where = "this is the front that stands there"
-                if not fid:
-                    # no front looks at the street there: the corner building whose side fills that stretch
-                    fid = _on_face(flanks_of.get(face["id"], []), along, upstairs_ok)
-                    where = "no front looks onto the street there, and this is the corner building whose side fills that stretch"
-                how = (f"By the directory's numbering of the downtown faces (directory_fronts.json): No. {nums[0]} is on the "
-                       f"{face['side']}. side of {face['street']} between {face['between'][0]} and {face['between'][1]} "
-                       f"(Nos. {lo}-{hi}), about {round(along * 100)} per cent of the way along; {where} (inferred).")
-            else:
-                key = resolve(at["street"], groups, index)
-                m = models.get(key) if key else None
-                if not m or m.get("tier") not in ("anchors", "anchor_origin") or not m.get("odd"):
-                    raise SystemExit(f"ROOMS {r['id']}: its street is not numbered from anchors with a side")
-                g = groups[key]
-                t = m["origin_t"] + m["dir"] * number_at(m, mid)
-                sides = ("n", "s") if g["ew"] else ("e", "w")
-                side = m["odd"] if nums[0] % 2 else (sides[1] if m["odd"] == sides[0] else sides[0])
-                best = [(abs(ft - t), b_id) for ft, fside, b_id in by_group.get(key, [])
-                        if fside == side and abs(ft - t) <= 20 and upstairs_ok(b_id)]
-                fid = min(best)[1] if best else None
-                how = (f"By the street's own numbering, fitted through the book's anchors: No. {nums[0]} on the {side}. "
-                       f"side; the nearest building of two storeys or more (inferred).")
+            fid, address, how = find(r, upstairs_ok, "the building of two storeys or more")
         if not fid:
-            raise SystemExit(f"ROOMS {r['id']}: no building of two storeys or more stands at {address}")
+            under = find(r, lambda f: f in gone and _wall_kit(walls, f, bmap[f]["kit"]) and KIT_FORM.get(
+                _wall_kit(walls, f, bmap[f]["kit"])) in ("shop", "block"), "")[0]
+            if under:
+                raise SystemExit(f"ROOMS {r['id']}: the building at {address} ({under}) is not stood: "
+                                 f"{gone[under]} is drawn on its ground")
+            raise SystemExit(f"ROOMS {r['id']}: no fitting building stands at {address}")
+        if at.get("note"):
+            how += " " + at["note"]
+        if whole:
+            hotels.add(fid)
         placed.append({**base, "building": fid, "address": address, "grade": "inferred", "place_note": how,
                        "place_sources": [SOURCE] + at.get("sources", []),
-                       "citations": source_citations(at.get("sources", []))})
+                       "citations": source_citations(at.get("sources", [])), **({"whole": True} if whole else {})})
     return {"liberty": ROOM_LIBERTY, "source_id": SOURCE,
             "grades": {"listing": "attested", "building": "inferred"},
             "placed": placed, "not_placed": not_placed}
@@ -1573,7 +2160,8 @@ def build(ex, ctx, walls_doc, fronts, landmarks=()):
                                "place_note": r["place_note"], "place_sources": r["place_sources"], "later": r.get("later"),
                                "citations": alpha_citations(r)}})
     # T-4193: the reviewed rooms, on the buildings their printed addresses reach (no listing moves).
-    rooms = place_rooms(B, walls, walls_doc.get("buildings", []), fronts, groups, index, models, front, by_group, cache) if ROOMS else None
+    rooms = place_rooms(B, walls, walls_doc.get("buildings", []), fronts, groups, index, models, front, by_group, cache,
+                        taken={f for f, v in occ.items() if v.get("main")}, signs_own=set(signs_own)) if ROOMS else None
     estimates = {}
     for b in B:
         fid = b["id"]
@@ -1902,6 +2490,10 @@ def verify_rooms(rooms, ctx_ids):
                 continue
             if x.get("image") != IA_PAGE.format(r["image"]):
                 errs.append(f"room {rid}: without the page image it was read on")
+            if x.get("liberty") != r.get("liberty", ROOM_LIBERTY) or x["liberty"] not in (ROOM_LIBERTY, OFFICE_LIBERTY):
+                errs.append(f"room {rid}: not under the liberty its round recorded")
+            if x.get("whole") and not r.get("whole"):
+                errs.append(f"room {rid}: named as a whole building though it is not a hotel line")
             if kind == "not_placed":
                 if "not_placed" not in r or not x.get("why"):
                     errs.append(f"room {rid}: set down as not placed without its reason")
@@ -1995,6 +2587,10 @@ def self_test():
         expect("a room not placed without its reason", json.dumps(d2), True)
         d2 = copy.deepcopy(d); d2["rooms"]["placed"][0]["place_sources"] = ["edwards_1871_invented"]
         expect("a room resting on an invented source", json.dumps(d2), True)
+        d2 = copy.deepcopy(d); d2["rooms"]["placed"][-1]["liberty"] = "L-1871-nowhere"
+        expect("a room under a liberty nobody recorded", json.dumps(d2), True)
+        d2 = copy.deepcopy(d); d2["rooms"]["placed"][0]["whole"] = True
+        expect("an office passed off as a whole hotel building", json.dumps(d2), True)
     damaged = good[: len(good) // 2]
     try:
         json.loads(damaged)
