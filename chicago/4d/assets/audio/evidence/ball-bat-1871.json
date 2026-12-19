@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/bowlingballout/sounds/860786/",
+  "creator": "bowlingballout",
+  "description": "Softball/Baseball Hit (field recording, wood bat)",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-18",
+  "source_page_sha256": "c2d1b31ec4c428fe45217cce52947ffeb84c7bb229411edf47dcb020587df171",
+  "download_url": "https://cdn.freesound.org/previews/860/860786_485650-hq.mp3",
+  "file_sha256": "881c2e473170238d65c7e1af466d7847998987f419eb7d707ff43af44949bb64",
+  "file_bytes": 117984,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

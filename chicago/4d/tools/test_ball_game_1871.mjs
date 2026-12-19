@@ -5,12 +5,15 @@
 //     own (the sidecar); every source resolves, the liberty is written, every wear exists;
 //   - a game day between the players' hours plans a game, and no other day or hour does;
 //   - two nines of nine on the people rigs in their club's wear, an umpire, the cheering
-//     spectators left to the desktop tiers; nobody named, nothing built from primitives;
+//     spectators left to the desktop tiers; nothing built from primitives;
 //   - the pitch is underhand from the pitcher's place with no mound (the ball let go below the
 //     hip), every flight lands where a castmate stands to meet it, and the ball is in nobody's
 //     hand and in the air at once only during a flight;
 //   - the loop closes: at its end every castmate stands where, and holds what, he did at its
 //     beginning; nobody walks through the stands.
+//   Round two (Kevin, 2026-12-18): every player and the umpire named from the day's box score
+//   (Retrosheet), each club's lettering on the breast, the waiting side sitting on its bench with a
+//   striker on deck, the stand's claps and cheers and the far crowd's rise, the game's sounds.
 //   node tools/test_ball_game_1871.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -46,7 +49,7 @@ ok(benches?.length === 2, 'the grounds have two benches');
 assert.deepEqual(pl.benches.home, benches[0].line); assert.deepEqual(pl.benches.visitors, benches[1].line); n += 2;
 for (const w of [...pl.home_wear.map((x) => x.wear), ...Object.values(pl.visitor_wear)]) ok(new RegExp(`\\n    ${w}: nine\\(`).test(wearSrc), `wear ${w} exists`);
 for (const g of doc.games) ok(pl.visitor_wear[g.visitors], `${g.date}: the ${g.visitors}' wear is named`);
-for (const a of ['pitch', 'swing', 'throw', 'catch', 'cheer']) ok(new RegExp(`\\n  ${a}: \\{`).test(fightSrc) && new RegExp(`BALL_ACTS = [^\\n]*'${a}'`).test(fightSrc), `the ${a} motion`);
+for (const a of ['pitch', 'swing', 'throw', 'catch', 'cheer', 'clap']) ok(new RegExp(`\\n  ${a}: \\{`).test(fightSrc) && new RegExp(`BALL_ACTS = [^\\n]*'${a}'`).test(fightSrc), `the ${a} motion`);
 ok(PITCH_RELEASE === 0.85, 'the pitch lets go where ball-game-1871.js says');
 // The nines are in flannel all over: every cloth they colour is one of the body's own materials, the
 // waistcoat among them, and no piece is left off (the shirt is not modelled under the waistcoat, so a
@@ -66,6 +69,17 @@ ok(PITCH_RELEASE === 0.85, 'the pitch lets go where ball-game-1871.js says');
   // the knee (Boston's breeches came out red).
   const looksSrc = src('human-looks.js');
   ok(/export function bindPoseHeight\(/.test(looksSrc) && /bandCloth\(next, banded, bindY\)/.test(looksSrc), 'the bands are laid by the bind-pose height');
+  // Round two: the lettering is laid on the shirt and waistcoat the body has, by the bind-pose rows,
+  // on the front only, in the club's face; the clubs the papers letter are lettered and no other.
+  ok(/export function bindPoseRows\(/.test(looksSrc) && /letterCloth\(next, lettered, rows\)/.test(looksSrc) && /vChiBind\.z > 0\.03/.test(looksSrc), 'the lettering is laid on the breast by the bind-pose rows');
+  ok(fs.existsSync(new URL('../renderers/web/fonts/ball-unifraktur-maguntia-400.woff2', import.meta.url)) && /ball-unifraktur-maguntia-400\.woff2/.test(fs.readFileSync(new URL('../renderers/web/fonts/LICENSE.md', import.meta.url), 'utf8')), 'the lettering face is here and licensed');
+  const breastSrc = /\nconst BREAST = Object\.freeze\(\[([^\]]*)\]\)/.exec(wearSrc)?.[1] ?? '';
+  for (const m of [...breastSrc.matchAll(/'(\w+)'/g)].map((x) => x[1])) ok(materials.has(m), `the lettering's cloth "${m}" is the body's`);
+  const lettered = { ball_boston_1871: 'Boston', ball_mutual_1871: 'M', ball_kekionga_1871: 'K', ball_rockford_1871: 'F.C.', ball_cleveland_1871: 'FC', ball_chicago_spring_1871: 'C' };
+  for (const w of [...wearSrc.matchAll(/\n    (ball_\w+): nine\([^\n]*\n([^\n]*)\)/g)]) {
+    const text = /letters: breast\('([^']+)'/.exec(w[2])?.[1] ?? null;
+    ok(text === (lettered[w[1]] ?? null), `${w[1]} lettered ${lettered[w[1]] ?? 'not at all'} (${text})`);
+  }
 }
 
 // ---- when ------------------------------------------------------------------------------------
@@ -79,13 +93,37 @@ ok(bg.wearsOn(pl, { date: '1871-07-04', visitors: 'Rockford Forest Citys' }).hom
 
 // ---- who --------------------------------------------------------------------------------------
 const plan = at('1871-09-29', [15, 30]);
+const D = bg.diamond(pl);
 const cast = plan.stage.cast;
 const players = cast.filter((c) => /^ball_(home|visitors)_/.test(c.extra));
 ok(players.length === 18, 'two nines');
+const game = doc.games.find((g) => g.date === '1871-09-29');
+const lineup = bg.lineupOf(game);
+ok(lineup, 'the 29th has its box score');
 for (const c of players) {
-  ok(c.dress === pl.body && /^ball_/.test(c.wear) && !c.person, `${c.extra}: an unnamed figure on the people rigs in a club's wear`);
-  ok(/\(unnamed\)$/.test(c.name), `${c.extra}: says he is unnamed`);
+  ok(c.dress === pl.body && /^ball_/.test(c.wear) && !c.person, `${c.extra}: a figure on the people rigs in a club's wear`);
+  const [, sideOf, pos] = /^ball_(home|visitors)_(\w+)$/.exec(c.extra);
+  const row = game.nines[sideOf].find(([, p]) => p === pos);
+  ok(row && c.name.startsWith(`${row[0]}, `) && /White Stockings|Red Stockings/.test(c.name), `${c.extra}: named ${row?.[0]} from the box score (${c.name})`);
+  ok(/Retrosheet/.test(c.about ?? '') && /reconstructed/.test(c.about ?? ''), `${c.extra}: his card cites the box score and says what is reconstructed`);
+  ok(['fair', 'light', 'ruddy'].includes(c.record?.looks?.complexion?.drawn) && c.record.sex === 'male' && c.record.photo_pool === 'european', `${c.extra}: drawn under his own seeded complexion (${c.record?.looks?.complexion?.drawn})`);
 }
+ok(players.some((c) => c.name.startsWith('Al Spalding, pitcher')) && players.some((c) => c.name.startsWith('Jimmy Wood, ')), 'Spalding pitches for Boston and Wood plays for Chicago');
+const ump = cast.find((c) => c.extra === 'ball_umpire');
+ok(ump && ump.name.startsWith(`${game.nines.umpire}, umpire`) && ump.record?.looks?.complexion, `the umpire is named (${ump?.name})`);
+ok(/variationRecord: c\.record/.test(src('jaunt-stage.js')), 'the stage hands an extra his looks');
+for (const g of doc.games) {
+  ok(g.sources.includes('retrosheet_game_logs_1871') && bg.lineupOf(g), `${g.date}: nine and nine by position, from the box score`);
+  for (const s of ['visitors', 'home']) ok(new Set(g.nines[s].map(([, p]) => p)).size === 9, `${g.date}: the ${s} fill nine places`);
+}
+// the waiting side sits on its bench; the next striker waits on deck with his bat
+const posed = (c) => c.beats.filter((b) => b.pose === 'bench_feet').length;
+ok(players.filter((c) => posed(c) > 0).length >= 12, `the waiting side sits (${players.filter((c) => posed(c) > 0).length} sit)`);
+{
+  const swings = cast.flatMap((c) => c.beats.filter((b) => b.act === 'swing').map((b) => { const s = castAt(c, b.t); return Math.hypot(...D.field([s.e, s.n])); }));
+  ok(swings.some((r) => r > 8), `the man on deck swings his bat away from the plate (${swings.map((r) => r.toFixed(0)).join(' ')} m)`);
+}
+ok(cast.some((c) => c.beats.some((b) => b.act === 'clap')), 'the stand claps');
 ok(players.filter((c) => c.wear === 'ball_boston_1871').length === 9, 'Boston in red stockings on the 29th');
 ok(cast.some((c) => c.extra === 'ball_umpire'), 'an umpire');
 const cheerers = cast.filter((c) => /^ball_cheer_/.test(c.extra));
@@ -95,7 +133,6 @@ ok(cast.every((c) => c.beats.every((b, i, a) => i === 0 || a[i - 1].t <= b.t)), 
 // ---- the play ----------------------------------------------------------------------------------
 const pitches = cast.flatMap((c) => c.beats.filter((b) => b.act === 'pitch').map((b) => ({ c, b })));
 ok(pitches.length >= 12, `pitches (${pitches.length})`);
-const D = bg.diamond(pl);
 for (const { c, b } of pitches) {
   const s = castAt(c, b.t);
   const [x, y] = D.field([s.e, s.n]);
@@ -104,7 +141,8 @@ for (const { c, b } of pitches) {
   ok(f && f.a[2] < 0.7, `${c.extra}'s pitch let go below the hip`);
 }
 ok(cast.some((c) => c.beats.some((b) => b.act === 'swing')), 'strikers swing');
-ok(cast.filter((c) => c.beats.some((b) => b.act === 'cheer')).length === cheerers.length, 'the crowd cheers');
+ok(cheerers.every((c) => c.beats.some((b) => b.act === 'cheer' || b.act === 'clap')), 'the crowd cheers and claps');
+ok(players.some((c) => c.beats.some((b) => b.act === 'cheer')), 'the bench rises to cheer its own');
 // every flight lands in a hand: a castmate within reach of its end when it ends (or on the ground)
 const castAtT = (t) => cast.map((c) => ({ c, s: castAt(c, t, { walkSpeed: 1.3 }) }));
 let met = 0;
@@ -118,6 +156,25 @@ const mid = plan.flights[3];
 const ball = bg.ballAt(plan, (mid.t0 + mid.t1) / 2);
 ok(ball && ball.h > 0, 'the ball is in the air in its flight');
 ok(bg.ballAt(plan, plan.stage.loop_from - 1) === null, 'no ball in the air before the game');
+
+// ---- the sounds and the crowd ----------------------------------------------------------------------
+const kinds = new Set(plan.sounds.map((x) => x.kind));
+for (const k of ['bat', 'catch', 'call', 'cheer']) ok(kinds.has(k), `the game sounds a ${k}`);
+ok(plan.sounds.every((x, i, a) => Number.isFinite(x.t) && Array.isArray(x.at) && (i === 0 || a[i - 1].t <= x.t)), 'the sounds are placed and in order');
+for (const x of plan.sounds.filter((q) => q.kind === 'bat')) ok(cast.some((c) => c.beats.some((b) => b.act === 'swing' && Math.abs(b.t - x.t) < 1.2)), `the bat at ${x.t.toFixed(1)} s is a swing's`);
+ok(plan.cheers.length >= 1 && plan.cheers.every((c) => c.s > 1), 'the crowd rises at a hit');
+ok(bc.bounceAt(0.8, 500, 0) === 0, 'nobody rises without a cheer');
+ok(bc.bounceAt(0.1, 500, 3.2) === 0, 'a few stay sitting through it');
+const lift = Math.max(...Array.from({ length: 40 }, (_, i) => bc.bounceAt(0.8, i * 100, 3.2)));
+ok(lift > 0.02 && lift <= bc.BOUNCE.up_m + 1e-9, `the far crowd rises on its toes at a cheer (${lift.toFixed(3)} m)`);
+{
+  const audio = src('city-audio.js');
+  const modes = await import(new URL('../renderers/web/js/city-audio.js', import.meta.url).href).then((m) => m.BALL_MODES).catch(() => null);
+  ok(modes ? Object.keys(modes).join() === 'bat,catch,call,cheer' : /BALL_MODES = Object\.freeze\(\{ bat:/.test(audio), 'the city hears the ball game');
+  const cat = read('renderers/web/audio/catalog.json');
+  const rows = (cat.assets ?? cat.items ?? cat).filter?.((a) => /^ball-(bat|catch|call|cheer)-1871$/.test(a.id)) ?? [];
+  ok(rows.length === 4 && rows.every((a) => a.runtime_enabled && a.approved_eras?.includes('1871')), 'four ball sounds are in the catalogue for 1871');
+}
 
 // ---- the loop ---------------------------------------------------------------------------------
 const { loop_from: L0, loop_s: L1 } = plan.stage;

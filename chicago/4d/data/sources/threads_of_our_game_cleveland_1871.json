@@ -7,16 +7,17 @@
   "describes_date": "1871",
   "repository": "threadsofourgame.com",
   "url": "https://www.threadsofourgame.com/?p=11212",
-  "locator": "Cleveland Leader, 26 April 1871, in the St. Louis Daily Democrat, 30 April 1871: 'white shirts trimmed with blue, blue hose and belt, and high-laced gaiters of russet leather', 'a light, neatly shaped hat of white cloth with blue band'.",
+  "locator": "Cleveland Leader, 26 April 1871, in the St. Louis Daily Democrat, 30 April 1871: 'white shirts trimmed with blue, blue hose and belt, and high-laced gaiters of russet leather', 'a light, neatly shaped hat of white cloth with blue band'; the club's photographs show a small monogram on a shield high on the breast.",
   "tier": 3,
   "rights_status": "check_required",
   "asset_use": "text_only",
   "verified": true,
   "access_notes": "Read in T-4175 (December 2026). The page quotes the newspapers named in `locator`; the drawings on it are the site's own and are not used.",
   "what_it_supplies": [
-    "Cleveland's blue hose and belt and russet gaiters"
+    "Cleveland's blue hose and belt and russet gaiters",
+    "A small monogram high on the breast"
   ],
   "what_it_does_not_supply": [
-    "The shirt's trim and monogram"
+    "The shirt's trim; the monogram's letterforms and its shield (drawn as a plain 'FC', reconstructed)"
   ]
 }
