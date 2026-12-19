@@ -51253,9 +51253,17 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 
 ### L-1933-roller-crew-4430 — The 1933 roller chair's student and the rickshaw's runner
 **Decision:** Draw the Daggett company's man with each 1933 hire: a college student with both hands on the roller chair's handle, standing while it waits and walking it on its outing, and a runner in the rickshaw's shafts, the crossbar behind him at his hands; while the visitor pushes or pulls, he walks beside it on the right. Both wear a white duck jacket and cap over dark trousers.
-**Evidence:** The 1933 Official Guide, printed pp. 144 and 195 (college students push the roller chairs and explain the sights; rickshaws listed apart). The race photograph listed in [ROLLER-CHAIRS.md](RESEARCH/worlds-fairs/1933/ROLLER-CHAIRS.md) puts the runner ahead of the rickshaw with the crossbar at his waist. Kevin, 2026-12-19 ("chairs in other years").
-**What is reconstructed:** Their dress (no source found describes it), their places at the handle and in the shafts, the walk beside the visitor, and that one man goes with each hire.
+**Evidence:** The 1933 Official Guide, printed pp. 144 and 195 (college students push the roller chairs and explain the sights; rickshaws listed apart). The Chicago Tribune of 19 April 1933, as transcribed by [Chicagology](https://chicagology.com/centuryprogress/1933fair29/): "900 wheel chairs in charge of college students". The [1934 Official Guide](https://archive.org/details/officialguideboo00cent), printed p. 11: roller chairs "single or double, pushed by experienced guide", 50c a person for 30 minutes; jinrikishas "one passenger, pulled by experienced guide", 60c for 30 minutes; the concession list names the Daggett Roller Chair Co. ("Roller chairs, rickshas"). The race photograph listed in [ROLLER-CHAIRS.md](RESEARCH/worlds-fairs/1933/ROLLER-CHAIRS.md) puts the runner ahead of the rickshaw with the crossbar at his waist. Kevin, 2026-12-19 ("chairs in other years").
+**What is reconstructed:** Their dress (no source found describes it: a 2026-12-19 search of both Official Guides, the Tribune transcription and the Chicago History Museum's 1933 uniforms found none), their places at the handle and in the shafts, the walk beside the visitor, and that one man goes with each hire.
 **How to resolve:** A dated photograph of a Daggett chair boy or rickshaw runner at work in 1933.
+**Ticket:** T-4430.
+**Recorded:** 2026-12-19.
+
+### L-1893-hall-visitors-4430 — Visitors inside the exhibition halls, seen through the doors
+**Decision:** Put the fair's visitors in the five door views of the exhibition halls (Manufactures, Electricity, Fine Arts, Machinery, the Golden Door of Transportation): standing before the cases, round the engine and the dynamos, at the urns and the carriage, and walking in through the far openings, stopping to look and going back. How many of a view's places are taken follows the day's crowd indoors at the hour, a full view at 50,000 people indoors.
+**Evidence:** The day's paid admissions and the hour's share inside the gates (fair-attendance-1893.js, Higinbotham's Report, Appendix C); Flinn's Official Guide, pp. 61-62, 69-71, 84-86, 92-94, 109-111 for what each view shows. Kevin, 2026-12-19 ("Keep going", the fair's crowds).
+**What is reconstructed:** Every place to stand and the walkers' ways (chosen clear of what the views draw), the share of the indoor crowd one view shows, the full view's number, how long a walker stops, and the dresses (the riders' four).
+**How to resolve:** A dated interior photograph from one of these doors on a known day would set how close the crowd stood and where.
 **Ticket:** T-4430.
 **Recorded:** 2026-12-19.
 

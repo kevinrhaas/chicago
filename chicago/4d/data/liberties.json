@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1649,
+  "count": 1650,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -100081,15 +100081,49 @@
         },
         {
           "label": "Evidence",
-          "text": "The 1933 Official Guide, printed pp. 144 and 195 (college students push the roller chairs and explain the sights; rickshaws listed apart). The race photograph listed in the project's notes on roller chairs puts the runner ahead of the rickshaw with the crossbar at his waist. Kevin, 2026-12-19 (\"chairs in other years\")."
+          "text": "The 1933 Official Guide, printed pp. 144 and 195 (college students push the roller chairs and explain the sights; rickshaws listed apart). The Chicago Tribune of 19 April 1933, as transcribed by [Chicagology](chicagology.com \"900 wheel chairs in charge of college students\". The [1934 Official Guide](archive.org, printed p. 11: roller chairs \"single or double, pushed by experienced guide\", 50c a person for 30 minutes; jinrikishas \"one passenger, pulled by experienced guide\", 60c for 30 minutes; the concession list names the Daggett Roller Chair Co. (\"Roller chairs, rickshas\"). The race photograph listed in the project's notes on roller chairs puts the runner ahead of the rickshaw with the crossbar at his waist. Kevin, 2026-12-19 (\"chairs in other years\")."
         },
         {
           "label": "What is reconstructed",
-          "text": "Their dress (no source found describes it), their places at the handle and in the shafts, the walk beside the visitor, and that one man goes with each hire."
+          "text": "Their dress (no source found describes it: a 2026-12-19 search of both Official Guides, the Tribune transcription and the Chicago History Museum's 1933 uniforms found none), their places at the handle and in the shafts, the walk beside the visitor, and that one man goes with each hire."
         },
         {
           "label": "How to resolve",
           "text": "A dated photograph of a Daggett chair boy or rickshaw runner at work in 1933."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4430"
+      ]
+    },
+    {
+      "id": "L-1893-hall-visitors-4430",
+      "title": "Visitors inside the exhibition halls, seen through the doors",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Put the fair's visitors in the five door views of the exhibition halls (Manufactures, Electricity, Fine Arts, Machinery, the Golden Door of Transportation): standing before the cases, round the engine and the dynamos, at the urns and the carriage, and walking in through the far openings, stopping to look and going back. How many of a view's places are taken follows the day's crowd indoors at the hour, a full view at 50,000 people indoors."
+        },
+        {
+          "label": "Evidence",
+          "text": "The day's paid admissions and the hour's share inside the gates (the walkthrough's fair attendance 1893 code, Higinbotham's Report, Appendix C); Flinn's Official Guide, pp. 61-62, 69-71, 84-86, 92-94, 109-111 for what each view shows. Kevin, 2026-12-19 (\"Keep going\", the fair's crowds)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every place to stand and the walkers' ways (chosen clear of what the views draw), the share of the indoor crowd one view shows, the full view's number, how long a walker stops, and the dresses (the riders' four)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated interior photograph from one of these doors on a known day would set how close the crowd stood and where."
         },
         {
           "label": "Recorded",
