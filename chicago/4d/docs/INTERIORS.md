@@ -1857,9 +1857,17 @@ See L-1871-bank-field-leiter-interiors-4091.
 of chambers along the front and one along the side street, partitioned midway between windows (one
 or two to a chamber), a corridor behind each range, and the corner chamber entered through its
 neighbour as a suite. The corner falls between windows at the depth nearest the one asked for.
-The Sherman and Tremont builders call it and add the stair hall and the flight. Chambers take
-the library's `chamber` furnishing (bedstead, washstand, bureau, chair); corridors carry a settle.
-The landmark walk test reaches every room in all three hotels within the 60-draw ceiling.
+The Sherman and Tremont builders call it and add the stair hall and the flight. Chambers are
+furnished as a first-class house's (bedstead, bureau, washstand, wardrobe, rocker and chair) and
+dressed as chambers; corridors carry a settle and a hall table and are dressed as a house's hall.
+`hotelFinish` gives every `guest_` room in the three hotels the house's paper over its dado;
+chambers are carpeted wall to wall, corridors and stair halls stay boarded under a runner (the
+marble stays on the public floors). The landmark walk test reaches every room in all three hotels
+within the 60-draw ceiling.
+
+Review round (one fix round, no re-grade): an independent critic gave the first pictures 4.1
+(Sherman 3.9, Tremont 4.3), for bare chambers, unpapered walls and marble corridors. The fix round
+above answers those; numbered doors, curtains over the blinds and lit chamber globes are left.
 
 See L-1871-hotel-guest-floors-4089.
 

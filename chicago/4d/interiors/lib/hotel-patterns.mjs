@@ -16,6 +16,9 @@ const schemes = {
 
 export function hotelFinish(room) {
   const wall = { panel: P.panel, wall: P.paper };
+  // T-4089: the guest floors keep the house's paper and dado. Chambers are carpeted wall to wall;
+  // corridors and stair halls stay boarded under a runner.
+  if (room.id?.startsWith('guest_')) return room.kind === 'chamber' ? { ...wall, floor: P.carpet, floorClass: 'textile' } : wall;
   switch (room.kind) {
     case 'hotel_hall':
     case 'hotel_lobby':

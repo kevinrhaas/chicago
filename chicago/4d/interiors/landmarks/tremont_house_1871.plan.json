@@ -915,7 +915,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_202",
@@ -945,7 +956,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_203",
@@ -975,7 +997,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_204",
@@ -1005,7 +1038,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_205",
@@ -1035,7 +1079,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_206",
@@ -1065,7 +1120,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_207",
@@ -1095,7 +1161,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_208",
@@ -1125,7 +1202,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_209",
@@ -1155,7 +1243,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_210",
@@ -1185,7 +1284,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_hall",
@@ -1219,9 +1329,10 @@
    "sources": [],
    "use": {
     "furnishing": [
-     "hall_settle"
+     "hall_settle",
+     "hall_table"
     ],
-    "dressing": "office_hall"
+    "dressing": "house_hall"
    }
   },
   {
@@ -1256,9 +1367,10 @@
    "sources": [],
    "use": {
     "furnishing": [
-     "hall_settle"
+     "hall_settle",
+     "hall_table"
     ],
-    "dressing": "office_hall"
+    "dressing": "house_hall"
    }
   },
   {
@@ -1289,7 +1401,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_212",
@@ -1319,7 +1442,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_213",
@@ -1349,7 +1483,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_214",
@@ -1379,7 +1524,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_215",
@@ -1409,7 +1565,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_216",
@@ -1439,7 +1606,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_217",
@@ -1469,7 +1647,18 @@
     "height_m": 3.2
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_stairs",

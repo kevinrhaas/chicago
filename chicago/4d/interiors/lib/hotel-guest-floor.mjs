@@ -7,6 +7,12 @@
 // Plan frame: the front wall is z = F (windows along x), the side-street wall is x = X (windows
 // along z); the front range runs from x = x0 to the corner, the side range from the corner to z = z1.
 
+// What a first-class house put in a chamber and along its corridors (T-4089 review round): a
+// carpeted chamber with its bedstead, bureau, washstand, wardrobe and chairs; a corridor with a
+// settle and a hall table, dressed as a house's hall (runner, prints, glass, clock).
+const CHAMBER_USE = { furnishing: ['bedstead', 'bureau', 'washstand', 'wardrobe', 'rocking_chair', 'chair'], dressing: 'chamber' };
+const HALL_USE = { furnishing: ['hall_settle', 'hall_table'], dressing: 'house_hall' };
+
 const r3 = (n) => Math.round(n * 1000) / 1000;
 const rect = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]].map((p) => p.map(r3));
 
@@ -51,7 +57,7 @@ export function guestFloor(o) {
   const chambers = [];
   const chamber = (poly) => {
     const id = `guest_${n0 + n + 1}`;
-    o.room(id, 'chamber', label(), poly);
+    o.room(id, 'chamber', label(), poly, CHAMBER_USE);
     chambers.push(id);
     return id;
   };
@@ -66,8 +72,8 @@ export function guestFloor(o) {
   const corner = chamber(rect(xc, F, X, zc));
   o.door(corner, last, [[xc, r3(F + dF / 2 - 0.45)], [xc, r3(F + dF / 2 + 0.45)]], 'doorway');
   // the corridors: along the front, then down the side; they meet in the corner square
-  o.room(hallF, 'hotel_hall', 'Guest corridor', rect(x0, zc, xc, r3(zc + c)));
-  o.room(hallS, 'hotel_hall', 'Guest corridor', rect(r3(xc - c), r3(zc + c), xc, z1));
+  o.room(hallF, 'hotel_hall', 'Guest corridor', rect(x0, zc, xc, r3(zc + c)), HALL_USE);
+  o.room(hallS, 'hotel_hall', 'Guest corridor', rect(r3(xc - c), r3(zc + c), xc, z1), HALL_USE);
   o.door(hallF, hallS, [[r3(xc - c), r3(zc + c)], [xc, r3(zc + c)]], 'archway');
   // the side range, from the corner to the far end; doors on x = xc, clear of the corridors' join
   const sz = [zc, ...cuts(side.filter((z) => z > zc), perSide).filter((z) => z > zc + 2.2 && z < z1 - 2.2), z1];

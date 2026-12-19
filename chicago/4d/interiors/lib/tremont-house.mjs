@@ -126,9 +126,9 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   const G = guestFloor({
     level: 2, F, X, x0: -X, z1: Z, corridor: 2, depth: 5.2, perFront: 2, perSide: 2,
     front: faces.W.bays.at.map(at => r3(across - at)), side: faces.N.bays.at.map(at => r3(deep - at)),
-    room: (rid, kind, label, polygon) => {
+    room: (rid, kind, label, polygon, use) => {
       room(rid, 2, kind, label, polygon);
-      if (kind === 'hotel_hall') rooms.at(-1).use = { furnishing: ['hall_settle'], dressing: 'office_hall' };
+      rooms.at(-1).use = use;
     },
     door: (a, b, edge, kind) => join(a, b, edge, kind),
   });

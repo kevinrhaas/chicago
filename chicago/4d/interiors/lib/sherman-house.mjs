@@ -103,10 +103,9 @@ export function shermanHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
   const G = guestFloor({
     level: 2, F, X, x0: -X, z1: -F, corridor: 2, depth: 7, perFront: 1, perSide: 1,
     front: faces.E.bays.at.map(s => r3(W / 2 + WALL_M - s)), side: faces.S.bays.at.map(s => r3(s - D / 2 - WALL_M)),
-    room: (rid, kind, label, [[x0, z0], , [x1, z1]]) => {
+    room: (rid, kind, label, [[x0, z0], , [x1, z1]], use) => {
       room(rid, 2, kind, x0, z0, x1, z1);
-      rooms.at(-1).label = label;
-      if (kind === 'hotel_hall') rooms.at(-1).use = { furnishing: ['hall_settle'], dressing: 'office_hall' };
+      Object.assign(rooms.at(-1), { label, use });
     },
     door: (a, b, edge, kind) => portal(kind, a, b, edge, kind === 'doorway' ? { head_m: 2.6, state: 'open' } : {}),
   });

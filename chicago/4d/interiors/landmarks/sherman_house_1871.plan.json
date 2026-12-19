@@ -691,7 +691,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 201"
+   "label": "Room 201",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_202",
@@ -721,7 +732,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 202"
+   "label": "Room 202",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_203",
@@ -751,7 +773,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 203"
+   "label": "Room 203",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_204",
@@ -781,7 +814,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 204"
+   "label": "Room 204",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_205",
@@ -811,7 +855,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 205"
+   "label": "Room 205",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_206",
@@ -841,7 +896,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 206"
+   "label": "Room 206",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_207",
@@ -871,7 +937,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 207"
+   "label": "Room 207",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_208",
@@ -901,7 +978,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 208"
+   "label": "Room 208",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_209",
@@ -931,7 +1019,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 209"
+   "label": "Room 209",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_210",
@@ -961,7 +1060,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 210"
+   "label": "Room 210",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_211",
@@ -991,7 +1101,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 211"
+   "label": "Room 211",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_212",
@@ -1021,7 +1142,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 212"
+   "label": "Room 212",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_213",
@@ -1051,7 +1183,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 213"
+   "label": "Room 213",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_214",
@@ -1081,7 +1224,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 214"
+   "label": "Room 214",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_hall",
@@ -1114,9 +1268,10 @@
    "label": "Guest corridor",
    "use": {
     "furnishing": [
-     "hall_settle"
+     "hall_settle",
+     "hall_table"
     ],
-    "dressing": "office_hall"
+    "dressing": "house_hall"
    }
   },
   {
@@ -1150,9 +1305,10 @@
    "label": "Guest corridor",
    "use": {
     "furnishing": [
-     "hall_settle"
+     "hall_settle",
+     "hall_table"
     ],
-    "dressing": "office_hall"
+    "dressing": "house_hall"
    }
   },
   {
@@ -1183,7 +1339,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 215"
+   "label": "Room 215",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_216",
@@ -1213,7 +1380,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 216"
+   "label": "Room 216",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_217",
@@ -1243,7 +1421,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 217"
+   "label": "Room 217",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_218",
@@ -1273,7 +1462,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 218"
+   "label": "Room 218",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_219",
@@ -1303,7 +1503,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 219"
+   "label": "Room 219",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_220",
@@ -1333,7 +1544,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 220"
+   "label": "Room 220",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_221",
@@ -1363,7 +1585,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 221"
+   "label": "Room 221",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_222",
@@ -1393,7 +1626,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 222"
+   "label": "Room 222",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_223",
@@ -1423,7 +1667,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 223"
+   "label": "Room 223",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_224",
@@ -1453,7 +1708,18 @@
    },
    "grade": "reconstructed",
    "sources": [],
-   "label": "Room 224"
+   "label": "Room 224",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
   },
   {
    "id": "guest_stairs",
