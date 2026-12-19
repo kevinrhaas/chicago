@@ -52,8 +52,9 @@ northern area.
 
 - **Vehicles.** The models are Model A–like sedans and coupes and a Model AA stake truck.
   The colours, counts and spacing are chosen, not recorded: about one moving car every
-  190 m of lane on through streets and every 380 m elsewhere, with 16% trucks. Parked cars
-  stand at the kerb, more of them on the shopping streets.
+  125 m of lane on through streets and every 250 m elsewhere (T-4437; was 190 and 380 m), with
+  16% trucks. Parked cars stand at the kerb, more of them on the shopping streets (a chance of
+  .38 a kerb space there, .24 on the other through streets and .15 elsewhere; was .26, .16, .10).
 - **Streetcars.** There is about one car every 420 m of track each way. Each car stops at
   the near side of every crossing for 6–16 s. It turns back at the edge of the modelled city
   by a crossover, after a 12–24 s stand (T-4425; was 25–45 s), taken at the crossing's
@@ -100,7 +101,13 @@ northern area.
   liberties; the 1933 Surface Lines' own rules at these places are not recorded here.
 - **People.** Their places, numbers, hours out, pace and dress are chosen. They walk the
   blocks there and back, stand at shop doors and at streetcar corners, and stand in front of
-  houses (in place of porches and stoops). Their dress comes from the fair's 1933 clothing
+  houses (in place of porches and stoops). T-4437 (the round-4 audit found 0–2 people a block
+  near the fair): the walkers' total went from 900 to 2,400, weighted 2.6 on the shopping
+  streets and 1.7 on the other through streets that lead to the fair (Michigan, South Park
+  and the Oakwood approach), and the doorways, the waiting corners and the steps each take
+  about twice as many; about 3,840 people in all (1,780 before), some 26 within 100 m of a
+  street corner by the fair at 10:30 (about 12 before). They are the shared crowd's people and
+  far cards, inside its fixed caps on every tier. Their dress comes from the fair's 1933 clothing
   (`fair-wardrobe-1933.js`).
 
 ## Not yet done

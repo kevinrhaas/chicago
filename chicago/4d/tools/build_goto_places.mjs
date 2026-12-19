@@ -679,7 +679,7 @@ async function places1933(ground) {
     lakeside_press_1933: 'Calumet Avenue at 22nd Street', quinn_chapel_1933: 'Wabash Avenue at 24th Street',
     olivet_baptist_1933: 'South Park Way at 31st Street', eighth_regiment_armory_1933: 'Giles Avenue at 35th Street',
     victory_monument_1933: 'South Park Way at 35th Street', overton_hygienic_1933: 'State Street at 36th Street',
-    chicago_bee_1933: 'State Street at 36th Place',
+    chicago_bee_1933: 'State Street at 36th Place', binga_arcade_1933: 'State Street at 35th Street',
   };
   const entries = ctx.fair_districts.flatMap(d => d.buildings.map(b => ({ ...b, sub: district[b.id] ?? d.label })));
   // The adopted houses have a single ground plan. Edge 1 is the +X
@@ -785,7 +785,20 @@ async function places1933(ground) {
     const q = poly[(i + 1) % poly.length];
     return s + x * q[1] - y * q[0];
   }, 0));
+  // T-4437: a stand chosen by hand, on the State Street walk across from the arcade's front. The search set
+  // the visitor on the lawn behind the Binga Arcade, facing its blank rear wall.
+  const fixed = { binga_arcade_1933: { part: 0, stand: [907.3, -6166.0] } };
   for (const site of entries) {
+    if (fixed[site.id]) {
+      const { part, stand } = fixed[site.id], poly = shape(site.parts[part]);
+      const at = poly.map((a, i) => closestOnSeg(stand, a, poly[(i + 1) % poly.length]))
+        .sort((a, b) => dist(stand, a) - dist(stand, b))[0];
+      const place = { id: site.id, label: site.label, sub: site.sub, glyph: site.glyph ?? 'arch',
+        own: site.id, poly, top: site.parts[part].height_m, at, from: 'fair:' + site.id };
+      if (!dry(stand) || !clearTo(stand, at, place, obstacles)) throw new Error(site.id + ': the given stand is not clear');
+      out.push(row(place, stand));
+      continue;
+    }
     const [primary, edge] = site.entry ?? entry[site.id] ?? [];
     const parts = site.parts.filter(p => !p.base_m && !p.walkable).map(part => ({
       poly: shape(part), top: part.height_m, preferred: part === site.parts[primary],

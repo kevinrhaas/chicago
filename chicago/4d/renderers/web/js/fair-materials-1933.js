@@ -287,7 +287,7 @@ const bricks=pigments([0x6c9896,0xb9cfb9,0xc2cc8d,0x467477,0x608885,0xf5ba50]);
 const DIFFUSE_GLASS=15;
 const canvas=pigments([0xf8bb30,0x201e23,0xdfb252]);
 const masonry=new Set(['prairie_1801','prairie_1900','adler_planetarium','field_museum_natural_history','john_g_shedd_aquarium',
-  'maya_temple','soldier_field','sample_residence_b']);
+  'maya_temple','soldier_field','sample_residence_b','victory_monument_1933']);
 const lagoonBridges=new Set(['north_bridge_1933','science_bridge_1933','venetian_bridge_1933','lagoon_landing_1933']);
 const timber=new Set(['bench','lido','lido_floor','kiosk','lincoln_group_cabins','rutledge_tavern_1933','fort_dearborn_1933',
   'pageant_stage','pageant_grandstand','wigwam_1933','receiving_shed',

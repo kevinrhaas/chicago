@@ -288,7 +288,8 @@
      -6172.9
     ]
    ],
-   "basis": "T-4426. Sanborn 1950 vol. 4 sheet 76: the arcade (125 by 52 ft) on the north-west corner of 35th and State, the bank (23 ft) north of it; the corner on the building lines of the drawn 100 ft State Street and 66 ft 35th Street"
+   "basis": "T-4426. Sanborn 1950 vol. 4 sheet 76: the arcade (125 by 52 ft) on the north-west corner of 35th and State, the bank (23 ft) north of it; the corner on the building lines of the drawn 100 ft State Street and 66 ft 35th Street; forecourt (T-4437): the shop fronts on 35th and State met the walks (IIT 1998.199_BB-01, 1946)",
+   "forecourt": true
   },
   {
    "id": "michael_reese_hospital_1933",
