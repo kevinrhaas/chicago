@@ -390,8 +390,12 @@ function perVertexScalars(material) {
  * glazing and door leaves inside the shell and up to 12 cm beyond. The plan stands 32 cm
  * behind the façade and the glass 30 cm (landmark_1871.py opening_fill), so the stone stays.
  * The two held entries (interior-entry.js HELD) share these uniforms across this scene's batches.
+ * T-4440: a 1904 Prairie Avenue house is cut by its main body and by each wing that stands out of
+ * it (up to five parts), so up to eight boxes; only those round the camera cut anything. A house's
+ * rooms fill its walls to their outer face, so from within it the house's own walls give way to
+ * the rooms' (which draw their own windows), as a landmark's glass does to its rooms'.
  */
-const SHELL_CUT = { max: 2, grow_m: 0.12 };
+const SHELL_CUT = { max: 8, grow_m: 0.12 };
 function createShellCut() {
   const boxes = { value: Array.from({ length: SHELL_CUT.max * 2 }, () => new THREE.Vector4()) };
   const count = { value: 0 };

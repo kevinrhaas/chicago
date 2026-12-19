@@ -1137,6 +1137,33 @@ are read from the window sills, and the blocks it shares a wall with are wings j
 The plans need one rectangular main body, so a house whose street door stands in a smaller
 front block before a larger body (2000 and 2010) is named and left; Walker (1720) plans.
 
+**Walked into (T-4440, Kevin 2026-12-19).** In 1904 the page enters the Prairie Avenue houses
+and nothing of the faded context town: `main.js` reads `interiors/shells/1904.json` (published
+since T-4440) and the census, and hands `interior-entry.js` one row per house drawn in the town
+(`contextRows: false`). A house is prepared on the entry worker as an 1871 building is, 40 m out:
+`door.mjs prepareEntry` takes `{ mansion: { shell, people } }` and plans it there, then walks,
+assembles and furnishes it as an authored plan (`interiors/lib/prairie-1904.mjs`).
+
+- **The frame.** The shells' (x = v - W/2, z = D/2 - u) is the kit's frame turned AND mirrored,
+  where the page's plan frame is the GLB's turned only. `planShell()` mirrors x (and walks each
+  ring the other way to keep its winding) before planning; `houseRecord()` places the plan by the
+  matrix buildings.js draws the GLB with (the plan's centre at the kit's (D/2, W/2), or a K16
+  house's `centre_uv`), and refuses a house drawn mirrored or tipped. Placed unmirrored, 56 of the
+  66 front doors would have stood over a metre from their own (`tools/test_interiors_1904_entry.mjs`).
+- **The doors are the houses' own.** A street door within `PASSAGE_M` (3.5 m) of a door the
+  house-doors layer hangs (the photo-matched front leaf, the back yards' back door) is that door:
+  its Interact, its swing and the people who come and go by it are the house-doors layer's, and the
+  rooms' portal opens when it does. No leaf is hung here. A front door's dark vestibule is hidden
+  while the house is held, so the hall stands behind it; a back door drawn on an uncut wall takes
+  the doorway's depth mask, as a hung door does.
+- **The walls from inside.** The rooms fill the house's walls to their outer face, so the house's
+  own model is cut round an eye inside (buildings.js shell cut, up to eight boxes: the main body
+  and each wing standing out of it), and the rooms' own windows look on the street. The walker
+  holds a visitor by the rooms' walls anywhere inside the main body or a wing (`withinShell`).
+- **Not yet.** Glessner House stays the authored tier's; the carriage houses are planned
+  (`coach.mjs`) but not entered; the household is not drawn indoors (in 1904 the town's days walk
+  them in and out of their own doors, and inside the door they are not drawn).
+
 **Carriage houses** (`interiors/lib/coach.mjs`). The shell tool also writes every coach house
 and stable standing on 1 July 1904 (`outbuildings`): from the K12 kit (its walls, the range
 and lean-to, the stable basement), the district draft (its boxes and the glass and doors

@@ -10101,6 +10101,10 @@ step "People indoors stand clear of walls and furniture; a knock brings one to t
 # planned with its census; the houses that cannot be planned as drawn are named.
 step "Every 1904 Prairie Avenue house walks inside with its census (T-4100)" \
   node --test tools/test_interiors_1904.mjs
+# T-4440: and is walked into in the page: planned in the page's frame (the shells' is mirrored),
+# placed where buildings.js draws the house, its front door at the house's own front door.
+step "Every 1904 Prairie Avenue house opens at its own front door, placed turned and never mirrored (T-4440)" \
+  node --test tools/test_interiors_1904_entry.mjs
 # T-4069: portal culling: only the room the eye is in and the rooms seen through open portals are
 # drawn; no ray from the floors meets a room culled, and the draws stay under the I02 ceiling.
 step "Only the rooms seen through open portals are drawn, nothing in view culled, under the I02 ceiling (T-4069)" \

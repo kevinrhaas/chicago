@@ -2941,7 +2941,8 @@ async function boot() {
     ? await fetch(new URL('humans/doors_1835.json', bases.dataBase), { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null)).catch(() => null)
     : null;
-  const landmarkInteriors = YEAR === '1871' && params.get('interiors') !== '0';
+  // T-4440 (Kevin 2026-12-19): and the 1904 Prairie Avenue houses, walked into at their own front doors
+  const landmarkInteriors = (YEAR === '1871' || YEAR === '1904') && params.get('interiors') !== '0';
   let buildings = await createBuildings({ registry: loaded.registry, confidence, terrain, landmarkInteriors,
     shadowCasters,
     preserveMaterials: inspectionLod,
@@ -3230,11 +3231,18 @@ async function boot() {
   // walked, Interact swings its leaf, and the exposure eases from street to room as the visitor
   // crosses (interior-entry.js). The rooms are walked first, then the tunnels.
   api.interiorEntry = null;
+  // T-4440: 1904's census indoors (data/humans/inside_1904.json), read once: its houses' plans give every
+  // person a room to sleep in, and the town's days (below) take it from here rather than fetch it again
+  let inside1904 = null;
   if (landmarkInteriors) {
+    // T-4440: in 1904 only the Prairie Avenue houses are entered (interiors/shells/1904.json, planned on the
+    // worker by interiors/lib/mansion.mjs), never the faded context town round them
+    const houses1904 = YEAR === '1904';
     try {
       const { createInteriorEntry, loadInteriorLibs } = await import('./interior-entry.js');
-      const libs = await loadInteriorLibs({ interiorsBase: new URL('../interiors/', bases.dataBase),
-        dataBase: layerBase('context') ?? bases.dataBase, kitPath: contextCity.doc?.kit_definition ?? 'context/1871/kit.json',
+      const libs = await loadInteriorLibs({ interiorsBase: new URL('../interiors/', bases.dataBase), year: Number(YEAR),
+        dataBase: layerBase('context') ?? bases.dataBase,
+        kitPath: houses1904 ? null : contextCity.doc?.kit_definition ?? 'context/1871/kit.json',
         // T-4115: the rooms' surfaces from the materials library, through the exterior's KTX2 loader
         // (the light tier drops the top mip), else the masters as images, else flat finishes
         THREE, problems, textures: { base: new URL('textures/interiors_cc0/', bases.assetBase), loadCompressed, countSheet,
@@ -3253,7 +3261,23 @@ async function boot() {
       // T-4086: the landmarks a visitor walks into (interiors/landmarks/1871.json): each placed where
       // buildings.js stands it (its sidecar's placement and footprint, the height it was set at)
       const landmarkRows = [];
-      try {
+      if (houses1904) try {
+        const fetchJson = (url) => fetch(url, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(Error(`${r.status} ${r.url}`))));
+        inside1904 = fetchJson(new URL('humans/inside_1904.json', bases.dataBase)).catch(() => null);
+        const [shells, P1904, roster, inside] = await Promise.all([
+          fetchJson(new URL('../interiors/shells/1904.json', bases.dataBase)),
+          import(new URL('../interiors/lib/prairie-1904.mjs', bases.dataBase).href),
+          fetchJson(new URL('humans/prairie_1904.json', bases.dataBase)).catch(() => null), inside1904]);
+        const roles = new Map((roster?.people ?? []).map((who) => [who.person, who]));
+        for (const shell of shells.houses ?? []) {
+          const m = buildings.matrixOf?.(shell.id);
+          if (!m) continue;   // not drawn in this year's town
+          const record = P1904.houseRecord(shell, m.elements);
+          if (record) landmarkRows.push({ id: shell.id, record, mansion: { shell, people: P1904.censusOf(inside, roles, shell.id) } });
+          else problems.push(`interiors: ${shell.id}: its house is not drawn upright, so its rooms are not placed`);
+        }
+      } catch (error) { problems.push(`interiors: 1904 houses: ${error.message}`); }
+      else try {
         const lmBase = new URL('../interiors/landmarks/', bases.dataBase);
         const [res, { landmarkRecord }] = await Promise.all([
           fetch(new URL(`${YEAR}.json`, lmBase), { cache: 'no-cache' }),
@@ -3269,7 +3293,9 @@ async function boot() {
         }
       } catch (error) { problems.push(`interiors: landmarks: ${error.message}`); }
       api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
-        landmarks: landmarkRows, shellCut: buildings.setShellCut,
+        landmarks: landmarkRows, shellCut: buildings.setShellCut, contextRows: !houses1904,
+        // T-4440: a 1904 house's front and back doors are the house-doors layer's own (made further down)
+        passages: () => api.houseDoors?.passages ?? null, vestibule: (id, shown) => api.houseDoors?.setVestibule?.(id, shown),
         interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems, street,
         // Kevin 2026-12-17: the phone's 60 draws inside held on a computer dropped chairs and people
         drawsInside: () => (lowMem ? libs.furniture?.DRAWS_INSIDE : libs.furniture?.drawsInsideFor?.(detailLevel)) ?? null,
@@ -5419,8 +5445,9 @@ async function boot() {
       : daysScene === '1812' && doorsFile1812 ? doorsFile1812
       : daysScene === '1871' ? null : getOptional(`humans/doors_${daysScene}.json`),
       // T-3556: and 1835's townspeople (tools/town_people_1835.py), each in and out of their home
-      // and place of business by the hour.
-      getOptional(`humans/inside_${daysScene}.json`)]);
+      // and place of business by the hour (T-4440: 1904's already read for its houses' rooms).
+      (daysScene === '1904' && inside1904) ? inside1904.then((x) => x ?? getOptional('humans/inside_1904.json'))
+        : getOptional(`humans/inside_${daysScene}.json`)]);
     // T-4094, T-4095: the people of the building the visitor is in or at, in its rooms by the hour,
     // and one of them to the street door at a knock (interior-entry.js usePeople).
     if (daysScene === '1871' && inside) api.interiorEntry?.usePeople?.({ humans: api.humans, inside, hour: sunHour,
