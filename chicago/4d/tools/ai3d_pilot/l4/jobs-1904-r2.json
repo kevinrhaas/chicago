@@ -1,0 +1,37 @@
+{
+ "note": "1904 redraws (round 2)",
+ "jobs": [
+  {
+   "name": "coal_scuttle_d1904-s1",
+   "kind": "coal_scuttle",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/coal_scuttle.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.45
+  },
+  {
+   "name": "set_tubs_d1904-s1",
+   "kind": "set_tubs",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/set_tubs.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.9
+  },
+  {
+   "name": "water_closet_d1904-s1",
+   "kind": "water_closet",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/water_closet.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.8
+  },
+  {
+   "name": "water_trough_d1904-s1",
+   "kind": "water_trough",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/water_trough.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.6
+  }
+ ]
+}
