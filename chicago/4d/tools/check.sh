@@ -10289,6 +10289,9 @@ step "1893 small attractions: the model Eiffel Tower, the Siam pavilion, the squ
 # T-4433: also at the end, for the same reason.
 step "1893 peoples' villages and the whaler Progress stand in their handbook squares on dry ground off walks, halls and the trestle, the Progress afloat with a gangway to the bank (T-4433)" \
   node tools/test_peoples_villages_1893.mjs
+# T-4439: also at the end, for the same reason.
+step "1893 Battleship Illinois in her handbook square at her printed size, afloat inside the Naval Pier with a gangway from it to her deck; the three caravels afloat at their quays from 7 July, their gangways landing; the Viking's trip clear of the ship and her pier (T-4439)" \
+  node tools/test_naval_1893.mjs
 
 check_summary
 exit $CHECK_FAILED

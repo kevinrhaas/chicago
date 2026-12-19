@@ -982,6 +982,19 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     footprints.push(...villages.footprints);
     (out.decks??=[]).push(...villages.decks);
     out.peoplesVillages=villages;
+    // T-4439: the Battleship Illinois on the Naval Pier, and the caravels of Columbus.
+    const {naval1893}=await import('./naval-1893.js');
+    const naval=await naval1893(ground,confidence,detail,{level:out.doc.fair_basin?.water_m});
+    for(const {mesh,record,triangles} of naval.pieces) {
+      out.group.add(mesh);
+      approachSites.push(record);
+      meshes.push(mesh);
+      pickable.set(mesh,record);
+      out.census.triangles+=triangles ?? mesh.geometry.attributes.position.count/3;
+    }
+    footprints.push(...naval.footprints);
+    out.decks.push(...naval.decks);
+    out.naval=naval;
   }
   if (!footprints.length) return;
   const outlines = footprints.map((f) => f.pts);
