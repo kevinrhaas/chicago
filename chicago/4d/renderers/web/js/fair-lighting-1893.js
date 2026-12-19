@@ -27,6 +27,14 @@
  *                Colonnade's middle roof, and the small tinted lights on the Casino, the Music Hall and
  *                the north-west corner of the Agricultural Building, "drilled to play the colors in
  *                harmony with the colors in the electric fountains" (Barrett pp. 27-28, 63-64).
+ *   Ferris Wheel T-4428: "two outer circles, one on each side, 250 feet in diameter, carrying 360 lamps",
+ *                two circles of 170 ft "carrying 200 lamps each", "twelve radial arms - six on each side",
+ *                "a large star near the axle on each side and a spiral of lamps around the axle, together
+ *                using 210 lamps": 1,540 16-c.p. lamps on the wheel, "eighteen inches apart", "at an angle
+ *                of 45 degrees just within the outer rim". The two pillars' four stanchions each lit "from
+ *                the ground up", the connecting arches at the bottom with "two rows of lamps", and "three
+ *                braces at equal intervals up the pillar" (Barrett pp. 19-21). Lit from the wheel's
+ *                opening, 21 June. The star's shape, the spiral's turns and the arms' lamp counts are ours.
  *
  * WHEN: the park was "practically closed at nightfall" in early May, "occasionally kept open in the
  * evening" later in May, and "kept open every evening" from June (Report of the President, printed
@@ -41,6 +49,7 @@
 import * as THREE from 'three';
 import { reducedMotion } from './motion.js';
 import { administrationLampLines } from './administration-building-1893.js';
+import { FERRIS_FRAME, ferrisPost } from './ferris-wheel-1893.js';
 
 /** When the fair is lit: from 1 June, sun 3 degrees down, until 23:00 (see the header). */
 export const ILLUMINATION_1893 = Object.freeze({ from: '1893-06-01', to: '1893-10-30', sunBelowDeg: -3, start: '16:00', end: '23:00' });
@@ -265,12 +274,83 @@ export function searchlightSites(doc, ground) {
   return out;
 }
 
+/** T-4428: the Ferris Wheel's lamps burn from its opening (Report: the wheel opened 21 June 1893). */
+export const FERRIS_LIT_FROM = '1893-06-21';
+/** Barrett's lamp spacing on the wheel's ironwork: "as nearly as possible eighteen inches apart". */
+export const FERRIS_LAMP_STEP = 18 * 0.0254;
+
+/**
+ * The Ferris Wheel's lamps (Barrett pp. 19-21; see the header). `wheel`: points in the wheel's own turning
+ * frame (metres from the axle's middle: x east, y up, z the axle), so they turn with it; `station`: the
+ * pillars' points in the station's frame (from the wheel's base, as ferris-wheel-1893.js draws them).
+ * `counts` by part. Light detail keeps every other lamp.
+ */
+export function ferrisWheelLamps(detail = 'full') {
+  const { rim, inside, side } = FERRIS_FRAME;
+  const wheel = [], station = [], counts = {};
+  const keep = detail === 'light' ? 2 : 1;
+  const add = (list, key, pts) => { counts[key] = (counts[key] ?? 0) + pts.length; pts.forEach((p, i) => { if (i % keep === 0) list.push(p); }); };
+  const ring = (r, k, z, phase = 0) => Array.from({ length: k }, (_, i) => {
+    const a = phase + (i / k) * Math.PI * 2;
+    return [Math.sin(a) * r, Math.cos(a) * r, z];
+  });
+  // Set at 45 degrees on the faces of the trusses, a hand's breadth outside them.
+  for (const sign of [-1, 1]) {
+    const z = sign * (side + 0.22);
+    add(wheel, 'outer', ring(rim - 0.35, 360, z));
+    add(wheel, 'inner', ring(inside, 200, z));
+    // Six arms joining the circles: 210 lamps over the twelve (17 or 18 each).
+    for (let j = 0; j < 6; j++) {
+      const a = (6 * j + 0.5) * (2 * Math.PI / FERRIS_FRAME.cars), k = sign < 0 ? 18 : 17;
+      add(wheel, 'arms', Array.from({ length: k }, (_, i) => {
+        const r = inside + (rim - 0.35 - inside) * (i + 1) / (k + 1);
+        return [Math.sin(a) * r, Math.cos(a) * r, z];
+      }));
+    }
+    // The star near the axle: six points, 72 lamps on its outline, outside the hub's 16 ft flange.
+    const star = [];
+    for (let j = 0; j < 12; j++) {
+      const a0 = j * Math.PI / 6, a1 = (j + 1) * Math.PI / 6, r0 = j % 2 ? 4.2 : 8.4, r1 = j % 2 ? 8.4 : 4.2;
+      for (let i = 0; i < 6; i++) {
+        const f = i / 6, a = a0 + (a1 - a0) * f, r = r0 + (r1 - r0) * f;
+        star.push([Math.sin(a) * r, Math.cos(a) * r, z + sign * 0.3]);
+      }
+    }
+    add(wheel, 'star', star);
+  }
+  // The spiral round the axle, between the two faces: 66 lamps, four turns.
+  add(wheel, 'spiral', Array.from({ length: 66 }, (_, i) => {
+    const f = i / 65, a = f * 8 * Math.PI, r = 2.9;
+    return [Math.sin(a) * r, Math.cos(a) * r, -side + 2 * side * f];
+  }));
+  // The pillars: four stanchions each, lit from the ground to the bearing, the arches at the bottom in
+  // two rows, three braces at equal heights.
+  const line = (a, b) => {
+    const k = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / FERRIS_LAMP_STEP));
+    return Array.from({ length: k + 1 }, (_, i) => a.map((v, c) => v + (b[c] - v) * i / k));
+  };
+  const out = (p, sign) => [p[0], p[1], p[2] + sign * 0.35];
+  for (const sign of [-1, 1]) {
+    for (const xSide of [-1, 1]) for (const outer of [0, 1]) {
+      add(station, 'pillars', line(ferrisPost(sign, xSide, outer, 0.01), ferrisPost(sign, xSide, outer, 0.985)).map((p) => out(p, sign)));
+    }
+    const arch = 1 / 7;
+    for (const outer of [0, 1]) for (const dy of [-0.25, 0.25]) {
+      add(station, 'arches', line(ferrisPost(sign, -1, outer, arch), ferrisPost(sign, 1, outer, arch)).map((p) => [p[0], p[1] + dy, p[2] + sign * 0.35]));
+    }
+    for (const t of [0.3, 0.52, 0.74]) for (const outer of [0, 1]) {
+      add(station, 'braces', line(ferrisPost(sign, -1, outer, t), ferrisPost(sign, 1, outer, t)).map((p) => out(p, sign)));
+    }
+  }
+  return { wheel, station, counts };
+}
+
 const POST_KINDS = new Set(['lantern', 'globe']);
 
 /**
  * Build the layer. Returns { meshes, update(dt, sun, hhmm, date, camera), state }.
  */
-export function createFairIllumination1893({ doc, ground, detail = 'full', confidence = null, fountainTargets = [], bridgeLamps = [] }) {
+export function createFairIllumination1893({ doc, ground, detail = 'full', confidence = null, fountainTargets = [], bridgeLamps = [], ferris = null }) {
   const light = detail === 'light';
   const on = { value: 0 };
   const meshes = [];
@@ -279,11 +359,8 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
   const keep = light ? lamps.filter((_, i) => i % 2 === 0) : lamps;
   const keepTint = light ? tints.filter((_, i) => i % 2 === 0) : tints;
   const scale = { value: 600 };
-  if (keep.length) {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(keep.flat(), 3));
-    geo.setAttribute('aTint', new THREE.Float32BufferAttribute(keepTint.flat(), 3));
-    const mat = new THREE.ShaderMaterial({
+  function lampMaterial() {
+    return new THREE.ShaderMaterial({
       uniforms: { uOn: on, uScale: scale },
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
       vertexShader: /* glsl */`
@@ -313,15 +390,41 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
           gl_FragColor = vec4(mix(vTint, vec3(1.), .55 * exp(-30. * r)) * a * vK * uOn, 1.);
         }`,
     });
+  }
+  const sizeFromCamera = (renderer, camera) => {
+    const h = renderer.getDrawingBufferSize?.(new THREE.Vector2())?.y ?? 800;
+    scale.value = h / (2 * Math.tan(THREE.MathUtils.degToRad((camera.fov ?? 60) / 2)));
+  };
+  if (keep.length) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(keep.flat(), 3));
+    geo.setAttribute('aTint', new THREE.Float32BufferAttribute(keepTint.flat(), 3));
+    const mat = lampMaterial();
     const points = new THREE.Points(geo, mat);
     points.name = 'context:fair:illumination-lamps';
     points.frustumCulled = false;
     points.visible = false;
-    points.onBeforeRender = (renderer, _scene, camera) => {
-      const h = renderer.getDrawingBufferSize?.(new THREE.Vector2())?.y ?? 800;
-      scale.value = h / (2 * Math.tan(THREE.MathUtils.degToRad((camera.fov ?? 60) / 2)));
-    };
+    points.onBeforeRender = (renderer, _scene, camera) => sizeFromCamera(renderer, camera);
     meshes.push(reconstructed(points, confidence));
+  }
+  // T-4428: the Ferris Wheel's own lamps, hung on the wheel (they turn with it) and its pillars.
+  const ferrisPoints = [];
+  const ferrisLamps = ferris ? ferrisWheelLamps(detail) : null;
+  for (const [key, host] of [['wheel', ferris?.wheel], ['station', ferris?.station]]) {
+    const pts = ferrisLamps?.[key];
+    if (!host || !pts?.length) continue;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pts.flat(), 3));
+    geo.setAttribute('aTint', new THREE.Float32BufferAttribute(pts.flatMap(() => WARM), 3));
+    const points = new THREE.Points(geo, lampMaterial());
+    points.name = `context:fair:ferris-lamps:${key}`;
+    points.frustumCulled = false;
+    points.visible = false;
+    // Light, not a thing to pick: a click passes through to the wheel.
+    points.raycast = () => {};
+    points.onBeforeRender = (renderer, _scene, camera) => sizeFromCamera(renderer, camera);
+    host.add(reconstructed(points, confidence));
+    ferrisPoints.push(points);
   }
   // The arc posts: a globe's glare and a pool on the walk, instanced.
   // The posts: the walks' lanterns and globes, and the bridges' own lamps ([e, n, y] at the globe).
@@ -472,11 +575,16 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
     if (Math.abs(on.value - target) < .003) on.value = target;
     const show = on.value > 0;
     if (show !== lit) { lit = show; for (const mesh of meshes) mesh.visible = show; }
+    const wheelLit = show && !(typeof date === 'string' && /^1893-/.test(date) && date.slice(0, 10) < FERRIS_LIT_FROM);
+    for (const p of ferrisPoints) p.visible = wheelLit;
     if (show) aimBeams(dt);
   }
   return {
     meshes, update,
-    get state() { return { on: +on.value.toFixed(3), lamps: keep.length, groups: groupsOut, visible: lit }; },
+    get state() {
+      return { on: +on.value.toFixed(3), lamps: keep.length, groups: groupsOut, visible: lit,
+        ferris: ferrisPoints.length ? { lamps: ferrisPoints.reduce((k, p) => k + p.geometry.attributes.position.count, 0), lit: ferrisPoints.some((p) => p.visible) } : null };
+    },
   };
 }
 

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_05_004",
  "scene": "1871",
- "name": "John T. Kenny's lodging at 699 S. Canal",
+ "name": "John Quirk's lodging at W. 16th",
  "head": "hh_1871_city_05_004_1",
  "division": "city_05",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0176_014_n_r04",
+   "place_or_structure_id": "context1871_core_0023_000_n_04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John T. Kenny at 699 S. Canal (p. 500); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Quirk at W. 16th (p. 736); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 500",
-   "claim": "The head of the household as the alphabetical directory prints them: Kenny John T., switchman, r. 699 S. Canal. The rest of the household is reconstructed."
+   "locator": "p. 736",
+   "claim": "The head of the household as the alphabetical directory prints them: Quirk John, switchjnan, r. W. 16th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_05_004_1",
-   "name": "John T. Kenny",
+   "name": "John Quirk",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 29,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "switchman",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 500."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 500: printed 'Kenny John T.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 736: printed 'Quirk John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 500)",
+     "value": "As Edwards' 1871 directory prints it (p. 736)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "699 S. Canal",
+     "value": "W. 16th",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Switchman",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 500",
-     "claim": "Kenny John T., switchman, r. 699 S. Canal"
+     "locator": "p. 736",
+     "claim": "Quirk John, switchjnan, r. W. 16th"
     }
    ],
    "history": {
@@ -133,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John T. Kenny, switchman, living at 699 S. Canal (p. 500). He was born about 1842 in Mecklenburg and came to Chicago about 1869. He works as a switchman, and the household lives in the city's outer streets. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints John Quirk living at W. 16th (p. 736). He was born about 1842 in Mecklenburg and came to Chicago about 1869. The family's church is St. Michael's."
     ]
    }
   }

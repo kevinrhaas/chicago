@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_054",
  "scene": "1871",
- "name": "Peter Shuman's lodging at 207 N. Wells",
+ "name": "John Smith's lodging at 176 Indiana",
  "head": "hh_1871_north_clark_054_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0095_014_n_02",
+   "place_or_structure_id": "context1871_core_0098_003_s_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Peter Shuman at 207 N. Wells (p. 823); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Smith at 176 Indiana (p. 836); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 823",
-   "claim": "The head of the household as the alphabetical directory prints them: Shuman Peter, (Pender & Shuman), r. 207 N. Wells. The rest of the household is reconstructed."
+   "locator": "p. 836",
+   "claim": "The head of the household as the alphabetical directory prints them: Smith John, silversmith, r. 176 Indiana. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_054_1",
-   "name": "Peter Shuman",
+   "name": "John Smith",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 823: printed 'Shuman Peter', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 836: printed 'Smith John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 823)",
+     "value": "As Edwards' 1871 directory prints it (p. 836)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "207 N. Wells",
+     "value": "176 Indiana",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 344 W. Harrison",
+     "value": "A smithy at 251 Kinzie",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 823",
-     "claim": "Shuman Peter, (Pender & Shuman), r. 207 N. Wells"
+     "locator": "p. 836",
+     "claim": "Smith John, silversmith, r. 176 Indiana"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Peter Shuman living at 207 N. Wells (p. 823). He was born about 1832 in Indiana and came to Chicago about 1845. On a working day he leaves home in the morning for work at an office at 344 W. Harrison. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Smith living at 176 Indiana (p. 836). He was born about 1832 in Indiana and came to Chicago about 1845. On a working day he leaves home in the morning for work at a smithy at 251 Kinzie. The family's church is Second Presbyterian."
     ]
    }
   }

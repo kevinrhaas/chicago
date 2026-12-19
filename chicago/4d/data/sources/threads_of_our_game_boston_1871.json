@@ -7,16 +7,17 @@
   "describes_date": "1871",
   "repository": "threadsofourgame.com",
   "url": "https://www.threadsofourgame.com/?p=1425",
-  "locator": "New York Tribune, 22 February 1871: 'white flannel shirt and cap, knee breeches, and red hose'; Harold Kaese, The Boston Braves 1871-1953 (1954): red stockings to the knees and a red belt.",
+  "locator": "New York Tribune, 22 February 1871: 'white flannel shirt and cap, knee breeches, and red hose'; Harold Kaese, The Boston Braves 1871-1953 (1954): red stockings to the knees and a red belt; Boston Journal, 20 February 1871 (in the Brooklyn Daily Eagle, 23 February): the word 'Boston' in red German text on the shirt front; Washington Chronicle, 3 May 1871: 'the word \"Boston\" in red letters upon the breast'; the club's photographs show the word arched across the chest.",
   "tier": 3,
   "rights_status": "check_required",
   "asset_use": "text_only",
   "verified": true,
   "access_notes": "Read in T-4175 (December 2026). The page quotes the newspapers named in `locator`; the drawings on it are the site's own and are not used.",
   "what_it_supplies": [
-    "Boston's white flannel with red stockings and belt"
+    "Boston's white flannel with red stockings and belt",
+    "The red 'Boston' in German text arched across the breast"
   ],
   "what_it_does_not_supply": [
-    "The red 'Boston' lettering's drawing"
+    "The lettering's exact letterforms and size (drawn in a modern blackletter face, reconstructed)"
   ]
 }

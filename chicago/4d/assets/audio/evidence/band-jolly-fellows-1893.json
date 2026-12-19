@@ -1,0 +1,19 @@
+{
+  "source_url": "https://archive.org/details/loc-jukebox-3366-jolly-fellows-waltz",
+  "creator": "Sousa's Band, Arthur Pryor conducting (recorded 1902)",
+  "description": "\"Jolly Fellows\" waltz (Vollstedt), played by Sousa's Band, Arthur Pryor conducting, recorded 1902. A piece on the bands' programmes at the fair on 4 July 1893 (Chicago Herald, New York Herald and Chicago Tribune programmes, as gathered at worldsfairchicago1893.com, \"Fourth at the Fair, Part 16\").",
+  "license": "Public domain (Public Domain Mark 1.0)",
+  "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "retrieved": "2026-12-19",
+  "source_page_sha256": "c41bf6b66d29259f7c5a2c5b41a9fef80f45ce8dc79d9bd941d6b93be63d0da0",
+  "download_url": "https://archive.org/download/loc-jukebox-3366-jolly-fellows-waltz/jukebox-3366_jolly-fellows-waltz.mp3",
+  "file_sha256": "80f8a3a36d4604256e6f064f688afd43f2c3fd8c805788600076725bb538c101",
+  "file_bytes": 1444064,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 1,
+    "bits_per_sample": 0
+  },
+  "rights_note": "A commercial recording made in 1902, before 1923: in the public domain in the United States since 1 January 2022 (Music Modernization Act, 17 U.S.C. 1401); the composition is public domain by age. The Library of Congress National Jukebox transfer on the Internet Archive carries the Public Domain Mark 1.0."
+}

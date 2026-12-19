@@ -88,3 +88,15 @@ Look at the far left of the [Library of Congress street photograph, LC-USZ62-301
 The top plate on [leaf n29 of Official Pictures](https://archive.org/details/officialpicture0chic/page/n29/mode/1up) shows the village tavern. The lower-case blackletter, high curved T, two dividers and smaller plain capitals reading GRILL and RESTAURANT are visible. The title pages credit Kaufmann & Fabry and bear a 1934 copyright notice. The photograph is a comparison for the 1933–34 fair. Its exposure date is unknown.
 
 Both signs use newly drawn letter shapes in the geometry. The photographs informed their proportions and spacing. Fine stroke endings and paint colors remain estimates.
+
+## The "Scenic Railway" parcel (not built)
+
+On the [April Sanborn plan, image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3), a dashed parcel labelled SCENIC RAILWAY lies between Duke Mills' building and the North Games Building, across the drive from Lindy Loop and Bozo (pixels about 3470–3680 across, 6515–6690 down; model about e 2140–2165, n −4360 to −4395). It holds only a short dashed line, a small cross-shaped dashed outline and a one-storey 10 ft booth: about 32 by 27 m, far too small for a coaster. The plan draws what was proposed in April.
+
+Nothing later puts a scenic railway there:
+
+- The [1933 Official Guide](https://archive.org/details/officialguideboo00centu) lists the Midway's rides on p. 218 (Aeroplane Ride, Auto Scooter, Bozo, Lindy Loop, Rapids, Cyclone Coaster, Flying Turns, Hey Dey, Laff in the Dark) and its concessionaires on pp. 166–190. Neither list has a scenic railway. Its map key for the Midway area (75) adds the Funnies and Pilot Air, again with no scenic railway.
+- [The Billboard, 3 June 1933, p. 61](https://archive.org/details/sim_billboard_1933-06-03_45_22/page/n60/mode/1up) lists the amusements after opening day: Cyclone Coaster, Auto Skooter, Lion Motordrome, Flying Turns, the Funnies, the Rapids, Laff in the Dark, Lindy-Loop, Bozo, Heyday, the Bug and Drive Yourself Autos. There is no scenic railway. In the obituaries of 10 June a foundation contractor is credited with "the Chicago World's Fair Sky Ride, Scenic Railway, Twin Towers"; no site is given, and the Cyclone is the fair's only coaster in every list.
+- On [postcard 18](https://www.loc.gov/pictures/item/2025665694/) (3,387 × 2,201 scan, x 2,050–2,620, y 1,300–1,600) this parcel holds a building: a tall white front with a stepped, rounded top, a framed screen wall and a flat-roofed walled enclosure behind it. No track can be seen.
+
+So in July 1933 no scenic railway stood on this parcel, and none is built. The card's building is probably one of the shows the lists name without a site, such as Laff in the Dark or the Funnies; no source ties a name to it. It is left unbuilt until a photograph or concession plan names it.

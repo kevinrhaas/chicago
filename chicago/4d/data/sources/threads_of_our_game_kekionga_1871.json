@@ -7,16 +7,17 @@
   "describes_date": "1871",
   "repository": "threadsofourgame.com",
   "url": "https://www.threadsofourgame.com/?p=1433",
-  "locator": "Fort Wayne Daily Gazette, 29 May 1871, p. 4 (after the Cleveland Herald): white shirts and pants, 'blue and white checked caps'; Egan, Base Ball on the Western Reserve (2008), 4 May 1871: 'white uniforms with red stockings'.",
+  "locator": "Fort Wayne Daily Gazette, 29 May 1871, p. 4 (after the Cleveland Herald): white shirts and pants, 'blue and white checked caps'; Egan, Base Ball on the Western Reserve (2008), 4 May 1871: 'white uniforms with red stockings'; the players' 1871 portraits show a large old-English 'K' on the bib.",
   "tier": 3,
   "rights_status": "check_required",
   "asset_use": "text_only",
   "verified": true,
   "access_notes": "Read in T-4175 (December 2026). The page quotes the newspapers named in `locator`; the drawings on it are the site's own and are not used.",
   "what_it_supplies": [
-    "The Kekiongas' red stockings and checked caps"
+    "The Kekiongas' red stockings and checked caps",
+    "The old-English 'K' on the bib"
   ],
   "what_it_does_not_supply": [
-    "The check's size and the 'K' on the bib"
+    "The check's size; the 'K''s colour (drawn dark blue, reconstructed)"
   ]
 }

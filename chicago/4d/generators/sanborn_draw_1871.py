@@ -7,8 +7,9 @@ rails or walkways etc ... Unless it's more sensible to move the street but I thi
 be rare."
 
 data/traces/sanborn_1868_9/tracings.json holds every outline the 26 registered sheets draw
-(T-4182), each projected with its sheet's fit, good to 3-16 m. The town's streets are Mitchell's
-1870 lines and win wherever the two disagree, so each outline is first fitted to its own block:
+(T-4182), each projected with its sheet's fit, good to 3-16 m. The town's streets (drawn on
+today's centrelines, modern_clip.json) win wherever the two disagree, so each outline
+is first fitted to its own block:
 
   1. BLOCKS. The ground the drawn streets, walks and crossings leave, on a 1 m grid, split into
      its connected pieces, water taken out. A block is one piece.
@@ -17,6 +18,15 @@ data/traces/sanborn_1868_9/tracings.json holds every outline the 26 registered s
      at most SHIFT_MAX_M that puts most of them on the block (the least shift among equals). A
      block whose outlines still fall less than FIT_MIN of their area on it after the shift is not
      fitted: its sheet and its streets disagree by more than a shift explains.
+     A block's shift stays within PRIOR_M of its sheet's correction where it lies: a block whose
+     best shift is plain keeps it, any other takes the median of the plain blocks of its sheet
+     within FIELD_REACH_M where they agree, else its sheet's (T-4422: a sheet that draws its
+     cross streets narrower, as sheet 9 does, leaves each block row a different distance off).
+     T-4422: a block a shift leaves short of FIT_MIN is judged again with its front rows pushed
+     back off the ways they overhang (where the sheet's block runs longer than the drawn one).
+     It is fitted when the outlines that land at least half on it are FIT_MIN on it, no more than
+     ROW_LOST_MAX of its outlines land off it (those are not drawn), and its rows leave no more
+     than FRONT_LOSS_MAX of the street edge the town builds bare.
   3. CLIP. A fitted outline is cut off every way it still reaches, and drawn as a rectangle:
      facing its nearest street, the outline's own extent there where it fills that rectangle,
      its largest inscribed rectangle where it does not (an L, a notched back).
@@ -74,6 +84,7 @@ SHIFT_SLACK = .03    # of a block's outline area: shifts this close to the best 
 # street door and a stair hall beside a room, a legal flight; measured over the drawn town)
 ROOMY_W, ROOMY_W_TALL, ROOMY_D, ROOMY_D_HALF = 4.8, 6.5, 8.5, 12.0
 ROOMY_D_KIT = {"warehouse": 17.0, "factory": 17.0}   # a works' dog-leg stair hall
+ROOMY_W_GARRET = {"villa_hip": 7.2}  # T-4422: a hipped villa's half storey: its gable windows need a room behind
 ROOMY_D_FOUR = 10.5  # four storeys and more: a dog-leg's three flights need a landing at each end
 # T-4183: the largest footprint a kit building is drawn at (the town's largest before the sheets,
 # 23.6 by 39 m): a phone holds one walkable interior of it under its building ceiling
@@ -89,8 +100,12 @@ TRIM_M = 1.5
 def too_big(rec):
     return rec["width_m"] > BIG_W or rec["depth_m"] > BIG_D
 PUSH_MAX_M = 10.0    # the most a front row is pushed back off a way it overhangs
+FIELD_REACH_M = 160  # T-4422: the plain groups that set a group's correction lie this near it
 SPREAD_M = 6.0       # a sheet's plain groups agree on its correction when this near their median
 FIT_MIN = .9         # share of a block's outline area on the block, after its shift, for a fit
+ROW_LOST_MAX = .25   # T-4422: the most of a block's outlines that may land off it once its rows are pushed
+FRONT_LOSS_MAX = .15 # T-4422: the most of a block's built street edge its pushed rows may leave bare
+FRONT_NEAR_M = 3.0   # a street edge this near a footprint is built
 KEEP_MIN = .5        # share of an outline left once cut off the ways, for it to be drawn
 LOT_TOL_M = 2.0      # a footprint within this of its outline (width, depth, centre) keeps its form
 TURN_TOL_DEG = 8.0
@@ -281,6 +296,8 @@ def roomy(rec, storeys=None, eave=None, kit=None):
     """rec grown to the smallest footprint the generated rooms plan in (ROOMY_*), its front line
     kept: the width about its middle, the depth back into the lot; (rec, grown)."""
     w_min = ROOMY_W_TALL if (storeys or 0) >= 5 or (eave or 0) >= 16 else ROOMY_W
+    if storeys and storeys != int(storeys):
+        w_min = max(w_min, ROOMY_W_GARRET.get(kit, 0))
     d_min = ROOMY_D_KIT.get(kit, ROOMY_D_HALF if storeys and storeys >= 2.5 and storeys != int(storeys) else ROOMY_D)
     if (storeys or 0) >= 4:
         d_min = max(d_min, ROOMY_D_FOUR)
@@ -538,13 +555,28 @@ class Draw:
                 if np.median(np.hypot(*(V - m).T)) <= SPREAD_M:
                     field[sh] = m
             self.field = {sh: [round(float(v), 1) for v in m] for sh, m in field.items()}
-            def at(sh, c):
-                return field.get(sh)
+            # T-4422: the correction is taken where the group lies. A sheet that draws its streets
+            # narrower than they are (sheet 9) leaves each block row a different distance off, so
+            # a plain group keeps its own shift, and any other follows the plain groups of its
+            # sheet within FIELD_REACH_M where they agree, else the sheet's median.
+            cen = {g: (float(np.mean(np.concatenate([self.pts[k][0] for k in ks]))),
+                       float(np.mean(np.concatenate([self.pts[k][1] for k in ks]))))
+                   for g, ks in groups.items()}
+            def at(g):
+                if g in plain:
+                    return plain[g]
+                near = [plain[h] for h in plain if h[1] == g[1] and math.dist(cen[h], cen[g]) <= FIELD_REACH_M]
+                if near:
+                    V = np.array(near, float)
+                    m = np.median(V, 0)
+                    if np.median(np.hypot(*(V - m).T)) <= SPREAD_M:
+                        return m
+                return field.get(g[1])
             # 3. every group's shift: the best within PRIOR_M of its sheet's correction there,
             #    the one nearest that correction among near-equals
             self.shift, self.quality = {}, {}
             for g, (S, n) in sc.items():
-                p = at(g[1], None)
+                p = at(g)
                 if p is None:
                     p = np.zeros(2)
                     d = np.hypot(*(shifts - p).T)
@@ -579,7 +611,60 @@ class Draw:
         self.own = own
         self.sheet_of = sheet
         self.fitted = {g for g, q in self.quality.items() if q >= FIT_MIN}
+        # 5. T-4422: a block the shift leaves short of FIT_MIN is judged again with its front rows
+        #    pushed back off the ways they overhang (clip's push): where the sheet's block runs
+        #    longer than the drawn one, its rows end on the street. It is fitted when the outlines
+        #    that land at least half on the block are FIT_MIN on it, and no more than ROW_LOST_MAX
+        #    of its outlines land off it. Those are not drawn: the street stays where it is drawn.
+        self.off_block, self.row_fitted, self.bare_fronts = set(), set(), set()
+        members = collections.defaultdict(list)
+        for k, L in enumerate(own):
+            if L:
+                members[L, sheet[k]].append(k)
+        for g, ks in sorted(members.items()):
+            if g in self.fitted:
+                continue
+            dx, dy = self.shift[g]
+            on = tot = 0
+            lost = []
+            for k in ks:
+                X, Y = self.samples(self.push(translate(self.T[k][1], dx, dy), g[0]))
+                m = self.cell(X, Y) == g[0]
+                if m.mean() < .5:
+                    lost.append(k)
+                else:
+                    on, tot = on + int(m.sum()), tot + len(X)
+            if not (tot and on >= FIT_MIN * tot and len(lost) <= ROW_LOST_MAX * len(ks)):
+                continue
+            # and only where the rows that land keep the block's street faces built about as far
+            # as the town draws them: a sheet whose rows fall a whole row off the drawn streets
+            # (Monroe to Van Buren, sheet 14) would leave its fronts bare
+            kept = [self.push(translate(self.T[k][1], dx, dy), g[0]) for k in ks if k not in lost]
+            town = [footprint(b) for b in self.buildings if self.cell(np.array([b["e"]]), np.array([b["n"]]))[0] == g[0]]
+            if self.frontage(g[0], [Q for Q in kept if Q.area >= ADD_MIN_M2]) < self.frontage(g[0], town) - FRONT_LOSS_MAX:
+                self.bare_fronts.add(g)
+                continue
+            self.row_fitted.add(g)
+            self.off_block.update(lost)
+        self.fitted |= self.row_fitted
         self.fitted_blocks = {g[0] for g in self.fitted}
+
+    def frontage(self, L, polys):
+        """The share of block L's edge along the ways that has a footprint within FRONT_NEAR_M."""
+        ii, jj = np.nonzero(self.labels == L)
+        x0, y1, W, H = self.grid
+        pad = int(FRONT_NEAR_M) + 2
+        i0, i1, j0, j1 = max(ii.min() - pad, 0), min(ii.max() + pad + 1, H), max(jj.min() - pad, 0), min(jj.max() + pad + 1, W)
+        lab = self.labels[i0:i1, j0:j1]
+        img = Image.new("L", (j1 - j0, i1 - i0), 0)
+        dr = ImageDraw.Draw(img)
+        for P in polys:
+            for part in getattr(P, "geoms", [P]):
+                dr.polygon([((p[0] - x0) / RES - j0, (y1 - p[1]) / RES - i0) for p in part.exterior.coords], fill=1)
+        built = ndimage.binary_dilation(np.array(img) > 0, iterations=int(FRONT_NEAR_M / RES))
+        mine = lab == L
+        edge = mine & ndimage.binary_dilation((lab == 0) & ~mine)
+        return float((edge & built).sum()) / max(1, int(edge.sum()))
 
     def group(self, k):
         return (self.own[k], self.sheet_of[k])
@@ -596,6 +681,11 @@ class Draw:
                 continue
             dx, dy = self.shift[g]
             Q = translate(P, dx, dy)
+            if k in self.off_block:
+                self.outcome[t["id"]] = ("not drawn: its row lands off its block once the block is fitted (the sheet's block "
+                                         "runs longer than the drawn one, and the street is kept)", None)
+                self.census["not added: its row lands off its block once fitted"] += 1
+                continue
             self.moved[k] = Q
             if g not in self.fitted:
                 continue
@@ -1033,6 +1123,17 @@ class Draw:
                     reasons["not added: block not fitted"] += 1
                 else:
                     self.outcome[t["id"]] = ("not drawn", None)
+        # T-4422: a hipped villa whose front stays narrower than its garret's rooms need (ROOMY_W_GARRET:
+        # the town's footprint kept) is drawn at the whole storeys below the sheet's half storey
+        traced = {t["id"]: t for t, _ in self.T}
+        for i, b in enumerate(B):
+            s, w = b.get("sheet_storeys"), ROOMY_W_GARRET.get(b["kit"])
+            if i in gone or not s or s == int(s) or not w or b["width_m"] >= w or b["id"] in self.pinned:
+                continue
+            t = traced[b["sanborn"]]
+            apply_reading(b, math.floor(s), t["construction"], t["id"])
+            b.pop("sheet_storeys", None)
+            reasons["form: drawn at the whole storeys below the sheet's half storey (a hipped villa's garret needs a 7.2 m front)"] += 1
         self.removed = [B[i]["id"] for i in sorted(gone)]
         kept = [b for i, b in enumerate(B) if i not in gone]
         out = kept + new
@@ -1055,6 +1156,8 @@ class Draw:
 
     def report(self):
         fits = {"block_sheet_groups": len(self.shift), "fitted": len(self.fitted),
+                "fitted_with_rows_pushed": len(self.row_fitted), "outlines_off_their_block": len(self.off_block),
+                "not_fitted_fronts_left_bare": len(self.bare_fronts),
                 "outlines_in_fitted_groups": sum(1 for k in range(len(self.T)) if self.own[k] and self.group(k) in self.fitted),
                 "shift_m_median": float(np.median([math.hypot(*self.shift[g]) for g in self.fitted])) if self.fitted else 0.,
                 "shift_m_max": float(max([math.hypot(*self.shift[g]) for g in self.fitted], default=0.)),

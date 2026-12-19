@@ -1,0 +1,17 @@
+{
+  "id": "sanborn_1911_chicago_v3_sheet_128",
+  "type": "map",
+  "author": "Sanborn Map Company",
+  "date": "1911",
+  "tier": 1,
+  "verified": true,
+  "citation": "Sanborn Map Company, Fire Insurance Map from Chicago, Cook County, Illinois, vol. 3, 1911, sheet 128.",
+  "repository": "Library of Congress, Geography and Map Division",
+  "url": "https://www.loc.gov/item/sanborn01790_020/",
+  "locator": "File 01790_03_1911-0128: Michael Reese Hospital (brick and tile fireproof, 6 1/2 storeys) between Groveland Av. and the I.C.; behind it a 4-storey nurses' home, paint and carpenter shop and the dynamo room with a 165 ft concrete chimney; the Hahnemann Hospital nurses' home; the Sarah Morris Hospital 'from plans'.",
+  "asset_use": "geometry",
+  "rights_status": "public_domain",
+  "access_notes": "Read the digitized sheet at full size (gaps-3b). No map image distributed.",
+  "what_it_supplies": ["The main hospital's 1911 plan and the service range and chimney before later rebuilding."],
+  "what_it_does_not_supply": ["Changes after 1911; the elevations."]
+}

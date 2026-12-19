@@ -37,7 +37,9 @@ import { drawDanceShip } from './dance-ship-1933.js';
 import { drawCareBuildings } from './care-1933.js';
 import { drawIndiana } from "./indiana-1933.js";
 import { urbanColours } from './fair-colours-1933.js';
-import { drawPabst, drawHollywood } from './island-south-1933.js';
+import { drawPabst } from './island-south-1933.js';
+import { drawHollywoodStudios, drawEgyptian, drawPabstGarden, drawScoutCamp } from './island-three-1933.js';
+import { drawHeydey, drawRapids, drawSeminoleGrounds } from './midway-three-1933.js';
 import { drawPergola } from './cactus-pergola-1933.js';
 import { drawSeminole } from './seminole-village-1933.js';
 
@@ -128,9 +130,15 @@ const facades = new Map([
   ['chrysler_motors', drawChrysler],
   ['air_show', drawAirShow],
   ['pabst_casino_1933', drawPabst],
-  ['hollywood_1933', drawHollywood],
+  ['hollywood_1933', drawHollywoodStudios],
+  ['egyptian_temple_1933', drawEgyptian],
+  ['pabst_garden_1933', drawPabstGarden],
+  ['scout_camp_1933', drawScoutCamp],
   ['leif_eriksen_concession', drawPergola],
   ['seminole_village_1933', drawSeminole],
+  ['heydey_1933', drawHeydey],
+  ['rapids_1933', drawRapids],
+  ['seminole_grounds_1933', drawSeminoleGrounds],
 ]);
 
 const TILE = 300;
@@ -598,6 +606,11 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
 const specialists = {
   peristyle: () => import('./peristyle-1893.js'),
   ferris_wheel: () => import('./ferris-wheel-1893.js'),
+  eiffel_model: () => import('./fair-attractions-1893.js'),
+  siam_pavilion: () => import('./fair-attractions-1893.js'),
+  squatters_hut: () => import('./fair-attractions-1893.js'),
+  ferris_power_house: () => import('./fair-attractions-1893.js'),
+  rolling_chair_office: () => import('./fair-attractions-1893.js'),
   soldier_field: () => import('./soldier-field-1933.js'),
   sky_ride: () => import('./sky-ride-1933.js'),
   southern_landmark: () => import('./southern-landmarks-1933.js'),

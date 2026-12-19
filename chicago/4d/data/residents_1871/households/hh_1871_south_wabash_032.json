@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_032",
  "scene": "1871",
- "name": "The Stone household at 489 Wabash av.",
+ "name": "The Tieman household at 316 Wabash av.",
  "head": "hh_1871_south_wabash_032_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_wabash_0209_002",
+   "place_or_structure_id": "context1871_wabash_0209_046",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles A. Stone at 489 Wabash av. (p. 860); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles H. Tieman at 316 Wabash av. (p. 889); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 860",
-   "claim": "The head of the household as the alphabetical directory prints them: Stone Charles A., clerk P. O, r. 489 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 889",
+   "claim": "The head of the household as the alphabetical directory prints them: Tieman Charles H., clerk Whitney Bros. <fc Yundt, r. 316 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_032_1",
-   "name": "Charles A. Stone",
+   "name": "Charles H. Tieman",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,14 +62,14 @@
     "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 860."
+    "note": "As Edwards' 1871 directory prints the calling, p. 889."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 860: printed 'Stone Charles A.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 889: printed 'Tieman Charles H.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 860)",
+     "value": "As Edwards' 1871 directory prints it (p. 889)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "489 Wabash av.",
+     "value": "316 Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A clothing store at 60 W. Randolph",
-     "grade": "reconstructed"
+     "value": "Whitney Bros. & Yundt, 244 Wabash av.",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 860",
-     "claim": "Stone Charles A., clerk P. O, r. 489 Wabash av."
+     "locator": "p. 889",
+     "claim": "Tieman Charles H., clerk Whitney Bros. <fc Yundt, r. 316 Wabash av."
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles A. Stone, clerk, living at 489 Wabash av. (p. 860). He was born about 1824 in Indiana and came to Chicago about 1850. He works as a clerk, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a clothing store at 60 W. Randolph. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Charles H. Tieman, clerk, living at 316 Wabash av. (p. 889). He was born about 1824 in Indiana and came to Chicago about 1850. He works as a clerk, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at Whitney Bros. & Yundt, 244 Wabash av. (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_032_2",
-   "name": "Clara Stone",
+   "name": "Clara Tieman",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -218,7 +218,7 @@
   },
   {
    "id": "hh_1871_south_wabash_032_3",
-   "name": "Elizabeth Stone",
+   "name": "Elizabeth Tieman",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

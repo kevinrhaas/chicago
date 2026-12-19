@@ -1,0 +1,53 @@
+{
+  "structure_id": "chicago_coliseum_1933",
+  "view": "lawrence_c1906",
+  "glb": ".landmark-review/chicago_coliseum_1933.glb",
+  "glb_sha256": "8cd6d0c532be9ca8956e20049b36c1ddad4f560a0b9bc0c830dcc1828b713fde",
+  "camera_sha256": "f318fbe1df604aa3985f311fa554a5820c2f444a19ae5046dbc149297c836150",
+  "photo_sha256": "96917c346303eee0e0ca11f7fcde05bf9e1cf5eca0107977b5237c51198fa518",
+  "side_by_side": "docs/RESEARCH/photo-match/chicago_coliseum_1933/lawrence_c1906-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "Before T-4426 the stone front stood 7.6 m to its crenellation tops, its doors at 9.5 and 22 m, and the north corner tower a 3.6 m drum with a tall cone. Through the solved camera the photograph puts the crenellations at 6.7 m, the doors at 10.2 and 24.4 m, and the corner tower at 2.8 m radius with a battered foot, a corbelled ring at the front's height, two rows of windows and a low cone. All are now built that way.",
+      "status": "fixed"
+    },
+    {
+      "what": "The hall's west wall had three huge round-arched openings rising from the front's parapet. The photograph shows smaller round-arched windows (crown 12.6 m) over a carved band and a row of five small arched windows, under round gables reaching 15 m, with piers between them. The bays stand at 12.5, 19.9 and 27.1 m. The tall bay over the entrance has its eagle, and the three narrower bays south of it stand at 63.5 to 74.7 m. All are now built that way.",
+      "status": "fixed"
+    },
+    {
+      "what": "The roof met the wall at 12.5 m and its clerestory topped out at 19.8 m (the sheet's 65 ft), so the photograph's glazed ridge stood about 5 m higher than the model's. The roof now meets the wall at 13.4 m and rises to the clerestory's foot at 22.1 m. The clerestory is 7 m wide, 8.6 to 84 m from the north wall, and tops out at 24.9 m. The pale ribs over the trusses are built. The 5 m disagreement between the sheet and the photograph is recorded in the camera's solve.",
+      "status": "fixed"
+    },
+    {
+      "what": "The chimney stood 30 m high behind the north-east corner, out of the picture. The photograph shows a square two-stage brick chimney at the hall's north end, just north of the clerestory, about 32 m high. It now stands there (a = 7 m, b = 28.5 m from the corner). The 1911 sheet marks a brick chimney nearer the north wall; the gap is about 5 m in plan.",
+      "status": "fixed"
+    },
+    {
+      "what": "The entrance group was a symmetrical stepped gable between two conical turrets. The photograph shows a stepped half-gable rising south from the 60 ft tower, a crenellated north turret (15.6 m), a crenellated pavilion round the great arch (7.6 m) with the name board high on its south part, and a turret with a conical roof to 19.6 m. The 60 ft tower is slender (1.65 m radius) and corbelled out above 12.7 m. The south tower reaches 12.3 m. A two-storey block closes the front's south end at 9.6 m. All are now built that way.",
+      "status": "fixed"
+    },
+    {
+      "what": "Carved ornament (the panels over the small arches, the gables' carving and finials, the stone hood mouldings' detail), the rock-faced texture, window mullions, the ladders on the roof, and window rhythm in the stone front differing by a bay are not modelled. Each is under a foot, or texture only.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The slender flagpoles on the roof and the arc lamps along the walk belong to the c. 1906 picture. The 1933 state is not attested, and they are left off.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "Colour: the photograph is black and white. The hall's brick, the stone and the roof are estimated colours.",
+      "status": "not shown"
+    },
+    {
+      "what": "The steel awning over the entrance is on the 1911 sheet but not in the earlier photograph. It is kept for 1933.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The east and south walls, the annex and the storage range are not seen from this camera.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} \u2014 open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

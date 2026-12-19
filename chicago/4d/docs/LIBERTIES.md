@@ -50628,12 +50628,12 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 ### L-1871-ball-players-4175 — The two nines at play on the White Stockings' game days, 1871
 
 **Decision:** Kevin, 2026-12-18 ("We should add the ball players"), for T-4175 P6: "White Stockings ball players on game days: both nines in 1871 uniforms, underhand pitching, no mound, batting, fielding, running, an umpire, innings looping, the crowd reacting to hits; built on the people rigs, never from primitives". On each home date the two nines come in through the grounds' gate from half past two, each to its bench, and from the game's start until five past five play an inning over and over: the White Stockings in the field and the visitors at bat, then the other way about (`renderers/web/js/ball-game-1871.js`, `data/humans/ball_games_1871.json` `players`). Every player and the umpire is a figure on the people rigs; the bat and the ball are held in the hand.
-**What is read, not invented:** the visitors on each date (Baseball-Reference's schedule); the 1871 rules (base_ball_guide_1871): bases ninety feet apart, the pitcher between his lines at 45 and 51 feet with no mound, the ball delivered underhand with a straight arm, the bat's size, three out and the sides change; each club's uniform as the papers of 1871 describe it (the threads_of_our_game_* sources, which quote them): the White Stockings' blue knee breeches and white stockings in the spring and white throughout with a red string at the stockings from July; Boston's red stockings; the Olympics', Cleveland's and the Athletics' blue; the Mutuals' green; the Kekiongas' red stockings and checked caps.
-**What is reconstructed:** every play (a ground ball, a single, a long hit with a run home, a fly caught, three strikes), the order and how the inning runs; where each fielder stands; that the catcher stands well back and the umpire beside the first-base line; the players' hours; Rockford's 1871 uniform (its 1870 green); every shade of cloth, the breeches' cut, the caps, Boston's belt (Kaese, 1954); the umpire's dress; the few spectators before the stand who cheer the home nine's hits and runs; every face and body.
-**Not drawn (left over):** the players are not named (no roster by position was read); the clubs' lettering and monograms (Boston's red "Boston", the Mutuals' "M", the Kekiongas' "K"); the waiting side stands by its bench rather than sitting on it; a bat dropped by a runner is not left on the ground; the crowd layer's spectators do not move at a hit, only the few staged before the stand; no sound of bat, ball or crowd.
+**What is read, not invented:** the visitors on each date (Baseball-Reference's schedule); the 1871 rules (base_ball_guide_1871): bases ninety feet apart, the pitcher between his lines at 45 and 51 feet with no mound, the ball delivered underhand with a straight arm, the bat's size, three out and the sides change; each club's uniform as the papers of 1871 describe it (the threads_of_our_game_* sources, which quote them): the White Stockings' blue knee breeches and white stockings in the spring and white throughout with a red string at the stockings from July; Boston's red stockings; the Olympics', Cleveland's and the Athletics' blue; the Mutuals' green; the Kekiongas' red stockings and checked caps. Round two (Kevin, 2026-12-18: "the players are unnamed • the uniforms have no lettering • there are no game sounds • the waiting side stands still • the spectators don't react yet"): every player's name, position and place in the batting order, and the umpire's name, from that day's box score (retrosheet_game_logs_1871); the clubs' lettering as the papers and photographs describe it (Boston's red "Boston" in German text across the breast, the Mutuals' green German-text "M", the Kekiongas' old-English "K", Rockford's 1870 "F.C.", Cleveland's small monogram, the light blue "C" the spring White Stockings "may have been" wearing).
+**What is reconstructed:** every play (a ground ball, a single, a long hit with a run home, a fly caught, three strikes), the order and how the inning runs; where each fielder stands; that the catcher stands well back and the umpire beside the first-base line; the players' hours; Rockford's 1871 uniform (its 1870 green); every shade of cloth, the breeches' cut, the caps, Boston's belt (Kaese, 1954); the umpire's dress; the few spectators before the stand who cheer the home nine's hits and runs; every face and body. Round two: each named man's face, build and every play he makes (the box score gives who played, not what each did), his complexion and eyes seeded within the range of the white clubs of 1871 (the National Association kept the colour line); the lettering's letterforms, size, place and arch (a modern blackletter face, UnifrakturMaguntia), the colours of the Kekiongas' "K" and Cleveland's monogram (its shield left off), and that the spring White Stockings wore the "C" at all; the waiting side sitting on its bench, talking, rising to cheer a hit and the next striker swinging a bat on deck; the far spectators rising a few inches on their toes at a hit or a run, the stand's claps and cheers; the sounds (a wooden bat, a ball into bare hands, an umpire's "You're out", an outdoor crowd's cheer, all modern recordings standing in, assets/LICENSES.md) and the umpire's words.
+**Not drawn (left over):** a bat dropped by a runner is not left on the ground; the score is not kept or shown; no sound of the ball on the ground or of the crowd between plays; Cleveland's shield behind its monogram.
 **How to resolve:** a box score or Tribune account of an 1871 game at the grounds for the plays and the order; a picture of a game there.
 **Ticket:** T-4175.
-**Review:** `node tools/test_ball_game_1871.mjs`; walk to the ball grounds at half past three on 29 September 1871, and on 16 May.
+**Review:** `node tools/test_ball_game_1871.mjs`; walk to the ball grounds at half past three on 29 September 1871, and on 16 May; read a player's card, look at a Boston player's breast, listen from the stand.
 **Recorded:** 2026-12-18 (T-4175).
 ### L-planting-detail — Leaves, flowers and light across the six landscapes
 
@@ -50912,12 +50912,22 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **Decision:** the owner, 2026-12-13, on T-4183: draw the town to the traced sheets, *"just make sure you don't start needing to shift things to block roads or rails or walkways etc"* and *"Unless it's more sensible to move the street but I think that would be rare"*. `generators/sanborn_draw_1871.py` (called from `generators/city_1871_emit.py` `lay_sanborn`) moves each block's traced outlines together onto the block the drawn streets and walks leave, redraws the town building each outline falls on to the outline's rectangle, adds the outlines the town lacked from the kit, and clears the lots the sheet draws empty or with another building. No street is moved.
 **What is attested:** each outline's shape, construction (the key's colours), storeys where a figure is legible, and any printed name, on the sheet (`sanborn_1868_9_chicago_insurance_map`, read in T-4182, `data/traces/sanborn_1868_9/tracings.json`).
 **What is inferred:** that a building the sheet draws in 1868-9 stood in October 1871; each block's place, its outlines moved by one shift onto the drawn block (median 2.2 m, at most 25 m; a sheet's blocks share a correction where their shifts agree); which town building an outline is.
-**What is reconstructed:** each drawn building as the rectangle of its outline facing its street (the largest rectangle inside an outline that fills its rectangle poorly), its kit form, roof and eave; an outline smaller than the generated rooms plan in grown to 4.8 by 8.5 m (12 m under a half storey over two, 10.5 m at four storeys, 17 m for a works) back into its lot, its front line kept (1,147 buildings); a rectangle that laps a neighbour by up to 1.5 m on the town's lattice cut back to its wall (513); a half storey no kit form draws built at the whole storeys below. A building drawn to an outline stands at a named street's walk edge where the sheet puts it, as the attached rows do (`tools/check_city_1871.py`), not the generated free lot's 5 m margin. Left as the town drew them: 1,595 outlines in blocks whose streets and outlines disagree by more than a shift explains (most on sheet 14, then 9, 5, 18 and 17), 4,885 outbuildings under 40 m2 (the lots layer's sheds and privies), outlines larger than a kit building is drawn (24 by 40 m: 164 town footprints kept, 75 not added), irregular outlines that may close round several buildings, institutions and named structures, buildings named by id elsewhere (their footprint and form kept), and outlines that would stand on a way, off the town's ground or in a building the town keeps. `drawn_1871.json` lists every outline's outcome. T-4113 had lifted the storeys and construction of 74 town buildings from a sheet reading; after the fit their reading's outline belongs to a neighbour, so they return to their generated form.
+**What is reconstructed:** each drawn building as the rectangle of its outline facing its street (the largest rectangle inside an outline that fills its rectangle poorly), its kit form, roof and eave; an outline smaller than the generated rooms plan in grown to 4.8 by 8.5 m (12 m under a half storey over two, 10.5 m at four storeys, 17 m for a works) back into its lot, its front line kept (1,147 buildings); a rectangle that laps a neighbour by up to 1.5 m on the town's lattice cut back to its wall (513); a half storey no kit form draws built at the whole storeys below. A building drawn to an outline stands at a named street's walk edge where the sheet puts it, as the attached rows do (`tools/check_city_1871.py`), not the generated free lot's 5 m margin. Left as the town drew them: the outlines in blocks whose streets and outlines disagree by more than a shift explains (T-4422 fitted most of them: L-1871-sanborn-fit-4422), 4,885 outbuildings under 40 m2 (the lots layer's sheds and privies), outlines larger than a kit building is drawn (24 by 40 m: 164 town footprints kept, 75 not added), irregular outlines that may close round several buildings, institutions and named structures, buildings named by id elsewhere (their footprint and form kept), and outlines that would stand on a way, off the town's ground or in a building the town keeps. `drawn_1871.json` lists every outline's outcome. T-4113 had lifted the storeys and construction of 74 town buildings from a sheet reading; after the fit their reading's outline belongs to a neighbour, so they return to their generated form.
 **How to resolve:** re-register the sheets whose blocks do not fit (more controls, or the streets redrawn where the sheet is right); read the sheets' street numbers to place each building by its number.
 **Ticket:** T-4183.
 **Review:** `python3 -I tools/check_1871_buildings_off_ways.py`, `python3 -I tools/check_1871_sanborn_names.py --check`, `node --test tools/test_interiors_sanborn_lift.mjs`, `data/traces/sanborn_1868_9/drawn_1871.json`.
 **Recorded:** 2026-12-18 (T-4183).
 
+### L-1871-sanborn-fit-4422 — The 1868-9 Sanborn sheets pinned to the drawn streets, and blocks fitted with their front rows pushed back
+
+**Decision:** the owner, 2026-12-18 and 2026-12-19, on T-4422 (*"Yes do it and work it"*; *"Re-pin the sheets, streets stay"*): fit the blocks the T-4183 draw left unfitted without moving a street. Sheets 9, 10 and 14 had been pinned to the plan's Mitchell 1870 lines, which stand 8-28 m off the town's drawn streets south of Madison Street (Monroe 20 m, Adams 22, Jackson 28, Van Buren 25); their controls now name the drawn streets (`data/traces/sanborn_1868_9/inputs.json`). Sheet 9 notes that it draws Randolph, Washington and Madison Streets narrower than their 80 ft, so only its Washington Street crossings hold it north-south and its other crossings are line picks on Clark, LaSalle and Wells Streets. In `generators/sanborn_draw_1871.py` a block's shift follows the plain blocks near it rather than its whole sheet, and a block still short of a fit is judged again with its front rows pushed off the ways (at most 10 m).
+**What is attested:** the outlines, as in L-1871-sanborn-drawn-4183; the control pixels are T-4181's, unchanged; sheet 9's note on its narrowed streets.
+**What is inferred:** that the drawn streets, not the 1870 plan's lines, are where the sheets' streets stood; each block's shift (median 3.2 m, at most 25 m).
+**What is reconstructed:** a pushed block is fitted when the outlines that land at least half on it are 90% on it, no more than a quarter of its outlines land off it, and its rows leave no more than 15% of its built street edge bare. 26 blocks fitted so; 58 outlines that land off their block (the sheet's block runs longer than the drawn one) are not drawn. 8 blocks whose rows would leave their street fronts bare stay unfitted. A hipped villa whose front stays narrower than 7.2 m is drawn at the whole storeys below the sheet's half storey, since its garret's gable windows need a room behind them (1 building, the police station on sheet 1). The outlines in unfitted blocks fell from 2,240 to 401 (251 of 281 block groups fitted); sheet 14 has none left, sheet 9 has 60 (59 of them in the block of Wells, LaSalle, Madison and Monroe Streets), the rest are on sheets 3, 24, 27, 5, 8, 21, 20, 11, 15, 29 and 4.
+**How to resolve:** read the block faces either side of sheet 9's narrowed streets as their own controls; re-pick the remaining sheets' controls on the drawn streets.
+**Ticket:** T-4422.
+**Review:** `data/traces/sanborn_1868_9/drawn_1871.json` (`fit`), `data/traces/sanborn_1868_9/registration.json`, `python3 -I tools/check_1871_buildings_off_ways.py`.
+**Recorded:** 2026-12-19 (T-4422).
 ### L-1893-illumination-4416 — The fair lit after dark
 **Decision:** Light the 1893 fair from 1 June to 30 October, once the sun is three degrees down, from 16:00 to 23:00: incandescent lamps along the Court of Honor's cornices, the Administration dome's ribs and rings, the Basin's balustrades and the Midway's fronts; a glow at every lantern and globe post and every canal-bridge lamp; four searchlights on the Manufactures roof, one on the Colonnade, and three small tinted lights resting on the Court's fountains in turn. The electric fountains keep the same evenings.
 **Evidence:** Barrett, *Electricity at the Columbian Exposition* (1894), pp. 7, 27-31, 63-64, 72; Report of the President (1898), pp. 246-248, 253 ([NIGHT.md](RESEARCH/worlds-fairs/1893/NIGHT.md)).
@@ -50977,7 +50987,7 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 ### L-1893-riders-come-and-go-4414 — Riders walking off from the 1893 stations into the fair and the city, and visitors walking up to ride
 **Decision:** Most of those who get off a train or cable car do not stay to wait for the next one: they walk away. At the Intramural's stations they cross behind the people waiting, along the platform to the station's stair, down it to the fair's ground and a few steps on, where they stand a while among the fair's own crowd; at the Alley L's Annex terminal they go down to the concourse, at the Terminal Station along the platform and down to the perron, and from a downtown cable car corner across the street to the sidewalk. People come the other way, up the same stairs and across the same street, to wait and ride. A person only joins or leaves the town at the far end of that walk, and only while that spot is out of sight, so nobody is seen to appear or vanish; the trains keep about a third of their seats free, so there is room for those coming up.
 **Evidence:** Kevin, 2026-12-19 ("Keep going", after riders getting off and on), and his standing rule that people never pop in or out of sight (2026-11-29). The stairs, platforms, concourse, perron and sidewalks are the scene's own (intramural-stations-1893.js, alley-run-1893.js, ic-terminal-run-1893.js, the downtown streets).
-**What is reconstructed:** How many get off and walk away, and how many come up, at each stop; how full the trains run; the walking line along each platform; where people linger at the foot of a stair or on the sidewalk; and which of the 22 Intramural stairs and 32 cable car corners have a way down (the 3 stairs and 11 corners whose way would pass through the waiting people or round too sharp a curve keep their riders waiting, as before).
+**What is reconstructed:** How many get off and walk away, and how many come up, at each stop; how full the trains run; the walking line along each platform; where people linger at the foot of a stair or on the sidewalk; and the ways themselves: at the Administration station the far platform has no stair of its own, so its riders go up its overpass, over the running lines and down to the other platform, then along the perron to its stair. The cable cars' walks are drawn on every north-south street they stop in (Wabash Avenue north of Randolph Street, Michigan Avenue and State Street below Van Buren Street included), at the widths of the walks already drawn; the 4 corners on the cross streets (Madison, Randolph and Lake), whose walks are not drawn, keep their riders waiting in the street, as before.
 **How to resolve:** The Intramural's and the cable lines' passenger counts by station, and photographs of the station stairs and the corners in use.
 **Ticket:** T-4414.
 **Recorded:** 2026-12-19.
@@ -51432,4 +51442,264 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **What is reconstructed:** Every tree's place, height (8.5 to 16 m) and species, the canopy share, and the understory shrubs. No planting list or survey of the island's trees has been found.
 **How to resolve:** A planting plan or a measured photograph of a named part of the island would fix the density and the species.
 **Ticket:** T-4429.
+**Recorded:** 2026-12-19.
+
+### L-1933-midway-rides-4423 — The Hey Dey and the Rapids (the April map's "Barrels")
+
+**Decision:** Build the two Maynes & Illions rides on their mapped sites west of the Midway drive. The Hey Dey (record heydey_1933) as an oval ride: a pale panelled skirt, a dark deck ring, a pale centre drum with a booth, two tall poles with pennants, and 20 tub cars (14 on light) in two liveries that run round the oval in cycles (46 s, 12 s dwell). The Rapids (rapids_1933) as a closed stadium-shaped loop: a low tunnel round three sides, a centre building with a board, an inner loading platform, and on the drive side a long canvas barrel on hoops with a spiral stripe on A-frame standards that turns one way then back.
+**Evidence:** sanborn_1933_century_progress (sheet 3: the dashed oval, about 25.5 by 18 m with a framed inner ring; the dashed stadium loop labelled THE BARRELS, about 32.5 by 15.8 m); century_of_progress_1933_official_guide (p. 218: the Midway list names "Hey Dey" and "Rapids"); billboard_midway_june_1933 (p. 61: "Lindy-Loop, Bozo and Heyday, rides, Maynes & Illions"; the Rapids); loc_midway_amusement_1933 (the Curt Teich aerial card: a pale skirt, a dark ring of cars, a pale centre and two poles; a hooped barrel on the drive side of an enclosed loop); maynes_1933_amusement_ride_patent (US 1,906,763, granted 2 May 1933: a rotating canvas barrel on hoops over part of a darkened tunnel ride, driven by a reversible motor).
+**What is reconstructed:** The Hey Dey's mechanism, car count and shape, colours, pole height and cycle; the Rapids' barrel length (about the straight's length), diameter (3.6 m), hoop spacing, stripe and standards, the tunnel and centre building forms, the platform and every colour. No name boards are built (no picture shows the lettering). The Rapids' cars are not shown.
+**How to resolve:** A ground photograph of either ride, or a Maynes & Illions drawing.
+**Ticket:** T-4423.
+**Recorded:** 2026-12-19.
+
+### L-1933-seminole-grounds-4423 — The Seminole show's archery course and high-dive ladder
+
+**Decision:** Fill the plot the April map leaves empty south of the Florida Alligator Show (west of the drive, n −4617 to −4667) with the Seminole village's archery course and Capt. Jack Kelley's high dive (record seminole_grounds_1933): a thatched shooting shelter with a bow rack, rope lanes, a straw-bale backstop with six painted targets, and a round tank under a 21.3 m guyed ladder with a board.
+**Evidence:** sanborn_1933_century_progress (the plot drawn empty); billboard_midway_june_1933 (3 June 1933: the Seminole Indian Village and Alligator Farm has an archery course in the charge of Major Phil James, and Capt. Jack Kelley's high dive as an added attraction).
+**What is reconstructed:** That both stood on this plot; the range's length and layout, the target count, the shelter, the tank's size, the ladder's height (21.3 m, an estimate) and every colour. No archer, diver or crowd is staged.
+**How to resolve:** A photograph or plan of the Seminole concession after April 1933.
+**Ticket:** T-4423.
+**Recorded:** 2026-12-19.
+
+### L-1933-egyptian-temple-4423 — The Egyptian Temple on Northerly Island
+
+**Decision:** Build Egypt's free pavilion (egyptian_temple_1933) between the Pabst Casino and Hollywood, facing west: an 18 by 15 m block with battered walls 8.6 m high, a torus roll and painted cavetto cornice to 10.4 m, a winged disc over a great opening with two flowered columns and low screen walls in the outer bays, a dark blue recess with a door to the hall, four steps, and painted relief registers on the pylons and sides.
+**Evidence:** century_of_progress_1933_official_guide (p. 96: the Egyptian pavilion reproduces the Temple of Philae, with a hypostyle hall of Karnak inside; p. 216: walking south past the casino, "at our left ... the exhibit of Egypt", free, with a bazaar, then Hollywood); century_of_progress_1933_official_view_book (PDF page 27: the drawing of the temple front); sanborn_1933_century_progress (the April map shows this lawn open, with no building).
+**What is reconstructed:** The site (from the guide's walking order), the plan size, the height, the orientation, the depth of the recess, the reliefs' content (abstract figures in registers, not copies of any temple's scenes) and every colour. The bazaar is not built.
+**How to resolve:** A photograph of the Egyptian exhibit, or the concession plan.
+**Ticket:** T-4423.
+**Recorded:** 2026-12-19.
+
+### L-1933-hollywood-studios-4423 — Hollywood rebuilt as the View Book's three studios
+
+**Decision:** Amends L-1933-hollywood-4419. Replace T-4419's dark studio block and lettered boards with what the View Book drawing shows: a crimson drum 17 m across and 18 m high, lettered SOUND STAGE round its rim, with a blue canopy on slim columns round its foot over a glazed base; a long vermilion block (18 by 31 m, 14 m high) with HOLLYWOOD in raised orange letters on its west roof edge and horizontal speed lines on the face below; a lower dark-red block (10.5 m) beyond; and a lawn fountain with a round basin and five jets. The outdoor sets (frontier, mission and pedimented fronts) now face the court from an east range, and Spoor's Spectaculum keeps its marquee and red name board. T-4419's crenellated castle wall is dropped (its range is now the long studio block).
+**Evidence:** century_of_progress_1933_official_view_book (PDF page 40: "five acres ... three complete motion-picture studios, in one of which 800 may follow filming", the Brown Derby, an awning-covered beach and shops; the drawing of the drum, canopy, long block and lawn fountain); century_of_progress_1933_official_guide (pp. 127, 216: the 60-foot stage, outdoor sets round a court, Spoor's Spectaculum); sanborn_1933_century_progress (the parcel labelled HOLLYWOOD, no building drawn).
+**What is reconstructed:** Every plan and height, the court's layout, the canopy's sweep and column spacing, the letter sizes and colours, the fountain's form and jets, the sets, and every colour beyond the drawing's crimson, vermilion and blue. The Brown Derby, the awning-covered beach and the shops are not built.
+**How to resolve:** A photograph of Hollywood at the fair, or its concession plan.
+**Ticket:** T-4423.
+**Recorded:** 2026-12-19.
+
+### L-1933-pabst-stage-boardwalk-4423 — The Pabst Casino's revolving stage and its lagoon boardwalk
+
+**Decision:** Add a revolving stage (pabst_garden_1933, 6 m across) at the edge of the casino's dance floor, turning once in 150 s, with a half band shell and two radio microphones on stands; and a walkable plank boardwalk about 4.4 m wide on short posts along the island's lagoon shore west of the garden (n −3580 to −3668), with a rail and lamps on the water side.
+**Evidence:** century_of_progress_1933_official_guide (p. 135: College Inn entertainers before radio microphones on a revolving stage; terraces and garden seating for 2,000); tribune_1933_06_04_pabst_casino_ad (the canopy-covered dance floor and a boardwalk along the lagoon); sanborn_1933_century_progress (the shoreline the boardwalk follows).
+**What is reconstructed:** The stage's size, place, speed and shell; the boardwalk's line, width, length, height, rail and lamps. No performers are staged.
+**How to resolve:** A photograph of the casino garden from the lagoon.
+**Ticket:** T-4423.
+**Recorded:** 2026-12-19.
+
+### L-1933-scout-camp-4423 — The Boy Scouts' camp beside the picnic grounds
+
+**Decision:** Build the Boy Scouts' camp (scout_camp_1933) east of the walk from the States group, inside the picnic grounds' parcel: two rows of six canvas wall tents (3.4 by 4.3 m, ridge 2.9 m) facing a parade ground, doors toward it, and a 13 m flagpole flying the United States flag in a ring of whitewashed stones.
+**Evidence:** century_of_progress_1933_official_guide (p. 144: the scouts served as messengers and guides, 105 on duty at a time and 2,800 in all, camped near the U.S. Government Building beside the picnic grounds; p. 212: the walk south to the Hall of Social Science passes the Boy Scout Camp on the left); sanborn_1933_century_progress (sheet 2: PICNIC GROUNDS east of the Sky Ride tower).
+**What is reconstructed:** The site within the picnic grounds, the tent count, size, type and layout, the parade ground and the flagpole. No scouts are staged.
+**How to resolve:** A photograph of the camp, or a Boy Scouts of America report on the 1933 service camp.
+**Ticket:** T-4423.
+**Recorded:** 2026-12-19.
+
+### L-1933-central-station-platforms-4424 — Central Station's tracks, platforms and sheds
+
+**Decision:** Lay Central Station's tracks behind the head house: six stub tracks, four low concrete platforms under umbrella (butterfly) sheds, buffer stops, the fan and the double-track lead into the yard's west group, and three standing trains at the platforms. The head house stood with no tracks before; the owner's focus is the fair's surroundings.
+**Evidence:** ilhap_cook_1938_bwq_8_50 (the 1938 aerial: the platform field south of the head house, about e 1192–1262, narrow sheds, no wide shed); rand_mcnally_1893_downtown_views (the 1893 plan's shed position relative to the head house, 26–74 m east of its west wall; tools/south_station_1893.py); habs_il_1106_illinois_central_station (umbrella canopies, 1971); detroit_publishing_illinois_central_depot. Disagreement, recorded in EDGES.md (T-4424): one unsourced account says the balloon shed stood until about 1942; the 1938 aerial is followed.
+**What is reconstructed:** The track count (six, where Rand McNally 1893 gives eight; the westmost is left out because the reconstructed viaduct ramp is too low over it); the track centres (e 1221.8–1252.3); the platform widths (3.65–5.5 m) and length (about 140 m, n −2150.5 to −2290); the shed height (4.3 m to the gutter) and post spacing (about 8.2 m); the lamps; the whole throat (the fan and lead between 13th and 14th Streets); and which tracks hold trains.
+**How to resolve:** A 1930s photograph or track plan of Central Station's platforms and throat.
+**Ticket:** T-4424.
+**Recorded:** 2026-12-19.
+
+### L-1933-central-station-street-cuts-4424 — Streets cut by Central Station's track beds
+
+**Decision:** Remove from the 1933 street network Indiana Avenue's north end (Roosevelt Road to 14th Street), 13th Street east of e 1212, and Roosevelt Road at grade east of e 1200 (under its viaduct's ramp), and refit the survey massing around the new track beds: a few 1911-Sanborn/USGS boxes between 13th and 14th Streets are displaced by the lead.
+**Evidence:** ilhap_cook_1938_bwq_8_50 (the 1938 aerial); usgs_jackson_park_quadrangle_1929 (the lines cut).
+**What is reconstructed:** The exact cut points. The aerial starts Indiana Avenue's lane near 13th Street; the model starts it at 14th, because its lead runs on Indiana's old line.
+**How to resolve:** A registered 1930s Sanborn sheet or track plan of the area between Roosevelt Road and 14th Street.
+**Ticket:** T-4424.
+**Recorded:** 2026-12-19.
+
+### L-1933-grant-park-drives-4424 — The Illinois Central, Columbus Drive and the walks of Grant Park
+
+**Decision:** On the skirt north of the terrain: continue the Illinois Central north past Grant Park as fourteen tracks in two groups of seven; draw Columbus Drive at e 1440 with walks and curbs, its south end turning east along the Roosevelt Road viaduct to the Field Museum road; continue Michigan Avenue along the park; lay gravel cross walks meeting at Buckingham Fountain; set park lamp posts with single globes about every 30 m; and move the tree rows off the tracks and drives.
+**Evidence:** ilhap_cook_1938_bwq_8_50 (the 1938 aerial); cpl_grant_park_history_1915_1930; chicago_park_district_buckingham_fountain.
+**What is reconstructed:** The track count, spacing and the 4.4 m pier gap; Columbus Drive's line, read loosely from the 1938 aerial (the unrectified frame gives e 1423–1458); the lamp posts' form and spacing (no 1933 photograph of the posts was used).
+**How to resolve:** A rectified 1930s aerial or a Park District plan of Grant Park, and a 1933 photograph of its lamp posts.
+**Ticket:** T-4424.
+**Recorded:** 2026-12-19.
+
+### L-1933-seventh-street-viaduct-4424 — The Seventh Street viaduct into Grant Park
+
+**Decision:** Carry Seventh Street (Balbo Drive from 1934) from Michigan Avenue over the Illinois Central into Grant Park on a 16 m viaduct, 7.5 m over the rails, by the same reconstructed rules as the Roosevelt Road and 23rd Street viaducts (ramps, bents clear of tracks, parapets, lamps).
+**Evidence:** ilhap_cook_1938_bwq_8_50 (the crossing is read from the 1938 aerial); cpl_grant_park_history_1915_1930.
+**What is reconstructed:** The viaduct's structure, width and height.
+**How to resolve:** A 1930s photograph or engineering drawing of the Seventh Street viaduct.
+**Ticket:** T-4424.
+**Recorded:** 2026-12-19.
+
+### L-1933-steel-walk-23rd-4424 — The steel walk over the drive at 23rd Street
+
+**Decision:** Build the April 1933 plan's "STEEL WALK OVER DRIVE" at 23rd Street, at n −3880 in the open ground between the two parking fields where the 23rd Street viaduct lands: a walkable 29 m footbridge on two Warren trusses over the Inner Drive and the fence, 4.6 m clear over the roadway, with a straight stair at each end.
+**Evidence:** sanborn_1933_century_progress (the label STEEL WALK OVER DRIVE).
+**What is reconstructed:** Its exact place along the drive, its height, trusses, posts and stairs.
+**How to resolve:** A 1933 photograph of the footbridge.
+**Ticket:** T-4424.
+**Recorded:** 2026-12-19.
+
+### L-1933-boatmen-work-4425 — The launch pilots' hands on the wheel, the gondolier's on his oar
+
+**Decision:** Extends L-1933-boat-crew-4420. Under way (over 0.2 m/s), each 1933 lagoon launch's pilot holds the top of his wheel with both hands (38° either side of the top), and the rim goes round under them with the boat's rate of turn (7° of wheel per degree a second of turn, eased over 0.7 s, at most 45° either way). The Water Gate gondolier holds his oar's loom with both hands (the forward hand near the handle), and the hands follow the drawn oar through its stroke, read from the oar mesh itself, while he lunges up to 0.2 m fore and aft over his feet with the stroke. At a landing (lying still) both let go and stand easy. The pilot now stands 0.21 m abaft the wheel (x 2.95, was 2.25), and the gondolier on the stern deck at x −3.75, z 0.1, turned 45° to port of the bow with the oar on his right. The gondola's forcola post is raised so the oar's pivot is at 0.9 m (was 0.71), with the blade's drop steepened to match, so the loom comes to the gondolier's hands at waist height. The 1893 boatmen are unchanged (they stand at their helms with no hold).
+**Evidence:** None specific. The 1933 sources used for the boats themselves (lagoon-boats-1933.js and its records) show the launches' wheels and a gondola with an oar, not how the men held them. The Water Gate gondola's working is reconstructed from the general practice of standing one-oar rowing (the oar in a forcola, the rower facing forward, pushing).
+**What is reconstructed:** Every hand position, the wheel's turn rate and limit, the lunge, the stances and stations, the raised forcola and the threshold speed. Hand over hand at the wheel is not drawn (the wheel stops at 45°); the wheel mesh itself does not turn, only the hands go round its rim.
+**How to resolve:** A photograph of a 1933 lagoon launch's pilot, or of the Water Gate gondola under way.
+**Ticket:** T-4425.
+**Recorded:** 2026-12-19.
+
+### L-1933-seated-visitors-far-4425 — The seated visitors drawn far off by the crowd
+
+**Decision:** Amends L-1933-seated-visitors-4419. Beyond the ring of whole seated figures (70 m full, 55 m balanced, 40 m light), and for any taken seat inside it beyond the whole-figure cap, the same seated visitor (same seat, same dress, same heading) is handed to the shared crowd layer (crowd.js addSource) and drawn as its middle-distance body or its far card, standing, set down into the seat until its hip is at the seated figure's hip height (0.93 m for a grown visitor, 0.62 m for a child), so what shows over the bench or table is a body at it. Such a person is never made a standing whole figure by the crowd.
+**Evidence:** As L-1933-seated-visitors-4419 (century_of_progress_1933_official_guide p. 145; tribune_1933_06_04_pabst_casino_ad). No new source.
+**What is reconstructed:** The far figure's posture is a standing body set into the seat, not a seated pose; at middle distance its legs run into the seat or the bench. Which seats are taken and by whom, as before.
+**How to resolve:** Not a source question: a seated crowd body and card (a sitting pose baked into the crowd's atlas).
+**Ticket:** T-4425.
+**Recorded:** 2026-12-19.
+
+### L-1933-city-traffic-blocks-4425 — Streetcars signalled clear of each other, a shorter terminal stand, first come first served
+
+**Decision:** Amends L-1933-city-traffic. Where two streetcar tracks come close enough for two cars to touch (terminal crossovers, corners where one line turns across another, shallow crossings), the tracks are cut into signal blocks that know which others they foul; a car takes every block it needs ahead of it, together with the crossing it is about to cross, before it moves, and releases each once its whole body is past. Cars one behind the other on the same track never foul each other. A car waiting more than 8 s at a crossing goes before a newer arrival; no car enters a crossing without room past it. The terminal stand is 12–24 s (was 25–45 s) and is taken at the crossing's stop line, never inside the crossing. Parked cars that touch any streetcar or motor coach path are removed when the network is laid.
+**Evidence:** None specific: csl_routes_1933_chicagorailfan gives the routes and terminals already used; the Surface Lines' operating rules at these places are not in hand.
+**What is reconstructed:** The block system, the 8 s priority, the "room past the crossing" rule and the stand times. In a 5-minute run no streetcar overlaps another (14 overlaps before); the longest hold fell from 121 s to 80 s. A 12-minute run still builds a slow moving queue at State and Cermak (longest hold about 150 s, against 122 s before).
+**How to resolve:** A Chicago Surface Lines rule book or operating instruction of the period for terminals and crossings.
+**Ticket:** T-4425.
+**Recorded:** 2026-12-19.
+
+### L-1933-coliseum-photo-4426 — The Chicago Coliseum rebuilt to the Lawrence photograph
+
+**Decision:** Amends L-1933-coliseum-4421. Rebuild the Chicago Coliseum (chicago_coliseum_1933) to its George R. Lawrence photograph through a solved camera (data/reference_views/chicago_coliseum_1933/lawrence_c1906.json). Heights now follow the photograph: crenellations 6.7 m, the roof meeting the west wall at 13.4 m, the glazed clerestory's top at 24.9 m. The north corner tower is 2.8 m in radius with a battered foot and a low cone. The arched windows and gables stand where the photograph shows them. The entrance group is a stepped half-gable, a crenellated north turret, a pavilion and a conical south turret. A two-storey block closes the south end, and the chimney stands at the north end.
+**Evidence:** commons_chicago_coliseum_lawrence_c1906 (the photograph, through the solved camera); sanborn_1911_chicago_v3_sheet_12; wikipedia_chicago_coliseum. Disagreement: the 1911 Sanborn sheet writes "65' to top", but through the camera the photograph puts the clerestory top about 24.9 m (82 ft) up; the photograph is followed, because it shows the building. The sheet also puts a brick chimney at the north wall about 5 m north of where the photograph puts it; the photograph is followed there too.
+**What is reconstructed:** All colours (the photograph is black and white); the 1933 state (the photograph is c. 1906; the 1911 sheet's steel awning is kept); the east side, which the photograph does not show. Ornament is simplified.
+**How to resolve:** A 1930s photograph of the Coliseum, ideally in colour or of its east side.
+**Ticket:** T-4426.
+**Recorded:** 2026-12-19.
+
+### L-1933-binga-arcade-4426 — The Binga Arcade and Binga State Bank at 35th and State
+
+**Decision:** Build the Binga Arcade (1929) and the Binga State Bank (1924) at the north-west corner of 35th and State (binga_arcade_1933). The plan is from the 1950 Sanborn sheet: the arcade is about 125 by 52 ft and five storeys; the bank is a 23 ft strip, two storeys at the front and one behind. The building lines are on the drawn 100 ft State Street and 66 ft 35th Street. Graded inferred (map plus catalogue text, no picture).
+**Evidence:** sanborn_1950_chicago_v4_sheet_76 (the plan and storey counts; "ENT" at 10 W. 35th); iit_binga_arcade_arf_offices (catalogue text only). No photograph could be reached: the IIT collection's pictures are In Copyright (non-commercial) and could not be opened from here.
+**What is reconstructed:** The fronts: shopfronts along 35th and State, with an arched entrance hall at 10 W. 35th (placed from the map's "ENT"); paired windows on four upper floors, a stone band and a cornice; the bank's stone front with a tall arched opening; the brick and stone colours; and the storey heights (4.8 m for the shops, 3.5 m for the upper floors, 20.5 m overall), since the map gives storey counts only.
+**How to resolve:** A dated photograph of the Binga Arcade and bank (see L-1933-binga-arcade-photo-4426).
+**Ticket:** T-4426.
+**Recorded:** 2026-12-19.
+
+### L-1933-pabst-front-4426 — The Pabst Casino's lagoon front redrawn to the guide photograph
+
+**Decision:** Amends L-1933-pabst-casino-4419. Redraw the lagoon front of the Pabst Blue Ribbon Casino to the guide photograph (Official Guide 1933, printed p. 134, "The Pabst Blue Ribbon Casino"): groups of French windows with glazed transoms between broad white piers; a thin projecting cornice; a tall white band (3.95–5.95 m) with raised narrow capitals 1.4 m high; a railed terrace; and a set-back upper storey with a ribbon of windows under a deep white fascia, to 9.0 m. The striped awning round the upper terrace is removed: the Tribune advertiser's drawing shows it, but the as-built photograph does not.
+**Evidence:** century_of_progress_1933_official_guide (p. 134, the photograph); tribune_1933_06_04_pabst_casino_ad (the advertiser's drawing, with the awning).
+**What is reconstructed:** The oval plan and its size, and the pylon's plan. A camera could not be solved on the reconstructed oval: the photograph's curvature and lettering do not fit it (rms about 30 px), so the elevation is read from the photograph's proportions only. Colours are also reconstructed.
+**How to resolve:** A plan of the casino, or a second photograph from which a camera can be solved against a corrected oval.
+**Ticket:** T-4426.
+**Recorded:** 2026-12-19.
+
+### L-1933-michael-reese-campus-4426 — Michael Reese Hospital as it stood on 1 July 1933
+
+**Decision:** Build Michael Reese Hospital as eight records in tools/south_landmarks_1933.py, drawn by south-landmarks-1933.js: michael_reese_hospital_1933 (the main building, 1905–07, traced on the 1911 sheet, 6 storeys, 26 m); reese_surgical_building_1933 (built 1925–27, 3 storeys); reese_nurses_school_1933 (the Training School for Nurses, built 1923, 7 storeys; its wing to 28th Street, built 1930, 8 storeys; and the 1-storey auditorium); reese_dispensary_1933 (the first and second storeys, built 1928; the 1939 and 1948 floors are left off); reese_hahnemann_home_1933 (the Hahnemann Hospital nurses' home, on both the 1911 and 1950 sheets); reese_power_house_1933 (the 1911 range of a 4-storey nurses' home, the carpenter and paint shop, and the power house with its 165 ft concrete chimney); sarah_morris_hospital_1933 (built 1911, 5 storeys, with its clinical lecture hall); and meyer_house_1933 (1925, 5 storeys). Left out as later than 1 July 1933 (dates printed on the 1950 sheet): the nurses' home on Cottage Grove (1945), the north Ellis wing (1940/1945), the 1941 east building, the cold storage (1950), the laundry ("From Plans") and the dispensary's upper floors. The 4-storey bridge over 29th Street is undated and is also left out. Two drawn streets are redrawn from sheet 128 in local metres, through the new "streets" table in south_landmark_sites.json that fair_mainland_1933.streets() reads: south_side_08, which the 1926 USGS ink drew straight north–south through the hospital, is now South Ellis Avenue on the sheet's line from 28th to about 31st Street; south_side_37 is now South Lake Park Avenue from 27th to 29th Street. Both were named "South Side avenue" and now carry their names; south of the realigned stretch the ink line is kept.
+**Evidence:** sanborn_1950_chicago_v3_sheet_128; sanborn_1911_chicago_v3_sheet_128. Each scan is laid on the model by one corner, the NE corner of the drawn Cottage Grove and 29th Street (their 66 ft building lines), turned so that 29th Street runs east–west (1950 −0.38°, 1911 +0.32°) and scaled by the sheet's own bar (6 px/ft). The 1911 and 1950 tracings agree within 1.5 m at the main building's SE corner, and the sheet's Lake Park Avenue falls within 7 m of the drawn south_side_37 at 29th Street. No pre-1933 photograph was reached: the Commons API was rate-limited from here, the Library of Congress search was behind a challenge page, and a web search found only a 1951 postcard.
+**What is reconstructed:** All plans, storey counts and construction are inferred from the maps alone, so each record is graded inferred. Reconstructed: the storey heights (26 m main; 26.5/30 m school; 14 m surgical; 21/20 m Sarah Morris and Meyer); every front (brick walls, a stone band over the ground storey, a coped parapet and a sash window to each 3.3 m bay); all colours; and the chimney's diameter and taper. Uncertain: which service range stood in 1933. The 1911 sheet has a nurses' home, shops and a dynamo room with a 165 ft concrete chimney; the 1950 sheet has a fireproof boiler room with a 200 ft brick chimney there, undated. The 1911 range is shown.
+**How to resolve:** A dated photograph or aerial of the campus before 1933, or a hospital annual report with a building list.
+**Ticket:** T-4426.
+**Recorded:** 2026-12-19.
+
+### L-1933-binga-arcade-photo-4426 — The Binga Arcade and bank redrawn to two IIT photographs
+
+**Decision:** Amends L-1933-binga-arcade-4426. Redraw the Binga Arcade and Binga State Bank by eye to two IIT Archives photographs: pale terra cotta street fronts over brick side and rear walls; seven round-headed street bays on 35th Street and three on State Street, each with a shop window, a lattice band and a segmental-headed mezzanine light under a cornice at about 7.4 m; the entrances and name tablets in the middle bay of each front; above, two bays of paired windows to each street bay, square-headed on the 3rd and 4th storeys and tall and round-headed on the 5th (the ballroom); tall piers capped above a panelled parapet, and a main cornice; and the bank's two-storey stone front: two columns between antae, a deep entablature and cornice, and an attic with a round medallion. Grade raised from inferred to attested (the photographs show the building whole).
+**Evidence:** iit_binga_arcade_arf_offices (now names both photographs: BB-01, "The Arcade Building", Armour Research Foundation, 1946, the south and east fronts from across 35th and State; SS3-01, c. 1940s–50s, the bank front and the arcade's State Street end from above); sanborn_1950_chicago_v4_sheet_76. IIT marks its images In Copyright, non-commercial: they were read for comparison only, and nothing is reproduced or published.
+**What is reconstructed:** All colours (the photographs are black and white); the storey heights (21 m to the parapet, read by eye from BB-01 with its upward perspective); the ornament, simplified (the lattice, spandrel and parapet panels are flat tints, and the pier lanterns are not drawn); its state in 1933 (the photographs are from 1946 and later, after the bank had failed and before IIT bought the buildings in 1952). Shop signs are omitted. No camera was solved into data/reference_views and no photo_match.mjs run was made, so the image gate is still open.
+**How to resolve:** A photograph of the building dated 1933 or earlier, and a camera solved on BB-01 so the image gate can be run.
+**Ticket:** T-4426.
+**Recorded:** 2026-12-19.
+
+### L-1893-band-programmes-4428 — The 1893 bands' programmes
+
+**Decision:** Let each band at the 1893 fair play its own programme, in its order: the Chicago Band and the Iowa State Band in turn at the Court of Honor's two stands, the Cincinnati Band at the lake shore pavilion east of Manufactures, afternoons 13:30–16:30 and, from June, evenings 20:00–22:00.
+**Evidence:** The printed programmes of 4 July 1893 for the three bands, their stands and hours (worldsfairchicago1893_fourth_at_the_fair, Part 16); "the two bands alternated in the concert" (higinbotham_1898_fair_report, p. 253).
+**What is reconstructed:** One day's programmes are played every day of the season. Each piece is a 26–28 s excerpt of an early recording (1902–1915) by a band of the same kind, not the fair's own bands, and a rest of 14 s follows it. Pieces on the programmes with no public-domain recording found are left out, so each band plays fewer numbers than it did.
+**How to resolve:** Programmes for other days of the season would let the bands change their numbers by date.
+**Ticket:** T-4428.
+**Recorded:** 2026-12-19.
+
+### L-1893-fireworks-4428 — The fair's fireworks over the lake
+
+**Decision:** Fire the 1893 fireworks from a platform in the lake east of the Manufactures Building on the named nights (8 June, 4 July, 9 October) and twice a week from July, Tuesdays and Saturdays 21:00–22:00, each show ending in a minute of massed rockets.
+**Evidence:** Fireworks were fired from the lake east of Manufactures, not the Grand Basin, by James Pain & Sons; on the Fourth they began just before nine and lasted about an hour, closing with the Columbian Bouquet of rockets (worldsfairchicago1893_fourth_at_the_fair, Part 17). Fireworks "at least twice a week" from July, the Eulalia display of 8 June and the Chicago Day programme of 9 October (higinbotham_1898_fair_report, pp. 220, 254, 260).
+**What is reconstructed:** Which two nights a week (Tuesday and Saturday), the regular shows' hour, the platform's place some 270 m out from the shore, the shells' heights, sizes, colours and timing. The bursts follow the onsets of a modern CC0 display recording (Freesound 136594) heard with them, so the reports are a stand-in for Pain's. The set pieces (fire portraits, devices, fire buoys) are not drawn.
+**How to resolve:** A season list of Pain's displays would replace the weekdays; a description or plan of the firing platform would place it.
+**Ticket:** T-4428.
+**Recorded:** 2026-12-19.
+
+### L-1893-ferris-lamps-4428 — The Ferris Wheel's own lamps
+
+**Decision:** Light the Ferris Wheel's 1,540 lamps after dark from 21 June 1893: two outer circles of 360 just inside the rim, two inner circles of 200, twelve radial arms, a star near the axle on each side and a spiral round the axle, with lamps along the pillars, the station's arches and the braces.
+**Evidence:** Barrett gives the circles' diameters and counts, the twelve arms, the stars and spiral together, the 1,540 lamps eighteen inches apart, set just within the rim, and the lit pillars and offices (barrett_1894_electricity, pp. 19–21). The wheel first carried passengers on 21 June (tribune_ferris_wheel_1893).
+**What is reconstructed:** The star's points and radii, the spiral's turns and the split of the 210 lamps between arms and star; the lamp counts on the pillars, arches and braces; lighting from the first day of passengers. On Light detail every other lamp is drawn.
+**How to resolve:** A night photograph of the lit wheel showing the star would fix its shape.
+**Ticket:** T-4428.
+**Recorded:** 2026-12-19.
+
+### L-1893-attractions-4427 — Five small 1893 attractions and the Wild West's scenery
+
+**Decision:** Draw the model Eiffel Tower, the Royal Pavilion of Siam, the Australian Squatter's Hut, the Ferris Wheel's power house and the Columbia Rolling Chair Company's office where their sources put them, and give Buffalo Bill's arena its painted mountain scenery and the Deadwood coach.
+**Evidence:** rand_mcnally_1893_exposition_handbook (map squares; the Eiffel model at one-fiftieth with gardens, two little lakes and statuary, 25 cents, next to the Persian concession, pp. 216–217; Siam 26 feet square, 32 feet high in front, carved and gilded, the white elephant standard, pp. 172–173; the hut on the east end of Hunter's Island, pp. 143–144; the chair concession, pp. 113–114); barrett_1894_electricity (the wheel's boilers, engines and dynamos 700 feet from the wheel, pp. 20–21); union_news_jackson_park_1893 (the hut's lot); tribune_wild_west_1893 (the scenery and the coach).
+**What is reconstructed:** The Eiffel enclosure's size, fence, ticket house and board (the model itself is scaled from the 1889 tower's published dimensions). Siam is placed by its map square D-19, although the text puts East India "immediately east of Siam", which the Union News map does not bear out; its plinth, the hall's colours, the two-tier roof and its finials are estimates. The hut's slab walls, bark roof, chimney and verandah follow the bush hut of the period. The power house's site south of 60th Street, its brick walls, monitors and 30 m stack. The chair office's site in square H-20, its form and the chairs ranked before it. The Wild West scenery is placed across the arena's open north end in two wings, leaving the approach open; its painting, size and frame, and the coach's colours and place, are estimates.
+**How to resolve:** Photographs or plans of any of these would replace the forms; a survey of the Wild West grounds would place the scenery.
+**Ticket:** T-4427.
+**Recorded:** 2026-12-19.
+
+### L-1893-fire-pieces-4431 — The fireworks' set pieces
+
+**Decision:** Burn the Fourth's set pieces in the 1893 shows: a crescent of red fire buoys from the Peristyle's shore to the North Pier and a red light on the Casino Pier through every show; on the Fourth and the named nights a fire balloon (a white globe changing to blue and red, two green fires) rising and drifting over the water, the flag "in flame in midair" some 91 m long with 44 stars, floating jerbs, a silver fire-wheel growing from 60 to 150 ft across, Washington's portrait in fire in a laurel oval, and the arms of Spain with "1492" beside the arms of the United States with "1893"; on the regular nights the buoys, the jerbs, the wheel and the arms.
+**Evidence:** The Fourth's pieces and their descriptions: the Chicago Herald, Chicago Tribune, Chicago Times, Scientific American, Frank Leslie's and Cameron, with the published programme (worldsfairchicago1893_fourth_at_the_fair, Part 17). The portrait's lines are traced from Gilbert Stuart's Washington (stuart_washington_met_07_160). Regular shows cost about half the Fourth's (higinbotham_1898_fair_report, p. 254).
+**What is reconstructed:** Each piece's minute in the show; which pieces a regular night repeats; the frames' size and their place on the firing platform; the flag's height and place over the water; the buoys' line and count; the balloon's path; the jerbs' places. Which likeness of Washington Pain's lancework followed is not recorded: Stuart's was the standard one. Spain's shield is drawn quarterly without its charges, crowned; the United States' as blazoned. The laurel is an oval of white lances.
+**How to resolve:** A programme or newspaper account of a regular night's display, or a picture of the set pieces, would replace the choices.
+**Ticket:** T-4431.
+**Recorded:** 2026-12-19.
+
+### L-1893-band-days-4431 — The bands' programmes on other days
+
+**Decision:** On any 1893 day but 4 July, each band plays a programme of the day: eight numbers in that day's order, at least half its own 4 July numbers, the rest the other bands' numbers and three of Sousa's marches ("Semper Fidelis", "The Thunderer", "The Washington Post"), a march opening where one is drawn. The same day always gives the same programme.
+**Evidence:** The 4 July 1893 programmes are the only printed programmes in our sources (worldsfairchicago1893_fourth_at_the_fair, Part 16). The bands that played the fair (Sousa's for about six weeks, Brand's Cincinnati and Liesegang's Chicago bands in the first months, Phinney's Iowa State Band all summer) are in Guion's account of the fair's music (guion_1984_music_wce).
+**What is reconstructed:** Every programme but the Fourth's; which bands played on which day (the three of the Fourth play all season); the three marches as repertoire, which no programme we hold names. The recordings are early ones (1902-1912) by Sousa's Band, public domain.
+**How to resolve:** Printed daily programmes (the Chicago papers ran them) would replace the drawn ones; the Bureau of Music's report would give the bands' engagements.
+**Ticket:** T-4431.
+**Recorded:** 2026-12-19.
+
+### L-1893-wild-west-audience-4431 — Buffalo Bill's audience
+
+**Decision:** Seat an audience in the Wild West's grandstand at show times from 3 April to 31 October 1893: an afternoon show 14:30-16:45 and an evening one 20:30-22:30, the stands filling for half an hour before and emptying after; every seat on Sundays and holidays in the afternoon, about six in ten on other afternoons, about 2,000 in the evening before June and a third to a half of the stands after.
+**Evidence:** On Sunday 7 May "more than 18,000" saw the afternoon show, already under way before three, and about 2,000 the evening's (tribune_wild_west_1893). The season's dates are the show's own.
+**What is reconstructed:** The hours of both shows; the house on every other day; who sits where; the seats at half-metre spacing on the treads of the drawn stands (which hold 15,600).
+**How to resolve:** The show's advertised hours and a few days' attendance would replace the shares.
+**Ticket:** T-4431.
+**Recorded:** 2026-12-19.
+
+### L-1893-chair-stations-4431 — The Rolling Chair Company's stations
+
+**Decision:** Draw five of the Columbian Rolling Chair Company's stations, each a small booth with its board and four chairs ranked before it, at the Terminal Station's plaza, the Casino by the landing pier, the head of the Midway by the Woman's Building, the 57th Street side by the Palace of Fine Arts and the Mines and Transportation junction.
+**Evidence:** The company kept 22 stations (higinbotham_1898_fair_report, pp. 312-313), "at the gates and building entrances" (flinn_1893_official_guide, p. 21); the chairs as drawn at its office (L-1893-attractions-4427).
+**What is reconstructed:** Which stations, their places, their booths, how many chairs waited at each.
+**How to resolve:** A list or map of the 22 stations would place them.
+**Ticket:** T-4431.
+**Recorded:** 2026-12-19.
+
+### L-1893-siam-carving-4431 — Siam's carving
+
+**Decision:** Carve the Royal Pavilion of Siam in relief: flame-scroll leaves and a medallion in each gable over a darker gilded ground, a beaded frieze, serrated blades along the rakes, hooked finials at the ridge ends and upturned heads at the eaves, turned posts with lotus capitals, a carved door surround with a pointed crown, carved panels and a frieze of leaves across the front.
+**Evidence:** The facade and roof were "carved and gilded" (rand_mcnally_1893_exposition_handbook, pp. 172-173).
+**What is reconstructed:** Every motif and its place, drawn from the Siamese temple and pavilion vocabulary (kranok, bai raka, chofa, hang hong), not from a picture of this building.
+**How to resolve:** A photograph of the pavilion would replace the pattern.
+**Ticket:** T-4431.
+**Recorded:** 2026-12-19.
+
+### L-1893-north-park-trees-4432 — Full-grown park trees on the north end
+**Decision:** Plant the state-building grounds and the North Pond banks as an established park: double rows of elms 15 to 21 m tall along the broad avenues, taller trees 4 to 8 m back from the pond and lagoon banks, and groups of park trees 11 to 19 m tall on the lawns, about 550 trees in all, clear of walks, water, buildings, the Intramural line and visitor stops.
+**Evidence:** The north end of Jackson Park was improved in the late 1870s with graded lawns and planted trees (Bachrach, Jackson Park assessment, Chicago Park District 1995). Official Views plates 62, 63 and 64 show tall, full-crowned trees on the North Pond bank, along the Avenue of State Buildings and round the New York Building.
+**What is reconstructed:** Every tree's place, height and species, the row spacing, and which avenues carry rows. No planting plan or tree survey of the north end in 1893 has been found.
+**How to resolve:** A park commissioners' planting record for the Eastern Division, or a measured photograph of a named avenue, would fix the rows and species.
+**Ticket:** T-4432.
 **Recorded:** 2026-12-19.

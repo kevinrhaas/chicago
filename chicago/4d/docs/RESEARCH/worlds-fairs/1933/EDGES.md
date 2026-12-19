@@ -64,10 +64,48 @@ The 1893 scene is left as it is; its position answers an 1893 question with an 1
 
 ## Limits
 
-- The terminal's own tracks, platforms and umbrella canopies are not built. The 1938 aerial puts the terminal platforms directly south of the head house (about e 1185–1270); the model's reconstructed station tracks lie about 45 m further east and at a 4.3 m pitch that leaves no room for platforms between them. Moving the yard is outside this ticket.
+- The terminal's own tracks, platforms and umbrella canopies were not built in this round; T-4424 builds them (below).
 - The viaduct's width, height, ramps, bents, parapets and lamps, the 23rd Street viaduct's whole line, the stair, the station's colours, window count, roof pitches and the east range's details are reconstructed. No photograph of the viaducts' structure in 1933 was found.
-- The 23rd Street viaduct ends in the open ground between the parking fields; the plan's steel walk over the drive to the gate is not built. The guide's streetcars crossing it are not shown, and its line is straight along 23rd Street where the 1938 aerial bends it east-north-east.
-- Grant Park north of the terrain is a far view on the flat skirt: no paths, drives, the 1926 parking lot (at Monroe Street, far to the north) or lamp posts. Tree positions are read loosely from the 1938 aerial.
+- The 23rd Street viaduct ends in the open ground between the parking fields; T-4424 adds the plan's steel walk over the drive beside it (below). The guide's streetcars crossing it are not shown, and its line is straight along 23rd Street where the 1938 aerial bends it east-north-east.
+- Grant Park north of the terrain is a far view on the flat skirt. Tree positions are read loosely from the 1938 aerial. T-4424 adds its drives, walks and lamps (below).
 - Images at images.chicagohistory.org were not used.
 
 Run `node tools/test_surroundings_1933.mjs` from `chicago/4d` to check the station, the columns, the grades, the stair and the fountain.
+
+# Central Station's platforms, Grant Park's drives and the 23rd Street steel walk (T-4424)
+
+## Where the station's platforms were: the disagreement and the ruling
+
+Round 2 left the station's head house without its tracks: the 1938 aerial (`ilhap_cook_1938_bwq_8_50`) shows the platforms directly south of the head house, and the model's reconstructed "Central Station west group" lay about 45 m further east, at a 4.3 m pitch with no room for a platform between its tracks.
+
+Read again at full resolution (about 0.70 m a pixel, scaled between Michigan Avenue and the Field Museum's west wall), the aerial shows south of Roosevelt Road, between the buildings on Michigan Avenue's east side (to about e 1192) and the yard, a field of long narrow platforms with tracks and standing cars between them, about e 1192–1262, ending near 13th Street. Indiana Avenue does not run through it: its lane begins south of the station tracks, near 13th Street. The 1893 plan (`tools/south_station_1893.py`, Rand McNally) agrees on the relation: its 140 by 610 ft shed lies 26–74 m east of the head house's west wall, which in the 1933 frame is e 1215–1264. Both readings put the platforms where the model had Indiana Avenue's north end and a row of survey boxes, and neither puts them on the model's west group.
+
+So the model keeps the surveyed west group as yard and coach tracks, and lays the station's own tracks beside it (`data/traces/century_progress_1933/surroundings_1933.json`, "station"; `tools/fair_mainland_1933.py` appends them after the surveyed groups so no other module's indices move):
+
+- Six stub tracks at e 1221.8–1252.3, from buffer stops at the head house's south wall (n −2149.5) south under the Roosevelt Road viaduct to n −2290. A seventh, further west, is left out: the viaduct's west ramp, which climbs from Michigan Avenue, is too low over it.
+- Four low concrete platforms between them, e 1214.65–1257.6, about 140 m long (the 1893 shed was 610 ft); the west one is a side platform under the ramp.
+- Umbrella sheds over each platform from the viaduct's south side to n −2286: a row of posts down the middle, brackets and a butterfly roof draining to a centre gutter, 4.3 m to the gutter. The 1938 aerial and the 1971 HABS photographs show narrow sheds, not a wide shed. One reader's account (a comment on a railway blog, not cited) says the balloon shed was replaced about 1942; the aerial of 1938 is the nearer picture and is followed.
+- A fan joining the stub tracks to a double-track lead that runs south-south-east between 13th and 14th Streets into the west group at about n −2560.
+- Three trains stand at the platforms (`approaches-1933.js`).
+- The street ends on the tracks are cut ("street_cut", applied in `tools/build_fair_context_1933.py`): Indiana Avenue now starts at 14th Street (the aerial starts it near 13th, but the model's lead runs on Indiana's old line between them), 13th Street stops 60 m short of the tracks, and Roosevelt Road at grade under its viaduct stops at the ramp's fill. The survey boxes are refitted around the new beds.
+
+Limits: the number of tracks and platforms, their widths and lengths, the sheds' height, post spacing and lamps, and the whole throat are reconstructed. The model's yard as a whole lies 25–45 m west of the aerial at this latitude (Indiana's lane in the aerial is about e 1276, the model's 1255), so the throat crosses ground where the aerial shows a tall building south of 13th Street; the model's frame is kept.
+
+## Grant Park's drives, walks and lamps
+
+On the skirt north of the terrain, from the 1938 aerial read against Michigan Avenue and Roosevelt Road, and the CPL history of Grant Park (the South Park Commissioners' drives and ornamental viaducts of the 1910s and 1920s):
+
+- The Illinois Central's tracks carry on north past the park beside Michigan Avenue, as fourteen tracks in two groups with room between them for bridge piers. The aerial shows a wide bundle here; the count and spacing are reconstructed.
+- Columbus Drive at e 1440 (the aerial gives 1423 against Michigan Avenue and about 1458 against the fountain; the frame is not rectified), with walks and lamp posts, turning east at its south end along the Roosevelt Road viaduct's north side to the road past the Field Museum, as the aerial shows.
+- Seventh Street (named Balbo Drive in 1934) carried from Michigan Avenue over the tracks on a viaduct, built by the same rules as the others, and on east through the park.
+- Michigan Avenue continued along the park with its east walk; gravel cross walks meeting at Buckingham Fountain.
+- Park lamp posts with a single globe about every 30 m. No photograph of the 1933 posts was used; their form is reconstructed.
+
+Not built: the outer drive by the lake north of the Field Museum, the formal gardens' own paths and the rose gardens, the 1926 parking lot at Monroe Street.
+
+## The steel walk over the Inner Drive at 23rd Street
+
+The April 1933 plan writes STEEL WALK OVER DRIVE at 23rd Street. The model builds a footbridge at n −3880, in the open ground between the two parking fields where the 23rd Street viaduct comes down: a 29 m span over the 14 m Inner Drive and the fair's fence on two lattice trusses, 4.6 m over the roadway, with a straight stair at each end. Its place along the drive, its height, trusses, posts and stairs are reconstructed. The walk at 31st Street, which the plan also marks, is not built: the model's Inner Drive ends at 27th Street.
+
+Run `node tools/test_surroundings_1933.mjs` from `chicago/4d` to check the platforms, sheds, buffer stops and clearances, the drives, lamps and trees, the Seventh Street viaduct and the steel walk.
+

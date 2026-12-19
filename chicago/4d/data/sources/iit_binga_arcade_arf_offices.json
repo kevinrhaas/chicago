@@ -1,0 +1,21 @@
+{
+  "id": "iit_binga_arcade_arf_offices",
+  "type": "photograph",
+  "author": "Illinois Institute of Technology, University Archives",
+  "date": "1946",
+  "tier": 2,
+  "verified": true,
+  "citation": "Armour Research Foundation, 'The Arcade Building', photograph, 1946 (IIT Archives 1998.199_BB-01), and 'Armour Research Foundation Administrative Offices', photograph, c. 1940s-50s (1998_199_SS3-01); IIT Building History.",
+  "url": "https://buildinghistory.iit.edu/image/1998.199_BB-01",
+  "locator": "BB-01: the arcade from across 35th and State, south and east fronts whole. SS3-01: the bank front and the arcade's State Street end from above. Catalogue (islandora:15101): bank 1924, arcade 1929, bought by IIT 1952.",
+  "rights_status": "check_required",
+  "rights_note": "Image courtesy of IIT Archives; the repository marks its images In Copyright, non-commercial use. Read for comparison only; no image is reproduced.",
+  "asset_use": "cross_check",
+  "what_it_supplies": [
+    "The fronts of the Binga Arcade and the Binga State Bank: bays, storeys, arches, piers, cornices and the bank's columns."
+  ],
+  "what_it_does_not_supply": [
+    "Colours (black and white), the 1933 shop signs, anything before 1946."
+  ],
+  "access_notes": "BB-01 and SS3-01 read at 1500 px (gaps-3b)."
+}
