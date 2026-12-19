@@ -790,15 +790,22 @@ async function places1933(ground) {
   }, 0));
   // T-4437: a stand chosen by hand, on the State Street walk across from the arcade's front. The search set
   // the visitor on the lawn behind the Binga Arcade, facing its blank rear wall.
-  const fixed = { binga_arcade_1933: { part: 0, stand: [907.3, -6166.0] } };
+  // T-4445 (round-5 audit item 15): four more, each set back on a walk or lawn with the front, or
+  // Firestone's fountain garden, in view (`look`, the point faced) instead of a wall 2-3 m off.
+  const fixed = { binga_arcade_1933: { part: 0, stand: [907.3, -6166.0] },
+    firestone_1933: { part: 0, stand: [1972.0, -3700.0], look: [1991.3, -3696.3] },
+    federal_building: { part: 3, stand: [2320.0, -2745.0], look: [2366.0, -2742.0] },
+    house_of_tomorrow: { part: 0, stand: [2342.0, -4850.0], look: [2365.0, -4851.0] },
+    time_fortune_1933: { part: 0, stand: [1993.0, -3211.0], look: [2011.0, -3209.0] } };
   for (const site of entries) {
     if (fixed[site.id]) {
-      const { part, stand } = fixed[site.id], poly = shape(site.parts[part]);
+      const { part, stand, look } = fixed[site.id], poly = shape(site.parts[part]);
       const at = poly.map((a, i) => closestOnSeg(stand, a, poly[(i + 1) % poly.length]))
         .sort((a, b) => dist(stand, a) - dist(stand, b))[0];
       const place = { id: site.id, label: site.label, sub: site.sub, glyph: site.glyph ?? 'arch',
-        own: site.id, poly, top: site.parts[part].height_m, at, from: 'fair:' + site.id };
-      if (!dry(stand) || !clearTo(stand, at, place, obstacles)) throw new Error(site.id + ': the given stand is not clear');
+        own: site.id, poly, top: site.parts[part].height_m, at: look ?? at, from: 'fair:' + site.id };
+      if (!dry(stand) || !clearTo(stand, at, place, obstacles) || (look && !clearTo(stand, look, place, obstacles)))
+        throw new Error(site.id + ': the given stand is not clear');
       out.push(row(place, stand));
       continue;
     }

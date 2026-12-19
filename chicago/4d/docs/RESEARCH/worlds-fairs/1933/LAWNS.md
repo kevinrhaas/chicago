@@ -29,6 +29,8 @@ T-4442 builds the View Book's shops as a modest row of four booths south of the 
 
 T-4442 also lays the door walks round 4 could not (L-1933-door-walks-4442, `DOOR_REACH`, `DOOR_ROUND` and `DOOR_SLOPE` in tools/fair_walks.py): the Pabst Casino gets one walk from its door nearest the lagoon walk, each of the Electrical Group's three shoreline radio booths gets a walk laid on the bank's slope, and Travel and Transport's north face gets one. These walks never pass through the building's own walls or over a surveyed lamp, bench or tree, and run within 45 degrees of straight out from the door. The doors in the courts between Travel and Transport's wings and its dome stay on their grass: every straight line from them to a walk crosses another part of the building.
 
+T-4445 furnishes the Midway's north end, which the round-5 audit found bare. The April Sanborn (image 3) marks the lawn south of the Streets of Paris only as the dashed INDIA parcel, with nothing built on it and Old Heidelberg to its south. It takes kinds already in the register: a giant umbrella ringed with eight benches, two food stands with an awning between them, a drinking fountain, two waste cans and seven folding chairs (L-1933-india-parcel-rest-4445). A crowd zone, "Midway north end" (2140, −3925, 40 m), in `tools/fair_crowd_1933.mjs` lays eight more circuits on the walks round it, and the sitters take the benches and chairs.
+
 ## Not done
 
 - No directional signboards: no source found here describes their form or sites.

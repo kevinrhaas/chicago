@@ -475,6 +475,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   }
   const landmarkWalk = { decks: [], walls: new Map() };
   if (landmark) {
+    const standoff = landmark.id === 'hall_of_science_1933' ? (await import('./fair-doors-1933.js')).facadeStandoff : null;
     const pieces = await fairLandmarkMeshes(landmark, ground, confidence, detail, landmarkWalk);
     for (const piece of pieces) {
       out.group.add(piece);
@@ -489,6 +490,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       const base = Math.min(...pts.map(([e, n]) => ground(e, n)));
       const fp = { id: `${landmark.id}:${index + 1}`, pts, top: base + part.height_m };
       if (landmarkWalk.walls.has(part)) fp.walls = landmarkWalk.walls.get(part);
+      else if (standoff && !part.id?.startsWith('ring_')) fp.standoff = standoff(part.height_m); // T-4445
       footprints.push(fp);
     }
   }
