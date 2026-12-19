@@ -1,4 +1,56 @@
 export const CHANGELOG = [ // newest first
+  { v: 3990, ts: '2026-12-19T18:42:07.943Z', date: 'Dec 19, 2026, 12:42 PM CT', title: 'Busier South Side streets and a finished Victory Monument', kind: 'improvement',
+    items: [
+      'More people and cars on the streets by the fair: State, Michigan, Cottage Grove, 31st and 35th.',
+      'The Victory Monument has granite niches, fluted pilasters and bronze, and Go to faces the Binga Arcade\'s front.',
+      'Back porches stand on posts; shop paving and alleys are surfaced.',
+    ] },
+  { v: 3989, ts: '2026-12-19T18:42:07.943Z', date: 'Dec 19, 2026, 12:42 PM CT', title: '1933 fair hardware: cars, gate, doors, yards', kind: 'feature',
+    items: [
+      'Parked cars are 1930s sedans with round wheels, fenders and mixed paint.',
+      'The 23rd Street gate has turnstiles; show backs get doors and vents; doors are painted wood.',
+      'A third lagoon launch, sixteen more standing trains, and a concrete footbridge deck.',
+    ] },
+  { v: 3988, ts: '2026-12-19T18:42:07.943Z', date: 'Dec 19, 2026, 12:42 PM CT', title: '1933 fair gates, bridges and Midway fill with people', kind: 'feature',
+    items: [
+      'Crowds walk the North Entrance, Avenue of Flags, Field Museum walk, 23rd Street gate, both lagoon bridges and the Midway.',
+      'Enchanted Island has swings, a slide and its giant push-wagon; Scouts tend their camp.',
+      'Phones show the whole crowd sooner; flag hems hang clean.',
+    ] },
+  { v: 3987, ts: '2026-12-19T18:42:07.943Z', date: 'Dec 19, 2026, 12:42 PM CT', title: 'Brown Derby beach, Oakwood lamps, and working boatmen', kind: 'feature',
+    items: [
+      'Hollywood gains a modest Brown Derby and awning-covered beach; Oakwood Boulevard\'s approach gains lamp standards.',
+      'The Midway\'s Scenic Railway lot shows the small building the April 1933 map draws.',
+      'Launch wheels turn, 1893 boatmen hold their wheels and oars, and gondoliers lean into the stroke.',
+    ] },
+  { v: 3986, ts: '2026-12-19T18:42:07.943Z', date: 'Dec 19, 2026, 12:42 PM CT', title: 'Fuller 1893 fair crowds, cards, sleeves and chair crews', kind: 'improvement',
+    items: [
+      'The 1893 crowd now reads from the air and fills the Basin bridge on phones.',
+      'Tap a fair visitor, Guard or chair attendant for a card about that day.',
+      '1893 women wear full sleeves and bell skirts; 1933 roller chairs have their student pushers.',
+    ] },
+  { v: 3985, ts: '2026-12-19T18:42:07.943Z', date: 'Dec 19, 2026, 12:42 PM CT', title: 'The 1871 scoreboard keeps the real score', kind: 'feature',
+    items: [
+      'The scoreboard hangs each inning\'s runs from that day\'s real game.',
+      'Strikers fling down their bats and pick them up again; hear the ball land.',
+      'Cleveland\'s monogram now sits on its shield.',
+    ] },
+  { v: 3984, ts: '2026-12-19T18:42:07.943Z', date: 'Dec 19, 2026, 12:42 PM CT', title: 'Walk into the Second Presbyterian and St. Michael\'s', kind: 'feature',
+    items: [
+      'Sit under the Second Presbyterian\'s galleries, then climb to its organ gallery.',
+      'Walk St. Michael\'s vaulted nave to its altar rail.',
+    ] },
+  { v: 3983, ts: '2026-12-19T18:42:07.943Z', date: 'Dec 19, 2026, 12:42 PM CT', title: 'Walk the Sherman and Tremont guest floors', kind: 'feature',
+    items: [
+      'Climb from the Sherman House\'s grand hall or the Tremont House\'s exchange to a floor of guest chambers.',
+      'Walk the corridors round the corner and look into the rooms.',
+      'Numbered doors, carved bedsteads, drapes, lit gas and corridor runners on every hotel\'s guest floor.',
+    ] },
+  { v: 3982, ts: '2026-12-19T18:42:07.943Z', date: 'Dec 19, 2026, 12:42 PM CT', title: 'Crosby\'s art gallery, studios and offices furnished', kind: 'feature',
+    items: [
+      'Climb to Atkins\'s art gallery, its red walls hung close with paintings.',
+      'Look into Gookins\'s and Highwood\'s studios beside it, and the offices below.',
+    ] },
   { v: 3981, ts: '2026-12-19T15:55:47.128Z', date: 'Dec 19, 2026, 9:55 AM CT', title: 'Full-grown park trees on the 1893 north end', kind: 'improve',
     items: [
       'The state-building grounds and North Pond get tall elm rows along the avenues and old park trees on lawns and banks.',

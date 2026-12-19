@@ -103,6 +103,7 @@ export function hullKeys({ side = 1, beam = 3, f = 0, fromEye = 1.8, deckEye = 1
  *     from      { e, n, y, bearing, pitch } the eye where it is now (pitch in radians)
  *     frame     the vehicle's frame now; seatEye { e, n, y } the seat's eye now ('seat' nodes)
  *     endBearing the bearing at the way's end (a world node's own `bearing` wins)
+ *     endPitch  the pitch at the way's end, radians (T-4430: pushing a rolling chair, down over it; else level)
  *   place(frame, seatEye) → { e, n, y, bearing, pitch, t, done } the eye this frame
  */
 export function createBoardWay({ now = () => (globalThis.performance?.now?.() ?? Date.now()) / 1000,
@@ -131,7 +132,7 @@ export function createBoardWay({ now = () => (globalThis.performance?.now?.() ??
     /** 'on' or 'off' while a way runs, else null. */
     get dir() { return way?.dir ?? null; },
     begin({ dir = 'on', nodes = [], from = null, frame = null, seatEye = null, endBearing = null, follow = dir === 'on',
-      ground = () => NaN, eyeH = 1.6 } = {}) {
+      ground = () => NaN, eyeH = 1.6, endPitch = 0 } = {}) {
       way = null;
       if (reducedMotion() || !from || ![from.e, from.n, from.y].every(Number.isFinite)) return false;
       const fr0 = frame ? { ...frame } : { e: from.e, n: from.n, y: from.y - eyeH, bearing: 0 };
@@ -161,6 +162,7 @@ export function createBoardWay({ now = () => (globalThis.performance?.now?.() ??
       w.total = total;
       w.seconds = clamp(total, pace.min_s, pace.max_s);
       w.pitch0 = Number.isFinite(from.pitch) ? from.pitch : 0;
+      w.pitch1 = Number.isFinite(endPitch) ? endPitch : 0;
       if (pts.length < 2) return false;
       way = w;
       return true;
@@ -185,7 +187,7 @@ export function createBoardWay({ now = () => (globalThis.performance?.now?.() ??
       const base = w.follow ? (fr.bearing ?? 0) : 0;
       const ba = w.bearings[i], bb = w.bearings[i + 1];
       const bearing = wrap(base + ba + turn(ba, bb) * smooth(k));
-      const pitch = w.pitch0 * (1 - u) + dip;
+      const pitch = w.pitch0 * (1 - u) + w.pitch1 * u + dip;
       const done = tRaw >= 1;
       if (done) way = null;
       return { e, n, y, bearing, pitch, t: tRaw, done };

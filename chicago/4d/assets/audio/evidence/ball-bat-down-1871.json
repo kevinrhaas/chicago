@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/kyles/sounds/637200/",
+  "creator": "kyles",
+  "description": "baseball bat wood drop bounce",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-19",
+  "source_page_sha256": "9fbf03359dbf523d0812ad618e7db2c924729adeaf61e9374480e3fb43954105",
+  "download_url": "https://cdn.freesound.org/previews/637/637200_612689-hq.mp3",
+  "file_sha256": "9ee97d08de9426a858d4ff41b8b97cb48902416cb10e49b064652f00d202fa8a",
+  "file_bytes": 70392,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}
