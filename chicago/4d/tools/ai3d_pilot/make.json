@@ -1,6 +1,6 @@
 {
  "max_usd": 0.5,
- "request": 7,
+ "request": 8,
  "note": "1871 AI-drawn references, redraw of 11 the review turned down (extra objects, garbled lettering, wrong object or later form), clearer descriptions.",
  "dest": "inputs/1871/ai/drawn_r2",
  "prompts": {
