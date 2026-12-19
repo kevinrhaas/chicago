@@ -75,6 +75,9 @@ function finish1933(finish, light, material) {
   material.addEventListener('dispose', () => map.dispose());
 }
 
+/** How far the fair's walks are laid above the ground they follow (their top, where feet and wheels go). */
+export const WALK_LIFT = 0.082;
+
 export function fairWalks(doc, ground, confidence, detail) {
   const year = doc.date.slice(0,4);
   const a = (year === '1893' ? -1 : 2) * Math.PI / 180;
@@ -85,7 +88,7 @@ export function fairWalks(doc, ground, confidence, detail) {
     const positions = [], uv = [], normals = [], flags = [];
     for (let i=0; i<coords.length; i+=2) {
       const e = coords[i]/100, n = coords[i+1]/100;
-      positions.push(e, ground(e,n) + .082, -n);
+      positions.push(e, ground(e,n) + WALK_LIFT, -n);
       normals.push(0,1,0);
       uv.push(c*e - s*n, s*e + c*n);
       flags.push(1);

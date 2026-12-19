@@ -646,11 +646,13 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   // Report, pp. 93, 312-313; Flinn's Guide, p. 21): hire one to ride, or push it yourself.
   let chairs = null;
   if (historic && out.doc.fair_walks) {
-    const [{ rollingChairs }, { insideDeck, deckHeightAt }] = await Promise.all([import('./rolling-chairs-1893.js'), import('./deck-surface.js')]);
+    const [{ rollingChairs }, { insideDeck, deckHeightAt }, { WALK_LIFT }] = await Promise.all([import('./rolling-chairs-1893.js'),
+      import('./deck-surface.js'), import('./fair-walks.js')]);
     const bridges = (out.decks ?? []).filter((d) => d.kind === 'bridge' && d.profile);
-    // on the canal bridges, their carriageway's own rise
+    // on the walks' top (the round is laid on the paving, which stands WALK_LIFT over the ground),
+    // and on the canal bridges, their carriageway's own rise
     const chairGround = (e, n) => {
-      let y = ground(e, n);
+      let y = ground(e, n) + WALK_LIFT;
       for (const d of bridges) if (insideDeck(e, n, d.pts)) { const h = deckHeightAt(d, e, n); if (Number.isFinite(h) && h > y) y = h; }
       return y;
     };
