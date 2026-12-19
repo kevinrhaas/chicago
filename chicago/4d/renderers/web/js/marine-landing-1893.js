@@ -149,13 +149,13 @@ export function drawBoat(g,world,yaw,water,light,{length,width,launch,moor,doubl
   }
 }
 
-// Slender glints and broken dark bands around the moored hulls. No
-// scripted departures or moving visitors. The terrain owns the water.
+// Slender glints and broken dark bands around the hulls. The terrain owns the water.
 export function waterGlints(at,boats,level,light) {
   const vertices=[], colors=[], motion=[];
   const slabs=light?5:11;
-  for (const {x,z,length,width,wake,moor} of boats) for (const side of [-1,1]) {
-    for (let i=0;i<slabs;i++) {
+  for (const {x,z,length,width,wake,moor,ripples=true} of boats) for (const side of [-1,1]) {
+    // T-4407: a launch under way draws its wake as a mesh of its own, shown only with way on.
+    if (ripples) for (let i=0;i<slabs;i++) {
       const t=i*1.84/slabs-.92;
       const r=.5*width*(1-t*t)+.37;
       for (let k=0;k<(moor?.side===side?1:3);k++) {
@@ -201,10 +201,13 @@ export function waterGlints(at,boats,level,light) {
   geometry.boundingSphere.radius+=.3;
   pos.setUsage(THREE.DynamicDrawUsage);
   let clock=0;
+  const near=new THREE.Vector3();
   function update(dt,camera) {
     if (!(dt>0)) return;
     clock+=dt;
-    if (camera?.position?.isVector3 && camera.position.distanceToSquared(geometry.boundingSphere.center)>220*220) return;
+    // T-4407: a boat that moves carries its ripples in its own frame; measure from where it is.
+    const centre=mesh.matrixWorld ? near.copy(geometry.boundingSphere.center).applyMatrix4(mesh.matrixWorld) : geometry.boundingSphere.center;
+    if (camera?.position?.isVector3 && camera.position.distanceToSquared(centre)>220*220) return;
     for (let i=0;i<pos.count;i+=6) {
       const drift=.18*Math.sin(motion[i]+1.6*clock);
       for (let j=i;j<i+6;j++) pos.setX(j,vertices[3*j]+drift);

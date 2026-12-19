@@ -160,7 +160,7 @@ function nebraska(...args) {
   }
   walkEdges(parts[0],pts.slice(4,10),[...pts.slice(10),...pts.slice(0,4)]);
   for(const i of [3,9]) {
-    const {xy,w,column,flight,course,gable,disk,rosette,staff}=facade(i);
+    const {xy,w,face,column,flight,course,gable,disk,rosette,staff}=facade(i);
     const depth=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
     const nose=flight(w,6,y,depth);
     walkEdges(parts[0],[xy(-w/2,nose),xy(-w/2,depth),xy(w/2,depth),xy(w/2,nose)]);
@@ -172,6 +172,9 @@ function nebraska(...args) {
     for(const x of series(4,w-1.37)) shaft(x,.74);
     for(const k of sides) shaft(k*(w/2-.685),depth-.73);
     walls(rect(xy,-w/2,w/2,.035,depth+.05),capital,10.23,ashlar,zinc);
+    // The portico box needs a ceiling, or the sky shows between the
+    // entablature and the hall to anyone looking up from the steps.
+    face(buff,[-w/2,capital,.035],[-w/2,capital,depth+.05],[w/2,capital,depth+.05],[w/2,capital,.035]);
     course(9.86,.34);
     gable(w*.52,10.22,2.38,depth+4.36);
     disk(0,11.07,-.4,.78,shadow);

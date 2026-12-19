@@ -1,0 +1,24 @@
+{
+  "id": "tribune_stony_island_concessions_1893",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, November 20, 1893, on the outside concessions along Stony Island Avenue after the fair closed, transcribed by Chicagology.",
+  "author": "Chicago Tribune",
+  "date": "1893-11-20",
+  "repository": "Chicagology, Columbian Exposition series",
+  "url": "https://chicagology.com/columbiaexpo/fair100/",
+  "locator": "Paragraphs on Stony Island Avenue 'from Blarney Castle to Sixty-sixth street' and the ground between the avenue and the Illinois Central tracks.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "US newspaper of 1893. Text only; no transcription distributed.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "Candy booths, lunch counters, peanut stands and side show pavilions along Stony Island Avenue from the Midway to 66th Street.",
+    "Board shanties and small frame buildings used for quick 25-cent meals on nearly all the vacant spaces between the avenue and the Illinois Central.",
+    "Vendors by the 64th Street entrance and on the south side of 63rd Street."
+  ],
+  "what_it_does_not_supply": [
+    "Where any one stand stood, how many there were, their sizes or their signs.",
+    "Their state on any particular summer day; the article was written after the close."
+  ]
+}
