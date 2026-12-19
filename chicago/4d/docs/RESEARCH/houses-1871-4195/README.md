@@ -23,6 +23,27 @@ stands). Liberty: `L-1871-houses-4195`.
   `data/exclusions.json` (`mccormick_house_1871`, scene 1871). Leander McCormick, 'r. 78 Rush', is
   a different house.
 
+## McCormick's residence: searched again (round 4, 2026-12-19)
+
+Not built; the exclusion stands. What was settled and what was searched:
+
+- **Which McCormick.** Cyrus H. Andreas's caption is "RUINS, C. H. McCORMICK'S RESIDENCE" (vol. 2, p. 747,
+  in the North Division narrative; the index has "McCormick's residence, ruins . 747"). Edwards 1871 has
+  "McCormick C. H. (C. H. McCormick & Co.), r. N. Y."; Leander J. and R. H. McCormick are both "r. 78 Rush".
+- **The North Side.** Colbert and Chamberlin (1871): "Mr. McCormick, the millionaire of the reaper trade, and
+  other north-side nabobs" among the fugitives on the prairie; and "each of the McCormicks owned many stores
+  and houses". So the ruin was on the North Side, but it may have been a house Cyrus owned rather than one he
+  lived in (he gave New York as his residence in 1871).
+- **Searched, no street found:** Andreas's whole fire chapter (no other mention); Sheahan and Upton (1871);
+  Colbert and Chamberlin's list of losses (McCormick's blocks at Lake Street and Michigan Avenue and at Randolph
+  and Dearborn, the reaper works near the Rush Street bridge, no house); the Internet Archive's full-text search
+  for "McCormick's residence" and "residence of C. H. / Cyrus H. McCormick"; the Wisconsin Historical Society's
+  McCormick pages (only the house at 675 Rush Street, built 1874-79); the Edwards census report (covers only A to
+  F). A life of Nettie Fowler McCormick (1962) and other lending-library books on the Internet Archive are
+  restricted and were not read.
+- **What would build it.** A period notice, deed or directory line giving the street; then it is built from the
+  p. 747 engraving the way the McCagg house was, burnt with the North Division.
+
 ## The places, and where sources disagree
 
 - **Clarke.** HABS: 'originally located on Michigan Avenue, near Sixteenth Street'; the data pages
