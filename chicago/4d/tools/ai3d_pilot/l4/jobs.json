@@ -1,421 +1,461 @@
 {
- "note": "1871 collection, first version (owner chose 1871 first, 2026-12-18)",
+ "note": "1871 pieces no museum holds, from AI-drawn references (owner 2026-12-18: 'AI-drawn reference, marked reconstructed'); one seed each. Copy over jobs.json to run.",
  "jobs": [
   {
-   "name": "churn_aic73415-s1",
-   "kind": "churn",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/churn_aic73415.webp",
+   "name": "anvil_drawn-s1",
+   "kind": "anvil",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/anvil.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.75
+  },
+  {
+   "name": "bar_counter_drawn-s1",
+   "kind": "bar_counter",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/bar_counter.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.1
+  },
+  {
+   "name": "barrel_drawn-s1",
+   "kind": "barrel",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/barrel.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.9
+  },
+  {
+   "name": "bath_drawn-s1",
+   "kind": "bath",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/bath.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.6
+  },
+  {
+   "name": "boiler_drawn-s1",
+   "kind": "boiler",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/boiler.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 2.1
+  },
+  {
+   "name": "box_stove_drawn-s1",
+   "kind": "box_stove",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/box_stove.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.9
+  },
+  {
+   "name": "bracket_lamp_drawn-s1",
+   "kind": "bracket_lamp",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/bracket_lamp.webp",
    "cutout": false,
    "seed": 1,
    "height_m": 0.45
   },
   {
-   "name": "churn_aic73415-s2",
-   "kind": "churn",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/churn_aic73415.webp",
+   "name": "broom_drawn-s1",
+   "kind": "broom",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/broom.webp",
    "cutout": false,
-   "seed": 2,
-   "height_m": 0.45
+   "seed": 1,
+   "height_m": 1.3
   },
   {
-   "name": "fire_screen_aic74059-s1",
-   "kind": "fire_screen",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/fire_screen_aic74059.webp",
+   "name": "candlestick_drawn-s1",
+   "kind": "candlestick",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/candlestick.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.3
+  },
+  {
+   "name": "cash_drawer_drawn-s1",
+   "kind": "cash_drawer",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/cash_drawer.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.4
+  },
+  {
+   "name": "chopping_block_drawn-s1",
+   "kind": "chopping_block",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/chopping_block.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.85
+  },
+  {
+   "name": "coal_bin_drawn-s1",
+   "kind": "coal_bin",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/coal_bin.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.0
+  },
+  {
+   "name": "coal_scuttle_drawn-s1",
+   "kind": "coal_scuttle",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/coal_scuttle.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.4
+  },
+  {
+   "name": "coffee_mill_drawn-s1",
+   "kind": "coffee_mill",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/coffee_mill.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.3
+  },
+  {
+   "name": "cook_stove_drawn-s1",
+   "kind": "cook_stove",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/cook_stove.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.85
+  },
+  {
+   "name": "copper_drawn-s1",
+   "kind": "copper",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/copper.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.9
+  },
+  {
+   "name": "cradle_drawn-s1",
+   "kind": "cradle",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/cradle.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.9
+  },
+  {
+   "name": "crate_drawn-s1",
+   "kind": "crate",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/crate.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.6
+  },
+  {
+   "name": "dining_table_drawn-s1",
+   "kind": "dining_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/dining_table.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.75
+  },
+  {
+   "name": "dresser_drawn-s1",
+   "kind": "dresser",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/dresser.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 2.0
+  },
+  {
+   "name": "feed_bin_drawn-s1",
+   "kind": "feed_bin",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/feed_bin.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.0
+  },
+  {
+   "name": "footstool_drawn-s1",
+   "kind": "footstool",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/footstool.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.35
+  },
+  {
+   "name": "gasolier_drawn-s1",
+   "kind": "gasolier",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/gasolier.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.0
+  },
+  {
+   "name": "hanging_lamp_drawn-s1",
+   "kind": "hanging_lamp",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/hanging_lamp.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.0
+  },
+  {
+   "name": "hat_stand_drawn-s1",
+   "kind": "hat_stand",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/hat_stand.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.9
+  },
+  {
+   "name": "high_chair_drawn-s1",
+   "kind": "high_chair",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/high_chair.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.0
+  },
+  {
+   "name": "high_stool_drawn-s1",
+   "kind": "high_stool",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/high_stool.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.75
+  },
+  {
+   "name": "ice_box_drawn-s1",
+   "kind": "ice_box",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/ice_box.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.4
+  },
+  {
+   "name": "iron_bedstead_drawn-s1",
+   "kind": "iron_bedstead",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/iron_bedstead.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.0
+  },
+  {
+   "name": "keg_drawn-s1",
+   "kind": "keg",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/keg.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.6
+  },
+  {
+   "name": "kitchen_table_drawn-s1",
+   "kind": "kitchen_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/kitchen_table.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.75
+  },
+  {
+   "name": "lantern_drawn-s1",
+   "kind": "lantern",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/lantern.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.35
+  },
+  {
+   "name": "lathe_drawn-s1",
+   "kind": "lathe",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/lathe.webp",
    "cutout": false,
    "seed": 1,
    "height_m": 1.2
   },
   {
-   "name": "fire_screen_aic74059-s2",
-   "kind": "fire_screen",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/fire_screen_aic74059.webp",
+   "name": "laundry_stove_drawn-s1",
+   "kind": "laundry_stove",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/laundry_stove.webp",
    "cutout": false,
-   "seed": 2,
+   "seed": 1,
+   "height_m": 0.8
+  },
+  {
+   "name": "letter_press_drawn-s1",
+   "kind": "letter_press",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/letter_press.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.0
+  },
+  {
+   "name": "loveseat_drawn-s1",
+   "kind": "loveseat",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/loveseat.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.95
+  },
+  {
+   "name": "manger_drawn-s1",
+   "kind": "manger",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/manger.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.0
+  },
+  {
+   "name": "mangle_drawn-s1",
+   "kind": "mangle",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/mangle.webp",
+   "cutout": false,
+   "seed": 1,
    "height_m": 1.2
   },
   {
-   "name": "inkstand_aic67443-s1",
-   "kind": "inkstand",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/inkstand_aic67443.webp",
-   "cutout": false,
-   "seed": 1,
-   "height_m": 0.15
-  },
-  {
-   "name": "inkstand_aic67443-s2",
-   "kind": "inkstand",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/inkstand_aic67443.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 0.15
-  },
-  {
-   "name": "sewing_machine_si_NMAH-AHB2020q127096-s1",
-   "kind": "sewing_machine",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/sewing_machine_si_NMAH-AHB2020q127096.webp",
-   "cutout": false,
-   "seed": 1,
-   "height_m": 0.75
-  },
-  {
-   "name": "sewing_machine_si_NMAH-AHB2020q127096-s2",
-   "kind": "sewing_machine",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/sewing_machine_si_NMAH-AHB2020q127096.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 0.75
-  },
-  {
-   "name": "table_lamp_aic150061-s1",
-   "kind": "table_lamp",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/table_lamp_aic150061.webp",
-   "cutout": false,
-   "seed": 1,
-   "height_m": 0.6
-  },
-  {
-   "name": "table_lamp_aic150061-s2",
-   "kind": "table_lamp",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/table_lamp_aic150061.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 0.6
-  },
-  {
-   "name": "bench_met459-s1",
-   "kind": "bench",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/bench_met459.webp",
-   "cutout": false,
-   "seed": 1,
-   "height_m": 0.45
-  },
-  {
-   "name": "bench_met459-s2",
-   "kind": "bench",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/bench_met459.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 0.45
-  },
-  {
-   "name": "bookcase_met560-s1",
-   "kind": "bookcase",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/bookcase_met560.webp",
-   "cutout": false,
-   "seed": 1,
-   "height_m": 2
-  },
-  {
-   "name": "bookcase_met560-s2",
-   "kind": "bookcase",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/bookcase_met560.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 2
-  },
-  {
-   "name": "bureau_met2021-s1",
-   "kind": "bureau",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/bureau_met2021.webp",
-   "cutout": false,
-   "seed": 1,
-   "height_m": 1.1
-  },
-  {
-   "name": "bureau_met2021-s2",
-   "kind": "bureau",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/bureau_met2021.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 1.1
-  },
-  {
-   "name": "chair_aic154050-s1",
-   "kind": "chair",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/chair_aic154050.webp",
-   "cutout": false,
-   "seed": 1,
-   "height_m": 0.9
-  },
-  {
-   "name": "chair_aic154050-s2",
-   "kind": "chair",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/chair_aic154050.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 0.9
-  },
-  {
-   "name": "crockery_aic66070-s1",
-   "kind": "crockery",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/crockery_aic66070.webp",
-   "cutout": false,
-   "seed": 1,
-   "height_m": 0.2
-  },
-  {
-   "name": "crockery_aic66070-s2",
-   "kind": "crockery",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/crockery_aic66070.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 0.2
-  },
-  {
-   "name": "easy_chair_aic40232-s1",
-   "kind": "easy_chair",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/easy_chair_aic40232.webp",
-   "cutout": false,
-   "seed": 1,
-   "height_m": 0.95
-  },
-  {
-   "name": "easy_chair_aic40232-s2",
-   "kind": "easy_chair",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/easy_chair_aic40232.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 0.95
-  },
-  {
-   "name": "hall_chair_aic145133-s1",
-   "kind": "hall_chair",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/hall_chair_aic145133.webp",
-   "cutout": false,
-   "seed": 1,
-   "height_m": 1
-  },
-  {
-   "name": "hall_chair_aic145133-s2",
-   "kind": "hall_chair",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/hall_chair_aic145133.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 1
-  },
-  {
-   "name": "hall_settle_aic209921-s1",
-   "kind": "hall_settle",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/hall_settle_aic209921.webp",
-   "cutout": false,
-   "seed": 1,
-   "height_m": 2.2
-  },
-  {
-   "name": "hall_settle_aic209921-s2",
-   "kind": "hall_settle",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/hall_settle_aic209921.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 2.2
-  },
-  {
-   "name": "hall_table_aic70175-s1",
-   "kind": "hall_table",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/hall_table_aic70175.webp",
-   "cutout": false,
-   "seed": 1,
-   "height_m": 0.8
-  },
-  {
-   "name": "hall_table_aic70175-s2",
-   "kind": "hall_table",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/hall_table_aic70175.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 0.8
-  },
-  {
-   "name": "leather_chair_aic122135-s1",
-   "kind": "leather_chair",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/leather_chair_aic122135.webp",
-   "cutout": false,
-   "seed": 1,
-   "height_m": 0.9
-  },
-  {
-   "name": "leather_chair_aic122135-s2",
-   "kind": "leather_chair",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/leather_chair_aic122135.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 0.9
-  },
-  {
-   "name": "library_table_aic121580-s1",
-   "kind": "library_table",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/library_table_aic121580.webp",
+   "name": "office_desk_drawn-s1",
+   "kind": "office_desk",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/office_desk.webp",
    "cutout": false,
    "seed": 1,
    "height_m": 0.76
   },
   {
-   "name": "library_table_aic121580-s2",
-   "kind": "library_table",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/library_table_aic121580.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 0.76
-  },
-  {
-   "name": "looking_glass_aic146865-s1",
-   "kind": "looking_glass",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/looking_glass_aic146865.webp",
+   "name": "parlor_organ_drawn-s1",
+   "kind": "parlor_organ",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/parlor_organ.webp",
    "cutout": false,
    "seed": 1,
-   "height_m": 0.6
+   "height_m": 1.9
   },
   {
-   "name": "looking_glass_aic146865-s2",
-   "kind": "looking_glass",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/looking_glass_aic146865.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 0.6
-  },
-  {
-   "name": "pitcher_basin_aic40347-s1",
-   "kind": "pitcher_basin",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/pitcher_basin_aic40347.webp",
+   "name": "piano_drawn-s1",
+   "kind": "piano",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/piano.webp",
    "cutout": false,
    "seed": 1,
-   "height_m": 0.3
+   "height_m": 1.3
   },
   {
-   "name": "pitcher_basin_aic40347-s2",
-   "kind": "pitcher_basin",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/pitcher_basin_aic40347.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 0.3
-  },
-  {
-   "name": "rocking_chair_aic103115-s1",
-   "kind": "rocking_chair",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/rocking_chair_aic103115.webp",
+   "name": "saddle_rack_drawn-s1",
+   "kind": "saddle_rack",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/saddle_rack.webp",
    "cutout": false,
    "seed": 1,
-   "height_m": 1
+   "height_m": 1.0
   },
   {
-   "name": "rocking_chair_aic103115-s2",
-   "kind": "rocking_chair",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/rocking_chair_aic103115.webp",
+   "name": "scales_drawn-s1",
+   "kind": "scales",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/scales.webp",
    "cutout": false,
-   "seed": 2,
-   "height_m": 1
+   "seed": 1,
+   "height_m": 0.9
   },
   {
-   "name": "settee_aic103857-s1",
-   "kind": "settee",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/settee_aic103857.webp",
+   "name": "sewing_basket_drawn-s1",
+   "kind": "sewing_basket",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/sewing_basket.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.15
+  },
+  {
+   "name": "shop_counter_drawn-s1",
+   "kind": "shop_counter",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/shop_counter.webp",
    "cutout": false,
    "seed": 1,
    "height_m": 0.95
   },
   {
-   "name": "settee_aic103857-s2",
-   "kind": "settee",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/settee_aic103857.webp",
+   "name": "sink_bench_drawn-s1",
+   "kind": "sink_bench",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/sink_bench.webp",
    "cutout": false,
-   "seed": 2,
-   "height_m": 0.95
+   "seed": 1,
+   "height_m": 0.85
   },
   {
-   "name": "sewing_table_met10008-s1",
-   "kind": "sewing_table",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/sewing_table_met10008.webp",
+   "name": "standing_desk_drawn-s1",
+   "kind": "standing_desk",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/standing_desk.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 1.2
+  },
+  {
+   "name": "tavern_table_drawn-s1",
+   "kind": "tavern_table",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/tavern_table.webp",
    "cutout": false,
    "seed": 1,
    "height_m": 0.75
   },
   {
-   "name": "sewing_table_met10008-s2",
-   "kind": "sewing_table",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/sewing_table_met10008.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 0.75
-  },
-  {
-   "name": "shelf_clock_aic49773-s1",
-   "kind": "shelf_clock",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/shelf_clock_aic49773.webp",
+   "name": "trunk_drawn-s1",
+   "kind": "trunk",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/trunk.webp",
    "cutout": false,
    "seed": 1,
-   "height_m": 0.45
+   "height_m": 0.6
   },
   {
-   "name": "shelf_clock_aic49773-s2",
-   "kind": "shelf_clock",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/shelf_clock_aic49773.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 0.45
-  },
-  {
-   "name": "sideboard_aic142408-s1",
-   "kind": "sideboard",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/sideboard_aic142408.webp",
+   "name": "tub_drawn-s1",
+   "kind": "tub",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/tub.webp",
    "cutout": false,
    "seed": 1,
-   "height_m": 1
+   "height_m": 0.5
   },
   {
-   "name": "sideboard_aic142408-s2",
-   "kind": "sideboard",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/sideboard_aic142408.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 1
-  },
-  {
-   "name": "stable_bucket_si_NMAH-AHB2014q063048-000001-s1",
-   "kind": "stable_bucket",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/stable_bucket_si_NMAH-AHB2014q063048-000001.webp",
+   "name": "wall_clock_drawn-s1",
+   "kind": "wall_clock",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/wall_clock.webp",
    "cutout": false,
    "seed": 1,
-   "height_m": 0.3
+   "height_m": 0.65
   },
   {
-   "name": "stable_bucket_si_NMAH-AHB2014q063048-000001-s2",
-   "kind": "stable_bucket",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/stable_bucket_si_NMAH-AHB2014q063048-000001.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 0.3
-  },
-  {
-   "name": "whatnot_met3557-s1",
-   "kind": "whatnot",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/whatnot_met3557.webp",
+   "name": "washboard_drawn-s1",
+   "kind": "washboard",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/washboard.webp",
    "cutout": false,
    "seed": 1,
-   "height_m": 1.5
+   "height_m": 0.6
   },
   {
-   "name": "whatnot_met3557-s2",
-   "kind": "whatnot",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/whatnot_met3557.webp",
-   "cutout": false,
-   "seed": 2,
-   "height_m": 1.5
-  },
-  {
-   "name": "writing_desk_met10414-s1",
-   "kind": "writing_desk",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/writing_desk_met10414.webp",
+   "name": "washstand_drawn-s1",
+   "kind": "washstand",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/washstand.webp",
    "cutout": false,
    "seed": 1,
-   "height_m": 1.1
+   "height_m": 0.8
   },
   {
-   "name": "writing_desk_met10414-s2",
-   "kind": "writing_desk",
-   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/writing_desk_met10414.webp",
+   "name": "water_closet_drawn-s1",
+   "kind": "water_closet",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/water_closet.webp",
    "cutout": false,
-   "seed": 2,
-   "height_m": 1.1
+   "seed": 1,
+   "height_m": 0.8
+  },
+  {
+   "name": "water_trough_drawn-s1",
+   "kind": "water_trough",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/water_trough.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.6
+  },
+  {
+   "name": "wood_box_drawn-s1",
+   "kind": "wood_box",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/wood_box.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.6
+  },
+  {
+   "name": "workbench_drawn-s1",
+   "kind": "workbench",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/workbench.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.9
   }
  ]
 }
