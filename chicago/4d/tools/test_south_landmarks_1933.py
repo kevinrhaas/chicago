@@ -34,6 +34,20 @@ def check():
         assert not any(m.intersects(plan) for m in masses), s["id"]
         assert not any(o.intersects(plan) for o in others), s["id"]
         print(f"{s['id']}: {len(parts)} parts, {plan.area:.0f} square metres, clear of streets and infill")
+    # T-4421: Giles Avenue is drawn past the armory, and nothing the lot model lays stands on it
+    giles = [road for road, _m, name in roads if name == "South Giles Avenue"]
+    assert giles and sum(g.length for g in giles) > 750, "Giles Avenue drawn from 35th to 39th"
+    way = unary_union([g.buffer(10.5 / 2 + .5) for g in giles])
+    fab = ctx["south_fabric"]
+    on = [m for m in masses if m.intersects(way)]
+    on += [p for p in fab["porches"] + fab["sheds"] if way.contains(Polygon(box(p[0] - .5, p[1] - .5, p[0] + .5, p[1] + .5)))]
+    assert not on, f"{len(on)} lot buildings, porches or sheds on Giles Avenue"
+    assert sites["eighth_regiment_armory_1933"] and min(unary_union([Polygon(p["pts"]) for p in sites["eighth_regiment_armory_1933"]["parts"]]).distance(g) for g in giles) < 12
+    # ...and the Coliseum's front is paved to the Wabash walk (the Lawrence photograph)
+    col = unary_union([Polygon(p["pts"]) for p in sites["chicago_coliseum_1933"]["parts"]])
+    courts = [Polygon(a) for a in fab["aprons"] if Polygon(a).distance(col) < .5 and Polygon(a).area > 500]
+    assert courts, "a paved forecourt before the Coliseum"
+    print(f"South Giles Avenue: {sum(g.length for g in giles):.0f} m, clear of the lot model; Coliseum forecourt {courts[0].area:.0f} square metres")
 
 
 if __name__ == "__main__":

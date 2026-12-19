@@ -1,0 +1,26 @@
+{
+  "id": "cpl_grant_park_history_1915_1930",
+  "type": "website",
+  "citation": "Chicago Public Library. \"History of Grant Park, 1915-1930.\" Chicago Public Library blog, 1 December 2014.",
+  "author": "Chicago Public Library",
+  "date": "2014-12-01",
+  "describes_date": "1915-1930",
+  "repository": "Chicago Public Library",
+  "url": "https://www.chipublib.org/blogs/post/history-of-grant-park-1915-1930/",
+  "locator": "the paragraph beginning 'During the teens and 1920s'",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-4418), answered 200.",
+  "note": "Reads: 'During the teens and 1920s, the South Park Commissioners built a number of ornamental viaducts across the Illinois Central tracks and extended roads into the new parkland. They also engaged in landscaping and accepted the gift of Buckingham Fountain.' And: 'South of 12th Street, renamed Roosevelt in 1919, enough of the lake had been filled in to construct the Field Museum (1921), Soldier Field (1924), Shedd Aquarium (1930) and Adler Planetarium (1930).'",
+  "what_it_supplies": [
+    "That the South Park Commissioners built ornamental viaducts across the Illinois Central tracks in the 1910s and 1920s",
+    "That Twelfth Street was renamed Roosevelt Road in 1919",
+    "The landscaping of the park and the gift of Buckingham Fountain"
+  ],
+  "what_it_does_not_supply": [
+    "The form, width or height of any one viaduct",
+    "Where the park's trees stood"
+  ]
+}

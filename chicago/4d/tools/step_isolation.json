@@ -6082,6 +6082,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_boat_crew.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_boot_forecast.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6159,6 +6163,10 @@
       "wrote_ignored": []
     },
     "tools/test_city_context_kit_names.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_city_traffic_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7111,6 +7119,10 @@
       "wrote_ignored": []
     },
     "tools/test_irish_midway_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_island_south_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8311,6 +8323,10 @@
       "wrote_ignored": []
     },
     "tools/test_sub_pixel.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_surroundings_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

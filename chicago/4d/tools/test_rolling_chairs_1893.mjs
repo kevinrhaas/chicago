@@ -223,7 +223,7 @@ ok(blue[2] > blue[1] && blue[1] > blue[0] && blue[2] > 0.5, `in light blue: ${bl
   const front = [[-0.27, 0.21, 0.25], [0.27, 0.45, 0.43]], board = [[-0.22, 0.215, 0.57], [0.22, 0.24, 0.93]];
   const inside = (x, y, z, [a, b]) => x > a[0] && x < b[0] && y > a[1] && y < b[1] && z > a[2] && z < b[2];
   for (const id of FF.RIDER_DRESSES) {
-    const { geometry } = FF.bakeFigure(await load(id), clip, true, { calf: FF.KINDS.footboard.calf });
+    const { geometry } = FF.bakeFigure(await load(id), clip, true, { calf: FF.FOOTBOARD.calf });
     const P = geometry.attributes.position;
     let cut = 0, sunk = 0, bench = 0;
     for (let i = 0; i < P.count; i++) {
