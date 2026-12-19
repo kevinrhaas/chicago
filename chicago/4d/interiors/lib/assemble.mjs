@@ -31,6 +31,7 @@ import { gasoliers } from './lamp-draw.mjs';
 import { drawCrosbyDecor } from './crosby-decor.mjs';
 import { drawCivicDecor } from './civic-decor.mjs';
 import { drawWorksDecor } from './works-decor.mjs';
+import { drawCommerceDecor } from './commerce-decor.mjs';
 
 export const MESH_SCHEMA = 'interior-mesh/1';
 /** The material classes of the interior kit (T-4063's library ids), in draw order. */
@@ -791,6 +792,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     if (crosby) drawCrosbyDecor(B, plan, r, TAG);
     drawCivicDecor(B, plan, r, TAG);
     drawWorksDecor(B, plan, r, TAG);
+    drawCommerceDecor(B, plan, r, TAG);
     const tris = triangulate(r.polygon);
     // the floor, with the well of every flight that arrives in this room cut out
     let floor = tris;

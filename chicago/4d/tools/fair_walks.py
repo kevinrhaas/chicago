@@ -3,9 +3,10 @@ from pack_paving import pack_deltas
 from shapely import constrained_delaunay_triangles, set_precision, get_parts
 from math import acos, atan2, ceil, cos, dist, floor, fsum, pi, sin, tan
 from shapely.affinity import rotate
-from shapely.geometry import LineString, Polygon, box, shape
+from shapely.geometry import LineString, MultiPolygon, Polygon, box, shape
 from shapely.ops import unary_union
 from fair_districts import DIRECTORIES, ROOT, read
+from fair_planting import BEDS, outline
 
 
 def round_bends(line, width, radius):
@@ -131,7 +132,57 @@ def rounded_forks(bands):
                     yield part.buffer(.15, quad_segs=3).intersection(joined)
 
 
-def compile_walks(year, context, water, neighborhood=(), sidewalks=()):
+# T-4417. Higinbotham's Report of the President, p. 215 (leaf n215), lists the
+# grounds' roads and walks as "beach, brick, asphalt, plank, macadam" over
+# 255.88 acres, and p. 200 calls the macadam roads "suitable only for
+# pedestrians and light traffic". Neither assigns a material to a walk.
+# The broad courts and basin terraces read as smooth sheet asphalt, the
+# avenues as macadam, the garden walks as gravel and the Midway as one
+# dusty macadam spine. Which walk had which surface is a liberty
+# (L-1893-walk-surfaces-4417). Brick lays the gutter border.
+SURFACES_1893 = {'court': 'asphalt', 'terrace': 'asphalt', 'promenade': 'macadam', 'path': 'gravel'}
+MIDWAY_1893 = {'court': 'macadam', 'terrace': 'macadam', 'promenade': 'macadam', 'path': 'gravel'}
+
+
+def plank_layer(walk):
+    """Boards lie across a sidewalk. Split the plank walks by their long axis."""
+    ring = list(walk.minimum_rotated_rectangle.exterior.coords)
+    a, b, c = ring[:3]
+    side = (b[0]-a[0], b[1]-a[1]) if dist(a, b) >= dist(b, c) else (c[0]-b[0], c[1]-b[1])
+    return 'plank_ns' if abs(side[1]) >= abs(side[0]) else 'plank_ew'
+
+
+def worn_rim(parts, rim=.5):
+    """A feathered rim and a solid core share their seam, so the renderer can
+    fade only the outer boundary of trodden ground into the turf."""
+    pieces = []
+    for part in parts:
+        core = part.buffer(-rim, join_style='mitre', mitre_limit=2)
+        if core.is_empty or core.area < .05:
+            pieces.append(part)
+            continue
+        pieces.extend(get_parts(set_precision(part.difference(core), .01)))
+        pieces.extend(get_parts(set_precision(core, .01)))
+    return MultiPolygon([p for p in pieces if p.geom_type == 'Polygon' and p.area > .02])
+
+
+def cut_corners(whole, available, furnishings):
+    """Where two walks meet at an angle, crowds wore the turf off the inside
+    corner. A morphological closing finds those corners. Long strips between
+    parallel walks are lawns, not short cuts, so they stay green."""
+    closed = whole.buffer(2.4, quad_segs=4).buffer(-2.4, quad_segs=4)
+    worn = []
+    for part in get_parts(closed.difference(whole.buffer(.01)).intersection(available)):
+        if part.geom_type != 'Polygon' or not .6 <= part.area <= 22:
+            continue
+        ring = list(part.minimum_rotated_rectangle.exterior.coords)
+        if max(dist(ring[0], ring[1]), dist(ring[1], ring[2])) > 9.5:
+            continue
+        worn.append(part)
+    return unary_union(worn).difference(furnishings) if worn else Polygon()
+
+
+def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=()):
     sources = ROOT / 'data/traces/fairgrounds' / year
     epoch = ROOT / 'data/terrain/epochs' / context['terrain_epoch']
     field = read(epoch / 'heightfield.json')
@@ -160,7 +211,9 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=()):
     drives = unary_union([LineString([r[:2], r[2:4]]).buffer(b['width_m']/2, cap_style='flat')
                           for b in context['batches'] if b['id'] != 'midway' for r in b['rows']])
     open_ground = land.difference(buildings.buffer(.03, join_style='mitre')).difference(drives)
-    layers = {'court': [], 'terrace': [], 'promenade': [], 'path': []}
+    layers = ({'asphalt': [], 'macadam': [], 'gravel': [], 'plank': []}
+              if year == '1893' else {'court': [], 'terrace': [], 'promenade': [], 'path': []})
+    surface = {'midway': MIDWAY_1893}.get if year == '1893' else (lambda d, k=None: None)
     banks = []
     curved_bands = []
     for district in DIRECTORIES[year]:
@@ -183,16 +236,26 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=()):
                 if not field['cell_m']/2 <= margin < bank + field['cell_m']:
                     raise ValueError('Unsafe bank margin')
                 banks.append(band.difference(wet.buffer(margin)))
-            layers[f['kind']].append(band)
+            kind = f['kind']
+            if year == '1893':
+                kind = (surface(district) or SURFACES_1893)[kind]
+            layers[kind].append(band)
             if 'bend_radius_m' in f:
                 curved_bands.append(band)
     # A pair of rounded paths can still leave a spike of turf at the fork.
     # Ease only their inside returns, before clipping at water, walls and roads.
+    path, promenade = ('gravel', 'macadam') if year == '1893' else ('path', 'promenade')
     if curved_bands:
-        layers['path'].extend(rounded_forks(curved_bands))
+        layers[path].extend(rounded_forks(curved_bands))
     # Short reconstructed footways at the walls meet the broad mapped avenues.
-    layers['promenade'].extend(sidewalks)
-    layers['path'].append(unary_union(walls).buffer(1.8, join_style='mitre', mitre_limit=2))
+    # The neighbourhood's sidewalks are plank (Higinbotham's list and the
+    # Stony Island massing survey), laid across the walk.
+    across = []
+    for walk in sidewalks:
+        layers['plank' if year == '1893' else promenade].append(walk)
+        if year == '1893' and plank_layer(walk) == 'plank_ew':
+            across.append(walk)
+    layers[path].append(unary_union(walls).buffer(1.8, join_style='mitre', mitre_limit=2))
     slopes = unary_union(banks).difference(land).intersection(domain)
     shoulders = slopes.difference(buildings.buffer(.03, join_style='mitre')).difference(drives)
     available = set_precision(open_ground.union(shoulders), .01)
@@ -205,10 +268,32 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=()):
             plans[kind] = plan
             available = available.difference(plan)
     # Border only the outside of the joined walks, never stripe across a junction.
+    # Plank sidewalks outside the fence have no brick gutter.
+    planks = {}
+    if 'plank' in plans:
+        # Split one plank surface by the boards' direction, so the two
+        # halves share their seam exactly and leave no crack between them.
+        plank = plans.pop('plank')
+        ew = set_precision(plank.intersection(unary_union(across)), .01) if across else Polygon()
+        planks = {'plank_ns': set_precision(plank.difference(ew), .01), 'plank_ew': ew}
     whole = unary_union(list(plans.values()))
     inner = whole.buffer(-.42, join_style='mitre', mitre_limit=2)
     finishes = {'edging': whole.difference(inner)}
     finishes.update({k: v.intersection(inner) for k, v in plans.items()})
-    if whole.intersects(wet) or whole.intersection(buildings).area > .01:
+    finishes.update(planks)
+    paved = unary_union([whole, *planks.values()])
+    if paved.intersects(wet) or paved.intersection(buildings).area > .01:
         raise ValueError('Paving crossed the bank or a ground-floor wall')
-    return [paving_batch(k, v, slopes, packed=year == "1933", snap=year == "1933") for k, v in finishes.items() if v.area > .02]
+    batches = [paving_batch(k, v, slopes, packed=year == "1933", snap=year == "1933") for k, v in finishes.items() if v.area > .02]
+    if year == '1893':
+        # Trodden earth: crowds' short cuts at the fair's walk corners, and the
+        # neighbourhood's service lanes and kitchen dooryards (T-4417).
+        beds = unary_union([outline(k, e, n, h, y, w, d).buffer(.3)
+                            for k, e, n, h, y, _, w, d in context['fair_furnishings'] if k in BEDS])
+        worn = cut_corners(whole, available, beds)
+        lanes = unary_union(list(earth)).intersection(available) if earth else Polygon()
+        worn = set_precision(unary_union([worn, lanes]), .01)
+        if worn.intersects(wet) or worn.intersection(buildings).area > .01 or worn.intersection(paved).area > .05:
+            raise ValueError('Trodden ground crossed the bank, a wall or a walk')
+        batches.append(paving_batch('worn', worn_rim(get_parts(worn)), Polygon()))
+    return batches

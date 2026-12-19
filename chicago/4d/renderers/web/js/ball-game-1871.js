@@ -1,0 +1,360 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * ball-game-1871.js — T-4175 (P6): the White Stockings at play on their game days, 1871.
+ *
+ * The ticket: "White Stockings ball players on game days: both nines in 1871 uniforms,
+ * underhand pitching, no mound, batting, fielding, running, an umpire, innings looping, the crowd
+ * reacting to hits; built on the people rigs, never from primitives".
+ *
+ * On a home date (data/humans/ball_games_1871.json `games`) the two nines come in through the
+ * grounds' gate from `players.come`, each to its bench (the grounds' own, `players.benches`), and
+ * the game is played until `players.end`. This module writes it as a jaunt stage
+ * (jaunt-stage.js): a cast of unnamed figures on the shirt-and-waistcoat body in their club's
+ * wear (human-wear.js `ball_*`), with beats: walks, the pitch, the swing, the throw and the catch
+ * (human-fight.js BALL_ACTS, the bat and the ball in the hand), the umpire's hand at an out, and
+ * the spectators before the stand cheering the home nine's hits and runs (`cheer`). The stage
+ * loops (`loop_s`, `loop_from`): an inning, the visitors at bat and then the White Stockings,
+ * over again while the game lasts, every player back where he began it.
+ *
+ * The ball in flight is not anyone's to hold: `flights` lists each throw, pitch and hit on the
+ * stage's clock, and `ballAt(plan, clock)` says where it is (main.js draws it there).
+ *
+ * The 1871 rules (base_ball_guide_1871): the bases ninety feet apart, the pitcher between his two
+ * lines at 45 and 51 feet from home with no mound, the ball "delivered with the arm swinging
+ * perpendicularly", the striker standing at the plate; three out and the sides change. The
+ * order, the plays and where each fielder stands are reconstructed (L-1871-ball-players-4175).
+ *
+ * Pure: no three.js, no DOM.
+ */
+import { placer, gameOn } from './ball-crowd-1871.js';
+
+const deg = (de, dn) => ((Math.atan2(de, dn) * 180) / Math.PI + 360) % 360;
+const r2 = (x) => Math.round(x * 100) / 100;
+const minutesOf = (hm) => { const [h, m] = String(hm ?? '').split(':').map(Number); return Number.isFinite(h) ? h * 60 + (m || 0) : null; };
+
+/** Paces, m/s, as jaunt-stage.js PACES names them. */
+const SPEED = { walk: 1.3, brisk: 1.75, jog: 2.6, run: 3.6, sprint: 5.6 };
+/** When a motion lets the ball go, or meets it (human-fight.js MOTIONS). */
+const PITCH_RELEASE = 0.85, SWING_HIT = 0.6, THROW_RELEASE = 0.55, CATCH_REACH = 0.25;
+/** How near the visitor must be (m, from home plate) for the game to be played for them. */
+export const PLAY_M = 650;
+/** The nine positions, where each stands in the field (m: x down the first-base line, y down
+ *  the third-base line, from home): reconstructed, the infield close to its bags as in 1871. */
+export const FIELD = Object.freeze({
+  p: [10.4, 10.4], c: [-4.6, -4.6], b1: [26, 2.5], b2: [30, 21], ss: [21, 30], b3: [2.5, 26], lf: [22, 62], cf: [50, 50], rf: [62, 22],
+});
+const ORDER = Object.freeze(['p', 'c', 'b1', 'b2', 'b3', 'ss', 'lf', 'cf', 'rf']);
+const POSITION = Object.freeze({ p: 'pitcher', c: 'catcher', b1: 'first base', b2: 'second base', b3: 'third base', ss: 'short stop', lf: 'left field', cf: 'centre field', rf: 'right field' });
+
+/** The diamond: field metres (x, y) to the scene's (e, n), and compass headings. */
+export function diamond(players) {
+  const d = players?.diamond;
+  if (!d) return null;
+  const [he, hn] = d.home;
+  const unit = ([e, n]) => { const L = Math.hypot(e - he, n - hn); return [(e - he) / L, (n - hn) / L]; };
+  const f1 = unit(d.first_toward), f3 = unit(d.third_toward);
+  const at = ([x, y]) => [r2(he + x * f1[0] + y * f3[0]), r2(hn + x * f1[1] + y * f3[1])];
+  const heading = ([x, y]) => r2(deg(x * f1[0] + y * f3[0], x * f1[1] + y * f3[1]));
+  const B = d.base_m ?? 27.43;
+  return { at, heading, base: B, bases: { home: [0, 0], b1: [B, 0], b2: [B, B], b3: [0, B] }, f1, f3, home: [he, hn],
+    /** scene (e, n) back to field (x, y) */
+    field: ([e, n]) => { const de = e - he, dn = n - hn; return [de * f1[0] + dn * f1[1], de * f3[0] + dn * f3[1]]; } };
+}
+
+/** The White Stockings' wear on `date` (spring and summer), and the visitors'. */
+export function wearsOn(players, game) {
+  const d = String(game?.date ?? '');
+  const home = (players?.home_wear ?? []).find((w) => !w.until || d <= w.until)?.wear ?? null;
+  return { home, visitors: players?.visitor_wear?.[game?.visitors] ?? null };
+}
+
+/** Whether the players are out on `minute` (of the day) of a game day. */
+export function playersOut(players, minute) {
+  const a = minutesOf(players?.come), b = minutesOf(players?.end);
+  return Number.isFinite(minute) && a !== null && b !== null && minute >= a && minute < b;
+}
+
+/** The game's plan for `date` at `minute`: { id, kind, game, stage, flights } or null. */
+export function planGame(doc, { date = null, minute = null } = {}) {
+  const players = doc?.players;
+  const game = gameOn(doc, date);
+  if (!game || !players || !playersOut(players, minute)) return null;
+  const D = diamond(players);
+  const wears = wearsOn(players, game);
+  if (!D || !wears.home || !wears.visitors) return null;
+  return { id: `ball:${game.date}`, kind: 'ball', game: { date: game.date, visitors: game.visitors },
+    ...script(doc, D, wears) };
+}
+
+/** Where the ball is on the stage's clock: { e, n, h } (h over the ground) or null (in a hand). */
+export function ballAt(plan, clock) {
+  for (const f of plan?.flights ?? []) {
+    if (clock < f.t0 || clock > f.t1) continue;
+    const s = (clock - f.t0) / Math.max(1e-6, f.t1 - f.t0);
+    const e = f.a[0] + (f.b[0] - f.a[0]) * s, n = f.a[1] + (f.b[1] - f.a[1]) * s;
+    let h = f.a[2] + (f.b[2] - f.a[2]) * s + f.up * 4 * s * (1 - s);
+    if (f.ground) h = Math.max(0.04, f.a[2] * (1 - s) * (1 - s) + 0.45 * Math.abs(Math.sin(Math.PI * 3 * s)) * (1 - s));
+    return { e, n, h };
+  }
+  return null;
+}
+
+/** The game written out: the cast, their beats, the ball's flights, and the loop. */
+function script(doc, D, wears) {
+  const players = doc.players;
+  const P = placer(doc.placement);
+  const cast = new Map();
+  const flights = [];
+  const F = (xy) => D.at(xy);
+  const toward = (from, to) => { const a = D.field(from), b = D.field(to); return D.heading([b[0] - a[0], b[1] - a[1]]); };
+
+  // The benches: a player's place stands before his seat, toward the field, nine to a bench.
+  const seats = (line) => {
+    const [[au, av], [bu, bv]] = line;
+    const plate = D.home;
+    return Array.from({ length: 9 }, (_, i) => {
+      const k = (i + 0.5) / 9, u = au + (bu - au) * k, v = av + (bv - av) * k;
+      const [e, n] = P.at(u, v);
+      // a step off the bench, on the plate's side of it
+      const L = Math.hypot(bu - au, bv - av), nu = -(bv - av) / L, nv = (bu - au) / L;
+      const [e1, n1] = P.at(u + nu * 0.9, v + nv * 0.9), [e2, n2] = P.at(u - nu * 0.9, v - nv * 0.9);
+      const pick = Math.hypot(e1 - plate[0], n1 - plate[1]) < Math.hypot(e2 - plate[0], n2 - plate[1]) ? [e1, n1] : [e2, n2];
+      return [r2(pick[0]), r2(pick[1])];
+    });
+  };
+  const bench = { home: seats(players.benches.home), visitors: seats(players.benches.visitors) };
+  // Each bench's way on and off the field: a mark on the foul side before it.
+  const door = { home: F([14, -6]), visitors: F([-6, 12]) };
+  const gate = (() => { const g = doc.gates?.[players.gate ?? 0] ?? [0, 0]; return P.at(g[0], g[1]).map(r2); })();
+  // The way in from the gate: clear of the first-base stand's end and the crowd beside the line.
+  const gateWay = [P.at(6, 89.5), P.at(11.5, 92)].map((p) => p.map(r2));
+  const visitorsWay = [P.at(11.2, 110), P.at(11.5, 123.2), P.at(20, 125.6)].map((p) => p.map(r2));
+  const facePlate = (pt) => toward(pt, F([12, 12]));
+
+  const add = (id, c) => { cast.set(id, { ...c, extra: id, beats: [], pos: c.at, free: 0 }); return cast.get(id); };
+  const team = { home: [], visitors: [] };
+  const label = { home: 'White Stockings', visitors: doc.players.visitor_names?.[wears.visitors] ?? null };
+  for (const side of ['home', 'visitors']) {
+    ORDER.forEach((pos, i) => {
+      const id = `ball_${side}_${pos}`;
+      add(id, { dress: players.body, wear: side === 'home' ? wears.home : wears.visitors, scene: '1871',
+        name: `${side === 'home' ? 'A White Stockings player' : 'A visiting player'}, ${POSITION[pos]} (unnamed)`,
+        at: gate, heading: 0, hidden: true });
+      team[side].push({ id, pos, seat: bench[side][i] });
+    });
+  }
+  add('ball_umpire', { dress: players.umpire_dress, scene: '1871', name: 'The umpire (unnamed)', at: gate, heading: 0, hidden: true });
+  const cheerers = (players.cheer?.line ?? []).map(([u, v], i) => {
+    const at = P.at(u, v).map(r2);
+    const dress = players.cheer.dress[i % players.cheer.dress.length];
+    return add(`ball_cheer_${i}`, { dress, scene: '1871', name: 'A spectator before the stand (unnamed)', at, heading: facePlate(at), tier: 'desktop' });
+  });
+
+  // ---- the beats ------------------------------------------------------------------------
+  const beat = (id, b) => { cast.get(id).beats.push({ ...b, t: r2(b.t) }); };
+  /** Walk `id` from where he is along `pts` from `t` at `pace`; returns when he arrives. */
+  function walk(id, t, pts, pace = 'walk', end = null) {
+    const m = cast.get(id);
+    let len = 0, from = m.pos;
+    for (const p of pts) { len += Math.hypot(p[0] - from[0], p[1] - from[1]); from = p; }
+    beat(id, { t, walk: pts.map((p) => [r2(p[0]), r2(p[1])]), ...(pace !== 'walk' ? { pace } : {}), ...(end !== null ? { heading: end } : {}) });
+    m.pos = pts[pts.length - 1];
+    m.free = t + len / SPEED[pace] + 0.4;
+    return m.free;
+  }
+  const hand = (id) => cast.get(id).pos;
+  /** The ball from `a` to `b` (scene e, n), at heights, over `dur` s, rising `up` m in the middle. */
+  const fly = (t0, a, ha, b, hb, dur, up = 0, ground = false) => { flights.push({ t0: r2(t0), t1: r2(t0 + dur), a: [r2(a[0]), r2(a[1]), ha], b: [r2(b[0]), r2(b[1]), hb], up, ...(ground ? { ground: true } : {}) }); return t0 + dur; };
+  /** `from` throws to `to` at `t`: the throw, the flight, the catch; returns when it is caught. */
+  function toss(from, to, t, { up = null } = {}) {
+    const a = hand(from), b = hand(to);
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    beat(from, { t, face: b, act: 'throw' });
+    const rel = t + THROW_RELEASE;
+    beat(from, { t: rel, arm: 'none' });
+    const dur = Math.max(0.45, d / 24);
+    const arrive = fly(rel, a, 1.7, b, 1.1, dur, up ?? Math.min(6, d / 9));
+    beat(to, { t: Math.max(rel, arrive - CATCH_REACH), face: a, act: 'catch' });
+    beat(to, { t: arrive, arm: 'ball' });
+    return arrive;
+  }
+  const cheer = (t) => { for (const c of cheerers) beat(c.extra, { t: t + (c.at[0] % 0.5), act: 'cheer' }); };
+  const umpireCalls = (t) => { beat('ball_umpire', { t, talk: true }); beat('ball_umpire', { t: t + 1.6, talk: false }); };
+
+  // A side takes the field, or comes in off it.
+  function takeField(side, t) {
+    let end = t;
+    team[side].forEach((p, i) => {
+      const spot = F(FIELD[p.pos]);
+      const arrive = walk(p.id, t + i * 0.7, [door[side], spot], 'jog', p.pos === 'c' || p.pos === 'p' ? toward(spot, D.home) : facePlate(spot));
+      if (p.pos === 'p') beat(p.id, { t: arrive, arm: 'ball' });
+      end = Math.max(end, arrive);
+    });
+    return end;
+  }
+  function comeIn(side, t, { ballWith = null } = {}) {
+    let end = t;
+    team[side].forEach((p, i) => {
+      const m = cast.get(p.id);
+      if (m.pos[0] === p.seat[0] && m.pos[1] === p.seat[1]) return;
+      if (p.id === ballWith) beat(p.id, { t: t + i * 0.5, arm: 'none' });
+      end = Math.max(end, walk(p.id, Math.max(t + i * 0.5, m.free), [door[side], p.seat], 'jog', facePlate(p.seat)));
+    });
+    return end;
+  }
+
+  // ---- the intro: both nines and the umpire in through the gate, to their benches --------
+  let t = 1;
+  for (const side of ['home', 'visitors']) {
+    team[side].forEach((p) => {
+      beat(p.id, { t, show: true });
+      walk(p.id, t + 0.2, [...gateWay, ...(side === 'visitors' ? visitorsWay : []), p.seat], 'walk', facePlate(p.seat));
+      t += 1.6;
+    });
+    t += 4;
+  }
+  beat('ball_umpire', { t, show: true });
+  const umpSpot = F([3.5, -3.5]);
+  walk('ball_umpire', t + 0.2, [...gateWay, umpSpot], 'walk', toward(umpSpot, F([12, 6])));
+  let T = Math.max(...[...cast.values()].map((m) => m.free)) + 4;
+  const loopFrom = r2(T);
+
+  // ---- the plays --------------------------------------------------------------------------
+  // field (fielding) and bat (batting) sides; `mirror` swaps the plays left for right.
+  function halfInning(bat, fld, T0, mirror) {
+    const pos = (k) => team[fld].find((p) => p.pos === (mirror ? ({ ss: 'b2', b2: 'ss', lf: 'rf', rf: 'lf' }[k] ?? k) : k)).id;
+    const M = ([x, y]) => (mirror ? [y, x] : [x, y]);
+    const pitcher = pos('p'), catcher = pos('c');
+    const homeBats = bat === 'home';
+    let T = takeField(fld, T0) + 2;
+    let order = 0, onBase = {};          // base name -> player id
+    const box = F([-0.55, 0.55]), boxHeading = D.heading([1, -1]);
+    const plateAt = F([0.3, 0.3]);
+    // The striker walks up from the bench with his bat.
+    function up() {
+      const p = team[bat][order++];
+      beat(p.id, { t: T, arm: 'bat' });
+      T = walk(p.id, T, [door[bat], box], 'brisk', boxHeading) + 1.2;
+      return p;
+    }
+    // One pitch: the swing if `swing`; returns the moment the ball is over the plate.
+    function pitch(striker, swing) {
+      beat(pitcher, { t: T, face: D.home, act: 'pitch' });
+      const rel = T + PITCH_RELEASE;
+      beat(pitcher, { t: rel, arm: 'none' });
+      const arr = fly(rel, F([9.8, 9.8]), 0.55, plateAt, 0.8, 0.6, 0.15);
+      if (swing) beat(striker.id, { t: arr - SWING_HIT, act: 'swing' });
+      return arr;
+    }
+    // Past the striker to the catcher, and back to the pitcher.
+    function caught(arr, { third = false } = {}) {
+      const c = hand(catcher);
+      const at = fly(arr, plateAt, 0.8, c, 0.9, 0.3);
+      beat(catcher, { t: at - CATCH_REACH, act: 'catch' });
+      beat(catcher, { t: at, arm: 'ball' });
+      if (third) return at;
+      T = toss(catcher, pitcher, at + 1.2, { up: 1.2 }) + 2.2;
+      return at;
+    }
+    // The striker drops his bat and runs; `stops` the bases he runs to (field names).
+    function run(id, t0, stops, pace = 'sprint') {
+      beat(id, { t: t0, arm: 'none' });
+      return walk(id, t0 + 0.2, stops.map((b) => F(D.bases[b])), pace);
+    }
+    const toBench = (id, t0) => walk(id, Math.max(t0, cast.get(id).free), [door[bat], team[bat].find((p) => p.id === id).seat], 'jog', facePlate(team[bat].find((p) => p.id === id).seat));
+    const backToPitcher = (from, t0) => { T = toss(from, pitcher, t0 + 0.8) + 2.5; };
+
+    // 1: two taken, then a ground ball to short stop, thrown to first: out.
+    let s = up();
+    caught(pitch(s, false)); caught(pitch(s, true));
+    let arr = pitch(s, true);
+    const ss = pos('ss'), b1 = pos('b1');
+    const ssAt = F(M([19.5, 28.5]));
+    walk(ss, arr, [ssAt], 'run');
+    let land = fly(arr, plateAt, 0.8, ssAt, 0.3, 1.3, 0, true);
+    beat(ss, { t: land - CATCH_REACH, act: 'catch' }); beat(ss, { t: land, arm: 'ball' });
+    walk(b1, arr + 0.3, [F([27.4, 0.6])], 'jog', toward(F([27.4, 0.6]), ssAt));
+    let safeAt = run(s.id, arr + 0.25, ['b1']);
+    let out = toss(ss, b1, land + 0.4);
+    if (out < safeAt) umpireCalls(out + 0.2);
+    toBench(s.id, safeAt + 0.6);
+    walk(b1, out + 0.8, [F(FIELD.b1)], 'walk', facePlate(F(FIELD.b1)));
+    backToPitcher(b1, out + 1.5);
+    // 2: a miss, then a hit into left field: the striker stops at first.
+    s = up();
+    caught(pitch(s, true));
+    arr = pitch(s, true);
+    const lf = pos('lf'), b2 = pos('b2');
+    const lfBall = F(M([30, 50]));
+    land = fly(arr, plateAt, 0.8, lfBall, 0.3, 2.1, 5);
+    walk(lf, arr, [lfBall], 'run');
+    walk(b2, arr + 0.2, [F(M([27.4, 26.4]))], 'jog');
+    beat(lf, { t: Math.max(land, cast.get(lf).free) + 0.3, pose: 'crouch', ease: 0.3 });
+    beat(lf, { t: Math.max(land, cast.get(lf).free) + 0.9, pose: 'stand', arm: 'ball', ease: 0.3 });
+    safeAt = run(s.id, arr + 0.25, ['b1']);
+    if (homeBats) cheer(arr + 0.4);
+    out = toss(lf, b2, Math.max(land, cast.get(lf).free) + 1.3);
+    onBase.b1 = s.id;
+    const b2Home = F(M(FIELD.b2));
+    walk(b2, out + 0.6, [b2Home], 'walk', facePlate(b2Home));
+    const lfBack = F(M(FIELD.lf));
+    walk(lf, out + 0.5, [lfBack], 'jog', facePlate(lfBack));
+    backToPitcher(b2, out + 1.2);
+    // 3: a long hit over centre field: the man on first comes round home, the striker to second.
+    s = up();
+    caught(pitch(s, false));
+    arr = pitch(s, true);
+    const cf = pos('cf');
+    const deep = F(M([72, 70]));
+    land = fly(arr, plateAt, 0.8, deep, 0.3, 3.2, 14);
+    walk(cf, arr, [deep], 'run');
+    const runner = onBase.b1; delete onBase.b1;
+    const scored = run(runner, arr + 0.2, ['b2', 'b3', 'home']);
+    safeAt = run(s.id, arr + 0.25, ['b1', 'b2']);
+    if (homeBats) { cheer(arr + 0.4); cheer(scored); }
+    umpireCalls(scored + 0.1);
+    toBench(runner, scored + 0.8);
+    onBase.b2 = s.id;
+    const cfHas = Math.max(land, cast.get(cf).free) + 0.4;
+    beat(cf, { t: cfHas, pose: 'crouch', ease: 0.3 });
+    beat(cf, { t: cfHas + 0.6, pose: 'stand', arm: 'ball', ease: 0.3 });
+    out = toss(cf, b2, cfHas + 1.0);
+    const cfBack = F(M(FIELD.cf));
+    walk(cf, out + 0.5, [cfBack], 'jog', facePlate(cfBack));
+    backToPitcher(b2, out + 1.2);
+    T = Math.max(T, scored + 2);
+    // 4: a fly to left field, caught: out.
+    s = up();
+    arr = pitch(s, true);
+    const lfFly = F(M([18, 54]));
+    land = fly(arr, plateAt, 0.8, lfFly, 1.6, 3.0, 16);
+    walk(lf, arr + 0.3, [lfFly], 'run');
+    beat(lf, { t: land - CATCH_REACH, act: 'catch' }); beat(lf, { t: land, arm: 'ball' });
+    safeAt = run(s.id, arr + 0.25, ['b1'], 'run');
+    umpireCalls(land + 0.3);
+    toBench(s.id, Math.min(safeAt, land + 1.5));
+    backToPitcher(lf, land + 0.6);
+    const lfHome = F(M(FIELD.lf));
+    walk(lf, T, [lfHome], 'jog', facePlate(lfHome));
+    // 5: three strikes, the third held by the catcher: out, and the side is out.
+    s = up();
+    caught(pitch(s, true)); caught(pitch(s, true));
+    arr = pitch(s, true);
+    const held = caught(arr, { third: true });
+    umpireCalls(held + 0.4);
+    beat(s.id, { t: held + 1.2, arm: 'none' });
+    toBench(s.id, held + 1.4);
+    for (const id of Object.values(onBase)) toBench(id, held + 1.6);
+    // The fielders come in; the catcher brings the ball.
+    return comeIn(fld, held + 2.4, { ballWith: catcher }) + 3;
+  }
+
+  T = halfInning('visitors', 'home', T, false);
+  T = halfInning('home', 'visitors', T, true);
+  // Both nines are back at their benches as they stood at `loopFrom`, the umpire at his place:
+  // the next lap begins there, the White Stockings going out to the field again.
+  const loopS = r2(T + 2);
+  for (const m of cast.values()) m.beats.sort((a, b) => a.t - b.t);
+  const out = [...cast.values()].map(({ pos, free, ...c }) => c);
+  return { stage: { loop_s: loopS, loop_from: loopFrom, cast: out }, flights, loop: { from: loopFrom, to: loopS } };
+}
