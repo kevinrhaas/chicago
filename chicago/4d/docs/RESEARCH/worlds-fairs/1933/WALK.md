@@ -23,6 +23,10 @@ At the [ride stands](STALLS.md#between-the-bus-station-and-the-rides), a paved a
 
 At walking height, plaster grain now varies across long walls. The renderer shifts the sampling position on the existing stucco scan and holds panel joints in place. It uses the same number of texture samples.
 
+Doors that opened straight onto lawn now have a walk (T-4435). Every building gets a 1.8 m apron; beyond it, a door of the North Beach dressing rooms, Enchanted Island, Travel and Transport, the pageant's toilets, south stage and grandstand or the air show building that faces grass gets a straight 2.4 m footway to the nearest mapped walk, where one lies within 22 m and the line crosses no other building or water (`door_walks`, tools/fair_walks.py; L-1933-door-walks-4435). The Pabst Casino has no walk within reach, most of Travel and Transport's east lawn lies 34 to 46 m from one, and the Electrical Group's shoreline radio booths stand on the bank's slope, where the walks are kept off: those are not linked. The Boy Scouts' tents lose their aprons and stand on the camp's grass.
+
+The banners on the Avenue of Flags no longer end in a ragged red-and-yellow smear: their gold hem now begins at a straight line, and the cloth's painted fraying is not sampled under it (fair-flags-1933.js).
+
 ### The lagoon terrace
 
 ![Scalloped parasols, decking and the short flight between dining levels](details/parasols.jpg)

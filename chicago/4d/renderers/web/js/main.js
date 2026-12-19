@@ -5310,12 +5310,57 @@ async function boot() {
   // T-3490: men at a shared duty — a knot talking, a sentry's beat, a rank (human-duties.js).
   // The day engine owns quarters and trips; the duty layer owns a person at their post.
   const sunHour = () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; };
+  // T-4430: the 1893 fair's crowd opens cards of its own (fair-cards-1893.js), loaded with the crowd.
+  let fairCards = null;
   // T-4175 (P6): the White Stockings' game, played on a stage of its own while the visitor is within
   // reach of the grounds on a game day between the players' hours (ball-game-1871.js); let go as
   // its people go (`drain`) when the game ends or the visitor walks away. The ball in flight is
   // drawn where ballAt puts it; in a hand it is the hand's (human-fight.js `ball`).
   function ballGameRunner(doc) {
     let mods = null, loading = null, stage = null, plan = null, since = 1, ball = null;
+    const batsDown = [];
+    // T-4175: the day's runs hung on the grounds' scoreboard, inning by inning (ball-game-1871.js
+    // boardAt), chalk-white figures in the painted board's frames, on a sheet just before its face.
+    let board = null, boardKey = '';
+    function showBoard(want) {
+      const now = want && mods ? mods.game.boardAt(doc, { date: world.sunDate ?? null, minute: sunHour() * 60 }) : null;
+      const key = now ? JSON.stringify(now) : '';
+      if (key === boardKey) return;
+      boardKey = key;
+      if (!now) { if (board) board.visible = false; return; }
+      if (!board) {
+        const at = mods.game.boardPlace(doc);
+        if (!at) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = 1000; canvas.height = Math.round(1000 * at.h / at.w);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        board = new THREE.Mesh(new THREE.PlaneGeometry(at.w, at.h), new THREE.MeshStandardMaterial({ map: tex, transparent: true,
+          alphaTest: 0.05, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+        board.name = 'ball_game_scoreboard_runs';
+        board.position.set(at.e, terrain.surfaceHeight(at.e, at.n) + at.z0 + at.h / 2, -at.n);
+        board.rotation.y = Math.PI - at.heading * Math.PI / 180;
+        board.userData.canvas = canvas;
+        scene3d.add(board);
+      }
+      // the painted board's own layout (tools/paint_landmark_sheets.py _scoreboard): a head row of
+      // inning numbers, the names' column, nine frames to a row, CHICAGO over VISITORS
+      const canvas = board.userData.canvas, ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height, ppm = W / 10;
+      ctx.clearRect(0, 0, W, H);
+      const head = H * 0.26, nameW = W * 0.28, cell = (W - nameW - 0.1 * ppm) / 9, rh = (H - head - 0.1 * ppm) / 2;
+      ctx.fillStyle = '#efe9da';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `bold ${Math.round(rh * 0.62)}px Georgia, 'Times New Roman', serif`;
+      [now.home, now.visitors].forEach((runs, r) => runs.forEach((x, i) => {
+        if (x === null || x === undefined) return;
+        ctx.fillText(String(x), nameW + (i + 0.5) * cell, head + (r + 0.53) * rh);
+      }));
+      board.material.map.needsUpdate = true;
+      board.visible = true;
+    }
     // T-4175 (Kevin 2026-12-18: "there are no game sounds", the spectators "don't react"): the
     // plan's sounds and cheers as the stage's clock passes them, stamped by the wall clock for
     // city-audio.js (`heard`) and the stands' crowd (`cheering`, ball-crowd-1871.js); and everyone
@@ -5364,6 +5409,7 @@ async function boot() {
           const h = sunHour();
           const v = walker?.state;
           const want = !!api.humans && !off() && Number.isFinite(h) && v && Math.hypot(v.e - home[0], v.n - home[1]) < 650;
+          showBoard(want);
           if (want && !mods) { void load(); return; }
           const next = want ? mods.game.planGame(doc, { date: world.sunDate ?? null, minute: h * 60 }) : null;
           if (next && next.id !== plan?.id) {
@@ -5391,6 +5437,25 @@ async function boot() {
         if (ball) {
           ball.visible = !!at && api.humans?.shown !== false;
           if (at) ball.position.set(at.e, terrain.surfaceHeight(at.e, at.n) + at.h, -at.n);
+        }
+        // T-4175: the bats on the ground: before the benches, and flung down by the plate until
+        // their strikers take them up again (ball-game-1871.js batsAt), each laid along its heading.
+        const down = plan && mods ? mods.game.batsAt(plan, stage.clock) : [];
+        for (let i = 0; i < Math.max(down.length, batsDown.length); i++) {
+          let g = batsDown[i];
+          if (!g && i < down.length) {
+            g = mods.fight.weaponGroup('bat');
+            if (!g) break;
+            g.name = 'ball_game_bat_down';
+            scene3d.add(g);
+            batsDown.push(g);
+          }
+          const bd = down[i];
+          g.visible = !!bd && api.humans?.shown !== false;
+          if (bd) {
+            g.position.set(bd.e, terrain.surfaceHeight(bd.e, bd.n) + 0.03, -bd.n);
+            g.rotation.set(-Math.PI / 2, -bd.yaw * Math.PI / 180, 0, 'YXZ');
+          }
         }
       },
     };
@@ -5774,10 +5839,13 @@ async function boot() {
     // Columbian Guard at posts and on rounds (fair-throng-1893.js, fair-attendance-1893.js).
     const fairThrong = daysScene === '1893' && contextCity?.doc?.fair_walks
       ? (await import('./fair-throng-1893.js')).createFairThrong({ doc: contextCity.doc, day: loaded.scene.target_date, hour: sunHour,
+        // the bridges' carriageways, people on their decks too (T-4430)
+        crossings: (await import('./fair-crossings-1893.js')).fairBridgeWays(),
         // On the paving itself, never on a gallery, deck or awning roof drawn over it.
         standable: (e, n) => figureGround(e, n) - (fairFooting?.(contextCity, e, n) ?? terrain.surfaceHeight(e, n)) < 0.5 })
       : null;
     api.fairThrong = fairThrong;
+    if (fairThrong) fairCards = await import('./fair-cards-1893.js').catch(() => null);
     // T-4404: the South Side's own people on the walks, at the shop doors, corners and houses.
     const cityPeople = daysScene === '1933' && contextCity?.cityTraffic
       ? (await import('./city-people-1933.js')).createCityPeople1933(sunHour, contextCity.cityTraffic) : null;
@@ -5792,6 +5860,15 @@ async function boot() {
       engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) });
     api.crowd.addSource(fairPeople);
     if (fairThrong) api.crowd.addSource(fairThrong);
+    // T-4430 (Kevin, 2026-12-19: "a thin-looking crowd from the air"): the rest of the day's
+    // crowd past where the crowd draws anyone, small figures on the far paving (fair-specks-1893.js).
+    if (fairThrong) {
+      try {
+        const [{ createFairSpecks }, { WALK_LIFT }] = await Promise.all([import('./fair-specks-1893.js'), import('./fair-walks.js')]);
+        api.fairSpecks = createFairSpecks({ throng: fairThrong, ground: figureGround, lift: WALK_LIFT, tier: detailLevel });
+        scene3d.add(api.fairSpecks.object);
+      } catch (error) { layerProblems('context').push(`fair specks: ${error.message}`); }
+    }
     if (cityPeople) { api.crowd.addSource(cityPeople); api.cityPeople = cityPeople; }
     scene3d.add(api.crowd.group);
   }
@@ -7652,8 +7729,20 @@ async function boot() {
         }
       }
     }
+    // T-4430: the 1893 rolling chairs' attendants and riders, unnamed people of the fair's crowd
+    // (their card, fair-cards-1893.js), found by an upright box as a figure is.
+    const chairs = api.contextCity?.rollingChairs ?? null;
+    if (chairs?.pickables) {
+      for (const one of chairs.pickables({ e: walker.state.e, n: walker.state.n }, 70)) {
+        let a = chairPicks.get(one.key);
+        if (!a) chairPicks.set(one.key, a = { identity: { kind: 'extra' }, extraId: `extra:m:${one.key}`, body: true, chairPick: true, box: { matrixWorld: new THREE.Matrix4() } });
+        a.box.matrixWorld.copy(one.m);
+        out.push({ box: a.box, actor: a, moving: one.kind === 'attendant' });
+      }
+    }
     return out;
   }
+  const chairPicks = new Map();
   const figureRay = new THREE.Raycaster(), figureAt = new THREE.Vector3();
   /** The person nearest a click that missed every pick box, asked again through their own
    *  layer at a point on them; an unnamed walker of the crowd answers as `extra`. */
@@ -7793,6 +7882,15 @@ async function boot() {
     // A walker of the crowd no record names (crowd-walkers.js): said so, plainly; Interact still
     // greets them, hears their story and asks them (Kevin 2026-12-09, stand-ins.js).
     if (found?.kind === 'extra') {
+      // T-4430: one of the 1893 fair's crowd, a Guard, or a rolling chair's attendant or rider:
+      // a card of their own, worded for the fair and the picked day (fair-cards-1893.js).
+      const card = fairCards?.fairCard(hit.personId, { day: api.fairThrong?.stats?.day ?? loaded.scene.target_date, hour: sunHour() });
+      if (card) {
+        popup.close();
+        if (nearbyMenu) nearbyMenu.role(card, hit.actor?.chairPick ? null : hit.actor ?? null);
+        else showHumanRoleCard(card);
+        return hit;
+      }
       popup.close(); hud.say(`${hit.label ?? 'Someone in the crowd'}. No record names them: greet them, or ask for a story.`); return hit;
     }
     if (found?.kind === 'readable') {
@@ -12614,6 +12712,7 @@ async function boot() {
     api.figureLight?.setFire(fireState.engine ?? null);
     api.figureLight?.update(frameDt, camera);
     api.crowd?.update(frameDt, camera, walker.state);
+    api.fairSpecks?.update(frameDt, camera, renderer);
     passage(frameDt, walker.state, api.humans?.actors, api.teamBodies?.list, transportReducedMotion.matches);
     api.duties?.update(frameDt);
     // T-3527: the 1812 gathering's camps, their worn ground and paths come and go with

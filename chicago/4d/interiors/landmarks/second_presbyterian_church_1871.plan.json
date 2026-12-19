@@ -1,0 +1,6763 @@
+{
+ "schema": "interior-plan/1",
+ "building": "second_presbyterian_church_1871",
+ "year": 1871,
+ "kit": "landmark",
+ "library": "rooms-1871",
+ "label": "Second Presbyterian Church",
+ "note": "Entered by any of the three doors on Wabash Avenue (the Michigan Avenue door at the east end is not drawn on the exterior). Andreas (vol. 1, pp. 305-306) gives the lofty interior with walls fifty feet high, galleries along the sides and the choir and organ gallery facing the pulpit, a clock, seats for eighteen hundred, stained glass, the session room and the semicircular lecture room. No picture of the interior is known: the galleries' depth, the stairs, the vestibule, the pews, the pulpit's platform and the colours are reconstructed. See L-1871-church-naves-interiors-4092.",
+ "grade": "reconstructed",
+ "sources": [
+  "andreas_1884_v1",
+  "newberry_clark_prefire_second_presbyterian"
+ ],
+ "footprint": {
+  "width_m": 24.36,
+  "depth_m": 44.36,
+  "eave_m": 15.92,
+  "parts": [
+   {
+    "id": "church",
+    "polygon": [
+     [
+      -12.18,
+      -22.18
+     ],
+     [
+      12.18,
+      -22.18
+     ],
+     [
+      12.18,
+      22.18
+     ],
+     [
+      -12.18,
+      22.18
+     ]
+    ]
+   }
+  ]
+ },
+ "walk_cell_m": 0.1,
+ "levels": [
+  {
+   "index": 0,
+   "floor_m": 0,
+   "height_m": 4.6
+  },
+  {
+   "index": 1,
+   "floor_m": 4.6,
+   "height_m": 10.64
+  }
+ ],
+ "rooms": [
+  {
+   "id": "tower_base",
+   "level": 0,
+   "kind": "church_vestibule",
+   "label": "Tower",
+   "polygon": [
+    [
+     -12.18,
+     -22.18
+    ],
+    [
+     -5.7,
+     -22.18
+    ],
+    [
+     -5.7,
+     -15.7
+    ],
+    [
+     -12.18,
+     -15.7
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 9
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ],
+   "spans_levels": 1,
+   "note": "The tower's base, its bell ropes hanging from the belfry; reconstructed."
+  },
+  {
+   "id": "session_room",
+   "level": 0,
+   "kind": "office",
+   "label": "Session room",
+   "polygon": [
+    [
+     -12.18,
+     14.2
+    ],
+    [
+     12.18,
+     14.2
+    ],
+    [
+     12.18,
+     22.18
+    ],
+    [
+     -12.18,
+     22.18
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "note": "The session room of the first floor (Andreas, vol. 1); its place behind the pulpit is reconstructed."
+  },
+  {
+   "id": "vestibule",
+   "level": 0,
+   "kind": "church_vestibule",
+   "label": "Vestibule",
+   "polygon": [
+    [
+     -5.7,
+     -22.18
+    ],
+    [
+     12.18,
+     -22.18
+    ],
+    [
+     12.18,
+     -18.4
+    ],
+    [
+     -5.7,
+     -18.4
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.3
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "note": "Inside the three Wabash Avenue doors, under the choir and organ gallery; its depth is reconstructed."
+  },
+  {
+   "id": "church",
+   "level": 0,
+   "kind": "church_nave",
+   "label": "The church",
+   "polygon": [
+    [
+     -8.18,
+     -14
+    ],
+    [
+     8.18,
+     -14
+    ],
+    [
+     8.18,
+     14.2
+    ],
+    [
+     -8.18,
+     14.2
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 14.94
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "spans_levels": 1,
+   "note": "Andreas (vol. 1) gives the interior lofty, its walls fifty feet high, galleries along the sides and the choir and organ gallery facing the pulpit, seats for eighteen hundred and stained glass windows; the room inside the galleries is drawn to that height."
+  },
+  {
+   "id": "under_north",
+   "level": 0,
+   "kind": "church_nave",
+   "label": "Under the north gallery",
+   "polygon": [
+    [
+     8.18,
+     -14
+    ],
+    [
+     12.18,
+     -14
+    ],
+    [
+     12.18,
+     14.2
+    ],
+    [
+     8.18,
+     14.2
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.3
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ]
+  },
+  {
+   "id": "under_south",
+   "level": 0,
+   "kind": "church_nave",
+   "label": "Under the south gallery",
+   "polygon": [
+    [
+     -12.18,
+     -14
+    ],
+    [
+     -8.18,
+     -14
+    ],
+    [
+     -8.18,
+     14.2
+    ],
+    [
+     -12.18,
+     14.2
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.3
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ]
+  },
+  {
+   "id": "under_west",
+   "level": 0,
+   "kind": "church_nave",
+   "label": "Under the organ gallery",
+   "polygon": [
+    [
+     -5.7,
+     -18.4
+    ],
+    [
+     12.18,
+     -18.4
+    ],
+    [
+     12.18,
+     -14
+    ],
+    [
+     -12.18,
+     -14
+    ],
+    [
+     -12.18,
+     -15.7
+    ],
+    [
+     -5.7,
+     -15.7
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.3
+   },
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ]
+  },
+  {
+   "id": "gallery_west",
+   "level": 1,
+   "kind": "church_gallery",
+   "label": "Choir and organ gallery",
+   "polygon": [
+    [
+     -5.7,
+     -22.18
+    ],
+    [
+     12.18,
+     -22.18
+    ],
+    [
+     12.18,
+     -14
+    ],
+    [
+     -12.18,
+     -14
+    ],
+    [
+     -12.18,
+     -15.7
+    ],
+    [
+     -5.7,
+     -15.7
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.6
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1884_v1"
+   ]
+  },
+  {
+   "id": "gallery_south",
+   "level": 1,
+   "kind": "church_gallery",
+   "label": "South gallery",
+   "polygon": [
+    [
+     -12.18,
+     -14
+    ],
+    [
+     -8.18,
+     -14
+    ],
+    [
+     -8.18,
+     14.2
+    ],
+    [
+     -12.18,
+     14.2
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.6
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1884_v1"
+   ]
+  },
+  {
+   "id": "gallery_north",
+   "level": 1,
+   "kind": "church_gallery",
+   "label": "North gallery",
+   "polygon": [
+    [
+     8.18,
+     -14
+    ],
+    [
+     12.18,
+     -14
+    ],
+    [
+     12.18,
+     14.2
+    ],
+    [
+     8.18,
+     14.2
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6.6
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1884_v1"
+   ]
+  },
+  {
+   "id": "lecture_room",
+   "level": 1,
+   "kind": "lecture_room",
+   "label": "Lecture room",
+   "polygon": [
+    [
+     -12.18,
+     14.2
+    ],
+    [
+     12.18,
+     14.2
+    ],
+    [
+     12.18,
+     22.18
+    ],
+    [
+     -12.18,
+     22.18
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 6
+   },
+   "grade": "inferred",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "note": "The semicircular lecture room of the second story (Andreas, vol. 1), drawn as a square room: its curve and its place over the session room are reconstructed."
+  }
+ ],
+ "portals": [
+  {
+   "id": "p1",
+   "kind": "doorway",
+   "rooms": [
+    "vestibule",
+    "under_west"
+   ],
+   "edge": [
+    [
+     -4.85,
+     -18.4
+    ],
+    [
+     -3.05,
+     -18.4
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.2,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p2",
+   "kind": "doorway",
+   "rooms": [
+    "vestibule",
+    "under_west"
+   ],
+   "edge": [
+    [
+     0.85,
+     -18.4
+    ],
+    [
+     2.65,
+     -18.4
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.2,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p3",
+   "kind": "doorway",
+   "rooms": [
+    "vestibule",
+    "under_west"
+   ],
+   "edge": [
+    [
+     8,
+     -18.4
+    ],
+    [
+     9.8,
+     -18.4
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.2,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p4",
+   "kind": "doorway",
+   "rooms": [
+    "vestibule",
+    "tower_base"
+   ],
+   "edge": [
+    [
+     -5.7,
+     -21.2
+    ],
+    [
+     -5.7,
+     -20.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p5",
+   "kind": "open",
+   "rooms": [
+    "under_west",
+    "church"
+   ],
+   "edge": [
+    [
+     -8.03,
+     -14
+    ],
+    [
+     -4.24,
+     -14
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p6",
+   "kind": "open",
+   "rooms": [
+    "under_west",
+    "church"
+   ],
+   "edge": [
+    [
+     -3.94,
+     -14
+    ],
+    [
+     -0.15,
+     -14
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p7",
+   "kind": "open",
+   "rooms": [
+    "under_west",
+    "church"
+   ],
+   "edge": [
+    [
+     0.15,
+     -14
+    ],
+    [
+     3.94,
+     -14
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p8",
+   "kind": "open",
+   "rooms": [
+    "under_west",
+    "church"
+   ],
+   "edge": [
+    [
+     4.24,
+     -14
+    ],
+    [
+     8.03,
+     -14
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p9",
+   "kind": "open",
+   "rooms": [
+    "under_south",
+    "church"
+   ],
+   "edge": [
+    [
+     -8.18,
+     -13.85
+    ],
+    [
+     -8.18,
+     -10.121
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p10",
+   "kind": "open",
+   "rooms": [
+    "under_south",
+    "church"
+   ],
+   "edge": [
+    [
+     -8.18,
+     -9.821
+    ],
+    [
+     -8.18,
+     -6.093
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p11",
+   "kind": "open",
+   "rooms": [
+    "under_south",
+    "church"
+   ],
+   "edge": [
+    [
+     -8.18,
+     -5.793
+    ],
+    [
+     -8.18,
+     -2.064
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p12",
+   "kind": "open",
+   "rooms": [
+    "under_south",
+    "church"
+   ],
+   "edge": [
+    [
+     -8.18,
+     -1.764
+    ],
+    [
+     -8.18,
+     1.964
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p13",
+   "kind": "open",
+   "rooms": [
+    "under_south",
+    "church"
+   ],
+   "edge": [
+    [
+     -8.18,
+     2.264
+    ],
+    [
+     -8.18,
+     5.993
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p14",
+   "kind": "open",
+   "rooms": [
+    "under_south",
+    "church"
+   ],
+   "edge": [
+    [
+     -8.18,
+     6.293
+    ],
+    [
+     -8.18,
+     10.021
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p15",
+   "kind": "open",
+   "rooms": [
+    "under_south",
+    "church"
+   ],
+   "edge": [
+    [
+     -8.18,
+     10.321
+    ],
+    [
+     -8.18,
+     14.05
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p16",
+   "kind": "open",
+   "rooms": [
+    "under_north",
+    "church"
+   ],
+   "edge": [
+    [
+     8.18,
+     -13.85
+    ],
+    [
+     8.18,
+     -10.121
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p17",
+   "kind": "open",
+   "rooms": [
+    "under_north",
+    "church"
+   ],
+   "edge": [
+    [
+     8.18,
+     -9.821
+    ],
+    [
+     8.18,
+     -6.093
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p18",
+   "kind": "open",
+   "rooms": [
+    "under_north",
+    "church"
+   ],
+   "edge": [
+    [
+     8.18,
+     -5.793
+    ],
+    [
+     8.18,
+     -2.064
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p19",
+   "kind": "open",
+   "rooms": [
+    "under_north",
+    "church"
+   ],
+   "edge": [
+    [
+     8.18,
+     -1.764
+    ],
+    [
+     8.18,
+     1.964
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p20",
+   "kind": "open",
+   "rooms": [
+    "under_north",
+    "church"
+   ],
+   "edge": [
+    [
+     8.18,
+     2.264
+    ],
+    [
+     8.18,
+     5.993
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p21",
+   "kind": "open",
+   "rooms": [
+    "under_north",
+    "church"
+   ],
+   "edge": [
+    [
+     8.18,
+     6.293
+    ],
+    [
+     8.18,
+     10.021
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p22",
+   "kind": "open",
+   "rooms": [
+    "under_north",
+    "church"
+   ],
+   "edge": [
+    [
+     8.18,
+     10.321
+    ],
+    [
+     8.18,
+     14.05
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p23",
+   "kind": "open",
+   "rooms": [
+    "under_west",
+    "under_south"
+   ],
+   "edge": [
+    [
+     -12.18,
+     -14
+    ],
+    [
+     -8.18,
+     -14
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p24",
+   "kind": "open",
+   "rooms": [
+    "under_west",
+    "under_north"
+   ],
+   "edge": [
+    [
+     8.18,
+     -14
+    ],
+    [
+     12.18,
+     -14
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p25",
+   "kind": "void",
+   "rooms": [
+    "gallery_west",
+    "church"
+   ],
+   "edge": [
+    [
+     -8.18,
+     -14
+    ],
+    [
+     8.18,
+     -14
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 6.55,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1884_v1"
+   ]
+  },
+  {
+   "id": "p26",
+   "kind": "void",
+   "rooms": [
+    "gallery_south",
+    "church"
+   ],
+   "edge": [
+    [
+     -8.18,
+     -14
+    ],
+    [
+     -8.18,
+     14.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 6.55,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1884_v1"
+   ]
+  },
+  {
+   "id": "p27",
+   "kind": "void",
+   "rooms": [
+    "gallery_north",
+    "church"
+   ],
+   "edge": [
+    [
+     8.18,
+     -14
+    ],
+    [
+     8.18,
+     14.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 6.55,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "andreas_1884_v1"
+   ]
+  },
+  {
+   "id": "p28",
+   "kind": "open",
+   "rooms": [
+    "gallery_west",
+    "gallery_south"
+   ],
+   "edge": [
+    [
+     -12.18,
+     -14
+    ],
+    [
+     -8.18,
+     -14
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p29",
+   "kind": "open",
+   "rooms": [
+    "gallery_west",
+    "gallery_north"
+   ],
+   "edge": [
+    [
+     8.18,
+     -14
+    ],
+    [
+     12.18,
+     -14
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p30",
+   "kind": "doorway",
+   "rooms": [
+    "church",
+    "session_room"
+   ],
+   "edge": [
+    [
+     -3.4,
+     14.2
+    ],
+    [
+     -2.4,
+     14.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p31",
+   "kind": "doorway",
+   "rooms": [
+    "church",
+    "session_room"
+   ],
+   "edge": [
+    [
+     2.4,
+     14.2
+    ],
+    [
+     3.4,
+     14.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p32",
+   "kind": "doorway",
+   "rooms": [
+    "under_south",
+    "session_room"
+   ],
+   "edge": [
+    [
+     -10.98,
+     14.2
+    ],
+    [
+     -9.98,
+     14.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p33",
+   "kind": "doorway",
+   "rooms": [
+    "under_north",
+    "session_room"
+   ],
+   "edge": [
+    [
+     9.98,
+     14.2
+    ],
+    [
+     10.98,
+     14.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p34",
+   "kind": "doorway",
+   "rooms": [
+    "gallery_south",
+    "lecture_room"
+   ],
+   "edge": [
+    [
+     -10.98,
+     14.2
+    ],
+    [
+     -9.98,
+     14.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p35",
+   "kind": "doorway",
+   "rooms": [
+    "gallery_north",
+    "lecture_room"
+   ],
+   "edge": [
+    [
+     9.98,
+     14.2
+    ],
+    [
+     10.98,
+     14.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.7,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p36",
+   "kind": "window",
+   "rooms": [
+    "gallery_south",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.18,
+     -13.8
+    ],
+    [
+     -12.18,
+     -12
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p37",
+   "kind": "window",
+   "rooms": [
+    "gallery_south",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.18,
+     -8.9
+    ],
+    [
+     -12.18,
+     -7.1
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p38",
+   "kind": "window",
+   "rooms": [
+    "gallery_south",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.18,
+     -4
+    ],
+    [
+     -12.18,
+     -2.2
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p39",
+   "kind": "window",
+   "rooms": [
+    "gallery_south",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.18,
+     0.9
+    ],
+    [
+     -12.18,
+     2.7
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p40",
+   "kind": "window",
+   "rooms": [
+    "gallery_south",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.18,
+     5.8
+    ],
+    [
+     -12.18,
+     7.6
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p41",
+   "kind": "window",
+   "rooms": [
+    "gallery_south",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.18,
+     10.7
+    ],
+    [
+     -12.18,
+     12.5
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p42",
+   "kind": "window",
+   "rooms": [
+    "lecture_room",
+    "outside"
+   ],
+   "edge": [
+    [
+     -12.18,
+     15.6
+    ],
+    [
+     -12.18,
+     17.4
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p43",
+   "kind": "street_door",
+   "rooms": [
+    "vestibule",
+    "outside"
+   ],
+   "edge": [
+    [
+     -3.15,
+     -22.18
+    ],
+    [
+     -4.75,
+     -22.18
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.8,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p44",
+   "kind": "window",
+   "rooms": [
+    "gallery_west",
+    "outside"
+   ],
+   "edge": [
+    [
+     -3.35,
+     -22.18
+    ],
+    [
+     -4.55,
+     -22.18
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 6.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p45",
+   "kind": "street_door",
+   "rooms": [
+    "vestibule",
+    "outside"
+   ],
+   "edge": [
+    [
+     3.05,
+     -22.18
+    ],
+    [
+     0.45,
+     -22.18
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 4.25,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p46",
+   "kind": "window",
+   "rooms": [
+    "gallery_west",
+    "outside"
+   ],
+   "edge": [
+    [
+     3.85,
+     -22.18
+    ],
+    [
+     -0.35,
+     -22.18
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 6.55,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p47",
+   "kind": "street_door",
+   "rooms": [
+    "vestibule",
+    "outside"
+   ],
+   "edge": [
+    [
+     9.8,
+     -22.18
+    ],
+    [
+     8,
+     -22.18
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.9,
+   "state": "closed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p48",
+   "kind": "window",
+   "rooms": [
+    "gallery_west",
+    "outside"
+   ],
+   "edge": [
+    [
+     9.65,
+     -22.18
+    ],
+    [
+     8.15,
+     -22.18
+    ]
+   ],
+   "sill_m": 1.4,
+   "head_m": 6.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p49",
+   "kind": "window",
+   "rooms": [
+    "gallery_north",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     13.8
+    ],
+    [
+     12.18,
+     12
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p50",
+   "kind": "window",
+   "rooms": [
+    "gallery_north",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     8.9
+    ],
+    [
+     12.18,
+     7.1
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p51",
+   "kind": "window",
+   "rooms": [
+    "gallery_north",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     4
+    ],
+    [
+     12.18,
+     2.2
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p52",
+   "kind": "window",
+   "rooms": [
+    "gallery_north",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -0.9
+    ],
+    [
+     12.18,
+     -2.7
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p53",
+   "kind": "window",
+   "rooms": [
+    "gallery_north",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -5.8
+    ],
+    [
+     12.18,
+     -7.6
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p54",
+   "kind": "window",
+   "rooms": [
+    "gallery_north",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -10.7
+    ],
+    [
+     12.18,
+     -12.5
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  },
+  {
+   "id": "p55",
+   "kind": "window",
+   "rooms": [
+    "gallery_west",
+    "outside"
+   ],
+   "edge": [
+    [
+     12.18,
+     -15.6
+    ],
+    [
+     12.18,
+     -17.4
+    ]
+   ],
+   "sill_m": 0.05,
+   "head_m": 5.6,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "newberry_clark_prefire_second_presbyterian"
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "id": "stair_south",
+   "from": {
+    "level": 0,
+    "room": "under_south"
+   },
+   "to": {
+    "level": 1,
+    "room": "gallery_south"
+   },
+   "polygon": [
+    [
+     -11.98,
+     -13.4
+    ],
+    [
+     -10.78,
+     -13.4
+    ],
+    [
+     -10.78,
+     -7.26
+    ],
+    [
+     -11.98,
+     -7.26
+    ]
+   ],
+   "width_m": 1.2,
+   "risers": 23,
+   "tread_m": 0.27,
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "stair_north",
+   "from": {
+    "level": 0,
+    "room": "under_north"
+   },
+   "to": {
+    "level": 1,
+    "room": "gallery_north"
+   },
+   "polygon": [
+    [
+     10.78,
+     -13.4
+    ],
+    [
+     11.98,
+     -13.4
+    ],
+    [
+     11.98,
+     -7.26
+    ],
+    [
+     10.78,
+     -7.26
+    ]
+   ],
+   "width_m": 1.2,
+   "risers": 23,
+   "tread_m": 0.27,
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "lamps": [
+  {
+   "id": "gas_1",
+   "room": "vestibule",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -3.465,
+    3.5,
+    -20.29
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_2",
+   "room": "vestibule",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    1.005,
+    3.5,
+    -20.29
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_3",
+   "room": "vestibule",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.475,
+    3.5,
+    -20.29
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_4",
+   "room": "vestibule",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.945,
+    3.5,
+    -20.29
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_5",
+   "room": "under_west",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.872,
+    3.5,
+    -16.2
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_6",
+   "room": "under_west",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    3.5,
+    -16.2
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_7",
+   "room": "under_west",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.872,
+    3.5,
+    -16.2
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_8",
+   "room": "under_west",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.744,
+    3.5,
+    -16.2
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_9",
+   "room": "under_south",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -10.18,
+    3.5,
+    -11.65
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_10",
+   "room": "under_south",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -10.18,
+    3.5,
+    -6.95
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_11",
+   "room": "under_south",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -10.18,
+    3.5,
+    -2.25
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_12",
+   "room": "under_south",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -10.18,
+    3.5,
+    2.45
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_13",
+   "room": "under_south",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -10.18,
+    3.5,
+    7.15
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_14",
+   "room": "under_south",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -10.18,
+    3.5,
+    11.85
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_15",
+   "room": "under_north",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.18,
+    3.5,
+    -11.65
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_16",
+   "room": "under_north",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.18,
+    3.5,
+    -6.95
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_17",
+   "room": "under_north",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.18,
+    3.5,
+    -2.25
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_18",
+   "room": "under_north",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.18,
+    3.5,
+    2.45
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_19",
+   "room": "under_north",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.18,
+    3.5,
+    7.15
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_20",
+   "room": "under_north",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.18,
+    3.5,
+    11.85
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_21",
+   "room": "session_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.744,
+    3.5,
+    16.195
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_22",
+   "room": "session_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.744,
+    3.5,
+    20.185
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_23",
+   "room": "session_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.872,
+    3.5,
+    16.195
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_24",
+   "room": "session_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.872,
+    3.5,
+    20.185
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_25",
+   "room": "session_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    3.5,
+    16.195
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_26",
+   "room": "session_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    3.5,
+    20.185
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_27",
+   "room": "session_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.872,
+    3.5,
+    16.195
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_28",
+   "room": "session_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.872,
+    3.5,
+    20.185
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_29",
+   "room": "session_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.744,
+    3.5,
+    16.195
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_30",
+   "room": "session_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.744,
+    3.5,
+    20.185
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_31",
+   "room": "gallery_west",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -3.045,
+    8.8,
+    -18.09
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_32",
+   "room": "gallery_west",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    3.045,
+    8.8,
+    -18.09
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_33",
+   "room": "gallery_west",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    9.135,
+    8.8,
+    -18.09
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_34",
+   "room": "gallery_south",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -10.18,
+    8.8,
+    -11.18
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_35",
+   "room": "gallery_south",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -10.18,
+    8.8,
+    -5.54
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_36",
+   "room": "gallery_south",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -10.18,
+    8.8,
+    0.1
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_37",
+   "room": "gallery_south",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -10.18,
+    8.8,
+    5.74
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_38",
+   "room": "gallery_south",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    -10.18,
+    8.8,
+    11.38
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_39",
+   "room": "gallery_north",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    10.18,
+    8.8,
+    -11.18
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_40",
+   "room": "gallery_north",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    10.18,
+    8.8,
+    -5.54
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_41",
+   "room": "gallery_north",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    10.18,
+    8.8,
+    0.1
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_42",
+   "room": "gallery_north",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    10.18,
+    8.8,
+    5.74
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_43",
+   "room": "gallery_north",
+   "kind": "gas_bracket",
+   "fixed": true,
+   "at": [
+    10.18,
+    8.8,
+    11.38
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_44",
+   "room": "lecture_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.744,
+    8.8,
+    16.195
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_45",
+   "room": "lecture_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -9.744,
+    8.8,
+    20.185
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_46",
+   "room": "lecture_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.872,
+    8.8,
+    16.195
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_47",
+   "room": "lecture_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -4.872,
+    8.8,
+    20.185
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_48",
+   "room": "lecture_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    8.8,
+    16.195
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_49",
+   "room": "lecture_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    8.8,
+    20.185
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_50",
+   "room": "lecture_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.872,
+    8.8,
+    16.195
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_51",
+   "room": "lecture_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    4.872,
+    8.8,
+    20.185
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_52",
+   "room": "lecture_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.744,
+    8.8,
+    16.195
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_53",
+   "room": "lecture_room",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    9.744,
+    8.8,
+    20.185
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "chandelier_0",
+   "room": "church",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    11.74,
+    -6
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "chandelier_1",
+   "room": "church",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    11.74,
+    0
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "chandelier_2",
+   "room": "church",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    11.74,
+    6
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  }
+ ],
+ "slots": [],
+ "fittings": [],
+ "seats": [
+  {
+   "id": "pulpit",
+   "room": "church",
+   "group": "authored",
+   "piece": "pulpit",
+   "anchor": "centre",
+   "at": [
+    0,
+    13
+   ],
+   "floor_m": 0.75,
+   "facing_deg": 270,
+   "footprint": [
+    1.4,
+    0.9
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "pulpit"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "pulpit_platform",
+   "room": "church",
+   "group": "authored",
+   "piece": "stair_rail",
+   "anchor": "centre",
+   "at": [
+    0,
+    12.9
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    4.4,
+    2.6
+   ],
+   "height_m": 0.02,
+   "blocks": true,
+   "tags": [
+    "platform"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "communion_table",
+   "room": "church",
+   "group": "authored",
+   "piece": "hall_table",
+   "anchor": "centre",
+   "at": [
+    0,
+    10.6
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    1.8,
+    0.8
+   ],
+   "height_m": 0.8,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "elder_chair_0",
+   "room": "church",
+   "group": "authored",
+   "piece": "hall_chair",
+   "anchor": "centre",
+   "at": [
+    -1.4,
+    11.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    0.55,
+    0.55
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "elder_chair_1",
+   "room": "church",
+   "group": "authored",
+   "piece": "hall_chair",
+   "anchor": "centre",
+   "at": [
+    1.4,
+    11.2
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    0.55,
+    0.55
+   ],
+   "height_m": 1.2,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_0",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    -12.925
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_1",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    -11.975
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_2",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    -11.025
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_3",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    -10.075
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_4",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    -9.125
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_5",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    -8.175
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_6",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    -7.225
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_7",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    -6.275
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_8",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    -5.325
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_9",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    -4.375
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_10",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    -3.425
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_11",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    -2.475
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_12",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    -1.525
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_13",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    -0.575
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_14",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    0.375
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_15",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    1.325
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_16",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    2.275
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_17",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    3.225
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_18",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    4.175
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_19",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    5.125
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_20",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    6.075
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_21",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    7.025
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_22",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    7.975
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_s_pew_23",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -4.04,
+    8.925
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_0",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    -12.925
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_1",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    -11.975
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_2",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    -11.025
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_3",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    -10.075
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_4",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    -9.125
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_5",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    -8.175
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_6",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    -7.225
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_7",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    -6.275
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_8",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    -5.325
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_9",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    -4.375
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_10",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    -3.425
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_11",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    -2.475
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_12",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    -1.525
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_13",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    -0.575
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_14",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    0.375
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_15",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    1.325
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_16",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    2.275
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_17",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    3.225
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_18",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    4.175
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_19",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    5.125
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_20",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    6.075
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_21",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    7.025
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_22",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    7.975
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "body_n_pew_23",
+   "room": "church",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    4.04,
+    8.925
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    6.48,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_0",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    -5.885
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_1",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    -4.935
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_2",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    -3.985
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_3",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    -3.035
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_4",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    -2.085
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_5",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    -1.135
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_6",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    -0.185
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_7",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    0.765
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_8",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    1.715
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_9",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    2.665
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_10",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    3.615
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_11",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    4.565
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_12",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    5.515
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_13",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    6.465
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_14",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    7.415
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_15",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    8.365
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_16",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    9.315
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_17",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    10.265
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_18",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    11.215
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_s_pew_19",
+   "room": "under_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    12.165
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_0",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    -5.885
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_1",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    -4.935
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_2",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    -3.985
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_3",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    -3.035
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_4",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    -2.085
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_5",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    -1.135
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_6",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    -0.185
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_7",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    0.765
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_8",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    1.715
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_9",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    2.665
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_10",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    3.615
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_11",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    4.565
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_12",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    5.515
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_13",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    6.465
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_14",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    7.415
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_15",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    8.365
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_16",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    9.315
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_17",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    10.265
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_18",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    11.215
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "under_n_pew_19",
+   "room": "under_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    12.165
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    2.8,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_south_pew_0_0",
+   "room": "gallery_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -8.88,
+    -3.854
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_south_pew_0_1",
+   "room": "gallery_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -8.88,
+    -0.042
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_south_pew_0_2",
+   "room": "gallery_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -8.88,
+    3.77
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_south_pew_0_3",
+   "room": "gallery_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -8.88,
+    7.582
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_south_pew_0_4",
+   "room": "gallery_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -8.88,
+    11.394
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_south_pew_1_0",
+   "room": "gallery_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    -3.854
+   ],
+   "floor_m": 4.82,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_south_pew_1_1",
+   "room": "gallery_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    -0.042
+   ],
+   "floor_m": 4.82,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_south_pew_1_2",
+   "room": "gallery_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    3.77
+   ],
+   "floor_m": 4.82,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_south_pew_1_3",
+   "room": "gallery_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    7.582
+   ],
+   "floor_m": 4.82,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_south_pew_1_4",
+   "room": "gallery_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -9.88,
+    11.394
+   ],
+   "floor_m": 4.82,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_south_pew_2_0",
+   "room": "gallery_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -10.88,
+    -3.854
+   ],
+   "floor_m": 5.04,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_south_pew_2_1",
+   "room": "gallery_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -10.88,
+    -0.042
+   ],
+   "floor_m": 5.04,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_south_pew_2_2",
+   "room": "gallery_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -10.88,
+    3.77
+   ],
+   "floor_m": 5.04,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_south_pew_2_3",
+   "room": "gallery_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -10.88,
+    7.582
+   ],
+   "floor_m": 5.04,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_south_pew_2_4",
+   "room": "gallery_south",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -10.88,
+    11.394
+   ],
+   "floor_m": 5.04,
+   "facing_deg": 0,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_north_pew_0_0",
+   "room": "gallery_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    8.88,
+    -3.854
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 180,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_north_pew_0_1",
+   "room": "gallery_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    8.88,
+    -0.042
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 180,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_north_pew_0_2",
+   "room": "gallery_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    8.88,
+    3.77
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 180,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_north_pew_0_3",
+   "room": "gallery_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    8.88,
+    7.582
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 180,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_north_pew_0_4",
+   "room": "gallery_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    8.88,
+    11.394
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 180,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_north_pew_1_0",
+   "room": "gallery_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    -3.854
+   ],
+   "floor_m": 4.82,
+   "facing_deg": 180,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_north_pew_1_1",
+   "room": "gallery_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    -0.042
+   ],
+   "floor_m": 4.82,
+   "facing_deg": 180,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_north_pew_1_2",
+   "room": "gallery_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    3.77
+   ],
+   "floor_m": 4.82,
+   "facing_deg": 180,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_north_pew_1_3",
+   "room": "gallery_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    7.582
+   ],
+   "floor_m": 4.82,
+   "facing_deg": 180,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_north_pew_1_4",
+   "room": "gallery_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    9.88,
+    11.394
+   ],
+   "floor_m": 4.82,
+   "facing_deg": 180,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_north_pew_2_0",
+   "room": "gallery_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    10.88,
+    -3.854
+   ],
+   "floor_m": 5.04,
+   "facing_deg": 180,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_north_pew_2_1",
+   "room": "gallery_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    10.88,
+    -0.042
+   ],
+   "floor_m": 5.04,
+   "facing_deg": 180,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_north_pew_2_2",
+   "room": "gallery_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    10.88,
+    3.77
+   ],
+   "floor_m": 5.04,
+   "facing_deg": 180,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_north_pew_2_3",
+   "room": "gallery_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    10.88,
+    7.582
+   ],
+   "floor_m": 5.04,
+   "facing_deg": 180,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_north_pew_2_4",
+   "room": "gallery_north",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    10.88,
+    11.394
+   ],
+   "floor_m": 5.04,
+   "facing_deg": 180,
+   "footprint": [
+    3.2,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "choir_0_0",
+   "room": "gallery_west",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -2.9,
+    -14.8
+   ],
+   "floor_m": 5.04,
+   "facing_deg": 90,
+   "footprint": [
+    4.6,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "choir_0_1",
+   "room": "gallery_west",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    2.9,
+    -14.8
+   ],
+   "floor_m": 5.04,
+   "facing_deg": 90,
+   "footprint": [
+    4.6,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "choir_1_0",
+   "room": "gallery_west",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -2.9,
+    -15.8
+   ],
+   "floor_m": 4.82,
+   "facing_deg": 90,
+   "footprint": [
+    4.6,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "choir_1_1",
+   "room": "gallery_west",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    2.9,
+    -15.8
+   ],
+   "floor_m": 4.82,
+   "facing_deg": 90,
+   "footprint": [
+    4.6,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "choir_2_0",
+   "room": "gallery_west",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    -2.9,
+    -16.8
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4.6,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "choir_2_1",
+   "room": "gallery_west",
+   "group": "authored",
+   "piece": "walnut_pew",
+   "anchor": "centre",
+   "at": [
+    2.9,
+    -16.8
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4.6,
+    0.62
+   ],
+   "height_m": 0.95,
+   "blocks": true,
+   "tags": [
+    "pew"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "session_table",
+   "room": "session_room",
+   "group": "authored",
+   "piece": "long_table",
+   "anchor": "centre",
+   "at": [
+    0,
+    18.19
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    4,
+    1.2
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "session_chair_0",
+   "room": "session_room",
+   "group": "authored",
+   "piece": "hall_chair",
+   "anchor": "centre",
+   "at": [
+    -1.5,
+    17.19
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "session_chair_1",
+   "room": "session_room",
+   "group": "authored",
+   "piece": "hall_chair",
+   "anchor": "centre",
+   "at": [
+    0,
+    17.19
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "session_chair_2",
+   "room": "session_room",
+   "group": "authored",
+   "piece": "hall_chair",
+   "anchor": "centre",
+   "at": [
+    1.5,
+    17.19
+   ],
+   "floor_m": 0,
+   "facing_deg": 90,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "session_chair_3",
+   "room": "session_room",
+   "group": "authored",
+   "piece": "hall_chair",
+   "anchor": "centre",
+   "at": [
+    -1.5,
+    19.19
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "session_chair_4",
+   "room": "session_room",
+   "group": "authored",
+   "piece": "hall_chair",
+   "anchor": "centre",
+   "at": [
+    0,
+    19.19
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "session_chair_5",
+   "room": "session_room",
+   "group": "authored",
+   "piece": "hall_chair",
+   "anchor": "centre",
+   "at": [
+    1.5,
+    19.19
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "session_bookcase",
+   "room": "session_room",
+   "group": "authored",
+   "piece": "bookcase",
+   "anchor": "centre",
+   "at": [
+    -6,
+    21.93
+   ],
+   "floor_m": 0,
+   "facing_deg": 270,
+   "footprint": [
+    1.4,
+    0.45
+   ],
+   "height_m": 2.2,
+   "blocks": true,
+   "tags": [
+    "bookcase"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_bench_0_0",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "school_bench",
+   "anchor": "centre",
+   "at": [
+    -5.5,
+    16.4
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4,
+    0.45
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_bench_0_1",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "school_bench",
+   "anchor": "centre",
+   "at": [
+    0,
+    16.4
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4,
+    0.45
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_bench_0_2",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "school_bench",
+   "anchor": "centre",
+   "at": [
+    5.5,
+    16.4
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4,
+    0.45
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_bench_1_0",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "school_bench",
+   "anchor": "centre",
+   "at": [
+    -5.5,
+    17.45
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4,
+    0.45
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_bench_1_1",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "school_bench",
+   "anchor": "centre",
+   "at": [
+    0,
+    17.45
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4,
+    0.45
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_bench_1_2",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "school_bench",
+   "anchor": "centre",
+   "at": [
+    5.5,
+    17.45
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4,
+    0.45
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_bench_2_0",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "school_bench",
+   "anchor": "centre",
+   "at": [
+    -5.5,
+    18.5
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4,
+    0.45
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_bench_2_1",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "school_bench",
+   "anchor": "centre",
+   "at": [
+    0,
+    18.5
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4,
+    0.45
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_bench_2_2",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "school_bench",
+   "anchor": "centre",
+   "at": [
+    5.5,
+    18.5
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4,
+    0.45
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_bench_3_0",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "school_bench",
+   "anchor": "centre",
+   "at": [
+    -5.5,
+    19.55
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4,
+    0.45
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_bench_3_1",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "school_bench",
+   "anchor": "centre",
+   "at": [
+    0,
+    19.55
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4,
+    0.45
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_bench_3_2",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "school_bench",
+   "anchor": "centre",
+   "at": [
+    5.5,
+    19.55
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4,
+    0.45
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_bench_4_0",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "school_bench",
+   "anchor": "centre",
+   "at": [
+    -5.5,
+    20.6
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4,
+    0.45
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_bench_4_1",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "school_bench",
+   "anchor": "centre",
+   "at": [
+    0,
+    20.6
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4,
+    0.45
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_bench_4_2",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "school_bench",
+   "anchor": "centre",
+   "at": [
+    5.5,
+    20.6
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 90,
+   "footprint": [
+    4,
+    0.45
+   ],
+   "height_m": 0.45,
+   "blocks": true,
+   "tags": [
+    "bench"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "lecture_desk",
+   "room": "lecture_room",
+   "group": "authored",
+   "piece": "writing_desk",
+   "anchor": "centre",
+   "at": [
+    0,
+    21.58
+   ],
+   "floor_m": 4.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.2,
+    0.6
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "bell_rope_mat",
+   "room": "tower_base",
+   "group": "authored",
+   "piece": "coir_mat",
+   "anchor": "centre",
+   "at": [
+    -8.94,
+    -18.94
+   ],
+   "floor_m": 0,
+   "facing_deg": 0,
+   "footprint": [
+    1.2,
+    0.9
+   ],
+   "height_m": 0.01,
+   "blocks": false,
+   "tags": [
+    "mat"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "church_clock",
+   "room": "church",
+   "group": "authored",
+   "piece": "wall_clock",
+   "anchor": "centre",
+   "at": [
+    0,
+    -13.9
+   ],
+   "floor_m": 3.45,
+   "facing_deg": 90,
+   "footprint": [
+    0.7,
+    0.14
+   ],
+   "height_m": 0.9,
+   "blocks": false,
+   "tags": [
+    "hung"
+   ],
+   "grade": "inferred",
+   "sources": [
+    "andreas_1884_v1"
+   ],
+   "basis": "reconstructed"
+  }
+ ],
+ "church": {
+  "kind": "presbyterian",
+  "platform": {
+   "x0": -2.2,
+   "x1": 2.2,
+   "z0": 11.6,
+   "z1": 14.2,
+   "h": 0.75
+  },
+  "organ": {
+   "x": 1.75,
+   "z": -21.28,
+   "w": 2.4,
+   "gap": 2.6,
+   "level": 1
+  },
+  "pews": 118,
+  "galleries": {
+   "level": 1,
+   "front": [
+    [
+     [
+      -8.18,
+      -14
+     ],
+     [
+      8.18,
+      -14
+     ]
+    ],
+    [
+     [
+      -8.18,
+      -14
+     ],
+     [
+      -8.18,
+      14.2
+     ]
+    ],
+    [
+     [
+      8.18,
+      -14
+     ],
+     [
+      8.18,
+      14.2
+     ]
+    ]
+   ]
+  },
+  "chandeliers": [
+   [
+    0,
+    -6
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    6
+   ]
+  ],
+  "bells": [
+   -8.94,
+   -18.94
+  ]
+ }
+}

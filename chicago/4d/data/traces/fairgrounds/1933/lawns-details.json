@@ -55,7 +55,8 @@
   "T-4403. The guide and Lohr's account record seats, picnic grounds, umbrellas, stands, fountains and waste cans across the grounds but give no plan for them. Each group here is placed on a lawn that is open in the model, clear of the mapped walks, buildings, water and the walking parties.",
   "Only the Northerly Island picnic grounds have a stated place. Every other site, the grouping of stands into small shopping rows, all colours and every count are reconstructed and recorded as a liberty.",
   "The lawn south of the Horticultural Building is left open on purpose: the Kaufmann & Fabry panorama shows the Pabst Blue Ribbon Casino and its neighbours there, which are not yet built.",
-  "T-4419. Pabst Blue Ribbon Casino garden tables with striped parasols round the dance canopy (Tribune advertisement, 4 June 1933), and palms in tubs round the Seminole village on the Midway (The Billboard, 3 June 1933). Positions, counts and colours are reconstructed."
+  "T-4419. Pabst Blue Ribbon Casino garden tables with striped parasols round the dance canopy (Tribune advertisement, 4 June 1933), and palms in tubs round the Seminole village on the Midway (The Billboard, 3 June 1933). Positions, counts and colours are reconstructed.",
+  "T-4435. The Midway’s end lawns (the two south of the Oriental Village gate, the one north of the amusement court, the long lawn beside it and the triangle at the south end) carry beds of flowers, trees and shrubs with benches facing them, a second row of food stands, waste cans and a fountain, as the Kaufmann & Fabry panorama shows the grounds thick with small structures, trees and people. Every position, count, colour and species is reconstructed."
  ],
  "sites": [
   {
@@ -4058,6 +4059,505 @@
    "height": 5.2,
    "yaw": 157,
    "ref": 9
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2116,
+   "n": -4089,
+   "height": 0.5,
+   "yaw": 347,
+   "ref": 7,
+   "color": "#c43d3b",
+   "width": 7,
+   "depth": 1.5
+  },
+  {
+   "kind": "bench",
+   "e": 2115.35,
+   "n": -4086.17,
+   "height": 0.93,
+   "yaw": 167,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2116.65,
+   "n": -4091.83,
+   "height": 0.93,
+   "yaw": 347,
+   "ref": 0
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2132,
+   "n": -4092,
+   "height": 0.5,
+   "yaw": 347,
+   "ref": 7,
+   "color": "#d8a52e",
+   "width": 7,
+   "depth": 1.5
+  },
+  {
+   "kind": "bench",
+   "e": 2131.35,
+   "n": -4089.17,
+   "height": 0.93,
+   "yaw": 167,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2132.65,
+   "n": -4094.83,
+   "height": 0.93,
+   "yaw": 347,
+   "ref": 0
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2148,
+   "n": -4088,
+   "height": 0.5,
+   "yaw": 347,
+   "ref": 7,
+   "color": "#c43d3b",
+   "width": 7,
+   "depth": 1.5
+  },
+  {
+   "kind": "bench",
+   "e": 2147.35,
+   "n": -4085.17,
+   "height": 0.93,
+   "yaw": 167,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2148.65,
+   "n": -4090.83,
+   "height": 0.93,
+   "yaw": 347,
+   "ref": 0
+  },
+  {
+   "kind": "deciduous",
+   "e": 2107,
+   "n": -4070,
+   "height": 8.6,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2107,
+   "n": -4082,
+   "height": 9.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2107,
+   "n": -4095,
+   "height": 8.2,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2152,
+   "n": -4068,
+   "height": 9.0,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2158,
+   "n": -4079,
+   "height": 8.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "can",
+   "e": 2124,
+   "n": -4094,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "drinking",
+   "e": 2140,
+   "n": -4095.5,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "deciduous",
+   "e": 2117,
+   "n": -4134,
+   "height": 9.2,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2120,
+   "n": -4147,
+   "height": 8.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2123,
+   "n": -4160,
+   "height": 9.6,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2127,
+   "n": -4172,
+   "height": 8.8,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2133,
+   "n": -4189,
+   "height": 9.0,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2178,
+   "n": -4128,
+   "height": 8.6,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2181,
+   "n": -4141,
+   "height": 9.2,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2166,
+   "n": -4152,
+   "height": 0.5,
+   "yaw": 74,
+   "ref": 7,
+   "color": "#d8a52e",
+   "width": 8,
+   "depth": 1.6
+  },
+  {
+   "kind": "bench",
+   "e": 2168.79,
+   "n": -4151.2,
+   "height": 0.93,
+   "yaw": 254,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2163.21,
+   "n": -4152.8,
+   "height": 0.93,
+   "yaw": 74,
+   "ref": 0
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2171,
+   "n": -4172,
+   "height": 0.5,
+   "yaw": 74,
+   "ref": 7,
+   "color": "#c43d3b",
+   "width": 8,
+   "depth": 1.6
+  },
+  {
+   "kind": "bench",
+   "e": 2173.79,
+   "n": -4171.2,
+   "height": 0.93,
+   "yaw": 254,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2168.21,
+   "n": -4172.8,
+   "height": 0.93,
+   "yaw": 74,
+   "ref": 0
+  },
+  {
+   "kind": "shrub",
+   "e": 2163,
+   "n": -4144,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "shrub",
+   "e": 2169,
+   "n": -4163,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "shrub",
+   "e": 2175,
+   "n": -4183,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "kiosk",
+   "e": 2181.76,
+   "n": -4157.6,
+   "height": 3.0,
+   "yaw": 74,
+   "ref": 4,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "awning",
+   "e": 2183.0,
+   "n": -4162.0,
+   "height": 3.0,
+   "yaw": 74,
+   "ref": 4,
+   "color": "#c65835"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2184.23,
+   "n": -4166.39,
+   "height": 3.0,
+   "yaw": 74,
+   "ref": 4,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "can",
+   "e": 2180.6,
+   "n": -4153.8,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2185.3,
+   "n": -4170.4,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2255,
+   "n": -4675,
+   "height": 0.5,
+   "yaw": 0,
+   "ref": 7,
+   "color": "#c43d3b",
+   "width": 7,
+   "depth": 1.4
+  },
+  {
+   "kind": "bench",
+   "e": 2255.0,
+   "n": -4672.4,
+   "height": 0.93,
+   "yaw": 180,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2255.0,
+   "n": -4677.6,
+   "height": 0.93,
+   "yaw": 0,
+   "ref": 0
+  },
+  {
+   "kind": "deciduous",
+   "e": 2246,
+   "n": -4673,
+   "height": 7.8,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2265,
+   "n": -4676,
+   "height": 8.2,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "shrub",
+   "e": 2250,
+   "n": -4679,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "shrub",
+   "e": 2260,
+   "n": -4679,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2155,
+   "n": -3917.5,
+   "height": 0.5,
+   "yaw": 0,
+   "ref": 7,
+   "color": "#c43d3b",
+   "width": 9,
+   "depth": 1.4
+  },
+  {
+   "kind": "bench",
+   "e": 2155.0,
+   "n": -3915.1,
+   "height": 0.93,
+   "yaw": 180,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2155.0,
+   "n": -3919.9,
+   "height": 0.93,
+   "yaw": 0,
+   "ref": 0
+  },
+  {
+   "kind": "deciduous",
+   "e": 2144.5,
+   "n": -3917.5,
+   "height": 8.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2165.5,
+   "n": -3917.5,
+   "height": 8.8,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2148,
+   "n": -3947,
+   "height": 0.5,
+   "yaw": 0,
+   "ref": 7,
+   "color": "#d8a52e",
+   "width": 9,
+   "depth": 1.6
+  },
+  {
+   "kind": "bench",
+   "e": 2148.0,
+   "n": -3944.4,
+   "height": 0.93,
+   "yaw": 180,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2148.0,
+   "n": -3949.6,
+   "height": 0.93,
+   "yaw": 0,
+   "ref": 0
+  },
+  {
+   "kind": "deciduous",
+   "e": 2136,
+   "n": -3941,
+   "height": 9.0,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2136,
+   "n": -3954,
+   "height": 8.6,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2160,
+   "n": -3941,
+   "height": 9.2,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2160,
+   "n": -3954,
+   "height": 8.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "can",
+   "e": 2153,
+   "n": -3953,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "shrub",
+   "e": 2142,
+   "n": -3952,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "shrub",
+   "e": 2154,
+   "n": -3941,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
   }
  ],
  "views": [

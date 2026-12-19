@@ -25,6 +25,15 @@ Between the Illinois Central and the exhibition buildings, from 16th to 31st Str
 - The layout of rows, the number of cars, their colours, the surface (shown as crushed stone), the booths and lamps are reconstructed.
 - Not built here: the steel walks over the drive, attendants and drivers in the lot, and the commercial lots west of the railroad. Central Station and the 12th and 23rd Street bridges follow below (T-4418).
 
+## Fair hardware (T-4436)
+
+- **The 23rd Street opening.** The guide's 22nd Street car line "deposits passengers at the Twenty-third Street entrance" (p. 142), where the 23rd Street viaduct comes down. The plan draws no break in the fence here, so the opening is a reconstruction (`GATES` in `tools/edges_1933.py`, north −3827 to −3847). Two pylons stand at the jambs, with a bank of turnstiles in 1.2 m lanes between pipe rails and an exit gate at each end. Across the drive is a crushed-stone forecourt with two ticket booths and three lamps. `edges-1933-data.js` lists the fence panels removed for it under `fence_gaps` and the opening under `gates`. No arriving walkers are drawn. The shared crowd layers place people only on fair walks at the fair's grade (fair-circuits) or on the city's street walks (city-people), and this ground is neither.
+- **Parked cars.** Each car is an early-1930s closed sedan of the same size as before, with arched black fenders, round wheels, a nickel radiator and bumpers, and on Full lamps and a spare. The paint is chosen per car from 16 colours, about a third of them black. Far off, the car is a two-tone box. A cheap shader applies the instance colour only to the painted panels.
+- **18th Street footbridge.** The deck is a concrete slab between the girders, carrying the walks' cement texture. Two inner stringers and a floor beam every 3 m (6 m on Light) are visible from below.
+- **Viaduct concrete.** The Roosevelt Road, 23rd Street and Seventh Street viaducts take the walks' cement texture at the same 10 ft board scale (`concreteUv` in `surroundings-1933.js`). The audit's "blue strip" at the foot of the Roosevelt ramp and of the show backs is not a material. Its pixels read (50, 78, 99) in shadow and (195, 189, 175) in sun on the same paving, while the shaded wall above stays neutral. It is the parapet's shadow on pale paving, lit only by the measured clear-sky fill (`SKY_FILL_UP` in `world.js`, blue to red about 4.2), and it is left as it is.
+- **Water striping (not changed).** The horizontal streaks near the eye on the lagoon and the lake fall where the ripple map is magnified, about 2.7 cm a texel against a pixel footprint near 7 mm. That is not mip or anisotropy aliasing. A trial that flattened the ripple wherever one pixel spans a long or minified footprint left the SwiftShader frames unchanged. It is taken as SwiftShader-only until it is seen on a GPU.
+- **Yards.** Sixteen more cuts of standing coaches stand on the yard tracks between 16th and 33rd Streets (approaches-1933.js). Each is at least 3.6 m from any other track centre and 15 m from the electric's run.
+
 Run `python3 tools/edges_1933.py --check` from `chicago/4d` to confirm the module is current, the bridge's longest span and the row counts.
 
 # Central Station, the viaducts and Grant Park (T-4418)
@@ -109,3 +118,22 @@ The April 1933 plan writes STEEL WALK OVER DRIVE at 23rd Street. The model build
 
 Run `node tools/test_surroundings_1933.mjs` from `chicago/4d` to check the platforms, sheds, buffer stops and clearances, the drives, lamps and trees, the Seventh Street viaduct and the steel walk.
 
+
+# The Oakwood Boulevard approach at 39th Street (T-4434)
+
+The fair's south end was reached over Oakwood Boulevard (39th Street). `south-access-1933.js` already carried it over the Illinois Central on a viaduct to the lakeside turn, and from the turn north to the South Entrance, on the road axis of the registered July 1933 Lake Survey chart (`us_lake_survey_chicago_harbor_july_1933`, with the Rand McNally fair-season road map); see [SOUTH-ACCESS.md](SOUTH-ACCESS.md).
+
+## Evidence looked at again
+
+- **April 1933 Sanborn plan** (`sanborn_1933_century_progress`). Image 5 ends at the South Entrance; Oakwood Boulevard and its crossing lie beyond the sheet (the source record says it does not give the 39th Street crossing). It adds nothing to the approach.
+- **Official Guide** (`century_of_progress_1933_official_guide`). Its concessionaire list puts the Ukrainian exhibit at the "Thirty-ninth Street entrance", the gate the model builds as the South Entrance; p. 143 says the Illinois Central's suburban trains stop "near bridges thrown across its tracks for all entrances".
+- No photograph of the Oakwood viaduct in 1933 was found.
+
+## What the model adds
+
+- **Lamp standards** along the Oakwood viaduct and the approach to the South Entrance, staggered every 24 m: on the parapet where the deck is raised and at the walk's edge where it is not, by the same rule as the Roosevelt Road and 23rd Street viaducts (a concrete base, a steel post, a lantern at about 6 m). Their form and spacing are reconstructed. The deck keeps its two 1.1 m walks.
+
+## Not built
+
+- **An Illinois Central stop at 39th Street.** The guide implies a station near every entrance, but the model's suburban service stops only at 12th, 18th and 23rd Streets, and no plan or photograph of a 1933 platform or stair at Oakwood was found; adding one means a new stop in `rail-service-1933.js` and its timetable.
+- **Anything more at the city end** (a plaza, booths or signs at the foot of the ramp): no source shows it.
