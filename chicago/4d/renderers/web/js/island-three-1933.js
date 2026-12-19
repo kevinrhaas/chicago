@@ -13,6 +13,7 @@ import { meshKit } from './island-south-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { rideBatch } from './midway-service-1933.js';
+import { scoutFire1933 } from './fair-circuits-1933.js';
 
 const tau=Math.PI*2;
 const extent=pts=>{
@@ -336,6 +337,32 @@ export function drawScoutCamp(record,datum,bottom,api) {
   k.post(c,.09,g,13.2,'#f1efe8',light?5:8);
   if (!light) k.circle(c,1.6,12).forEach(p=>k.box(k.circle(p,.16,4),g,.18,'#f4f2ea'));
   api.flags?.fly(c,datum+13.05,2.5,1.4,'#ffffff',{sheet:1});
+  // T-4435. The camp at work: a cook fire in a ring of stones under a
+  // crane of forked sticks with its kettle, a woodpile and a wash bench with
+  // basins, east of the tents. Their forms and places are reconstructed
+  // (L-1933-scout-camp-4423); the scouts are fair-circuits-1933.js's.
+  const at=(e,n)=>(api.ground?.(e,n)??bottom)-datum;
+  const {e:fe,n:fn,wood}=scoutFire1933, f0=at(fe,fn);
+  k.circle([fe,fn],.62,light?7:11).forEach(p=>k.box(k.circle(p,.13,5),f0,f0+.16,'#8c877c','#a39e92'));
+  for (const a of [.4,2.0]) {
+    const u=[Math.cos(a)*.48,Math.sin(a)*.48], w=[-Math.sin(a)*.06,Math.cos(a)*.06];
+    k.box([[fe-u[0]-w[0],fn-u[1]-w[1]],[fe+u[0]-w[0],fn+u[1]-w[1]],[fe+u[0]+w[0],fn+u[1]+w[1]],[fe-u[0]+w[0],fn-u[1]+w[1]]],f0,f0+.12,'#4a3524','#3a2a1e');
+  }
+  k.box(k.circle([fe,fn],.32,6),f0+.01,f0+.03,'#2b2622','#3b2f29');
+  for (const dx of [-.95,.95]) k.post([fe+dx,fn],.035,f0,f0+1.15,'#6b5236',4);
+  k.box([[fe-1.0,fn-.03],[fe+1.0,fn-.03],[fe+1.0,fn+.03],[fe-1.0,fn+.03]],f0+1.08,f0+1.14,'#6b5236');
+  if (!light) k.post([fe,fn],.006,f0+.62,f0+1.1,'#2e2e2e',3);
+  k.post([fe,fn],.17,f0+.36,f0+.62,'#2f2f30',light?6:10);
+  k.cap(k.circle([fe,fn],.17,light?6:10),f0+.62,'#3a3a3b');
+  const [we,wn]=wood, w0=at(we,wn);
+  for (let row=0;row<(light?2:3);row++) for (let i=0;i<4-row;i++) {
+    const x=we-.42+(i+row*.5)*.28, y=w0+.13+row*.24;
+    k.box([[x-.12,wn-.55],[x+.12,wn-.55],[x+.12,wn+.55],[x-.12,wn+.55]],y-.12,y+.12,i%2?'#7a5a3c':'#8b6a48','#b39570');
+  }
+  const be=fe-.4, bn=fn+7.0, b0=at(be,bn);
+  k.box([[be-1.1,bn-.22],[be+1.1,bn-.22],[be+1.1,bn+.22],[be-1.1,bn+.22]],b0+.72,b0+.78,'#9b7a55','#b08d66');
+  for (const dx of [-.95,.95]) k.box([[be+dx-.05,bn-.2],[be+dx+.05,bn-.2],[be+dx+.05,bn+.2],[be+dx-.05,bn+.2]],b0,b0+.72,'#7d6244');
+  for (const dx of [-.5,.5]) k.post([be+dx,bn],.19,b0+.78,b0+.92,'#c8ccc8',light?6:9);
 }
 
 // T-4434. Hollywood's Brown Derby and its awning-covered beach. The guide (p. 135)
