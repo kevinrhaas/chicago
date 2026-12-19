@@ -45,8 +45,8 @@ def portrait(path, width_m=14.0, step=3):
     pts, fill = [], []
     # T-4441: shaded, not outlined. A lancework portrait shaded with the density of its lances: where the
     # painting is light (the powdered hair, the face, the cravat) lances stand close, where it is dark
-    # none; an ordered (Bayer 4 x 4) dither of the painting's tone sets which cells burn, the brightest
-    # in white lances. The dither and the threshold are ours (L-1893-fire-portrait-shaded-4441).
+    # none; an ordered (Bayer 4 x 4) dither of the painting's tone sets which cells burn (on every other
+    # cell, so the outline reads through), the brightest in white lances. The dither and the threshold are ours (L-1893-fire-portrait-shaded-4441).
     bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dtype=float) / 16 + 1 / 32
     lo, hi = 95.0, 205.0
     for j, y in enumerate(range(0, h, step)):
@@ -55,9 +55,12 @@ def portrait(path, width_m=14.0, step=3):
             if edge[y:y + step, x:x + step].any():
                 pts.append(at)
                 continue
+            # half the edge's pitch at most (every other cell), so the outline still reads through it
+            if (i + j) % 2:
+                continue
             tone = min(1.0, max(0.0, (a[y:y + step, x:x + step].mean() - lo) / (hi - lo)))
-            if tone > bayer[j % 4, i % 4] * 0.92 + 0.04:
-                fill.append((at, 1 if tone > 0.72 else 3))
+            if tone > bayer[j % 4, (i // 2) % 4] * 0.85 + 0.12:
+                fill.append((at, 1 if tone > 0.9 else 3))
     # the laurel frame: an oval of lances round the portrait, and the motto's bar below it
     cx, cy, rx, ry = 0.0, 3.0 + h * m / 2, width_m * .62, h * m * .58
     n = 220
