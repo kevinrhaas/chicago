@@ -1,16 +1,12 @@
 {
- "max_usd": 0.2,
- "request": 9,
- "note": "1871 AI-drawn references, third try at the spittoon (came out a footed bowl) and the wash basin (came out a pitcher on a table).",
- "dest": "inputs/1871/ai/drawn_r3",
+ "max_usd": 1.6,
+ "request": 10,
+ "note": "1904 AI-drawn references: Prairie Avenue rooms (rooms-1904) and two Glessner House pieces, one drawing each.",
+ "dest": "inputs/1904/ai/drawn",
  "prompts": {
-  "file": "inputs/1871/ai/prompts.json",
+  "file": "inputs/1904/ai/prompts.json",
   "model": "fal-ai/flux/dev",
-  "seed": 11,
-  "only": [
-   "spittoon",
-   "washbasin"
-  ]
+  "seed": 7
  },
  "jobs": []
 }
