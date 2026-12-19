@@ -1,0 +1,26 @@
+{
+  "id": "andreas_1885_v2_culver_page_hoyne_building_plate",
+  "type": "illustration",
+  "citation": "Wood engraving 'CULVER, PAGE AND HOYNE'S BUILDING. From a lithograph.' in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 487.",
+  "describes_date": "Culver, Page, Hoyne & Co.'s building at 118-120 Monroe Street before the fire of October 1871",
+  "locator": "p. 487, captioned 'CULVER, PAGE AND HOYNE'S BUILDING. From a lithograph.': the narrow five-storey front of paired arched windows, the firm's name over the shop storey and the American Insurance Company's above.",
+  "access_notes": "Read 2026-12-18 (T-4192) from the Internet Archive's page image of p. 487 (leaf n498); the engraving cropped and committed as data/sources/assets/landmarks_1871_t4192/andreas_1885_v2_p487_culver_page_hoyne.jpg.",
+  "note": "Drawn for the 1885 history; its proportions are drawn, not measured.",
+  "what_it_supplies": [
+    "the front, its storeys and bays",
+    "the lettering"
+  ],
+  "what_it_does_not_supply": [
+    "dimensions",
+    "colour"
+  ],
+  "tier": 3,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1885 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "author": "Engravers for A. T. Andreas",
+  "date": "1885",
+  "repository": "Internet Archive, item historyofchicago02andr.",
+  "url": "https://archive.org/details/historyofchicago02andr"
+}

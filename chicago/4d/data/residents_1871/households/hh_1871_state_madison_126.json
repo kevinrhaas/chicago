@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_126",
  "scene": "1871",
- "name": "The Leonard household at 75 Randolph",
+ "name": "The Leslie household at 127 Clark",
  "head": "hh_1871_state_madison_126_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_009_n_r04",
+   "place_or_structure_id": "context1871_core_0052_033_n_r09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas Leonard at 75 Randolph (p. 546); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Robert Leslie at 127 Clark (p. 547); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 546",
-   "claim": "The head of the household as the alphabetical directory prints them: Leonard Thomas, t-hocm^kr, r. 75 Randolph. The rest of the household is reconstructed."
+   "locator": "p. 547",
+   "claim": "The head of the household as the alphabetical directory prints them: Leslie Robert, bellboy Sherman House, r. 127 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_126_1",
-   "name": "Thomas Leonard",
+   "name": "Robert Leslie",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 546: printed 'Leonard Thomas', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 547: printed 'Leslie Robert', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 546)",
+     "value": "As Edwards' 1871 directory prints it (p. 547)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "75 Randolph",
+     "value": "127 Clark",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 546",
-     "claim": "Leonard Thomas, t-hocm^kr, r. 75 Randolph"
+     "locator": "p. 547",
+     "claim": "Leslie Robert, bellboy Sherman House, r. 127 Clark"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas Leonard living at 75 Randolph (p. 546). He was born about 1824 in Quebec and came to Chicago about 1864. The family's church is Notre Dame."
+     "Edwards' 1871 directory prints Robert Leslie living at 127 Clark (p. 547). He was born about 1824 in Quebec and came to Chicago about 1864. The family's church is Notre Dame."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_126_2",
-   "name": "Marie Leonard",
+   "name": "Marie Leslie",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in Quebec and came to Chicago about 1864. She keeps house for her husband Thomas and their family in the blocks about State and Madison streets. The family's church is Notre Dame."
+     "She was born about 1829 in Quebec and came to Chicago about 1864. She keeps house for her husband Robert and their family in the blocks about State and Madison streets. The family's church is Notre Dame."
     ]
    }
   }

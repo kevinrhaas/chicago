@@ -1,0 +1,22 @@
+{
+  "id": "osm_randolph_haymarket_2026",
+  "type": "dataset",
+  "citation": "OpenStreetMap contributors. Building outlines along West Randolph Street between Desplaines and Halsted streets, Chicago, retrieved via an Overpass API mirror, 2026-12-18.",
+  "date": "2026-12-18",
+  "describes_date": "2026",
+  "repository": "OpenStreetMap",
+  "url": "https://www.openstreetmap.org/",
+  "locator": "the building lines facing each other across West Randolph Street at local E -580 to -560 (44.8-45.1 m apart), the north line holding at N -227 to -228 west to E -760; the measurement is in docs/RESEARCH/markets-parks-1871-4194/randolph_width.json.",
+  "tier": 4,
+  "rights_status": "no_known_restrictions",
+  "rights_note": "OpenStreetMap data is (c) OpenStreetMap contributors, ODbL 1.0; only a distance between building lines is taken from it.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "note": "MODERN measure, not historical evidence: the street the 1850 widening made is still wider here than elsewhere (the old market street's lines survive in the district's buildings), so the distance between today's building lines across Randolph is read as the widened street's width.",
+  "what_it_supplies": [
+    "the width between the building lines across West Randolph Street from Desplaines to Halsted today"
+  ],
+  "what_it_does_not_supply": [
+    "the 1871 width itself, which no source found gives"
+  ]
+}

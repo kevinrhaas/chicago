@@ -1,0 +1,376 @@
+{
+  "id": "dearborn_seminary_1871",
+  "phase": "school_1871",
+  "name": "Dearborn Seminary, Wabash Avenue and Twenty-second Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/dearborn_seminary_1871__school_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1871-01-01",
+    "to": "1871-12-31",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "Standing by 1871 (attested) and listed in the 1871 directory; outside the burnt district, it stood after the fire; the range ends with the year the 1871 scene covers."
+  },
+  "change_note": "",
+  "placement": {
+    "local_e": 1032.4,
+    "local_n": -3789.9,
+    "rotation_deg": 88.08,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "position_note": "'DEARBORN SEMINARY FOR LADIES - ?65 Wabash av.' (Edwards' list, the first figure lost in the OCR) and its inset: 'the elegant and capacious residence of C. Follansbee, Esq., Cor. Wabash Ave. and Twenty-second Street, standing in the midst of ample grounds'. The scene's model of the old numbering puts No. 865 at Twenty-second Street on the avenue's east (odd) side, so the south-east corner is taken (inferred); the house stands 6 m back in its grounds, which is reconstructed. Its middle stands at local E 1032.4 N -3789.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "symbolic_location": "South-east corner of Wabash Avenue and Twenty-second Street, in its grounds.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        -9.0,
+        -8.0
+      ],
+      [
+        9.0,
+        -8.0
+      ],
+      [
+        9.0,
+        8.0
+      ],
+      [
+        -9.0,
+        8.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "18.0 m across the front by 16.0 m deep: a large residence in ample grounds (the inset); two storeys and an attic under a cupola, reconstructed; how the parts lie together is reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "blocks": [
+          {
+            "name": "C. Follansbee's residence, the seminary's house from September 1871",
+            "box": [
+              -9.0,
+              -8.0,
+              9.0,
+              8.0
+            ],
+            "storeys": [
+              4.2,
+              4.0
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "water_table": 0.45,
+            "belts": [
+              1
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.9,
+              "brackets": 0.7
+            },
+            "roof": {
+              "kind": "hip",
+              "h": 3.52,
+              "eave": 0.55,
+              "covering": "slate"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 7,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.4,
+                    "w": 0.8,
+                    "proj": 0.12
+                  },
+                  {
+                    "s": 17.6,
+                    "w": 0.8,
+                    "proj": 0.12
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      3
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 1.9,
+                    "h": 3.4,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 5,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 5,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 7,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 7.6,
+            "s1": 10.4,
+            "n": 6,
+            "rise": 0.167,
+            "tread": 0.233
+          }
+        ],
+        "towers": [
+          {
+            "name": "the bell cupola",
+            "at": [
+              0.0,
+              0.0
+            ],
+            "z0": 11.6,
+            "plan": "square",
+            "wall": "clapboard",
+            "stages": [
+              {
+                "w": 2.8,
+                "h": 2.6,
+                "cornice": true,
+                "cornice_proj": 0.25,
+                "openings": {
+                  "kind": "round",
+                  "w": 0.9,
+                  "h": 1.69,
+                  "sill": 0.4,
+                  "hood": "none",
+                  "count": 1
+                }
+              }
+            ],
+            "cap": {
+              "kind": "dome",
+              "h": 1.82,
+              "covering": "tin"
+            },
+            "finial": 0.8
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              -7.5,
+              0.0
+            ],
+            "z0": 8.2,
+            "h": 4.6,
+            "w": 0.8,
+            "d": 0.8,
+            "material": "brick_wall",
+            "cap": true,
+            "cap_material": "stone_trim"
+          },
+          {
+            "at": [
+              7.5,
+              0.0
+            ],
+            "z0": 8.2,
+            "h": 4.6,
+            "w": 0.8,
+            "d": 0.8,
+            "material": "brick_wall",
+            "cap": true,
+            "cap_material": "stone_trim"
+          }
+        ],
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Outside the burnt district (data/fire/1871.json): it stood."
+        },
+        "note": "No picture of this building is read: its form is the period's type for a ladies' seminary in a residence at the size its use needs (docs/RESEARCH/institutions-1871-4193), reconstructed, at the size its source gives (a large residence in ample grounds (the inset); two storeys and an attic under a cupola, reconstructed); see L-1871-institutions-4193.",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "The period's type for its use, at its use's size; see L-1871-institutions-4193."
+    },
+    "function": {
+      "value": "school",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "Dearborn Seminary for ladies (Z. Grover, principal), moved in September 1871 from the building erected for it at 81 and 83 Wabash Avenue into C. Follansbee's residence (its inset in Edwards). Wabash Avenue, corner of Twenty-second Street (Edwards' list prints No. ?65, its first figure lost in the OCR)."
+    },
+    "built": {
+      "value": 1871,
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "Built 1871 (vol. 2, pp. 115-117, the private schools 1858-71: 'Dearborn Seminary, Z. Grover, principal, Nos. 79 and 81 Wabash Avenue, 1860-1871')."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    }
+  ],
+  "research_note": "DEARBORN SEMINARY, WABASH AVENUE AND TWENTY-SECOND STREET, built by T-4193 (Kevin 2026-12-14, on the 1871 missing-places audit: 'tell me if anything at all is missing', then 'seminaries and nunneries'). Dearborn Seminary for ladies (Z. Grover, principal), moved in September 1871 from the building erected for it at 81 and 83 Wabash Avenue into C. Follansbee's residence (its inset in Edwards). Wabash Avenue, corner of Twenty-second Street (Edwards' list prints No. ?65, its first figure lost in the OCR). Read in: City and County Record, 'Academies and Seminaries' and 'Colleges and Seminaries' (Internet Archive OCR djvu.txt lines 5596-5662); the Dearborn Seminary's advertising inset (djvu.txt lines 1955-1985): 'After a very successful experience of fifteen years, in the building erected for its special use, at 81 & 83 Wabash Ave., it has become necessary ... to remove the Seminary ... the elegant and capacious residence of C. Follansbee, Esq., Cor. Wabash Ave. and Twenty-second Street, standing in the midst of ample grounds ... the next year of the school will open on September 18, 1871'; vol. 2, pp. 115-117, the private schools 1858-71: 'Dearborn Seminary, Z. Grover, principal, Nos. 79 and 81 Wabash Avenue, 1860-1871'. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-institutions-4193).",
+  "research_doc": "",
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/dearborn_seminary_1871__school_1871.light.glb"
+  }
+}

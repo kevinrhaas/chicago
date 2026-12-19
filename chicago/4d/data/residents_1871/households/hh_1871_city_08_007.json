@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_08_007",
  "scene": "1871",
- "name": "The Lindherg household at 25 Crosby",
+ "name": "The Petersen household at 42 Oak",
  "head": "hh_1871_city_08_007_1",
  "division": "city_08",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0095_r_019",
+   "place_or_structure_id": "context1871_core_0151_005_n_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Lars Lindherg at 25 Crosby (p. 553); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles Petersen at 42 Oak (p. 711); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 553",
-   "claim": "The head of the household as the alphabetical directory prints them: Lindherg Lars, fisherman, r. 25 Crosby. The rest of the household is reconstructed."
+   "locator": "p. 711",
+   "claim": "The head of the household as the alphabetical directory prints them: Petersen Charles, packer. Field, Leiter & Co, r. 42 Oak. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_08_007_1",
-   "name": "Lars Lindherg",
+   "name": "Charles Petersen",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,12 +58,18 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
+   "occupation": {
+    "value": "packer",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 711."
+   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 553: printed 'Lindherg Lars', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 711: printed 'Petersen Charles', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 553)",
+     "value": "As Edwards' 1871 directory prints it (p. 711)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "25 Crosby",
+     "value": "42 Oak",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Packer",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -107,13 +118,18 @@
      "label": "Community",
      "value": "Scandinavian (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house at 13 Dearborn",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 553",
-     "claim": "Lindherg Lars, fisherman, r. 25 Crosby"
+     "locator": "p. 711",
+     "claim": "Petersen Charles, packer. Field, Leiter & Co, r. 42 Oak"
     }
    ],
    "history": {
@@ -122,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Lars Lindherg living at 25 Crosby (p. 553). He was born about 1812 in Sweden and came to Chicago about 1862. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Charles Petersen, packer, living at 42 Oak (p. 711). He was born about 1812 in Sweden and came to Chicago about 1862. He works as a packer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a commission house at 13 Dearborn. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_city_08_007_2",
-   "name": "Gunhild Lindherg",
+   "name": "Gunhild Petersen",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1816 in Sweden and came to Chicago about 1862. She keeps house for her husband Lars and their family in the city's outer streets. The family's church is Our Saviour's."
+     "She was born about 1816 in Sweden and came to Chicago about 1862. She keeps house for her husband Charles and their family in the city's outer streets. The family's church is Our Saviour's."
     ]
    }
   }

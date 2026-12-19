@@ -1,4 +1,34 @@
 export const CHANGELOG = [ // newest first
+  { v: 3951, ts: '2026-12-18T23:39:13.727Z', date: 'Dec 18, 2026, 5:39 PM CT', title: '1871: the Clarke house and four other notable houses', kind: 'feature',
+    items: [
+      'The Clarke house stands on Michigan Avenue near Sixteenth Street, porticoes and cupola, from its survey drawings.',
+      'Policeman Bellinger\'s cottage on Lincoln Place survives the fire and stands in the after-fire roam.',
+      'E. B. McCagg\'s and W. B. Ogden\'s houses stand in their grounds; McCagg\'s west conservatory comes through the fire.',
+    ] },
+  { v: 3950, ts: '2026-12-18T23:39:13.727Z', date: 'Dec 18, 2026, 5:39 PM CT', title: '1871: the Haymarket and market hall, cemeteries, ship yards', kind: 'feature',
+    items: [
+      'Randolph Street widens into the Haymarket, the West Market Hall in its middle, farmers\' wagons in rows.',
+      'The Couch tomb stands in the old City Cemetery; the Catholic Cemetery\'s graves fill Schiller to North Avenue.',
+      'Washington Skating Park Hall on West Randolph, Doolittle\'s dry dock and Miller Brothers\' ship yard on the river.',
+    ] },
+  { v: 3949, ts: '2026-12-18T23:39:13.727Z', date: 'Dec 18, 2026, 5:39 PM CT', title: '1871 gains Grace Church, seminaries, convents and mission chapels', kind: 'feature',
+    items: [
+      'Grace Church on Wabash Avenue is rebuilt from Andreas\'s engraving: rose window, gabled side and tall spire.',
+      'The Home for the Friendless, two theological seminaries, Dearborn Seminary and two academies stand at their directory addresses.',
+      'Two convents and four churches and missions are added, from Bridgeport to the North Side.',
+    ] },
+  { v: 3948, ts: '2026-12-18T23:39:13.727Z', date: 'Dec 18, 2026, 5:39 PM CT', title: 'The Lind Block survives the fire; downtown banks stand', kind: 'feature',
+    items: [
+      'The Lind Block stands at Randolph and Market, and still stands the morning after the fire.',
+      'Hooley\'s Opera House, the Exchange Bank, Union National, the Bee Hive, Republic Life and Culver, Page & Hoyne stand from Andreas\'s engravings.',
+      'Forty-nine more named blocks, halls and small hotels from the 1871 directory are lettered on their fronts.',
+    ] },
+  { v: 3947, ts: '2026-12-18T23:39:13.727Z', date: 'Dec 18, 2026, 5:39 PM CT', title: 'Cows, pigs, hens, dogs and cats in the 1871 town', kind: 'feature',
+    items: [
+      'The O\'Learys\' five cows and their calf stand in the yard before their barn on DeKoven Street.',
+      'Cows graze by their sheds, pigs root in their pens and hens peck about their coops.',
+      'Dogs trot the walks and cats sit on back steps, on phones too.',
+    ] },
   { v: 3946, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: 'Drive the 1933 buses, trains, streetcars and parked cars', kind: 'feature',
     items: [
       'Aboard a Greyhound, the Cermak coach, an Illinois Central or L train, or the miniature train, take the wheel or the controller.',

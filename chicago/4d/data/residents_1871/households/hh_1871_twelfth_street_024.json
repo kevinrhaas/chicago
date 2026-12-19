@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_024",
  "scene": "1871",
- "name": "The Eliel household at 565 Wabash av.",
+ "name": "The Turner household at 591 State",
  "head": "hh_1871_twelfth_street_024_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0209_010_s_05",
+   "place_or_structure_id": "context1871_core_0193_012_n_02",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Louis Eliel at 565 Wabash av. (p. 293); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Robert Turner at 591 State (p. 900); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 293",
-   "claim": "The head of the household as the alphabetical directory prints them: Eliel Louis, (Eliel & Co.), r. 565 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 900",
+   "claim": "The head of the household as the alphabetical directory prints them: Turner Robert, bartender, J. Wright, r. 591 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_024_1",
-   "name": "Louis Eliel",
+   "name": "Robert Turner",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 33,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "bartender",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 900."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 293: printed 'Eliel Louis', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 900: printed 'Turner Robert', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 293)",
+     "value": "As Edwards' 1871 directory prints it (p. 900)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "565 Wabash av.",
+     "value": "591 State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Bartender",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 357 Clark",
+     "value": "A saloon at 120 N. Canal",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 293",
-     "claim": "Eliel Louis, (Eliel & Co.), r. 565 Wabash av."
+     "locator": "p. 900",
+     "claim": "Turner Robert, bartender, J. Wright, r. 591 State"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Louis Eliel living at 565 Wabash av. (p. 293). He was born about 1838 in Hesse and came to Chicago about 1853. On a working day he leaves home in the morning for work at an office at 357 Clark. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Robert Turner, bartender, living at 591 State (p. 900). He was born about 1838 in Hesse and came to Chicago about 1853. He works as a bartender, and the household lives on the South Side near Twelfth and State streets. On a working day he leaves home in the morning for work at a saloon at 120 N. Canal. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_024_2",
-   "name": "Friederike Eliel",
+   "name": "Friederike Turner",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1845 in Hesse and came to Chicago about 1853. She keeps house for her husband Louis and their family on the South Side near Twelfth and State streets. The family's church is St. Michael's."
+     "She was born about 1845 in Hesse and came to Chicago about 1853. She keeps house for her husband Robert and their family on the South Side near Twelfth and State streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_024_3",
-   "name": "August Eliel",
+   "name": "August Turner",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +292,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_024_4",
-   "name": "Nicholas Eliel",
+   "name": "Nicholas Turner",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
