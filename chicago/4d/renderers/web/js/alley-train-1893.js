@@ -110,7 +110,10 @@ export function alleyTrain(train,full,opts={}) {
         box([s*(half-.03),1.255,z],[.06,.91,2*cabin],oak);
         box([s*(half-.03),3.005,z],[.06,.35,2*cabin],oak);
         for(let j=0;j<=14;j++) box([s*(half-.03),2.27,z-cabin+j*pitch],[.06,1.12,.12],oak);
-        box([0,1.99,z+s*cabin],[width,2.38,.06],oak);
+        // T-4414: each end's door stands open onto its platform (riders step off and on), the
+        // end wall either side of the doorway and over it
+        for(const q of [-1,1]) box([q*(half+.44)/2,1.99,z+s*cabin],[half-.44,2.38,.06],oak);
+        box([0,3.12,z+s*cabin],[.88,.12,.06],oak);
       }
       for(const b of coachSeats(length)) for(const s of [-1,1]) {
         box([s*.8,1.2,z+b],[.9,.09,.44],0x7b4a2c);
@@ -133,8 +136,14 @@ export function alleyTrain(train,full,opts={}) {
       for(const d of [-.87,.87])axle(truck+d,.36);
       for(const x of [-.87,.87])box([x,.44,truck],[.14,.19,2.28],iron);
       const door=z+s*cabin, gate=z+s*(end-.09);
-      box([0,1.95,door],[.88,2.22,.08],0x4c3424);
-      box([0,2.35,door+s*.05],[.67,1.02,.06],glass);
+      if(open) {
+        // swung back flat against the end wall, on the platform side of it
+        box([.88,1.95,door+s*.07],[.86,2.22,.05],0x4c3424);
+        box([.88,2.35,door+s*.1],[.67,1.02,.04],glass);
+      } else {
+        box([0,1.95,door],[.88,2.22,.08],0x4c3424);
+        box([0,2.35,door+s*.05],[.67,1.02,.06],glass);
+      }
       for(const x of [-1.16,-.34,.34,1.16])box([x,1.97,gate],[.064,2.39,.07],iron);
       for(const h of [1.33,1.76])box([0,h,gate],[2.37,.045,.056],brass);
       box([s*half,1.65,z],[.11,.083,2*cabin],trim);
