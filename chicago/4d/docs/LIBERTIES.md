@@ -51165,3 +51165,11 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Dated photographs of named Woodlawn or Hyde Park streets in 1893.
 **Ticket:** T-4417.
 **Recorded:** 2026-12-18.
+
+### L-1893-island-woods-4429 — Wooded Island massed as a wood
+**Decision:** Plant Wooded Island's groves densely enough that the crowns cover about half the island (about 810 trees, measured with a crown radius of 0.35 of the height), leaving the walks, landings, bridge ends, beds, the open view lines and the glades round them clear.
+**Evidence:** Official Views plates 54 and 57 and the views from the Manufactures roof show the island as a continuous mass of foliage with glades, not single trees on a lawn.
+**What is reconstructed:** Every tree's place, height (8.5 to 16 m) and species, the canopy share, and the understory shrubs. No planting list or survey of the island's trees has been found.
+**How to resolve:** A planting plan or a measured photograph of a named part of the island would fix the density and the species.
+**Ticket:** T-4429.
+**Recorded:** 2026-12-19.

@@ -240,6 +240,12 @@ def lagoon_banks(context, water, planted):
     return rows
 
 
+# T-4429: the island reads as massed wood from the Manufactures roof and
+# across the lagoon (Official Views plates 54, 57). Seeds and spacing are
+# tuned so the crowns cover about half the island, glades and views kept.
+GROVE_SEEDS, GROVE_SIZE, GROVE_TREES, GROVE_REACH, GROVE_SPACING = 3000, 8, 6, 12, .22
+
+
 def island_groves(context, water, planted):
     """Kevin 2026-12-18: "Wooded Island is sparse." Official Views plates 54
     and 57 show the island's banks and groves as massed foliage. Thicken the
@@ -258,13 +264,13 @@ def island_groves(context, water, planted):
     rng = Random(18930718)
     rows = []
     west, south, east, north = island.bounds
-    for _ in range(520):
+    for _ in range(GROVE_SEEDS):
         e0, n0 = rng.uniform(west, east), rng.uniform(south, north)
         if not garden.contains(Point(e0, n0)):
             continue
-        for j in range(9):
-            a, r = j*2.4 + rng.random(), rng.uniform(1, 11)
-            tree = j < 4
+        for j in range(GROVE_SIZE):
+            a, r = j*2.4 + rng.random(), rng.uniform(1, GROVE_REACH)
+            tree = j < GROVE_TREES
             e, n = round(e0+r*cos(a), 2), round(n0+r*sin(a), 2)
             h = round(rng.uniform(8.5, 16) if tree else rng.uniform(.8, 2.4), 2)
             p = Point(e, n)
@@ -276,7 +282,7 @@ def island_groves(context, water, planted):
             spread = .75 if tree else h
             if any(line.distance(p) <= w/2 + spread + .3 for line, w in crossings):
                 continue
-            if tree and any(hypot(e-x, n-y) < .30*(h+height) for x, y, height in trees):
+            if tree and any(hypot(e-x, n-y) < GROVE_SPACING*(h+height) for x, y, height in trees):
                 continue
             radius = .6 if tree else h*.39
             if any((e-x)**2+(n-y)**2 < (q+radius)**2 for x, y, q in roots):
