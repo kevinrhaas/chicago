@@ -11022,6 +11022,591 @@
       "gain_applied": 0.8015784435567141,
       "processing": "Mono 48 kHz MP3 128 kbps; 1-second crossfade seam.",
       "provenance": "Freesound HQ MP3 preview; not a lossless master. Shovelling gravel and dirt at a road cutting in Tasmania, at night (a field recording). T-4171: the shovel of a man at work with one, heard where he works: the men clearing the ruins after the fire (after-fire.js), and any 1871 figure shovelling."
+    },
+    {
+      "id": "crowd-walla-1893",
+      "kind": "candidate",
+      "category": "voices",
+      "title": "Large walla at an outdoor picnic",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/675047/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-18",
+      "original": "assets/audio/originals/intake/675047_2524442-hq.mp3",
+      "evidence": "assets/audio/evidence/crowd-walla-1893.json",
+      "source_duration_s": 45.792,
+      "excerpt_start_s": 4,
+      "excerpt_duration_s": 16,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-crowd-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "The same open-air picnic walla as 1871's street talk (crowd-walla-1871), here for the 1893 fair's visitors: talk from the people the scene draws about the listener, on the walks, the Court of Honor and the Midway.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "fair-crowd",
+        "gain": 0.09,
+        "radius_m": 40,
+        "people_few": 4,
+        "people_full": 24,
+        "note": "Level from the people drawn within 40 m (near figures outdoors and the crowd layer's), each counted 1 - d/40: silent up to 4 (a pair or a knot is heard as itself), full at 24. Nobody about: silent. Levels chosen by ear (L-1893-sound-4416).",
+        "scene": "1893"
+      },
+      "highpass_hz": 150,
+      "original_integrity": {
+        "bytes": 988848,
+        "sha256": "8ebc97700c136c1b42a42169854ddf89cc18f936a2569996c8e8c7d3b4299043"
+      },
+      "duration_s": 14.0,
+      "url": "candidates/crowd-walla-1893.mp3",
+      "delivery": {
+        "bytes": 225069,
+        "sha256": "b7964461032bbb36125bdce25a8fc5544fee68627d23e678fa85f621222f4174"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 150 Hz high-pass; 2-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. The same open-air picnic walla as 1871's street talk (crowd-walla-1871), here for the 1893 fair's visitors: talk from the people the scene draws about the listener, on the walks, the Court of Honor and the Midway."
+    },
+    {
+      "id": "fair-footsteps-1893",
+      "kind": "candidate",
+      "category": "work",
+      "title": "Group footsteps on concrete",
+      "creator": "ZackSoundLab",
+      "source_url": "https://freesound.org/people/ZackSoundLab/sounds/789609/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-18",
+      "original": "assets/audio/originals/intake/789609_15768996-hq.mp3",
+      "evidence": "assets/audio/evidence/fair-footsteps-1893.json",
+      "source_duration_s": 10.272,
+      "excerpt_start_s": 0,
+      "excerpt_duration_s": 6.4,
+      "loop_seam_s": 1,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-crowd-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "Three people walking side by side on an outdoor concrete surface, recorded in an open courtyard: the fair's visitors' feet on its paved walks, from the people drawn close about the listener.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "fair-footsteps",
+        "gain": 0.12,
+        "radius_m": 15,
+        "people_few": 2,
+        "people_full": 12,
+        "note": "Level from the people drawn within 15 m, each counted 1 - d/15: silent up to 2, full at 12 (a busy walk). A level chosen by ear (L-1893-sound-4416).",
+        "scene": "1893"
+      },
+      "original_integrity": {
+        "bytes": 184656,
+        "sha256": "845985c17bde3a299674d72b213c9a0b905941ee091a2ce169f4ef5b61f38f80"
+      },
+      "duration_s": 5.4,
+      "url": "candidates/fair-footsteps-1893.mp3",
+      "delivery": {
+        "bytes": 87213,
+        "sha256": "a618bf6a03fa9c589942620e60b0fea19c4b1a3fda37960a4edd1ebfa6130cd2"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 1-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. Three people walking side by side on an outdoor concrete surface, recorded in an open courtyard: the fair's visitors' feet on its paved walks, from the people drawn close about the listener."
+    },
+    {
+      "id": "launch-hum-1893",
+      "kind": "candidate",
+      "category": "transport",
+      "title": "Electric ferry motor",
+      "creator": "Garuda1982",
+      "source_url": "https://freesound.org/people/Garuda1982/sounds/528569/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-18",
+      "original": "assets/audio/originals/intake/528569_2061858-hq.mp3",
+      "evidence": "assets/audio/evidence/launch-hum-1893.json",
+      "source_duration_s": 114.456,
+      "excerpt_start_s": 10,
+      "excerpt_duration_s": 12,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-transport-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "An electric ferry's motor recorded aboard on the Straussee, Strausberg: the hum of the fair's electric launches under way (Barrett 1894 pp. 385-388: fifty launches of the Electric Launch and Navigation Company on the lagoons). A launch moored at its landing is silent.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "launch-hum",
+        "gain": 0.2,
+        "half_m": 10,
+        "max_distance_m": 80,
+        "moving_mps": 0.4,
+        "full_mps": 3,
+        "note": "The nearest launch under way (moving over 0.4 m/s), heard from where it is, falling off past 10 m, gone at 80 m, a little louder at speed. Levels by ear (L-1893-sound-4416).",
+        "scene": "1893"
+      },
+      "highpass_hz": 60,
+      "original_integrity": {
+        "bytes": 2536512,
+        "sha256": "5b6e25356f5805a8f5a2321c7060fbcb4758c527e3bedf4d1837b2aaa4966e22"
+      },
+      "duration_s": 10.0,
+      "url": "candidates/launch-hum-1893.mp3",
+      "delivery": {
+        "bytes": 160941,
+        "sha256": "14a069cb31067c54c7f17b5d79b57fb33a62f88d4abad04e698b97621ea532c4"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 60 Hz high-pass; 2-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. An electric ferry's motor recorded aboard on the Straussee, Strausberg: the hum of the fair's electric launches under way (Barrett 1894 pp. 385-388: fifty launches of the Electric Launch and Navigation Company on the lagoons). A launch moored at its landing is silent."
+    },
+    {
+      "id": "cairo-street-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "Khan El Khalili bazaar, Cairo",
+      "creator": "3bagbrew",
+      "source_url": "https://freesound.org/people/3bagbrew/sounds/511005/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-18",
+      "original": "assets/audio/originals/intake/511005_571436-hq.mp3",
+      "evidence": "assets/audio/evidence/cairo-street-1893.json",
+      "source_duration_s": 326.530612,
+      "excerpt_start_s": 96,
+      "excerpt_duration_s": 22,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "An evening walk through the Khan El Khalili bazaar, Cairo (2020): the Midway's Street in Cairo, heard from its own buildings, its vendors, musicians and crowd. A modern bazaar stands in for the 1893 street (Report of the President p. 248, the Midway's din of music).",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "midway-music",
+        "building": "midway_18",
+        "gain": 0.3,
+        "half_m": 22,
+        "max_distance_m": 150,
+        "hours": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ],
+        "note": "Heard from the Street in Cairo (midway_18), falling off past 22 m, gone at 150 m, its top dulled with distance; while the Midway was open, 09:00-23:00 (hours reconstructed, L-1893-sound-4416).",
+        "scene": "1893"
+      },
+      "highpass_hz": 120,
+      "original_integrity": {
+        "bytes": 7143374,
+        "sha256": "c5cc2ad7d8a39d6326f44f93d81187c4a7bb8dab05bc3f01107f5ba491b9e4b0"
+      },
+      "duration_s": 20.0,
+      "url": "candidates/cairo-street-1893.mp3",
+      "delivery": {
+        "bytes": 321069,
+        "sha256": "9bca949a8f872dc40e5579de11e19761ce751276818c8afcea80198eabad5d18"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 120 Hz high-pass; 2-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. An evening walk through the Khan El Khalili bazaar, Cairo (2020): the Midway's Street in Cairo, heard from its own buildings, its vendors, musicians and crowd. A modern bazaar stands in for the 1893 street (Report of the President p. 248, the Midway's din of music)."
+    },
+    {
+      "id": "algeria-music-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "Snake charmer and gnawa band, Marrakesh",
+      "creator": "blaukreuz",
+      "source_url": "https://freesound.org/people/blaukreuz/sounds/520229/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-18",
+      "original": "assets/audio/originals/intake/520229_623488-hq.mp3",
+      "evidence": "assets/audio/evidence/algeria-music-1893.json",
+      "source_duration_s": 60.384,
+      "excerpt_start_s": 4,
+      "excerpt_duration_s": 22,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "A snake charmer with a gnawa band and ghaita at Jamaa El Fna, Marrakesh, a crowd in front: the music of the Midway's Algeria and Tunis village, heard from its building. A North African street band of today stands in for the village's 1893 musicians.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "midway-music",
+        "building": "midway_16",
+        "gain": 0.1,
+        "half_m": 20,
+        "max_distance_m": 140,
+        "hours": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ],
+        "note": "Heard from Algeria and Tunis (midway_16), falling off past 20 m, gone at 140 m; 09:00-23:00 (reconstructed, L-1893-sound-4416).",
+        "scene": "1893"
+      },
+      "highpass_hz": 120,
+      "original_integrity": {
+        "bytes": 1369152,
+        "sha256": "0a19fc414b60a59f402602fd58148e73b75d33131a47fb92a5734a41404f34fd"
+      },
+      "duration_s": 20.0,
+      "url": "candidates/algeria-music-1893.mp3",
+      "delivery": {
+        "bytes": 321069,
+        "sha256": "8c39627f77f2d08cddaf79f7a6c0ffc9d1a9c9ee996cd769d031532bfff1e3b2"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 120 Hz high-pass; 2-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. A snake charmer with a gnawa band and ghaita at Jamaa El Fna, Marrakesh, a crowd in front: the music of the Midway's Algeria and Tunis village, heard from its building. A North African street band of today stands in for the village's 1893 musicians."
+    },
+    {
+      "id": "java-gamelan-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "Gamelan, Ramayana ballet, Yogyakarta",
+      "creator": "egovind",
+      "source_url": "https://freesound.org/people/egovind/sounds/725184/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-18",
+      "original": "assets/audio/originals/intake/725184_4627405-hq.mp3",
+      "evidence": "assets/audio/evidence/java-gamelan-1893.json",
+      "source_duration_s": 152.28,
+      "excerpt_start_s": 46,
+      "excerpt_duration_s": 22,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "Gamelan music from the Ramayana ballet in Yogyakarta: the Javanese village's gamelan on the Midway, heard from its building. The village's own players were recorded by no one; a Javanese gamelan of today stands in.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "midway-music",
+        "building": "midway_24",
+        "gain": 0.06,
+        "half_m": 22,
+        "max_distance_m": 150,
+        "hours": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ],
+        "note": "Heard from the Javanese village (midway_24), falling off past 22 m, gone at 150 m; 09:00-23:00 (reconstructed, L-1893-sound-4416).",
+        "scene": "1893"
+      },
+      "highpass_hz": 100,
+      "original_integrity": {
+        "bytes": 3469536,
+        "sha256": "26368df37e422c3eb2185def6d556e5aa3b5c16b24169853251064e1ef9f9f31"
+      },
+      "duration_s": 20.0,
+      "url": "candidates/java-gamelan-1893.mp3",
+      "delivery": {
+        "bytes": 321069,
+        "sha256": "26c4d625cddd08777001ffd53a1d9c49b560c0b59dceb8f20ef8b8fe44654d2e"
+      },
+      "loop": true,
+      "gain_applied": 0.7695380926016463,
+      "processing": "Mono 48 kHz MP3 128 kbps; 100 Hz high-pass; 2-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. Gamelan music from the Ramayana ballet in Yogyakarta: the Javanese village's gamelan on the Midway, heard from its building. The village's own players were recorded by no one; a Javanese gamelan of today stands in."
+    },
+    {
+      "id": "midway-calls-1893",
+      "kind": "candidate",
+      "category": "voices",
+      "title": "Carnival barkers calling to the crowd",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/675012/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-18",
+      "original": "assets/audio/originals/intake/675012_2524442-hq.mp3",
+      "evidence": "assets/audio/evidence/midway-calls-1893.json",
+      "source_duration_s": 44.376,
+      "excerpt_start_s": 2,
+      "excerpt_duration_s": 22,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-crowd-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "A vintage carnival ambience, mainly voices, barkers calling to the crowd (Hollywood optical and mag effects of the 1930s-60s, USC Cinema transfers): the Midway's barkers at the shows' fronts.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "midway-calls",
+        "gain": 0.11,
+        "half_m": 10,
+        "max_distance_m": 45,
+        "hours": [
+          [
+            "09:00",
+            "23:00"
+          ]
+        ],
+        "fronts": [
+          "midway_18",
+          "midway_16",
+          "midway_24",
+          "midway_19",
+          "midway_20",
+          "midway_26",
+          "midway_7",
+          "midway_21",
+          "midway_5",
+          "midway_14",
+          "midway_23",
+          "midway_10"
+        ],
+        "note": "Heard from the nearest show front: on the Midway's walk (its axis at n -11110), 18 m out from the axis toward each show (the Street in Cairo, Algeria and Tunis, the Javanese village, the Moorish Palace, Turkish Village, Hagenbeck's, Old Vienna, German Village, Dahomey, the Hungarian Orpheum, the Natatorium, Kilauea), falling off past 10 m, gone at 45 m; 09:00-23:00 (reconstructed, L-1893-sound-4416).",
+        "scene": "1893",
+        "axis_n": -11110,
+        "front_m": 18
+      },
+      "highpass_hz": 120,
+      "original_integrity": {
+        "bytes": 965568,
+        "sha256": "726e45a449aded9ec578abefadb7e1a10378296c8aac9edc0c9966793393cd55"
+      },
+      "duration_s": 20.0,
+      "url": "candidates/midway-calls-1893.mp3",
+      "delivery": {
+        "bytes": 321069,
+        "sha256": "980023dbec481a019fa1ff1093d326be6df3d5ca16a5a300aa4f71520207b25a"
+      },
+      "loop": true,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 120 Hz high-pass; 2-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. A vintage carnival ambience, mainly voices, barkers calling to the crowd (Hollywood optical and mag effects of the 1930s-60s, USC Cinema transfers): the Midway's barkers at the shows' fronts."
+    },
+    {
+      "id": "band-belle-of-chicago-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"The Belle of Chicago\" (Sousa, 1892)",
+      "creator": "United States Marine Band",
+      "source_url": "https://archive.org/details/InternetJukebox.JPS.43",
+      "license": "Public domain (US Government work; Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-18",
+      "original": "assets/audio/originals/intake/marine-band-jps43-belle-of-chicago.mp3",
+      "evidence": "assets/audio/evidence/band-belle-of-chicago-1893.json",
+      "source_duration_s": 137.064,
+      "excerpt_start_s": 0,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "John Philip Sousa's march \"The Belle of Chicago\" (1892), played by the United States Marine Band: a number of a band concert at the fair's band stands. Sousa's Band played at the Exposition in 1893; this is a modern performance of a march the fair's bands could have played.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "14:00",
+            "17:00"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "19:30",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A number at a time from a band stand, then a rest of 14 s: the Court of Honor's two stands take the numbers in turn ('the two bands alternated in the concert', Report of the President p. 253), afternoons 14:00-17:00 and, from June when the fair kept open at night, evenings 19:30-22:00; the lake shore's stand east of Manufactures in the evening only (p. 248). Heard to 420 m, falling off past 40 m. Hours and programme reconstructed (L-1893-sound-4416).",
+        "scene": "1893"
+      },
+      "original_integrity": {
+        "bytes": 5508566,
+        "sha256": "5372b20b81397784041942f413f1ec99797a2798e563a20df68912cfec022631"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-belle-of-chicago-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "f37ae3d348ac6560c686cc9961695e12f3162a677dd47acc441c1b411c72089d"
+      },
+      "loop": false,
+      "gain_applied": 0.9965945793673694,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. John Philip Sousa's march \"The Belle of Chicago\" (1892), played by the United States Marine Band: a number of a band concert at the fair's band stands. Sousa's Band played at the Exposition in 1893; this is a modern performance of a march the fair's bands could have played."
+    },
+    {
+      "id": "band-on-parade-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"On Parade\" (Sousa, 1892)",
+      "creator": "United States Marine Band",
+      "source_url": "https://archive.org/details/InternetJukebox.JPS.45",
+      "license": "Public domain (US Government work; Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-18",
+      "original": "assets/audio/originals/intake/marine-band-jps45-on-parade.mp3",
+      "evidence": "assets/audio/evidence/band-on-parade-1893.json",
+      "source_duration_s": 200.232,
+      "excerpt_start_s": 1.6,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "John Philip Sousa's march \"On Parade\" (\"The Lion Tamer\", 1892), played by the United States Marine Band: the other band's number at the fair's band stands.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "14:00",
+            "17:00"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "19:30",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A number at a time from a band stand, then a rest of 14 s: the Court of Honor's two stands take the numbers in turn ('the two bands alternated in the concert', Report of the President p. 253), afternoons 14:00-17:00 and, from June when the fair kept open at night, evenings 19:30-22:00; the lake shore's stand east of Manufactures in the evening only (p. 248). Heard to 420 m, falling off past 40 m. Hours and programme reconstructed (L-1893-sound-4416).",
+        "scene": "1893"
+      },
+      "original_integrity": {
+        "bytes": 8035286,
+        "sha256": "981efaa2e0d6232f9e8e0b5faadf94e959430f3f0d8a8bf5f4343e5363f1c2d4"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-on-parade-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "eab773543e51fa34b18d7c5cdbe3e4e35ab783a38e221885873e25f23250f054"
+      },
+      "loop": false,
+      "gain_applied": 0.7211398884497738,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. John Philip Sousa's march \"On Parade\" (\"The Lion Tamer\", 1892), played by the United States Marine Band: the other band's number at the fair's band stands."
     }
   ],
   "jaunt_score": {
