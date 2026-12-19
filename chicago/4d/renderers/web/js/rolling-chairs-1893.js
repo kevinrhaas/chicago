@@ -331,7 +331,33 @@ export function rollingChairs({ ground = () => 0, material, light = false, chair
     }
     return bodyPool;
   }
+  /**
+   * T-4430: the attendants and riders as people a click can find (main.js figureBoxes): each an
+   * upright box at the soles (`m`, its y column the body's height), its crowd key and kind.
+   */
+  const pickPool = [];
+  function pickables(eye, reach = 60) {
+    let k = 0;
+    if (parked) return [];
+    const item = () => pickPool[k] ?? (pickPool[k] = { m: new THREE.Matrix4(), key: '', kind: '' });
+    for (const a of attendants(eye, reach)) {
+      const it = item();
+      it.m.copy(a.m).multiply(l4.makeScale(1, 1.75, 1));
+      it.kind = 'attendant'; it.key = `fair1893-chair-attendant-${k}`;
+      k++;
+    }
+    for (const t of line.trains) {
+      if (t.i === visitor || seeded(t.i, 41) >= TAKEN || !near(t.i, eye, reach)) continue;
+      const it = item();
+      // from the footboard to the top of a seated head
+      it.m.copy(frames[t.i]).multiply(l4.makeTranslation(SEAT[0], SEAT[1] - 0.35, SEAT[2])).multiply(l4.makeScale(1, 1.3, 1));
+      it.kind = 'rider'; it.key = `fair1893-chair-rider-${t.i}`;
+      k++;
+    }
+    return pickPool.slice(0, k);
+  }
   return {
+    pickables,
     // riders sit with their feet forward on the footboard (fair-figures-1893.js `footboard`)
     meshes: [body, wheels, casters], service, riders, riderKind: 'footboard', crews: () => [], attendants, bodies, update, round, path, stops, line,
     /** A closed day: the chairs stand empty at their stations and nobody is hired. */

@@ -150,4 +150,23 @@ ok(g?.hat?.kind === 'cap' && g.hide.includes('headwear_derby') && g.colours.garm
   ok(big.each > plain.each, 'Chicago Day\'s far places each stand for more people than an ordinary day\'s');
 }
 
+// T-4430 ("person cards for the fair's visitors"): every figure of the fair's crowd, a Guard, a
+// chair's attendant and rider open a card of their own, worded for the picked day; no one is named.
+{
+  const C = await import('../renderers/web/js/fair-cards-1893.js');
+  const ids = { 'extra:f:fair1893-crowd-1.2.3': 'A woman visiting the fair', 'extra:m:fair1893-crowd-1.2.3': 'A man visiting the fair',
+    'extra:fc:fair1893-crowd-1.2.3-with': 'A girl at the fair', 'extra:m:fair1893-guard-3.4.0': 'A Columbian Guard',
+    'extra:m:fair1893-chair-attendant-2': 'A rolling chair attendant', 'extra:m:fair1893-chair-rider-5': 'A visitor in a rolling chair' };
+  for (const [id, title] of Object.entries(ids)) {
+    const card = C.fairCard(id, { day: '1893-10-09', hour: 14.5 });
+    ok(card?.title === title, `${id}: ${card?.title}`);
+    ok(/Monday, 9 October 1893/.test(card.basis) && /716,881 paid/.test(card.basis) && /No record names them/.test(card.basis), `${id}: the day in its card`);
+    ok(card.description && card.wardrobeBasis && card.scene, `${id}: a whole card`);
+  }
+  ok(C.fairCard('extra:m:someone-else', { day: '1893-10-09' }) === null, 'not one of the fair\'s: no fair card');
+  ok(/gates were shut/.test(C.fairCard('extra:f:fair1893-crowd-x', { day: '1893-07-23', hour: 11 }).basis), 'a shut day says so');
+  ok(/our share of the month's gate receipts/.test(C.fairCard('extra:f:fair1893-crowd-x', { day: '1893-08-15', hour: 11 }).basis), 'an ordinary day says its count is ours');
+  ok(C.dayWords('1893-07-01') === 'Saturday, 1 July 1893', 'day words');
+}
+
 console.log(`fair throng 1893: ${open.length} open days summing to ${total.toLocaleString('en-US')}; within 60 m of the Basin, Midway, Island on 8 Jul ${Object.values(counts['1893-07-08']).join('/')}, 9 Oct ${Object.values(counts['1893-10-09']).join('/')}: ${checks} checks PASS`);

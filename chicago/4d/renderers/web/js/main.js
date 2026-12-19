@@ -5219,6 +5219,8 @@ async function boot() {
   // T-3490: men at a shared duty — a knot talking, a sentry's beat, a rank (human-duties.js).
   // The day engine owns quarters and trips; the duty layer owns a person at their post.
   const sunHour = () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; };
+  // T-4430: the 1893 fair's crowd opens cards of its own (fair-cards-1893.js), loaded with the crowd.
+  let fairCards = null;
   // T-4175 (P6): the White Stockings' game, played on a stage of its own while the visitor is within
   // reach of the grounds on a game day between the players' hours (ball-game-1871.js); let go as
   // its people go (`drain`) when the game ends or the visitor walks away. The ball in flight is
@@ -5652,6 +5654,7 @@ async function boot() {
         standable: (e, n) => figureGround(e, n) - (fairFooting?.(contextCity, e, n) ?? terrain.surfaceHeight(e, n)) < 0.5 })
       : null;
     api.fairThrong = fairThrong;
+    if (fairThrong) fairCards = await import('./fair-cards-1893.js').catch(() => null);
     // T-4404: the South Side's own people on the walks, at the shop doors, corners and houses.
     const cityPeople = daysScene === '1933' && contextCity?.cityTraffic
       ? (await import('./city-people-1933.js')).createCityPeople1933(sunHour, contextCity.cityTraffic) : null;
@@ -7519,8 +7522,20 @@ async function boot() {
         }
       }
     }
+    // T-4430: the 1893 rolling chairs' attendants and riders, unnamed people of the fair's crowd
+    // (their card, fair-cards-1893.js), found by an upright box as a figure is.
+    const chairs = api.contextCity?.rollingChairs ?? null;
+    if (chairs?.pickables) {
+      for (const p of chairs.pickables({ e: walker.state.e, n: walker.state.n }, 70)) {
+        let a = chairPicks.get(p.key);
+        if (!a) chairPicks.set(p.key, a = { identity: { kind: 'extra' }, extraId: `extra:m:${p.key}`, body: true, chairPick: true, box: { matrixWorld: new THREE.Matrix4() } });
+        a.box.matrixWorld.copy(p.m);
+        out.push({ box: a.box, actor: a, moving: p.kind === 'attendant' });
+      }
+    }
     return out;
   }
+  const chairPicks = new Map();
   const figureRay = new THREE.Raycaster(), figureAt = new THREE.Vector3();
   /** The person nearest a click that missed every pick box, asked again through their own
    *  layer at a point on them; an unnamed walker of the crowd answers as `extra`. */
@@ -7660,6 +7675,15 @@ async function boot() {
     // A walker of the crowd no record names (crowd-walkers.js): said so, plainly; Interact still
     // greets them, hears their story and asks them (Kevin 2026-12-09, stand-ins.js).
     if (found?.kind === 'extra') {
+      // T-4430: one of the 1893 fair's crowd, a Guard, or a rolling chair's attendant or rider:
+      // a card of their own, worded for the fair and the picked day (fair-cards-1893.js).
+      const card = fairCards?.fairCard(hit.personId, { day: api.fairThrong?.stats?.day ?? loaded.scene.target_date, hour: sunHour() });
+      if (card) {
+        popup.close();
+        if (nearbyMenu) nearbyMenu.role(card, hit.actor?.chairPick ? null : hit.actor ?? null);
+        else showHumanRoleCard(card);
+        return hit;
+      }
       popup.close(); hud.say(`${hit.label ?? 'Someone in the crowd'}. No record names them: greet them, or ask for a story.`); return hit;
     }
     if (found?.kind === 'readable') {
