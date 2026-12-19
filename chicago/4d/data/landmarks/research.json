@@ -226,9 +226,7 @@
    "id": "church_of_the_messiah_1871",
    "name": "Church of the Messiah (Unitarian)",
    "kind": "church",
-   "years": [
-    "1871"
-   ],
+   "years": [],
    "at": {
     "division": "s",
     "ns": "Wabash",
@@ -250,7 +248,7 @@
    "grade": "inferred",
    "position_grade": "reconstructed",
    "form_grade": "reconstructed",
-   "note": "The directory names the corner, not which of its four; the north-east is this project's choice, the south-west being the First Baptist Church's."
+   "note": "Withdrawn from 1871 by T-4193 round 4 (2026-12-19): the church is built as its own structure, data/structures/church_of_the_messiah_wabash_1871.json, to John Carbutt's two stereographs of it, on Wabash Avenue north of Hubbard Court; this massing had been placed on Cass Street at Michigan Street in the North Division (the plan's Hubbard Street read for Hubbard Court) and is kept as the record of the first reading."
   },
   {
    "id": "plymouth_congregational_1871",

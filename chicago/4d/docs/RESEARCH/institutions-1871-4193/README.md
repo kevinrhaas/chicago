@@ -10,7 +10,8 @@ churches drawn as massing only. Liberty `L-1871-institutions-4193`.
 `institutions.py` holds the places and what the sources say; `build.py` writes the
 landmark_1871 structures (T-3955's forms, `civic-schools-1871-3955/`) and merges the convents
 and small churches into `data/landmarks/research.json`; `grace.py` is Grace Church, built to
-Andreas's engraving.
+Andreas's engraving; `messiah.py` is the Church of the Messiah, built to Carbutt's stereographs
+(round 4, below).
 
 ## Built
 
@@ -32,6 +33,7 @@ Andreas's engraving.
 | I7 | `shields_mission_1871` (research landmark) | Twenty-sixth and Wentworth (Edwards) | small frame mission |
 | I7 | `simpson_chapel_1871` (research landmark) | Bonfield Street near the Chicago & Alton crossing (Edwards) | small frame chapel |
 | I8 | `grace_episcopal_church_1871` | east side of Wabash Avenue a short distance south of Fourteenth Street (Andreas vol. 2, p. 410; Edwards) | built to Andreas's engraving (p. 411); camera `data/reference_views/grace_episcopal_church_1871/`, match `matches` |
+| I8 | `church_of_the_messiah_wabash_1871` | north-east corner of Wabash Avenue and Hubbard Court (Andreas vol. 2, p. 439; Edwards); survived the fire | built to Carbutt's stereographs; camera `data/reference_views/church_of_the_messiah_wabash_1871/`, match `matches` (round 4, below) |
 
 Grace Church's research massing (`grace_episcopal_1871`) is withdrawn from 1871 and stands for
 1904 only.
@@ -45,9 +47,9 @@ Grace Church's research massing (`grace_episcopal_1871`) is withdrawn from 1871 
   the 1871 church. **Bethlehem** (Sangamon, north-west corner of Phillips): Phillips Street is not
   on the 1870 plan. **Swan Mission**: at the Rock Island car works, outside the scene.
   **Belden Avenue Mission**: a street, no place on it.
-- **I8 SS. Peter and Paul, Sinai, the Messiah, the Immaculate Conception**: Andreas's list of
-  illustrations has no engraving of any of them, and no other picture was found; they stay as
-  T-4007's massing.
+- **I8 SS. Peter and Paul, Sinai, the Immaculate Conception**: no picture of any as it stood in
+  1871 was found (searched in round 4, below); they stay as T-4007's massing. The Church of the
+  Messiah, first noted here, was found in two stereographs and built in round 4.
 - **I5** (Prairie Avenue Seminary, the Christian Brothers' academy, the Academy of the Holy Name):
   first noted only; read and built in round 3, below.
 - **I2 and I2b rooms** (the Old Ladies' Home in the Kimball block; the Brainard, Charity and
@@ -119,6 +121,67 @@ as a two-storey frame house (a building that had been moved). The convent house 
 whether the Sisters lived in the academy building is not read.
 
 Liberty `L-1871-academies-4193`. Pictures: `/mnt/project-files/1871-leftovers-3/academies/`.
+
+## Round 4 (2026-12-19): the churches and convents searched for a period picture
+
+Liberty `L-1871-churches-pictures-4193-r4`. Pictures: `/mnt/project-files/1871-leftovers-4/churches/`.
+
+Searched for every T-4007 church massing named in I8 and every convent in
+`data/landmarks/research.json` with no picture: Andreas vols. 1-3 (the lists of illustrations and
+the page images, Internet Archive), the J. Paul Getty Museum's Carbutt and Bullock stereographs
+(every Chicago title in its collection), the Library of Congress, the New York Public Library's
+digital collections, Wikimedia Commons, greatchicagofire.org and the Chicago History Museum's
+ruins views, Digital Chicago's synagogue collection and Felsenthal's history of Sinai (1898).
+
+**Built: the Church of the Messiah** (First Unitarian), `church_of_the_messiah_wabash_1871`.
+John Carbutt photographed it twice: '179.—Unitarian Church, Wabash Avenue', a frontal view, and
+'21. Church of the Messiah, Wabash av.', from the south-west (Getty 84.XC.979.2761 and
+84.XC.979.2690, about 1865-1875, public domain; the left frames are committed in
+`data/sources/assets/landmarks_1871_t4193/`). Andreas (vol. 2, p. 439) dates the building to
+1863 and says it was saved in the fire, so the pictures show it as it stood in 1871. A camera is
+solved on the frontal view (23 points on the front, rms 6.2 px; the focal length cannot be fixed
+from one plane and is taken at 2100 px, a stereo lens of about five inches), and the front is
+built to it: the nave's gable between two buttress-towers with octagons and spirelets, the
+aisles' raking parapets and corner pinnacles, the corbel tables, the rose, the three
+round-arched windows, the doorway in its ring on shafts over the steps; the south aisle's
+ventilators from the oblique view. The side-by-side
+(`docs/RESEARCH/photo-match/church_of_the_messiah_wabash_1871/carbutt_179-side-by-side.jpg`)
+matches within the bar; the tracery and mouldings are simpler.
+
+**It moves.** T-4007's massing (`church_of_the_messiah_1871`) stood on Cass Street at Michigan
+Street in the North Division, inside the burned district: the place builder read Edwards's
+"Hubbard ct." as the plan's Hubbard Street. Andreas ("on Wabash Avenue, north of Hubbard Court";
+"on the very verge of the burned district") and Edwards ("Wabash av. corner Hubbard ct.") put it
+in the South Division. It is built at the north-east corner of Wabash Avenue and Hubbard Court,
+the front 2.2 m behind the avenue's building line (the steps stand clear of the walk), the south
+wall 0.6 m behind the court's, outside every fire zone; the massing is withdrawn from 1871 and
+kept as the record of the first reading. The town's lots and fillers were laid again round it.
+
+**Not built: SS. Peter and Paul's Cathedral.** Andreas vol. 3 (1886), p. 781, engraves the
+cathedral (leaf n828, signed Blomgren Bros.), but his text says the building of 1854 was enlarged
+after 1861, improvements were paid off in 1874 and a clergy house added in 1883; the engraving of
+1886 cannot be shown to be the building of 1871, so it is not built to it. It stays T-4007's
+massing. A dated picture of the cathedral before 1871 would settle it.
+
+**Not built: Sinai Temple** (the former Plymouth church at Van Buren Street and Third Avenue,
+bought 1865, burned 1871). Andreas has no picture; Digital Chicago has only the congregation's
+first house on Monroe Street (1861-63, from Meites 1924); Felsenthal's history has no
+illustrations; the New York Public Library's "Sinai Congregation, Chicago" (Pageant of America,
+vol. 10) could not be opened here and is a lead. It stays T-4007's massing.
+
+**Not built: the Church of the Immaculate Conception.** No picture found in any of the
+collections above. It stays T-4007's massing.
+
+**Not built: the convents.** No picture of any as it stood in 1871 was found for St. Francis
+Xavier's, the Sacred Heart, the Sisters of Charity, the Sisters of Charity
+B.V.M., Notre Dame, the Sisters of the Good Shepherd, the Benedictine
+Fathers and Nuns, the Sisters of Loretto, the Sisters of St. Francis, the House of the Good
+Shepherd and the Redemptorist Fathers. Andreas vol. 3's St. Francis Xavier's Academy (p. 777) is
+the building after the fire; the Getty's St. Joseph's ruins (Bullock) show only the church. They
+stay as massing.
+
+A lead for others: the Getty holds a Carbutt or Bullock view of the Christian Brothers' school in
+ruins after the fire (84.XC.979.2549).
 
 ## Where the sources disagree
 

@@ -194,7 +194,7 @@ def structure_records(probe):
     return out
 
 
-def merge_research(probe, grace_built):
+def merge_research(probe, grace_built, pictured=None):
     path = ROOT / "data/landmarks/research.json"
     doc = json.load(open(path))
     new = I.landmarks()
@@ -207,6 +207,12 @@ def merge_research(probe, grace_built):
                 L["note"] = ("Withdrawn from 1871 by T-4193 (2026-12-18): the church is built as its own structure, "
                              "data/structures/grace_episcopal_church_1871.json, to Andreas's engraving (vol. 2, p. 411); "
                              "this generic massing still stands for 1904.")
+    # round 4: the churches built from a period picture withdraw their T-4007 massing from 1871
+    for mod in (pictured or []):
+        for L in kept:
+            if L["id"] == mod.WITHDRAWS:
+                L["years"] = [y for y in L["years"] if y != "1871"]
+                L["note"] = mod.WITHDRAW_NOTE
     # keep the file's order: a new record goes after the last T-4007 record of its kind
     for L in new:
         print(f"{L['id']:42s} {L['kind']:8s} {L['where']}")
@@ -219,6 +225,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--no-grace", action="store_true")
+    ap.add_argument("--no-pictured", action="store_true", help="leave out the round-4 churches built to a picture")
     a = ap.parse_args()
     recs = structure_records(a.probe)
     grace = None
@@ -236,10 +243,28 @@ def main():
         if place.PLAN.on_carriageway(P):
             clash.append("road")
         print(f"{grace['id']:42s} {G.where_note()} {'CLASH ' + str(clash) if clash else ''}")
+    pictured = []
+    if not a.no_pictured:
+        # round 4 (2026-12-19): churches built to a period picture, each withdrawing a T-4007 massing
+        import messiah
+        from build_1871_street_walls import landmark_polys, inside
+        rl = json.load(open(ROOT / "data/landmarks/1871.json"))
+        lms = list(landmark_polys()) + [(L["id"], [tuple(p) for p in L["pts"]]) for L in rl.get("landmarks", []) if L.get("pts")]
+        for mod in (messiah,):
+            rec = mod.record()
+            e, n, rot = mod.where()
+            P = CS.poly_world(e, n, rot, rec["phases"][0]["footprint"]["polygon"])
+            clash = [lid for lid, L in lms if lid not in (mod.SID, mod.WITHDRAWS)
+                     and (any(inside(x, y, L) for x, y in P) or any(inside(x, y, P) for x, y in L))]
+            if place.PLAN.on_carriageway(P):
+                clash.append("road")
+            print(f"{rec['id']:42s} {mod.where_note()} {'CLASH ' + str(clash) if clash else ''}")
+            recs.append(rec)
+            pictured.append(mod)
     for rec in recs:
         if not a.probe:
             (ROOT / "data/structures" / f"{rec['id']}.json").write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n")
-    merge_research(a.probe, grace is not None)
+    merge_research(a.probe, grace is not None, pictured)
 
 
 if __name__ == "__main__":
