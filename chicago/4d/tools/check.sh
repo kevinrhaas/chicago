@@ -10297,5 +10297,13 @@ step "1893 small attractions: the model Eiffel Tower, the Siam pavilion, the squ
 step "Every 1904 Prairie Avenue house opens at its own front door, placed turned and never mirrored (T-4440)" \
   node --test tools/test_interiors_1904_entry.mjs
 
+# Two 1893 checks that ran only by hand went red on dev after the walk joins of T-4406
+# (a stair path under each Intramural stair foot) and the trodden corners of T-4417 (a
+# short cut through a surveyed plate-72 tree). Added at the end, for the slots' sake.
+step "1893 foreign courts: plate trees stand clear of every walk, each stair has a connected footway, the photo stations see their buildings (T-4406, T-4417)" \
+  python3 tools/check_foreign_approaches_1893.py
+step "1893 north walk: dry from Stony Island to North Inlet, every Intramural stair's low end clear of the walks, headroom under the track (T-4406)" \
+  node tools/test_north_walk_1893.mjs
+
 check_summary
 exit $CHECK_FAILED

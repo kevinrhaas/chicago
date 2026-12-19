@@ -2960,6 +2960,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/check_foreign_approaches_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/check_frontage_notes.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7751,6 +7755,10 @@
       "wrote_ignored": []
     },
     "tools/test_north_inlet_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_north_walk_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

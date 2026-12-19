@@ -8,6 +8,8 @@ from shapely.ops import nearest_points, unary_union
 from fair_districts import DIRECTORIES, ROOT, read
 from fair_planting import BEDS, outline
 
+TRUNKS = {'deciduous', 'elm', 'poplar'}
+
 
 def round_bends(line, width, radius):
     """Fillet the surveyed tangents without moving a landing or cutting a corner lot."""
@@ -362,6 +364,11 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
         # neighbourhood's service lanes and kitchen dooryards (T-4417).
         beds = unary_union([outline(k, e, n, h, y, w, d).buffer(.3)
                             for k, e, n, h, y, _, w, d in context['fair_furnishings'] if k in BEDS])
+        # Nobody's short cut runs through a tree: keep trunks on turf, so the
+        # surveyed plate trees stand clear of every walk (check_foreign_approaches_1893).
+        trunks = [Point(e, n).buffer(.32 + .3, quad_segs=4)
+                  for k, e, n, *_ in context['fair_furnishings'] if k in TRUNKS]
+        beds = unary_union([beds, *trunks])
         worn = cut_corners(whole, available, beds)
         lanes = unary_union(list(earth)).intersection(available) if earth else Polygon()
         worn = set_precision(unary_union([worn, lanes]), .01)
