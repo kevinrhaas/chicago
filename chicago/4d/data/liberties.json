@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1591,
+  "count": 1586,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -98681,7 +98681,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "How many get off and walk away, and how many come up, at each stop; how full the trains run; the walking line along each platform; where people linger at the foot of a stair or on the sidewalk; and the ways themselves: at the Administration station the far platform has no stair of its own, so its riders go up its overpass, over the running lines and down to the other platform, then along the perron to its stair. The cable cars' walks are drawn on every north-south street they stop in (Wabash Avenue north of Randolph Street, Michigan Avenue and State Street below Van Buren Street included), at the widths of the walks already drawn; the 4 corners on the cross streets (Madison, Randolph and Lake), whose walks are not drawn, keep their riders waiting in the street, as before."
+          "text": "How many get off and walk away, and how many come up, at each stop; how full the trains run; the walking line along each platform; where people linger at the foot of a stair or on the sidewalk; and which of the 22 Intramural stairs and 32 cable car corners have a way down (the 3 stairs and 11 corners whose way would pass through the waiting people or round too sharp a curve keep their riders waiting, as before)."
         },
         {
           "label": "How to resolve",
@@ -100469,211 +100469,6 @@
       ]
     },
     {
-      "id": "L-1893-fair-day",
-      "title": "The fair's day, its calendar, the express trains and the early Viking",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-18",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "Open the 1893 fair on Saturday 8 July 1893 and let the visitor pick any day it was open, 1 May to 30 October. Draw the dated changes from one calendar (the walkthrough's fair calendar 1893 code): Cold Storage stands through 10 July and is gone after; three Illinois Central express trains stand at the Terminal Station's sheds from 3 July; the Viking lies at anchor off the paved shore from 8 July."
-        },
-        {
-          "label": "Evidence",
-          "text": "Kevin, 2026-12-18 (\"default to a day with everything active and cold storage exists and all exists and also let visitor change day\"; \"Include the Viking ship on July 8 as a liberty\"). Report of the President (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…), printed p. 140 for the express trains \"soon after July 1st\", pp. 226 and 269 for attendance, pp. 258–260 for the special days. The Cold Storage fire photographs dated 10 July (Chicagology). Official Views, plate 70, for the Viking at its berth; Chicago Tribune via Chicagology for its welcome on 12 July."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "The fair's buildings, grounds and people are still the ones checked against 1 July; only the calendar's entries change with the day, and every other opening, closing and removal over the season is not drawn. The express trains' first day (3 July, the first weekday after 1 July), their tracks, number, engines, cars and paint. The Viking is shown four days before it arrived; its berth, rigging, sail size, colors and carving. The burnt Cold Storage's ruin and the clearing of its site are not drawn. A picked day reloads the fair."
-        },
-        {
-          "label": "How to resolve",
-          "text": "Replace the express trains' first day with a dated notice or timetable, and their consist with a photograph of the Terminal Station in service. Draw further openings and removals (the movable sidewalk in July, the caravels, the livestock show) as dated entries in the same calendar."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-18."
-        }
-      ],
-      "work_refs": [
-        "T-4398"
-      ]
-    },
-    {
-      "id": "L-1893-walk-joins",
-      "title": "Walks that join up, the South Inlet bridge and paths to stairs",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-18",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "Carry thirteen fair walks that stopped on lawn on to the nearest walk or doorway; lay a 3 m path from sixteen stair feet (Intramural stations, Colorado, Canada) to the nearest walk; build a timber bridge over the neck between the South Pond and the South Inlet. A gate step (the fair walk ends 1893 test) lists any walk end that meets nothing."
-        },
-        {
-          "label": "Evidence",
-          "text": "Kevin, 2026-12-18 (\"stairs to ordinary grass\"; \"odd sidewalk\"; \"there should be a crossing of the water there a bridge or something\"; \"an odd sidewalk running parallel but ending\"). The Union News plan (The Union News Company’s indexed map of the World’s Columbian Exposition at…) draws the South Inlet bridge from Agriculture's east corner walk to the La Rábida and Krupp strip."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "Every join's line and width, each stair path, and the bridge's timber form, height, width and rails; the plan gives the bridge's place and rough width only. Twelve gate approaches still stop at the fence until the streets outside are drawn."
-        },
-        {
-          "label": "How to resolve",
-          "text": "Replace a join or stair path where a plate or plan shows the walk there, and the bridge's form with a photograph of it."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-18."
-        }
-      ],
-      "work_refs": [
-        "T-4408",
-        "T-4406"
-      ]
-    },
-    {
-      "id": "L-1893-launch-circuit",
-      "title": "The electric launches' circuit, pace and wheel",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-18",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "Run the five 1893 electric launches round a laid 3.8 km loop through the West Lagoon, North Pond, East Lagoon, North Canal and Grand Basin, at 2.2 m/s, 45 m apart, calling 30 seconds at the Horticulture and Woman's Building landings, one launch at a time where the loop passes the same water twice. Visitors ride from either landing, or take the wheel anywhere on the inland water (the two lake gates barred), then hand her back to her pilot. Raise six island bridges so the awning clears (Illinois, Marine Café, Fisheries 2.6 m; Ho-o-den 2.7 m; Rose Garden 1.9 m; Camp North 1.85 m), move the gondola in the North Pond channel into the pond, and take out the Landing Pier study's two launches that stood still mid-lagoon."
-        },
-        {
-          "label": "Evidence",
-          "text": "Flinn 1893 p. 20 (an hour-long circuit through the lagoons, basin and North Pond; fares); Higinbotham pp. 313-314 (launches kept off the lake); Kevin, 2026-12-18 (\"everything you could board or drive you should be able to do both\"; \"Or just ride if there is a captain also\"; \"make sure we have and ad drive and ride the electric launches\")."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "The loop's line, the launches' speed, spacing and dwell, the one-way narrows, the helm and the visitor's control, the hand-back, and every bridge rise above. The loop takes about half an hour, not Flinn's hour, because the scene has two landings. Where the bed is shallow (the Rose Garden neck) a hull's side comes within about 0.25 m of the reconstructed bed."
-        },
-        {
-          "label": "How to resolve",
-          "text": "Re-lay the loop where a plan, view or timetable shows the launches' track or other landings; replace a bridge's rise with a measured drawing or photograph of it."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-18."
-        }
-      ],
-      "work_refs": [
-        "T-4407"
-      ]
-    },
-    {
-      "id": "L-1893-gondola-trips",
-      "title": "The gondolas' round trips, stages and oar",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-18",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "Give each of the five 1893 lagoon gondolas her own laid round trip of about 360 m from a plank stage on a low bank near where the pier study drew her, rowed at 1.1 m/s with a 25-second wait at the stage. The trips keep off the launches' loop, the bridges and each other. Visitors ride the round trip with the gondolier, or take the oar anywhere on the inland water and hand her back."
-        },
-        {
-          "label": "Evidence",
-          "text": "Flinn 1893 p. 20 (gondola round trip, 50 cents); Kevin, 2026-12-18 (\"everything you could board or drive you should be able to do both\"; \"Or just ride if there is a captain also\"; \"The cable cars, launches and gondolas sit still too\")."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "Every trip's line and length, the five plank stages, the gondoliers' pace and wait, the oar and the visitor's control, and the hand-back. No source places a gondola stage or a gondola route."
-        },
-        {
-          "label": "How to resolve",
-          "text": "Move a stage or a trip where a view, plan or account shows where the gondolas took on passengers or where they went."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-18."
-        }
-      ],
-      "work_refs": [
-        "T-4407"
-      ]
-    },
-    {
-      "id": "L-1893-lake-craft",
-      "title": "The Columbus's and the Viking's trips, the Viking's stage and the helms",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-18",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "The whaleback *Christopher Columbus* makes a reconstructed loop of about 2.4 km on the open lake from her berth on the north side of the Landing Pier, at 4.5 m/s with a 90-second wait alongside. Her berth stands 2 m further off the pier than the study drew it, so her stern clears the deck as she sheers away. The Viking lies beside a plank landing stage from the paved shore, about 30 m in from where she was drawn off it, and her crew row her round a loop of about 770 m at 1.8 m/s with a minute at the stage. Visitors board from the pier or the stage and ride with the captain or the crew, or take the wheel or the steering oar and hand her back. Both keep to the open lake, off the pier and out of the lagoons' inlets."
-        },
-        {
-          "label": "Evidence",
-          "text": "Official Views plate 82 (the Columbus alongside the pier) and plate 70 (the Viking at anchor off the paved shore); Kevin, 2026-12-18 (\"And the steamship?\"; \"everything you could board or drive you should be able to do both\"; \"Or just ride if there is a captain also\")."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "Both trips, the pace and the waits, the Columbus's berth offset, the Viking's landing stage and berth, the wheelhouse and steering-oar helms, the visitor's control and the hand-back. The real Columbus ran between the city and the fair, far beyond the scene; the Viking was at anchor, not taking passengers."
-        },
-        {
-          "label": "How to resolve",
-          "text": "Replace the loops with the Columbus's run to the city if the scene ever reaches it, and move the Viking back to her anchorage if visitors can be put aboard another way."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-18."
-        }
-      ],
-      "work_refs": [
-        "T-4407"
-      ]
-    },
-    {
-      "id": "L-1893-fair-edges",
-      "title": "The fair fence, its street gates, the stands outside and the windmills",
-      "section": "per_subject",
-      "subjects": [],
-      "covers": [],
-      "recorded": "2026-12-19",
-      "revised": null,
-      "fields": [
-        {
-          "label": "Decision",
-          "text": "Close Jackson Park and the Midway Plaisance with a 2.75 m board fence set just inside the streets (56th, Stony Island Avenue, 59th, Cottage Grove Avenue, 60th and 67th), left open only at thirteen street gates, the Terminal yard's tracks and the Woodlawn Avenue viaduct. Each gate is a row of turnstile lanes and exit gates under a hipped roof, with square piece of work booths on the street side, in the Official Directory's numbers. Fill Stony Island Avenue's west side, the cross streets east of the Illinois Central and the ground behind them, from 56th to 67th, with about 620 stands, lunch shanties, small frame restaurants, lunch tents, side shows and billboards; put the Chattanooga panorama north of the 57th Street shops and an observation tower at 64th Street; stand 33 windmills on the open lawn on the west bank of South Pond. A gate step (the edges 1893 test) lists open grass within 150 m outside the fence that no source accounts for."
-        },
-        {
-          "label": "Evidence",
-          "text": "Official Directory pp. 170–171 (the entrance table); Report of the President, Appendix D p. 357 (the entrance corners), p. 145 (the park fenced in) and the fencing expense; a 1893 photograph of 60th Street before the opening (University of Chicago, via Morse) for the board fence; Newberry lantern slide NBY 8739 for the 60th Street booths and turnstile pavilions; Rand McNally's handbook for piece of work-released turnstiles and for the Windmill exhibit on the west bank of South Pond; Chicago Tribune, 20 November 1893, for the stands, shanties and side shows between the avenue and the Illinois Central; Morse's Stony Island history for the panorama and the 64th Street tower; Kevin, 2026-12-18 (\"the edges and approaches of the fair need work … it's just open grass which seems odd, same as around the midway\"; \"Again lots of open space here\")."
-        },
-        {
-          "label": "What is reconstructed",
-          "text": "The fence's line, height, post spacing and boarding; each gate's exact place along the fence (the Cornell Avenue gate stands 30 m west of the avenue, clear of the Intramural trestle, and the Midway gates sit beside the nearest gap between concessions), its shed, booths, lettering and colours, and the gravel paths in from five of them. Every stand's kind, place, size, colour and sign, and their number; the Tribune describes them after the fair closed, not on any summer day. The panorama's exact place, roof and entrance, and the tower's height and frame. The windmills' number, places, makers' forms, heights, wheels and the steady southwest breeze that turns them. The Palmer Avenue gate is not drawn (no street of that name meets the fence), nor are the Terminal, elevated, Intramural and pier gates, which stood inside those structures. North of 56th Street lies outside the drawn terrain."
-        },
-        {
-          "label": "How to resolve",
-          "text": "Move a gate, a stand group or the panorama where a plan, photograph or newspaper places it; replace the stands with the 1894 Sanborn or a photograph of Stony Island Avenue in season; draw the Palmer Avenue gate if its street is found; replace the windmills with the exhibitors' list and a view of the exhibit."
-        },
-        {
-          "label": "Recorded",
-          "text": "2026-12-19."
-        }
-      ],
-      "work_refs": [
-        "T-4408"
-      ]
-    },
-    {
       "id": "L-1893-island-woods-4429",
       "title": "Wooded Island massed as a wood",
       "section": "per_subject",
@@ -100705,6 +100500,40 @@
       ],
       "work_refs": [
         "T-4429"
+      ]
+    },
+    {
+      "id": "L-1893-north-park-trees-4432",
+      "title": "Full-grown park trees on the north end",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Plant the state-building grounds and the North Pond banks as an established park: double rows of elms 15 to 21 m tall along the broad avenues, taller trees 4 to 8 m back from the pond and lagoon banks, and groups of park trees 11 to 19 m tall on the lawns, about 550 trees in all, clear of walks, water, buildings, the Intramural line and visitor stops."
+        },
+        {
+          "label": "Evidence",
+          "text": "The north end of Jackson Park was improved in the late 1870s with graded lawns and planted trees (Bachrach, Jackson Park assessment, Chicago Park District 1995). Official Views plates 62, 63 and 64 show tall, full-crowned trees on the North Pond bank, along the Avenue of State Buildings and round the New York Building."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every tree's place, height and species, the row spacing, and which avenues carry rows. No planting plan or tree survey of the north end in 1893 has been found."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A park commissioners' planting record for the Eastern Division, or a measured photograph of a named avenue, would fix the rows and species."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4432"
       ]
     },
     {
