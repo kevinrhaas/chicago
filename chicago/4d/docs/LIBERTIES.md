@@ -51172,6 +51172,8 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **What is reconstructed:** Every fence, its style, height and paint, every gate gap, dooryard, yard tree and shrub. Sanborn sheets do not draw fences.
 **How to resolve:** Dated photographs of named Woodlawn or Hyde Park streets in 1893.
 **Ticket:** T-4417.
+**Recorded:** 2026-12-18.
+
 ### L-1933-central-station-4418 — Central Station's head house in 1933
 
 **Decision:** Build the Illinois Central's Central Station (Bradford Gilbert, 1893) at Michigan Avenue and Roosevelt Road as a nine-storey office block with a hipped slate roof, a clock tower at its east end with turrets, three dials and a pyramid roof, a long lower range to the east under a hipped roof, and a round carriage arch beside the tower. Place it from the 1938 aerial (e 1189.5–1254.1, n −2147.75 to −2093.5), not at the 1893 model's position, and remove the five USGS survey boxes that stood for it.
