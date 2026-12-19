@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3962, ts: '2026-12-19T07:42:57.178Z', date: 'Dec 19, 2026, 1:42 AM CT', title: '1893 riders come and go at more stops', kind: 'feature',
+    items: [
+      'Alley L and Illinois Central riders step out at their terminals; others board.',
+      'Cable car riders step down into the street at the corners and cross to the sidewalk.',
+      'Riders walk down the station stairs into the fair; visitors come up to ride.',
+    ] },
   { v: 3961, ts: '2026-12-19T06:11:02.472Z', date: 'Dec 19, 2026, 12:11 AM CT', title: 'The Coliseum, Giles Avenue and double-deck buses arrive', kind: 'feature',
     items: [
       'The Chicago Coliseum stands on Wabash Avenue, with its stone front, towers and curved roof.',
