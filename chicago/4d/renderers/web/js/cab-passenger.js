@@ -50,7 +50,7 @@ const V = () => new THREE.Vector3();
  * One arm's wrist onto `target` (world), by turning the upper arm and then the forearm in the
  * plane the elbow's `pole` (world direction) chooses. Lengths are the bones' own.
  */
-function reach(upper, lower, hand, target, pole) {
+export function reach(upper, lower, hand, target, pole) {
   upper.updateWorldMatrix(true, true);
   const S = upper.getWorldPosition(V()), E = lower.getWorldPosition(V()), H = hand.getWorldPosition(V());
   const a = S.distanceTo(E), b = E.distanceTo(H);
@@ -71,7 +71,7 @@ function reach(upper, lower, hand, target, pole) {
  * Lay a hand flat: its fingers (wrist to the middle knuckle) along `along`, the knuckles' line
  * (little finger to forefinger) toward `inward`, so the palm faces down onto the thigh.
  */
-function layHand(hand, middle, index, pinky, along, inward) {
+export function layHand(hand, middle, index, pinky, along, inward) {
   hand.updateWorldMatrix(true, true);
   const basis = (f, s) => { f = f.clone().normalize(); s = s.clone().addScaledVector(f, -s.dot(f)).normalize();
     return new THREE.Matrix4().makeBasis(f, s, f.clone().cross(s)); };
