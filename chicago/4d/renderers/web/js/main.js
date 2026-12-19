@@ -4790,6 +4790,7 @@ async function boot() {
         contextCity.rideFigures?.attach(api.humans?.assets);
         contextCity.cityTraffic?.setBlockers?.(cityTrafficBlockers);
         contextCity.rollingChairs?.park(!!api.fairClosed);
+        contextCity.hallVisitors?.setClock(loaded.scene.target_date, sunHour);
         if (previous.fairTransit) {
           // Switching detail replaces all the vehicles. Return any passenger
           // to a public landing before dropping the old meshes and decks.
@@ -5885,6 +5886,8 @@ async function boot() {
         standable: (e, n) => figureGround(e, n) - (fairFooting?.(contextCity, e, n) ?? terrain.surfaceHeight(e, n)) < 0.5 })
       : null;
     api.fairThrong = fairThrong;
+    // T-4430: and the halls' visitors seen through their doors, by the same day and hour.
+    contextCity?.hallVisitors?.setClock(loaded.scene.target_date, sunHour);
     if (fairThrong) fairCards = await import('./fair-cards-1893.js').catch(() => null);
     // T-4404: the South Side's own people on the walks, at the shop doors, corners and houses.
     const cityPeople = daysScene === '1933' && contextCity?.cityTraffic

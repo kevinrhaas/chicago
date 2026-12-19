@@ -1,6 +1,6 @@
 # Looking through the doors of five exhibition halls
 
-At the Golden Door, look through the right opening for a carriage and a model ship. Follow the lagoon to the Palace of Fine Arts and look between the columns, just off the centre of the stair. In Manufactures the broad aisle leads the eye towards a clock. Entering the buildings on foot remains outside this reconstruction.
+At the Golden Door, look through the right opening for a carriage and a model ship. Follow the lagoon to the Palace of Fine Arts and look between the columns, just off the centre of the stair. In Manufactures the broad aisle leads the eye towards a clock. Entering the buildings on foot remains outside this reconstruction. Visitors stand at the exhibits and come and go through the far openings, as many as the day's crowd indoors at the hour gives (liberty L-1893-hall-visitors-4430, T-4430).
 
 ## Evidence and liberties · T-4264
 

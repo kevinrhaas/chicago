@@ -729,6 +729,16 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.wildWestAudience = wildWestAudience({ ground, detail });
     fairRuns.push(out.wildWestAudience);
   }
+  // T-4430: the halls' visitors, seen through the doors (the door views the halls drew).
+  if (fairRuns.length) {
+    const { takeDoorViews } = await import('./hall-interiors-1893.js');
+    const views = takeDoorViews();
+    if (views.length) {
+      const { hallVisitors } = await import('./hall-visitors-1893.js');
+      out.hallVisitors = hallVisitors({ views, light: detail === 'light' });
+      fairRuns.push(out.hallVisitors);
+    }
+  }
   if (fairRuns.length) {
     const { createFairFigures } = await import('./fair-figures-1893.js');
     const figures = createFairFigures({ parent: out.group, light: detail === 'light' });
