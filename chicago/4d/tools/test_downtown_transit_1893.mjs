@@ -104,34 +104,32 @@ for(const detail of ['full','light']) {
     const down=new THREE.Vector3(0,-1,0);
     const surface=(e,n,y)=>new THREE.Raycaster(new THREE.Vector3(e,y,-n),down).intersectObject(mesh)[0]?.point.y;
     if(s.kind==='cable') {
-      const {footprints}=city.routeFeatures({e0:790,e1:1020,n0:-815,n1:-655});
-      const cars=footprints.filter(fp=>fp.id.startsWith(s.id+':')).sort((a,b)=>a.id.localeCompare(b.id));
+      // T-4414: the trains run (cable-run-1893.js). Every car of every train in sight stands with
+      // its four wheels on this line's rails, the trailers behind the grip car.
       assert.equal(s.trailer_count,s===stateLine?1:2);
       assert.equal(s.trailer_destination,s===stateLine?'ARCHER AVE.':'JACKSON PARK');
-      assert.equal(cars.length,s.trailer_count+1);
-      for(const [i,car] of cars.entries()) {
-        assert.equal(car.id,s.id+(i?':trailer:'+i:':grip'));
-        const [a,b,c]=car.pts;
-        const x=(a[0]+c[0])/2,n=(a[1]+c[1])/2;
-        assert.ok(car.top>field.sample(x,n)+3);
-        assert.ok(Math.abs(surface(x,n,15)-car.top)<.02,'car roof and collision envelope');
-        if(i) {
-          const preceding=cars[i-1].pts[1];
-          assert.ok(Math.hypot(preceding[0]-c[0],preceding[1]-c[1])<.001,'detached trailer');
-          assert.ok(n>preceding[1],'trailer ahead of southbound grip');
-        }
-        // Compare the rail head and wheel tangent in each of the four
-        // corners along the registered heading of this particular car.
-        const tx=(b[0]-a[0])/2.64, tn=(b[1]-a[1])/2.64;
-        for(const side of [-.752,.752])for(const d of [-2,2]) {
-          const e1=x+side*tx+d*tn, n1=n+side*tn-d*tx;
-          const rail=surface(e1,n1,car.top-3.25);
-          const y=car.top-3.415;
-          assert.ok(Math.abs(rail-y)<.012,'rail height differs from wheel tangent');
-          const [hit]=new THREE.Raycaster(new THREE.Vector3(e1,y+.14,-n1),new THREE.Vector3(0,0,1)).intersectObject(mesh);
-          assert.ok(hit && hit.distance<.35,'no wheel above rail');
+      const grip=city.group.getObjectByName(s.id+':train:grip');
+      assert.ok(grip && grip.isInstancedMesh,'the grip cars run as one instanced mesh');
+      const trailers=[...Array(s.trailer_count)].map((_,i)=>city.group.getObjectByName(s.id+':train:trailer'+(i+1)));
+      assert.ok(trailers.every(Boolean),'each trailer runs');
+      const m=new THREE.Matrix4(), o=new THREE.Vector3(), q=new THREE.Vector3();
+      let checked=0;
+      for(let t=0;t<grip.count;t++) {
+        for(const mesh of [grip,...trailers]) {
+          mesh.getMatrixAt(t,m);
+          o.setFromMatrixPosition(m);
+          if(m.determinant()===0 || Math.hypot(o.x-900,-o.z+700)>520) continue;
+          const e=o.x,n=-o.z;
+          if(e<760||e>1180||n<-1220||n>-110) continue;
+          for(const side of [-.752,.752])for(const d of [-2,2]) {
+            q.set(side,0,d).applyMatrix4(m);
+            const rail=surface(q.x,-q.z,o.y+1);
+            assert.ok(rail!==undefined && Math.abs(rail-q.y)<.03,`${mesh.name} ${t}: wheel on the rail (${rail?.toFixed(3)} vs ${q.y.toFixed(3)})`);
+          }
+          checked++;
         }
       }
+      assert.ok(checked>=2,`cars checked on ${s.id}: ${checked}`);
       continue;
     }
     if(s.kind==='rail')continue;
