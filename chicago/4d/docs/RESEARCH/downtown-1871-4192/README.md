@@ -30,9 +30,11 @@ are cropped into `data/sources/assets/landmarks_1871_t4192/` (README there), one
   stands as a research landmark (Metropolitan Hall).
 - **Walsh's store** (Andreas p. 53) is a one-storey store at Madison and Custom House Place from before
   1871; by 1871 Walsh managed the Western News Co. and Reynolds' Block stood on the corner (now lettered).
-- **Library rooms (D4), private baths (D6), bank and telegraph offices (D9)**: not lettered in this
-  round; they are upstairs rooms the directory places only by number, and the shop faces' boards already
-  carry the firms the directory numbers.
+- **Library rooms (D4), private baths (D6), bank and telegraph offices (D9)**: not lettered (no board is
+  pictured). Round 3 (2026-12-19) puts those printed at a number on a drawn face on the building's card as
+  a "rooms and offices" row: the Chicago Library Association, four baths, eleven banks and trust companies,
+  the clearing house, four telegraph offices and Porter's telegraph school. The list, and the lines not
+  placed with why, are in `docs/RESEARCH/institutions-1871-4193/README.md` (liberty L-1871-rooms-4193).
 - **City-record entries left out** by the first pass: those off the shop faces, those the entry does
   not put on a corner or number, and those already drawn as structures. Round 3 (below) placed what the
   sources allow and lists the rest with why.
