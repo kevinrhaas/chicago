@@ -354,12 +354,14 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // T-4192..T-4195: the missing places (Lind Block, named blocks, the Home for the Friendless,
     // seminaries, West Market Hall, Clarke and Bellinger houses...) take the generic buildings
     // that stood on their ground (22 shops, 8 houses, 8 works fewer).
-    '1871 shops': [9511, 'cc751c24a20a120e8b8a6c5e6329e84a459be4a5dd8e90cc6c8b8461ee16bfad'],
+    // T-4183: the town drawn to the 1868-9 Sanborn sheets redraws, adds and clears buildings on the
+    // traced blocks, so every 1871 plan count and digest moves with it.
+    '1871 shops': [9778, '04a127fce0c10ea8f9422995b8558773b9024d2c797c4d211cd4f03ea3ea63e1'],
     // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
     // a servant's room or a water closet; a house without an ell is planned byte for byte as before.
     // T-4080: closets, chimney breasts, coves and double parlours' archways and sliding doors
     // in about 2,800 of these houses (counted before T-4169), from their own seed
-    '1871 houses': [4931, '77bda7e3baa6399b879289f8382541a4c0c1fff80b395014be151440d3298b09'],
-    '1871 works': [9884, '30a6f11b9f486e2994525e05370846fbf669ca9d65a662e1ad52b829296416f8'],
+    '1871 houses': [5024, 'e6200bd29783e93cd3523c7c4579699e55e727cad7ee230205be4434f564584a'],
+    '1871 works': [9911, 'ef597b5f50263c149d2c773bc74b0294a429d2b1155a3aa4eb6c129ac4e495fb'],
   });
 });

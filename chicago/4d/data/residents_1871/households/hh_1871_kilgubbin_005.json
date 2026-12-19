@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_kilgubbin_005",
  "scene": "1871",
- "name": "The Murphy household at 117 Indiana",
+ "name": "The Sullivan household at 54 N. Wells",
  "head": "hh_1871_kilgubbin_005_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0098_005_s_11",
+   "place_or_structure_id": "context1871_core_0149_005_n_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Jane Murphy at 117 Indiana (p. 653); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Elizabeth Sullivan at 54 N. Wells (p. 867); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 653",
-   "claim": "The head of the household as the alphabetical directory prints them: Murphy Jane Mrs, no calling printed, r. 117 Indiana. The rest of the household is reconstructed."
+   "locator": "p. 867",
+   "claim": "The head of the household as the alphabetical directory prints them: Sullivan Elizabeth Mrs, no calling printed, r. 54 N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_kilgubbin_005_1",
-   "name": "Mrs. Jane Murphy",
+   "name": "Mrs. Elizabeth Sullivan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 653: printed 'Murphy Jane Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 867: printed 'Sullivan Elizabeth Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 653)",
+     "value": "As Edwards' 1871 directory prints it (p. 867)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "117 Indiana",
+     "value": "54 N. Wells",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 653",
-     "claim": "Murphy Jane Mrs, no calling printed, r. 117 Indiana"
+     "locator": "p. 867",
+     "claim": "Sullivan Elizabeth Mrs, no calling printed, r. 54 N. Wells"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Jane Murphy living at 117 Indiana (p. 653). She was born about 1832 in County Roscommon, Ireland and came to Chicago about 1851. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Mrs. Elizabeth Sullivan living at 54 N. Wells (p. 867). She was born about 1832 in County Roscommon, Ireland and came to Chicago about 1851. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_005_3",
-   "name": "Mary Murphy",
+   "name": "Mary Sullivan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +202,7 @@
   },
   {
    "id": "hh_1871_kilgubbin_005_4",
-   "name": "Delia Murphy",
+   "name": "Delia Sullivan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

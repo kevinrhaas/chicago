@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_shore_north_015",
  "scene": "1871",
- "name": "The Harms household at 333 Indiana",
+ "name": "The Hopkins household at 304 Ohio",
  "head": "hh_1871_lake_shore_north_015_1",
  "division": "lake_shore_north",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0099_008_n_01",
+   "place_or_structure_id": "context1871_core_0155_041_s_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William P. Harms at 333 Indiana (p. 402); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George C. Hopkins at 304 Ohio (p. 444); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 402",
-   "claim": "The head of the household as the alphabetical directory prints them: Harms William P., millinery and fanev goods. 106 S. Clark, r. 333 Indiana. The rest of the household is reconstructed."
+   "locator": "p. 444",
+   "claim": "The head of the household as the alphabetical directory prints them: Hopkins George C., bookseller, 119 Monroe, r. 304 Ohio. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_shore_north_015_1",
-   "name": "William P. Harms",
+   "name": "George C. Hopkins",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,22 +70,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 402: printed 'Harms William P.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 444: printed 'Hopkins George C.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 402)",
+     "value": "As Edwards' 1871 directory prints it (p. 444)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "333 Indiana",
+     "value": "304 Ohio",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -105,15 +105,15 @@
     },
     {
      "label": "Works at",
-     "value": "106 S. Clark",
-     "grade": "inferred"
+     "value": "119 Monroe",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 402",
-     "claim": "Harms William P., millinery and fanev goods. 106 S. Clark, r. 333 Indiana"
+     "locator": "p. 444",
+     "claim": "Hopkins George C., bookseller, 119 Monroe, r. 304 Ohio"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William P. Harms living at 333 Indiana (p. 402). He was born about 1817 in New York. On a working day he leaves home in the morning for work at 106 S. Clark (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints George C. Hopkins living at 304 Ohio (p. 444). He was born about 1817 in New York. On a working day he leaves home in the morning for work at 119 Monroe (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_015_2",
-   "name": "Sarah Harms",
+   "name": "Sarah Hopkins",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1818 in New York. She keeps house for her husband William and their family on the North Side near the lake shore. The family's church is Second Presbyterian."
+     "She was born about 1818 in New York. She keeps house for her husband George and their family on the North Side near the lake shore. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_015_3",
-   "name": "Lucy Harms",
+   "name": "Lucy Hopkins",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +271,7 @@
   },
   {
    "id": "hh_1871_lake_shore_north_015_4",
-   "name": "Samuel Harms",
+   "name": "Samuel Hopkins",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +355,7 @@
   },
   {
    "id": "hh_1871_lake_shore_north_015_5",
-   "name": "Anna Harms",
+   "name": "Anna Hopkins",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

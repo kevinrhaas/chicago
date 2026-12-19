@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_canal_street_023",
  "scene": "1871",
- "name": "The King household at Madison",
+ "name": "The Sharp household at 242 Madison",
  "head": "hh_1871_canal_street_023_1",
  "division": "canal_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0116_014_n_r00",
+   "place_or_structure_id": "context1871_sanborn_s8_t0520",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James P. King at Madison (p. 506); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Sharp at 242 Madison (p. 814); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 506",
-   "claim": "The head of the household as the alphabetical directory prints them: King James P., frnits, 23:1 Clark, r. Madison. The rest of the household is reconstructed."
+   "locator": "p. 814",
+   "claim": "The head of the household as the alphabetical directory prints them: Sharp William, no calling printed, r. 242 Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_canal_street_023_1",
-   "name": "James P. King",
+   "name": "William Sharp",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,22 +70,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 506: printed 'King James P.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 814: printed 'Sharp William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 506)",
+     "value": "As Edwards' 1871 directory prints it (p. 814)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Madison",
+     "value": "242 Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
@@ -107,8 +107,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 506",
-     "claim": "King James P., frnits, 23:1 Clark, r. Madison"
+     "locator": "p. 814",
+     "claim": "Sharp William, no calling printed, r. 242 Madison"
     }
    ],
    "history": {
@@ -117,13 +117,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James P. King living at Madison (p. 506). He was born about 1820 in New York. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Sharp living at 242 Madison (p. 814). He was born about 1820 in New York. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_canal_street_023_2",
-   "name": "Caroline King",
+   "name": "Caroline Sharp",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -191,13 +191,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1821 in New York. She keeps house for her husband James and their family on the West Side by the river, near Canal Street. The family's church is Second Presbyterian."
+     "She was born about 1821 in New York. She keeps house for her husband William and their family on the West Side by the river, near Canal Street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_canal_street_023_3",
-   "name": "Harriet King",
+   "name": "Harriet Sharp",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

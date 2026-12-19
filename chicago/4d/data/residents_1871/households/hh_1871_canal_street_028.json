@@ -1,17 +1,9 @@
 {
-<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_west_madison_100.json
- "id": "hh_1871_west_madison_100",
- "scene": "1871",
- "name": "The White household at 152 S. Jefferson",
- "head": "hh_1871_west_madison_100_1",
- "division": "west_madison",
-========
  "id": "hh_1871_canal_street_028",
  "scene": "1871",
- "name": "Mrs. Margaret Tavlor's lodging at 123 S. Canal",
+ "name": "Mrs. Elizabeth Walker's lodging at 179 S. Canal",
  "head": "hh_1871_canal_street_028_1",
  "division": "canal_street",
->>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_028.json
  "present_on_scene_date": {
   "value": "present",
   "confidence": "reconstructed",
@@ -23,27 +15,15 @@
  "associated_with": [
   {
    "kind": "home",
-<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_west_madison_100.json
-   "place_or_structure_id": "context1871_core_0184_034_s_04",
+   "place_or_structure_id": "context1871_core_0176_064_s_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Minnie White at 152 S. Jefferson (p. 944); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
-  }
- ],
- "arrival": {
-  "value": "1858",
-========
-   "place_or_structure_id": "context1871_core_0176_064_s_r10",
-   "resolves_to": "context_building",
-   "tier": "reconstructed",
-   "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Margaret Tavlor at 123 S. Canal (p. 878); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Elizabeth Walker at 179 S. Canal (p. 918); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "arrival": {
   "value": "1853",
->>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_028.json
   "precision": "year",
   "tier": "reconstructed"
  },
@@ -56,24 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_west_madison_100.json
-   "locator": "p. 944",
-   "claim": "The head of the household as the alphabetical directory prints them: White Minnie Miss, dressmaker, r. 152 S. Jefferson. The rest of the household is reconstructed."
-========
-   "locator": "p. 878",
-   "claim": "The head of the household as the alphabetical directory prints them: Tavlor Margaret Mrs, no calling printed, r. 123 S. Canal. The rest of the household is reconstructed."
->>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_028.json
+   "locator": "p. 918",
+   "claim": "The head of the household as the alphabetical directory prints them: Walker Elizabeth Mrs, no calling printed, r. 179 S. Canal. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
-<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_west_madison_100.json
-   "id": "hh_1871_west_madison_100_1",
-   "name": "Minnie White",
-========
    "id": "hh_1871_canal_street_028_1",
-   "name": "Mrs. Margaret Tavlor",
->>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_028.json
+   "name": "Mrs. Elizabeth Walker",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -82,23 +52,11 @@
    ],
    "sex": "female",
    "age_band": {
-<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_west_madison_100.json
-    "value": "61-61",
-    "low": 61,
-    "high": 61,
-========
     "value": "28-28",
     "low": 28,
     "high": 28,
->>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_028.json
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "dressmaker",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 944."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -117,83 +75,50 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_west_madison_100.json
-    "note": "Edwards' 1871 alphabetical directory, p. 944: printed 'White Minnie Miss', read from the OCR text of the book."
-========
-    "note": "Edwards' 1871 alphabetical directory, p. 878: printed 'Tavlor Margaret Mrs', read from the OCR text of the book."
->>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_028.json
+    "note": "Edwards' 1871 alphabetical directory, p. 918: printed 'Walker Elizabeth Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_west_madison_100.json
-     "value": "As Edwards' 1871 directory prints it (p. 944)",
-========
-     "value": "As Edwards' 1871 directory prints it (p. 878)",
->>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_028.json
+     "value": "As Edwards' 1871 directory prints it (p. 918)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_west_madison_100.json
-     "value": "152 S. Jefferson",
-========
-     "value": "123 S. Canal",
->>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_028.json
+     "value": "179 S. Canal",
      "grade": "attested"
     },
     {
      "label": "Which house",
-<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_west_madison_100.json
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-========
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
->>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_028.json
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
      "grade": "reconstructed"
     },
     {
-     "label": "Calling",
-     "value": "Dressmaker",
-     "grade": "attested"
+     "label": "Work",
+     "value": "Keeping house",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
-<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_west_madison_100.json
-     "value": "About 61",
-========
      "value": "About 28",
->>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_028.json
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_west_madison_100.json
-     "value": "Sweden",
-========
      "value": "Hesse-Darmstadt",
->>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_028.json
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_west_madison_100.json
-     "value": "Scandinavian (read from the printed name)",
-========
      "value": "German (read from the printed name)",
->>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_028.json
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_west_madison_100.json
-     "locator": "p. 944",
-     "claim": "White Minnie Miss, dressmaker, r. 152 S. Jefferson"
-========
-     "locator": "p. 878",
-     "claim": "Tavlor Margaret Mrs, no calling printed, r. 123 S. Canal"
->>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_028.json
+     "locator": "p. 918",
+     "claim": "Walker Elizabeth Mrs, no calling printed, r. 179 S. Canal"
     }
    ],
    "history": {
@@ -202,11 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-<<<<<<<< HEAD:chicago/4d/data/residents_1871/households/hh_1871_west_madison_100.json
-     "Edwards' 1871 directory prints Minnie White, dressmaker, living at 152 S. Jefferson (p. 944). She was born about 1810 in Sweden and came to Chicago about 1858. She works as a dressmaker, and the household lives on the West Side near Halsted and Madison streets. The family's church is Our Saviour's."
-========
-     "Edwards' 1871 directory prints Mrs. Margaret Tavlor living at 123 S. Canal (p. 878). She was born about 1843 in Hesse-Darmstadt and came to Chicago about 1853. The family's church is St. Michael's."
->>>>>>>> origin/dev:chicago/4d/data/residents_1871/households/hh_1871_canal_street_028.json
+     "Edwards' 1871 directory prints Mrs. Elizabeth Walker living at 179 S. Canal (p. 918). She was born about 1843 in Hesse-Darmstadt and came to Chicago about 1853. The family's church is St. Michael's."
     ]
    }
   }
