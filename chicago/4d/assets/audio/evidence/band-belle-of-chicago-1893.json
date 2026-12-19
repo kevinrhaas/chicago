@@ -1,0 +1,19 @@
+{
+  "source_url": "https://archive.org/details/InternetJukebox.JPS.43",
+  "creator": "United States Marine Band (\"The President's Own\"); John Philip Sousa, composer (1892)",
+  "description": "\"The Belle of Chicago\" (1892), march by John Philip Sousa, from the United States Marine Band's recordings of the complete Sousa marches, posted to the Internet Archive's Public Jukebox collection under the Public Domain Mark.",
+  "license": "Public domain (US Government work; Public Domain Mark 1.0)",
+  "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "retrieved": "2026-12-18",
+  "source_page_sha256": "6f3a997fb79eba19d5826e4348fd9d10a78ba7e7b220ab6542aeb5f8be1e3c81",
+  "download_url": "https://archive.org/download/InternetJukebox.JPS.43/43_The%20Belle%20of%20Chicago.mp3",
+  "file_sha256": "5372b20b81397784041942f413f1ec99797a2798e563a20df68912cfec022631",
+  "file_bytes": 5508566,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  },
+  "rights_note": "A performance recorded by the United States Marine Band, a work of the US federal government (17 U.S.C. 105); the composition (1892) is public domain by age. The Internet Archive item carries the Public Domain Mark 1.0."
+}

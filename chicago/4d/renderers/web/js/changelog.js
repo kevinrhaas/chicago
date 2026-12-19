@@ -1,4 +1,34 @@
 export const CHANGELOG = [ // newest first
+  { v: 3970, ts: '2026-12-19T14:48:33.504Z', date: 'Dec 19, 2026, 8:48 AM CT', title: '1893 fair lit after dark; crowds, Midway and bands heard', kind: 'feature',
+    items: [
+      'After dark from June: lamps along the Court of Honor\'s cornices, the Administration dome and the Basin; glowing posts; searchlights sweep from the Manufactures roof.',
+      'Crowd talk and footsteps, the Midway\'s Cairo, Algerian and Javanese music and barkers, and launches humming when under way.',
+      'Band concerts at the Court of Honor\'s two stands in turn, and evenings by the lake.',
+    ] },
+  { v: 3969, ts: '2026-12-19T13:13:04.637Z', date: 'Dec 19, 2026, 7:13 AM CT', title: '1893 fair fenced in, with gates and Stony Island\'s stands', kind: 'feature',
+    items: [
+      'A board fence closes Jackson Park and the Midway, with thirteen street gates of turnstiles and ticket booths.',
+      'Stony Island Avenue and the ground to the railway fill with lunch shanties, stands, side shows, a panorama and a lookout tower.',
+      'Windmills turn on the lawn by South Pond.',
+    ] },
+  { v: 3968, ts: '2026-12-19T13:13:04.637Z', date: 'Dec 19, 2026, 7:13 AM CT', title: '1893 boats run; ride them or take the helm', kind: 'feature',
+    items: [
+      'Five electric launches circle the lagoons, and five gondolas row round trips from plank stages.',
+      'The Christopher Columbus steams a loop from the Landing Pier; the Viking is rowed out from her stage.',
+      'Ride with the crew, or take the wheel, oar or helm and hand her back.',
+    ] },
+  { v: 3967, ts: '2026-12-19T13:13:04.637Z', date: 'Dec 19, 2026, 7:13 AM CT', title: '1893 walks join up; South Inlet bridge', kind: 'fix',
+    items: [
+      'A bridge crosses the South Pond\'s neck to La Rábida, as the 1893 plan shows.',
+      'Walks that stopped on lawn now reach the next walk or door.',
+      'Intramural station stairs get a path to the nearest walk.',
+    ] },
+  { v: 3966, ts: '2026-12-19T13:13:04.637Z', date: 'Dec 19, 2026, 7:13 AM CT', title: '1893 fair opens on 8 July; pick any day', kind: 'feature',
+    items: [
+      'The time window\'s Fair day picks any day from 1 May to 30 October 1893, with that day\'s special days.',
+      'Illinois Central express trains stand at the Terminal Station from early July; Cold Storage is gone after its 10 July fire.',
+      'The Viking lies at anchor off the paved shore, shown from 8 July as a liberty.',
+    ] },
   { v: 3965, ts: '2026-12-19T11:43:15.510Z', date: 'Dec 19, 2026, 5:43 AM CT', title: 'Wooded Island grown into a wood', kind: 'improve',
     items: [
       'Wooded Island\'s groves fill out to a continuous canopy with glades and open views, seen from the walks and from the air.',
