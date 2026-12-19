@@ -5661,6 +5661,27 @@ async function boot() {
     if (cityPeople) { api.crowd.addSource(cityPeople); api.cityPeople = cityPeople; }
     scene3d.add(api.crowd.group);
   }
+  // T-4420: a pilot or boatman at the helm of each 1933 lagoon boat and 1893 fair boat (boat-crew.js).
+  if (api.humans?.createActor && (api.lagoonHelm || api.fairBoatsHelm)) {
+    try {
+      const crew = await import('./boat-crew.js');
+      const group = new THREE.Group(); group.name = 'boat crews';
+      api.boatCrew = crew.createBoatCrew({ humans: api.humans, scene: daysScene, tier: detailLevel, group, problems: layerProblems('context'),
+        stations: api.lagoonHelm ? crew.lagoonStations1933(api.lagoonHelm) : crew.fairStations1893(api.fairBoatsHelm, () => api.pilot) });
+      scene3d.add(group);
+    } catch (error) { layerProblems('context').push(`boat crew: ${error.message}`); }
+  }
+  // T-4419: visitors resting on the 1933 lawns' tables, benches and chairs and the Cactus Pergola's benches.
+  if (daysScene === '1933' && api.humans?.createActor && contextCity?.doc?.fair_furnishings?.length) {
+    try {
+      const sitters = await import('./fair-sitters-1933.js');
+      const group = new THREE.Group(); group.name = 'fair sitters';
+      const records = (contextCity.doc.fair_districts ?? []).flatMap((d) => d.buildings).filter((r) => r.id === 'leif_eriksen_concession');
+      api.fairSitters = sitters.createFairSitters({ humans: api.humans, tier: detailLevel, rows: contextCity.doc.fair_furnishings,
+        records, ground: figureGround, group, problems: layerProblems('context') });
+      scene3d.add(group);
+    } catch (error) { layerProblems('context').push(`fair sitters: ${error.message}`); }
+  }
   // T-4414: the 1893 trains' riders and crews are the fair visitors' own figures, posed once.
   contextCity?.fairFigures?.attach(api.humans?.assets);
   // T-3504 (owner, 2026-11-08: "two people occupying the same space? Prevent that"): every year's
@@ -12336,6 +12357,8 @@ async function boot() {
     // frame (T-1154).
     terrain.updateGroundReach(camera.position);
     contextCity.update?.(dt, camera, fairWindMps);
+    api.boatCrew?.update(visualDt, camera); // T-4420: the boats' men, where their boats are now
+    api.fairSitters?.update(visualDt, camera); // T-4419: visitors resting on the fair's seats
     api.fairPeople?.update(visualDt,camera,api.timeOfDay.current.hhmm,detailLevel);
     contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime);
     contextCity.updateRide?.(visualDt, world.sun?.elevationDeg, animationHold || gateOpen || document.hidden);

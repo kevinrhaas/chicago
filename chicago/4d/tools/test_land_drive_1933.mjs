@@ -166,9 +166,13 @@ function gapOf(a, b) {
 function boardBeside(v) {
   // on the kerb side, a pace out from its flank
   const k = v.half + 1.2;
-  walker.teleport({ local_e: v.e + k * v.v, local_n: v.n - k * v.u, yaw_deg: 0 });
-  ride.aim(state.e, state.n, { groundY: state.groundY });
-  return ride.target?.id === v.id && acts.act(ride.thing, 'board').ok;
+  // (T-4421: along its flank, if a car parked at the kerb there is nearer the hand)
+  for (const t of [0, -0.3, 0.3].map((f) => f * v.length)) {
+    walker.teleport({ local_e: v.e + t * v.u + k * v.v, local_n: v.n + t * v.v - k * v.u, yaw_deg: 0 });
+    ride.aim(state.e, state.n, { groundY: state.groundY });
+    if (ride.target?.id === v.id) return acts.act(ride.thing, 'board').ok;
+  }
+  return false;
 }
 // a streetcar standing at a corner
 let car = null;
@@ -259,8 +263,8 @@ report.push(`parked ${parked.kind} driven ${drove.toFixed(0)} m, on the roadway 
 let auto = null;
 for (let i = 0; i < 400 && !auto; i++) {
   tick(0.25);
-  auto = traffic.vehicles.find((v) => !v.parked && !v.official && v.kind !== 'streetcar' && v.speed < 0.1 && v.lod === 'near' && boardBeside(v));
-  if (!auto) { const v = traffic.vehicles.find((x) => !x.parked && !x.official && x.kind !== 'streetcar' && x.speed < 0.1); if (v) { camera.position.set(v.e, 2, -v.n); camera.updateMatrixWorld(); } }
+  auto = traffic.vehicles.find((v) => !v.parked && !v.official && v.kind !== 'streetcar' && v.kind !== 'bus' && v.speed < 0.1 && v.lod === 'near' && boardBeside(v));
+  if (!auto) { const v = traffic.vehicles.find((x) => !x.parked && !x.official && x.kind !== 'streetcar' && x.kind !== 'bus' && x.speed < 0.1); if (v) { camera.position.set(v.e, 2, -v.n); camera.updateMatrixWorld(); } }
 }
 assert.ok(auto, 'boarded a car standing at a crossing');
 settle();
@@ -271,5 +275,23 @@ assert.notEqual(auto.s, a0, 'and drives on with the visitor beside him');
 ride.leave('travel', { land: false });
 settle();
 report.push(`${auto.kind} ridden beside its driver on ${auto.street}`);
+
+// T-4421: a Chicago Motor Coach bus standing at a corner: boarded at its rear platform, ridden on
+// (its driver keeps the wheel), and off at a corner
+let coach = null;
+for (let i = 0; i < 600 && !coach; i++) {
+  tick(0.25);
+  coach = traffic.vehicles.find((v) => v.kind === 'bus' && v.wait > 2 && v.served && v.lod === 'near' && boardBeside(v));
+  if (!coach) { const v = traffic.vehicles.find((x) => x.kind === 'bus' && x.served); if (v) { camera.position.set(v.e, 2, -v.n); camera.updateMatrixWorld(); } }
+}
+assert.ok(coach, 'boarded a motor coach standing at a corner');
+settle();
+assert.deepEqual(ride.thing.actions.on.map((a) => a.id).filter((x) => x === 'drive'), [], 'the coach driver keeps the wheel');
+const c0 = coach.s;
+for (let i = 0; i < 400 && coach.s === c0; i++) tick(0.25);
+assert.notEqual(coach.s, c0, 'the coach goes on with the visitor aboard');
+ride.leave('travel', { land: false });
+settle();
+report.push(`motor coach ${coach.label} ridden`);
 city.dispose();
 console.log('test_land_drive_1933: ' + report.join('; '));

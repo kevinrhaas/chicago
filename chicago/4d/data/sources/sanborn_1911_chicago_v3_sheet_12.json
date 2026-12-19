@@ -1,0 +1,21 @@
+{
+  "id": "sanborn_1911_chicago_v3_sheet_12",
+  "type": "map",
+  "author": "Sanborn Map Company",
+  "date": "1911",
+  "tier": 1,
+  "verified": true,
+  "citation": "Sanborn Map Company, Fire Insurance Map from Chicago, Cook County, Illinois, vol. 3, 1911, sheet 12.",
+  "repository": "Library of Congress, Geography and Map Division",
+  "url": "https://www.loc.gov/item/sanborn01790_020/",
+  "locator": "Image 17, printed sheet 12 (1891 edition sheets 233-238): the east side of S. Wabash Av. from E. 14th St. to the Illinois Central (St. Charles Air Line) retaining wall. The Coliseum, 1449-1503 S. Wabash, about 303 by 170 ft, '65' to top', steel girders and roof trusses, a raised iron clerestory along the middle, balconies on both sides, a one-storey stone front with round towers (one '60' high') and the entrance with a steel awning; south of it the Coliseum Annex (40 ft, steel roof trusses) and a 20 ft storage range. The volume index lists Wabash Av. 1401-1543 on sheet 12.",
+  "asset_use": "geometry",
+  "rights_status": "public_domain",
+  "access_notes": "Read the digitized sheet at 25 and 50 percent (T-4421). No map image distributed.",
+  "what_it_supplies": [
+    "The Coliseum's plan, depth to the alley, the annex and storage ranges, and the heights written on the sheet."
+  ],
+  "what_it_does_not_supply": [
+    "Changes after 1911; the elevations."
+  ]
+}
