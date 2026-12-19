@@ -143,9 +143,10 @@ export function chairGeometry(light = false) {
       s.rod([x, 0.49, z], [x, 0.72, z], R, R, wickerDark, 4, false);
     }
   }
-  // footboard on two stays
-  s.box([0, 0.2, 0.63], [0.42, 0.025, 0.22], wicker);
-  for (const x of [-0.19, 0.19]) s.rod([x, 0.44, 0.44], [x, 0.21, 0.54], 0.012, 0.012, iron, 5, false);
+  // footboard on two stays, reaching out over the casters under the riders' soles (their knees
+  // at 15°, fair-figures-1893.js `footboard`)
+  s.box([0, 0.2275, 0.75], [0.44, 0.025, 0.36], wicker);
+  for (const x of [-0.2, 0.2]) s.rod([x, 0.44, 0.44], [x, 0.23, 0.6], 0.012, 0.012, iron, 5, false);
   // the iron frame: rear axle, the reach to the casters, the caster forks
   s.rod([-AXLE_X + 0.04, WHEEL_R, 0], [AXLE_X - 0.04, WHEEL_R, 0], 0.013, 0.013, iron, 6, false);
   for (const x of [-CASTER_X, CASTER_X]) {
@@ -325,7 +326,8 @@ export function rollingChairs({ ground = () => 0, material, light = false, chair
     return bodyPool;
   }
   return {
-    meshes: [body, wheels, casters], service, riders, crews: () => [], attendants, bodies, update, round, path, stops, line,
+    // riders sit with their feet forward on the footboard (fair-figures-1893.js `footboard`)
+    meshes: [body, wheels, casters], service, riders, riderKind: 'footboard', crews: () => [], attendants, bodies, update, round, path, stops, line,
     /** A closed day: the chairs stand empty at their stations and nobody is hired. */
     park(on) {
       parked = !!on;

@@ -696,13 +696,14 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const eye = { e: 0, n: 0 };
     out.placeFairFigures = (camera) => {
       if (camera?.position) { eye.e = camera.position.x; eye.n = -camera.position.z; }
-      const seated = [], standing = [];
+      const seated = [], standing = [], footboard = [];
       for (const run of fairRuns) {
-        seated.push(...(run.riders?.(eye, reach) ?? []));
+        (run.riderKind === 'footboard' ? footboard : seated).push(...(run.riders?.(eye, reach) ?? []));
         standing.push(...(run.crews?.(eye, reach) ?? []));
       }
       figures.place('seated', seated);
       figures.place('standing', standing);
+      figures.place('footboard', footboard);
       if (attendants) attendants.place(chairs.attendants(eye, reach));
     };
   }

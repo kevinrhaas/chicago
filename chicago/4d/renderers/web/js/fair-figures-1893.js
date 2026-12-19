@@ -26,7 +26,13 @@ export const RIDER_DRESSES = Object.freeze(['glessner_john_j_1904', 'glessner_fr
   'nelson_christine_1904_errand', 'anonymous_working_driver_1904']);
 const CLIP_FROM = 'anonymous_working_driver_1904', SEAT_CLIP = 'sit_drive_look_v2';
 /** How many of each kind one dress may draw at once. */
-export const CAP = Object.freeze({ seated: 640, standing: 64 });
+export const CAP = Object.freeze({ seated: 640, standing: 64, footboard: 32 });
+/**
+ * The kinds baked from each dress: on a bench (`seated`, knees at 60°), on a crew's feet
+ * (`standing`), and on a seat with a footboard before it (`footboard`, a rolling chair, T-4415:
+ * the knees at 15° so the shins reach forward to the board, not down through the seat).
+ */
+export const KINDS = Object.freeze({ seated: { seated: true }, standing: { seated: false }, footboard: { seated: true, calf: 15 } });
 
 const V = () => new THREE.Vector3();
 
@@ -47,8 +53,10 @@ export function bakeFigure(gltf, clip, seated, opts = {}) {
   if (use) { const a = mixer.clipAction(use); a.play(); mixer.setTime(opts.time ?? (seated ? 0 : 0.5)); }
   root.updateMatrixWorld(true);
   if (seated) {
-    // the cab's pose with the knees bent further (60°, not 30°): a bench's height, feet on the floor
-    const seat = seatInCab(root, { ...CAB_SEAT_POSE, bends: CAB_SEAT_POSE.bends.map(([b, d, a]) => [b, /^calf_/.test(b) ? 60 : d, a]), hide: null }, root);
+    // the cab's pose with the knees bent further (60°, not 30°): a bench's height, feet on the floor;
+    // `opts.calf` sets the knees' bend for another seat (a rolling chair's footboard)
+    const calf = opts.calf ?? 60;
+    const seat = seatInCab(root, { ...CAB_SEAT_POSE, bends: CAB_SEAT_POSE.bends.map(([b, d, a]) => [b, /^calf_/.test(b) ? calf : d, a]), hide: null }, root);
     seat.apply();
     root.updateMatrixWorld(true);
   }
@@ -139,7 +147,7 @@ export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = fal
   const pool = new Map(); // `${kind}:${dress}` -> InstancedMesh
   const held = [];
   let store = null, disposed = false;
-  const lists = { seated: [], standing: [] };
+  const lists = { seated: [], standing: [], footboard: [] };
   const m4 = new THREE.Matrix4();
   async function load() {
     let clip = null;
@@ -153,10 +161,10 @@ export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = fal
       let gltf;
       try { gltf = await store.acquire(dress, 3, () => 0); held.push(dress); } catch { continue; }
       if (disposed) return;
-      for (const kind of ['seated', 'standing']) {
-        if (kind === 'seated' && !clip) continue;
+      for (const [kind, k] of Object.entries(KINDS)) {
+        if (k.seated && !clip) continue;
         let baked;
-        try { baked = bakeFigure(gltf, clip, kind === 'seated'); } catch { continue; }
+        try { baked = bakeFigure(gltf, clip, k.seated, { calf: k.calf }); } catch { continue; }
         const cap = Math.round(CAP[kind] / (light ? 2 : 1));
         const mesh = new THREE.InstancedMesh(baked.geometry, baked.materials, cap);
         mesh.name = `fair-figures:${kind}:${dress}`;
@@ -172,7 +180,7 @@ export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = fal
     draw();
   }
   function draw() {
-    for (const kind of ['seated', 'standing']) {
+    for (const kind of Object.keys(KINDS)) {
       const meshes = dresses.map((d) => pool.get(`${kind}:${d}`));
       const live = meshes.filter(Boolean);
       for (const m of live) m.count = 0;
@@ -192,7 +200,7 @@ export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = fal
       load();
     },
     get ready() { return pool.size > 0; },
-    /** This frame's riders (`seated`) or crews (`standing`): [{ m, i }]. */
+    /** This frame's riders (`seated`, `footboard`) or crews (`standing`): [{ m, i }]. */
     place(kind, list) { lists[kind] = list; draw(); },
     matrix: () => m4,
     dispose() {

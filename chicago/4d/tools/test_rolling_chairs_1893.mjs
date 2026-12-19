@@ -16,6 +16,9 @@
  *      every chair (behind it at the bar, or beside it while the visitor pushes), stepping in
  *      time; on a shut day the chairs stand empty at their stations;
  *   5. the attendants' uniform: light blue, with a cap; the people on foot keep out of a chair's way
+ *   6. the riders' legs (Kevin, 2026-12-19: "His legs appear to slice through the bottom of the
+ *      seat"): every rider dress, baked as `footboard`, keeps its shins out of the seat's front and
+ *      its soles on, not through, the footboard
  *      (team-bodies.js bodies).
  */
 import assert from 'node:assert/strict';
@@ -187,5 +190,54 @@ const wear = wearFor('chair_1893');
 ok(wear?.hat?.kind === 'cap', 'the attendant wears a cap');
 const blue = wear.colours.garment_outer__frock_coat_black;
 ok(blue[2] > blue[1] && blue[1] > blue[0] && blue[2] > 0.5, `in light blue: ${blue}`);
+
+// 6. The riders' legs: in front of the seat, feet on the footboard.
+{
+  const fs = await import('node:fs');
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
+  const FF = await js('fair-figures-1893.js');
+  globalThis.self ??= globalThis;
+  await MeshoptDecoder.ready;
+  // the GLB without its textures (node has no image decoder)
+  const geometryOnly = (bytes) => {
+    const n = bytes.readUInt32LE(12), d = JSON.parse(bytes.subarray(20, 20 + n));
+    for (const m of d.materials ?? []) {
+      delete m.normalTexture; delete m.occlusionTexture; delete m.emissiveTexture;
+      if (m.pbrMetallicRoughness) { delete m.pbrMetallicRoughness.baseColorTexture; delete m.pbrMetallicRoughness.metallicRoughnessTexture; }
+      if (m.extensions) delete m.extensions.KHR_texture_transform;
+    }
+    delete d.textures; delete d.images; delete d.samplers;
+    const j0 = Buffer.from(JSON.stringify(d)), j = Buffer.concat([j0, Buffer.alloc(-j0.length & 3, 32)]);
+    const bin = bytes.subarray(28 + n), out = Buffer.alloc(28 + j.length + bin.length);
+    out.writeUInt32LE(0x46546c67, 0); out.writeUInt32LE(2, 4); out.writeUInt32LE(out.length, 8);
+    out.writeUInt32LE(j.length, 12); out.writeUInt32LE(0x4e4f534a, 16); j.copy(out, 20);
+    out.writeUInt32LE(bin.length, 20 + j.length); out.writeUInt32LE(0x004e4942, 24 + j.length); bin.copy(out, 28 + j.length);
+    return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
+  };
+  const load = (id) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(geometryOnly(fs.readFileSync(new URL(`../assets/humans/web/${id}.lod3.glb`, import.meta.url))), '');
+  const clip = (await load('anonymous_working_driver_1904')).animations.find((c) => c.name === 'sit_drive_look_v2');
+  ok(clip, 'the seated clip loads');
+  // the seat's front half and its apron (chairGeometry), and the footboard's board
+  const front = [[-0.27, 0.21, 0.25], [0.27, 0.45, 0.43]], board = [[-0.22, 0.215, 0.57], [0.22, 0.24, 0.93]];
+  const inside = (x, y, z, [a, b]) => x > a[0] && x < b[0] && y > a[1] && y < b[1] && z > a[2] && z < b[2];
+  for (const id of FF.RIDER_DRESSES) {
+    const { geometry } = FF.bakeFigure(await load(id), clip, true, { calf: FF.KINDS.footboard.calf });
+    const P = geometry.attributes.position;
+    let cut = 0, sunk = 0, bench = 0;
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i) + C.SEAT[0], y = P.getY(i) + C.SEAT[1], z = P.getZ(i) + C.SEAT[2];
+      if (inside(x, y, z, front)) cut++;
+      if (inside(x, y, z, board)) sunk++;
+    }
+    const { geometry: g60 } = FF.bakeFigure(await load(id), clip, true);
+    for (let i = 0; i < g60.attributes.position.count; i++) {
+      if (inside(g60.attributes.position.getX(i) + C.SEAT[0], g60.attributes.position.getY(i) + C.SEAT[1], g60.attributes.position.getZ(i) + C.SEAT[2], front)) bench++;
+    }
+    ok(cut === 0, `${id}: no leg through the seat's front (${cut} points; a bench's pose would put ${bench} there)`);
+    ok(sunk <= 16, `${id}: soles on the footboard, not through it (${sunk} points within its 2.5 cm)`);
+  }
+}
 
 console.log(`rolling chairs 1893: ${line.trains.length} chairs on a ${round.L.toFixed(0)} m round, ${riders.length} riding, closest ${closest.toFixed(1)} m apart: ${checks} checks PASS`);
