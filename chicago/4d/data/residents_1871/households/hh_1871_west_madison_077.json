@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_077",
  "scene": "1871",
- "name": "The Reynolds household at 171 S. Desplaines",
+ "name": "The Young household at 181 S. Peoria",
  "head": "hh_1871_west_madison_077_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0180_004_s_06",
+   "place_or_structure_id": "context1871_core_0621_002_s_16",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Catherine Reynolds at 171 S. Desplaines (p. 751); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Ellen Young at 181 S. Peoria (p. 972); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 751",
-   "claim": "The head of the household as the alphabetical directory prints them: Reynolds Catherine, widow of Patrick, r. 171 S. Desplaines. The rest of the household is reconstructed."
+   "locator": "p. 972",
+   "claim": "The head of the household as the alphabetical directory prints them: Young Ellen, widow of A. H, r. 181 S. Peoria. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_077_1",
-   "name": "Catherine Reynolds",
+   "name": "Ellen Young",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "widow",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 751."
+    "note": "As Edwards' 1871 directory prints the calling, p. 972."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 751: printed 'Reynolds Catherine', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 972: printed 'Young Ellen', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 751)",
+     "value": "As Edwards' 1871 directory prints it (p. 972)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "171 S. Desplaines",
+     "value": "181 S. Peoria",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -123,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 751",
-     "claim": "Reynolds Catherine, widow of Patrick, r. 171 S. Desplaines"
+     "locator": "p. 972",
+     "claim": "Young Ellen, widow of A. H, r. 181 S. Peoria"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Catherine Reynolds, widow, living at 171 S. Desplaines (p. 751). She was born about 1813 in Denmark and came to Chicago about 1862. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Ellen Young, widow, living at 181 S. Peoria (p. 972). She was born about 1813 in Denmark and came to Chicago about 1862. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_077_3",
-   "name": "Lars Reynolds",
+   "name": "Lars Young",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -223,7 +223,7 @@
   },
   {
    "id": "hh_1871_west_madison_077_4",
-   "name": "Nils Reynolds",
+   "name": "Nils Young",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -307,7 +307,7 @@
   },
   {
    "id": "hh_1871_west_madison_077_5",
-   "name": "Maria Reynolds",
+   "name": "Maria Young",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

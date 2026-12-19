@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_075",
  "scene": "1871",
- "name": "The Lyons household at 531 S. Union",
+ "name": "The Barfoot household at 370 W. Taylor",
  "head": "hh_1871_dekoven_075_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0227_l_057",
+   "place_or_structure_id": "context1871_core_0668_035_s_19",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Peter Lyons at 531 S. Union (p. 570); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Barfoot at 370 W. Taylor (p. 97); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 570",
-   "claim": "The head of the household as the alphabetical directory prints them: Lyons Peter, blksmith's helper, r. 531 S. Union. The rest of the household is reconstructed."
+   "locator": "p. 97",
+   "claim": "The head of the household as the alphabetical directory prints them: Barfoot William, carpenter, r. 370 W. Taylor. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_075_1",
-   "name": "Peter Lyons",
+   "name": "William Barfoot",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 35,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "carpenter",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 97."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 570: printed 'Lyons Peter', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 97: printed 'Barfoot William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 570)",
+     "value": "As Edwards' 1871 directory prints it (p. 97)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "531 S. Union",
+     "value": "370 W. Taylor",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Carpenter",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A smithy at 469 Blue Island av.",
+     "value": "A frame building going up on the West Side near DeKoven Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 570",
-     "claim": "Lyons Peter, blksmith's helper, r. 531 S. Union"
+     "locator": "p. 97",
+     "claim": "Barfoot William, carpenter, r. 370 W. Taylor"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Peter Lyons living at 531 S. Union (p. 570). He was born about 1836 in Bohemia and came to Chicago about 1859. On a working day he leaves home in the morning for work at a smithy at 469 Blue Island av.. The family's church is St. Wenceslaus."
+     "Edwards' 1871 directory prints William Barfoot, carpenter, living at 370 W. Taylor (p. 97). He was born about 1836 in Bohemia and came to Chicago about 1859. He works as a carpenter, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a frame building going up on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_075_2",
-   "name": "Anna Lyons",
+   "name": "Anna Barfoot",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,81 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1841 in Bohemia and came to Chicago about 1859. She keeps house for her husband Peter and their family on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_dekoven_075_3",
-   "name": "Magdalena Lyons",
-   "relationship": "daughter",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "female",
-   "age_band": {
-    "value": "11-11",
-    "low": 11,
-    "high": 11,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names her: a name common among the Bohemian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 11",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Illinois",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "Bohemian",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "At school",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "She was born about 1860 in Illinois and born in Chicago."
+     "She was born about 1841 in Bohemia and came to Chicago about 1859. She keeps house for her husband William and their family on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
     ]
    }
   }

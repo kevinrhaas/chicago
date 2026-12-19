@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_043",
  "scene": "1871",
- "name": "The Porter household at 227 S. Sangamon",
+ "name": "The Sherman household at 68 W. Madison",
  "head": "hh_1871_west_madison_043_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0625_003_n_13",
+   "place_or_structure_id": "context1871_core_0229_006_n_r04",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints David Porter at 227 S. Sangamon (p. 724); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John J. Sherman at 68 W. Madison (p. 819); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 724",
-   "claim": "The head of the household as the alphabetical directory prints them: Porter David, clerk, r. 227 S. Sangamon. The rest of the household is reconstructed."
+   "locator": "p. 819",
+   "claim": "The head of the household as the alphabetical directory prints them: Sherman John J., carpenter, r. 68 W. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_043_1",
-   "name": "David Porter",
+   "name": "John J. Sherman",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "carpenter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 724."
+    "note": "As Edwards' 1871 directory prints the calling, p. 819."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 724: printed 'Porter David', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 819: printed 'Sherman John J.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 724)",
+     "value": "As Edwards' 1871 directory prints it (p. 819)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "227 S. Sangamon",
+     "value": "68 W. Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Carpenter",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A clothing store at 212 5th av.",
+     "value": "A frame building going up on the West Side by the river, near Canal Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 724",
-     "claim": "Porter David, clerk, r. 227 S. Sangamon"
+     "locator": "p. 819",
+     "claim": "Sherman John J., carpenter, r. 68 W. Madison"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints David Porter, clerk, living at 227 S. Sangamon (p. 724). He was born about 1821 in England and came to Chicago about 1863. He works as a clerk, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a clothing store at 212 5th av.. The family's church is St. James's."
+     "Edwards' 1871 directory prints John J. Sherman, carpenter, living at 68 W. Madison (p. 819). He was born about 1821 in England and came to Chicago about 1863. He works as a carpenter, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at a frame building going up on the West Side by the river, near Canal Street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_043_2",
-   "name": "Isabella Porter",
+   "name": "Isabella Sherman",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1821 in England and came to Chicago about 1863. She keeps house for her husband David and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a dry goods store on Clark Street and along the street. The family's church is St. James's."
+     "She was born about 1821 in England and came to Chicago about 1863. She keeps house for her husband John and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a dry goods store on Clark Street and along the street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_043_3",
-   "name": "Agnes Porter",
+   "name": "Agnes Sherman",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

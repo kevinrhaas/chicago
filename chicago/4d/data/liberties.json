@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1585,
+  "count": 1586,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -98471,7 +98471,7 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "each drawn building as the rectangle of its outline facing its street (the largest rectangle inside an outline that fills its rectangle poorly), its kit form, roof and eave; an outline smaller than the generated rooms plan in grown to 4.8 by 8.5 m (12 m under a half storey over two, 10.5 m at four storeys, 17 m for a works) back into its lot, its front line kept (1,147 buildings); a rectangle that laps a neighbour by up to 1.5 m on the town's lattice cut back to its wall (513); a half storey no kit form draws built at the whole storeys below. A building drawn to an outline stands at a named street's walk edge where the sheet puts it, as the attached rows do (the city 1871 check), not the generated free lot's 5 m margin. Left as the town drew them: 1,595 outlines in blocks whose streets and outlines disagree by more than a shift explains (most on sheet 14, then 9, 5, 18 and 17), 4,885 outbuildings under 40 m2 (the lots layer's sheds and privies), outlines larger than a kit building is drawn (24 by 40 m: 164 town footprints kept, 75 not added), irregular outlines that may close round several buildings, institutions and named structures, buildings named by id elsewhere (their footprint and form kept), and outlines that would stand on a way, off the town's ground or in a building the town keeps. the drawn 1871 data lists every outline's outcome. Earlier work had lifted the storeys and construction of 74 town buildings from a sheet reading; after the fit their reading's outline belongs to a neighbour, so they return to their generated form."
+          "text": "each drawn building as the rectangle of its outline facing its street (the largest rectangle inside an outline that fills its rectangle poorly), its kit form, roof and eave; an outline smaller than the generated rooms plan in grown to 4.8 by 8.5 m (12 m under a half storey over two, 10.5 m at four storeys, 17 m for a works) back into its lot, its front line kept (1,147 buildings); a rectangle that laps a neighbour by up to 1.5 m on the town's lattice cut back to its wall (513); a half storey no kit form draws built at the whole storeys below. A building drawn to an outline stands at a named street's walk edge where the sheet puts it, as the attached rows do (the city 1871 check), not the generated free lot's 5 m margin. Left as the town drew them: the outlines in blocks whose streets and outlines disagree by more than a shift explains (fitted most of them: “The 1868-9 Sanborn sheets pinned to the drawn streets, and blocks fitted with their front rows pushed back”), 4,885 outbuildings under 40 m2 (the lots layer's sheds and privies), outlines larger than a kit building is drawn (24 by 40 m: 164 town footprints kept, 75 not added), irregular outlines that may close round several buildings, institutions and named structures, buildings named by id elsewhere (their footprint and form kept), and outlines that would stand on a way, off the town's ground or in a building the town keeps. the drawn 1871 data lists every outline's outcome. Earlier work had lifted the storeys and construction of 74 town buildings from a sheet reading; after the fit their reading's outline belongs to a neighbour, so they return to their generated form."
         },
         {
           "label": "How to resolve",
@@ -98489,7 +98489,52 @@
       "work_refs": [
         "T-4183",
         "T-4182",
+        "T-4422",
         "T-4113"
+      ]
+    },
+    {
+      "id": "L-1871-sanborn-fit-4422",
+      "title": "The 1868-9 Sanborn sheets pinned to the drawn streets, and blocks fitted with their front rows pushed back",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-18 and 2026-12-19, on this work (*\"Yes do it and work it\"*; *\"Re-pin the sheets, streets stay\"*): fit the blocks the draw left unfitted without moving a street. Sheets 9, 10 and 14 had been pinned to the plan's Mitchell 1870 lines, which stand 8-28 m off the town's drawn streets south of Madison Street (Monroe 20 m, Adams 22, Jackson 28, Van Buren 25); their controls now name the drawn streets (the inputs data). Sheet 9 notes that it draws Randolph, Washington and Madison Streets narrower than their 80 ft, so only its Washington Street crossings hold it north-south and its other crossings are line picks on Clark, LaSalle and Wells Streets. In the sanborn draw 1871 generator a block's shift follows the plain blocks near it rather than its whole sheet, and a block still short of a fit is judged again with its front rows pushed off the ways (at most 10 m)."
+        },
+        {
+          "label": "What is attested",
+          "text": "the outlines, as in “The 1871 town drawn to the traced outlines of the 1868-9 Sanborn atlas: footprints, storeys and construction moved, buildings added and cleared”; the control pixels are earlier work's, unchanged; sheet 9's note on its narrowed streets."
+        },
+        {
+          "label": "What is inferred",
+          "text": "that the drawn streets, not the 1870 plan's lines, are where the sheets' streets stood; each block's shift (median 3.2 m, at most 25 m)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "a pushed block is fitted when the outlines that land at least half on it are 90% on it, no more than a quarter of its outlines land off it, and its rows leave no more than 15% of its built street edge bare. 26 blocks fitted so; 58 outlines that land off their block (the sheet's block runs longer than the drawn one) are not drawn. 8 blocks whose rows would leave their street fronts bare stay unfitted. A hipped villa whose front stays narrower than 7.2 m is drawn at the whole storeys below the sheet's half storey, since its garret's gable windows need a room behind them (1 building, the police station on sheet 1). The outlines in unfitted blocks fell from 2,240 to 401 (251 of 281 block groups fitted); sheet 14 has none left, sheet 9 has 60 (59 of them in the block of Wells, LaSalle, Madison and Monroe Streets), the rest are on sheets 3, 24, 27, 5, 8, 21, 20, 11, 15, 29 and 4."
+        },
+        {
+          "label": "How to resolve",
+          "text": "read the block faces either side of sheet 9's narrowed streets as their own controls; re-pick the remaining sheets' controls on the drawn streets."
+        },
+        {
+          "label": "Review",
+          "text": "the drawn 1871 data (`fit`), the registration data, python3 -I the 1871 buildings off ways check."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19 (T-4422)."
+        }
+      ],
+      "work_refs": [
+        "T-4422",
+        "T-4183",
+        "T-4181"
       ]
     },
     {
