@@ -533,14 +533,35 @@ export const FAMILIES = {
       const round = style === 'iron' || style === 'crib' || style === 'post';
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
         const x = sx * (w / 2 - postT / 2), z = sz * (d / 2 - postT / 2);
-        const top = style === 'post' ? h : sz < 0 ? h : style === 'headboard' || style === 'panel' ? Math.min(h, railH + 0.55) : style === 'iron' ? h * 0.75 : h;
+        const top = style === 'post' ? h : sz < 0 ? (p.crest ? h - 0.34 : h) : style === 'headboard' || style === 'panel' ? Math.min(h, railH + 0.55) : style === 'iron' ? h * 0.75 : h;
         if (round) B.rod([x, 0, z], [x, top, z], postT / 2, 6); else B.box(x - postT / 2, 0, z - postT / 2, x + postT / 2, top, z + postT / 2, '-y');
       }
       for (const y of tiers) {
         for (const sx of [-1, 1]) B.box(sx * (w / 2 - 0.03) - 0.02, y - 0.12, z0, sx * (w / 2 - 0.03) + 0.02, y, z1);
         for (const sz of [-1, 1]) B.box(-w / 2, y - 0.12, sz * (d / 2 - 0.03) - 0.02, w / 2, y, sz * (d / 2 - 0.03) + 0.02);
       }
-      if (style === 'headboard' || style === 'panel') {
+      if ((style === 'headboard' || style === 'panel') && p.crest) {
+        // T-4089: a first-class house's walnut bedstead of the 1860s, its headboard rising in a
+        // moulded cap to a carved crest, with sunk panels; the foot board panelled to match
+        const cap = h - 0.42;
+        B.box(-w / 2, railH, z0, w / 2, cap, z0 + 0.05, '-y');
+        B.box(-w / 2 - 0.03, cap, z0 - 0.02, w / 2 + 0.03, cap + 0.08, z0 + 0.08);
+        B.box(-w * 0.34, cap + 0.08, z0, w * 0.34, cap + 0.22, z0 + 0.05);
+        B.box(-w * 0.2, cap + 0.22, z0, w * 0.2, h - 0.08, z0 + 0.05);
+        B.box(-w * 0.24, h - 0.08, z0 - 0.01, w * 0.24, h, z0 + 0.06);
+        for (const sx of [-1, 1]) {
+          B.box(sx * w * 0.34 - (sx > 0 ? 0 : 0.06), cap + 0.08, z0 - 0.005, sx * w * 0.34 + (sx > 0 ? 0.06 : 0), cap + 0.3, z0 + 0.055);
+          // the two sunk panels of the headboard, framed by a raised moulding
+          const a = sx < 0 ? -w / 2 + 0.1 : 0.05, b = sx < 0 ? -0.05 : w / 2 - 0.1;
+          B.box(a, railH + 0.62, z0 + 0.05, b, railH + 0.66, z0 + 0.07);
+          B.box(a, cap - 0.12, z0 + 0.05, b, cap - 0.08, z0 + 0.07);
+          B.box(a, railH + 0.66, z0 + 0.05, a + 0.04, cap - 0.12, z0 + 0.07);
+          B.box(b - 0.04, railH + 0.66, z0 + 0.05, b, cap - 0.12, z0 + 0.07);
+        }
+        const foot = railH + 0.62;
+        B.box(-w / 2, railH, z1 - 0.05, w / 2, foot, z1, '-y');
+        B.box(-w / 2 - 0.02, foot, z1 - 0.07, w / 2 + 0.02, foot + 0.06, z1 + 0.01);
+      } else if (style === 'headboard' || style === 'panel') {
         B.box(-w / 2, railH, z0, w / 2, h - 0.05, z0 + 0.04, '-y');
         B.box(-w / 2 - 0.02, h - 0.1, z0 - 0.02, w / 2 + 0.02, h, z0 + 0.06);
         B.box(-w / 2, railH, z1 - 0.04, w / 2, Math.min(h, railH + 0.5), z1, '-y');
@@ -1355,7 +1376,8 @@ export function instancesOf(plan, kit) {
   const flats = new Map(), contacts = [];
   const take = (thing, layer) => {
     const r = byRoom.get(thing.room);
-    const m = modelFor(kit, thing.piece, year, r?.kind);
+    // T-4089: a hotel's guest chamber takes the house's own furniture where the kit has it
+    const m = modelFor(kit, thing.piece, year, r?.kind === 'chamber' && r.id?.startsWith('guest_') ? 'hotel_chamber' : r?.kind);
     if (!m) { missing.add(thing.piece); return; }
     if (!modelIx.has(m.id)) { modelIx.set(m.id, models.length); models.push(m.id); }
     const spec = kit.models[m.id], [nw, nh, nd] = spec.size;
