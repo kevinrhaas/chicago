@@ -243,25 +243,54 @@ export function intramuralRun({ main, north, south, stations, light, material, g
   // met. No way down (the Administration perron's stair serves the passage, not a platform end):
   // those who get off wait on the platform for a later train.
   const awayV = new THREE.Vector3(), awayInv = new THREE.Matrix4();
+  // A terminal platform with no stair of its own (Administration's far side): up its overpass,
+  // over the running lines, down to the other platform, out across it to the perron and along
+  // the perron to its stair.
+  function overAway(k, station) {
+    const fls = station?.flights ?? [];
+    const perron = fls.find((fl) => fl.from);
+    if (!perron) return null;
+    awayInv.copy(stopFrames[k][1].m).invert();
+    const loc = (p) => awayV.set(p.e, p.y, -p.n).applyMatrix4(awayInv).clone();
+    const over = fls.filter((fl) => fl.id.endsWith(':overpass')).map((fl) => ({ fl, foot: loc(fl.foot) }));
+    const own = over.find((o) => o.foot.x > 1.5 && o.foot.x < 5 && Math.abs(o.foot.y - FLOOR) < 0.5);
+    const other = over.find((o) => o !== own);
+    if (!own || !other) return null;
+    const from = loc(perron.from), out = Math.sign(from.x - other.foot.x) * 0.6;
+    awayV.set(other.foot.x + out, other.foot.y, other.foot.z).applyMatrix4(stopFrames[k][1].m);
+    const across = { e: awayV.x, n: -awayV.z, y: awayV.y };
+    const { foot } = perron;
+    const de = foot.e - perron.head.e, dn = foot.n - perron.head.n, l = Math.hypot(de, dn) || 1, ue = de / l, un = dn / l;
+    // (a little farther out than the other platform's own people stand)
+    const ends = [[6.6, -0.9], [6.6, 0], [6.6, 0.9], [7.8, -0.45], [7.8, 0.45]].map(([a, b]) => {
+      const e = foot.e + ue * a + un * b, n = foot.n + un * a - ue * b;
+      return { e, n, y: ground(e, n) };
+    });
+    return { head: own.fl.foot, via: [own.fl.head, other.fl.head, other.fl.foot, across, perron.from, perron.head],
+      foot, ends, laneX: [3.6, 3.9, 4.2, 3.3] };
+  }
   function awayOf(k) {
     const st = line.stops[k];
     const station = stations.find((s) => st.id.startsWith(`intramural:${s.site}:`));
     let best = null;
     for (const fl of station?.flights ?? []) {
-      if (!fl.id.startsWith('platform:')) continue;
-      awayV.set(fl.head.e, fl.head.y, -fl.head.n).applyMatrix4(awayInv.copy(stopFrames[k][1].m).invert());
+      // the platform's own flight, or (at the terminal) the perron's, reached across the perron
+      if (!fl.id.startsWith('platform:') && !fl.from) continue;
+      const at = fl.from ?? fl.head;
+      awayV.set(at.e, at.y, -at.n).applyMatrix4(awayInv.copy(stopFrames[k][1].m).invert());
       if (awayV.x < 1.5 || awayV.x > 5 || Math.abs(awayV.y - FLOOR) > 0.5) continue;
       if (!best || awayV.x < best.x) best = { fl, x: awayV.x };
     }
-    if (!best) return null;
-    const { head, foot } = best.fl;
+    if (!best) return overAway(k, station);
+    const { foot } = best.fl, head = best.fl.from ?? best.fl.head, via = best.fl.from ? [best.fl.head] : [];
     const de = foot.e - head.e, dn = foot.n - head.n, l = Math.hypot(de, dn) || 1, ue = de / l, un = dn / l;
     const ends = [[4.2, -0.9], [4.2, 0], [4.2, 0.9], [5.4, -0.45], [5.4, 0.45]].map(([a, b]) => {
       const e = foot.e + ue * a + un * b, n = foot.n + un * a - ue * b;
       return { e, n, y: ground(e, n) };
     });
     // along the platform behind those waiting at the gates (2.15-2.85 m out), clear of the posts
-    return { head, foot, ends, laneX: 3.6 };
+    // (on the curve at Chicago Junction a line a little farther out clears those waiting)
+    return { head, via, foot, ends, laneX: [3.6, 3.9, 4.2, 3.3] };
   }
   exchange = createExchange({
     trains: line.trains, stops: line.stops, doors, seats, spots, floor: FLOOR, seatY: SEAT_Y,
