@@ -146,7 +146,7 @@ const FORMS = {
   // (front-yards.js YARD_PLANTS.arborvitae, tree-model.js ARCH.thuja_occidentalis), left unclipped and
   // grown taller, a planting of the 1840s and 50s; evergreen, bronzed in winter as the yards' is.
   arborvitae: (mode) => ({ speciesId: 'thuja_occidentalis', arch: 'thuja_occidentalis', common: 'American arborvitae',
-    form: 'cemetery_clump', conf: CONF.reconstructed, h: [3.6, 5.4], crownW: [1.2, 1.6], dbh: [0.08, 0.14],
+    form: 'cemetery_clump', conf: CONF.reconstructed, h: [3.8, 5.6], crownW: [1.7, 2.3], dbh: [0.09, 0.15],
     dark: mode === 'winter' ? 0x3a3a1e : 0x1f361b, light: mode === 'winter' ? 0x78703c : 0x4f6c34, bark: 0x6b5444,
     evergreen: true }),
 };

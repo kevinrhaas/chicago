@@ -895,7 +895,7 @@ def miller():
 
 GROUND_KINDS = {"dock_basin": {"hex": "#3b4848", "jitter": 0.04, "layer": 2,
                                "what": "a dry dock's basin, flooded: still water between timber walls"},
-                CATH_WALK_KIND: {"hex": "#a1968a", "jitter": 0.07, "layer": 1,
+                CATH_WALK_KIND: {"hex": "#8a806e", "jitter": 0.1, "layer": 1,
                                  "what": "a cemetery's graveled walk between its lots"}}
 
 
