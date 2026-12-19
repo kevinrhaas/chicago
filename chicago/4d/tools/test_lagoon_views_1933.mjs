@@ -170,7 +170,8 @@ for (const tier of ['light','full']) {
     assert.equal(upper.lighting,9);
     close(sill.distance-upper.distance,1.43*.58/1.86);
     const truss=hit(point(6.45,13,tops[i]-11.6),point(6.45,9,tops[i]-11.6));
-    assert.equal(truss.lighting,12);
+    // T-4444: truss members under 2 m across stay dark steel at night (NIGHT.md, the Sky Ride).
+    assert.equal(truss.lighting,0);
   }
   // All three public views must actually intersect the intended mesh.
   for (const [e,n,yaw,pitch] of [[1878,-2893,239,9],[2404,-2916,58,8],[2420,-2982,0,38]]) {

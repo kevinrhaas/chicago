@@ -5359,6 +5359,8 @@ step "1933 fair parking fields, west fence and 18th Street footbridge rederive f
   python3 tools/edges_1933.py --check
 step "1933 parking fields keep their cars off the tracks and halls, the fence has no gaps and the footbridge stairs climb evenly (T-4399)" \
   node tools/test_edges_1933.mjs
+step "1933 visitors come and go through the 23rd Street fence gate on made ground, clear of walls (T-4442)" \
+  node tools/test_gate_arrivals_1933.mjs
 step "1933 Central Station, its platforms and sheds, the Roosevelt Road, 23rd and Seventh Street viaducts and the 23rd Street steel walk stand clear of the tracks, drives and survey boxes, and their stairs climb evenly (T-4418, T-4424)" \
   node tools/test_surroundings_1933.mjs
 step "1933 South Side lots, alleys, houses and shops keep to their blocks and off the landmarks (T-4400)" \
