@@ -653,6 +653,24 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       fairRuns.push(rail.terminal);
     }
   }
+  // T-4414: the Cottage Grove cable cars run down the scene's west edge, past the Midway.
+  if (historic && out.doc.neighborhood) {
+    const { cottageGroveCable } = await import('./cottage-cable-1893.js');
+    const cottage = cottageGroveCable(out.doc, ground, confidence, detail);
+    if (cottage) {
+      for (const { piece, pick } of cottage.pieces) {
+        out.group.add(piece);
+        meshes.push(piece);
+        pickable.set(piece, pick);
+        const geo = piece.geometry;
+        out.census.triangles += (geo.index ?? geo.getAttribute('position')).count / 3 * (piece.count ?? 1);
+      }
+      if (cottage.cable) {
+        registerService(cottage.cable.service);
+        fairRuns.push(cottage.cable);
+      }
+    }
+  }
   let landing;
   if (historic) {
     const { createLandingPier } = await import('./landing-pier-1893.js');

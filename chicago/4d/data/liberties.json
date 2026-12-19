@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1670,
+  "count": 1671,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -99121,6 +99121,40 @@
         {
           "label": "How to resolve",
           "text": "The Intramural's and the cable lines' passenger counts by station, and photographs of the station stairs and the corners in use."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4414"
+      ]
+    },
+    {
+      "id": "L-1893-cottage-grove-cable-4414",
+      "title": "The Cottage Grove cable cars running down the fair scene's west edge, past the Midway",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Lay the Wabash and Cottage Grove cable's two tracks down Cottage Grove Avenue the whole length the fair scene draws it, from 56th Street to 67th Street, with a slot between each pair of rails, and run four trains each way on the right-hand track: a green grip car and two open trailers, signed SEVENTY-THIRD ST. going south and MADISON ST. going north, running on past both ends of the drawn avenue. They call just short of each cross street that meets the avenue and at the Midway Plaisance's Cottage Grove entrance. Riders step down into the street and those waiting step up, as at the downtown corners; at the Midway a northbound car stands just south of the entrance's piece of work booths, and its riders walk past the car's front, up along the booths' street side and in through the first exit gate, while people come out the same way to ride. Board at any stop and ride with the gripman, or take the grip and hand it back."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-19 (\"Keep going\"), and the piece of work's acceptance (\"Cable cars on Cottage Grove and the other approach lines run where the 1893 scene draws them\"). Rand, McNally & Co.'s 1893 guide (Rand, McNally & Co.’s Bird’s-Eye Views and Guide to Chicago): pp. 44–45, the Wabash and Cottage Grove cable runs south on Cottage Grove Avenue from 22nd Street, with electric connections at 73rd Street; p. 238, \"the cable, which here runs on Cottage Grove Avenue at a high rate of speed, will carry you at once to the gates of Jackson Park\"; p. 306, the Cottage Grove lines \"reach both the main park and Midway Plaisance\". The avenue, the fence, the entrance and its booths are the scene's own (the 1893 context data, the walkthrough's edges 1893 data code); the cars are the downtown line's (the walkthrough's downtown transit 1893 code)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The track spacing and the slot; the number of trains, their speed, signs and trailers; which stops they make and where they stand; who rides, gets off and on; the walk in at the entrance. Beside the Midway the tracks lie 2.5 m west of the drawn street's middle, easing back over the next block each way, because the drawn fence stands 5.9 m from that middle with its piece of work booths in the street. People who get off at the cross streets wait in the street beside the track (no walks are drawn along the avenue). No car turns east at 55th Street for the park's north gates, outside the scene."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A Chicago City Railway track plan or photograph of Cottage Grove Avenue at the Midway in 1893, its timetable and car assignments, and a measured plan of the Cottage Grove entrance against the street."
         },
         {
           "label": "Recorded",
