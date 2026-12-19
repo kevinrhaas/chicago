@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1554,
+  "count": 1555,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -98363,6 +98363,40 @@
         }
       ],
       "work_refs": []
+    },
+    {
+      "id": "L-1893-rail-runs-4414",
+      "title": "The 1893 trains and the Moving Sidewalk running, with their riders and crews",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Run the fair's people-carriers on 8 July 1893 instead of standing them empty: eight four-car Intramural trains round the whole loop, calling at all eleven stations each way; one Alley L train on each of the two Annex terminal tracks, in engine first and backing out; eight Illinois Central trains into eight of the Terminal Station's twenty-six terminating tracks from 3 July, with four more tracks holding a standing set of coaches; and the Moving Sidewalk's two platforms round the pier loop. Seat riders, put a motorman, engineer and fireman at the controls, and let the visitor ride any of them and take the controls of the trains (the sidewalk is ride only)."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-18 (\"Nothing moves... The Alley L and the Intramural railway both ran that day, but their cars are parked and empty\"; \"everything you could board or drive you should be able to do both\"; \"Or just ride if there is a captain also\"). The lines, stations, tracks, platforms and stock are the scene's own (the 1893 context data, the walkthrough's intramural line 1893 code, the walkthrough's terminal sheds 1893 code, the walkthrough's landing pier 1893 code, the walkthrough's alley train 1893 code). The Report, printed p. 140, for the IC's express trains at the Terminal Station \"soon after July 1st\"; the Moving Sidewalk's speeds (three and six miles an hour) are the site note's own."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The number of trains in service, their speeds, stands and intervals, which terminal tracks are worked, the IC consists and their dark paint, the Alley L coaches' open windows and cross seats, who rides and where they sit, the waiting passengers' places, the crews, the two places the visitor steps onto the Moving Sidewalk, and its running on the day (its first running day is uncertain). No timetable of any line is drawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Replace with the lines' published 1893 timetables and car counts, an IC working diagram of the Terminal Station, and dated photographs of riders aboard each line."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4414"
+      ]
     },
     {
       "id": "L-1871-downtown-4192",
