@@ -2062,7 +2062,13 @@ function cityHeard1871() {
   // T-4171: the fire department's steamers, their pumps at work and their whistles.
   let steamers = [];
   try { steamers = api.fireEnginesHeard?.(eye) ?? []; } catch { /* a stage being rebuilt is heard on the next read */ }
-  return { fire, heaps, ruins: !!after, engines, ball, steamers, diggers: diggers.sort((u, w) => u.d - w.d),
+  // T-4175 (round four): and the ball game's stands between the plays (ball-crowd-1871.js heard).
+  let stands = null;
+  try {
+    const st = api.humans?.shown === false ? null : api.ballCrowd?.heard?.(e, n);
+    if (st) stands = { people: st.people, d: st.d, at: { x: st.e, y: (api.terrain?.surfaceHeight?.(st.e, st.n) ?? 0) + 2, z: -st.n } };
+  } catch { /* the crowd being rebuilt is heard on the next read */ }
+  return { fire, heaps, ruins: !!after, engines, ball, stands, steamers, diggers: diggers.sort((u, w) => u.d - w.d),
     crowd: { people, runners, frontM: fire?.nearest ?? Infinity, minute: after ? null : fire?.minute ?? null } };
 }
 // T-4416: what of the 1893 fair is heard where the visitor stands: the people drawn about them
@@ -5376,7 +5382,8 @@ async function boot() {
       const canvas = board.userData.canvas, ctx = canvas.getContext('2d');
       const W = canvas.width, H = canvas.height, ppm = W / 10;
       ctx.clearRect(0, 0, W, H);
-      const head = H * 0.26, nameW = W * 0.28, cell = (W - nameW - 0.1 * ppm) / 9, rh = (H - head - 0.1 * ppm) / 2;
+      const cols = now.total ? 10 : 9;   // T-4175 (round four): and the runs in all, "R", last
+      const head = H * 0.26, nameW = W * 0.28, cell = (W - nameW - 0.1 * ppm) / cols, rh = (H - head - 0.1 * ppm) / 2;
       ctx.fillStyle = '#efe9da';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -5385,6 +5392,11 @@ async function boot() {
         if (x === null || x === undefined) return;
         ctx.fillText(String(x), nameW + (i + 0.5) * cell, head + (r + 0.53) * rh);
       }));
+      if (now.total) [now.total.home, now.total.visitors].forEach((x, r) => {
+        if (x === null || x === undefined) return;
+        ctx.font = `bold ${Math.round(rh * (x > 9 ? 0.5 : 0.62))}px Georgia, 'Times New Roman', serif`;
+        ctx.fillText(String(x), nameW + 9.5 * cell, head + (r + 0.53) * rh);
+      });
       board.material.map.needsUpdate = true;
       board.visible = true;
     }
