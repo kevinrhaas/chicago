@@ -112,7 +112,9 @@ export function blockedAt(nav, craft, e, n, bearing, { ground, hulls = () => [],
         // T-4407: the Viking and the whaleback keep to the open lake (lake-craft-1893.js)
         inlet: 'she keeps to the open lake',
         // T-4413: a fixed footbridge over a fair lagoon, too low to pass under but at its launch opening
-        low_bridge: 'the bridge is too low to pass under', landing: 'a boat landing' }[o.kind] ?? 'something in the way';
+        low_bridge: 'the bridge is too low to pass under', landing: 'a boat landing',
+        // T-4441: the brick battleship Illinois, built in the lake (battleship-illinois-1893.js)
+        battleship: 'the battleship Illinois' }[o.kind] ?? 'something in the way';
     }
   }
   for (const h of hulls()) {

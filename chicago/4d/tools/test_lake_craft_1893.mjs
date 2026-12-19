@@ -51,6 +51,11 @@ const pier = city.decks.filter((d) => /^great_landing_pier:\d+$/.test(d.id ?? ''
 assert.ok(pier.length > 0, 'the Landing Pier is walkable');
 const bounds = { e: [2470, 5985], n: [-12645, -10400] };
 const depthAt = (e, n) => lake - field.sample(e, n);
+const segDist = (p, a, b) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+  const t = L2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)) : 0;
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+};
 /** Her whole hull where she lies: in her depth, off the pier and inside the map. */
 function hullOk(s, b, p, why) {
   const draft = s.nav.kinds[Object.keys(s.nav.kinds)[0]].draft_m;
@@ -74,7 +79,19 @@ for (const s of services) {
   // ...and out of the lagoons: her line never crosses an inlet's gate
   for (const o of s.nav.obstacles.filter((o) => o.kind === 'inlet'))
     for (let x = 0; x <= s.path.total; x += 1) assert.ok(!inside([s.path.at(x).e, s.path.at(x).n], o.pts), `${b.id} enters ${o.id}`);
-  lines.push(`${s.boats[0].id} ${Math.round(s.path.total)} m, at least ${least.toFixed(1)} m under her`);
+  // ...and clear of the battleship Illinois and her pier (T-4441): never over them, never within 4 m.
+  const keep = s.nav.obstacles.filter((o) => /^battleship_illinois/.test(o.id ?? ''));
+  assert.equal(keep.length, 2, `${b.id} keeps off the battleship and her pier`);
+  let clear = Infinity;
+  for (let x = 0; x <= s.path.total; x += 1) {
+    const p = s.path.pose(x, b.L);
+    for (const pt of hullLines(p.e, p.n, p.bearing, b.L, b.B).points) for (const o of keep) {
+      assert.ok(!inside(pt, o.pts), `${b.id} ${x} m along her trip: her hull over ${o.id}`);
+      clear = Math.min(clear, ...o.pts.map((q, i) => segDist(pt, q, o.pts[(i + 1) % o.pts.length])));
+    }
+  }
+  assert.ok(clear >= 4, `${b.id} passes ${clear.toFixed(1)} m from the battleship or her pier`);
+  lines.push(`${s.boats[0].id} ${Math.round(s.path.total)} m, at least ${least.toFixed(1)} m under her, ${clear.toFixed(0)} m off the Illinois`);
 }
 
 // 2. An hour of the service.

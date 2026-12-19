@@ -39,10 +39,17 @@ John Patrick Barrett, *Electricity at the Columbian Exposition* (Chicago, 1894)
 | pp. 27-28, 63-64: searchlights on the corners of the Manufactures roof, a Schuckert 150 cm at the north-west corner of its middle roof at 230 ft (seen in Milwaukee on 15 July 1893), a General Electric 60-inch on the Colonnade, small tinted lights on the Casino, the Music Hall and Agriculture's north-west corner, their operators playing colours with the fountains | 4 Manufactures lights, the Colonnade's, and 3 tinted lights resting on the Court's fountains in turn |
 
 The Manufactures cornice count is illegible in the OCR; Electricity's and the Peristyle's are not
-given on p. 7. Those, and the Midway's strings along its fronts, are reconstructed. Left out: the
-Ferris Wheel's 1,540 lamps (pp. 19-20; the date they were first lit is not established), the Wooded
-Island's 130 coloured globes (p. 7), the battleship *Illinois*'s two searchlights (p. 455) and the
-lamps inside the halls.
+given on p. 7. Those, and the Midway's strings along its fronts, are reconstructed. The Ferris
+Wheel's 1,540 lamps were added by T-4428 (pp. 19-20). T-4441 added the rest that was left out:
+
+| Barrett gives | the scene draws |
+|---|---|
+| p. 8: the Wooded Island, 130 lamps of 25 c.p.; 101 posts about 30 ft apart in the main paths, each a triangular base 18 in, a wooden column about 5 ft 6 in, a cap with three ornaments and a lamp under a coloured glass globe | 101 posts along the island's main paths, about 10 m apart, their globes in five colours lit with the grounds (L-1893-island-lamps-4441) |
+| pp. 453-456: the battleship *Illinois*, 348 ft by 69 1/4 ft, "opposite Fifty-ninth street"; two 38,000-c.p. search-lights, "one on the pilot-house, port side, and the other on top of the hammock berthing, superstructure aft, starboard side", sweeping "the horizon in both directions"; five double Ardois lanterns from the upper fighting top | the ship and her pier off the North Inlet's mouth, her two lights sweeping low, ten red and white lanterns (L-1893-battleship-illinois-4441) |
+| pp. 7-10, 36-39: each hall's evening arc lights and the floor each lit (Transportation 291, Agriculture 416, Manufactures 1,198, Horticulture 186, Mines 174, Machinery 326, Electricity 700, ...) and the incandescent service lighting | every hall's window glass and glass roofs glow after dark, brighter where Barrett gives more light per square foot (L-1893-hall-lamps-4441) |
+
+Still left out: the 29 Wooded Island lamps not on posts, the battleship's 350 inside lamps, and the
+Ardois lanterns spelling messages (they burn steady).
 
 ## What was heard
 
@@ -56,6 +63,7 @@ lamps inside the halls.
 | the Javanese village | its building, 09:00-23:00 | gamelan, Ramayana ballet, Yogyakarta (egovind, CC0) |
 | the fireworks (T-4428) | the platform in the lake east of Manufactures on show nights, late by the sound's travel | a distant fireworks display (Bruce Burbank, CC0) |
 | the barkers | the nearest show front on the Midway's walk | vintage carnival barkers (craigsmith, CC0) |
+| the trains (T-4441) | each running train, from itself while it moves, louder with speed: the Intramural's cars, the Alley L's and the IC's steam trains, the downtown cable cars | a trolley ride, a steam train at speed and a San Francisco cable car (craigsmith, CC0); the Moving Sidewalk is not heard (no recording found) |
 | band concerts | the Court of Honor's two stands in turn and the lake shore's stand east of Manufactures, afternoons and (from June) evenings | each band's own programme of 4 July 1893 (T-4428): Sousa's "The Belle of Chicago" and "On Parade" (United States Marine Band) and ten early band recordings from the National Jukebox (public domain) |
 
 The two band stands in the Court of Honor, east of the Administration Building, were finished in May

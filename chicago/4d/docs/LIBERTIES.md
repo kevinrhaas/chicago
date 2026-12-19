@@ -51703,3 +51703,48 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** A park commissioners' planting record for the Eastern Division, or a measured photograph of a named avenue, would fix the rows and species.
 **Ticket:** T-4432.
 **Recorded:** 2026-12-19.
+
+### L-1893-trains-heard-4441 — The fair's trains heard while they move
+
+**Decision:** Let each train that runs at the fair be heard from itself while it moves: the Intramural's electric cars, the Alley L's and the Illinois Central's steam trains, and the downtown cable cars, louder with speed and silent at a stand.
+**Evidence:** The trains are drawn and run (L-1893-rail-runs-4414). The recordings are modern field recordings (CC0, assets/LICENSES.md "1893 trains (T-4441)"): a trolley ride, a steam train passing at speed, and a San Francisco cable car on its tracks.
+**What is reconstructed:** The sounds themselves, recorded on modern or preserved equipment, not on these lines; how loud each is and how far it carries; one steam recording for both steam lines. The Moving Sidewalk is not heard: no suitable recording was found.
+**How to resolve:** A recording of a comparable period electric car, Forney engine or grip car would replace each.
+**Ticket:** T-4441.
+**Recorded:** 2026-12-19.
+
+### L-1893-island-lamps-4441 — The Wooded Island's lamp posts and coloured globes
+
+**Decision:** Stand 101 lamp posts along the Wooded Island's main paths, about 10 m apart, each a triangular base, a wooden column, a cap with three ornaments and an upright lamp under a coloured glass globe, lit with the rest of the grounds.
+**Evidence:** Barrett (barrett_1894_electricity, p. 8): 130 lamps of 25 candle-power by Siemens & Halske; 101 posts "at an average distance of thirty feet apart in main paths", each with a base eighteen inches high, a column about 5 ft 6 in, a circular cap with three ornaments, and a lamp under "an ornamental colored glass globe".
+**What is reconstructed:** Which paths are the main paths and every post's place along them (tools/lay_island_lamps_1893.py); the paint; the globes' five colours and their order; the other 29 lamps, not drawn.
+**How to resolve:** A plan of the island's lighting or a photograph of a post would fix the places and the colours.
+**Ticket:** T-4441.
+**Recorded:** 2026-12-19.
+
+### L-1893-battleship-illinois-4441 — The battleship Illinois, her pier and her lights
+
+**Decision:** Draw the Navy's brick battleship Illinois in the lake off the North Inlet's mouth, her centre on 59th Street's line, bow out to the lake, alongside a plank pier on her north side that lands on the bank by Victoria House. Draw her after the Oregon class: two 13-inch turrets, four 8-inch turrets at the superstructure's corners, four 6-inch, a pilot-house and bridge, a military mast with two fighting tops, two funnels, boats; white with buff mast and funnels. Her two searchlights, on the pilot-house's port side and on the hammock berthing aft to starboard, sweep the horizon both ways every lit evening, and her five double Ardois lanterns hang red over white from the upper top.
+**Evidence:** Barrett (barrett_1894_electricity, pp. 453-456): a full-sized model of the Oregon type, 348 ft by 69 1/4 ft, built "opposite Fifty-ninth street" on piling, the hull brick, the turrets and guns cement on lathing; the searchlights' places and their sweep; the Ardois lanterns' places; current from the Intramural "at the end of the pier". 76 ft from the water to the mast's top (Chicagology, fair043). "At the northern pier" (Galvin collection, The Dream City).
+**What is reconstructed:** Where she lies and which way she points; the pier and its landing; her lines, superstructure, funnels, boats and paint, drawn after the class, not from a photograph of the model; the searchlights' arcs; the lanterns burning steady rather than signalling. The Viking's trip passes her at 7 m.
+**How to resolve:** A plan of the Naval exhibit, or Official Views' plate of the ship solved for a camera, would place and correct her.
+**Ticket:** T-4441.
+**Recorded:** 2026-12-19.
+
+### L-1893-hall-lamps-4441 — The halls' lamps through their glass
+
+**Decision:** After dark, let each hall's windows and glass roofs glow from its own lamps, brighter where Barrett gives the hall more light for its floor, and let every other building's windows glow faintly.
+**Evidence:** Barrett (barrett_1894_electricity, pp. 7-10, 36-39): each hall's evening arc lights and the square feet each one lit (Transportation 291 at 1,296; Agriculture 416 at 1,684; Manufactures 414 in the nave and 714 on the floors and galleries; Horticulture 186 at 951; Mines 174 at 1,964; Machinery 326 at 1,505; Electricity 700); the incandescent service lighting of the Woman's Building, the Fine Arts galleries, the Government Building and the Music Hall and Casino; the totals for the States, foreign governments and concessionaires.
+**What is reconstructed:** The glow's colour and how bright it looks, scaled from those figures (1,300 sq ft a light as the measure); that every building's glass shows it; the glass roofs' glow. The lamps themselves are not drawn inside.
+**How to resolve:** A night photograph of a hall's windows would set the brightness.
+**Ticket:** T-4441.
+**Recorded:** 2026-12-19.
+
+### L-1893-fire-portrait-shaded-4441 — The fire portrait shaded
+
+**Decision:** Shade the fire portrait of Washington with its lances: close-set where Stuart's painting is light (the hair, the face, the cravat), none where it is dark, the brightest in white lances, keeping the outline.
+**Evidence:** The portrait was fired on 4 July 1893 (L-1893-fire-pieces-4431); it is traced from Gilbert Stuart's portrait (Metropolitan Museum of Art 07.160, public domain).
+**What is reconstructed:** The shading, its dither and threshold, and the white lances; how the original piece was shaded is not described.
+**How to resolve:** A description or print of the 1893 piece would replace the shading.
+**Ticket:** T-4441.
+**Recorded:** 2026-12-19.

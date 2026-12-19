@@ -168,4 +168,39 @@ assert.ok(Math.abs(L.ferrisWheelLamps('light').wheel.length - 770) < 10, 'Light 
     assert.equal(lit.state.groups.wooded_island, 101, `${detail}: every island lamp lit`);
   }
 }
-console.log(`fair illumination 1893: ${lamps.length} lamps (${Object.entries(groups).map(([k, v]) => `${k} ${v}`).join(', ')}), ${lights.length} searchlights, ${bridgeLamps.length} bridge lamps`);
+// T-4441: the battleship Illinois (Barrett pp. 453-456): her size, her two searchlights where Barrett puts
+// them (pilot-house port, hammock berthing aft starboard) sweeping low, her ten Ardois lamps, and both joined
+// to the night; and the halls' own lamps through their windows and glass roofs (pp. 36-39).
+let shipLine = '';
+{
+  const B = await import('../renderers/web/js/battleship-illinois-1893.js');
+  const ft = 0.3048, S = B.ILLINOIS;
+  assert.ok(Math.abs(S.length - 348 * ft) < 0.01 && Math.abs(S.beam - 69.25 * ft) < 0.01, 'Oregon type: 348 ft by 69 1/4 ft');
+  assert.ok(Math.abs(S.mastTop - 76 * ft) < 0.01, '76 ft to the top of the military mast');
+  const out = B.illinoisOutline(), es = out.map((p) => p[0]), ns = out.map((p) => p[1]);
+  assert.ok(Math.abs(Math.max(...es) - Math.min(...es) - S.length) < 0.6 && Math.abs(Math.max(...ns) - Math.min(...ns) - S.beam) < 0.6, 'her outline is her size');
+  for (const [e, n] of out) assert.ok(ground(e, n) < 0.193, `her hull at ${e.toFixed(1)},${n.toFixed(1)} stands in the lake`);
+  const ship = B.createBattleshipIllinois({ ground });
+  assert.equal(ship.searchlights.length, 2);
+  const [port, aft] = ship.searchlights;
+  assert.ok(port.n > S.n && port.e > S.e, 'the pilot-house light: forward, port side');
+  assert.ok(aft.n < S.n && aft.e < S.e, 'the hammock-berthing light: aft, starboard side');
+  for (const s of ship.searchlights) assert.ok(s.pitch[0] < 3 && s.sweep >= 90, 'swept the horizon both ways');
+  assert.equal(ship.lanterns.lamps.length, 10, 'five double Ardois lanterns');
+  const pier = ship.decks[0];
+  assert.ok(pier.pts.every(([e, n]) => n > S.n + S.beam / 2), 'her pier on her port (north) side');
+  const lit = L.createFairIllumination1893({ doc, ground, extraLamps: [{ ...ship.lanterns, group: 'illinois_lanterns' }], extraSearchlights: ship.searchlights });
+  assert.equal(lit.state.groups.searchlights, lights.length + 2, 'her two lights join the night');
+  assert.equal(lit.state.groups.illinois_lanterns, 10);
+  const zones = L.hallGlowZones(doc, ground);
+  assert.ok(zones.halls.length >= 15, `the halls Barrett lights (${zones.halls.length})`);
+  const glassParts = doc.fair_districts.flatMap((d) => d.buildings).filter((b) => L.HALL_LAMPS_1893[b.id] != null)
+    .flatMap((b) => b.parts).filter((q) => q.style === 'glass').length;
+  assert.ok(glassParts >= 5 && zones.roofs.length === glassParts, 'every glass roof of a lit hall (Manufactures, Machinery, Horticulture, ...)');
+  const mat = new (await import('three')).MeshStandardMaterial();
+  const halls = L.createFairIllumination1893({ doc, ground, hallMaterials: [mat, mat] });
+  assert.equal(halls.state.groups.hallsLit, zones.halls.length, 'the halls\u2019 glass patched once');
+  assert.ok(L.HALL_LAMPS_1893.horticulture > L.HALL_LAMPS_1893.mines_mining, 'Horticulture (951 sq ft a light) brighter than Mines (1,964)');
+  shipLine = `; the Illinois: 2 searchlights, 10 lanterns; ${zones.halls.length} halls and ${zones.roofs.length} glass roofs lit within`;
+}
+console.log(`fair illumination 1893: ${lamps.length} lamps (${Object.entries(groups).map(([k, v]) => `${k} ${v}`).join(', ')}), ${lights.length} searchlights, ${bridgeLamps.length} bridge lamps${shipLine}`);
