@@ -276,6 +276,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   // share one transform and one clock, even for a train of instanced cars.
   const services = new Set();
   const fairRuns = [];
+  let chairHires1933 = [];
   function registerService(service) {
     if (!service || services.has(service)) return;
     services.add(service);
@@ -545,6 +546,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       busSites.push(...addFairBuses(result, ground, confidence, detail, out.doc));
       const { addChairService } = await import('./roller-chairs-1933.js');
       busSites.push(...addChairService(result, ground, confidence, detail));
+      chairHires1933 = result.chairHires ?? [];
       const { addCyclone1933 } = await import('./cyclone-1933.js');
       busSites.push(...addCyclone1933(result, ground, confidence, detail));
       const { addCermakTransfer } = await import('./cermak-transfer-1933.js');
@@ -823,6 +825,44 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     // T-4414: 1893's trains on the same boarding, riding and driving layer as 1933's.
     const {fairTransit1933} = await import('./fair-transit-1933.js');
     out.fairTransit = fairTransit1933([...services], undefined, { year:'1893', base:() => out.transitMap?.() });
+  }
+  // T-4430 (Kevin, 2026-12-19: "chairs in other years"): the 1933 roller chair's student and the
+  // rickshaw's runner, baked on the people rigs as the 1893 attendants are, at the handle or in the
+  // shafts, or walking beside while the visitor pushes or pulls (roller-chairs-1933.js CREW).
+  if (chairHires1933.length) {
+    const [{ attendantLayer }, { CREW }] = await Promise.all([import('./rolling-chairs-1893.js'), import('./roller-chairs-1933.js')]);
+    const layers = { chair: attendantLayer({ parent: out.group, light: detail === 'light', cap: 4 }),
+      rickshaw: attendantLayer({ parent: out.group, light: detail === 'light', cap: 4 }) };
+    const host = out.fairFigures ??= {};
+    const attach = host.attach, dispose = host.dispose;
+    let gone = false, storeOf = null;
+    const held = [];
+    host.attach = (store) => {
+      attach?.(store);
+      if (storeOf || !store?.acquire) return;
+      storeOf = store;
+      import('./rolling-chair-attendants-1893.js').then(async ({ bakeAttendants }) => {
+        for (const kind of ['chair', 'rickshaw']) {
+          if (gone) break;
+          held.push(await bakeAttendants(layers[kind], store, { isDisposed: () => gone, wear: CREW.wear, bar: CREW[kind].bar }));
+        }
+        if (gone) for (const id of held.splice(0)) store.release(id, 3);
+      }).catch(() => {});
+    };
+    host.dispose = () => {
+      gone = true; dispose?.();
+      for (const layer of Object.values(layers)) layer.dispose();
+      for (const id of held.splice(0)) storeOf?.release(id, 3);
+    };
+    const reach = detail === 'light' ? 160 : detail === 'balanced' ? 240 : 320, eye = { e: 0, n: 0 };
+    const before = out.update;
+    out.update = (dt, camera, windMps) => {
+      before?.(dt, camera, windMps);
+      if (camera?.position) { eye.e = camera.position.x; eye.n = -camera.position.z; }
+      const by = { chair: [], rickshaw: [] };
+      for (const hire of chairHires1933) { const a = hire.attendant?.(eye, reach); if (a) by[a.kind].push(a); }
+      layers.chair.place(by.chair); layers.rickshaw.place(by.rickshaw);
+    };
   }
   if (out.placeFairFigures) {
     const before = out.update;

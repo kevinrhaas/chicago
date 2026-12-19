@@ -50,6 +50,8 @@ const BUTTERNUT = Object.freeze([0.2, 0.13, 0.07]);
 const GUARD_BLUE = Object.freeze([0.2, 0.27, 0.4]);
 /** T-4415: the Columbian Roller Chair Company's "light-blue uniform and cap" (Report, p. 313). */
 const CHAIR_BLUE = Object.freeze([0.36, 0.5, 0.72]);
+// T-4430: the 1933 roller chair students' white duck (reconstructed).
+const DUCK_WHITE = Object.freeze([0.66, 0.65, 0.6]);
 
 const cap = (rgb) => Object.freeze({ kind: 'cap', rgb: rgb === TWEED ? CAP_TWEED : rgb });
 // T-3830: a fireman's red flannel shirt (fresh, and washed and smoked), and his helmet.
@@ -226,6 +228,22 @@ export const WEARS = Object.freeze({
       colours: Object.freeze({ garment_outer__frock_coat_black: CHAIR_BLUE, garment_upper__shirt_linen_1904: LINEN,
         garment_lower__trousers_grey_1904: CHAIR_BLUE, footwear__black_boots: BOOT }),
       hat: Object.freeze({ kind: 'cap', rgb: CHAIR_BLUE, crown_m: 0.05, brim_m: 0.04, puff: 0.04 }),
+    }),
+    looks: Object.freeze([]),
+  }),
+
+  // T-4430: a roller chair's student at A Century of Progress (the Daggett Roller Chair Company's
+  // college men, Official Guide pp. 144, 195), on the same body: a white duck jacket over dark
+  // trousers and a white cap. No source found describes their dress: reconstructed
+  // (L-1933-roller-crew-4430).
+  chair_1933: Object.freeze({
+    label: 'Roller chair attendant',
+    worn: 'A white duck jacket and cap over dark trousers (reconstructed).',
+    base: Object.freeze({
+      hide: Object.freeze(['frock_coat_skirts', 'four_in_hand_tie', 'headwear_derby']),
+      colours: Object.freeze({ garment_outer__frock_coat_black: DUCK_WHITE, garment_upper__shirt_linen_1904: LINEN,
+        garment_lower__trousers_grey_1904: [0.025, 0.028, 0.05], footwear__black_boots: BOOT }),
+      hat: Object.freeze({ kind: 'cap', rgb: DUCK_WHITE, crown_m: 0.05, brim_m: 0.04, puff: 0.04 }),
     }),
     looks: Object.freeze([]),
   }),
