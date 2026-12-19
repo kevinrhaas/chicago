@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3952, ts: '2026-12-19T01:32:26.648Z', date: 'Dec 18, 2026, 7:32 PM CT', title: '1893 trains run, with riders: board, ride or drive', kind: 'feature',
+    items: [
+      'Intramural trains circle the grounds and Alley L trains come in over the Annex, with riders and crews.',
+      'Illinois Central trains come into the Terminal Station from 3 July, with passengers waiting.',
+      'The Moving Sidewalk carries riders round the pier. Board any of them; take the trains\' controls.',
+    ] },
   { v: 3951, ts: '2026-12-18T23:39:13.727Z', date: 'Dec 18, 2026, 5:39 PM CT', title: '1871: the Clarke house and four other notable houses', kind: 'feature',
     items: [
       'The Clarke house stands on Michigan Avenue near Sixteenth Street, porticoes and cupola, from its survey drawings.',
