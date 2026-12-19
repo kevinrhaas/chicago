@@ -56,6 +56,7 @@ const [herdRow, calfRow] = doc.rows;
 assert.equal(herdRow[0], SPECIES.cow); assert.equal(herdRow[8], 5, 'five cows');
 assert.equal(calfRow[0], SPECIES.calf); assert.equal(calfRow[8], 1, 'and a calf');
 const herd = animals.filter((A) => A.group <= 1);
+const CELL_SLACK_M = 10;   // the far body's reach past REACH.far, rounded up
 assert.equal(herd.length, 6);
 const barn = read('data/sidecars/1871/oleary_barn_1871.json').placement;
 for (const A of herd) {
@@ -243,10 +244,18 @@ assert.equal(layer.stats.drawn, 0, 'nothing is drawn where the fire has passed')
 layer.setFire(null);
 layer.update(.016, yard);
 assert.ok(layer.stats.drawn > 0);
-// a sweep out of reach: the far body takes over, then nothing; never a step from drawn to gone
+// a sweep out of reach: the far body takes over, then nothing; never a step from drawn to gone.
+// T-4183: the sweep runs the way no other cow stands within reach of its far end (the town
+// drawn to the 1868-9 Sanborn sheets put a cow shed east of the O'Leary yard).
+const others = animals.filter((A) => !herd.includes(A) && (A.species === 'cow' || A.species === 'calf'));
+const sweep = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([ue, un]) => others.every((A) => {
+  for (let d = REACH.full.far + 5; d < 200; d += 5) if (Math.hypot(A.e - (herd[0].e + ue * d), A.n - (herd[0].n + un * d)) < REACH.full.far + CELL_SLACK_M) return false;
+  return true;
+}));
+assert.ok(sweep, 'a way out of the yard with no other cow in reach');
 let last = null;
 for (let d = 0; d < 200; d += 1) {
-  layer.update(.016, { position: new THREE.Vector3(herd[0].e + d, 6, -herd[0].n) });
+  layer.update(.016, { position: new THREE.Vector3(herd[0].e + sweep[0] * d, 6, -(herd[0].n + sweep[1] * d)) });
   const near = layer.group.getObjectByName('town-animals-cow-near').userData.attrs.anim;
   const nm = layer.group.getObjectByName('town-animals-cow-near').count, fm = layer.group.getObjectByName('town-animals-cow-far').count;
   if (d > REACH.full.far + 5) assert.equal(nm + fm, 0);
