@@ -20,6 +20,15 @@ import o_voxel
 jobs = json.load(open(sys.argv[1]))['jobs']
 out = sys.argv[2]; os.makedirs(out, exist_ok=True)
 seg = new_session('isnet-general-use')
+# TRELLIS.2 loads its own background remover, BRIA RMBG-2.0: a gated, non-commercial model. Our
+# pictures arrive already cut out (RGBA, or cut here with rembg's isnet), so a stand-in that
+# returns the picture unchanged takes its place and RMBG-2.0 is never fetched.
+import trellis2.pipelines.rembg as _rembg_mod
+class _KeepCutout:
+    def __init__(self, *a, **k): pass
+    def __call__(self, img, *a, **k): return img
+    def __getattr__(self, name): return lambda *a, **k: self   # .to() / .cuda() / .cpu() / .eval()
+for _n in [n for n in dir(_rembg_mod) if n[:1].isupper()]: setattr(_rembg_mod, _n, _KeepCutout)
 pipe = Trellis2ImageTo3DPipeline.from_pretrained('microsoft/TRELLIS.2-4B'); pipe.cuda()
 receipt = []
 # A machine started after one Google took back carries on: pieces already made are kept.
