@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_025",
  "scene": "1871",
- "name": "William Clark's lodging at 625 W. Monroe",
+ "name": "William Cunningham's lodging at 578 Fulton",
  "head": "hh_1871_union_park_025_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0663_011_s_07",
+   "place_or_structure_id": "context1871_core_0470_000_n_05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Clark at 625 W. Monroe (p. 203); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Cunningham at 578 Fulton (p. 239); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 203",
-   "claim": "The head of the household as the alphabetical directory prints them: Clark William, no calling printed, r. 625 W. Monroe. The rest of the household is reconstructed."
+   "locator": "p. 239",
+   "claim": "The head of the household as the alphabetical directory prints them: Cunningham William, stoves and hardware, r. 578 Fulton. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_025_1",
-   "name": "William Clark",
+   "name": "William Cunningham",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 203: printed 'Clark William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 239: printed 'Cunningham William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 203)",
+     "value": "As Edwards' 1871 directory prints it (p. 239)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "625 W. Monroe",
+     "value": "578 Fulton",
      "grade": "attested"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "British and Canadian (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A hardware and stove store at 187 5th av.",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 203",
-     "claim": "Clark William, no calling printed, r. 625 W. Monroe"
+     "locator": "p. 239",
+     "claim": "Cunningham William, stoves and hardware, r. 578 Fulton"
     }
    ],
    "history": {
@@ -122,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Clark living at 625 W. Monroe (p. 203). He was born about 1833 in England and came to Chicago about 1867. The family's church is St. James's."
+     "Edwards' 1871 directory prints William Cunningham living at 578 Fulton (p. 239). He was born about 1833 in England and came to Chicago about 1867. On a working day he leaves home in the morning for work at a hardware and stove store at 187 5th av.. The family's church is St. James's."
     ]
    }
   }

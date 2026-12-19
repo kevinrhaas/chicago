@@ -1,9 +1,9 @@
 // T-4085: the 1868-9 Sanborn sheets lift generated interiors from reconstructed to inferred.
 // node --test tools/test_interiors_sanborn_lift.mjs   (from chicago/4d)
 //
-// Every generated building of the 1871 town whose centre falls inside a footprint read off a
-// registered sheet (data/traces/sanborn_1868_9/readings.json) is planned with the readings'
-// index, and the census prints how many moved from reconstructed to inferred and why the rest
+// Every generated building of the 1871 town drawn to an outline of a registered sheet
+// (data/traces/sanborn_1868_9/tracings.json, named in the building's `sanborn` since T-4183) is
+// planned with the outlines' index, and the census prints how many moved from reconstructed to inferred and why the rest
 // did not. A lifted plan names the atlas, records the survey's date beside the scene's, keeps
 // its rooms reconstructed and passes the contract; a building no sheet covers plans exactly as
 // it did before.
@@ -23,19 +23,20 @@ const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 const kit = read('data/context/1871/kit.json');
 const library = read('interiors/library/rooms-1871.json');
 const buildings = read('data/context/1871.json').buildings;
-const readings = read('data/traces/sanborn_1868_9/readings.json');
+const readings = read('data/traces/sanborn_1868_9/tracings.json');
 const sourceIds = new Set(fs.readdirSync(path.join(ROOT, 'data/sources')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)));
 const template = (id) => kit.templates.find((t) => t.id === id);
 const generatorOf = (t) => (shopPlans(t) ? generatePlan : worksPlans(t) ? generateWorksPlan : housePlans(t) ? generateHousePlan : null);
 const index = sanbornIndex(readings, buildings);
 
-test('the readings are the registered sheets\' footprints, each dated 1868-9 and inferred', () => {
-  assert.ok(readings.footprints.length > 0);
-  for (const r of readings.footprints) {
+test('the readings are the registered sheets\' outlines, each dated 1868-9 and inferred', () => {
+  assert.ok(readings.buildings.length > 10000);
+  const sheets = new Set(read('data/traces/sanborn_1868_9/registration.json').sheets.filter((x) => x.registered).map((x) => x.sheet));
+  for (const r of readings.buildings) {
     assert.equal(r.grade, 'inferred', r.id);
     assert.equal(r.describes, '1868-1869', r.id);
     assert.deepEqual(r.sources, [SANBORN_1868_9], r.id);
-    assert.ok([9, 10, 14].includes(r.sheet), `${r.id} is on a registered sheet`);
+    assert.ok(sheets.has(r.sheet), `${r.id} is on a registered sheet`);
     assert.ok(r.storeys == null || r.storeys > 0, r.id);
     assert.ok(r.construction == null || ['brick', 'frame', 'stone'].includes(r.construction), r.id);
   }
@@ -80,8 +81,8 @@ test('the census: buildings the sheets move from reconstructed to inferred', () 
     }
   }
   const covered = moved + failed + [...kept.values()].reduce((a, n) => a + n, 0);
-  console.log(`1868-9 Sanborn lift, generated 1871 interiors (sheets 9, 10 and 14):\n`
-    + `  ${covered} buildings stand inside a footprint read off a sheet\n`
+  console.log(`1868-9 Sanborn lift, generated 1871 interiors (the 26 registered sheets):\n`
+    + `  ${covered} buildings are drawn to an outline traced off a sheet\n`
     + `  ${moved} moved from reconstructed to inferred (${[...byKit].sort().map(([k, n]) => `${k} ${n}`).join(', ')})\n`
     + [...kept].sort((a, b) => b[1] - a[1]).map(([why, n]) => `  ${n} stay reconstructed: ${why}\n`).join('')
     + (failed ? `  ${failed} could not be planned\n` : ''));
@@ -111,20 +112,28 @@ test('T-4113: the town draws each legible reading\'s storeys and construction', 
   let tagged = 0;
   for (const b of buildings) {
     const reading = index.get(b.id);
-    if (!reading) { assert.equal(b.sanborn, undefined, `${b.id} carries a reading it does not stand in`); continue; }
+    if (!reading) { assert.equal(b.sanborn, undefined, `${b.id} names an outline the tracings lack`); continue; }
     const kitT = template(b.kit);
+    assert.equal(b.sanborn, reading.id, b.id);
     if (reading.storeys == null || reading.construction == null) {
-      assert.equal(b.sanborn, undefined, b.id);
-    } else {
-      assert.equal(b.sanborn, reading.id, b.id);
-      assert.equal(b.sheet_storeys, reading.storeys, b.id);
+      assert.equal(b.sheet_storeys, undefined, b.id);
+    } else if (b.sheet_storeys !== undefined) {
+      // T-4183: a sheet's half storey no kit form of the program draws is built at the storeys below it
+      assert.ok(b.sheet_storeys === reading.storeys, b.id);
       tagged++;
     }
     const a = sanbornAgreement(reading, formOf(kitT, b));
     if (!a.agrees) why.set(a.why, (why.get(a.why) ?? 0) + 1);
   }
   assert.ok(tagged > 300);
-  for (const w of why.keys()) assert.ok(['no storeys legible on the sheet', 'no construction legible on the sheet', 'a use the program does not draw'].includes(w), w);
+  // T-4183: a half storey no kit form of the program draws is built at the whole storeys below it,
+  // and a frame building taller than any frame form keeps its storeys or construction (census:
+  // "no form of the kit draws ..."); a handful, never a way round the rule
+  const few = { 'a half storey on the sheet': 100, 'more storeys on the sheet': 5, 'frame on the sheet, masonry drawn': 5 };
+  for (const [w, n] of why) {
+    if (w in few) assert.ok(n <= few[w], `${n} × ${w}`);
+    else assert.ok(['no storeys legible on the sheet', 'no construction legible on the sheet', 'a use the program does not draw'].includes(w), w);
+  }
 });
 
 test('T-4113: a sheet form is drawn only for a building its sheet reads at those storeys', () => {

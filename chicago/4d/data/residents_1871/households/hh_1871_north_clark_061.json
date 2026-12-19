@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_061",
  "scene": "1871",
- "name": "The Krause household at 159 N. Clark",
+ "name": "The Rich household at 125 Ohio",
  "head": "hh_1871_north_clark_061_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0133_007_n_r08",
+   "place_or_structure_id": "context1871_core_0155_047_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints August Krause at 159 N. Clark (p. 520); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Rich at 125 Ohio (p. 753); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 520",
-   "claim": "The head of the household as the alphabetical directory prints them: Krause August, steam dyehouse, r. 159 N. Clark. The rest of the household is reconstructed."
+   "locator": "p. 753",
+   "claim": "The head of the household as the alphabetical directory prints them: Rich William, wellborer, r. 125 Ohio. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_061_1",
-   "name": "August Krause",
+   "name": "William Rich",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 520: printed 'Krause August', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 753: printed 'Rich William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 520)",
+     "value": "As Edwards' 1871 directory prints it (p. 753)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "159 N. Clark",
+     "value": "125 Ohio",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 520",
-     "claim": "Krause August, steam dyehouse, r. 159 N. Clark"
+     "locator": "p. 753",
+     "claim": "Rich William, wellborer, r. 125 Ohio"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints August Krause living at 159 N. Clark (p. 520). He was born about 1828 in Westphalia and came to Chicago about 1864. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints William Rich living at 125 Ohio (p. 753). He was born about 1828 in Westphalia and came to Chicago about 1864. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_061_2",
-   "name": "Dorothea Krause",
+   "name": "Dorothea Rich",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1833 in Westphalia and came to Chicago about 1864. She keeps house for her husband August and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1833 in Westphalia and came to Chicago about 1864. She keeps house for her husband William and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_061_3",
-   "name": "Catharina Krause",
+   "name": "Catharina Rich",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +271,7 @@
   },
   {
    "id": "hh_1871_north_clark_061_4",
-   "name": "Magdalena Krause",
+   "name": "Magdalena Rich",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -366,26 +366,33 @@ function helmGear(boat,kind,light) {
   return out;
 }
 
+// The other inland craft. Their own frame has the bow on -X.
+const placements=[
+  ['sail',4509,-11731,23,'Venetian sailing boat',
+    'Two angled yards carried sails of different sizes. Plate 35 shows the boat opposite the north entrance of Mines and Mining. The position is estimated.'],
+  ['japan',4503,-11075,161,'Japanese boat',
+    'The slim roof and carved head at the prow appear in plate 51 of Official Views. Its position in the lagoon is approximate.'],
+  ['gondola',4432,-11346,87,'Gondola at Horticulture',
+    'A low canopy sheltered riders under the dome of Horticulture in the view recorded on plate 43. Gondolas could also be hired by the hour.'],
+  // T-4407: moved from the North Pond channel (4495, -10911), where it blocked the launches' way to
+  // the pond, to the pond's southern bay off the Illinois Building.
+  ['gondola',4405,-10856,103,'Gondola near Illinois',
+    'A period stereograph shows a gondola on the lagoon by the Illinois Building. Its precise berth is uncertain.'],
+  // T-4407: the study's two lagoon launches (4638, -11312 and 4421, -11101) were taken out: the five
+  // launches of the fair_boats register now run the circuit (launch-circuit-1893.js), and two more
+  // standing still mid-lagoon would be the parked boats the service replaced.
+];
+
+/** T-4407: where they lie, for the launches to keep clear of (launch-circuit-1893.js). */
+export const INLAND_CRAFT_1893 = Object.freeze(placements.map(([kind,e,n,bearing]) => Object.freeze({
+  id:'lagoon_'+kind+'_'+e, e, n, bearing, length:kind==='sail'||kind==='japan'?11:9, beam:kind==='sail'||kind==='japan'?2.6:2.2 })));
+
 // Register each placement with its own card and avoid a boat-sized solid
 // wall in the map. Gentle rocking keeps a berth fixed clear of crossings.
 export function lakeTraffic(api) {
   columbus(api);
   const {attach,water,light}=api;
   const boats=[],helm=[];
-  const placements=[
-    ['sail',4509,-11731,23,'Venetian sailing boat',
-      'Two angled yards carried sails of different sizes. Plate 35 shows the boat opposite the north entrance of Mines and Mining. The position is estimated.'],
-    ['japan',4503,-11075,161,'Japanese boat',
-      'The slim roof and carved head at the prow appear in plate 51 of Official Views. Its position in the lagoon is approximate.'],
-    ['gondola',4432,-11346,87,'Gondola at Horticulture',
-      'A low canopy sheltered riders under the dome of Horticulture in the view recorded on plate 43. Gondolas could also be hired by the hour.'],
-    ['gondola',4495,-10911,103,'Gondola near Illinois',
-      'A period stereograph shows a gondola on the lagoon by the Illinois Building. Its precise berth is uncertain.'],
-    ['launch',4638,-11312,65,'Electric launch',
-      'The Electric Launch and Navigation Company ran battery boats between landings along the lagoons. The boats recharged overnight at the South Pond. This position along their route is illustrative.'],
-    ['launch',4421,-11101,18,'Electric launch on the lagoon',
-      'Battery launches connected the exhibition buildings. A canopy shaded the passenger seats. This position is an estimate along the route.'],
-  ];
   for(const [kind,e,n,bearing,title,note] of placements) {
     const s=sculpture();
     smallBoat(s,kind,light);

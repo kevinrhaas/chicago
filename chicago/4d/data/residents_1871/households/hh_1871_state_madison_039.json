@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_039",
  "scene": "1871",
- "name": "John Page's lodging at 20 Adams",
+ "name": "Charles D. Washburn's lodging at 43 Monroe",
  "head": "hh_1871_state_madison_039_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_002_n_r00",
+   "place_or_structure_id": "context1871_core_0130_001_n_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Page at 20 Adams (p. 696); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles D. Washburn at 43 Monroe (p. 926); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 696",
-   "claim": "The head of the household as the alphabetical directory prints them: Page John, cutter, P. Kellogg & Co, r. 20 Adams. The rest of the household is reconstructed."
+   "locator": "p. 926",
+   "claim": "The head of the household as the alphabetical directory prints them: Washburn Charles D., salesman, U. S. Publishing Co, r. 43 Monroe. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_039_1",
-   "name": "John Page",
+   "name": "Charles D. Washburn",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "cutter",
+    "value": "salesman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 696."
+    "note": "As Edwards' 1871 directory prints the calling, p. 926."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,27 +76,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 696: printed 'Page John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 926: printed 'Washburn Charles D.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 696)",
+     "value": "As Edwards' 1871 directory prints it (p. 926)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "20 Adams",
+     "value": "43 Monroe",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Cutter",
+     "value": "Salesman",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 76 W. Lake",
+     "value": "A clothing store at 135 5th av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 696",
-     "claim": "Page John, cutter, P. Kellogg & Co, r. 20 Adams"
+     "locator": "p. 926",
+     "claim": "Washburn Charles D., salesman, U. S. Publishing Co, r. 43 Monroe"
     }
    ],
    "history": {
@@ -133,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Page, cutter, living at 20 Adams (p. 696). He was born about 1844 in New York. He works as a cutter, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a manufacturer's shop at 76 W. Lake. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Charles D. Washburn, salesman, living at 43 Monroe (p. 926). He was born about 1844 in New York. He works as a salesman, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a clothing store at 135 5th av.. The family's church is Second Presbyterian."
     ]
    }
   }

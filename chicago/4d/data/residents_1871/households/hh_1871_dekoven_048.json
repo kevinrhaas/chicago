@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_048",
  "scene": "1871",
- "name": "The Johnson household at 379 S. Desplaines",
+ "name": "The Scanlon household at 517 S. Union",
  "head": "hh_1871_dekoven_048_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0180_014_s_08",
+   "place_or_structure_id": "context1871_curve_0227_l_051",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Robert Johnson at 379 S. Desplaines (p. 478); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Scanlon at 517 S. Union (p. 787); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 478",
-   "claim": "The head of the household as the alphabetical directory prints them: Johnson Robert, knifefinisher, r. 379 S. Desplaines. The rest of the household is reconstructed."
+   "locator": "p. 787",
+   "claim": "The head of the household as the alphabetical directory prints them: Scanlon John, jr. bricklayer, r. 517 S. Union. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_048_1",
-   "name": "Robert Johnson",
+   "name": "John Scanlon",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 478: printed 'Johnson Robert', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 787: printed 'Scanlon John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 478)",
+     "value": "As Edwards' 1871 directory prints it (p. 787)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "379 S. Desplaines",
+     "value": "517 S. Union",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 20 State",
+     "value": "A brick building going up on the West Side near DeKoven Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 478",
-     "claim": "Johnson Robert, knifefinisher, r. 379 S. Desplaines"
+     "locator": "p. 787",
+     "claim": "Scanlon John, jr. bricklayer, r. 517 S. Union"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Robert Johnson living at 379 S. Desplaines (p. 478). He was born about 1842 in Bohemia and came to Chicago about 1866. On a working day he leaves home in the morning for work at a manufacturer's shop at 20 State. The family's church is St. Wenceslaus."
+     "Edwards' 1871 directory prints John Scanlon living at 517 S. Union (p. 787). He was born about 1842 in Bohemia and came to Chicago about 1866. On a working day he leaves home in the morning for work at a brick building going up on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_048_2",
-   "name": "Marie Johnson",
+   "name": "Marie Scanlon",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in Bohemia and came to Chicago about 1866. She keeps house for her husband Robert and their family on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
+     "She was born about 1843 in Bohemia and came to Chicago about 1866. She keeps house for her husband John and their family on the West Side near DeKoven Street. The family's church is St. Wenceslaus."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_048_3",
-   "name": "Kateřina Johnson",
+   "name": "Kateřina Scanlon",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

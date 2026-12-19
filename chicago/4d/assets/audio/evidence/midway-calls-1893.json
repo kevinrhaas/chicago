@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/craigsmith/sounds/675012/",
+  "creator": "craigsmith",
+  "description": "S41-28 Carnival Ambiance; mainly voices; barkers calling to crowd. High-quality copies of Hollywood original optical and mag effects from the 1930s through the '60s, transferred to full-track tape by USC Cinema; digitized for preservation, not all restored, may have some noise.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-18",
+  "source_page_sha256": "63e1bb34323281cb2760251770b877c4c7d19b3a8cf384483ef6642c1bde619e",
+  "download_url": "https://cdn.freesound.org/previews/675/675012_2524442-hq.mp3",
+  "file_sha256": "726e45a449aded9ec578abefadb7e1a10378296c8aac9edc0c9966793393cd55",
+  "file_bytes": 965568,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

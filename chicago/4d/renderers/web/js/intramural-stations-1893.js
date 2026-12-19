@@ -121,7 +121,7 @@ export function drawStations(g, light, { at, base, doc, footprints, decks, groun
     const footL=place(-w,length,bottom), footR=place(w,length,bottom);
     // T-4414: where a flight leaves its platform and comes to the ground, for the riders who go
     // down into the fair and the visitors who come up (intramural-run-1893.js)
-    if (current && id.endsWith(':stairs')) {
+    if (current && (id.endsWith(':stairs') || id.endsWith(':overpass'))) {
       const foot=place(0,length,bottom);
       (current.flights??=[]).push({id,head:{e:a[0],n:-a[2],y:top},foot:{e:foot[0],n:-foot[2],y:bottom},w});
     }
@@ -304,6 +304,9 @@ export function drawStations(g, light, { at, base, doc, footprints, decks, groun
       }
     }
     flight('perron:stairs',(t,x,y)=>pos(t,x+len,y),w,level,base,'ADMINISTRATION');
+    // T-4414: the way to that stair starts where the perron leaves the platform
+    const from=pos(0,0,level), fl=current?.flights?.at(-1);
+    if (fl?.id==='perron:stairs') fl.from={e:from[0],n:-from[2],y:level};
   }
 
   function overpass(start,level) {

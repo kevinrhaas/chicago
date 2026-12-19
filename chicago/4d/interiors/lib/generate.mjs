@@ -122,13 +122,18 @@ function layout(building, t, library, year, seed) {
   for (const f of flights) {
     // T-4075: a landing off the end walls, as far as the hall allows (house.mjs flightGap); a
     // dog-leg's flights stand level at the end they turn at
-    const gap = dogleg ? doglegGap(hallLen, longest) : flightGap(hallLen, n <= 2 ? longest : 2 * longest + 0.9, n <= 2 ? 0 : longest - f.run_m);
+    const gap = dogleg ? doglegGap(hallLen, longest, flights.length) : flightGap(hallLen, n <= 2 ? longest : 2 * longest + 0.9, n <= 2 ? 0 : longest - f.run_m);
     const back = dogleg ? startBack : (f.k % 2 === 0) === startBack;
     const z0 = back ? round(zB - gap - f.run_m) : round(zA + gap);
     const xs = dogleg ? (f.k % 2 === 1 ? xDogB : xDogA) : xFlight;
     f.poly = rect(xs[0], z0, xs[1], round(z0 + f.run_m));
     f.z = [z0, round(z0 + f.run_m)];
     f.strip = xs;
+    // T-4183: a dog-leg's flights turn at the end they stand level at: the first climbs to it,
+    // the next back from it, and so on. Said, not left to the landings (assemble.mjs
+    // flightDirection takes the larger one, which sends both flights the same way and strands
+    // the floor above wherever the open end's landing is the larger)
+    if (dogleg) f.climbs = [0, (f.k % 2 === 0) === startBack ? -1 : 1];
   }
 
   // Ground: the sales room in front, the back store behind, a counting room partitioned
@@ -251,6 +256,10 @@ function layout(building, t, library, year, seed) {
     const last = mids[L][mids[L].length - 1];
     const xs = [hallInner, -flank].sort((a, b) => a - b);
     portal('doorway', last.id, `${p}_back`, along(zB, xs[0] + 0.3, xs[1] - 0.3, 0.85));
+    // T-4183: a dog-leg's flights fill the hall's width between its landings, so the floor
+    // they turn on is reached from one end of the hall only: the front room opens to the first
+    // of them too, and the floor is a loop from either end
+    if (dogleg) portal('doorway', `${p}_front`, mids[L][0].id, along(zA, xs[0] + 0.3, xs[1] - 0.3, 0.85));
   }
 
   // Answer every opening drawn outside from the room whose wall it stands in.
@@ -288,6 +297,7 @@ function layout(building, t, library, year, seed) {
     from: { level: f.k, room: f.k === 0 ? groundStairRoom : `f${f.k}_hall` },
     to: { level: f.k + 1, room: `f${f.k + 1}_hall` },
     polygon: f.poly, width_m: round(f.strip[1] - f.strip[0]), risers: f.risers, tread_m: f.tread_m,
+    ...(f.climbs ? { climbs: f.climbs } : {}),
     grade: 'reconstructed', sources: [],
   }));
   if (under?.stair) stairs.push(under.stair);

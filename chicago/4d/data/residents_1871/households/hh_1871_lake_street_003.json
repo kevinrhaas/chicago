@@ -15,7 +15,7 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0133_000_s_r06",
+   "place_or_structure_id": "context1871_core_0133_000_n_r06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
@@ -110,7 +110,7 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 162 LaSalle",
+     "value": "A bank at 60 N. Clark",
      "grade": "reconstructed"
     }
    ],
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank Nagel living at 15 N. Clark (p. 658). He was born about 1827 in Holstein and came to Chicago about 1855. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Frank Nagel living at 15 N. Clark (p. 658). He was born about 1827 in Holstein and came to Chicago about 1855. On a working day he leaves home in the morning for work at a bank at 60 N. Clark. The family's church is St. Michael's."
     ]
    }
   },

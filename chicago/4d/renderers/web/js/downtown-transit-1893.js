@@ -302,11 +302,30 @@ export function cableTrain(g,s,p,q,ground,out,lift,full,{wheels=true,only=null}=
 
 // From the northern turn to Van Buren, use the southbound street axes
 // once, regardless of which carrier also uses the opposite side of the street.
-function sidewalks(g,s,ground,full) {
-  const axis=s.path.slice((s.path.length+1)/2,-1);
-  const width=s.id.endsWith('state_cable')?12.87:10.87;
-  for(let i=1;i<axis.length;i++) {
-    const a=axis[i-1], b=axis[i], length=len(a,b);
+// T-4414: and the northbound legs no southbound axis runs along (Wabash north of Randolph,
+// Michigan), so every north-south street a cable car stops in has its walks.
+export function walkAxes(s,transit=[s]) {
+  const south=c=>c.path.slice((c.path.length+1)/2,-1);
+  const segs=c=>south(c).slice(1).map((b,i)=>[south(c)[i],b]);
+  const own=segs(s).map(([a,b])=>({a,b,width:s.id.endsWith('state_cable')?12.87:10.87}));
+  const drawn=transit.filter(c=>c.kind==='cable').flatMap(segs);
+  const near=(p,[a,b])=>{
+    const l=len(a,b), t=((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/(l*l);
+    return t>-.05 && t<1.05 && Math.abs((p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]))/l<8;
+  };
+  const north=s.path.slice(0,(s.path.length+1)/2);
+  const more=north.slice(1).map((b,i)=>[north[i],b]).filter(([a,b])=>
+    len(a,b)>=60 && Math.abs(b[1]-a[1])>2*Math.abs(b[0]-a[0]) && !drawn.some(d=>near(a,d) && near(b,d)))
+    .map(([a,b])=>{
+      // the line's own street further on (State below Van Buren) keeps its width
+      const along=([p,q],x)=>Math.abs((x[0]-p[0])*(q[1]-p[1])-(x[1]-p[1])*(q[0]-p[0]))/len(p,q)<8;
+      return {a,b,width:own.some(({a:p,b:q})=>along([p,q],a) && along([p,q],b)) ? own[0].width : 10.87};
+    });
+  return [...own,...more];
+}
+function sidewalks(g,s,ground,full,transit) {
+  for(const {a,b,width} of walkAxes(s,transit)) {
+    const length=len(a,b);
     const count=Math.ceil((length-13)/(full?2.1:7));
     const tangent=[(b[0]-a[0])/length,(b[1]-a[1])/length];
     function point(t,d,h=.085) {
@@ -332,7 +351,7 @@ function tracks(g,s,ground,out,full) {
   for(const shift of cable?[1.76]:[-2.12,2.12]) {
     let path=offset(s.path,shift);
     if(cable) {
-      sidewalks(g,s,ground,full);
+      sidewalks(g,s,ground,full,out.transit);
       // T-4414: the trains run now (cable-run-1893.js), so none stands parked on the return track.
       path=turnout(path);
     }
@@ -369,7 +388,7 @@ function tracks(g,s,ground,out,full) {
 }
 
 export function createDowntownTransit(transit,ground,confidence,detail,streets=[]) {
-  const out={pieces:[],footprints:[],decks:[],buildings:0};
+  const out={pieces:[],footprints:[],decks:[],buildings:0,transit:transit ?? []};
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,side:THREE.DoubleSide});
   confidence?.patch(material);
   // T-4414: the cable trains run (cable-run-1893.js), riders aboard.

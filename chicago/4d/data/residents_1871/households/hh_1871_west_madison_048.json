@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_048",
  "scene": "1871",
- "name": "The Mather household at 228 S. Peoria",
+ "name": "The Fitz household at 40 W. Monroe",
  "head": "hh_1871_west_madison_048_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0621_003_n_14",
+   "place_or_structure_id": "context1871_core_0230_003_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frank C. Mather at 228 S. Peoria (p. 613); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Fitz at 40 W. Monroe (p. 318); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 613",
-   "claim": "The head of the household as the alphabetical directory prints them: Mather Frank C., foreiian, r. 228 S. Peoria. The rest of the household is reconstructed."
+   "locator": "p. 318",
+   "claim": "The head of the household as the alphabetical directory prints them: Fitz William, sailor, r. 40 W. Monroe. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_048_1",
-   "name": "Frank C. Mather",
+   "name": "William Fitz",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 58,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "sailor",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 318."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 613: printed 'Mather Frank C.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 318: printed 'Fitz William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 613)",
+     "value": "As Edwards' 1871 directory prints it (p. 318)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "228 S. Peoria",
+     "value": "40 W. Monroe",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Sailor",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 613",
-     "claim": "Mather Frank C., foreiian, r. 228 S. Peoria"
+     "locator": "p. 318",
+     "claim": "Fitz William, sailor, r. 40 W. Monroe"
     }
    ],
    "history": {
@@ -122,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank C. Mather living at 228 S. Peoria (p. 613). He was born about 1813 in Hanover and came to Chicago about 1856. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints William Fitz, sailor, living at 40 W. Monroe (p. 318). He was born about 1813 in Hanover and came to Chicago about 1856. He works as a sailor, and the household lives on the West Side near Halsted and Madison streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_048_2",
-   "name": "Dorothea Mather",
+   "name": "Dorothea Fitz",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1815 in Hanover and came to Chicago about 1856. She keeps house for her husband Frank and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Randolph Street and along the street. The family's church is St. Michael's."
+     "She was born about 1815 in Hanover and came to Chicago about 1856. She keeps house for her husband William and their family on the West Side near Halsted and Madison streets. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Randolph Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_048_3",
-   "name": "Elisabeth Mather",
+   "name": "Elisabeth Fitz",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

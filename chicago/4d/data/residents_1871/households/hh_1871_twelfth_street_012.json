@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_012",
  "scene": "1871",
- "name": "The Jones household at 113 14th",
+ "name": "The Jackson household at 611 State",
  "head": "hh_1871_twelfth_street_012_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0114_l_046",
+   "place_or_structure_id": "context1871_core_0193_011_n_08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Thomas Jones at 113 14th (p. 482); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Robert Jackson at 611 State (p. 465); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 482",
-   "claim": "The head of the household as the alphabetical directory prints them: Jones Thomas, ropemkr, r. 113 14th. The rest of the household is reconstructed."
+   "locator": "p. 465",
+   "claim": "The head of the household as the alphabetical directory prints them: Jackson Robert, no calling printed, r. 611 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_012_1",
-   "name": "Thomas Jones",
+   "name": "Robert Jackson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,17 +70,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 482: printed 'Jones Thomas', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 465: printed 'Jackson Robert', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 482)",
+     "value": "As Edwards' 1871 directory prints it (p. 465)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "113 14th",
+     "value": "611 State",
      "grade": "attested"
     },
     {
@@ -107,8 +107,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 482",
-     "claim": "Jones Thomas, ropemkr, r. 113 14th"
+     "locator": "p. 465",
+     "claim": "Jackson Robert, no calling printed, r. 611 State"
     }
    ],
    "history": {
@@ -117,13 +117,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Thomas Jones living at 113 14th (p. 482). He was born about 1830 in New York. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Robert Jackson living at 611 State (p. 465). He was born about 1830 in New York. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_012_2",
-   "name": "Emma Jones",
+   "name": "Emma Jackson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -191,13 +191,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1831 in New York. She keeps house for her husband Thomas and their family on the South Side near Twelfth and State streets. The family's church is Second Presbyterian."
+     "She was born about 1831 in New York. She keeps house for her husband Robert and their family on the South Side near Twelfth and State streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_012_3",
-   "name": "Emma Jones",
+   "name": "Emma Jackson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -266,7 +266,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_012_4",
-   "name": "Thomas Jones",
+   "name": "Thomas Jackson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -350,7 +350,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_012_5",
-   "name": "Charles Jones",
+   "name": "Charles Jackson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_058",
  "scene": "1871",
- "name": "Louis Hilderbrand's lodging at 416 State",
+ "name": "James Beard's lodging at 430 Clark",
  "head": "hh_1871_south_wabash_058_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0231_l_170",
+   "place_or_structure_id": "context1871_core_0052_021_s_r01",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Louis Hilderbrand at 416 State (p. 430); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Beard at 430 Clark (p. 108); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 430",
-   "claim": "The head of the household as the alphabetical directory prints them: Hilderbrand Louis, barber, r. 416 State. The rest of the household is reconstructed."
+   "locator": "p. 108",
+   "claim": "The head of the household as the alphabetical directory prints them: Beard James, cook, Chaunceys, r. 430 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_058_1",
-   "name": "Louis Hilderbrand",
+   "name": "James Beard",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "barber",
+    "value": "cook",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 430."
+    "note": "As Edwards' 1871 directory prints the calling, p. 108."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 430: printed 'Hilderbrand Louis', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 108: printed 'Beard James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 430)",
+     "value": "As Edwards' 1871 directory prints it (p. 108)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "416 State",
+     "value": "430 Clark",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Barber",
+     "value": "Cook",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A barber's shop at 18 W. Lake",
+     "value": "A store on Fifth Avenue",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 430",
-     "claim": "Hilderbrand Louis, barber, r. 416 State"
+     "locator": "p. 108",
+     "claim": "Beard James, cook, Chaunceys, r. 430 Clark"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Louis Hilderbrand, barber, living at 416 State (p. 430). He was born about 1837 in Vermont and came to Chicago about 1855. He works as a barber, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a barber's shop at 18 W. Lake. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints James Beard, cook, living at 430 Clark (p. 108). He was born about 1837 in Vermont and came to Chicago about 1855. He works as a cook, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he goes down town to a store on Fifth Avenue. The family's church is Second Presbyterian."
     ]
    }
   }

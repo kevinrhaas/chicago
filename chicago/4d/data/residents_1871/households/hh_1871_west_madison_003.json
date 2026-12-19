@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_003",
  "scene": "1871",
- "name": "The Fitzgerald household at 36 W. Madison",
+ "name": "The Cahill household at 92 W. Madison",
  "head": "hh_1871_west_madison_003_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0229_003_s_r04",
+   "place_or_structure_id": "context1871_core_0229_007_s_r02",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Fitzgerald at 36 W. Madison (p. 319); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Cahill at 92 W. Madison (p. 175); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 319",
-   "claim": "The head of the household as the alphabetical directory prints them: Fitzgerald Patrick, dancing master and musician, 233 Randolph, r. 36 W. Madison. The rest of the household is reconstructed."
+   "locator": "p. 175",
+   "claim": "The head of the household as the alphabetical directory prints them: Cahill Michael, candymkr. Dawson & Shields, r. 92 W. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_003_1",
-   "name": "Patrick Fitzgerald",
+   "name": "Michael Cahill",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 319: printed 'Fitzgerald Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 175: printed 'Cahill Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 319)",
+     "value": "As Edwards' 1871 directory prints it (p. 175)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "36 W. Madison",
+     "value": "92 W. Madison",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "233 Randolph",
+     "value": "Dawson & Shields, 17 Clark",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 319",
-     "claim": "Fitzgerald Patrick, dancing master and musician, 233 Randolph, r. 36 W. Madison"
+     "locator": "p. 175",
+     "claim": "Cahill Michael, candymkr. Dawson & Shields, r. 92 W. Madison"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Fitzgerald living at 36 W. Madison (p. 319). He was born about 1819 in County Galway, Ireland and came to Chicago about 1852. On a working day he leaves home in the morning for work at 233 Randolph (the directory prints it). The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Cahill living at 92 W. Madison (p. 175). He was born about 1819 in County Galway, Ireland and came to Chicago about 1852. On a working day he leaves home in the morning for work at Dawson & Shields, 17 Clark (the directory prints it). The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_003_2",
-   "name": "Honora Fitzgerald",
+   "name": "Honora Cahill",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,7 +201,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1825 in County Galway, Ireland and came to Chicago about 1852. She keeps house for her husband Patrick and their family on the West Side near Halsted and Madison streets. The family's church is Holy Family."
+     "She was born about 1825 in County Galway, Ireland and came to Chicago about 1852. She keeps house for her husband Michael and their family on the West Side near Halsted and Madison streets. The family's church is Holy Family."
     ]
    }
   }

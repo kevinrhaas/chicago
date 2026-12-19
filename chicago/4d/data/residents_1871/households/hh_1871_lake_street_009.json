@@ -15,7 +15,7 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0108_005_s_r03",
+   "place_or_structure_id": "context1871_core_0108_005_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
@@ -121,7 +121,7 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on Lake Street, where its dray stands",
+     "value": "A commission house's door on South Water Street, where its dray stands",
      "grade": "reconstructed"
     }
    ],
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Connor, laborer, living at Lake av. (p. 219). He was born about 1832 in County Limerick, Ireland and came to Chicago about 1856. He works as a laborer, and the household lives near Lake Street and the river. On a working day he leaves home in the morning for work at a commission house's door on Lake Street, where its dray stands. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Connor, laborer, living at Lake av. (p. 219). He was born about 1832 in County Limerick, Ireland and came to Chicago about 1856. He works as a laborer, and the household lives near Lake Street and the river. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is Holy Family."
     ]
    }
   },

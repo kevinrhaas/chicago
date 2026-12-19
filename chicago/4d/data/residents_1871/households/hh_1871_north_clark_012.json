@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_012",
  "scene": "1871",
- "name": "William E. Hathaway's lodging at 9 Pearson",
+ "name": "John Holier's lodging at 378 Chicago",
  "head": "hh_1871_north_clark_012_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0158_006_n_08",
+   "place_or_structure_id": "context1871_core_0051_008_s_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William E. Hathaway at 9 Pearson (p. 409); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Holier at 378 Chicago (p. 442); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 409",
-   "claim": "The head of the household as the alphabetical directory prints them: Hathaway William E., agent of T/ie Nation, 41 Madison, r. 9 Pearson. The rest of the household is reconstructed."
+   "locator": "p. 442",
+   "claim": "The head of the household as the alphabetical directory prints them: Holier John, mus^ical instruments, 117 Randolph, r. 378 Chicago. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_012_1",
-   "name": "William E. Hathaway",
+   "name": "John Holier",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 409: printed 'Hathaway William E.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 442: printed 'Holier John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 409)",
+     "value": "As Edwards' 1871 directory prints it (p. 442)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "9 Pearson",
+     "value": "378 Chicago",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "41 Madison",
+     "value": "117 Randolph",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 409",
-     "claim": "Hathaway William E., agent of T/ie Nation, 41 Madison, r. 9 Pearson"
+     "locator": "p. 442",
+     "claim": "Holier John, mus^ical instruments, 117 Randolph, r. 378 Chicago"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William E. Hathaway living at 9 Pearson (p. 409). He was born about 1832 in Connecticut and came to Chicago about 1869. On a working day he leaves home in the morning for work at 41 Madison (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Holier living at 378 Chicago (p. 442). He was born about 1832 in Connecticut and came to Chicago about 1869. On a working day he leaves home in the morning for work at 117 Randolph (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   }

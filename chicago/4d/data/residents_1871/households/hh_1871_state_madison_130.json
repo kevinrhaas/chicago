@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_130",
  "scene": "1871",
- "name": "The Scribner household at Madison",
+ "name": "The Bauer household at 163 Adams",
  "head": "hh_1871_state_madison_130_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0116_006_s_r03",
+   "place_or_structure_id": "context1871_core_0040_022_n_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John W. Scribner at Madison (p. 807); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jacob Bauer at 163 Adams (p. 105); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 807",
-   "claim": "The head of the household as the alphabetical directory prints them: Scribner John W., cllv. Lyon & Uealy, r. Madison. The rest of the household is reconstructed."
+   "locator": "p. 105",
+   "claim": "The head of the household as the alphabetical directory prints them: Bauer Jacob, shoemki'. •'5014 5th av, r. 163 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_130_1",
-   "name": "John W. Scribner",
+   "name": "Jacob Bauer",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 807: printed 'Scribner John W.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 105: printed 'Bauer Jacob', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 807)",
+     "value": "As Edwards' 1871 directory prints it (p. 105)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Madison",
+     "value": "163 Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 807",
-     "claim": "Scribner John W., cllv. Lyon & Uealy, r. Madison"
+     "locator": "p. 105",
+     "claim": "Bauer Jacob, shoemki'. •'5014 5th av, r. 163 Adams"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John W. Scribner living at Madison (p. 807). He was born about 1825 in Prussia and came to Chicago about 1861. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Jacob Bauer living at 163 Adams (p. 105). He was born about 1825 in Prussia and came to Chicago about 1861. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_130_2",
-   "name": "Christina Scribner",
+   "name": "Christina Bauer",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Prussia and came to Chicago about 1861. She keeps house for her husband John and their family in the blocks about State and Madison streets. The family's church is St. Michael's."
+     "She was born about 1832 in Prussia and came to Chicago about 1861. She keeps house for her husband Jacob and their family in the blocks about State and Madison streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_130_3",
-   "name": "Magdalena Scribner",
+   "name": "Magdalena Bauer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +271,7 @@
   },
   {
    "id": "hh_1871_state_madison_130_4",
-   "name": "Johanna Scribner",
+   "name": "Johanna Bauer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -340,7 +340,7 @@
   },
   {
    "id": "hh_1871_state_madison_130_5",
-   "name": "Caroline Scribner",
+   "name": "Caroline Bauer",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -7,6 +7,7 @@ const degrees = 180 / Math.PI;
 const transfer = (car,stop) => Math.abs(car.y - (stop.y ?? car.y)) > 3
   || Math.hypot(car.e - stop.e, car.n - stop.n) > 8;
 
+// T-4407: the 1893 fair's electric launches ride the same way, under their own year's stop ids.
 export function fairTransit1933(services, reduce = reducedMotion, { year = '1933', base = null } = {}) {
   const stations = [], places = [];
   let active = null;
@@ -71,6 +72,14 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
     return {...car,stop,y:car.y+(active.driven?0:active.rise),transfer:!active.driven && stop && transfer(car,stop),
       body:car.body ?? {e:car.e,n:car.n,y:car.y,length:5}};
   }
+  // T-4407: a passenger where they stand: the visitor handed a launch's wheel back to her pilot.
+  function seatAboard(car) {
+    const line = services.find(l => l.owns ? l.owns(car.id) : l.cars().some(c => c.id === car.id));
+    if (!line) return null;
+    active = {line,id:car.id,rise:0};
+    line.riding?.(car.id,true);
+    return {...car,kind:'fair',transfer:false};
+  }
   // T-4413 land: a line with a driver's place (`line.driver`, land-drive-1933.js) can be driven
   // by its passenger: handed over at the passenger's ask, taken back on getting off.
   const driverOf = id => id === active?.id ? active.line.driver ?? null : null;
@@ -104,7 +113,7 @@ export function fairTransit1933(services, reduce = reducedMotion, { year = '1933
       e:c.body?.e ?? c.e,n:c.body?.n ?? c.n,heading:c.travel ?? c.heading,colour:linesByMode[c.word][1],
     }));
   }
-  return {services,places,boardable,prepare,seat,release,update,movers,controls,take,give,
+  return {services,places,boardable,prepare,seat,seatAboard,release,update,movers,controls,take,give,
     drive(id,ctl,dt) { return driverOf(id)?.drive?.(id,ctl,dt) ?? null; },
     get map() { return map ??= transitMap(services,stations,typeof base==='function' ? base() : base); },
     hold(id,on) { if (id===active?.id) active.line.hold(id,on); }};
@@ -124,6 +133,7 @@ const linesByMode = {
   'bus': ['Greyhound', '#ffc650'],
   'transfer bus': ['Cermak transfer', '#ffae84'],
   'launch': ['Lagoon shuttle', '#77daf5'],
+  'electric launch': ['Electric launches', '#77daf5'],
   'gondola': ['Gondola', '#deb583'],
   'roller chair': ['Roller chair', '#eba4c6'],
   'rickshaw': ['Rickshaw', '#d0dd8a'],

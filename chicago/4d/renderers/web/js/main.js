@@ -202,6 +202,7 @@ import { createGardens } from './gardens.js';
 import { TIME_NAMES, isTimeValue, minutesOf } from './time-of-day.js';
 import { isWallVineMaterial as isWallVine } from './leaf-light.js';
 import { viewingDay } from './tree-phenology.js';
+import { FAIR_1893, fairDayFrom, setFairDay, fairDay, dayNotes, FAIR_PRESETS, stepFairDay, isFairDay } from './fair-calendar-1893.js';
 import { SEASONS, SEASON_TREE_MODE, seasonCrown, FOLIAGE, seasonDate, seasonForDate, seasonUniforms, applySeasonLook, patchSeason, patchFoliage, isSeasonPatched }
   from './season.js';
 import { inertStreetGrid, inertStreetTrees, inertStreetFurniture, inertBackYards, inertFrontYards, inertRailway, inertContext, inertCrossings } from './inert-layers.js';
@@ -1773,6 +1774,11 @@ const NEAR = { min: 0.1, max: 8, divisor: 25, step: 0.05 };
 /** T-2481: the Season setting and whether the street trees show, from the
  *  chicago4d.settings blob. T-2473 stored the season in `streetTrees` itself
  *  ('summer' | 'spring' | 'winter' | 'hidden'); such a blob still reads right. */
+/** T-4398: the fair day this tab picked (kept for the reload that builds the fair for it). */
+const FAIR_DAY_KEY = 'chicago4d.fairDay1893';
+const FAIR_POSE_KEY = 'chicago4d.fairDayPose';
+/** Set once the walker stands: build the fair again for another day (T-4398). */
+let goFairDay = () => false;
 function readSeasonPreference(fallback = 'summer') {
   let saved = {};
   try { saved = JSON.parse(window.localStorage.getItem('chicago4d.settings') || '{}') ?? {}; } catch { /* none */ }
@@ -2002,6 +2008,8 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       // T-4161: the rain falling and each strike's thunder (weather-view.js heard).
       weather: api.weather?.heard ?? null,
       get city1871() { return YEAR === '1871' ? cityHeard1871() : null; },
+      // T-4416: the 1893 fair's crowd, launches, Midway and band stands (fair-audio-1893.js).
+      get fair1893() { return YEAR === '1893' ? fairHeard1893() : null; },
       // T-4172 (L16): the room the visitor stands in, heard by its kind (room-tone.js).
       get room() { return api.interiorEntry?.room ?? null; } }),
     walls: () => api.soundWalls ?? null, // T-4037: heard through the walls between
@@ -2048,11 +2056,45 @@ function cityHeard1871() {
   // T-4121: and the engines' beats, whistles and lifting valves (trains-1871.js heard).
   let engines = null;
   try { engines = api.trains1871?.heard?.(eye.x, eye.y, eye.z) ?? null; } catch { /* a layer being replaced is heard on the next read */ }
+  // T-4175: the ball game's bat, catches, umpire's calls and cheers (main.js ballGameRunner heard).
+  let ball = null;
+  try { ball = api.ballGame?.heard?.(eye.x, eye.y, eye.z) ?? null; } catch { /* a stage being rebuilt is heard on the next read */ }
   // T-4171: the fire department's steamers, their pumps at work and their whistles.
   let steamers = [];
   try { steamers = api.fireEnginesHeard?.(eye) ?? []; } catch { /* a stage being rebuilt is heard on the next read */ }
-  return { fire, heaps, ruins: !!after, engines, steamers, diggers: diggers.sort((u, w) => u.d - w.d),
+  return { fire, heaps, ruins: !!after, engines, ball, steamers, diggers: diggers.sort((u, w) => u.d - w.d),
     crowd: { people, runners, frontM: fire?.nearest ?? Infinity, minute: after ? null : fire?.minute ?? null } };
+}
+// T-4416: what of the 1893 fair is heard where the visitor stands: the people drawn about them
+// (the near figures outdoors and the crowd layer's, each counted 1 - d/40 for the crowd's talk and
+// 1 - d/15 for the feet close by), the launches with their speed (a moored one is silent), and the
+// context document the Midway's villages and the band stands are placed from.
+const launchTrack = new Map();
+function fairHeard1893() {
+  const eye = api.camera?.position, ctx = api.contextCity;
+  if (!eye || !ctx?.doc) return null;
+  const e = eye.x, n = -eye.z;
+  let people = 0, near = 0;
+  try {
+    for (const a of api.humans?.actors ?? []) {
+      if (!a?.root?.visible || a.indoors) continue;
+      const d = Math.hypot(a.e - e, a.n - n);
+      if (d < 40) people += 1 - d / 40;
+      if (d < 15) near += 1 - d / 15;
+    }
+    people += api.crowd?.heard?.(40)?.people ?? 0;
+    near += api.crowd?.heard?.(15)?.people ?? 0;
+  } catch { /* a layer being replaced is heard on the next read */ }
+  const now = performance.now() / 1000, launches = [];
+  for (const l of ctx.fairLaunches ?? []) {
+    const at = new THREE.Vector3(...l.at).applyMatrix4(l.mesh.matrixWorld);
+    const last = launchTrack.get(l), dt = last ? now - last.t : 0;
+    const speed = last && dt > .05 ? at.distanceTo(last.at) / dt : last?.speed ?? 0;
+    if (!last || dt > .05) launchTrack.set(l, { at, t: now, speed: speed < 20 ? speed : 0 });
+    launches.push({ x: at.x, y: at.y, z: at.z, speed: launchTrack.get(l).speed });
+  }
+  // T-4428: the fireworks show under way, its clock and where it is fired from (fireworks-1893.js).
+  return { doc: ctx.doc, people, near, launches, fireworks: ctx.fireworks?.state ?? null };
 }
 const gesture = createGestureGate({ journey, tagEl: document.getElementById('look-tag'),
   onGesture: () => { void loadSound().then((sound) => sound?.sync()); },
@@ -2653,6 +2695,21 @@ async function boot() {
   bootController.start('terrain');
   await yieldToPaint();
   problems.push(...loaded.problems);
+  // T-4398 (the owner, 2026-12-18: "default to a day with everything active ... and also let
+  // visitor change day"): the 1893 fair opens on 8 July, or on the fair day the address or this
+  // tab asked for. Its buildings stay checked against 1 July (checked_date); the calendar draws
+  // the dated changes (fair-calendar-1893.js), and everything that reads the scene's day (the
+  // sun, the chip, the Season, cards) reads the fair day.
+  const fairScene = YEAR === '1893' || YEAR === '1893_downtown';
+  let fairDayAsked = false;
+  if (fairScene) {
+    let stored = null;
+    try { stored = window.sessionStorage.getItem(FAIR_DAY_KEY); } catch { stored = null; }
+    const day = setFairDay(fairDayFrom(location.search, stored));
+    fairDayAsked = day !== FAIR_1893.visit || isFairDay(params.get('day')) || isFairDay(stored);
+    loaded.scene.checked_date ??= loaded.scene.target_date;
+    loaded.scene.target_date = day;
+  }
   api.scene = loaded.scene;
   api.datum = loaded.datum;
   /**
@@ -2814,6 +2871,8 @@ async function boot() {
   const settleSlices = params.get('settleslice') !== '0';
   const settlePause = createCheckpoint({ budgetMs: 40 });
   const seasonPref = readSeasonPreference(seasonForDate(loaded.scene.target_date) ?? 'summer');
+  // T-4398: a fair day the visitor picked is seen in its own season, on its own day.
+  if (fairScene && fairDayAsked) seasonPref.season = seasonForDate(loaded.scene.target_date) ?? 'summer';
   /**
    * T-4107 (the low-end PC, 2026-12-11): a memory-saving boot links each settled layer's
    * programs as it uploads it (below), and 1871 boots in October: the buildings' and the
@@ -3002,6 +3061,29 @@ async function boot() {
     ...(YEAR === '1871' ? { maxFlyAltitude: 4500 } : {}),
   });
   walker.apply();
+  // T-4398: back where the visitor stood when they went to another fair day.
+  if (fairScene) {
+    try {
+      const pose = JSON.parse(window.sessionStorage.getItem(FAIR_POSE_KEY) || 'null');
+      window.sessionStorage.removeItem(FAIR_POSE_KEY);
+      if (pose && Number.isFinite(pose.e) && Number.isFinite(pose.n) && pose.year === YEAR) {
+        walker.teleport({ local_e: pose.e, local_n: pose.n, yaw_deg: Number.isFinite(pose.bearing) ? pose.bearing : null });
+        walker.apply();
+      }
+    } catch { /* the spawn, then */ }
+  }
+  goFairDay = (day) => {
+    if (!isFairDay(day) || day === fairDay()) return false;
+    try {
+      window.sessionStorage.setItem(FAIR_DAY_KEY, day);
+      const { e, n } = walker.enu;
+      window.sessionStorage.setItem(FAIR_POSE_KEY, JSON.stringify({ year: YEAR, e, n, bearing: walker.bearingDeg }));
+    } catch { /* the address still carries it */ }
+    const url = new URL(location.href);
+    url.searchParams.set('day', day);
+    location.assign(url.href);
+    return true;
+  };
   // Shared with the fort gates: one engine and one keyboard/touch Interact key.
   const interactions = createInteractions();
   api.interactions = interactions;
@@ -3971,10 +4053,13 @@ async function boot() {
     if (api.router?.built) return !api.router.blockedAt(e, n);
     return !footprints.some((f) => insideDeck(e, n, f.pts));
   };
+  // T-4407: a craft that carries its own water (the 1893 fair's launches, on the lagoons' level and
+  // kept off the lake) answers for it; every other boat reads the scene's vessels.
+  const heldCraft = () => api.pilot?.craft ?? null;
   const pilotOptions = {
-    nav: () => vessels.nav,
-    ground: (e, n) => vessels.bed(e, n),
-    hulls: () => vessels.hulls().concat(crossings.hulls?.() ?? []),
+    nav: () => heldCraft()?.nav?.() ?? vessels.nav,
+    ground: (e, n) => (heldCraft()?.bed ?? vessels.bed)(e, n),
+    hulls: () => heldCraft()?.hulls?.() ?? vessels.hulls().concat(crossings.hulls?.() ?? []),
     standable: standableAt,
     onBoard: (craft, on) => {
       if (!on) return;
@@ -4663,8 +4748,15 @@ async function boot() {
         scene3d.add(contextCity.group);
         scene3d.remove(previous.group);
         api.contextCity = contextCity;
+        if (previous.launches) {
+          // T-4407: the launches are drawn again too; a visitor at one's wheel steps off where they stand.
+          if (api.pilot?.craft?.layer === 'fair-launch') api.pilot.leave({ land: false });
+          for (const service of [previous.launches, ...(previous.gondolas ?? []), ...(previous.lakeCraft ?? [])]) interactions.remove(service.thing.id);
+          api.wireLaunches?.(contextCity);
+        }
         contextCity.fairFigures?.attach(api.humans?.assets);
         contextCity.cityTraffic?.setBlockers?.(cityTrafficBlockers);
+        contextCity.rollingChairs?.park(!!api.fairClosed);
         if (previous.fairTransit) {
           // Switching detail replaces all the vehicles. Return any passenger
           // to a public landing before dropping the old meshes and decks.
@@ -5224,6 +5316,27 @@ async function boot() {
   // drawn where ballAt puts it; in a hand it is the hand's (human-fight.js `ball`).
   function ballGameRunner(doc) {
     let mods = null, loading = null, stage = null, plan = null, since = 1, ball = null;
+    // T-4175 (Kevin 2026-12-18: "there are no game sounds", the spectators "don't react"): the
+    // plan's sounds and cheers as the stage's clock passes them, stamped by the wall clock for
+    // city-audio.js (`heard`) and the stands' crowd (`cheering`, ball-crowd-1871.js); and everyone
+    // on the field, the benches and before the stand watching the ball while it is in the air.
+    let lastClock = null, soundId = 0, lastCheer = null, watchIn = 0;
+    const heardRing = [];
+    const ballPos = new THREE.Vector3();
+    const passed = (t, c0, c1, loop) => (c1 >= c0 ? t > c0 && t <= c1 : (t > c0 && t <= loop.to) || (t > loop.from && t <= c1));
+    function hear(c1) {
+      const c0 = lastClock;
+      lastClock = c1;
+      if (!plan || c0 === null || !Number.isFinite(c1) || c1 === c0) return;
+      const now = performance.now();
+      for (const snd of plan.sounds ?? []) {
+        if (!passed(snd.t, c0, c1, plan.loop)) continue;
+        const y = terrain.surfaceHeight(snd.at[0], snd.at[1]) + (snd.h ?? 1.2);
+        heardRing.push({ id: ++soundId, kind: snd.kind, x: snd.at[0], y, z: -snd.at[1], work: 1, t: now });
+      }
+      while (heardRing.length && (heardRing.length > 24 || now - heardRing[0].t > 2000)) heardRing.shift();
+      for (const c of plan.cheers ?? []) if (passed(c.t, c0, c1, plan.loop)) lastCheer = { at: now, s: c.s };
+    }
     const home = doc.players.diamond.home;
     const off = () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; };
     const load = () => (loading ??= Promise.all([import('./jaunt-stage.js'), import('./human-fight.js'), import('./ball-game-1871.js')])
@@ -5233,6 +5346,15 @@ async function boot() {
       get named() { return stage && plan ? stage.named : []; },
       pick: (ray) => (stage && plan ? stage.pick(ray) : null),
       meet: (hit, v) => !!(stage && plan && stage.meet(hit, v)),
+      /** city-audio.js's `ball`: the bat, the catches, the umpire's calls and the crowd's cheers of the last
+       *  moments, each once by id ({ id, kind, x, y, z, work, d, ageMs }), as trains-1871.js `heard`. */
+      heard(x, y, z) {
+        if (!plan || api.humans?.shown === false || ![x, y, z].every(Number.isFinite)) return { sounds: [] };
+        const now = performance.now();
+        return { sounds: heardRing.map((snd) => ({ ...snd, d: Math.hypot(snd.x - x, snd.y - y, snd.z - z), ageMs: now - snd.t })) };
+      },
+      /** The stands' latest cheer, { at, s } (performance.now() ms, seconds), while it lasts, else null. */
+      cheering: () => (plan && lastCheer && performance.now() - lastCheer.at < lastCheer.s * 1000 ? lastCheer : null),
       snapshot: () => ({ plan: plan ? { id: plan.id, visitors: plan.game.visitors, loop: plan.loop } : null, clock: stage?.clock ?? null,
         laps: stage?.laps ?? 0, ball: ball?.visible ? { e: ball.position.x, n: -ball.position.z, y: ball.position.y } : null, ...(stage?.snapshot() ?? {}) }),
       update(dt) {
@@ -5249,11 +5371,18 @@ async function boot() {
               eye: () => camera.getWorldPosition(new THREE.Vector3()), view: () => camera, fight: mods.fight });
             plan = next;
             stage.sync(plan, { arrived: true });
-          } else if (!next && plan) { stage?.drain(); plan = null; }
+          } else if (!next && plan) { stage?.drain(); plan = null; lastClock = null; lastCheer = null; }
         }
         if (!stage) return;
         stage.update(dt);
+        hear(plan ? stage.clock : null);
         const at = plan && mods ? mods.game.ballAt(plan, stage.clock) : null;
+        watchIn -= dt;
+        if (at && watchIn <= 0) {
+          watchIn = 0.3;
+          ballPos.set(at.e, terrain.surfaceHeight(at.e, at.n) + at.h, -at.n);
+          for (const a of stage.cast) if (!a.disposed && a.root?.visible) a.life?.attend?.(ballPos, 0.8);
+        }
         if (at && !ball) {
           ball = new THREE.Mesh(new THREE.SphereGeometry(0.037, 12, 9), new THREE.MeshStandardMaterial({ color: 0xe6e0d2, roughness: 0.7 }));
           ball.name = 'ball_game_ball';
@@ -5579,7 +5708,7 @@ async function boot() {
       if (ballDoc?.games?.length) {
         decks.push(...ballTierDecks(ballDoc, (e, n) => terrain.surfaceHeight(e, n)));
         const ballCrowd = createBallCrowd({ doc: ballDoc, date: () => world.sunDate ?? null, hour: sunHour, people: inside?.people ?? [],
-          tier: () => api.crowd?.tier ?? detailLevel,
+          tier: () => api.crowd?.tier ?? detailLevel, cheer: () => api.ballGame?.cheering?.() ?? null,
           off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; } });
         api.crowd.addSource({ outdoors: (v, within, limit) => ballCrowd.outdoors(v, within, limit) });
         api.ballCrowd = ballCrowd;
@@ -5652,6 +5781,11 @@ async function boot() {
     // T-4404: the South Side's own people on the walks, at the shop doors, corners and houses.
     const cityPeople = daysScene === '1933' && contextCity?.cityTraffic
       ? (await import('./city-people-1933.js')).createCityPeople1933(sunHour, contextCity.cityTraffic) : null;
+    // T-4415: on a day the fair was shut the rolling chairs stand at their stations.
+    if (daysScene === '1893' && contextCity?.rollingChairs) {
+      api.fairClosed = (await import('./fair-attendance-1893.js')).crowdAt(loaded.scene.target_date, 12).closed;
+      contextCity.rollingChairs.park(api.fairClosed);
+    }
     api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene,
       heightAt: figureGround, assetIds: [...new Set([...fairPeople.assetIds, ...(fairThrong?.assetIds ?? []), ...(cityPeople?.assetIds ?? [])])],
       problems: layerProblems('context'),
@@ -5703,7 +5837,9 @@ async function boot() {
   }
   api.teamBodies = createTeamBodies({ sources: () => [...(api.townTransport?.bodies?.() ?? []),
     ...(api.horseRailway?.bodies?.() ?? []), ...(api.riding?.bodies?.() ?? []),
-    ...(api.contextCity?.cityTraffic?.bodies?.() ?? [])] });   // T-4404: 1933's cars and streetcars
+    ...(api.contextCity?.cityTraffic?.bodies?.() ?? []),   // T-4404: 1933's cars and streetcars
+    // T-4415: and the 1893 rolling chairs with their attendants
+    ...(api.contextCity?.rollingChairs?.bodies?.() ?? [])] });
   // T-4404: and the cars and streetcars stop for the people (and the visitor) in their way.
   api.contextCity?.cityTraffic?.setBlockers?.(cityTrafficBlockers);
   const keepOffWay = (e, n) => !!api.trains1871?.trainAt?.(e, n, TRAIN_KEEP_OFF_M) || api.teamBodies.at(e, n);
@@ -5812,6 +5948,18 @@ async function boot() {
   });
   interactions.add(transitRide.thing);
   api.transitRide = transitRide;
+  // T-4407: the 1893 electric launches: Take the wheel at any of them, from a float, a bank or a seat
+  // (launch-circuit-1893.js); a landing's Board is the fair stop above.
+  api.wireLaunches = (city) => {
+    if (!city?.launches) return;
+    // T-4407: the gondolas are the same service with an oar (gondolas-1893.js)
+    for (const service of [city.launches, ...(city.gondolas ?? []), ...(city.lakeCraft ?? [])]) {
+      service.connect({ pilot: () => api.pilot ?? helmUnloaded, ride: () => api.transitRide, say: (text) => hud.say(text),
+        source: () => api.contextCity?.fairTransit ?? null });
+      interactions.add(service.thing);
+    }
+  };
+  api.wireLaunches(contextCity);
   api.transitUnderAim = (point = null) => transitUnderAim(point);
 
   // Read only the small route table at boot. Actual occupied assets and full
@@ -6464,6 +6612,8 @@ async function boot() {
       picker.title = LANG === 'es' ? 'Simulación estacional de la vegetación' : 'Seasonal simulation of the landscape';
       picker.addEventListener('change', () => {
         const day = viewingDay(picker.value, loaded.scene.target_date);
+        // T-4398: at the fair a day of its season builds the fair for that day.
+        if (fairScene && isFairDay(day) && timeNavMode() === 'town' && goFairDay(day)) return;
         if (!day || timeNavMode() !== 'town') {
           picker.value = seasonState.date.slice(0,10);
           return;
@@ -8968,6 +9118,15 @@ async function boot() {
       },
     },
     year: { label: String(CIVIL_YEAR ?? YEAR), open: () => { void navigatorUi?.select('jump', { focus: true }); } },
+    // T-4398: the 1893 fair's day, any day it was open; going to another builds the fair for it.
+    fairDay: fairScene ? {
+      current: () => fairDay(), min: FAIR_1893.opens, max: FAIR_1893.closes,
+      presets: FAIR_PRESETS.map((preset) => ({ day: preset.day, label: LANG === 'es' ? preset.es : preset.en })),
+      words: (day) => timeNavMod.dayWords(day, LANG), notes: (day) => dayNotes(day, LANG),
+      step: (day, n) => stepFairDay(day, n),
+      locked: () => timeNavMode() !== 'town',
+      go: (day) => goFairDay(day),
+    } : null,
     roams: String(YEAR) === '1871' ? {
       // The roam check's words: the day and hour being left, and where and when each roam opens.
       here() {
@@ -12237,6 +12396,8 @@ async function boot() {
     // T-3978: Board follows the nearest moving car (or Get off, aboard).
     contextCity.fairTransit?.update(visualDt);
     transitRide.aim(walker.state.e, walker.state.n, { groundY:walker.state.groundY, onFoot: !walker.state.flying && !api.trainRide?.active && !api.townTransport?.ride?.actor && !api.pilot?.active && !api.riding?.active });
+    contextCity.launches?.observe(walker.state.e, walker.state.n);
+    for (const g of [...(contextCity.gondolas ?? []), ...(contextCity.lakeCraft ?? [])]) g.observe(walker.state.e, walker.state.n);
     interactions.update(frameDt);
     // The inspect KEY toggles: the reach that opened the card also closes it
     // (T-0108). Since T-2954 a click or tap on the scene does too: an open card
@@ -12362,7 +12523,13 @@ async function boot() {
     api.boatCrew?.update(visualDt, camera); // T-4420: the boats' men, where their boats are now
     api.fairSitters?.update(visualDt, camera); // T-4419: visitors resting on the fair's seats
     api.fairPeople?.update(visualDt,camera,api.timeOfDay.current.hhmm,detailLevel);
-    contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime);
+    contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime, api.timeOfDay?.current?.date);
+    // T-4416: the 1893 illumination, on the evenings the fair was lit (fair-lighting-1893.js).
+    contextCity.illumination?.update(visualDt, world.sun?.elevationDeg, world.sunTime, api.timeOfDay?.current?.date);
+    // T-4428: the fireworks over the lake, on the show nights (fireworks-1893.js).
+    contextCity.fireworks?.update(visualDt, world.sunTime, api.timeOfDay?.current?.date);
+    // T-4431: Buffalo Bill's audience in its stands at show times (wild-west-audience-1893.js).
+    contextCity.wildWestAudience?.update(world.sunTime, api.timeOfDay?.current?.date);
     contextCity.updateRide?.(visualDt, world.sun?.elevationDeg, animationHold || gateOpen || document.hidden);
     flora.update(dt, camera, floraBudget);
     trees.update(dt, camera, scene3d.fog?.color);

@@ -15,7 +15,7 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0099_019_s_09",
+   "place_or_structure_id": "context1871_core_0099_019_n_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
@@ -121,7 +121,7 @@
     },
     {
      "label": "Works at",
-     "value": "A hardware and stove store at 154 W. Lake",
+     "value": "A hardware and stove store at 107 5th av.",
      "grade": "reconstructed"
     }
    ],
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Miller, clerk, living at Indiana (p. 628). He was born about 1823 in Westphalia and came to Chicago about 1869. He works as a clerk, and the household lives on the North Side near the lake shore. On a working day he leaves home in the morning for work at a hardware and stove store at 154 W. Lake. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Charles Miller, clerk, living at Indiana (p. 628). He was born about 1823 in Westphalia and came to Chicago about 1869. He works as a clerk, and the household lives on the North Side near the lake shore. On a working day he leaves home in the morning for work at a hardware and stove store at 107 5th av.. The family's church is St. Michael's."
     ]
    }
   },

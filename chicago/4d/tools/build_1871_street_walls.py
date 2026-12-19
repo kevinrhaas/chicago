@@ -40,6 +40,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = ROOT / "data" / "context" / "1871.json"
 DIRECTORY = ROOT / "data" / "context" / "1871" / "directory_fronts.json"
+TRACINGS = ROOT / "data" / "traces" / "sanborn_1868_9" / "tracings.json"
+
+
+def sheet_read():
+    """T-4183: the traced 1868-9 Sanborn outlines whose storeys and construction are legible; a
+    building drawn to one (`sanborn`) is drawn at the sheet's form (generators/city_1871_emit.py)."""
+    return {t["id"] for t in json.load(open(TRACINGS))["buildings"] if t["storeys"] is not None and t["construction"] is not None}
 OUT = ROOT / "data" / "context" / "1871" / "street_walls.json"
 SIDECARS = ROOT / "data" / "sidecars" / "1871"
 SOURCES = ROOT / "data" / "sources"
@@ -383,6 +390,7 @@ def build():
     lms = landmark_polys()
     named_ids = {rid for bd in BUILDINGS for rid in bd["rows"]}
     rows = [b for b in ctx["buildings"] if not dropped(b, lms, b["id"] in named_ids)]
+    read = sheet_read()
     near = [b for b in rows if 250 < b["e"] < 1150 and -800 < b["n"] < 100]
     walks = [w for w in walk_rects(ctx) if 200 < w["a"][0] < 1150 and -850 < w["a"][1] < 150]
     byid = {b["id"]: b for b in near}
@@ -471,16 +479,17 @@ def build():
             key = b["id"]
             storeys = pick(prof["storeys"], key + ":storeys") if b["kit"] != "commercial_6" or 6 not in prof["storeys"] else 6
             kit, eave = KIT[storeys]
-            if "sanborn" in b:
+            sheet = b.get("sanborn") in read
+            if sheet:
                 # T-4113: a building the 1868-9 Sanborn sheet reads keeps the sheet's storeys and
                 # its form (generators/city_1871_emit.py lay_sanborn); a half storey's gable is
                 # left as the kit draws it, under no restyled front.
-                if b["sheet_storeys"] != int(b["sheet_storeys"]):
+                if b.get("sheet_storeys", 0) != int(b.get("sheet_storeys", 0)):
                     continue
                 kit, eave = b["kit"], b["eave_m"]
             facade = pick(prof["facade"], key + ":facade")
             tone = prof.get("tone", b.get("tone", 0))
-            if "tone" in prof or "sanborn" in b:  # one front, one height and one stone (the marble block); or the sheet's height
+            if "tone" in prof or sheet:  # one front, one height and one stone (the marble block); or the sheet's height
                 out_rows[key] = [kit, eave, facade, tone, style_of(prof, key), pid]
                 continue
             out_rows[key] = [kit, round(eave * (0.97 + 0.06 * ((fnv(key + ':h') % 100) / 100)), 2), facade, tone, style_of(prof, key), pid]
@@ -701,10 +710,12 @@ def check(doc):
         if rid not in ids:
             problems.append(f"row {rid} is not in data/context/1871.json")
     # T-4113: a restyled row the 1868-9 Sanborn sheet reads keeps the sheet's form and height
-    sheet = {b["id"]: b for b in ctx["buildings"] if "sanborn" in b}
+    read = sheet_read()
+    sheet = {b["id"]: b for b in ctx["buildings"] if b.get("sanborn") in read}
+    named_rows = {rid for bd in doc["buildings"] for rid in bd.get("rows", [])}
     for rid, row in doc["rows"].items():
-        b = sheet.get(rid)
-        if b and (row[0] != b["kit"] or row[1] != b["eave_m"] or b["sheet_storeys"] != int(b["sheet_storeys"])):
+        b = sheet.get(rid) if rid not in named_rows else None   # a named building is built to its pictures
+        if b and (row[0] != b["kit"] or row[1] != b["eave_m"] or b.get("sheet_storeys", 0) != int(b.get("sheet_storeys", 0))):
             problems.append(f"row {rid} restyles the form the 1868-9 Sanborn sheet gives it")
     seen = set()
     for x in doc["fill"]:

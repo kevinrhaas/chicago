@@ -919,63 +919,55 @@
       "controls": [
         {
           "id": "s9_clark_randolph",
-          "target": ["clark_street", "randolph_street"],
+          "line": {"drawn": "Clark Street"},
           "pixel": [518.7, 534.0],
-          "role": "fit",
-          "what": "Clark St x Randolph St, centre of the street opening"
+          "what": "Clark St x Randolph St, centre of the street opening; a point on the centre line of Clark Street, held across that street only, since the sheet draws Randolph Street narrower (T-4422)"
         },
         {
           "id": "s9_clark_washington",
-          "target": ["clark_street", "washington_street"],
+          "drawn": ["Clark Street", "Washington Street"],
           "pixel": [998.6, 535.1],
-          "role": "fit",
-          "what": "Clark St x Washington St, centre of the street opening"
+          "what": "Clark St x Washington St, centre of the street opening; with the other Washington Street crossings it holds the fit north-south (T-4422)"
         },
         {
           "id": "s9_clark_madison",
-          "target": ["clark_street", "madison_street"],
+          "line": {"drawn": "Clark Street"},
           "pixel": [1467.9, 527.8],
-          "role": "fit",
-          "what": "Clark St x Madison St, centre of the street opening"
+          "what": "Clark St x Madison St, centre of the street opening; a point on the centre line of Clark Street, held across that street only, since the sheet draws Madison Street narrower (T-4422)"
         },
         {
           "id": "s9_lasalle_randolph",
-          "target": ["lasalle_street", "randolph_street"],
+          "line": {"drawn": "LaSalle Street"},
           "pixel": [519.1, 975.9],
-          "role": "fit",
-          "what": "LaSalle St x Randolph St, centre of the street opening"
+          "what": "LaSalle St x Randolph St, centre of the street opening; a point on the centre line of LaSalle Street, held across that street only, since the sheet draws Randolph Street narrower (T-4422)"
         },
         {
           "id": "s9_lasalle_washington",
-          "target": ["lasalle_street", "washington_street"],
+          "drawn": ["LaSalle Street", "Washington Street"],
           "pixel": [999.2, 975.8],
-          "role": "check",
-          "what": "LaSalle St x Washington St, centre of the street opening"
+          "what": "LaSalle St x Washington St, centre of the street opening; with the other Washington Street crossings it holds the fit north-south (T-4422)"
         },
         {
           "id": "s9_lasalle_madison",
-          "target": ["lasalle_street", "madison_street"],
+          "line": {"drawn": "LaSalle Street"},
           "pixel": [1468.9, 975.9],
-          "role": "fit",
-          "what": "LaSalle St x Madison St, centre of the street opening"
+          "what": "LaSalle St x Madison St, centre of the street opening; a point on the centre line of LaSalle Street, held across that street only, since the sheet draws Madison Street narrower (T-4422)"
         },
         {
           "id": "s9_fifth_randolph",
-          "drawn": ["Fifth Avenue", "Randolph Street"],
+          "line": {"drawn": "Fifth Avenue"},
           "pixel": [519.0, 1417.0],
-          "role": "check",
-          "what": "Wells St (the town's Fifth Avenue) x Randolph St on the sheet's foot edge, centre at half the printed 80 ft below the drawn face; also a fit control on sheet 8 (T-4181 cross-sheet check)"
+          "what": "Wells St (the town's Fifth Avenue) x Randolph St on the sheet's foot edge, centre at half the printed 80 ft below the drawn face; also a fit control on sheet 8 (T-4181 cross-sheet check); a point on the centre line of Wells Street (the town's Fifth Avenue), held across that street only, since the sheet draws Randolph Street narrower (T-4422)"
         },
         {
           "id": "s9_fifth_madison",
-          "drawn": ["Fifth Avenue", "Madison Street"],
+          "line": {"drawn": "Fifth Avenue"},
           "pixel": [1469.0, 1417.0],
-          "role": "check",
-          "what": "Wells St (the town's Fifth Avenue) x Madison St on the sheet's foot edge, as above; also a fit control on sheet 8"
+          "what": "Wells St (the town's Fifth Avenue) x Madison St on the sheet's foot edge, as above; also a fit control on sheet 8; a point on the centre line of Wells Street (the town's Fifth Avenue), held across that street only, since the sheet draws Madison Street narrower (T-4422)"
         }
       ],
       "control_method": "Centre of the printed street opening: each street's centreline is the midpoint of the two block-face lines either side, found in dark-pixel profiles across the street in 100-px pieces along it and fitted as a line near the crossing; the crossing of the two centrelines, checked by eye on a 3x enlargement.",
-      "note": "The sheet notes that Randolph, Washington and Madison Streets are 80 ft wide but drawn narrower to save room, so north-south distances on it are shortened.",
+      "note": "The sheet notes that Randolph, Washington and Madison Streets are 80 ft wide but drawn narrower to save room, so north-south distances on it are shortened. T-4422: so only the Washington Street crossings hold the fit north-south; the Randolph and Madison crossings are line picks on Clark, LaSalle and Wells (Fifth Avenue), which hold it east-west, and each block row takes its own shift in the town's draw. T-4422 (the owner, 2026-12-19, \"Re-pin the sheets, streets stay\"): its controls first named the plan's Mitchell 1870 lines, which stand 8-30 m off the town's drawn streets south of Madison; the town draws its streets on today's centrelines, so the controls now name the drawn streets (or today's centrelines where the town draws the street unnamed).",
       "readings": [
         {"id": "s9_b000", "pixel_polygon": [[1806.9, 1321.2], [1820.9, 1321.2], [1820.9, 1344.4], [1806.9, 1344.4]], "use": null, "storeys": 1.5, "construction": "frame"},
         {"id": "s9_b001", "pixel_polygon": [[1822.2, 1277.0], [1836.4, 1277.0], [1836.4, 1295.0], [1822.2, 1295.0]], "use": null, "storeys": 1, "construction": "frame"},
@@ -1185,49 +1177,49 @@
       "controls": [
         {
           "id": "s10_wabash_randolph",
-          "target": ["wabash_avenue", "randolph_street"],
+          "drawn": ["Wabash Avenue", "Randolph Street"],
           "pixel": [524.3, 515.9],
           "role": "fit",
           "what": "Wabash Av x Randolph St, centre of the street opening"
         },
         {
           "id": "s10_wabash_washington",
-          "target": ["wabash_avenue", "washington_street"],
+          "drawn": ["Wabash Avenue", "Washington Street"],
           "pixel": [1012.0, 513.6],
           "role": "fit",
           "what": "Wabash Av x Washington St, centre of the street opening"
         },
         {
           "id": "s10_wabash_madison",
-          "target": ["wabash_avenue", "madison_street"],
+          "drawn": ["Wabash Avenue", "Madison Street"],
           "pixel": [1456.8, 511.4],
           "role": "fit",
           "what": "Wabash Av x Madison St, centre of the street opening"
         },
         {
           "id": "s10_state_randolph",
-          "target": ["state_street", "randolph_street"],
+          "drawn": ["State Street", "Randolph Street"],
           "pixel": [525.5, 1010.3],
           "role": "fit",
           "what": "State St x Randolph St, centre of the street opening"
         },
         {
           "id": "s10_state_washington",
-          "target": ["state_street", "washington_street"],
+          "drawn": ["State Street", "Washington Street"],
           "pixel": [1010.9, 1009.5],
           "role": "check",
           "what": "State St x Washington St, centre of the street opening"
         },
         {
           "id": "s10_state_madison",
-          "target": ["state_street", "madison_street"],
+          "drawn": ["State Street", "Madison Street"],
           "pixel": [1464.1, 1008.5],
           "role": "fit",
           "what": "State St x Madison St, centre of the street opening"
         }
       ],
       "control_method": "Centre of the printed street opening: each street's centreline is the midpoint of the two block-face lines either side, found in dark-pixel profiles across the street in 100-px pieces along it and fitted as a line near the crossing; the crossing of the two centrelines, checked by eye on a 3x enlargement.",
-      "note": "Washington Street is lettered 80 ft wide but drawn narrower, as on sheet 9.",
+      "note": "Washington Street is lettered 80 ft wide but drawn narrower, as on sheet 9. T-4422 (the owner, 2026-12-19, \"Re-pin the sheets, streets stay\"): its controls first named the plan's Mitchell 1870 lines, which stand 8-30 m off the town's drawn streets south of Madison; the town draws its streets on today's centrelines, so the controls now name the drawn streets (or today's centrelines where the town draws the street unnamed).",
       "readings": [
         {"id": "s10_b000", "pixel_polygon": [[892.9, 291.1], [970.7, 291.1], [970.7, 391.5], [892.9, 391.5]], "use": "church", "use_label": "Second Presbyterian Church", "storeys": null, "construction": "brick", "note": "stone front (the key's blue strip on brick)"},
         {"id": "s10_b001", "pixel_polygon": [[829.5, 283.1], [855.3, 283.1], [855.3, 460.3], [829.5, 460.3]], "use": null, "storeys": 5, "construction": "brick"},
@@ -1543,49 +1535,49 @@
       "controls": [
         {
           "id": "s14_clark_adams",
-          "target": ["clark_street", "adams_street"],
+          "drawn": ["Clark Street", "Adams Street"],
           "pixel": [574.3, 289.6],
           "role": "fit",
           "what": "Clark St x Adams St, centre of the street opening"
         },
         {
           "id": "s14_clark_jackson",
-          "target": ["clark_street", "jackson_street"],
+          "drawn": ["Clark Street", "Jackson Street"],
           "pixel": [1093.1, 287.7],
           "role": "fit",
           "what": "Clark St x Jackson St, centre of the street opening"
         },
         {
           "id": "s14_lasalle_adams",
-          "target": ["lasalle_street", "adams_street"],
+          "drawn": ["LaSalle Street", "Adams Street"],
           "pixel": [576.6, 740.0],
           "role": "fit",
           "what": "LaSalle St x Adams St, centre of the street opening"
         },
         {
           "id": "s14_lasalle_jackson",
-          "target": ["lasalle_street", "jackson_street"],
+          "drawn": ["LaSalle Street", "Jackson Street"],
           "pixel": [1095.1, 740.1],
           "role": "check",
           "what": "LaSalle St x Jackson St, centre of the street opening"
         },
         {
           "id": "s14_wells_adams",
-          "target": ["wells_street", "adams_street"],
+          "modern": [["N Wells St", "S Wells St"], ["W Adams St", "E Adams St"]],
           "pixel": [580.2, 1187.9],
           "role": "fit",
           "what": "Wells St x Adams St, centre of the street opening"
         },
         {
           "id": "s14_wells_jackson",
-          "target": ["wells_street", "jackson_street"],
+          "modern": [["N Wells St", "S Wells St"], ["W Jackson Blvd", "E Jackson Blvd"]],
           "pixel": [1096.4, 1186.2],
           "role": "fit",
           "what": "Wells St x Jackson St, centre of the street opening"
         }
       ],
       "control_method": "Centre of the printed street opening: each street's centreline is the midpoint of the two block-face lines either side, found in dark-pixel profiles across the street in 100-px pieces along it and fitted as a line near the crossing; the crossing of the two centrelines, checked by eye on a 3x enlargement.",
-      "note": "The insets in the right-hand column are drawn at their own places and are not covered by this fit.",
+      "note": "The insets in the right-hand column are drawn at their own places and are not covered by this fit. T-4422 (the owner, 2026-12-19, \"Re-pin the sheets, streets stay\"): its controls first named the plan's Mitchell 1870 lines, which stand 8-30 m off the town's drawn streets south of Madison; the town draws its streets on today's centrelines, so the controls now name the drawn streets (or today's centrelines where the town draws the street unnamed).",
       "readings": [
         {"id": "s14_b000", "pixel_polygon": [[1386.3, 514.0], [1398.5, 514.0], [1398.5, 525.1], [1386.3, 525.1]], "use": null, "storeys": 1, "construction": "frame"},
         {"id": "s14_b001", "pixel_polygon": [[1422.1, 513.8], [1440.4, 513.8], [1440.4, 560.9], [1422.1, 560.9]], "use": null, "storeys": 1, "construction": "frame"},

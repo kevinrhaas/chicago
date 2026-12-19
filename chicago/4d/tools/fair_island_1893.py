@@ -240,6 +240,12 @@ def lagoon_banks(context, water, planted):
     return rows
 
 
+# T-4429: the island reads as massed wood from the Manufactures roof and
+# across the lagoon (Official Views plates 54, 57). Seeds and spacing are
+# tuned so the crowns cover about half the island, glades and views kept.
+GROVE_SEEDS, GROVE_SIZE, GROVE_TREES, GROVE_REACH, GROVE_SPACING = 3000, 8, 6, 12, .22
+
+
 def island_groves(context, water, planted):
     """Kevin 2026-12-18: "Wooded Island is sparse." Official Views plates 54
     and 57 show the island's banks and groves as massed foliage. Thicken the
@@ -258,13 +264,13 @@ def island_groves(context, water, planted):
     rng = Random(18930718)
     rows = []
     west, south, east, north = island.bounds
-    for _ in range(520):
+    for _ in range(GROVE_SEEDS):
         e0, n0 = rng.uniform(west, east), rng.uniform(south, north)
         if not garden.contains(Point(e0, n0)):
             continue
-        for j in range(9):
-            a, r = j*2.4 + rng.random(), rng.uniform(1, 11)
-            tree = j < 4
+        for j in range(GROVE_SIZE):
+            a, r = j*2.4 + rng.random(), rng.uniform(1, GROVE_REACH)
+            tree = j < GROVE_TREES
             e, n = round(e0+r*cos(a), 2), round(n0+r*sin(a), 2)
             h = round(rng.uniform(8.5, 16) if tree else rng.uniform(.8, 2.4), 2)
             p = Point(e, n)
@@ -276,7 +282,7 @@ def island_groves(context, water, planted):
             spread = .75 if tree else h
             if any(line.distance(p) <= w/2 + spread + .3 for line, w in crossings):
                 continue
-            if tree and any(hypot(e-x, n-y) < .30*(h+height) for x, y, height in trees):
+            if tree and any(hypot(e-x, n-y) < GROVE_SPACING*(h+height) for x, y, height in trees):
                 continue
             radius = .6 if tree else h*.39
             if any((e-x)**2+(n-y)**2 < (q+radius)**2 for x, y, q in roots):
@@ -285,4 +291,97 @@ def island_groves(context, water, planted):
             roots.append((e, n, radius))
             if tree:
                 trees.append((e, n, h))
+    return rows
+
+
+# T-4432: the north end was the part of Jackson Park already improved in the
+# late 1870s, with lawns and trees fifteen years grown by 1893 (Bachrach,
+# Jackson Park assessment). Official Views plate 62 shows tall trees on the
+# North Pond bank by the Art Palace, plate 63 a full-grown double row along
+# the Avenue of State Buildings, plate 64 trees round the New York Building.
+NORTH_PARK = ((4100, -11000), (4960, -11000), (4960, -10280), (4100, -10280))
+
+
+def north_park_trees(context, water, planted):
+    wet = unary_union([shape(f['geometry']) for f in water['features']])
+    walks = [Polygon(f['polygon']) if 'polygon' in f else LineString(f['line']).buffer(f['width_m']/2)
+             for f in read(TRACES / 'north-walks.json')['features']]
+    lines = [(LineString(f['line']), f['width_m']) for f in read(TRACES / 'north-walks.json')['features']
+             if 'line' in f and (f.get('width_m') or 0) >= 8]
+    walls = [Polygon(p['pts']) for d in context['fair_districts'] for b in d['buildings'] for p in b['parts']]
+    walls += [Polygon(p['pts']) for p in context['fair_landmark']['footprints']]
+    zone = Polygon(NORTH_PARK)
+    north = [w for w in walls if zone.intersects(w)]
+    # Inside the grounds: no further than the walks and buildings reach.
+    grounds = unary_union([*walks, *north]).convex_hull.buffer(-4).intersection(zone)
+    rail = unary_union([LineString(context['intramural'][k]).buffer(6) for k in ('main', 'north_loop')] +
+                       [LineString([(w[0], w[1]), (w[2], w[3])]).buffer(3) for w in context['intramural']['walks']])
+    scene = read(ROOT / 'data/scenes/1893.json')
+    stops = unary_union([Point(s['local_e'], s['local_n']).buffer(8) for s in [scene['spawn'], *scene['anchors']]])
+    things = unary_union([outline(k, e, n, h, y, w, d).buffer(.6) for k, e, n, h, y, _, w, d in planted
+                          if k not in ('deciduous', 'shrub', 'willow', 'rush', 'elm', 'poplar')
+                          and zone.contains(Point(e, n))])
+    paved = prep(unary_union(walks).buffer(1.2))
+    blocked = prep(unary_union([rail, stops, things, wet.buffer(1.5)]))
+    houses = unary_union(north)
+    trees = [(e, n, h) for k, e, n, h, *_ in planted if k in ('deciduous', 'elm', 'poplar')]
+    near = {}
+    for e, n, h in trees:
+        near.setdefault((int(e//20), int(n//20)), []).append((e, n, h))
+    inside = prep(grounds)
+    rng = Random(18780501)
+    rows = []
+
+    def place(kind, e, n, h, gap=.3):
+        e, n, h = round(e, 2), round(n, 2), round(h, 2)
+        p = Point(e, n)
+        if not inside.contains(p) or paved.intersects(p) or blocked.intersects(p.buffer(1)):
+            return False
+        # Trunks stand off the walls by more than the crown's half-width.
+        if houses.distance(p) < .3*h + 1.5:
+            return False
+        for i in range(int(e//20)-1, int(e//20)+2):
+            for j in range(int(n//20)-1, int(n//20)+2):
+                if any(hypot(e-x, n-y) < gap*(h+q) for x, y, q in near.get((i, j), ())):
+                    return False
+        rows.append([kind, e, n, h, rng.randrange(360), None, 0, 0])
+        near.setdefault((int(e//20), int(n//20)), []).append((e, n, h))
+        return True
+
+    # Avenue rows: both edges of the broad state walks (plate 63).
+    for line, width in lines:
+        for side in (1, -1):
+            try:
+                edge = line.parallel_offset(width/2 + rng.uniform(2.4, 3.4), 'left' if side > 0 else 'right')
+            except ValueError:
+                continue
+            for part in getattr(edge, 'geoms', [edge]):
+                s = rng.uniform(0, 6)
+                while s < part.length:
+                    q = part.interpolate(s)
+                    place('elm', q.x + rng.uniform(-.4, .4), q.y + rng.uniform(-.4, .4), rng.uniform(15, 21), .26)
+                    s += rng.uniform(10, 13)
+    # North Pond's bank (plate 62): a loose line a few metres back from the water.
+    for poly in getattr(wet, 'geoms', [wet]):
+        for ring in (poly.exterior, *poly.interiors):
+            if not zone.intersects(ring):
+                continue
+            s = rng.uniform(0, 8)
+            while s < ring.length:
+                p, q = ring.interpolate(s), ring.interpolate(s + 1)
+                a = atan2(q.y-p.y, q.x-p.x)
+                off = rng.uniform(4, 8)
+                for turn in (tau/4, -tau/4):
+                    x, y = p.x + off*cos(a+turn), p.y + off*sin(a+turn)
+                    if not wet.contains(Point(x, y)):
+                        break
+                place('deciduous', x, y, rng.uniform(12, 18))
+                s += rng.uniform(9, 16)
+    # Park groups on the open lawns between the buildings.
+    west, south, east, north_n = grounds.bounds
+    for _ in range(1400):
+        e0, n0 = rng.uniform(west, east), rng.uniform(south, north_n)
+        for j in range(rng.randint(1, 4)):
+            a, r = rng.uniform(0, tau), rng.uniform(0, 9)
+            place('deciduous', e0 + r*cos(a), n0 + r*sin(a), rng.uniform(11, 19), .34)
     return rows

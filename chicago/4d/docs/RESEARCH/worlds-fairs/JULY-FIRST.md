@@ -22,3 +22,7 @@ The scene and generated context must agree on July 1, including the 1893 downtow
 * The contemporary standard has 48 stars. The Fort Dearborn replica uses a historical 15-star, 15-stripe pattern. The summer view at both fairs restores flowering beds, green foliage and snow-free plants after a winter preview. Bloom timing and species distributions are inferred.
 
 The checks cover the compiled fair districts and named exceptions. They do not date every neighboring property, infer operating hours from a photograph or verify unbuilt proposals. New additions still need a review of completion, opening, removal and service dates against the sources.
+
+## The fair day (T-4398)
+
+The 1893 fair now opens on Saturday 8 July, and the time window's Fair day picks any day from 1 May to 30 October. The buildings, grounds and people are still the ones this page checks against 1 July. One calendar, `renderers/web/js/fair-calendar-1893.js`, carries the dated changes on top of them: Cold Storage through 10 July, the Illinois Central express trains at the Terminal Station from 3 July (the [president's report, printed p. 140](https://archive.org/details/reportofpresiden00worluoft) says "soon after July 1st"), and the Viking from 8 July, four days before its welcome on 12 July, at the owner's request. The day's words come from the report's list of special days (printed pp. 258–260) and its attendance figures (pp. 226, 269). `node tools/test_fair_day_1893.mjs` checks them. Liberty L-1893-fair-day.

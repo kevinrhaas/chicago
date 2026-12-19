@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_clark_015",
  "scene": "1871",
- "name": "Adam Blickhan's lodging at 361 5th av.",
+ "name": "Jacob Wolf's lodging at 4th av.",
  "head": "hh_1871_south_clark_015_1",
  "division": "south_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0074_022_s_04",
+   "place_or_structure_id": "context1871_core_0077_014_s_r06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Adam Blickhan at 361 5th av. (p. 129); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jacob Wolf at 4th av. (p. 963); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 129",
-   "claim": "The head of the household as the alphabetical directory prints them: Blickhan Adam, ci'jrarmkr, r. 361 5th av.. The rest of the household is reconstructed."
+   "locator": "p. 963",
+   "claim": "The head of the household as the alphabetical directory prints them: Wolf Jacob, ))edlar, r. 4th av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_clark_015_1",
-   "name": "Adam Blickhan",
+   "name": "Jacob Wolf",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 129: printed 'Blickhan Adam', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 963: printed 'Wolf Jacob', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 129)",
+     "value": "As Edwards' 1871 directory prints it (p. 963)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "361 5th av.",
+     "value": "4th av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 129",
-     "claim": "Blickhan Adam, ci'jrarmkr, r. 361 5th av."
+     "locator": "p. 963",
+     "claim": "Wolf Jacob, ))edlar, r. 4th av."
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Adam Blickhan living at 361 5th av. (p. 129). He was born about 1849 in Württemberg and came to Chicago about 1851. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Jacob Wolf living at 4th av. (p. 963). He was born about 1849 in Württemberg and came to Chicago about 1851. The family's church is St. Michael's."
     ]
    }
   }

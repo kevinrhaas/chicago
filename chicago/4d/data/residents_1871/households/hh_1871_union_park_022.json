@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_022",
  "scene": "1871",
- "name": "The Mitchell household at 530 W. Washington",
+ "name": "The Stewart household at 38 Warren",
  "head": "hh_1871_union_park_022_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0673_014_n_09",
+   "place_or_structure_id": "context1871_core_0649_000_s_19",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Samuel Mitchell at 530 W. Washington (p. 635); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph H. Stewart at 38 Warren (p. 857); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 635",
-   "claim": "The head of the household as the alphabetical directory prints them: Mitchell Samuel, (Mitchell, Lawrence & Fordham), r. 530 W. Washington. The rest of the household is reconstructed."
+   "locator": "p. 857",
+   "claim": "The head of the household as the alphabetical directory prints them: Stewart Joseph H., (Pike & Stewart), r. 38 Warren. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_022_1",
-   "name": "Samuel Mitchell",
+   "name": "Joseph H. Stewart",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 635: printed 'Mitchell Samuel', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 857: printed 'Stewart Joseph H.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 635)",
+     "value": "As Edwards' 1871 directory prints it (p. 857)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "530 W. Washington",
+     "value": "38 Warren",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 15 N. May",
+     "value": "An office at 176 Ohio",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 635",
-     "claim": "Mitchell Samuel, (Mitchell, Lawrence & Fordham), r. 530 W. Washington"
+     "locator": "p. 857",
+     "claim": "Stewart Joseph H., (Pike & Stewart), r. 38 Warren"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Samuel Mitchell living at 530 W. Washington (p. 635). He was born about 1837 in Canada West and came to Chicago about 1858. On a working day he leaves home in the morning for work at an office at 15 N. May. The family's church is St. James's."
+     "Edwards' 1871 directory prints Joseph H. Stewart living at 38 Warren (p. 857). He was born about 1837 in Canada West and came to Chicago about 1858. On a working day he leaves home in the morning for work at an office at 176 Ohio. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_022_2",
-   "name": "Agnes Mitchell",
+   "name": "Agnes Stewart",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1842 in Canada West and came to Chicago about 1858. She keeps house for her husband Samuel and their family on the West Side near Union Park. On a weekday afternoon she goes down town to the stores, to a hat and cap store on Clark Street and along the street. The family's church is St. James's."
+     "She was born about 1842 in Canada West and came to Chicago about 1858. She keeps house for her husband Joseph and their family on the West Side near Union Park. On a weekday afternoon she goes down town to the stores, to a hat and cap store on Clark Street and along the street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_022_3",
-   "name": "Isabella Mitchell",
+   "name": "Isabella Stewart",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +281,7 @@
   },
   {
    "id": "hh_1871_union_park_022_4",
-   "name": "Janet Mitchell",
+   "name": "Janet Stewart",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +355,7 @@
   },
   {
    "id": "hh_1871_union_park_022_5",
-   "name": "Margaret Mitchell",
+   "name": "Margaret Stewart",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -502,7 +502,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1844 in County Galway, Ireland. She is the hired girl of the Mitchell household, living in, and has Sunday afternoons to herself."
+     "She was born about 1844 in County Galway, Ireland. She is the hired girl of the Stewart household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

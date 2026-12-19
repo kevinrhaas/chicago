@@ -6,7 +6,8 @@ export function checkWestGrounds(city,footprints,eye,dry) {
   const arena='wild_west_1893';
   const range=dorms.map(id=>footprints.find(f=>f.id===id));
   const camp=footprints.filter(f=>f.id.startsWith(arena+':'));
-  assert.equal(camp.length,50+24);
+  // 50 bays, 24 tents, the scenery's two wings and the Deadwood coach (T-4427).
+  assert.equal(camp.length,50+24+3);
   const north=f=>Math.max(...f.pts.map(p=>p[1]));
   const south=f=>Math.min(...f.pts.map(p=>p[1]));
   assert.ok(Math.abs(north(range[0])-south(range[0])-160*.3048)<.005);

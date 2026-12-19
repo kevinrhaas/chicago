@@ -92,7 +92,9 @@ test('houses at the extremes of each 1871 form keep their door, landing, sash an
       assert.ok(lite.triangles <= triangles);
       assert.deepEqual(lite.vertices('house_door'), leaf);
       if (t.material === 'timber' && !b.facade) assert.ok(triangles < 300 && lite.triangles < 230);
-      else assert.ok(triangles < 900 && lite.triangles < 500);
+      // T-4183: a villa drawn at the three and a half storeys a Sanborn sheet reads (its half
+      // storey lit in the gable) has a storey of sash more than any other masonry front
+      else assert.ok(triangles < 900 && lite.triangles < (t.half_storey && t.storeys >= 3 ? 700 : 500), `${b.id}: ${triangles} / ${lite.triangles} triangles`);
     }
   }
 });

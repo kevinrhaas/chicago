@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_045",
  "scene": "1871",
- "name": "The Jansen household at rear 235 N. Halsted",
+ "name": "The Isaksen household at 236 N. Halsted",
  "head": "hh_1871_milwaukee_avenue_045_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -19,7 +19,7 @@
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Karen Jansen at rear 235 N. Halsted (p. 468); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Gunild Isaksen at 236 N. Halsted (p. 463); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 468",
-   "claim": "The head of the household as the alphabetical directory prints them: Jansen Karen Mrs, no calling printed, r. rear 235 N. Halsted. The rest of the household is reconstructed."
+   "locator": "p. 463",
+   "claim": "The head of the household as the alphabetical directory prints them: Isaksen Gunild Mrs, no calling printed, r. 236 N. Halsted. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_045_1",
-   "name": "Mrs. Karen Jansen",
+   "name": "Mrs. Gunild Isaksen",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 468: printed 'Jansen Karen Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 463: printed 'Isaksen Gunild Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 468)",
+     "value": "As Edwards' 1871 directory prints it (p. 463)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "rear 235 N. Halsted",
+     "value": "236 N. Halsted",
      "grade": "attested"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 468",
-     "claim": "Jansen Karen Mrs, no calling printed, r. rear 235 N. Halsted"
+     "locator": "p. 463",
+     "claim": "Isaksen Gunild Mrs, no calling printed, r. 236 N. Halsted"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Karen Jansen living at rear 235 N. Halsted (p. 468). She was born about 1812 in Sweden and came to Chicago about 1864. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Mrs. Gunild Isaksen living at 236 N. Halsted (p. 463). She was born about 1812 in Sweden and came to Chicago about 1864. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_045_3",
-   "name": "Ole Jansen",
+   "name": "Ole Isaksen",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_045_4",
-   "name": "Nils Jansen",
+   "name": "Nils Isaksen",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

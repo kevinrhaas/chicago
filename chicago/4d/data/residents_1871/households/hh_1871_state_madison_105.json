@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_105",
  "scene": "1871",
- "name": "The Oliver household at 152 State",
+ "name": "The Grout household at 113 Michigan av.",
  "head": "hh_1871_state_madison_105_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_036_s_r00",
+   "place_or_structure_id": "context1871_michigan_0125_094",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Walter M. Oliver at 152 State (p. 689); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank R. Grout at 113 Michigan av. (p. 379); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 689",
-   "claim": "The head of the household as the alphabetical directory prints them: Oliver Walter M., slasscuiter. R. B. Appleby, r. 152 State. The rest of the household is reconstructed."
+   "locator": "p. 379",
+   "claim": "The head of the household as the alphabetical directory prints them: Grout Frank R., signpainter, 200 Madison, r. 113 Michigan av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_105_1",
-   "name": "Walter M. Oliver",
+   "name": "Frank R. Grout",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 689: printed 'Oliver Walter M.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 379: printed 'Grout Frank R.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 689)",
+     "value": "As Edwards' 1871 directory prints it (p. 379)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "152 State",
+     "value": "113 Michigan av.",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "R. B. Appleby, 109 Wabash av.",
+     "value": "200 Madison",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 689",
-     "claim": "Oliver Walter M., slasscuiter. R. B. Appleby, r. 152 State"
+     "locator": "p. 379",
+     "claim": "Grout Frank R., signpainter, 200 Madison, r. 113 Michigan av."
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Walter M. Oliver living at 152 State (p. 689). He was born about 1845 in New York and came to Chicago about 1861. On a working day he leaves home in the morning for work at R. B. Appleby, 109 Wabash av. (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Frank R. Grout living at 113 Michigan av. (p. 379). He was born about 1845 in New York and came to Chicago about 1861. On a working day he leaves home in the morning for work at 200 Madison (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_105_2",
-   "name": "Helen Oliver",
+   "name": "Helen Grout",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1849 in New York and came to Chicago about 1861. She keeps house for her husband Walter and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1849 in New York and came to Chicago about 1861. She keeps house for her husband Frank and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_105_3",
-   "name": "Clara Oliver",
+   "name": "Clara Grout",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +281,7 @@
   },
   {
    "id": "hh_1871_state_madison_105_4",
-   "name": "Mary Oliver",
+   "name": "Mary Grout",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

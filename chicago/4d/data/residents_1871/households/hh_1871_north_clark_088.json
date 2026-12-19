@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_088",
  "scene": "1871",
- "name": "The Smith household at 36 White",
+ "name": "The Wade household at Oak",
  "head": "hh_1871_north_clark_088_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0247_000_n_05",
+   "place_or_structure_id": "context1871_core_0153_001_n_11",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Smith at 36 White (p. 835); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Robert Wade at Oak (p. 914); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 835",
-   "claim": "The head of the household as the alphabetical directory prints them: Smith John, carpenter, r. 36 White. The rest of the household is reconstructed."
+   "locator": "p. 914",
+   "claim": "The head of the household as the alphabetical directory prints them: Wade Robert, shipsmith. Donaldson Bros, r. Oak. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_088_1",
-   "name": "John Smith",
+   "name": "Robert Wade",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 31,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "carpenter",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 835."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 835: printed 'Smith John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 914: printed 'Wade Robert', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 835)",
+     "value": "As Edwards' 1871 directory prints it (p. 914)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "36 White",
+     "value": "Oak",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Carpenter",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A frame building going up on the North Side near Clark Street and Chicago Avenue",
+     "value": "A manufacturer's shop at 174 5th av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 835",
-     "claim": "Smith John, carpenter, r. 36 White"
+     "locator": "p. 914",
+     "claim": "Wade Robert, shipsmith. Donaldson Bros, r. Oak"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Smith, carpenter, living at 36 White (p. 835). He was born about 1840 in Ohio and came to Chicago about 1861. He works as a carpenter, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a frame building going up on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Robert Wade living at Oak (p. 914). He was born about 1840 in Ohio and came to Chicago about 1861. On a working day he leaves home in the morning for work at a manufacturer's shop at 174 5th av.. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_088_2",
-   "name": "Martha Smith",
+   "name": "Martha Wade",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +201,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1841 in Ohio and came to Chicago about 1861. She keeps house for her husband John and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
+     "She was born about 1841 in Ohio and came to Chicago about 1861. She keeps house for her husband Robert and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Second Presbyterian."
     ]
    }
   }

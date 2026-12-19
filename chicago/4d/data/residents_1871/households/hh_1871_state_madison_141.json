@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_141",
  "scene": "1871",
- "name": "The Crook household at 113 Adams",
+ "name": "The Newton household at 48 Jackson",
  "head": "hh_1871_state_madison_141_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_021_n_r02",
+   "place_or_structure_id": "context1871_core_0100_001_n_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Crook at 113 Adams (p. 235); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles W. Newton at 48 Jackson (p. 665); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 235",
-   "claim": "The head of the household as the alphabetical directory prints them: Crook James, primer, r. 113 Adams. The rest of the household is reconstructed."
+   "locator": "p. 665",
+   "claim": "The head of the household as the alphabetical directory prints them: Newton Charles W., with W. & B. Douglas, r. 48 Jackson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_141_1",
-   "name": "James Crook",
+   "name": "Charles W. Newton",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 30,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "with",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 665."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 235: printed 'Crook James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 665: printed 'Newton Charles W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 235)",
+     "value": "As Edwards' 1871 directory prints it (p. 665)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "113 Adams",
+     "value": "48 Jackson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "With",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 235",
-     "claim": "Crook James, primer, r. 113 Adams"
+     "locator": "p. 665",
+     "claim": "Newton Charles W., with W. & B. Douglas, r. 48 Jackson"
     }
    ],
    "history": {
@@ -122,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Crook living at 113 Adams (p. 235). He was born about 1841 in Scotland and came to Chicago about 1867. The family's church is St. James's."
+     "Edwards' 1871 directory prints Charles W. Newton, with, living at 48 Jackson (p. 665). He was born about 1841 in Scotland and came to Chicago about 1867. He works as a with, and the household lives in the blocks about State and Madison streets. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_141_2",
-   "name": "Jane Crook",
+   "name": "Jane Newton",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in Scotland and came to Chicago about 1867. She keeps house for her husband James and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on State Street and along the street. The family's church is St. James's."
+     "She was born about 1846 in Scotland and came to Chicago about 1867. She keeps house for her husband Charles and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on State Street and along the street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_141_3",
-   "name": "James Crook",
+   "name": "James Newton",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

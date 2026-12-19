@@ -1,0 +1,19 @@
+{
+  "source_url": "https://archive.org/details/loc-jukebox-119720-william-tell-overture",
+  "creator": "Arthur Pryor's Band (recorded 1907)",
+  "description": "\"William Tell\" overture (Rossini), played by Arthur Pryor's Band, recorded 1907. A piece on the bands' programmes at the fair on 4 July 1893 (Chicago Herald, New York Herald and Chicago Tribune programmes, as gathered at worldsfairchicago1893.com, \"Fourth at the Fair, Part 16\").",
+  "license": "Public domain (Public Domain Mark 1.0)",
+  "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "retrieved": "2026-12-19",
+  "source_page_sha256": "20af565a778f9c226301f3905414f17740d851e8850ccaff6684956b6950e31a",
+  "download_url": "https://archive.org/download/loc-jukebox-119720-william-tell-overture/jukebox-119720_william-tell-overture.mp3",
+  "file_sha256": "3897900306575af2295d94e85187986fe35315e0effc71b1567765963ed31d8e",
+  "file_bytes": 2513652,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 2,
+    "bits_per_sample": 0
+  },
+  "rights_note": "A commercial recording made in 1907, before 1923: in the public domain in the United States since 1 January 2022 (Music Modernization Act, 17 U.S.C. 1401); the composition is public domain by age. The Library of Congress National Jukebox transfer on the Internet Archive carries the Public Domain Mark 1.0."
+}

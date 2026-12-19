@@ -15,7 +15,7 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_023_n_r15",
+   "place_or_structure_id": "context1871_core_0052_023_n_r13",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
@@ -121,7 +121,7 @@
     },
     {
      "label": "Works at",
-     "value": "A meat market at 411 S. Canal",
+     "value": "A meat market at 457 S. Canal",
      "grade": "reconstructed"
     }
    ],
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Morris Adler, butcher, living at 379 Clark (p. 69). He was born about 1824 in Württemberg and came to Chicago about 1850. He works as a butcher, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a meat market at 411 S. Canal. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Morris Adler, butcher, living at 379 Clark (p. 69). He was born about 1824 in Württemberg and came to Chicago about 1850. He works as a butcher, and the household lives on the South Side near Wabash and Michigan avenues. On a working day he leaves home in the morning for work at a meat market at 457 S. Canal. The family's church is St. Michael's."
     ]
    }
   },

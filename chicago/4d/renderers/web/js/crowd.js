@@ -1216,6 +1216,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // T-4149: a source's standing people (the fire's refugees, fire-refuges.js) may be drawn only
         // here (`far`), never handed over, and hold what they carried (`load`); the day's never do.
         p.farOnly = o.far === true;
+        // T-4175: a source's standing people may jump up at a moment of its own (`bounce(key)`, metres
+        // over where they stand: the ball grounds' crowd at a home hit), drawn here only.
+        p.bounce = typeof o.bounce === 'function' ? o.bounce : null;
         // T-4425: a source's person at a height of its own (one seated, fair-sitters-1933.js).
         p.fixedY = Number.isFinite(o.y) ? o.y : null;
         p.task = o.task ?? null;
@@ -2127,6 +2130,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         else if (p.wm > 0 && (!cull || inView(p))) {
           const i = b.mesh.count++;
           w3.set(p.e, p.yd, -p.n);
+          if (p.bounce) w3.y += p.bounce(p.key) || 0;
           q.setFromAxisAngle(up, yaw); s3.setScalar(p.look.scale);
           m4.compose(w3, q, s3);
           b.mesh.setMatrixAt(i, m4);
@@ -2146,6 +2150,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         if (!half && wf > 0 && haveAtlas && b.baked && cardAttrs && nFar < Math.min(caps.far, cardAttrs.cap)) {
           const i = nFar++;
           cardAttrs.pos.setXYZW(i, p.e, p.yd, -p.n, yaw);
+          if (p.bounce) cardAttrs.pos.setY(i, p.yd + (p.bounce(p.key) || 0));
           const pose = p.walk ? (p.cycle < 0.5 ? 1 : 2) : 0;
           cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(dressId) * cardCols + pose * CARD_YAWS, Math.min(1, wf), p.look.shade);
           const dc = p.look.card;
