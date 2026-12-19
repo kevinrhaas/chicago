@@ -50896,6 +50896,22 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **Ticket:** none (Kevin's "Chicago This Week", 2026-12-17; the project thread, 2026-12-18).
 **Recorded:** 2026-12-17; dressed for 1933 2026-12-18, in the fair's clothing study the same day.
 
+### L-1893-fair-crowd — The day's crowd at the fair
+**Decision:** Size the fair's crowd from the paid admissions of the day the visitor picks and the hour, add the free admissions in the season's share, and deal those out of doors onto the fair's paving, more at the Court of Honor, the Grand Basin, the Midway and the Wooded Island. Put 170 Columbian Guards out of doors, at posts and on rounds, in a light blue tunic and cap.
+**Evidence:** [How many were at the fair](RESEARCH/worlds-fairs/1893/ATTENDANCE.md): the report's monthly gate receipts, named days, Sundays and closed days, free admissions, hours and the Guard's numbers; Bancroft for opening day and 8 June; the Official Directory and the Dream City plate for the Guard's uniform.
+**What is reconstructed:** Every day not named in the report (its month's receipts shared out by weekday), the share on the grounds at each hour and the share out of doors, where each person stands or walks, who walks together, every person's body and dress, the Guards' posts and rounds and their uniform's shade and cut (the 1904 suit body in blue, a cap for the kepi). Far from the visitor fewer are drawn than were there, to keep within the device's limit.
+**How to resolve:** Daily admission tables for each day of the season, and dated photographs of a place at a known hour, would set the day's numbers and the crowd's density.
+**Ticket:** T-4415.
+**Recorded:** 2026-12-18.
+
+### L-1893-fair-dress — Women and girls at the fair dressed for 1893
+**Decision:** Deal each woman at the 1893 fair her own skirt (black, navy, brown, bottle green, grey or plum), a jacket of the skirt's cloth or a light one, or a white or light shirtwaist, and a small hat (a straw sailor, a toque with a bow or a small brimmed hat) in place of the 1904 plumed picture hat; a girl a frock of one light cloth or a dark skirt under a light bodice. Men keep the sack suits and hats of the 1890s already dealt.
+**Evidence:** [Visitors and staff](RESEARCH/worlds-fairs/1893/FAIR-PEOPLE.md): the Midway and Court views in Official Views show dark long skirts with lighter tops, jackets and small hats.
+**What is reconstructed:** Every colour, share and hat shape. The bodies are the 1904 cut: no leg-of-mutton sleeves, and skirts are the 1904 skirts' length and line.
+**How to resolve:** Model 1893 sleeves and skirts as their own bodies from dated photographs of the fair's crowds.
+**Ticket:** T-4415.
+**Recorded:** 2026-12-18.
+
 ### L-1893-rail-runs-4414 — The 1893 trains and the Moving Sidewalk running, with their riders and crews
 **Decision:** Run the fair's people-carriers on 8 July 1893 instead of standing them empty: eight four-car Intramural trains round the whole loop, calling at all eleven stations each way; one Alley L train on each of the two Annex terminal tracks, in engine first and backing out; eight Illinois Central trains into eight of the Terminal Station's twenty-six terminating tracks from 3 July, with four more tracks holding a standing set of coaches; and the Moving Sidewalk's two platforms round the pier loop. Seat riders, put a motorman, engineer and fireman at the controls, and let the visitor ride any of them and take the controls of the trains (the sidewalk is ride only).
 **Evidence:** Kevin, 2026-12-18 ("Nothing moves ... The Alley L and the Intramural railway both ran that day, but their cars are parked and empty"; "everything you could board or drive you should be able to do both"; "Or just ride if there is a captain also"). The lines, stations, tracks, platforms and stock are the scene's own (data/context/1893.json, intramural-line-1893.js, terminal-sheds-1893.js, landing-pier-1893.js, alley-train-1893.js). The Report, printed p. 140, for the IC's express trains at the Terminal Station "soon after July 1st"; the Moving Sidewalk's speeds (three and six miles an hour) are the site note's own.
