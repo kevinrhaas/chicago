@@ -73,4 +73,42 @@ assert.ok(!generic.attributes.use,'no estimate beside a sign’s trade');
 // A building with no occupancy row: no occupancy attributes, as before.
 const none=cityContextCard({...r,id:'context1871_nowhere'},city,{},null,null,occupancyOf(occ,'context1871_nowhere')).sidecar;
 assert.ok(!none.attributes.use && !none.attributes.workers);
+// T-4196: a reviewed line of the alphabetical list (C. V. Watson's boarding house, 441 Clark): the
+// listing attested with its printed line and page image, its building reconstructed with its sources,
+// the 1894 account on its own row (inferred), and the T-4196 liberty on the card.
+const alphaRows=Object.keys(doc.alphabetical ?? {});
+assert.ok(alphaRows.length>=1,'the file carries the reviewed alphabetical lines');
+for (const k of alphaRows) {
+  const idx=Number(k), at=doc.fillers.find(f=>f[3].includes(idx));
+  assert.ok(at,`alphabetical listing ${k} stands in a building`);
+  const wo=occupancyOf(occ,at[0]);
+  const wc=cityContextCard({...r,id:at[0]},city,{},null,null,wo);
+  const a=wc.sidecar.attributes, note=doc.alphabetical[k];
+  assert.equal(a.occupant.confidence,'attested');
+  assert.match(a.occupant.note,/alphabetical directory/);
+  assert.ok(a.occupant.note.includes(note.printed),'the printed line on the card');
+  assert.ok(a.occupant.note.includes(note.image),'the page image on the card');
+  assert.equal(a.occupant_place.confidence,'reconstructed');
+  assert.ok(a.occupant_place.value.startsWith(note.place));
+  for (const sid of note.place_sources) assert.ok(a.occupant_place.sources.includes(sid));
+  if (note.later) {
+    assert.equal(a.in_later_years.confidence,note.later.confidence);
+    assert.notEqual(a.in_later_years.confidence,'attested');
+    assert.ok(a.in_later_years.sources.length);
+  }
+  assert.ok(wc.libertyIds.includes('L-1871-vice-4196'));
+  assert.equal(wc.sidecar.name,doc.listings[idx][0],'titled by the listing');
+  // every source the card cites for it is named by its title, not its id
+  for (const sid of [...note.place_sources,...(note.later?.sources ?? [])]) {
+    const c=wc.sidecar.citations.find(x=>x.source_id===sid);
+    assert.ok(c?.citation && c.url,`${sid}: cited by title and link on the card`);
+  }
+}
+// ...and its building takes no residence by the street's numbering (two addresses that disagree)
+const residentsDoc=JSON.parse(fs.readFileSync(new URL('../data/context/1871/residents.json',import.meta.url),'utf8'));
+for (const k of alphaRows) {
+  const at=doc.fillers.find(f=>f[3].includes(Number(k)));
+  const short=at[0].slice(residentsDoc.id_prefix.length);
+  assert.ok(!residentsDoc.houses.some(h=>h[0]===short),`${at[0]}: no residents placed by number`);
+}
 console.log(`PASS T-4007 occupancy on the 1871 card: ${doc.stats.fillers_listed} listed, ${doc.stats.fillers_estimated} estimated; firm-lettered fronts unchanged`);

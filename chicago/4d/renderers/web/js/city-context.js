@@ -228,8 +228,10 @@ export function occupancyOf(occ, id) {
     const street = occ.doc.street_names?.[st] ?? st;
     const address = x ? `${street}, ${q ? q + '. ' : ''}cor. ${occ.doc.street_names?.[x] ?? x}`
       : `${n1 === n2 ? n1 : `${n1} and ${n2}`} ${street}`;
+    // T-4196: a reviewed line of the alphabetical list carries its printed text, page image and place.
+    const alpha = placement === 'alphabetical' ? occ.doc.alphabetical?.[String(i)] ?? null : null;
     return { name, trade: occ.tradeKeys[t] ? occ.doc.trades[occ.tradeKeys[t]][0] : null,
-      heading: occ.doc.headings?.[h] ?? '', address, page, line, placement };
+      heading: occ.doc.headings?.[h] ?? '', address, page, line, placement, alpha };
   };
   return { trade: occ.doc.trades[tk]?.[0] ?? tk, tradeClass: occ.doc.trades[tk]?.[1] ?? null, kind,
     listings: (main ?? []).map(listing), upstairs: (up ?? []).map(listing), workers,
@@ -249,14 +251,22 @@ function occupancyAttrs(o, r) {
   if (o.kind === 'L') {
     const first = o.listings[0] ?? o.upstairs[0];
     const said = (l) => `${l.name}${l.trade ? ' — ' + l.trade.toLowerCase() : ''} (${l.address})`;
-    const cite = (l) => `Edwards' 1871 classified directory, under "${l.heading}", p. ${l.page} (OCR line ${l.line}); pre-1909 address`;
+    const cite = (l) => l.alpha
+      ? `Edwards' 1871 alphabetical directory, p. ${l.page} (OCR line ${l.line}), which prints "${l.alpha.printed}" (read on the page image, ${l.alpha.image}); pre-1909 address`
+      : `Edwards' 1871 classified directory, under "${l.heading}", p. ${l.page} (OCR line ${l.line}); pre-1909 address`;
     if (o.listings.length) {
       attrs.occupant = { value: o.listings.map(said).join('; '), confidence: 'attested', sources: [OCC_SOURCE],
-        note: `Listed in ${o.listings.map(cite).join('; ')}. The name is as the OCR reads it.` };
-      attrs.occupant_place = { value: `${first.address} — this building, by the street's numbers`,
-        confidence: PLACE_GRADE[first.placement] ?? 'reconstructed', sources: [OCC_SOURCE],
-        note: `${o.placements[first.placement] ?? ''}. The listing is attested; which generated building on the block it was is not (L-1871-occupancy-4007).` };
+        note: `Listed in ${o.listings.map(cite).join('; ')}.${first.alpha ? '' : ' The name is as the OCR reads it.'}` };
+      attrs.occupant_place = first.alpha
+        ? { value: `${first.alpha.place} — this building`, confidence: 'reconstructed',
+          sources: [OCC_SOURCE, ...(first.alpha.place_sources ?? [])],
+          note: `${first.alpha.place_note} The listing is attested; which generated building on the block it was is not (L-1871-vice-4196).` }
+        : { value: `${first.address} — this building, by the street's numbers`,
+          confidence: PLACE_GRADE[first.placement] ?? 'reconstructed', sources: [OCC_SOURCE],
+          note: `${o.placements[first.placement] ?? ''}. The listing is attested; which generated building on the block it was is not (L-1871-occupancy-4007).` };
     }
+    // T-4196: what a later source says of the same house, cited and graded, never shown as 1871.
+    if (first?.alpha?.later) attrs.in_later_years = { ...first.alpha.later };
     if (o.upstairs.length) {
       attrs.upstairs_offices = { value: o.upstairs.map(said).join('; '), confidence: 'attested', sources: [OCC_SOURCE],
         note: `Offices listed with a room number at this address: ${o.upstairs.map(cite).join('; ')}. Put upstairs in the nearest business block on the block face (inferred).` };
@@ -537,11 +547,14 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
   // firm alone (T-3803); a front with only a sign's generic trade takes a listing, never an estimate.
   const occAttrs=(!sign?.firm && occ && !(sign?.trade && occ.kind!=='L')) ? occupancyAttrs(occ,r) : {};
   const libs00=Object.keys(firmAttrs).length ? [...libertyIds,'L-1871-directory-signs'] : libertyIds;
-  const libs0=Object.keys(occAttrs).length ? [...libs00,'L-1871-occupancy-4007'] : libs00;
+  const libs0=Object.keys(occAttrs).length ? [...libs00,'L-1871-occupancy-4007',
+    ...(occAttrs.occupant && occ.listings.some(l=>l.alpha) ? ['L-1871-vice-4196'] : [])] : libs00;
   // T-4014: the house's people, by the directory.
   const resAttrs=res ? residentsAttrs(res) : {};
   const libs1=Object.keys(resAttrs).length ? [...libs0,'L-1871-residents-4014'] : libs0;
   const libs=r.wall ? [...libs1,'L-1871-street-walls','L-1871-side-walls-3843'] : libs1;
+  // T-4196: an alphabetical line's other sources, so the card names them by their titles.
+  const occCitations=occAttrs.occupant ? occ.listings.flatMap(l=>l.alpha?.citations ?? []) : [];
   const occTitle=occAttrs.occupant ? (occ.listings[0]?.name ?? null) : occAttrs.upstairs_offices ? occ.upstairs[0]?.name
     : occAttrs.use ? `${occ.trade} — estimated` : null;
   const businessTitle=sign?.firm ? sign.firm.name : sign?.trade || occTitle || null;
@@ -553,7 +566,7 @@ export function cityContextCard(r, doc, definition, sign = null, selectedKind = 
     change_note:`A reconstructed ${r.t.name.toLowerCase()} in ${district.name ?? r.district}. Its footprint, height, facade and exact position are context choices, not an identified historical parcel.`,
     placement:{symbolic_location:district.name ?? r.district,position_confidence:'reconstructed',position_sources:district.sources ?? [],position_note:district.note ?? doc.source_limit ?? 'District-scale reconstruction from the pre-fire city evidence.'},
     attributes:{...wallAttrs,...firmAttrs,...occAttrs,...resAttrs,form:{value:`${r.t.storeys} storeys; ${r.t.roof} roof; ${r.t.material}`,confidence:'reconstructed',sources,note:definition.source_limit},dimensions:{value:`${r.w.toFixed(1)} × ${r.d.toFixed(1)} m; ${r.h.toFixed(1)} m to eaves`,confidence:'reconstructed',sources:[],note:'Bounded dimensions chosen for this context building; no parcel survey is claimed.'}},
-    citations:[...(doc.citations ?? definition.citations ?? []),...(resAttrs.household ? [HOUSEHOLD_CITATION] : []),...firmCitations],research_note:'The whole-city context is a liberty recorded in the project’s liberties register. Named, documented structures can replace these forms as research and modelling continue.'}};
+    citations:[...(doc.citations ?? definition.citations ?? []),...(resAttrs.household ? [HOUSEHOLD_CITATION] : []),...firmCitations,...occCitations],research_note:'The whole-city context is a liberty recorded in the project’s liberties register. Named, documented structures can replace these forms as research and modelling continue.'}};
 }
 
 /**
