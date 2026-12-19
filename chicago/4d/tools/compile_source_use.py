@@ -101,7 +101,11 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # and cartographic references. Keep the 120 KB compressed first-open cap.
 # T-4271: The three added Prairie Avenue references bring the combined
 # index to 464,846 bytes. Retain the compressed first-open limit of 120 KB.
-INDEX_BUDGET = 468_000
+# T-4194, T-4196: the 1871 leftovers' sources (the Council Proceedings on the hay scales,
+# Pinkerton and Hidden Truths on the Catholic Cemetery, the Tribune on the skating park,
+# Stead and Asbury on 441 South Clark, Burley's Couch tomb photographs) bring the index to
+# 468,417 bytes. Keep the 120 KB compressed first-open limit.
+INDEX_BUDGET = 472_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}
