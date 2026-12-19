@@ -173,7 +173,7 @@ for(const detail of ['full','light']) {
     const near={e:0,n:-6}, far={e:0,n:-60};
     const before=crowd.waiting(near,300).length;
     h=14; crowd.refresh();
-    assert.equal(crowd.views[0].standers.filter(s=>s.on).length,crowd.views[0].standers.filter(s=>s.rank<indoorLoad('1893-07-04',9)).length,'kept while seen');
+    assert.equal(crowd.views[0].standers.filter(s=>s.on).length,crowd.views[0].standers.filter(s=>s.turnAt<indoorLoad('1893-07-04',9)).length,'kept while seen');
     crowd.waiting(far,300);
     assert.ok(crowd.views[0].standers.filter(s=>s.on).length>=before,'filled once out of sight');
     assert.ok(CHANGE_M<=60);

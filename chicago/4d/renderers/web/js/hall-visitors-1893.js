@@ -10,8 +10,8 @@
  * Each view keeps a few places to stand (before a case, round an engine, at an urn) and the two
  * far openings people come through: a visitor steps out of one, walks up the aisle, stops to look,
  * turns and goes back the way they came. How many are about is the day's crowd indoors at the
- * hour (crowdAt(day, h).inside less those out of doors), each place or walker with its own rank
- * (out while its rank is under that share). Nobody pops: a place changes hands only while the
+ * hour (crowdAt(day, h).inside less those out of doors), each place or walker with its own turn (`turnAt`)
+ * (out while it is under that share). Nobody pops: a place changes hands only while the
  * visitor is too far off to see through the door (CHANGE_M), and a walker joins or stops only
  * while through the far opening.
  *
@@ -132,13 +132,13 @@ export function hallVisitors({ views, light = false, now = () => performance.now
     const rl = Math.hypot(...v.right) || 1, il = Math.hypot(...v.inward) || 1;
     const right = [v.right[0] / rl, v.right[1] / rl], inward = [v.inward[0] / il, v.inward[1] / il];
     const rnd = stream(hash(`hall:${v.kind}:${k}:${Math.round(v.e)},${Math.round(v.n)}`));
-    const standers = places.filter((_, j) => !light || j % 2 === 0).map(([u, w, lu, lw]) => ({ u, w, lu, lw, rank: rnd(), i: Math.floor(rnd() * 97), on: false }));
+    const standers = places.filter((_, j) => !light || j % 2 === 0).map(([u, w, lu, lw]) => ({ u, w, lu, lw, turnAt: rnd(), i: Math.floor(rnd() * 97), on: false }));
     const walkers = [];
     for (const [side, du] of v.doors.entries()) {
       for (let j = 0; j < (light ? 1 : WALKERS); j++) {
         const [near, far] = stops[side];
         walkers.push({ u: du + (j ? 0.38 : -0.38) * (side ? 1 : -1), w0: v.length - 0.12, stop: near + (far - near) * rnd(),
-          pause: 6 + 18 * rnd(), gone: 4 + 20 * rnd(), phase: rnd(), look: (rnd() < 0.5 ? -1 : 1), rank: rnd(), i: Math.floor(rnd() * 97), on: false });
+          pause: 6 + 18 * rnd(), gone: 4 + 20 * rnd(), phase: rnd(), look: (rnd() < 0.5 ? -1 : 1), turnAt: rnd(), i: Math.floor(rnd() * 97), on: false });
       }
     }
     kept.push({ ...v, right, inward, standers, walkers, set: false });
@@ -155,7 +155,7 @@ export function hallVisitors({ views, light = false, now = () => performance.now
     const d = Math.hypot(eye.e - v.e, eye.n - v.n);
     // Change who is there only out of sight of the door: far off, or behind its wall.
     const behind = (eye.e - v.e) * v.inward[0] + (eye.n - v.n) * v.inward[1] > 0.5;
-    if (!v.set || d >= CHANGE_M || behind) { for (const s of v.standers) s.on = s.rank < load; v.set = true; }
+    if (!v.set || d >= CHANGE_M || behind) { for (const s of v.standers) s.on = s.turnAt < load; v.set = true; }
     return d <= Math.min(reach, SEEN_M) && !behind;
   }
   const api = {
@@ -190,7 +190,7 @@ export function hallVisitors({ views, light = false, now = () => performance.now
         for (const k of v.walkers) {
           const at = walkerAt(t, k);
           // Join or stop only through the far opening.
-          if (at.state === 'gone') k.on = k.rank < load;
+          if (at.state === 'gone') k.on = k.turnAt < load;
           if (!seen || !k.on || at.state !== 'walk') continue;
           out.push({ m: matrix(v, k.u, at.w, 0, at.back ? 1 : -1), i: k.i, f: at.f });
         }
