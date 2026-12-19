@@ -15756,56 +15756,187 @@
     {
       "id": "hollywood_1933",
       "label": "Hollywood",
-      "note": "Burton Holmes and Oscar W. Rosenthal’s World’s Fair Hollywood filled the south end of Northerly Island. Visitors watched pictures being filmed through glass before a 60-foot stage, and radio broadcasts from two studios; amateur cameramen could shoot on the outdoor sets round the building. The guide describes buildings of different periods and styles round a court, and Spoor’s Spectaculum, a theatre for three-dimensional pictures, beside it. The Kaufmann & Fabry panorama shows a tall dark block with a lettered top and lower signboards behind the Pabst Casino. The April map labels the lot but draws no buildings; the plan, the set fronts and all colours are estimates.",
+      "note": "Burton Holmes and Oscar W. Rosenthal’s World’s Fair Hollywood filled the south end of Northerly Island: the View Book’s five acres and three complete motion-picture studios, in one of which 800 could watch sound pictures being filmed. Its drawing shows a crimson drum lettered SOUND STAGE with a blue canopy round its foot, a long vermilion block with HOLLYWOOD in raised letters on its roof edge, and a lower block beyond, by a lawn with a fountain. The guide describes outdoor sets round a court and Spoor’s Spectaculum, a theatre for three-dimensional pictures, beside it. The April map labels the lot but draws no buildings; the plan, the sets and the exact colours are estimates.",
       "source_ids": [
         "century_of_progress_1933_official_guide",
         "sanborn_1933_century_progress",
-        "kaufmann_fabry_century_progress_panorama_1933"
+        "kaufmann_fabry_century_progress_panorama_1933",
+        "century_of_progress_1933_official_view_book"
       ],
       "parts": [
         {
-          "basis": "Reconstructed plan inside the parcel the April Sanborn map labels HOLLYWOOD. The guide gives a studio with a 60-foot stage, outdoor sets round the building and buildings of different periods and styles round a court, with Spoor’s Spectaculum adjoining.",
+          "basis": "Reconstructed plan inside the parcel the April Sanborn map labels HOLLYWOOD. The View Book (PDF page 40) draws three studio volumes: a drum lettered SOUND STAGE, a long block with HOLLYWOOD on its roof edge and a lower block beyond; the guide gives sets round a court and Spoor's Spectaculum adjoining. Sizes and position are estimates.",
           "pts": [
             [
-              2410.0,
-              -3627.0
+              2428.0,
+              -3604.0
             ],
             [
-              2434.0,
-              -3627.0
+              2427.71,
+              -3601.8
             ],
             [
-              2434.0,
-              -3599.0
+              2426.861,
+              -3599.75
             ],
             [
-              2410.0,
-              -3599.0
+              2425.51,
+              -3597.99
+            ],
+            [
+              2423.75,
+              -3596.639
+            ],
+            [
+              2421.7,
+              -3595.79
+            ],
+            [
+              2419.5,
+              -3595.5
+            ],
+            [
+              2417.3,
+              -3595.79
+            ],
+            [
+              2415.25,
+              -3596.639
+            ],
+            [
+              2413.49,
+              -3597.99
+            ],
+            [
+              2412.139,
+              -3599.75
+            ],
+            [
+              2411.29,
+              -3601.8
+            ],
+            [
+              2411.0,
+              -3604.0
+            ],
+            [
+              2411.29,
+              -3606.2
+            ],
+            [
+              2412.139,
+              -3608.25
+            ],
+            [
+              2413.49,
+              -3610.01
+            ],
+            [
+              2415.25,
+              -3611.361
+            ],
+            [
+              2417.3,
+              -3612.21
+            ],
+            [
+              2419.5,
+              -3612.5
+            ],
+            [
+              2421.7,
+              -3612.21
+            ],
+            [
+              2423.75,
+              -3611.361
+            ],
+            [
+              2425.51,
+              -3610.01
+            ],
+            [
+              2426.861,
+              -3608.25
+            ],
+            [
+              2427.71,
+              -3606.2
             ]
           ],
-          "height_m": 13.5,
+          "height_m": 18.0,
           "style": "flat",
-          "wall": "#2d2f36",
-          "roof": "#55585a"
+          "wall": "#9b1f2b",
+          "roof": "#5e4a48"
         },
         {
-          "basis": "Reconstructed plan inside the parcel the April Sanborn map labels HOLLYWOOD. The guide gives a studio with a 60-foot stage, outdoor sets round the building and buildings of different periods and styles round a court, with Spoor’s Spectaculum adjoining.",
+          "basis": "Reconstructed plan inside the parcel the April Sanborn map labels HOLLYWOOD. The View Book (PDF page 40) draws three studio volumes: a drum lettered SOUND STAGE, a long block with HOLLYWOOD on its roof edge and a lower block beyond; the guide gives sets round a court and Spoor's Spectaculum adjoining. Sizes and position are estimates.",
           "pts": [
             [
-              2428.5,
-              -3658.0
+              2412.0,
+              -3609.0
             ],
             [
-              2434.5,
-              -3658.0
+              2430.0,
+              -3609.0
             ],
             [
-              2434.5,
-              -3634.0
+              2430.0,
+              -3640.0
             ],
             [
-              2428.5,
-              -3634.0
+              2412.0,
+              -3640.0
+            ]
+          ],
+          "height_m": 14.0,
+          "style": "flat",
+          "wall": "#c3311f",
+          "roof": "#5e4a48"
+        },
+        {
+          "basis": "Reconstructed plan inside the parcel the April Sanborn map labels HOLLYWOOD. The View Book (PDF page 40) draws three studio volumes: a drum lettered SOUND STAGE, a long block with HOLLYWOOD on its roof edge and a lower block beyond; the guide gives sets round a court and Spoor's Spectaculum adjoining. Sizes and position are estimates.",
+          "pts": [
+            [
+              2412.0,
+              -3640.0
+            ],
+            [
+              2431.0,
+              -3640.0
+            ],
+            [
+              2431.0,
+              -3657.0
+            ],
+            [
+              2412.0,
+              -3657.0
+            ]
+          ],
+          "height_m": 10.5,
+          "style": "flat",
+          "wall": "#8d1d29",
+          "roof": "#5e4a48"
+        },
+        {
+          "basis": "Reconstructed plan inside the parcel the April Sanborn map labels HOLLYWOOD. The View Book (PDF page 40) draws three studio volumes: a drum lettered SOUND STAGE, a long block with HOLLYWOOD on its roof edge and a lower block beyond; the guide gives sets round a court and Spoor's Spectaculum adjoining. Sizes and position are estimates.",
+          "pts": [
+            [
+              2440.0,
+              -3612.0
+            ],
+            [
+              2446.0,
+              -3612.0
+            ],
+            [
+              2446.0,
+              -3644.0
+            ],
+            [
+              2440.0,
+              -3644.0
             ]
           ],
           "height_m": 8.5,
@@ -15814,32 +15945,7 @@
           "roof": "#6f6a62"
         },
         {
-          "basis": "Reconstructed plan inside the parcel the April Sanborn map labels HOLLYWOOD. The guide gives a studio with a 60-foot stage, outdoor sets round the building and buildings of different periods and styles round a court, with Spoor’s Spectaculum adjoining.",
-          "pts": [
-            [
-              2409.75,
-              -3644.5
-            ],
-            [
-              2414.25,
-              -3644.5
-            ],
-            [
-              2414.25,
-              -3635.5
-            ],
-            [
-              2409.75,
-              -3635.5
-            ]
-          ],
-          "height_m": 6.2,
-          "style": "flat",
-          "wall": "#e7d9b8",
-          "roof": "#6f6a62"
-        },
-        {
-          "basis": "Reconstructed plan inside the parcel the April Sanborn map labels HOLLYWOOD. The guide gives a studio with a 60-foot stage, outdoor sets round the building and buildings of different periods and styles round a court, with Spoor’s Spectaculum adjoining.",
+          "basis": "Reconstructed plan inside the parcel the April Sanborn map labels HOLLYWOOD. The View Book (PDF page 40) draws three studio volumes: a drum lettered SOUND STAGE, a long block with HOLLYWOOD on its roof edge and a lower block beyond; the guide gives sets round a court and Spoor's Spectaculum adjoining. Sizes and position are estimates.",
           "pts": [
             [
               2410.0,
@@ -15862,6 +15968,79 @@
           "style": "flat",
           "wall": "#e9e4d6",
           "roof": "#6f6a62"
+        },
+        {
+          "basis": "Reconstructed. The View Book drawing (PDF page 40) shows a round fountain basin with tall jets on the lawn before the drum; its size and place are estimates.",
+          "pts": [
+            [
+              2402.2,
+              -3588.0
+            ],
+            [
+              2401.956,
+              -3586.775
+            ],
+            [
+              2401.263,
+              -3585.737
+            ],
+            [
+              2400.225,
+              -3585.044
+            ],
+            [
+              2399.0,
+              -3584.8
+            ],
+            [
+              2397.775,
+              -3585.044
+            ],
+            [
+              2396.737,
+              -3585.737
+            ],
+            [
+              2396.044,
+              -3586.775
+            ],
+            [
+              2395.8,
+              -3588.0
+            ],
+            [
+              2396.044,
+              -3589.225
+            ],
+            [
+              2396.737,
+              -3590.263
+            ],
+            [
+              2397.775,
+              -3590.956
+            ],
+            [
+              2399.0,
+              -3591.2
+            ],
+            [
+              2400.225,
+              -3590.956
+            ],
+            [
+              2401.263,
+              -3590.263
+            ],
+            [
+              2401.956,
+              -3589.225
+            ]
+          ],
+          "height_m": 0.55,
+          "style": "flat",
+          "wall": "#d8d3c6",
+          "roof": "#7fa3ad"
         }
       ]
     },
@@ -16251,6 +16430,1090 @@
           "roof": "#b59a5e"
         }
       ]
+    },
+    {
+      "id": "heydey_1933",
+      "label": "Hey Dey",
+      "note": "Maynes & Illions ran the Hey Dey (the April map's HEYDEY RIDE) beside Bozo and Lindy Loop. The map draws a dashed oval about 25 by 18 metres with a framed ring inside it; the Curt Teich aerial card shows the oval as a pale paneled skirt round a dark ring of cars, a pale centre and two tall poles at one end. The cars, the skirt height, the colours and the motion are estimates.",
+      "source_ids": [
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "billboard_midway_june_1933",
+        "loc_midway_amusement_1933"
+      ],
+      "parts": [
+        {
+          "basis": "Sanborn. A Century of Progress International Exposition, Chicago, April 1933, sheet 3: the outer dashed oval of HEYDEY RIDE, read at its centre and the ends of both axes.",
+          "pts": [
+            [
+              2208.89,
+              -4430.754
+            ],
+            [
+              2210.647,
+              -4429.747
+            ],
+            [
+              2212.091,
+              -4428.194
+            ],
+            [
+              2213.148,
+              -4426.172
+            ],
+            [
+              2213.765,
+              -4423.782
+            ],
+            [
+              2213.911,
+              -4421.146
+            ],
+            [
+              2213.58,
+              -4418.394
+            ],
+            [
+              2212.787,
+              -4415.665
+            ],
+            [
+              2211.573,
+              -4413.096
+            ],
+            [
+              2209.998,
+              -4410.815
+            ],
+            [
+              2208.141,
+              -4408.938
+            ],
+            [
+              2206.096,
+              -4407.557
+            ],
+            [
+              2203.964,
+              -4406.743
+            ],
+            [
+              2201.854,
+              -4406.535
+            ],
+            [
+              2199.87,
+              -4406.946
+            ],
+            [
+              2198.113,
+              -4407.953
+            ],
+            [
+              2196.669,
+              -4409.506
+            ],
+            [
+              2195.612,
+              -4411.528
+            ],
+            [
+              2194.995,
+              -4413.918
+            ],
+            [
+              2194.849,
+              -4416.554
+            ],
+            [
+              2195.18,
+              -4419.306
+            ],
+            [
+              2195.973,
+              -4422.035
+            ],
+            [
+              2197.187,
+              -4424.604
+            ],
+            [
+              2198.762,
+              -4426.885
+            ],
+            [
+              2200.619,
+              -4428.762
+            ],
+            [
+              2202.664,
+              -4430.143
+            ],
+            [
+              2204.796,
+              -4430.957
+            ],
+            [
+              2206.906,
+              -4431.165
+            ]
+          ],
+          "height_m": 1.35,
+          "style": "flat",
+          "wall": "#efe2c2",
+          "roof": "#3d3833"
+        }
+      ]
+    },
+    {
+      "id": "rapids_1933",
+      "label": "The Rapids (The Barrels)",
+      "note": "The April map's THE BARRELS: a dashed loop behind the rides. The guide's Midway list and The Billboard (Maynes & Illions) name a ride called the Rapids, and the Curt Teich aerial card shows on this site an enclosed loop with a long hooped barrel down its side toward the drive. H. F. Maynes's patent, granted May 2, 1933, describes such a ride: cars bumped over an undulating track in a darkened tunnel, the stretch along the midway enclosed in a large rotating barrel of canvas on hoops. The map gives the loop; the barrel's length and diameter, the tunnel, the colours and the speed are estimates.",
+      "source_ids": [
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "billboard_midway_june_1933",
+        "loc_midway_amusement_1933",
+        "maynes_1933_amusement_ride_patent"
+      ],
+      "parts": [
+        {
+          "basis": "Sanborn. A Century of Progress International Exposition, Chicago, April 1933, sheet 3: the outer dashed loop of THE BARRELS, ends at (3862, 6555) and (4065, 6490), 104 px across.",
+          "pts": [
+            [
+              2167.495,
+              -4446.502
+            ],
+            [
+              2168.806,
+              -4448.094
+            ],
+            [
+              2170.485,
+              -4449.293
+            ],
+            [
+              2172.416,
+              -4450.016
+            ],
+            [
+              2174.469,
+              -4450.214
+            ],
+            [
+              2176.503,
+              -4449.874
+            ],
+            [
+              2178.38,
+              -4449.02
+            ],
+            [
+              2179.972,
+              -4447.709
+            ],
+            [
+              2181.17,
+              -4446.03
+            ],
+            [
+              2181.893,
+              -4444.099
+            ],
+            [
+              2182.092,
+              -4442.046
+            ],
+            [
+              2181.752,
+              -4440.012
+            ],
+            [
+              2180.898,
+              -4438.135
+            ],
+            [
+              2172.065,
+              -4423.988
+            ],
+            [
+              2170.754,
+              -4422.396
+            ],
+            [
+              2169.075,
+              -4421.197
+            ],
+            [
+              2167.144,
+              -4420.474
+            ],
+            [
+              2165.091,
+              -4420.276
+            ],
+            [
+              2163.057,
+              -4420.616
+            ],
+            [
+              2161.18,
+              -4421.47
+            ],
+            [
+              2159.588,
+              -4422.781
+            ],
+            [
+              2158.39,
+              -4424.46
+            ],
+            [
+              2157.667,
+              -4426.391
+            ],
+            [
+              2157.468,
+              -4428.444
+            ],
+            [
+              2157.808,
+              -4430.478
+            ],
+            [
+              2158.662,
+              -4432.355
+            ]
+          ],
+          "height_m": 3.4,
+          "style": "flat",
+          "wall": "#3b3a36",
+          "roof": "#2e2d2a"
+        }
+      ]
+    },
+    {
+      "id": "seminole_grounds_1933",
+      "label": "Seminole archery course and high dive",
+      "note": "The April map leaves the plot south of the Florida Alligator Show empty. The Billboard of June 3, 1933 describes the Seminole Indian Village and Alligator Farm with an archery course in the charge of Major Phil James, a champion archer, and Capt. Jack Kelley's high dive as an added attraction. Both are placed on this plot; the range, its six targets, the shelter, the dive ladder and tank are estimates.",
+      "source_ids": [
+        "sanborn_1933_century_progress",
+        "billboard_midway_june_1933"
+      ],
+      "parts": [
+        {
+          "basis": "Reconstructed. The April map leaves this plot south of the Florida Alligator Show empty; The Billboard (June 3, 1933, p. 61) gives the Seminole show an archery course in Major Phil James's charge and Capt. Jack Kelley's high dive as an added attraction. Their places and forms are estimates.",
+          "pts": [
+            [
+              2255.4,
+              -4623.064
+            ],
+            [
+              2256.874,
+              -4628.88
+            ],
+            [
+              2252.512,
+              -4629.985
+            ],
+            [
+              2251.037,
+              -4624.169
+            ]
+          ],
+          "height_m": 3.9,
+          "style": "gable",
+          "wall": "#a98a55",
+          "roof": "#b59a5e"
+        },
+        {
+          "basis": "Reconstructed. The April map leaves this plot south of the Florida Alligator Show empty; The Billboard (June 3, 1933, p. 61) gives the Seminole show an archery course in Major Phil James's charge and Capt. Jack Kelley's high dive as an added attraction. Their places and forms are estimates.",
+          "pts": [
+            [
+              2203.792,
+              -4639.237
+            ],
+            [
+              2211.165,
+              -4668.317
+            ],
+            [
+              2210.39,
+              -4668.513
+            ],
+            [
+              2203.016,
+              -4639.433
+            ]
+          ],
+          "height_m": 2.6,
+          "style": "flat",
+          "wall": "#c9b98f",
+          "roof": "#b9a676"
+        },
+        {
+          "basis": "Reconstructed. The April map leaves this plot south of the Florida Alligator Show empty; The Billboard (June 3, 1933, p. 61) gives the Seminole show an archery course in Major Phil James's charge and Capt. Jack Kelley's high dive as an added attraction. Their places and forms are estimates.",
+          "pts": [
+            [
+              2209.591,
+              -4640.14
+            ],
+            [
+              2209.935,
+              -4641.497
+            ],
+            [
+              2209.16,
+              -4641.693
+            ],
+            [
+              2208.816,
+              -4640.336
+            ]
+          ],
+          "height_m": 1.9,
+          "style": "flat",
+          "wall": "#d8c48c",
+          "roof": "#c4b07a"
+        },
+        {
+          "basis": "Reconstructed. The April map leaves this plot south of the Florida Alligator Show empty; The Billboard (June 3, 1933, p. 61) gives the Seminole show an archery course in Major Phil James's charge and Capt. Jack Kelley's high dive as an added attraction. Their places and forms are estimates.",
+          "pts": [
+            [
+              2210.82,
+              -4644.986
+            ],
+            [
+              2211.164,
+              -4646.343
+            ],
+            [
+              2210.389,
+              -4646.54
+            ],
+            [
+              2210.045,
+              -4645.183
+            ]
+          ],
+          "height_m": 1.9,
+          "style": "flat",
+          "wall": "#d8c48c",
+          "roof": "#c4b07a"
+        },
+        {
+          "basis": "Reconstructed. The April map leaves this plot south of the Florida Alligator Show empty; The Billboard (June 3, 1933, p. 61) gives the Seminole show an archery course in Major Phil James's charge and Capt. Jack Kelley's high dive as an added attraction. Their places and forms are estimates.",
+          "pts": [
+            [
+              2212.049,
+              -4649.833
+            ],
+            [
+              2212.393,
+              -4651.19
+            ],
+            [
+              2211.618,
+              -4651.387
+            ],
+            [
+              2211.274,
+              -4650.03
+            ]
+          ],
+          "height_m": 1.9,
+          "style": "flat",
+          "wall": "#d8c48c",
+          "roof": "#c4b07a"
+        },
+        {
+          "basis": "Reconstructed. The April map leaves this plot south of the Florida Alligator Show empty; The Billboard (June 3, 1933, p. 61) gives the Seminole show an archery course in Major Phil James's charge and Capt. Jack Kelley's high dive as an added attraction. Their places and forms are estimates.",
+          "pts": [
+            [
+              2213.278,
+              -4654.68
+            ],
+            [
+              2213.622,
+              -4656.037
+            ],
+            [
+              2212.847,
+              -4656.233
+            ],
+            [
+              2212.503,
+              -4654.876
+            ]
+          ],
+          "height_m": 1.9,
+          "style": "flat",
+          "wall": "#d8c48c",
+          "roof": "#c4b07a"
+        },
+        {
+          "basis": "Reconstructed. The April map leaves this plot south of the Florida Alligator Show empty; The Billboard (June 3, 1933, p. 61) gives the Seminole show an archery course in Major Phil James's charge and Capt. Jack Kelley's high dive as an added attraction. Their places and forms are estimates.",
+          "pts": [
+            [
+              2214.507,
+              -4659.526
+            ],
+            [
+              2214.851,
+              -4660.883
+            ],
+            [
+              2214.076,
+              -4661.08
+            ],
+            [
+              2213.732,
+              -4659.723
+            ]
+          ],
+          "height_m": 1.9,
+          "style": "flat",
+          "wall": "#d8c48c",
+          "roof": "#c4b07a"
+        },
+        {
+          "basis": "Reconstructed. The April map leaves this plot south of the Florida Alligator Show empty; The Billboard (June 3, 1933, p. 61) gives the Seminole show an archery course in Major Phil James's charge and Capt. Jack Kelley's high dive as an added attraction. Their places and forms are estimates.",
+          "pts": [
+            [
+              2215.736,
+              -4664.373
+            ],
+            [
+              2216.08,
+              -4665.73
+            ],
+            [
+              2215.305,
+              -4665.927
+            ],
+            [
+              2214.96,
+              -4664.569
+            ]
+          ],
+          "height_m": 1.9,
+          "style": "flat",
+          "wall": "#d8c48c",
+          "roof": "#c4b07a"
+        },
+        {
+          "basis": "Reconstructed. The April map leaves this plot south of the Florida Alligator Show empty; The Billboard (June 3, 1933, p. 61) gives the Seminole show an archery course in Major Phil James's charge and Capt. Jack Kelley's high dive as an added attraction. Their places and forms are estimates.",
+          "pts": [
+            [
+              2266.964,
+              -4656.383
+            ],
+            [
+              2266.766,
+              -4655.388
+            ],
+            [
+              2266.202,
+              -4654.544
+            ],
+            [
+              2265.359,
+              -4653.981
+            ],
+            [
+              2264.364,
+              -4653.783
+            ],
+            [
+              2263.369,
+              -4653.981
+            ],
+            [
+              2262.525,
+              -4654.544
+            ],
+            [
+              2261.962,
+              -4655.388
+            ],
+            [
+              2261.764,
+              -4656.383
+            ],
+            [
+              2261.962,
+              -4657.378
+            ],
+            [
+              2262.525,
+              -4658.221
+            ],
+            [
+              2263.369,
+              -4658.785
+            ],
+            [
+              2264.364,
+              -4658.983
+            ],
+            [
+              2265.359,
+              -4658.785
+            ],
+            [
+              2266.202,
+              -4658.221
+            ],
+            [
+              2266.766,
+              -4657.378
+            ]
+          ],
+          "height_m": 2.3,
+          "style": "flat",
+          "wall": "#c6c2b4",
+          "roof": "#4c6a73"
+        }
+      ]
+    },
+    {
+      "id": "egyptian_temple_1933",
+      "label": "Egyptian Temple",
+      "note": "Egypt's pavilion, free, stood between the Pabst Casino and Hollywood: walking south the guide passes the casino and then, on the left, the exhibit of Egypt with its bazaar. The guide calls it a reproduction of the Temple of Philae with a hypostyle hall inside; the View Book drawing shows a pylon-like block with battered walls, a cavetto cornice and winged disc, painted reliefs and an open front of two flowered columns with low screen walls, reached by steps. The April map leaves this lawn open, drawing no building; no photograph places it, so its size, site and colours are estimates.",
+      "source_ids": [
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
+      ],
+      "parts": [
+        {
+          "basis": "Reconstructed. Guide pp. 96, 216 and the View Book drawing (PDF page 27); placed on the open lawn between the Horticultural Building and Hollywood.",
+          "pts": [
+            [
+              2411.5,
+              -3561.0
+            ],
+            [
+              2429.5,
+              -3561.0
+            ],
+            [
+              2429.5,
+              -3576.0
+            ],
+            [
+              2411.5,
+              -3576.0
+            ]
+          ],
+          "height_m": 10.4,
+          "style": "flat",
+          "wall": "#d9c08a",
+          "roof": "#c7ad78"
+        }
+      ]
+    },
+    {
+      "id": "scout_camp_1933",
+      "label": "Boy Scouts' camp",
+      "note": "Boy Scouts served the fair as messengers and guides, 105 on duty at any time and 2,800 in all; their camp stood near the U.S. Government Building on Northerly Island, beside the picnic grounds, which the April map marks east of the Sky Ride tower. Two rows of wall tents face a parade ground with a flagpole; their number, size and the layout are estimates.",
+      "source_ids": [
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide"
+      ],
+      "parts": [
+        {
+          "basis": "Reconstructed. The guide (pp. 144, 212) puts the Boy Scouts' camp beside the picnic grounds, south and east of the U.S. Government Building, left of the walk south to the Hall of Social Science. The tents, their number and the flag are estimates.",
+          "pts": [
+            [
+              2470.5,
+              -2932.0
+            ],
+            [
+              2473.9,
+              -2932.0
+            ],
+            [
+              2473.9,
+              -2936.3
+            ],
+            [
+              2470.5,
+              -2936.3
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "tent",
+          "wall": "#cdbf98",
+          "roof": "#c4b48a"
+        },
+        {
+          "basis": "Reconstructed. The guide (pp. 144, 212) puts the Boy Scouts' camp beside the picnic grounds, south and east of the U.S. Government Building, left of the walk south to the Hall of Social Science. The tents, their number and the flag are estimates.",
+          "pts": [
+            [
+              2476.1,
+              -2932.0
+            ],
+            [
+              2479.5,
+              -2932.0
+            ],
+            [
+              2479.5,
+              -2936.3
+            ],
+            [
+              2476.1,
+              -2936.3
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "tent",
+          "wall": "#cdbf98",
+          "roof": "#c4b48a"
+        },
+        {
+          "basis": "Reconstructed. The guide (pp. 144, 212) puts the Boy Scouts' camp beside the picnic grounds, south and east of the U.S. Government Building, left of the walk south to the Hall of Social Science. The tents, their number and the flag are estimates.",
+          "pts": [
+            [
+              2481.7,
+              -2932.0
+            ],
+            [
+              2485.1,
+              -2932.0
+            ],
+            [
+              2485.1,
+              -2936.3
+            ],
+            [
+              2481.7,
+              -2936.3
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "tent",
+          "wall": "#cdbf98",
+          "roof": "#c4b48a"
+        },
+        {
+          "basis": "Reconstructed. The guide (pp. 144, 212) puts the Boy Scouts' camp beside the picnic grounds, south and east of the U.S. Government Building, left of the walk south to the Hall of Social Science. The tents, their number and the flag are estimates.",
+          "pts": [
+            [
+              2487.3,
+              -2932.0
+            ],
+            [
+              2490.7,
+              -2932.0
+            ],
+            [
+              2490.7,
+              -2936.3
+            ],
+            [
+              2487.3,
+              -2936.3
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "tent",
+          "wall": "#cdbf98",
+          "roof": "#c4b48a"
+        },
+        {
+          "basis": "Reconstructed. The guide (pp. 144, 212) puts the Boy Scouts' camp beside the picnic grounds, south and east of the U.S. Government Building, left of the walk south to the Hall of Social Science. The tents, their number and the flag are estimates.",
+          "pts": [
+            [
+              2492.9,
+              -2932.0
+            ],
+            [
+              2496.3,
+              -2932.0
+            ],
+            [
+              2496.3,
+              -2936.3
+            ],
+            [
+              2492.9,
+              -2936.3
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "tent",
+          "wall": "#cdbf98",
+          "roof": "#c4b48a"
+        },
+        {
+          "basis": "Reconstructed. The guide (pp. 144, 212) puts the Boy Scouts' camp beside the picnic grounds, south and east of the U.S. Government Building, left of the walk south to the Hall of Social Science. The tents, their number and the flag are estimates.",
+          "pts": [
+            [
+              2498.5,
+              -2932.0
+            ],
+            [
+              2501.9,
+              -2932.0
+            ],
+            [
+              2501.9,
+              -2936.3
+            ],
+            [
+              2498.5,
+              -2936.3
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "tent",
+          "wall": "#cdbf98",
+          "roof": "#c4b48a"
+        },
+        {
+          "basis": "Reconstructed. The guide (pp. 144, 212) puts the Boy Scouts' camp beside the picnic grounds, south and east of the U.S. Government Building, left of the walk south to the Hall of Social Science. The tents, their number and the flag are estimates.",
+          "pts": [
+            [
+              2470.5,
+              -2952.3
+            ],
+            [
+              2473.9,
+              -2952.3
+            ],
+            [
+              2473.9,
+              -2948.0
+            ],
+            [
+              2470.5,
+              -2948.0
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "tent",
+          "wall": "#cdbf98",
+          "roof": "#c4b48a"
+        },
+        {
+          "basis": "Reconstructed. The guide (pp. 144, 212) puts the Boy Scouts' camp beside the picnic grounds, south and east of the U.S. Government Building, left of the walk south to the Hall of Social Science. The tents, their number and the flag are estimates.",
+          "pts": [
+            [
+              2476.1,
+              -2952.3
+            ],
+            [
+              2479.5,
+              -2952.3
+            ],
+            [
+              2479.5,
+              -2948.0
+            ],
+            [
+              2476.1,
+              -2948.0
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "tent",
+          "wall": "#cdbf98",
+          "roof": "#c4b48a"
+        },
+        {
+          "basis": "Reconstructed. The guide (pp. 144, 212) puts the Boy Scouts' camp beside the picnic grounds, south and east of the U.S. Government Building, left of the walk south to the Hall of Social Science. The tents, their number and the flag are estimates.",
+          "pts": [
+            [
+              2481.7,
+              -2952.3
+            ],
+            [
+              2485.1,
+              -2952.3
+            ],
+            [
+              2485.1,
+              -2948.0
+            ],
+            [
+              2481.7,
+              -2948.0
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "tent",
+          "wall": "#cdbf98",
+          "roof": "#c4b48a"
+        },
+        {
+          "basis": "Reconstructed. The guide (pp. 144, 212) puts the Boy Scouts' camp beside the picnic grounds, south and east of the U.S. Government Building, left of the walk south to the Hall of Social Science. The tents, their number and the flag are estimates.",
+          "pts": [
+            [
+              2487.3,
+              -2952.3
+            ],
+            [
+              2490.7,
+              -2952.3
+            ],
+            [
+              2490.7,
+              -2948.0
+            ],
+            [
+              2487.3,
+              -2948.0
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "tent",
+          "wall": "#cdbf98",
+          "roof": "#c4b48a"
+        },
+        {
+          "basis": "Reconstructed. The guide (pp. 144, 212) puts the Boy Scouts' camp beside the picnic grounds, south and east of the U.S. Government Building, left of the walk south to the Hall of Social Science. The tents, their number and the flag are estimates.",
+          "pts": [
+            [
+              2492.9,
+              -2952.3
+            ],
+            [
+              2496.3,
+              -2952.3
+            ],
+            [
+              2496.3,
+              -2948.0
+            ],
+            [
+              2492.9,
+              -2948.0
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "tent",
+          "wall": "#cdbf98",
+          "roof": "#c4b48a"
+        },
+        {
+          "basis": "Reconstructed. The guide (pp. 144, 212) puts the Boy Scouts' camp beside the picnic grounds, south and east of the U.S. Government Building, left of the walk south to the Hall of Social Science. The tents, their number and the flag are estimates.",
+          "pts": [
+            [
+              2498.5,
+              -2952.3
+            ],
+            [
+              2501.9,
+              -2952.3
+            ],
+            [
+              2501.9,
+              -2948.0
+            ],
+            [
+              2498.5,
+              -2948.0
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "tent",
+          "wall": "#cdbf98",
+          "roof": "#c4b48a"
+        }
+      ]
+    },
+    {
+      "id": "pabst_garden_1933",
+      "label": "Pabst Casino revolving stage and boardwalk",
+      "note": "Across from Hollywood, lagoonward, the Pabst Blue Ribbon Casino had orchestras playing and College Inn entertainers before radio microphones on a revolving stage (guide, p. 135); the Tribune's advertisement of June 4, 1933 adds a canopy-covered dance floor and a boardwalk along the lagoon. The stage is set at the edge of the dance floor under the canopy, turning slowly; the boardwalk follows the lagoon shore the April map draws west of the garden. Their sizes, forms and places are estimates.",
+      "source_ids": [
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "tribune_1933_06_04_pabst_casino_ad"
+      ],
+      "parts": [
+        {
+          "basis": "Reconstructed. The guide (p. 135) has College Inn entertainers on a revolving stage and the Chicago Tribune's advertisement of June 4, 1933 a canopy-covered dance floor and a boardwalk along the lagoon; neither gives a plan.",
+          "pts": [
+            [
+              2392.0,
+              -3672.0
+            ],
+            [
+              2391.853,
+              -3671.073
+            ],
+            [
+              2391.427,
+              -3670.237
+            ],
+            [
+              2390.763,
+              -3669.573
+            ],
+            [
+              2389.927,
+              -3669.147
+            ],
+            [
+              2389.0,
+              -3669.0
+            ],
+            [
+              2388.073,
+              -3669.147
+            ],
+            [
+              2387.237,
+              -3669.573
+            ],
+            [
+              2386.573,
+              -3670.237
+            ],
+            [
+              2386.147,
+              -3671.073
+            ],
+            [
+              2386.0,
+              -3672.0
+            ],
+            [
+              2386.147,
+              -3672.927
+            ],
+            [
+              2386.573,
+              -3673.763
+            ],
+            [
+              2387.237,
+              -3674.427
+            ],
+            [
+              2388.073,
+              -3674.853
+            ],
+            [
+              2389.0,
+              -3675.0
+            ],
+            [
+              2389.927,
+              -3674.853
+            ],
+            [
+              2390.763,
+              -3674.427
+            ],
+            [
+              2391.427,
+              -3673.763
+            ],
+            [
+              2391.853,
+              -3672.927
+            ]
+          ],
+          "height_m": 0.9,
+          "style": "flat",
+          "wall": "#f3eee2",
+          "roof": "#8e6a43"
+        },
+        {
+          "basis": "Reconstructed. The guide (p. 135) has College Inn entertainers on a revolving stage and the Chicago Tribune's advertisement of June 4, 1933 a canopy-covered dance floor and a boardwalk along the lagoon; neither gives a plan.",
+          "pts": [
+            [
+              2304.35,
+              -3580
+            ],
+            [
+              2303.1,
+              -3590
+            ],
+            [
+              2301.84,
+              -3600
+            ],
+            [
+              2300.22,
+              -3610
+            ],
+            [
+              2298.49,
+              -3620
+            ],
+            [
+              2297.27,
+              -3630
+            ],
+            [
+              2297.1,
+              -3640
+            ],
+            [
+              2297.08,
+              -3650
+            ],
+            [
+              2299.82,
+              -3660
+            ],
+            [
+              2302.0,
+              -3668
+            ],
+            [
+              2306.4,
+              -3668
+            ],
+            [
+              2304.22,
+              -3660
+            ],
+            [
+              2301.48,
+              -3650
+            ],
+            [
+              2301.5,
+              -3640
+            ],
+            [
+              2301.67,
+              -3630
+            ],
+            [
+              2302.89,
+              -3620
+            ],
+            [
+              2304.62,
+              -3610
+            ],
+            [
+              2306.24,
+              -3600
+            ],
+            [
+              2307.5,
+              -3590
+            ],
+            [
+              2308.75,
+              -3580
+            ]
+          ],
+          "height_m": 0.3,
+          "base_m": 0.05,
+          "style": "flat",
+          "wall": "#8d7357",
+          "roof": "#a58763"
+        }
+      ]
     }
   ],
   "unresolved": [
@@ -16273,10 +17536,6 @@
     {
       "label": "Midway restaurant street tower",
       "reason": "A 35-foot projection on the lagoon side falls across the reconstructed drive edge. The restaurant behind it is included."
-    },
-    {
-      "label": "Heydey and the Barrels",
-      "reason": "The April sheet shows tracks and machinery. The positions and appearance of these two rides still need study."
     },
     {
       "label": "Additional Midway booths and the Florida Alligator Show",

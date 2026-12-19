@@ -1,0 +1,19 @@
+{
+  "source_url": "https://archive.org/details/InternetJukebox.JPS.45",
+  "creator": "United States Marine Band (\"The President's Own\"); John Philip Sousa, composer (1892)",
+  "description": "\"On Parade\" (\"The Lion Tamer\", 1892), march by John Philip Sousa, from the United States Marine Band's recordings of the complete Sousa marches, posted to the Internet Archive's Public Jukebox collection under the Public Domain Mark.",
+  "license": "Public domain (US Government work; Public Domain Mark 1.0)",
+  "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "retrieved": "2026-12-18",
+  "source_page_sha256": "ed5d09c58e99499c5b016012c19b4b88b58be5d173a3ea8ab9ad19a24906ef72",
+  "download_url": "https://archive.org/download/InternetJukebox.JPS.45/45_On%20Parade.mp3",
+  "file_sha256": "981efaa2e0d6232f9e8e0b5faadf94e959430f3f0d8a8bf5f4343e5363f1c2d4",
+  "file_bytes": 8035286,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  },
+  "rights_note": "A performance recorded by the United States Marine Band, a work of the US federal government (17 U.S.C. 105); the composition (1892) is public domain by age. The Internet Archive item carries the Public Domain Mark 1.0."
+}

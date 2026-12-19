@@ -1,0 +1,19 @@
+{
+  "source_url": "https://archive.org/details/InternetJukebox.JPS.40",
+  "creator": "United States Marine Band (modern recording)",
+  "description": "\"The High School Cadets\" (Sousa, 1890), played by United States Marine Band. A piece on the bands' programmes at the fair on 4 July 1893 (Chicago Herald, New York Herald and Chicago Tribune programmes, as gathered at worldsfairchicago1893.com, \"Fourth at the Fair, Part 16\").",
+  "license": "Public domain (Public Domain Mark 1.0) (US Government work)",
+  "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "retrieved": "2026-12-19",
+  "source_page_sha256": "64b9b461b65314d2e474ce93b92a8cf7ce4232c1c8a88fe3199caebc7e1ad556",
+  "download_url": "https://archive.org/download/InternetJukebox.JPS.40/01%20HS%20Cadets%20-%20USMC%20Performance.mp3",
+  "file_sha256": "a398383d54ed95bf541085929c1e23da7d38381c8f70b15d872c6d292b0eb149",
+  "file_bytes": 6305366,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  },
+  "rights_note": "A performance recorded by the United States Marine Band, a work of the US federal government (17 U.S.C. 105); the composition (1890) is public domain by age. The Internet Archive item carries the Public Domain Mark 1.0."
+}

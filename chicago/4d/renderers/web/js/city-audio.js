@@ -31,6 +31,9 @@
  *                away; a whistle as an engine that has stood starts off; and the safety valves blowing on a
  *                standing engine while they lift. Each beat is placed a moment after it is drawn, the same
  *                for every beat, so the rhythm holds though the scene is read four times a second.
+ *   the ball     T-4175: the White Stockings' games (main.js ballGameRunner `heard()`): the crack of the bat at
+ *                a hit, the ball into a fielder's bare hands, the umpire calling a man out, and the crowd's
+ *                cheer at a home hit or run, each once where it happened, late by the time sound takes to come.
  *   the bell     the Court House bell, struck from the tower from Schaffer's alarm at 9:28 until he
  *                and Denene were driven out at half past one (Andreas pp. 711-712, 724-725), heard
  *                across the city, its top falling away with distance.
@@ -42,7 +45,8 @@
  */
 import { wallsHeard } from './sound-walls.js';
 export const CITY_AUDIO_LIMITS = Object.freeze({ sampleRate: 48000, sourceSeconds: 24, decodedBytes: 20 * 1024 * 1024,
-  loops: 8, bellVoices: 3, fallVoices: 4, fallLateMs: 1500, engineVoices: 8, engineLateMs: 600, engineDelayS: 0.3, whistleVoices: 2 });
+  loops: 8, bellVoices: 3, fallVoices: 4, fallLateMs: 1500, engineVoices: 8, engineLateMs: 600, engineDelayS: 0.3, whistleVoices: 2,
+  ballVoices: 4, ballLateMs: 900, soundM_S: 343 });
 /** T-3891: what each kind of fall (fire-collapse.js) is heard as. */
 export const FALL_MODES = Object.freeze({ whoosh: 'collapse-whoosh', frame: 'collapse-frame', masonry: 'collapse-masonry', chimney: 'collapse-chimney' });
 /** T-4121: what each engine sound (trains-1871.js `heard().sounds`) is heard as; the valves are a loop. */
@@ -50,8 +54,10 @@ export const ENGINE_MODES = Object.freeze({ chuff: 'engine-chuff', cock: 'engine
 /** T-4171: the big fire under the roar, the fire department's steamers (their pumps at work and
  *  their whistles), and the shovels of the men at work in the ruins. */
 export const T4171_MODES = Object.freeze(['fire-timber', 'steamer-pump', 'steamer-whistle', 'salvage-shovel']);
+/** T-4175: what each sound of a ball game (main.js ballGameRunner `heard().sounds`) is heard as. */
+export const BALL_MODES = Object.freeze({ bat: 'ball-bat', catch: 'ball-catch', call: 'ball-call', cheer: 'ball-cheer' });
 export const CITY_MODES = Object.freeze(['fire-roar', 'fire-crackle', 'crowd-talk', 'fire-crowd', 'struck-bell', 'open-wind', ...Object.values(FALL_MODES),
-  ...Object.values(ENGINE_MODES), 'engine-valve', ...T4171_MODES]);
+  ...Object.values(ENGINE_MODES), 'engine-valve', ...T4171_MODES, ...Object.values(BALL_MODES)]);
 const finite = Number.isFinite;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -253,9 +259,9 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
   let disposed = false, active = false, year = '', generation = 0, duck = 1, controller = null;
   let bellAt = null, bellRoundStart = null, bellPattern = '', lastStrike = -1;
   const buffers = new Map(), loads = new Set(), failed = new Set(), voices = new Map(), strikes = new Set(), errors = new Set();
-  const fallVoices = new Set(), engineVoices = new Set(), whistleVoices = new Set(), whistleNext = new Map();
+  const fallVoices = new Set(), engineVoices = new Set(), whistleVoices = new Set(), whistleNext = new Map(), ballVoices = new Set();
   let whistleId = 0;
-  let fallSeen = 0, engineSeen = 0;
+  let fallSeen = 0, engineSeen = 0, ballSeen = 0;
   const bytes = () => [...buffers.values()].reduce((n, b) => n + b.length * b.numberOfChannels * 4, 0);
   const report = (m) => { errors.add(m); onError(m); };
   function stop(key, now = false) {
@@ -271,8 +277,8 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
     generation++; active = false; controller?.abort(); controller = null;
     for (const key of [...voices.keys()]) stop(key, true);
     for (const s of strikes) { try { s.source.stop(); } catch { /* ended */ } }
-    for (const s of [...fallVoices, ...engineVoices, ...whistleVoices]) { try { s.source.stop(); } catch { /* ended */ } }
-    strikes.clear(); fallVoices.clear(); engineVoices.clear(); whistleVoices.clear(); whistleNext.clear(); buffers.clear(); failed.clear(); bellAt = null; bellRoundStart = null; bellPattern = ''; lastStrike = -1;
+    for (const s of [...fallVoices, ...engineVoices, ...whistleVoices, ...ballVoices]) { try { s.source.stop(); } catch { /* ended */ } }
+    strikes.clear(); fallVoices.clear(); engineVoices.clear(); whistleVoices.clear(); ballVoices.clear(); ballSeen = 0; whistleNext.clear(); buffers.clear(); failed.clear(); bellAt = null; bellRoundStart = null; bellPattern = ''; lastStrike = -1;
   }
   async function load(asset, cut = null) {
     if (buffers.has(asset.id) || loads.has(asset.id) || failed.has(asset.id) || !fetcher || !decodeAudio) return;
@@ -391,6 +397,26 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
         ctx.currentTime + Math.max(.02, CITY_AUDIO_LIMITS.engineDelayS - s.ageMs / 1000));
     }
   }
+  /** T-4175: a ball game's sounds, each once where it happened, the loudest first, as late as sound
+   *  takes to cover the distance (a bat's crack across the field comes a third of a second after it). */
+  function ballHeard(placements, ball) {
+    const modes = Object.values(BALL_MODES).filter((m) => placements[m]);
+    if (!modes.length || !ball?.sounds?.length) return;
+    for (const m of modes) if (!buffers.has(placements[m].asset.id)) void load(placements[m].asset);
+    const fresh = [];
+    for (const s of ball.sounds) {
+      if (!(s?.id > ballSeen)) continue;
+      ballSeen = s.id;
+      if (!point(s) || !(s.ageMs < CITY_AUDIO_LIMITS.ballLateMs)) continue;
+      const p = placements[BALL_MODES[s.kind]], heard = p && fallHeard(p, s.d, s.work ?? 1);
+      if (heard) fresh.push({ p, s, heard });
+    }
+    fresh.sort((a, b) => b.heard.gain - a.heard.gain);
+    for (const { p, s, heard } of fresh) {
+      fallOne(p, s, heard, ballVoices, CITY_AUDIO_LIMITS.ballVoices,
+        ctx.currentTime + Math.max(.02, s.d / CITY_AUDIO_LIMITS.soundM_S - s.ageMs / 1000));
+    }
+  }
   /** T-4171: the steamers at work: the nearest one's pumps as a loop, and each whistling now and
    *  then (whistleGap), heard where it stands. */
   function steamersHeard(placements, steamers) {
@@ -486,13 +512,14 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
       if (placements['struck-bell']) bell(placements['struck-bell'], { ...city, groundAt: env.groundAt }, eye);
       if (city.fire && Number.isFinite(city.fire.minute)) fallsHeard(placements, city.fire.falls);
       enginesHeard(placements, city.engines);
+      ballHeard(placements, city.ball);
       steamersHeard(placements, city.steamers);
       if (placements['salvage-shovel']) loop('salvage-shovel', placements['salvage-shovel'], shovelHeard(placements['salvage-shovel'], city.diggers));
     },
     setDuck(next) { duck = next; },
     reset,
     get state() {
-      return { voices: [...voices.keys(), ...(strikes.size ? ['struck-bell'] : []), ...(fallVoices.size ? ['falls'] : []), ...(engineVoices.size ? ['engines'] : []), ...(whistleVoices.size ? ['steamer-whistle'] : [])], decodedBytes: bytes(), loading: loads.size,
+      return { voices: [...voices.keys(), ...(strikes.size ? ['struck-bell'] : []), ...(fallVoices.size ? ['falls'] : []), ...(engineVoices.size ? ['engines'] : []), ...(whistleVoices.size ? ['steamer-whistle'] : []), ...(ballVoices.size ? ['ball'] : [])], decodedBytes: bytes(), loading: loads.size,
         errors: [...errors], gains: Object.fromEntries([...voices].map(([k, v]) => [k, +v.gain.gain.value.toFixed(3)])),
         tops: Object.fromEntries([...voices].map(([k, v]) => [k, Math.round(v.filter.frequency.value)])) };
     },

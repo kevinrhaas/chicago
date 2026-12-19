@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_015",
  "scene": "1871",
- "name": "The Kernan household at 202 S. Desplaines",
+ "name": "The Douglas household at 103 W. Madison",
  "head": "hh_1871_west_madison_015_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0035_002_n_09",
+   "place_or_structure_id": "context1871_sanborn_s6_t0989",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Jennie Kernan at 202 S. Desplaines (p. 501); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Harriet C. Douglas at 103 W. Madison (p. 272); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 501",
-   "claim": "The head of the household as the alphabetical directory prints them: Kernan Jennie, forewoman, r. 202 S. Desplaines. The rest of the household is reconstructed."
+   "locator": "p. 272",
+   "claim": "The head of the household as the alphabetical directory prints them: Douglas Harriet C, no calling printed, r. 103 W. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_015_1",
-   "name": "Jennie Kernan",
+   "name": "Harriet C. Douglas",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 501: printed 'Kernan Jennie', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 272: printed 'Douglas Harriet C', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 501)",
+     "value": "As Edwards' 1871 directory prints it (p. 272)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "202 S. Desplaines",
+     "value": "103 W. Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Work",
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 501",
-     "claim": "Kernan Jennie, forewoman, r. 202 S. Desplaines"
+     "locator": "p. 272",
+     "claim": "Douglas Harriet C, no calling printed, r. 103 W. Madison"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Jennie Kernan living at 202 S. Desplaines (p. 501). She was born about 1812 in Württemberg and came to Chicago about 1853. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Harriet C. Douglas living at 103 W. Madison (p. 272). She was born about 1812 in Württemberg and came to Chicago about 1853. The family's church is St. Michael's."
     ]
    }
   }

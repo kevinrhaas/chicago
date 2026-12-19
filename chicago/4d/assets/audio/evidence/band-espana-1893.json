@@ -1,0 +1,19 @@
+{
+  "source_url": "https://archive.org/details/loc-jukebox-245953-espa-a",
+  "creator": "Arthur Pryor's Band (recorded 1904)",
+  "description": "\"España\" waltz (Waldteufel), played by Arthur Pryor's Band, recorded 1904. A piece on the bands' programmes at the fair on 4 July 1893 (Chicago Herald, New York Herald and Chicago Tribune programmes, as gathered at worldsfairchicago1893.com, \"Fourth at the Fair, Part 16\").",
+  "license": "Public domain (Public Domain Mark 1.0)",
+  "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "retrieved": "2026-12-19",
+  "source_page_sha256": "6b5613a05017515f69b76b6c26493205f1ddd04759037d5848f0a84cc110c497",
+  "download_url": "https://archive.org/download/loc-jukebox-245953-espa-a/jukebox-245953_espa-a.mp3",
+  "file_sha256": "188ea491aaa1b1638d2d53f6bcc560749ef5bd94910969167855da6037764e0b",
+  "file_bytes": 3617688,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 2,
+    "bits_per_sample": 0
+  },
+  "rights_note": "A commercial recording made in 1904, before 1923: in the public domain in the United States since 1 January 2022 (Music Modernization Act, 17 U.S.C. 1401); the composition is public domain by age. The Library of Congress National Jukebox transfer on the Internet Archive carries the Public Domain Mark 1.0."
+}

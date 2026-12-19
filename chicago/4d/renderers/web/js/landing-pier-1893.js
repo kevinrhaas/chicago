@@ -8,6 +8,8 @@ import { lettering } from './fair-signs-1893.js';
 import { flagPanels } from './roof-cloth-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
 import { lakeTraffic } from './fair-boats-1893.js';
+import { onView } from './fair-calendar-1893.js';
+import { VIKING, VIKING_SITE, vikingGeometry } from './viking-1893.js';
 
 const axis=Math.atan2(.397,.9178), cos=Math.cos(axis), sin=Math.sin(axis);
 const e0=5378.69,n0=-11874.615;
@@ -512,7 +514,23 @@ export function createLandingPier(detail,confidence) {
     const m=attach(surface.geometry(),owner,level,axis,[e0,n0],surface.material);
     m.castShadow=surface===shed;
   }
-  const update=lakeTraffic({attach,light,en,flag,text,axis,water});
+  const traffic=lakeTraffic({attach,light,en,flag,text,axis,water});
+  // T-4398: the Viking at anchor off the paved shore (plate 70), on the days the calendar draws it.
+  let viking=null;
+  if(onView('viking_ship')) {
+    viking=attach(vikingGeometry(light),{...VIKING_SITE,e:VIKING.e,n:VIKING.n},water,
+      Math.PI/2-VIKING.bearing*pi/180,[VIKING.e,VIKING.n]);
+    viking.castShadow=!light;
+  }
+  let t=0;
+  const update=dt=>{
+    traffic(dt);
+    if(!viking||!(dt>0)) return;
+    t+=Math.min(dt,.2);
+    viking.position.y=water+.03*Math.sin(t*.93);
+    viking.rotation.order='YXZ';
+    viking.rotation.z=.012*Math.sin(t*.93+1.1);
+  };
   // T-4413 boats: the lagoon boats, for fair-boats-helm-1893.js
-  return {pieces,decks,footprints,sites,update,boats:update.boats??[],sidewalk:{...loop,material:matte,light}};
+  return {pieces,decks,footprints,sites,update,boats:traffic.boats??[],sidewalk:{...loop,material:matte,light}};
 }

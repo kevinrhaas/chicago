@@ -837,6 +837,10 @@
       "width_m": 4,
       "line": [
         [
+          4274.4,
+          -10524.92
+        ],
+        [
           4256.69,
           -10521.13
         ],
@@ -3013,6 +3017,10 @@
         [
           4779.82,
           -10979.54
+        ],
+        [
+          4774.94,
+          -10986.96
         ]
       ]
     },
@@ -3784,6 +3792,10 @@
         [
           5023.86,
           -10944.78
+        ],
+        [
+          4992.3,
+          -10945.0
         ]
       ]
     },
@@ -6543,6 +6555,10 @@
       "width_m": 6,
       "line": [
         [
+          4834.0,
+          -11078.79
+        ],
+        [
           4827.82,
           -11062.51
         ],
@@ -7075,6 +7091,10 @@
         [
           4790.27,
           -11330.99
+        ],
+        [
+          4786.7,
+          -11320.03
         ]
       ]
     },
@@ -11176,6 +11196,201 @@
         [
           4312.85,
           -10794.01
+        ]
+      ]
+    },
+    {
+      "name": "Intramural North Loop station stair path, first platform",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4735.76,
+          -10913.68
+        ],
+        [
+          4740.58,
+          -10912.22
+        ]
+      ]
+    },
+    {
+      "name": "Intramural Mount Vernon station stair path, first platform",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4643.14,
+          -10510.39
+        ],
+        [
+          4648.77,
+          -10505.45
+        ]
+      ]
+    },
+    {
+      "name": "Intramural Mount Vernon station stair path, second platform",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4652.04,
+          -10502.88
+        ],
+        [
+          4648.92,
+          -10505.62
+        ]
+      ]
+    },
+    {
+      "name": "Intramural 57th Street station stair path, first platform",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4210.01,
+          -10498.07
+        ],
+        [
+          4193.29,
+          -10497.78
+        ]
+      ]
+    },
+    {
+      "name": "Intramural 57th Street station stair path, second platform",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4200.37,
+          -10497.68
+        ],
+        [
+          4193.29,
+          -10497.56
+        ]
+      ]
+    },
+    {
+      "name": "Intramural Midway station stair path, second platform",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4186.67,
+          -11013.41
+        ],
+        [
+          4195.05,
+          -11004.22
+        ]
+      ]
+    },
+    {
+      "name": "Intramural 62nd Street station stair path, first platform",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4212.4,
+          -11483.45
+        ],
+        [
+          4206.06,
+          -11483.47
+        ]
+      ]
+    },
+    {
+      "name": "Intramural 62nd Street station stair path, second platform",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4194.28,
+          -11483.67
+        ],
+        [
+          4201.7,
+          -11483.55
+        ]
+      ]
+    },
+    {
+      "name": "Colorado stair path 0",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4250.1,
+          -10771.47
+        ],
+        [
+          4254.56,
+          -10771.95
+        ]
+      ]
+    },
+    {
+      "name": "Colorado stair path 1",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4249.95,
+          -10735.79
+        ],
+        [
+          4254.41,
+          -10735.31
+        ]
+      ]
+    },
+    {
+      "name": "Canada stair path 1",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4900.65,
+          -10888.75
+        ],
+        [
+          4904.01,
+          -10885.12
+        ]
+      ]
+    },
+    {
+      "name": "Canada stair path 3",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4888.88,
+          -10908.99
+        ],
+        [
+          4887.46,
+          -10916.6
+        ]
+      ]
+    },
+    {
+      "name": "Canada stair path 2",
+      "kind": "path",
+      "width_m": 3,
+      "line": [
+        [
+          4888.33,
+          -10894.77
+        ],
+        [
+          4869.36,
+          -10892.65
         ]
       ]
     }

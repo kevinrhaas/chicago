@@ -1,0 +1,339 @@
+// T-4423. Northerly Island, part 3. Hollywood rebuilt to the View Book's
+// drawing (PDF page 40): a crimson drum lettered SOUND STAGE with a blue
+// canopy round its foot, a long vermilion block with HOLLYWOOD on its roof
+// edge and a lower block beyond, the three studios of its caption; the
+// Egyptian Temple the guide passes between the casino and Hollywood (pp. 96,
+// 216), after the View Book's drawing (PDF page 27); the Pabst Casino's
+// revolving stage and lagoon boardwalk (guide p. 135, Tribune 1933-06-04);
+// and the Boy Scouts' camp beside the picnic grounds (guide pp. 144, 212).
+// Plans, sizes and colours are reconstructed (L-1933-hollywood-studios-4423,
+// L-1933-egyptian-temple-4423, L-1933-pabst-stage-4423, L-1933-scout-camp-4423).
+import * as THREE from 'three';
+import { meshKit } from './island-south-1933.js';
+import { signWriter } from './exhibition-signs-1933.js';
+import { facadeFrame } from './exhibition-facades-1933.js';
+import { rideBatch } from './midway-service-1933.js';
+
+const tau=Math.PI*2;
+const extent=pts=>{
+  const es=pts.map(p=>p[0]), ns=pts.map(p=>p[1]);
+  return [Math.min(...es),Math.max(...es),Math.min(...ns),Math.max(...ns)];
+};
+const mean=pts=>pts.reduce(([x,y],[e,n])=>[x+e/pts.length,y+n/pts.length],[0,0]);
+const measure=(text,size,advance=1.07)=>size*((text.length-1)*advance+.9);
+
+// A truncated cone round a centre, faces outward.
+function frustum(k,c,r0,r1,y0,y1,tint,n) {
+  const a=k.circle(c,r0,n), b=k.circle(c,r1,n);
+  for (let i=0;i<n;i++) {
+    const j=(i+1)%n;
+    k.quad([...a[i],y0],[...a[j],y0],[...b[j],y1],[...b[i],y1],tint);
+  }
+}
+
+export function drawHollywoodStudios(record,datum,bottom,api) {
+  const {light}=api, k=meshKit(datum,api), word=signWriter(datum,api), frame=facadeFrame(datum,api);
+  const [drum,long,low,sets,theatre,fountain]=record.parts;
+  const g=bottom-datum;
+  const crimson='#9b1f2b', vermilion='#c3311f', wine='#8d1d29', roof='#5e4a48', gold='#e9a23b';
+  // The drum: the Sound Stage.
+  const dc=mean(drum.pts), dr=Math.hypot(drum.pts[0][0]-dc[0],drum.pts[0][1]-dc[1]);
+  const D=light?24:40, ring=k.circle(dc,dr,D);
+  k.ring(ring,g,drum.height_m,crimson);
+  k.cap(ring,drum.height_m,roof);
+  frustum(k,dc,dr+.02,dr+.18,drum.height_m-.5,drum.height_m,'#82182a',D);
+  // SOUND STAGE stands on the rim, centred to the north-west.
+  const round=(r,th0)=>({xy:(x,d)=>[dc[0]+(r+d)*Math.cos(th0+x/r),dc[1]+(r+d)*Math.sin(th0+x/r)]});
+  const ss='SOUND STAGE', sz=1.7;
+  word(round(dr-.1,.75*Math.PI),ss,-measure(ss,sz)/2,drum.height_m+.05,sz,gold,{depth:.14});
+  // The blue canopy round the drum's foot, on slim columns, glazed doors under it.
+  const from=.25*Math.PI, to=1.15*Math.PI, A=light?12:22;
+  const arcAt=(r,f)=>{const t=from+(to-from)*f; return [dc[0]+r*Math.cos(t),dc[1]+r*Math.sin(t)];};
+  const out=dr+4.2, y0=4.3, y1=4.95;
+  for (let i=0;i<A;i++) {
+    const f0=i/A, f1=(i+1)/A;
+    const a0=arcAt(dr,f0), a1=arcAt(dr,f1), b0=arcAt(out,f0), b1=arcAt(out,f1);
+    k.quad([...a0,y0],[...a1,y0],[...b1,y0],[...b0,y0],'#5f87a8');
+    k.quad([...b1,y1],[...a1,y1],[...a0,y1],[...b0,y1],'#2a5679');
+    k.quad([...b0,y0],[...b1,y0],[...b1,y1],[...b0,y1],'#2d5f86');
+    if (!(i%(light?3:4))) k.post(arcAt(out-.35,f0),.11,g,y0,'#2d5f86',light?4:6);
+    // The glazed base under the canopy: dark glass between pale mullions.
+    const c0=arcAt(dr+.05,f0), c1=arcAt(dr+.05,f1);
+    k.quad([...c0,.1],[...c1,.1],[...c1,3.7],[...c0,3.7],i%2?'#26323f':'#2d3a48');
+    if (!light) { const m=arcAt(dr+.08,f0); k.post(m,.05,.1,3.7,'#d9d2c4',4); }
+  }
+  // The long block, HOLLYWOOD in raised letters on its west roof edge and
+  // speed lines across the face below them (View Book).
+  const [le0,le1,ln0,ln1]=extent(long.pts);
+  k.box(long.pts,g,long.height_m,vermilion,roof);
+  const west={xy:(x,d)=>[le0-d,ln1-x]}, W=ln1-ln0;
+  const P=(x,d,y)=>[...west.xy(x,d),y];
+  for (let j=0;j<5;j++) {
+    const y=long.height_m-1.0-j*.55;
+    k.quad(P(1.2,.04,y),P(W-6,.04,y),P(W-6,.04,y+.2),P(1.2,.04,y+.2),'#8a1a22');
+  }
+  const hw='HOLLYWOOD', hs=2.9;
+  word(west,hw,(W-measure(hw,hs))/2,long.height_m+.05,hs,'#e8892f',{depth:.22});
+  // Doors along the west face, under small hoods.
+  for (const x of light?[W*.45]:[W*.3,W*.62]) {
+    k.quad(P(x-1.3,.03,0),P(x+1.3,.03,0),P(x+1.3,.03,2.8),P(x-1.3,.03,2.8),'#3a1d20');
+    k.box([west.xy(x-1.6,0),west.xy(x+1.6,0),west.xy(x+1.6,1.0),west.xy(x-1.6,1.0)],3.0,3.25,'#7d1a22');
+  }
+  // The lower block beyond.
+  k.box(low.pts,g,low.height_m,wine,roof);
+  // The sets round the court behind: a frontier street front, a mission gable
+  // and a pedimented front (guide p. 216: buildings of different periods).
+  const [se0,,sn0,sn1]=extent(sets.pts), he=sets.height_m;
+  k.box(sets.pts,g,he,'#d9c7a3','#6f6a62');
+  const fe=frame([se0,sn1],[se0,sn0]);
+  const sheet=(f,pts,tint,d=.02)=>{
+    const p=pts.map(([x,y])=>[...f.xy(x,d),y]);
+    for (let i=1;i<p.length-1;i++) {k.tri(p[0],p[i],p[i+1],tint); k.tri(p[0],p[i+1],p[i],tint);}
+  };
+  const span=(sn1-sn0)/3;
+  [['#c08a5a',x=>[[x,he],[x,he+1.1],[x+1.6,he+1.1],[x+1.6,he+1.7],[x+span-1.6,he+1.7],[x+span-1.6,he+1.1],[x+span,he+1.1],[x+span,he]]],
+   ['#ece2c6',x=>[[x,he],[x,he+.6],[x+span*.2,he+1.4],[x+span*.35,he+2.1],[x+span*.5,he+2.4],[x+span*.65,he+2.1],[x+span*.8,he+1.4],[x+span,he+.6],[x+span,he]]],
+   ['#a9b8a8',x=>[[x,he],[x,he+.35],[x+span/2,he+1.7],[x+span,he+.35],[x+span,he]]]].forEach(([tint,top],i)=>{
+    const x=i*span;
+    fe.panel(x+.1,x+span-.1,0,he,tint,.03);
+    sheet(fe,top(x),tint);
+    fe.panel(x+span/2-.9,x+span/2+.9,0,2.6,'#3a2c22',.05);
+    for (const wx of [x+1.1,x+span-2.3]) for (const wy of [1.1,4.4]) fe.panel(wx,wx+1.2,wy,wy+1.6,'#33393f',.05);
+  });
+  // Spoor's Spectaculum: a marquee and a red name board facing the court.
+  const [te0,te1,,tn1]=extent(theatre.pts);
+  k.box(theatre.pts,g,theatre.height_m,'#e9e4d6','#6f6a62');
+  const ft=frame([te1,tn1],[te0,tn1]), mid=ft.w/2;
+  ft.ledge(mid-6,mid+6,3.2,3.7,'#e9e4d6',2.2);
+  ft.ledge(mid-6.4,mid+6.4,4.2,5.9,'#7a1f24',.25);
+  word({xy:(x,d)=>ft.xy(x,.25+d)},'SPECTACULUM',mid-measure('SPECTACULUM',1.0)/2,4.55,1.0,'#f6e7c1',{depth:.08});
+  ft.panel(mid-3,mid+3,0,2.9,'#3b3030',.04);
+  // The fountain on the lawn: a round basin and tall white jets.
+  const fc=mean(fountain.pts), fr=Math.hypot(fountain.pts[0][0]-fc[0],fountain.pts[0][1]-fc[1]);
+  const F=light?12:20, basin=k.circle(fc,fr,F);
+  k.ring(basin,g,fountain.height_m,'#d8d3c6');
+  k.cap(basin,fountain.height_m-.12,'#7fa3ad');
+  frustum(k,fc,fr,fr-.25,fountain.height_m,fountain.height_m+.05,'#c9c3b5',F);
+  const jets=[[0,0,3.6],[1.2,.4,2.4],[-1.1,.6,2.2],[.3,-1.2,2.6],[-.5,-.9,1.9]];
+  for (const [dx,dy,h] of jets) {
+    const c=[fc[0]+dx,fc[1]+dy];
+    frustum(k,c,.38,.12,fountain.height_m-.1,fountain.height_m+h*.8,'#e6f0f0',light?6:8);
+    frustum(k,c,.12,.02,fountain.height_m+h*.8,fountain.height_m+h,'#f2f7f6',light?6:8);
+  }
+}
+
+export function drawEgyptian(record,datum,bottom,api) {
+  const {light}=api, k=meshKit(datum,api);
+  const part=record.parts[0], [e0,e1,n0,n1]=extent(part.pts);
+  // Local frame: x across the front (north to south), z into the temple
+  // (east), y up. The front faces west, toward the casino's garden.
+  const X=n1-n0, Z=e1-e0, g=bottom-datum;
+  const W=(x,y,z)=>[e0+z,n1-x,y];
+  const top=8.6, batter=.06, b=y=>y*batter;
+  const sand='#dcc48e', shade='#c9ad74', cornice='#c9a76a';
+  // The battered walls: front in three pieces round the great opening.
+  const open0=4.2, open1=X-4.2, lintel=7.2;
+  const at=(x,y)=>typeof x==='function'?x(y):x;
+  const face=(x0,x1,y0,y1,tint,lift=0)=>k.quad(W(at(x0,y0),y0,b(y0)-lift),W(at(x1,y0),y0,b(y0)-lift),W(at(x1,y1),y1,b(y1)-lift),W(at(x0,y1),y1,b(y1)-lift),tint);
+  // The pylons' outer edges lean in with the side walls.
+  face(y=>b(y),open0,g,top,sand);
+  face(open1,y=>X-b(y),g,top,sand);
+  face(open0,open1,lintel,top,sand);
+  // The other three sides, leaning in as they rise.
+  k.quad(W(X,g,0),W(X,g,Z),W(X-b(top),top,Z-b(top)),W(X-b(top),top,b(top)),shade);
+  k.quad(W(X,g,Z),W(0,g,Z),W(b(top),top,Z-b(top)),W(X-b(top),top,Z-b(top)),shade);
+  k.quad(W(0,g,Z),W(0,g,0),W(b(top),top,b(top)),W(b(top),top,Z-b(top)),shade);
+  // Torus roll and a flaring cavetto cornice in painted stripes.
+  const T=b(top), rim=[[T,T],[X-T,T],[X-T,Z-T],[T,Z-T]];
+  const loop=(inset,y)=>rim.map(([x,z],i)=>{
+    const sx=i===0||i===3?-1:1, sz=i<2?-1:1;
+    return W(x+sx*inset,y,z+sz*inset);
+  });
+  const band=(i0,y0,i1,y1,tints)=>{
+    const a=loop(i0,y0), c=loop(i1,y1);
+    for (let i=0;i<4;i++) {
+      const j=(i+1)%4;
+      const len=Math.hypot(a[j][0]-a[i][0],a[j][1]-a[i][1]);
+      const m=light?1:Math.max(1,Math.round(len/.8));
+      for (let s=0;s<m;s++) {
+        const f0=s/m, f1=(s+1)/m, L=(p,q,f)=>[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f,p[2]+(q[2]-p[2])*f];
+        k.quad(L(a[i],a[j],f0),L(a[i],a[j],f1),L(c[i],c[j],f1),L(c[i],c[j],f0),tints[s%tints.length]);
+      }
+    }
+  };
+  band(0,top,.18,top+.4,['#b7894f']);
+  band(.18,top+.4,.95,top+1.8,light?[cornice]:['#2f5f9a',cornice,'#b5432f',cornice]);
+  k.cap(loop(.95,top+1.8).map(p=>[p[0],p[1]]),top+1.8,'#bfa06a');
+  // The recess behind the opening: dark blue walls and ceiling, a raised floor.
+  const depth=3.6, floor=.68;
+  k.two(W(open0,g,depth),W(open1,g,depth),W(open1,lintel,depth),W(open0,lintel,depth),'#3b3f7a');
+  k.two(W(open0,g,b(0)),W(open0,g,depth),W(open0,lintel,depth),W(open0,lintel,b(lintel)),'#46499a');
+  k.two(W(open1,g,depth),W(open1,g,b(0)),W(open1,lintel,b(lintel)),W(open1,lintel,depth),'#46499a');
+  k.two(W(open0,lintel,b(lintel)),W(open0,lintel,depth),W(open1,lintel,depth),W(open1,lintel,b(lintel)),'#2c2f66');
+  k.box([W(open0,0,0),W(open1,0,0),W(open1,0,depth),W(open0,0,depth)].map(p=>[p[0],p[1]]),g,floor,'#cdb889','#d8c597');
+  // A dark doorway into the hall.
+  k.quad(W(X/2-1.1,floor,depth-.03),W(X/2+1.1,floor,depth-.03),W(X/2+1.1,5.2,depth-.03),W(X/2-1.1,5.2,depth-.03),'#1d1a2c');
+  // Steps up to the opening.
+  for (let i=0;i<4;i++) {
+    const z0=-2+i*.5, y=(i+1)*floor/4;
+    k.box([W(open0,0,z0),W(open1,0,z0),W(open1,0,0.2),W(open0,0,0.2)].map(p=>[p[0],p[1]]),g,y,'#d3bf92','#e2d1a6');
+  }
+  // Two flowered columns and low screen walls in the outer bays.
+  const cols=[open0+(open1-open0)*.3,open0+(open1-open0)*.7], N=light?8:12;
+  for (const x of cols) {
+    const c=[W(x,0,.6)[0],W(x,0,.6)[1]];
+    k.post(c,.42,floor,5.2,'#ebdcb5',N);
+    if (!light) for (const y of [1.2,2.4,3.6]) frustum(k,c,.44,.44,y,y+.18,'#b5432f',N);
+    frustum(k,c,.44,.78,5.2,6.3,'#3f8a6e',N);
+    frustum(k,c,.78,.6,6.3,6.6,'#2f5f9a',N);
+    k.box([[c[0]-.55,c[1]-.55],[c[0]+.55,c[1]-.55],[c[0]+.55,c[1]+.55],[c[0]-.55,c[1]+.55]],6.6,lintel,'#d9a64a','#c9a76a');
+  }
+  for (const [x0,x1] of [[open0,cols[0]-.42],[cols[1]+.42,open1]]) {
+    k.box([W(x0,0,.35),W(x1,0,.35),W(x1,0,.85),W(x0,0,.85)].map(p=>[p[0],p[1]]),floor,floor+2.4,'#e2cc96','#c9a76a');
+    k.box([W(x0,0,.25),W(x1,0,.25),W(x1,0,.95),W(x0,0,.95)].map(p=>[p[0],p[1]]),floor+2.4,floor+2.75,'#2f5f9a','#c9a76a');
+    if (!light) k.quad(W(x0+.15,floor+.3,.33),W(x1-.15,floor+.3,.33),W(x1-.15,floor+2.1,.33),W(x0+.15,floor+2.1,.33),'#d6b56f');
+  }
+  // The winged disc over the opening.
+  const cx=X/2, wy=(lintel+top)/2, lift=.05;
+  const disc=light?10:16;
+  for (let i=0;i<disc;i++) {
+    const a0=tau*i/disc, a1=tau*(i+1)/disc;
+    k.tri(W(cx,wy,b(wy)-lift),W(cx+.45*Math.cos(a0),wy+.45*Math.sin(a0),b(wy)-lift),W(cx+.45*Math.cos(a1),wy+.45*Math.sin(a1),b(wy)-lift),'#c0392b');
+  }
+  for (const s of [-1,1]) {
+    const p=(dx,dy)=>W(cx+s*dx,wy+dy,b(wy+dy)-lift+.01);
+    const q=s<0?(a,b2,c,d,t)=>k.quad(a,d,c,b2,t):(a,b2,c,d,t)=>k.quad(a,b2,c,d,t);
+    q(p(.5,-.3),p(3.0,-.15),p(3.0,.3),p(.5,.45),'#2f5f9a');
+    q(p(.5,-.05),p(2.6,.02),p(2.6,.22),p(.5,.3),'#e2b33b');
+  }
+  // Painted reliefs: registers of figures on the front pylons and the sides.
+  const fig=['#b5432f','#2f5f9a','#3f8a6e','#2a2622','#e2b33b'];
+  const reliefs=(x0,x1,side)=>{
+    const regs=light?2:3;
+    for (let r=0;r<regs;r++) {
+      const y0=.5+r*(7.6/regs), y1=y0+7.6/regs-.35;
+      if (side==='front') face(x0+.25,x1-.25,y0,y1,'#e7cf98',.02);
+      if (light) continue;
+      const n=Math.max(1,Math.floor((x1-x0-.5)/1.1));
+      for (let i=0;i<n;i++) {
+        const fx=x0+.5+i*(x1-x0-.5)/n, h=(y1-y0)*.72;
+        if (side==='front') face(fx,fx+.42,y0+.15,y0+.15+h,fig[(i+r)%fig.length],.035);
+      }
+    }
+  };
+  reliefs(.6,open0,'front');
+  reliefs(open1,X-.6,'front');
+  if (!light) for (const x of [0,X]) {
+    for (let r=0;r<3;r++) for (let i=0;i<7;i++) {
+      const y0=.6+r*2.55, y1=y0+1.9, z0=1.4+i*2.2, z1=z0+.5;
+      const p=(y,z)=>W(x===0?b(y)-.03:X-b(y)+.03,y,z);
+      if (x===0) k.quad(p(y0,z1),p(y0,z0),p(y1,z0),p(y1,z1),fig[(i+r)%fig.length]);
+      else k.quad(p(y0,z0),p(y0,z1),p(y1,z1),p(y1,z0),fig[(i+r)%fig.length]);
+    }
+  }
+}
+
+// The Pabst Casino's revolving stage at the dance floor's edge, and its
+// boardwalk along the lagoon.
+export function drawPabstGarden(record,datum,bottom,api) {
+  const {light}=api, k=meshKit(datum,api);
+  const [stage,walk]=record.parts;
+  const sc=mean(stage.pts), sr=Math.hypot(stage.pts[0][0]-sc[0],stage.pts[0][1]-sc[1]);
+  const N=light?16:28;
+  // The fixed skirt; the turning disc and shell ride on it.
+  k.ring(k.circle(sc,sr,N),bottom-datum,.35,'#e9e3d3');
+  const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,side:THREE.DoubleSide});
+  const disc=rideBatch(record.id,material,light,1,({tri,quad})=>{
+    const P=(r,t,y)=>[r*Math.cos(t),y,-r*Math.sin(t)];
+    for (let i=0;i<N;i++) {
+      const t0=tau*i/N, t1=tau*(i+1)/N;
+      quad(P(sr-.1,t0,0),P(sr-.1,t1,0),P(sr-.1,t1,.55),P(sr-.1,t0,.55),i%2?0xf3eee2:0x1f3f78);
+      tri([0,.55,0],P(sr-.1,t0,.55),P(sr-.1,t1,.55),0x8e6a43);
+    }
+    // A half shell behind the players: a curved wall rising into a hood.
+    const M=light?8:14;
+    for (let i=0;i<M;i++) {
+      const t0=Math.PI*i/M, t1=Math.PI*(i+1)/M;
+      quad(P(sr-.35,t0,.55),P(sr-.35,t1,.55),P(sr-.35,t1,3.6),P(sr-.35,t0,3.6),i%2?0xf2efe6:0x2b4f96);
+      quad(P(sr-.35,t0,3.6),P(sr-.35,t1,3.6),P(sr-1.7,t1,4.3),P(sr-1.7,t0,4.3),0xe9e4d8);
+    }
+    // Two radio microphones on stands at the front.
+    for (const x of [-.8,.8]) {
+      quad([x-.02,.55,-1.4],[x+.02,.55,-1.4],[x+.02,2.0,-1.4],[x-.02,2.0,-1.4],0x3a3a3a);
+      quad([x-.09,1.95,-1.4],[x+.09,1.95,-1.4],[x+.09,2.18,-1.4],[x-.09,2.18,-1.4],0xb8b8b0);
+    }
+  });
+  const m=new THREE.Matrix4();
+  let angle=0;
+  const y=datum+.35;
+  const pose=()=>{m.makeRotationY(angle).setPosition(sc[0],y,-sc[1]); disc.setMatrixAt(0,m); disc.instanceMatrix.needsUpdate=true;};
+  pose();
+  disc.boundingSphere=new THREE.Sphere(new THREE.Vector3(sc[0],y+2,-sc[1]),sr+1);
+  api.addService({stops:[],cars:()=>[],waitFor(){},hold(){},update(dt){
+    if(!Number.isFinite(dt)||dt<=0)return;
+    angle=(angle+Math.min(dt,1)*tau/150)%tau; pose();
+  }},[disc]);
+  // The boardwalk: planks on short posts along the shore, a rail and lamps
+  // on the water side. Its west edge runs north to south, the east edge back.
+  const pts=walk.pts, h=pts.length/2, ground=api.ground;
+  const westEdge=pts.slice(0,h), eastEdge=pts.slice(h).reverse();
+  const level=(p)=>(ground ? ground(p[0],p[1]) : datum)-datum;
+  for (let i=0;i<h-1;i++) {
+    const a=westEdge[i], b=westEdge[i+1], c=eastEdge[i+1], d=eastEdge[i];
+    const top=Math.max(level(a),level(b),level(c),level(d))+walk.height_m;
+    const lo=Math.min(level(a),level(b),level(c),level(d))-.1;
+    const planks=light?2:6;
+    for (let j=0;j<planks;j++) {
+      const f0=j/planks, f1=(j+1)/planks, L=(p,q,f)=>[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f];
+      k.quad([...L(a,d,f0),top],[...L(b,c,f0),top],[...L(b,c,f1),top],[...L(a,d,f1),top],j%2?'#a58763':'#957756');
+    }
+    k.quad([...a,lo],[...b,lo],[...b,top],[...a,top],'#6f5a43');
+    k.quad([...c,lo],[...d,lo],[...d,top],[...c,top],'#6f5a43');
+    api.decks?.push({id:record.id+':walk:'+i,kind:'terrace',noFall:true,pts:[a,b,c,d],y:datum+top});
+    // Rail on the water side, a lamp at every other post.
+    k.post(a,.06,top,top+1.05,'#efe9dc',4);
+    k.two([...a,top+.95],[...b,top+.95],[...b,top+1.05],[...a,top+1.05],'#efe9dc');
+    k.two([...a,top+.5],[...b,top+.5],[...b,top+.56],[...a,top+.56],'#efe9dc');
+    if (!(i%2)) {
+      k.post(a,.05,top,top+3.4,'#2b4f96',light?4:6);
+      const glob=k.circle(a,.2,light?6:8);
+      k.box(glob,top+3.4,top+3.8,'#f6efd8');
+    }
+  }
+}
+
+// The Boy Scouts' camp: wall tents in two rows facing a parade ground, and
+// the flag on a tall pole in its middle.
+export function drawScoutCamp(record,datum,bottom,api) {
+  const {light}=api, k=meshKit(datum,api), g=bottom-datum;
+  const canvas='#d6c9a2', roof='#cbbd93', door='#4a4236';
+  const centres=[];
+  for (const part of record.parts) {
+    // pts: back-west, back-east, front-east, front-west.
+    const [bw,be,fe,fw]=part.pts;
+    centres.push(mean(part.pts));
+    const L=(p,q,f)=>[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f];
+    const wall=1.25, ridge=part.height_m, eave=.2;
+    const ridgeB=L(bw,be,.5), ridgeF=L(fw,fe,.5);
+    // Walls: the two long sides and the low parts of the two ends.
+    k.box(part.pts,g,wall,canvas,canvas);
+    // The roof: two slopes overhanging the walls a little.
+    const outW=(p,q)=>[p[0]+(p[0]-q[0])/Math.hypot(q[0]-p[0],q[1]-p[1])*eave,p[1]+(p[1]-q[1])/Math.hypot(q[0]-p[0],q[1]-p[1])*eave];
+    const bwo=outW(bw,be), fwo=outW(fw,fe), beo=outW(be,bw), feo=outW(fe,fw);
+    k.two([...bwo,wall-.1],[...fwo,wall-.1],[...ridgeF,ridge],[...ridgeB,ridge],roof,'#b9ab84');
+    k.two([...feo,wall-.1],[...beo,wall-.1],[...ridgeB,ridge],[...ridgeF,ridge],roof,'#b9ab84');
+    // Gable ends, the door flaps at the front toward the parade ground.
+    k.two([...bw,wall],[...be,wall],[...ridgeB,ridge],[...ridgeB,ridge],canvas);
+    k.two([...fw,wall],[...fe,wall],[...ridgeF,ridge],[...ridgeF,ridge],canvas);
+    const out=[(fw[0]-bw[0])/Math.hypot(fw[0]-bw[0],fw[1]-bw[1])*.03,(fw[1]-bw[1])/Math.hypot(fw[0]-bw[0],fw[1]-bw[1])*.03];
+    const d0=L(fw,fe,.36), d1=L(fw,fe,.64), dm=L(fw,fe,.5);
+    const o=p=>[p[0]+out[0],p[1]+out[1]];
+    k.two([...o(d0),0],[...o(d1),0],[...o(dm),2.2],[...o(dm),2.2],door);
+    if (!light) k.post(ridgeF,.035,ridge,ridge+.35,'#6b5a44',4);
+  }
+  // The flagpole in the middle of the parade ground, whitewashed stones round it.
+  const c=mean(centres);
+  k.post(c,.09,g,13.2,'#f1efe8',light?5:8);
+  if (!light) k.circle(c,1.6,12).forEach(p=>k.box(k.circle(p,.16,4),g,.18,'#f4f2ea'));
+  api.flags?.fly(c,datum+13.05,2.5,1.4,'#ffffff',{sheet:1});
+}
