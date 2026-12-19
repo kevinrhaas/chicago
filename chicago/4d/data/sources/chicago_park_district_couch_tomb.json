@@ -1,0 +1,24 @@
+{
+  "id": "chicago_park_district_couch_tomb",
+  "type": "website",
+  "citation": "Chicago Park District. 'Couch Tomb' (park art and monuments).",
+  "author": "Chicago Park District",
+  "date": "accessed 2026-12-18",
+  "describes_date": "1858-present",
+  "url": "https://www.chicagoparkdistrict.com/parks-facilities/couch-tomb-artwork",
+  "locator": "the tomb built in 1858 for Ira Couch, designed by John M. Van Osdel, of stone weighing some fifty tons; it stands south of North LaSalle Drive on axis with North Stockton Drive, the only family tomb left from the City Cemetery.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Text read for facts only; nothing copied.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-4194).",
+  "what_it_supplies": [
+    "the tomb's year, architect and weight, and its place in today's park"
+  ],
+  "what_it_does_not_supply": [
+    "its measured size",
+    "its 1871 surroundings"
+  ],
+  "note": "The coordinate the district's page gives lies west of Clark Street and is not used; the tomb is set by the marker's and the photographs' place on axis with Stockton Drive."
+}

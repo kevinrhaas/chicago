@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_114",
  "scene": "1871",
- "name": "The Parish household at 92 State",
+ "name": "The Reid household at 195 Wabash av.",
  "head": "hh_1871_state_madison_114_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_037_s_r03",
+   "place_or_structure_id": "context1871_core_0209_022_s_r04",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Richard Parish at 92 State (p. 701); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George W. Reid at 195 Wabash av. (p. 747); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 701",
-   "claim": "The head of the household as the alphabetical directory prints them: Parish Richard, (Clark & Parish), r. 92 State. The rest of the household is reconstructed."
+   "locator": "p. 747",
+   "claim": "The head of the household as the alphabetical directory prints them: Reid George W., realestate, r. 195 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_114_1",
-   "name": "Richard Parish",
+   "name": "George W. Reid",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,6 +52,12 @@
     "high": 52,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "realestate",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 747."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -70,23 +76,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 701: printed 'Parish Richard', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 747: printed 'Reid George W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 701)",
+     "value": "As Edwards' 1871 directory prints it (p. 747)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "92 State",
+     "value": "195 Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Calling",
+     "value": "Realestate",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -105,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 15 N. May",
+     "value": "An office at 240 Maxwell",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 701",
-     "claim": "Parish Richard, (Clark & Parish), r. 92 State"
+     "locator": "p. 747",
+     "claim": "Reid George W., realestate, r. 195 Wabash av."
     }
    ],
    "history": {
@@ -122,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Richard Parish living at 92 State (p. 701). He was born about 1819 in Massachusetts. On a working day he leaves home in the morning for work at an office at 15 N. May. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints George W. Reid, realestate, living at 195 Wabash av. (p. 747). He was born about 1819 in Massachusetts. He works as a realestate, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at an office at 240 Maxwell. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_114_2",
-   "name": "Louisa Parish",
+   "name": "Louisa Reid",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1819 in Massachusetts. She keeps house for her husband Richard and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on State Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1819 in Massachusetts. She keeps house for her husband George and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_114_3",
-   "name": "James Parish",
+   "name": "James Reid",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +297,7 @@
   },
   {
    "id": "hh_1871_state_madison_114_4",
-   "name": "Caroline Parish",
+   "name": "Caroline Reid",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -355,7 +366,7 @@
   },
   {
    "id": "hh_1871_state_madison_114_5",
-   "name": "John Parish",
+   "name": "John Reid",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

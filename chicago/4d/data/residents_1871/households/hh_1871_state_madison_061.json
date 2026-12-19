@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_061",
  "scene": "1871",
- "name": "The Walker household at 49 Jackson",
+ "name": "The Krueger household at 91 Dearborn",
  "head": "hh_1871_state_madison_061_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0100_001_n_r01",
+   "place_or_structure_id": "context1871_core_0059_009_n_r00",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Walker at 49 Jackson (p. 917); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles Krueger at 91 Dearborn (p. 523); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 917",
-   "claim": "The head of the household as the alphabetical directory prints them: Walker Charles, clerk, r. 49 Jackson. The rest of the household is reconstructed."
+   "locator": "p. 523",
+   "claim": "The head of the household as the alphabetical directory prints them: Krueger Charles, clerk W. B. Farrell, r. 91 Dearborn. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_061_1",
-   "name": "Charles Walker",
+   "name": "Charles Krueger",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 917."
+    "note": "As Edwards' 1871 directory prints the calling, p. 523."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,23 +81,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 917: printed 'Walker Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 523: printed 'Krueger Charles', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 917)",
+     "value": "As Edwards' 1871 directory prints it (p. 523)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "49 Jackson",
+     "value": "91 Dearborn",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Calling",
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A clothing store at 103 Wabash av.",
+     "value": "A clothing store at 36 W. Madison",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 917",
-     "claim": "Walker Charles, clerk, r. 49 Jackson"
+     "locator": "p. 523",
+     "claim": "Krueger Charles, clerk W. B. Farrell, r. 91 Dearborn"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Walker, clerk, living at 49 Jackson (p. 917). He was born about 1828 in Saxony and came to Chicago about 1865. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a clothing store at 103 Wabash av.. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Charles Krueger, clerk, living at 91 Dearborn (p. 523). He was born about 1828 in Saxony and came to Chicago about 1865. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a clothing store at 36 W. Madison. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_061_2",
-   "name": "Catharina Walker",
+   "name": "Catharina Krueger",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -218,7 +218,7 @@
   },
   {
    "id": "hh_1871_state_madison_061_3",
-   "name": "Hermann Walker",
+   "name": "Hermann Krueger",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_state_madison_061_4",
-   "name": "Friedrich Walker",
+   "name": "Friedrich Krueger",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -386,7 +386,7 @@
   },
   {
    "id": "hh_1871_state_madison_061_5",
-   "name": "Franz Walker",
+   "name": "Franz Krueger",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

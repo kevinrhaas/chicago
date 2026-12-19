@@ -2848,6 +2848,158 @@
      "mature"
     ]
    ]
+  },
+  {
+   "id": "catholic_cemetery",
+   "name": "The Catholic Cemetery",
+   "sources": [
+    {
+     "id": "edwards_chicago_directory_1871",
+     "locator": "City and County Record, Cemeteries: 'CATHOLIC \u2014 On North side, bet. Schiller and North av. Office, 15 East Madison. T. D. Guinea, supt.'"
+    },
+    {
+     "id": "mitchell_1870_chicago_map",
+     "locator": "CATHOLIC CEMETERY lettered between Schiller Street and North Avenue, Dearborn Street to the lake"
+    },
+    {
+     "id": "andreas_1885_v2",
+     "locator": "the fire narrative: William H. Clarke's residence 'on Dearborn Street, fronting the Catholic Cemetery on the lake shore, and about two blocks south of the old Chicago Cemetery'"
+    }
+   ],
+   "tree_note": "No source read counts the cemetery's trees; a few are set about the ground, each spot this project's.",
+   "trees": [
+    [
+     815.3,
+     2438.8,
+     "young"
+    ],
+    [
+     855.8,
+     2438.3,
+     "mature"
+    ],
+    [
+     754.3,
+     2655.7,
+     "mature"
+    ],
+    [
+     762.4,
+     2592.8,
+     "mature"
+    ],
+    [
+     774.4,
+     2575.3,
+     "mature"
+    ],
+    [
+     828.9,
+     2420.0,
+     "mature"
+    ],
+    [
+     814.1,
+     2646.3,
+     "mature"
+    ],
+    [
+     883.1,
+     2387.0,
+     "mature"
+    ],
+    [
+     736.5,
+     2502.3,
+     "mature"
+    ],
+    [
+     731.1,
+     2656.2,
+     "mature"
+    ],
+    [
+     859.4,
+     2564.4,
+     "young"
+    ],
+    [
+     720.6,
+     2377.3,
+     "mature"
+    ],
+    [
+     750.5,
+     2428.6,
+     "young"
+    ],
+    [
+     821.1,
+     2554.9,
+     "young"
+    ],
+    [
+     807.8,
+     2569.3,
+     "mature"
+    ],
+    [
+     723.9,
+     2637.4,
+     "mature"
+    ],
+    [
+     712.3,
+     2688.7,
+     "mature"
+    ],
+    [
+     858.6,
+     2522.5,
+     "mature"
+    ],
+    [
+     739.2,
+     2521.9,
+     "mature"
+    ],
+    [
+     727.9,
+     2575.8,
+     "mature"
+    ],
+    [
+     735.4,
+     2689.0,
+     "young"
+    ],
+    [
+     819.4,
+     2498.3,
+     "mature"
+    ],
+    [
+     768.9,
+     2436.5,
+     "mature"
+    ],
+    [
+     685.3,
+     2426.7,
+     "mature"
+    ],
+    [
+     780.2,
+     2425.0,
+     "mature"
+    ],
+    [
+     735.8,
+     2444.1,
+     "mature"
+    ]
+   ],
+   "liberty": "L-1871-markets-parks-4194"
   }
  ]
 }
