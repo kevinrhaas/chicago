@@ -1,4 +1,14 @@
 export const CHANGELOG = [ // newest first
+  { v: 3965, ts: '2026-12-19T11:43:15.510Z', date: 'Dec 19, 2026, 5:43 AM CT', title: 'Wooded Island grown into a wood', kind: 'improve',
+    items: [
+      'Wooded Island\'s groves fill out to a continuous canopy with glades and open views, seen from the walks and from the air.',
+    ] },
+  { v: 3964, ts: '2026-12-19T11:43:15.510Z', date: 'Dec 19, 2026, 5:43 AM CT', title: '1871 town drawn to the 1868-9 Sanborn atlas', kind: 'feature',
+    items: [
+      'About 1,650 buildings take the atlas\'s size and place, 1,500 its storeys or walls; 1,550 more are added.',
+      'No building was moved onto a street, walk, track or quay; tall buildings\' stairs reach every floor.',
+      'A building card names its sheet and the firm or block printed on it.',
+    ] },
   { v: 3963, ts: '2026-12-19T08:57:01.162Z', date: 'Dec 19, 2026, 2:57 AM CT', title: 'Rolling chairs go round the 1893 Court of Honor', kind: 'feature',
     items: [
       'Wicker chairs, pushed by attendants in light blue, carry visitors round the Grand Basin.',
