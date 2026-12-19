@@ -194,7 +194,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       if (!rest) return null;
       const id = `walker:${p.key}`;
       const instance = { id, contract_version: 1, display: 'shown', scene: String(scene ?? ''),
-        appearance: { asset_id: p.assetId, ...(p.dressOf && p.dressOf !== p.key ? { dress_of: p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}) },
+        appearance: { asset_id: p.assetId, ...(p.dressOf && p.dressOf !== p.key ? { dress_of: p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}), ...(p.wear ? { wear: p.wear } : {}) },
         placement: { local_e: rest[0].e, local_n: rest[0].n, heading_deg: p.heading ?? 0, anchor: 'terrain' },
         behaviour: { state: 'walking' }, animation: { clip: 'walk', loop: true, phase: p.cycle ?? p.phase ?? 0 }, lod: { policy: 'auto' },
         interaction: { opens: 'none', selectable: false, radius_m: 0 }, review_required: false, provenance: null };
@@ -231,7 +231,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       if (!humans?.createActor || held.size >= api.cap || held.has(p.key) || !p.assetId) return null;
       const id = `stander:${p.key}`;
       const instance = { id, contract_version: 1, display: 'shown', scene: String(scene ?? ''),
-        appearance: { asset_id: p.assetId, ...(p.dressOf && p.dressOf !== p.key ? { dress_of: p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}) },
+        appearance: { asset_id: p.assetId, ...(p.dressOf && p.dressOf !== p.key ? { dress_of: p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}), ...(p.wear ? { wear: p.wear } : {}) },
         placement: { local_e: p.e, local_n: p.n, heading_deg: p.heading ?? 0, anchor: 'terrain' },
         behaviour: { state: 'standing' }, animation: { clip: 'idle', loop: true, phase: ((p.phase ?? 0) * 0.97) % 1 }, lod: { policy: 'auto' },
         interaction: { opens: 'none', selectable: false, radius_m: 0 }, review_required: false, provenance: null };
