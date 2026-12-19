@@ -1138,6 +1138,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.dressOf = o.dress_of ?? o.person;
         p.lookKey = o.dress_of ?? null;
         p.look1933 = o.look1933 ?? null;
+        // T-4415: a wear named by the source (the 1893 fair's Columbian Guards) is worn as chosen.
+        p.wear = o.wear ?? null;
         // T-4404: a source's anonymous person may carry their own looks (complexion, hair).
         p.ownLooks = o.looks ?? null;
         p.farOnly = o.far !== false;
@@ -1193,6 +1195,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.assetId = o.asset_id;
         p.dressOf = o.dress_of ?? o.person;
         p.look1933 = o.look1933 ?? null;
+        p.wear = o.wear ?? null;
         p.ownLooks = o.looks ?? null;   // T-4404, as above
         // T-4149: a source's standing people (the fire's refugees, fire-refuges.js) may be drawn only
         // here (`far`), never handed over, and hold what they carried (`load`); the day's never do.
@@ -2060,7 +2063,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           p.ydAt = drawNo; p.yde = p.e; p.ydn = p.n;
         }
         if (!p.look || (!p.look.looked && kit) || p.look.body !== b.body || p.look.season !== (humans?.season ?? 'summer')) p.look = looksOf(p.lookKey ?? p.key, b.body, p.dressOf ?? p.key,
-          p.actor ?? { personId: p.key, instance: { scene, appearance: { asset_id: p.assetId, ...(scene === '1893' || scene === '1933' ? { dress_of:p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}) } } }, p.ownLooks);
+          p.actor ?? { personId: p.key, instance: { scene, appearance: { asset_id: p.assetId, ...(scene === '1893' || scene === '1933' ? { dress_of:p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}), ...(p.wear ? { wear: p.wear } : {}) } } }, p.ownLooks);
         const want = p.heading ?? 0;
         if (p.hd == null || drawNo - (p.hdAt ?? -9) > 3) p.hd = want;
         else { const d = ((want - p.hd + 540) % 360) - 180, most = Math.min(TURN_DEG_S * step, TURN_FRAME_DEG); p.hd = (p.hd + Math.max(-most, Math.min(most, d)) + 360) % 360; }
