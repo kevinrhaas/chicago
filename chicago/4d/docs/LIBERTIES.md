@@ -51366,6 +51366,7 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **What is reconstructed:** Every tree's place, height (8.5 to 16 m) and species, the canopy share, and the understory shrubs. No planting list or survey of the island's trees has been found.
 **How to resolve:** A planting plan or a measured photograph of a named part of the island would fix the density and the species.
 **Ticket:** T-4429.
+**Recorded:** 2026-12-19.
 
 ### L-1933-midway-rides-4423 — The Hey Dey and the Rapids (the April map's "Barrels")
 
