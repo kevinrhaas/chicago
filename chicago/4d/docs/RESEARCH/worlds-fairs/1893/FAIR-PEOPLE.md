@@ -20,3 +20,9 @@ This return is an animation choice. No source records individual itineraries.
 The shared wardrobe supplies sack coats, hats, waistcoats, long skirts, blouses, aprons and children’s clothes. The 1904 labels identify reusable digital costumes. Some cuts and accessories may be later than 1893. Each figure has an anonymous fair key and no resident card. Check close views of staff against dated photographs and concession payrolls before identifying anyone or assigning a uniform.
 
 The routes use shortened, offset portions of the Honor, Midway and North walk traces. Their coordinates are local east and north in metres. The comments in fair-people-1893.js name the parent walks. Follow the rail, booth or canopy edge when adjusting a post. Recheck both tiers with node tools/test_fair_districts.mjs after compiling pictures. It probes each walk at intervals of at most 43 cm for dry ground, level and collision, checks the schedule and wardrobe and verifies that the working poses and accessories follow a change of detail. Inspect the same positions in the app as well. Small furnishings may lack a walking collision.
+
+## The day's crowd (T-4415)
+
+The 237 walks, nine pairs and twenty posts above are now the set pieces among a crowd sized to
+the picked day: [How many were at the fair](ATTENDANCE.md) gives the report's counts, the hours,
+the Columbian Guard on posts and rounds, and how the women are dressed for 1893.
