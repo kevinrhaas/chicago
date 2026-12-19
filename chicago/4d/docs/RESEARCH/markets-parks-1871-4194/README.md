@@ -9,6 +9,8 @@ for everything here is `L-1871-markets-parks-4194` (docs/LIBERTIES.md). Pictures
 |---|---|---|---|
 | M1 West Market Hall (1850, bell tower, police station at its west end) | structure `west_market_hall_1871` | centre (-555.8, -250.8), mid-street in Randolph | Fulton-Randolph designation report (2015) pp. 4, 8; Palmatary 1857; Andreas vol. 2 |
 | M2 the Haymarket: Randolph widened Desplaines to Halsted | street `haymarket_west_randolph_1871` (city_1871_emit.py `WIDENED_STREETS`), 13 wagons `haymarket_stand_1871_01..13` | E -520.8 to -788.9 | designation report p. 9; `randolph_width.json` (OSM, modern cross-check only) |
+| M2 the wagons' hay loads | `load` on each `haymarket_stand_1871_*` row, drawn by `parked-transport.js` as stage-props `load_hay` (Full and Light) | on each wagon's bed | designation report p. 9 (the city's hay market by an 1860 ordinance); the heap is reconstructed |
+| M2 the city weigher's hay scales (wagon platform and scale house) | structure `haymarket_hay_scales_1871` | (-633.2, -247.5) to (-628.9, -242.9), just west of Union Street on the north row's line | Council Proceedings 1868-69, 24 Aug 1868, pp. 182-183; 1869-70, 4 Apr 1870; 1870-71, 15 May 1871; 1871-72 (the 1872 hay ordinance) |
 | M3 Couch tomb (1858) and its iron railing | structure `couch_tomb_1871`, landmarks `couch_tomb_railing_{north,south,west,east}_1871` | (549.2, 2933.2) | Chicago Park District; HMDB 10664 and Northwestern "Hidden Truths" photographs (check_required: cross-check only) |
 | M3 the name COUCH on the tomb's attic block (raised letters in a sunk panel) | the tomb's `lettered` board `couch`, sheet `data/landmarks/sheets/couch_tomb_1871.json` (`tools/paint_landmark_sheets.py`, kind `carved`) | the attic's north front | Burley's Commons photographs of 2020 (`commons_burley_couch_tomb_2020`, CC BY-SA 4.0, reference only); L-1871-couch-lettering-4194 |
 | M3 Catholic Cemetery (Dearborn to the lake, north of Schiller) | park record `catholic_cemetery_1871` (parks-1871-3985/build.py), structure `catholic_cemetery_1871` (graves) | polygon from (673, 2346) to (910, 2700) | Andreas vol. 2 (Clarke residence "fronting the Catholic Cemetery"); Mitchell 1870; the graves' lots and markers: Bannos, Hidden Truths (the 1845 plat; the Tribune 1872-76); Pinkerton 1878, pp. 74-85 |
@@ -18,6 +20,39 @@ for everything here is `L-1871-markets-parks-4194` (docs/LIBERTIES.md). Pictures
 
 The hall stands in the street, so `tools/seat_1871_structures_off_streets.py` refuses to move it and
 `tools/lay_horse_railways_1871.py` parts the Randolph Street tracks round it (`ISLANDS`).
+The hay scales stand in the street too (refused by name in the same tool), on the market ground between
+the north row of wagons and the horse cars' north track: the house's south wall is 1.1 m clear of the car,
+the platform on the north row's line and 6 m west of Union Street's kerb line.
+
+## The hay scales: what was searched (2026-12-19)
+
+- **Andreas vol. 2** (the OCR text, every page): no hay scales; the Haymarket not named as such.
+- **Edwards' 1871 directory**: a city weigher (P. R. Corcoran, 134 LaSalle) and hay dealers on Market
+  Street; no scales at the Haymarket.
+- **The Fulton-Randolph designation report** (2015): the street the city's principal market for hay by an
+  1860 ordinance (p. 9), and "no hay had been sold in the square since 1875"; weights and measures tested in
+  the early market halls (p. 7); no scales.
+- **HathiTrust and Chronicling America**: refused this session's fetches (blocked), not read.
+- **The Common Council's Proceedings** (Internet Archive OCR, volumes for 1866-67 to 1871-72) — decisive:
+  - 1866-67: petitions for and against "the re-establishment of the hay market scales on Randolph street,
+    between Desplaines and Halsted streets" (the hay market then on Market Street). Not cited: not needed.
+  - 24 August 1868 (pp. 182-183): the hay market moved to West Randolph Street between Desplaines and
+    Halsted, "and that the present city weigher's scales and building be removed to the last named place,
+    and the city weigher's scales be located on the site of the present scales near Union street", the
+    occupancy to end 1 May 1869 (it did not). September and October 1868: private hay scales on the market
+    ordered off and Ald. Beebe's motion to let them stay; James P. Shaw's scales on the West Market.
+  - 4 April 1870: the City Weigher's letter of 15 March 1870 — "I am required to furnish my own scales,
+    office building, fixtures, &c., which altogether have cost me $660".
+  - 15 May 1871: the Committee on Markets on "the continued presence of the hay market at its present
+    location" on West Randolph Street; 33,740 loads weighed in the year. July 1871: John Hissey's ground at
+    Desplaines and Sebor streets to be leased for a new hay market, appraisers appointed. Nothing later
+    before the fire.
+  - 1871-72: the Randolph Street hay market's ground let to meat dealers (January 1872); the 1872 hay
+    ordinance (a load weighed on its wagon, the wagon again empty); the hay market at Desplaines and Sebor
+    by October 1872.
+- Not found: the scales' size, form or exact place, and the day the market left West Randolph Street. The
+  scales stand in the 1871 scene on the May 1871 report and the absence of any move before the fire
+  (inferred); their size and form are a common wagon scale's (reconstructed).
 
 ## Noted, not built
 
@@ -26,7 +61,7 @@ The hall stands in the street, so `tools/seat_1871_structures_off_streets.py` re
 - **Wabash Avenue Rink**: burned 13 December 1867; no source read confirms it rebuilt or open in 1871.
 - **Grand National Skating Park** (State and 23rd): no source read confirms it open in 1871.
 - **Bates' dry dock**: only an office address found, not the dock's site.
-- Hay loads, the hay scales and the skating park's ice ground are not drawn. (The COUCH lettering is drawn since 2026-12-19, from Burley's photographs; when it was cut is not known. The cemetery's crosses are drawn since 2026-12-19: see below.)
+- The skating park's ice ground is not drawn. (Drawn since 2026-12-19: the hay loads and the hay scales, the COUCH lettering from Burley's photographs, when it was cut not known, and the cemetery's crosses: see below.)
 
 ## The Catholic Cemetery's grave markers (T-4194, 2026-12-19)
 

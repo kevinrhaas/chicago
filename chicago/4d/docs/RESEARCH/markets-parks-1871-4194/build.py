@@ -199,6 +199,100 @@ def west_market_hall():
         phase)
 
 
+# --------------------------------------------------------------------------- M2 the city weigher's hay scales
+
+# The Council moved the hay market to West Randolph Street between Desplaines and Halsted in August
+# 1868, "the present city weigher's scales and building" with it, the scales "located on the site of
+# the present scales near Union street" (Proceedings 1868-69, 24 August 1868, pp. 182-183); in May 1871
+# the market was still there and the City Weigher had weighed 33,740 loads in the year (Proceedings
+# 1870-71, 15 May 1871). The weigher furnished his own scales and office building, $660 the lot
+# (Proceedings 1869-70, 4 April 1870). Drawn just west of Union Street, on the market ground between
+# the north row of wagons and the horse cars' north track: a wagon platform eight feet by fourteen on
+# the north row's line and a small frame scale house on its south side.
+PROC68 = "chicago_common_council_proceedings_1868_69"
+PROC69 = "chicago_common_council_proceedings_1869_70"
+PROC70 = "chicago_common_council_proceedings_1870_71"
+PROC71 = "chicago_common_council_proceedings_1871_72"
+SCALE_L, SCALE_W = 4.27, 2.44          # the platform, fourteen feet by eight
+SCALE_HOUSE = (2.44, 1.83)             # the scale house, eight feet by six
+SCALES_E0 = -633.2                     # 6 m west of Union Street's west kerb line
+SCALES_N0 = RANDOLPH_N + 3.3           # the house's south wall 1.1 m clear of the north track's car
+
+
+def hay_scales():
+    L, W = SCALE_L, SCALE_W
+    hw, hd = SCALE_HOUSE
+    hx0 = round((L - hw) / 2, 2)
+    py0 = round(hd + 0.17, 2)
+    py1 = round(py0 + W, 2)
+    src = [PROC68, PROC69, PROC70]
+    comp = {
+        "confidence": "inferred",
+        "fire": {"fate": "survived", "left": "whole", "sources": [FULTON],
+                 "note": "West of the river, beside the West Market Hall, which the fire did not reach (the designation report, p. 9)."},
+        "blocks": [part("reconstructed", [PROC69],
+                        "The city weigher's office, the 'office building' he furnished at his own cost with his scales "
+                        "($660 the lot, the City Weigher's letter of 15 March 1870): a one-room frame house with the scale's beam "
+                        "inside, a window onto the platform and a door to the east. Its size, its boards and roof are "
+                        f"reconstructed ({LIBERTY}).",
+                        name="the scale house", box=[hx0, 0.0, round(hx0 + hw, 2), hd], storeys=[2.4], wall="clapboard_bare",
+                        roof={"kind": "gable", "h": 0.7, "eave": 0.25, "covering": "shingle", "ridge": "x"},
+                        faces={"N": face({"at": [round(hw / 2, 2)]}, [win("flat", 0.7, 0.8, 1.0)]),
+                               "E": face({"at": [round(hd / 2, 2)]}, [win("door_flat", 0.8, 2.0, 0.0)]),
+                               "S": "blank", "W": "blank"})],
+        "timbers": [part("reconstructed", src + [PROC71],
+                         "The wagon platform of the city weigher's hay scales, where a load was weighed on its wagon and the "
+                         "wagon weighed again empty (the hay ordinance of 1872): fourteen feet by eight, planked, on the north "
+                         f"row's line; its size and its planking are reconstructed ({LIBERTY}).",
+                         box=[0.0, py0, L, py1], z=[0.0, 0.1], material="plank"),
+                    part("reconstructed", src, "The platform's curb, a timber along each long side (reconstructed).",
+                         box=[0.0, py0 - 0.15, L, py0], z=[0.0, 0.14]),
+                    part("reconstructed", src, "The platform's curb, a timber along each long side (reconstructed).",
+                         box=[0.0, py1, L, py1 + 0.15], z=[0.0, 0.14])],
+        "note": "The city weigher's hay scales in the Haymarket: a wagon platform and a small frame scale house, set near "
+                "Union Street by the Council's order of 24 August 1868 and still weighing the market's loads in May 1871.",
+        "sources": src,
+    }
+    pos = position(SCALES_E0, SCALES_N0, 0.0, "In the Haymarket on West Randolph Street, just west of Union Street.", "inferred",
+                   [PROC68, PROC70],
+                   "The Council's order of 24 August 1868 put the city weigher's scales and building 'on the site of the present "
+                   "scales near Union street' when the hay market moved to West Randolph Street (Proceedings 1868-69, pp. "
+                   "182-183); the market and its weighing were still there in May 1871 (Proceedings 1870-71). Which side of Union "
+                   "Street and of the crown they stood on is not known; set just west of the corner on the north row's line.",
+                   "The order says only 'near Union street'; no plan of the scales is known.")
+    phase = {
+        "id": "hay_scales_1868_1871",
+        "documented_range": {"from": "1868-08-24", "to": "1871-10-09", "confidence": "inferred", "sources": [PROC68, PROC70, PROC71],
+                             "note": "Moved here by the order of 24 August 1868, and still weighing on West Randolph Street in May 1871. "
+                                     "The hay market's lease at Desplaines and Sebor streets was ordered in July 1871 and it stood there "
+                                     "by October 1872; no meeting before the fire says it had moved, so the scales stand in the 1871 scene "
+                                     f"(inferred, {LIBERTY})."},
+        "build_note": "Built T-4194 (2026-12-19) on the landmark_1871 archetype from the Council's proceedings.",
+        "history": "When the hay market came to West Randolph Street in 1868 the city weigher's scales came with it, set near "
+                   "Union Street. Every load sold was weighed on its wagon, the wagon weighed again empty and the weigher's "
+                   "certificate given; 33,740 loads were weighed in the year to May 1871.",
+        "position": pos,
+        "footprint": {"polygon": [[0, 0], [L, 0], [L, py1 + 0.15], [0, py1 + 0.15]], "confidence": "reconstructed",
+                      "sources": [PROC68], "note": f"The platform and the house beside it, reconstructed ({LIBERTY})."},
+        "form": {"composition": wrap(comp)},
+    }
+    return record(
+        "haymarket_hay_scales_1871", "The city weigher's hay scales, Haymarket",
+        {"value": "small_utility_building", "confidence": "attested", "sources": [PROC68, PROC69],
+         "note": "The city weigher's scales and his office building (Proceedings 1868-69, 1869-70)."},
+        {"value": 1868, "confidence": "inferred", "sources": [PROC68],
+         "note": "Set here when the hay market moved to West Randolph Street (order of 24 August 1868)."},
+        "HAYMARKET HAY SCALES, built by T-4194 for the 1871 scene. On 24 August 1868 the Common Council moved the hay "
+        "market from Market Street to West Randolph Street between Desplaines and Halsted streets, 'and that the present "
+        "city weigher's scales and building be removed to the last named place, and the city weigher's scales be located "
+        "on the site of the present scales near Union street' (Proceedings 1868-69, pp. 182-183). The weigher furnished his "
+        "own scales and office building, $660 in all (his letter of 15 March 1870, Proceedings 1869-70). In May 1871 the "
+        "Committee on Markets found the market still on West Randolph Street and 33,740 loads weighed in the year "
+        "(Proceedings 1870-71); a new ground at Desplaines and Sebor streets was being leased that July. The platform and "
+        "house are drawn at the common size of a wagon scale; their size, form and exact place are reconstructed.",
+        phase)
+
+
 # --------------------------------------------------------------------------- M3 the Couch tomb
 
 COUCH_C = (549.2, 2933.2)      # HMDB's marker and Atlas Obscura's point, on Stockton Drive's axis
@@ -729,6 +823,16 @@ HAY_ROWS = [(+6.6, 270.0, [-646.0, -661.0, -679.0, -697.0, -716.0, -741.0, -760.
             (-6.6, 90.0, [-652.0, -670.0, -690.0, -712.0, -729.0, -752.0])]
 
 
+# Each wagon's load: loose hay heaped in the farm box (renderers/web/js/stage-props.js `load_hay`, drawn
+# by parked-transport.js on the bed). The designation report makes the street the city's hay market
+# (p. 9); its produce market came with the 1881 ordinance, so the 1871 loads are hay, not produce.
+HAY_LOAD = {"kind": "load_hay", "value": "A load of loose hay, heaped above the box's sides",
+            "grade": "reconstructed", "sources": [FULTON], "liberty": LIBERTY,
+            "note": "The Haymarket was the city's principal market for hay by an 1860 ordinance (the designation report, "
+                    "p. 9). Loose hay pitched into the farm box and heaped over its sides; how full, the heap's shape and its "
+                    f"colour are reconstructed ({LIBERTY}), its hay the 1812 stacks' combed-hay sheet."}
+
+
 def haymarket_rows(template):
     out = []
     k = 0
@@ -743,9 +847,10 @@ def haymarket_rows(template):
                       "at_local_enu_m": [e, round(RANDOLPH_N + dn, 2)], "bearing_deg": bearing,
                       "source_ids": [FULTON], "liberty": LIBERTY,
                       "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened "
-                              "Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing "
-                              "team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load "
-                              f"is modelled) ({LIBERTY})."})
+                              "Randolph Street, the city's principal market for hay by an 1860 ordinance (the designation report, "
+                              "p. 9). The project's photographed farm-box wagon and standing team, loaded with loose hay; the stand, "
+                              f"the rows, the hour and how full and how shaped each load is are reconstructed ({LIBERTY}).",
+                      "load": HAY_LOAD})
             st = r.get("stationary_team")
             if st:
                 st["liberty"] = LIBERTY
@@ -758,7 +863,7 @@ def haymarket_rows(template):
 # --------------------------------------------------------------------------- writing
 
 def structures():
-    return [west_market_hall(), couch_tomb(), catholic_graves(), skating_hall()]
+    return [west_market_hall(), hay_scales(), couch_tomb(), catholic_graves(), skating_hall()]
 
 
 def world_poly(rec):
@@ -803,9 +908,13 @@ def main():
     R["landmarks"] = merge(R["landmarks"], lms)
     R["grounds"] = merge(R["grounds"], grounds)
     P = json.loads(PARKED.read_text())
-    rows = [r for r in P["scenes"]["1871"] if not r["id"].startswith(PARKED_PREFIX)]
+    have = P["scenes"]["1871"]
+    rows = [r for r in have if not r["id"].startswith(PARKED_PREFIX)]
     template = next(r for r in rows if r["id"].startswith("alley_stand_1871_"))
-    P["scenes"]["1871"] = rows + haymarket_rows(template)
+    hay = haymarket_rows(template)
+    # rewritten where they stand (a wagon no longer written is dropped), new ones at the end
+    keep = {r["id"] for r in hay}
+    P["scenes"]["1871"] = merge([r for r in have if not r["id"].startswith(PARKED_PREFIX) or r["id"] in keep], hay)
     print(len(lms), "landmarks,", len(grounds), "grounds,", len(P["scenes"]["1871"]) - len(rows), "Haymarket wagons")
     if a.write:
         RESEARCH.write_text(json.dumps(R, indent=1, ensure_ascii=False) + "\n")

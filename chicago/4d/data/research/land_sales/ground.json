@@ -35,14 +35,14 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1350,
+    "structures_placed": 1351,
     "structures_reached": 175,
     "structures_reached_by_grade": {
       "inferred": 56,
       "reconstructed": 119
     },
     "structures_unreached_by_section": {
-      "09": 637,
+      "09": 638,
       "10": 4,
       "15": 21,
       "16": 107,
@@ -40198,6 +40198,7 @@
       "haas_powell_stable_1871",
       "harmon_log_cabin",
       "harmon_loomis_store",
+      "haymarket_hay_scales_1871",
       "hogan_store",
       "hooleys_opera_house_1871",
       "hose_elevator_house_1871",

@@ -51,6 +51,11 @@ mkdirSync(OUT, { recursive: true });
 const STANDS = [
   // M1/M2: the Haymarket, looking west along Randolph Street from over Desplaines Street.
   { name: 'haymarket-east', eye: [-470, -272, 30], target: [-640, -251, 4] },
+  // M2 (T-4194 hay): the farmers' wagons and their loads, west along the Haymarket from among
+  // the rows (within the wagons' 40 m reach), and one wagon of the north row close to.
+  { name: 'haymarket-wagons', eye: [-628, -262, 6], target: [-690, -248, 1.5] },
+  { name: 'haymarket-wagon-close', eye: [-704, -253, 3.2], target: [-716, -244.2, 1.6] },
+  { name: 'haymarket-scales', eye: [-617, -259, 3.6], target: [-631, -245, 1.2] },
   // M1: the West Market Hall in the middle of the widened street, from its north-east.
   { name: 'west-market-hall', eye: [-522, -230, 14], target: [-560, -251, 6] },
   // M2: the widened street from above, Desplaines to Halsted.
@@ -142,6 +147,8 @@ for (const vp of WANT_VP) {
         pitch_deg: Math.atan2(target[2] - eye[2], Math.hypot(target[0] - eye[0], target[1] - eye[1])) * 180 / Math.PI });
     }, t);
     await page.waitForTimeout(6000);
+    // T-4194 hay: the parked wagons and their teams load only once the eye is within reach; wait them in.
+    await page.waitForFunction(() => (window.__chicago4d.parkedTransport?.pending ?? 0) === 0, null, { timeout: 120000 }).catch(() => {});
     await page.evaluate(() => window.__chicago4d.streetTrees?.settle?.());
     await page.waitForTimeout(800);
     const stats = await page.evaluate(() => {

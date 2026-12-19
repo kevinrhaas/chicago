@@ -733,6 +733,12 @@
       "asset": "gltf/hayes_school_1871__school_1871.glb"
     },
     {
+      "id": "haymarket_hay_scales_1871",
+      "name": "The city weigher's hay scales, Haymarket",
+      "sidecar": "sidecars/1871/haymarket_hay_scales_1871.json",
+      "asset": "gltf/haymarket_hay_scales_1871__hay_scales_1868_1871.glb"
+    },
+    {
       "id": "healy_stable_1871",
       "name": "P. J. Healy's Livery Stable, North Clark Street",
       "sidecar": "sidecars/1871/healy_stable_1871.json",

@@ -3337,6 +3337,27 @@
       "phase_id": "school_1871",
       "structure_id": "hayes_school_1871"
     },
+    "haymarket_hay_scales_1871__hay_scales_1868_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 263880,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "69db67845bb32fc76ada7dd2ae96e7799be36f869b5d74a9ecbf22d706421904",
+      "kind": "generated",
+      "phase_id": "hay_scales_1868_1871",
+      "structure_id": "haymarket_hay_scales_1871"
+    },
+    "haymarket_hay_scales_1871__hay_scales_1868_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 262120,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "69db67845bb32fc76ada7dd2ae96e7799be36f869b5d74a9ecbf22d706421904",
+      "kind": "generated",
+      "phase_id": "hay_scales_1868_1871",
+      "structure_id": "haymarket_hay_scales_1871"
+    },
     "heacock_house_monroe__documented_1835.glb": {
       "archetype": "frame_dwelling",
       "baked_ao": false,
