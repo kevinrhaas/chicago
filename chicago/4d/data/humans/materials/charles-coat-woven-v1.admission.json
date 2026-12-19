@@ -53,7 +53,7 @@
   },
   "runtime_sha256": {
     "renderers/web/js/fabric.js": "d072fefd063b0f69a8bce156d2ec4a6c8f4179bfe88706f4ba3dbb921ffe3c27",
-    "renderers/web/js/human-looks.js": "77607a2af12169e7b52ab1c118e1afedf94a9cd114f3e49eeec7be5cda21d00d"
+    "renderers/web/js/human-looks.js": "4caa50231f1523ce9d5d0e51d291a1710de8d0398a99d82b2a350805ef82b4f6"
   },
   "actual_reproduction_proof_sha256": "fc94f3a36c0631686be63299f4f073d1fda8b2ac9978aa9d850cbc0ef4d6cd6f",
   "implementation_binding_basis": "Captured from the actual full integrated reproduction, whose four output bytes equal the previously validated children. Expected output hashes were not changed.",
@@ -62,6 +62,11 @@
       "ticket": "T-3553",
       "date": "2026-11-14",
       "basis": "fabric.js gained the finery uniforms (pattern, trims, silk, velvet) and human-looks.js dressInSeason; with no finery on a material (Charles's coat has none) every new term is zero and the second roughness clamp sits inside the first's 0.35..1 range, so the coat's cloth draws as before. tools/test_human_finery.mjs and test_fabric.mjs hold the plain path to the one program."
+    },
+    {
+      "ticket": "T-4175",
+      "date": "2026-12-18",
+      "basis": "human-looks.js gained cloth bands (bandCloth, bindPoseHeight) for the 1871 ball players' stockings and belts; a band is laid only on a material a dress names in `bands`, and Charles's coat names none, so its cloth draws as before."
     }
   ]
 }

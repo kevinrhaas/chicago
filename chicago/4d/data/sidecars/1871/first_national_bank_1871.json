@@ -522,7 +522,24 @@
             "h": 5.0
           }
         ],
-        "note": "The fronts read off Andreas's engraving of the bank before the fire (vol. 2, p. 626), State Street at left, Washington Street at right, the cut-off corner between with the entrance, a raised crest and a flagstaff over it. The plan size is read through the engraving's camera."
+        "note": "The fronts read off Andreas's engraving of the bank before the fire (vol. 2, p. 626), State Street at left, Washington Street at right, the cut-off corner between with the entrance, a raised crest and a flagstaff over it. The plan size is read through the engraving's camera.",
+        "steps": [
+          {
+            "tower": 0,
+            "face": 0,
+            "n": 13,
+            "rise": 0.2,
+            "tread": 0.3,
+            "s0": 0.25,
+            "s1": 4.18,
+            "material": "stone_trim",
+            "confidence": "inferred",
+            "sources": [
+              "chicago_tribune_1868_08_18_first_national_bank"
+            ],
+            "note": "T-4091. The banking room is entered from the sidewalk up 'a flight of broad and easy steps' to the door in the cut-off corner (Chicago Tribune, 18 August 1868). The door's sill stands 2.6 m over the sidewalk, over the raised basement, so the flight is thirteen risers of 0.20 m on treads of 0.30 m, the width of the corner's face less a quarter metre each side: the number and size of the steps are reconstructed."
+          }
+        ]
       },
       "confidence": "inferred",
       "sources": [
@@ -592,6 +609,25 @@
         "measured sizes",
         "the walls the draughtsman did not draw",
         "colour"
+      ]
+    },
+    {
+      "source_id": "chicago_tribune_1868_08_18_first_national_bank",
+      "citation": "Description of the First National Bank's new building, Chicago Tribune, 18 August 1868. Transcribed on chicagology.com, \"First National Bank II\" (pre-fire series, page prefire068).",
+      "url": "https://chicagology.com/prefire/prefire068/",
+      "archived_url": "",
+      "tier": 2,
+      "tier_label": "near-primary recollection",
+      "what_it_supplies": [
+        "the banking room on the whole first story, up a flight of broad and easy steps from the sidewalk at the corner",
+        "its marble floor and its iron and marble counter",
+        "the vaults: a cash vault of six by nine feet holding a twelve-ton safe",
+        "the wide hall from State Street with iron stairs to the offices above"
+      ],
+      "what_it_does_not_supply": [
+        "the banking room's plan: the counter's line, the officers' rooms, the vault's place",
+        "its ceiling, walls and colours",
+        "the number and size of the steps"
       ]
     },
     {

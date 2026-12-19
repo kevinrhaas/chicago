@@ -50502,6 +50502,17 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **Ticket:** T-4189, T-4190, T-4199, T-4206, T-4208, T-4210, T-4211, T-4213, T-4215, T-4216, T-4238, T-4240, T-4241, T-4242, T-4246, T-4247, T-4248, T-4251, T-4252, T-4253, T-4334, T-4340, T-4350, T-4356, T-4364, T-4369, T-4384, T-4389.
 **Recorded:** 2026-12-16.
 
+### L-1871-bank-field-leiter-interiors-4091 — Inside the First National Bank and Field, Leiter & Co.
+
+**Decision:** Walk the First National Bank's banking room at State and Washington Streets, entered up the flight of steps to its corner door, and Field, Leiter & Co.'s first and second floors across the street, entered by a State Street or a Washington Street door, as they stood on October 8, 1871. The bank's basement offices and upper floors, and the store's basement and floors above the second, are not entered.
+**What is attested:** The Chicago Tribune of August 18, 1868 gives the bank's banking room on the whole first story, entered from the sidewalk at the cut-off corner up a flight of broad and easy steps, its marble floor, its counter of iron and marble, and vaults very superior in quality and size, the cash vault six by nine feet holding a twelve-ton safe. The Tribune of October 13, 1868 gives the store's first floor purely retail, its departments, walnut counters and low shelving, the cloak room in the north-east corner, carpeted, with large mirrors and divided from the rest by a railing, the two engines working the goods elevators at the rear, hundreds of gas fittings, and the second floor's staple and dress goods with the wholesale, private and department heads' offices. The Chicago Evening Post of August 17, 1868 gives the store's storey heights.
+**What is inferred:** The banking room's floor stands at the head of the steps, 2.6 m over the sidewalk, where the exterior's corner door stands.
+**What is reconstructed:** The number and size of the bank's steps (13 of 0.2 by 0.3 m); the counter's line across the room, its iron front (drawn bronzed), marble top, screen and wickets; the officers' rooms and the vault across the back and their sizes; the store's two doors (the middle bay of each front); the lines of counters, shelving and cases and the dress goods laid on the tables; the iron columns and their spacing; the cloak room's walnut railing and its gate; the engines' and the elevator cage's form; the stairway; the offices' places; the black squares of the bank's marble floor; all furniture, colours and lamp positions.
+**How to resolve:** A plan, section or interior view of either building, or a fuller description of the bank's counter or the store's stairs and elevators.
+**Ticket:** T-4091.
+**Review:** Climb the bank's corner steps and look across the counter to the tellers' desks and the vault. Enter Field, Leiter & Co. from State Street, walk down the aisles to the cloak room's gate, and climb the stairway at the back to the second floor.
+**Recorded:** 2026-12-18.
+
 ### L-1871-fire-places-interiors-4093 — Inside the Water Works, the Galena elevator and the O'Leary cottage and barn
 
 **Decision:** Walk three places of the Great Fire as they stood on the evening of October 8, 1871: the Water Works' engine house on Pine Street with its four engines, the Galena elevator on the North Branch, and the O'Leary cottages and barn on DeKoven Street. The pump wells under the engine room and the elevator's bins are not entered.
@@ -50613,6 +50624,17 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **Review:** `data/reference_views/standard_club_house_1871/andreas_p409.match.json`; at 16:00 on 8 October 1871 stand at Michigan Avenue and Thirteenth Street and look south-west; on Canal Street between Jackson and Van Buren Streets (the mill in ruins); and on the south fork's west bank south of Archer Avenue.
 **Recorded:** 2026-12-14 (T-4175).
 
+
+### L-1871-ball-players-4175 — The two nines at play on the White Stockings' game days, 1871
+
+**Decision:** Kevin, 2026-12-18 ("We should add the ball players"), for T-4175 P6: "White Stockings ball players on game days: both nines in 1871 uniforms, underhand pitching, no mound, batting, fielding, running, an umpire, innings looping, the crowd reacting to hits; built on the people rigs, never from primitives". On each home date the two nines come in through the grounds' gate from half past two, each to its bench, and from the game's start until five past five play an inning over and over: the White Stockings in the field and the visitors at bat, then the other way about (`renderers/web/js/ball-game-1871.js`, `data/humans/ball_games_1871.json` `players`). Every player and the umpire is a figure on the people rigs; the bat and the ball are held in the hand.
+**What is read, not invented:** the visitors on each date (Baseball-Reference's schedule); the 1871 rules (base_ball_guide_1871): bases ninety feet apart, the pitcher between his lines at 45 and 51 feet with no mound, the ball delivered underhand with a straight arm, the bat's size, three out and the sides change; each club's uniform as the papers of 1871 describe it (the threads_of_our_game_* sources, which quote them): the White Stockings' blue knee breeches and white stockings in the spring and white throughout with a red string at the stockings from July; Boston's red stockings; the Olympics', Cleveland's and the Athletics' blue; the Mutuals' green; the Kekiongas' red stockings and checked caps.
+**What is reconstructed:** every play (a ground ball, a single, a long hit with a run home, a fly caught, three strikes), the order and how the inning runs; where each fielder stands; that the catcher stands well back and the umpire beside the first-base line; the players' hours; Rockford's 1871 uniform (its 1870 green); every shade of cloth, the breeches' cut, the caps, Boston's belt (Kaese, 1954); the umpire's dress; the few spectators before the stand who cheer the home nine's hits and runs; every face and body.
+**Not drawn (left over):** the players are not named (no roster by position was read); the clubs' lettering and monograms (Boston's red "Boston", the Mutuals' "M", the Kekiongas' "K"); the waiting side stands by its bench rather than sitting on it; a bat dropped by a runner is not left on the ground; the crowd layer's spectators do not move at a hit, only the few staged before the stand; no sound of bat, ball or crowd.
+**How to resolve:** a box score or Tribune account of an 1871 game at the grounds for the plays and the order; a picture of a game there.
+**Ticket:** T-4175.
+**Review:** `node tools/test_ball_game_1871.mjs`; walk to the ball grounds at half past three on 29 September 1871, and on 16 May.
+**Recorded:** 2026-12-18 (T-4175).
 ### L-planting-detail — Leaves, flowers and light across the six landscapes
 
 **Decision:** Keep the recorded planting locations and seasonal recipes. Model nearby leaf folds, clusters of petals, woody root flares, fallen leaves and the way shoots bend in a gust. Let trees without a recorded bearing turn toward gaps between their neighbours and nearby roof edges.
@@ -51118,4 +51140,28 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **What is reconstructed:** The driver's place: the Greyhound's wheel in the tractor's cab; the Cermak coach's wheel at its left front; the motorman's place at the leading cab of an Illinois Central suburban pair or a South Side Elevated local; the motorman's platform of a streetcar; the engineer's seat of the miniature locomotive; the pusher's place behind a roller chair and the puller's in a rickshaw's shafts; the driver's seat of a parked car or truck. Paces and brakes are chosen, not measured: a Greyhound 4.5 m/s (7.5 hurried); a city coach 8; a car 9 and a truck 7; a streetcar 7.6; the electric trains 14 (16.5, their schedule limit, hurried); the miniature 2.2; a roller chair 1.1; a rickshaw 1.3 or 3.2 m/s. The buses may wander across their paving, and the trains, streetcars, chairs and rickshaws keep their track or route while the visitor sets only their speed; a parked car is steered freely on the South Side's carriageways, never onto a walk or into a building, person or vehicle. Getting off, each vehicle goes back to its own driver and its round; between stations on the viaduct or embankment the motorman takes the train on to the next station. A car left in a lane is returned to its kerb once nobody is looking. While the eye is inside a car, truck or streetcar, everything above its belt line is left off, because those bodies have no interior. Streetcars are boarded and left at corners; a car or truck is boarded at a crossing and ridden beside its driver; the official vehicles on Leif Eriksen Drive are not boarded. The Sky Ride, Flying Turns and Midway rides offer no controls, since their cars carry none in this model.
 **How to resolve:** Dated operating and staffing records for each service would replace the paces and the driver's places.
 **Ticket:** T-4413.
+**Recorded:** 2026-12-18.
+
+### L-1893-walk-surfaces-4417 — Which fair walk had which surface
+**Decision:** Lay the 1893 courts and basin terraces in smooth sheet asphalt, the avenues and the whole Midway in macadam, the garden walks and building aprons in gravel, the gutter border in brick and the neighbourhood's sidewalks in plank. Wear the turf to earth where two walks meet at an angle.
+**Evidence:** [Higinbotham, Report of the President](https://archive.org/details/reportofpresiden00worluoft/page/n215/mode/1up) lists the grounds' roads and walks as "beach, brick, asphalt, plank, macadam" over 255.88 acres, and calls the macadam roads "suitable only for pedestrians and light traffic" ([leaf 200](https://archive.org/details/reportofpresiden00worluoft/page/n200/mode/1up)). Official Views plates 15, 23 and 26 show broad, smooth, pale surfaces without slab joints. See [GROUND.md](RESEARCH/worlds-fairs/1893/GROUND.md).
+**What is reconstructed:** Which walk had which of the five materials; colours, patching, stone size and board widths; the 2.4 m corner closing that finds the worn corners. No source maps the materials walk by walk.
+**How to resolve:** A paving plan, a contract list or a dated close photograph of a named walk would fix its material.
+**Ticket:** T-4417.
+**Recorded:** 2026-12-18.
+
+### L-1893-lagoon-banks-4417 — Willows and rushes on the lagoon shores
+**Decision:** Plant the natural banks of North Pond, the Lagoon and South Pond with small shrubby willows and clumps of rushes in irregular runs with open water views between, as on Wooded Island; thicken the island's groves and understory.
+**Evidence:** Olmsted's 1893 report to the American Institute of Architects: shores of "willows, chiefly of the shrubby sorts" and "flags, cat-tails, rushes", and "Altogether, we have planted on the shores of the lagoons one hundred thousand small willows". Official Views plates 54 and 57 show the island's massed foliage.
+**What is reconstructed:** Every clump's place, height and spacing, the run and gap lengths, and the zones drawn round the natural banks. The Grand Basin, the canals and the lake shore are left as they were. The model draws about 3,000 clumps, not 100,000 plants.
+**How to resolve:** A dated photograph of a named stretch of bank, or Olmsted's planting lists, would fix it.
+**Ticket:** T-4417.
+**Recorded:** 2026-12-18.
+
+### L-1893-woodlawn-lots-4417 — Fences, dooryards and yard trees in Woodlawn
+**Decision:** Give each dwelling outside the fair its lot: a picket fence (an iron railing at the brick flats) at the sidewalk with a gap at the front walk, a board fence down one side to the back yard, a bare kitchen dooryard behind the house, and in some yards a tree or a pair of shrubs. The sidewalks and front walks are plank, the service lanes earth.
+**Evidence:** The 1895 Sanborn Woodlawn sheets give the lots, houses and rear buildings already drawn. Higinbotham's list includes plank walks; the Stony Island survey records plank walks outside the gates.
+**What is reconstructed:** Every fence, its style, height and paint, every gate gap, dooryard, yard tree and shrub. Sanborn sheets do not draw fences.
+**How to resolve:** Dated photographs of named Woodlawn or Hyde Park streets in 1893.
+**Ticket:** T-4417.
 **Recorded:** 2026-12-18.
