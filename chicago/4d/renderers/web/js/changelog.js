@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 3963, ts: '2026-12-19T08:57:01.162Z', date: 'Dec 19, 2026, 2:57 AM CT', title: 'Rolling chairs go round the 1893 Court of Honor', kind: 'feature',
+    items: [
+      'Wicker chairs, pushed by attendants in light blue, carry visitors round the Grand Basin.',
+      'Hire one at a station to ride, or take the push bar yourself.',
+    ] },
   { v: 3962, ts: '2026-12-19T07:42:57.178Z', date: 'Dec 19, 2026, 1:42 AM CT', title: '1893 riders come and go at more stops', kind: 'feature',
     items: [
       'Alley L and Illinois Central riders step out at their terminals; others board.',
