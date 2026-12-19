@@ -202,6 +202,7 @@ import { createGardens } from './gardens.js';
 import { TIME_NAMES, isTimeValue, minutesOf } from './time-of-day.js';
 import { isWallVineMaterial as isWallVine } from './leaf-light.js';
 import { viewingDay } from './tree-phenology.js';
+import { FAIR_1893, fairDayFrom, setFairDay, fairDay, dayNotes, FAIR_PRESETS, stepFairDay, isFairDay } from './fair-calendar-1893.js';
 import { SEASONS, SEASON_TREE_MODE, seasonCrown, FOLIAGE, seasonDate, seasonForDate, seasonUniforms, applySeasonLook, patchSeason, patchFoliage, isSeasonPatched }
   from './season.js';
 import { inertStreetGrid, inertStreetTrees, inertStreetFurniture, inertBackYards, inertFrontYards, inertRailway, inertContext, inertCrossings } from './inert-layers.js';
@@ -1773,6 +1774,11 @@ const NEAR = { min: 0.1, max: 8, divisor: 25, step: 0.05 };
 /** T-2481: the Season setting and whether the street trees show, from the
  *  chicago4d.settings blob. T-2473 stored the season in `streetTrees` itself
  *  ('summer' | 'spring' | 'winter' | 'hidden'); such a blob still reads right. */
+/** T-4398: the fair day this tab picked (kept for the reload that builds the fair for it). */
+const FAIR_DAY_KEY = 'chicago4d.fairDay1893';
+const FAIR_POSE_KEY = 'chicago4d.fairDayPose';
+/** Set once the walker stands: build the fair again for another day (T-4398). */
+let goFairDay = () => false;
 function readSeasonPreference(fallback = 'summer') {
   let saved = {};
   try { saved = JSON.parse(window.localStorage.getItem('chicago4d.settings') || '{}') ?? {}; } catch { /* none */ }
@@ -2653,6 +2659,21 @@ async function boot() {
   bootController.start('terrain');
   await yieldToPaint();
   problems.push(...loaded.problems);
+  // T-4398 (the owner, 2026-12-18: "default to a day with everything active ... and also let
+  // visitor change day"): the 1893 fair opens on 8 July, or on the fair day the address or this
+  // tab asked for. Its buildings stay checked against 1 July (checked_date); the calendar draws
+  // the dated changes (fair-calendar-1893.js), and everything that reads the scene's day (the
+  // sun, the chip, the Season, cards) reads the fair day.
+  const fairScene = YEAR === '1893' || YEAR === '1893_downtown';
+  let fairDayAsked = false;
+  if (fairScene) {
+    let stored = null;
+    try { stored = window.sessionStorage.getItem(FAIR_DAY_KEY); } catch { stored = null; }
+    const day = setFairDay(fairDayFrom(location.search, stored));
+    fairDayAsked = day !== FAIR_1893.visit || isFairDay(params.get('day')) || isFairDay(stored);
+    loaded.scene.checked_date ??= loaded.scene.target_date;
+    loaded.scene.target_date = day;
+  }
   api.scene = loaded.scene;
   api.datum = loaded.datum;
   /**
@@ -2814,6 +2835,8 @@ async function boot() {
   const settleSlices = params.get('settleslice') !== '0';
   const settlePause = createCheckpoint({ budgetMs: 40 });
   const seasonPref = readSeasonPreference(seasonForDate(loaded.scene.target_date) ?? 'summer');
+  // T-4398: a fair day the visitor picked is seen in its own season, on its own day.
+  if (fairScene && fairDayAsked) seasonPref.season = seasonForDate(loaded.scene.target_date) ?? 'summer';
   /**
    * T-4107 (the low-end PC, 2026-12-11): a memory-saving boot links each settled layer's
    * programs as it uploads it (below), and 1871 boots in October: the buildings' and the
@@ -3002,6 +3025,29 @@ async function boot() {
     ...(YEAR === '1871' ? { maxFlyAltitude: 4500 } : {}),
   });
   walker.apply();
+  // T-4398: back where the visitor stood when they went to another fair day.
+  if (fairScene) {
+    try {
+      const pose = JSON.parse(window.sessionStorage.getItem(FAIR_POSE_KEY) || 'null');
+      window.sessionStorage.removeItem(FAIR_POSE_KEY);
+      if (pose && Number.isFinite(pose.e) && Number.isFinite(pose.n) && pose.year === YEAR) {
+        walker.teleport({ local_e: pose.e, local_n: pose.n, yaw_deg: Number.isFinite(pose.bearing) ? pose.bearing : null });
+        walker.apply();
+      }
+    } catch { /* the spawn, then */ }
+  }
+  goFairDay = (day) => {
+    if (!isFairDay(day) || day === fairDay()) return false;
+    try {
+      window.sessionStorage.setItem(FAIR_DAY_KEY, day);
+      const { e, n } = walker.enu;
+      window.sessionStorage.setItem(FAIR_POSE_KEY, JSON.stringify({ year: YEAR, e, n, bearing: walker.bearingDeg }));
+    } catch { /* the address still carries it */ }
+    const url = new URL(location.href);
+    url.searchParams.set('day', day);
+    location.assign(url.href);
+    return true;
+  };
   // Shared with the fort gates: one engine and one keyboard/touch Interact key.
   const interactions = createInteractions();
   api.interactions = interactions;
@@ -3971,10 +4017,13 @@ async function boot() {
     if (api.router?.built) return !api.router.blockedAt(e, n);
     return !footprints.some((f) => insideDeck(e, n, f.pts));
   };
+  // T-4407: a craft that carries its own water (the 1893 fair's launches, on the lagoons' level and
+  // kept off the lake) answers for it; every other boat reads the scene's vessels.
+  const heldCraft = () => api.pilot?.craft ?? null;
   const pilotOptions = {
-    nav: () => vessels.nav,
-    ground: (e, n) => vessels.bed(e, n),
-    hulls: () => vessels.hulls().concat(crossings.hulls?.() ?? []),
+    nav: () => heldCraft()?.nav?.() ?? vessels.nav,
+    ground: (e, n) => (heldCraft()?.bed ?? vessels.bed)(e, n),
+    hulls: () => heldCraft()?.hulls?.() ?? vessels.hulls().concat(crossings.hulls?.() ?? []),
     standable: standableAt,
     onBoard: (craft, on) => {
       if (!on) return;
@@ -4663,6 +4712,12 @@ async function boot() {
         scene3d.add(contextCity.group);
         scene3d.remove(previous.group);
         api.contextCity = contextCity;
+        if (previous.launches) {
+          // T-4407: the launches are drawn again too; a visitor at one's wheel steps off where they stand.
+          if (api.pilot?.craft?.layer === 'fair-launch') api.pilot.leave({ land: false });
+          for (const service of [previous.launches, ...(previous.gondolas ?? []), ...(previous.lakeCraft ?? [])]) interactions.remove(service.thing.id);
+          api.wireLaunches?.(contextCity);
+        }
         contextCity.fairFigures?.attach(api.humans?.assets);
         contextCity.cityTraffic?.setBlockers?.(cityTrafficBlockers);
         contextCity.rollingChairs?.park(!!api.fairClosed);
@@ -5832,6 +5887,18 @@ async function boot() {
   });
   interactions.add(transitRide.thing);
   api.transitRide = transitRide;
+  // T-4407: the 1893 electric launches: Take the wheel at any of them, from a float, a bank or a seat
+  // (launch-circuit-1893.js); a landing's Board is the fair stop above.
+  api.wireLaunches = (city) => {
+    if (!city?.launches) return;
+    // T-4407: the gondolas are the same service with an oar (gondolas-1893.js)
+    for (const service of [city.launches, ...(city.gondolas ?? []), ...(city.lakeCraft ?? [])]) {
+      service.connect({ pilot: () => api.pilot ?? helmUnloaded, ride: () => api.transitRide, say: (text) => hud.say(text),
+        source: () => api.contextCity?.fairTransit ?? null });
+      interactions.add(service.thing);
+    }
+  };
+  api.wireLaunches(contextCity);
   api.transitUnderAim = (point = null) => transitUnderAim(point);
 
   // Read only the small route table at boot. Actual occupied assets and full
@@ -6484,6 +6551,8 @@ async function boot() {
       picker.title = LANG === 'es' ? 'Simulación estacional de la vegetación' : 'Seasonal simulation of the landscape';
       picker.addEventListener('change', () => {
         const day = viewingDay(picker.value, loaded.scene.target_date);
+        // T-4398: at the fair a day of its season builds the fair for that day.
+        if (fairScene && isFairDay(day) && timeNavMode() === 'town' && goFairDay(day)) return;
         if (!day || timeNavMode() !== 'town') {
           picker.value = seasonState.date.slice(0,10);
           return;
@@ -9009,6 +9078,15 @@ async function boot() {
       },
     },
     year: { label: String(CIVIL_YEAR ?? YEAR), open: () => { void navigatorUi?.select('jump', { focus: true }); } },
+    // T-4398: the 1893 fair's day, any day it was open; going to another builds the fair for it.
+    fairDay: fairScene ? {
+      current: () => fairDay(), min: FAIR_1893.opens, max: FAIR_1893.closes,
+      presets: FAIR_PRESETS.map((preset) => ({ day: preset.day, label: LANG === 'es' ? preset.es : preset.en })),
+      words: (day) => timeNavMod.dayWords(day, LANG), notes: (day) => dayNotes(day, LANG),
+      step: (day, n) => stepFairDay(day, n),
+      locked: () => timeNavMode() !== 'town',
+      go: (day) => goFairDay(day),
+    } : null,
     roams: String(YEAR) === '1871' ? {
       // The roam check's words: the day and hour being left, and where and when each roam opens.
       here() {
@@ -12278,6 +12356,8 @@ async function boot() {
     // T-3978: Board follows the nearest moving car (or Get off, aboard).
     contextCity.fairTransit?.update(visualDt);
     transitRide.aim(walker.state.e, walker.state.n, { groundY:walker.state.groundY, onFoot: !walker.state.flying && !api.trainRide?.active && !api.townTransport?.ride?.actor && !api.pilot?.active && !api.riding?.active });
+    contextCity.launches?.observe(walker.state.e, walker.state.n);
+    for (const g of [...(contextCity.gondolas ?? []), ...(contextCity.lakeCraft ?? [])]) g.observe(walker.state.e, walker.state.n);
     interactions.update(frameDt);
     // The inspect KEY toggles: the reach that opened the card also closes it
     // (T-0108). Since T-2954 a click or tap on the scene does too: an open card

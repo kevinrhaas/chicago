@@ -25,6 +25,14 @@ export const canalCrossings = [
     ],
     width: 13.5, rise: 2.75, banks: [17.574, 65.76], style: 'stone', lamps: true,
     note: 'Machinery Hall and the Agricultural Building faced one another across the South Canal. The crossing let visitors pass between them without following the longer promenade by the Colonnade. The deck, lamps and arch dimensions are reconstructed.' },
+  // T-4406 (Kevin, 2026-12-18: "there should be a crossing of the water
+  // there"). Union News draws a short bridge over the neck between the
+  // South Pond and the South Inlet, from Agriculture's east corner walk to
+  // the La Rábida and Krupp strip. Ends sit on equal ground either side.
+  { id: 'south_inlet_bridge', label: 'South Inlet bridge',
+    a: [5248.667, -12061.573], b: [5283.333, -12051.867],
+    width: 7, rise: 1.6, banks: [8, 19.5], style: 'timber', lamps: false,
+    note: 'The Union News plan draws a short bridge over the neck where the South Pond meets the South Inlet. It joined the walk by the Agricultural Building to the convent of La Rábida and the Krupp pavilion. The plan gives its place and rough width only; the timber span, its height and rails are reconstructed.' },
 ];
 
 const ashlar = 0xd4cab5, ivory = 0xf4ecd7, shadow = 0x978b79, trim = 0xe7deca;
