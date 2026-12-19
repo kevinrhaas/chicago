@@ -420,6 +420,18 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       }
       footprints.push(...edges.footprints);
       out.decks.push(...edges.decks);
+      // T-4418: Central Station, the Roosevelt Road and 23rd Street viaducts, Grant Park.
+      const {surroundings1933}=await import('./surroundings-1933.js');
+      const around=surroundings1933(rail,ground,confidence,detail);
+      for(const {mesh,record,instances} of around.pieces) {
+        out.group.add(mesh);
+        meshes.push(mesh);
+        approachSites.push(record);
+        pickable.set(mesh,record);
+        out.census.triangles+=(mesh.geometry.index??mesh.geometry.attributes.position).count*(instances??1)/3;
+      }
+      footprints.push(...around.footprints);
+      out.decks.push(...around.decks);
     }
     await prairieSurfaces(meshes);
     if (out.doc.date.startsWith('1933')) {
