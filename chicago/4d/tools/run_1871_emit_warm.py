@@ -9,7 +9,7 @@ WHY. The emitter's division_fill() puts tools/ at the head of sys.path on every 
 364,000 calls in a run, so by the time lay_sanborn() imports generators/sanborn_draw_1871.py
 (and through it numpy, PIL, scipy.ndimage and shapely), every one of those module searches walks
 a 364,000-entry path: about 130 s of the step's ~570 s on CI, where it alone sets the length of
-gate part 1/8 against the 900 s cap. The real fix is one line in the emitter, but the emitter's
+gate part 1/8 against its per-part cap. The real fix is one line in the emitter, but the emitter's
 own source is hashed into the 1871 recipe stamp, so editing it re-stamps every 1871 output and
 everything derived from them. Importing those modules first, while sys.path is still short,
 changes nothing the emitter computes or writes: the module objects are the ones it would import
