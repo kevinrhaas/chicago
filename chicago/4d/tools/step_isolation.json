@@ -6054,6 +6054,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_ball_game_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_batch_coalesce.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6382,11 +6386,19 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fair_rail_runs_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fair_reach.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
     "tools/test_fair_strollers_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fair_throng_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

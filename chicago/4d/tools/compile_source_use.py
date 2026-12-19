@@ -101,7 +101,11 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # and cartographic references. Keep the 120 KB compressed first-open cap.
 # T-4271: The three added Prairie Avenue references bring the combined
 # index to 464,846 bytes. Retain the compressed first-open limit of 120 KB.
-INDEX_BUDGET = 468_000
+# T-4408 (2026-12-19): the five fair-edge records (the 60th Street fence and
+# gate photographs, the Tribune and Morse on Stony Island's stands, Rand
+# McNally's handbook) with dev's own additions read 469 247 bytes; allow the next
+# 4 KB, every citation kept, the 120 KB compressed first-open limit unchanged.
+INDEX_BUDGET = 472_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

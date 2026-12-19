@@ -960,6 +960,8 @@ step "1812 people keep their day: off their dates nowhere (Lalime gone by 14 Aug
   node tools/test_human_days.mjs
 step "The town at a distance: every person has one tier at every distance, middle bodies and far cards handed over without a gap or a double, a templated day read one span at a time is its whole day's, only people out and not built are read, a shared body folds inner layers under outer ones and walks, and every team has a card to bake (T-3555)" \
   node tools/test_crowd.mjs
+step "The 1893 fair's crowd follows the day's paid admissions and the hour (the season sums to the printed total, each month to its gate receipts, closed days shut), walks and stands only on the fair's paving clear of its furnishings and anything drawn over it, keeps within every detail's limit and its people in place as the visitor walks, with the Columbian Guard out and visitors in 1893 dress (T-4415)" \
+  node tools/test_fair_throng_1893.mjs
 step "1933 fair visitors turn, pause and talk while leaving room for each other (T-4365)" \
   node tools/test_fair_people_1933.mjs
 step "1933 promenade routes and queues clear transit and service posts on Light (T-4365)" \
@@ -980,6 +982,8 @@ step "1871's Sunday street crowd: at four on the Sunday every block face of Stat
   node tools/test_town_crowd_1871.mjs
 step "1871's ball grounds on game days: the White Stockings' sixteen home dates before the fire, sourced; the grounds fill through the afternoon, the stands first and the outfield ropes only for the biggest crowds, 29 September fullest, everyone in by a gate, facing the field, standing on the stands' rows; nobody on another day, outside the hours or while the fire has the city (T-4172)" \
   node tools/test_ball_crowd_1871.mjs
+step "1871's ball game on game days: both nines in their club's 1871 wear (spring and summer for the White Stockings), unnamed, out from the gate to their benches, underhand pitches from the box, swings, throws and catches whose ball reaches a player, an umpire, spectators cheering the hits, innings looping to the same places, on game days in the players' hours only (T-4175)" \
+  node tools/test_ball_game_1871.mjs
 step "The Great Fire in free roam: a clock from before the barn catches to the fire's end, real time up to a quarter hour a second, the jaunt's twelve moments at their hours and places, the fire's edge a street the front reaches minutes on and facing it, where the visitor stands in words (T-3816)" \
   node tools/test_fire_clock.mjs
 step "The fire night's scenes about the visitor in free roam: on the street they stand in, groups out of the accounts (a trunk dragged, a sick woman in her mattress, bundles, a feather bed, people running from it, sightseers, watchers) by the fire's minutes to it, on the walk on their right away from the fire, past the visitor, shown and hidden well away, on a loop, fewer on a phone, made again off the block or as the fire comes (T-3816)" \
@@ -5297,6 +5301,8 @@ step "Congress Street terminal stairs meet both platforms (T-4262)" \
   node tools/test_congress_terminal_1893.mjs
 step "The downtown river bridges and cable lines connect with the July streets (T-4262)" \
   node tools/test_downtown_transit_1893.mjs
+step "1893 trains and the Moving Sidewalk run: board, ride, drive, never through one another (T-4414)" \
+  node tools/test_fair_rail_runs_1893.mjs
 step "The two dated Illinois Central grain elevators clear the 1893 harbor slips (T-4262)" \
   node tools/test_central_elevators_1893.mjs
 step "Thirty-six state and territorial buildings retain distinct, sourced elevations (T-4260)" \

@@ -13,6 +13,8 @@ const TAU = 2 * Math.PI;
 const GREEN = [38, 52, 42], BLACK = [46, 46, 48], STEEL = [236, 236, 240], RED = [150, 62, 48];
 const STONE = [198, 188, 170], PINE = [255, 255, 255], DARK_PINE = [150, 132, 112], STRAW = [236, 206, 128];
 const PAPER = [250, 246, 232], SOOT = [70, 62, 56];
+// T-4091: brass is the pale plaster tinted (the batches carry no 'brass' class; those faces were dropped)
+const BRASS = [214, 174, 96];
 
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -20,7 +22,7 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
 
 /** Shapes drawn into one room's batches: planar facets with metre UVs. */
-function painter(B, room, tags) {
+export function painter(B, room, tags) {
   const face = (cls, tint, pts, n = null) => {
     const [a, b, c] = pts;
     const u = unit(sub(b, a)), normal = unit(cross(u, sub(c, a))), v = unit(cross(normal, u));
@@ -100,7 +102,7 @@ function beamEngine(D, e, y) {
   // the steam cylinder at the back end, lagged in wood and banded in brass
   const cz = z - half + 0.9 * s, R = 0.82 * s, top = y + 0.52 + 3.0 * s;
   D.cyl('grained_wood', null, 'y', [x, cz], R, y + 0.52, top, 18, false);
-  for (const b of [0.06, 0.5, 0.94]) { const yb = y + 0.52 + 3.0 * s * b; D.cyl('brass', null, 'y', [x, cz], R + 0.03, yb - 0.05, yb + 0.05, 18, false); }
+  for (const b of [0.06, 0.5, 0.94]) { const yb = y + 0.52 + 3.0 * s * b; D.cyl('lime_plaster', BRASS, 'y', [x, cz], R + 0.03, yb - 0.05, yb + 0.05, 18, false); }
   D.cyl('cast_iron', GREEN, 'y', [x, cz], R + 0.08, top, top + 0.22, 18, true);
   D.cyl('cast_iron', STEEL, 'y', [x, cz], 0.12 * s, top + 0.22, H - 0.5 * s, 8, false);   // the piston rod
   // the entablature on four fluted columns, the beam's trunnion on it
@@ -108,7 +110,7 @@ function beamEngine(D, e, y) {
     const px = x + dx * s, pz = z + dz * s;
     D.cyl('cast_iron', GREEN, 'y', [px, pz], 0.26 * s, y + 0.52, y + 0.9, 10, true);
     D.cyl('cast_iron', GREEN, 'y', [px, pz], 0.15 * s, y + 0.9, H - 1.1 * s, 10, false);
-    D.cyl('brass', null, 'y', [px, pz], 0.2 * s, H - 1.1 * s, H - 0.95 * s, 10, true);
+    D.cyl('lime_plaster', BRASS, 'y', [px, pz], 0.2 * s, H - 1.1 * s, H - 0.95 * s, 10, true);
   }
   D.box('cast_iron', GREEN, x - 1.45 * s, H - 0.95 * s, z - 1.25 * s, x + 1.45 * s, H - 0.62 * s, z + 1.25 * s, true);
   D.cyl('cast_iron', STEEL, 'x', [H, z], 0.17 * s, x - 1.0 * s, x + 1.0 * s, 10, true);
@@ -152,7 +154,7 @@ function beamEngine(D, e, y) {
   D.bar('cast_iron', STEEL, crank, [x, H, z + half - 0.15], 0.2 * s);
   // a railing round the engine's bed
   const rx = 1.9 * s + 0.05, r0 = z - half - 0.45, r1 = z + half + 0.45, ry = y + 0.38 + 0.95;
-  for (const [p, q] of [[[x - rx, ry, r0], [x + rx, ry, r0]], [[x - rx, ry, r1], [x + rx, ry, r1]], [[x - rx, ry, r0], [x - rx, ry, r1]]]) D.bar('brass', null, p, q, 0.05);
+  for (const [p, q] of [[[x - rx, ry, r0], [x + rx, ry, r0]], [[x - rx, ry, r1], [x + rx, ry, r1]], [[x - rx, ry, r0], [x - rx, ry, r1]]]) D.bar('lime_plaster', BRASS, p, q, 0.05);
   for (let k = 0; k <= 6; k++) {
     const zz = r0 + (r1 - r0) * k / 6;
     D.bar('cast_iron', BLACK, [x - rx, y + 0.38, zz], [x - rx, ry, zz], 0.04);
@@ -244,7 +246,7 @@ function scaleFloor(D, plan, room, y) {
     // the beam with its poise, the figures marked on a board before the porter's eye
     D.box('cast_iron', BLACK, L.x - 1.3, y + 0.25, sz - 1.25, L.x - 1.18, y + 1.55, sz - 1.13);
     D.bar('cast_iron', STEEL, [L.x - 1.24, y + 1.5, sz - 1.19], [L.x - 1.24, y + 1.5, sz + 0.9], 0.05);
-    D.box('brass', null, L.x - 1.31, y + 1.43, sz - 0.2, L.x - 1.17, y + 1.57, sz - 0.05);
+    D.box('lime_plaster', BRASS, L.x - 1.31, y + 1.43, sz - 0.2, L.x - 1.17, y + 1.57, sz - 0.05);
     D.box('pine_boards', PAPER, L.x - 1.27, y + 1.6, sz - 1.1, L.x - 1.22, y + 2.1, sz + 0.6);
     for (let k = 0; k < 8; k++) { const zz = sz - 1.0 + k * 0.2; D.box('cast_iron', BLACK, L.x - 1.28, y + 1.66, zz, L.x - 1.27, y + 2.04, zz + 0.02); }
     // the porter's cord to the slide

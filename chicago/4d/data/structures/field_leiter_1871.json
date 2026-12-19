@@ -484,6 +484,23 @@
                         "from": 1,
                         "joints": false
                       }
+                    ],
+                    "override": [
+                      {
+                        "bays": [
+                          10
+                        ],
+                        "storeys": [
+                          0
+                        ],
+                        "kind": "door_flat",
+                        "w": 1.62,
+                        "h": 3.6,
+                        "sill": 0.0,
+                        "hood": "none",
+                        "confidence": "reconstructed",
+                        "note": "T-4091: the store's two doors, one to each street (the middle bay of the State Street front and of the Washington Street front). The pictures show the fronts' bays but not which of them stood open as doors; these are reconstructed."
+                      }
                     ]
                   },
                   "W": {
@@ -705,6 +722,23 @@
                       5,
                       6,
                       7
+                    ],
+                    "override": [
+                      {
+                        "bays": [
+                          5
+                        ],
+                        "storeys": [
+                          0
+                        ],
+                        "kind": "door_flat",
+                        "w": 1.62,
+                        "h": 3.6,
+                        "sill": 0.0,
+                        "hood": "none",
+                        "confidence": "reconstructed",
+                        "note": "T-4091: the store's two doors, one to each street (the middle bay of the State Street front and of the Washington Street front). The pictures show the fronts' bays but not which of them stood open as doors; these are reconstructed."
+                      }
                     ]
                   },
                   "N": "blank",

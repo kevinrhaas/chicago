@@ -920,6 +920,91 @@
       "grade": "reconstructed",
       "sources": [],
       "note": "T-4093: the top of an elevator's cupola, the legs' heads and the garners they spout into."
+    },
+    "banking_room": {
+      "landmark_only": true,
+      "label": "Banking room",
+      "levels": "any",
+      "area_m2": [40, 800],
+      "min_width_m": 5.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "grained_wainscot_plaster", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["hall_settle"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4091: the First National Bank's banking room; its marble floor is the plan's (hotel-patterns.mjs), its counter, desks and settle the plan's own (`seats`)."
+    },
+    "bank_vault": {
+      "landmark_only": true,
+      "label": "Vault",
+      "levels": "any",
+      "area_m2": [3, 60],
+      "min_width_m": 1.5,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "brick_paving", "walls": "brick_limewashed", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["safe"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.02 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4091: a bank's vault; its safe and shelves are the plan's own (`seats`)."
+    },
+    "bank_office": {
+      "landmark_only": true,
+      "label": "Private room",
+      "levels": "any",
+      "area_m2": [6, 80],
+      "min_width_m": 2.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "carpet_on_pine", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["writing_desk", "leather_chairs", "letter_files"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4091: a bank officer's or a merchant's private room."
+    },
+    "sales_floor": {
+      "landmark_only": true,
+      "label": "Salesroom",
+      "levels": "any",
+      "area_m2": [100, 2000],
+      "min_width_m": 8.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "pine_boards", "walls": "lime_plaster_painted", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["stool"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4091: a great store's sales floor; its counters, shelving, cases and columns are the plan's own (`seats`)."
+    },
+    "cloak_room": {
+      "landmark_only": true,
+      "label": "Cloak room",
+      "levels": "any",
+      "area_m2": [10, 200],
+      "min_width_m": 3.0,
+      "ceiling": { "form": "flat", "drop_m": 0 },
+      "finishes": { "floor": "carpet_on_pine", "walls": "wallpaper", "ceiling": "lime_plaster" },
+      "windows": { "blind": [0.0, 0.2] },
+      "furnishing": ["settee"],
+      "lamps": [
+        { "kind": "gas_pendant", "tags": ["gas"], "per_m2": 0.03 }
+      ],
+      "grade": "reconstructed",
+      "sources": [],
+      "note": "T-4091: Field, Leiter & Co.'s carpeted cloak room behind its railing; its glasses, sofa and cases are the plan's own (`seats`)."
     }
   }
 }

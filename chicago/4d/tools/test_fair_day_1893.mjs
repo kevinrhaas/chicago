@@ -17,7 +17,6 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
 const THREE = await import('three');
 const cal = await import('../renderers/web/js/fair-calendar-1893.js');
 const { fairRail } = await import('../renderers/web/js/fair-rail-1893.js');
-const { IC_EXPRESS } = await import('../renderers/web/js/ic-express-1893.js');
 const read = async (p) => JSON.parse(await readFile(new URL(`../data/${p}`, import.meta.url), 'utf8'));
 
 // The day: the address first, then the tab's pick, then 8 July; nothing outside the season.
@@ -72,52 +71,19 @@ assert.ok(cal.dayNotes('1893-05-01').some((l) => /Ferris/.test(l)));
 for (const d of ['1893-05-01', '1893-07-04', '1893-07-10', '1893-10-09', '1893-10-30']) assert.ok(cal.dayNotes(d).length <= 4);
 for (const p of cal.FAIR_PRESETS) assert.ok(cal.isFairDay(p.day) && p.en && p.es);
 
-// The trains stand at the sheds on 8 July and not on 1 July, on the rails, at Full and Light.
+// The Illinois Central's trains come into the Terminal on 8 July and not on 1 July (T-4414's
+// running trains read the calendar's ic_express_terminal through context.js), at Full and Light.
 const field = await loadHeightfield(context.terrain_epoch);
 const ground = (e, n) => field.sample(e, n);
+const { RUNNING } = await import('../renderers/web/js/ic-terminal-run-1893.js');
 for (const detail of ['full', 'light']) {
   cal.setFairDay('1893-07-01');
-  const before = fairRail(context, ground, detail, null);
-  assert.equal(before.meshes.filter((m) => /ic-express/.test(m.name)).length, 0, 'no express before its day');
+  const before = fairRail(context, ground, detail, null, [], { icRunning: cal.onView('ic_express_terminal') });
+  assert.equal(before.terminal.lines.length, 0, 'no IC trains at the Terminal before 3 July');
   cal.setFairDay('1893-07-08');
-  const r = fairRail(context, ground, detail, null);
-  const express = r.meshes.filter((m) => /ic-express/.test(m.name));
-  const n = IC_EXPRESS.tracks.length;
-  const byKind = Object.fromEntries(express.map((m) => [m.name.split(':').at(-1), m.count]));
-  assert.deepEqual(byKind, { engine: n, tender: n, baggage: n, coach: n * IC_EXPRESS.coaches }, detail);
-  assert.equal(r.footprints.filter((f) => f.id.startsWith('rail:ic-express:')).length - before.footprints.filter((f) => f.id.startsWith('rail:ic-express:')).length,
-    n * (IC_EXPRESS.coaches + 3), 'every car is a wall');
-  assert.equal(r.picks.length, express.length);
-  assert.ok(r.picks.every((p) => p.site.source_ids.includes('higinbotham_1898_fair_report') && p.site.confidence === 'reconstructed'));
-  const m = new THREE.Matrix4(), p = new THREE.Vector3();
-  const lines = Object.fromEntries(context.fair_rail.lines.map((l) => [l.id, l.points]));
-  for (const mesh of express) {
-    for (const a of mesh.geometry.getAttribute('position').array) assert.ok(Number.isFinite(a), mesh.name);
-    for (let i = 0; i < mesh.count; i++) {
-      mesh.getMatrixAt(i, m); p.setFromMatrixPosition(m);
-      const e = p.x, nn = -p.z;
-      // On one of the three tracks: within a few cm of its polyline.
-      const off = Math.min(...IC_EXPRESS.tracks.map((id) => {
-        const pts = lines[id]; let best = Infinity;
-        for (let j = 1; j < pts.length; j++) {
-          const [ax, ay] = pts[j - 1], [bx, by] = pts[j], dx = bx - ax, dy = by - ay;
-          const t = Math.max(0, Math.min(1, ((e - ax) * dx + (nn - ay) * dy) / (dx * dx + dy * dy)));
-          best = Math.min(best, Math.hypot(e - ax - t * dx, nn - ay - t * dy));
-        }
-        return best;
-      }));
-      assert.ok(off < 0.15, `${mesh.name} ${i} off its track by ${off.toFixed(2)} m`);
-      const lift = p.y - ground(e, nn);
-      assert.ok(lift > 0.2 && lift < 0.35, `${mesh.name} ${i} stands ${lift.toFixed(2)} m over the ground`);
-      if (/engine/.test(mesh.name)) {
-        // The engine faces away from the stop blocks, out toward the main line.
-        const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(new THREE.Quaternion().setFromRotationMatrix(m));
-        const pts = IC_EXPRESS.tracks.map((id) => lines[id]).find((pts) => Math.hypot(pts[0][0] - e, pts[0][1] - nn) < 200);
-        const out = new THREE.Vector3(pts[3][0] - pts[0][0], 0, -(pts[3][1] - pts[0][1])).normalize();
-        assert.ok(fwd.dot(out) > 0.8, 'engine faces out '+fwd.dot(out).toFixed(3));
-      }
-    }
-  }
+  const r = fairRail(context, ground, detail, null, [], { icRunning: cal.onView('ic_express_terminal') });
+  assert.equal(r.terminal.lines.length, RUNNING.length, 'the IC trains run into the Terminal on 8 July');
+  assert.ok(r.terminal.service.stops.length > 0, detail);
 }
 // The Viking at anchor off the paved shore: drawn on 8 July, not on 1 July, afloat in open water.
 const { createLandingPier } = await import('../renderers/web/js/landing-pier-1893.js');

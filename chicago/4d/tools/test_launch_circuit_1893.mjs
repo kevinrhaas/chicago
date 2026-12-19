@@ -40,7 +40,9 @@ const launches = city.launches, transit = city.fairTransit;
 assert.ok(launches && transit, 'the 1893 context carries its launches and their stops');
 assert.equal(launches.boats.length, 5, 'five launches');
 // the gondolas' stages and the lake craft's berths are their own (test_gondolas_1893, test_lake_craft_1893)
-const stopPlaces = transit.places.filter((p) => p.id.startsWith('stop:1893:') && !/gondola_stage|columbus_gangway|viking_stage/.test(p.id));
+// (and the trains' stations are T-4414's, test_fair_rail_runs_1893)
+const launchStops = new Set(launches.stops.map((s) => 'stop:1893:' + s.id));
+const stopPlaces = transit.places.filter((p) => launchStops.has(p.id));
 assert.deepEqual(stopPlaces.map((p) => p.label).sort(), ['Horticulture landing', 'Woman’s Building landing']);
 assert.ok(transit.map.lines.some((l) => l.name === 'Electric launch circuit'), 'the circuit is on the map');
 
