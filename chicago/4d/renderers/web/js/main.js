@@ -4125,6 +4125,13 @@ async function boot() {
       interactions.add(api.fairBoatsHelm.thing);
     } catch (error) { problems.push(`fair boats helm: ${error.message}`); }
   }
+  // T-4445: at a 1933 exhibit hall's front, Look inside says its halls inside are not modelled yet.
+  if (contextCity?.doc?.fair_landmark?.id === 'hall_of_science_1933') {
+    try {
+      const { fairDoors1933 } = await import('./fair-doors-1933.js');
+      for (const thing of fairDoors1933(contextCity.doc, () => walker.state).things) interactions.add(thing);
+    } catch (error) { problems.push(`fair doors: ${error.message}`); }
+  }
   // T-3332 — the town by night: lit windows (buildings.js patches the glass) and the
   // lamps outside, from data/night_lights/<scene>.json. Hidden, and free, by day.
   const nightLights = await createNightLights({

@@ -197,6 +197,7 @@ for(const detail of ['full','light']){
   for(const p of walks){
     assert.ok(Number.isFinite(p.phase)&&p.pace>0,p.person);
     if(p.record.circuit)assert.equal(p.returnPath,p.path,'a closed circuit is its own way back');
+    else if(p.record.oneWay)assert.equal(p.returnPath,null,'a gate arrival walks one way and fades at its ends (T-4442)');
     else assert.deepEqual(p.returnPath,[...p.path].reverse());
   }
   assert.ok(source.people.filter(p=>p.record.child).every(p=>p.asset_id.startsWith('child_')));

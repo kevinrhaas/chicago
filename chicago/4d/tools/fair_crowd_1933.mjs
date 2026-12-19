@@ -160,6 +160,8 @@ const zones=[
   [2240,-4480,95,'Midway street before the shows'],
   [2140,-4080,70,'Midway north lawns'],
   [2250,-4660,45,'Midway south end'],
+  // T-4445: the Midway's north end by the India parcel, still empty at eye level (audit, round 5).
+  [2140,-3925,40,'Midway north end'],
 ];
 let seed=4403;
 const random=()=>((seed=Math.imul(seed^seed>>>15,2246822507)+0x9e3779b9>>>0)/4294967296);

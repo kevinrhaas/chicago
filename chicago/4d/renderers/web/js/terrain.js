@@ -57,6 +57,7 @@ import { splitLongEdges } from './split-long-edges.js';
 import { adaptiveGroundGrid } from './terrain-base.js';
 import { guardFairProjection, isFairScene } from './fair-arrival.js';
 import { keepDry } from './rain-wet.js';
+import { onDaylight } from './time-of-day.js';
 import { contextSample, replaceApron } from './coast-extension.js';
 import { apronGeometry, apronCut } from './terrain-apron.js';
 import { floraInScene } from './flora.js';
@@ -3052,6 +3053,14 @@ function applyPassCut(m, pieces = []) {
  * sky colour at grazing angles — which is most of what makes a flat plane read
  * as water when you are standing on the bank looking across it.
  */
+// T-4444: by night the Moon's key glints off every 3.4 m ripple cell, and seen from a
+// little way off that tight highlight breaks into a field of white sparkles (the cells
+// are larger than a pixel, so the mipmaps do not calm it). The surface is roughened at
+// night only, from 40 m out, so the Moon's glint spreads into a soft path instead. 0
+// whenever the night key is off (the sun above 0.6° under): the day's water is unchanged.
+const WATER_NIGHT_ROUGH = { value: 0 };
+onDaylight(({ grade }) => { WATER_NIGHT_ROUGH.value = 0.45 * (grade?.nightK ?? 0); });
+
 function waterMaterial() {
   const mat = new THREE.MeshStandardMaterial({
     color: 0x3e4a38,
@@ -3103,12 +3112,17 @@ function waterMaterial() {
     // (ultra.js): 0.25 times its weight, the 1871 river less (river-water-1871.js). The uniform
     // is 0 on every frame Ultra does not draw, so every other tier writes the alpha it always did.
     shader.uniforms.uChiUltraWater = ULTRA_WATER;
+    shader.uniforms.uChiNightRough = WATER_NIGHT_ROUGH;
     shader.fragmentShader = `
 varying vec3 vChiWorld;
 uniform vec3 uSky;
 uniform float uChiUltraWater;
+uniform float uChiNightRough;
 ${WATER_CLOUD_GLSL}
-` + shader.fragmentShader.replace('#include <opaque_fragment>', /* glsl */`
+` + shader.fragmentShader.replace('#include <roughnessmap_fragment>', /* glsl */`#include <roughnessmap_fragment>
+  if (uChiNightRough > 0.0)
+    roughnessFactor += uChiNightRough * smoothstep(40.0, 160.0, length(cameraPosition - vChiWorld));
+`).replace('#include <opaque_fragment>', /* glsl */`
   float chiUltraW = 1.0;
   {
     // Fresnel toward the sky, capped well short of 1. A full Fresnel makes the

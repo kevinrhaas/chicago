@@ -56,7 +56,8 @@
   "Only the Northerly Island picnic grounds have a stated place. Every other site, the grouping of stands into small shopping rows, all colours and every count are reconstructed and recorded as a liberty.",
   "The lawn south of the Horticultural Building is left open on purpose: the Kaufmann & Fabry panorama shows the Pabst Blue Ribbon Casino and its neighbours there, which are not yet built.",
   "T-4419. Pabst Blue Ribbon Casino garden tables with striped parasols round the dance canopy (Tribune advertisement, 4 June 1933), and palms in tubs round the Seminole village on the Midway (The Billboard, 3 June 1933). Positions, counts and colours are reconstructed.",
-  "T-4435. The Midway’s end lawns (the two south of the Oriental Village gate, the one north of the amusement court, the long lawn beside it and the triangle at the south end) carry beds of flowers, trees and shrubs with benches facing them, a second row of food stands, waste cans and a fountain, as the Kaufmann & Fabry panorama shows the grounds thick with small structures, trees and people. Every position, count, colour and species is reconstructed."
+  "T-4435. The Midway’s end lawns (the two south of the Oriental Village gate, the one north of the amusement court, the long lawn beside it and the triangle at the south end) carry beds of flowers, trees and shrubs with benches facing them, a second row of food stands, waste cans and a fountain, as the Kaufmann & Fabry panorama shows the grounds thick with small structures, trees and people. Every position, count, colour and species is reconstructed.",
+  "T-4445. The April Sanborn marks the lawn south of the Streets of Paris only as the dashed India parcel, with nothing built on it; there the model sets a giant umbrella ringed with benches, a short row of food stands, a drinking fountain, waste cans and folding chairs. Every position, count and colour is reconstructed."
  ],
  "sites": [
   {
@@ -4558,6 +4559,193 @@
    "height": 1.4,
    "yaw": 0,
    "ref": 7
+  },
+  {
+   "kind": "umbrella",
+   "e": 2147.0,
+   "n": -3970.0,
+   "height": 4.6,
+   "yaw": 0,
+   "ref": 3,
+   "color": "#d8a52e"
+  },
+  {
+   "kind": "bench",
+   "e": 2148.19,
+   "n": -3967.14,
+   "height": 0.93,
+   "yaw": 22.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2149.86,
+   "n": -3968.81,
+   "height": 0.93,
+   "yaw": 67.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2149.86,
+   "n": -3971.19,
+   "height": 0.93,
+   "yaw": 112.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2148.19,
+   "n": -3972.86,
+   "height": 0.93,
+   "yaw": 157.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2145.81,
+   "n": -3972.86,
+   "height": 0.93,
+   "yaw": 202.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2144.14,
+   "n": -3971.19,
+   "height": 0.93,
+   "yaw": 247.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2144.14,
+   "n": -3968.81,
+   "height": 0.93,
+   "yaw": 292.5,
+   "ref": 3
+  },
+  {
+   "kind": "bench",
+   "e": 2145.81,
+   "n": -3967.14,
+   "height": 0.93,
+   "yaw": 337.5,
+   "ref": 3
+  },
+  {
+   "kind": "kiosk",
+   "e": 2159.5,
+   "n": -3962.0,
+   "height": 3.0,
+   "yaw": 90,
+   "ref": 4,
+   "color": "#cb7e33"
+  },
+  {
+   "kind": "awning",
+   "e": 2159.5,
+   "n": -3966.6,
+   "height": 3.0,
+   "yaw": 90,
+   "ref": 4,
+   "color": "#c65835"
+  },
+  {
+   "kind": "kiosk",
+   "e": 2159.5,
+   "n": -3971.2,
+   "height": 3.0,
+   "yaw": 90,
+   "ref": 4,
+   "color": "#cc4e39"
+  },
+  {
+   "kind": "drinking",
+   "e": 2141.0,
+   "n": -3962.0,
+   "height": 0.95,
+   "yaw": 0,
+   "ref": 5
+  },
+  {
+   "kind": "can",
+   "e": 2139.0,
+   "n": -3967.0,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "can",
+   "e": 2156.0,
+   "n": -3976.0,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "chair",
+   "e": 2149.5,
+   "n": -3922.8,
+   "height": 0.84,
+   "yaw": 0,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2151.0,
+   "n": -3923.0,
+   "height": 0.84,
+   "yaw": 0,
+   "ref": 0,
+   "color": "#c04630"
+  },
+  {
+   "kind": "chair",
+   "e": 2159.5,
+   "n": -3922.6,
+   "height": 0.84,
+   "yaw": 0,
+   "ref": 0,
+   "color": "#d8a52e"
+  },
+  {
+   "kind": "chair",
+   "e": 2161.0,
+   "n": -3922.4,
+   "height": 0.84,
+   "yaw": 0,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2140.0,
+   "n": -3977.0,
+   "height": 0.84,
+   "yaw": 90,
+   "ref": 0,
+   "color": "#c04630"
+  },
+  {
+   "kind": "chair",
+   "e": 2140.0,
+   "n": -3978.6,
+   "height": 0.84,
+   "yaw": 90,
+   "ref": 0,
+   "color": "#2b747f"
+  },
+  {
+   "kind": "chair",
+   "e": 2141.5,
+   "n": -3979.8,
+   "height": 0.84,
+   "yaw": 45,
+   "ref": 0,
+   "color": "#d8a52e"
   }
  ],
  "views": [

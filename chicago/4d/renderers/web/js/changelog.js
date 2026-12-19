@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 3991, ts: '2026-12-19T21:40:44.440Z', date: 'Dec 19, 2026, 3:40 PM CT', title: 'Nothing you can see changed: a WebGPU look test', kind: 'chore',
+    items: [
+      'A test page draws the Glessner block on WebGPU with bounce light and smoother edges, to compare with Full and Ultra. The town is unchanged.',
+    ] },
   { v: 3990, ts: '2026-12-19T18:42:07.943Z', date: 'Dec 19, 2026, 12:42 PM CT', title: 'Busier South Side streets and a finished Victory Monument', kind: 'improvement',
     items: [
       'More people and cars on the streets by the fair: State, Michigan, Cottage Grove, 31st and 35th.',
