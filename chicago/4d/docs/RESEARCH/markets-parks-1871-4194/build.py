@@ -580,10 +580,9 @@ def catholic_graves():
                                      "removals begun. The scene's phase ends with the fire."},
         "build_note": "Built T-4194 (2026-12-18) on the landmark_1871 archetype (T-4147's grave markers); the lots and the "
                       "crosses T-4194 (2026-12-19).",
-        "history": "The old Catholic burial ground on the lake shore, south of the City Cemetery, laid out in twenty-foot family "
-                   "lots. Its graves were marked with crosses of every kind, painted black or bright colours or carved in white "
-                   "marble. Burials stopped in 1866 and some families had moved their dead to Calvary, so lots stood empty; the "
-                   "rest were taken up from 1873, when the Bishop laid the ground out for houses.",
+        "history": "The old Catholic burial ground on the lake shore, laid out in twenty-foot family lots and marked with "
+                   "crosses painted black or bright colours or carved in white marble. Burials stopped in 1866 and some families "
+                   "had moved their dead to Calvary. The rest were taken up from 1873, when the ground was laid out for houses.",
         "position": pos,
         "footprint": {"polygon": [[0, 0], [CATH_W, 0], [CATH_W, CATH_D], [0, CATH_D]], "confidence": "reconstructed",
                       "sources": [EDWARDS, MITCHELL],
@@ -658,12 +657,9 @@ def skating_hall():
                                      "House' on 22 October 1863 (Chicago Tribune, 23 October 1863); the hall is listed in "
                                      "1871 (Edwards)."},
         "build_note": "Built T-4194 (2026-12-18) on the landmark_1871 archetype; no picture found, form reconstructed.",
-        "history": "In November 1862 West Side men subscribed a thousand dollars for a skating park on the whole block between "
-                   "Randolph, Sheldon, Washington and Ada Streets, nearly five acres, to be enclosed, piped and ditched. Its hall at "
-                   "the corner of Randolph and Sheldon Streets held meetings, a supper for the poor and a festival; the park "
-                   "rented skates, kept a refreshment saloon and had bands by moonlight, masquerades, curling and a tournament "
-                   "in February 1867. The covered West Side "
-                   "Rink opened on the next block in 1866, and no notice of the park's ice after that winter has been found.",
+        "history": "In 1862 West Side men raised a thousand dollars for a skating park on the block between Randolph, Sheldon, "
+                   "Washington and Ada Streets. Its hall at Randolph and Sheldon held meetings and suppers, and the ice had skates "
+                   "for hire, bands by moonlight and masquerades. No notice of the park's ice after the winter of 1867 has been found.",
         "position": pos,
         "footprint": {"polygon": [[0, 0], [W, 0], [W, D], [0, D]], "confidence": "reconstructed", "sources": [EDWARDS],
                       "note": f"{W} m on Randolph Street by {D} m, reconstructed ({LIBERTY})."},
