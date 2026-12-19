@@ -7595,11 +7595,11 @@ async function boot() {
     // (their card, fair-cards-1893.js), found by an upright box as a figure is.
     const chairs = api.contextCity?.rollingChairs ?? null;
     if (chairs?.pickables) {
-      for (const p of chairs.pickables({ e: walker.state.e, n: walker.state.n }, 70)) {
-        let a = chairPicks.get(p.key);
-        if (!a) chairPicks.set(p.key, a = { identity: { kind: 'extra' }, extraId: `extra:m:${p.key}`, body: true, chairPick: true, box: { matrixWorld: new THREE.Matrix4() } });
-        a.box.matrixWorld.copy(p.m);
-        out.push({ box: a.box, actor: a, moving: p.kind === 'attendant' });
+      for (const one of chairs.pickables({ e: walker.state.e, n: walker.state.n }, 70)) {
+        let a = chairPicks.get(one.key);
+        if (!a) chairPicks.set(one.key, a = { identity: { kind: 'extra' }, extraId: `extra:m:${one.key}`, body: true, chairPick: true, box: { matrixWorld: new THREE.Matrix4() } });
+        a.box.matrixWorld.copy(one.m);
+        out.push({ box: a.box, actor: a, moving: one.kind === 'attendant' });
       }
     }
     return out;
