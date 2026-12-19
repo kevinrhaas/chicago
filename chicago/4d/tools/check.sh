@@ -5267,8 +5267,10 @@ step "1871 West Side streets are the 1870 map's reading of today's lines, curren
 # town on one core, about 9-11 minutes since the Sanborn drawing (T-4183), longer than the rest
 # of its part's pool together; queued in declared order it started minutes late and took part
 # 1/8 past CI's 900 s on dev itself (runs 50501085933, 50507263197). Its part is unchanged.
+# tools/run_1871_emit_warm.py runs the emitter unchanged with its heavy imports made first:
+# its division_fill() grows sys.path by one entry per lot, so those imports cost ~2 minutes.
 starts_first step "1871 city, infrastructure and terrain are reproducible" \
-  bash -c 'python3 generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
+  bash -c 'python3 tools/run_1871_emit_warm.py generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
 step "Fairground fields and meshes rederive from the dated water masks" \
   python3 generators/fair_terrain_emit.py --all --check
 step "July 1893 downtown ground rederives from dated readings" \
