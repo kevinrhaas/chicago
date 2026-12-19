@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_clark_017",
  "scene": "1871",
- "name": "John Cunningham's lodging at 288 Clark",
+ "name": "Joseph F. Bowers's lodging at Harrison",
  "head": "hh_1871_south_clark_017_1",
  "division": "south_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_027_s_r00",
+   "place_or_structure_id": "context1871_core_0087_008_n_01",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Cunningham at 288 Clark (p. 239); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph F. Bowers at Harrison (p. 139); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 239",
-   "claim": "The head of the household as the alphabetical directory prints them: Cunningham John, agent George Howison, r. 288 Clark. The rest of the household is reconstructed."
+   "locator": "p. 139",
+   "claim": "The head of the household as the alphabetical directory prints them: Bowers Joseph F., carpenter, r. Harrison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_clark_017_1",
-   "name": "John Cunningham",
+   "name": "Joseph F. Bowers",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "agent",
+    "value": "carpenter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 239."
+    "note": "As Edwards' 1871 directory prints the calling, p. 139."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,27 +76,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 239: printed 'Cunningham John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 139: printed 'Bowers Joseph F.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 239)",
+     "value": "As Edwards' 1871 directory prints it (p. 139)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "288 Clark",
+     "value": "Harrison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Agent",
+     "value": "Carpenter",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 721 S. Halsted",
+     "value": "A frame building going up on the South Side near Clark Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 239",
-     "claim": "Cunningham John, agent George Howison, r. 288 Clark"
+     "locator": "p. 139",
+     "claim": "Bowers Joseph F., carpenter, r. Harrison"
     }
    ],
    "history": {
@@ -133,7 +133,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Cunningham, agent, living at 288 Clark (p. 239). He was born about 1838 in Connecticut. He works as a agent, and the household lives on the South Side near Clark Street. On a working day he leaves home in the morning for work at an office at 721 S. Halsted. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Joseph F. Bowers, carpenter, living at Harrison (p. 139). He was born about 1838 in Connecticut. He works as a carpenter, and the household lives on the South Side near Clark Street. On a working day he leaves home in the morning for work at a frame building going up on the South Side near Clark Street. The family's church is Second Presbyterian."
     ]
    }
   }

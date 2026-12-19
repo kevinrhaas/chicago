@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_kilgubbin_024",
  "scene": "1871",
- "name": "The Smith household at 7 Illinois",
+ "name": "The Conway household at 4 Market",
  "head": "hh_1871_kilgubbin_024_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0096_029_n_19",
+   "place_or_structure_id": "context1871_curve_0158_l_006",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Smith at 7 Illinois (p. 837); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Conway at 4 Market (p. 221); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 837",
-   "claim": "The head of the household as the alphabetical directory prints them: Smith Michael, yardman, Blake, Whitehouse & Co, r. 7 Illinois. The rest of the household is reconstructed."
+   "locator": "p. 221",
+   "claim": "The head of the household as the alphabetical directory prints them: Conway Michael, teaniBler, Ashley & Co, r. 4 Market. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_kilgubbin_024_1",
-   "name": "Michael Smith",
+   "name": "Michael Conway",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 837: printed 'Smith Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 221: printed 'Conway Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 837)",
+     "value": "As Edwards' 1871 directory prints it (p. 221)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "7 Illinois",
+     "value": "4 Market",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 837",
-     "claim": "Smith Michael, yardman, Blake, Whitehouse & Co, r. 7 Illinois"
+     "locator": "p. 221",
+     "claim": "Conway Michael, teaniBler, Ashley & Co, r. 4 Market"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Smith living at 7 Illinois (p. 837). He was born about 1829 in County Clare, Ireland and came to Chicago about 1862. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Conway living at 4 Market (p. 221). He was born about 1829 in County Clare, Ireland and came to Chicago about 1862. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_024_2",
-   "name": "Rose Smith",
+   "name": "Rose Conway",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +202,7 @@
   },
   {
    "id": "hh_1871_kilgubbin_024_3",
-   "name": "Daniel Smith",
+   "name": "Daniel Conway",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

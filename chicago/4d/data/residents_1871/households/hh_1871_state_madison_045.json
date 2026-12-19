@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_045",
  "scene": "1871",
- "name": "The Miller household at 83 Randolph",
+ "name": "The Schaaf household at 157 Adams",
  "head": "hh_1871_state_madison_045_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_009_n_r03",
+   "place_or_structure_id": "context1871_core_0040_022_n_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry H. Miller at 83 Randolph (p. 630); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jacob J. Schaaf at 157 Adams (p. 787); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 630",
-   "claim": "The head of the household as the alphabetical directory prints them: Miller Henry H., barber,T. Gilmore, r. 83 Randolph. The rest of the household is reconstructed."
+   "locator": "p. 787",
+   "claim": "The head of the household as the alphabetical directory prints them: Schaaf Jacob J., millinery goods, 109 Lake, r. 157 Adams. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_045_1",
-   "name": "Henry H. Miller",
+   "name": "Jacob J. Schaaf",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 58,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "barber",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 630."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 630: printed 'Miller Henry H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 787: printed 'Schaaf Jacob J.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 630)",
+     "value": "As Edwards' 1871 directory prints it (p. 787)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "83 Randolph",
+     "value": "157 Adams",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Barber",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "T. Gilmore, 227 Randolph",
+     "value": "109 Lake",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 630",
-     "claim": "Miller Henry H., barber,T. Gilmore, r. 83 Randolph"
+     "locator": "p. 787",
+     "claim": "Schaaf Jacob J., millinery goods, 109 Lake, r. 157 Adams"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry H. Miller, barber, living at 83 Randolph (p. 630). He was born about 1813 in Mecklenburg and came to Chicago about 1865. He works as a barber, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at T. Gilmore, 227 Randolph (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Jacob J. Schaaf living at 157 Adams (p. 787). He was born about 1813 in Mecklenburg and came to Chicago about 1865. On a working day he leaves home in the morning for work at 109 Lake (the directory prints it). The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_045_2",
-   "name": "Johanna Miller",
+   "name": "Johanna Schaaf",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1816 in Mecklenburg and came to Chicago about 1865. She keeps house for her husband Henry and their family in the blocks about State and Madison streets. The family's church is St. Michael's."
+     "She was born about 1816 in Mecklenburg and came to Chicago about 1865. She keeps house for her husband Jacob and their family in the blocks about State and Madison streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_045_3",
-   "name": "Johanna Miller",
+   "name": "Johanna Schaaf",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +276,7 @@
   },
   {
    "id": "hh_1871_state_madison_045_4",
-   "name": "Conrad Miller",
+   "name": "Conrad Schaaf",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

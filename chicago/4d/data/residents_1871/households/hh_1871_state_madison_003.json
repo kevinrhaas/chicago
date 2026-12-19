@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_003",
  "scene": "1871",
- "name": "James K. Miller's lodging at 188 Wabash av.",
+ "name": "Charles A. Dresser's lodging at 60 Jackson",
  "head": "hh_1871_state_madison_003_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0209_023_s_r03",
+   "place_or_structure_id": "context1871_core_0100_002_n_r00",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James K. Miller at 188 Wabash av. (p. 630); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles A. Dresser at 60 Jackson (p. 276); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 630",
-   "claim": "The head of the household as the alphabetical directory prints them: Miller James K., (Miller & Drewl, r. 188 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 276",
+   "claim": "The head of the household as the alphabetical directory prints them: Dresser Charles A., (C. A. Dresser <fc Co.), r. 60 Jackson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_003_1",
-   "name": "James K. Miller",
+   "name": "Charles A. Dresser",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 630: printed 'Miller James K.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 276: printed 'Dresser Charles A.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 630)",
+     "value": "As Edwards' 1871 directory prints it (p. 276)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "188 Wabash av.",
+     "value": "60 Jackson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 630",
-     "claim": "Miller James K., (Miller & Drewl, r. 188 Wabash av."
+     "locator": "p. 276",
+     "claim": "Dresser Charles A., (C. A. Dresser <fc Co.), r. 60 Jackson"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James K. Miller living at 188 Wabash av. (p. 630). He was born about 1836 in Hanover and came to Chicago about 1861. On a working day he leaves home in the morning for work at an office at Dearborn. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Charles A. Dresser living at 60 Jackson (p. 276). He was born about 1836 in Hanover and came to Chicago about 1861. On a working day he leaves home in the morning for work at an office at Dearborn. The family's church is St. Michael's."
     ]
    }
   }

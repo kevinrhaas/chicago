@@ -2826,6 +2826,13 @@
       "finding": "Reproduces: a bare write on the working tree rewrote data/transport/parked/placements.json with identical bytes (sha256 ffba4949 both runs) and changed no other committed byte; a deliberately perturbed output (alley_stand_1871_01 bearing 89.9 -> 12.3) failed --check, and the bare write repaired it byte-exact.",
       "placed": "Reads data/transport/parked/placements.json's own 1871 hack-stand team (written by town_people_1871.py's chain) and the 1871 alley lines; it rewrites only its alley_stand_1871_* rows in the same file, so it must follow every other writer of placements.json. Ordering against those writers is its own measured pass."
     },
+    "check_1871_sanborn_names.py": {
+      "placement": "pending",
+      "write_mode": "--write",
+      "measured": "2026-12-18",
+      "finding": "Reproduces: two --write runs wrote data/traces/sanborn_1868_9/names_1871.json with identical bytes and changed no other committed byte; --check writes nothing and exits 1 on a stale file (T-4183).",
+      "placed": "Reads data/context/1871.json (generators/city_1871_emit.py's sanborn_name) and data/context/1871/occupancy.json (tools/build_1871_occupancy.py --build), so it sits after build_1871_occupancy in the 1871 chain; not placed in the manifest's order until the emitter's own chain is (T-4183)."
+    },
     "edges_1933.py": {
       "placement": "pending",
       "write_mode": "(bare)",

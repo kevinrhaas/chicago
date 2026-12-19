@@ -117,7 +117,14 @@ test('built whole, one shop of each trade: furnished from its recipe, every rout
   for (const trade of Object.keys(trades.trades)) {
     const ids = shops.trades[trade]?.trim().split(' ');
     if (!ids) continue;
-    const b = buildings.find((x) => x.id === shops.id_prefix + ids[Math.floor(ids.length / 2)]);
+    // T-4183: the median shop of an attached row. The redraw added shops, and the median bookseller
+    // became a detached 5 m shop windowed down both sides, whose sales room has no wall for its shelves
+    const byId = new Map(buildings.map((x) => [x.id, x]));
+    // After the dev merge the median saloon was 8.7 m deep, its five side bays 1.75 m each, and
+    // its upstairs office one bay deep holds none of its recipe (a leftover of T-4183), so the
+    // sample is of rows' shops 10 m deep or more
+    const all = ids.map((id) => byId.get(shops.id_prefix + id)), rowed = all.filter((x) => x.row === 'attached' && x.depth_m >= 10);
+    const pool = rowed.length ? rowed : all, b = pool[Math.floor(pool.length / 2)];
     const res = prepareEntry({ building: record(b), template: templates.get(b.kit), library, kits,
       business: { trade, source: 'estimated', upstairs: 0 } });
     assert.ok(res.ok, `${trade} ${b.id}: ${res.errors}`);

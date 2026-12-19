@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lake_shore_north_006",
  "scene": "1871",
- "name": "The Smith household at 367 Ohio",
+ "name": "The Kelly household at 329 Illinois",
  "head": "hh_1871_lake_shore_north_006_1",
  "division": "lake_shore_north",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0193_l_051",
+   "place_or_structure_id": "context1871_core_0096_016_n_14",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Smith at 367 Ohio (p. 838); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Kelly at 329 Illinois (p. 496); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 838",
-   "claim": "The head of the household as the alphabetical directory prints them: Smith Patrick, malster, Sand's Ale Brewing Co, r. 367 Ohio. The rest of the household is reconstructed."
+   "locator": "p. 496",
+   "claim": "The head of the household as the alphabetical directory prints them: Kelly John, realestjite agent, r. 329 Illinois. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lake_shore_north_006_1",
-   "name": "Patrick Smith",
+   "name": "John Kelly",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 838: printed 'Smith Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 496: printed 'Kelly John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 838)",
+     "value": "As Edwards' 1871 directory prints it (p. 496)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "367 Ohio",
+     "value": "329 Illinois",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "Irish (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "An office at 10 Madison",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 838",
-     "claim": "Smith Patrick, malster, Sand's Ale Brewing Co, r. 367 Ohio"
+     "locator": "p. 496",
+     "claim": "Kelly John, realestjite agent, r. 329 Illinois"
     }
    ],
    "history": {
@@ -122,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Smith living at 367 Ohio (p. 838). He was born about 1835 in County Galway, Ireland and came to Chicago about 1856. The family's church is Holy Family."
+     "Edwards' 1871 directory prints John Kelly living at 329 Illinois (p. 496). He was born about 1835 in County Galway, Ireland and came to Chicago about 1856. On a working day he leaves home in the morning for work at an office at 10 Madison. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_006_2",
-   "name": "Mary Ann Smith",
+   "name": "Mary Ann Kelly",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1842 in County Galway, Ireland and came to Chicago about 1856. She keeps house for her husband Patrick and their family on the North Side near the lake shore. The family's church is Holy Family."
+     "She was born about 1842 in County Galway, Ireland and came to Chicago about 1856. She keeps house for her husband John and their family on the North Side near the lake shore. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_lake_shore_north_006_3",
-   "name": "Kate Smith",
+   "name": "Kate Kelly",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

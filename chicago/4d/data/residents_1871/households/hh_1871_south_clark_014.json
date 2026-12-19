@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_clark_014",
  "scene": "1871",
- "name": "The Gillard household at Harrison",
+ "name": "The Callaghan household at Sherman",
  "head": "hh_1871_south_clark_014_1",
  "division": "south_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0087_007_n_02",
+   "place_or_structure_id": "context1871_core_0174_000_n_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Gillard at Harrison (p. 356); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Callaghan at Sherman (p. 176); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 356",
-   "claim": "The head of the household as the alphabetical directory prints them: Gillard James, laborer, r. Harrison. The rest of the household is reconstructed."
+   "locator": "p. 176",
+   "claim": "The head of the household as the alphabetical directory prints them: Callaghan John, laborer, r. Sherman. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_clark_014_1",
-   "name": "James Gillard",
+   "name": "John Callaghan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 356."
+    "note": "As Edwards' 1871 directory prints the calling, p. 176."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 356: printed 'Gillard James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 176: printed 'Callaghan John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 356)",
+     "value": "As Edwards' 1871 directory prints it (p. 176)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Harrison",
+     "value": "Sherman",
      "grade": "attested"
     },
     {
@@ -128,8 +128,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 356",
-     "claim": "Gillard James, laborer, r. Harrison"
+     "locator": "p. 176",
+     "claim": "Callaghan John, laborer, r. Sherman"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Gillard, laborer, living at Harrison (p. 356). He was born about 1840 in Mecklenburg and came to Chicago about 1865. He works as a laborer, and the household lives on the South Side near Clark Street. On a working day he leaves home in the morning for work at a lumber yard. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints John Callaghan, laborer, living at Sherman (p. 176). He was born about 1840 in Mecklenburg and came to Chicago about 1865. He works as a laborer, and the household lives on the South Side near Clark Street. On a working day he leaves home in the morning for work at a lumber yard. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_south_clark_014_2",
-   "name": "Theresa Gillard",
+   "name": "Theresa Callaghan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in Mecklenburg and came to Chicago about 1865. She keeps house for her husband James and their family on the South Side near Clark Street. The family's church is St. Michael's."
+     "She was born about 1843 in Mecklenburg and came to Chicago about 1865. She keeps house for her husband John and their family on the South Side near Clark Street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_south_clark_014_3",
-   "name": "Bertha Gillard",
+   "name": "Bertha Callaghan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_south_clark_014_4",
-   "name": "Adam Gillard",
+   "name": "Adam Callaghan",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_south_clark_014_5",
-   "name": "Friedrich Gillard",
+   "name": "Friedrich Callaghan",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -440,7 +440,7 @@
   },
   {
    "id": "hh_1871_south_clark_014_6",
-   "name": "Peter Gillard",
+   "name": "Peter Callaghan",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

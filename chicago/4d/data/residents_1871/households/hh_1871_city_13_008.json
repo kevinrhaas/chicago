@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_13_008",
  "scene": "1871",
- "name": "The Hoffmann household at 330 S. Canal",
+ "name": "The Schultz household at 186 S. Jefferson",
  "head": "hh_1871_city_13_008_1",
  "division": "city_13",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0176_035_s_r13",
+   "place_or_structure_id": "context1871_core_0184_032_n_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frank E. Hoffmann at 330 S. Canal (p. 437); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frederick Schultz at 186 S. Jefferson (p. 802); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 437",
-   "claim": "The head of the household as the alphabetical directory prints them: Hoffmann Frank E., clerk G. Keller & Co, r. 330 S. Canal. The rest of the household is reconstructed."
+   "locator": "p. 802",
+   "claim": "The head of the household as the alphabetical directory prints them: Schultz Frederick, porter, Marston & Peck Bros, r. 186 S. Jefferson. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_13_008_1",
-   "name": "Frank E. Hoffmann",
+   "name": "Frederick Schultz",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "porter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 437."
+    "note": "As Edwards' 1871 directory prints the calling, p. 802."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 437: printed 'Hoffmann Frank E.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 802: printed 'Schultz Frederick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 437)",
+     "value": "As Edwards' 1871 directory prints it (p. 802)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "330 S. Canal",
+     "value": "186 S. Jefferson",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Porter",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "G. Keller & Co, 15 Illinois",
-     "grade": "reconstructed"
+     "value": "Marston & Peck Bros, 53 Michigan av.",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 437",
-     "claim": "Hoffmann Frank E., clerk G. Keller & Co, r. 330 S. Canal"
+     "locator": "p. 802",
+     "claim": "Schultz Frederick, porter, Marston & Peck Bros, r. 186 S. Jefferson"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank E. Hoffmann, clerk, living at 330 S. Canal (p. 437). He was born about 1844 in Holstein and came to Chicago about 1867. He works as a clerk, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at G. Keller & Co, 15 Illinois (the directory prints it). The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Frederick Schultz, porter, living at 186 S. Jefferson (p. 802). He was born about 1844 in Holstein and came to Chicago about 1867. He works as a porter, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at Marston & Peck Bros, 53 Michigan av. (the directory prints it). The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_13_008_2",
-   "name": "Barbara Hoffmann",
+   "name": "Barbara Schultz",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1844 in Holstein and came to Chicago about 1867. She keeps house for her husband Frank and their family in the city's outer streets. The family's church is St. Michael's."
+     "She was born about 1844 in Holstein and came to Chicago about 1867. She keeps house for her husband Frederick and their family in the city's outer streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_13_008_3",
-   "name": "Christina Hoffmann",
+   "name": "Christina Schultz",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_city_13_008_4",
-   "name": "Louise Hoffmann",
+   "name": "Louise Schultz",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_city_13_008_5",
-   "name": "Maria Hoffmann",
+   "name": "Maria Schultz",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -435,6 +435,80 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1865 in Holstein and came to Chicago about 1867."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_city_13_008_6",
+   "name": "Caroline Schultz",
+   "relationship": "daughter",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "4-4",
+    "low": 4,
+    "high": 4,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 4",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Holstein",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "At home",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1867 in Holstein and came to Chicago about 1867."
     ]
    }
   }
