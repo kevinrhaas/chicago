@@ -204,7 +204,11 @@ test('every kit: up the stoop to every street door, held at it shut, in through 
         if (inside.off > 0.08) { faults.push(`${name}: open, stopped ${inside.off.toFixed(2)} m short of the room`); continue; }
         if (!D.inRoom(res, frame, walker.state.e, walker.state.n, walker.state.groundY)) faults.push(`${name}: inside, not in a room`);
         // and back to the street, down the stoop
-        const out = walkTo(s, frame, walker, d.out[0] + 4 * d.normal[0], d.out[1] + 4 * d.normal[1]);
+        // (4 m out, or past the foot of a stoop that runs further: T-4422 drew a narrow three-storey
+        // mansard whose deep landing and six steps reach 5 m from its door)
+        const foot = Math.max(0, ...(res.stoop ?? []).flatMap((p) => p.pts.map(([x, z]) => (x - d.out[0]) * d.normal[0] + (z - d.out[1]) * d.normal[1])));
+        const away = Math.max(4, foot + 0.5);
+        const out = walkTo(s, frame, walker, d.out[0] + away * d.normal[0], d.out[1] + away * d.normal[1]);
         if (out.off > 0.08 || Math.abs(out.y) > 1e-6) faults.push(`${name}: back out, stood ${out.off.toFixed(2)} m short at ${out.y.toFixed(2)} m`);
       }
     }

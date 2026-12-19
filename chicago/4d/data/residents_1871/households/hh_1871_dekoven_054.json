@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_054",
  "scene": "1871",
- "name": "The Fuller household at S. Jefferson",
+ "name": "The Butler household at 25 Kramer",
  "head": "hh_1871_dekoven_054_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0184_018_s_07",
+   "place_or_structure_id": "context1871_core_0106_000_s_13",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Richard B. Fuller at S. Jefferson (p. 340); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Butler at 25 Kramer (p. 173); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 340",
-   "claim": "The head of the household as the alphabetical directory prints them: Fuller Richard B., patentright, r. S. Jefferson. The rest of the household is reconstructed."
+   "locator": "p. 173",
+   "claim": "The head of the household as the alphabetical directory prints them: Butler Thomas, cnu'ineer, r. 25 Kramer. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_054_1",
-   "name": "Richard B. Fuller",
+   "name": "Thomas Butler",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 340: printed 'Fuller Richard B.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 173: printed 'Butler Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 340)",
+     "value": "As Edwards' 1871 directory prints it (p. 173)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "S. Jefferson",
+     "value": "25 Kramer",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 340",
-     "claim": "Fuller Richard B., patentright, r. S. Jefferson"
+     "locator": "p. 173",
+     "claim": "Butler Thomas, cnu'ineer, r. 25 Kramer"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Richard B. Fuller living at S. Jefferson (p. 340). He was born about 1835 in Saxony and came to Chicago about 1868. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Thomas Butler living at 25 Kramer (p. 173). He was born about 1835 in Saxony and came to Chicago about 1868. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_054_2",
-   "name": "Wilhelmina Fuller",
+   "name": "Wilhelmina Butler",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1841 in Saxony and came to Chicago about 1868. She keeps house for her husband Richard and their family on the West Side near DeKoven Street. On a weekday afternoon she goes down town to the stores, to a shop on Lake Street and along the street. The family's church is St. Michael's."
+     "She was born about 1841 in Saxony and came to Chicago about 1868. She keeps house for her husband Thomas and their family on the West Side near DeKoven Street. On a weekday afternoon she goes down town to the stores, to a shop on Lake Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_054_3",
-   "name": "Peter Fuller",
+   "name": "Peter Butler",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
