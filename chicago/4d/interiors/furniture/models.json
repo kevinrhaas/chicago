@@ -7397,10 +7397,11 @@
     "credit": "AI-drawn reference picture of an 1870s iron bedstead (reconstructed, not evidence)",
     "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
     "size": [
-     0.924,
-     1.0,
-     1.357
-    ]
+     1.294,
+     1.4,
+     1.9
+    ],
+    "with": "iron_bedstead_giron_bedstead_drawn_mattress"
    }
   },
   "keg_gkeg_drawn": {
@@ -9054,10 +9055,12 @@
     "credit": "AI-drawn reference picture of a c.1900 bedstead (reconstructed, not evidence)",
     "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
     "size": [
-     1.716,
-     1.5,
-     1.175
-    ]
+     1.301,
+     1.661,
+     1.9
+    ],
+    "turn": 90,
+    "with": "bed_panel_oak_gbedstead_d1904_mattress"
    }
   },
   "bench_gbench_d1904": {
@@ -9807,9 +9810,9 @@
     "credit": "AI-drawn reference picture of a c.1900 iron bedstead (reconstructed, not evidence)",
     "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
     "size": [
-     0.705,
-     1,
-     1.168
+     1.147,
+     1.627,
+     1.9
     ],
     "turn": 90
    }
@@ -10503,6 +10506,44 @@
      0.474
     ]
    }
+  },
+  "bed_panel_oak_gbedstead_d1904_mattress": {
+   "family": "bed",
+   "size": [
+    1.121,
+    1.661,
+    1.76
+   ],
+   "params": {
+    "style": "mattress",
+    "rail_h": 0.32,
+    "mattress": 0.2
+   },
+   "materials": {
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "sears_1902"
+  },
+  "iron_bedstead_giron_bedstead_drawn_mattress": {
+   "family": "bed",
+   "size": [
+    1.114,
+    1.4,
+    1.76
+   ],
+   "params": {
+    "style": "mattress",
+    "rail_h": 0.37,
+    "mattress": 0.16
+   },
+   "materials": {
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "sears_1902"
   }
  },
  "kinds": {

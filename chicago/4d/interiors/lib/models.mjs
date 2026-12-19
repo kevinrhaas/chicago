@@ -519,6 +519,9 @@ export const FAMILIES = {
   bed(B, [w, h, d], p) {
     const style = p.style ?? 'post', railH = p.rail_h ?? 0.35, mat = p.mattress ?? 0.18, z0 = -d / 2, z1 = d / 2;
     if (style === 'tick') { B.as('cloth', () => B.box(-w / 2, 0, z0, w / 2, h, z1, '-y')); return; }
+    // only the mattress, its underside just under the side rails' top (rail_h): drawn with a
+    // generated bedstead (models.json glb.with), whose image-to-3D frame comes without one
+    if (style === 'mattress') { B.as('cloth', () => B.box(-w / 2, railH - 0.05, z0, w / 2, railH + mat, z1, '-y')); return; }
     if (style === 'guard') {
       // a guard-room's sloping plank bed: a platform raised at the wall
       B.as('frame', () => {
