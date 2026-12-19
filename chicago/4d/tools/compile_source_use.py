@@ -112,9 +112,13 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # Binga catalogue) merged onto dev's 1893 crowd and trains take the index to
 # 473,361 bytes with every citation whole. Another conscious 4 KB raw increase;
 # the 120 KB compressed first-open limit is unchanged and nothing is cut.
-# Both merged onto dev with the 1893 fair's day picker, walks and boats (T-4398..T-4408):
-# raised to 480 KB by the owner's choice (2026-12-19), the 120 KB compressed first-open
-# limit unchanged.
+# T-4408 (2026-12-19): the five fair-edge records (the 60th Street fence and
+# gate photographs, the Tribune and Morse on Stony Island's stands, Rand
+# McNally's handbook) on top of that read 473 537 bytes; the next 4 KB, every
+# citation kept, the 120 KB compressed first-open limit unchanged.
+# All of the above merged together with the 1871 Sanborn fit (T-4422): raised to
+# 480 KB by the owner's choice (2026-12-19), the 120 KB compressed first-open limit
+# unchanged.
 INDEX_BUDGET = 480_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',

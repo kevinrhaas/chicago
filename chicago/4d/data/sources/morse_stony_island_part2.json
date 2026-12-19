@@ -1,0 +1,24 @@
+{
+  "id": "morse_stony_island_part2",
+  "type": "website",
+  "citation": "Patricia Morse, 'Stony Island Avenue Part II', Wandering Down the Rabbit Holes of History (Substack), 2026, citing the Chicago Tribune of November 20, 1893 and the Inter Ocean of October 4, 1891, July 2, 1893 and October 28, 1893.",
+  "author": "Patricia Morse",
+  "date": "2026",
+  "repository": "Substack",
+  "url": "https://patriciamorse.substack.com/p/stony-island-avenue-part-ii",
+  "locator": "Sections on the fair years: the panorama north of the 57th Street stands, the 64th Street tower, the Park Gate Hotel, lunch tents and the 60th Street photograph.",
+  "tier": 3,
+  "rights_status": "check_required",
+  "rights_note": "A modern local history. Cited for facts it attributes to 1891-1893 newspapers; no text or image distributed.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "A round building north of the concession stands at 57th Street housing a panorama of the battle of Chattanooga, 54 feet high and 128 feet across.",
+    "An observation tower on the southwest corner of Stony Island Avenue and 64th Street, built in October 1891.",
+    "Twenty-five-cent lunch tents and shanties along the avenue; stables at the northwest corner of 59th Street."
+  ],
+  "what_it_does_not_supply": [
+    "Exact positions, the panorama's entrance or roof, or the tower's height and frame.",
+    "The newspapers' own wording."
+  ]
+}
