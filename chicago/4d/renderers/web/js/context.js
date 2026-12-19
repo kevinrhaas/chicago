@@ -666,6 +666,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       if (camera?.position) { eye.e = camera.position.x; eye.n = -camera.position.z; }
       const seated = [], standing = [], walking = [], rising = [];
       for (const run of fairRuns) {
+        run.watch?.(camera); // T-4414: who may come up or go from a stair's foot is out of view
         seated.push(...(run.riders?.(eye, reach) ?? []));
         standing.push(...(run.crews?.(eye, reach) ?? []));
         // T-4414: those waiting on the platforms, and riders stepping off and on
