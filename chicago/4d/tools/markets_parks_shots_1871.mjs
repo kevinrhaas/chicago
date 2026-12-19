@@ -79,7 +79,7 @@ const STANDS = [
   // Sixteenth Street, from the avenue's south-west; the Christian Brothers' academy at the north-west
   // corner of Van Buren Street and Fourth Avenue, from across the crossing; the Academy of the Holy
   // Name on Huron Street west of State, from the street's south-west.
-  { name: 'prairie-seminary', eye: [1393.3, -3008.7, 8.3], target: [1414.6, -2977.3, 5] },
+  { name: 'prairie-seminary', eye: [1400.6, -3012.3, 3.3], target: [1416.6, -2977.3, 5] },
   { name: 'christian-brothers', eye: [681.3, -1121.7, 12.3], target: [655.1, -1076.7, 8] },
   { name: 'holy-name-academy', eye: [703.3, 881.7, 8.3], target: [727.6, 914.0, 4] },
 ];
