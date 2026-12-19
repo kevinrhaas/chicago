@@ -179,10 +179,12 @@ function script(doc, D, wears, game = null) {
       const toPlate = Math.hypot(e1 - plate[0], n1 - plate[1]) < Math.hypot(e2 - plate[0], n2 - plate[1]) ? 1 : -1;
       const seat = P.at(u + toPlate * nu * 0.06, v + toPlate * nv * 0.06).map(r2);
       const front = (toPlate > 0 ? [e1, n1] : [e2, n2]).map(r2);
-      // his bat laid on the ground before him, a little to his right, along the bench
-      const bat = P.at(u + toPlate * nu * 0.5 + (bu - au) / L * 0.22, v + toPlate * nv * 0.5 + (bv - av) / L * 0.22).map(r2);
-      const along = P.at(bu, bv), from = P.at(au, av);
-      return { seat, front, bat, batYaw: r2(deg(along[0] - from[0], along[1] - from[1]) + 8 * (hash01(`ball:bat:${i}`) - 0.5)), heading: r2(deg(front[0] - seat[0], front[1] - seat[1])) };
+      // his bat laid on the ground beside his feet, between him and the next man, its handle by
+      // the bench and its barrel toward the field
+      const side = (bu - au) / L * 0.26, sideV = (bv - av) / L * 0.26;
+      const bat = P.at(u + toPlate * nu * 0.3 + side, v + toPlate * nv * 0.3 + sideV).map(r2);
+      const facing = deg(front[0] - seat[0], front[1] - seat[1]);
+      return { seat, front, bat, batYaw: r2(facing + 24 * (hash01(`ball:bat:${i}`) - 0.5)), heading: r2(facing) };
     });
   };
   const bench = { home: seats(players.benches.home), visitors: seats(players.benches.visitors) };
