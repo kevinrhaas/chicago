@@ -143,7 +143,13 @@ jobs:
         # partition hit 600s without an assertion failure (run 44397687385).
         # Allow 15 minutes in CI; local foreground commands remain separately
         # bounded. A timed-out part still fails, and all eight must pass.
-        run: timeout --kill-after=5s 900s ./tools/check.sh --part "${{ matrix.part }}/8"
+        # 2026-12-19 (PR 3074): 900 s -> 1200 s. One step, the 1871 town re-derive
+        # (city_1871_emit.py --check), is 8-10 minutes on a runner by itself, so a part
+        # holding it is its publish (220-290 s) plus that step whatever the order; part
+        # 1/8 hit 900 s on dev and on most PRs that day with nothing red. Raised by the
+        # project's coordinator while the owner was away, every merge being blocked on
+        # it; the owner holds the decision and may lower it again.
+        run: timeout --kill-after=5s 1200s ./tools/check.sh --part "${{ matrix.part }}/8"
 
       # T-0409 — deliberately NOT inside check.sh. The nightly bake regenerates
       # data/ and correctly ships no entry, so a gate in check.sh would fail

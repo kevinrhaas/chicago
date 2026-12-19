@@ -70,7 +70,8 @@
 # kept 600 s per part and lost part 6/8 to it on two PRs while dev passed it in
 # 323 s, so that job raised N to sixteen by the rule above: k/8 is exactly k/16
 # and (k+8)/16, which the harness proves. The PR gate (chicago-4d-check.yml) keeps
-# its eight parts and T-3656's 900 s.
+# its eight parts and T-3656's 900 s (1200 s since 2026-12-19, PR 3074: the 1871 town
+# re-derive alone is 8-10 minutes on a CI runner, beside a 4-5 minute publish).
 #
 #   tools/check.sh                the gate, whole (CI runs it this way)
 #   tools/check.sh --part k/N     every N-th step from the k-th; all N parts are the gate
@@ -5263,8 +5264,15 @@ step "1871 portable period kit is reproducible" \
 # the names lettered on them, read off the scan by tools/read_1870_streets.py.
 step "1871 West Side streets are the 1870 map's reading of today's lines, current with its scan and hand readings (T-4015)" \
   python3 tools/read_1870_streets.py --check
-step "1871 city, infrastructure and terrain are reproducible" \
-  bash -c 'python3 generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
+# 2026-12-19: started first in its part's pool (`starts_first`). It re-derives the whole 1871
+# town on one core, about 9-11 minutes since the Sanborn drawing (T-4183), longer than the rest
+# of its part's pool together; queued in declared order it started minutes late and took part
+# 1/8 past CI's 900 s on dev itself (runs 50501085933, 50507263197). Its part is unchanged;
+# CI's per-part cap went to 1200 s with it, because the step alone is 8-10 minutes there.
+# tools/run_1871_emit_warm.py runs the emitter unchanged with its heavy imports made first:
+# its division_fill() grows sys.path by one entry per lot, so those imports cost ~2 minutes.
+starts_first step "1871 city, infrastructure and terrain are reproducible" \
+  bash -c 'python3 tools/run_1871_emit_warm.py generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
 step "Fairground fields and meshes rederive from the dated water masks" \
   python3 generators/fair_terrain_emit.py --all --check
 step "July 1893 downtown ground rederives from dated readings" \
