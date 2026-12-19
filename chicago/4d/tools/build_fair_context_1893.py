@@ -337,10 +337,12 @@ def main():
         doc["intramural"] = compile_intramural(traces, doc)
         from fair_neighbors_1893 import compile_neighbors
         from fair_walks import compile_walks
-        walls, paths = compile_neighbors(doc, water, geometry)
-        doc["fair_walks"] = compile_walks("1893", doc, water, walls, paths)
-        from fair_island_1893 import island_planting
+        walls, paths, earth = compile_neighbors(doc, water, geometry)
+        doc["fair_walks"] = compile_walks("1893", doc, water, walls, paths, earth)
+        from fair_island_1893 import island_groves, island_planting, lagoon_banks
         doc["fair_furnishings"].extend(island_planting(doc, water))
+        doc["fair_furnishings"].extend(island_groves(doc, water, doc["fair_furnishings"]))
+        doc["fair_furnishings"].extend(lagoon_banks(doc, water, doc["fair_furnishings"]))
     text = json.dumps(doc, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     if args.check:
         if args.output.read_text() != text:

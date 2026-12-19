@@ -278,5 +278,124 @@
  "tier_fill": [
   0.0,
   0.45
- ]
+ ],
+ "players": {
+  "note": "T-4175 (P6): the two nines at play on a game day (ball-game-1871.js), on the people rigs: the White Stockings in the field first, the visitors at bat; pitches delivered underhand with a straight arm as the 1871 rules have it, from the pitcher's points with no mound; hits fielded, thrown and run out, an umpire to the side of the plate, the sides changing at three out, the innings over again while the game lasts, and the crowd before the stand cheering the home nine's hits. The uniforms are each club's as the papers of 1871 describe them (the threads_of_our_game_* sources); the plays, the order, where each stands, the hours and every face are reconstructed (L-1871-ball-players-4175).",
+  "liberty": "L-1871-ball-players-4175",
+  "sources": [
+   "base_ball_guide_1871",
+   "threads_of_our_game_chicago_1871",
+   "threads_of_our_game_chicago_1870",
+   "threads_of_our_game_boston_1871",
+   "threads_of_our_game_olympic_1871",
+   "threads_of_our_game_cleveland_1871",
+   "threads_of_our_game_mutual_1871",
+   "threads_of_our_game_athletic_1871",
+   "threads_of_our_game_kekionga_1871",
+   "threads_of_our_game_rockford_1870"
+  ],
+  "come": "14:30",
+  "end": "17:05",
+  "diamond": {
+   "home": [
+    1157.22,
+    -297.44
+   ],
+   "first_toward": [
+    1160.04,
+    -411.41
+   ],
+   "third_toward": [
+    1239.19,
+    -295.41
+   ],
+   "base_m": 27.43
+  },
+  "benches": {
+   "home": [
+    [
+     13.25,
+     98.0
+    ],
+    [
+     13.25,
+     106.0
+    ]
+   ],
+   "visitors": [
+    [
+     32.0,
+     126.25
+    ],
+    [
+     40.0,
+     126.25
+    ]
+   ]
+  },
+  "gate": 0,
+  "home_wear": [
+   {
+    "until": "1871-06-30",
+    "wear": "ball_chicago_spring_1871"
+   },
+   {
+    "wear": "ball_chicago_1871"
+   }
+  ],
+  "visitor_wear": {
+   "Cleveland Forest Citys": "ball_cleveland_1871",
+   "Washington Olympics": "ball_olympic_1871",
+   "Rockford Forest Citys": "ball_rockford_1871",
+   "Boston Red Stockings": "ball_boston_1871",
+   "Philadelphia Athletics": "ball_athletic_1871",
+   "New York Mutuals": "ball_mutual_1871",
+   "Fort Wayne Kekiongas": "ball_kekionga_1871"
+  },
+  "body": "anonymous_working_driver_1904",
+  "umpire_dress": "glessner_john_j_1904",
+  "cheer": {
+   "line": [
+    [
+     9.7,
+     91.5
+    ],
+    [
+     9.7,
+     96.5
+    ],
+    [
+     9.7,
+     108.5
+    ],
+    [
+     9.7,
+     112.5
+    ],
+    [
+     9.7,
+     116.5
+    ],
+    [
+     9.7,
+     120.5
+    ],
+    [
+     9.7,
+     124.5
+    ],
+    [
+     9.7,
+     128.5
+    ]
+   ],
+   "dress": [
+    "mahoney_patrick_1835",
+    "bardwell_otis_1835",
+    "peck_philip_1835",
+    "reynolds_mary_1904_maid",
+    "flynn_mary_1835_dress_study"
+   ]
+  }
+ }
 }

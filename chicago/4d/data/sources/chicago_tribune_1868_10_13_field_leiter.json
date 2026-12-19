@@ -1,0 +1,29 @@
+{
+ "id": "chicago_tribune_1868_10_13_field_leiter",
+ "type": "newspaper",
+ "citation": "Account of Field, Leiter & Co.'s new store at its opening, Chicago Tribune, 13 October 1868. Transcribed on chicagology.com, \"Field Leiter Building (Potter Palmer Block)\" (pre-fire series, page prefire070).",
+ "author": "Chicago Tribune",
+ "date": "1868-10-13",
+ "describes_date": "1868-10-12 (the store's opening night)",
+ "repository": "Chicago Tribune; transcription on chicagology.com.",
+ "url": "https://chicagology.com/prefire/prefire070/",
+ "locator": "The Tribune's account on the Chicagology page, floor by floor: 'The first floor is purely retail', its walls frescoed, with walnut counters and low shelving, departments of silks, cloaks, shawls, curtain goods, suits, poplins, linens, ribbons and laces, gloves and hosiery and gentlemen's furnishings, the cloak room in the north-east corner, carpeted, with large mirrors, 'divided from the rest by a railing', two engines working the goods elevators in the rear of the first floor and a passenger elevator to come, 'hundreds of gas sets on the first floor' at the opening; 'On the second floor are the staple cotton goods, dress goods, silks, muslins, &c.', with the wholesale office, the firm's private office and the heads of departments' offices; the third floor gloves, white goods, linens, woollens, flannels and blankets; the fourth notions; the fifth boxes of goods received; the sixth packing; the basement flannels, cottons and prints; steam heat, 'no stove being used on the premises'.",
+ "tier": 2,
+ "rights_status": "public_domain",
+ "rights_note": "A US newspaper article published in 1868, in the public domain. Read for the floors' uses and fittings; no asset is derived from it.",
+ "asset_use": "text_only",
+ "verified": true,
+ "access_notes": "undated; read 2026-12-18 (T-4091) from the chicagology.com transcription. To be checked against the Tribune's own page.",
+ "note": "The store's fullest description at its opening, three years before the fire. It gives each floor's goods and the first floor's fittings, not their plan: the counters' lines, the offices' places and the stair are reconstructed.",
+ "what_it_supplies": [
+  "the first floor as the retail floor: frescoed walls, walnut counters, low shelving, its departments",
+  "the cloak room in the north-east corner behind a railing, carpeted, with mirrors",
+  "the second floor's goods and offices",
+  "the elevators' engines at the rear of the first floor, and gas light"
+ ],
+ "what_it_does_not_supply": [
+  "where any counter, department or office stood",
+  "any stair (the account names only elevators)",
+  "colours and the frescoes' subjects"
+ ]
+}

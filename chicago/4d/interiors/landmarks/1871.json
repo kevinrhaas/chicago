@@ -98,6 +98,30 @@
     6.1
    ],
    "plan": "oleary_barn_1871.plan.json"
+  },
+  {
+   "id": "first_national_bank_1871",
+   "front": "E",
+   "wall_m": 0.32,
+   "box": [
+    0,
+    0,
+    25.11,
+    15.82
+   ],
+   "plan": "first_national_bank_1871.plan.json"
+  },
+  {
+   "id": "field_leiter_1871",
+   "front": "W",
+   "wall_m": 0.32,
+   "box": [
+    0,
+    0,
+    41.5,
+    25.5
+   ],
+   "plan": "field_leiter_1871.plan.json"
   }
  ]
 }

@@ -89,7 +89,7 @@ export function drawStations(g, light, { at, base, doc, footprints, decks, groun
     g.oval(p(0,-.535),[.076,.121,.076],'#fff0be',6,3);
   }
   function barrier(a,b,finish,braces) {
-    // Gates remain shut to visitors while the trains are static.
+    // A timber rail: the platform ends and its back edge.
     bar(a(0),a(1.08),.065,finish);
     bar(a(1.05),b(1.05),.059,finish);
     if (light) {
@@ -219,7 +219,8 @@ export function drawStations(g, light, { at, base, doc, footprints, decks, groun
         walls.push(wall(outer[j],outer[j+1]));
         barrier(y=>A(edge,y),y=>B(edge,y),shade,true);
       }
-      barrier(y=>A(-edge,y),y=>B(-edge,y),iron,false);
+      // T-4414: the track edge is open: the trains stand here and riders step across to the
+      // cars' sliding gates (the walker's own wall along the edge stays).
       shelter(peak,(t,h)=>B(t,h+3.13),1.76,col);
       for (const k of signs) {
         const t=k*edge;

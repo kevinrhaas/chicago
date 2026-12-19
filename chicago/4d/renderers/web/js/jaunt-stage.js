@@ -1119,6 +1119,17 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       const shown = humans?.shown !== false;
       if (playing) {
         clock += step;
+        // T-4175 (P6): a stage that loops (`loop_s`: the ball game's innings) begins again at
+        // `loop_from` (0: its beginning) when it reaches its end, where every castmate stands as
+        // they stood then and holds what they held: the beats before it (the players coming out
+        // to their benches) are played once.
+        const loop = Number(stop?.stage?.loop_s);
+        if (Number.isFinite(loop) && loop > 1 && clock >= loop && !draining) {
+          const from = Math.max(0, Math.min(loop - 1, Number(stop.stage.loop_from) || 0));
+          clock = from + (clock - loop);
+          for (const m of cast) { m.next = 0; while (m.next < m.beats.length && m.beats[m.next].t < from) m.next++; }
+          api.laps = (api.laps ?? 0) + 1;
+        }
         for (const m of cast) {
           while (m.next < m.beats.length && m.beats[m.next].t <= clock) {
             const b = m.beats[m.next++];

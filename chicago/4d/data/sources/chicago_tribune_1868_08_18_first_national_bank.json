@@ -1,0 +1,29 @@
+{
+ "id": "chicago_tribune_1868_08_18_first_national_bank",
+ "type": "newspaper",
+ "citation": "Description of the First National Bank's new building, Chicago Tribune, 18 August 1868. Transcribed on chicagology.com, \"First National Bank II\" (pre-fire series, page prefire068).",
+ "author": "Chicago Tribune",
+ "date": "1868-08-18",
+ "describes_date": "1868 (the building as finished and occupied that spring)",
+ "repository": "Chicago Tribune; transcription on chicagology.com.",
+ "url": "https://chicagology.com/prefire/prefire068/",
+ "locator": "The Tribune's 1868 description on the Chicagology page: the banking room occupying the whole first story, entered from the sidewalk by 'a flight of broad and easy steps' at the cut-off corner, whose door is framed by four Corinthian columns with Tennessee marble shafts and Vermont white marble bases and capitals; a marble floor; a counter 'of elegant design, made of iron and marble'; vaults 'very superior in quality and size', the cash vault six by nine feet holding a safe of twelve tons; four basement offices each with its vault, floored in white and black marble tile and finished in iron; a wide hall from State Street with iron stairs to 'first-class offices' above; no wood in the floors (iron beams, corrugated iron and concrete); low-pressure steam heat. Edward Burling, architect.",
+ "tier": 2,
+ "rights_status": "public_domain",
+ "rights_note": "A US newspaper article published in 1868, in the public domain. Read for the rooms and their finish; no asset is derived from it.",
+ "asset_use": "text_only",
+ "verified": true,
+ "access_notes": "undated; read 2026-12-18 (T-4091) from the chicagology.com transcription. To be checked against the Tribune's own page.",
+ "note": "THE BANKING ROOM'S ONLY DESCRIPTION FOUND. It gives what the room was made of, not its plan: where the counter ran, the officers' rooms and the vault's place in the room are reconstructed.",
+ "what_it_supplies": [
+  "the banking room on the whole first story, up a flight of broad and easy steps from the sidewalk at the corner",
+  "its marble floor and its iron and marble counter",
+  "the vaults: a cash vault of six by nine feet holding a twelve-ton safe",
+  "the wide hall from State Street with iron stairs to the offices above"
+ ],
+ "what_it_does_not_supply": [
+  "the banking room's plan: the counter's line, the officers' rooms, the vault's place",
+  "its ceiling, walls and colours",
+  "the number and size of the steps"
+ ]
+}
