@@ -51046,3 +51046,156 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Dated operating and staffing records for each service would replace the paces and the driver's places.
 **Ticket:** T-4413.
 **Recorded:** 2026-12-18.
+
+### L-1933-central-station-4418 — Central Station's head house in 1933
+
+**Decision:** Build the Illinois Central's Central Station (Bradford Gilbert, 1893) at Michigan Avenue and Roosevelt Road as a nine-storey office block with a hipped slate roof, a clock tower at its east end with turrets, three dials and a pyramid roof, a long lower range to the east under a hipped roof, and a round carriage arch beside the tower. Place it from the 1938 aerial (e 1189.5–1254.1, n −2147.75 to −2093.5), not at the 1893 model's position, and remove the five USGS survey boxes that stood for it.
+**Evidence:** rand_mcnally_1893_downtown_views (212 ft front, 178 ft deep, main roof 157 ft, tower 225 ft); detroit_publishing_illinois_central_depot (the north front's order and proportions, the carriage arch, open park north); habs_il_1106_illinois_central_station (the same order in 1971, umbrella canopies, no shed); ilhap_cook_1938_bwq_8_50 (the head house between Michigan Avenue and the tracks, its south side on Roosevelt Road, no shed); usgs_jackson_park_quadrangle_1929 (the site). The ruling and its reasoning are in docs/RESEARCH/worlds-fairs/1933/EDGES.md.
+**What is reconstructed:** The split of the 212 ft front between office block, tower and east range (17.5, 12 and 35 m); heights scaled from one Detroit view against the tower (cornice 38.6 m, tower eaves 54.5 m, dials 51.6 m, east range walls 16.5 m and ridge 26 m); window counts and rhythm; roof pitches; the east and south sides, which no picture shows whole; every colour (dark red brick, terra cotta bands, grey granite base, slate). The east wall is held at the edge of the model's ballast. No train shed is built for 1933, and the terminal's own tracks, platforms and umbrella canopies are not built.
+**How to resolve:** A 1930s photograph of the station from the south or east, or the railroad's plan of the terminal, would fix the east range and the platforms.
+**Ticket:** T-4418.
+**Recorded:** 2026-12-18.
+
+### L-1933-roosevelt-viaduct-4418 — The Roosevelt Road viaduct and the 12th Street stair
+
+**Decision:** Build Roosevelt Road as a viaduct over the Illinois Central from Michigan Avenue to the Field Museum approach: a 16 m deck (roadway and two walks) 9.2 m over the rails, ramps of about 8.5% and 6.4% filled between retaining walls below 5 m and open on concrete bents above it, concrete parapets and lamp standards every 24 m, and a stair from its south walk down to the north end of the 12th Street suburban platform.
+**Evidence:** koss_century_progress_panorama_1933 (the labelled "12TH ST. BRIDGE", a long pale span over the yards ramping east); ilhap_cook_1938_bwq_8_50 (the viaduct rising from Michigan Avenue beside the station and coming down toward the Field Museum); cpl_grant_park_history_1915_1930 (the South Park Commissioners' "ornamental viaducts across the Illinois Central tracks"); century_of_progress_1933_official_guide (p. 143: bridges across the tracks near the suburban stations for all entrances); usgs_jackson_park_quadrangle_1929 (the road's line).
+**What is reconstructed:** Width, height, ramp lengths and grades, the bend onto the Field Museum approach, the bents' places (every column 2.2 m clear of the model's track centres; the longest span about 43 m), the parapets, the lamps and their spacing, the colours, and the stair's place, width and form. No photograph of the viaduct's structure in 1933 was found.
+**How to resolve:** A photograph of the viaduct from the yards or a South Park Commissioners drawing.
+**Ticket:** T-4418.
+**Recorded:** 2026-12-18.
+
+### L-1933-23rd-viaduct-4418 — The 23rd Street viaduct
+
+**Decision:** Build a 14 m viaduct over the Illinois Central at 23rd Street, 9.2 m over the rails, reached at its west end by a 3.2 m stair from the end of East 23rd Street (beside the Cermak transfer bus's turning loop, which holds the street's end) and coming down by a ramp in the open ground between the two parking fields west of the Inner Drive, on the same construction as the Roosevelt Road viaduct.
+**Evidence:** century_of_progress_1933_official_guide (p. 142: the Twenty-second Street car line "crosses the Twenty-third Street viaduct and deposits passengers at the Twenty-third Street entrance"; p. 143: bridges across the tracks for all entrances); ilhap_cook_1938_bwq_8_50 (a viaduct crossing the tracks at 23rd Street); usgs_jackson_park_quadrangle_1929 (East 23rd Street's line).
+**What is reconstructed:** The west stair in place of a road ramp, so the guide's streetcars cannot cross; the whole line (straight along 23rd Street; the 1938 aerial shows it bending east-north-east to a junction east of the tracks), the width, height, ramps, bents, parapets and lamps, and where it comes down. The plan's steel walk over the drive to the gate is not built.
+**How to resolve:** A photograph of the 23rd Street approach in 1933 or the fair's plan of the 23rd Street entrance.
+**Ticket:** T-4418.
+**Recorded:** 2026-12-18.
+
+### L-1933-grant-park-4418 — Buckingham Fountain and Grant Park's trees, as a far view
+
+**Decision:** Build Buckingham Fountain on the flat ground beyond the terrain's north edge (at its surveyed place on the Congress Street axis) with an 85 m pool, a gravel plaza, three stepped pink-marble tiers, four sea-horse groups and a single daytime jet; and instanced trees in close groves either side of it, in rows along Michigan Avenue and the park drives, and scattered on the lawns north of Roosevelt Road.
+**Evidence:** chicago_park_district_buckingham_fountain (1927; Bennett, Loyau and Lambert; twice the Latona basin); ilhap_cook_1938_bwq_8_50 (the pool about 85 m across, the groves and tree rows); cpl_grant_park_history_1915_1930 (landscaping of the park in the 1920s).
+**What is reconstructed:** The fountain stands on the terrain's skirt, which carries the north edge's height outward; the tiers' diameters (31, 18 and 7 m) and heights, the sea horses as simple blocks, the jet's height; every tree's place, size and green; the grove pitch. The park's paths, drives, lamps and the 1926 parking lot at Monroe Street are not built.
+**How to resolve:** Extending the terrain north of Roosevelt Road would let the park be built at ground detail.
+**Ticket:** T-4418.
+**Recorded:** 2026-12-18.
+
+### L-1933-pabst-casino-4419 — The Pabst Blue Ribbon Casino, its garden and dance canopy
+
+**Decision:** Build the Pabst Blue Ribbon Casino at the south end of Northerly Island, lagoonward across from Hollywood, as a round two-storey restaurant with the name in raised blue letters on the band over its lower windows, a set-back upper storey under a blue-and-white striped awning, a sign pylon carrying PABST / BLUE / RIBBON / CASINO, a canopy-covered round dance floor south of it, and fifteen garden tables with striped parasols round the canopy.
+**Evidence:** century_of_progress_1933_official_guide (p. 216: the casino on the way south from the Horticultural Building, "a large restaurant with a terrace garden and music"; p. 135: across from Hollywood, lagoonward, with a revolving stage, terraces for tables outdoors, dining rooms within and an outdoor garden seating 2,000; p. 134 photograph: the curved facade with raised PABST BLUE RIBBON letters on a band over tall multi-pane windows between white piers); tribune_1933_06_04_pabst_casino_ad (enclosed casino seating 1,000, open-air gardens for 2,500, a canopy-covered dance floor, a boardwalk along the lagoon, the site across the Concourse Bridge at 23rd Street; the drawing: a round two-storey casino, the name on the lower band, a striped awning round the upper terrace, a tall sign pylon, garden tables); kaufmann_fabry_century_progress_panorama_1933 (labels the casino as a long low white building on the lagoon shore south of Horticulture, with a tower); sanborn_1933_century_progress (the parcel, labelled only HOLLYWOOD; no building drawn).
+**What is reconstructed:** The plan (an oval 31 by 42 m, 7.9 m high, its upper storey at 0.7 of the lower), the pylon's size (2.2 by 4.6 m, rising to 24.4 m over the roof's middle) and its white shaft with blue sign panels (the guide photograph shows a dark tower, the panorama a white one), the canopy's size (21 m across, 3.4 m to its eaves) and striping, the window rhythm, every colour, the exact position on the parcel, and the garden tables' number, places and parasols (picnic-table models stand in for the garden's café tables). The revolving stage and the boardwalk are not built. The Tribune advertisement is rights `check_required` and is used only as a cross-check; nothing is derived from its image.
+**How to resolve:** A photograph of the casino from the lagoon or a concession plan of the Hollywood parcel would fix the plan, the pylon and the garden.
+**Ticket:** T-4419.
+**Recorded:** 2026-12-18.
+
+### L-1933-hollywood-4419 — Hollywood: the studio, its outdoor sets and Spoor's Spectaculum
+
+**Decision:** Build Hollywood (Burton Holmes and Oscar W. Rosenthal's sound-recording and photographic studio) on the south end of Northerly Island as a dark studio block with HOLLYWOOD in cream letters on boards along its north and west roof edges; outdoor sets round a court south of it (a frontier street front, a mission gable and a pedimented front on the east, a crenellated castle wall on the west); and Spoor's Spectaculum closing the court's south side with a marquee and a red name board.
+**Evidence:** century_of_progress_1933_official_guide (p. 122: just south of Enchanted Island, a 60-foot stage, filming watched through glass, outdoor sets that surround the building; p. 216: "Around a court ... buildings of different periods and styles", and Spoor's Spectaculum adjoining; the concession list: "Hollywood — sound-recording-photographic studio — South end of Northerly island"); kaufmann_fabry_century_progress_panorama_1933 (a tall dark block with a lettered top and lower signboards behind the Pabst Casino); sanborn_1933_century_progress (the parcel labelled HOLLYWOOD, with no building drawn).
+**What is reconstructed:** Every plan and height (studio 24 by 28 m and 13.5 m high; sets 8.5 and 6.2 m; theatre 24 by 20 m and 10.5 m high), the court's layout, which periods the sets show and how they are drawn, the sign boards and their wording placement, the marquee, and every colour. The proposed washrooms the map marks on the parcel stay unbuilt.
+**How to resolve:** A photograph of Hollywood's court or studio, or the concession's plan.
+**Ticket:** T-4419.
+**Recorded:** 2026-12-18.
+
+### L-1933-cactus-pergola-4419 — The Cactus Pergola opposite the General Exhibits Group
+
+**Decision:** Identify the April map's horseshoe opposite the General Exhibits Group, marked 50 feet, as Lohr's Cactus Pergola, and build it as a flat roof in the shape of a segment of a ring carried at 13.9 to 15.2 m on two rows of slender round columns, with curved concrete benches beneath facing a fountain of rain-spout pipes branching like cacti in the open middle. The two low concession buildings beside it are kept as traced.
+**Evidence:** lohr_fair_management_sky_ride (p. 95: "Opposite the General Exhibits Group was the Cactus Pergola. A flat roof in the form of a segment of a circle was supported high in the air by slender, round columns. It sheltered concrete benches and a small fountain, made of rain spouting, and suggestive of a clump of cacti."); sanborn_1933_century_progress (the horseshoe, steel frame and wooden roof, 50 ft, between two low buildings on the drive).
+**What is reconstructed:** The identification is inferred from Lohr's placement (the record keeps the id leif_eriksen_concession). No photograph has been found. Reading the map's 50 feet as the roof's height, the column count (13 on each edge, 7 in Light), the roof's depth, the benches' number, form and places, the fountain's size and the number and shape of its pipes are estimates.
+**How to resolve:** A photograph of the pergola, or a plan of it in the fair's records.
+**Ticket:** T-4419.
+**Recorded:** 2026-12-18.
+
+### L-1933-seminole-village-4419 — The Seminole Indian Village and Alligator Farm on the Midway
+
+**Decision:** Build the show on its mapped plot on the Midway: thatched screens on the drive with painted banners (FLORIDA, ALLIGATORS), a gateway over the ticket booth naming SEMINOLE INDIAN VILLAGE and ALLIGATOR FARM, bleachers round three sides of a concrete-kerbed pool with alligators on its kerb and in the water, ten open, thatched chickees on raised floors behind, and twelve palms in tubs. No villager is shown.
+**Evidence:** sanborn_1933_century_progress (the plot, labelled Florida Alligator Show, with bleachers and a booth on the drive); billboard_midway_june_1933 (The Billboard, 3 June 1933, p. 61: Seminole Indian Village and Alligator Farm, Max Kimerer and Ross D. Young of Miami, Allen Davis of Musa Isle in charge; "probably the most picturesque show on the midway", with grass huts, palmetto trees and coconut palms); century_of_progress_1933_official_guide (p. 122: young men dive into tanks and wrestle alligators).
+**What is reconstructed:** The huts follow the open, palmetto-thatched chickee of the Florida villages of the period; their number, sizes and places, the pool's size and place, the bleachers' rows, the front's screens, the banners' wording (drawn from the show's name and the map's label), the alligators' number and poses, the palms' number, places and tubs, and every colour are estimates. The Seminole people of the village are not staged. The Billboard attests them ("the grass huts peopled by the brilliantly garbed Seminoles"), but the shared people layer has no dress for them (the patchwork clothing of the Florida villages of the period), and drawing them in a fair visitor's clothes would misrepresent them; so the depiction stops at the structures until a dress study exists. The alligator wrestlers The Billboard names (Tex Farless, Phil Wofford, Harvey Parrish) and Capt. Jack Kelley's high dive are not staged either.
+**How to resolve:** A photograph of the village or its front, or the concession's plan.
+**Ticket:** T-4419.
+**Recorded:** 2026-12-18.
+
+### L-1933-seated-visitors-4419 — Visitors resting on the fair's seats
+
+**Decision:** Seat anonymous visitors on the 1933 lawns' picnic tables, park benches and folding chairs, the Pabst garden's tables and the Cactus Pergola's benches near the visitor: about half the table places, two in five bench places and a third of the chairs, the same seats every visit, each figure sitting up on the seat facing the way it faces, dressed as the fair's strolling visitors.
+**Evidence:** century_of_progress_1933_official_guide (p. 145: thousands of gaily coloured chairs and benches throughout the grounds; the picnic grounds); tribune_1933_06_04_pabst_casino_ad (the garden drawn full of seated guests). No source places any individual on any seat.
+**What is reconstructed:** Which seats are taken and by whom (men, women and, at picnic tables, now and then a child), the share taken, and the sitting pose (human-life.js POSTURES bench). Figures are drawn only near the visitor (within 70 m at Full, 55 m at Balanced, 40 m at Light; at most 14, 8 and 4), so a distant lawn's seats read empty: the crowd's far bodies have no seated form.
+**How to resolve:** Photographs of the lawns and the picnic grounds in use would set the share and the mix of people.
+**Ticket:** T-4419.
+**Recorded:** 2026-12-18.
+
+### L-1933-boat-crew-4420 — A pilot or boatman at the helm of each 1933 lagoon boat and 1893 fair boat
+
+**Decision:** Put one anonymous man at the helm of every 1933 lagoon launch and the Water Gate gondola, and of every 1893 fair boat that the visitor can take the helm of (electric launches, gondolas, the steam launch and the Japanese boat). In 1933 the launch pilot stands on the boards just abaft the wheel (mesh x 2.62, z 0, a little short so his cap clears the covered launches' 2.28 m awning) and the gondolier on the stern deck abaft the oar's fork (x −3.75, z 0.22); in 1893 the man stands where fair-boats-helm-1893.js puts the visitor's eye at the helm. He is drawn from the shared people layer (humans.js createActor), standing, idle; the 1933 men wear the fair's ride operators' jacket and peaked cap (fair-wardrobe-1933.js studyLook, role operator), the 1893 launch man a suit and the gondolier and others a working man's clothes. He is not drawn while the visitor holds or has left that boat (and in 1893 comes back aboard when the visitor asks him to captain). At most 8 (full), 6 (balanced) or 4 (light) men are drawn, the nearest within 140, 120 or 90 m.
+**Evidence:** century_of_progress_1933_official_guide (p. 195: the five shuttle stops, the launches' fares and gondola hire by the hour; p. 53: gondolas and motor launches at the Water Gate; the p. 56 photograph of an open launch under way) establishes a manned launch and gondola service. For 1893, Higinbotham's report pp. 223–224 (electric launches and gondolas in service by late June) and Flinn's official guide p. 169 (local, express and steam launches), as cited in docs/RESEARCH/worlds-fairs/1893/BOAT-DETAIL.md.
+**What is reconstructed:** Everything about the men themselves: that there is exactly one a boat, where he stands, how he stands (idle, not working the wheel or oar), his height, face and dress. No source names any crew or shows a pilot clearly enough to draw him. The gondoliers in 1933 may have worn costume; that is not modelled.
+**How to resolve:** A close 1933 photograph of a lagoon launch or gondola with her crew, or the concessionaire's uniform record; for 1893, a close plate of an electric launch's man at the wheel.
+**Ticket:** T-4420.
+**Recorded:** 2026-12-18.
+
+### L-1933-tt-ends-4420 — Travel and Transport: the wing ends, the Great Hall's sides and the link
+
+**Decision:** Finish the faces of the Travel and Transport building that stood as plain colour fields: the far north and south ends of the two wings (dark plinth, vertical sheet joints every 2.44 m, cream courses at the floor and roof levels with a red line, silver coping), the red Great Hall's four sides (plinth, joints up to the wing roof, a cream course at the wing roof line, a glass clerestory band with cream mullions every 0.8 m between silver sill and head, silver coping at the eaves), and the low link (plinth, joints, a cream course and coping). On the light tier (phones) every other joint is drawn and the mullions are wider apart.
+**Evidence:** century_of_progress_1933_official_guide (p. 221: Travel and Transport's plan and colours, and its material "Transite with steel frame", i.e. jointed asbestos-cement sheet; p. 45 and pp. 46–47 photographs of the group); century_of_progress_1933_official_view_book (leaves 19–22: the group from the lagoon and the air). The colours themselves were already applied to the guide (docs/RESEARCH/worlds-fairs/1933/COLOURS.md).
+**What is reconstructed:** The sheet width (2.44 m, a standard board), the batten size, the courses' heights, the clerestory band's height and mullion spacing, and every face that the photographs do not show (the ends and the Great Hall's sides are all seen only obliquely or not at all).
+**How to resolve:** A 1933 photograph of the north or south end of the wings, or of the Great Hall's side above the wing roofs.
+**Ticket:** T-4420.
+**Recorded:** 2026-12-18.
+
+### L-1933-wall-joints-4420 — Hall of States: the outer walls and the backs of the court screens
+
+**Decision:** Draw the Hall of States' outer walls and the backs of its 65 ft court screens as jointed board (vertical joints about every 2.44 m, horizontal joints every 2.44 m up the wall), with a gold coping band and a gold line under the roof, so they no longer read as blank ivory fields. On the light tier (phones) every other vertical joint is drawn and no horizontal ones.
+**Evidence:** century_of_progress_1933_official_guide (p. 210: the Federal Building and Hall of States, "walls white, entrances to the state exhibits in the various colors of the States", height 65 ft; p. 209: the fair's exhibit halls built of "steel frame, plaster board walls and small amount of plywood"); century_of_progress_1933_official_view_book (leaves 39–44, the Federal group from the lagoon).
+**What is reconstructed:** The joint spacing and colour, the gold coping and line (the gold follows the building's own gold trim already in the model), and the rear faces, which no picture found shows.
+**How to resolve:** A 1933 photograph of the Hall of States from the east (lake) side or of a court screen's back.
+**Ticket:** T-4420.
+**Recorded:** 2026-12-18.
+
+### L-1933-giles-avenue-4421 — Giles Avenue from 35th to 39th Street
+
+**Decision:** Draw Giles (Forest until 1922) Avenue as a public street from 35th to 39th Street between Prairie and Calumet: its east line on the Eighth Regiment Armory's Giles front (e 1511 at 35th), carried south at a fixed 53.6 m east of the drawn Prairie Avenue, as a 10.5 m roadway with two walks like the rest of the grid (`south_side_giles`, `data/traces/century_progress_1933/giles_avenue_1933.json`). The generated lots and their porches, sheds and fences are laid to face it and kept off its line.
+**Evidence:** sanborn_1912_chicago_v4_sheet_79 and sanborn_1912_chicago_v4_sheet_118 (Forest Avenue, 66 ft, between Prairie and Calumet, the house numbers 3404–3859, no 36th Street across those blocks); nrhp_eighth_regiment_armory_1986 (the armory at 35th and Giles).
+**What is reconstructed:** The line is not traced from a registered sheet: it is set from the armory's front and held parallel to the drawn Prairie Avenue, so it may sit a few metres off. The roadway and walk widths are the model's standard, not the 66 ft right of way. Its 1933 paving is unknown.
+**How to resolve:** Register Sanborn 1912 vol. 4 sheets 79 and 118 (or a 1930s sheet) and trace the street's lines.
+**Ticket:** T-4421.
+**Recorded:** 2026-12-18.
+
+### L-1933-paved-fronts-4421 — Business fronts paved to the walk
+
+**Decision:** Pave the strip between the public walk and the front of every kept loft, store or works building that stands back from a shopping street (State, Wabash, Michigan, Cermak, 22nd, 31st, 35th, Cottage Grove, Roosevelt), and before any loft on any street, so no lawn is left before a business front (689 fronts, about 120,000 m²). Houses keep their yards; the Prairie Avenue district keeps its lawns except on Michigan, Cermak and Roosevelt. The Coliseum's front is paved the same way.
+**Evidence:** No record of these particular frontages. The owner's review of round 1 asked for walks to the building line in front of the lofts on Michigan and Cermak and on State Street. The Coliseum's Wabash front meets the walk in commons_chicago_coliseum_lawrence_c1906.
+**What is reconstructed:** The model's building fronts stand where the survey's ink put them, often metres behind the real lot line, so the paving fills a setback that may not have existed. The rule (which streets, which building kinds) is a choice, not a record, and the paving's colour is one tone for all.
+**How to resolve:** Register 1920s–30s Sanborn sheets for the shopping streets and move the fronts to the lot line.
+**Ticket:** T-4421.
+**Recorded:** 2026-12-18.
+
+### L-1933-coliseum-4421 — The Chicago Coliseum on Wabash Avenue
+
+**Decision:** Build the Chicago Coliseum (1899–1900) on the east side of Wabash Avenue between 14th and 16th Streets: a hall 92.4 m along Wabash and 52 m deep to a curved, ribbed roof 19.8 m high with a glazed clerestory along its ridge; a one-storey rock-faced stone front 6.8 m high with a crenellated parapet and arched doorways; a round north corner tower with a conical roof, a slender round tower 18.3 m high, an entrance pavilion with a stepped gable, arch, 'COLISEUM' board, steel awning and two turrets, and a south tower; six round-arched windows in the hall's west wall rising into round-headed gables; a boiler chimney; and the 40 ft annex and 20 ft storage range to the south. The front stands on the east line of the 100 ft Wabash Avenue, with its forecourt paved to the walk.
+**Evidence:** sanborn_1911_chicago_v3_sheet_12 (plan, the hall '65' to top', annex 40 ft, storage 20 ft, tower 60 ft, clerestory 'raised 6'', steel awning); commons_chicago_coliseum_lawrence_c1906 (the Wabash front, towers, entrance, windows, roof and chimney); wikipedia_chicago_coliseum (dates and use).
+**What is reconstructed:** The registration (front on the drawn Wabash's east line; the hall's north wall 146.5 m south of the drawn 14th Street's south line); the eave (12.5 m) and the roof's curve; the stone front's height; the towers' radii and heights other than the 60 ft tower; the windows' sizes and spacing; every colour (the photograph is black and white); and its state in 1933 (the photograph is about 1906).
+**How to resolve:** A 1930s photograph of the Coliseum, or the 1911 sheet registered and a camera solved on the Lawrence view.
+**Ticket:** T-4421.
+**Recorded:** 2026-12-18.
+
+### L-1933-motor-coaches-4421 — Chicago Motor Coach double-deck buses on Michigan and South Park
+
+**Decision:** Run closed-top double-deck motor coaches, dark green lined in gold with gold wheels, the length of Michigan Avenue and South Park Avenue on the modelled ground: about one every 700 m of route each way (21 in all), stopping at the near side of every crossing for 4–14 s, turning back in the street at the edge of the model like the streetcars, with no overhead wire. The model is 8.8 m long and 4.1 m high, with a bonnet ahead of the lower deck, six saloon windows and seven upper-deck windows a side, a route board, an open rear platform and stair, and riders at the windows. A coach standing at a corner can be boarded at its platform and ridden; its driver keeps the wheel.
+**Evidence:** csl_routes_1933_chicagorailfan (the 1933 Surface Lines map colours Michigan and South Park as Chicago Motor Coach streets); chicagorailfan_cmc_roster (the company's Yellow Coach Z-A-199 and Z-B-200 double-deckers of 1922–26 and a model 706 of 1933; open tops at first, later closed, some converted); carter_cmc_double_deck_postcard_1920s (the coaches' form and dark green and gold livery in the 1920s).
+**What is reconstructed:** Closed top rather than open (both ran; the share in July 1933 is unknown); the exact green and gold (the postcard is a printer's colouring); the dimensions and window counts; the numbers, headways and stops; the route ends (the real routes ran on to the Loop and to Washington Park); and the route boards' wording (blank).
+**How to resolve:** A 1933 photograph of a coach on Michigan or South Park Avenue, and the company's 1933 timetable.
+**Ticket:** T-4421.
+**Recorded:** 2026-12-18.
+
+### L-1933-turning-cars-4421 — Cars that turn at corners
+
+**Decision:** At about a third of the crossings of two public streets (chosen by a fixed seed: 77 on the 1 July 1933 network), one car runs an L-shaped route along the longer arm of one street, round the corner into the longer arm of the other, and round at each far end, so it turns right one way and left the other. It gives way to through traffic and holds the crossing alone while it turns; every street's stop line at those crossings stands 12 m back. Parked cars are also kept clear of the swing of long bodies at bends, and two streets crossing at a shallow angle hold their whole crossing.
+**Evidence:** None for the particular movements: the traffic rules follow the round-1 traffic model (L-1933-city-traffic).
+**What is reconstructed:** Which crossings have a turning car, the route shapes, the corner radius (a 12 m cut each side), and the counts. Cars do not signal, and their front wheels do not turn.
+**How to resolve:** Not a matter of evidence; adjust the share or the radius if a period traffic count or film shows otherwise.
+**Ticket:** T-4421.
+**Recorded:** 2026-12-18.
