@@ -56,7 +56,9 @@ gcloud storage rm -q "$OUT/hf_token" >/dev/null 2>&1 || true
 set -x
 mark running
 # Pieces go to the bucket as they are made, so a batch cut short by the run limit keeps its work.
-mkdir -p $W/out; ( while sleep 120; do gcloud storage rsync -q $W/out "$OUT/" >/dev/null 2>&1 || true; done ) &
+mkdir -p $W/out; gcloud storage rsync -q "$OUT/" $W/out >/dev/null 2>&1 || true   # a new machine after one taken back
+rm -f $W/out/STATUS $W/out/hf_token
+( while sleep 120; do gcloud storage rsync -q $W/out "$OUT/" >/dev/null 2>&1 || true; done ) &
 SYNC=$!
 cd $W/TRELLIS.2 && PYTHONPATH=$W/TRELLIS.2 python $W/run_trellis.py $W/jobs.json $W/out
 kill $SYNC || true

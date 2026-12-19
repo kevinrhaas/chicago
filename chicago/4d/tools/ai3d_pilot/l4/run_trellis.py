@@ -22,6 +22,11 @@ out = sys.argv[2]; os.makedirs(out, exist_ok=True)
 seg = new_session('isnet-general-use')
 pipe = Trellis2ImageTo3DPipeline.from_pretrained('microsoft/TRELLIS.2-4B'); pipe.cuda()
 receipt = []
+# A machine started after one Google took back carries on: pieces already made are kept.
+_prev = os.path.join(out, 'receipt.json')
+if os.path.exists(_prev):
+    receipt = [r for r in json.load(open(_prev)) if 'error' not in r and os.path.exists(os.path.join(out, r['name'] + '.glb'))]
+_done = {r['name'] for r in receipt}
 
 def cutout(img):
     """Background out, alpha made hard, specks dropped, centred on a square with a margin."""
@@ -39,6 +44,7 @@ def cutout(img):
     sq.paste(rgba, ((s - rgba.width) // 2, (s - rgba.height) // 2)); return sq
 
 for job in jobs:
+    if job['name'] in _done: continue
     t0 = time.time()
     try:
         req = urllib.request.Request(job['image_url'], headers={'User-Agent': 'chicago-4d-ai3d'})

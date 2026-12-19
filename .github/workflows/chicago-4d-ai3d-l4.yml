@@ -57,7 +57,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Start the machine
+      - name: Run the batch on an L4 (new machine when Google takes one back; 5 h 40 min at most)
         id: vm
         working-directory: chicago/4d/tools/ai3d_pilot/l4
         env:
@@ -77,49 +77,53 @@ jobs:
                 --filter="family~^common-cu12[0-9]*-ubuntu-2204" --format="value(family)" | sort -uV | tail -1)
           [ -n "$fam" ] || { echo "::error::no common-cu12*-ubuntu-2204 image family in $IMAGE_PROJECT"; exit 1; }
           echo "image family: $fam"
-          name="ai3d-$GITHUB_RUN_ID"; out="$BUCKET/$GITHUB_RUN_ID"
-          echo "name=$name" >> "$GITHUB_OUTPUT"; echo "out=$out" >> "$GITHUB_OUTPUT"
-          printf %s "$HF_TOKEN" | gcloud storage cp - "$out/hf_token" >/dev/null
-          # Cloud play's L4 zones, nearest first (tools/stream/starter/lib.mjs ZONES). A plain (on-demand)
-          # machine is asked for first: Spot ones were taken back twice in the first half hour on
-          # 2026-12-18, losing the install. Plain costs about $0.71/h against Spot's $0.42/h; Spot is
-          # the fallback when no plain L4 is free. PROVISIONING=SPOT on dispatch skips plain.
-          for model in ${PROVISIONING:-STANDARD SPOT}; do
-          for zone in us-central1-a us-central1-b us-central1-c us-east4-a us-east4-c us-east1-b us-east1-c us-east1-d \
-                      northamerica-northeast2-a northamerica-northeast2-b northamerica-northeast1-b northamerica-northeast1-c \
-                      us-west1-a us-west1-b us-west1-c us-west4-a us-west4-c; do
-            if gcloud compute instances create "$name" --zone "$zone" --machine-type g2-standard-4 \
-                 --provisioning-model "$model" --instance-termination-action DELETE --max-run-duration 6h \
-                 --maintenance-policy TERMINATE --image-family "$fam" --image-project "$IMAGE_PROJECT" \
-                 --boot-disk-size 200GB --scopes cloud-platform --labels purpose=ai3d \
-                 --metadata "results=$out,install-nvidia-driver=True" \
-                 --metadata-from-file startup-script=machine.sh,run_trellis=run_trellis.py,jobs=jobs.json; then
-              echo "zone=$zone" >> "$GITHUB_OUTPUT"; echo "machine: $model in $zone"; exit 0
-            fi
+          out="$BUCKET/$GITHUB_RUN_ID"; echo "out=$out" >> "$GITHUB_OUTPUT"
+          # Spot machines are taken back at any time (three times in the first half hour on
+          # 2026-12-18; no plain L4 was free). Each piece reaches the bucket as it is made and a new
+          # machine skips pieces already there, so the batch starts a new machine, up to 6 in all.
+          start() {   # $1 = machine name; prints "zone" on success
+            printf %s "$HF_TOKEN" | gcloud storage cp - "$out/hf_token" >/dev/null
+            echo installing | gcloud storage cp - "$out/STATUS" >/dev/null
+            for model in ${PROVISIONING:-STANDARD SPOT}; do
+            for zone in us-central1-a us-central1-b us-central1-c us-east4-a us-east4-c us-east1-b us-east1-c us-east1-d \
+                        northamerica-northeast2-a northamerica-northeast2-b northamerica-northeast1-b northamerica-northeast1-c \
+                        us-west1-a us-west1-b us-west1-c us-west4-a us-west4-c; do
+              if gcloud compute instances create "$1" --zone "$zone" --machine-type g2-standard-4 \
+                   --provisioning-model "$model" --instance-termination-action DELETE --max-run-duration 6h \
+                   --maintenance-policy TERMINATE --image-family "$fam" --image-project "$IMAGE_PROJECT" \
+                   --boot-disk-size 200GB --scopes cloud-platform --labels "purpose=ai3d,run=$GITHUB_RUN_ID" \
+                   --metadata "results=$out,install-nvidia-driver=True" \
+                   --metadata-from-file startup-script=machine.sh,run_trellis=run_trellis.py,jobs=jobs.json >&2; then
+                echo "machine $1: $model in $zone" >&2; echo "$zone"; return 0
+              fi
+            done
+            done
+            return 1
+          }
+          t_end=$(( $(date +%s) + 340*60 ))
+          for attempt in 1 2 3 4 5 6; do
+            name="ai3d-$GITHUB_RUN_ID-$attempt"
+            zone=$(start "$name") || { echo "::error::No L4 free in any of our zones (or cloud play holds the one GPU). Try again later."; exit 1; }
+            while [ "$(date +%s)" -lt "$t_end" ]; do
+              sleep 60
+              s=$(gcloud storage cat "$out/STATUS" 2>/dev/null || echo starting)
+              echo "$(date -u +%H:%M) $s $(gcloud storage ls "$out/*.glb" 2>/dev/null | wc -l) pieces"
+              case "$s" in
+                done) gcloud compute instances delete "$name" --zone "$zone" --quiet >/dev/null 2>&1 || true; exit 0;;
+                failed) gcloud storage cat "$out/machine.log" | tail -80; gcloud compute instances delete "$name" --zone "$zone" --quiet || true; exit 1;;
+              esac
+              if ! gcloud compute instances describe "$name" --zone "$zone" --format='value(status)' >/dev/null 2>&1; then
+                echo "::warning::machine $name is gone after attempt $attempt:"
+                gcloud compute operations list --zones "$zone" --filter="targetLink~$name" \
+                  --format="value(insertTime,operationType,statusMessage)" 2>/dev/null | tail -4 || true
+                break
+              fi
+            done
+            [ "$(date +%s)" -lt "$t_end" ] || { echo "::error::the batch did not finish in time; polishing what is in the bucket"; exit 1; }
           done
-          done
-          echo "::error::No L4 free in any of our zones (or cloud play holds the one GPU). Try again later."; exit 1
-      - name: Wait for the batch (polls the bucket every minute, 5 h 40 min at most)
-        env:
-          OUT: ${{ steps.vm.outputs.out }}
-          NAME: ${{ steps.vm.outputs.name }}
-          ZONE: ${{ steps.vm.outputs.zone }}
-        run: |
-          for i in $(seq 1 340); do
-            s=$(gcloud storage cat "$OUT/STATUS" 2>/dev/null || echo starting)
-            echo "$(date -u +%H:%M) $s $(gcloud storage ls "$OUT/*.glb" 2>/dev/null | wc -l) pieces"
-            case "$s" in done) exit 0;; failed) gcloud storage cat "$OUT/machine.log" | tail -80; exit 1;; esac
-            # Spot machines can be taken back at any time (run 50354171180 waited 4 h on one gone in
-            # its first half hour): stop waiting once it no longer exists.
-            if ! gcloud compute instances describe "$NAME" --zone "$ZONE" --format='value(status)' >/dev/null 2>&1; then
-              sleep 30; [ "$(gcloud storage cat "$OUT/STATUS" 2>/dev/null)" = done ] && exit 0
-              echo "::error::the machine is gone (a Spot machine Google took back); dispatch the workflow again"; exit 1
-            fi
-            sleep 60
-          done
-          echo "::error::the batch did not finish in 5 h 40 min; polishing what is in the bucket"; exit 1
+          echo "::error::six machines were taken back; polishing what is in the bucket"; exit 1
       - name: Polish and keep on the branch
-        if: ${{ !cancelled() && steps.vm.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.vm.outputs.out != '' }}
         working-directory: chicago/4d
         env:
           OUT: ${{ steps.vm.outputs.out }}
@@ -142,5 +146,8 @@ jobs:
           git add --sparse "$dest"
           git diff --cached --quiet || { git commit -q -m "ai3d L4 batch: pieces from run $GITHUB_RUN_ID"; git pull -q --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"; }
       - name: Delete the machine
-        if: always() && steps.vm.outputs.zone != ''
-        run: gcloud compute instances delete "${{ steps.vm.outputs.name }}" --zone "${{ steps.vm.outputs.zone }}" --quiet || true
+        if: always() && steps.vm.outputs.out != ''
+        run: |
+          for row in $(gcloud compute instances list --filter="labels.run=$GITHUB_RUN_ID" --format="csv[no-heading](name,zone.basename())"); do
+            gcloud compute instances delete "${row%%,*}" --zone "${row##*,}" --quiet || true
+          done
