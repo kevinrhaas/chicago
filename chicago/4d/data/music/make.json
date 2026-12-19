@@ -3,5 +3,10 @@
   "request": "T-4161: rain and thunder's three recordings are hosted (2026-12-12, run 48997650088); T-4171's steamers, large fire, town bell and shovels (run 48999848725); T-4172: the three 1871 room-tone recordings are hosted (2026-12-12, run 48998833396); T-4176: trailer score made as take a (run 49031317417); take b refused twice by fal (HTTP 422), not retried; nothing requested now",
   "cues": "",
   "max_usd": 0,
-  "host": []
+  "host": [
+    "candidates/ball-bat-1871.mp3",
+    "candidates/ball-catch-1871.mp3",
+    "candidates/ball-call-1871.mp3",
+    "candidates/ball-cheer-1871.mp3"
+  ]
 }
