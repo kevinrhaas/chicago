@@ -659,6 +659,25 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       fairRuns.push(run);
     }
   }
+  // T-4431: the Rolling Chair Company's stations at the gates and building entrances.
+  if (historic) {
+    const { createChairStations } = await import('./chair-stations-1893.js');
+    const stations = createChairStations({ ground, confidence, detail });
+    for (const mesh of stations.meshes) {
+      out.group.add(mesh);
+      meshes.push(mesh);
+      pickable.set(mesh, stations.site);
+      out.census.triangles += mesh.geometry.index ? mesh.geometry.index.count / 3 * mesh.count : mesh.geometry.getAttribute('position').count / 3 * mesh.count;
+    }
+    footprints.push(...stations.footprints);
+  }
+  // T-4431: Buffalo Bill's grandstand, filled at show times (its stands are drawn with the 1893
+  // neighbourhood by streets-1893.js / west-grounds-1893.js).
+  if (historic && out.doc.neighborhood) {
+    const { wildWestAudience } = await import('./wild-west-audience-1893.js');
+    out.wildWestAudience = wildWestAudience({ ground, detail });
+    fairRuns.push(out.wildWestAudience);
+  }
   if (fairRuns.length) {
     const { createFairFigures } = await import('./fair-figures-1893.js');
     const figures = createFairFigures({ parent: out.group, light: detail === 'light' });

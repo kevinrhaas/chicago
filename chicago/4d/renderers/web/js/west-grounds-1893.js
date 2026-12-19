@@ -127,17 +127,43 @@ function campus(g,walk,length,width,levels,bays,cobb,light) {
 
 // Horse-shoe plan opens to the north. Each pair gives the inner and
 // outer ends of a radial bent, shared by adjoining bays of timber seating.
-function grounds(g,earth,light,block) {
-  const edge=[], radius=82, depth=17;
-  function bent(x,z,dx,dz) {
-    edge.push((r,y)=>[x+r*dx,y,z+r*dz]);
-  }
+const STAND={radius:82,depth:17,steps:18,rise:6.32,first:.55};
+function bents() {
+  const out=[], {radius}=STAND;
+  const bent=(x,z,dx,dz)=>out.push({x,z,dx,dz});
   for(let i=10;i>0;i--) bent(-radius,-9*i,-1,0);
   for(let i=0;i<=30;i++) {
     const t=i*Math.PI/30, x=-Math.cos(t), z=Math.sin(t);
     bent(radius*x,radius*z,x,z);
   }
   for(let i=1;i<=10;i++) bent(radius,-9*i,1,0);
+  return out;
+}
+/** T-4431: where the Wild West's grandstand stands (its frame: x east, z south, y up from the ground at
+ *  its origin), and its seats: on each tread of each bay, a place every 0.5 m along the row, facing the
+ *  arena. { x, y, z, yaw } in that frame, yaw turning the sitter's +z to face the arena's middle. */
+export const WILD_WEST_ORIGIN=Object.freeze({e:4049,n:-11683});
+export function wildWestSeats() {
+  const list=bents(), out=[], {depth,steps,rise,first}=STAND;
+  for(let i=1;i<list.length;i++) {
+    const a=list[i-1], b=list[i];
+    for(let j=1;j<steps;j++) {
+      const r=(j+.62)*depth/steps, y=first+rise*j/steps;
+      const ax=a.x+r*a.dx, az=a.z+r*a.dz, bx=b.x+r*b.dx, bz=b.z+r*b.dz;
+      const len=Math.hypot(bx-ax,bz-az), n=Math.max(1,Math.floor(len/.5));
+      // facing in: against the bay's outward direction
+      const dx=(a.dx+b.dx)/2, dz=(a.dz+b.dz)/2, yaw=Math.atan2(-dx,-dz);
+      for(let k=0;k<n;k++) {
+        const t=(k+.5)/n;
+        out.push({x:ax+(bx-ax)*t,y,z:az+(bz-az)*t,yaw,bay:i,row:j});
+      }
+    }
+  }
+  return out;
+}
+function grounds(g,earth,light,block) {
+  const edge=[], {radius,depth}=STAND;
+  for(const {x,z,dx,dz} of bents()) edge.push((r,y)=>[x+r*dx,y,z+r*dz]);
   const beam=(p,q,r=.14)=>g.rod(p,q,r,r,wood,4,false);
   for(const [i,a] of edge.entries()) {
     for(const r of [0,depth])beam(a(r,-.23),a(r,r?11:8.5),.21);
@@ -332,7 +358,7 @@ export function addWestGrounds(pieces,footprints,ground,material,light) {
       top:mesh.position.y+mesh.geometry.boundingBox.max.y});
     north-=length;
   }
-  const g=sculpture(), e=4049, n=-11683, y=ground(e,n);
+  const g=sculpture(), {e,n}=WILD_WEST_ORIGIN, y=ground(e,n);
   const owner={id:'wild_west_1893',label:'Buffalo Bill’s Wild West · grandstand and camp',
     source_ids:['tribune_wild_west_1893','raymond_whitcomb_jackson_park_1893'],confidence:'reconstructed',
     note:'An independent show outside the exposition. The May 8 Tribune describes the wooden pavilion. A promotional map places the arena between 62nd and 63rd Streets. Dimensions, roofing and tent arrangement are estimates.'};

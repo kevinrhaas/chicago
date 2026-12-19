@@ -51171,3 +51171,48 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Photographs or plans of any of these would replace the forms; a survey of the Wild West grounds would place the scenery.
 **Ticket:** T-4427.
 **Recorded:** 2026-12-19.
+
+### L-1893-fire-pieces-4431 — The fireworks' set pieces
+
+**Decision:** Burn the Fourth's set pieces in the 1893 shows: a crescent of red fire buoys from the Peristyle's shore to the North Pier and a red light on the Casino Pier through every show; on the Fourth and the named nights a fire balloon (a white globe changing to blue and red, two green fires) rising and drifting over the water, the flag "in flame in midair" some 91 m long with 44 stars, floating jerbs, a silver fire-wheel growing from 60 to 150 ft across, Washington's portrait in fire in a laurel oval, and the arms of Spain with "1492" beside the arms of the United States with "1893"; on the regular nights the buoys, the jerbs, the wheel and the arms.
+**Evidence:** The Fourth's pieces and their descriptions: the Chicago Herald, Chicago Tribune, Chicago Times, Scientific American, Frank Leslie's and Cameron, with the published programme (worldsfairchicago1893_fourth_at_the_fair, Part 17). The portrait's lines are traced from Gilbert Stuart's Washington (stuart_washington_met_07_160). Regular shows cost about half the Fourth's (higinbotham_1898_fair_report, p. 254).
+**What is reconstructed:** Each piece's minute in the show; which pieces a regular night repeats; the frames' size and their place on the firing platform; the flag's height and place over the water; the buoys' line and count; the balloon's path; the jerbs' places. Which likeness of Washington Pain's lancework followed is not recorded: Stuart's was the standard one. Spain's shield is drawn quarterly without its charges, crowned; the United States' as blazoned. The laurel is an oval of white lances.
+**How to resolve:** A programme or newspaper account of a regular night's display, or a picture of the set pieces, would replace the choices.
+**Ticket:** T-4431.
+**Recorded:** 2026-12-19.
+
+### L-1893-band-days-4431 — The bands' programmes on other days
+
+**Decision:** On any 1893 day but 4 July, each band plays a programme of the day: eight numbers in that day's order, at least half its own 4 July numbers, the rest the other bands' numbers and three of Sousa's marches ("Semper Fidelis", "The Thunderer", "The Washington Post"), a march opening where one is drawn. The same day always gives the same programme.
+**Evidence:** The 4 July 1893 programmes are the only printed programmes in our sources (worldsfairchicago1893_fourth_at_the_fair, Part 16). The bands that played the fair (Sousa's for about six weeks, Brand's Cincinnati and Liesegang's Chicago bands in the first months, Phinney's Iowa State Band all summer) are in Guion's account of the fair's music (guion_1984_music_wce).
+**What is reconstructed:** Every programme but the Fourth's; which bands played on which day (the three of the Fourth play all season); the three marches as repertoire, which no programme we hold names. The recordings are early ones (1902-1912) by Sousa's Band, public domain.
+**How to resolve:** Printed daily programmes (the Chicago papers ran them) would replace the drawn ones; the Bureau of Music's report would give the bands' engagements.
+**Ticket:** T-4431.
+**Recorded:** 2026-12-19.
+
+### L-1893-wild-west-audience-4431 — Buffalo Bill's audience
+
+**Decision:** Seat an audience in the Wild West's grandstand at show times from 3 April to 31 October 1893: an afternoon show 14:30-16:45 and an evening one 20:30-22:30, the stands filling for half an hour before and emptying after; every seat on Sundays and holidays in the afternoon, about six in ten on other afternoons, about 2,000 in the evening before June and a third to a half of the stands after.
+**Evidence:** On Sunday 7 May "more than 18,000" saw the afternoon show, already under way before three, and about 2,000 the evening's (tribune_wild_west_1893). The season's dates are the show's own.
+**What is reconstructed:** The hours of both shows; the house on every other day; who sits where; the seats at half-metre spacing on the treads of the drawn stands (which hold 15,600).
+**How to resolve:** The show's advertised hours and a few days' attendance would replace the shares.
+**Ticket:** T-4431.
+**Recorded:** 2026-12-19.
+
+### L-1893-chair-stations-4431 — The Rolling Chair Company's stations
+
+**Decision:** Draw five of the Columbian Rolling Chair Company's stations, each a small booth with its board and four chairs ranked before it, at the Terminal Station's plaza, the Casino by the landing pier, the head of the Midway by the Woman's Building, the 57th Street side by the Palace of Fine Arts and the Mines and Transportation junction.
+**Evidence:** The company kept 22 stations (higinbotham_1898_fair_report, pp. 312-313), "at the gates and building entrances" (flinn_1893_official_guide, p. 21); the chairs as drawn at its office (L-1893-attractions-4427).
+**What is reconstructed:** Which stations, their places, their booths, how many chairs waited at each.
+**How to resolve:** A list or map of the 22 stations would place them.
+**Ticket:** T-4431.
+**Recorded:** 2026-12-19.
+
+### L-1893-siam-carving-4431 — Siam's carving
+
+**Decision:** Carve the Royal Pavilion of Siam in relief: flame-scroll leaves and a medallion in each gable over a darker gilded ground, a beaded frieze, serrated blades along the rakes, hooked finials at the ridge ends and upturned heads at the eaves, turned posts with lotus capitals, a carved door surround with a pointed crown, carved panels and a frieze of leaves across the front.
+**Evidence:** The facade and roof were "carved and gilded" (rand_mcnally_1893_exposition_handbook, pp. 172-173).
+**What is reconstructed:** Every motif and its place, drawn from the Siamese temple and pavilion vocabulary (kranok, bai raka, chofa, hang hong), not from a picture of this building.
+**How to resolve:** A photograph of the pavilion would replace the pattern.
+**Ticket:** T-4431.
+**Recorded:** 2026-12-19.

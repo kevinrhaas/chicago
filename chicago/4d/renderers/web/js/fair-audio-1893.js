@@ -20,7 +20,9 @@
  *                  forward from one stand to another" (Report p. 253); and in the evening "a concert at
  *                  the band stand east of the center of the Manufactures Building on the shore of the
  *                  lake" (p. 248). Evening concerts only once the fair kept open at night (from June).
- *                  T-4428: each band plays its own 4 July 1893 programme, in its order.
+ *                  T-4428: each band plays its own 4 July 1893 programme, in its order. T-4431: on
+ *                  other days, a programme of the day drawn from its own numbers, Sousa's marches and
+ *                  the other bands' (dayProgramme).
  *   the fireworks  the reports of the shows fired from the platform in the lake (fireworks-1893.js), held
  *                  to the bursts drawn and heard late by the sound's travel (T-4428).
  *
@@ -59,11 +61,38 @@ export function fairPlacements(catalog, year) {
   return out;
 }
 
+/** The day whose printed programmes we have (Chicago Herald, New York Herald, Chicago Tribune, as gathered
+ *  in "Fourth at the Fair, Part 16"). */
+export const PRINTED_DAY = '1893-07-04';
+const PROGRAMME_LENGTH = 8;
+
 /** One band's programme: the pieces it plays (`bands[band]` set), in their programme order. A piece that
- *  names no band is in every band's programme, after the named ones. */
-export function bandProgramme(pieces, band) {
+ *  names no band is in every band's programme, after the named ones. On another day (T-4431) the papers
+ *  print no programme we hold: see dayProgramme. */
+export function bandProgramme(pieces, band, date = null) {
+  const d = String(date ?? '').slice(0, 10);
+  if (/^1893-\d\d-\d\d$/.test(d) && d !== PRINTED_DAY) return dayProgramme(pieces, band, d);
   const named = pieces.filter((p) => p.bands && Number.isFinite(p.bands[band])).sort((a, b) => a.bands[band] - b.bands[band]);
   return named.length || pieces.some((p) => p.bands) ? named : pieces.slice();
+}
+
+/** T-4431: a band's numbers on a day with no printed programme: eight, drawn in that day's own order from
+ *  the band's own 4 July numbers (one in two at least), Sousa's marches every band played (`repertoire`)
+ *  and the other bands' numbers (the overtures, waltzes and marches all the period's bands carried). The
+ *  same day always gives the same programme; each band's differs (L-1893-band-days-4431). */
+export function dayProgramme(pieces, band, date) {
+  let h = 2166136261;
+  for (const ch of `${date}:${band}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rand = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+  const shuffle = (list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const own = shuffle(pieces.filter((p) => p.bands && Number.isFinite(p.bands[band])));
+  const rest = shuffle(pieces.filter((p) => !(p.bands && Number.isFinite(p.bands[band]))));
+  const n = Math.min(PROGRAMME_LENGTH, own.length + rest.length), mine = Math.min(own.length, Math.ceil(n / 2));
+  // the band's own numbers interleaved with the rest, a march to open where one is to hand
+  const picked = shuffle([...own.slice(0, mine), ...rest.slice(0, n - mine)]);
+  const opener = picked.findIndex((p) => p.repertoire);
+  if (opener > 0) picked.unshift(...picked.splice(opener, 1));
+  return picked;
 }
 
 /** Minutes after midnight of 'HH:MM', or null. */
@@ -271,7 +300,7 @@ export function createFairAudio({ ctx, output, catalog, environment, decodeAudio
       const near = Math.min(...prog.turns.map(([, s]) => Math.hypot(s.x - eye.x, s.y - eye.y, s.z - eye.z)));
       let state = programmes.get(prog.key);
       if (!when || near > (p0.max_distance_m ?? 400)) { programmes.delete(prog.key); continue; }
-      const lists = prog.turns.map(([band]) => bandProgramme(bands, band));
+      const lists = prog.turns.map(([band]) => bandProgramme(bands, band, time?.date));
       if (!state) { state = { n: Math.floor(Math.random() * 2), idx: prog.turns.map(() => Math.floor(Math.random() * 3)), next: ctx.currentTime + 1 }; programmes.set(prog.key, state); }
       // Only each band's next number is kept decoded: the programme's other pieces may be let go.
       lists.forEach((list, t) => { if (list.length) wanted.add(list[state.idx[t] % list.length].asset.id); });

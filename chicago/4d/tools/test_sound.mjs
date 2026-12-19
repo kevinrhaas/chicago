@@ -307,7 +307,9 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     'band-forge-in-the-forest-1893','band-high-school-cadets-1893','band-espana-1893','band-zampa-1893',
     'band-awakening-of-the-lion-1893','band-william-tell-1893',
     // T-4428: the fireworks' reports, held to the bursts drawn over the lake.
-    'fireworks-1893','fireworks-finale-1893'].sort());
+    'fireworks-1893','fireworks-finale-1893',
+    // T-4431: three Sousa marches every band plays on the days with no printed programme.
+    'band-semper-fidelis-1893','band-thunderer-1893','band-washington-post-1893'].sort());
   for (const asset of candidates) {
     assert(asset.evidence && asset.source_url);
     if (!asset.runtime_enabled) { assert.deepEqual(asset.approved_eras, []); continue; }

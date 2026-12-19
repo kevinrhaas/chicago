@@ -131,6 +131,81 @@ function eiffel(g, f, light) {
 // 26 ft square with a 32 ft front: a raised base, a hall of red-lacquered walls between gilded posts,
 // and a two-tiered roof of steep gables, its gable faces carved and gilded, finished with finials
 // (chofa) at the peaks and the ends of the barge boards. The royal standard flies above.
+/** T-4431: a carved, gilded leaf of flame-scroll ornament standing `depth` proud of a wall plane at z
+ *  (facing +z when `face` is 1, -z when -1): a pointed blade `w` wide and `h` tall about (cx, cy), leaned
+ *  by `lean` radians, its sides returned to the wall so the relief catches the light. */
+function leaf(g, cx, cy, z, face, w, h, lean, color, depth = .05) {
+  const c = Math.cos(lean), s = Math.sin(lean);
+  const at = (x, y, d) => [cx + x * c - y * s, cy + x * s + y * c, z + face * d];
+  const outline = [[-w / 2, -h / 2], [-w * .42, h * .05], [-w * .12, h * .32], [0, h / 2], [w * .12, h * .32], [w * .42, h * .05], [w / 2, -h / 2], [0, -h * .3]];
+  const front = outline.map(([x, y]) => at(x, y, depth)), back = outline.map(([x, y]) => at(x, y, 0));
+  const mid = at(0, 0, depth * 1.4);
+  for (let i = 0; i < outline.length; i++) {
+    const j = (i + 1) % outline.length;
+    if (face > 0) g.tri(mid, front[i], front[j], color); else g.tri(mid, front[j], front[i], color);
+    if (face > 0) g.quad(back[i], back[j], front[j], front[i], color); else g.quad(back[j], back[i], front[i], front[j], color);
+  }
+}
+
+/** T-4431: a gable's carved field: rows of flame-scroll leaves leaning in pairs, a medallion at the heart,
+ *  a beaded frieze along the foot, all standing proud of a darker gilded ground ("facade and roof carved
+ *  and gilded", Rand McNally Handbook pp. 172-173). The pattern is the Siamese gable's (kranok), drawn
+ *  from no photograph of this building (L-1893-siam-carving-4431). */
+function carvedGable(g, hw, yb, rise, z, face, light, colors) {
+  const { gold, deepGold, red } = colors;
+  // the ground: a darker gilt field set just in from the gable's face
+  g.tri([-hw * .92, yb + .12, z + face * .01], [0, yb + rise * .9, z + face * .01], [hw * .92, yb + .12, z + face * .01], deepGold);
+  // the frieze: beads along the foot
+  const beads = light ? 8 : 16;
+  for (let k = 0; k < beads; k++) {
+    const x = -hw * .85 + (k + .5) * (1.7 * hw) / beads;
+    g.oval([x, yb + .22, z + face * .03], [.09, .09, .05], gold, 6, 4);
+  }
+  // rows of leaves, fewer to the apex, leaning outward from the middle like flames in a draught
+  const rows = light ? 3 : 6;
+  for (let r = 0; r < rows; r++) {
+    const y = yb + .55 + r * (rise * .72) / rows, half = hw * (1 - (y - yb) / rise) * .82;
+    const size = Math.min(.55, rise * .72 / rows * 1.05);
+    const n = Math.max(1, Math.floor((2 * half) / (size * .75)));
+    for (let k = 0; k < n; k++) {
+      const x = -half + (k + .5) * (2 * half) / n;
+      const lean = -Math.sign(x) * (.25 + .35 * Math.abs(x) / (hw || 1));
+      leaf(g, x, y, z, face, size * .62, size, lean, r % 2 ? gold : '#d9ad45', .04 + .02 * (r % 2));
+    }
+  }
+  // the medallion at the heart: a raised disc in a ring of small leaves
+  const my = yb + rise * .38;
+  g.oval([0, my, z + face * .06], [.42, .42, .08], gold, light ? 8 : 14, 5);
+  g.oval([0, my, z + face * .12], [.2, .2, .05], red, 8, 4);
+  if (!light) for (let k = 0; k < 10; k++) {
+    const t = k * Math.PI / 5;
+    leaf(g, Math.cos(t) * .62, my + Math.sin(t) * .62, z, face, .2, .34, t - Math.PI / 2, gold, .05);
+  }
+}
+
+/** T-4431: the rake's serrated blades (the Siamese bai raka) and the hooked finial at the ridge (chofa),
+ *  gilded, in place of a plain barge board's end. */
+function rakeBlades(g, hw, yb, top, z, light, gold) {
+  const n = light ? 5 : 11;
+  for (const s of [-1, 1]) for (let k = 1; k < n; k++) {
+    const t = k / n, x = s * hw * (1 - t), y = yb + (top - yb) * t;
+    // a blade standing up off the rake, leaning toward the eave
+    g.tri([x, y + .05, z], [x + s * .18, y - .02, z], [x + s * .1, y + .42, z], gold);
+    g.tri([x, y + .05, z], [x + s * .1, y + .42, z], [x + s * .18, y - .02, z], gold);
+  }
+  // the chofa: a slender hook rising off the ridge's end and curling back like a bird's head
+  let p = [0, top, z];
+  const curl = light ? 4 : 7;
+  for (let k = 0; k < curl; k++) {
+    // up, then hooking back over the ridge (kept within the plinth's plan)
+    const a = (k + 1) / curl * Math.PI * .95, q = [0, top + .2 + Math.sin(a) * .7, z - Math.sign(z || 1) * ((1 - Math.cos(a)) * .32 - .06)];
+    g.rod(p, q, .07 - k * .006, .065 - k * .006, gold, 5, false);
+    p = q;
+  }
+  // the hang hong at the eaves' ends: a little upturned head
+  for (const s of [-1, 1]) g.rod([s * hw, yb, z], [s * (hw + .28), yb + .5, z], .06, .025, gold, 5);
+}
+
 function siam(g, f, light) {
   // The plinth is the plan (26 ft); the hall stands back from its edge, the eaves within it.
   const P = 26 * foot, S = P - 1.6, H = 32 * foot, half = S / 2;
@@ -142,29 +217,47 @@ function siam(g, f, light) {
   const y0 = plinth;
   g.box([0, y0 + wall / 2, 0], [S - .4, wall, S - .4], red);
   // Gilded posts round the hall and the carved panels of the front.
+  // T-4431: the posts turned, with lotus capitals and bases, not plain boxes.
   const posts = light ? 3 : 5;
   for (let i = 0; i < posts; i++) {
     const t = -half + .2 + i * (S - .4) / (posts - 1);
-    for (const [x, z] of [[t, half - .2], [t, -half + .2], [half - .2, t], [-half + .2, t]]) g.box([x, y0 + wall / 2, z], [.32, wall, .32], gold);
+    for (const [x, z] of [[t, half - .2], [t, -half + .2], [half - .2, t], [-half + .2, t]]) {
+      g.lathe([x, y0, z], [[0, .22], [.25, .2], [.32, .15], [wall - .45, .15], [wall - .3, .22], [wall - .12, .26], [wall, .18]], gold, light ? 6 : 10);
+      if (!light) g.oval([x, y0 + wall - .3, z], [.24, .14, .24], deepGold, 8, 4);
+    }
   }
   g.box([0, y0 + 1.25, half - .17], [1.6, 2.5, .08], '#3a1c14');
-  if (!light) for (const s of [-1, 1]) for (const k of [0, 1]) g.box([s * (1.6 + k * 1.1), y0 + 1.9, half - .17], [.7, 1.5, .06], deepGold);
+  // the door's carved surround: a raised frame and a pointed crown of leaves over it
+  for (const s of [-1, 1]) g.box([s * .9, y0 + 1.3, half - .1], [.18, 2.6, .1], gold);
+  g.box([0, y0 + 2.6, half - .1], [1.98, .18, .1], gold);
+  g.tri([-1.0, y0 + 2.69, half - .08], [1.0, y0 + 2.69, half - .08], [0, y0 + 3.35, half - .08], deepGold);
+  if (!light) for (const [x, y, l] of [[0, 3.02, 0], [-.42, 2.86, .5], [.42, 2.86, -.5]]) leaf(g, x, y0 + y, half - .08, 1, .22, .34, l, gold, .05);
+  // carved panels each side of the door: a frame and a column of leaves in each
+  if (!light) for (const s of [-1, 1]) for (const k of [0, 1]) {
+    const x = s * (1.6 + k * 1.1), y = y0 + 1.9;
+    g.box([x, y, half - .17], [.7, 1.5, .06], deepGold);
+    for (const [dx, w] of [[-.33, .06], [.33, .06]]) g.box([x + dx, y, half - .12], [w, 1.5, .06], gold);
+    for (const dy of [-.75, .75]) g.box([x, y + dy, half - .12], [.72, .06, .06], gold);
+    for (let r = 0; r < 3; r++) leaf(g, x, y - .45 + r * .45, half - .14, 1, .26, .4, (r % 2 ? .3 : -.3) * s, gold, .04);
+  }
   g.box([0, y0 + wall + .12, 0], [S + .1, .24, S + .1], gold);
+  // the frieze across the front under the eaves: a carved band of leaves
+  if (!light) for (let k = 0; k < 9; k++) leaf(g, -half + .5 + k * (S - 1) / 8, y0 + wall - .2, half - .18, 1, .3, .32, k % 2 ? .4 : -.4, gold, .04);
   // Two tiers of steep gabled roof along the front-to-back axis, the upper set back and higher.
   const tiers = [[y0 + wall + .2, half + .45, half + .7, 3.1], [y0 + wall + 2.3, half * .62, half * .75, H - (y0 + wall + 2.3) - .9]];
   for (const [yb, hw, hl, rise] of tiers) {
     const top = yb + rise;
     for (const s of [-1, 1]) g.quad([s * hw, yb, -hl], [s * hw, yb, hl], [0, top, hl], [0, top, -hl], tile);
-    // The gable faces, front and back, gilded.
+    // The gable faces, front and back, carved and gilded (T-4431: in relief, not flat colour).
     for (const z of [hl, -hl]) {
       g.tri([-hw, yb, z], [hw, yb, z], [0, top, z], z > 0 ? gold : deepGold);
-      // Barge boards in green and gold along the rakes, and the finials.
+      carvedGable(g, hw, yb, rise, z, z > 0 ? 1 : -1, light, { gold, deepGold, red });
+      // Barge boards in green and gold along the rakes, their blades and the hooked finials.
       for (const s of [-1, 1]) {
         g.rod([s * hw, yb, z], [0, top, z], .1, .1, green, 4, false);
         g.rod([s * hw, yb, z + .04], [0, top, z + .04], .05, .05, gold, 4, false);
-        g.rod([s * hw, yb, z], [s * (hw + .22), yb + .55, z], .05, .02, gold, 4);
       }
-      g.rod([0, top, z], [0, top + .9, z + (z > 0 ? .08 : -.08)], .07, .02, gold, 5);
+      rakeBlades(g, hw, yb, top, z, light, gold);
     }
   }
   // The spire over the ridge and the royal standard, a white elephant on red.
@@ -281,20 +374,22 @@ function chairOffice(g, f, light) {
   g.box([0, h + .75, D / 2 + .55], [W * .8, .7, .08], trim);
   g.box([0, h + .75, D / 2 + .6], [W * .74, .5, .02], '#e9e0c8');
   g.box([0, 1.05, D / 2 - .8], [W * .5, 1.05, .5], '#7a5a3a'); // the counter
-  // The chairs: wicker seat and back on two large wheels and a small one, a push bar behind.
-  const cane = '#b8955c', wheel = '#2d2b29';
   const count = light ? 4 : 8;
-  for (let i = 0; i < count; i++) {
-    const x = -W / 2 + .7 + i * (W - 1.4) / Math.max(1, count - 1), z = D / 2 + 2.2;
-    g.box([x, .62, z], [.62, .1, .66], cane);
-    g.box([x, 1.0, z - .3], [.62, .75, .08], cane);
-    for (const s of [-1, 1]) {
-      g.box([x + s * .31, .8, z], [.06, .35, .6], cane);
-      g.rod([x + s * .38, .38, z - .08], [x + s * .4, .38, z - .08], .38, .38, wheel, light ? 8 : 12, false);
-    }
-    g.rod([x, .14, z + .42], [x + .01, .14, z + .42], .14, .14, wheel, 8, false);
-    g.rod([x - .3, 1.05, z - .55], [x + .3, 1.05, z - .55], .02, .02, '#4a3a2a', 4);
+  for (let i = 0; i < count; i++) drawRollingChair(g, -W / 2 + .7 + i * (W - 1.4) / Math.max(1, count - 1), D / 2 + 2.2, light);
+}
+
+/** One rolling chair parked facing +z at (x, z): wicker seat and back on two large wheels and a small
+ *  one, a push bar behind (T-4427; T-4431's stations park the same chair). */
+export function drawRollingChair(g, x, z, light) {
+  const cane = '#b8955c', wheel = '#2d2b29';
+  g.box([x, .62, z], [.62, .1, .66], cane);
+  g.box([x, 1.0, z - .3], [.62, .75, .08], cane);
+  for (const s of [-1, 1]) {
+    g.box([x + s * .31, .8, z], [.06, .35, .6], cane);
+    g.rod([x + s * .38, .38, z - .08], [x + s * .4, .38, z - .08], .38, .38, wheel, light ? 8 : 12, false);
   }
+  g.rod([x, .14, z + .42], [x + .01, .14, z + .42], .14, .14, wheel, 8, false);
+  g.rod([x - .3, 1.05, z - .55], [x + .3, 1.05, z - .55], .02, .02, '#4a3a2a', 4);
 }
 
 const DRAW = { eiffel_model: eiffel, siam_pavilion: siam, squatters_hut: squattersHut, ferris_power_house: powerHouse, rolling_chair_office: chairOffice };

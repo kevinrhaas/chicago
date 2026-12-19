@@ -84,4 +84,56 @@ for (const detail of ['full', 'light']) {
 }
 // Eiffel's model scale: platforms where the 1889 tower has them.
 assert.ok(Math.abs(A.eiffelHalf(0) - 1.25) < 1e-9 && Math.abs(A.eiffelHalf(1.15) - .7) < 1e-9 && Math.abs(A.eiffelHalf(2.31) - .4) < 1e-9);
+
+// T-4431: Buffalo Bill's audience. The stands hold about the Tribune's 18,000 (seats every half metre on
+// each tread); the Sunday afternoon of 7 May fills them, its evening about 2,000; nobody between shows,
+// before 3 April or after 31 October; each sitter on a tread, facing the arena.
+const WG = await import('../renderers/web/js/west-grounds-1893.js');
+const WA = await import('../renderers/web/js/wild-west-audience-1893.js');
+const seats = WG.wildWestSeats();
+assert.ok(seats.length > 14000 && seats.length < 19000, `${seats.length} seats`);
+for (const s of seats.filter((_, i) => i % 97 === 0)) {
+  const out = s.bay <= 10 ? [-1, 0] : s.bay > 40 ? [1, 0] : null;
+  const face = [Math.sin(s.yaw), Math.cos(s.yaw)];
+  assert.ok(out ? face[0] * out[0] + face[1] * out[1] < -.99 : face[0] * -s.x + face[1] * -s.z > 0, `seat ${s.bay}/${s.row} faces the arena`);
+  assert.ok(s.y > .5 && s.y < 7, `seat ${s.bay}/${s.row} on a tread (${s.y.toFixed(2)} m)`);
+}
+assert.ok(Math.abs(WA.houseAt('15:00', '1893-05-07') - 1) < 1e-9, 'Sunday 7 May: the afternoon full');
+assert.ok(Math.abs(WA.houseAt('21:00', '1893-05-07') * 18000 - 2000) < 200, 'that evening about 2,000');
+assert.equal(WA.houseAt('12:00', '1893-07-08'), 0, 'nobody between shows');
+assert.equal(WA.houseAt('15:00', '1893-04-01'), 0, 'not before 3 April');
+assert.equal(WA.houseAt('15:00', '1893-11-02'), 0, 'not after 31 October');
+assert.ok(WA.houseAt('15:00', '1893-07-04') === 1 && WA.houseAt('15:00', '1893-07-05') < 1, 'the Fourth full, a weekday less');
+const audience = WA.wildWestAudience({ ground: () => 180, detail: 'full' });
+audience.update('15:00', '1893-05-07');
+const sat = audience.riders({ e: WG.WILD_WEST_ORIGIN.e, n: WG.WILD_WEST_ORIGIN.n - 60 }, 320);
+assert.ok(sat.length > 1000 && sat.length <= WA.CAP.full, `${sat.length} drawn from inside the arena`);
+assert.deepEqual(audience.riders({ e: WG.WILD_WEST_ORIGIN.e, n: WG.WILD_WEST_ORIGIN.n - 60 }, 320).map((r) => r.i), sat.map((r) => r.i), 'the same sitters while the eye stays');
+audience.update('12:00', '1893-05-07');
+assert.equal(audience.riders({ e: WG.WILD_WEST_ORIGIN.e, n: WG.WILD_WEST_ORIGIN.n }, 320).length, 0, 'empty between shows');
+report.push(`Wild West ${seats.length} seats, ${sat.length} drawn at a full house`);
+
+// T-4431: the rolling chair stations stand on the fair's paving, outside every building, clear of the
+// walkers' lanes, each with its booth's footprint and two attendants' posts.
+const CS = await import('../renderers/web/js/chair-stations-1893.js');
+const { pavingData } = await import('../renderers/web/js/paving-data.js');
+const tris = [];
+for (const w of doc.fair_walks) { const { coords, indices } = pavingData(w); for (let i = 0; i < indices.length; i += 3) tris.push([0, 1, 2].map((k) => [coords[indices[i + k] * 2] / 100, coords[indices[i + k] * 2 + 1] / 100])); }
+const inTri = (p, [a, b, c]) => { const x = (u, v, w) => (u[0] - w[0]) * (v[1] - w[1]) - (v[0] - w[0]) * (u[1] - w[1]); const d1 = x(p, a, b), d2 = x(p, b, c), d3 = x(p, c, a); return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)); };
+const polys = doc.fair_districts.flatMap((d) => d.buildings).flatMap((b) => b.parts.map((p) => p.pts).filter(Boolean));
+const people = await readFile(new URL('../renderers/web/js/fair-people-1893.js', import.meta.url), 'utf8');
+const lanes = JSON.parse('[' + people.slice(people.indexOf('const lanes = [') + 15, people.indexOf('];', people.indexOf('const lanes = ['))).replace(/\/\/.*$/gm, '').replace(/,\s*$/, '') + ']');
+const segD = (p, [a, b, c, d]) => { const vx = c - a, vy = d - b, t = Math.max(0, Math.min(1, ((p[0] - a) * vx + (p[1] - b) * vy) / (vx * vx + vy * vy))); return Math.hypot(a + vx * t - p[0], b + vy * t - p[1]); };
+const stations = CS.createChairStations({ ground: () => 180 });
+assert.equal(stations.footprints.length, CS.CHAIR_STATIONS_1893.length);
+assert.equal(stations.posts.length, 2 * CS.CHAIR_STATIONS_1893.length);
+for (const [id, , e, n] of CS.CHAIR_STATIONS_1893) {
+  for (const [dx, dn] of [[0, 0], [-4, -3], [4, 3], [-4, 3], [4, -3]]) {
+    const p = [e + dx, n + dn];
+    assert.ok(tris.some((t) => inTri(p, t)), `${id}: on the fair's paving at ${p}`);
+    assert.ok(!polys.some((q) => inside(q, ...p)), `${id}: outside every building at ${p}`);
+  }
+  assert.ok(lanes.every((l) => segD([e, n], l) >= 5), `${id}: clear of the walkers' lanes`);
+}
+report.push(`${CS.CHAIR_STATIONS_1893.length} chair stations`);
 console.log(`fair attractions 1893 OK: ${report.join(', ')}`);

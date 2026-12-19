@@ -122,5 +122,42 @@ setMotionChoice('reduce');
 const still = F.createFireworks1893({ ground });
 for (let i = 0; i < 120; i++) still.update(1 / 30, '21:10', '1893-07-08');
 assert.equal(still.state.live, 0, 'reduced motion: no stars');
+assert.equal(still.meshes[1].visible, false, 'reduced motion: no set pieces');
 setMotionChoice('full');
+
+// T-4431: the set pieces. The Fourth fires the whole programme (Washington in fire, the 1492/1893 arms,
+// the balloon and the flag, the wheel, the jerbs); a regular night a shorter one; the buoys burn all show.
+const P = F.FIREWORKS_1893.pieces;
+const has = (m, d, k) => F.piecesAt(m, d).includes(k);
+assert.ok(has(32, '1893-07-04', 'washington') && has(45, '1893-07-04', 'arms') && has(8, '1893-07-04', 'flag'), 'the Fourth: portrait, arms, flag');
+assert.ok(has(32, '1893-10-09', 'washington'), 'a named night takes the full programme');
+assert.ok(!Object.values(P.regular).length || !F.piecesAt(32, '1893-07-08').includes('washington'), 'no portrait on a regular night');
+assert.ok(has(36, '1893-07-08', 'arms') && has(21, '1893-07-08', 'wheel'), 'a regular night: the wheel and the arms');
+for (const prog of Object.values(P)) for (const [k, [a, b]] of Object.entries(prog)) assert.ok(a >= 0 && b > a && b <= 59, `${k}: inside the hour, before the finale`);
+const { FIRE_PIECES } = await import('../renderers/web/js/fireworks-pieces-1893.js');
+for (const [k, min] of [['washington', 1500], ['arms', 800], ['flag', 1000]]) {
+  const p = FIRE_PIECES[k];
+  assert.ok(p.c.length >= min && p.xy.length === 2 * p.c.length && p.c.every((c) => c <= 3), `${k}: ${p.c.length} lances`);
+}
+// The flag is the Herald's 100 yards long; the portrait's lances are mostly gold, framed in white.
+const span = (p) => { let a = Infinity, b = -Infinity; for (let i = 0; i < p.c.length; i++) { a = Math.min(a, p.xy[2 * i]); b = Math.max(b, p.xy[2 * i]); } return (b - a) / 10; };
+assert.ok(Math.abs(span(FIRE_PIECES.flag) - 91.4) < 2, `the flag ${span(FIRE_PIECES.flag).toFixed(1)} m long`);
+// The buoys float on the lake, east of the shore, from the Peristyle's end to the North Pier.
+const b = F.FIREWORKS_1893.buoys;
+for (let k = 0; k < b.count; k += 7) {
+  const t = k / (b.count - 1), bow = Math.sin(Math.PI * t) * (b.bow - Math.abs(b.from[0] - b.to[0]));
+  const be = b.from[0] + (b.to[0] - b.from[0]) * t + Math.max(0, bow), bn = b.from[1] + (b.to[1] - b.from[1]) * t;
+  assert.ok(ground(be, bn) < 0, `buoy ${k} on the water (${be.toFixed(0)}, ${bn.toFixed(0)}: ${ground(be, bn).toFixed(2)} m)`);
+}
+// Drawn: on the Fourth at 21:27 (32 minutes in) the portrait burns and the shells go on.
+const fourth = F.createFireworks1893({ ground, detail: 'full' });
+for (let i = 0; i < 30; i++) fourth.update(1 / 30, '21:27', '1893-07-04');
+const pieces = fourth.meshes[1], pb = pieces.geometry.attributes.aBright.array;
+let lit = 0; for (const v of pb) if (v > 0) lit++;
+assert.ok(pieces.visible && fourth.state.pieces.includes('washington') && lit > 1500, `the portrait burning (${lit} lances lit)`);
+assert.ok(fourth.state.live > 0, 'the shells go on round it');
+// The hour picked again in the middle of the show: the clock follows it, and the arms burn at 21:40.
+for (let i = 0; i < 30; i++) fourth.update(1 / 30, '21:40', '1893-07-04');
+assert.ok(Math.abs(fourth.state.clock - 45 * 60) < 5 && fourth.state.pieces.includes('arms') && !fourth.state.pieces.includes('washington'), `rejoined at 21:40 (${fourth.state.clock.toFixed(0)} s, ${fourth.state.pieces})`);
+console.log(`set pieces OK: Fourth ${Object.keys(P.full).join(', ')}; regular ${Object.keys(P.regular).join(', ')}`);
 console.log(`fireworks 1893 OK: ${nights} show nights, platform ${(e - shore).toFixed(0)} m out, bursts to ${highest.toFixed(0)} m`);

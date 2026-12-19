@@ -3046,6 +3046,22 @@ audio/evidence/band-awakening-of-the-lion-1893.json
 audio/evidence/band-william-tell-1893.json
 ```
 
+1893 band repertoire (T-4431): three of Sousa's own marches, played by every band on the days the papers printed no programme.
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/loc-jukebox-120914-semper-fidelis-march.mp3` | Sousa's Band, Arthur Pryor conducting, "Semper Fidelis" (Sousa) (1904) — https://archive.org/details/loc-jukebox-120914-semper-fidelis-march | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-4102-the-thunderer-march.mp3` | Sousa's Band, Arthur Pryor conducting, "The Thunderer" (Sousa) (1902) — https://archive.org/details/loc-jukebox-4102-the-thunderer-march | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-118166-washington-post-march.mp3` | Sousa's Band, "The Washington Post" (Sousa) (1912) — https://archive.org/details/loc-jukebox-118166-washington-post-march | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/band-semper-fidelis-1893.json
+audio/evidence/band-thunderer-1893.json
+audio/evidence/band-washington-post-1893.json
+```
+
 1893 fireworks (T-4428): the reports of a fireworks display, standing in for Pain's shows from the platform in the lake. Both excerpts (`fireworks-1893`, `fireworks-finale-1893`) come from one recording.
 
 | File | Creator and source | Rights |

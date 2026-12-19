@@ -86,6 +86,25 @@ regular nights, Tuesday and Saturday, and the platform's place 270 m out are our
 **The bands' programmes**: the printed programmes of 4 July 1893 ("Fourth at the Fair, Part 16")
 give each band's numbers in order; each band plays its own (L-1893-band-programmes-4428).
 
+## The set pieces and the bands' other days — T-4431
+
+**Set pieces** (fireworks-1893.js, lances in fireworks-pieces-1893.js from
+`tools/make_fire_pieces_1893.py`): the Fourth's as the papers give them ("Fourth at the Fair, Part 17"):
+a crescent of red fire buoys from the Peristyle to the North Pier and a red light on the Casino Pier
+(Cameron); a fire balloon about 60 ft high with a white globe and two green fires, then the flag in
+flame in midair, chains of fireworks about 100 yards long, 44 stars (Herald, Scientific American);
+floating jerbs and fountains (Scientific American, Cameron); a silver fire-wheel growing from 60 to
+150 ft across (programme no. 36); Washington's portrait in fire framed in laurel (Tribune), its lines
+traced from Stuart's portrait (Met 07.160); the arms of Spain with "1492" and of the United States
+with "1893" (programme, note 3). The Fourth, 8 June and 9 October fire them all; the regular nights
+the buoys, jerbs, wheel and arms. Their minutes in the show and their places are ours
+(L-1893-fire-pieces-4431).
+
+**The bands' other days**: only the Fourth's programmes are printed in our sources. On any other day
+each band plays a programme of the day drawn from its own numbers, the other bands' and three Sousa
+marches (`dayProgramme` in fair-audio-1893.js; L-1893-band-days-4431). The bands that played the
+season are in Guion (guion_1984_music_wce).
+
 ## Checking it
 
 Pick Night (22:00) on a fair day in July and stand in the Court of Honor: the dome's ribs, the

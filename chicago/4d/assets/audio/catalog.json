@@ -12348,6 +12348,219 @@
       "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"William Tell\" overture (Rossini): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1907) by a band of the same kind and size, played as the fair's band."
     },
     {
+      "id": "band-semper-fidelis-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"Semper Fidelis\" (Sousa, 1888) (Sousa's Band, Arthur Pryor conducting, 1904)",
+      "creator": "Sousa's Band, Arthur Pryor conducting",
+      "source_url": "https://archive.org/details/loc-jukebox-120914-semper-fidelis-march",
+      "license": "Public domain (Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/loc-jukebox-120914-semper-fidelis-march.mp3",
+      "evidence": "assets/audio/evidence/band-semper-fidelis-1893.json",
+      "source_duration_s": 144.536,
+      "excerpt_start_s": 14,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"Semper Fidelis\" (Sousa, 1888): one of Sousa's own marches, the standard band music of 1893 (Sousa's Band played the fair's first weeks), in every band's repertoire on the days the papers printed no programme. An early recording (1904) by Sousa's Band, played as the fair's band.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A march in every band's repertoire: on a day with no printed programme each band plays its own numbers and these, in a day's order (fair-audio-1893.js dayProgramme), then rests 14 s. Hours and reach as the programmed numbers (L-1893-band-days-4431).",
+        "scene": "1893",
+        "repertoire": true
+      },
+      "original_integrity": {
+        "bytes": 1156717,
+        "sha256": "12e1b305c075bb86d2dd54c71598143f91ce19a16fb6cfb03bb766a066c55d8b"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-semper-fidelis-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "a4f582affc7fca8e3863ab033ccb185e96b0602ecc8972774df03588ae5056ed"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"Semper Fidelis\" (Sousa, 1888): one of Sousa's own marches, the standard band music of 1893 (Sousa's Band played the fair's first weeks), in every band's repertoire on the days the papers printed no programme. An early recording (1904) by Sousa's Band, played as the fair's band."
+    },
+    {
+      "id": "band-thunderer-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"The Thunderer\" (Sousa, 1889) (Sousa's Band, Arthur Pryor conducting, 1902)",
+      "creator": "Sousa's Band, Arthur Pryor conducting",
+      "source_url": "https://archive.org/details/loc-jukebox-4102-the-thunderer-march",
+      "license": "Public domain (Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/loc-jukebox-4102-the-thunderer-march.mp3",
+      "evidence": "assets/audio/evidence/band-thunderer-1893.json",
+      "source_duration_s": 159.739,
+      "excerpt_start_s": 14,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"The Thunderer\" (Sousa, 1889): one of Sousa's own marches, the standard band music of 1893 (Sousa's Band played the fair's first weeks), in every band's repertoire on the days the papers printed no programme. An early recording (1902) by Sousa's Band, played as the fair's band.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A march in every band's repertoire: on a day with no printed programme each band plays its own numbers and these, in a day's order (fair-audio-1893.js dayProgramme), then rests 14 s. Hours and reach as the programmed numbers (L-1893-band-days-4431).",
+        "scene": "1893",
+        "repertoire": true
+      },
+      "original_integrity": {
+        "bytes": 1278346,
+        "sha256": "1fdbda520585a260bf940cedb47cea5bf71d4db310a4e57a812762c57293634c"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-thunderer-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "c12ecfd5fc1c12f37cd4b663a46d37ace78a5f2425360d4573253d71f907b19b"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"The Thunderer\" (Sousa, 1889): one of Sousa's own marches, the standard band music of 1893 (Sousa's Band played the fair's first weeks), in every band's repertoire on the days the papers printed no programme. An early recording (1902) by Sousa's Band, played as the fair's band."
+    },
+    {
+      "id": "band-washington-post-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"The Washington Post\" (Sousa, 1889) (Sousa's Band, 1912)",
+      "creator": "Sousa's Band",
+      "source_url": "https://archive.org/details/loc-jukebox-118166-washington-post-march",
+      "license": "Public domain (Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/loc-jukebox-118166-washington-post-march.mp3",
+      "evidence": "assets/audio/evidence/band-washington-post-1893.json",
+      "source_duration_s": 145.293,
+      "excerpt_start_s": 10,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"The Washington Post\" (Sousa, 1889): one of Sousa's own marches, the standard band music of 1893 (Sousa's Band played the fair's first weeks), in every band's repertoire on the days the papers printed no programme. An early recording (1912) by Sousa's Band, played as the fair's band.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A march in every band's repertoire: on a day with no printed programme each band plays its own numbers and these, in a day's order (fair-audio-1893.js dayProgramme), then rests 14 s. Hours and reach as the programmed numbers (L-1893-band-days-4431).",
+        "scene": "1893",
+        "repertoire": true
+      },
+      "original_integrity": {
+        "bytes": 2325152,
+        "sha256": "34b62b2cca2057d285cd5aae7b3d6139af362cd0273728f4268c9e945eb80583"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-washington-post-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "3b3bebeb8d38104ca15760536070afef0ed9848e8d0319c0b25ee9a3127ff84c"
+      },
+      "loop": false,
+      "gain_applied": 0.6333882956109473,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"The Washington Post\" (Sousa, 1889): one of Sousa's own marches, the standard band music of 1893 (Sousa's Band played the fair's first weeks), in every band's repertoire on the days the papers printed no programme. An early recording (1912) by Sousa's Band, played as the fair's band."
+    },
+    {
       "id": "fireworks-1893",
       "kind": "candidate",
       "category": "environment",

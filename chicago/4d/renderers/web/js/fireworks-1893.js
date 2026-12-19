@@ -14,14 +14,25 @@
 //   9 October, "7.30 P.M. Special fireworks on Lake Front and in Court of Honor" (p. 260 programme).
 //   WHICH two nights a week is not in our sources: Tuesday and Saturday are ours, at the Fourth's hour.
 // WHAT: rockets, shells and bombs bursting in coloured stars, and a finale of massed rockets (the Fourth's
-//   "Columbian Bouquet" of about 2,500 rockets). The set pieces (fire portraits, the 1492/1893 devices,
-//   the fire buoys) are not drawn. Colours are the period's: red, green, gold, white and a little violet.
+//   "Columbian Bouquet" of about 2,500 rockets). Colours are the period's: red, green, gold, white and a
+//   little violet.
+// SET PIECES (T-4431), the Fourth's as the papers describe them (same, Part 17): "a crescent of red fire
+//   buoys from the Peristyle to the North Pier" and a red light on the Casino Pier, lit through the show
+//   (Cameron); a fire balloon some 60 ft high carrying a white globe and two green fires, then the flag "in
+//   flame in midair", chains of fireworks about 100 yards long unrolled on a framework, 44 stars (Herald,
+//   Scientific American); floating jerbs and fountains on the lake (Scientific American, Cameron); a silver
+//   fire-wheel growing from 60 to 150 ft across (the programme, no. 36); Washington's portrait in fire framed
+//   in laurel (Tribune); the arms of Spain with "1492" and of the United States with "1893" together (the
+//   programme, note 3). The lances are fireworks-pieces-1893.js (tools/make_fire_pieces_1893.py). Their
+//   hour in the show, the frames' size and place, the buoys' line and which pieces a regular night repeats
+//   are ours (L-1893-fire-pieces-4431).
 //
 // The bursts follow the recording heard with them (fireworks-1893 / fireworks-finale-1893, Freesound
 // 136594, CC0): FIREWORK_BURSTS are the excerpts' onsets, so each flash is answered by its own report, late
 // by the sound's travel from the platform.
 import * as THREE from 'three';
 import { reducedMotion } from './motion.js';
+import { FIRE_PIECES } from './fireworks-pieces-1893.js';
 
 export const FIREWORKS_1893 = Object.freeze({
   regular: Object.freeze({ from: '1893-07-01', to: '1893-10-30', weekdays: Object.freeze([2, 6]), start: '21:00', end: '22:00' }),
@@ -34,7 +45,24 @@ export const FIREWORKS_1893 = Object.freeze({
   // some 270 m out from the shore (the lake begins about e 5,180 here).
   platform: Object.freeze({ e: 5450, n: -11570 }),
   finale_s: 56,
+  // T-4431: the buoys' crescent, the Peristyle's shore to the North Pier (off Manufactures' north end),
+  // bowed out round the platform; the Casino Pier's red light at the Great Landing Pier's head.
+  buoys: Object.freeze({ from: Object.freeze([5320, -11795]), to: Object.freeze([5215, -11300]), bow: 330, count: 64 }),
+  casino_light: Object.freeze([5930, -11636]),
+  // The set pieces' minutes into the show: [first, last). `full` is the Fourth's programme (and the named
+  // nights'); `regular` the twice-weekly nights', at about half the Fourth's cost (Report p. 254).
+  pieces: Object.freeze({
+    full: Object.freeze({ balloon: [2, 9], flag: [7, 11], jerbs: [13, 20], wheel: [24, 27], washington: [31, 35], arms: [44, 48] }),
+    regular: Object.freeze({ jerbs: [10, 15], wheel: [20, 23], arms: [35, 39] }),
+  }),
 });
+
+/** The set pieces burning `m` minutes into a show on `date` (named nights take the full programme). */
+export function piecesAt(m, date) {
+  const d = String(date ?? '').slice(0, 10);
+  const list = FIREWORKS_1893.named[d] ? FIREWORKS_1893.pieces.full : FIREWORKS_1893.pieces.regular;
+  return Object.entries(list).filter(([, [a, b]]) => m >= a && m < b).map(([k]) => k);
+}
 
 // The reports in the delivered recordings, read off their loudness (tools/test_fireworks_1893.mjs reads
 // them again from the MP3s): [seconds into the 26 s loop, peak dBFS]. Each excerpt is 28 s of the
@@ -128,6 +156,54 @@ export function createFireworks1893({ ground = () => 0, detail = 'full', confide
     scale.value = h / (2 * Math.tan(THREE.MathUtils.degToRad((camera.fov ?? 60) / 2)));
   };
 
+  // T-4431: the set pieces' lances, the buoys and the pier light: fixed points, lit by the show's clock.
+  const LANCE = [[1, .3, .2], [1, .95, .85], [.45, .55, 1], [1, .78, .38]];
+  const piece = { pos: [], col: [], size: [], of: [] };
+  const groups = new Map();
+  const add = (name, x, y, z, c, s) => {
+    piece.pos.push(x, y, z); piece.col.push(...c); piece.size.push(s);
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(piece.size.length - 1);
+  };
+  // The frames stand on the platform facing the shore (west): a piece's x runs south (three's +z) as the
+  // crowd on the beach sees it, left to right.
+  const frame = (name, at, foot, every = 1) => {
+    const p = FIRE_PIECES[name];
+    for (let i = 0; i < p.c.length; i += every) add(name, at.x, foot + p.xy[2 * i + 1] / 10, at.z + p.xy[2 * i] / 10, LANCE[p.c[i]], .42);
+  };
+  const thin = light ? 2 : 1;
+  frame('washington', base, base.y + 2, thin);
+  frame('arms', base, base.y + 2, thin);
+  // the flag over the water between the platform and the beach, where the balloon let it down
+  frame('flag', { x: base.x - 120, z: base.z }, base.y + 70, thin);
+  {
+    const b = FIREWORKS_1893.buoys, [e0, n0] = b.from, [e1, n1] = b.to;
+    for (let k = 0; k < b.count; k++) {
+      const t = k / (b.count - 1), bow = Math.sin(Math.PI * t) * (b.bow - Math.max(e0, e1) + Math.min(e0, e1));
+      const e = e0 + (e1 - e0) * t + Math.max(0, bow), n = n0 + (n1 - n0) * t;
+      add('buoys', e, .6, -n, [1, .22, .12], 1.1);
+    }
+    const [ce, cn] = FIREWORKS_1893.casino_light;
+    add('buoys', ce, 9, -cn, [1, .2, .1], 3.2);
+  }
+  // the balloon: a white globe below, two green fires on its frame (moved each frame)
+  for (const [c, s] of [[[1, .97, .9], 3.4], [[.3, 1, .35], 2.2], [[.3, 1, .35], 2.2]]) add('balloon', base.x, base.y, base.z, c, s);
+  const PN = piece.size.length;
+  const pGeo = new THREE.BufferGeometry();
+  const pPos = new THREE.BufferAttribute(new Float32Array(piece.pos), 3).setUsage(THREE.DynamicDrawUsage);
+  const pCol = new THREE.BufferAttribute(new Float32Array(piece.col), 3);
+  const pBright = new THREE.BufferAttribute(new Float32Array(PN), 1).setUsage(THREE.DynamicDrawUsage);
+  pGeo.setAttribute('position', pPos); pGeo.setAttribute('aColor', pCol);
+  pGeo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(piece.size), 1)); pGeo.setAttribute('aBright', pBright);
+  pGeo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(PN).fill(1), 1));
+  const pieces = new THREE.Points(pGeo, mat);
+  pieces.name = 'context:fair:fireworks:pieces';
+  pieces.frustumCulled = false;
+  pieces.visible = false;
+  pieces.onBeforeRender = points.onBeforeRender;
+  const balloonAt = groups.get('balloon');
+  let lit = [];
+
   let seed = 1893;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   function spawn(k, x, y, z, vx, vy, vz, c, l, s) {
@@ -198,6 +274,8 @@ export function createFireworks1893({ ground = () => 0, detail = 'full', confide
   function update(dt, hhmm, date) {
     dt = Math.min(Number.isFinite(dt) && dt > 0 ? dt : 0, .1);
     const now = fireworksAt(hhmm, date);
+    // T-4431: the clock jumped (a new hour picked in the middle of a show): rejoin it at the new minute.
+    if (now && on && Math.abs((now.minute - now.start) * 60 - clock) > 90) on = false;
     if (now && !on) {
       on = true; points.visible = true; pending.length = 0;
       // Joined part way through: the show clock is the minutes since it began.
@@ -212,7 +290,7 @@ export function createFireworks1893({ ground = () => 0, detail = 'full', confide
     }
     if (!now && on && !live.size) { on = false; points.visible = false; }
     show = now;
-    if (reducedMotion()) { if (on) { for (const i of live) { bright[i] = 0; free.push(i); } live.clear(); pending.length = 0; } return; }
+    if (reducedMotion()) { if (on) { for (const i of live) { bright[i] = 0; free.push(i); } live.clear(); pending.length = 0; } pieces.visible = false; lit = []; return; }
     if (now) {
       const finale = (now.end - now.minute) * 60 <= FIREWORKS_1893.finale_s;
       const before = clock;
@@ -231,15 +309,66 @@ export function createFireworks1893({ ground = () => 0, detail = 'full', confide
         if (rand() < .7) spawn(3, p.x + (rand() - .5) * .6, y - 1, p.z + (rand() - .5) * .6, (rand() - .5) * 2, -2 - rand() * 3, (rand() - .5) * 2, [1, .7, .35], .35 + rand() * .3, .55);
       }
     }
+    setPieces(now, date, dt);
     step(dt);
     if (live.size || on) { aPos.needsUpdate = aCol.needsUpdate = aSize.needsUpdate = aBright.needsUpdate = true; }
   }
+  // T-4431: which set pieces burn, their lances flickering; the fire-wheel and jerbs throw stars, the
+  // balloon rises from the platform and drifts over the beach.
+  function setPieces(now, date, dt) {
+    const m = now ? clock / 60 : -1;
+    lit = now ? ['buoys', ...piecesAt(m, date)] : [];
+    pieces.visible = lit.length > 0;
+    if (!pieces.visible) return;
+    const b = pBright.array;
+    b.fill(0);
+    const tf = clock * 9;
+    for (const name of lit) {
+      const idx = groups.get(name); if (!idx) continue;
+      const span = (FIREWORKS_1893.named[String(date ?? '').slice(0, 10)] ? FIREWORKS_1893.pieces.full : FIREWORKS_1893.pieces.regular)[name];
+      // a piece takes fire over its first few seconds and dies in its last
+      const fade = span ? Math.min(1, (m - span[0]) * 6, (span[1] - m) * 4) : 1;
+      for (const i of idx) b[i] = fade * (.72 + .28 * Math.sin(tf + i * 2.39));
+    }
+    if (lit.includes('balloon')) {
+      const [a, z] = FIREWORKS_1893.pieces.full.balloon, f = Math.max(0, Math.min(1, (m - a) / (z - a)));
+      // up about 110 m, drifting west some 200 m over the water toward the crowd
+      const x = base.x - 200 * f, y = base.y + 110 * Math.sqrt(f), hue = Math.floor(f * 3);
+      const globe = [[1, .97, .9], [.5, .6, 1], [1, .3, .2]][Math.min(2, hue)];
+      const pos = pPos.array, col = pCol.array;
+      balloonAt.forEach((i, k) => {
+        pos[i * 3] = x; pos[i * 3 + 1] = y + (k ? 8 : 0); pos[i * 3 + 2] = base.z + (k === 1 ? -4 : k === 2 ? 4 : 0);
+        if (!k) { col[i * 3] = globe[0]; col[i * 3 + 1] = globe[1]; col[i * 3 + 2] = globe[2]; }
+      });
+      pPos.needsUpdate = true; pCol.needsUpdate = true;
+    }
+    if (lit.includes('wheel')) {
+      // the wheel grows from 60 to 150 ft across, turning, throwing silver sparks off its rim
+      const [a, z] = (FIREWORKS_1893.named[String(date ?? '').slice(0, 10)] ? FIREWORKS_1893.pieces.full : FIREWORKS_1893.pieces.regular).wheel;
+      const f = Math.max(0, Math.min(1, (m - a) / (z - a))), r = 9.1 + 13.8 * f, hub = base.y + 30; // 60 ft to 150 ft across
+      const n = Math.round((light ? 10 : 26) * dt * 30);
+      for (let j = 0; j < n; j++) {
+        const t = clock * 2.4 + j * (Math.PI * 2 / n) + rand() * .2, cx = Math.cos(t), cy = Math.sin(t);
+        spawn(1, base.x, hub + cy * r, base.z + cx * r, 0, -cx * 18 + (rand() - .5) * 4, cy * 18, [1, .97, .92], .6 + rand() * .4, 1.2);
+      }
+    }
+    if (lit.includes('jerbs')) {
+      // floating jerbs inside the buoys' line: golden fountains and Roman candles from the water
+      const n = light ? 3 : 8;
+      for (let k = 0; k < n; k++) {
+        if (rand() > dt * 40) continue;
+        const ex = base.x - 60 - (k % 4) * 35, ez = base.z + (k - n / 2) * 28;
+        spawn(1, ex, 1, ez, (rand() - .5) * 6, 22 + rand() * 18, (rand() - .5) * 6, k % 3 ? [1, .75, .3] : [1, .3, .2], 1.4 + rand() * .6, 1.1);
+      }
+    }
+    pBright.needsUpdate = true;
+  }
   return {
-    meshes: [points], update,
+    meshes: [points, pieces], update,
     /** For the sound: whether a show is on, its clock (s), the finale, and where the platform is. */
     get state() {
       const finale = !!show && (show.end - show.minute) * 60 <= FIREWORKS_1893.finale_s;
-      return { on: !!show, clock, finale, live: live.size, shells, at: { x: base.x, y: base.y + 180, z: base.z } };
+      return { on: !!show, clock, finale, live: live.size, shells, pieces: lit.slice(), at: { x: base.x, y: base.y + 180, z: base.z } };
     },
   };
 }

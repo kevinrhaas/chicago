@@ -20,7 +20,7 @@ const sites = fairSites(doc, () => 0);
 test('the fair sounds are catalogued, licensed, sourced, hosted and only for 1893', () => {
   assert.deepEqual(['fair-crowd', 'fair-footsteps', 'launch-hum', 'midway-calls'].filter((m) => placements[m]), ['fair-crowd', 'fair-footsteps', 'launch-hum', 'midway-calls']);
   assert.deepEqual(placements.music.map((p) => p.building).sort(), ['midway_16', 'midway_18', 'midway_24']);
-  assert.equal(placements.bands.length, 12, 'twelve band numbers');
+  assert.equal(placements.bands.length, 15, 'fifteen band numbers: twelve programmed for 4 July, three repertoire marches (T-4431)');
   // Each band's programme follows the 4 July 1893 programmes: their own pieces, in their order.
   assert.deepEqual(bandProgramme(placements.bands, 'chicago').map((p) => p.asset.id),
     ['band-american-republic-1893', 'band-poet-and-peasant-1893', 'band-jolly-fellows-1893', 'band-nearer-my-god-1893', 'band-belle-of-chicago-1893']);
@@ -28,6 +28,25 @@ test('the fair sounds are catalogued, licensed, sourced, hosted and only for 189
     ['band-poet-and-peasant-1893', 'band-jolly-fellows-1893', 'band-forge-in-the-forest-1893', 'band-high-school-cadets-1893', 'band-on-parade-1893']);
   assert.deepEqual(bandProgramme(placements.bands, 'cincinnati').map((p) => p.asset.id),
     ['band-espana-1893', 'band-zampa-1893', 'band-awakening-of-the-lion-1893', 'band-american-republic-1893', 'band-william-tell-1893']);
+  // T-4431: the Fourth keeps its printed programmes; another day each band plays a programme of the day,
+  // eight numbers, half at least its own, the same each time the day comes round, different band to band
+  // and day to day, opening with a march where one is to hand.
+  assert.deepEqual(bandProgramme(placements.bands, 'chicago', '1893-07-04').map((p) => p.asset.id),
+    bandProgramme(placements.bands, 'chicago').map((p) => p.asset.id), 'the Fourth: the printed programme');
+  const ids = (band, d) => bandProgramme(placements.bands, band, d).map((p) => p.asset.id);
+  const days = ['1893-06-03', '1893-07-08', '1893-08-15', '1893-09-21', '1893-10-28'];
+  const seen = new Set();
+  for (const band of ['chicago', 'iowa', 'cincinnati']) for (const d of days) {
+    const list = ids(band, d), own = new Set(bandProgramme(placements.bands, band).map((p) => p.asset.id));
+    assert.equal(list.length, 8, `${band} ${d}: eight numbers`);
+    assert.equal(new Set(list).size, 8, `${band} ${d}: no number twice`);
+    assert(list.filter((id) => own.has(id)).length >= 4, `${band} ${d}: half its own numbers`);
+    assert.deepEqual(ids(band, d), list, `${band} ${d}: the same each time`);
+    assert(placements.bands.find((p) => p.asset.id === list[0]).repertoire || !list.some((id) => placements.bands.find((p) => p.asset.id === id).repertoire), `${band} ${d}: a march opens`);
+    seen.add(list.join());
+  }
+  assert.equal(seen.size, 15, 'every band and day its own programme');
+  assert(placements.bands.filter((p) => p.repertoire).length === 3 && placements.bands.filter((p) => p.repertoire).every((p) => !p.bands), 'three repertoire marches, named to no band');
   for (const year of ['1871', '1904', '1933', '1893_downtown']) {
     const other = fairPlacements(catalog, year);
     assert.equal(other.music.length + other.bands.length + Object.keys(other.fireworks).length + Object.keys(other).length - 3, 0, `${year} hears none of the fair`);
@@ -37,7 +56,7 @@ test('the fair sounds are catalogued, licensed, sourced, hosted and only for 189
   assert.deepEqual(Object.keys(placements.fireworks).sort(), ['finale', 'show'], 'the show and its finale');
   const all = [...Object.values(placements).filter((p) => p?.asset), ...placements.music, ...placements.bands, ...Object.values(placements.fireworks)]
     .filter((p, i, xs) => xs.findIndex((q) => q.asset.id === p.asset.id) === i);
-  assert.equal(all.length, 21);
+  assert.equal(all.length, 24);
   for (const p of all) {
     const a = p.asset;
     assert(a.license === 'CC0-1.0' || /^Public domain/.test(a.license), `${a.id}: CC0 or public domain`);
@@ -141,7 +160,7 @@ test('the engine plays what is near at its hour, alternates the court bands, and
   }
   for (const k of heardBands) {
     const [band, piece] = k.split(':');
-    assert(bandProgramme(placements.bands, band).some((p) => p.asset.id === piece), `${piece} is on the ${band} programme`);
+    assert(bandProgramme(placements.bands, band, time.date).some((p) => p.asset.id === piece), `${piece} is on the ${band} programme for ${time.date}`);
   }
   assert([...heardBands].some((k) => k.startsWith('chicago:')) && [...heardBands].some((k) => k.startsWith('iowa:')), `both court bands play (${[...heardBands]})`);
   assert(south.n < Math.max(...sites.court.map((c) => c.n)));
