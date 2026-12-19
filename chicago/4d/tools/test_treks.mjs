@@ -196,6 +196,8 @@ for (const f of files) {
       if (g.kind === 'board') ok(VEHICLES.has(g.vehicle), `${at} ${g.id}: a vehicle main.js reads`);
       if (g.below_y !== undefined) ok(Number.isFinite(g.below_y), `${at} ${g.id}: below_y a height`);
       if (g.way) ok(g.way.length >= 2 && g.way.every(finite2), `${at} ${g.id}: its way`);
+      // T-4410: a ride names its stop to get off at (the Court of Honor's Intramural to Administration).
+      if (g.ride_to) ok(g.kind === 'board' && g.ride_to.label && finite2(g.ride_to.at), `${at} ${g.id}: rides to a named stop`);
       for (const id of g.evidence ?? []) ok(ev.has(id), `${at} ${g.id}: evidence ${id} in the trek`);
       // T-4409: the leg after a board goal is ridden (the island bus), not walked.
       if (!ridden) walk += Math.hypot(g.at[0] - prev[0], g.at[1] - prev[1]);
