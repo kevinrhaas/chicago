@@ -94448,7 +94448,7 @@
     },
     {
       "id": "L-1893-treks-4410",
-      "title": "Treks at the World's Columbian Exposition: four game-like walks from the Midway gate, their errands, choices, clocks and stars",
+      "title": "Treks at the World's Columbian Exposition: five game-like walks from the Midway gate, their errands, choices, clocks and stars",
       "section": "per_subject",
       "subjects": [],
       "covers": [],
@@ -94457,15 +94457,15 @@
       "fields": [
         {
           "label": "Decision",
-          "text": "the owner, 2026-12-18, asked for about five short treks at the 1893 fair covering the Grand Basin, the Midway and the state and national buildings, offered when you land beside Free roam and starting at one shared gate. Every 1893 trek starts at the Midway gate on Stony Island Avenue. The Court of Honor trek waits for the Intramural's trains to carry riders, because on foot it runs over seven minutes. Each trek in the 1893 treks data runs on the 1871 trek engine (the walkthrough's trek code); the Ferris Wheel is a board goal (the walkthrough's ferris ride 1893 code)."
+          "text": "the owner, 2026-12-18, asked for about five short treks at the 1893 fair covering the Grand Basin, the Midway and the state and national buildings, offered when you land beside Free roam and starting at one shared gate. Every 1893 trek starts at the Midway gate on Stony Island Avenue. The Court of Honor trek (2026-12-19, after the owner's \"Keep going\") rides the Intramural from its Midway station to the Administration station, because on foot the Court of Honor is 1.2 km from the gate; with the wait for a train it runs about eight minutes, so it is marked medium, not short. Each trek in the 1893 treks data runs on the 1871 trek engine (the walkthrough's trek code); the Ferris Wheel is a board goal (the walkthrough's ferris ride 1893 code)."
         },
         {
           "label": "What is attested",
-          "text": "every fact a goal tells, from the record its evidence cites, nearly all from Flinn's Official Guide at the pages already cited in the exhibits data: the Midway's prices (Libbey's glass works, the German Village, Cairo's temple and tombs, Hagenbeck's circus, the Moorish Palace, St. Peter's in miniature, the Kīlauea panorama; the Ice Railway and the Captive Balloon from Wade's Rand McNally handbook); the state houses (Illinois' aquarium, Independence Hall and the Liberty Bell, the Hancock House's garden, Mount Vernon's lent silver, Utah's Eagle Gate and miniature lake); the nations' pavilions (Brazil's gold pyramid, Haiti's porch and flag, Spain's Silk Exchange, Germany's entrances and tower, France's colonnades). The Ferris Wheel's cars, chairs and windows are from the Chicago Tribune of 18 June 1893."
+          "text": "every fact a goal tells, from the record its evidence cites, nearly all from Flinn's Official Guide at the pages already cited in the exhibits data: the Midway's prices (Libbey's glass works, the German Village, Cairo's temple and tombs, Hagenbeck's circus, the Moorish Palace, St. Peter's in miniature, the Kīlauea panorama; the Ice Railway and the Captive Balloon from Wade's Rand McNally handbook); the state houses (Illinois' aquarium, Independence Hall and the Liberty Bell, the Hancock House's garden, Mount Vernon's lent silver, Utah's Eagle Gate and miniature lake); the nations' pavilions (Brazil's gold pyramid, Haiti's porch and flag, Spain's Silk Exchange, Germany's entrances and tower, France's colonnades); the Court of Honor (the Intramural's ten-cent fare, the Administration Building's dome, MacMonnies' Columbia Fountain and the electric fountains, French's Republic, the Peristyle and the Columbus Quadriga, Flinn pp. 21, 37–44, 171). The Ferris Wheel's cars, chairs and windows are from the Chicago Tribune of 18 June 1893."
         },
         {
           "label": "What is reconstructed",
-          "text": "every premise and closing line, and every keepsake; the goals, their order, where each is checked and how near counts; the choices and what they cost or carry (the spun-glass souvenir, a quarter for the concert garden, a glimpse of the Liberty Bell, a circus seat, the guess at Spain's model). Frederick Douglass at the Haitian Pavilion is left out until a source here supports it. The par times, the clocks and the stars, the goal light and the bell are game marks, as in 1871 (`“Treks: game-like walks with goals through the 1871 town, their errands, goal light, clocks and stars”`)."
+          "text": "every premise and closing line, and every keepsake; the goals, their order, where each is checked and how near counts; the choices and what they cost or carry (the spun-glass souvenir, a quarter for the concert garden, a glimpse of the Liberty Bell, a circus seat, the guess at Spain's model, waiting for the night fountains). Frederick Douglass at the Haitian Pavilion is left out until a source here supports it. The par times, the clocks and the stars, the goal light and the bell are game marks, as in 1871 (`“Treks: game-like walks with goals through the 1871 town, their errands, goal light, clocks and stars”`)."
         },
         {
           "label": "How to resolve",
@@ -94481,7 +94481,6 @@
         }
       ],
       "work_refs": [
-        "T-4407",
         "T-4412",
         "T-4410"
       ]

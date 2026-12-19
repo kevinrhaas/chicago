@@ -11,7 +11,7 @@
     ],
     "label": "The Midway gate at Stony Island Avenue"
   },
-  "doc": "Treks at the World's Columbian Exposition (Kevin, 2026-12-18): every trek starts at the Midway gate on Stony Island Avenue. Goal kinds as data/treks/1871.json; the Ferris Wheel is the board goal ferris_wheel (ferris-ride-1893.js). The Court of Honor trek waits for the Intramural's trains (T-4407). Every fact a goal tells is in the trek's evidence, cited; the goals, their order, the choices, the clocks and the stars are ours (L-1893-treks-4410).",
+  "doc": "Treks at the World's Columbian Exposition (Kevin, 2026-12-18): every trek starts at the Midway gate on Stony Island Avenue. Goal kinds as data/treks/1871.json; the Ferris Wheel is the board goal ferris_wheel (ferris-ride-1893.js). The Court of Honor trek rides the Intramural, the board goal intramural (intramural-run-1893.js), to its Administration station. Every fact a goal tells is in the trek's evidence, cited; the goals, their order, the choices, the clocks and the stars are ours (L-1893-treks-4410).",
   "treks": [
     {
       "id": "up-the-ferris-wheel",
@@ -855,6 +855,232 @@
           ],
           "text": "The balloon, a copy of the Paris balloon of 1889, carried sixteen to twenty up 1,493 feet three times an hour, for $2.",
           "locator": "Wade, pp. 212-213; Flinn, p. 24."
+        }
+      ]
+    },
+    {
+      "id": "court-of-honor",
+      "kind": "trek",
+      "length": "medium",
+      "minutes": 8,
+      "par_s": 480,
+      "title": "The Court of Honor",
+      "premise": "Ride the Intramural from the Midway to the Terminal Station, then walk the Grand Basin from the gilded dome to the Peristyle.",
+      "start": {
+        "at": [
+          4176.0,
+          -11098.0
+        ],
+        "yaw_deg": 0,
+        "label": "The Midway gate at Stony Island Avenue",
+        "how": "Walk in at the Midway gate on Stony Island Avenue, where the Plaisance meets Jackson Park.",
+        "evidence": []
+      },
+      "goals": [
+        {
+          "id": "intramural",
+          "kind": "board",
+          "vehicle": "intramural",
+          "at": [
+            4197.7,
+            -11065.8
+          ],
+          "r": 20,
+          "label": "The Intramural Railway's Midway station",
+          "task": "Climb to the Intramural platform and board a southbound train",
+          "moment": {
+            "kind": "learn",
+            "text": "Ten cents rides any distance on the first elevated electric railway ever built.",
+            "evidence": [
+              "intramural"
+            ]
+          },
+          "text": "An Intramural train, southbound for the Terminal Station and the Administration Building.",
+          "evidence": [
+            "intramural"
+          ]
+        },
+        {
+          "id": "dome",
+          "kind": "look",
+          "at": [
+            4650.0,
+            -12075.0
+          ],
+          "r": 24,
+          "look_at": [
+            4716.8,
+            -12043.2
+          ],
+          "within_deg": 35,
+          "label": "The Administration Building",
+          "task": "Get off at Administration and look up at the gilded dome",
+          "moment": {
+            "kind": "learn",
+            "text": "The gilded dome rises 250 feet. Out on the lake, miles away, you can still see it shine.",
+            "evidence": [
+              "administration"
+            ]
+          },
+          "text": "Richard M. Hunt's Administration Building, at the head of the Court of Honor.",
+          "evidence": [
+            "administration"
+          ]
+        },
+        {
+          "id": "fountain",
+          "kind": "look",
+          "at": [
+            4800.0,
+            -12025.0
+          ],
+          "r": 22,
+          "look_at": [
+            4836.3,
+            -11993.3
+          ],
+          "within_deg": 35,
+          "label": "The Columbia Fountain",
+          "task": "Walk round the dome and find MacMonnies' fountain",
+          "moment": {
+            "kind": "choose",
+            "prompt": "Columbia rides her barge, rowed by eight standing figures. The electric fountains beside her play only at night.",
+            "choices": [
+              {
+                "id": "night",
+                "label": "Wait for the night fountains",
+                "seconds": 30,
+                "text": "At dark, hundreds of jets in two rings shoot 150 feet high, lit in colours."
+              },
+              {
+                "id": "on",
+                "label": "Walk on down the Basin",
+                "text": "By day the electric fountains are only pipes in a round bed. You walk on."
+              }
+            ]
+          },
+          "text": "The Columbia Fountain, by Frederick MacMonnies, at the west end of the Grand Basin.",
+          "evidence": [
+            "fountain",
+            "electric-fountains"
+          ]
+        },
+        {
+          "id": "republic",
+          "kind": "look",
+          "at": [
+            5190.0,
+            -11905.0
+          ],
+          "r": 22,
+          "look_at": [
+            5187.1,
+            -11846.8
+          ],
+          "within_deg": 35,
+          "label": "The Statue of the Republic",
+          "task": "Follow the Basin east and face the golden statue",
+          "moment": {
+            "kind": "learn",
+            "text": "She stands 65 feet tall. Four men could sit on one of her hands.",
+            "evidence": [
+              "republic"
+            ]
+          },
+          "text": "Daniel C. French's Republic, facing the Administration Building from the east end of the Basin.",
+          "evidence": [
+            "republic"
+          ]
+        },
+        {
+          "id": "peristyle",
+          "kind": "look",
+          "at": [
+            5232.0,
+            -11866.0
+          ],
+          "r": 20,
+          "look_at": [
+            5262.0,
+            -11816.0
+          ],
+          "within_deg": 35,
+          "label": "The Peristyle and the Columbus Quadriga",
+          "task": "Find the arch in the colonnade, and Columbus above it",
+          "moment": {
+            "kind": "learn",
+            "text": "Columbus rides a four-horse chariot over the arch, high above a colonnade 500 feet long.",
+            "evidence": [
+              "peristyle"
+            ]
+          },
+          "text": "The Peristyle, between the Casino and the Music Hall, with the Columbus Quadriga on its central arch.",
+          "evidence": [
+            "peristyle"
+          ]
+        }
+      ],
+      "complete": "From the dome to the lake, the whole Court of Honor behind you.",
+      "keepsake": {
+        "family": "Wayfinding",
+        "id": "trek-court-of-honor",
+        "title": "The Court of Honor",
+        "text": "Rode the Intramural to the Terminal Station and walked the Grand Basin from the Administration dome past the Columbia Fountain and the Republic to the Peristyle."
+      },
+      "evidence": [
+        {
+          "id": "intramural",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "The Intramural Railway ran round the outside of the grounds; the fare from any point was 10 cents. It was called the first elevated electric railway ever built, and made the whole circuit in twenty minutes.",
+          "locator": "Flinn, pp. 21 and 171."
+        },
+        {
+          "id": "administration",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "Richard M. Hunt designed the Administration Building. Its gilded dome, 120 feet across and 250 feet high, could be seen shimmering many miles out on the lake.",
+          "locator": "Flinn, pp. 37 and 43–44."
+        },
+        {
+          "id": "fountain",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "Frederick MacMonnies' Columbia Fountain stood in front of the Administration Building at the west end of the Grand Basin: Columbia enthroned on a barge guided by Time, heralded by Fame, and rowed by eight standing figures.",
+          "locator": "Flinn, pp. 38–39."
+        },
+        {
+          "id": "electric-fountains",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "An electric fountain stood on each side of the MacMonnies fountain. They threw water 150 feet high from several hundred jets in two circles; by day only the pipes in their circular beds could be seen.",
+          "locator": "Flinn, p. 40."
+        },
+        {
+          "id": "republic",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "Daniel C. French's Statue of the Republic, sixty-five feet tall, faced the Administration Building from the eastern end of the waterway. Four men could find sitting room on one of its hands.",
+          "locator": "Flinn, pp. 40–41."
+        },
+        {
+          "id": "peristyle",
+          "confidence": "attested",
+          "sources": [
+            "flinn_1893_official_guide"
+          ],
+          "text": "The Peristyle, 500 feet long, connected the Casino and Music Hall at the end of the Grand Basin. A triumphal arch at its centre carried the Columbus Quadriga, Columbus standing in a four-horse chariot, by D. C. French and E. C. Potter.",
+          "locator": "Flinn, pp. 41–42."
         }
       ]
     }

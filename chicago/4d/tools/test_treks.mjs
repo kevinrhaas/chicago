@@ -135,7 +135,7 @@ const TREK = { id: 'x', title: 'X', par_s: 100, start: { at: [0, 0] }, goals: [
 const sources = new Set(fs.readdirSync(path.join(ROOT, 'data/sources')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)));
 const liberties = read('docs/LIBERTIES.md');
 const KINDS = new Set(['reach', 'look', 'board']);
-const VEHICLES = new Set(['switching_engine', 'sky_ride', 'island_bus', 'mainland_bus', 'flying_turns', 'ferris_wheel', 'chrysler_test_car', 'ice_railway', 'captive_balloon']);
+const VEHICLES = new Set(['switching_engine', 'sky_ride', 'island_bus', 'mainland_bus', 'flying_turns', 'ferris_wheel', 'chrysler_test_car', 'ice_railway', 'captive_balloon', 'intramural']);
 const finite2 = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 const files = fs.readdirSync(path.join(ROOT, 'data/treks')).filter((f) => f.endsWith('.json'));
 ok(files.length > 0, 'a trek file');

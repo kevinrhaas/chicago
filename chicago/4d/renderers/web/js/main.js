@@ -7005,6 +7005,7 @@ async function boot() {
           chrysler_test_car: seat?.word === 'test car',
           ice_railway: seat?.word === 'ice sled',
           captive_balloon: seat?.word === 'balloon',
+          intramural: seat?.word === 'Intramural train',
         };
       },
       vehicleAt: (kind) => (kind === 'switching_engine'

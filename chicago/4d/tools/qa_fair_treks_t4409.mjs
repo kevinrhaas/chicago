@@ -115,6 +115,16 @@ try {
           for (let j = 0; j < 8; j++) { await frames(20); await settle(250); }
           await page.evaluate(() => window.__chicago4d.ferrisRide.act('board'));
         } else {
+          // An elevated stop (the 1893 Intramural): stand on its platform, not the ground under it.
+          const up = await page.evaluate(([e, n]) => {
+            const ft = window.__chicago4d.contextCity?.fairTransit;
+            const st = ft?.services.flatMap((s) => s.stops).find((s) => s.raised && Math.hypot(s.e - e, s.n - n) < 3);
+            return st ? { e: st.e, n: st.n, y: st.y, yaw: st.yaw_deg ?? 0 } : null;
+          }, g.at);
+          if (up) {
+            await page.evaluate((p) => window.__chicago4d.walker.teleport({ local_e: p.e, local_n: p.n, platformY: p.y, yaw_deg: p.yaw }), up);
+            for (let j = 0; j < 4; j++) { await frames(10); await settle(250); }
+          }
           await page.keyboard.press('r'); await settle(500); await frames(5);
           await page.keyboard.press('Enter');
         }
