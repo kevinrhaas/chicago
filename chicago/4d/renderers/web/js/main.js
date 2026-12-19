@@ -5646,6 +5646,8 @@ async function boot() {
     // Columbian Guard at posts and on rounds (fair-throng-1893.js, fair-attendance-1893.js).
     const fairThrong = daysScene === '1893' && contextCity?.doc?.fair_walks
       ? (await import('./fair-throng-1893.js')).createFairThrong({ doc: contextCity.doc, day: loaded.scene.target_date, hour: sunHour,
+        // the bridges' carriageways, people on their decks too (T-4430)
+        crossings: (await import('./fair-crossings-1893.js')).fairBridgeWays(),
         // On the paving itself, never on a gallery, deck or awning roof drawn over it.
         standable: (e, n) => figureGround(e, n) - (fairFooting?.(contextCity, e, n) ?? terrain.surfaceHeight(e, n)) < 0.5 })
       : null;
@@ -5664,6 +5666,15 @@ async function boot() {
       engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) });
     api.crowd.addSource(fairPeople);
     if (fairThrong) api.crowd.addSource(fairThrong);
+    // T-4430 (Kevin, 2026-12-19: "a thin-looking crowd from the air"): the rest of the day's
+    // crowd past where the crowd draws anyone, small figures on the far paving (fair-specks-1893.js).
+    if (fairThrong) {
+      try {
+        const [{ createFairSpecks }, { WALK_LIFT }] = await Promise.all([import('./fair-specks-1893.js'), import('./fair-walks.js')]);
+        api.fairSpecks = createFairSpecks({ throng: fairThrong, ground: figureGround, lift: WALK_LIFT, tier: detailLevel });
+        scene3d.add(api.fairSpecks.object);
+      } catch (error) { layerProblems('context').push(`fair specks: ${error.message}`); }
+    }
     if (cityPeople) { api.crowd.addSource(cityPeople); api.cityPeople = cityPeople; }
     scene3d.add(api.crowd.group);
   }
@@ -12453,6 +12464,7 @@ async function boot() {
     api.figureLight?.setFire(fireState.engine ?? null);
     api.figureLight?.update(frameDt, camera);
     api.crowd?.update(frameDt, camera, walker.state);
+    api.fairSpecks?.update(frameDt, camera, renderer);
     passage(frameDt, walker.state, api.humans?.actors, api.teamBodies?.list, transportReducedMotion.matches);
     api.duties?.update(frameDt);
     // T-3527: the 1812 gathering's camps, their worn ground and paths come and go with

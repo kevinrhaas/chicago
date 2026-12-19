@@ -103,8 +103,24 @@ function stream(seed) {
 }
 
 /** The paving's triangles from fair_walks ({ finish, en_cm, triangles } or packed), indexed by a fine grid. */
-export function pavingOf(walks) {
+export function pavingOf(walks, crossings = []) {
   const tris = [];
+  // T-4430 (Kevin, 2026-12-19, the phone's empty bridge at the head of the Grand Basin): the
+  // bridges' carriageways (fair-crossings-1893.js, island-crossings-1893.js, {a, b, width}) are
+  // walks too, people on their decks as on the paving
+  for (const { a, b, width: full } of crossings ?? []) {
+    // inside the balustrades: a parapet and its lamps take 0.8 m each side
+    const width = full - 1.6;
+    if (!(width > 0) || ![...a, ...b].every(Number.isFinite)) continue;
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (!(L > 0)) continue;
+    const re = (b[1] - a[1]) / L * width / 2, rn = -(b[0] - a[0]) / L * width / 2;
+    const q = [[a[0] + re, a[1] + rn], [b[0] + re, b[1] + rn], [b[0] - re, b[1] - rn], [a[0] - re, a[1] - rn]];
+    for (const [i, j, k] of [[0, 1, 2], [0, 2, 3]]) {
+      const t = [...q[i], ...q[j], ...q[k]];
+      tris.push({ t, w: 1, area: L * width / 2, finish: 'bridge' });
+    }
+  }
   for (const walk of walks ?? []) {
     // The repository's plain lists or the published site's packed deltas (paving-data.js).
     let xs, idx;
@@ -137,6 +153,7 @@ export function pavingOf(walks) {
     let best = 0;
     for (const i of list) {
       const { t, w } = tris[i];
+      if (w <= best) continue;
       const d1 = (e - t[2]) * (t[1] - t[3]) - (t[0] - t[2]) * (n - t[3]);
       const d2 = (e - t[4]) * (t[3] - t[5]) - (t[2] - t[4]) * (n - t[5]);
       const d3 = (e - t[0]) * (t[5] - t[1]) - (t[4] - t[0]) * (n - t[1]);
@@ -145,7 +162,20 @@ export function pavingOf(walks) {
     }
     return best;
   }
-  return { tris, at };
+  /** Whether (e, n) is on a bridge's carriageway. */
+  function onBridge(e, n) {
+    const list = grid.get(Math.floor(e / FINE_M) * 100003 + Math.floor(n / FINE_M));
+    for (const i of list ?? []) {
+      const { t, finish } = tris[i];
+      if (finish !== 'bridge') continue;
+      const d1 = (e - t[2]) * (t[1] - t[3]) - (t[0] - t[2]) * (n - t[3]);
+      const d2 = (e - t[4]) * (t[3] - t[5]) - (t[2] - t[4]) * (n - t[5]);
+      const d3 = (e - t[0]) * (t[5] - t[1]) - (t[4] - t[0]) * (n - t[1]);
+      if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) return true;
+    }
+    return false;
+  }
+  return { tris, at, onBridge };
 }
 
 /** Sizes of the fair's furnishings a walker keeps clear of: a radius, or a rectangle (width x depth). */
@@ -208,15 +238,16 @@ export const ASSETS = Object.freeze([...new Set([...MEN, ...WOMEN, BOY, GIRL].ma
  * paving, not on a deck over it). Returns a crowd.js source: { assetIds, outdoors(v, within,
  * limit), stats }.
  */
-export function createFairThrong({ doc, day, hour, standable = null }) {
-  const paving = pavingOf(doc?.fair_walks);
+export function createFairThrong({ doc, day, hour, standable = null, crossings = [] }) {
+  const paving = pavingOf(doc?.fair_walks, crossings);
   const furnishings = solidsOf(doc?.fair_furnishings);
   // `standable(e, n)`: false where a body would stand on something above the paving (a deck,
   // a gallery, an awning over a Midway walk) rather than on it; asked once a metre and kept.
   const footing = new Map();
   const solids = { blocks(e, n) {
     if (furnishings.blocks(e, n)) return true;
-    if (!standable) return false;
+    // on a bridge's deck the deck is the footing (it stands over the water, not the paving)
+    if (!standable || paving.onBridge(e, n)) return false;
     const key = Math.round(e) * 100003 + Math.round(n);
     let ok = footing.get(key);
     if (ok === undefined) {
@@ -371,13 +402,51 @@ export function createFairThrong({ doc, day, hour, standable = null }) {
     return out;
   }
 
+  /** The share of the day's busiest hour out of doors now (0..1). */
+  const shareNow = () => { const h = hour() ?? 10.5; return presenceAt(h) * outdoorShare(h) / peakShare; };
+
   return {
     assetIds: ASSETS,
     stats,
+    shareNow,
+    /**
+     * T-4430 (Kevin, 2026-12-19: "a thin-looking crowd from the air"): the day's whole crowd at
+     * its busiest hour as places for a far layer (fair-specks-1893.js), at most `max`, each
+     * standing for `each` people: { e, n, here, deal, tone } (Float32Arrays), `count`, `each`.
+     * `here` is a place's rank in the day's arrivals (out of doors while here < shareNow()),
+     * `deal` its rank past the listed reach (outdoors(): listed past RICH while deal < (rich/d)^2,
+     * so the far layer shows it where deal >= that). On the paving, never on a furnishing.
+     */
+    specks(max = 100000) {
+      let total = 0;
+      const per = paving.tris.map(({ t, w, area }) => {
+        const e = (t[0] + t[2] + t[4]) / 3, n = (t[1] + t[3] + t[5]) / 3;
+        const k = insideFair(e, n) ? area * w * densityAt(e, n) * perM2 : 0;
+        total += k;
+        return k;
+      });
+      const each = Math.max(1, total / Math.max(1, max));
+      const rnd = stream(hash(`specks:${day}`));
+      const out = { e: [], n: [], here: [], deal: [], tone: [] };
+      paving.tris.forEach(({ t }, i) => {
+        const k = Math.floor(per[i] / each + rnd());
+        for (let j = 0; j < k; j++) {
+          let a = rnd(), b = rnd();
+          if (a + b > 1) { a = 1 - a; b = 1 - b; }
+          const e = t[0] + (t[2] - t[0]) * a + (t[4] - t[0]) * b, n = t[1] + (t[3] - t[1]) * a + (t[5] - t[1]) * b;
+          const here = rnd(), deal = rnd(), tone = rnd();
+          if (!insideFair(e, n) || furnishings.blocks(e, n)) continue;
+          out.e.push(e); out.n.push(n); out.here.push(here); out.deal.push(deal); out.tone.push(tone);
+        }
+      });
+      const f = (a) => Float32Array.from(a);
+      return { e: f(out.e), n: f(out.n), here: f(out.here), deal: f(out.deal), tone: f(out.tone), count: out.e.length, each, total: Math.round(total) };
+    },
     /** People out of doors within `within` m of `v`, at most `limit`, nearest first (crowd.js). */
     outdoors(v, within, limit) {
       const h = hour() ?? 10.5;
-      const share = presenceAt(h) * outdoorShare(h) / peakShare;
+      const share = shareNow();
+      stats.at = { e: v.e, n: v.n }; stats.within = within;
       if (!(perM2 > 0)) { stats.listed = 0; return []; }
       const minute = h * 60;
       const reach = Math.max(within, CELL_M);
@@ -402,7 +471,7 @@ export function createFairThrong({ doc, day, hour, standable = null }) {
       if (count(hi) <= budget) lo = hi;
       else for (let k = 0; k < 16; k++) { const mid = (lo + hi) / 2; if (count(mid) <= budget) lo = mid; else hi = mid; }
       const rich = lo;
-      stats.rich_m = Math.round(rich);
+      stats.rich_m = Math.round(rich); stats.rich = rich;
       const out = [];
       for (const { cell, dmin } of near) {
         const upto = dmin <= rich ? 1 : (rich / dmin) ** 2;

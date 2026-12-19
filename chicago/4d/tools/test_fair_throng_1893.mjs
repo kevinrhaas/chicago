@@ -104,4 +104,50 @@ const w04 = wornDress(lady, as('1904', 'x'));
 ok(!(w04?.hide ?? []).includes('lady_hat_plumes'), 'a woman of 1904 keeps her own dress');
 const g = wornDress({ wear: 'guard_1893' }, { personId: 'fair1893-guard-1', instance: { scene: '1893', appearance: { asset_id: 'glessner_john_j_1904', wear: 'guard_1893' } } });
 ok(g?.hat?.kind === 'cap' && g.hide.includes('headwear_derby') && g.colours.garment_outer__frock_coat_black[2] > g.colours.garment_outer__frock_coat_black[0] * 1.5, `the guard's cap and blue tunic: ${JSON.stringify(g?.hat)}`);
+// T-4430 (Kevin, 2026-12-19: the phone's view of the Basin bridge was empty): people on the
+// bridges' decks too, on a phone's limit as on a computer's.
+{
+  const { register } = await import('node:module');
+  const vendor = new URL('../renderers/web/vendor/three-0.185.1/', import.meta.url).href;
+  register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c,next) {
+  if(s==='three')return {url:'${vendor}three.module.js',shortCircuit:true};
+  if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
+  return next(s,c);
+}`)}`, import.meta.url);
+  const { fairBridgeWays } = await import(new URL('../renderers/web/js/fair-crossings-1893.js', import.meta.url).href);
+  const ways = fairBridgeWays();
+  const basin = ways.find((w) => w.id === 'electricity_basin_bridge');
+  ok(basin && ways.length >= 6, `the bridges' carriageways: ${ways.length}`);
+  const mid = { e: (basin.a[0] + basin.b[0]) / 2, n: (basin.a[1] + basin.b[1]) / 2 };
+  const L = Math.hypot(basin.b[0] - basin.a[0], basin.b[1] - basin.a[1]);
+  const along = (o) => { const [pe, pn] = o.path?.[0] ?? [o.at?.e ?? o.at?.[0], o.at?.n ?? o.at?.[1]]; const x = pe - basin.a[0], y = pn - basin.a[1], u = (x * (basin.b[0] - basin.a[0]) + y * (basin.b[1] - basin.a[1])) / L;
+    const off = Math.abs(x * (basin.b[1] - basin.a[1]) - y * (basin.b[0] - basin.a[0])) / L; return u > 15 && u < L - 15 && off < basin.width / 2; };
+  for (const [limit, name] of [[1560, 'a computer'], [560, 'a phone']]) {
+    const th = T.createFairThrong({ doc, day: '1893-07-08', hour: () => 11, standable: (e, n) => !awning(e, n), crossings: ways });
+    const on = th.outdoors(mid, 600, limit).filter((o) => along(o));
+    ok(on.length >= 6, `${name}: ${on.length} people on the Basin bridge's deck`);
+  }
+}
+
+// T-4430 ("a thin-looking crowd from the air"): the far layer's places are the day's whole crowd at
+// its busiest hour, on the paving, inside the fair, never on a furnishing; a phone's fewer places
+// each stand for more people, never none.
+{
+  for (const [day, max] of [['1893-07-01', 160000], ['1893-07-01', 45000], ['1893-10-09', 45000]]) {
+    const th = throngOf(day);
+    const sp = th.specks(max);
+    ok(sp.count > 0 && sp.count <= max * 1.02, `${day}: ${sp.count} far places within ${max}`);
+    ok(Math.abs(sp.count * sp.each - sp.total) / sp.total < 0.05, `${day}: the far places stand for the day's ${sp.total} (${sp.count} x ${sp.each.toFixed(2)})`);
+    for (let i = 0; i < sp.count; i += 97) {
+      ok(T.insideFair(sp.e[i], sp.n[i]) && paving.at(sp.e[i], sp.n[i]) > 0, `a far place off the paving at ${sp.e[i]}, ${sp.n[i]}`);
+      ok(!solids.blocks(sp.e[i], sp.n[i]), `a far place on a furnishing at ${sp.e[i]}, ${sp.n[i]}`);
+      ok(sp.here[i] >= 0 && sp.here[i] < 1 && sp.deal[i] >= 0 && sp.deal[i] < 1, 'ranks in [0, 1)');
+    }
+    const again = th.specks(max);
+    ok(again.count === sp.count && again.e[7] === sp.e[7], 'the far places are the same each time');
+  }
+  const big = throngOf('1893-10-09').specks(45000), plain = throngOf('1893-07-01').specks(45000);
+  ok(big.each > plain.each, 'Chicago Day\'s far places each stand for more people than an ordinary day\'s');
+}
+
 console.log(`fair throng 1893: ${open.length} open days summing to ${total.toLocaleString('en-US')}; within 60 m of the Basin, Midway, Island on 8 Jul ${Object.values(counts['1893-07-08']).join('/')}, 9 Oct ${Object.values(counts['1893-10-09']).join('/')}: ${checks} checks PASS`);

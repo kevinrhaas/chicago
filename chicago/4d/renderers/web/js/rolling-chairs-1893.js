@@ -40,6 +40,8 @@ export const WHEEL_R = 0.33, CASTER_R = 0.11, AXLE_X = 0.37, CASTER_X = 0.17, CA
 export const PUSHER_Z = -0.86, LENGTH_M = 2.0;
 /** The visitor's seat (the seat's back edge on the seat top), and how many chairs carry someone. */
 export const SEAT = Object.freeze([0, 0.52, -0.04]), TAKEN = 0.8;
+/** Pushing, how far the eye looks down (degrees) on taking the bar: the chair and its rider in view. */
+export const PUSH_LOOK_DEG = -24;
 /** One walk cycle covers this much ground (m), drawn in STEPS baked poses. */
 export const STRIDE_M = 1.36, STEPS = 12;
 export const ATTENDANT = Object.freeze({ dress: 'glessner_john_j_1904', wear: 'chair_1893' });
@@ -241,6 +243,8 @@ export function rollingChairs({ ground = () => 0, material, light = false, chair
     const heading = deg(ahead.e - s.e, ahead.n - s.n);
     return { id: idOf(t.i), name: 'Rolling chair', word: 'rolling chair', speed: t.v,
       stop: t.at && t.v === 0 ? t.at : null, nextStop: line.stops[t.next] ?? null, halfWidth: 0.45, seated: !t.driven,
+      // pushing, the eye stands at the bar and looks down over the chair (transit-ride.js `look`)
+      ...(t.driven ? { look: PUSH_LOOK_DEG } : {}),
       e: s.e, n: s.n, y: s.y, heading, travel: heading,
       body: { e: mid.e, n: mid.n, y: mid.y, length: 1.4 }, height: 1.15 };
   }

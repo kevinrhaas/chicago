@@ -30,6 +30,11 @@ export const canalCrossings = [
 const ashlar = 0xd4cab5, ivory = 0xf4ecd7, shadow = 0x978b79, trim = 0xe7deca;
 const bronze = 0x433e37, gilt = 0xa88952, oak = 0x846349, rail = 0x615449;
 
+/** The 1893 bridges' carriageways a walker may cross ({ id, a, b, width }): the canals' and the island's. */
+export function fairBridgeWays() {
+  return [...canalCrossings, ...islandCrossings].map(({ id, a, b, width }) => ({ id, a, b, width }));
+}
+
 export function fairCrossings(ground, confidence, detail, specs = [...canalCrossings, ...islandCrossings]) {
   const out = { pieces: [], decks: [], footprints: [], streets: [], sites: [] };
   // The cast finish is shared by the pale courts. Keep the timber/iron
