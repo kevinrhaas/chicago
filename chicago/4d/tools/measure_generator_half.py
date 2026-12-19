@@ -804,8 +804,10 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # graves and the Washington Skating Park hall, four 1871 landmarks with their phone twins.
 # 1709 -> 1713 on 2026-12-18 (T-4195): the Clarke house and Bellinger's cottage, two 1871
 # landmarks with their phone twins.
+# 1713 -> 1715 on 2026-12-19 (T-4194): the Haymarket's hay scales (the city weigher's
+# platform and scale house), one 1871 landmark with its phone twin.
 STATED = {
-    "assets": 1713,
+    "assets": 1715,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,
