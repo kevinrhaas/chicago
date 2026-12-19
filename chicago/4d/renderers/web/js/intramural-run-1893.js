@@ -21,8 +21,10 @@
  */
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
-import { drawTrain, drawWheelset, axlesOf, WHEEL_R, CAR_PITCH, BENCHES, SEAT_Y, SEAT_X } from './intramural-train-1893.js';
+import { drawTrain, drawWheelset, drawGateLeaf, axlesOf, WHEEL_R, CAR_PITCH, BENCHES, SEAT_Y, SEAT_X, BAYS, BAY_STEP,
+  GATE_X, GATE_TRAVEL } from './intramural-train-1893.js';
 import { loopLine, handOver } from './fair-line-1893.js';
+import { createExchange } from './fair-boarding-1893.js';
 
 export const TRAINS = 8, CARS = 4, CRUISE_M_S = 11, DWELL_S = 20;
 const TRACK = 1.83, TRUCK = 4.672, FLOOR = 1.055, HALF_W = 1.3;
@@ -96,15 +98,19 @@ export function intramuralRun({ main, north, south, stations, light, material, g
   line.update(2); for (let i = 0; i < 240; i++) line.update(2);
 
   // The stock: one body each kind, the wheelsets on their own (they turn).
-  const make = (car) => { const g = sculpture(); drawTrain(g, light, { car, wheels: false }); return g.geometry(); };
+  // The platform side's gates are drawn apart (they slide back while a train stands).
+  const make = (car) => { const g = sculpture(); drawTrain(g, light, { car, wheels: false, gates: false }); return g.geometry(); };
   const wheels = sculpture(); drawWheelset(wheels, light);
+  const leaf = sculpture(); drawGateLeaf(leaf, light);
   const motor = new THREE.InstancedMesh(make('motor'), material, TRAINS);
   const trailer = new THREE.InstancedMesh(make('trailer'), material, TRAINS * (CARS - 1));
   const wheelsets = new THREE.InstancedMesh(wheels.geometry(), material, TRAINS * CARS * 8);
+  const gates = new THREE.InstancedMesh(leaf.geometry(), material, TRAINS * CARS * BAYS.length);
   motor.name = 'context:fair:rail:intramural-train';
   trailer.name = 'context:fair:rail:intramural-train-trailers';
   wheelsets.name = 'context:fair:rail:intramural-wheels';
-  for (const m of [motor, trailer, wheelsets]) {
+  gates.name = 'context:fair:rail:intramural-gates';
+  for (const m of [motor, trailer, wheelsets, gates]) {
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     m.castShadow = !light; m.receiveShadow = true; m.frustumCulled = false;
   }
@@ -127,21 +133,28 @@ export function intramuralRun({ main, north, south, stations, light, material, g
     seatsOf.push(list);
   }
 
+  /** Car `c` of a train whose head stands at circuit position `u`: its frame into `f`. */
+  const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+  function frameAt(u, c, f) {
+    const uc = u - (c + 0.5) * CAR_PITCH;
+    const a = track.at(uc + TRUCK), b = track.at(uc - TRUCK);
+    const de = a.e - b.e, dn = a.n - b.n, len = Math.hypot(de, dn) || 1;
+    f.e = (a.e + b.e) / 2; f.n = (a.n + b.n) / 2; f.y = (a.y + b.y) / 2; f.fe = de / len; f.fn = dn / len;
+    // local +z leads: world forward (de, -dn) in (x, z)
+    f.yaw = Math.atan2(de, -dn);
+    const pitch = Math.atan2(a.y - b.y, len);
+    q.setFromEuler(euler.set(-pitch, f.yaw, 0, 'YXZ'));
+    f.m.compose(pos.set(f.e, f.y, -f.n), q, one);
+    return f;
+  }
+  let exchange = null;
   function place() {
-    let nT = 0, nW = 0;
+    let nT = 0, nW = 0, nG = 0;
     for (const t of line.trains) {
       const frames = carFrames[t.i];
+      const open = exchange ? exchange.gateOf(t) : 0;
       for (let c = 0; c < CARS; c++) {
-        const uc = t.u - (c + 0.5) * CAR_PITCH;
-        const a = track.at(uc + TRUCK), b = track.at(uc - TRUCK);
-        const de = a.e - b.e, dn = a.n - b.n, len = Math.hypot(de, dn) || 1;
-        const f = frames[c];
-        f.e = (a.e + b.e) / 2; f.n = (a.n + b.n) / 2; f.y = (a.y + b.y) / 2; f.fe = de / len; f.fn = dn / len;
-        // local +z leads: world forward (de, -dn) in (x, z)
-        f.yaw = Math.atan2(de, -dn);
-        const pitch = Math.atan2(a.y - b.y, len);
-        q.setFromEuler(new THREE.Euler(-pitch, f.yaw, 0, 'YXZ'));
-        f.m.compose(pos.set(f.e, f.y, -f.n), q, one);
+        const f = frameAt(t.u, c, frames[c]);
         if (c === 0) motor.setMatrixAt(t.i, f.m);
         else trailer.setMatrixAt(nT++, f.m);
         const roll = t.roll / WHEEL_R;
@@ -151,10 +164,17 @@ export function intramuralRun({ main, north, south, stations, light, material, g
           w4.multiplyMatrices(f.m, l4);
           wheelsets.setMatrixAt(nW++, w4);
         }
+        // the gates slide back toward the car's head, eased at both ends
+        const slide = GATE_TRAVEL * (open * open * (3 - 2 * open));
+        for (const z of BAYS) {
+          l4.makeTranslation(GATE_X, 0, z + slide);
+          w4.multiplyMatrices(f.m, l4);
+          gates.setMatrixAt(nG++, w4);
+        }
       }
     }
-    motor.count = TRAINS; trailer.count = nT; wheelsets.count = nW;
-    for (const m of [motor, trailer, wheelsets]) m.instanceMatrix.needsUpdate = true;
+    motor.count = TRAINS; trailer.count = nT; wheelsets.count = nW; gates.count = nG;
+    for (const m of [motor, trailer, wheelsets, gates]) m.instanceMatrix.needsUpdate = true;
   }
 
   // ---- the fair transit service (fair-transit-1933.js) ----
@@ -181,13 +201,55 @@ export function intramuralRun({ main, north, south, stations, light, material, g
       body: { e: f.e, n: f.n, y: f.y, length: trainLength }, height: 2.4,
     };
   }
+  // ---- riders stepping off and on (fair-boarding-1893.js) ----
+  const doors = [];
+  for (let c = 0; c < CARS; c++) BAYS.forEach((z) => doors.push({ c, z }));
+  const doorOf = (c, z) => c * BAYS.length + Math.round(z / BAY_STEP + 3);
+  const visitorDoor = doorOf(VISITOR_CAR, visitorBench.z);
+  const seats = seatsOf.map((list) => {
+    const slots = [];
+    for (let c = 0; c < CARS; c++) BENCHES.forEach((b, k) => SEAT_X.forEach((x, j) => {
+      if (c === VISITOR_CAR && b === visitorBench && j < 2) return;
+      const who = list.find((r) => r.c === c && r.z === b.z && r.x === x)?.i ?? -1;
+      slots.push({ c, door: doorOf(c, b.z), x: -x, z: b.z - b.face * 0.19, face: b.face, who });
+    }));
+    return slots;
+  });
+  // Where people wait, by each stop and gate: in the car's frame at the stop, two either side of
+  // the gate's line and one behind, on the platform's inner half. No gate where a canopy post
+  // stands in its way or past the platform's end.
+  const stopFrames = line.stops.map((st) => Array.from({ length: CARS }, (_, c) => frameAt(st.u, c, { m: new THREE.Matrix4() })));
+  const PLATFORM = { span: 58, bays: 12 };
+  const spots = line.stops.map((st, k) => {
+    const station = stations.find((s) => st.id.startsWith(`intramural:${s.site}:`));
+    if (!station) return null;
+    const side = st.side;
+    return doors.map((d, n) => {
+      const sc = station.s + side * (trainLength / 2 - (d.c + 0.5) * CAR_PITCH) + side * d.z;
+      if (sc < station.start + 0.9 || sc > station.start + PLATFORM.span - 0.9) return null;
+      const pitch = PLATFORM.span / PLATFORM.bays;
+      const post = Math.abs(((sc - station.start) % pitch + pitch) % pitch);
+      if (Math.min(post, pitch - post) < 0.55) return null;
+      return [[2.15, -0.55], [2.15, 0.55], [2.85, 0]].map(([x, dz], j) =>
+        ({ x, z: d.z + dz, who: seeded(k * 53 + n, j, 11) < 0.3 ? Math.floor(seeded(n, k, j + 5) * 997) : -1 }));
+    });
+  });
+  exchange = createExchange({
+    trains: line.trains, stops: line.stops, doors, seats, spots, floor: FLOOR, seatY: SEAT_Y,
+    gate: { inside: 1.0, outside: 1.85 },
+    frameOf: (t, c) => carFrames[t.i][c].m,
+    stopFrameOf: (k, c) => stopFrames[k][c].m,
+    // the visitor's own bay stays as it is, whether or not they are aboard
+    keep: (t, d) => d === visitorDoor,
+  });
+
   let current = [];
   const service = {
     stops: line.stops,
     routes: [],
     cars: () => current,
-    update(dt) { line.update(dt); place(); current = line.trains.map(record); },
-    waitFor(id) { const ok = line.waitFor(id); place(); current = line.trains.map(record); return ok; },
+    update(dt) { line.update(dt); exchange.update(dt); place(); current = line.trains.map(record); },
+    waitFor(id) { exchange.settle(); const ok = line.waitFor(id); place(); current = line.trains.map(record); return ok; },
     hold(id, on) { line.hold(index(id), on); },
     riding(id, on) { const t = line.trains[index(id)]; if (t) t.visitor = !!on; },
     controls: () => ({ name: 'controller', taken: 'You have the motorman’s controller', back: 'The motorman takes the controller back' }),
@@ -196,28 +258,17 @@ export function intramuralRun({ main, north, south, stations, light, material, g
   };
   // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
   service.driver = handOver(service, { seat: 'cab' });
+  service.boarding = exchange; // the riders stepping off and on, for the tests and the shot tools
   place();
   current = line.trains.map(record);
 
-  /** Riders this frame: [{ m, i }], car-local seats carried by each car's frame. */
-  const riderPool = [], crewPool = [];
-  function riders(eye, reach = Infinity) {
-    let n = 0;
-    for (const t of line.trains) {
-      const frames = carFrames[t.i];
-      if (eye && Math.hypot(frames[1].e - eye.e, frames[1].n - eye.n) > reach) continue;
-      for (const s of seatsOf[t.i]) {
-        const item = riderPool[n] ?? (riderPool[n] = { m: new THREE.Matrix4(), i: 0 });
-        // the figure's origin at the back edge of the seat, facing `face` along the car
-        l4.makeRotationY(s.face > 0 ? 0 : Math.PI);
-        l4.setPosition(-s.x, SEAT_Y, s.z - s.face * 0.19);
-        item.m.multiplyMatrices(frames[s.c].m, l4);
-        item.i = s.i; n++;
-      }
-    }
-    riderPool.length = Math.max(riderPool.length, n);
-    return riderPool.slice(0, n);
-  }
+  /** Riders this frame: [{ m, i }], the seated origin at the back edge of the seat, facing `face`. */
+  const riders = (eye, reach) => exchange.seated(eye, reach);
+  /** Those waiting on the platforms and turning on the spot; and those stepping (`f`, the frame). */
+  const waiting = (eye, reach) => exchange.standing(eye, reach);
+  const walkers = (eye, reach) => exchange.walking(eye, reach);
+  const rising = (eye, reach) => exchange.rising(eye, reach);
+  const crewPool = [];
   function crews(eye, reach = Infinity) {
     let n = 0;
     for (const t of line.trains) {
@@ -232,5 +283,6 @@ export function intramuralRun({ main, north, south, stations, light, material, g
     }
     return crewPool.slice(0, n);
   }
-  return { meshes: [motor, trailer, wheelsets], service, line, track, riders, crews, carFrames, trainLength };
+  return { meshes: [motor, trailer, wheelsets, gates], service, line, track, riders, crews, waiting, walkers, rising, exchange,
+    carFrames, trainLength, spots, seats, doors, visitorDoor };
 }

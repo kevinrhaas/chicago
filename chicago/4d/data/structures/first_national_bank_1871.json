@@ -529,7 +529,24 @@
         "h": 5.0
        }
       ],
-      "note": "The fronts read off Andreas's engraving of the bank before the fire (vol. 2, p. 626), State Street at left, Washington Street at right, the cut-off corner between with the entrance, a raised crest and a flagstaff over it. The plan size is read through the engraving's camera."
+      "note": "The fronts read off Andreas's engraving of the bank before the fire (vol. 2, p. 626), State Street at left, Washington Street at right, the cut-off corner between with the entrance, a raised crest and a flagstaff over it. The plan size is read through the engraving's camera.",
+      "steps": [
+       {
+        "tower": 0,
+        "face": 0,
+        "n": 13,
+        "rise": 0.2,
+        "tread": 0.3,
+        "s0": 0.25,
+        "s1": 4.18,
+        "material": "stone_trim",
+        "confidence": "inferred",
+        "sources": [
+         "chicago_tribune_1868_08_18_first_national_bank"
+        ],
+        "note": "T-4091. The banking room is entered from the sidewalk up 'a flight of broad and easy steps' to the door in the cut-off corner (Chicago Tribune, 18 August 1868). The door's sill stands 2.6 m over the sidewalk, over the raised basement, so the flight is thirteen risers of 0.20 m on treads of 0.30 m, the width of the corner's face less a quarter metre each side: the number and size of the steps are reconstructed."
+       }
+      ]
      },
      "confidence": "inferred",
      "sources": [

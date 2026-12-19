@@ -19,6 +19,8 @@ The first South Side model split the dark ink of the [1926 USGS survey](../../..
 * **Parkway elms** stand on the residential frontages south of 23rd Street, about every second lot. The Prairie Avenue district north of Cermak keeps its sparse study ([PARKWAYS.md](PARKWAYS.md)).
 * **Occupancy**: a lot is built when the 1926 survey inks its front, at 95 percent, and otherwise at 72 percent, which approximates the photograph's vacancy.
 
+* **Paved fronts (T-4421)**: where a kept loft, store or works stands back from the walk on a shopping street (State, Wabash, Michigan, Cermak, 22nd, 31st, 35th, Cottage Grove, Roosevelt), or any loft on any street, the strip between the walk and its front is paved to the building line, so no lawn is left before a business front (689 fronts). Houses keep their yards; the Prairie Avenue district keeps its lawns except on Michigan, Cermak and Roosevelt. A landmark site marked `forecourt` (the Coliseum) is paved the same way.
+
 The 1911 Sanborn outlines, the State Street survey strip, the larger loft and works volumes, the reused 1904 houses, the fair and the landmark sites in [`south_landmark_sites.json`](../../../../data/traces/century_progress_1933/south_landmark_sites.json) stay as they were. Smaller generic rectangles on the rebuilt blocks are replaced. Roosevelt, Cermak, 23rd, 30th to 32nd, Cottage Grove and the Oakwood approach now have the same two walks as the rest of the grid, west of the railway.
 
 ## East 35th Street

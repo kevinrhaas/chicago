@@ -82,12 +82,19 @@ try {
     // A landmark's principal street entrance can be off the centre line.
     const plan = row.plan || await (await fetch(row.planUrl)).json();
     const mid = p => (p.edge[0][0] + p.edge[1][0]) / 2;
-    const main = plan.portals.filter(p => p.kind === 'street_door' && Math.abs(p.edge[0][1] + row.d / 2) < 0.001)
-      .sort((a, b) => Math.abs(mid(a)) - Math.abs(mid(b)))[0];
+    const doorsOut = plan.portals.filter(p => p.kind === 'street_door');
+    const main = doorsOut.filter(p => p.edge.every(q => Math.abs(q[1] + row.d / 2) < 0.001))
+      .sort((a, b) => Math.abs(mid(a)) - Math.abs(mid(b)))[0] ?? (doorsOut.length === 1 ? doorsOut[0] : null);
+    // T-4091: walk square to the door, whichever way it faces (the bank's door is in its cut-off corner)
+    const m = [mid(main), (main.edge[0][1] + main.edge[1][1]) / 2], ex = main.edge[1][0] - main.edge[0][0], ez = main.edge[1][1] - main.edge[0][1];
+    const own = plan.rooms.find(r => r.id === main.rooms.find(q => q !== 'outside')), L = Math.hypot(ex, ez);
+    const inPoly = ([x, z], poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
+    let nv = [-ez / L, ex / L];
+    if (!inPoly([m[0] + nv[0] * 0.5, m[1] + nv[1] * 0.5], own.polygon)) nv = [-nv[0], -nv[1]];
     // start on the street beyond any flight up to the door (T-4090: the Court House's portico)
-    const out = Math.max(1.5, ...(plan.stoop ?? []).flatMap(t => t.pts.map(([, z]) => -row.d / 2 - z + 1)));
-    const f = D.contextFrame(row.landmark), [e, n] = D.toWorld(f, mid(main), -row.d / 2 - out);
-    const [te, tn] = D.toWorld(f, mid(main), 0);
+    const out = Math.max(1.5, ...(plan.stoop ?? []).flatMap(t => t.pts.map(([x, z]) => -((x - m[0]) * nv[0] + (z - m[1]) * nv[1]) + 1)));
+    const f = D.contextFrame(row.landmark), [e, n] = D.toWorld(f, m[0] - nv[0] * out, m[1] - nv[1] * out);
+    const [te, tn] = D.toWorld(f, m[0] + nv[0], m[1] + nv[1]);
     a.walker.teleport({ local_e: e, local_n: n, yaw_deg: Math.atan2(te - e, tn - n) * 180 / Math.PI });
     const start = performance.now();
     while (!ie.entries.has(id)) {

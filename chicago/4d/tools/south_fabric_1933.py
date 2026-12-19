@@ -418,11 +418,109 @@ def build(context, masses, protected, ink, project, rail_edge):
         seen.add(key)
         fences.append(f)
     fabric["fences"] = fences
-    stats.update(alleys=len(fabric["alleys"]), porches=len(fabric["porches"]),
+    courts = forecourts(rows, kept + added, blocked)
+    courts += site_courts(rows, [s for s in landmarks if s.get("forecourt") and s.get("pts")], protected)
+    fabric["aprons"].extend(courts)
+    stats.update(forecourts=len(courts), alleys=len(fabric["alleys"]), porches=len(fabric["porches"]),
                  sheds=len(fabric["sheds"]), fences=len(fences), added=len(added), snapped=snapped,
                  replaced=len(refill))
     fabric["counts"] = stats
     return kept, added, fabric, trees
+
+
+SHOP_STREETS = ("state", "wabash", "michigan", "cermak", "22nd", "31st", "35th", "cottage grove", "roosevelt")
+
+
+def site_courts(rows, sites, protected):
+    """T-4421. The same paving before a landmark whose front stood on the lot
+    line (its site marked `forecourt`): the Coliseum's stone front met the
+    Wabash Avenue walk (the George R. Lawrence photograph, c. 1906)."""
+    lines = [LineString((r[:2], r[2:4])) for r in rows]
+    street_tree = STRtree(lines)
+    roads = unary_union([l.buffer(WALK - .05, cap_style="flat") for l in lines])
+    out = []
+    for site in sites:
+        plan = Polygon(site["pts"])
+        hard = prep(protected.difference(plan.buffer(3.5)))   # not the site's own reserve
+        for j in street_tree.query(plan, predicate="dwithin", distance=WALK + 16):
+            line, name = lines[j], (rows[j][5] or "").lower()
+            if not any(k in name for k in SHOP_STREETS) or line.length < 8:
+                continue
+            (ax, ay), (bx, by) = line.coords
+            u = ((bx - ax) / line.length, (by - ay) / line.length)
+            nrm = (-u[1], u[0])
+            c = plan.centroid
+            if (c.x - ax) * nrm[0] + (c.y - ay) * nrm[1] < 0:
+                nrm = (u[1], -u[0])
+            pts = list(plan.exterior.coords)[:-1]
+            ts = [(x - ax) * u[0] + (y - ay) * u[1] for x, y in pts]
+            near = min((x - ax) * nrm[0] + (y - ay) * nrm[1] for x, y in pts)
+            if not .6 < near - WALK < 16:
+                continue
+            t0, t1 = max(min(ts), 0), min(max(ts), line.length)
+            if t1 - t0 < 3:
+                continue
+            q = lambda t, d: (ax + u[0] * t + nrm[0] * d, ay + u[1] * t + nrm[1] * d)
+            court = Polygon([q(t0, WALK - .05), q(t1, WALK - .05), q(t1, near + .15), q(t0, near + .15)])
+            inner = Polygon([q(t0, WALK + .5), q(t1, WALK + .5), q(t1, near - .2), q(t0, near - .2)])
+            if court.is_valid and not hard.intersects(inner) and not roads.intersects(inner):
+                out.append([[round(x, 2), round(y, 2)] for x, y in court.exterior.coords[:4]])
+    return out
+
+
+def forecourts(rows, masses, blocked):
+    """T-4421. Pave the strip between the walk and a kept loft, store or works
+    front, so no lawn is left before it (a reconstruction rule: the model's
+    fronts often stand behind the real lot line). Houses keep
+    their yards; the Prairie Avenue district keeps its lawns except on
+    Michigan Avenue and Cermak Road."""
+    lines = [LineString((r[:2], r[2:4])) for r in rows]
+    street_tree = STRtree(lines)
+    plans = [Polygon(corners(m["e"], m["n"], m["w"], m["d"], m["bearing_deg"])) for m in masses]
+    mass_tree = STRtree(plans)
+    roads = unary_union([l.buffer(WALK - .05, cap_style="flat") for l in lines])
+    hard = prep(blocked)
+    out = []
+    for i, (m, plan) in enumerate(zip(masses, plans)):
+        if m.get("kit") and m.get("style") != 2:
+            continue
+        for j in street_tree.query(plan, predicate="dwithin", distance=WALK + 14):
+            line, name = lines[j], (rows[j][5] or "").lower()
+            if m["n"] > -3760 and m["e"] > 1150 and not any(k in name for k in ("michigan", "cermak", "roosevelt")):
+                continue
+            if not (any(k in name for k in SHOP_STREETS) or m.get("style") == 3) or "oakwood" in name:
+                continue
+            gap = line.distance(plan) - WALK
+            if not .6 < gap < 14 or line.length < 8:
+                continue
+            (ax, ay), (bx, by) = line.coords
+            u = ((bx - ax) / line.length, (by - ay) / line.length)
+            c = plan.centroid
+            nrm = (-u[1], u[0])
+            if (c.x - ax) * nrm[0] + (c.y - ay) * nrm[1] < 0:
+                nrm = (u[1], -u[0])
+            pts = list(plan.exterior.coords)[:4]
+            ts = [(x - ax) * u[0] + (y - ay) * u[1] for x, y in pts]
+            ds = [(x - ax) * nrm[0] + (y - ay) * nrm[1] for x, y in pts]
+            near = min(ds)
+            if near - WALK > 14.2:
+                continue
+            q = lambda t, d: (ax + u[0] * t + nrm[0] * d, ay + u[1] * t + nrm[1] * d)
+            # Run the paving into the joints beside the front where they are
+            # open; otherwise stop at the front's own ends.
+            for pad in (.6, -.2):
+                t0, t1 = max(min(ts) - pad, 0), min(max(ts) + pad, line.length)
+                if t1 - t0 < 3:
+                    break
+                court = Polygon([q(t0, WALK - .05), q(t1, WALK - .05), q(t1, near + .15), q(t0, near + .15)])
+                inner = Polygon([q(t0, WALK + .5), q(t1, WALK + .5), q(t1, near - .2), q(t0, near - .2)])
+                if not court.is_valid or hard.intersects(inner) or roads.intersects(inner):
+                    continue
+                if any(k != i for k in mass_tree.query(inner, predicate="intersects")):
+                    continue
+                out.append([[round(x, 2), round(y, 2)] for x, y in court.exterior.coords[:4]])
+                break
+    return out
 
 
 def shop_height(o, v, kind):
