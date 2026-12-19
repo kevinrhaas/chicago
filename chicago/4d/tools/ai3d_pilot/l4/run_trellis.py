@@ -63,9 +63,19 @@ for job in jobs:
         cut = img.convert('RGBA') if job.get('cutout', True) is False else cutout(img)
         cut.save(os.path.join(out, job['name'] + '-cutout.png'))
         seed = job.get('seed', 1); torch.manual_seed(seed)
-        try: mesh = pipe.run(cut, seed=seed)[0]   # the pipeline reseeds itself unless told
-        except TypeError: mesh = pipe.run(cut)[0]
-        mesh.simplify(16777216)
+        def make(**kw):
+            try: m = pipe.run(cut, seed=seed, **kw)[0]   # the pipeline reseeds itself unless told
+            except TypeError: m = pipe.run(cut, **kw)[0]
+            m.simplify(16777216); return m
+        kw = {'pipeline_type': job['pipeline_type']} if job.get('pipeline_type') else {}
+        try: mesh = make(**kw)
+        except Exception as e:
+            # a piece with fine open work (spindles, lattice) can run the L4 out of memory at the
+            # cascade's top step: free what it held and make it once more at the plain 1024 step
+            if 'memory' not in str(e) and 'CUDA' not in str(e): raise
+            print('out of GPU memory, once more at 1024:', str(e)[:120], flush=True)
+            import gc; gc.collect(); torch.cuda.empty_cache()
+            kw = {'pipeline_type': '1024'}; mesh = make(**kw)
         glb = o_voxel.postprocess.to_glb(
             vertices=mesh.vertices, faces=mesh.faces, attr_volume=mesh.attrs, coords=mesh.coords,
             attr_layout=mesh.layout, voxel_size=mesh.voxel_size, aabb=[[-0.5] * 3, [0.5] * 3],
@@ -74,7 +84,7 @@ for job in jobs:
         path = os.path.join(out, job['name'] + '.glb'); glb.export(path, extension_webp=False)
         receipt.append({'name': job['name'], 'seconds': round(time.time() - t0), 'bytes': os.path.getsize(path),
                         'height_m': job.get('height_m'), 'image_url': job['image_url'],
-                        'kind': job.get('kind'), 'seed': job.get('seed', 1)})
+                        'kind': job.get('kind'), 'seed': job.get('seed', 1), **({'pipeline_type': kw['pipeline_type']} if kw else {})})
     except Exception as e:  # one bad piece never sinks the batch
         receipt.append({'name': job['name'], 'error': str(e)[:400]})
     print(receipt[-1], flush=True)
