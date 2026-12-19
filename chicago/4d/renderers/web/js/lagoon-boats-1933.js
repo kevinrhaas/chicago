@@ -229,8 +229,10 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       }
     }
     // The oar pivots in this fork at the quarter, beyond the seats.
-    spar([-2.81,.39,z+.71],[-2.81,.71,z+.71],.09,wood);
-    for(const s of sides)spar([-2.81,.62,z+.71],[-2.81+s*.125,.84,z+.71],.05,wood);
+    // T-4425: a gondola's fork (forcola) stands about half a metre off
+    // her deck, so the man at the oar works it at his waist.
+    spar([-2.81,.39,z+.71],[-2.81,.9,z+.71],.09,wood);
+    for(const s of sides)spar([-2.81,.81,z+.71],[-2.81+s*.125,1.03,z+.71],.05,wood);
 
     // The ferro sweeps back over the stem. Root each of its six teeth
     // in the curved blade so the comb stays connected from either side.
@@ -421,7 +423,8 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     if(gate){
       // Keep the shaft centred on the fork pivot. The flared blade
       // dips on the power stroke and clears the surface on recovery.
-      const blade=(t,w)=>[1.41*t+.77*w,-.64*t,1.69*t-.64*w];
+      // T-4425: from the raised fork the shaft falls more steeply (boat-crew.js OAR_1933).
+      const blade=(t,w)=>[1.41*t+.77*w,-.9*t,1.69*t-.64*w];
       spar(blade(-.57,0),blade(.88,0),.06,oak);
       spar(blade(-.57,0),blade(-.43,0),.068,wood);
       for(const [a,b,u,v] of [[.86,.96,.03,.105],[.96,1.084,.105,.081]]){
@@ -429,7 +432,7 @@ export function lagoonBoats(ground,confidence,detail,flags) {
         spar(blade(a,0),blade(b,0),.026,oak);
       }
       boat.oar=new T.Mesh(geometry(),material);
-      boat.oar.position.set(-2.81,.71,.71);
+      boat.oar.position.set(-2.81,.9,.71);
       mesh.add(boat.oar);
     }
     boats.push(boat);

@@ -108,7 +108,14 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # T-4175 (round two): the 1871 ball players' Retrosheet game logs and the clubs' uniform
 # sources, merged onto the above, take it to 472,305 bytes; the same conscious raise, the
 # 120 KB compressed first-open limit unchanged.
-INDEX_BUDGET = 474_000
+# T-4423..T-4426: five 1933 records (three Sanborn sheets, the Hey Dey patent, the
+# Binga catalogue) merged onto dev's 1893 crowd and trains take the index to
+# 473,361 bytes with every citation whole. Another conscious 4 KB raw increase;
+# the 120 KB compressed first-open limit is unchanged and nothing is cut.
+# Both merged onto dev with the 1893 fair's day picker, walks and boats (T-4398..T-4408):
+# raised to 480 KB by the owner's choice (2026-12-19), the 120 KB compressed first-open
+# limit unchanged.
+INDEX_BUDGET = 480_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

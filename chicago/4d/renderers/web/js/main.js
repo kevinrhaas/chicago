@@ -5724,7 +5724,9 @@ async function boot() {
       const group = new THREE.Group(); group.name = 'fair sitters';
       const records = (contextCity.doc.fair_districts ?? []).flatMap((d) => d.buildings).filter((r) => r.id === 'leif_eriksen_concession');
       api.fairSitters = sitters.createFairSitters({ humans: api.humans, tier: detailLevel, rows: contextCity.doc.fair_furnishings,
-        records, ground: figureGround, group, problems: layerProblems('context') });
+        records, ground: figureGround, group, problems: layerProblems('context'), changed: () => api.crowd?.refresh?.() });
+      // T-4425: the seats beyond the whole figures' ring are sat on by the crowd's bodies and cards.
+      api.crowd?.addSource?.(api.fairSitters);
       scene3d.add(group);
     } catch (error) { layerProblems('context').push(`fair sitters: ${error.message}`); }
   }

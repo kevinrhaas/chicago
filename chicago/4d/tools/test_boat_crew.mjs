@@ -2,13 +2,18 @@
 // Pure checks: where each man stands on his boat as she lies and as she turns, that he steps off
 // when the visitor takes her helm or leaves her, stays when her own man rides her, the cap on
 // whole figures by detail, and that the figures are made by the shared people layer.
+// T-4425: under way the men work their boats: the pilot's hands on his wheel's rim, turning with
+// her turn; the gondolier's on his oar's loom through its stroke (read from lagoon-boats-1933.js's
+// own oar), within his arms; at rest, hands free.
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/three.module.js', import.meta.url).href;
 register('data:text/javascript,' + encodeURIComponent(`export function resolve(s,c,next){
   if(s==='three')return {url:'${vendor}',shortCircuit:true};if(s.startsWith('three/addons/'))return {url:new URL('addons/'+s.slice(13),'${vendor}').href,shortCircuit:true};return next(s,c);
 }`), import.meta.url);
-const { meshPoint, posePoint, STATIONS_1933, lagoonStations1933, fairStations1893, createBoatCrew, CREW_CAP, dress1933, dress1893 } = await import('../renderers/web/js/boat-crew.js');
+const { meshPoint, posePoint, STATIONS_1933, lagoonStations1933, fairStations1893, createBoatCrew, CREW_CAP, dress1933, dress1893,
+  WHEEL_1933, OAR_1933, OAR_SWAY, UNDER_WAY_M_S, wheelGrip, oarGrip, oarPoint, toMan } = await import('../renderers/web/js/boat-crew.js');
+import { readFileSync } from 'node:fs';
 const { HELM_EYE } = await import('../renderers/web/js/lagoon-helm-1933.js');
 const { FAIR_KINDS_1893 } = await import('../renderers/web/js/fair-boats-helm-1893.js');
 
@@ -37,10 +42,60 @@ for (const [kind, st] of Object.entries(STATIONS_1933)) {
   ok(Math.abs(st.x) < h.length / 2 - 1, `${kind} man inside her length`);
   ok(Math.abs(st.z) < h.beam / 2 - 0.25, `${kind} man inside her beam`);
   ok(Math.abs(st.y - h.deck) < 0.1, `${kind} man on her boards`);
-  ok(Math.hypot(st.x - HELM_EYE[kind].x, st.z - HELM_EYE[kind].z) < 0.6, `${kind} man where the visitor's eye takes her helm`);
+  // T-4425: the pilot stands at his wheel (the visitor's eye is set further aft, to see over it).
+  if (kind === 'launch') ok(WHEEL_1933.x - st.x > 0.1 && WHEEL_1933.x - st.x < 0.35, 'launch pilot a forearm short of his wheel');
+  else ok(Math.hypot(st.x - HELM_EYE[kind].x, st.z - HELM_EYE[kind].z) < 0.6, `${kind} man where the visitor's eye takes her helm`);
 }
 // The covered launch's man keeps his hat under her awning (ridge 2.28 m above the water, 1.68 m above her boards).
 ok(1.75 * STATIONS_1933.launch.scale < 2.28 - STATIONS_1933.launch.y, 'covered launch pilot clears the awning');
+
+// T-4425: the wheel and the oar as lagoon-boats-1933.js draws them.
+const boatsSrc = readFileSync(new URL('../renderers/web/js/lagoon-boats-1933.js', import.meta.url), 'utf8');
+ok(boatsSrc.includes(`spar([${WHEEL_1933.x},${WHEEL_1933.y},z]`) && boatsSrc.includes(`${WHEEL_1933.y}+.${String(WHEEL_1933.r).split('.')[1]}*Math.sin`), 'wheel hub and rim as the launch draws them');
+ok(boatsSrc.includes(`boat.oar.position.set(${OAR_1933.pivot.map((v) => String(v).replace(/^0\./, '.')).join(',')})`), 'oar pivot as the gondola draws it');
+ok(boatsSrc.includes(`blade=(t,w)=>[${OAR_1933.dir[0]}*t+.77*w,${String(OAR_1933.dir[1]).replace('0.', '.')}*t,${OAR_1933.dir[2]}*t-.64*w]`), 'oar shaft as the gondola draws it');
+// Shoulders in a man's frame (+x his left, y up, +z ahead), scaled; the reach to a fist.
+const shoulders = (k) => ({ l: [0.18 * k, 1.42 * k, 0.02], r: [-0.18 * k, 1.42 * k, 0.02] });
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const REACH = 0.72;
+{
+  const st = STATIONS_1933.launch, S = shoulders(st.scale);
+  let prev = null;
+  for (const phi of [-110, -45, 0, 45, 110]) {
+    const g = wheelGrip(st, phi);
+    for (const side of ['l', 'r']) {
+      // On the rim: in the wheel's plane, its radius from the hub.
+      const hub = toMan(st, [WHEEL_1933.x - 0.02, WHEEL_1933.y, WHEEL_1933.z]);
+      near(Math.hypot(g[side][0] - hub[0], g[side][1] - hub[1]), WHEEL_1933.r, `pilot's ${side} hand on the rim at ${phi}`, 1e-9);
+      ok(g[side][2] > 0.1, `pilot's ${side} hand before him at ${phi}`);
+      if (Math.abs(phi) <= 45) ok(dist(g[side], S[side]) < REACH, `pilot's ${side} hand within his arm at ${phi}: ${dist(g[side], S[side]).toFixed(2)}`);
+    }
+    ok(g.l[0] > g.r[0] || Math.abs(phi) > 45, `pilot's left hand to his left at ${phi}`);
+    if (prev) ok(g.r[0] !== prev.r[0], `the rim goes round under his hands (${phi})`);
+    prev = g;
+  }
+  // Turned to starboard, the top of the wheel goes to starboard (his right, -x).
+  const a = wheelGrip(st, 0), b = wheelGrip(st, 40);
+  ok((b.l[0] + b.r[0]) < (a.l[0] + a.r[0]), 'a turn to starboard takes the top of the wheel to his right');
+}
+{
+  const st = STATIONS_1933.gondola, S = shoulders(st.scale);
+  const seen = new Set();
+  for (let k = 0; k < 16; k++) {
+    const ph = k * Math.PI / 8, rot = { y: 0.31 * Math.sin(ph), x: 0.015 + 0.068 * Math.cos(ph) };
+    const g = oarGrip(st, rot);
+    ok(Math.abs(g.step) <= OAR_SWAY.max + 1e-12, `gondolier's rock within ${OAR_SWAY.max} m`);
+    for (const side of ['l', 'r']) {
+      // On the loom: the hand (put back by his rock) is on the oar's line as it lies.
+      const onOar = toMan(st, oarPoint(rot, side === 'l' ? -0.55 : -0.44));
+      near(dist([g[side][0], g[side][1], g[side][2] + g.step], onOar), 0, `gondolier's ${side} hand on the loom (${k})`, 1e-9);
+      ok(dist(g[side], S[side]) < REACH, `gondolier's ${side} hand within his arm (${k}): ${dist(g[side], S[side]).toFixed(2)}`);
+      ok(g[side][2] > 0.1 && g[side][1] > 0.7 && g[side][1] < 1.3, `gondolier's ${side} hand before him, waist to chest (${k}): ${g[side].map((v) => v.toFixed(2))}`);
+    }
+    seen.add(g.l.map((v) => v.toFixed(2)).join());
+  }
+  ok(seen.size > 8, 'his hands go where the oar goes through the stroke');
+}
 
 // The 1933 rule: one man a boat, none on a boat the visitor holds or left.
 const boat = (id, word, e) => ({ car: { id, word }, mesh: { position: { x: e, y: -0.589, z: 3000 }, rotation: { y: 0 }, scale: { x: 1 } } });
@@ -100,4 +155,32 @@ for (const tier of ['full', 'light']) {
   crew.dispose();
   ok(crew.figures.length === 0, `${tier}: disposed`);
 }
+
+// T-4425: the layer puts his hands to work under way, free at rest, and a gondolier rocks with his stroke.
+{
+  const humans = fakeHumans();
+  const oar = { x: 0.015, y: 0 };
+  const lst = { key: 'L', kind: 'launch', e: 0, n: 0, y: 0, heading: 90, scale: 0.92, hidden: false, dress: { asset_id: 'glessner_john_j_1904' }, speed: 3, bearing: 90, oar: null, station: STATIONS_1933.launch };
+  const gst = { key: 'G', kind: 'gondola', e: 3, n: 0, y: 0, heading: 35, scale: 1, hidden: false, dress: { asset_id: 'anonymous_working_driver_1904' }, speed: 1.2, bearing: 90, oar, station: STATIONS_1933.gondola };
+  const crew = createBoatCrew({ humans, scene: '1933', tier: 'full', stations: () => [lst, gst], group });
+  const camera = { position: { x: 0, y: 2, z: 0 } };
+  crew.update(0.1, camera);
+  const [pilot, gondolier] = humans.made;
+  ok(pilot.handsOn && pilot.handsOn.r && pilot.handsOn.l, 'pilot under way: hands on his wheel');
+  const level = pilot.handsOn.l[1];
+  for (let i = 0; i < 15; i++) { lst.bearing += 2; crew.update(0.1, camera); }   // 20 degrees a second to starboard
+  ok(pilot.handsOn.l[1] > level + 0.02 && pilot.handsOn.r[1] < level, 'her turn to starboard turns his wheel under his hands');
+  ok(gondolier.handsOn && Math.abs(gondolier.handsOn.l[2] - oarGrip(STATIONS_1933.gondola, oar).l[2]) < 1e-9, 'gondolier under way: hands on the oar as it lies');
+  oar.y = 0.31; crew.update(0.1, camera);
+  const e1 = gondolier.e; oar.y = -0.31; crew.update(0.1, camera);
+  ok(Math.abs(gondolier.e - e1) > 0.05, 'the gondolier rocks fore and aft with his stroke');
+  lst.speed = 0; gst.speed = UNDER_WAY_M_S / 2; crew.update(0.1, camera);
+  ok(pilot.handsOn === null && gondolier.handsOn === null, 'lying still: both stand easy');
+  near(gondolier.e, gst.e, 'standing easy, the gondolier is at his station', 1e-9);
+  gst.hidden = true; crew.update(0.1, camera);
+  ok(gondolier.disposed, 'the visitor takes the gondola: her man steps off');
+  crew.dispose();
+}
+// The 1893 men have no station to work (their boats are not drawn with a wheel or an oar to hold).
+ok(fairStations1893({ boats: [fb('x', 'launch')], held: null })().every((x) => !x.station), '1893 men stand at their helms');
 console.log(`test_boat_crew: ${checks} checks passed`);
