@@ -2096,7 +2096,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         if (p.wm > 0 && !(b.mesh && b.mesh.count < b.attrs.cap)) wf += p.wm;
         else if (p.wm > 0 && (!cull || inView(p))) {
           const i = b.mesh.count++;
-          w3.set(p.e, p.yd + (p.bounce ? p.bounce(p.key) || 0 : 0), -p.n);
+          w3.set(p.e, p.yd, -p.n);
+          if (p.bounce) w3.y += p.bounce(p.key) || 0;
           q.setFromAxisAngle(up, yaw); s3.setScalar(p.look.scale);
           m4.compose(w3, q, s3);
           b.mesh.setMatrixAt(i, m4);
@@ -2115,7 +2116,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         if (!half && wf > 0 && !(haveAtlas && b.baked) && nFar < caps.far) { waiting++; waitingWhy.cards++; }
         if (!half && wf > 0 && haveAtlas && b.baked && cardAttrs && nFar < Math.min(caps.far, cardAttrs.cap)) {
           const i = nFar++;
-          cardAttrs.pos.setXYZW(i, p.e, p.yd + (p.bounce ? p.bounce(p.key) || 0 : 0), -p.n, yaw);
+          cardAttrs.pos.setXYZW(i, p.e, p.yd, -p.n, yaw);
+          if (p.bounce) cardAttrs.pos.setY(i, p.yd + (p.bounce(p.key) || 0));
           const pose = p.walk ? (p.cycle < 0.5 ? 1 : 2) : 0;
           cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(p.assetId) * cardCols + pose * CARD_YAWS, Math.min(1, wf), p.look.shade);
           const dc = p.look.card;
