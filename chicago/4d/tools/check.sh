@@ -10228,6 +10228,8 @@ step "The flower show entrance keeps the trellis walk and the photographed sign 
   node tools/test_horticulture_views_1933.mjs
 step "Chrysler Motors keeps the stepped pylons and recessed display windows (T-4369)" \
   node tools/test_chrysler_views_1933.mjs
+step "The Chrysler test cars' drivers hold the wheel as it turns through the curves (T-4411)" \
+  node tools/test_chrysler_driver_grip.mjs
 
 step "The Hall of Religion keeps the stepped opening and shaded east windows (T-4389)" \
   node tools/test_lagoon_temples_1933.mjs

@@ -774,7 +774,9 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   if (crewed.length) {
     const { createFairFigures } = await import('./fair-figures-1893.js');
     const light = detail === 'light';
-    const crew = createFairFigures({ parent: out.group, light, dresses: ['anonymous_working_driver_1904'] });
+    // (T-4411: a driver's hands closed on his wheel, posed once for each turn of it: `grips`)
+    const crew = createFairFigures({ parent: out.group, light, dresses: ['anonymous_working_driver_1904'],
+      grips: crewed.flatMap((s) => s.grips ?? []) });
     const folk = out.fairFigures ?? createFairFigures({ parent: out.group, light });
     const ownFolk = folk !== out.fairFigures;
     out.rideFigures = {
@@ -786,12 +788,12 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     // for the trains' placing to draw with its own (one place() a pool a frame).
     out.placeRideFigures = (camera) => {
       if (camera?.position) { eye.e = camera.position.x; eye.n = -camera.position.z; }
-      const c = { seated: [], standing: [] }, r = { seated: [], standing: [] };
+      const c = Object.fromEntries(crew.kinds.map((k) => [k, []])), r = { seated: [], standing: [] };
       for (const s of crewed) {
         for (const x of s.crews?.(eye, reach) ?? []) c[x.kind]?.push(x);
         for (const x of s.riders?.(eye, reach) ?? []) r[x.kind]?.push(x);
       }
-      for (const kind of ['seated', 'standing']) crew.place(kind, c[kind]);
+      for (const kind of crew.kinds) crew.place(kind, c[kind]);
       if (!ownFolk) return r;
       for (const kind of ['seated', 'standing']) folk.place(kind, r[kind]);
       return null;

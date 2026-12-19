@@ -104,6 +104,17 @@ try {
   for (let j = 0; j < 30 && !((await car())?.speed > 5); j++) { await frames(20); await settle(200); }
   report.riding = await car();
   await shot('05-riding');
+  // Into the turn with the driver: his hands on the wheel as he turns it.
+  const held = () => page.evaluate(() => window.__chicago4d.contextCity.fairTransit.services
+    .find((s) => s.stops?.[0]?.id === 'chrysler_test_track').crews().find((c) => c.i === 0).kind);
+  const straight = await held();
+  for (let j = 0; j < 60 && (await held()) === straight; j++) { await frames(6); await settle(100); }
+  for (let j = 0; j < 8; j++) { await frames(4); await settle(100); }
+  report.turning = { kind: await held(), car: await car() };
+  await page.evaluate(() => { const s = window.__chicago4d.walker.state; s.yaw += 1.15; s.pitch = -.3; });
+  for (let j = 0; j < 2; j++) { await frames(2); await settle(150); }
+  await shot('05b-driver-turning');
+  await page.evaluate(() => { const s = window.__chicago4d.walker.state; s.yaw -= 1.15; s.pitch = 0; });
   // Take the wheel (Interact > Take the wheel, transit-ride.js T-4413), then forward held.
   report.offer = await page.evaluate(() => window.__chicago4d.transitRide.controls);
   report.took = await page.evaluate(() => window.__chicago4d.transitRide.takeControls());

@@ -82,6 +82,55 @@ const limitAt=s=>limits[Math.floor(mod(s))%limits.length];
 /** A seated figure faces +z; a car's forward is -z. */
 const TURN=new THREE.Matrix4().makeRotationY(Math.PI);
 export const SEDAN=Object.freeze({floor:.3,cushion:.72,frontBack:-.62,rearBack:-1.66,driverX:-.42,cabin:[-1.83,.79],side:.77});
+// The steering wheel (car frame): its hub, radius, and its face tilted back toward the driver
+// `tilt` above level, square to the column that runs from it down to the toe board; in over his
+// lap, where a seated driver's hands close on its rim (the owner, 2026-12-18: the hands "rest
+// over the rim"). The rim turns with the front wheels, `ratio` to one, to `max` either way.
+export const WHEEL=Object.freeze({hub:[SEDAN.driverX,SEDAN.frontBack+.52,1.15],r:.2,tilt:.75,ratio:12,max:Math.PI/3,
+  step:Math.PI/6,grip:[150,30]});
+/** A point of the rim at angle `a` (0 to the right, counter-clockwise as the driver sees it),
+ *  `r` from the hub, in the car frame (x right, y ahead, z up). */
+function rimAt(a,r=WHEEL.r) {
+  const [x,y,z]=WHEEL.hub, s=Math.sin(a);
+  return [x+r*Math.cos(a),y+r*s*Math.sin(WHEEL.tilt),z+r*s*Math.cos(WHEEL.tilt)];
+}
+/** The wheel's turns the driver is drawn holding (radians, + to the left): every `step` to `max`. */
+export const STEER_POSES=Object.freeze(Array.from({length:2*Math.round(WHEEL.max/WHEEL.step)+1},(_,i)=>(i-Math.round(WHEEL.max/WHEEL.step))*WHEEL.step));
+/**
+ * The driver's two hands on the rim with the wheel turned `phi`, for fair-figures-1893.js
+ * gripHands: in the seated figure's frame (origin the seat back's foot, +z ahead, +x the car's
+ * left): where the rim crosses each palm, the palm toward the rim from the driver's side and out,
+ * and the knuckles along the rim toward its top.
+ */
+export function wheelGrip(phi=0) {
+  const fig=([x,y,z])=>[SEDAN.driverX-x,z-SEDAN.cushion,y-SEDAN.frontBack];
+  const dir=([x,y,z])=>[-x,z,y];
+  const toDriver=[0,-Math.cos(WHEEL.tilt),Math.sin(WHEEL.tilt)];
+  const hand=(deg)=>{
+    const a=deg*Math.PI/180+phi, [hx,hy,hz]=WHEEL.hub, p=rimAt(a);
+    const inward=[hx-p[0],hy-p[1],hz-p[2]].map(v=>v/WHEEL.r);
+    const da=[-Math.sin(a),Math.cos(a)*Math.sin(WHEEL.tilt),Math.cos(a)*Math.cos(WHEEL.tilt)].map(v=>v*(deg<90?1:-1));
+    const palm=inward.map((v,i)=>v-.35*toDriver[i]);
+    return {at:fig(p),palm:dir(palm),knuckles:dir(da)};
+  };
+  const [l,r]=WHEEL.grip;
+  return {l:hand(l),r:hand(r),curl:60};
+}
+/** The steering wheel's rim and spokes about its hub (the car frame turned into three's). */
+function helm(light) {
+  const p=[],c=[],color=new THREE.Color('#1d1b19');
+  const pos=(x,y,z)=>[x,z,-y];
+  const [hx,hy,hz]=WHEEL.hub, R=WHEEL.r, n=light?10:16;
+  const at=(a,r)=>{const q=rimAt(a,r);return pos(q[0]-hx,q[1]-hy,q[2]-hz);};
+  const quad=(a,b,d,e)=>{for(const v of [a,b,d,d,e,a,e,d,b,b,a,e]){p.push(...v);c.push(color.r,color.g,color.b);}};
+  for(let i=0;i<n;i++){
+    const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n;
+    quad(at(a,R-.018),at(b,R-.018),at(b,R+.018),at(a,R+.018));
+  }
+  // Three spokes, the lower one straight down when the wheel is straight.
+  for(const a of [Math.PI/6,5*Math.PI/6,3*Math.PI/2])quad(at(a-.06,.025),at(a+.06,.025),at(a+.03,R),at(a-.03,R));
+  return geometry(p,c);
+}
 function sedan(paint,light) {
   const p=[],c=[],color=new THREE.Color();
   const pos=(x,y,z)=>[x,z,-y];
@@ -129,18 +178,11 @@ function sedan(paint,light) {
       quad(pos(cx-r,cy,cz-r),pos(cx+r,cy,cz-r),pos(cx+r,cy,cz+r),pos(cx-r,cy,cz+r),'#ddd3bc');
     }
   }
-  // The wheel on its column, raked back toward the driver: close in over his lap, where the
-  // seated figure's hands rest (the rim's near side 35 cm ahead of the seat back).
+  // The column, from under the wheel's hub down through the dash to the toe board (the wheel
+  // itself turns: helm() below).
   {
-    const cx=S.driverX, cy=S.frontBack+.52, cz=1.0, R=.2, n=light?10:16, rake=.85;
-    const at=(a,r)=>pos(cx+r*Math.cos(a),cy-r*Math.sin(a)*Math.sin(rake),cz+r*Math.sin(a)*Math.cos(rake));
-    for(let i=0;i<n;i++){
-      const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n;
-      both(at(a,R-.018),at(b,R-.018),at(b,R+.018),at(a,R+.018),'#1d1b19');
-    }
-    for(const a of [0,2*Math.PI/3,4*Math.PI/3])both(at(a-.06,.02),at(a+.06,.02),at(a+.03,R),at(a-.03,R),'#1d1b19');
-    // The column, from the hub down through the dash.
-    const hub=[cx,cy,cz], foot=[cx,y1-.12,.9], r=.022;
+    const {hub:[hx,hy,hz],tilt}=WHEEL, t=(y1-.05-hy)/Math.cos(tilt);
+    const hub=[hx,hy+.03*Math.cos(tilt),hz-.03*Math.sin(tilt)], foot=[hx,y1-.05,hz-t*Math.sin(tilt)], r=.022;
     for(const [u,v] of [[[r,0],[0,r]],[[0,r],[-r,0]],[[-r,0],[0,-r]],[[0,-r],[r,0]]])
       both(pos(hub[0]+u[0],hub[1],hub[2]+u[1]),pos(foot[0]+u[0],foot[1],foot[2]+u[1]),pos(foot[0]+v[0],foot[1],foot[2]+v[1]),pos(hub[0]+v[0],hub[1],hub[2]+v[1]),'#1d1b19');
   }
@@ -261,12 +303,19 @@ function testCars(record,base,light) {
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.15});
   const glass=sedanGlass();
   const glassMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.05,metalness:.1,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide});
+  const helmGeometry=helm(light), carToThree=([x,y,z])=>[x,z,-y];
+  // The wheel turns about its column: the axis square to its face, toward the driver.
+  const column=new THREE.Vector3(...carToThree([0,-Math.cos(WHEEL.tilt),Math.sin(WHEEL.tilt)])).normalize();
   const bodies=liveries.map((paint,i)=>{
     const mesh=new THREE.Mesh(sedan(paint,light),material);
     mesh.name='context:fair:chrysler-test-car-'+(i+1);
     const pane=new THREE.Mesh(glass,glassMaterial);
     pane.name=mesh.name+':glass';pane.renderOrder=2;
     mesh.add(pane);
+    const rim=new THREE.Mesh(helmGeometry,material);
+    rim.name=mesh.name+':steering-wheel';
+    rim.position.fromArray(carToThree(WHEEL.hub));
+    mesh.add(rim);
     mesh.castShadow=mesh.receiveShadow=true;
     return mesh;
   });
@@ -282,8 +331,8 @@ function testCars(record,base,light) {
   const ride={id:'chrysler_test_car',name:'Plymouth sedan · Chrysler test track',word:'test car',
     halfWidth:.93,height:1.89,seated:true,nextStop:stop,stop,speed:0,body:{length:4.45}};
   // Three cars: the one a visitor rides, and two on endurance laps.
-  const cars=[{s:stopS,v:0,lat:pit,spin:0,car:ride},{s:stopS-lap/3,v:TEST_TRACK.crew_m_s,lat:inner,spin:0},
-    {s:stopS-2*lap/3,v:TEST_TRACK.crew_m_s,lat:inner,spin:0}];
+  const cars=[{s:stopS,v:0,lat:pit,spin:0,steer:0,car:ride},{s:stopS-lap/3,v:TEST_TRACK.crew_m_s,lat:inner,spin:0,steer:0},
+    {s:stopS-2*lap/3,v:TEST_TRACK.crew_m_s,lat:inner,spin:0,steer:0}];
   const rider=cars[0];
   let phase='dwell', clock=TEST_TRACK.dwell_s, laps=0, held=false, aboard=false;
   let driven=false, wanted=0, input=0;
@@ -298,7 +347,22 @@ function testCars(record,base,light) {
     const coming=phase==='return' ? ease(1-back/26) : 0;
     return outer+(pit-outer)*Math.max(leaving,coming);
   }
-  function place(k,i) {
+  /** The wheel's turn the car's path asks for, in the driver's held steps (+ to the left). */
+  function steerFor(k) {
+    trackAt(k.s+1.5,ahead);trackAt(k.s-1.5,behind);
+    let d=Math.atan2(ahead.t[0],ahead.t[1])-Math.atan2(behind.t[0],behind.t[1]);
+    d=Math.atan2(Math.sin(d),Math.cos(d));
+    const want=-Math.atan(2.86*d/3)*WHEEL.ratio;
+    return Math.max(-WHEEL.max,Math.min(WHEEL.max,Math.round(want/WHEEL.step)*WHEEL.step));
+  }
+  function place(k,i,dt=0) {
+    // The wheel follows the path a step at a time, as quick as hands turn it (~1.5 turns a second).
+    const want=steerFor(k);
+    if(dt>0){const go=Math.min(Math.abs(want-k.steer),9*dt);k.steer+=Math.sign(want-k.steer)*go;}
+    else k.steer=want;
+    const turned=Math.round(k.steer/WHEEL.step)*WHEEL.step;
+    bodies[i].children.find(o=>o.name.endsWith(':steering-wheel'))?.quaternion.setFromAxisAngle(column,turned);
+    k.held=turned;
     const l=k.lat=lateral(k);
     trackAt(k.s,at);trackAt(k.s+1.5,ahead);trackAt(k.s-1.5,behind);
     const e=at.e+at.r[0]*l, n=at.n+at.r[1]*l;
@@ -368,7 +432,7 @@ function testCars(record,base,light) {
       if(was>0 && was<30 && mod(stopS-k.s)>lap-30 && ++laps>=TEST_TRACK.laps)phase='return';
     }
   }
-  cars.forEach(place);
+  cars.forEach((k,i)=>place(k,i));
   const meshes=[...bodies,wheels];
   const service={
     stops:[stop],cars:()=>[ride],
@@ -376,11 +440,15 @@ function testCars(record,base,light) {
      *  visitor, in the other front seat while the visitor has the wheel. */
     crews(){
       return bodies.map((body,i)=>{
-        const x=i===0 && driven ? -SEDAN.driverX : SEDAN.driverX;
+        const other=i===0 && driven, x=other ? -SEDAN.driverX : SEDAN.driverX;
         const m=new THREE.Matrix4().makeTranslation(x,SEDAN.cushion,-SEDAN.frontBack).premultiply(body.matrix).multiply(TURN);
-        return {m,i,kind:'seated'};
+        // At the wheel, his hands on it as it is turned; in the other seat, in his lap.
+        const k=STEER_POSES.findIndex(p=>Math.abs(p-(cars[i].held??0))<1e-6);
+        return {m,i,kind:other || k<0 ? 'seated' : 'wheel'+k};
       });
     },
+    /** The seated figures these crews are drawn as (fair-figures-1893.js gripHands). */
+    grips:STEER_POSES.map((phi,k)=>({name:'wheel'+k,...wheelGrip(phi)})),
     routes:[{name:'Chrysler test track',word:'test car',pts:Array.from({length:61},(_,i)=>{trackAt(i*lap/60,at);return [at.e,at.n];})}],
     waitFor(id){
       if(id!==stop.id || phase==='dwell')return;
@@ -416,8 +484,9 @@ function testCars(record,base,light) {
     },
     update(dt){
       if(!Number.isFinite(dt) || dt<=0)return;
+      const step=dt;
       while(dt>0){const h=Math.min(.1,dt);tick(h);dt-=h;}
-      cars.forEach(place);
+      cars.forEach((k,i)=>place(k,i,step));
       wheels.instanceMatrix.needsUpdate=true;
     },
   };
