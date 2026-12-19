@@ -383,10 +383,6 @@ step "Recorded transport follows moving dated actors with bounded spatial voices
   node tools/test_transport_audio.mjs
 step "1871 heard: the fire by distance on its clock, the crowd, the Court House bell, the teams, the river, the ruins and each roam's bed (T-3865)" \
   node --test tools/test_city_audio_1871.mjs
-step "1893 heard: the fair's crowd and feet from the people drawn, launches under way, the Midway's villages and barkers by place and hour, the Court of Honor's bands alternating and the lake shore's in the evening (T-4416)" \
-  node --test tools/test_fair_audio_1893.mjs
-step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts and the searchlights, on the evenings the fair kept open (T-4416)" \
-  node tools/test_fair_illumination_1893.mjs
 step "An 1871 room's own sound by its kind: a clock in a house's rooms and an office, the stove in a kitchen and in a parlor from October to April, the horses in a stable, the muffled street alone elsewhere and none once it burns; three CC0 recordings with their evidence, short loops, hosted; played in the room and not through its walls, let go on leaving, on their own budget (T-4172)" \
   node tools/test_room_tone.mjs
 step "The town heard through walls: indoors, a stockade, a tunnel or a cab muffles the street, an open door toward it lets it in, walking out eases it back, a building between dulls a source, a few line tests a tick (T-4037)" \
@@ -10276,6 +10272,14 @@ step "The Hall of Religion keeps the stepped opening and shaded east windows (T-
   node tools/test_lagoon_temples_1933.mjs
 step "Visitors can climb and descend all four General Exhibits ramps (T-4389)" \
   node tools/test_gallery_walks_1933.mjs
+
+# T-4416: added at the end so the steps declared before them keep their --part k/N slots
+# (each part runs every N-th step in declared order; two steps added mid-list moved
+# every later step two slots, and part 3 then ran past the 900 s cap three times).
+step "1893 heard: the fair's crowd and feet from the people drawn, launches under way, the Midway's villages and barkers by place and hour, the Court of Honor's bands alternating and the lake shore's in the evening (T-4416)" \
+  node --test tools/test_fair_audio_1893.mjs
+step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts and the searchlights, on the evenings the fair kept open (T-4416)" \
+  node tools/test_fair_illumination_1893.mjs
 
 check_summary
 exit $CHECK_FAILED
