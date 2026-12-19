@@ -1,0 +1,22 @@
+{
+  "id": "drloih_snow_ice_railway_midway_1893",
+  "type": "article",
+  "citation": "\"The Snow and Ice Railway on the Midway,\" Digital Research Library of Illinois History Journal, November 2017.",
+  "date": "2017",
+  "describes_date": "1893",
+  "repository": "Digital Research Library of Illinois History Journal",
+  "url": "https://drloihjournal.blogspot.com/2017/11/the-snow-and-ice-railway-on-midway.html",
+  "locator": "Article text: 'built on a tract of land 60 by 400 feet upon the southern portion of the Midway Plaisance near Lexington Avenue'; 'consisted of a loop with one high point of elevation at twenty-five feet'; 'The track width was 44.5 inches'; 'two trains, each of which was made up of four connected bobsleds with six seats apiece'; 'The trains would be drawn to the high point by a cable'; 'The entrance and exit platform also included a restaurant'; 'the main structure of the concession was hidden from view by other buildings erected immediately in front of it'; ticket '10c for two consecutive trips'.",
+  "tier": 3,
+  "rights_status": "check_required",
+  "rights_note": "Text citation only. None of the article's pictures is used.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "what_it_supplies": [
+    "the Ice Railway's tract, its loop with one 25 ft high point, its gauge, its two cable-hauled trains of four six-seat bobsleds, and its platform with a restaurant"
+  ],
+  "what_it_does_not_supply": [
+    "the loop's plan inside the tract, the trestle, or the sleds' form and colour",
+    "the day it opened (the Chicago Dispatch of 8 July 1893 has it open 'a few days')"
+  ]
+}

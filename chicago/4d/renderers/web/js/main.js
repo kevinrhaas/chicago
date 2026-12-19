@@ -41,7 +41,7 @@ const AFTER_ROAM_START = '1871-10-11T10:00';
 /** The fire roam's clock ends here (fire-clock.js CLOCK_TO); a later fire time is After the fire's. */
 const FIRE_ROAM_TO = '1871-10-10T04:00';
 /** T-4123: the years with treks (data/treks/<year>.json); the module loads only in these. */
-const TREK_YEARS = new Set(['1871']);
+const TREK_YEARS = new Set(['1871', '1893', '1933']);
 
 import { createBoot, createCheckpoint, yieldToPaint } from './boot-phases.js';
 import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.js';
@@ -4664,6 +4664,7 @@ async function boot() {
         scene3d.remove(previous.group);
         api.contextCity = contextCity;
         contextCity.fairFigures?.attach(api.humans?.assets);
+        contextCity.rideFigures?.attach(api.humans?.assets);
         contextCity.cityTraffic?.setBlockers?.(cityTrafficBlockers);
         contextCity.rollingChairs?.park(!!api.fairClosed);
         if (previous.fairTransit) {
@@ -5690,6 +5691,8 @@ async function boot() {
   }
   // T-4414: the 1893 trains' riders and crews are the fair visitors' own figures, posed once.
   contextCity?.fairFigures?.attach(api.humans?.assets);
+  // T-4411, T-4412: the fair rides' crews (and 1933's riders) likewise.
+  contextCity?.rideFigures?.attach(api.humans?.assets);
   // T-3504 (owner, 2026-11-08: "two people occupying the same space? Prevent that"): every year's
   // figures kept a body's width apart, standing or walking, after the layers above move them;
   // never into a building, by the router's grid once something has built it.
@@ -6987,7 +6990,23 @@ async function boot() {
       say: (text) => hud.say(text), units: () => hud.settings.units, streetLines: contextStreetLines,
       groundAt: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
       // The switching engine on North Water Street (trains_1871.json locals): aboard it, and where it is.
-      vehicles: () => ({ switching_engine: !!api.trainRide?.active && api.trainRide.car?.tripId === 'cnw_north_water' }),
+      // T-4409: the fairs' rides, read off the ride the visitor is aboard (transit-ride.js `aboard`):
+      // the Sky Ride's rocket cars, the island's Greyhound auto-liner, the Flying Turns, and 1893's
+      // Ferris Wheel (ferris-ride-1893.js). A fair board goal's light stands at its stop (`at`).
+      vehicles: () => {
+        const seat = api.transitRide?.aboard ?? null;
+        return {
+          switching_engine: !!api.trainRide?.active && api.trainRide.car?.tripId === 'cnw_north_water',
+          sky_ride: seat?.word === 'Sky Ride car',
+          island_bus: seat?.word === 'bus' && /island/i.test(seat.name ?? ''),
+          mainland_bus: seat?.word === 'bus' && /mainland/i.test(seat.name ?? ''),
+          flying_turns: seat?.word === 'bobsled',
+          ferris_wheel: !!api.ferrisRide?.active,
+          chrysler_test_car: seat?.word === 'test car',
+          ice_railway: seat?.word === 'ice sled',
+          captive_balloon: seat?.word === 'balloon',
+        };
+      },
       vehicleAt: (kind) => (kind === 'switching_engine'
         ? api.trains1871?.snapshot?.().shown?.find((x) => x.id === 'cnw_north_water')?.at ?? null : null),
       busy: () => gateOpen || travel.state.phase !== 'idle',
@@ -7007,6 +7026,9 @@ async function boot() {
       chime: createTrekChime({ sound: () => api.sound ?? null }),
     })).then((treks) => {
       api.treks = treks;
+      // T-4409: Home offers them beside Free roam (index.html #welcome-treks).
+      const homeBtn = document.getElementById('welcome-treks');
+      if (homeBtn && treks?.list?.length) { homeBtn.hidden = false; homeBtn.closest('.welcome-actions')?.setAttribute('data-treks', ''); }
       const id = new URLSearchParams(location.search).get('trek');
       if (treks && id) void treks.start(id, { jump: true });
     }).catch((error) => { problems.push(`treks: ${error.message}`); });
@@ -9723,6 +9745,19 @@ async function boot() {
   // The Jaunts list, for the Welcome card's Jaunts choice and for the Navigator's Jaunts
   // app (T-2630), which shows the same list wherever it is.
   let jauntPictures = null;
+  // T-4409 (the owner, 2026-12-18: "when you land you should be offered the treks just like free
+  // roam"): Home's Treks, the same list the Navigator's Jaunts shows; a pick enters the town (from
+  // the landing, or back from Home in it) and starts the trek at its gate.
+  let homeTreks = null;
+  function openHomeTreks() {
+    const host = document.getElementById('welcome-treks-content');
+    if (!host || !api.treks) return;
+    if (homeTreks) { homeTreks.refresh(); return; }
+    homeTreks = api.treks.mountList(host, { onStart: (id) => {
+      if (!api.welcome?.enter('spawn')) return;
+      void api.treks.start(id, { jump: true });
+    } });
+  }
   async function openJauntList() {
     const root = document.getElementById('welcome-jaunts-content');
     try {
@@ -9754,6 +9789,8 @@ async function boot() {
     hiddenGrades: () => hud.hiddenLevels,
     onExplore: () => { if (!jauntEntering && jauntRuntime?.state.jaunt) jauntRuntime.explore(); },
     onJaunts: () => openJauntList(),
+    // T-4409: Home's Treks: the year's list; a pick goes into the town and jumps to its start.
+    onTreks: () => openHomeTreks(),
     // The teen playtest, 2026-12-05: Home's Other years, in the town (a jaunt's Home too): the
     // Navigator's Jump, whose Depart asks first and says a jaunt under way ends.
     onYears: () => { void navigatorUi?.select('jump', { focus: true }); },

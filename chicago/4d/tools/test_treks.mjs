@@ -135,7 +135,7 @@ const TREK = { id: 'x', title: 'X', par_s: 100, start: { at: [0, 0] }, goals: [
 const sources = new Set(fs.readdirSync(path.join(ROOT, 'data/sources')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)));
 const liberties = read('docs/LIBERTIES.md');
 const KINDS = new Set(['reach', 'look', 'board']);
-const VEHICLES = new Set(['switching_engine']);
+const VEHICLES = new Set(['switching_engine', 'sky_ride', 'island_bus', 'mainland_bus', 'flying_turns', 'ferris_wheel', 'chrysler_test_car', 'ice_railway', 'captive_balloon']);
 const finite2 = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 const files = fs.readdirSync(path.join(ROOT, 'data/treks')).filter((f) => f.endsWith('.json'));
 ok(files.length > 0, 'a trek file');
@@ -166,7 +166,7 @@ for (const f of files) {
       ok(e.confidence === 'inferred' || e.locator, `${at} ${e.id}: a locator`);
     }
     ok(k.goals.length >= 2, `${at}: goals`);
-    let prev = k.start.at, walk = 0;
+    let prev = k.start.at, walk = 0, ridden = false;
     // T-4153: a moment at almost every stop (the owner: "at almost if not every stop"); what a goal
     // hands over was carried from the start or picked up at an earlier goal; the last goal's moment
     // never waits on a choice (the Trek complete screen follows it).
@@ -197,7 +197,9 @@ for (const f of files) {
       if (g.below_y !== undefined) ok(Number.isFinite(g.below_y), `${at} ${g.id}: below_y a height`);
       if (g.way) ok(g.way.length >= 2 && g.way.every(finite2), `${at} ${g.id}: its way`);
       for (const id of g.evidence ?? []) ok(ev.has(id), `${at} ${g.id}: evidence ${id} in the trek`);
-      walk += Math.hypot(g.at[0] - prev[0], g.at[1] - prev[1]);
+      // T-4409: the leg after a board goal is ridden (the island bus), not walked.
+      if (!ridden) walk += Math.hypot(g.at[0] - prev[0], g.at[1] - prev[1]);
+      ridden = g.kind === 'board';
       prev = g.at;
     }
     // Short: a few minutes' walk at the walking pace (4.47 m/s), the crow's line being shorter
@@ -225,7 +227,12 @@ for (const f of files) {
   for (const k of used) ok(t(`trek.${k}`) !== '', `string trek.${k}`);
   for (const side of ['left', 'right', 'back']) ok(t(`trek.side.${side}`), `string trek.side.${side}`);
   const main = read('renderers/web/js/main.js');
-  ok(/TREK_YEARS = new Set\(\['1871'\]\)/.test(main) && main.includes("import('./treks-host.js')"), 'main.js loads treks in 1871');
+  // T-4409: and at both fairs, every year with a trek file.
+  const years = /TREK_YEARS = new Set\(\[([^\]]*)\]\)/.exec(main)?.[1] ?? '';
+  for (const f of files) ok(years.includes(`'${f.slice(0, -5)}'`), `main.js loads treks in ${f.slice(0, -5)}`);
+  ok(main.includes("import('./treks-host.js')"), 'main.js loads the treks host');
+  // A board goal's vehicle is one main.js reads.
+  for (const v of VEHICLES) ok(new RegExp(`\\b${v}: `).test(main), `main.js reads the vehicle ${v}`);
   ok(main.includes('api.treks?.update(frameDt'), 'the frame loop feeds the trek');
   ok(/function roamsYieldToJaunt\(\) \{\n\s+void api\.treks\?\.end\(\{ quiet: true \}\)/.test(main), 'a jaunt starting ends a trek');
   ok(read('renderers/web/js/apps/jaunts-view.js').includes('treks.mountList(trekHost)'), 'the Navigator lists the treks');

@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1585,
+  "count": 1590,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -94330,6 +94330,198 @@
       "work_refs": [
         "T-4153",
         "T-4123"
+      ]
+    },
+    {
+      "id": "L-1933-chrysler-track-4411",
+      "title": "The Chrysler demonstration field: its band, HUMP and fence, three running sedans, and a car a visitor rides or drives",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-18, approved the fair treks and the world they need (\"if things are needed to fill them out and make them realistic like the stands and the test track then do it\"), and his standing rule is that what you can board you can also drive (2026-12-18, \"everything you could board or drive you should be able to do both\"; \"Or just ride if there is a captain also\"). The field west of the Chrysler terrace is drawn as an 8 m cinder band on the Sanborn oval, with its HUMP and a post-and-rail fence along the Inner Drive. Three 1933 sedans run it: two on endurance laps on the inner lane, one that stops at a pit by the terrace steps (stop:1933:chrysler test track), takes a visitor round twice and comes back. Aboard, Take the wheel puts the visitor in the driver's seat: forward opens the throttle, back closes it and brakes. The car keeps its lane and slows itself in the turns. Handed back, or left, the driver takes it back to the pit. the walkthrough's chrysler track 1933 code."
+        },
+        {
+          "label": "What is attested",
+          "text": "the oval, its two turn centres, its width and the HUMP on the west straight, and the fence on the Inner Drive side, traced off the April 1933 Sanborn plan, sheet 4 (DEMONSTRATION FIELD); the terrace overlooking endurance and other tests on the proving ground to the west, Official Guide p. 52; a quarter-mile track with a thrill show six times a day, 1933 Plymouth sedans driven hard over rough road by Harry Hartz and others, and a rollover, from a film of the season described by Mac's Motor City Garage."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the band's surface and colour, the HUMP's 1.5 m height and cosine profile, the fence's posts and rails, the pit and where a visitor stands; the sedans' bodies (the 1933 parked-car plan of the walkthrough's approaches 1933 code with a radiator shell and bumpers), their three liveries, wire-wheel faces, lanes, laps, speeds and timetable; the visitor's ride and drive. No source here says a visitor rode or drove on the field. The thrill show, the rollover and the drivers are not shown. The crew and the cabin (the owner, 2026-12-18, \"no drivers... are drawn\", \"the car is plain inside\"): a driver at the wheel of every car, the people rigs' working figure seated with the coachmen's clip and posed once (the walkthrough's fair figures 1893 code), moving to the other front seat while the visitor drives; the cabin opened inside with a floor, door panels, a dash with two dials, the wheel on its raked column, two mohair benches, pillars, a headliner, glass in the windshield and the back light and the side windows wound down. Their colours, sizes and the drivers' working clothes are reconstructed, from the 1933 Plymouth's general arrangement, not a record of these cars. The driver's hands (the owner, 2026-12-19, \"keep going\" after the hands were left resting over the rim and the wheel standing still): both close on the rim at ten and two, and the wheel turns with the car's path, twelve to one up to a sixth of a turn either way, in 30° steps the driver is posed holding (the figure is posed once for each step). The ratio, the steps and the grip are reconstructed."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph or film frame of the field from the terrace could set the surface, the HUMP's height and the cars; a programme of the shows could add them at their hours."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's chrysler track 1933 code, the qa chrysler track t4411 tool."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18 (T-4411)."
+        }
+      ],
+      "work_refs": [
+        "T-4411"
+      ]
+    },
+    {
+      "id": "L-1933-florida-arena-4411",
+      "title": "The Florida Show's stands, arena, tank and alligators",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-18, approved the fair treks and what they need to be realistic (\"like the stands and the test track\"); the Believe It or Not trek ends at the alligator wrestling. Behind the Florida Show's thatched front, the U of stands on the Sanborn plan is drawn as nine rows a bank on three banks, each row a step a visitor can climb and stand on, round a sand arena with a board fence, a raised concrete tank and five alligators: two at rest on the sand, two in the water and one held at the tank's edge, head up and tail thrashing. the walkthrough's florida arena 1933 code."
+        },
+        {
+          "label": "What is attested",
+          "text": "the stands' U, open to the east, and the arena inside it, April 1933 Sanborn plan, sheet 3; \"daring youths dive into tanks and wrestle with alligators\", Official Guide p. 123; the Seminole Indian village and alligator wrestling show of the Florida and Canada Amusements Corporation, Official Guide p. 185."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the number, depth and rise of the rows, the boards and their colours, the rail, the fence, the sand; the tank's size, place, curb and water; how many alligators, their size, build and colour (lofted bodies on a jointed spine: trunk and legs, head, lower jaw, four tail pieces), where they lie and how they move. No wrestler is drawn in the tank and nothing of the Seminole village is drawn: no source here shows either, and the project draws no person it cannot dress from a source."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a photograph of the show's arena or a programme could fix the tank, the stands and the act."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's florida arena 1933 code, the qa chrysler track t4411 tool (the arena shots)."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18 (T-4411)."
+        }
+      ],
+      "work_refs": [
+        "T-4411"
+      ]
+    },
+    {
+      "id": "L-1893-midway-rides-4412",
+      "title": "The Midway's Ice Railway and Captive Balloon: where each stands in its lot, the trestle, the sleds, the balloon, and the visitor's turn at the brake or the winch",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-18, approved filling out the fair treks with what they need (\"if things are needed to fill them out and make them realistic... then do it\", \"And anything else missing\"). The Midway's two linear rides, left out of the 1893 build as unresolved, are now drawn and running. The Ice Railway is open on the fair day the scene opens (8 July), so it runs; the balloon makes its ascents."
+        },
+        {
+          "label": "What is attested",
+          "text": "the balloon park on the north side of the Midway in map square F 4, next to the Chinese Village; the balloon a copy of the Paris balloon of 1889, a car for sixteen to twenty, three ascents an hour to 1,493 feet, a restaurant seating 3,000 in the park (Wade's Rand McNally handbook, pp. 212-213; Flinn's guide p. 24 gives 1,500 feet and $2). The Ice Railway entered by turning south past the model of St. Peter's, in square G 6 (Wade, pp. 214-215); just south of the Ferris Wheel and open a few days by 8 July 1893 (the Chicago Dispatch); 875 feet of track with artificial ice (Higinbotham, p. 90); a 60 by 400 ft tract, a loop with one high point at 25 ft, a 44.5 in track, two trains of four six-seat bobsleds drawn up by cable, a platform with a restaurant, the works hidden behind the buildings in front (Digital Research Library of Illinois History Journal)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the balloon park's place inside the gap between the American Indian Village and the Chinese Village, its fence and gate, the round winding platform and sheave, the winding house, and the restaurant as an open hall on posts (smaller than 3,000 seats would need); the balloon's size (20 m across), its gold gores, net, lines and wicker car; the climb at 3 m/s with a minute's boarding and 45 s at the top. The Ice Railway's oval inside the tract behind the cider press and St. Peter's, 264 m round; the climb up the north straight and the descent round the east turn and the south straight; the timber trough on bents, the snow on its boards, the roofed platform and its counter, the ramp in from the Midway, the refrigerating house and stack, and the board fence; the sleds' form and colour; speeds from a cable at 2.2 m/s and gravity on ice. No riders, crew, aeronaut or brakeman are drawn yet; the visitor rides alone. Taking the brake on the Ice Railway, or calling the winch up and down in the balloon, follows the owner's rule that what can be boarded can be driven, with a crew who takes it back. The people aboard (the owner, 2026-12-18, \"no drivers, brakemen or aeronaut are drawn\"): a brakeman on each train's last sled, about half the benches taken by visitors, the aeronaut standing in the balloon's car and four passengers at its rail, all the people rigs' own figures posed once (the walkthrough's fair figures 1893 code), the crew in working clothes. Where the brakeman sat, how full a train ran and how many rose with the balloon are reconstructed; the visitor's seat and place are left clear."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a plan or photograph of the balloon park or the Ice Railway's tract would fix the layouts; a description of the Paris 1889 balloon would fix its size and colour."
+        },
+        {
+          "label": "Review",
+          "text": "the walkthrough's midway rides 1893 code, the midway rides 1893 test."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18 (T-4412)."
+        }
+      ],
+      "work_refs": [
+        "T-4412"
+      ]
+    },
+    {
+      "id": "L-1893-treks-4410",
+      "title": "Treks at the World's Columbian Exposition: four game-like walks from the Midway gate, their errands, choices, clocks and stars",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-18, asked for about five short treks at the 1893 fair covering the Grand Basin, the Midway and the state and national buildings, offered when you land beside Free roam and starting at one shared gate. Every 1893 trek starts at the Midway gate on Stony Island Avenue. The Court of Honor trek waits for the Intramural's trains to carry riders, because on foot it runs over seven minutes. Each trek in the 1893 treks data runs on the 1871 trek engine (the walkthrough's trek code); the Ferris Wheel is a board goal (the walkthrough's ferris ride 1893 code)."
+        },
+        {
+          "label": "What is attested",
+          "text": "every fact a goal tells, from the record its evidence cites, nearly all from Flinn's Official Guide at the pages already cited in the exhibits data: the Midway's prices (Libbey's glass works, the German Village, Cairo's temple and tombs, Hagenbeck's circus, the Moorish Palace, St. Peter's in miniature, the Kīlauea panorama; the Ice Railway and the Captive Balloon from Wade's Rand McNally handbook); the state houses (Illinois' aquarium, Independence Hall and the Liberty Bell, the Hancock House's garden, Mount Vernon's lent silver, Utah's Eagle Gate and miniature lake); the nations' pavilions (Brazil's gold pyramid, Haiti's porch and flag, Spain's Silk Exchange, Germany's entrances and tower, France's colonnades). The Ferris Wheel's cars, chairs and windows are from the Chicago Tribune of 18 June 1893."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every premise and closing line, and every keepsake; the goals, their order, where each is checked and how near counts; the choices and what they cost or carry (the spun-glass souvenir, a quarter for the concert garden, a glimpse of the Liberty Bell, a circus seat, the guess at Spain's model). Frederick Douglass at the Haitian Pavilion is left out until a source here supports it. The par times, the clocks and the stars, the goal light and the bell are game marks, as in 1871 (`“Treks: game-like walks with goals through the 1871 town, their errands, goal light, clocks and stars”`)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a visitor's account of a day at the fair along one of these ways could give a trek its own story."
+        },
+        {
+          "label": "Review",
+          "text": "node the treks test, the 1893 treks data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18 (T-4410)."
+        }
+      ],
+      "work_refs": [
+        "T-4407",
+        "T-4412",
+        "T-4410"
+      ]
+    },
+    {
+      "id": "L-1933-treks-4409",
+      "title": "Treks at A Century of Progress: six game-like walks from the fair's gates, their errands, choices, clocks and stars",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-18, asked for about five short treks at each fair, covering its showpieces, its Midway oddities and its national buildings, offered when you land beside Free roam and starting at one shared gate unless another is better. He added General Motors and the transport buildings, and approved the build (\"So yes the do those treks\"). Five 1933 treks start inside the 23rd Street gate; Wheels of a Century starts at the 31st Street gate, because General Motors is 1.6 km south of 23rd Street. Each trek in the 1933 treks data runs on the 1871 trek engine (the walkthrough's trek code)."
+        },
+        {
+          "label": "What is attested",
+          "text": "every fact a goal tells, from the record its evidence cites, nearly all from the 1933 Official Guide (archive.org text, printed pages given): the Havoline Thermometer, the fair's motto, the Sky Ride's towers, cables and cars, the Midway's shows and the Midget Village, the Greyhound auto-liners and the island bus line, the Federal Building's pylons, the rickshaws, the Court of States, the Lama Temple, the Japanese, Czechoslovak, Swedish and Italian pavilions, Fort Dearborn, the Wigwam, the House of Tomorrow, General Motors' assembly line, Chrysler, the Travel and Transport dome, Wings of a Century and the Royal Scot. The Midway's row of show fronts and Snakeoid come from The Billboard (3 June 1933, p. 61); the Florida Show's lettering from Newberry postcards; General Motors' 176-foot tower from the April 1933 Sanborn plan; the dime turnstiles from the Midget Village News."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "every premise and closing line, and every keepsake; the goals, their order, where each is checked and how near counts; the choices and what they cost or carry (the Two-Headed Baby piece of work, Ripley's program, the rickshaw ride, the General Motors folder swapped at the Royal Scot): no real visitor's day is told. What waited inside the Two-Headed Baby show is not said, because no source here says it. The par times, the clocks and the stars, the goal light and the bell are game marks, as in 1871 (`“Treks: game-like walks with goals through the 1871 town, their errands, goal light, clocks and stars”`)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a visitor's account of a day at the fair along one of these ways could give a trek its own story."
+        },
+        {
+          "label": "Review",
+          "text": "node the treks test, the 1933 treks data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18 (T-4409)."
+        }
+      ],
+      "work_refs": [
+        "T-4409"
       ]
     },
     {
