@@ -30,6 +30,10 @@ The four dark entrances now have side returns, overhead surfaces and closed back
 
 For a close look at the windows, stand at E 2228.19 m, N −4493.18 m for Carter’s or E 2240.30 m, N −4526.07 m for Ripley’s, facing 249.78°. Use a 1.65 m eye height. `node tools/test_show_detail_1933.mjs` walks up to the counters, lamp base and entrances in both detail tiers. It checks glazing, recessed slots, lamp finishes, picking, entrance depths and the projected position of Carter’s booth and globe.
 
+### The backs of the shows (T-4436)
+
+No picture shows the service side of the Midway, so the backs and sides of the show buildings and of Carter's are framed out by inference (`dressBack` in `show-fronts-1933.js`). Vertical battens stand every 1.2 m (2.4 m on Light), with a girt at the plate and one at 2.6 m. Long, tall walls get a raking brace. Each back wall has a pair of stage doors with casings, a hood and a step, and two or three louvred vents high up. The stage doors use the district door atlas. These are reconstructions (liberty L-1933-show-backs-4436).
+
 ## Clif Wilson’s Snake Show
 
 Use **Go to → Places** and search for **Snake Show**. The camera faces the pole screen between Ripley’s and the stork. To see the four fronts together, open **Inspect → Photos** and choose **From this spot** on *The Midway*.

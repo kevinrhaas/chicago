@@ -151,6 +151,33 @@ const area = pts => THREE.ShapeUtils.area(pts.map(([x, y]) => new V(x, y)));
 // Distinct palettes for the White City and the polychrome 1933 exhibition.
 const cream = '#eee5cf', limestone = '#c6bca5', gold = '#b38442';
 const lowRoof = '#727a74', oxidized = '#557772', red = '#b6452c';
+// Door paints (T-4436): bottle green, oxblood, a brown grained finish and a steel grey.
+const DOOR_PAINT = ['#4b6a52', '#7a4233', '#7a5a3a', '#5e6460', '#41604b'];
+
+// T-4436: the 1933 door leaf. Not the aluminium-and-plate-glass door it used to be (that
+// reads as a 1990s strip office), but the painted wood or pressed-steel pair the fair's
+// minor buildings show in the 1933 views: stiles and rails, two sunk panels below a lock
+// rail and six small lights above it in each leaf. A value multiplies the door's paint,
+// so the stiles carry it nearly whole and the lights go dark. Reconstructed (LIBERTIES).
+function periodDoor(u,y,pane) {
+  if (u<4 || u>=108 || y>=250) return 92;                // the frame
+  if (Math.abs(u-56)<2) return 70;                        // the meeting stiles
+  const leaf=u<56 ? u-4 : u-58, wide=50;                  // 0..50 across a leaf
+  const stile=leaf<7 || leaf>=wide-7;
+  if (stile || y<22 || (y>=98 && y<122) || y>=238) return 206;   // stiles and rails
+  if (y<98) {                                             // two sunk panels
+    const mid=leaf>=wide/2-3 && leaf<wide/2+3;
+    if (mid) return 206;
+    const l=leaf<wide/2 ? leaf-7 : leaf-wide/2-3, r=(wide/2-10)-l, b=y-22, t=97-y;
+    const edge=Math.min(l,r,b,t);
+    if (edge<3) return t<3||r<3 ? 156 : 228;              // the bevel: shade and light
+    return 188;
+  }
+  // Six lights in three courses, a bar of paint between them.
+  const col=(leaf-7)/(wide-14)*2, row=(y-122)/(238-122)*3;
+  const bar=Math.abs(col-Math.round(col))*(wide-14)/2<1.6 || Math.abs(row-Math.round(row))*(238-122)/3<1.6;
+  return bar ? 196 : Math.min(120,pane*.55+18);
+}
 
 // A shared strip of sash, glazing bars and paneled doors. The module spacing
 // and colours are reconstructions, not a measured schedule for each facade.
@@ -174,7 +201,7 @@ async function openingAtlas(modern,portrait,covers,light) {
     const panel=!glass&&y<62;
     const pane=38+y*.46+12*Math.sin(13*Math.floor(col)+.04*y)+Math.sin(u*.24)*3;
     const v=frame?92:panel?(bar<4||y>56||y<10)?62:101:muntin?modern?53:186:pane;
-    put(x,y,v);
+    put(x,y,!glass&&modern?periodDoor(u,y,pane):v);
   }
   // The original windows and doors occupy the lower left 256 x 256.
   // Keep their UVs stable. Pack painted scenery beside them with padding
@@ -413,6 +440,8 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
     const accent = modern ? (part.accent ?? (kind==='artdeco' ? red : roof)) : limestone;
     const frame = modern ? '#81969e' : '#fff5de';
     const trim = modern ? '#bfc8c5' : limestone;
+    // T-4436: each building's doors in one of the period's door paints, its hardware bronze.
+    const doorPaint = DOOR_PAINT[Math.abs(Math.round(pts[0][0]*7+pts[0][1]*3))%DOOR_PAINT.length];
     for (let j=0; j<pts.length; j++) {
       const a=pts[j], b=pts[(j+1)%pts.length], len=distance(a,b);
       if (len < 3.5 || eave - base < 2.3 || kind === 'tent') {
@@ -484,7 +513,7 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
         const transom = leaf < upper;
         const pane = modern ? '#638698' : '#789198';
         const fill = (left,right,lo,hi,isDoor,v) => {
-          const tint=isDoor ? (modern ? '#344e58' : '#574b38') : pane;
+          const tint=isDoor ? (modern ? doorPaint : '#574b38') : pane;
           const u0=(isDoor?113:1)/256, u1=u0+109/256;
           vertex(left,lo,tint,u0,0); vertex(right,lo,tint,u1,0); vertex(right,hi,tint,u1,v);
           vertex(left,lo,tint,u0,0); vertex(right,hi,tint,u1,v); vertex(left,hi,tint,u0,v);
@@ -529,9 +558,9 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
         }
         if (light) continue;
         if (open) {
-          const metal = modern ? trim : gold;
-          panel(l,r,leaf-.115,leaf,metal,back+.05);
-          rib(x-.035,x+.035,y,leaf-.115,back,back+.035,frame);
+          const metal = modern ? '#8a6b3f' : gold;
+          panel(l,r,leaf-.115,leaf,modern ? doorPaint : metal,back+.05);
+          rib(x-.035,x+.035,y,leaf-.115,back,back+.035,modern ? doorPaint : frame);
           if (transom) {
             panel(l,r,upper-.075,upper,frame,back+.045);
             panel(x-.025,x+.025,leaf,upper-.075,frame,back+.035);

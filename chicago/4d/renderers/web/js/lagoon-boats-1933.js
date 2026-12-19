@@ -538,8 +538,10 @@ export function lagoonBoats(ground,confidence,detail,flags) {
 
   // The small launch in the Electrical Building view (guide p. 56)
   // has exposed seating, light sides and a low twin wake.
+  // T-4436: three of the guide's open launches work the round trip, not two.
+  // The fleet size is unknown; the count is illustrative.
   const cruising=launch(0,teal,false), moving=geometry();
-  for(let i=0;i<2;i++){
+  for(let i=0;i<3;i++){
     const id='lagoon_launch_'+i, name='Lagoon excursion launch';
     const mesh=place(id,name,
       'The guide describes round trips through both lagoons in the afternoon and evening. In the model these launches also call at the five shuttle stops. The timetable is illustrative.',

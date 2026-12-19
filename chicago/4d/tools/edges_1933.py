@@ -32,6 +32,11 @@ DECK_HALF_M, LEG_CLEAR_M = 1.8, 1.75
 # Image 3 ends the INNER DRIVE label near 27th Street; image 4 puts the fence beside the tracks.
 DRIVE_END_N = -4800
 FENCE_END_N = -5290
+# T-4436: the 23rd Street entrance's opening in the fence, opposite the gate's ticket
+# court (gate_23rd_1933) and up the drive from where the 23rd Street viaduct comes down.
+# The plan draws the fence through here at its scale; the opening, its width and its
+# turnstiles are reconstructed (LIBERTIES).
+GATES = [{'id': 'gate_23rd_fence_1933', 'n': (-3847.0, -3827.0)}]
 
 
 def unpack(text, stride):
@@ -135,6 +140,15 @@ def build():
     for i in range(len(nudged) - 1):
         if touch.intersects(LineString([nudged[i], nudged[i + 1]])):
             gaps.append(i)
+    gates = []
+    for gate in GATES:
+        lo, hi = gate['n']
+        span = [i for i in range(len(nudged) - 1) if lo <= nudged[i][1] <= hi and lo <= nudged[i + 1][1] <= hi]
+        if span:
+            gaps.extend(i for i in span if i not in gaps)
+            a, b = nudged[span[0]], nudged[span[-1] + 1]
+            gates.append({'id': gate['id'], 'a': [r(a[0]), r(a[1])], 'b': [r(b[0]), r(b[1])]})
+    gaps.sort()
 
     drive_axis = offset_west(fence, DRIVE_GAP_M + DRIVE_WIDTH_M / 2)
     # The drive ends where the fence closes on the railway (image 4).
@@ -211,7 +225,7 @@ def build():
         bents.append(length)
     spans = [b - a for a, b in zip(bents, bents[1:])]
     return {
-        'fence': [[r(x), r(y)] for x, y in nudged], 'fence_gaps': gaps,
+        'fence': [[r(x), r(y)] for x, y in nudged], 'fence_gaps': gaps, 'gates': gates,
         'drive': {'axis': [[r(x), r(y)] for x, y in drive_axis], 'width_m': DRIVE_WIDTH_M},
         'entrances': entrances, 'lots': lots,
         'bridge': {'west': [we, wn], 'east': [ee, en], 'deck_m': bridge['deck_m'],
