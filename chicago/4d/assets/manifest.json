@@ -7693,6 +7693,27 @@
       "phase_id": "school_1871",
       "structure_id": "ogden_school_1871"
     },
+    "ogdens_grove_hall_1871__hall_by_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 345980,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "8dc3b6000cc23cc4e3a5d718ae9d8f363603262d17a1a7920c57e55f6cc29fd8",
+      "kind": "generated",
+      "phase_id": "hall_by_1871",
+      "structure_id": "ogdens_grove_hall_1871"
+    },
+    "ogdens_grove_hall_1871__hall_by_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 311288,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "8dc3b6000cc23cc4e3a5d718ae9d8f363603262d17a1a7920c57e55f6cc29fd8",
+      "kind": "generated",
+      "phase_id": "hall_by_1871",
+      "structure_id": "ogdens_grove_hall_1871"
+    },
     "old_bank_building__frame_1834.glb": {
       "archetype": "frame_storefront",
       "baked_ao": false,
@@ -15444,7 +15465,7 @@
       "baked_ao": false,
       "bytes": 21190464,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "bbae9f12399904e205ae430f7ddbfc4af6fd1390828ae60a43228ee675c881b1",
+      "inputs_sha256": "fae08bc6f543e3603aae3992a16ab660f8099411b18d871a58e44b58ff04dd6b",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },
@@ -16155,7 +16176,7 @@
       "baked_ao": false,
       "bytes": 1780,
       "generator": "generators/city_1871_emit.py",
-      "inputs_sha256": "bbae9f12399904e205ae430f7ddbfc4af6fd1390828ae60a43228ee675c881b1",
+      "inputs_sha256": "fae08bc6f543e3603aae3992a16ab660f8099411b18d871a58e44b58ff04dd6b",
       "kind": "generated",
       "terrain_epoch": "e1871_prefire"
     },

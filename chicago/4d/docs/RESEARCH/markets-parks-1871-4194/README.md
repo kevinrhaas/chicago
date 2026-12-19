@@ -14,6 +14,8 @@ for everything here is `L-1871-markets-parks-4194` (docs/LIBERTIES.md). Pictures
 | M3 Couch tomb (1858) and its iron railing | structure `couch_tomb_1871`, landmarks `couch_tomb_railing_{north,south,west,east}_1871` | (549.2, 2933.2) | Chicago Park District; HMDB 10664 and Northwestern "Hidden Truths" photographs (check_required: cross-check only) |
 | M3 the name COUCH on the tomb's attic block (raised letters in a sunk panel) | the tomb's `lettered` board `couch`, sheet `data/landmarks/sheets/couch_tomb_1871.json` (`tools/paint_landmark_sheets.py`, kind `carved`) | the attic's north front | Burley's Commons photographs of 2020 (`commons_burley_couch_tomb_2020`, CC BY-SA 4.0, reference only); L-1871-couch-lettering-4194 |
 | M3 Catholic Cemetery (Dearborn to the lake, north of Schiller) | park record `catholic_cemetery_1871` (parks-1871-3985/build.py), structure `catholic_cemetery_1871` (graves) | polygon from (673, 2346) to (910, 2700) | Andreas vol. 2 (Clarke residence "fronting the Catholic Cemetery"); Mitchell 1870; the graves' lots and markers: Bannos, Hidden Truths (the 1845 plat; the Tribune 1872-76); Pinkerton 1878, pp. 74-85 |
+| M4 Ogden's Grove: a wooded picnic and beer grove, board fence, gate and path | park record `ogdens_grove` (parks-1871-3985/build.py), ground `ogdens_grove_ground_1871`, fences `ogdens_grove_fence_*_1871`, 92 trees | NE side of Clybourn Avenue from its tip at Sheffield Avenue and Willow Street (-1232.7, 2993.8) 165 m south-east, back to Bissell Street | Edwards 1871; Abendpost 1891-1903; Spies abstract 1887; Tribune 1875-76; Hollister 1888; the 1871 fire accounts and Andreas (`L-1871-ogdens-grove-4194`) |
+| M4 Ogden's Grove Hall and Rinderer's saloon | structure `ogdens_grove_hall_1871` | origin (-1195.65, 2988.3), turned 224.3 degrees, on the Clybourn Avenue front 14 m from Willow Street | Edwards 1871: 'Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.'; form reconstructed |
 | M5 Washington Skating Park hall | structure `washington_skating_park_hall_1871` | (-2007.9, -295.8), W. Randolph se. cor. Sheldon | Edwards 1871 directory |
 | M6 Doolittle's dry dock | landmark `doolittle_dry_dock_1871`, ground `doolittle_dry_dock_ground_1871` | mouth (38.6, -1228.4) | Edwards 1871; Andreas vol. 2 p. 74 |
 | M6 Miller Brothers' ship yard | landmark `miller_bros_ship_yard_1871`, ground `miller_bros_ship_yard_ground_1871` | about (-858.5, 1340) | Edwards 1871; Andreas vol. 2 p. 74 |
@@ -57,7 +59,7 @@ the platform on the north row's line and 6 m west of Union Street's kerb line.
 ## Noted, not built
 
 - **1868 swans**: no swan rig in the animal kit; never drawn from boxes.
-- **Wright's Grove** (Clark and Diversey): north of the scene's edge. **Ogden's Grove**: no sourced site found.
+- **Wright's Grove** (Clark Street and Diversey Avenue): confirmed past the scene's north edge (the scene ends at N 4350; Fullerton Avenue is about N 4296 and Diversey about N 5100). **Ogden's Grove**: built in round 4, see below.
 - **Wabash Avenue Rink**: burned 13 December 1867; no source read confirms it rebuilt or open in 1871.
 - **Grand National Skating Park** (State and 23rd): no source read confirms it open in 1871.
 - **Bates' dry dock**: only an office address found, not the dock's site.
@@ -155,3 +157,46 @@ The patch of graves was redrawn from what was found about the cemetery itself:
   Place's line (about N 2614, 280 feet south of North Avenue) and North Avenue (N 2699.5), near N 2657,
   and the vault near the 1845 ground's centre, north-east of the patch. Lot railings and curbs: no
   source read describes any here.
+
+## Ogden's Grove (M4, round 4, 2026-12-19)
+
+**Where.** No 1870-71 map, plat or view drawing the grove was found. The directories and later notices fix
+the corner:
+
+| source | says |
+|---|---|
+| `edwards_chicago_directory_1871` (alphabetical list) | "Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av." |
+| `chicago_tribune_1875_1876_ogdens_grove` | "Clybourn A. cars run to the Grove" (1 August 1875); "Ogden's Grove on Clybourn avenue", a procession "west on North avenue to the Grove" (3 July 1876); the festival's band and dancing platforms were put up for the day |
+| `spies_trial_abstract_1887_ogdens_grove` | "a picnic at Ogden's Grove on Willow street, on the north side" (1885); "the prairie, about Clybourn avenue, behind Ogden's Grove" |
+| `hollister_1888_picnic_grounds_guide` | "Ogden's Grove, 415 Clybourn Avenue ... P. Rinderer, at the Grove" (same number and keeper as 1871, so the grove had not moved) |
+| `abendpost_1891_1903_ogdens_grove_notices` | "Clybourn u. Willow" (1891), "Ecke Willow und Clybourn Aves." (1892), "Clybourn Avenue und Willow Strasse" (1903) |
+| `great_fire_leading_newspaper_accounts_1871`, `andreas_1885_v2` | the fire went north "until it reached Wright's Grove and Ogden's Grove, where its progress was impeded by the dampness of the timber" |
+
+So the grove stood at the corner of Clybourn Avenue and Willow Street, and was wooded in 1871. Which side of
+the corner, its bounds and its size are not given: it is laid on the north-east side of Clybourn Avenue,
+south-east from Willow Street and Sheffield Avenue, back to Bissell Street and cut off 165 m down the avenue
+(about 0.9 ha, the block the drawn streets' walks leave), a
+size for a grove that held festivals of a thousand people (1876). Clybourn Avenue's
+numbering is `reconstructed` in `data/context/1871/street_numbering.json` with no anchors, so nothing rests on
+the number 415.
+
+**What is drawn.** The park ground (grass, a path trodden in from a gate on Clybourn Avenue), 92 grove trees
+(about one in eight young), a board fence on all four sides with the gate, and `ogdens_grove_hall_1871`: a
+tall one-storey frame hall (10.4 by 21.3 m, its gable to the avenue) with a lower frame saloon beside it
+(6.1 by 12.2 m), both on the avenue front 14 m down from the grove's tip at Sheffield Avenue and Willow Street. The directory attests the
+hall and saloon but no picture or description of them was found, so their form is reconstructed; the
+platforms of the 1876 festival are not drawn (put up for a day). The ground's park polygon clears the 13
+reconstructed cottages the context city had laid on the block. Everything reconstructed is
+`L-1871-ogdens-grove-4194`.
+
+**The fire.** The fire accounts say the fire "reached" the grove and was slowed there. The 1871 fire outline
+this project draws (`data/fire/1871.json`, north of North Avenue) runs east of Halsted Street, about 400 to
+580 m east of the grove, so the grove and its hall are drawn unburnt (`fire.fate: survived`); the outline is
+not moved. The disagreement is recorded here and in the liberty.
+
+**Wright's Grove** (Clark Street and Diversey Avenue) is past the scene's north edge (N 4350) and is not drawn.
+
+**Not found.** Any 1870s view of the grove or its hall; a Rascher or Sanborn sheet of this part of Clybourn
+Avenue (none read). A documentary history that quotes 1869 notices of the grove (German Workers in Chicago,
+1988) is a lending-library book on the Internet Archive (restricted) and was not read.
+

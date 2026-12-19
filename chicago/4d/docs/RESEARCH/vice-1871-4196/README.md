@@ -12,6 +12,10 @@ period source for Lou Harper's, the Randolph Street gambling row or Under the Wi
 **Second pass (2026-12-19): C. V. Watson's boarding house at 441 South Clark Street is built**, as a
 card on a generated front (below, "Built: 441 South Clark Street"). Conley's Patch stays undrawn.
 
+**Round 4 (2026-12-19): Conley's Patch's buildings are drawn in frame** from Monroe to Quincy Street between
+Market and Wells Streets, as the period accounts describe them (below, "Conley's Patch: extent, kind and
+density checked"). No card or sign is added.
+
 ## Sources tried and what each says
 
 | place | source | what it says | locates it? |
@@ -107,3 +111,41 @@ none of the period) were tried.
 
 - `data/exclusions.json`: `the_sands_1871` (scene 1871), gone since 1857.
 - Under the Willow is not added there: no source read here supports an entry.
+
+## Conley's Patch: extent, kind and density checked (round 4, 2026-12-19)
+
+**What the scene had.** Between Monroe and Quincy Streets and Market and Wells Streets the context city
+(`data/context/1871.json`) stood 104 buildings, nearly all attached rows of the business district's three- to
+six-storey brick and stone stores (`commercial_3` to `commercial_6`), because the district map puts these blocks in
+`central_business`. T-4007's shanties (`tools/lay_1871_lots.py` `SHANTY_ZONES`, `south_of_monroe`) skip the
+business district's attached rows, so none stood in the Patch. Only the Wells Street frontage is read from a
+Sanborn sheet (1868-9, sheet 14), and there several buildings read as frame of one or two storeys.
+
+**What the period sources say.**
+
+| source | says | bears on |
+|---|---|---|
+| Sheahan and Upton (1871), quoted by Andreas vol. 2 pp. 719-720 (`sheahan_upton_1871_great_conflagration`, `andreas_1885_v2`) | a three-story tenement "about midway between Adams, Monroe, Wells (Fifth Avenue) and Market streets, and surrounded by one and two story wooden houses and alleys littered with all sorts of inflammable materials"; "another group of low, wooden buildings, known as 'Conley's Patch,' densely covered with saloons, tumble-down hovels and sheds" | kind (one and two storeys, wooden), density (dense) |
+| Colbert and Chamberlin (1871) (`colbert_chamberlin_1871_great_conflagration`) | the fire's first South Side foothold in "a building of the South Division gas works on Adams Street", then "two or three blocks of pine rookeries known as 'Conley's Patch'"; "beyond them, along LaSalle Street", the fireproof mercantile rows | extent (two or three blocks, west of LaSalle), kind (pine) |
+| the Chicago Tribune, quoted by Andreas vol. 2 p. 720 | "the area of which was wholly covered with wooden structures, all of them crowded to the utmost with poor people" | kind, density |
+| Andreas vol. 2 p. 720 | "the south line of Monroe Street was reached, for nearly the entire distance between Wells and Market streets"; "the rows of wooden buildings on Market Street, and the remaining portion of 'Conley's Patch,' south of Adams Street" | extent (Monroe to south of Adams, Market to Wells) |
+
+So the extent is Market Street to Wells Street, from Monroe Street to some way south of Adams Street, and the
+kind is low frame buildings, closely built. The sources say the scene's kind was wrong; they do not give the
+Patch's south line.
+
+**What changed.** `generators/city_1871_emit.py` (`CONLEYS_PATCH`, `frame_conleys_patch`) draws every building
+whose form the generator chose, in the box from Market Street to Wells Street (local E 76 to 342) and Monroe Street
+to Quincy Street (N -676 to -891), in frame: brick and stone store rows as two-storey frame stores, a brick house
+as its frame counterpart, a works as a shed, each eave scaled to its new form. Footprints, ids and rows are kept, so
+the density stands; a building whose Sanborn reading gives its storeys and construction keeps the sheet's form.
+The context's `statistics.conleys_patch_framed` counts the buildings turned. The south line at Quincy Street (one
+block past Adams, inside "two or three blocks") is reconstructed, as is drawing every generated building there in
+frame: `L-1871-conleys-patch-4196`. The attested works on these blocks (T-4007's `works4007_*` landmarks), the
+City Armory and the gas works are not context buildings and are untouched. The run turned 94 buildings.
+
+**Not drawn.** No brothel, saloon sign or other vice is drawn or named; the sources' "saloons" and "vice" are
+not given fronts. The three-storey tenement where the fire caught is not singled out (no source places it more
+closely than "about midway"). The South Side gas works on the river (`south_side_gas_works_1871`, a research landmark)
+is untouched. The fire's timed place `conleys_patch` (00:20 on
+9 October) is unchanged.

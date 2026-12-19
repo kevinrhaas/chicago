@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_034",
  "scene": "1871",
- "name": "The Dickinson household at 113 S. Green",
+ "name": "The Bell household at 125 W. Madison",
  "head": "hh_1871_west_madison_034_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0583_000_s_14",
+   "place_or_structure_id": "context1871_core_0229_008_n_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Albert Dickinson at 113 S. Green (p. 261); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Robert Bell at 125 W. Madison (p. 113); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 261",
-   "claim": "The head of the household as the alphabetical directory prints them: Dickinson Albert, clerk A. F. Dickinson, r. 113 S. Green. The rest of the household is reconstructed."
+   "locator": "p. 113",
+   "claim": "The head of the household as the alphabetical directory prints them: Bell Robert, machinist, Holmes, Pyott & Co, r. 125 W. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_034_1",
-   "name": "Albert Dickinson",
+   "name": "Robert Bell",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "machinist",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 261."
+    "note": "As Edwards' 1871 directory prints the calling, p. 113."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,27 +76,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 261: printed 'Dickinson Albert', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 113: printed 'Bell Robert', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 261)",
+     "value": "As Edwards' 1871 directory prints it (p. 113)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "113 S. Green",
+     "value": "125 W. Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Machinist",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "A. F. Dickinson, 233 Kinzie",
-     "grade": "inferred"
+     "value": "Holmes, Pyott & Co, 13 N. Jefferson",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 261",
-     "claim": "Dickinson Albert, clerk A. F. Dickinson, r. 113 S. Green"
+     "locator": "p. 113",
+     "claim": "Bell Robert, machinist, Holmes, Pyott & Co, r. 125 W. Madison"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Albert Dickinson, clerk, living at 113 S. Green (p. 261). He was born about 1827 in New York. He works as a clerk, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at A. F. Dickinson, 233 Kinzie (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Robert Bell, machinist, living at 125 W. Madison (p. 113). He was born about 1827 in New York. He works as a machinist, and the household lives on the West Side near Halsted and Madison streets. On a working day he leaves home in the morning for work at Holmes, Pyott & Co, 13 N. Jefferson (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_034_2",
-   "name": "Sarah Dickinson",
+   "name": "Sarah Bell",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1828 in New York. She keeps house for her husband Albert and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1828 in New York. She keeps house for her husband Robert and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_034_3",
-   "name": "Joseph Dickinson",
+   "name": "Joseph Bell",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

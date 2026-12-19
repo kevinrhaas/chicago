@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_079",
  "scene": "1871",
- "name": "The Lindau household at 169 N. Clark",
+ "name": "The Lindau household at N. Wells",
  "head": "hh_1871_north_clark_079_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0133_008_s_r02",
+   "place_or_structure_id": "context1871_core_0149_010_s_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Amelia Lindau at 169 N. Clark (p. 553); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Charles Lindau at N. Wells (p. 553); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -37,13 +37,13 @@
   {
    "source_id": "edwards_chicago_directory_1871",
    "locator": "p. 553",
-   "claim": "The head of the household as the alphabetical directory prints them: Lindau Amelia Mrs., dressmaker 160 N. Clark, r. 169 N. Clark. The rest of the household is reconstructed."
+   "claim": "The head of the household as the alphabetical directory prints them: Lindau Charles Mrs., dressmaker, r. N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_079_1",
-   "name": "Mrs. Amelia Lindau",
+   "name": "Mrs. Charles Lindau",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -69,7 +69,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,7 +81,7 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 553: printed 'Lindau Amelia Mrs.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 553: printed 'Lindau Charles Mrs.', read from the OCR text of the book."
    },
    "card_facts": [
     {
@@ -91,12 +91,12 @@
     },
     {
      "label": "Lives at",
-     "value": "169 N. Clark",
+     "value": "N. Wells",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
@@ -121,7 +121,7 @@
     },
     {
      "label": "Works at",
-     "value": "160 N. Clark",
+     "value": "A dressmaker's rooms on State Street",
      "grade": "reconstructed"
     }
    ],
@@ -129,7 +129,7 @@
     {
      "source_id": "edwards_chicago_directory_1871",
      "locator": "p. 553",
-     "claim": "Lindau Amelia Mrs., dressmaker 160 N. Clark, r. 169 N. Clark"
+     "claim": "Lindau Charles Mrs., dressmaker, r. N. Wells"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Amelia Lindau, dressmaker, living at 169 N. Clark (p. 553). She was born about 1831 in Connecticut and came to Chicago about 1866. She works as a dressmaker, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day she leaves home in the morning for work at 160 N. Clark (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Mrs. Charles Lindau, dressmaker, living at N. Wells (p. 553). She was born about 1831 in Connecticut and came to Chicago about 1866. She works as a dressmaker, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day she goes down town to a dressmaker's rooms on State Street. The family's church is Second Presbyterian."
     ]
    }
   },

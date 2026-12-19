@@ -751,6 +751,110 @@ def skating_hall():
         phase)
 
 
+# --------------------------------------------------------------------------- M4 Ogden's Grove's hall and saloon
+
+# 'Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.' (Edwards 1871). The grove is laid
+# with the parks (docs/RESEARCH/parks-1871-3985/build.py, ogdens_grove) on the north-east side of Clybourn
+# Avenue south-east from Willow Street; the hall and the saloon beside it front Clybourn Avenue 14 m down from
+# the grove's tip at Sheffield Avenue and Willow Street, 0.6 m inside the grove's fence line. The avenue runs north-west, so the record is
+# turned 224.3 degrees: its N face is the Clybourn Avenue front, u runs north-west along the avenue.
+OGDEN_LIBERTY = "L-1871-ogdens-grove-4194"
+OGDEN_SPIES = "spies_trial_abstract_1887_ogdens_grove"
+OGDEN_ABENDPOST = "abendpost_1891_1903_ogdens_grove_notices"
+OGDEN_TRIB = "chicago_tribune_1875_1876_ogdens_grove"
+OGDEN_HOLLISTER = "hollister_1888_picnic_grounds_guide"
+OGDEN_FIRE = "great_fire_leading_newspaper_accounts_1871"
+OGDEN_E0, OGDEN_N0, OGDEN_ROT = -1195.65, 2988.3, 224.3
+OG_HALL_W, OG_HALL_D = 10.4, 21.3          # thirty-four feet by seventy
+OG_SALOON_W, OG_SALOON_D = 6.1, 12.2       # twenty feet by forty
+
+
+def ogdens_grove_hall():
+    W, D = OG_HALL_W, OG_HALL_D
+    u0, u1, v0 = W, W + OG_SALOON_W, D - OG_SALOON_D
+    src = [EDWARDS]
+    tall = win("flat", 1.2, 3.0, 1.0, "cornice")
+    comp = {
+        "confidence": "reconstructed",
+        "fire": {"fate": "survived", "left": "whole", "sources": [OGDEN_FIRE, ANDREAS],
+                 "note": "The fire reached the grove's edge at the north of the burnt district, where the wet timber slowed it; "
+                         "the 1871 fire outline drawn here runs east of Halsted Street, several blocks east, so the hall stands."},
+        "blocks": [
+            part("reconstructed", src,
+                 "Ogden's Grove Hall: a tall one-storey frame hall, its gable to Clybourn Avenue, the hall Edwards lists with "
+                 "Rinderer's saloon. No picture or description of it was found, so its form is the period's frame hall at a "
+                 f"size for a picnic grove's dances and suppers ({OGDEN_LIBERTY}).",
+                 name="the hall", box=[0.0, 0.0, W, D], storeys=[5.6], wall="clapboard", water_table=0.5,
+                 cornice={"kind": "light", "proj": 0.35, "material": "wood_trim"},
+                 roof={"kind": "gable", "h": 3.8, "eave": 0.5, "covering": "shingle", "ridge": "y"},
+                 faces={
+                     "N": face({"at": even(3, W, 2.2)}, [tall],
+                               override=[{"bays": [1], "storeys": [0], "kind": "door_flat", "w": 2.2, "h": 3.2, "sill": 0.0}]),
+                     "S": face({"at": even(3, W, 2.2)}, [tall],
+                               override=[{"bays": [1], "storeys": [0], "kind": "door_flat", "w": 2.4, "h": 3.2, "sill": 0.0}]),
+                     "E": face({"at": even(5, D, 2.8)}, [tall]),
+                     "W": face({"at": even(5, D, 2.8)}, [tall]),
+                 }),
+            part("reconstructed", src,
+                 "The saloon beside the hall: a one-storey frame front on Clybourn Avenue with a door and a window, as the "
+                 f"directory's 'hall and saloon, 415 and 417' allows; its size and form are reconstructed ({OGDEN_LIBERTY}).",
+                 name="the saloon", box=[u0, v0, u1, D], storeys=[3.6], wall="clapboard", water_table=0.4,
+                 cornice={"kind": "light", "proj": 0.3, "material": "wood_trim"},
+                 roof={"kind": "gable", "h": 1.9, "eave": 0.4, "covering": "shingle", "ridge": "y"},
+                 faces={
+                     "N": face({"at": [1.6, 4.4]}, [win("flat", 1.6, 2.2, 0.7, "cornice")],
+                               override=[{"bays": [0], "storeys": [0], "kind": "door_flat", "w": 1.1, "h": 2.5, "sill": 0.0}]),
+                     "E": face({"at": even(3, OG_SALOON_D, 2.4)}, [win("flat", 0.9, 1.8, 0.9)]),
+                     "S": face({"at": [OG_SALOON_W / 2]}, [win("flat", 0.9, 1.8, 0.9)],
+                               override=[{"bays": [0], "storeys": [0], "kind": "door_flat", "w": 1.0, "h": 2.3, "sill": 0.0}]),
+                 }),
+        ],
+        "steps": [part("reconstructed", src, "A step up to the hall's doors on the avenue (reconstructed).",
+                       block=0, face="N", s0=3.7, s1=6.7, n=1)],
+        "note": "Ogden's Grove Hall and Peter Rinderer's saloon on Clybourn Avenue at the grove (Edwards 1871). Every part of "
+                "their form is reconstructed.",
+        "sources": src,
+    }
+    pos = position(OGDEN_E0, OGDEN_N0, OGDEN_ROT, "North-east side of Clybourn Avenue, south-east of Willow Street, at Ogden's Grove.",
+                   "inferred", [EDWARDS, OGDEN_ABENDPOST, OGDEN_SPIES],
+                   "'Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.' (Edwards 1871); the grove at 'Clybourn u. Willow', "
+                   "'Ecke Willow und Clybourn Aves.' (Abendpost, 1891-92) and 'on Willow street' (1885). Clybourn Avenue's "
+                   "numbers are not anchored in this project, so the hall is set on the grove's Clybourn front near the "
+                   "Willow Street corner the later notices name, 14 m from the grove's tip; the side of the avenue and that distance are "
+                   f"reconstructed ({OGDEN_LIBERTY}).",
+                   "No survey or plat of the grove was found; set on the 1871 plan's Clybourn Avenue line.")
+    phase = {
+        "id": "hall_by_1871",
+        "documented_range": {"from": "1870-01-01", "to": "1871-10-09", "confidence": "inferred",
+                             "sources": [EDWARDS, OGDEN_FIRE],
+                             "note": "Listed in Edwards's 1871 directory; the grove stood in October 1871 (the fire accounts). "
+                                     "The hall's own year is not known."},
+        "build_note": "Built T-4194 (2026-12-19) on the landmark_1871 archetype; no picture found, form reconstructed.",
+        "history": "Ogden's Grove was a German picnic and beer grove on Clybourn Avenue, kept by Peter Rinderer, with a hall and "
+                   "saloon on the avenue. Singing societies, lodges and unions marched out to it for summer festivals. In the fire "
+                   "its wet timber slowed the flames at the north edge.",
+        "position": pos,
+        "footprint": {"polygon": [[0, 0], [W, 0], [W, v0], [u1, v0], [u1, D], [0, D]], "confidence": "reconstructed",
+                      "sources": [EDWARDS],
+                      "note": f"The hall {W} m on Clybourn Avenue by {D} m and the saloon {OG_SALOON_W} m by {OG_SALOON_D} m "
+                              f"beside it, reconstructed ({OGDEN_LIBERTY})."},
+        "form": {"composition": wrap(comp)},
+    }
+    return record(
+        "ogdens_grove_hall_1871", "Ogden's Grove Hall and saloon, Clybourn Avenue",
+        {"value": "schoolhouse_or_meeting_hall", "confidence": "attested", "sources": [EDWARDS],
+         "note": "A picnic grove's hall with a saloon (Edwards 1871); the schema's nearest function is a meeting hall."},
+        {"value": 1870, "confidence": "reconstructed", "sources": [EDWARDS],
+         "note": "Standing by 1871 (Edwards); the year it was built is not known."},
+        "OGDEN'S GROVE HALL, built by T-4194 for the 1871 scene: 'Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 "
+        "Clybourn av.' (Edwards 1871). The grove was at Clybourn Avenue and Willow Street (Abendpost 1891-1903; 'on Willow "
+        "street', 1885), 415 Clybourn Avenue under the same keeper in 1888 (Hollister's guide to picnic grounds), and the fire "
+        "of 1871 'reached Wright's Grove and Ogden's Grove, where its progress was impeded by the dampness of the timber' "
+        "(Andreas, after the 1871 newspaper accounts). No picture or description of the hall was found, so it is built as a "
+        "frame hall with a one-storey saloon beside it.",
+        phase)
+
+
 # --------------------------------------------------------------------------- M6 the ship yards
 
 def local(c, bearing, x, z):
@@ -948,7 +1052,7 @@ def haymarket_rows(template):
 # --------------------------------------------------------------------------- writing
 
 def structures():
-    return [west_market_hall(), hay_scales(), couch_tomb(), catholic_graves(), skating_hall()]
+    return [west_market_hall(), hay_scales(), couch_tomb(), catholic_graves(), skating_hall(), ogdens_grove_hall()]
 
 
 def world_poly(rec):

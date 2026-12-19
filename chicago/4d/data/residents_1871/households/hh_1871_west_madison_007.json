@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_007",
  "scene": "1871",
- "name": "The Harvey household at 151 W. Lake",
+ "name": "The Mills household at 100 S. Sangamon",
  "head": "hh_1871_west_madison_007_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s5_t0402",
+   "place_or_structure_id": "context1871_core_0625_000_n_12",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Maria Harvey at 151 W. Lake (p. 407); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Phcebe U. Mills at 100 S. Sangamon (p. 632); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 407",
-   "claim": "The head of the household as the alphabetical directory prints them: Harvey Maria Mrs, no calling printed, r. 151 W. Lake. The rest of the household is reconstructed."
+   "locator": "p. 632",
+   "claim": "The head of the household as the alphabetical directory prints them: Mills Phcebe U. Mrs, no calling printed, r. 100 S. Sangamon. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_007_1",
-   "name": "Mrs. Maria Harvey",
+   "name": "Mrs. Phcebe U. Mills",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,17 +70,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 407: printed 'Harvey Maria Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 632: printed 'Mills Phcebe U. Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 407)",
+     "value": "As Edwards' 1871 directory prints it (p. 632)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "151 W. Lake",
+     "value": "100 S. Sangamon",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 407",
-     "claim": "Harvey Maria Mrs, no calling printed, r. 151 W. Lake"
+     "locator": "p. 632",
+     "claim": "Mills Phcebe U. Mrs, no calling printed, r. 100 S. Sangamon"
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Maria Harvey living at 151 W. Lake (p. 407). She was born about 1814 in Illinois. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Mrs. Phcebe U. Mills living at 100 S. Sangamon (p. 632). She was born about 1814 in Illinois. The family's church is Second Presbyterian."
     ]
    }
   }

@@ -82,6 +82,14 @@ const STANDS = [
   { name: 'prairie-seminary', eye: [1400.6, -3012.3, 3.3], target: [1416.6, -2977.3, 5] },
   { name: 'christian-brothers', eye: [681.3, -1121.7, 12.3], target: [655.1, -1076.7, 8] },
   { name: 'holy-name-academy', eye: [703.3, 881.7, 8.3], target: [727.6, 914.0, 4] },
+  // T-4194 round 4 (M4): Ogden's Grove on Clybourn Avenue at Willow Street, from over Clybourn
+  // Avenue south-west of it, and down Clybourn Avenue's grove front from the Willow Street corner.
+  { name: 'ogdens-grove', eye: [-1238.3, 2858.7, 42], target: [-1162.4, 2951.6, 2] },
+  { name: 'ogdens-grove-street', eye: [-1247.3, 2981.7, 1.7], target: [-1178.4, 2930.3, 4] },
+  // T-4196 round 4 (V3): Conley's Patch, Monroe to Quincy Street between Wells and Market Streets,
+  // from over Wells Street at Monroe and down Franklin Street from Monroe at eye height.
+  { name: 'conleys-patch', eye: [383.3, -637.7, 46], target: [203.6, -793.4, 3] },
+  { name: 'conleys-patch-street', eye: [218.3, -688.6, 1.7], target: [217.4, -800.2, 4] },
 ];
 const only = flags['--stands'] ? new Set(flags['--stands'].split(',')) : null;
 const shots = only ? STANDS.filter((s) => only.has(s.name)) : STANDS;

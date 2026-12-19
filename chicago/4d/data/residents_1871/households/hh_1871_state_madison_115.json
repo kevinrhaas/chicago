@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_115",
  "scene": "1871",
- "name": "The Hilton household at 128 State",
+ "name": "The Copeland household at 76 Monroe",
  "head": "hh_1871_state_madison_115_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0193_036_s_r03",
+   "place_or_structure_id": "context1871_core_0130_001_s_r09",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Andrew G. Hilton at 128 State (p. 432); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John E. Copeland at 76 Monroe (p. 225); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 432",
-   "claim": "The head of the household as the alphabetical directory prints them: Hilton Andrew G., salesman, G. E. Hilton, r. 128 State. The rest of the household is reconstructed."
+   "locator": "p. 225",
+   "claim": "The head of the household as the alphabetical directory prints them: Copeland John E., clerk Robbins Bros, r. 76 Monroe. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_115_1",
-   "name": "Andrew G. Hilton",
+   "name": "John E. Copeland",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "salesman",
+    "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 432."
+    "note": "As Edwards' 1871 directory prints the calling, p. 225."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 432: printed 'Hilton Andrew G.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 225: printed 'Copeland John E.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 432)",
+     "value": "As Edwards' 1871 directory prints it (p. 225)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "128 State",
+     "value": "76 Monroe",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Salesman",
+     "value": "Clerk",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "G. E. Hilton, 123 Lake",
-     "grade": "inferred"
+     "value": "Robbins Bros, 70 Monroe",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 432",
-     "claim": "Hilton Andrew G., salesman, G. E. Hilton, r. 128 State"
+     "locator": "p. 225",
+     "claim": "Copeland John E., clerk Robbins Bros, r. 76 Monroe"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Andrew G. Hilton, salesman, living at 128 State (p. 432). He was born about 1836 in England and came to Chicago about 1851. He works as a salesman, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at G. E. Hilton, 123 Lake (the directory prints it). The family's church is St. James's."
+     "Edwards' 1871 directory prints John E. Copeland, clerk, living at 76 Monroe (p. 225). He was born about 1836 in England and came to Chicago about 1851. He works as a clerk, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at Robbins Bros, 70 Monroe (the directory prints it). The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_115_2",
-   "name": "Agnes Hilton",
+   "name": "Agnes Copeland",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1840 in England and came to Chicago about 1851. She keeps house for her husband Andrew and their family in the blocks about State and Madison streets. The family's church is St. James's."
+     "She was born about 1840 in England and came to Chicago about 1851. She keeps house for her husband John and their family in the blocks about State and Madison streets. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_115_3",
-   "name": "Alexander Hilton",
+   "name": "Alexander Copeland",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -292,7 +292,7 @@
   },
   {
    "id": "hh_1871_state_madison_115_4",
-   "name": "Christina Hilton",
+   "name": "Christina Copeland",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
