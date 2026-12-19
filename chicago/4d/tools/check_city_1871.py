@@ -79,8 +79,10 @@ def main():
         if min(height(*p) for p in corners)<b["base_m"]-.015:unsupported.append(b["id"])
         # T-3686 (owner, 2026-11-21): an attached business row stands ON the walk's
         # outer edge, so it is held to the walk itself (the index's width is half +
-        # walk + 3); every free-standing lot keeps the 5 m margin.
-        margin=-3+recipe.ROW_FRONT_GAP_M*.25 if b.get("row")=="attached" and "_core_" in b["id"] else 1.98
+        # walk + 3); every free-standing lot keeps the 5 m margin. T-4183: a building drawn to its
+        # outline on the 1868-9 Sanborn sheets (`sanborn`) stands where the sheet puts it, held to
+        # the walk's edge as the rows are; the margin is the generator's guess where no sheet reads.
+        margin=-3+recipe.ROW_FRONT_GAP_M*.25 if (b.get("row")=="attached" and "_core_" in b["id"]) or b.get("sanborn") else 1.98
         if any(not named_index.clear(p,margin) for p in corners):mapped_intrusions.append(b["id"])
         if any(not recipe.inside(p,city.boundary) or city.park(p) or any(recipe.inside(p,x["polygon"]) for x in city.exclusions+recipe.UNBUILT_GROUND) for p in corners):forbidden.append(b["id"])
         ix,iy=math.floor(u/100),math.floor(v/100)

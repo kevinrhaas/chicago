@@ -1,0 +1,405 @@
+{
+ "kind": "sanborn_1868_9_names_1871",
+ "ticket": "T-4183",
+ "note": "Each name a 1868-9 Sanborn sheet prints on an 1871 building, looked up in Edwards' 1871 classified directory as data/context/1871/occupancy.json places it. A name listed elsewhere is left as the sheet prints it: the sheet is two to three years older than the scene.",
+ "near_m": 120.0,
+ "census": {
+  "agrees nearby": 2,
+  "listed elsewhere": 12,
+  "not listed": 6
+ },
+ "names": [
+  {
+   "building": "context1871_core_0051_014_s_08",
+   "sanborn": "s1_t0156",
+   "printed": "T. D. Booth & Co.'s Pork House",
+   "verdict": "agrees nearby",
+   "edwards": [
+    {
+     "name": "BoothT. D",
+     "address": "178 and 180 Chicago av.",
+     "page": 1056,
+     "line": 278032,
+     "building": "context1871_core_0051_018_s_02",
+     "distance_m": 99
+    }
+   ]
+  },
+  {
+   "building": "context1871_core_0081_003_n_05",
+   "sanborn": "s7_t0191",
+   "printed": "Austin, Boynton & Bro's Rope, Moulding & Planing Mill",
+   "verdict": "not listed",
+   "edwards": []
+  },
+  {
+   "building": "context1871_core_0081_003_s_12",
+   "sanborn": "s7_t0161",
+   "printed": "Russell's Planing Mill",
+   "verdict": "agrees nearby",
+   "edwards": [
+    {
+     "name": "Russell David",
+     "address": "51 N. Desplaines",
+     "page": 1030,
+     "line": 272006,
+     "building": "context1871_sanborn_s7_t0098",
+     "distance_m": 47
+    }
+   ]
+  },
+  {
+   "building": "context1871_core_0125_040_n_r05",
+   "sanborn": "s12_t0183",
+   "printed": "Massasoit House",
+   "verdict": "not listed",
+   "edwards": []
+  },
+  {
+   "building": "context1871_core_0126_010_n_10",
+   "sanborn": "s26_t0149",
+   "printed": "Brown & Co",
+   "verdict": "listed elsewhere",
+   "edwards": [
+    {
+     "name": "Brown & Wilson",
+     "address": "494 W. Madison",
+     "page": 986,
+     "line": 262069,
+     "building": null
+    },
+    {
+     "name": "Brown W. H. & Brother",
+     "address": "77 Lake",
+     "page": 989,
+     "line": 262604,
+     "building": null
+    },
+    {
+     "name": "Bel & Brown",
+     "address": "144 W. Madison",
+     "page": 994,
+     "line": 263576,
+     "building": "context1871_sanborn_s6_t1106",
+     "distance_m": 1149
+    }
+   ]
+  },
+  {
+   "building": "context1871_core_0126_010_n_11",
+   "sanborn": "s26_t0149",
+   "printed": "Brown & Co",
+   "verdict": "listed elsewhere",
+   "edwards": [
+    {
+     "name": "Brown & Wilson",
+     "address": "494 W. Madison",
+     "page": 986,
+     "line": 262069,
+     "building": null
+    },
+    {
+     "name": "Brown W. H. & Brother",
+     "address": "77 Lake",
+     "page": 989,
+     "line": 262604,
+     "building": null
+    },
+    {
+     "name": "Bel & Brown",
+     "address": "144 W. Madison",
+     "page": 994,
+     "line": 263576,
+     "building": "context1871_sanborn_s6_t1106",
+     "distance_m": 1146
+    }
+   ]
+  },
+  {
+   "building": "context1871_core_0126_010_n_12",
+   "sanborn": "s26_t0149",
+   "printed": "Brown & Co",
+   "verdict": "listed elsewhere",
+   "edwards": [
+    {
+     "name": "Brown & Wilson",
+     "address": "494 W. Madison",
+     "page": 986,
+     "line": 262069,
+     "building": null
+    },
+    {
+     "name": "Brown W. H. & Brother",
+     "address": "77 Lake",
+     "page": 989,
+     "line": 262604,
+     "building": null
+    },
+    {
+     "name": "Bel & Brown",
+     "address": "144 W. Madison",
+     "page": 994,
+     "line": 263576,
+     "building": "context1871_sanborn_s6_t1106",
+     "distance_m": 1140
+    }
+   ]
+  },
+  {
+   "building": "context1871_core_0126_010_n_13",
+   "sanborn": "s26_t0149",
+   "printed": "Brown & Co",
+   "verdict": "listed elsewhere",
+   "edwards": [
+    {
+     "name": "Brown & Wilson",
+     "address": "494 W. Madison",
+     "page": 986,
+     "line": 262069,
+     "building": null
+    },
+    {
+     "name": "Brown W. H. & Brother",
+     "address": "77 Lake",
+     "page": 989,
+     "line": 262604,
+     "building": null
+    },
+    {
+     "name": "Bel & Brown",
+     "address": "144 W. Madison",
+     "page": 994,
+     "line": 263576,
+     "building": "context1871_sanborn_s6_t1106",
+     "distance_m": 1139
+    }
+   ]
+  },
+  {
+   "building": "context1871_core_0132_000_n_r07",
+   "sanborn": "s7_t0331",
+   "printed": "Coates & Co",
+   "verdict": "not listed",
+   "edwards": []
+  },
+  {
+   "building": "context1871_core_0137_008_n_08",
+   "sanborn": "s1_t0153",
+   "printed": "Singer's Distillery",
+   "verdict": "listed elsewhere",
+   "edwards": [
+    {
+     "name": "S. Singer",
+     "address": "426 Milwaukee av.",
+     "page": 990,
+     "line": 262781,
+     "building": null
+    },
+    {
+     "name": "Singer & Talcott",
+     "address": "210 Market",
+     "page": 1098,
+     "line": 286615,
+     "building": null
+    }
+   ]
+  },
+  {
+   "building": "context1871_core_0137_008_n_09",
+   "sanborn": "s1_t0153",
+   "printed": "Singer's Distillery",
+   "verdict": "listed elsewhere",
+   "edwards": [
+    {
+     "name": "S. Singer",
+     "address": "426 Milwaukee av.",
+     "page": 990,
+     "line": 262781,
+     "building": null
+    },
+    {
+     "name": "Singer & Talcott",
+     "address": "210 Market",
+     "page": 1098,
+     "line": 286615,
+     "building": null
+    }
+   ]
+  },
+  {
+   "building": "context1871_core_0137_008_n_10",
+   "sanborn": "s1_t0153",
+   "printed": "Singer's Distillery",
+   "verdict": "listed elsewhere",
+   "edwards": [
+    {
+     "name": "S. Singer",
+     "address": "426 Milwaukee av.",
+     "page": 990,
+     "line": 262781,
+     "building": null
+    },
+    {
+     "name": "Singer & Talcott",
+     "address": "210 Market",
+     "page": 1098,
+     "line": 286615,
+     "building": null
+    }
+   ]
+  },
+  {
+   "building": "context1871_core_0137_008_n_11",
+   "sanborn": "s1_t0153",
+   "printed": "Singer's Distillery",
+   "verdict": "listed elsewhere",
+   "edwards": [
+    {
+     "name": "S. Singer",
+     "address": "426 Milwaukee av.",
+     "page": 990,
+     "line": 262781,
+     "building": null
+    },
+    {
+     "name": "Singer & Talcott",
+     "address": "210 Market",
+     "page": 1098,
+     "line": 286615,
+     "building": null
+    }
+   ]
+  },
+  {
+   "building": "context1871_core_0137_008_n_12",
+   "sanborn": "s1_t0153",
+   "printed": "Singer's Distillery",
+   "verdict": "listed elsewhere",
+   "edwards": [
+    {
+     "name": "S. Singer",
+     "address": "426 Milwaukee av.",
+     "page": 990,
+     "line": 262781,
+     "building": null
+    },
+    {
+     "name": "Singer & Talcott",
+     "address": "210 Market",
+     "page": 1098,
+     "line": 286615,
+     "building": null
+    }
+   ]
+  },
+  {
+   "building": "context1871_core_0175_051_n_02",
+   "sanborn": "s16_t0543",
+   "printed": "Burlington Hall",
+   "verdict": "not listed",
+   "edwards": []
+  },
+  {
+   "building": "context1871_core_0228_005_n_r03",
+   "sanborn": "s7_t0009",
+   "printed": "Ford's Carriage Factory",
+   "verdict": "listed elsewhere",
+   "edwards": [
+    {
+     "name": "H. C. Ford",
+     "address": "6 Adams",
+     "page": 978,
+     "line": 260271,
+     "building": null
+    },
+    {
+     "name": "Ford & Co",
+     "address": "197 S. Water",
+     "page": 1000,
+     "line": 265094,
+     "building": null
+    },
+    {
+     "name": "Ford William",
+     "address": "124 LaSalle",
+     "page": 1005,
+     "line": 266336,
+     "building": null
+    }
+   ]
+  },
+  {
+   "building": "context1871_curve_0136_l_123",
+   "sanborn": "s26_t0155",
+   "printed": "Johnson & Co",
+   "verdict": "listed elsewhere",
+   "edwards": [
+    {
+     "name": "Johnson, Murphey & Co",
+     "address": "22 Chamber",
+     "page": 1000,
+     "line": 265189,
+     "building": null
+    },
+    {
+     "name": "I'ederson &, Johnson",
+     "address": "10 Huron",
+     "page": 1005,
+     "line": 266426,
+     "building": "context1871_curve_0133_r_250",
+     "distance_m": 518
+    },
+    {
+     "name": "Johnson & Abbey",
+     "address": "21 and 23 River",
+     "page": 1005,
+     "line": 266510,
+     "building": null
+    }
+   ]
+  },
+  {
+   "building": "context1871_curve_0231_l_068",
+   "sanborn": "s16_t0543",
+   "printed": "Burlington Hall",
+   "verdict": "not listed",
+   "edwards": []
+  },
+  {
+   "building": "context1871_curve_0231_l_069",
+   "sanborn": "s16_t0543",
+   "printed": "Burlington Hall",
+   "verdict": "not listed",
+   "edwards": []
+  },
+  {
+   "building": "context1871_sanborn_s7_t0345",
+   "sanborn": "s7_t0345",
+   "printed": "Mason & Son's Boiler Shop",
+   "verdict": "listed elsewhere",
+   "edwards": [
+    {
+     "name": "Mason & Rice",
+     "address": "152 Dearborn",
+     "page": 1001,
+     "line": 265278,
+     "building": null
+    },
+    {
+     "name": "Mason J. E. & Son",
+     "address": "812 Siato",
+     "page": 1019,
+     "line": 269375,
+     "building": null
+    },
+    {
+     "name": "Mattocks & Mason",
+     "address": "34 Dearborn",
+     "page": 1041,
+     "line": 274430,
+     "building": null
+    }
+   ]
+  }
+ ]
+}
