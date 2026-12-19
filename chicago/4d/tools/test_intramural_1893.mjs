@@ -32,30 +32,22 @@ for(const detail of ['light','full']){
  const result=fairRail(doc,(e,n)=>field.sample(e,n),detail,null);
  const {lines,stops,bents}=result.electric;
  assert.equal(lines.length,3);
- const trains=result.meshes.filter(m=>m.name.includes('intramural-train'));
- assert.equal(trains.length,4);
- const centers=[1900,560,310,4060];
+ // T-4414: the trains run. Every wheelset stands on a running rail of the circuit.
+ const run=result.electric.run;
+ const wheelsets=result.meshes.find(m=>m.name.endsWith('intramural-wheels'));
+ assert.equal(result.meshes.find(m=>m.name.endsWith('intramural-train')).count,run.line.trains.length);
  let wheels=0;
- for(const [j,train] of trains.entries()){
-   const s=centers[j], side=j%2?-1:1;
-   const trainPos=train.geometry.getAttribute('position');
-   assert.equal(train.geometry,trains[0].geometry);
-   train.updateMatrixWorld();
-   let tires=0;
-   for(let i=0;i<trainPos.count;i++){
-     const v=new THREE.Vector3().fromBufferAttribute(trainPos,i);
-     if(Math.abs(v.y)>.00002||Math.abs(v.x)>.83||Math.abs(v.x)<.67)continue;
-     const panel=main.at(s+side*v.z);
-     v.applyMatrix4(train.matrixWorld);
-     const x=(v.x-panel.e)*panel.z-(v.z+panel.n)*panel.x;
-     assert.ok(Math.abs(Math.abs(x-1.83*side)-.75)<.09);
-     const datum=field.sample(main.at(1900).e,main.at(1900).n);
-     assert.ok(Math.abs(v.y-datum-panel.y)<.01);
-     tires++;
+ const m=new THREE.Matrix4(), p=new THREE.Vector3();
+ for(let i=0;i<wheelsets.count;i++){
+   wheelsets.getMatrixAt(i,m); p.setFromMatrixPosition(m);
+   let best=Infinity;
+   for(let u=0;u<run.track.length;u+=.25){
+     const q=run.track.at(u); const d=Math.hypot(q.e-p.x,q.n+p.z);
+     if(d<best)best=d;
    }
-   assert.ok(tires>=32);
-   wheels+=tires;
+   assert.ok(best<.3,'wheelset off the track '+best);
+   wheels++;
  }
  for(const m of result.meshes)assert.ok(m.geometry.attributes.position.array.every(Number.isFinite));
- console.log(detail,mileage.toFixed(1),'m,',bents.length,'line bents',stops.length,'station pairs',wheels,'wheel vertices');
+ console.log(detail,mileage.toFixed(1),'m,',bents.length,'line bents',stops.length,'station pairs',wheels,'wheelsets on the rails');
 }
