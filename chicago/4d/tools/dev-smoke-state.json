@@ -3,6 +3,130 @@
   "readings": [
     {
       "viewport": "mobile",
+      "stage": "14",
+      "parts": [
+        14
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 149,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 229,
+      "takenAt": "2026-12-19T05:27:05.889Z",
+      "ref": "riders-termini-wip",
+      "commit": "9b68e39ff0ae",
+      "devCommit": "06fe8de8b997",
+      "treeHash": "sha256:da03d1e49c75dd4d",
+      "treeDirty": false,
+      "changelogHash": "sha256:6a5c43e64a5e7ab6",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          1.6,
+          2.3,
+          2.6
+        ]
+      },
+      "source": "/tmp/smoke4-mobile-14.log"
+    },
+    {
+      "viewport": "mobile",
+      "stage": "1",
+      "parts": [
+        1
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 96,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 86,
+      "takenAt": "2026-12-19T05:27:05.466Z",
+      "ref": "riders-termini-wip",
+      "commit": "9b68e39ff0ae",
+      "devCommit": "06fe8de8b997",
+      "treeHash": "sha256:da03d1e49c75dd4d",
+      "treeDirty": false,
+      "changelogHash": "sha256:6a5c43e64a5e7ab6",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          1.6,
+          2.3,
+          2.6
+        ]
+      },
+      "source": "/tmp/smoke4-mobile-1.log"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "14",
+      "parts": [
+        14
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 149,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 445,
+      "takenAt": "2026-12-19T05:27:05.074Z",
+      "ref": "riders-termini-wip",
+      "commit": "9b68e39ff0ae",
+      "devCommit": "06fe8de8b997",
+      "treeHash": "sha256:da03d1e49c75dd4d",
+      "treeDirty": false,
+      "changelogHash": "sha256:6a5c43e64a5e7ab6",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          1.6,
+          2.3,
+          2.6
+        ]
+      },
+      "source": "/tmp/smoke4-desktop-14.log"
+    },
+    {
+      "viewport": "desktop",
+      "stage": "1",
+      "parts": [
+        1
+      ],
+      "verdict": "pass",
+      "target": "published",
+      "passed": 96,
+      "failed": 0,
+      "failures": [],
+      "wallSeconds": 251,
+      "takenAt": "2026-12-19T05:27:04.547Z",
+      "ref": "riders-termini-wip",
+      "commit": "9b68e39ff0ae",
+      "devCommit": "06fe8de8b997",
+      "treeHash": "sha256:da03d1e49c75dd4d",
+      "treeDirty": false,
+      "changelogHash": "sha256:6a5c43e64a5e7ab6",
+      "host": {
+        "kind": "local",
+        "cpus": 4,
+        "memGB": 15.7,
+        "loadavg": [
+          1.7,
+          2.3,
+          2.6
+        ]
+      },
+      "source": "/tmp/smoke4-desktop-1.log"
+    },
+    {
+      "viewport": "mobile",
       "stage": "1",
       "parts": [
         1
@@ -1545,130 +1669,6 @@
         ]
       },
       "source": "/tmp/t3656-renderer-mobile-7.log"
-    },
-    {
-      "viewport": "mobile",
-      "stage": "6",
-      "parts": [
-        6
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 24,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 332,
-      "takenAt": "2026-11-18T19:47:17.546Z",
-      "ref": "steward/t3656-browser-classroom",
-      "commit": "cbf3408e032e",
-      "devCommit": "169af6421e2b",
-      "treeHash": "sha256:0be7512699bae660",
-      "treeDirty": false,
-      "changelogHash": "sha256:29dd4dbee58c8dbb",
-      "host": {
-        "kind": "local",
-        "cpus": 5,
-        "memGB": 17.6,
-        "loadavg": [
-          5.2,
-          5.6,
-          5.3
-        ]
-      },
-      "source": "/tmp/t3656-renderer-mobile-6.log"
-    },
-    {
-      "viewport": "mobile",
-      "stage": "5",
-      "parts": [
-        5
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 30,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 491,
-      "takenAt": "2026-11-18T19:47:17.350Z",
-      "ref": "steward/t3656-browser-classroom",
-      "commit": "cbf3408e032e",
-      "devCommit": "169af6421e2b",
-      "treeHash": "sha256:0be7512699bae660",
-      "treeDirty": false,
-      "changelogHash": "sha256:29dd4dbee58c8dbb",
-      "host": {
-        "kind": "local",
-        "cpus": 5,
-        "memGB": 17.6,
-        "loadavg": [
-          5.1,
-          5.6,
-          5.3
-        ]
-      },
-      "source": "/tmp/t3656-renderer-mobile-5.log"
-    },
-    {
-      "viewport": "mobile",
-      "stage": "4",
-      "parts": [
-        4
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 45,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 410,
-      "takenAt": "2026-11-18T19:47:17.129Z",
-      "ref": "steward/t3656-browser-classroom",
-      "commit": "cbf3408e032e",
-      "devCommit": "169af6421e2b",
-      "treeHash": "sha256:0be7512699bae660",
-      "treeDirty": false,
-      "changelogHash": "sha256:29dd4dbee58c8dbb",
-      "host": {
-        "kind": "local",
-        "cpus": 5,
-        "memGB": 17.6,
-        "loadavg": [
-          5.1,
-          5.6,
-          5.3
-        ]
-      },
-      "source": "/tmp/t3656-renderer-mobile-4.log"
-    },
-    {
-      "viewport": "mobile",
-      "stage": "3",
-      "parts": [
-        3
-      ],
-      "verdict": "pass",
-      "target": "published",
-      "passed": 107,
-      "failed": 0,
-      "failures": [],
-      "wallSeconds": 257,
-      "takenAt": "2026-11-18T18:58:34.285Z",
-      "ref": "steward/t3656-browser-classroom",
-      "commit": "6c83e8cf9558",
-      "devCommit": "169af6421e2b",
-      "treeHash": "sha256:0be7512699bae660",
-      "treeDirty": false,
-      "changelogHash": "sha256:29dd4dbee58c8dbb",
-      "host": {
-        "kind": "local",
-        "cpus": 5,
-        "memGB": 17.6,
-        "loadavg": [
-          4.5,
-          5.2,
-          4.7
-        ]
-      },
-      "source": "/tmp/t3656-renderer-mobile-3.log"
     },
     {
       "viewport": "desktop",
