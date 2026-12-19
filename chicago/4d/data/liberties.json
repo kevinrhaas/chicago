@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1596,
+  "count": 1598,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -98681,6 +98681,74 @@
         "T-4183",
         "T-4182",
         "T-4113"
+      ]
+    },
+    {
+      "id": "L-1893-illumination-4416",
+      "title": "The fair lit after dark",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Light the 1893 fair from 1 June to 30 October, once the sun is three degrees down, from 16:00 to 23:00: incandescent lamps along the Court of Honor's cornices, the Administration dome's ribs and rings, the Basin's balustrades and the Midway's fronts; a glow at every lantern and globe post and every canal-bridge lamp; four searchlights on the Manufactures roof, one on the Colonnade, and three small tinted lights resting on the Court's fountains in turn. The electric fountains keep the same evenings."
+        },
+        {
+          "label": "Evidence",
+          "text": "Barrett, *Electricity at the Columbian Exposition* (1894), pp. 7, 27-31, 63-64, 72; Report of the President (1898), pp. 246-248, 253 (the project's notes on night)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which cornices carried lamps and at what height; the spacing (one drawn point stands for one to several lamps, held within a factor of two of Barrett's counts where he gives them); Manufactures', Electricity's, the Peristyle's and the Midway's lamps, which he does not count; the beams' width, reach, sweep and colours and where the tinted lights rest; the posts' glow and pools. Which evenings were dark is not modelled. The Ferris Wheel's lamps and the Wooded Island's coloured globes are left out."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated photograph of the Court at night, Barrett's Manufactures figure from a clean scan, or a programme of the illuminations would fix the lines, counts and nights."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4416"
+      ]
+    },
+    {
+      "id": "L-1893-sound-4416",
+      "title": "The fair heard",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Play the fair's crowd and its feet from the people the scene draws, the launches' motors from a launch under way, the Street in Cairo's, Algeria and Tunis's and the Javanese village's music from their buildings, barkers at the Midway's show fronts, and band concerts at the Court of Honor's two stands (alternating, afternoons, and evenings from June) and at the lake shore's stand east of Manufactures (evenings)."
+        },
+        {
+          "label": "Evidence",
+          "text": "Report of the President (1898), pp. 219, 248, 253; Barrett (1894), pp. 385-388; the recordings and their licences in the intake model and the licenses model (the project's notes on night)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every recording is a proxy: a modern picnic crowd, a courtyard's footsteps, an electric ferry, a Cairo bazaar and a Marrakesh street band of today, a Yogyakarta gamelan, a vintage film library's carnival barkers, and two Sousa marches of 1892 in a modern Marine Band performance. The levels, reaches, the Midway's hours (09:00-23:00), the concert hours (14:00-17:00 and 19:30-22:00), the programme of two marches and the rests between numbers are our choices. No day's actual programme is claimed."
+        },
+        {
+          "label": "How to resolve",
+          "text": "The Bureau of Music's report (George H. Wilson) for the bands, hours and programmes; period descriptions of each village's music for better-matched recordings."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4416"
       ]
     },
     {
