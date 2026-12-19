@@ -612,18 +612,9 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const { createIslandLamps } = await import('./island-lamps-1893.js');
     const island = createIslandLamps({ ground, confidence, detail });
     for (const mesh of island.meshes) { out.group.add(mesh); meshes.push(mesh); pickable.set(mesh, island.site); }
-    // T-4441: the brick battleship Illinois off 59th Street and her pier (Barrett pp. 453-456); her two
-    // searchlights sweep and her Ardois lanterns burn with the rest of the grounds' lights.
-    const { createBattleshipIllinois } = await import('./battleship-illinois-1893.js');
-    const ship = createBattleshipIllinois({ ground, confidence, detail, water: 0.193 });
-    for (const mesh of ship.meshes) { out.group.add(mesh); meshes.push(mesh); pickable.set(mesh, ship.site); }
-    (out.decks ??= []).push(...ship.decks);
-    out.battleship = ship;
     const lights = createFairIllumination1893({ doc: out.doc, ground, detail, confidence,
       bridgeLamps: crossings?.lamps ?? [], ferris: ferris.wheel && ferris.station ? ferris : null,
-      extraLamps: [{ lamps: island.lamps, tints: island.tints, group: 'wooded_island' },
-        { ...ship.lanterns, group: 'illinois_lanterns' }],
-      extraSearchlights: ship.searchlights,
+      extraLamps: [{ lamps: island.lamps, tints: island.tints, group: 'wooded_island' }],
       // T-4441: the halls' own lamps glow through their windows and glass roofs.
       hallMaterials: out.group.children.filter((m) => /^context:fair:district:/.test(m.name ?? '')).map((m) => m.material) });
     for (const mesh of lights.meshes) out.group.add(mesh);
@@ -913,9 +904,6 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     if (landing) {
       const { lakeCraft1893 } = await import('./lake-craft-1893.js');
       const lake = lakeCraft1893({ pieces: landing.pieces, decks: out.decks, lake: 0.193, ground,
-        // T-4441: the battleship Illinois and her pier are in the lake; the boats keep off them.
-        keepOff: out.battleship ? [{ id: 'battleship_illinois', kind: 'battleship', pts: out.battleship.outline },
-          { id: 'battleship_illinois_pier', kind: 'pier', pts: out.battleship.pierOutline }] : [],
         material: boats.pieces[0].mesh.material, bounds: { e: [2470, 5985], n: [-12645, -10400] } });
       out.lakeCraft = lake.services;
       for (const st of lake.stages) {

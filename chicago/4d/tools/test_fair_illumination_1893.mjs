@@ -168,28 +168,26 @@ assert.ok(Math.abs(L.ferrisWheelLamps('light').wheel.length - 770) < 10, 'Light 
     assert.equal(lit.state.groups.wooded_island, 101, `${detail}: every island lamp lit`);
   }
 }
-// T-4441: the battleship Illinois (Barrett pp. 453-456): her size, her two searchlights where Barrett puts
-// them (pilot-house port, hammock berthing aft starboard) sweeping low, her ten Ardois lamps, and both joined
-// to the night; and the halls' own lamps through their windows and glass roofs (pp. 36-39).
+// T-4441: the battleship Illinois's lights (Barrett pp. 453-456) hung on the ship naval-1893.js draws
+// (T-4439): her two searchlights where Barrett puts them (pilot-house port, hammock berthing aft
+// starboard) sweeping low, her ten Ardois lamps on the mast's port side, and both joined to the night;
+// and the halls' own lamps through their windows and glass roofs (pp. 36-39).
 let shipLine = '';
 {
-  const B = await import('../renderers/web/js/battleship-illinois-1893.js');
-  const ft = 0.3048, S = B.ILLINOIS;
-  assert.ok(Math.abs(S.length - 348 * ft) < 0.01 && Math.abs(S.beam - 69.25 * ft) < 0.01, 'Oregon type: 348 ft by 69 1/4 ft');
-  assert.ok(Math.abs(S.mastTop - 76 * ft) < 0.01, '76 ft to the top of the military mast');
-  const out = B.illinoisOutline(), es = out.map((p) => p[0]), ns = out.map((p) => p[1]);
-  assert.ok(Math.abs(Math.max(...es) - Math.min(...es) - S.length) < 0.6 && Math.abs(Math.max(...ns) - Math.min(...ns) - S.beam) < 0.6, 'her outline is her size');
-  for (const [e, n] of out) assert.ok(ground(e, n) < 0.193, `her hull at ${e.toFixed(1)},${n.toFixed(1)} stands in the lake`);
-  const ship = B.createBattleshipIllinois({ ground });
-  assert.equal(ship.searchlights.length, 2);
-  const [port, aft] = ship.searchlights;
-  assert.ok(port.n > S.n && port.e > S.e, 'the pilot-house light: forward, port side');
-  assert.ok(aft.n < S.n && aft.e < S.e, 'the hammock-berthing light: aft, starboard side');
-  for (const s of ship.searchlights) assert.ok(s.pitch[0] < 3 && s.sweep >= 90, 'swept the horizon both ways');
-  assert.equal(ship.lanterns.lamps.length, 10, 'five double Ardois lanterns');
-  const pier = ship.decks[0];
-  assert.ok(pier.pts.every(([e, n]) => n > S.n + S.beam / 2), 'her pier on her port (north) side');
-  const lit = L.createFairIllumination1893({ doc, ground, extraLamps: [{ ...ship.lanterns, group: 'illinois_lanterns' }], extraSearchlights: ship.searchlights });
+  const I = await import('../renderers/web/js/illinois-lights-1893.js');
+  // her frame as naval-1893.js gives it: centre, bow heading (e, n), main deck over the water
+  const ship = { e: 5053.85, n: -11031.45, heading: [0.8762, -0.4819], deck: 4.5 };
+  const lightsOn = I.illinoisSearchlights(ship), lanterns = I.illinoisLanterns(ship);
+  assert.equal(lightsOn.length, 2);
+  const [port, aft] = lightsOn, [he, hn] = ship.heading;
+  const along = (s) => (s.e - ship.e) * he + (s.n - ship.n) * hn, side = (s) => -(s.e - ship.e) * hn + (s.n - ship.n) * he;
+  assert.ok(along(port) > 0 && side(port) > 0, 'the pilot-house light: forward, port side');
+  assert.ok(along(aft) < 0 && side(aft) < 0, 'the hammock-berthing light: aft, starboard side');
+  for (const s of lightsOn) assert.ok(s.pitch[0] < 3 && s.sweep >= 90 && s.y > ship.deck, 'swept the horizon both ways, from above her deck');
+  assert.equal(lanterns.lamps.length, 10, 'five double Ardois lanterns');
+  const ys = lanterns.lamps.map((p) => p[1]);
+  assert.ok(Math.max(...ys) - Math.min(...ys) > 4 * 10 * 0.3048, 'hung at ten-foot intervals');
+  const lit = L.createFairIllumination1893({ doc, ground, extraLamps: [{ ...lanterns, group: 'illinois_lanterns' }], extraSearchlights: lightsOn });
   assert.equal(lit.state.groups.searchlights, lights.length + 2, 'her two lights join the night');
   assert.equal(lit.state.groups.illinois_lanterns, 10);
   const zones = L.hallGlowZones(doc, ground);

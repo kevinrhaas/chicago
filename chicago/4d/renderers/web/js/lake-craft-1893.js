@@ -171,14 +171,13 @@ function pieceOf(site, kind, length, beam, at, group) {
 /**
  * @param {object} o  pieces: the Landing Pier's ({ mesh, site }; createLandingPier), decks: its
  *   decks, lake: the lake's water (m), ground (e, n) => the bed (m), material: a plain one for
- *   the Viking's stage, bounds: { e: [min, max], n: [min, max] } the map's water, keepOff: more
- *   outlines on the lake to keep off ({ id, kind, pts }; T-4441: the battleship Illinois and her pier)
+ *   the Viking's stage, bounds: { e: [min, max], n: [min, max] } the map's water
  */
-export function lakeCraft1893({ pieces, decks = [], lake, ground, material, bounds, keepOff = [] }) {
+export function lakeCraft1893({ pieces, decks = [], lake, ground, material, bounds }) {
   const piece = (id) => pieces.find((p) => p.site.id === id);
   const pier = decks.filter((d) => /^great_landing_pier:\d+$/.test(d.id ?? '')).map((d) => ({ id: 'pier:' + d.id, kind: 'pier', pts: d.pts }));
   const inlets = (LAUNCH_CIRCUIT_1893.gates ?? []).map((g) => ({ id: 'inlet:' + g.id, kind: 'inlet', pts: g.pts }));
-  const obstacles = [...pier, ...inlets, ...keepOff];
+  const obstacles = [...pier, ...inlets];
   const services = [], stages = [], decksOut = [];
   let all = [];
   const hulls = (except) => () => all.filter((s) => s !== except).flatMap((s) => s.boats.map((b) => (

@@ -51959,12 +51959,12 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **Ticket:** T-4441.
 **Recorded:** 2026-12-19.
 
-### L-1893-battleship-illinois-4441 — The battleship Illinois, her pier and her lights
+### L-1893-battleship-illinois-4441 — The battleship Illinois's searchlights and lanterns
 
-**Decision:** Draw the Navy's brick battleship Illinois in the lake off the North Inlet's mouth, her centre on 59th Street's line, bow out to the lake, alongside a plank pier on her north side that lands on the bank by Victoria House. Draw her after the Oregon class: two 13-inch turrets, four 8-inch turrets at the superstructure's corners, four 6-inch, a pilot-house and bridge, a military mast with two fighting tops, two funnels, boats; white with buff mast and funnels. Her two searchlights, on the pilot-house's port side and on the hammock berthing aft to starboard, sweep the horizon both ways every lit evening, and her five double Ardois lanterns hang red over white from the upper top.
-**Evidence:** Barrett (barrett_1894_electricity, pp. 453-456): a full-sized model of the Oregon type, 348 ft by 69 1/4 ft, built "opposite Fifty-ninth street" on piling, the hull brick, the turrets and guns cement on lathing; the searchlights' places and their sweep; the Ardois lanterns' places; current from the Intramural "at the end of the pier". 76 ft from the water to the mast's top (Chicagology, fair043). "At the northern pier" (Galvin collection, The Dream City).
-**What is reconstructed:** Where she lies and which way she points; the pier and its landing; her lines, superstructure, funnels, boats and paint, drawn after the class, not from a photograph of the model; the searchlights' arcs; the lanterns burning steady rather than signalling. The Viking's trip passes her at 7 m.
-**How to resolve:** A plan of the Naval exhibit, or Official Views' plate of the ship solved for a camera, would place and correct her.
+**Decision:** Light the brick battleship Illinois that naval-1893.js draws on the Naval Pier (T-4439): her two searchlights, on the pilot-house's port wing and on the hammock berthing aft to starboard, sweep the horizon both ways every lit evening, and her five double Ardois lanterns hang red over white down the port side of the military mast from the upper top, ten feet apart.
+**Evidence:** Barrett (barrett_1894_electricity, pp. 453-456): two 38,000-c.p. search-lights, "one on the pilot-house, port side, and the other on top of the hammock berthing, superstructure aft, starboard side", sweeping "the horizon in both directions" on "every open evening"; the Ardois lanterns "by a double jack-stay on the port side of the military mast, extending downward from the upper fighting top at intervals of ten feet".
+**What is reconstructed:** The arcs the operators swept and how fast; the lanterns burning steady rather than spelling messages (none is recorded). The ship, her pier and the stands the lights sit on are T-4439's.
+**How to resolve:** An account of the searchlights' evening routine, or of the messages the Ardois lanterns sent, would replace the arcs and the steady light.
 **Ticket:** T-4441.
 **Recorded:** 2026-12-19.
 
