@@ -119,6 +119,12 @@ export function drawStations(g, light, { at, base, doc, footprints, decks, groun
     const run=(e,n)=>project(e,-n)*factor;
     const left=place(-w,0,top), right=place(w,0,top);
     const footL=place(-w,length,bottom), footR=place(w,length,bottom);
+    // T-4414: where a flight leaves its platform and comes to the ground, for the riders who go
+    // down into the fair and the visitors who come up (intramural-run-1893.js)
+    if (current && id.endsWith(':stairs')) {
+      const foot=place(0,length,bottom);
+      (current.flights??=[]).push({id,head:{e:a[0],n:-a[2],y:top},foot:{e:foot[0],n:-foot[2],y:bottom},w});
+    }
     surface(id,[left,right,footR,footL],top,[wall(left,footL),wall(right,footR)],(e,n)=>{
       const x=run(e,n);
       let l=0,r=rows.length;
