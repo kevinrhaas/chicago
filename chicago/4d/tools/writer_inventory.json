@@ -2672,7 +2672,7 @@
       "write_mode": "--ocr <djvu.txt>",
       "measured": "2026-12-07",
       "finding": "Reproduces: --ocr with the Internet Archive's djvu.txt of edwardsannualdir141871chic (sha256 411b1058) rewrote data/context/1871/block_names.json byte for byte (sha256 27d87f02 both runs) and changed no other committed byte; run bare it refuses with a usage error (exit 2) and writes nothing; --check writes nothing (Kevin's Dearborn Street photograph, 2026-12-07).",
-      "placed": "Not placed, because its write mode needs the uncommitted 7.7 MB OCR text of Edwards' 1871 directory, as build_1871_directory_fronts.py does; it reads that tool's directory_fronts.json and data/landmarks/1871.json, so its slot follows both once the OCR is available to the manifest."
+      "placed": "Not placed, because its write mode needs the uncommitted 7.7 MB OCR text of Edwards' 1871 directory, as build_1871_directory_fronts.py does; it reads that tool's directory_fronts.json, data/landmarks/1871.json and (since T-4192's lettering faces) data/context/1871.json, so its slot follows all three once the OCR is available to the manifest."
     },
     "build_1871_storefront_names.py": {
       "placement": "pending",

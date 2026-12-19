@@ -30,7 +30,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_1871_directory_fronts import OUT as FRONTS, ROOT, page_index, plausible  # noqa: E402
+from build_1871_directory_fronts import CONTEXT, OUT as FRONTS, ROOT, cross as crossing, fit_streets, page_index, plausible  # noqa: E402
 
 OUT = ROOT / "data" / "context" / "1871" / "block_names.json"
 # How the directory spells the streets of the faces.
@@ -38,7 +38,8 @@ STREETS = {"Lake": "Lake Street", "Randolph": "Randolph Street", "Washington": "
            "Madison": "Madison Street", "Monroe": "Monroe Street", "Clark": "Clark Street",
            "LaSalle": "LaSalle Street", "La Salle": "LaSalle Street", "Lasalle": "LaSalle Street",
            "Dearborn": "Dearborn Street", "State": "State Street", "Wabash": "Wabash Avenue",
-           "S. Water": "South Water Street", "5th av": "Fifth Avenue", "Wells": "Fifth Avenue"}
+           "S. Water": "South Water Street", "5th av": "Fifth Avenue", "Wells": "Fifth Avenue",
+           "Michigan": "Michigan Avenue", "Adams": "Adams Street"}
 ST = "|".join(sorted((re.escape(k) for k in STREETS), key=len, reverse=True))
 HEAD = re.compile(r"^[^A-Za-z]{0,3}(?P<name>[A-Z][A-Za-z'.&]*(?:\s+[A-Z&][A-Za-z'.]*){0,3}\s+(?:Block|Building))[.,]\s+(?P<loc>.*)$")
 CORNER = re.compile(rf"(?P<a>{ST})\.?,?\s+(?P<q>ne|nw|se|sw)\.?\s+cor\.?\s+(?P<b>{ST})\b")
@@ -46,6 +47,15 @@ NUMBER = re.compile(rf"(?<![\w.])(?P<num>\d{{1,3}})(?:\s*(?:,|and|&|to)\s*\d{{1,
 BETWEEN = re.compile(rf"(?P<side>ns|ss|es|ws|North side|South side|East side|West side)\.?\s+(?:of\s+)?(?P<a>{ST})\.?,?\s+bet\.?\s+(?P<b>{ST})\.?\s+and\s+(?P<c>{ST})\b")
 # Kevin's photograph: the name over the arcaded front, the second front north of the corner.
 EW = ("Lake Street", "Randolph Street", "Washington Street", "Madison Street", "Monroe Street", "South Water Street")
+# T-4192 (round 3): faces for the lettering alone, where the city record puts a block on a street
+# directory_fronts.json does not number (east of Wabash, LaSalle north of Lake, Dearborn south of Monroe), drawn through the
+# same fitted streets as its faces (build_1871_directory_fronts.build_faces). They carry no numbers:
+# a block is set on one by its corner or as "between" its ends, never by a number. E-W faces run
+# east to west and N-S faces north to south, as the directory's do.
+LETTER_FACES = [("Randolph Street", "n", "Michigan Avenue", "Wabash Avenue"),
+                ("Lake Street", "n", "Michigan Avenue", "Wabash Avenue"),
+                ("LaSalle Street", "e", "South Water Street", "Lake Street"),
+                ("Dearborn Street", "e", "Monroe Street", "Adams Street")]
 PHOTO = [{"name": "Speed's Block", "face": "dearborn_e_washington_madison", "along": 0.8,
           "source_id": "chm_ichi_050225_dearborn_north_from_madison_1871",
           "locator": "the photograph's SPEED'S BLOCK, lettered across the arcaded front on the east side of Dearborn, "
@@ -67,9 +77,8 @@ CITY_RECORD = [{"name": "Larmon Block", "line": 7250, "loc": "Clark, ne. cor. Wa
                # place as the entry prints it over one to three lines, each read off the page images of pp. 54-55
                # (Internet Archive leaves n45 and n46), where the OCR loses a letter or a number. Left out: the ones drawn as structures
                # of their own (DRAWN), those off the faces (Monroe, South Water, Fifth Avenue, the West and
-               # North Divisions; Fenian Hall, Randolph nw. cor. 5th av., and McKee's Building, Randolph ne. cor.
-               # Wabash av., stand just off them), and those the entry does not put on a corner or number (Light
-               # Guard Hall "State, cor. Randolph", Masonic Temple "nr. Washington").
+               # North Divisions; Fenian Hall, Randolph nw. cor. 5th av., stands just off them), and those the entry
+               # does not put on a corner or number (Light Guard Hall "State, cor. Randolph"). Round 3 below.
                {"name": "Andrews' Building", "line": 7113, "reads": "ANDREWS'  BUILDING", "loc": "East side LaSalle, bet. Madison and Monroe."},
                {"name": "Arcade Buildings", "line": 7120, "reads": "ARCADE    BUILDINGS", "loc": "West side Clark, bet. Madison and Monroe."},
                {"name": "Berlin Block", "line": 7126, "reads": "RLIN  BLOCK", "loc": "Monroe, nw. cor. State."},
@@ -121,6 +130,25 @@ CITY_RECORD = [{"name": "Larmon Block", "line": 7250, "loc": "Clark, ne. cor. Wa
                {"name": "Staats Zeitung Building", "line": 7395, "reads": "STAATS  ZEITUNG  BUILDING", "loc": "South side Madison, bet. Dearborn and Clark."},
                {"name": "Stone's Building", "line": 7400, "reads": "STONE'S  BUILDING", "loc": "South side Madison, bet. Clark and LaSalle."},
                {"name": "Warner's Block", "line": 7429, "reads": "WARNER'S  BLOCK", "loc": "123 and 125 Randolph."},
+               # T-4192 (round 3): the entries the first pass left out that the sources do put on a drawn
+               # front. Blake's Building's numbers (the scan garbles the first) and Wheeler's Building (after
+               # p. 55's advertisement) were read off the page images (leaves n45, n46). Bowen's, McCormick's
+               # (Lake), McKee's and Scammon's Buildings stand east of Wabash, the Tyler Block on LaSalle north
+               # of Lake: on the lettering faces of LETTER_FACES. (The Shepard Building, the city record's
+               # "East side Dearborn, bet. Monroe and Adams", is placed by the directory's body, "Dearborn, se.
+               # cor. Monroe", on the Dearborn face south of Monroe.) The Masonic Temple, "East side Dearborn, nr. Washington" in the city record (line
+               # 7286), is placed by the alphabetical list's "Masonic Temple, 85 and 87 Dearborn" (p. 612, leaf n605; the lodges' meetings on p. 50 say "85 Dearborn" twice);
+               # Andreas vol. 2 has it on Dearborn Street, burnt in 1871. Still left out, with why, in
+               # docs/RESEARCH/downtown-1871-4192/README.md's "Noted only".
+               {"name": "Blake's Building", "line": 7131, "reads": "BLAKE'S", "loc": "180 and 182 Washington."},
+               {"name": "Bowen's Building", "line": 7136, "reads": "BOVVEN'S", "loc": "North side of Randolph, bet. Michigan and Wabash avs."},
+               {"name": "McCormick's Building", "id": "mccormick_s_building_lake", "line": 7268, "reads": "RMlcK'S  BUILDING",
+                "loc": "Lake, nw. cor. Michigan av."},
+               {"name": "McKee's Building", "line": 7273, "reads": "McKEES", "loc": "Randolph, ne. cor. Wabash av."},
+               {"name": "Masonic Temple", "line": 160093, "reads": "Masonic  Temple", "loc": "85 and 87 Dearborn.", "read_as": True},
+               {"name": "Scammon's Building", "line": 7372, "reads": "SCAMMON'S", "loc": "Randolph, nw. cor. Michigan av.", "read_as": True},
+               {"name": "Tyler Block", "line": 7416, "reads": "TYLER  BLOCK", "loc": "East side LaSalle, bet. Lake and S. Water.", "read_as": True},
+               {"name": "Wheeler's Building", "line": 7444, "reads": "WHEELER'S", "loc": "S. Water, se. cor. Clark."},
                # T-4192 (D8): the small hotels of the classified list's "Hotels" (p. 1030, Internet Archive leaf
                # n1027, read off the page image) that stand on the faces, their names on their fronts. The
                # large hotels are structures of their own or named fronts; Hutchinson's European Hotel ("State,
@@ -140,9 +168,22 @@ DRAWN = {"Exchange Bank Building": "exchange_bank_building_1871", "Union Buildin
          "Crosby's Opera House": "crosbys_opera_house_1871", "Farwell Hall": "farwell_hall_1871"}
 
 
+def letter_faces():
+    """The lettering-only faces of LETTER_FACES, in the shape of directory_fronts.json's faces."""
+    fits = fit_streets(json.loads(CONTEXT.read_text()))
+    out = []
+    for street, side, x0, x1 in LETTER_FACES:
+        out.append({"id": f"{street.split()[0].lower()}_{side}_{x0.split()[0].lower()}_{x1.split()[0].lower()}",
+                    "street": street, "side": side, "between": [x0, x1], "lettering_only": True,
+                    "a": crossing(fits[street], fits[x0]), "b": crossing(fits[street], fits[x1]),
+                    "half_m": round(fits[street]["w"] / 2 + fits[street]["walk"], 2),
+                    "cross_half_m": [round(fits[x0]["w"] / 2 + fits[x0]["walk"], 2), round(fits[x1]["w"] / 2 + fits[x1]["walk"], 2)]})
+    return out
+
+
 def face_of(faces, street, side=None, cross=None, num=None):
     for f in faces:
-        if f["street"] != street:
+        if f["street"] != street or "numbers" not in f:  # a lettering-only face has no numbers
             continue
         if side and f["side"] != side:
             continue
@@ -158,7 +199,7 @@ def face_of(faces, street, side=None, cross=None, num=None):
 
 def place(faces, loc, cross=False):
     """(face, along, how) for an entry's location, or None; `cross` puts a corner on its cross street's front."""
-    loc = re.sub(r"\b(Wabash)\s+avs?\b\.?", r"\1", loc)
+    loc = re.sub(r"\b(Wabash|Michigan)\s+avs?\b\.?", r"\1", loc)
     m = CORNER.search(loc)
     if m:
         a, b, q = STREETS[m["a"]], STREETS[m["b"]], m["q"]
@@ -212,7 +253,7 @@ def extract(ocr):
     lines = [re.sub(r"[ \t]+", " ", l).rstrip() for l in raw.split("\n")]
     pages = page_index(lines)
     vocab = Counter(w.lower() for w in re.findall(r"[A-Za-z][A-Za-z'\-]{2,}", raw))
-    faces = json.loads(FRONTS.read_text())["faces"]
+    faces = json.loads(FRONTS.read_text())["faces"] + letter_faces()
     out, seen = [], set()
     for i, l in enumerate(lines):
         m = HEAD.match(l.strip())
@@ -252,7 +293,7 @@ def extract(ocr):
         seen.add(c["name"])
         ids.add(bid)
         listing = {"page": pages[c["line"] - 1], "line": c["line"], "text": re.sub(r"\s+", " ", l)}
-        if c["name"].lower() not in listing["text"].lower():
+        if c["name"].lower() not in listing["text"].lower() or c.get("read_as"):
             # the scan garbles the head: the entry as it is read, head and place
             listing["read_as"] = f"{c['name'].upper()}— {c['loc']}"
         out.append({"id": bid, "name": c["name"], "lettering": c["name"].upper(), "face": f["id"], "along": along,
@@ -274,7 +315,9 @@ DOC = ("Kevin 2026-12-07. The named business blocks of 1871 on the shop faces ro
        "face inferred (the corner its entry names, its number's share of the face, or the middle of a face it is "
        "between the ends of); T-4192 adds the blocks, buildings and halls of the city record's list of public halls, "
        "blocks and buildings that stand on the faces. The lettering's form reconstructed (docs/LIBERTIES.md L-1871-block-names). "
-       "city-signs-1871.js letters each on the front of its face nearest its place.")
+       "city-signs-1871.js letters each on the front of its face nearest its place. `faces` are faces for the "
+       "lettering alone, on streets the directory faces do not number (east of Wabash, LaSalle north of Lake), drawn "
+       "the same way; a block stands on one by its corner or between its ends, never by a number.")
 
 
 def write(ocr):
@@ -282,18 +325,25 @@ def write(ocr):
     doc = {"_doc": DOC, "schema": "chicago-1871-block-names-v1", "scene": "1871",
            "liberty": "L-1871-block-names", "text": "archive.org edwardsannualdir141871chic, edwardsannualdir141871chic_djvu.txt",
            "ocr_sha256": hashlib.sha256(Path(ocr).read_bytes()).hexdigest(),
-           "grades": {"name": "attested", "place": "inferred", "lettering": "reconstructed"}, "blocks": blocks}
+           "grades": {"name": "attested", "place": "inferred", "lettering": "reconstructed"}, "faces": letter_faces(),
+           "blocks": blocks}
     OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     print(f"wrote {OUT.relative_to(ROOT)}: {len(blocks)} named blocks on {len({b['face'] for b in blocks})} faces")
 
 
 def check():
     doc = json.loads(OUT.read_text())
-    faces = {f["id"] for f in json.loads(FRONTS.read_text())["faces"]}
-    errs = []
+    listed = {f["id"] for f in json.loads(FRONTS.read_text())["faces"]}
+    own = {f["id"]: f for f in doc.get("faces", [])}
+    faces = listed | set(own)
+    errs = [f"{fid}: a lettering face with a directory face's id" for fid in set(own) & listed]
+    errs += [f"{fid}: a lettering face is not as the fitted streets draw it" for fid, f in own.items()
+             if f != next((x for x in letter_faces() if x["id"] == fid), None)]
     for b in doc["blocks"]:
         if b["face"] not in faces:
             errs.append(f"{b['id']}: no face {b['face']}")
+        if b["face"] in own and b["placed_by"] not in ("corner", "between"):
+            errs.append(f"{b['id']}: placed by {b['placed_by']} on a lettering face, which has no numbers")
         if not 0 <= b["along"] <= 1:
             errs.append(f"{b['id']}: along {b['along']}")
         if not (ROOT / "data" / "sources" / f"{b['source_id']}.json").exists():

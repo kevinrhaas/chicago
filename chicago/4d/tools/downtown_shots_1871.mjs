@@ -65,6 +65,12 @@ const STANDS = [
   { name: 'culver-page-hoyne', eye: [614, -668, 12], target: [636, -694, 8] },
   // D7: LaSalle Street's named blocks south of Washington (Oriental, Mercantile, Gallup), from the street.
   { name: 'lasalle-blocks', eye: [459, -405, 12], target: [449, -470, 10] },
+  // T-4192 (round 3): the Masonic Temple, 85-87 Dearborn, from Dearborn Street to the south-west.
+  { name: 'masonic-temple', eye: [700.3, -372.6, 10], target: [716, -349, 13] },
+  // T-4192 (round 3): McKee's and Bowen's Buildings, Randolph east of Wabash, from Randolph Street.
+  { name: 'randolph-east-of-wabash', eye: [960.4, -262.3, 10], target: [1015, -240, 11] },
+  // T-4192 (round 3): Wheeler's Building, South Water's south-east corner of Clark, from Clark Street.
+  { name: 'wheeler', eye: [572.3, -55.7, 9], target: [591, -26, 11] },
 ];
 const only = flags['--stands'] ? new Set(flags['--stands'].split(',')) : null;
 const shots = only ? STANDS.filter((s) => only.has(s.name)) : STANDS;

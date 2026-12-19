@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1585,
+  "count": 1586,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -100513,6 +100513,44 @@
       ],
       "work_refs": [
         "T-4421"
+      ]
+    },
+    {
+      "id": "L-1871-block-names-4192-r3",
+      "title": "Nine more of the 1871 city record's halls and buildings placed, six lettered on drawn fronts",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the 1871 leftovers' third round on this work, whose first pass left out the city record's entries off the shop faces and those its entry does not put on a corner or number. Each entry a source puts on a corner or a number is now in the block names data and lettered wherever a drawn front stands at that place, as “The 1871 business blocks' names lettered across their fronts, and the shops' awnings to the photograph of Dearborn Street” letters the others: the Masonic Temple (85 and 87 Dearborn), Blake's Building (180 and 182 Washington), Wheeler's Building (South Water, south-east corner of Clark, lettered on its Clark Street front), and, on faces drawn for the lettering alone where the directory's faces stop (east of Wabash; LaSalle north of Lake; Dearborn south of Monroe), McKee's Building (Randolph, north-east corner of Wabash), Bowen's Building (north side of Randolph between Michigan and Wabash), Scammon's Building (Randolph, north-west corner of Michigan), McCormick's Building (Lake, north-west corner of Michigan), the Shepard Building (Dearborn, south-east corner of Monroe, in the directory's body; the city record has it between Monroe and Adams) and the Tyler Block (east side of LaSalle between Lake and South Water). A front's card names its block."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards’ Annual Directory of the City of Chicago, 1871: the city record's \"Public halls, blocks and buildings\", pp. 54-55, read off the page images (Internet Archive leaves n45 and n46) where the scan garbles a letter or a number (Blake's numbers, \"180 and 182\", which the book heads \"BLAKE'S BUIDING\"); the alphabetical list's \"Masonic Temple, 85 and 87 Dearborn\" (p. 612, leaf n605) with the lodges' meetings \"at Masonic Temple, 85 Dearborn\" (p. 50), where the city record says only \"East side Dearborn, nr. Washington\"; Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time has the Temple on Dearborn Street, burnt in 1871."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "which drawn front carries each name: the corner front the entry names, the front at its number's share of the face, or a front about the middle of a face it is between the ends of; Wheeler's Building on the Clark Street front of its corner, South Water having no face here; the lettering faces' lines, drawn through the same fitted streets as the directory's faces; the lettering's form (“The 1871 business blocks' names lettered across their fronts, and the shops' awnings to the photograph of Dearborn Street”). Blake's Building, Scammon's Building and the Tyler Block stand in the data with no lettered front: no drawn front stands at Blake's number or at Scammon's corner (the corner lot is drawn open, its nearest fronts about 10 m back on both streets), and no drawn front faces LaSalle on the Tyler Block's side."
+        },
+        {
+          "label": "Not placed",
+          "text": "Light Guard Hall (\"State, cor. Randolph\": no source found says which corner; Andreas has only the earlier hall in Couch's building) and Walker's Block (the city record's \"cor. Couch place\" and the alphabetical list's \"cor. Court pl.\" disagree, and neither says which side of the alley); the rest of the list as the research notes on downtown 1871 notes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a Rascher or Sanborn-type plan of 1869-71 for these blocks, a Tribune notice naming Light Guard Hall's corner, or a photograph of any of these fronts."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4192"
       ]
     },
     {

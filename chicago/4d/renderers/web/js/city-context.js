@@ -1522,7 +1522,7 @@ export async function createCityContext({ doc, dataBase, terrain, confidence = n
         out.businessDirectory=directory;
         directoryFrames=[...frames,...far];
         matchFronts(directory,directoryFrames);
-        out.census.blockNames=matchBlocks(blockNames?.blocks ?? [],frames);
+        out.census.blockNames=matchBlocks(blockNames?.blocks ?? [],frames,blockNames?.faces ?? []);
         const planned=planSigns(directory,frames,detail,{matched:true});
         try {
           const farPlanned=planFasciae(far);
