@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_15_008",
  "scene": "1871",
- "name": "The Field household at 73 Coolidge",
+ "name": "The Kennedy household at Coolidge",
  "head": "hh_1871_city_15_008_1",
  "division": "city_15",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0440_002_n_01",
+   "place_or_structure_id": "context1871_core_0440_000_s_20",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Field at 73 Coolidge (p. 313); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Daniel Kennedy at Coolidge (p. 498); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 313",
-   "claim": "The head of the household as the alphabetical directory prints them: Field Michael, carpenter, r. 73 Coolidge. The rest of the household is reconstructed."
+   "locator": "p. 498",
+   "claim": "The head of the household as the alphabetical directory prints them: Kennedy Daniel, laborer, r. Coolidge. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_15_008_1",
-   "name": "Michael Field",
+   "name": "Daniel Kennedy",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "carpenter",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 313."
+    "note": "As Edwards' 1871 directory prints the calling, p. 498."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 313: printed 'Field Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 498: printed 'Kennedy Daniel', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 313)",
+     "value": "As Edwards' 1871 directory prints it (p. 498)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "73 Coolidge",
+     "value": "Coolidge",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Carpenter",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A frame building going up in the city's outer streets",
+     "value": "A flour and feed store at 204 Lake",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 313",
-     "claim": "Field Michael, carpenter, r. 73 Coolidge"
+     "locator": "p. 498",
+     "claim": "Kennedy Daniel, laborer, r. Coolidge"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Field, carpenter, living at 73 Coolidge (p. 313). He was born about 1833 in County Kerry, Ireland and came to Chicago about 1846. He works as a carpenter, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a frame building going up in the city's outer streets. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Daniel Kennedy, laborer, living at Coolidge (p. 498). He was born about 1833 in County Kerry, Ireland and came to Chicago about 1846. He works as a laborer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a flour and feed store at 204 Lake. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_15_008_2",
-   "name": "Delia Field",
+   "name": "Delia Kennedy",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in County Kerry, Ireland and came to Chicago about 1846. She keeps house for her husband Michael and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on Washington Street and along the street. The family's church is Holy Family."
+     "She was born about 1834 in County Kerry, Ireland and came to Chicago about 1846. She keeps house for her husband Daniel and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a hat and cap store on Washington Street and along the street. The family's church is Holy Family."
     ]
    }
   }

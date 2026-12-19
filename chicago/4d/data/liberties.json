@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1588,
+  "count": 1590,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -98641,6 +98641,50 @@
       "work_refs": []
     },
     {
+      "id": "L-1871-sanborn-drawn-4183",
+      "title": "The 1871 town drawn to the traced outlines of the 1868-9 Sanborn atlas: footprints, storeys and construction moved, buildings added and cleared",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-13, on this work: draw the town to the traced sheets, *\"just make sure you don't start needing to shift things to block roads or rails or walkways etc\"* and *\"Unless it's more sensible to move the street but I think that would be rare\"*. the sanborn draw 1871 generator (called from the city 1871 emit generator lay sanborn) moves each block's traced outlines together onto the block the drawn streets and walks leave, redraws the town building each outline falls on to the outline's rectangle, adds the outlines the town lacked from the kit, and clears the lots the sheet draws empty or with another building. No street is moved."
+        },
+        {
+          "label": "What is attested",
+          "text": "each outline's shape, construction (the key's colours), storeys where a figure is legible, and any printed name, on the sheet (D.A. Sanborn, C.E. Insurance Map of Chicago, 1868-9, read in, the tracings data)."
+        },
+        {
+          "label": "What is inferred",
+          "text": "that a building the sheet draws in 1868-9 stood in October 1871; each block's place, its outlines moved by one shift onto the drawn block (median 2.2 m, at most 25 m; a sheet's blocks share a correction where their shifts agree); which town building an outline is."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "each drawn building as the rectangle of its outline facing its street (the largest rectangle inside an outline that fills its rectangle poorly), its kit form, roof and eave; an outline smaller than the generated rooms plan in grown to 4.8 by 8.5 m (12 m under a half storey over two, 10.5 m at four storeys, 17 m for a works) back into its lot, its front line kept (1,147 buildings); a rectangle that laps a neighbour by up to 1.5 m on the town's lattice cut back to its wall (513); a half storey no kit form draws built at the whole storeys below. A building drawn to an outline stands at a named street's walk edge where the sheet puts it, as the attached rows do (the city 1871 check), not the generated free lot's 5 m margin. Left as the town drew them: 1,595 outlines in blocks whose streets and outlines disagree by more than a shift explains (most on sheet 14, then 9, 5, 18 and 17), 4,885 outbuildings under 40 m2 (the lots layer's sheds and privies), outlines larger than a kit building is drawn (24 by 40 m: 164 town footprints kept, 75 not added), irregular outlines that may close round several buildings, institutions and named structures, buildings named by id elsewhere (their footprint and form kept), and outlines that would stand on a way, off the town's ground or in a building the town keeps. the drawn 1871 data lists every outline's outcome. Earlier work had lifted the storeys and construction of 74 town buildings from a sheet reading; after the fit their reading's outline belongs to a neighbour, so they return to their generated form."
+        },
+        {
+          "label": "How to resolve",
+          "text": "re-register the sheets whose blocks do not fit (more controls, or the streets redrawn where the sheet is right); read the sheets' street numbers to place each building by its number."
+        },
+        {
+          "label": "Review",
+          "text": "python3 -I the 1871 buildings off ways check, python3 -I the 1871 sanborn names check --check, node --test the interiors sanborn lift test, the drawn 1871 data."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18 (T-4183)."
+        }
+      ],
+      "work_refs": [
+        "T-4183",
+        "T-4182",
+        "T-4113"
+      ]
+    },
+    {
       "id": "L-1893-fair-crowd",
       "title": "The day's crowd at the fair",
       "section": "per_subject",
@@ -100614,6 +100658,40 @@
       ],
       "work_refs": [
         "T-4421"
+      ]
+    },
+    {
+      "id": "L-1893-island-woods-4429",
+      "title": "Wooded Island massed as a wood",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Plant Wooded Island's groves densely enough that the crowns cover about half the island (about 810 trees, measured with a crown radius of 0.35 of the height), leaving the walks, landings, bridge ends, beds, the open view lines and the glades round them clear."
+        },
+        {
+          "label": "Evidence",
+          "text": "Official Views plates 54 and 57 and the views from the Manufactures roof show the island as a continuous mass of foliage with glades, not single trees on a lawn."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every tree's place, height (8.5 to 16 m) and species, the canopy share, and the understory shrubs. No planting list or survey of the island's trees has been found."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A planting plan or a measured photograph of a named part of the island would fix the density and the species."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4429"
       ]
     },
     {

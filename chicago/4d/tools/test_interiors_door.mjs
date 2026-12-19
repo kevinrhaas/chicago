@@ -486,7 +486,9 @@ test('a packed town row keeps its row, so an attached building is planned attach
 test('a packed town row keeps its sheet\'s storeys, so a one-storey shop is planned (T-4083)', async () => {
   const { recordOfRow } = await import('../renderers/web/js/interior-entry.js');
   const ctx = JSON.parse(fs.readFileSync(new URL('data/context/1871.json', `file://${ROOT}`), 'utf8'));
-  const b = ctx.buildings.find((x) => x.id === 'context1871_core_0074_030_s_r04');
+  // T-4183: 0074_030_s_r04's reading now belongs to a neighbour, so a one-storey frame shop that
+  // kept its reading through the redraw stands in
+  const b = ctx.buildings.find((x) => x.id === 'context1871_core_0015_000_n_r05');
   assert.equal(b.sheet_storeys, 1);
   const fields = ['id', 'row', 'sheet_storeys'], columns = Object.fromEntries(fields.map((k, i) => [k, i]));
   const rowValue = (row, key, fallback = null) => (columns[key] == null ? fallback : row[columns[key]]);

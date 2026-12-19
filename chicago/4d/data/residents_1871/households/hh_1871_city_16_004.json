@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_16_004",
  "scene": "1871",
- "name": "The Potter household at 1075 State",
+ "name": "The Barry household at 132 24th",
  "head": "hh_1871_city_16_004_1",
  "division": "city_16",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0768_004_n_01",
+   "place_or_structure_id": "context1871_core_0780_008_s_01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Ira Potter at 1075 State (p. 725); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles Barry at 132 24th (p. 101); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 725",
-   "claim": "The head of the household as the alphabetical directory prints them: Potter Ira, clerk, r. 1075 State. The rest of the household is reconstructed."
+   "locator": "p. 101",
+   "claim": "The head of the household as the alphabetical directory prints them: Barry Charles, clerk, r. 132 24th. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_16_004_1",
-   "name": "Ira Potter",
+   "name": "Charles Barry",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "clerk",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 725."
+    "note": "As Edwards' 1871 directory prints the calling, p. 101."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 725: printed 'Potter Ira', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 101: printed 'Barry Charles', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 725)",
+     "value": "As Edwards' 1871 directory prints it (p. 101)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "1075 State",
+     "value": "132 24th",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A boot and shoe store at 749 State",
+     "value": "A boot and shoe store at 725 State",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 725",
-     "claim": "Potter Ira, clerk, r. 1075 State"
+     "locator": "p. 101",
+     "claim": "Barry Charles, clerk, r. 132 24th"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Ira Potter, clerk, living at 1075 State (p. 725). He was born about 1844 in the North of Ireland and came to Chicago about 1857. He works as a clerk, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a boot and shoe store at 749 State. The family's church is St. James's."
+     "Edwards' 1871 directory prints Charles Barry, clerk, living at 132 24th (p. 101). He was born about 1844 in the North of Ireland and came to Chicago about 1857. He works as a clerk, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a boot and shoe store at 725 State. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_city_16_004_2",
-   "name": "Isabella Potter",
+   "name": "Isabella Barry",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1851 in the North of Ireland and came to Chicago about 1857. She keeps house for her husband Ira and their family in the city's outer streets. The family's church is St. James's."
+     "She was born about 1851 in the North of Ireland and came to Chicago about 1857. She keeps house for her husband Charles and their family in the city's outer streets. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_city_16_004_3",
-   "name": "Janet Potter",
+   "name": "Janet Barry",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

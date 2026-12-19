@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_032",
  "scene": "1871",
- "name": "The Cain household at 64 5th av.",
+ "name": "The Fitzgerald household at 174 Randolph",
  "head": "hh_1871_court_house_032_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0074_037_n_r00",
+   "place_or_structure_id": "context1871_core_0165_012_s_r04",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Cain at 64 5th av. (p. 176); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Patrick Fitzgerald at 174 Randolph (p. 319); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 176",
-   "claim": "The head of the household as the alphabetical directory prints them: Cain Patrick, laborer, r. 64 5th av.. The rest of the household is reconstructed."
+   "locator": "p. 319",
+   "claim": "The head of the household as the alphabetical directory prints them: Fitzgerald Patrick, drayman, r. 174 Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_032_1",
-   "name": "Patrick Cain",
+   "name": "Patrick Fitzgerald",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "drayman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 176."
+    "note": "As Edwards' 1871 directory prints the calling, p. 319."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 176: printed 'Cain Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 319: printed 'Fitzgerald Patrick', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 176)",
+     "value": "As Edwards' 1871 directory prints it (p. 319)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "64 5th av.",
+     "value": "174 Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Drayman",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "The yard of Oriental Mills",
+     "value": "A commission house's door on South Water Street, where its dray stands",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 176",
-     "claim": "Cain Patrick, laborer, r. 64 5th av."
+     "locator": "p. 319",
+     "claim": "Fitzgerald Patrick, drayman, r. 174 Randolph"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Cain, laborer, living at 64 5th av. (p. 176). He was born about 1830 in County Kerry, Ireland and came to Chicago about 1852. He works as a laborer, and the household lives near the Court House square. On a working day he leaves home in the morning for work at the yard of Oriental Mills. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Patrick Fitzgerald, drayman, living at 174 Randolph (p. 319). He was born about 1830 in County Kerry, Ireland and came to Chicago about 1852. He works as a drayman, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_032_2",
-   "name": "Norah Cain",
+   "name": "Norah Fitzgerald",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -218,7 +218,7 @@
   },
   {
    "id": "hh_1871_court_house_032_3",
-   "name": "Owen Cain",
+   "name": "Owen Fitzgerald",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_court_house_032_4",
-   "name": "Rose Cain",
+   "name": "Rose Fitzgerald",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
