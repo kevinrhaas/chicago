@@ -101,7 +101,10 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # and cartographic references. Keep the 120 KB compressed first-open cap.
 # T-4271: The three added Prairie Avenue references bring the combined
 # index to 464,846 bytes. Retain the compressed first-open limit of 120 KB.
-INDEX_BUDGET = 468_000
+# T-4175 (round two): the 1871 ball players' Retrosheet game logs and the clubs' uniform
+# sources, with dev's 1868 Field & Leiter and bank references, bring it to 468,015 bytes; a
+# conscious 2,000-byte raise, inside the same 120 KB compressed first-open cap.
+INDEX_BUDGET = 470_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

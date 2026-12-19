@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3953, ts: '2026-12-19T02:45:25.907Z', date: 'Dec 18, 2026, 8:45 PM CT', title: 'The 1893 fair is crowded for the day you pick', kind: 'feature',
+    items: [
+      'About 24,000 people are out on the grounds at midday on 8 July, more on the Fourth and on Chicago Day.',
+      'Columbian Guards stand at posts and walk rounds in light blue.',
+      'Women wear 1893 skirts, shirtwaists and small straw hats.',
+    ] },
   { v: 3952, ts: '2026-12-19T01:32:26.648Z', date: 'Dec 18, 2026, 7:32 PM CT', title: '1893 trains run, with riders: board, ride or drive', kind: 'feature',
     items: [
       'Intramural trains circle the grounds and Alley L trains come in over the Annex, with riders and crews.',

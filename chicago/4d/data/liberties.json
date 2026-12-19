@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1558,
+  "count": 1562,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -96882,6 +96882,48 @@
       ]
     },
     {
+      "id": "L-1871-bank-field-leiter-interiors-4091",
+      "title": "Inside the First National Bank and Field, Leiter & Co.",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Walk the First National Bank's banking room at State and Washington Streets, entered up the flight of steps to its corner door, and Field, Leiter & Co.'s first and second floors across the street, entered by a State Street or a Washington Street door, as they stood on October 8, 1871. The bank's basement offices and upper floors, and the store's basement and floors above the second, are not entered."
+        },
+        {
+          "label": "What is attested",
+          "text": "The Chicago Tribune of August 18, 1868 gives the bank's banking room on the whole first story, entered from the sidewalk at the cut-off corner up a flight of broad and easy steps, its marble floor, its counter of iron and marble, and vaults very superior in quality and size, the cash vault six by nine feet holding a twelve-ton safe. The Tribune of October 13, 1868 gives the store's first floor purely retail, its departments, walnut counters and low shelving, the cloak room in the north-east corner, carpeted, with large mirrors and divided from the rest by a railing, the two engines working the goods elevators at the rear, hundreds of gas fittings, and the second floor's staple and dress goods with the wholesale, private and department heads' offices. The Chicago Evening Post of August 17, 1868 gives the store's storey heights."
+        },
+        {
+          "label": "What is inferred",
+          "text": "The banking room's floor stands at the head of the steps, 2.6 m over the sidewalk, where the exterior's corner door stands."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The number and size of the bank's steps (13 of 0.2 by 0.3 m); the counter's line across the room, its iron front (drawn bronzed), marble top, screen and wickets; the officers' rooms and the vault across the back and their sizes; the store's two doors (the middle bay of each front); the lines of counters, shelving and cases and the dress goods laid on the tables; the iron columns and their spacing; the cloak room's walnut railing and its gate; the engines' and the elevator cage's form; the stairway; the offices' places; the black squares of the bank's marble floor; all furniture, colours and lamp positions."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A plan, section or interior view of either building, or a fuller description of the bank's counter or the store's stairs and elevators."
+        },
+        {
+          "label": "Review",
+          "text": "Climb the bank's corner steps and look across the counter to the tellers' desks and the vault. Enter Field, Leiter & Co. from State Street, walk down the aisles to the cloak room's gate, and climb the stairway at the back to the second floor."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4091"
+      ]
+    },
+    {
       "id": "L-1871-fire-places-interiors-4093",
       "title": "Inside the Water Works, the Galena elevator and the O'Leary cottage and barn",
       "section": "per_subject",
@@ -99564,6 +99606,108 @@
       ],
       "work_refs": [
         "T-4413"
+      ]
+    },
+    {
+      "id": "L-1893-walk-surfaces-4417",
+      "title": "Which fair walk had which surface",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Lay the 1893 courts and basin terraces in smooth sheet asphalt, the avenues and the whole Midway in macadam, the garden walks and building aprons in gravel, the gutter border in brick and the neighbourhood's sidewalks in plank. Wear the turf to earth where two walks meet at an angle."
+        },
+        {
+          "label": "Evidence",
+          "text": "Higinbotham, Report of the President lists the grounds' roads and walks as \"beach, brick, asphalt, plank, macadam\" over 255.88 acres, and calls the macadam roads \"suitable only for pedestrians and light traffic\" ([leaf 200](archive.org. Official Views plates 15, 23 and 26 show broad, smooth, pale surfaces without slab joints. See the project's notes on ground."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which walk had which of the five materials; colours, patching, stone size and board widths; the 2.4 m corner closing that finds the worn corners. No source maps the materials walk by walk."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A paving plan, a contract list or a dated close photograph of a named walk would fix its material."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4417"
+      ]
+    },
+    {
+      "id": "L-1893-lagoon-banks-4417",
+      "title": "Willows and rushes on the lagoon shores",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Plant the natural banks of North Pond, the Lagoon and South Pond with small shrubby willows and clumps of rushes in irregular runs with open water views between, as on Wooded Island; thicken the island's groves and understory."
+        },
+        {
+          "label": "Evidence",
+          "text": "Olmsted's 1893 report to the American Institute of Architects: shores of \"willows, chiefly of the shrubby sorts\" and \"flags, cat-tails, rushes\", and \"Altogether, we have planted on the shores of the lagoons one hundred thousand small willows\". Official Views plates 54 and 57 show the island's massed foliage."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every clump's place, height and spacing, the run and gap lengths, and the zones drawn round the natural banks. The Grand Basin, the canals and the lake shore are left as they were. The model draws about 3,000 clumps, not 100,000 plants."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated photograph of a named stretch of bank, or Olmsted's planting lists, would fix it."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4417"
+      ]
+    },
+    {
+      "id": "L-1893-woodlawn-lots-4417",
+      "title": "Fences, dooryards and yard trees in Woodlawn",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Give each dwelling outside the fair its lot: a picket fence (an iron railing at the brick flats) at the sidewalk with a gap at the front walk, a board fence down one side to the back yard, a bare kitchen dooryard behind the house, and in some yards a tree or a pair of shrubs. The sidewalks and front walks are plank, the service lanes earth."
+        },
+        {
+          "label": "Evidence",
+          "text": "The 1895 Sanborn Woodlawn sheets give the lots, houses and rear buildings already drawn. Higinbotham's list includes plank walks; the Stony Island survey records plank walks outside the gates."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every fence, its style, height and paint, every gate gap, dooryard, yard tree and shrub. Sanborn sheets do not draw fences."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Dated photographs of named Woodlawn or Hyde Park streets in 1893."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4417"
       ]
     },
     {
