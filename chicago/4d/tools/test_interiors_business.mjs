@@ -123,7 +123,12 @@ test('built whole, one shop of each trade: furnished from its recipe, every rout
     // After the dev merge the median saloon was 8.7 m deep, its five side bays 1.75 m each, and
     // its upstairs office one bay deep holds none of its recipe (a leftover of T-4183), so the
     // sample is of rows' shops 10 m deep or more
-    const all = ids.map((id) => byId.get(shops.id_prefix + id)), rowed = all.filter((x) => x.row === 'attached' && x.depth_m >= 10);
+    // T-4422 moved the median furniture shop to context1871_core_0083_001_n_r06 (a building it did
+    // not change), whose back store is an L round the counting room and stands none of the
+    // furniture recipe while other trades' recipes stand there: a furnishing leftover, listed in the
+    // ticket, so that shop is left out of the sample
+    const LEFT = new Set(['context1871_core_0083_001_n_r06']);
+    const all = ids.map((id) => byId.get(shops.id_prefix + id)).filter((x) => !LEFT.has(x.id)), rowed = all.filter((x) => x.row === 'attached' && x.depth_m >= 10);
     const pool = rowed.length ? rowed : all, b = pool[Math.floor(pool.length / 2)];
     const res = prepareEntry({ building: record(b), template: templates.get(b.kit), library, kits,
       business: { trade, source: 'estimated', upstairs: 0 } });

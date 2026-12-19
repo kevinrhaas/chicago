@@ -66,7 +66,8 @@ test('storey heights match the outside, and every room kind is in the library', 
   for (const b of buildings.filter((x) => x.kit === 'commercial_3').slice(0, 50)) {
     const { plan } = generatePlan(b, t, library);
     const lv = storeyLevels(t, b.eave_m).map(round);
-    plan.levels.forEach((l, i) => {
+    // a sheet's half storey (T-4113 `sheet_storeys`) is a garret in the roof, above the eave (T-4422)
+    plan.levels.filter((l) => !l.roof).forEach((l, i) => {
       assert.ok(Math.abs(l.floor_m - lv[i]) < 0.002 && Math.abs(l.floor_m + l.height_m - lv[i + 1]) < 0.002, `${b.id} level ${i}`);
     });
     for (const r of plan.rooms) assert.ok(library.kinds[r.kind], `${b.id}: ${r.kind} is not a library kind`);

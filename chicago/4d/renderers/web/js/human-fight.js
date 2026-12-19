@@ -42,7 +42,7 @@ export const TORCH_ACTS = Object.freeze(['kindle']);
  *  Stockings' game days (ball-game-1871.js), not a fight: a bat swung at the pitch, the ball pitched
  *  underhand as the 1871 rules have it, thrown, and caught bare-handed. */
 export const BALL_KINDS = Object.freeze(['bat', 'ball']);
-export const BALL_ACTS = Object.freeze(['pitch', 'swing', 'throw', 'catch', 'cheer']);
+export const BALL_ACTS = Object.freeze(['pitch', 'swing', 'throw', 'catch', 'cheer', 'clap']);
 const TWO_HANDED = new Set(['musket', 'rifle']);
 /** Where the right fist closes on a long gun: the small of the stock, metres from the butt plate. */
 export const STOCK_WRIST_M = 0.35;
@@ -354,6 +354,19 @@ export const MOTIONS = Object.freeze({
     keys: () => {
       const up = (y) => ({ r: R([0.1, y, 0.12], [0, 1, 0], [0, 0, 1], [-0.9, -0.3, -0.2]), l: R([-0.1, y, 0.12], [0, 1, 0], [0, 0, 1], [0.9, -0.3, -0.2]) });
       return [{ t: 0, r: null, l: null }, { t: 0.35, ...up(0.62) }, { t: 0.75, ...up(0.36) }, { t: 1.1, ...up(0.64) }, { t: 1.6, ...up(0.4) }, { t: 2.2, ...up(0.4) }];
+    },
+    empty: true,
+  },
+  // T-4175: applause, at a good play by either side or a hit by the visitors: the hands together
+  // before the chest, palm to palm, struck six times, and down.
+  clap: {
+    for: null,
+    keys: () => {
+      const hands = (x) => ({ r: R([x, -0.28, 0.32], [0, 0.72, 0.7], [-1, 0, 0], [-0.9, -0.5, 0]), l: R([-x, -0.28, 0.32], [0, 0.72, 0.7], [1, 0, 0], [0.9, -0.5, 0]) });
+      const out = [{ t: 0, r: null, l: null }, { t: 0.3, ...hands(0.12) }];
+      for (let i = 0; i < 6; i++) out.push({ t: 0.42 + i * 0.26, ...hands(0.035) }, { t: 0.55 + i * 0.26, ...hands(0.12) });
+      out.push({ t: 2.1, ...hands(0.14) });
+      return out;
     },
     empty: true,
   },

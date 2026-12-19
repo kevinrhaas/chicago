@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_036",
  "scene": "1871",
- "name": "The Cameron household at 122 LaSalle",
+ "name": "The Sheldon household at 211 Washington av.",
  "head": "hh_1871_court_house_036_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0107_005_s_r01",
+   "place_or_structure_id": "context1871_core_0074_035_s_r01",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Cameron at 122 LaSalle (p. 178); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George Sheldon at 211 Washington av. (p. 817); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 178",
-   "claim": "The head of the household as the alphabetical directory prints them: Cameron John, bkpi . W. Warren, r. 122 LaSalle. The rest of the household is reconstructed."
+   "locator": "p. 817",
+   "claim": "The head of the household as the alphabetical directory prints them: Sheldon George, flasfitter, r. 211 Washington av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_036_1",
-   "name": "John Cameron",
+   "name": "George Sheldon",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 178: printed 'Cameron John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 817: printed 'Sheldon George', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 178)",
+     "value": "As Edwards' 1871 directory prints it (p. 817)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "122 LaSalle",
+     "value": "211 Washington av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 178",
-     "claim": "Cameron John, bkpi . W. Warren, r. 122 LaSalle"
+     "locator": "p. 817",
+     "claim": "Sheldon George, flasfitter, r. 211 Washington av."
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Cameron living at 122 LaSalle (p. 178). He was born about 1817 in Illinois. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints George Sheldon living at 211 Washington av. (p. 817). He was born about 1817 in Illinois. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_036_2",
-   "name": "Martha Cameron",
+   "name": "Martha Sheldon",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1818 in Illinois. She keeps house for her husband John and their family near the Court House square. The family's church is Second Presbyterian."
+     "She was born about 1818 in Illinois. She keeps house for her husband George and their family near the Court House square. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_036_3",
-   "name": "Emma Cameron",
+   "name": "Emma Sheldon",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +271,7 @@
   },
   {
    "id": "hh_1871_court_house_036_4",
-   "name": "Walter Cameron",
+   "name": "Walter Sheldon",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

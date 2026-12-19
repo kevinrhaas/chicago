@@ -1,8 +1,8 @@
 // T-4419. The south end of Northerly Island: the Pabst Blue Ribbon Casino and
 // Hollywood. The guide (pp. 122, 135, 216) places the casino lagoonward, across
 // from Hollywood; the Chicago Tribune advertisement of June 4, 1933 draws a round
-// two-storey casino with the name on its lower band, a striped awning round the
-// upper terrace, a tall sign pylon and a canopy-covered round dance floor. The
+// two-storey casino with the name on its lower band, a railed upper terrace
+// (T-4426: no awning, per the as-built photograph), a tall sign pylon and a canopy-covered round dance floor. The
 // April map labels the parcel only HOLLYWOOD and draws no buildings, so every
 // plan here is reconstructed (L-1933-pabst-casino-4419, L-1933-hollywood-4419).
 import { signWriter } from './exhibition-signs-1933.js';
@@ -67,40 +67,57 @@ export function drawPabst(record,datum,bottom,api) {
   const N=light?28:56, step=2*Math.PI/N;
   const lerp=(p,q,f)=>[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f];
   const P=(p,y)=>[p[0],p[1],y];
-  // Walls with tall multi-pane windows between white piers (guide photograph
-  // p. 134), then a projecting band for the raised name.
-  function storey(s,y0,y1,winLo,winHi,every) {
+  // T-4426: the lagoon front as the guide photograph (p. 134) shows it, read through the camera
+  // in data/reference_views/pabst_casino_1933/. The ground storey: groups of tall French windows
+  // under a glazed transom between broad white piers, then a projecting cornice; over it a tall
+  // white band carrying the raised name; a railed terrace; and the set-back upper storey, a
+  // ribbon of windows under a deep white fascia.
+  const winLo=.12, winHi=2.5, trLo=2.72, trHi=3.3, cornice=3.62, bandLo=3.95, bandHi=5.95;
+  function walls(s,y0,y1) {
     for (let i=0;i<N;i++) {
       const a=at(i*step,s), b=at((i+1)*step,s);
       k.quad(P(a,y0),P(b,y0),P(b,y1),P(a,y1),cream);
-      if (i%every) continue;
-      const ga=at(i*step,s,.04), gb=at((i+1)*step,s,.04);
-      const l=lerp(ga,gb,.16), r=lerp(ga,gb,.84);
-      k.quad(P(l,winLo),P(r,winLo),P(r,winHi),P(l,winHi),glass);
-      if (!light) {
-        const ma=at(i*step,s,.07), mb=at((i+1)*step,s,.07);
-        const ml=lerp(ma,mb,.16), mr=lerp(ma,mb,.84), mid=lerp(ma,mb,.5);
-        const bar=winLo+(winHi-winLo)*.68;
-        k.quad(P(ml,bar),P(mr,bar),P(mr,bar+.08),P(ml,bar+.08),mullion);
-        const m0=lerp(ma,mb,.47);
-        k.quad(P(m0,winLo),P(mid,winLo),P(mid,winHi),P(m0,winHi),mullion);
-      }
     }
     k.cap(Array.from({length:N},(_,i)=>at(i*step,s)),y1,'#c9c2b2');
   }
-  storey(1,bottom-datum,4.4,.62,3.0,1);
-  // The band: front face, soffit and top, all round.
-  const band=[3.15,4.35], out=.3;
+  walls(1,bottom-datum,bandHi);
+  // Every third bay is a solid pier; the others hold a pair of French windows and a transom.
+  const pierEvery=light?3:3;
   for (let i=0;i<N;i++) {
-    const a=at(i*step), b=at((i+1)*step), c=at(i*step,1,out), d=at((i+1)*step,1,out);
-    k.quad(P(c,band[0]),P(d,band[0]),P(d,band[1]),P(c,band[1]),'#f8f5ee');
-    k.quad(P(a,band[0]),P(b,band[0]),P(d,band[0]),P(c,band[0]),'#d9d3c4');
-    k.quad(P(c,band[1]),P(d,band[1]),P(b,band[1]),P(a,band[1]),'#e9e4d8');
-    // A low parapet round the terrace above the band.
-    k.two(P(c,4.35),P(d,4.35),P(d,5.15),P(c,5.15),cream,'#e4ded0');
+    if (i%pierEvery===pierEvery-1) continue;
+    const ga=at(i*step,1,.04), gb=at((i+1)*step,1,.04);
+    const l=lerp(ga,gb,.05), r=lerp(ga,gb,.95);
+    k.quad(P(l,winLo),P(r,winLo),P(r,winHi),P(l,winHi),glass);
+    k.quad(P(l,trLo),P(r,trLo),P(r,trHi),P(l,trHi),glass);
+    if (light) continue;
+    const ma=at(i*step,1,.07), mb=at((i+1)*step,1,.07);
+    for (const f of [.05,.5,.95]) {
+      const m0=lerp(ma,mb,f-.025), m1=lerp(ma,mb,f+.025);
+      k.quad(P(m0,winLo),P(m1,winLo),P(m1,trHi),P(m0,trHi),mullion);
+    }
+    for (const f of [.27,.73]) {
+      const m0=lerp(ma,mb,f-.012), m1=lerp(ma,mb,f+.012);
+      k.quad(P(m0,winLo),P(m1,winLo),P(m1,winHi),P(m0,winHi),mullion);
+    }
+    const ml=lerp(ma,mb,.05), mr=lerp(ma,mb,.95);
+    for (const y of [.95,1.75]) k.quad(P(ml,y),P(mr,y),P(mr,y+.05),P(ml,y+.05),mullion);
+    k.quad(P(ml,winHi),P(mr,winHi),P(mr,trLo),P(ml,trLo),mullion);
   }
-  // The raised letters follow the curve on the lagoon side, centred due west.
-  const lettering=(text,mid,size,y,tint)=>{
+  // The cornice: a thin projecting slab with its shadowed soffit, then the band.
+  const out=.3;
+  for (let i=0;i<N;i++) {
+    const a=at(i*step), b=at((i+1)*step), c=at(i*step,1,.55), d=at((i+1)*step,1,.55);
+    const e=at(i*step,1,out), f=at((i+1)*step,1,out);
+    k.quad(P(c,cornice),P(d,cornice),P(d,cornice+.2),P(c,cornice+.2),'#e9e4d8');
+    k.quad(P(a,cornice),P(b,cornice),P(d,cornice),P(c,cornice),'#8f8a80');
+    k.quad(P(c,cornice+.2),P(d,cornice+.2),P(b,cornice+.2),P(a,cornice+.2),'#e9e4d8');
+    k.quad(P(e,bandLo),P(f,bandLo),P(f,bandHi),P(e,bandHi),'#f8f5ee');
+    k.quad(P(a,bandLo),P(b,bandLo),P(f,bandLo),P(e,bandLo),'#d9d3c4');
+    k.quad(P(e,bandHi),P(f,bandHi),P(b,bandHi),P(a,bandHi),'#e9e4d8');
+  }
+  // The raised letters follow the curve on the lagoon side, centred due west: tall, narrow
+  // capitals, their advance about seven tenths of their height (the photograph).
+  const lettering=(text,mid,size,y,tint,width)=>{
     const steps=160, span=1.3, table=[0];
     let last=at(mid-span,1);
     for (let j=1;j<=steps;j++) {
@@ -114,25 +131,34 @@ export function drawPabst(record,datum,bottom,api) {
       const f=(s-table[j-1])/Math.max(1e-6,table[j]-table[j-1]);
       return mid-span+2*span*(j-1+f)/steps;
     };
-    const start=table[steps/2]-measure(text,size)/2;
-    word({xy:(x,d)=>at(tOf(x),1,out+d)},text,start,y,size,tint,{depth:.09});
+    const start=table[steps/2]-width/2;
+    word({xy:(x,d)=>at(tOf(x),1,out+d)},text,start,y,size,tint,{depth:.14,width,gap:.16,space:.85,radius:.1});
   };
-  lettering('PABST BLUE RIBBON CASINO',Math.PI,.82,3.33,pabstBlue);
-  // The set-back upper storey and its striped awning (Tribune drawing).
-  const up=.7;
-  storey(up,4.4,7.9,5.0,7.0,2);
+  lettering('PABST BLUE RIBBON CASINO',Math.PI,1.4,4.25,pabstBlue,23.5);
+  // The terrace railing at the band's top, on slender posts.
+  if (!light) for (let i=0;i<N;i++) {
+    const a=at(i*step,1,-.2), b=at((i+1)*step,1,-.2);
+    k.post(a,.035,bandHi,bandHi+.95,'#e9e6dc',4);
+    k.two(P(a,bandHi+.9),P(b,bandHi+.9),P(b,bandHi+.97),P(a,bandHi+.97),'#e9e6dc');
+  }
+  // The set-back upper storey: a ribbon of windows under a deep white fascia.
+  const up=.82, ribbon=[bandHi+.2,bandHi+1.45], top=bandHi+3.05;
+  walls(up,bandHi,top);
   for (let i=0;i<N;i++) {
-    const t=stripe[i%2];
-    const a=at(i*step,up,0), b=at((i+1)*step,up,0);
-    const c=at(i*step,up,2.3), d=at((i+1)*step,up,2.3);
-    k.two(P(c,6.15),P(d,6.15),P(b,7.15),P(a,7.15),t,'#d8d4c8');
-    k.two(P(c,5.8),P(d,5.8),P(d,6.15),P(c,6.15),t);
+    const ga=at(i*step,up,.04), gb=at((i+1)*step,up,.04);
+    k.quad(P(ga,ribbon[0]),P(gb,ribbon[0]),P(gb,ribbon[1]),P(ga,ribbon[1]),glass);
+    if (light) continue;
+    const ma=at(i*step,up,.07), mb=at((i+1)*step,up,.07);
+    for (const f of [0,.5]) {
+      const m0=lerp(ma,mb,f), m1=lerp(ma,mb,f+.04);
+      k.quad(P(m0,ribbon[0]),P(m1,ribbon[0]),P(m1,ribbon[1]),P(m0,ribbon[1]),mullion);
+    }
   }
   // The sign pylon rising from the roof: a white shaft with blue sign panels
   // on its two broad faces, the name stacked word over word, and a mast.
   const [pe0,pe1,pn0,pn1]=extent(pylon.pts);
   const shaft=[[pe0,pn0],[pe1,pn0],[pe1,pn1],[pe0,pn1]];
-  k.box(shaft,7.9,pylon.height_m,'#f4f1e8','#d7d2c6');
+  k.box(shaft,7.9,pylon.height_m,'#f4f1e8','#d7d2c6');   // from inside the upper storey
   const faces=[
     {xy:(x,d)=>[pe0-d,pn1-x]},  // west: the viewer's left is north
     {xy:(x,d)=>[pe1+d,pn0+x]},  // east: the viewer's left is south

@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/jcookvoice/sounds/625473/",
+  "creator": "jcookvoice",
+  "description": "Trained voice actor gives 4 umpire sound bites: \"Safe\", \"your out\", \"strike 3 you're out\" and \"safe\"",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-18",
+  "source_page_sha256": "f21766d05785d3c82050bcace4df9059df5d1e2b00330ca6850f4c6770424eb8",
+  "download_url": "https://cdn.freesound.org/previews/625/625473_9341034-hq.mp3",
+  "file_sha256": "1492e97cbd9aba5e0b0a3094ab729e4bcbb5ae77e46ee61c0225725fe8d408bc",
+  "file_bytes": 587721,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

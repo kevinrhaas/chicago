@@ -1,0 +1,24 @@
+{
+  "id": "stuart_washington_met_07_160",
+  "type": "illustration",
+  "citation": "Gilbert Stuart, George Washington, oil on canvas, begun 1795. The Metropolitan Museum of Art, accession 07.160 (Rogers Fund, 1907).",
+  "author": "Gilbert Stuart (1755-1828)",
+  "date": "1795",
+  "describes_date": "George Washington's likeness as the nineteenth century knew it",
+  "repository": "The Metropolitan Museum of Art, New York (Open Access)",
+  "url": "https://www.metmuseum.org/art/collection/search/16584",
+  "locator": "The whole painting, head and shoulders: the web-large image (https://images.metmuseum.org/CRDImages/ad/web-large/DT62.jpg, sha256 da83c54d5a644acc61d2a87d51695c92ee2ed088ab96a776b85fbd3b5fd53470), cropped to the head and shoulders.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The Met's collection API gives isPublicDomain true for object 16584; its Open Access images are free for any use. No image is committed: tools/make_fire_pieces_1893.py reads it and keeps only the lances it traces.",
+  "asset_use": "geometry",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4431) from the Met's collection API record for object 16584 and its web-large image.",
+  "what_it_supplies": [
+    "The lines of the fire portrait of Washington in the fireworks of 4 July 1893: the painting's edges, traced as lances (the papers say a large portrait of Washington in fire, framed in laurel; they do not say which likeness Pain's men drew)."
+  ],
+  "what_it_does_not_supply": [
+    "The portrait Pain & Sons actually fired, its size or its frame; the motto under it."
+  ],
+  "note": "T-4431. Stuart's likenesses were the standard Washington of 1893 engravings; which one the lancework followed is not recorded (L-1893-fire-pieces-4431)."
+}

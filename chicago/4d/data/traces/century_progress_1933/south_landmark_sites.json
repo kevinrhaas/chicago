@@ -261,6 +261,626 @@
    ],
    "basis": "T-4421. Sanborn 1911 vol. 3 sheet 12: hall, annex and storage, the front on the east line of the 100 ft Wabash Avenue; use pts; forecourt: the stone front met the Wabash Avenue walk (Lawrence photograph)",
    "forecourt": true
+  },
+  {
+   "id": "binga_arcade_1933",
+   "label": "Binga Arcade and Binga State Bank",
+   "e": 867.15,
+   "n": -6161.48,
+   "w": 38.1,
+   "d": 22.85,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     886.2,
+     -6172.9
+    ],
+    [
+     886.2,
+     -6150.05
+    ],
+    [
+     848.1,
+     -6150.05
+    ],
+    [
+     848.1,
+     -6172.9
+    ]
+   ],
+   "basis": "T-4426. Sanborn 1950 vol. 4 sheet 76: the arcade (125 by 52 ft) on the north-west corner of 35th and State, the bank (23 ft) north of it; the corner on the building lines of the drawn 100 ft State Street and 66 ft 35th Street"
+  },
+  {
+   "id": "michael_reese_hospital_1933",
+   "label": "Michael Reese Hospital",
+   "e": 1926.73,
+   "n": -4929.83,
+   "w": 80.78,
+   "d": 55.73,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1898.07,
+     -4932.57
+    ],
+    [
+     1904.87,
+     -4930.5
+    ],
+    [
+     1906.9,
+     -4930.84
+    ],
+    [
+     1921.16,
+     -4937.87
+    ],
+    [
+     1928.63,
+     -4946.88
+    ],
+    [
+     1928.13,
+     -4948.81
+    ],
+    [
+     1929.86,
+     -4949.15
+    ],
+    [
+     1929.9,
+     -4955.91
+    ],
+    [
+     1968.51,
+     -4955.7
+    ],
+    [
+     1964.15,
+     -4940.17
+    ],
+    [
+     1945.56,
+     -4940.08
+    ],
+    [
+     1937.69,
+     -4932.35
+    ],
+    [
+     1934.31,
+     -4926.93
+    ],
+    [
+     1944.7,
+     -4912.65
+    ],
+    [
+     1932.15,
+     -4903.57
+    ],
+    [
+     1919.05,
+     -4922.65
+    ],
+    [
+     1917.29,
+     -4917.58
+    ],
+    [
+     1914.6,
+     -4917.59
+    ],
+    [
+     1906.79,
+     -4911.54
+    ],
+    [
+     1903.68,
+     -4900.18
+    ],
+    [
+     1887.73,
+     -4900.27
+    ]
+   ],
+   "basis": "gaps-3b. Sanborn vol. 3 sheet 128 (1911 and 1950), laid on the drawn Cottage Grove and 29th Street; use pts"
+  },
+  {
+   "id": "reese_surgical_building_1933",
+   "label": "Michael Reese Hospital, Surgical Building",
+   "e": 1970.71,
+   "n": -4935.24,
+   "w": 30.71,
+   "d": 15.44,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1955.13,
+     -4927.88
+    ],
+    [
+     1955.05,
+     -4939.83
+    ],
+    [
+     1964.38,
+     -4939.87
+    ],
+    [
+     1965.31,
+     -4943.19
+    ],
+    [
+     1985.76,
+     -4943.32
+    ],
+    [
+     1983.83,
+     -4928.07
+    ]
+   ],
+   "basis": "gaps-3b. Sanborn vol. 3 sheet 128 (1911 and 1950), laid on the drawn Cottage Grove and 29th Street; use pts"
+  },
+  {
+   "id": "reese_nurses_school_1933",
+   "label": "Michael Reese Hospital Training School for Nurses",
+   "e": 1849.28,
+   "n": -4909.21,
+   "w": 45.3,
+   "d": 43.01,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1828.42,
+     -4922.31
+    ],
+    [
+     1838.53,
+     -4930.0
+    ],
+    [
+     1873.72,
+     -4924.7
+    ],
+    [
+     1863.81,
+     -4886.99
+    ],
+    [
+     1828.61,
+     -4892.65
+    ]
+   ],
+   "basis": "gaps-3b. Sanborn vol. 3 sheet 128 (1911 and 1950), laid on the drawn Cottage Grove and 29th Street; use pts"
+  },
+  {
+   "id": "reese_nurses_school_1933#1",
+   "label": "Michael Reese Hospital Training School for Nurses",
+   "e": 1836.55,
+   "n": -4843.68,
+   "w": 26.86,
+   "d": 10.98,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1824.68,
+     -4849.44
+    ],
+    [
+     1849.89,
+     -4848.34
+    ],
+    [
+     1849.7,
+     -4838.63
+    ],
+    [
+     1823.03,
+     -4838.46
+    ]
+   ],
+   "basis": "gaps-3b. Sanborn vol. 3 sheet 128 (1911 and 1950), laid on the drawn Cottage Grove and 29th Street; use pts"
+  },
+  {
+   "id": "reese_nurses_school_1933#2",
+   "label": "Michael Reese Hospital Training School for Nurses",
+   "e": 1836.05,
+   "n": -4867.5,
+   "w": 22.63,
+   "d": 38.07,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1834.14,
+     -4886.79
+    ],
+    [
+     1847.31,
+     -4885.15
+    ],
+    [
+     1838.2,
+     -4848.72
+    ],
+    [
+     1824.68,
+     -4849.44
+    ]
+   ],
+   "basis": "gaps-3b. Sanborn vol. 3 sheet 128 (1911 and 1950), laid on the drawn Cottage Grove and 29th Street; use pts"
+  },
+  {
+   "id": "reese_nurses_school_1933#3",
+   "label": "Michael Reese Hospital Training School for Nurses",
+   "e": 1852.69,
+   "n": -4875.75,
+   "w": 19.92,
+   "d": 23.64,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1847.31,
+     -4885.0
+    ],
+    [
+     1863.81,
+     -4886.99
+    ],
+    [
+     1854.21,
+     -4863.35
+    ],
+    [
+     1843.89,
+     -4864.81
+    ]
+   ],
+   "basis": "gaps-3b. Sanborn vol. 3 sheet 128 (1911 and 1950), laid on the drawn Cottage Grove and 29th Street; use pts"
+  },
+  {
+   "id": "reese_dispensary_1933",
+   "label": "Michael Reese Hospital Dispensary",
+   "e": 1863.44,
+   "n": -4944.47,
+   "w": 33.74,
+   "d": 25.69,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1848.26,
+     -4956.23
+    ],
+    [
+     1882.0,
+     -4954.57
+    ],
+    [
+     1873.37,
+     -4930.54
+    ],
+    [
+     1848.4,
+     -4934.54
+    ]
+   ],
+   "basis": "gaps-3b. Sanborn vol. 3 sheet 128 (1911 and 1950), laid on the drawn Cottage Grove and 29th Street; use pts"
+  },
+  {
+   "id": "reese_hahnemann_home_1933",
+   "label": "Nurses' home of the Hahnemann Hospital",
+   "e": 1886.68,
+   "n": -4871.59,
+   "w": 10.67,
+   "d": 15.31,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1883.82,
+     -4879.65
+    ],
+    [
+     1891.19,
+     -4879.7
+    ],
+    [
+     1891.29,
+     -4864.46
+    ],
+    [
+     1880.62,
+     -4864.39
+    ]
+   ],
+   "basis": "gaps-3b. Sanborn vol. 3 sheet 128 (1911 and 1950), laid on the drawn Cottage Grove and 29th Street; use pts"
+  },
+  {
+   "id": "reese_hahnemann_home_1933#1",
+   "label": "Nurses' home of the Hahnemann Hospital",
+   "e": 1913.1,
+   "n": -4868.42,
+   "w": 43.73,
+   "d": 5.88,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1891.24,
+     -4871.07
+    ],
+    [
+     1934.93,
+     -4871.36
+    ],
+    [
+     1934.97,
+     -4865.77
+    ],
+    [
+     1891.28,
+     -4865.48
+    ]
+   ],
+   "basis": "gaps-3b. Sanborn vol. 3 sheet 128 (1911 and 1950), laid on the drawn Cottage Grove and 29th Street; use pts"
+  },
+  {
+   "id": "reese_power_house_1933",
+   "label": "Michael Reese Hospital nurses' home, shops and power house",
+   "e": 1901.5,
+   "n": -4890.64,
+   "w": 27.99,
+   "d": 8.79,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1887.55,
+     -4895.03
+    ],
+    [
+     1915.49,
+     -4894.88
+    ],
+    [
+     1915.44,
+     -4886.24
+    ],
+    [
+     1887.5,
+     -4886.4
+    ]
+   ],
+   "basis": "gaps-3b. Sanborn vol. 3 sheet 128 (1911 and 1950), laid on the drawn Cottage Grove and 29th Street; use pts"
+  },
+  {
+   "id": "reese_power_house_1933#1",
+   "label": "Michael Reese Hospital nurses' home, shops and power house",
+   "e": 1923.21,
+   "n": -4890.77,
+   "w": 15.54,
+   "d": 9.23,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1915.49,
+     -4895.39
+    ],
+    [
+     1930.98,
+     -4895.3
+    ],
+    [
+     1930.93,
+     -4886.16
+    ],
+    [
+     1915.44,
+     -4886.24
+    ]
+   ],
+   "basis": "gaps-3b. Sanborn vol. 3 sheet 128 (1911 and 1950), laid on the drawn Cottage Grove and 29th Street; use pts"
+  },
+  {
+   "id": "reese_power_house_1933#2",
+   "label": "Michael Reese Hospital nurses' home, shops and power house",
+   "e": 1947.85,
+   "n": -4890.0,
+   "w": 33.85,
+   "d": 11.62,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1930.99,
+     -4895.81
+    ],
+    [
+     1964.77,
+     -4895.62
+    ],
+    [
+     1964.7,
+     -4884.19
+    ],
+    [
+     1930.92,
+     -4884.38
+    ]
+   ],
+   "basis": "gaps-3b. Sanborn vol. 3 sheet 128 (1911 and 1950), laid on the drawn Cottage Grove and 29th Street; use pts"
+  },
+  {
+   "id": "sarah_morris_hospital_1933",
+   "label": "Sarah Morris Hospital for Children",
+   "e": 1924.52,
+   "n": -4992.11,
+   "w": 27.07,
+   "d": 35.01,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1913.07,
+     -5011.42
+    ],
+    [
+     1935.66,
+     -5006.85
+    ],
+    [
+     1934.09,
+     -4991.04
+    ],
+    [
+     1939.17,
+     -4989.9
+    ],
+    [
+     1939.26,
+     -4976.59
+    ],
+    [
+     1912.19,
+     -4976.41
+    ]
+   ],
+   "basis": "gaps-3b. Sanborn vol. 3 sheet 128 (1911 and 1950), laid on the drawn Cottage Grove and 29th Street; use pts"
+  },
+  {
+   "id": "sarah_morris_hospital_1933#1",
+   "label": "Sarah Morris Hospital for Children",
+   "e": 1942.46,
+   "n": -4997.65,
+   "w": 16.26,
+   "d": 17.99,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1934.09,
+     -4991.04
+    ],
+    [
+     1935.66,
+     -5006.85
+    ],
+    [
+     1950.35,
+     -5004.66
+    ],
+    [
+     1949.9,
+     -4988.86
+    ],
+    [
+     1939.17,
+     -4989.9
+    ]
+   ],
+   "basis": "gaps-3b. Sanborn vol. 3 sheet 128 (1911 and 1950), laid on the drawn Cottage Grove and 29th Street; use pts"
+  },
+  {
+   "id": "meyer_house_1933",
+   "label": "Meyer House",
+   "e": 1964.34,
+   "n": -4998.22,
+   "w": 27.48,
+   "d": 46.7,
+   "bearing_deg": 0,
+   "pts": [
+    [
+     1949.84,
+     -4997.9
+    ],
+    [
+     1952.63,
+     -5005.79
+    ],
+    [
+     1960.95,
+     -5023.37
+    ],
+    [
+     1977.32,
+     -5021.81
+    ],
+    [
+     1975.94,
+     -4976.84
+    ],
+    [
+     1949.98,
+     -4976.67
+    ]
+   ],
+   "basis": "gaps-3b. Sanborn vol. 3 sheet 128 (1911 and 1950), laid on the drawn Cottage Grove and 29th Street; use pts"
   }
- ]
+ ],
+ "streets": {
+  "south_side_08": {
+   "name": "South Ellis Avenue",
+   "sources": [
+    "sanborn_1950_chicago_v3_sheet_128"
+   ],
+   "basis": "From 28th to 31st Street on the sheet's line of Ellis (Groveland) Avenue past the hospital; south of that the 1926 ink",
+   "points": [
+    [
+     1855.4,
+     -4821.8
+    ],
+    [
+     1893.0,
+     -4955.7
+    ],
+    [
+     1901.5,
+     -4990.0
+    ],
+    [
+     1903.0,
+     -5040.0
+    ],
+    [
+     1930.9,
+     -5170.0
+    ],
+    [
+     1943.3,
+     -5741.8
+    ],
+    [
+     1955.3,
+     -6177.8
+    ],
+    [
+     1967.3,
+     -6985.8
+    ]
+   ]
+  },
+  "south_side_37": {
+   "name": "South Lake Park Avenue",
+   "sources": [
+    "sanborn_1950_chicago_v3_sheet_128"
+   ],
+   "basis": "From 27th to 29th Street on the sheet's line of Lake Park Avenue east of the hospital; south of 29th the 1926 ink",
+   "points": [
+    [
+     1955.0,
+     -4737.8
+    ],
+    [
+     1999.0,
+     -4955.7
+    ],
+    [
+     2003.3,
+     -4977.8
+    ],
+    [
+     2135.3,
+     -5365.8
+    ],
+    [
+     2271.3,
+     -5769.8
+    ]
+   ]
+  }
+ }
 }

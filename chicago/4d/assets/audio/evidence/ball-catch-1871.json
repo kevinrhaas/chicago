@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/CrownieYT/sounds/445673/",
+  "creator": "CrownieYT",
+  "description": "skin_pat_catch_hand_slap",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-18",
+  "source_page_sha256": "f9245562011849f82ece69c80a902754f0deaa653df1df8c3d6918c29fb4591d",
+  "download_url": "https://cdn.freesound.org/previews/445/445673_2689358-hq.mp3",
+  "file_sha256": "f0fe7ad2c409d2a505d118ed8574feacbbe484ab94e75072c811cfa751e9bbac",
+  "file_bytes": 192096,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

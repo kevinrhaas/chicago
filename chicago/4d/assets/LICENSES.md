@@ -2931,6 +2931,10 @@ audio/evidence/church-bell-proxy.json
 | `audio/originals/intake/483323_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/483323/ | CC0-1.0 |
 | `audio/originals/intake/489515_9265419-hq.mp3` | vquesada — https://freesound.org/people/vquesada/sounds/489515/ | CC0-1.0 |
 | `audio/originals/intake/558413_5454234-hq.mp3` | guyburns — https://freesound.org/people/guyburns/sounds/558413/ | CC0-1.0 |
+| `audio/originals/intake/860786_485650-hq.mp3` | bowlingballout — https://freesound.org/people/bowlingballout/sounds/860786/ | CC0-1.0 |
+| `audio/originals/intake/445673_2689358-hq.mp3` | CrownieYT — https://freesound.org/people/CrownieYT/sounds/445673/ | CC0-1.0 |
+| `audio/originals/intake/625473_9341034-hq.mp3` | jcookvoice — https://freesound.org/people/jcookvoice/sounds/625473/ | CC0-1.0 |
+| `audio/originals/intake/675102_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675102/ | CC0-1.0 |
 
 Project-authored evidence metadata:
 
@@ -2953,6 +2957,10 @@ audio/evidence/steamer-whistle-1871.json
 audio/evidence/fire-timber-1871.json
 audio/evidence/town-bell-1871.json
 audio/evidence/salvage-shovel-1871.json
+audio/evidence/ball-bat-1871.json
+audio/evidence/ball-catch-1871.json
+audio/evidence/ball-call-1871.json
+audio/evidence/ball-cheer-1871.json
 ```
 
 Rain and thunder, every year (T-4161):
@@ -3014,6 +3022,64 @@ audio/evidence/java-gamelan-1893.json
 audio/evidence/midway-calls-1893.json
 audio/evidence/band-belle-of-chicago-1893.json
 audio/evidence/band-on-parade-1893.json
+```
+
+1893 band programmes (T-4428): early recordings of pieces on the Chicago, Iowa State and Cincinnati bands' programmes of 4 July 1893.
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/loc-jukebox-715020-american-republic-march-amerikai-k-zt-rsasagi-indul.mp3` | Columbia Band, "American Republic March" (Thiele) (Columbia Band, 1908) — https://archive.org/details/loc-jukebox-715020-american-republic-march-amerikai-k-zt-rsasagi-indul | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-241804-poet-and-peasant-overture.mp3` | Sousa's Band, Arthur Pryor conducting, "Poet and Peasant" overture (Suppé) (Sousa's Band, Arthur Pryor conducting, 1902) — https://archive.org/details/loc-jukebox-241804-poet-and-peasant-overture | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-3366-jolly-fellows-waltz.mp3` | Sousa's Band, Arthur Pryor conducting, "Jolly Fellows" waltz (Vollstedt) (Sousa's Band, Arthur Pryor conducting, 1902) — https://archive.org/details/loc-jukebox-3366-jolly-fellows-waltz | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-360485-nearer-my-god-to-thee.mp3` | Arthur Pryor, trombone, with Walter B. Rogers, "Nearer, My God, to Thee" (Mason) (Arthur Pryor, trombone, with Walter B. Rogers, 1901) — https://archive.org/details/loc-jukebox-360485-nearer-my-god-to-thee | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-5482-the-forge-in-the-forest.mp3` | Kendle's First Regiment Band, "The Forge in the Forest" (Michaelis) (Kendle's First Regiment Band, 1901) — https://archive.org/details/loc-jukebox-5482-the-forge-in-the-forest | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/InternetJukebox.JPS.40.mp3` | United States Marine Band, "The High School Cadets" (Sousa, 1890) — https://archive.org/details/InternetJukebox.JPS.40 | Public domain: a US Government work (17 U.S.C. 105), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-245953-espa-a.mp3` | Arthur Pryor's Band, "España" waltz (Waldteufel) (Arthur Pryor's Band, 1904) — https://archive.org/details/loc-jukebox-245953-espa-a | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-1767-zampa-overture.mp3` | Sousa's Band, Arthur Pryor conducting, "Zampa" overture (Hérold) (Sousa's Band, Arthur Pryor conducting, 1902) — https://archive.org/details/loc-jukebox-1767-zampa-overture | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-118928-the-awakening-of-the-lion.mp3` | Arthur Pryor's Band, "The Awakening of the Lion" (Kontski) (Arthur Pryor's Band, 1906) — https://archive.org/details/loc-jukebox-118928-the-awakening-of-the-lion | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-119720-william-tell-overture.mp3` | Arthur Pryor's Band, "William Tell" overture (Rossini) (Arthur Pryor's Band, 1907) — https://archive.org/details/loc-jukebox-119720-william-tell-overture | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/band-american-republic-1893.json
+audio/evidence/band-poet-and-peasant-1893.json
+audio/evidence/band-jolly-fellows-1893.json
+audio/evidence/band-nearer-my-god-1893.json
+audio/evidence/band-forge-in-the-forest-1893.json
+audio/evidence/band-high-school-cadets-1893.json
+audio/evidence/band-espana-1893.json
+audio/evidence/band-zampa-1893.json
+audio/evidence/band-awakening-of-the-lion-1893.json
+audio/evidence/band-william-tell-1893.json
+```
+
+1893 band repertoire (T-4431): three of Sousa's own marches, played by every band on the days the papers printed no programme.
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/loc-jukebox-120914-semper-fidelis-march.mp3` | Sousa's Band, Arthur Pryor conducting, "Semper Fidelis" (Sousa) (1904) — https://archive.org/details/loc-jukebox-120914-semper-fidelis-march | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-4102-the-thunderer-march.mp3` | Sousa's Band, Arthur Pryor conducting, "The Thunderer" (Sousa) (1902) — https://archive.org/details/loc-jukebox-4102-the-thunderer-march | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/loc-jukebox-118166-washington-post-march.mp3` | Sousa's Band, "The Washington Post" (Sousa) (1912) — https://archive.org/details/loc-jukebox-118166-washington-post-march | Public domain: a sound recording published before 1923, public domain in the US since 2022 (17 U.S.C. 1401), composition public domain by age; Public Domain Mark 1.0 on the item |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/band-semper-fidelis-1893.json
+audio/evidence/band-thunderer-1893.json
+audio/evidence/band-washington-post-1893.json
+```
+
+1893 fireworks (T-4428): the reports of a fireworks display, standing in for Pain's shows from the platform in the lake. Both excerpts (`fireworks-1893`, `fireworks-finale-1893`) come from one recording.
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/136594_2115643-hq.mp3` | Bruce Burbank, "fireworks.aif" — https://freesound.org/people/Bruce%20Burbank/sounds/136594/ | CC0-1.0 |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/fireworks-1893.json
 ```
 
 

@@ -2056,10 +2056,13 @@ function cityHeard1871() {
   // T-4121: and the engines' beats, whistles and lifting valves (trains-1871.js heard).
   let engines = null;
   try { engines = api.trains1871?.heard?.(eye.x, eye.y, eye.z) ?? null; } catch { /* a layer being replaced is heard on the next read */ }
+  // T-4175: the ball game's bat, catches, umpire's calls and cheers (main.js ballGameRunner heard).
+  let ball = null;
+  try { ball = api.ballGame?.heard?.(eye.x, eye.y, eye.z) ?? null; } catch { /* a stage being rebuilt is heard on the next read */ }
   // T-4171: the fire department's steamers, their pumps at work and their whistles.
   let steamers = [];
   try { steamers = api.fireEnginesHeard?.(eye) ?? []; } catch { /* a stage being rebuilt is heard on the next read */ }
-  return { fire, heaps, ruins: !!after, engines, steamers, diggers: diggers.sort((u, w) => u.d - w.d),
+  return { fire, heaps, ruins: !!after, engines, ball, steamers, diggers: diggers.sort((u, w) => u.d - w.d),
     crowd: { people, runners, frontM: fire?.nearest ?? Infinity, minute: after ? null : fire?.minute ?? null } };
 }
 // T-4416: what of the 1893 fair is heard where the visitor stands: the people drawn about them
@@ -2090,7 +2093,8 @@ function fairHeard1893() {
     if (!last || dt > .05) launchTrack.set(l, { at, t: now, speed: speed < 20 ? speed : 0 });
     launches.push({ x: at.x, y: at.y, z: at.z, speed: launchTrack.get(l).speed });
   }
-  return { doc: ctx.doc, people, near, launches };
+  // T-4428: the fireworks show under way, its clock and where it is fired from (fireworks-1893.js).
+  return { doc: ctx.doc, people, near, launches, fireworks: ctx.fireworks?.state ?? null };
 }
 const gesture = createGestureGate({ journey, tagEl: document.getElementById('look-tag'),
   onGesture: () => { void loadSound().then((sound) => sound?.sync()); },
@@ -5312,6 +5316,27 @@ async function boot() {
   // drawn where ballAt puts it; in a hand it is the hand's (human-fight.js `ball`).
   function ballGameRunner(doc) {
     let mods = null, loading = null, stage = null, plan = null, since = 1, ball = null;
+    // T-4175 (Kevin 2026-12-18: "there are no game sounds", the spectators "don't react"): the
+    // plan's sounds and cheers as the stage's clock passes them, stamped by the wall clock for
+    // city-audio.js (`heard`) and the stands' crowd (`cheering`, ball-crowd-1871.js); and everyone
+    // on the field, the benches and before the stand watching the ball while it is in the air.
+    let lastClock = null, soundId = 0, lastCheer = null, watchIn = 0;
+    const heardRing = [];
+    const ballPos = new THREE.Vector3();
+    const passed = (t, c0, c1, loop) => (c1 >= c0 ? t > c0 && t <= c1 : (t > c0 && t <= loop.to) || (t > loop.from && t <= c1));
+    function hear(c1) {
+      const c0 = lastClock;
+      lastClock = c1;
+      if (!plan || c0 === null || !Number.isFinite(c1) || c1 === c0) return;
+      const now = performance.now();
+      for (const snd of plan.sounds ?? []) {
+        if (!passed(snd.t, c0, c1, plan.loop)) continue;
+        const y = terrain.surfaceHeight(snd.at[0], snd.at[1]) + (snd.h ?? 1.2);
+        heardRing.push({ id: ++soundId, kind: snd.kind, x: snd.at[0], y, z: -snd.at[1], work: 1, t: now });
+      }
+      while (heardRing.length && (heardRing.length > 24 || now - heardRing[0].t > 2000)) heardRing.shift();
+      for (const c of plan.cheers ?? []) if (passed(c.t, c0, c1, plan.loop)) lastCheer = { at: now, s: c.s };
+    }
     const home = doc.players.diamond.home;
     const off = () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; };
     const load = () => (loading ??= Promise.all([import('./jaunt-stage.js'), import('./human-fight.js'), import('./ball-game-1871.js')])
@@ -5321,6 +5346,15 @@ async function boot() {
       get named() { return stage && plan ? stage.named : []; },
       pick: (ray) => (stage && plan ? stage.pick(ray) : null),
       meet: (hit, v) => !!(stage && plan && stage.meet(hit, v)),
+      /** city-audio.js's `ball`: the bat, the catches, the umpire's calls and the crowd's cheers of the last
+       *  moments, each once by id ({ id, kind, x, y, z, work, d, ageMs }), as trains-1871.js `heard`. */
+      heard(x, y, z) {
+        if (!plan || api.humans?.shown === false || ![x, y, z].every(Number.isFinite)) return { sounds: [] };
+        const now = performance.now();
+        return { sounds: heardRing.map((snd) => ({ ...snd, d: Math.hypot(snd.x - x, snd.y - y, snd.z - z), ageMs: now - snd.t })) };
+      },
+      /** The stands' latest cheer, { at, s } (performance.now() ms, seconds), while it lasts, else null. */
+      cheering: () => (plan && lastCheer && performance.now() - lastCheer.at < lastCheer.s * 1000 ? lastCheer : null),
       snapshot: () => ({ plan: plan ? { id: plan.id, visitors: plan.game.visitors, loop: plan.loop } : null, clock: stage?.clock ?? null,
         laps: stage?.laps ?? 0, ball: ball?.visible ? { e: ball.position.x, n: -ball.position.z, y: ball.position.y } : null, ...(stage?.snapshot() ?? {}) }),
       update(dt) {
@@ -5337,11 +5371,18 @@ async function boot() {
               eye: () => camera.getWorldPosition(new THREE.Vector3()), view: () => camera, fight: mods.fight });
             plan = next;
             stage.sync(plan, { arrived: true });
-          } else if (!next && plan) { stage?.drain(); plan = null; }
+          } else if (!next && plan) { stage?.drain(); plan = null; lastClock = null; lastCheer = null; }
         }
         if (!stage) return;
         stage.update(dt);
+        hear(plan ? stage.clock : null);
         const at = plan && mods ? mods.game.ballAt(plan, stage.clock) : null;
+        watchIn -= dt;
+        if (at && watchIn <= 0) {
+          watchIn = 0.3;
+          ballPos.set(at.e, terrain.surfaceHeight(at.e, at.n) + at.h, -at.n);
+          for (const a of stage.cast) if (!a.disposed && a.root?.visible) a.life?.attend?.(ballPos, 0.8);
+        }
         if (at && !ball) {
           ball = new THREE.Mesh(new THREE.SphereGeometry(0.037, 12, 9), new THREE.MeshStandardMaterial({ color: 0xe6e0d2, roughness: 0.7 }));
           ball.name = 'ball_game_ball';
@@ -5667,7 +5708,7 @@ async function boot() {
       if (ballDoc?.games?.length) {
         decks.push(...ballTierDecks(ballDoc, (e, n) => terrain.surfaceHeight(e, n)));
         const ballCrowd = createBallCrowd({ doc: ballDoc, date: () => world.sunDate ?? null, hour: sunHour, people: inside?.people ?? [],
-          tier: () => api.crowd?.tier ?? detailLevel,
+          tier: () => api.crowd?.tier ?? detailLevel, cheer: () => api.ballGame?.cheering?.() ?? null,
           off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; } });
         api.crowd.addSource({ outdoors: (v, within, limit) => ballCrowd.outdoors(v, within, limit) });
         api.ballCrowd = ballCrowd;
@@ -5771,7 +5812,9 @@ async function boot() {
       const group = new THREE.Group(); group.name = 'fair sitters';
       const records = (contextCity.doc.fair_districts ?? []).flatMap((d) => d.buildings).filter((r) => r.id === 'leif_eriksen_concession');
       api.fairSitters = sitters.createFairSitters({ humans: api.humans, tier: detailLevel, rows: contextCity.doc.fair_furnishings,
-        records, ground: figureGround, group, problems: layerProblems('context') });
+        records, ground: figureGround, group, problems: layerProblems('context'), changed: () => api.crowd?.refresh?.() });
+      // T-4425: the seats beyond the whole figures' ring are sat on by the crowd's bodies and cards.
+      api.crowd?.addSource?.(api.fairSitters);
       scene3d.add(group);
     } catch (error) { layerProblems('context').push(`fair sitters: ${error.message}`); }
   }
@@ -12483,6 +12526,10 @@ async function boot() {
     contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime, api.timeOfDay?.current?.date);
     // T-4416: the 1893 illumination, on the evenings the fair was lit (fair-lighting-1893.js).
     contextCity.illumination?.update(visualDt, world.sun?.elevationDeg, world.sunTime, api.timeOfDay?.current?.date);
+    // T-4428: the fireworks over the lake, on the show nights (fireworks-1893.js).
+    contextCity.fireworks?.update(visualDt, world.sunTime, api.timeOfDay?.current?.date);
+    // T-4431: Buffalo Bill's audience in its stands at show times (wild-west-audience-1893.js).
+    contextCity.wildWestAudience?.update(world.sunTime, api.timeOfDay?.current?.date);
     contextCity.updateRide?.(visualDt, world.sun?.elevationDeg, animationHold || gateOpen || document.hidden);
     flora.update(dt, camera, floraBudget);
     trees.update(dt, camera, scene3d.fog?.color);

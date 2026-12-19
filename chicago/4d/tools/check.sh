@@ -5351,7 +5351,7 @@ step "1933 fair parking fields, west fence and 18th Street footbridge rederive f
   python3 tools/edges_1933.py --check
 step "1933 parking fields keep their cars off the tracks and halls, the fence has no gaps and the footbridge stairs climb evenly (T-4399)" \
   node tools/test_edges_1933.mjs
-step "1933 Central Station and the Roosevelt Road and 23rd Street viaducts stand clear of the tracks and the survey boxes, and the 12th Street stair climbs evenly (T-4418)" \
+step "1933 Central Station, its platforms and sheds, the Roosevelt Road, 23rd and Seventh Street viaducts and the 23rd Street steel walk stand clear of the tracks, drives and survey boxes, and their stairs climb evenly (T-4418, T-4424)" \
   node tools/test_surroundings_1933.mjs
 step "1933 South Side lots, alleys, houses and shops keep to their blocks and off the landmarks (T-4400)" \
   node tools/test_south_fabric_1933.mjs
@@ -5359,19 +5359,21 @@ step "1933 South Side landmarks stand clear of the streets and the block fill (T
   python3 tools/test_south_landmarks_1933.py
 step "1933 Saturday crowd circuits are what fair_crowd_1933.mjs writes (T-4403)" \
   node tools/fair_crowd_1933.mjs --check
-step "1933 Pabst Casino, Hollywood, Cactus Pergola and Seminole village stand on their plans, and resting visitors sit on real seats (T-4419)" \
+step "1933 Pabst Casino, Hollywood, Cactus Pergola and Seminole village stand on their plans, and resting visitors sit on real seats, near and far (T-4419, T-4425)" \
   node tools/test_island_south_1933.mjs
+step "1933 Hey Dey, Rapids, Seminole archery ground, Egyptian Temple, Pabst stage and boardwalk and Scout camp stand on their plans and move (T-4423)" \
+  node tools/test_midway_three_1933.mjs
 step "1933 lagoon launches and the gondola can be steered by the water, banks and bridges (T-4413)" \
   node tools/test_lagoon_helm_1933.mjs
 step "Boats with a crew can be ridden while her people sail her, out and back or round her course (T-4413)" \
   node tools/test_boat_captain.mjs
 step "1893 lagoon boats can be steered or ridden with their pilot (T-4413)" \
   node tools/test_fair_boats_helm_1893.mjs
-step "1933 launch pilots, the gondolier and 1893 boatmen stand at their helms and leave when the visitor steers (T-4420)" \
+step "1933 launch pilots, the gondolier and 1893 boatmen stand at their helms, work the wheel and oar under way (T-4425) and leave when the visitor steers (T-4420)" \
   node tools/test_boat_crew.mjs
 step "1933 buses, trains, streetcars, chairs and parked cars can be driven, and streetcars and cars ridden (T-4413)" \
   node tools/test_land_drive_1933.mjs
-step "1933 South Side motor coaches run on Michigan and South Park, cars turn at corners, and no coach, car or truck overlaps another or stands jammed (T-4421)" \
+step "1933 South Side motor coaches run on Michigan and South Park, cars turn at corners, and no streetcar, coach, car or truck overlaps another or stands jammed (T-4421, T-4425)" \
   node tools/test_city_traffic_1933.mjs
 
 # T-3895. The 1871 house lots (owner, 2026-11-29: "alleys and front yards and fences and gardens
@@ -10278,10 +10280,14 @@ step "Visitors can climb and descend all four General Exhibits ramps (T-4389)" \
 # T-4416: added at the end so the steps declared before them keep their --part k/N slots
 # (each part runs every N-th step in declared order; two steps added mid-list moved
 # every later step two slots, and part 3 then ran past the 900 s cap three times).
-step "1893 heard: the fair's crowd and feet from the people drawn, launches under way, the Midway's villages and barkers by place and hour, the Court of Honor's bands alternating and the lake shore's in the evening (T-4416)" \
+step "1893 heard: the fair's crowd and feet from the people drawn, launches under way, the Midway's villages and barkers by place and hour, each band's own programme from its own stand (on other days one from its own books), and the fireworks' reports late by distance (T-4416, T-4428, T-4431)" \
   node --test tools/test_fair_audio_1893.mjs
-step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts and the searchlights, on the evenings the fair kept open (T-4416)" \
+step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts, the searchlights and the Ferris Wheel's 1,540 lamps, on the evenings the fair kept open (T-4416, T-4428)" \
   node tools/test_fair_illumination_1893.mjs
+step "1893 fireworks: on the named nights and twice a week from July, from a platform in the lake off Manufactures, each burst on a report in the recording heard with it, its set pieces (the fire portrait, the arms, the flag, the wheel, jerbs and fire buoys) lit in their spans, none drawn with motion reduced (T-4428, T-4431)" \
+  node tools/test_fireworks_1893.mjs
+step "1893 small attractions: the model Eiffel Tower, the Siam pavilion, the squatter's hut, the Ferris power house and the Rolling Chair office stand on their traced plans, face their fronts, keep inside their walls and have their sources' sizes; the rolling chair stations stand on the paving clear of the walkers with their attendants, and Buffalo Bill's stands fill at show hours (T-4427, T-4431)" \
+  node tools/test_fair_attractions_1893.mjs
 
 check_summary
 exit $CHECK_FAILED

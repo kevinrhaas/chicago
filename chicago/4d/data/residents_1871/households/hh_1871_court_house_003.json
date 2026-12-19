@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_003",
  "scene": "1871",
- "name": "The Cragin household at 103 5th av.",
+ "name": "The Hovt household at 14 Clark",
  "head": "hh_1871_court_house_003_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0074_034_n_r05",
+   "place_or_structure_id": "context1871_core_0052_041_n_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Mary Cragin at 103 5th av. (p. 231); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Jeunv L. Hovt at 14 Clark (p. 451); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 231",
-   "claim": "The head of the household as the alphabetical directory prints them: Cragin Mary Mrs, no calling printed, r. 103 5th av.. The rest of the household is reconstructed."
+   "locator": "p. 451",
+   "claim": "The head of the household as the alphabetical directory prints them: Hovt Jeunv L. Miss, clerk Mrs. A. C. Hoyt, r. 14 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_003_1",
-   "name": "Mrs. Mary Cragin",
+   "name": "Jeunv L. Hovt",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,12 +58,18 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
+   "occupation": {
+    "value": "clerk",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 451."
+   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,28 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 231: printed 'Cragin Mary Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 451: printed 'Hovt Jeunv L. Miss', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 231)",
+     "value": "As Edwards' 1871 directory prints it (p. 451)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "103 5th av.",
+     "value": "14 Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
-     "label": "Work",
-     "value": "Keeping house",
-     "grade": "reconstructed"
+     "label": "Calling",
+     "value": "Clerk",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -112,13 +118,18 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A commission house at 90 S. Water",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 231",
-     "claim": "Cragin Mary Mrs, no calling printed, r. 103 5th av."
+     "locator": "p. 451",
+     "claim": "Hovt Jeunv L. Miss, clerk Mrs. A. C. Hoyt, r. 14 Clark"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Mary Cragin living at 103 5th av. (p. 231). She was born about 1830 in Vermont and came to Chicago about 1863. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Jeunv L. Hovt, clerk, living at 14 Clark (p. 451). She was born about 1830 in Vermont and came to Chicago about 1863. She works as a clerk, and the household lives near the Court House square. On a working day she leaves home in the morning for work at a commission house at 90 S. Water. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_003_3",
-   "name": "Horace Cragin",
+   "name": "Horace Hovt",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
