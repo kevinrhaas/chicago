@@ -1,4 +1,72 @@
 export const CHANGELOG = [ // newest first
+  { v: 3981, ts: '2026-12-19T15:55:47.128Z', date: 'Dec 19, 2026, 9:55 AM CT', title: 'Full-grown park trees on the 1893 north end', kind: 'improve',
+    items: [
+      'The state-building grounds and North Pond get tall elm rows along the avenues and old park trees on lawns and banks.',
+    ] },
+  { v: 3980, ts: '2026-12-19T15:55:47.128Z', date: 'Dec 19, 2026, 9:55 AM CT', title: '1893 fireworks set pieces, a band programme every day', kind: 'feature',
+    items: [
+      'The Fourth\'s set pieces burn: Washington in fire, the arms of 1492 and 1893, the flag in flame.',
+      'Each band plays a programme of the day, with three Sousa marches added.',
+      'Buffalo Bill\'s stands fill at show times, chairs wait at five gates, and Siam is carved in relief.',
+    ] },
+  { v: 3979, ts: '2026-12-19T15:55:47.128Z', date: 'Dec 19, 2026, 9:55 AM CT', title: '1893 fireworks, fuller band programmes, Ferris Wheel lit', kind: 'feature',
+    items: [
+      'Fireworks burst over the lake on show nights, their bangs arriving late across the water.',
+      'Each band plays its own 4 July 1893 programme, ten more pieces in all.',
+      'The Ferris Wheel\'s 1,540 lamps light its rims, spokes and star after dark.',
+    ] },
+  { v: 3978, ts: '2026-12-19T15:55:47.128Z', date: 'Dec 19, 2026, 9:55 AM CT', title: 'Five missing 1893 attractions and Buffalo Bill\'s painted mountains', kind: 'feature',
+    items: [
+      'The Midway\'s model Eiffel Tower, the Siam pavilion and the Australian squatter\'s hut now stand.',
+      'The Ferris Wheel\'s power house and the Rolling Chair office, chairs lined up for hire.',
+      'Buffalo Bill\'s arena has its painted mountain scenery and the Deadwood coach.',
+    ] },
+  { v: 3977, ts: '2026-12-19T15:55:47.128Z', date: 'Dec 19, 2026, 9:55 AM CT', title: 'Coliseum, Pabst Casino, Binga Arcade from photographs; Michael Reese Hospital', kind: 'feature',
+    items: [
+      'The Coliseum on Wabash matches its 1906 photograph: towers, arched windows and soaring roof.',
+      'The Pabst Casino\'s lagoon front matches the 1933 guide photograph.',
+      'The Binga Arcade and Bank match their photographs; Michael Reese Hospital\'s 1933 campus stands at 29th and Ellis.',
+    ] },
+  { v: 3976, ts: '2026-12-19T15:55:47.128Z', date: 'Dec 19, 2026, 9:55 AM CT', title: 'Boatmen row and steer; streetcars wait their turn', kind: 'feature',
+    items: [
+      'Launch pilots keep their hands on the wheel as the boat turns, and the gondolier works his oar through each stroke.',
+      'People sitting at the picnic tables and benches can now be seen from across the lawns.',
+      'Streetcars wait for each other at terminals and corners and no longer pass through one another.',
+    ] },
+  { v: 3975, ts: '2026-12-19T15:55:47.128Z', date: 'Dec 19, 2026, 9:55 AM CT', title: 'Central Station\'s platforms and Grant Park\'s drives', kind: 'feature',
+    items: [
+      'Trains stand at Central Station\'s platforms under long umbrella sheds, south of the clock tower.',
+      'Columbus Drive, Seventh Street\'s bridge and lamp-lit walks cross Grant Park; the tracks run on north.',
+      'A steel footbridge carries the walk over the Inner Drive at 23rd Street.',
+    ] },
+  { v: 3974, ts: '2026-12-19T15:55:47.128Z', date: 'Dec 19, 2026, 9:55 AM CT', title: '1933 Midway rides turn, Hollywood rebuilt, Scouts camp', kind: 'feature',
+    items: [
+      'The Hey Dey\'s cars circle and the Rapids\' barrel rolls; archery targets and a high-dive tower fill the Seminole plot.',
+      'Hollywood now shows its Sound Stage drum and lettered studio; Egypt\'s temple stands beside it.',
+      'The Pabst Casino\'s stage revolves, a boardwalk follows the lagoon, and Boy Scout tents circle a flagpole.',
+    ] },
+  { v: 3973, ts: '2026-12-19T15:55:47.128Z', date: 'Dec 19, 2026, 9:55 AM CT', title: 'More of 1871 downtown stands where the atlas drew it', kind: 'improvement',
+    items: [
+      'Blocks south of Madison Street now line up with the 1868-9 atlas, their street fronts still built.',
+      'The atlas sheets are pinned to the streets as drawn; no street moved.',
+    ] },
+  { v: 3972, ts: '2026-12-19T15:55:47.128Z', date: 'Dec 19, 2026, 9:55 AM CT', title: 'Every 1893 stop has riders coming and going', kind: 'feature',
+    items: [
+      'Riders at all 22 Intramural stops walk to and from the fair, over the footbridge at Administration.',
+      'Downtown, cable car corners on Wabash, Michigan and lower State now have sidewalks to step onto.',
+    ] },
+  { v: 3971, ts: '2026-12-19T15:55:47.128Z', date: 'Dec 19, 2026, 9:55 AM CT', title: 'The 1871 ball players have names, lettering and sound', kind: 'feature',
+    items: [
+      'Every player and umpire carries his real name and position from that day\'s box score.',
+      'Club letters on the shirts, like Boston\'s red "Boston"; the waiting side sits on its bench.',
+      'Hear the bat, catches, umpire and crowd; the stand claps and cheers each hit.',
+    ] },
+  { v: 3970, ts: '2026-12-19T14:48:33.504Z', date: 'Dec 19, 2026, 8:48 AM CT', title: '1893 fair lit after dark; crowds, Midway and bands heard', kind: 'feature',
+    items: [
+      'After dark from June: lamps along the Court of Honor\'s cornices, the Administration dome and the Basin; glowing posts; searchlights sweep from the Manufactures roof.',
+      'Crowd talk and footsteps, the Midway\'s Cairo, Algerian and Javanese music and barkers, and launches humming when under way.',
+      'Band concerts at the Court of Honor\'s two stands in turn, and evenings by the lake.',
+    ] },
   { v: 3969, ts: '2026-12-19T13:13:04.637Z', date: 'Dec 19, 2026, 7:13 AM CT', title: '1893 fair fenced in, with gates and Stony Island\'s stands', kind: 'feature',
     items: [
       'A board fence closes Jackson Park and the Midway, with thirteen street gates of turnstiles and ticket booths.',

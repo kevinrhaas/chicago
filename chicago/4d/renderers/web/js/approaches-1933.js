@@ -241,7 +241,10 @@ export function approaches(rail,ground,confidence,detail) {
   // by T-4399 where the reconstructed track groups lie clear of each other.
   for(const [group,segment,track,n,start] of [[1,1,1,5,20],[1,1,5,4,44],[1,6,1,8,19],[1,6,3,7,30],[1,6,6,6,22],
     [1,0,2,10,20],[1,0,6,9,40],[2,1,1,6,175],[2,1,5,6,170],[2,1,8,5,190],[3,1,1,7,20],[3,1,3,6,40],
-    [11,1,0,6,30],[12,1,3,5,40]]) {
+    [11,1,0,6,30],[12,1,3,5,40],
+    // T-4424: trains standing at Central Station's platforms (its stub tracks
+    // follow the surveyed groups; see surroundings-1933.js).
+    ...(rail.station ? [[1,5,5],[3,5,8],[5,4,12]].map(([k,n,start])=>[rail.station.first_group+k,0,0,n,start]) : [])]) {
     const row=rail.groups[group];
     along(group,segment,(track+.5-row.count/2)*rail.pitch_m);
     const z=.087+.003*group+rail.rail_m[1],pitch=23.4;
@@ -277,7 +280,7 @@ export function approaches(rail,ground,confidence,detail) {
       if(!light)for(let j=-5;j<=5;j++)block(x+j*1.78,0,z+4.37,.46,.49,.06,steel);
     }
   }
-  finish('Illinois Central passenger yard','The left edge of the 1933 panorama shows parallel cuts of passenger cars with raised roofs and repeated roof vents. These fourteen cuts stand on reconstructed sidings. Their car counts, lengths, paint and precise locations are estimates.',rail.source_ids);
+  finish('Illinois Central passenger yard','The left edge of the 1933 panorama shows parallel cuts of passenger cars with raised roofs and repeated roof vents. These cuts stand on reconstructed sidings and at Central Station’s platforms. Their car counts, lengths, paint and precise locations are estimates.',rail.source_ids);
 
   id='ic_platform_1933';
   const h=along(0,6,14.74);

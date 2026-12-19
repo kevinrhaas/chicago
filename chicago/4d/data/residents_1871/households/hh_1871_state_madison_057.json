@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_057",
  "scene": "1871",
- "name": "William Hopper's lodging at 168 Clark",
+ "name": "John Miles's lodging at 70 Dearborn",
  "head": "hh_1871_state_madison_057_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_032_s_r01",
+   "place_or_structure_id": "context1871_core_0059_010_s_r01",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Hopper at 168 Clark (p. 445); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Miles at 70 Dearborn (p. 627); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 445",
-   "claim": "The head of the household as the alphabetical directory prints them: Hopper William, printer, r. 168 Clark. The rest of the household is reconstructed."
+   "locator": "p. 627",
+   "claim": "The head of the household as the alphabetical directory prints them: Miles John, porter, J. B. Shay, r. 70 Dearborn. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_057_1",
-   "name": "William Hopper",
+   "name": "John Miles",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "printer",
+    "value": "porter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 445."
+    "note": "As Edwards' 1871 directory prints the calling, p. 627."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 445: printed 'Hopper William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 627: printed 'Miles John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 445)",
+     "value": "As Edwards' 1871 directory prints it (p. 627)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "168 Clark",
+     "value": "70 Dearborn",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Printer",
+     "value": "Porter",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 70 S. Canal",
+     "value": "A commission house's door on Lake Street, where its dray stands",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 445",
-     "claim": "Hopper William, printer, r. 168 Clark"
+     "locator": "p. 627",
+     "claim": "Miles John, porter, J. B. Shay, r. 70 Dearborn"
     }
    ],
    "history": {
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Hopper, printer, living at 168 Clark (p. 445). He was born about 1836 in Scotland and came to Chicago about 1862. He works as a printer, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a manufacturer's shop at 70 S. Canal. The family's church is St. James's."
+     "Edwards' 1871 directory prints John Miles, porter, living at 70 Dearborn (p. 627). He was born about 1836 in Scotland and came to Chicago about 1862. He works as a porter, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a commission house's door on Lake Street, where its dray stands. The family's church is St. James's."
     ]
    }
   }

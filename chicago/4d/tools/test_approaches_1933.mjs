@@ -85,7 +85,8 @@ for(const detail of ['full','light']) {
       for(const a of scene.anchors)assert.ok(Math.hypot(a.local_e-e,a.local_n-n)>3);
     }
   }
-  assert.equal(footprints.filter(f=>f.id.startsWith('ic_coaches_')).length,14);
+  // Fourteen cuts in the yards and three at Central Station's platforms (T-4424).
+  assert.equal(footprints.filter(f=>f.id.startsWith('ic_coaches_')).length,17);
   assert.ok(footprints.every(f=>!f.id.startsWith('loop_')));
   assert.equal(decks.length,1);
   const [a,b,,d]=decks[0].pts;

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_twelfth_street_017",
  "scene": "1871",
- "name": "The Messenger household at 179 W. 12th",
+ "name": "The Chatiee household at State",
  "head": "hh_1871_twelfth_street_017_1",
  "division": "twelfth_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0202_007_n_07",
+   "place_or_structure_id": "context1871_core_0193_011_n_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints George Messenger at 179 W. 12th (p. 623); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles W. Chatiee at State (p. 191); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 623",
-   "claim": "The head of the household as the alphabetical directory prints them: Messenger George, stonecutter, r. 179 W. 12th. The rest of the household is reconstructed."
+   "locator": "p. 191",
+   "claim": "The head of the household as the alphabetical directory prints them: Chatiee Charles W., physician, r. State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_twelfth_street_017_1",
-   "name": "George Messenger",
+   "name": "Charles W. Chatiee",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -54,10 +54,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "stonecutter",
+    "value": "physician",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 623."
+    "note": "As Edwards' 1871 directory prints the calling, p. 191."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -76,27 +76,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 623: printed 'Messenger George', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 191: printed 'Chatiee Charles W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 623)",
+     "value": "As Edwards' 1871 directory prints it (p. 191)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "179 W. 12th",
+     "value": "State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Stonecutter",
+     "value": "Physician",
      "grade": "attested"
     },
     {
@@ -116,15 +116,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 775 S. Canal",
+     "value": "A physician's office on Washington Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 623",
-     "claim": "Messenger George, stonecutter, r. 179 W. 12th"
+     "locator": "p. 191",
+     "claim": "Chatiee Charles W., physician, r. State"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints George Messenger, stonecutter, living at 179 W. 12th (p. 623). He was born about 1838 in Connecticut. He works as a stonecutter, and the household lives on the South Side near Twelfth and State streets. On a working day he leaves home in the morning for work at a manufacturer's shop at 775 S. Canal. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Charles W. Chatiee, physician, living at State (p. 191). He was born about 1838 in Connecticut. He works as a physician, and the household lives on the South Side near Twelfth and State streets. On a working day he goes down town to a physician's office on Washington Street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_017_2",
-   "name": "Caroline Messenger",
+   "name": "Caroline Chatiee",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1838 in Connecticut. She keeps house for her husband George and their family on the South Side near Twelfth and State streets. The family's church is Second Presbyterian."
+     "She was born about 1838 in Connecticut. She keeps house for her husband Charles and their family on the South Side near Twelfth and State streets. On a weekday afternoon she goes down town to the stores, to a store on Wabash Avenue and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_twelfth_street_017_3",
-   "name": "Henry Messenger",
+   "name": "Henry Chatiee",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -297,7 +297,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_017_4",
-   "name": "James Messenger",
+   "name": "James Chatiee",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -371,7 +371,7 @@
   },
   {
    "id": "hh_1871_twelfth_street_017_5",
-   "name": "Caroline Messenger",
+   "name": "Caroline Chatiee",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -440,6 +440,85 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1861 in Connecticut."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_twelfth_street_017_9",
+   "name": "Johanna Larson",
+   "relationship": "servant",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "17-17",
+    "low": 17,
+    "high": 17,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "servant",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the Scandinavian people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 17",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Norway",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "Scandinavian",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Servant",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1854 in Norway. She is the hired girl of the Chatiee household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_union_park_011",
  "scene": "1871",
- "name": "The Burgess household at W. Randolph",
+ "name": "The Logan household at 472 W. Randolph",
  "head": "hh_1871_union_park_011_1",
  "division": "union_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0666_011_n_04",
+   "place_or_structure_id": "context1871_curve_5693_r_176",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Burgess at W. Randolph (p. 165); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Logan at 472 W. Randolph (p. 559); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 165",
-   "claim": "The head of the household as the alphabetical directory prints them: Burgess Charles, mailclk, r. W. Randolph. The rest of the household is reconstructed."
+   "locator": "p. 559",
+   "claim": "The head of the household as the alphabetical directory prints them: Logan James, coachnuiTi, r. 472 W. Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_union_park_011_1",
-   "name": "Charles Burgess",
+   "name": "James Logan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,23 +70,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 165: printed 'Burgess Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 559: printed 'Logan James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 165)",
+     "value": "As Edwards' 1871 directory prints it (p. 559)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "W. Randolph",
+     "value": "472 W. Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -107,8 +107,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 165",
-     "claim": "Burgess Charles, mailclk, r. W. Randolph"
+     "locator": "p. 559",
+     "claim": "Logan James, coachnuiTi, r. 472 W. Randolph"
     }
    ],
    "history": {
@@ -117,13 +117,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Burgess living at W. Randolph (p. 165). He was born about 1834 in New Hampshire. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints James Logan living at 472 W. Randolph (p. 559). He was born about 1834 in New Hampshire. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_011_2",
-   "name": "Anna Burgess",
+   "name": "Anna Logan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -191,13 +191,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1836 in New Hampshire. She keeps house for her husband Charles and their family on the West Side near Union Park. The family's church is Second Presbyterian."
+     "She was born about 1836 in New Hampshire. She keeps house for her husband James and their family on the West Side near Union Park. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_union_park_011_3",
-   "name": "John Burgess",
+   "name": "John Logan",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +281,7 @@
   },
   {
    "id": "hh_1871_union_park_011_4",
-   "name": "Lyman Burgess",
+   "name": "Lyman Logan",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

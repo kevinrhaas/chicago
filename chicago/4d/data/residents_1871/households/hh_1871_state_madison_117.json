@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_117",
  "scene": "1871",
- "name": "The Potter household at 182 Dearborn",
+ "name": "The Smith household at 184 Clark",
  "head": "hh_1871_state_madison_117_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0059_002_s_r05",
+   "place_or_structure_id": "context1871_core_0052_031_s_r03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Haitic Potter at 182 Dearborn (p. 725); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Marv E. Smith at 184 Clark (p. 837); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 725",
-   "claim": "The head of the household as the alphabetical directory prints them: Potter Haitic Miss, no calling printed, r. 182 Dearborn. The rest of the household is reconstructed."
+   "locator": "p. 837",
+   "claim": "The head of the household as the alphabetical directory prints them: Smith Marv E. Mrs, no calling printed, r. 184 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_117_1",
-   "name": "Haitic Potter",
+   "name": "Mrs. Marv E. Smith",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 725: printed 'Potter Haitic Miss', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 837: printed 'Smith Marv E. Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 725)",
+     "value": "As Edwards' 1871 directory prints it (p. 837)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "182 Dearborn",
+     "value": "184 Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 725",
-     "claim": "Potter Haitic Miss, no calling printed, r. 182 Dearborn"
+     "locator": "p. 837",
+     "claim": "Smith Marv E. Mrs, no calling printed, r. 184 Clark"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Haitic Potter living at 182 Dearborn (p. 725). She was born about 1826 in County Tipperary, Ireland and came to Chicago about 1863. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Mrs. Marv E. Smith living at 184 Clark (p. 837). She was born about 1826 in County Tipperary, Ireland and came to Chicago about 1863. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_117_3",
-   "name": "Cornelius Potter",
+   "name": "Cornelius Smith",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -217,7 +217,7 @@
   },
   {
    "id": "hh_1871_state_madison_117_4",
-   "name": "Owen Potter",
+   "name": "Owen Smith",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

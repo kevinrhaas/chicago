@@ -19,6 +19,16 @@
  * Cost: a whole figure only while the boat is near (CREW_NEAR_M) and never more than CREW_CAP at
  * once, nearest first; no figure, draw or texture otherwise. Their stations, dress and stance are
  * reconstructed (liberty L-1933-boat-crew-4420).
+ *
+ * T-4425 (Kevin, 2026-12-19, "Keep going"): under way the men work their boats. A launch's pilot
+ * has both hands on the top of his wheel, and the wheel goes round under them as she turns (the
+ * rim's angle follows her rate of turn, eased); the gondolier has both hands on his oar's loom,
+ * the forward hand at the handle and the other below it, and they go where the oar goes through
+ * its stroke (read from the oar as lagoon-boats-1933.js draws it, so hands and oar never part).
+ * Lying at a landing they let go and stand easy. The hands are the shared people layer's own
+ * two-handed hold (humans.js `handsOn`, as jaunt-stage.js puts a fireman's hands on his branch
+ * pipe), reached by its arms (human-actions.js). How a 1933 launch was steered and a gondola
+ * rowed at the fair is reconstructed (liberty L-1933-boatmen-work-4425).
  */
 import { studyLook } from './fair-wardrobe-1933.js';
 
@@ -42,9 +52,65 @@ function hash(id) {
  * (lagoon-helm-1933.js HELM_EYE).
  */
 export const STATIONS_1933 = Object.freeze({
-  launch: Object.freeze({ x: 2.62, y: 0.6, z: 0, heading: 0, scale: 0.92 }),
-  gondola: Object.freeze({ x: -3.75, y: 0.42, z: 0.22, heading: 12, scale: 1 }),
+  // T-4425: close enough to the wheel to hold it (its rim a forearm and a hand before him).
+  launch: Object.freeze({ x: 2.95, y: 0.6, z: 0, heading: 0, scale: 0.92 }),
+  // T-4425: on the stern deck behind his oar's handle, turned a little to port of her bow as a
+  // gondolier stands to an oar worked on his right, the loom across before him to the fork.
+  gondola: Object.freeze({ x: -3.75, y: 0.42, z: 0.1, heading: -45, scale: 1 }),
 });
+/** A 1933 launch's wheel (lagoon-boats-1933.js launch(): hub at x 3.16, 1.22 up, on her centreline; rim radius 0.2). */
+export const WHEEL_1933 = Object.freeze({ x: 3.16, y: 1.22, z: 0, r: 0.2 });
+/** The gondola's oar (lagoon-boats-1933.js): its pivot in the fork, and the shaft's way per unit
+ *  of its own measure (blade(t, 0)), the handle at t -0.57 and the blade beyond t 0.86. */
+export const OAR_1933 = Object.freeze({ pivot: Object.freeze([-2.81, 0.9, 0.71]), dir: Object.freeze([1.41, -0.9, 1.69]), handle: -0.57 });
+/** Where each hand is on the oar's loom (t), and the top of the wheel either side (degrees from the top). */
+const OAR_HANDS = Object.freeze({ l: -0.55, r: -0.44 });
+const WHEEL_HANDS = Object.freeze({ l: 38, r: -38 });
+/** The gondolier's lunge: through the stroke he goes fore and aft over his feet (m, his own ahead)
+ *  after the middle of his hands, from where they lie `rest` ahead, at most `max` either way, so the
+ *  handle's sweep (some 0.7 m at full way) stays within his arms. */
+export const OAR_SWAY = Object.freeze({ rest: 0.3, max: 0.2 });
+/** The wheel's turn for her rate of turn: degrees of wheel a degree a second, at most WHEEL_MAX (as far
+ *  as his hands go round on it without shifting their hold; hand over hand is not drawn). */
+const WHEEL_PER_DEG_S = 7, WHEEL_MAX = 45, WHEEL_EASE_S = 0.7;
+/** Below this speed (m/s) a boat is lying still and her man stands easy. */
+export const UNDER_WAY_M_S = 0.2;
+
+/** A point of the boat's own frame (x ahead, y up, z to starboard) in the frame of a man standing
+ *  at station `st` ([left, up, ahead] from his feet, as humans.js `handsOn` takes it). */
+export function toMan(st, [x, y, z]) {
+  const t = (st.heading ?? 0) * DEG, c = Math.cos(t), s = Math.sin(t);
+  const dx = x - st.x, dz = z - st.z;
+  return [dx * s - dz * c, y - st.y, dx * c + dz * s];
+}
+/** Both hands on the top of the wheel, turned `phi` degrees (to starboard positive), in the man's frame. */
+export function wheelGrip(st, phi = 0, wheel = WHEEL_1933) {
+  const at = (deg) => {
+    const a = (deg - phi) * DEG;   // degrees from the top, positive to his left (port)
+    return toMan(st, [wheel.x - 0.02, wheel.y + wheel.r * Math.cos(a), wheel.z - wheel.r * Math.sin(a)]);
+  };
+  const r = at(WHEEL_HANDS.r), l = at(WHEEL_HANDS.l);
+  const a = -phi * DEG;
+  return { r, l, axis: [Math.cos(a), Math.sin(a), 0] };
+}
+/** The oar's loom at measure t as the oar mesh lies now (its rotation x and y), in the boat's frame. */
+export function oarPoint(rot, t, oar = OAR_1933) {
+  let [x, y, z] = oar.dir.map((d) => d * t);
+  const cy = Math.cos(rot.y ?? 0), sy = Math.sin(rot.y ?? 0);
+  [x, z] = [x * cy + z * sy, -x * sy + z * cy];
+  const cx = Math.cos(rot.x ?? 0), sx = Math.sin(rot.x ?? 0);
+  [y, z] = [y * cx - z * sx, y * sx + z * cx];
+  return [oar.pivot[0] + x, oar.pivot[1] + y, oar.pivot[2] + z];
+}
+/** Both hands on the oar's loom as it lies now, in the man's frame. */
+export function oarGrip(st, rot, hands = OAR_HANDS, sway = OAR_SWAY) {
+  const l = toMan(st, oarPoint(rot, hands.l)), r = toMan(st, oarPoint(rot, hands.r));
+  const axis = [r[0] - l[0], r[1] - l[1], r[2] - l[2]];
+  // His rock over his feet (`step`, m ahead): the hands are where the oar is, from where he now is.
+  const step = sway ? Math.max(-sway.max, Math.min(sway.max, (l[2] + r[2]) / 2 - sway.rest)) : 0;
+  l[2] -= step; r[2] -= step;
+  return { r, l, axis, step };
+}
 
 /** A 1933 boatman's dress: the fair's own ride operators' (jacket and peaked cap, fair-people-1933.js). */
 export function dress1933(id) {
@@ -82,7 +148,9 @@ export function lagoonStations1933(helm) {
       const st = STATIONS_1933[kind];
       const p = meshPoint(b.mesh, st.x, st.y, st.z);
       out.push({ key: `crew1933:${b.car.id}`, kind, e: p.e, n: p.n, y: p.y, heading: (p.bearing + st.heading) % 360,
-        scale: st.scale, hidden: !!helm.isAway?.(b), dress: dress1933(b.car.id) });
+        scale: st.scale, hidden: !!helm.isAway?.(b), dress: dress1933(b.car.id),
+        // T-4425: what his hands work: her way, her heading and (a gondola) her oar as it lies.
+        speed: Math.abs(b.car.speed ?? 0), bearing: p.bearing, oar: b.oar ? b.oar.rotation : null, station: st });
     }
     return out;
   };
@@ -126,12 +194,35 @@ export function createBoatCrew({ humans, scene, tier = 'full', stations, group, 
       identity: { kind: 'extra', personId: null, person: null, profile: null, role: null } });
     const c = { actor, at: s };
     actor.e = s.e; actor.n = s.n; actor.heading = s.heading; actor.standY = s.y;
-    actor.tow = () => ({ e: c.at.e, n: c.at.n, heading: c.at.heading });
+    // T-4425: aboard, the boards are his ground wherever his hands reach, not the water under them.
+    actor.heightAt = () => c.at.y;
+    // T-4425: a gondolier rocks fore and aft with his stroke (oarGrip `step`).
+    actor.tow = () => {
+      const u = c.step ?? 0, h = c.at.heading * DEG;
+      return { e: c.at.e + u * Math.sin(h), n: c.at.n + u * Math.cos(h), heading: c.at.heading };
+    };
     actor.setState?.('standing');
     group.add(actor.root);
     actor.place?.();
     census.built++;
     return c;
+  }
+  /** T-4425: where his hands are this frame (humans.js handsOn), or null standing easy. */
+  function work(c, s, dt) {
+    if (!s.station) return null;
+    // Her rate of turn (degrees a second, to starboard positive), eased, for the wheel.
+    let rate = 0;
+    if (Number.isFinite(c.bearing) && Number.isFinite(s.bearing) && dt > 0) rate = ((((s.bearing - c.bearing) % 360) + 540) % 360 - 180) / dt;
+    c.bearing = s.bearing;
+    const want = Math.max(-WHEEL_MAX, Math.min(WHEEL_MAX, rate * WHEEL_PER_DEG_S));
+    c.phi = (c.phi ?? 0) + (want - (c.phi ?? 0)) * Math.min(1, (dt > 0 ? dt : 0) / WHEEL_EASE_S);
+    if (!(s.speed > UNDER_WAY_M_S)) { c.phi *= 0.9; c.step = 0; return null; }
+    if (s.kind === 'gondola') {
+      const g = s.oar ? oarGrip(s.station, s.oar) : null;
+      c.step = g?.step ?? 0;
+      return g;
+    }
+    return wheelGrip(s.station, c.phi);
   }
   function drop(key) {
     const c = crew.get(key);
@@ -160,6 +251,7 @@ export function createBoatCrew({ humans, scene, tier = 'full', stations, group, 
       }
       c.at = s;
       c.actor.standY = s.y;
+      c.actor.handsOn = work(c, s, dt);
       c.actor.update(dt, camera.position);
       census.shown++;
     }

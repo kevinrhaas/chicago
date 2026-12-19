@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_073",
  "scene": "1871",
- "name": "The Miller household at 121 Erie",
+ "name": "The Hartmann household at 129 N. LaSalle",
  "head": "hh_1871_north_clark_073_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0071_018_s_07",
+   "place_or_structure_id": "context1871_sanborn_s2_t0341",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Miller at 121 Erie (p. 630); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Joseph Hartmann at 129 N. LaSalle (p. 406); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 630",
-   "claim": "The head of the household as the alphabetical directory prints them: Miller John, leather dresser, r. 121 Erie. The rest of the household is reconstructed."
+   "locator": "p. 406",
+   "claim": "The head of the household as the alphabetical directory prints them: Hartmann Joseph Rev, no calling printed, r. 129 N. LaSalle. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_073_1",
-   "name": "John Miller",
+   "name": "Joseph Hartmann",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 630: printed 'Miller John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 406: printed 'Hartmann Joseph Rev', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 630)",
+     "value": "As Edwards' 1871 directory prints it (p. 406)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "121 Erie",
+     "value": "129 N. LaSalle",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 630",
-     "claim": "Miller John, leather dresser, r. 121 Erie"
+     "locator": "p. 406",
+     "claim": "Hartmann Joseph Rev, no calling printed, r. 129 N. LaSalle"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Miller living at 121 Erie (p. 630). He was born about 1830 in Prussia and came to Chicago about 1853. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Joseph Hartmann living at 129 N. LaSalle (p. 406). He was born about 1830 in Prussia and came to Chicago about 1853. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_073_2",
-   "name": "Barbara Miller",
+   "name": "Barbara Hartmann",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1830 in Prussia and came to Chicago about 1853. She keeps house for her husband John and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
+     "She was born about 1830 in Prussia and came to Chicago about 1853. She keeps house for her husband Joseph and their family on the North Side near Clark Street and Chicago Avenue. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_073_3",
-   "name": "Nicholas Miller",
+   "name": "Nicholas Hartmann",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +286,7 @@
   },
   {
    "id": "hh_1871_north_clark_073_4",
-   "name": "Friedrich Miller",
+   "name": "Friedrich Hartmann",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -370,7 +370,7 @@
   },
   {
    "id": "hh_1871_north_clark_073_5",
-   "name": "Catharina Miller",
+   "name": "Catharina Hartmann",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

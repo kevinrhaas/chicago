@@ -44,7 +44,7 @@ export function fairBridgeWays() {
 }
 
 export function fairCrossings(ground, confidence, detail, specs = [...canalCrossings, ...islandCrossings]) {
-  const out = { pieces: [], decks: [], footprints: [], streets: [], sites: [] };
+  const out = { pieces: [], decks: [], footprints: [], streets: [], sites: [], lamps: [] };
   // The cast finish is shared by the pale courts. Keep the timber/iron
   // spans on a separate material so the pale stone shader cannot leak.
   const materials = new Map();
@@ -313,6 +313,9 @@ function buildCrossing(spec, ground, material, full, out) {
   // smaller lanterns. The pale globe is cradled by a dark open frame.
   function lantern(x,h,z,triple) {
     const height=triple ? 3.01 : 2.08, top=h+height;
+    // T-4416: where each globe burns, [e, n, y], for the night layer (fair-lighting-1893.js).
+    out.lamps?.push([...en(x,z), top+.24]);
+    if (triple) for (const s of [-1,1]) out.lamps?.push([...en(x+s*.411,z), h+1.15+.26]);
     lathe(x,h,z,[[0,.215],[.11,.215],[.16,.16],[.48,.113],[.55,.145],[.62,.092],[height,.057]],bronze);
     if (triple) {
       const arm=h+1.15;

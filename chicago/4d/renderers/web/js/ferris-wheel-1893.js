@@ -22,6 +22,17 @@ const trim = 0xf6ddad;
 const glass = 0x374756;
 const side = 15 * foot;
 
+/** The wheel's frame for whatever hangs on it (T-4428: its lamps, fair-lighting-1893.js): metres, the
+ *  wheel turning in the x-y plane about the axle at `axle` over the base, its two faces at z = +-side. */
+export const FERRIS_FRAME = Object.freeze({ foot, rim, inside, axle, side, cars });
+/** A point up one of a tower's four stanchions, in the station's frame: `sign` the tower (z side),
+ *  `xSide` -1/1 west/east leg, `outer` 0/1 inner/outer leg, `t` 0 at the shoe to 1 at the bearing. */
+export function ferrisPost(sign, xSide, outer, t) {
+  const half = 25 * foot + (3 * foot - 25 * foot) * t;
+  const spread = 40 * foot + (6 * foot - 40 * foot) * t;
+  return [xSide * half, axle * t, sign * (5.25 + outer * spread)];
+}
+
 // Higinbotham p. 88 gives about 25 minutes for the complete ride.
 // Six loading stops followed by one through turn (Chicagology introduction).
 // The split, dwell and acceleration are estimates. Integrate speed so
@@ -183,9 +194,7 @@ export function createCustom(building, ground, confidence, detail, access={}) {
     hub(sign * 6.25, 10 * foot, 0.42, iron);
 
     function post(xSide, outer, t) {
-      const half = THREE.MathUtils.lerp(25 * foot, 3 * foot, t);
-      const spread = THREE.MathUtils.lerp(40 * foot, 6 * foot, t);
-      return new THREE.Vector3(xSide * half, axle * t, sign * (5.25 + outer * spread));
+      return new THREE.Vector3(...ferrisPost(sign, xSide, outer, t));
     }
     for (const x of [-1, 1]) {
       for (const outer of [0, 1]) {
