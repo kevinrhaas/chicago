@@ -5263,7 +5263,11 @@ step "1871 portable period kit is reproducible" \
 # the names lettered on them, read off the scan by tools/read_1870_streets.py.
 step "1871 West Side streets are the 1870 map's reading of today's lines, current with its scan and hand readings (T-4015)" \
   python3 tools/read_1870_streets.py --check
-step "1871 city, infrastructure and terrain are reproducible" \
+# 2026-12-19: started first in its part's pool (`starts_first`). It re-derives the whole 1871
+# town on one core, about 9-11 minutes since the Sanborn drawing (T-4183), longer than the rest
+# of its part's pool together; queued in declared order it started minutes late and took part
+# 1/8 past CI's 900 s on dev itself (runs 50501085933, 50507263197). Its part is unchanged.
+starts_first step "1871 city, infrastructure and terrain are reproducible" \
   bash -c 'python3 generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
 step "Fairground fields and meshes rederive from the dated water masks" \
   python3 generators/fair_terrain_emit.py --all --check
