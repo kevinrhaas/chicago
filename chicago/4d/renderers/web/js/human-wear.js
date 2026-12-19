@@ -79,10 +79,10 @@ const belt = (rgb) => Object.freeze({ material: BREECHES, from_m: 0.975, to_m: 1
  *  chest at about 1.22-1.40 m. `wide` is a word worked across the breast and arched; otherwise one
  *  letter (or two) on the middle of the bib; `small` sits high on the wearer's left. */
 const BREAST = Object.freeze(['garment_upper__shirt_linen', 'garment_outer__waistcoat_wool']);
-const breast = (text, rgb, { wide = false, small = false } = {}) => Object.freeze([Object.freeze({
-  materials: BREAST, text, rgb, arc: wide ? 0.9 : 0,
+const breast = (text, rgb, { wide = false, small = false, shield = false } = {}) => Object.freeze([Object.freeze({
+  materials: BREAST, text, rgb, arc: wide ? 0.9 : 0, ...(shield ? { shield: true } : {}),
   x_m: Object.freeze(wide ? [-0.125, 0.125] : small ? [0.025, 0.105] : [-0.055, 0.055]),
-  y_m: Object.freeze(wide ? [1.24, 1.37] : small ? [1.30, 1.36] : [1.235, 1.345]),
+  y_m: Object.freeze(wide ? [1.24, 1.37] : shield ? [1.28, 1.375] : small ? [1.30, 1.36] : [1.235, 1.345]),
 })]);
 const LETTER_RED = Object.freeze([0.42, 0.03, 0.03]);
 const LETTER_BLUE = Object.freeze([0.12, 0.2, 0.42]);
@@ -127,9 +127,10 @@ function ballNines() {
       { hose: HOSE_BLUE, waist: HOSE_BLUE }),
     // Cleveland Leader, 26 April 1871 (St. Louis Daily Democrat, 30 April): "white shirts trimmed with blue,
     // blue hose and belt, and high-laced gaiters of russet leather".
-    // The club's photographs show a small monogram high on the breast (drawn "FC", its shield left off).
-    ball_cleveland_1871: nine('Cleveland Forest Citys', 'White shirt with a small blue FC on the breast, white breeches, blue stockings and belt, russet leather shoes.',
-      { hose: HOSE_BLUE, waist: HOSE_BLUE, shoes: RUSSET, letters: breast('FC', LETTER_BLUE, { small: true }) }),
+    // The club's photographs show a small monogram on a shield high on the breast (drawn "FC" in a
+    // plain shield's outline: the letterforms and the shield's shape are reconstructed).
+    ball_cleveland_1871: nine('Cleveland Forest Citys', 'White shirt with a small blue FC on a shield on the breast, white breeches, blue stockings and belt, russet leather shoes.',
+      { hose: HOSE_BLUE, waist: HOSE_BLUE, shoes: RUSSET, letters: breast('FC', LETTER_BLUE, { small: true, shield: true }) }),
     // Spirit of the Times, 18 March 1871: "white flannel shirt and pants", a white cap and green stockings,
     // "the letter 'M' worked in German text on the breast" (green, as Peck & Snyder's 1873 plate shows it).
     ball_mutual_1871: nine('New York Mutuals', 'White flannel shirt with a green German-text M on the breast, white breeches, green stockings and a white cap.',
