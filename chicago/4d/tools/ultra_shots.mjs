@@ -51,6 +51,10 @@ const STANDS = {
   1904: [
     { name: 'glessner-corner', walk: { local_e: 2210, local_n: -4890, yaw_deg: 220, pitch_deg: 2 } },
     { name: 'prairie-south', walk: { local_e: 2236, local_n: -4900, yaw_deg: 180, pitch_deg: 1 } },
+    // The WebGPU look test's stands (renderers/web-hd/js/look.js), so both are shot from one place.
+    { name: 'glessner-spawn', walk: { local_e: 1410.12, local_n: -3218.01, yaw_deg: 264.94, pitch_deg: 0 } },
+    { name: 'prairie-down', walk: { local_e: 1402, local_n: -3190, yaw_deg: 190, pitch_deg: 2 } },
+    { name: 'glessner-above', fly: { local_e: 1408.7, local_n: -3195.4, altitude_m: 22, yaw_deg: 234, pitch_deg: -13 } },
   ],
   1871: [
     { name: 'clark-bridge-approach', walk: { local_e: 575, local_n: 140, yaw_deg: 180, pitch_deg: -4 } },

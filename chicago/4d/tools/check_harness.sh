@@ -190,6 +190,16 @@ check_set_part() { # "k/N" (or empty) -> sets the part; 2 on a malformed spec
 # wrapper calls sees the flag and nothing after it does.
 every_part() { local _CHECK_EVERY_PART=1; "$@"; }
 
+# Declared through this, a step is STARTED first when the pool runs, ahead of every step
+# declared before it. Nothing else changes: its ordinal (so its part), its verdict and its
+# place in the transcript are what they were, because the pool still prints in declared
+# order. It is for the one step that is longer than the rest of its part's pool put
+# together: queued in declared order it starts minutes late and alone sets the part's
+# wall time (2026-12-19: the 1871 town re-derive, about 9-11 minutes on one core, started
+# 5 minutes into part 1/8's pool and took the part past CI's 900 s on dev itself).
+# Started first, it runs beside the rest of the pool instead of after most of it.
+starts_first() { local _CHECK_STARTS_FIRST=1; "$@"; }
+
 # Called once for every step and self-test DECLARED, whichever part runs it, so the
 # ordinals (and therefore the partition) do not depend on which part is asking.
 _check_in_part() {
@@ -209,6 +219,7 @@ unset CHECK_PART
 _CHECK_Q_KIND=()
 _CHECK_Q_LABEL=()
 _CHECK_Q_CMD=()
+_CHECK_Q_FIRST=()
 
 # A queued step is stored as a %q-quoted string and re-run with `eval`. The quoting is
 # produced here rather than parsed from anywhere, so it round-trips whatever a caller
@@ -218,6 +229,7 @@ _check_enqueue() {
   _CHECK_Q_KIND+=("$kind")
   _CHECK_Q_LABEL+=("$label")
   _CHECK_Q_CMD+=("$(printf '%q ' "$@")")
+  _CHECK_Q_FIRST+=("${_CHECK_STARTS_FIRST:-0}")
 }
 
 # One queued step, in its own process: everything it prints goes to its own file, and
@@ -247,8 +259,12 @@ check_flush() {
   local n="${#_CHECK_Q_LABEL[@]}"
   [ "$n" -eq 0 ] && return 0
   local dir; dir="$(mktemp -d)"
-  local i running=0
-  for ((i = 0; i < n; i++)); do
+  local i running=0 order=()
+  # `starts_first` steps are launched ahead of the rest; the print loop below still
+  # walks 0..n-1, so the transcript is in declared order whatever the launch order.
+  for ((i = 0; i < n; i++)); do [ "${_CHECK_Q_FIRST[$i]:-0}" = 1 ] && order+=("$i"); done
+  for ((i = 0; i < n; i++)); do [ "${_CHECK_Q_FIRST[$i]:-0}" = 1 ] || order+=("$i"); done
+  for i in "${order[@]}"; do
     _check_worker "$i" "$dir" &
     running=$((running + 1))
     if [ "$running" -ge "$CHECK_JOBS" ]; then wait -n 2>/dev/null || wait; running=$((running - 1)); fi
@@ -305,7 +321,7 @@ check_flush() {
     fi
   done
   rm -rf "$dir"
-  _CHECK_Q_KIND=(); _CHECK_Q_LABEL=(); _CHECK_Q_CMD=()
+  _CHECK_Q_KIND=(); _CHECK_Q_LABEL=(); _CHECK_Q_CMD=(); _CHECK_Q_FIRST=()
   return 0
 }
 

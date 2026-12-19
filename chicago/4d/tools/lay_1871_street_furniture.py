@@ -1181,7 +1181,7 @@ def build() -> dict:
                             "broad-crowned trees, and the Court House stereograph shows the square's trees; neither "
                             "picture names the kind. Every street tree is drawn as the American elm the 1904 layer grows."},
         "placement": {"tier": "reconstructed", "liberty": LIBERTY, "spacing_ft": 30, "variants": 12,
-                      "note": f"On the house streets within about {TREE_REACH_M / 1000:.1f} km of State and Madison: one file a side at about 30 ft, {TREE_KERB_INSET_M} m in from the kerb, clear of the corners, with about one place in three empty and one tree in five young, as a city planting its streets for twenty years would show; each box clear of the houses' doors, gates and steps, the board crossings, the corners and the posts (T-3740); each trunk at least {TREE_WALL_CLEAR_M} m from any wall, and a tree before a front set close to its walk planted smaller so its crown keeps out of the storeys above, else moved along the walk, else left out (T-4117). Reconstructed."},
+                      "note": f"On the house streets within about {TREE_REACH_M / 1000:.1f} km of State and Madison: one file a side at about 30 ft, {TREE_KERB_INSET_M} m in from the kerb, clear of the corners, with about one place in three empty and one tree in five young, as a city planting its streets for twenty years would show; each box clear of the houses' doors, gates and steps, the board crossings, the corners and the posts (T-3740); each trunk at least {TREE_WALL_CLEAR_M} m from any wall, and a tree before a front set close to its walk planted smaller so its crown keeps out of the storeys above (and wholly clear of a landmark a visitor walks into, T-4092), else moved along the walk, else left out (T-4117). Reconstructed."},
         "attested_faces": {
             "ticket": "T-4158", "liberty": "L-1871-downtown-greenery-4158", "trees": LAST["trees_attested_faces"],
             "faces": [dict(f) for f in ATTESTED_FACES], "bare_fronts": list(BARE_FRONTS),
@@ -1604,6 +1604,17 @@ TREE_WALL_CLEAR_M = 2.5       # a walk tree's trunk from any wall
 TREE_CROWN_R_PER_SCALE = 6.8  # crown reach at scale 1: 20 m x 0.85 / 2, its outer fifth let brush
 TREE_CROWN_BASE_PER_SCALE = 8.0   # first limbs at scale 1: 20 m x boleK 0.48, less the arching sprays
 TREE_FIT_MIN = 0.45           # the smallest planted tree a crown fit may leave (a young tree's least)
+# T-4092: a landmark a visitor walks into (interiors/landmarks/1871.json) lets no spray brush its
+# walls: seen from inside, the outer fifth of a crown stood in its galleries. Its walls take the
+# crown's full reach, 20 m x 0.85 / 2 at scale 1.
+TREE_CROWN_R_INTERIOR = 8.5
+INTERIORS_1871 = ROOT / "interiors" / "landmarks" / "1871.json"
+
+
+def interior_landmark_ids():
+    if not INTERIORS_1871.exists():
+        return frozenset()
+    return frozenset(r["id"] for r in json.loads(INTERIORS_1871.read_text()).get("landmarks", []) if r.get("id"))
 SPECIES_H = (1.0, 0.95, 1.18)     # OUTER_SPECIES' grown heights over the elm's (street-trees.js outerSpec)
 
 
@@ -1652,15 +1663,19 @@ def walls_near(p, wcell, reach):
 def crown_fit(p, scale, wcell, hk=1.0, clear=TREE_WALL_CLEAR_M):
     """The largest scale (at most `scale`) whose crown keeps out of every wall taller than its first
     limbs, its trunk `clear` from all; 0 where the trunk itself is too near a wall."""
-    near = walls_near(p, wcell, TREE_CROWN_R_PER_SCALE * hk * max(scale, 1.0) + 0.5)
+    near = walls_near(p, wcell, TREE_CROWN_R_INTERIOR * hk * max(scale, 1.0) + 0.5)
     if any(d < clear for d, _, _ in near):
         return 0.0
+    inside = interior_landmark_ids()
     s = scale
     for _ in range(len(near) + 1):     # a smaller crown's first limbs come lower, so lower walls may count
         fit = s
-        for d, top, _ in near:
-            if top >= TREE_CROWN_BASE_PER_SCALE * hk * s and d < TREE_CROWN_R_PER_SCALE * hk * s:
-                fit = min(fit, d / (TREE_CROWN_R_PER_SCALE * hk))
+        for d, top, wid in near:
+            R = TREE_CROWN_R_INTERIOR if wid in inside else TREE_CROWN_R_PER_SCALE
+            if d >= R * hk * s:
+                continue
+            if top >= TREE_CROWN_BASE_PER_SCALE * hk * s:
+                fit = min(fit, d / (R * hk))
         if fit >= s - 1e-6:
             break
         s = fit

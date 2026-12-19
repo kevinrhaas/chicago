@@ -24,3 +24,8 @@ node tools/test_hall_of_science_1933.mjs
 ```
 
 The first check probes the two ends of each bridge and the recessed display fronts, verifies the lamp surfaces and compares the walking geometry in Light and Full. In Full it also checks brace contact on the straight span. The second walks and routes all three crossings both ways with the actual heightfield. It checks the rails, the shop barrier, and the transition to paved land.
+
+
+## Where the walk meets the deck (T-4435)
+
+The round-4 audit saw a dark seam or step where the paving meets the Science and Venetian bridges. The walks lie 82 mm over the levelled grade; the deck stood 130 mm over the higher of its two ends, a 48 mm step, and more at the Hall of Science end where the ground is 50 mm lower. The deck now stands 90 mm over the higher end, and each end has a 0.75 m threshold of deck boards sloping down to the walk (north-bridge-1933.js).

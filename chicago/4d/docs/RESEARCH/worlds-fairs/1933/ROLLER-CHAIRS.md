@@ -8,7 +8,10 @@ States**. Board at either end. A hire waits until someone takes it. Request
 the next stop to alight, or stay seated to return. The two outings follow
 open parts of the traced promenades. Their endpoints, speed, turnarounds and
 pauses are reconstruction choices. No evidence of a fixed timetable or an
-assigned line was found. The fair's attendants are outside this model.
+assigned line was found. Each hire has its man (T-4430): a college student at
+the chair's handle and a runner in the rickshaw's shafts, on the people rigs, who
+walks beside it while the visitor pushes or pulls. Their white duck jacket and
+cap are reconstructed (L-1933-roller-crew-4430).
 
 ## Evidence for service
 

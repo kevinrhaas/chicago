@@ -39,7 +39,7 @@ export const SASH = {
 };
 const DRESS = {
   roller_w: [0.065, 0.115], blind_w: 0.09, roller_m: 0.05, hem_m: 0.02,
-  rod_w: [0.1, 0.13], rod_m: 0.035, rod_over_m: 0.12, panel_w: [0.07, 0.12], panel_m: 0.145, pleats: 5,
+  rod_w: [0.1, 0.13], rod_m: 0.035, rod_over_m: 0.12, panel_w: [0.07, 0.12], panel_m: 0.145, pleats: 5, valance_m: 0.34,
   leaf_m: 0.025, leaf_max_m: 0.24,
 };
 /**
@@ -293,7 +293,10 @@ export function drawWindow(ctx) {
     if (dressing.curtains) {
       const rod = Math.min(casingTop + DRESS.rod_over_m, top - 0.03);
       const reach = (cased ? C : 0) + 0.035, P = Math.min(DRESS.panel_m, room - reach - 0.01);
-      const sides = [[u0 - reach - P, u0 - reach], [u1 + reach, u1 + reach + P]];
+      // T-4089: a first-class room's drapes hang in over the glass and are looped back under a
+      // valance; a plain room's curtain stands beside the casing
+      const over = dressing.drapes ? Math.max(0, Math.min(dressing.drapes * (u1 - u0), (u1 - u0) / 2 - 0.15)) : 0;
+      const sides = over ? [[u0 - reach - P, u0 + over], [u1 - over, u1 + reach + P]] : [[u0 - reach - P, u0 - reach], [u1 + reach, u1 + reach + P]];
       const rodClear = clear(u0 - reach - P - 0.01, u1 + reach + P + 0.01, rod - DRESS.rod_m, rod, DRESS.rod_w[1]);
       // to the floor, or to the sill where a piece stands beside the window
       const foot = [0.02, sill - 0.05].find((v0) => sides.every(([ua, ub]) => clear(ua, ub, v0, rod, DRESS.panel_w[1])));
@@ -307,10 +310,22 @@ export function drawWindow(ctx) {
               const wa = DRESS.panel_w[i % 2], wb = DRESS.panel_w[(i + 1) % 2];
               const L = Math.hypot(b - a, wb - wa), nu = -(wb - wa) / L, nw = (b - a) / L;
               put('textile', [at(a, v0, wa), at(b, v0, wb), at(b, v1, wb), at(a, v1, wa)],
-                [[a, v0], [b, v0], [b, v1], [a, v1]], N(nu, 0, nw), tags.dressing);
+                [[a, v0], [b, v0], [b, v1], [a, v1]], N(nu, 0, nw), tags.dressing, over ? dressing.drape_tint : undefined);
             }
           }
-          dressed.push({ kind: 'curtains', to: foot < sill - 0.1 ? 'floor' : 'sill' });
+          if (over) {
+            // the valance across the head, and the daylight cut where the drapes hang over the panes
+            const v1 = rod - DRESS.rod_m, v0 = v1 - DRESS.valance_m;
+            const ua = u0 - reach - P - 0.02, ub = u1 + reach + P + 0.02, wf = DRESS.panel_w[1] + 0.035, wk = DRESS.panel_w[1] + 0.01;
+            const tint = dressing.drape_tint;
+            put('textile', [at(ua, v0, wf), at(ub, v0, wf), at(ub, v1, wf), at(ua, v1, wf)], [[ua, v0], [ub, v0], [ub, v1], [ua, v1]], N(0, 0, 1), tags.dressing, tint);
+            put('textile', [at(ua, v0, wk), at(ub, v0, wk), at(ub, v0, wf), at(ua, v0, wf)], [[ua, wk], [ub, wk], [ub, wf], [ua, wf]], N(0, -1, 0), tags.dressing, tint);
+            put('textile', [at(ua, v1, wk), at(ub, v1, wk), at(ub, v1, wf), at(ua, v1, wf)], [[ua, wk], [ub, wk], [ub, wf], [ua, wf]], N(0, 1, 0), tags.dressing, tint);
+            for (const [uu, s] of [[ua, -1], [ub, 1]]) put('textile', [at(uu, v0, wk), at(uu, v0, wf), at(uu, v1, wf), at(uu, v1, wk)], [[wk, v0], [wf, v0], [wf, v1], [wk, v1]], N(s, 0, 0), tags.dressing, tint);
+            panes = panes.map((q) => clipUV(clipUV(clipUV(q, 1, 0, -(u0 + over)), -1, 0, u1 - over), 0, -1, v0))
+              .filter((x) => x.length >= 3 && Math.abs(areaUV(x)) > 1e-6);
+          }
+          dressed.push({ kind: 'curtains', to: foot < sill - 0.1 ? 'floor' : 'sill', ...(over ? { drapes: Math.round(over * 1000) / 1000 } : {}) });
         }
       }
     }

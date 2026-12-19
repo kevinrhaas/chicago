@@ -993,27 +993,6 @@
       "phase_id": "tower_1869_1871",
       "structure_id": "chicago_water_tower_1871"
     },
-    "christian_brothers_academy_1871__school_1871.glb": {
-      "archetype": "landmark_1871",
-      "baked_ao": false,
-      "bytes": 1303676,
-      "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "f2bc988a993cafc425e2caf796f1ddd66d4fc54f6cfb278a2ccae69c1247012e",
-      "kind": "generated",
-      "phase_id": "school_1871",
-      "structure_id": "christian_brothers_academy_1871"
-    },
-    "christian_brothers_academy_1871__school_1871.light.glb": {
-      "archetype": "landmark_1871",
-      "baked_ao": false,
-      "bytes": 998264,
-      "detail": "light",
-      "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "f2bc988a993cafc425e2caf796f1ddd66d4fc54f6cfb278a2ccae69c1247012e",
-      "kind": "generated",
-      "phase_id": "school_1871",
-      "structure_id": "christian_brothers_academy_1871"
-    },
     "city_armory_1871__armory_1857_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
@@ -3358,27 +3337,6 @@
       "phase_id": "school_1871",
       "structure_id": "hayes_school_1871"
     },
-    "haymarket_hay_scales_1871__hay_scales_1868_1871.glb": {
-      "archetype": "landmark_1871",
-      "baked_ao": false,
-      "bytes": 263880,
-      "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "c0002de4c4397e7efd779d92b74202d84f496ff93503a8865e2429522bf54c88",
-      "kind": "generated",
-      "phase_id": "hay_scales_1868_1871",
-      "structure_id": "haymarket_hay_scales_1871"
-    },
-    "haymarket_hay_scales_1871__hay_scales_1868_1871.light.glb": {
-      "archetype": "landmark_1871",
-      "baked_ao": false,
-      "bytes": 262120,
-      "detail": "light",
-      "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "c0002de4c4397e7efd779d92b74202d84f496ff93503a8865e2429522bf54c88",
-      "kind": "generated",
-      "phase_id": "hay_scales_1868_1871",
-      "structure_id": "haymarket_hay_scales_1871"
-    },
     "heacock_house_monroe__documented_1835.glb": {
       "archetype": "frame_dwelling",
       "baked_ao": false,
@@ -3582,27 +3540,6 @@
       "kind": "generated",
       "phase_id": "school_1871",
       "structure_id": "holy_family_girls_school_1871"
-    },
-    "holy_name_academy_1871__school_1871.glb": {
-      "archetype": "landmark_1871",
-      "baked_ao": false,
-      "bytes": 519936,
-      "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "6cbcba60d74e961d0bb5b9dbfb16d0c1ece636becd208126f79f96bab653a594",
-      "kind": "generated",
-      "phase_id": "school_1871",
-      "structure_id": "holy_name_academy_1871"
-    },
-    "holy_name_academy_1871__school_1871.light.glb": {
-      "archetype": "landmark_1871",
-      "baked_ao": false,
-      "bytes": 444988,
-      "detail": "light",
-      "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "6cbcba60d74e961d0bb5b9dbfb16d0c1ece636becd208126f79f96bab653a594",
-      "kind": "generated",
-      "phase_id": "school_1871",
-      "structure_id": "holy_name_academy_1871"
     },
     "holy_name_cathedral_1871__cathedral_church_1854_1871.glb": {
       "archetype": "landmark_1871",
@@ -8179,27 +8116,6 @@
       "kind": "generated",
       "phase_id": "camp_1812",
       "structure_id": "potawatomi_trading_lodges_1812"
-    },
-    "prairie_avenue_seminary_1871__school_1871.glb": {
-      "archetype": "landmark_1871",
-      "baked_ao": false,
-      "bytes": 763976,
-      "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "e7f7cb97d1e15929fb65956076395dac7178b02ff9dcc55e686301058299fc38",
-      "kind": "generated",
-      "phase_id": "school_1871",
-      "structure_id": "prairie_avenue_seminary_1871"
-    },
-    "prairie_avenue_seminary_1871__school_1871.light.glb": {
-      "archetype": "landmark_1871",
-      "baked_ao": false,
-      "bytes": 638336,
-      "detail": "light",
-      "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "e7f7cb97d1e15929fb65956076395dac7178b02ff9dcc55e686301058299fc38",
-      "kind": "generated",
-      "phase_id": "school_1871",
-      "structure_id": "prairie_avenue_seminary_1871"
     },
     "protection_hook_ladder_1871__engine_house_1871.glb": {
       "archetype": "landmark_1871",
@@ -15003,9 +14919,9 @@
     "st_michaels_church_1871__church_1869_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 876164,
+      "bytes": 876944,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "abe4f40cf46b1330b193452b6587905d0d73e3320645afcd4b92009324c5dad4",
+      "inputs_sha256": "1b4f45346cc39b71349348f972d857c1f9efba894f58c8375d21037966db3747",
       "kind": "generated",
       "phase_id": "church_1869_1871",
       "structure_id": "st_michaels_church_1871"
@@ -15013,10 +14929,10 @@
     "st_michaels_church_1871__church_1869_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 759444,
+      "bytes": 760224,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "abe4f40cf46b1330b193452b6587905d0d73e3320645afcd4b92009324c5dad4",
+      "inputs_sha256": "1b4f45346cc39b71349348f972d857c1f9efba894f58c8375d21037966db3747",
       "kind": "generated",
       "phase_id": "church_1869_1871",
       "structure_id": "st_michaels_church_1871"

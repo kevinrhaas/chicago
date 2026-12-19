@@ -1160,17 +1160,17 @@
    "sources": []
   },
   {
-   "id": "front_offices",
+   "id": "office_hall",
    "level": 2,
-   "kind": "office",
+   "kind": "theatre_passage",
    "polygon": [
     [
      -12.41,
-     -27.18
+     -14.2
     ],
     [
      12.41,
-     -27.18
+     -14.2
     ],
     [
      12.41,
@@ -1198,14 +1198,111 @@
     ]
    ],
    "ceiling": {
+    "form": "flat",
+    "height_m": 4
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Office hall"
+  },
+  {
+   "id": "office_f1",
+   "level": 2,
+   "kind": "let_office",
+   "polygon": [
+    [
+     5.32,
+     -27.18
+    ],
+    [
+     12.41,
+     -27.18
+    ],
+    [
+     12.41,
+     -14.2
+    ],
+    [
+     5.32,
+     -14.2
+    ]
+   ],
+   "ceiling": {
     "form": "coved",
     "height_m": 4,
-    "cove_m": 0.35
+    "cove_m": 0.3
    },
    "grade": "inferred",
    "sources": [
     "sheahan_1866_03_crosbys_opera_house"
-   ]
+   ],
+   "label": "Offices"
+  },
+  {
+   "id": "office_f2",
+   "level": 2,
+   "kind": "let_office",
+   "polygon": [
+    [
+     -5.32,
+     -27.18
+    ],
+    [
+     5.32,
+     -27.18
+    ],
+    [
+     5.32,
+     -14.2
+    ],
+    [
+     -5.32,
+     -14.2
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 4,
+    "cove_m": 0.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "sheahan_1866_03_crosbys_opera_house"
+   ],
+   "label": "Opera House offices"
+  },
+  {
+   "id": "office_f3",
+   "level": 2,
+   "kind": "let_office",
+   "polygon": [
+    [
+     -12.41,
+     -27.18
+    ],
+    [
+     -5.32,
+     -27.18
+    ],
+    [
+     -5.32,
+     -14.2
+    ],
+    [
+     -12.41,
+     -14.2
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 4,
+    "cove_m": 0.3
+   },
+   "grade": "inferred",
+   "sources": [
+    "sheahan_1866_03_crosbys_opera_house"
+   ],
+   "label": "Offices"
   },
   {
    "id": "art_gallery",
@@ -1213,36 +1310,20 @@
    "kind": "picture_gallery",
    "polygon": [
     [
-     -12.41,
+     -9.144,
      -27.18
     ],
     [
-     12.41,
+     9.144,
      -27.18
     ],
     [
-     12.41,
-     -12
+     9.144,
+     -18.036
     ],
     [
-     14,
-     -12
-    ],
-    [
-     14,
-     -8
-    ],
-    [
-     -14,
-     -8
-    ],
-    [
-     -14,
-     -12
-    ],
-    [
-     -12.41,
-     -12
+     -9.144,
+     -18.036
     ]
    ],
    "ceiling": {
@@ -1252,13 +1333,61 @@
    },
    "grade": "inferred",
    "sources": [
+    "sheahan_1866_03_crosbys_opera_house",
     "andreas_1885_v2_buildings"
-   ]
+   ],
+   "label": "Atkins's art gallery"
+  },
+  {
+   "id": "gallery_hall",
+   "level": 3,
+   "kind": "theatre_passage",
+   "polygon": [
+    [
+     -12.41,
+     -18.036
+    ],
+    [
+     12.41,
+     -18.036
+    ],
+    [
+     12.41,
+     -12
+    ],
+    [
+     14,
+     -12
+    ],
+    [
+     14,
+     -8
+    ],
+    [
+     -14,
+     -8
+    ],
+    [
+     -14,
+     -12
+    ],
+    [
+     -12.41,
+     -12
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 3.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Gallery hall"
   },
   {
    "id": "office_w1",
    "level": 1,
-   "kind": "office",
+   "kind": "let_office",
    "polygon": [
     [
      12.41,
@@ -1282,12 +1411,13 @@
     "height_m": 4.3
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "label": "Offices"
   },
   {
    "id": "office_w2",
    "level": 2,
-   "kind": "office",
+   "kind": "let_office",
    "polygon": [
     [
      12.41,
@@ -1311,7 +1441,8 @@
     "height_m": 4
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "label": "Offices"
   },
   {
    "id": "studio_w3",
@@ -1319,7 +1450,7 @@
    "kind": "studio",
    "polygon": [
     [
-     12.41,
+     9.144,
      -27.18
     ],
     [
@@ -1333,19 +1464,30 @@
     [
      12.41,
      -12
+    ],
+    [
+     12.41,
+     -18.036
+    ],
+    [
+     9.144,
+     -18.036
     ]
    ],
    "ceiling": {
     "form": "flat",
     "height_m": 3.7
    },
-   "grade": "reconstructed",
-   "sources": []
+   "grade": "attested",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ],
+   "label": "J. F. Gookins's studio"
   },
   {
    "id": "office_e1",
    "level": 1,
-   "kind": "office",
+   "kind": "let_office",
    "polygon": [
     [
      -12.41,
@@ -1369,12 +1511,13 @@
     "height_m": 4.3
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "label": "Offices"
   },
   {
    "id": "office_e2",
    "level": 2,
-   "kind": "office",
+   "kind": "let_office",
    "polygon": [
     [
      -12.41,
@@ -1398,7 +1541,8 @@
     "height_m": 4
    },
    "grade": "reconstructed",
-   "sources": []
+   "sources": [],
+   "label": "Offices"
   },
   {
    "id": "studio_e3",
@@ -1406,6 +1550,14 @@
    "kind": "studio",
    "polygon": [
     [
+     -9.144,
+     -18.036
+    ],
+    [
+     -12.41,
+     -18.036
+    ],
+    [
      -12.41,
      -12
     ],
@@ -1418,7 +1570,7 @@
      -27.18
     ],
     [
-     -12.41,
+     -9.144,
      -27.18
     ]
    ],
@@ -1426,8 +1578,11 @@
     "form": "flat",
     "height_m": 3.7
    },
-   "grade": "reconstructed",
-   "sources": []
+   "grade": "inferred",
+   "sources": [
+    "andreas_1885_v2_buildings"
+   ],
+   "label": "C. Highwood's studio"
   }
  ],
  "portals": [
@@ -2134,7 +2289,7 @@
    "id": "p30",
    "kind": "doorway",
    "rooms": [
-    "front_offices",
+    "office_hall",
     "family_circle"
    ],
    "edge": [
@@ -2157,7 +2312,7 @@
    "id": "p31",
    "kind": "doorway",
    "rooms": [
-    "front_offices",
+    "office_hall",
     "family_circle"
    ],
    "edge": [
@@ -2180,6 +2335,98 @@
    "id": "p32",
    "kind": "archway",
    "rooms": [
+    "gallery_hall",
+    "art_gallery"
+   ],
+   "edge": [
+    [
+     -1.2,
+     -18.036
+    ],
+    [
+     1.2,
+     -18.036
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p33",
+   "kind": "doorway",
+   "rooms": [
+    "office_f1",
+    "office_hall"
+   ],
+   "edge": [
+    [
+     8.3,
+     -14.2
+    ],
+    [
+     9.5,
+     -14.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p34",
+   "kind": "doorway",
+   "rooms": [
+    "office_f2",
+    "office_hall"
+   ],
+   "edge": [
+    [
+     -1.2,
+     -14.2
+    ],
+    [
+     0,
+     -14.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p35",
+   "kind": "doorway",
+   "rooms": [
+    "office_f3",
+    "office_hall"
+   ],
+   "edge": [
+    [
+     -9.5,
+     -14.2
+    ],
+    [
+     -8.3,
+     -14.2
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p36",
+   "kind": "archway",
+   "rooms": [
     "stair_w0",
     "foyer"
    ],
@@ -2200,7 +2447,7 @@
    "sources": []
   },
   {
-   "id": "p33",
+   "id": "p37",
    "kind": "doorway",
    "rooms": [
     "shop_bauer",
@@ -2223,7 +2470,7 @@
    "sources": []
   },
   {
-   "id": "p34",
+   "id": "p38",
    "kind": "archway",
    "rooms": [
     "stair_w1",
@@ -2246,11 +2493,11 @@
    "sources": []
   },
   {
-   "id": "p35",
+   "id": "p39",
    "kind": "archway",
    "rooms": [
     "stair_w2",
-    "front_offices"
+    "office_hall"
    ],
    "edge": [
     [
@@ -2269,11 +2516,11 @@
    "sources": []
   },
   {
-   "id": "p36",
+   "id": "p40",
    "kind": "archway",
    "rooms": [
     "stair_w3",
-    "art_gallery"
+    "gallery_hall"
    ],
    "edge": [
     [
@@ -2292,7 +2539,30 @@
    "sources": []
   },
   {
-   "id": "p37",
+   "id": "p41",
+   "kind": "doorway",
+   "rooms": [
+    "studio_w3",
+    "gallery_hall"
+   ],
+   "edge": [
+    [
+     10.3,
+     -18.036
+    ],
+    [
+     11.3,
+     -18.036
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p42",
    "kind": "doorway",
    "rooms": [
     "office_w1",
@@ -2315,7 +2585,7 @@
    "sources": []
   },
   {
-   "id": "p38",
+   "id": "p43",
    "kind": "doorway",
    "rooms": [
     "office_w2",
@@ -2338,7 +2608,7 @@
    "sources": []
   },
   {
-   "id": "p39",
+   "id": "p44",
    "kind": "doorway",
    "rooms": [
     "studio_w3",
@@ -2361,7 +2631,7 @@
    "sources": []
   },
   {
-   "id": "p40",
+   "id": "p45",
    "kind": "doorway",
    "rooms": [
     "stair_w1",
@@ -2384,7 +2654,7 @@
    "sources": []
   },
   {
-   "id": "p41",
+   "id": "p46",
    "kind": "doorway",
    "rooms": [
     "stair_w2",
@@ -2407,7 +2677,7 @@
    "sources": []
   },
   {
-   "id": "p42",
+   "id": "p47",
    "kind": "doorway",
    "rooms": [
     "stair_w0",
@@ -2430,7 +2700,7 @@
    "sources": []
   },
   {
-   "id": "p43",
+   "id": "p48",
    "kind": "doorway",
    "rooms": [
     "passage_w0",
@@ -2453,7 +2723,7 @@
    "sources": []
   },
   {
-   "id": "p44",
+   "id": "p49",
    "kind": "void",
    "rooms": [
     "box_w0",
@@ -2478,7 +2748,7 @@
    ]
   },
   {
-   "id": "p45",
+   "id": "p50",
    "kind": "doorway",
    "rooms": [
     "stair_w1",
@@ -2501,7 +2771,7 @@
    "sources": []
   },
   {
-   "id": "p46",
+   "id": "p51",
    "kind": "doorway",
    "rooms": [
     "passage_w1",
@@ -2524,7 +2794,7 @@
    "sources": []
   },
   {
-   "id": "p47",
+   "id": "p52",
    "kind": "void",
    "rooms": [
     "box_w1",
@@ -2549,7 +2819,7 @@
    ]
   },
   {
-   "id": "p48",
+   "id": "p53",
    "kind": "doorway",
    "rooms": [
     "stair_w2",
@@ -2572,7 +2842,7 @@
    "sources": []
   },
   {
-   "id": "p49",
+   "id": "p54",
    "kind": "doorway",
    "rooms": [
     "passage_w2",
@@ -2595,7 +2865,7 @@
    "sources": []
   },
   {
-   "id": "p50",
+   "id": "p55",
    "kind": "void",
    "rooms": [
     "box_w2",
@@ -2620,7 +2890,7 @@
    ]
   },
   {
-   "id": "p51",
+   "id": "p56",
    "kind": "doorway",
    "rooms": [
     "passage_w0",
@@ -2643,7 +2913,7 @@
    "sources": []
   },
   {
-   "id": "p52",
+   "id": "p57",
    "kind": "archway",
    "rooms": [
     "stair_e0",
@@ -2666,7 +2936,7 @@
    "sources": []
   },
   {
-   "id": "p53",
+   "id": "p58",
    "kind": "doorway",
    "rooms": [
     "shop_kimball",
@@ -2689,7 +2959,7 @@
    "sources": []
   },
   {
-   "id": "p54",
+   "id": "p59",
    "kind": "archway",
    "rooms": [
     "stair_e1",
@@ -2712,11 +2982,11 @@
    "sources": []
   },
   {
-   "id": "p55",
+   "id": "p60",
    "kind": "archway",
    "rooms": [
     "stair_e2",
-    "front_offices"
+    "office_hall"
    ],
    "edge": [
     [
@@ -2735,11 +3005,11 @@
    "sources": []
   },
   {
-   "id": "p56",
+   "id": "p61",
    "kind": "archway",
    "rooms": [
     "stair_e3",
-    "art_gallery"
+    "gallery_hall"
    ],
    "edge": [
     [
@@ -2758,7 +3028,30 @@
    "sources": []
   },
   {
-   "id": "p57",
+   "id": "p62",
+   "kind": "doorway",
+   "rooms": [
+    "studio_e3",
+    "gallery_hall"
+   ],
+   "edge": [
+    [
+     -11.3,
+     -18.036
+    ],
+    [
+     -10.3,
+     -18.036
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p63",
    "kind": "doorway",
    "rooms": [
     "office_e1",
@@ -2781,7 +3074,7 @@
    "sources": []
   },
   {
-   "id": "p58",
+   "id": "p64",
    "kind": "doorway",
    "rooms": [
     "office_e2",
@@ -2804,7 +3097,7 @@
    "sources": []
   },
   {
-   "id": "p59",
+   "id": "p65",
    "kind": "doorway",
    "rooms": [
     "studio_e3",
@@ -2827,7 +3120,7 @@
    "sources": []
   },
   {
-   "id": "p60",
+   "id": "p66",
    "kind": "doorway",
    "rooms": [
     "stair_e1",
@@ -2850,7 +3143,7 @@
    "sources": []
   },
   {
-   "id": "p61",
+   "id": "p67",
    "kind": "doorway",
    "rooms": [
     "stair_e2",
@@ -2873,7 +3166,7 @@
    "sources": []
   },
   {
-   "id": "p62",
+   "id": "p68",
    "kind": "doorway",
    "rooms": [
     "stair_e0",
@@ -2896,7 +3189,7 @@
    "sources": []
   },
   {
-   "id": "p63",
+   "id": "p69",
    "kind": "doorway",
    "rooms": [
     "passage_e0",
@@ -2919,7 +3212,7 @@
    "sources": []
   },
   {
-   "id": "p64",
+   "id": "p70",
    "kind": "void",
    "rooms": [
     "box_e0",
@@ -2944,7 +3237,7 @@
    ]
   },
   {
-   "id": "p65",
+   "id": "p71",
    "kind": "doorway",
    "rooms": [
     "stair_e1",
@@ -2967,7 +3260,7 @@
    "sources": []
   },
   {
-   "id": "p66",
+   "id": "p72",
    "kind": "doorway",
    "rooms": [
     "passage_e1",
@@ -2990,7 +3283,7 @@
    "sources": []
   },
   {
-   "id": "p67",
+   "id": "p73",
    "kind": "void",
    "rooms": [
     "box_e1",
@@ -3015,7 +3308,7 @@
    ]
   },
   {
-   "id": "p68",
+   "id": "p74",
    "kind": "doorway",
    "rooms": [
     "stair_e2",
@@ -3038,7 +3331,7 @@
    "sources": []
   },
   {
-   "id": "p69",
+   "id": "p75",
    "kind": "doorway",
    "rooms": [
     "passage_e2",
@@ -3061,7 +3354,7 @@
    "sources": []
   },
   {
-   "id": "p70",
+   "id": "p76",
    "kind": "void",
    "rooms": [
     "box_e2",
@@ -3086,7 +3379,7 @@
    ]
   },
   {
-   "id": "p71",
+   "id": "p77",
    "kind": "doorway",
    "rooms": [
     "passage_e0",
@@ -3109,7 +3402,7 @@
    "sources": []
   },
   {
-   "id": "p72",
+   "id": "p78",
    "kind": "window",
    "rooms": [
     "shop_bauer",
@@ -3134,7 +3427,7 @@
    ]
   },
   {
-   "id": "p73",
+   "id": "p79",
    "kind": "window",
    "rooms": [
     "office_w1",
@@ -3159,7 +3452,7 @@
    ]
   },
   {
-   "id": "p74",
+   "id": "p80",
    "kind": "window",
    "rooms": [
     "office_w2",
@@ -3184,7 +3477,7 @@
    ]
   },
   {
-   "id": "p75",
+   "id": "p81",
    "kind": "window",
    "rooms": [
     "studio_w3",
@@ -3209,7 +3502,7 @@
    ]
   },
   {
-   "id": "p76",
+   "id": "p82",
    "kind": "window",
    "rooms": [
     "shop_bauer",
@@ -3234,7 +3527,7 @@
    ]
   },
   {
-   "id": "p77",
+   "id": "p83",
    "kind": "window",
    "rooms": [
     "office_w1",
@@ -3259,7 +3552,7 @@
    ]
   },
   {
-   "id": "p78",
+   "id": "p84",
    "kind": "window",
    "rooms": [
     "office_w2",
@@ -3284,7 +3577,7 @@
    ]
   },
   {
-   "id": "p79",
+   "id": "p85",
    "kind": "window",
    "rooms": [
     "studio_w3",
@@ -3309,7 +3602,7 @@
    ]
   },
   {
-   "id": "p80",
+   "id": "p86",
    "kind": "window",
    "rooms": [
     "shop_bauer",
@@ -3334,7 +3627,7 @@
    ]
   },
   {
-   "id": "p81",
+   "id": "p87",
    "kind": "window",
    "rooms": [
     "office_w1",
@@ -3359,7 +3652,7 @@
    ]
   },
   {
-   "id": "p82",
+   "id": "p88",
    "kind": "window",
    "rooms": [
     "office_w2",
@@ -3384,7 +3677,7 @@
    ]
   },
   {
-   "id": "p83",
+   "id": "p89",
    "kind": "window",
    "rooms": [
     "studio_w3",
@@ -3409,7 +3702,7 @@
    ]
   },
   {
-   "id": "p84",
+   "id": "p90",
    "kind": "window",
    "rooms": [
     "shop_root_cady",
@@ -3434,7 +3727,7 @@
    ]
   },
   {
-   "id": "p85",
+   "id": "p91",
    "kind": "window",
    "rooms": [
     "saloon",
@@ -3459,10 +3752,10 @@
    ]
   },
   {
-   "id": "p86",
+   "id": "p92",
    "kind": "window",
    "rooms": [
-    "front_offices",
+    "office_f1",
     "outside"
    ],
    "edge": [
@@ -3484,10 +3777,10 @@
    ]
   },
   {
-   "id": "p87",
+   "id": "p93",
    "kind": "window",
    "rooms": [
-    "art_gallery",
+    "studio_w3",
     "outside"
    ],
    "edge": [
@@ -3509,7 +3802,7 @@
    ]
   },
   {
-   "id": "p88",
+   "id": "p94",
    "kind": "window",
    "rooms": [
     "shop_root_cady",
@@ -3534,7 +3827,7 @@
    ]
   },
   {
-   "id": "p89",
+   "id": "p95",
    "kind": "window",
    "rooms": [
     "saloon",
@@ -3559,10 +3852,10 @@
    ]
   },
   {
-   "id": "p90",
+   "id": "p96",
    "kind": "window",
    "rooms": [
-    "front_offices",
+    "office_f1",
     "outside"
    ],
    "edge": [
@@ -3584,7 +3877,7 @@
    ]
   },
   {
-   "id": "p91",
+   "id": "p97",
    "kind": "window",
    "rooms": [
     "art_gallery",
@@ -3609,7 +3902,7 @@
    ]
   },
   {
-   "id": "p92",
+   "id": "p98",
    "kind": "window",
    "rooms": [
     "shop_root_cady",
@@ -3634,7 +3927,7 @@
    ]
   },
   {
-   "id": "p93",
+   "id": "p99",
    "kind": "window",
    "rooms": [
     "saloon",
@@ -3659,10 +3952,10 @@
    ]
   },
   {
-   "id": "p94",
+   "id": "p100",
    "kind": "window",
    "rooms": [
-    "front_offices",
+    "office_f2",
     "outside"
    ],
    "edge": [
@@ -3684,7 +3977,7 @@
    ]
   },
   {
-   "id": "p95",
+   "id": "p101",
    "kind": "window",
    "rooms": [
     "art_gallery",
@@ -3709,7 +4002,7 @@
    ]
   },
   {
-   "id": "p96",
+   "id": "p102",
    "kind": "window",
    "rooms": [
     "saloon",
@@ -3734,10 +4027,10 @@
    ]
   },
   {
-   "id": "p97",
+   "id": "p103",
    "kind": "window",
    "rooms": [
-    "front_offices",
+    "office_f2",
     "outside"
    ],
    "edge": [
@@ -3759,7 +4052,7 @@
    ]
   },
   {
-   "id": "p98",
+   "id": "p104",
    "kind": "window",
    "rooms": [
     "art_gallery",
@@ -3784,7 +4077,7 @@
    ]
   },
   {
-   "id": "p99",
+   "id": "p105",
    "kind": "window",
    "rooms": [
     "shop_kimball_pianos",
@@ -3809,7 +4102,7 @@
    ]
   },
   {
-   "id": "p100",
+   "id": "p106",
    "kind": "window",
    "rooms": [
     "saloon",
@@ -3834,10 +4127,10 @@
    ]
   },
   {
-   "id": "p101",
+   "id": "p107",
    "kind": "window",
    "rooms": [
-    "front_offices",
+    "office_f2",
     "outside"
    ],
    "edge": [
@@ -3859,7 +4152,7 @@
    ]
   },
   {
-   "id": "p102",
+   "id": "p108",
    "kind": "window",
    "rooms": [
     "art_gallery",
@@ -3884,7 +4177,7 @@
    ]
   },
   {
-   "id": "p103",
+   "id": "p109",
    "kind": "window",
    "rooms": [
     "shop_kimball_pianos",
@@ -3909,7 +4202,7 @@
    ]
   },
   {
-   "id": "p104",
+   "id": "p110",
    "kind": "window",
    "rooms": [
     "saloon",
@@ -3934,10 +4227,10 @@
    ]
   },
   {
-   "id": "p105",
+   "id": "p111",
    "kind": "window",
    "rooms": [
-    "front_offices",
+    "office_f3",
     "outside"
    ],
    "edge": [
@@ -3959,7 +4252,7 @@
    ]
   },
   {
-   "id": "p106",
+   "id": "p112",
    "kind": "window",
    "rooms": [
     "art_gallery",
@@ -3984,7 +4277,7 @@
    ]
   },
   {
-   "id": "p107",
+   "id": "p113",
    "kind": "window",
    "rooms": [
     "shop_kimball_pianos",
@@ -4009,7 +4302,7 @@
    ]
   },
   {
-   "id": "p108",
+   "id": "p114",
    "kind": "window",
    "rooms": [
     "saloon",
@@ -4034,10 +4327,10 @@
    ]
   },
   {
-   "id": "p109",
+   "id": "p115",
    "kind": "window",
    "rooms": [
-    "front_offices",
+    "office_f3",
     "outside"
    ],
    "edge": [
@@ -4059,10 +4352,10 @@
    ]
   },
   {
-   "id": "p110",
+   "id": "p116",
    "kind": "window",
    "rooms": [
-    "art_gallery",
+    "studio_e3",
     "outside"
    ],
    "edge": [
@@ -4084,7 +4377,7 @@
    ]
   },
   {
-   "id": "p111",
+   "id": "p117",
    "kind": "window",
    "rooms": [
     "shop_kimball",
@@ -4109,7 +4402,7 @@
    ]
   },
   {
-   "id": "p112",
+   "id": "p118",
    "kind": "window",
    "rooms": [
     "office_e1",
@@ -4134,7 +4427,7 @@
    ]
   },
   {
-   "id": "p113",
+   "id": "p119",
    "kind": "window",
    "rooms": [
     "office_e2",
@@ -4159,7 +4452,7 @@
    ]
   },
   {
-   "id": "p114",
+   "id": "p120",
    "kind": "window",
    "rooms": [
     "studio_e3",
@@ -4184,7 +4477,7 @@
    ]
   },
   {
-   "id": "p115",
+   "id": "p121",
    "kind": "window",
    "rooms": [
     "shop_kimball",
@@ -4209,7 +4502,7 @@
    ]
   },
   {
-   "id": "p116",
+   "id": "p122",
    "kind": "window",
    "rooms": [
     "office_e1",
@@ -4234,7 +4527,7 @@
    ]
   },
   {
-   "id": "p117",
+   "id": "p123",
    "kind": "window",
    "rooms": [
     "office_e2",
@@ -4259,7 +4552,7 @@
    ]
   },
   {
-   "id": "p118",
+   "id": "p124",
    "kind": "window",
    "rooms": [
     "studio_e3",
@@ -4284,7 +4577,7 @@
    ]
   },
   {
-   "id": "p119",
+   "id": "p125",
    "kind": "window",
    "rooms": [
     "shop_kimball",
@@ -4309,7 +4602,7 @@
    ]
   },
   {
-   "id": "p120",
+   "id": "p126",
    "kind": "window",
    "rooms": [
     "office_e1",
@@ -4334,7 +4627,7 @@
    ]
   },
   {
-   "id": "p121",
+   "id": "p127",
    "kind": "window",
    "rooms": [
     "office_e2",
@@ -4359,7 +4652,7 @@
    ]
   },
   {
-   "id": "p122",
+   "id": "p128",
    "kind": "window",
    "rooms": [
     "studio_e3",
@@ -6309,13 +6602,13 @@
   },
   {
    "id": "gas_104",
-   "room": "front_offices",
+   "room": "office_hall",
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
     -8,
     13.4,
-    -17.59
+    -11.1
    ],
    "tags": [
     "gas"
@@ -6325,13 +6618,13 @@
   },
   {
    "id": "gas_105",
-   "room": "front_offices",
+   "room": "office_hall",
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
     0,
     13.4,
-    -17.59
+    -11.1
    ],
    "tags": [
     "gas"
@@ -6341,13 +6634,13 @@
   },
   {
    "id": "gas_106",
-   "room": "front_offices",
+   "room": "office_hall",
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
     8,
     13.4,
-    -17.59
+    -11.1
    ],
    "tags": [
     "gas"
@@ -6357,13 +6650,13 @@
   },
   {
    "id": "gas_107",
-   "room": "art_gallery",
+   "room": "office_f1",
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
-    -8,
-    17.4,
-    -17.59
+    8.865,
+    13.4,
+    -20.69
    ],
    "tags": [
     "gas"
@@ -6373,13 +6666,13 @@
   },
   {
    "id": "gas_108",
-   "room": "art_gallery",
+   "room": "office_f2",
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
     0,
-    17.4,
-    -17.59
+    13.4,
+    -20.69
    ],
    "tags": [
     "gas"
@@ -6389,13 +6682,13 @@
   },
   {
    "id": "gas_109",
-   "room": "art_gallery",
+   "room": "office_f3",
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
-    8,
-    17.4,
-    -17.59
+    -8.865,
+    13.4,
+    -20.69
    ],
    "tags": [
     "gas"
@@ -6405,13 +6698,13 @@
   },
   {
    "id": "gas_110",
-   "room": "office_w1",
+   "room": "art_gallery",
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
-    17.57,
-    9.1,
-    -23.59
+    0,
+    17.4,
+    -22.608
    ],
    "tags": [
     "gas"
@@ -6421,13 +6714,13 @@
   },
   {
    "id": "gas_111",
-   "room": "office_w1",
+   "room": "gallery_hall",
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
-    17.57,
-    9.1,
-    -15.59
+    -8,
+    17.4,
+    -13.018
    ],
    "tags": [
     "gas"
@@ -6437,13 +6730,13 @@
   },
   {
    "id": "gas_112",
-   "room": "office_w2",
+   "room": "gallery_hall",
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
-    17.57,
-    13.4,
-    -23.59
+    0,
+    17.4,
+    -13.018
    ],
    "tags": [
     "gas"
@@ -6453,13 +6746,13 @@
   },
   {
    "id": "gas_113",
-   "room": "office_w2",
+   "room": "gallery_hall",
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
-    17.57,
-    13.4,
-    -15.59
+    8,
+    17.4,
+    -13.018
    ],
    "tags": [
     "gas"
@@ -6469,12 +6762,12 @@
   },
   {
    "id": "gas_114",
-   "room": "studio_w3",
+   "room": "office_w1",
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
     17.57,
-    17.4,
+    9.1,
     -23.59
    ],
    "tags": [
@@ -6485,12 +6778,12 @@
   },
   {
    "id": "gas_115",
-   "room": "studio_w3",
+   "room": "office_w1",
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
     17.57,
-    17.4,
+    9.1,
     -15.59
    ],
    "tags": [
@@ -6501,12 +6794,12 @@
   },
   {
    "id": "gas_116",
-   "room": "office_e1",
+   "room": "office_w2",
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
-    -17.57,
-    9.1,
+    17.57,
+    13.4,
     -23.59
    ],
    "tags": [
@@ -6517,6 +6810,70 @@
   },
   {
    "id": "gas_117",
+   "room": "office_w2",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    17.57,
+    13.4,
+    -15.59
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_118",
+   "room": "studio_w3",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    15.937,
+    17.4,
+    -23.59
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_119",
+   "room": "studio_w3",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    15.937,
+    17.4,
+    -15.59
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_120",
+   "room": "office_e1",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -17.57,
+    9.1,
+    -23.59
+   ],
+   "tags": [
+    "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_121",
    "room": "office_e1",
    "kind": "gas_pendant",
    "fixed": true,
@@ -6532,7 +6889,7 @@
    "sources": []
   },
   {
-   "id": "gas_118",
+   "id": "gas_122",
    "room": "office_e2",
    "kind": "gas_pendant",
    "fixed": true,
@@ -6548,7 +6905,7 @@
    "sources": []
   },
   {
-   "id": "gas_119",
+   "id": "gas_123",
    "room": "office_e2",
    "kind": "gas_pendant",
    "fixed": true,
@@ -6564,12 +6921,12 @@
    "sources": []
   },
   {
-   "id": "gas_120",
+   "id": "gas_124",
    "room": "studio_e3",
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
-    -17.57,
+    -15.937,
     17.4,
     -23.59
    ],
@@ -6580,12 +6937,12 @@
    "sources": []
   },
   {
-   "id": "gas_121",
+   "id": "gas_125",
    "room": "studio_e3",
    "kind": "gas_pendant",
    "fixed": true,
    "at": [
-    -17.57,
+    -15.937,
     17.4,
     -15.59
    ],
@@ -20085,6 +20442,2006 @@
    "tags": [
     "settee",
     "upholstered"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "art_gallery_settee_w",
+   "room": "art_gallery",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    -0.45,
+    -22.6
+   ],
+   "floor_m": 14.5,
+   "facing_deg": 180,
+   "footprint": [
+    2.4,
+    0.7
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "art_gallery_settee_e",
+   "room": "art_gallery",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    0.45,
+    -22.6
+   ],
+   "floor_m": 14.5,
+   "facing_deg": 0,
+   "footprint": [
+    2.4,
+    0.7
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_hall_dealer_desk",
+   "room": "gallery_hall",
+   "group": "authored",
+   "piece": "writing_desk",
+   "anchor": "centre",
+   "at": [
+    11.2,
+    -9
+   ],
+   "floor_m": 14.5,
+   "facing_deg": 270,
+   "footprint": [
+    1.2,
+    0.6
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_hall_dealer_chair",
+   "room": "gallery_hall",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    11.2,
+    -8.45
+   ],
+   "floor_m": 14.5,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_hall_bench_e",
+   "room": "gallery_hall",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    -6,
+    -8.5
+   ],
+   "floor_m": 14.5,
+   "facing_deg": 90,
+   "footprint": [
+    2,
+    0.6
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "gallery_hall_bench_w",
+   "room": "gallery_hall",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    6,
+    -8.5
+   ],
+   "floor_m": 14.5,
+   "facing_deg": 90,
+   "footprint": [
+    2,
+    0.6
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "studio_w3_couch",
+   "room": "studio_w3",
+   "group": "authored",
+   "piece": "sofa",
+   "anchor": "centre",
+   "at": [
+    21.9,
+    -16
+   ],
+   "floor_m": 14.5,
+   "facing_deg": 180,
+   "footprint": [
+    2,
+    0.8
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "sofa"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "studio_w3_shelves",
+   "room": "studio_w3",
+   "group": "authored",
+   "piece": "bookcase",
+   "anchor": "centre",
+   "at": [
+    15,
+    -12.35
+   ],
+   "floor_m": 14.5,
+   "facing_deg": 270,
+   "footprint": [
+    1.6,
+    0.45
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "bookcase"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "studio_w3_paint_table",
+   "room": "studio_w3",
+   "group": "authored",
+   "piece": "work_table",
+   "anchor": "centre",
+   "at": [
+    15.6,
+    -25.6
+   ],
+   "floor_m": 14.5,
+   "facing_deg": 270,
+   "footprint": [
+    1.4,
+    0.7
+   ],
+   "height_m": 0.8,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "studio_w3_stool",
+   "room": "studio_w3",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    18,
+    -21.2
+   ],
+   "floor_m": 14.5,
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w1_desk_a",
+   "room": "office_w1",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    15.2,
+    -23.5
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w1_desk_b",
+   "room": "office_w1",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    19.8,
+    -23.5
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w1_chair_a",
+   "room": "office_w1",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    15.2,
+    -22.75
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w1_chair_b",
+   "room": "office_w1",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    19.8,
+    -22.75
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w1_hats",
+   "room": "office_w1",
+   "group": "authored",
+   "piece": "hat_stand",
+   "anchor": "centre",
+   "at": [
+    21.9,
+    -12.6
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1.9,
+   "blocks": true,
+   "tags": [
+    "stand"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w1_standing_desk",
+   "room": "office_w1",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    17.5,
+    -19
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.4,
+    0.7
+   ],
+   "height_m": 1.3,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w1_safe",
+   "room": "office_w1",
+   "group": "authored",
+   "piece": "safe",
+   "anchor": "centre",
+   "at": [
+    22.2,
+    -13
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 180,
+   "footprint": [
+    0.9,
+    0.8
+   ],
+   "height_m": 1.5,
+   "blocks": true,
+   "tags": [
+    "safe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w1_press",
+   "room": "office_w1",
+   "group": "authored",
+   "piece": "letter_press",
+   "anchor": "centre",
+   "at": [
+    13,
+    -13
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.6,
+    0.5
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "press"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w1_bookcase",
+   "room": "office_w1",
+   "group": "authored",
+   "piece": "bookcase",
+   "anchor": "centre",
+   "at": [
+    15.5,
+    -12.35
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.6,
+    0.45
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "bookcase"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w1_settee",
+   "room": "office_w1",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    20.6,
+    -12.5
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.8,
+    0.7
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w2_desk_a",
+   "room": "office_w2",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    15.2,
+    -23.5
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w2_desk_b",
+   "room": "office_w2",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    19.8,
+    -23.5
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w2_chair_a",
+   "room": "office_w2",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    15.2,
+    -22.75
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w2_chair_b",
+   "room": "office_w2",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    19.8,
+    -22.75
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w2_hats",
+   "room": "office_w2",
+   "group": "authored",
+   "piece": "hat_stand",
+   "anchor": "centre",
+   "at": [
+    21.9,
+    -12.6
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1.9,
+   "blocks": true,
+   "tags": [
+    "stand"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w2_standing_desk",
+   "room": "office_w2",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    17.5,
+    -19
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.4,
+    0.7
+   ],
+   "height_m": 1.3,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w2_safe",
+   "room": "office_w2",
+   "group": "authored",
+   "piece": "safe",
+   "anchor": "centre",
+   "at": [
+    22.2,
+    -13
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 180,
+   "footprint": [
+    0.9,
+    0.8
+   ],
+   "height_m": 1.5,
+   "blocks": true,
+   "tags": [
+    "safe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w2_press",
+   "room": "office_w2",
+   "group": "authored",
+   "piece": "letter_press",
+   "anchor": "centre",
+   "at": [
+    13,
+    -13
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.6,
+    0.5
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "press"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w2_bookcase",
+   "room": "office_w2",
+   "group": "authored",
+   "piece": "bookcase",
+   "anchor": "centre",
+   "at": [
+    15.5,
+    -12.35
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.6,
+    0.45
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "bookcase"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_w2_settee",
+   "room": "office_w2",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    20.6,
+    -12.5
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.8,
+    0.7
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "studio_e3_couch",
+   "room": "studio_e3",
+   "group": "authored",
+   "piece": "sofa",
+   "anchor": "centre",
+   "at": [
+    -21.9,
+    -16
+   ],
+   "floor_m": 14.5,
+   "facing_deg": 0,
+   "footprint": [
+    2,
+    0.8
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "sofa"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "studio_e3_shelves",
+   "room": "studio_e3",
+   "group": "authored",
+   "piece": "bookcase",
+   "anchor": "centre",
+   "at": [
+    -15,
+    -12.35
+   ],
+   "floor_m": 14.5,
+   "facing_deg": 270,
+   "footprint": [
+    1.6,
+    0.45
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "bookcase"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "studio_e3_paint_table",
+   "room": "studio_e3",
+   "group": "authored",
+   "piece": "work_table",
+   "anchor": "centre",
+   "at": [
+    -15.6,
+    -25.6
+   ],
+   "floor_m": 14.5,
+   "facing_deg": 270,
+   "footprint": [
+    1.4,
+    0.7
+   ],
+   "height_m": 0.8,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "studio_e3_stool",
+   "room": "studio_e3",
+   "group": "authored",
+   "piece": "high_stool",
+   "anchor": "centre",
+   "at": [
+    -18,
+    -21.2
+   ],
+   "floor_m": 14.5,
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.4
+   ],
+   "height_m": 0.75,
+   "blocks": true,
+   "tags": [
+    "stool"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e1_desk_a",
+   "room": "office_e1",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    -15.2,
+    -23.5
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e1_desk_b",
+   "room": "office_e1",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    -19.8,
+    -23.5
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e1_chair_a",
+   "room": "office_e1",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    -15.2,
+    -22.75
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e1_chair_b",
+   "room": "office_e1",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    -19.8,
+    -22.75
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e1_hats",
+   "room": "office_e1",
+   "group": "authored",
+   "piece": "hat_stand",
+   "anchor": "centre",
+   "at": [
+    -21.9,
+    -12.6
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1.9,
+   "blocks": true,
+   "tags": [
+    "stand"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e1_standing_desk",
+   "room": "office_e1",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    -17.5,
+    -19
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.4,
+    0.7
+   ],
+   "height_m": 1.3,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e1_safe",
+   "room": "office_e1",
+   "group": "authored",
+   "piece": "safe",
+   "anchor": "centre",
+   "at": [
+    -22.2,
+    -13
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 0,
+   "footprint": [
+    0.9,
+    0.8
+   ],
+   "height_m": 1.5,
+   "blocks": true,
+   "tags": [
+    "safe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e1_press",
+   "room": "office_e1",
+   "group": "authored",
+   "piece": "letter_press",
+   "anchor": "centre",
+   "at": [
+    -13,
+    -13
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    0.6,
+    0.5
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "press"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e1_bookcase",
+   "room": "office_e1",
+   "group": "authored",
+   "piece": "bookcase",
+   "anchor": "centre",
+   "at": [
+    -15.5,
+    -12.35
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.6,
+    0.45
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "bookcase"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e1_settee",
+   "room": "office_e1",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    -20.6,
+    -12.5
+   ],
+   "floor_m": 5.6,
+   "facing_deg": 270,
+   "footprint": [
+    1.8,
+    0.7
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e2_desk_a",
+   "room": "office_e2",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    -15.2,
+    -23.5
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e2_desk_b",
+   "room": "office_e2",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    -19.8,
+    -23.5
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e2_chair_a",
+   "room": "office_e2",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    -15.2,
+    -22.75
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e2_chair_b",
+   "room": "office_e2",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    -19.8,
+    -22.75
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e2_hats",
+   "room": "office_e2",
+   "group": "authored",
+   "piece": "hat_stand",
+   "anchor": "centre",
+   "at": [
+    -21.9,
+    -12.6
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.5,
+    0.5
+   ],
+   "height_m": 1.9,
+   "blocks": true,
+   "tags": [
+    "stand"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e2_standing_desk",
+   "room": "office_e2",
+   "group": "authored",
+   "piece": "standing_desk",
+   "anchor": "centre",
+   "at": [
+    -17.5,
+    -19
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.4,
+    0.7
+   ],
+   "height_m": 1.3,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e2_safe",
+   "room": "office_e2",
+   "group": "authored",
+   "piece": "safe",
+   "anchor": "centre",
+   "at": [
+    -22.2,
+    -13
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    0.9,
+    0.8
+   ],
+   "height_m": 1.5,
+   "blocks": true,
+   "tags": [
+    "safe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e2_press",
+   "room": "office_e2",
+   "group": "authored",
+   "piece": "letter_press",
+   "anchor": "centre",
+   "at": [
+    -13,
+    -13
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.6,
+    0.5
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "press"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e2_bookcase",
+   "room": "office_e2",
+   "group": "authored",
+   "piece": "bookcase",
+   "anchor": "centre",
+   "at": [
+    -15.5,
+    -12.35
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.6,
+    0.45
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "bookcase"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_e2_settee",
+   "room": "office_e2",
+   "group": "authored",
+   "piece": "settee",
+   "anchor": "centre",
+   "at": [
+    -20.6,
+    -12.5
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.8,
+    0.7
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "settee"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f1_desk_0",
+   "room": "office_f1",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    7.093,
+    -24.2
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f1_chair_0",
+   "room": "office_f1",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    7.093,
+    -23.45
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f1_desk_1",
+   "room": "office_f1",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    10.638,
+    -24.2
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f1_chair_1",
+   "room": "office_f1",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    10.638,
+    -23.45
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f1_safe",
+   "room": "office_f1",
+   "group": "authored",
+   "piece": "safe",
+   "anchor": "centre",
+   "at": [
+    5.97,
+    -15
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    0.9,
+    0.8
+   ],
+   "height_m": 1.5,
+   "blocks": true,
+   "tags": [
+    "safe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f1_bookcase",
+   "room": "office_f1",
+   "group": "authored",
+   "piece": "bookcase",
+   "anchor": "centre",
+   "at": [
+    11.21,
+    -14.65
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.6,
+    0.45
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "bookcase"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f1_press",
+   "room": "office_f1",
+   "group": "authored",
+   "piece": "letter_press",
+   "anchor": "centre",
+   "at": [
+    10.465,
+    -14.8
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.6,
+    0.5
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "press"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f1_table",
+   "room": "office_f1",
+   "group": "authored",
+   "piece": "center_table",
+   "anchor": "centre",
+   "at": [
+    8.865,
+    -19.5
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    1.6,
+    1
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f2_desk_0",
+   "room": "office_f2",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    -3.547,
+    -24.2
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f2_chair_0",
+   "room": "office_f2",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    -3.547,
+    -23.45
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f2_desk_1",
+   "room": "office_f2",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    0,
+    -24.2
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f2_chair_1",
+   "room": "office_f2",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    0,
+    -23.45
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f2_desk_2",
+   "room": "office_f2",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    3.547,
+    -24.2
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f2_chair_2",
+   "room": "office_f2",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    3.547,
+    -23.45
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f2_safe",
+   "room": "office_f2",
+   "group": "authored",
+   "piece": "safe",
+   "anchor": "centre",
+   "at": [
+    -4.67,
+    -15
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    0.9,
+    0.8
+   ],
+   "height_m": 1.5,
+   "blocks": true,
+   "tags": [
+    "safe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f2_bookcase",
+   "room": "office_f2",
+   "group": "authored",
+   "piece": "bookcase",
+   "anchor": "centre",
+   "at": [
+    4.12,
+    -14.65
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.6,
+    0.45
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "bookcase"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f2_press",
+   "room": "office_f2",
+   "group": "authored",
+   "piece": "letter_press",
+   "anchor": "centre",
+   "at": [
+    1.6,
+    -14.8
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.6,
+    0.5
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "press"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f2_table",
+   "room": "office_f2",
+   "group": "authored",
+   "piece": "center_table",
+   "anchor": "centre",
+   "at": [
+    0,
+    -19.5
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    1.6,
+    1
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "table"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f3_desk_0",
+   "room": "office_f3",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    -10.637,
+    -24.2
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f3_chair_0",
+   "room": "office_f3",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    -10.637,
+    -23.45
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f3_desk_1",
+   "room": "office_f3",
+   "group": "authored",
+   "piece": "office_desk",
+   "anchor": "centre",
+   "at": [
+    -7.092,
+    -24.2
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.5,
+    0.8
+   ],
+   "height_m": 1,
+   "blocks": true,
+   "tags": [
+    "desk"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f3_chair_1",
+   "room": "office_f3",
+   "group": "authored",
+   "piece": "chair",
+   "anchor": "centre",
+   "at": [
+    -7.092,
+    -23.45
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.45,
+    0.45
+   ],
+   "height_m": 0.9,
+   "blocks": true,
+   "tags": [
+    "chair"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f3_safe",
+   "room": "office_f3",
+   "group": "authored",
+   "piece": "safe",
+   "anchor": "centre",
+   "at": [
+    -11.76,
+    -15
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    0.9,
+    0.8
+   ],
+   "height_m": 1.5,
+   "blocks": true,
+   "tags": [
+    "safe"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f3_bookcase",
+   "room": "office_f3",
+   "group": "authored",
+   "piece": "bookcase",
+   "anchor": "centre",
+   "at": [
+    -6.52,
+    -14.65
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    1.6,
+    0.45
+   ],
+   "height_m": 2.1,
+   "blocks": true,
+   "tags": [
+    "bookcase"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f3_press",
+   "room": "office_f3",
+   "group": "authored",
+   "piece": "letter_press",
+   "anchor": "centre",
+   "at": [
+    -7.265,
+    -14.8
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 270,
+   "footprint": [
+    0.6,
+    0.5
+   ],
+   "height_m": 1.1,
+   "blocks": true,
+   "tags": [
+    "press"
+   ],
+   "grade": "reconstructed",
+   "sources": [],
+   "basis": "reconstructed"
+  },
+  {
+   "id": "office_f3_table",
+   "room": "office_f3",
+   "group": "authored",
+   "piece": "center_table",
+   "anchor": "centre",
+   "at": [
+    -8.865,
+    -19.5
+   ],
+   "floor_m": 10.2,
+   "facing_deg": 0,
+   "footprint": [
+    1.6,
+    1
+   ],
+   "height_m": 0.76,
+   "blocks": true,
+   "tags": [
+    "table"
    ],
    "grade": "reconstructed",
    "sources": [],

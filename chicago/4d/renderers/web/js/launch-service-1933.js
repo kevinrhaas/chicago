@@ -80,7 +80,10 @@ function circuit(name, boats, interval) {
       // Entrance. This clears the shared channel before the next boat
       // from Federal arrives. The derivative below gives the speed.
       const progress=distance/(seconds-ramp);
-      const bias=span>interval ? .44 : 0;
+      // T-4436: with an eighth launch the return leg spans four intervals.
+      // A gentler bias puts her through the Science Bridge channel between
+      // the southbound boats from Federal (the window is about .05 to .3).
+      const bias=span>interval ? (span>3*interval ? .17 : .44) : 0;
       const u=progress+bias*progress*(1-progress);
       // T-4413 boats: a boat at the visitor's helm is away; her stand-in keeps her slot.
       const {mesh,car,wake,oar}=boats[i].away ?? boats[i], berth=docks[k], {path,length}=legs[k];

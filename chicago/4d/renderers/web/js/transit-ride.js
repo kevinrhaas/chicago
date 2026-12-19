@@ -454,11 +454,16 @@ export function createTransitRide({ sources, say = () => {}, standable = () => t
       // seat's own view; from behind or above, the view just goes on)
       if (riding.reseat) {
         riding.reseat = false;
+        // T-4430: a place that asks the eye to look somewhere (`look`, degrees: pushing a rolling
+        // chair, down over it) sets the pitch on taking it, and handing it back levels it again
+        const look = Number.isFinite(seat.look) ? seat.look * Math.PI / 180 : null;
         const eyeH = WALK?.eyeHeight ?? 1.6, from = eyeOf(walker);
         const walked = !!from && cam.view === 'helm' && boardWay.begin({ dir: 'on', from, frame: frameOf(seat), seatEye: seatEyeOf(seat, eyeH),
-          endBearing: seat.heading, eyeH, ground: (e, n) => walker.surfaceAt?.(e, n) ?? groundAt(e, n), nodes: ['seat'] });
+          endBearing: seat.heading, endPitch: look ?? 0, eyeH, ground: (e, n) => walker.surfaceAt?.(e, n) ?? groundAt(e, n), nodes: ['seat'] });
+        if (look !== null) { riding.looked = true; if (!walked) s.pitch = look; }
         if (!walked) { bearing = heading; riding.lastHeading = heading; }
       }
+      if (riding.looked && !Number.isFinite(seat.look)) { s.pitch = 0; riding.looked = false; }
       if (boardWay.active) {
         const p = boardWay.place(frameOf(seat), seatEyeOf(seat, WALK?.eyeHeight ?? 1.6));
         if (p) { eyeTo(walker, p, WALK?.eyeHeight ?? 1.6); riding.eye = { e: p.e, n: p.n, y: p.y }; return true; }

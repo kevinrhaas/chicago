@@ -5,12 +5,17 @@
  * drops the smaller trim. Every triangle is turned away from a point inside
  * the solid it bounds, so no face depends on a hand-kept winding. */
 import * as THREE from 'three';
+import { applyFairFinish } from './fair-materials-1933.js';
+import { declarations as southWallGLSL, varying as southWallVarying } from './south-walls-1933.js';
 
 const glass = 0x2f3a40, stone = 0xd2c7b0, slate = 0x3b3e43;
 
 export function createCustom(building, ground, confidence, detail) {
   const light = detail === 'light';
-  const positions = [], colors = [], color = new THREE.Color();
+  const positions = [], colors = [], masonry = [], color = new THREE.Color();
+  // T-4437: wall tints laid in brick courses by the South Side's own brick shader
+  // (south-walls-1933.js), on the plain brick side and rear walls.
+  const bricks = new Set();
   const pts = building.parts.flatMap(part => part.pts);
   const base = Math.min(...pts.map(([e, n]) => ground(e, n)));
   const P = (e, n, y) => [e, base + y, -n];
@@ -21,7 +26,8 @@ export function createCustom(building, ground, confidence, detail) {
     const m = [(a[0] + b[0] + c[0]) / 3 - ref[0], (a[1] + b[1] + c[1]) / 3 - ref[1], (a[2] + b[2] + c[2]) / 3 - ref[2]];
     const order = nx * m[0] + ny * m[1] + nz * m[2] < 0 ? [a, c, b] : [a, b, c];
     color.setHex(tint);
-    for (const p of order) { positions.push(...p); color.toArray(colors, colors.length); }
+    const kind = bricks.has(tint) ? 1 : 0;
+    for (const p of order) { positions.push(...p); color.toArray(colors, colors.length); masonry.push(kind); }
   }
   const quad = (a, b, c, d, tint, ref) => { tri(a, b, c, tint, ref); tri(a, c, d, tint, ref); };
   const centroid = ring => ring.reduce(([x, y], [e, n]) => [x + e / ring.length, y + n / ring.length], [0, 0]);
@@ -554,6 +560,7 @@ export function createCustom(building, ground, confidence, detail) {
       // mezzanine light; above, two pairs of windows to each bay between tall piers, the top
       // storey's windows round-headed, a cornice and a panelled parapet. The colours are estimated.
       const tc = 0xd8d1c1, tcDeep = 0xc6bca8, brick = 0x7a5442, shop = 0x2c3539, sash = 0x3a4448, roofc = 0x5a5550;
+      bricks.add(brick);
       const [arcade, bank, rear] = building.parts;
       const H = arcade.height_m;
       prism(arcade.pts, -.6, H, brick, roofc);
@@ -625,22 +632,71 @@ export function createCustom(building, ground, confidence, detail) {
       if (!light) { bf.pane(L / 2 - .45, L / 2 + .45, 9.3, 9.75, 0x9a907c, .52); bf.arch(L / 2, .45, 9.75, 0x9a907c, .52); }
     },
     victory_monument_1933: () => {
-      // NR form: a granite drum on a stepped base with bronze reliefs. The
-      // doughboy was added in 1936 and is left off.
-      const granite = 0xdcd8cc, bronze = 0x3d4a40, paving = 0xb9b3a6;
+      // T-4437, from the Commons photograph (commons_victory_monument_2007) and the NR form: a
+      // round drum of pale granite on a plain round base and a moulded step; four deep niches
+      // holding the bronze reliefs, fluted pilasters between them, a frieze of carved panels and
+      // a moulded cornice. Proportions are read off the photograph and scaled to the 8.8 m the
+      // monument was already given. The bronze doughboy on top was added in 1936 and is left
+      // off. The figures in the reliefs (a soldier, a mother, Columbia) are not modelled: each
+      // niche shows its bronze ground only, rather than a figure made of boxes.
+      const granite = 0xe6e3da, deep = 0xd3cfc2, flute = 0xc2bdb0, bronze = 0x719197, paving = 0xb9b3a6;
       const [e, n] = centroid(building.parts[0].pts);
-      prism(ring(e, n, 6.2, 16), -.4, .06, paving);
-      prism(ring(e, n, 3.0), -.4, 1.3, granite);
-      prism(ring(e, n, 2.6), 1.3, 1.75, granite);
-      prism(ring(e, n, 1.8), 1.75, 7.6, granite);
-      prism(ring(e, n, 2.0), 7.6, 8.45, granite);
-      prism(ring(e, n, 1.8), 8.45, 8.8, granite);
-      for (let k = 0; k < 3; k++) {
-        const q = Math.PI / 2 + k * 2 * Math.PI / 3;
-        const f = face([e + 1.8 * Math.cos(q - .42), n + 1.8 * Math.sin(q - .42)], [e + 1.8 * Math.cos(q + .42), n + 1.8 * Math.sin(q + .42)]);
-        f.box(.1, f.len - .1, -.05, .25, 2.3, 6.4, bronze);
-        if (!light) f.box(-.25, f.len + .25, -.05, .3, 6.8, 7.3, granite);
+      const K = light ? 16 : 32, R = 1.54, back = 1.12, y0 = 2.9, y1 = 6.95;
+      const ang = i => 2 * Math.PI * (i - .5) / K;   // segment i spans ang(i)..ang(i + 1)
+      const at = (q, r, y) => P(e + r * Math.cos(q), n + r * Math.sin(q), y);
+      const axis = y => P(e, n, y);
+      // The niches face the four points of the compass (the NR form's four plaques).
+      const niche = i => { const c = (ang(i) + ang(i + 1)) / 2, d = Math.abs(((c + Math.PI / 4) % (Math.PI / 2)) - Math.PI / 4); return d < Math.PI * (light ? .19 : .16); };
+      const band = (r, ya, yb, tint, ra = r) => {
+        for (let i = 0; i < K; i++) quad(at(ang(i), ra, ya), at(ang(i + 1), ra, ya), at(ang(i + 1), r, yb), at(ang(i), r, yb), tint, axis((ya + yb) / 2));
+      };
+      const cap = (r, y, tint, up = true) => {
+        for (let i = 0; i < K; i++) tri(axis(y), at(ang(i), r, y), at(ang(i + 1), r, y), tint, axis(y + (up ? -1 : 1)));
+      };
+      const annulus = (r0, r1, y, tint, up = true) => {
+        for (let i = 0; i < K; i++) quad(at(ang(i), r0, y), at(ang(i + 1), r0, y), at(ang(i + 1), r1, y), at(ang(i), r1, y), tint, axis(y + (up ? -1 : 1)));
+      };
+      prism(ring(e, n, 6.2, light ? 12 : 20), -.4, .06, paving);
+      // The base: a plain cylinder with a joint a third of the way up, a moulded top and the step.
+      band(2.32, -.4, 1.62, granite); annulus(2.32, 2.38, 1.62, granite); band(2.38, 1.62, 1.74, granite);
+      if (!light) band(2.33, .5, .53, deep);
+      annulus(2.05, 2.38, 1.74, granite); band(2.05, 1.74, 2.0, granite); band(1.93, 2.0, 2.36, granite, 2.05);
+      annulus(R, 1.93, 2.36, granite);
+      // The drum, with the niches cut into it between y0 and y1: each niche has parallel sides
+      // and a flat back 0.35 m in from its opening, the bronze relief's ground.
+      band(R, 2.36, y0, granite);
+      for (let i = 0; i < K; i++) if (!niche(i)) quad(at(ang(i), R, y0), at(ang(i + 1), R, y0), at(ang(i + 1), R, y1), at(ang(i), R, y1), granite, axis((y0 + y1) / 2));
+      for (let i = 0; i < K; i++) {
+        if (!niche(i) || niche(i - 1)) continue;
+        let j = i; while (niche(j + 1)) j++;
+        const q0 = ang(i), q1 = ang(j + 1), c = (q0 + q1) / 2, half = R * Math.sin((q1 - q0) / 2);
+        const dist = R * Math.cos((q1 - q0) / 2) - .35, d = [Math.cos(c), Math.sin(c)], l = [-Math.sin(c), Math.cos(c)];
+        const B = (k, y) => P(e + d[0] * dist + l[0] * k * half, n + d[1] * dist + l[1] * k * half, y);
+        const inner = P(e + d[0] * (dist - 1), n + d[1] * (dist - 1), (y0 + y1) / 2);
+        quad(B(-1, y0), B(1, y0), B(1, y1), B(-1, y1), bronze, inner);
+        quad(B(-1, y0), at(q0, R, y0), at(q0, R, y1), B(-1, y1), granite, P(...[e + d[0] * dist - l[0] * (half + .2), n + d[1] * dist - l[1] * (half + .2)], (y0 + y1) / 2));
+        quad(B(1, y0), at(q1, R, y0), at(q1, R, y1), B(1, y1), granite, P(...[e + d[0] * dist + l[0] * (half + .2), n + d[1] * dist + l[1] * (half + .2)], (y0 + y1) / 2));
+        // The sill and the head: the arc of the opening back to the relief.
+        for (const [y, ref] of [[y0, y0 - 1], [y1, y1 + 1]]) {
+          const rim = [B(-1, y), ...Array.from({ length: j - i + 2 }, (_, k) => at(ang(i + k), R, y)), B(1, y)];
+          for (let k = 1; k + 1 < rim.length; k++) tri(rim[0], rim[k], rim[k + 1], granite, axis(ref));
+        }
       }
+      band(R, y1, 7.33, granite);
+      // The frieze: a carved panel over each niche, plain between.
+      for (let i = 0; i < K; i++) quad(at(ang(i), R, 7.33), at(ang(i + 1), R, 7.33), at(ang(i + 1), R, 8.06), at(ang(i), R, 8.06), niche(i) ? deep : granite, axis(7.7));
+      annulus(R, 1.66, 8.06, granite, false); band(1.66, 8.06, 8.3, granite);
+      annulus(1.66, 1.74, 8.3, granite, false); band(1.74, 8.3, 8.52, granite);
+      annulus(1.6, 1.74, 8.52, granite); band(1.6, 8.52, 8.8, granite); cap(1.6, 8.8, granite);
+      // Fluted pilasters between the niches; bands round the base of the frieze and the niches.
+      for (let k = 0; k < 4; k++) {
+        const q = Math.PI / 4 + k * Math.PI / 2, w = .27;
+        const f = face([e + R * Math.cos(q - w / R), n + R * Math.sin(q - w / R)], [e + R * Math.cos(q + w / R), n + R * Math.sin(q + w / R)]);
+        const lift = R - R * Math.cos(w / R);
+        f.box(0, f.len, -lift - .02, .06, y0 - .25, y1 + .12, granite);
+        if (!light) for (let j = 1; j < 5; j++) f.pane(j * f.len / 5 - .025, j * f.len / 5 + .025, y0 - .05, y1 - .05, flute, .065);
+      }
+      if (!light) { band(R + .03, y0 - .3, y0 - .22, deep); band(R + .03, 7.25, 7.33, deep); }
     },
   }[building.id];
   if (!draw) throw new Error('Unexpected South Side landmark ' + building.id);
@@ -652,10 +708,38 @@ export function createCustom(building, ground, confidence, detail) {
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86 });
+  // T-4437: the monument takes the fair's own granite and bronze finishes.
+  if (building.id === 'victory_monument_1933') applyFairFinish(geometry, material, building.id);
+  else if (bricks.size) {
+    geometry.setAttribute('aMasonry', new THREE.Float32BufferAttribute(masonry, 1));
+    brickCourses(material, light);
+  }
   confidence?.patch(material);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'context:city:' + building.id;
   mesh.castShadow = !light;
   mesh.receiveShadow = true;
   return [mesh];
+}
+
+// T-4437: brick courses on a landmark's plain walls, by the shader the South Side's lot
+// buildings already use (south-walls-1933.js southMasonry), in metres along each wall and up it.
+// Light keeps the plain colour.
+function brickCourses(material, light) {
+  if (light) return;
+  material.customProgramCacheKey = () => 'south-landmark-brick-1';
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = 'attribute float aMasonry;\nvarying float vMasonry;\nvarying vec3 vMasonryAt;\nvarying vec3 vMasonryN;\n'
+      + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  vMasonry = aMasonry; vMasonryAt = (modelMatrix * vec4(transformed, 1.)).xyz; vMasonryN = normalize(mat3(modelMatrix) * objectNormal);`);
+    shader.fragmentShader = 'varying float vMasonry;\nvarying vec3 vMasonryAt;\nvarying vec3 vMasonryN;\n'
+      + 'float fBox(float x, float h, float aa) { return clamp((h - abs(x)) / max(aa, 1e-4) + 0.5, 0.0, 1.0); }\n'
+      + southWallGLSL.slice(southWallVarying.length)
+      + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  if (vMasonry > .5 && abs(vMasonryN.y) < .5) {
+    vec2 along = normalize(vec2(-vMasonryN.z, vMasonryN.x));
+    vec2 wallAt = vec2(dot(vMasonryAt.xz, along), vMasonryAt.y);
+    diffuseColor.rgb = southMasonry(diffuseColor.rgb, wallAt, max(fwidth(wallAt), vec2(1e-4)), .37, 0.);
+  }`);
+  };
 }

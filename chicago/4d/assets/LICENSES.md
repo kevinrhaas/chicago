@@ -2935,6 +2935,8 @@ audio/evidence/church-bell-proxy.json
 | `audio/originals/intake/445673_2689358-hq.mp3` | CrownieYT — https://freesound.org/people/CrownieYT/sounds/445673/ | CC0-1.0 |
 | `audio/originals/intake/625473_9341034-hq.mp3` | jcookvoice — https://freesound.org/people/jcookvoice/sounds/625473/ | CC0-1.0 |
 | `audio/originals/intake/675102_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675102/ | CC0-1.0 |
+| `audio/originals/intake/662258_4980667-hq.mp3` | jamesdrake89 — https://freesound.org/people/jamesdrake89/sounds/662258/ | CC0-1.0 |
+| `audio/originals/intake/637200_612689-hq.mp3` | kyles — https://freesound.org/people/kyles/sounds/637200/ | CC0-1.0 |
 
 Project-authored evidence metadata:
 
@@ -2961,6 +2963,8 @@ audio/evidence/ball-bat-1871.json
 audio/evidence/ball-catch-1871.json
 audio/evidence/ball-call-1871.json
 audio/evidence/ball-cheer-1871.json
+audio/evidence/ball-bounce-1871.json
+audio/evidence/ball-bat-down-1871.json
 ```
 
 Rain and thunder, every year (T-4161):
