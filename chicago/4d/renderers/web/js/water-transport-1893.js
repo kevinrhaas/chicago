@@ -140,31 +140,58 @@ function boardingPlace(g,site,level,out,light) {
   }
 }
 
+/**
+ * T-4407 (Kevin, 2026-12-18: "make sure we have and drive and ride the electric launches"): every
+ * hull is drawn once in its own frame (bow on -z, x to starboard, y up from the datum) and placed
+ * by its mesh's position and turn, so a launch can run the lagoon circuit, be ridden and be
+ * driven (launch-circuit-1893.js). A launch alongside a landing wears its lines to the float and
+ * the steps down from the gangboard (`moored`); under way she wears neither. The floats, piles
+ * and fare boards stay where they are, a mesh of their own. One geometry per kind serves every
+ * hull of it.
+ */
 export function inlandBoats(sites,level,detail,confidence) {
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82});
   confidence?.patch(material);
   const light=detail==='light';
-  const out={pieces:[],footprints:[],decks:[]};
+  const out={pieces:[],footprints:[],decks:[],landings:[],hulls:{}};
+  const local=([x,y,z])=>[x,y,z];
+  const frame=(x,z)=>[x,-z];
+  function hull(site,moored) {
+    const key=site.kind+(moored?':moored':'');
+    if(out.hulls[key]) return out.hulls[key];
+    const g=sculpture();
+    const boat={x:0,z:0,length:site.length_m,width:site.width_m,launch:site.kind==='launch'};
+    if(moored) boat.moor={side:-1,x:-2.38,z:0,span:7,y:1.05};
+    drawBoat(g,local,0,level,light,boat);
+    return out.hulls[key]=g.geometry();
+  }
   for(const site of sites) {
-    const g=sculpture(), angle=site.heading*Math.PI/180;
-    const c=Math.cos(angle),s=Math.sin(angle);
-    const at=(x,z)=>[site.e+c*x-s*z,site.n-s*x-c*z];
-    const world=([x,y,z])=>{
-      const [e,n]=at(x,z);
-      return [e,y,-n];
-    };
-    const boat={x:0,z:0,length:site.length_m,width:site.width_m,launch:site.kind==='launch',wake:!site.landing};
-    if(site.landing) {
-      boardingPlace(g,site,level,out,light);
-      boat.moor={side:-1,x:-2.38,z:0,span:7,y:1.05};
-    }
-    drawBoat(g,world,-angle,level,light,boat);
-    const mesh=new THREE.Mesh(g.geometry(),material);
+    const angle=site.heading*Math.PI/180;
+    const launch=site.kind==='launch';
+    const mesh=new THREE.Mesh(hull(site,!!site.landing),material);
     mesh.name='context:fair:boat:'+site.id;
     mesh.castShadow=mesh.receiveShadow=true;
-    const glints=waterGlints(at,[boat],level,light);
+    mesh.position.set(site.e,0,-site.n);
+    mesh.rotation.y=-angle;
+    const shape={x:0,z:0,length:site.length_m,width:site.width_m,moor:site.landing?{side:-1}:null};
+    const glints=waterGlints(frame,[shape],level,light);
     glints.mesh.name=mesh.name+':ripples';
-    out.pieces.push({mesh,site,glints});
+    // Short, broken diverging wakes behind a craft with way on.
+    const wake=waterGlints(frame,[{...shape,moor:null,wake:true,ripples:false}],level,light);
+    wake.mesh.name=mesh.name+':wake';
+    for(const m of [glints.mesh,wake.mesh]) { m.position.copy(mesh.position); m.rotation.copy(mesh.rotation); }
+    wake.mesh.visible=!site.landing;
+    let landing=null;
+    if(site.landing) {
+      const g=sculpture();
+      boardingPlace(g,site,level,out,light);
+      landing=new THREE.Mesh(g.geometry(),material);
+      landing.name='context:fair:landing:'+site.id;
+      landing.castShadow=landing.receiveShadow=true;
+      out.landings.push({mesh:landing,site});
+    }
+    out.pieces.push({mesh,site,glints,wake,landing,moves:true,
+      geometry:launch?{free:hull(site,false),moored:hull(site,true)}:{free:mesh.geometry}});
   }
   return out;
 }

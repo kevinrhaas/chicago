@@ -428,6 +428,18 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       }
       footprints.push(...edges.footprints);
       out.decks.push(...edges.decks);
+      // T-4418: Central Station, the Roosevelt Road and 23rd Street viaducts, Grant Park.
+      const {surroundings1933}=await import('./surroundings-1933.js');
+      const around=surroundings1933(rail,ground,confidence,detail);
+      for(const {mesh,record,instances} of around.pieces) {
+        out.group.add(mesh);
+        meshes.push(mesh);
+        approachSites.push(record);
+        pickable.set(mesh,record);
+        out.census.triangles+=(mesh.geometry.index??mesh.geometry.attributes.position).count*(instances??1)/3;
+      }
+      footprints.push(...around.footprints);
+      out.decks.push(...around.decks);
     }
     await prairieSurfaces(meshes);
     if (out.doc.date.startsWith('1933')) {
@@ -659,10 +671,41 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       fairRuns.push(run);
     }
   }
+  // T-4415: the rolling chairs go round the Court of Honor, pushed by their attendants (the
+  // Report, pp. 93, 312-313; Flinn's Guide, p. 21): hire one to ride, or push it yourself.
+  let chairs = null;
+  if (historic && out.doc.fair_walks) {
+    const [{ rollingChairs }, { insideDeck, deckHeightAt }, { WALK_LIFT }] = await Promise.all([import('./rolling-chairs-1893.js'),
+      import('./deck-surface.js'), import('./fair-walks.js')]);
+    const bridges = (out.decks ?? []).filter((d) => d.kind === 'bridge' && d.profile);
+    // on the walks' top (the round is laid on the paving, which stands WALK_LIFT over the ground),
+    // and on the canal bridges, their carriageway's own rise
+    const chairGround = (e, n) => {
+      let y = ground(e, n) + WALK_LIFT;
+      for (const d of bridges) if (insideDeck(e, n, d.pts)) { const h = deckHeightAt(d, e, n); if (Number.isFinite(h) && h > y) y = h; }
+      return y;
+    };
+    const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72 });
+    confidence?.patch(material);
+    chairs = rollingChairs({ ground: chairGround, material, light: detail === 'light' });
+    const record = { id: 'rolling_chairs_1893', label: 'Rolling chairs', confidence: 'reconstructed',
+      source_ids: ['higinbotham_1898_fair_report', 'flinn_1893_official_guide'],
+      note: 'The Columbian Roller Chair Company let 2,200 wicker rolling chairs, each pushed by an attendant in a light-blue uniform and cap, from 22 stations: 75 cents an hour with an attendant, 40 cents without. Ride with the attendant, or push the chair yourself. The chair\'s form, the round of the Court of Honor and the stations\' places are reconstructed.' };
+    for (const mesh of chairs.meshes) {
+      out.group.add(mesh);
+      meshes.push(mesh);
+      pickable.set(mesh, record);
+      out.census.triangles += mesh.geometry.index.count / 3 * mesh.count;
+    }
+    registerService(chairs.service);
+    fairRuns.push(chairs);
+    out.rollingChairs = chairs;
+  }
   // T-4431: the Rolling Chair Company's stations at the gates and building entrances.
+  let stations = null;
   if (historic) {
     const { createChairStations } = await import('./chair-stations-1893.js');
-    const stations = createChairStations({ ground, confidence, detail });
+    stations = createChairStations({ ground, confidence, detail });
     for (const mesh of stations.meshes) {
       out.group.add(mesh);
       meshes.push(mesh);
@@ -682,19 +725,48 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const { createFairFigures } = await import('./fair-figures-1893.js');
     const figures = createFairFigures({ parent: out.group, light: detail === 'light' });
     out.fairFigures = figures;
+    // T-4415: the chairs' attendants, baked from the same asset store when it is attached.
+    let attendants = null;
+    if (chairs) {
+      const { attendantLayer } = await import('./rolling-chairs-1893.js');
+      attendants = attendantLayer({ parent: out.group, light: detail === 'light' });
+      const attach = figures.attach, dispose = figures.dispose;
+      let held = null, gone = false, storeOf = null;
+      figures.attach = (store) => {
+        attach(store);
+        if (storeOf || !store?.acquire) return;
+        storeOf = store;
+        import('./rolling-chair-attendants-1893.js').then(({ bakeAttendants }) => bakeAttendants(attendants, store, { isDisposed: () => gone }))
+          .then((id) => { held = id; if (gone) store.release(id, 3); }).catch(() => {});
+      };
+      figures.dispose = () => { gone = true; dispose(); attendants.dispose(); if (held) storeOf?.release(held, 3); };
+    }
     // Riders and crews are drawn only on trains within REACH of the eye: past it a person
     // aboard is under a couple of pixels.
     const reach = detail === 'light' ? 160 : detail === 'balanced' ? 240 : 320;
     const eye = { e: 0, n: 0 };
     out.placeFairFigures = (camera) => {
       if (camera?.position) { eye.e = camera.position.x; eye.n = -camera.position.z; }
-      const seated = [], standing = [];
+      const seated = [], standing = [], walking = [], rising = [], footboard = [];
       for (const run of fairRuns) {
-        seated.push(...(run.riders?.(eye, reach) ?? []));
+        run.watch?.(camera); // T-4414: who may come up or go from a stair's foot is out of view
+        (run.riderKind === 'footboard' ? footboard : seated).push(...(run.riders?.(eye, reach) ?? []));
         standing.push(...(run.crews?.(eye, reach) ?? []));
+        // T-4414: those waiting on the platforms, and riders stepping off and on
+        standing.push(...(run.waiting?.(eye, reach) ?? []));
+        walking.push(...(run.walkers?.(eye, reach) ?? []));
+        rising.push(...(run.rising?.(eye, reach) ?? []));
       }
       figures.place('seated', seated);
       figures.place('standing', standing);
+      figures.place('walking', walking);
+      figures.place('rising', rising);
+      figures.place('footboard', footboard);
+      if (attendants) {
+        // T-4431: the stations' attendants wait at their chairs' bars while the chairs are let (not on a closed day)
+        const going = chairs.attendants(eye, reach), open = !chairs.parked;
+        attendants.place(stations && open ? going.concat(stations.attendants(eye, reach)) : going);
+      }
     };
   }
   const wind = historic ? await import('./fair-wind-1893.js') : null;
@@ -774,21 +846,68 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const { inlandBoats } = await import('./water-transport-1893.js');
     const boats = inlandBoats(out.doc.fair_boats, out.doc.fair_basin.water_m, detail, confidence);
     smallCraft = boats.pieces;
-    // T-4416: the launches, heard while under way (fair-audio-1893.js launch-hum).
+    // T-4416: the launches, heard while under way (fair-audio-1893.js launch-hum). Each hull is a
+    // mesh placed at its site (T-4407 moves it), so the motor sits at the hull's own origin.
     out.fairLaunches = boats.pieces.filter(({ site }) => site.kind === 'launch')
-      .map(({ mesh, site }) => ({ mesh, at: [site.e, out.doc.fair_basin.water_m + .6, -site.n] }));
-    for (const { mesh, site, glints } of boats.pieces) {
-      out.group.add(mesh, glints.mesh);
-      meshes.push(mesh, glints.mesh);
+      .map(({ mesh }) => ({ mesh, at: [0, out.doc.fair_basin.water_m + .6, 0] }));
+    for (const { mesh, site, glints, wake, landing } of boats.pieces) {
+      out.group.add(mesh, glints.mesh, wake.mesh);
+      meshes.push(mesh, glints.mesh, wake.mesh);
       pickable.set(mesh, site);
-      out.census.triangles += (mesh.geometry.index.count + glints.mesh.geometry.attributes.position.count) / 3;
+      out.census.triangles += (mesh.geometry.index.count + glints.mesh.geometry.attributes.position.count
+        + wake.mesh.geometry.attributes.position.count) / 3;
+      if (landing) {
+        out.group.add(landing);
+        meshes.push(landing);
+        pickable.set(landing, site);
+        out.census.triangles += landing.geometry.index.count / 3;
+      }
     }
     (out.decks ??= []).push(...boats.decks);
     footprints.push(...boats.footprints);
+    // T-4407: the electric launches run Flinn's circuit, and are ridden and driven (launch-circuit-1893.js).
+    const { launchCircuit1893 } = await import('./launch-circuit-1893.js');
+    const { fairTransit1933 } = await import('./fair-transit-1933.js');
+    const { INLAND_CRAFT_1893 } = await import('./fair-boats-1893.js');
+    // ...and the gondolas row their round trips from their stages (gondolas-1893.js); each keeps clear of the others.
+    const { gondolas1893 } = await import('./gondolas-1893.js');
+    const level = out.doc.fair_basin.water_m;
+    let gondolas = null;
+    out.launches = launchCircuit1893({ pieces: boats.pieces, level, decks: boats.decks, ground,
+      craft: () => [...INLAND_CRAFT_1893, ...(gondolas?.hulls() ?? [])] });
+    const launchHulls = () => out.launches.boats.map((b) => ({ id: b.car.id, e: b.pose.e, n: b.pose.n, bearing: b.pose.bearing, length: b.L, beam: b.B }));
+    gondolas = gondolas1893({ pieces: boats.pieces, level, ground, craft: INLAND_CRAFT_1893,
+      movers: () => [...launchHulls(), ...gondolas.hulls()], material: boats.pieces[0].mesh.material });
+    out.gondolas = gondolas.services;
+    for (const st of gondolas.stages) {
+      out.group.add(st.mesh);
+      meshes.push(st.mesh);
+      out.census.triangles += st.mesh.geometry.index.count / 3;
+    }
+    out.decks.push(...gondolas.decks);
+    // ...and on the lake the Christopher Columbus and the Viking make their trips (lake-craft-1893.js).
+    out.lakeCraft = [];
+    if (landing) {
+      const { lakeCraft1893 } = await import('./lake-craft-1893.js');
+      const lake = lakeCraft1893({ pieces: landing.pieces, decks: out.decks, lake: 0.193, ground,
+        material: boats.pieces[0].mesh.material, bounds: { e: [2470, 5985], n: [-12645, -10400] } });
+      out.lakeCraft = lake.services;
+      for (const st of lake.stages) {
+        out.group.add(st.mesh);
+        meshes.push(st.mesh);
+        out.census.triangles += st.mesh.geometry.index.count / 3;
+      }
+      out.decks.push(...lake.decks);
+    }
+    // The boats ride the same boarding, riding and driving layer as the trains (T-4414 below):
+    // one fairTransit for the year, so neither replaces the other. Their decks are already laid.
+    const boatLines = [out.launches.line, ...gondolas.services.map((g) => g.line), ...out.lakeCraft.map((c) => c.line)];
+    for (const line of boatLines) services.add(line);
+    out.fairTransit = fairTransit1933(boatLines, undefined, { year: '1893' });
     const before = out.update;
     out.update = (dt, camera, windMps) => {
       before?.(dt, camera, windMps);
-      for (const { glints } of boats.pieces) glints.update(dt, camera);
+      for (const { glints, wake } of boats.pieces) { glints.update(dt, camera); if (wake.mesh.visible) wake.update(dt, camera); }
     };
   }
   if ((historic || fairRuns.length) && services.size) {
@@ -832,6 +951,24 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.cityTraffic=traffic;
     const before=out.update;
     out.update=(dt,camera,windMps)=>{ before?.(dt,camera,windMps); traffic.update(dt,camera); };
+  }
+  // T-4408: the fair fence, its street gates and what stood outside it.
+  if (out.doc.id==='jackson_park_neighborhood_1893') {
+    const {edges1893}=await import('./edges-1893.js');
+    const edges=await edges1893(ground,confidence,detail,footprints);
+    for(const {mesh,record,triangles} of edges.pieces) {
+      out.group.add(mesh);
+      approachSites.push(record);
+      meshes.push(mesh);
+      pickable.set(mesh,record);
+      out.census.triangles+=triangles ?? mesh.geometry.attributes.position.count/3;
+    }
+    footprints.push(...edges.footprints);
+    out.fairEdges=edges;
+    if (edges.update) {
+      const before=out.update;
+      out.update=(dt,camera,windMps)=>{ before?.(dt,camera,windMps); edges.update(dt); };
+    }
   }
   if (!footprints.length) return;
   const outlines = footprints.map((f) => f.pts);
@@ -1357,6 +1494,12 @@ export async function createContext({
     // Filter before building meshes, hit targets, walking obstacles or maps.
     // Leave the independently drawn streets, walkways and trees intact.
     doc = { ...doc, prairie_houses: doc.prairie_houses.filter(site => !placedModels.has(site.id)) };
+  }
+  if (sceneId === '1893' && doc.fair_districts?.length) {
+    // T-4398: a record the fair calendar dates (Cold Storage, burned 10 July) is left out on a
+    // day it was not there, before any mesh, wall, card or map mark is made of it.
+    const { districtsOn } = await import('./fair-calendar-1893.js');
+    doc = { ...doc, fair_districts: districtsOn(doc.fair_districts) };
   }
   out.doc = doc;
   if (doc.kind === 'fair_neighborhood') return fairNeighborhood(out, terrain, confidence, detail);

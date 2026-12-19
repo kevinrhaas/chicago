@@ -38,10 +38,22 @@ Exposition* (1898), [archive.org](https://archive.org/details/reportofpresiden00
   The Official Directory gives their light blue (p. 196); the
   [Dream City plate](https://columbus.iit.edu/dreamcity/00024044.html) shows five of them in the
   braided tunic, kepi and white gloves.
-- **Rolling chairs** (not yet drawn): the Columbian Roller Chair Company had 2,200 chairs and up to
-  1,400 attendants, mostly college students, "a light-blue uniform and cap"; 794,100 people hired
-  them; 75 cents an hour with an attendant
-  ([pp. 312-313](https://archive.org/details/reportofpresiden00worluoft/page/312/mode/1up), p. 93).
+- **Rolling chairs** (drawn round the Court of Honor, rolling-chairs-1893.js): the Columbian Roller
+  Chair Company had 2,200 chairs and up to 1,400 attendants, mostly college students, "a light-blue
+  uniform and cap"; 794,100 people hired them; 22 stations joined by telephone
+  ([pp. 312-313](https://archive.org/details/reportofpresiden00worluoft/page/312/mode/1up)); "wicker
+  rolling chairs, each pushed by an uniformed attendant" (p. 93). Flinn's Official Guide
+  ([p. 21](https://archive.org/details/officialguidetow00flin)): stations "inside all the main gates;
+  at the entrances of the great buildings and at various points throughout the grounds", 75 cents
+  an hour with a guide to push and 40 cents without, $6.00 and $3.50 a day, the chairs "easily
+  pushed and may be handled by a companion" (so the visitor may push one). **Disagreement:** a
+  Chicago Record piece of May 1893, reprinted by
+  [worldsfairchicago1893.com](https://worldsfairchicago1893.com/2018/09/04/rolling-chair-romances/),
+  gives each pusher "a braided uniform and cap" and calls one "one of the boys in gray", and puts
+  the chairs at 2,500. The Report, written after the season from the company's own return, is kept:
+  light blue, 2,200. The chair's own form is not described in either; a photograph (Chicago History
+  Museum ICHi-061768, "Wheelchair stand") was not reachable to read, so the form is reconstructed
+  (L-1893-rolling-chairs).
 
 Bancroft, *The Book of the Fair*, ch. 27
 ([columbus.iit.edu](https://columbus.iit.edu/bookfair/ch27.html)): opening day 137,557; the

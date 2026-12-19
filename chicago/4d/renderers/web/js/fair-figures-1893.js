@@ -26,26 +26,79 @@ export const RIDER_DRESSES = Object.freeze(['glessner_john_j_1904', 'glessner_fr
   'nelson_christine_1904_errand', 'anonymous_working_driver_1904']);
 const CLIP_FROM = 'anonymous_working_driver_1904', SEAT_CLIP = 'sit_drive_look_v2';
 /** How many of each kind one dress may draw at once. */
-export const CAP = Object.freeze({ seated: 640, standing: 64 });
+export const CAP = Object.freeze({ seated: 640, standing: 160, walking: 24, rising: 16, footboard: 32 });
+/**
+ * On a seat with a footboard before it (`footboard`, a rolling chair, T-4415): the knees at 15°,
+ * not the bench's 60°, so the shins reach forward to the board, not down through the seat.
+ */
+export const FOOTBOARD = Object.freeze({ calf: 15 });
+/** The walk's frames baked, a step cycle (1.2 s) in eight. */
+export const WALK_FRAMES = 8, WALK_CYCLE_S = 1.2;
+/** Rising from a seat (or sitting down, the same frames backwards), in four. */
+export const RISE_FRAMES = 4;
 
 const V = () => new THREE.Vector3();
 
 /** Pose a loaded figure and write its skin into static geometry, grouped by material. */
-export function bakeFigure(gltf, clip, seated) {
+/** Where a baked figure's feet are: the lowest point, and the middle (z) of what lies within
+ *  4 cm of it. */
+export function feetOf(geometry) {
+  const P = geometry.attributes.position;
+  let low = Infinity;
+  for (let i = 0; i < P.count; i++) low = Math.min(low, P.getY(i));
+  let z = 0, n = 0;
+  for (let i = 0; i < P.count; i++) if (P.getY(i) < low + 0.04) { z += P.getZ(i); n++; }
+  return { y: low, z: n ? z / n : 0 };
+}
+
+/**
+ * Pose a loaded figure and write its skin into static geometry, grouped by material. `rise`
+ * (0..1, T-4414): a seated figure part way to standing, every bone turned that share of the way
+ * from the seated pose to the idle, its feet kept where the seated figure's are (so a rider rises
+ * from the bench over their own feet); the origin stays the seated one.
+ */
+export function bakeFigure(gltf, clip, seated, opts = {}) {
+  // T-4415 (the rolling chairs): `opts.calf` the seated knees' bend; standing, `opts.clip` at
+  // `opts.time` s in place of the idle; `opts.dress(root)` dresses the clone before it is posed
+  // and `opts.pose(root)` bends it after (both before the skin is written)
+  const { walk = null, time = 0, rise = null } = opts;
+  let toFeet = null;
+  if (seated && rise != null) toFeet = feetOf(bakeFigure(gltf, clip, true).geometry);
   const root = cloneSkinned(gltf.scene);
   root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.set(1, 1, 1);
   root.updateMatrixWorld(true);
+  opts.dress?.(root);
   const mixer = new THREE.AnimationMixer(root);
   const idle = gltf.animations?.find((c) => c.name === 'idle') ?? gltf.animations?.[0];
-  const use = seated ? clip : idle;
-  if (use) { const a = mixer.clipAction(use); a.play(); mixer.setTime(seated ? 0 : 0.5); }
+  const use = seated ? clip : walk ?? opts.clip ?? idle;
+  if (use) { const a = mixer.clipAction(use); a.play(); mixer.setTime(seated ? 0 : walk || opts.clip ? time : 0.5); }
   root.updateMatrixWorld(true);
   if (seated) {
-    // the cab's pose with the knees bent further (60°, not 30°): a bench's height, feet on the floor
-    const seat = seatInCab(root, { ...CAB_SEAT_POSE, bends: CAB_SEAT_POSE.bends.map(([b, d, a]) => [b, /^calf_/.test(b) ? 60 : d, a]), hide: null }, root);
+    // the cab's pose with the knees bent further (60°, not 30°): a bench's height, feet on the floor;
+    // `opts.calf` sets the knees' bend for another seat (a rolling chair's footboard)
+    const calf = opts.calf ?? 60;
+    const seat = seatInCab(root, { ...CAB_SEAT_POSE, bends: CAB_SEAT_POSE.bends.map(([b, d, a]) => [b, /^calf_/.test(b) ? calf : d, a]), hide: null }, root);
     seat.apply();
     root.updateMatrixWorld(true);
+    if (toFeet && rise > 0) {
+      // the idle's pose on a second copy, and each bone carried that share of the way to it
+      const other = cloneSkinned(gltf.scene);
+      other.position.set(0, 0, 0); other.rotation.set(0, 0, 0); other.scale.set(1, 1, 1);
+      const m2 = new THREE.AnimationMixer(other);
+      if (idle) { m2.clipAction(idle).play(); m2.setTime(0.5); }
+      other.updateMatrixWorld(true);
+      const to = new Map();
+      other.traverse((o) => { if (o.isBone) to.set(o.name, o); });
+      root.traverse((o) => {
+        const b = o.isBone && to.get(o.name);
+        if (!b) return;
+        o.quaternion.slerp(b.quaternion, rise);
+        o.position.lerp(b.position, rise);
+      });
+      root.updateMatrixWorld(true);
+    }
   }
+  if (opts.pose) { opts.pose(root); root.updateMatrixWorld(true); }
   const parts = new Map(); // material -> { pos, nor, uv, idx }
   const v = V(), n = V(), nm = new THREE.Matrix3();
   root.traverse((o) => {
@@ -103,7 +156,13 @@ export function bakeFigure(gltf, clip, seated) {
   root.traverse((o) => { if (o.isBone && /^thigh_[lr]$/.test(o.name)) hips.push(o.getWorldPosition(V())); });
   mixer.stopAllAction();
   let fit = { x: 0, y: 0, z: 0 };
-  if (seated && hips.length === 2) {
+  if (toFeet) {
+    // the feet planted where the seated figure's are
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    const f = feetOf(g);
+    fit = { x: 0, y: f.y - toFeet.y, z: f.z - toFeet.z };
+  } else if (seated && hips.length === 2) {
     const hy = (hips[0].y + hips[1].y) / 2, hz = (hips[0].z + hips[1].z) / 2;
     let low = Infinity, back = Infinity;
     for (let i = 0; i < pos.length; i += 3) {
@@ -132,28 +191,40 @@ export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = fal
   const pool = new Map(); // `${kind}:${dress}` -> InstancedMesh
   const held = [];
   let store = null, disposed = false;
-  const lists = { seated: [], standing: [] };
+  const lists = { seated: [], standing: [], walking: [], rising: [], footboard: [] };
+  const frames = { walking: ['walk', WALK_FRAMES], rising: ['rise', RISE_FRAMES] };
   const m4 = new THREE.Matrix4();
   async function load() {
-    let clip = null;
+    let clip = null, walk = null;
     try {
       const driver = await store.acquire(CLIP_FROM, 3, () => 0);
       held.push(CLIP_FROM);
       clip = driver?.animations?.find((c) => c.name === SEAT_CLIP) ?? null;
+      walk = driver?.animations?.find((c) => c.name === 'walk') ?? null;
     } catch { /* no seated clip: the riders stay out */ }
     for (const dress of dresses) {
       if (disposed) return;
       let gltf;
       try { gltf = await store.acquire(dress, 3, () => 0); held.push(dress); } catch { continue; }
       if (disposed) return;
-      for (const kind of ['seated', 'standing']) {
-        if (kind === 'seated' && !clip) continue;
+      // seated, standing, and the walk's frames (T-4414: riders stepping on and off)
+      const kinds = ['seated', 'standing', 'footboard', ...(walk ? Array.from({ length: WALK_FRAMES }, (_, f) => 'walk' + f) : []),
+        ...Array.from({ length: RISE_FRAMES }, (_, f) => 'rise' + f)];
+      for (const kind of kinds) {
+        if ((kind === 'seated' || kind === 'footboard' || kind.startsWith('rise')) && !clip) continue;
         let baked;
-        try { baked = bakeFigure(gltf, clip, kind === 'seated'); } catch { continue; }
-        const cap = Math.round(CAP[kind] / (light ? 2 : 1));
+        const f = kind.startsWith('walk') ? Number(kind.slice(4)) : -1;
+        const r = kind.startsWith('rise') ? Number(kind.slice(4)) : -1;
+        try {
+          baked = f >= 0 ? bakeFigure(gltf, clip, false, { walk, time: walk.duration * f / WALK_FRAMES })
+            : r >= 0 ? bakeFigure(gltf, clip, true, { rise: (r + 0.5) / RISE_FRAMES })
+              : kind === 'footboard' ? bakeFigure(gltf, clip, true, { calf: FOOTBOARD.calf })
+                : bakeFigure(gltf, clip, kind === 'seated');
+        } catch { continue; }
+        const cap = Math.round((f >= 0 ? CAP.walking : r >= 0 ? CAP.rising : CAP[kind]) / (light ? 2 : 1));
         const mesh = new THREE.InstancedMesh(baked.geometry, baked.materials, cap);
         mesh.name = `fair-figures:${kind}:${dress}`;
-        mesh.count = 0; mesh.frustumCulled = false;
+        mesh.count = 0; mesh.frustumCulled = false; mesh.visible = false;
         mesh.castShadow = !light; mesh.receiveShadow = false;
         mesh.raycast = () => {};
         mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -164,19 +235,25 @@ export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = fal
     }
     draw();
   }
-  function draw() {
-    for (const kind of ['seated', 'standing']) {
-      const meshes = dresses.map((d) => pool.get(`${kind}:${d}`));
-      const live = meshes.filter(Boolean);
-      for (const m of live) m.count = 0;
-      if (!live.length) continue;
-      for (const item of lists[kind]) {
-        const mesh = live[Math.abs(item.i | 0) % live.length];
-        if (mesh.count >= mesh.instanceMatrix.count) continue;
-        mesh.setMatrixAt(mesh.count++, item.m);
-      }
-      for (const m of live) m.instanceMatrix.needsUpdate = true;
+  function fill(kind, list) {
+    const live = dresses.map((d) => pool.get(`${kind}:${d}`)).filter(Boolean);
+    for (const m of live) m.count = 0;
+    if (!live.length) return;
+    for (const item of list) {
+      const mesh = live[Math.abs(item.i | 0) % live.length];
+      if (mesh.count >= mesh.instanceMatrix.count) continue;
+      mesh.setMatrixAt(mesh.count++, item.m);
     }
+    for (const m of live) { m.instanceMatrix.needsUpdate = true; m.visible = m.count > 0; }
+  }
+  function draw() {
+    for (const kind of Object.keys(lists)) put(kind, lists[kind]);
+  }
+  function put(kind, list) {
+    const framed = frames[kind];
+    if (!framed) return fill(kind, list);
+    const [name, n] = framed;
+    for (let f = 0; f < n; f++) fill(name + f, list.filter((w) => (w.f | 0) % n === f));
   }
   return {
     attach(s) {
@@ -185,8 +262,10 @@ export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = fal
       load();
     },
     get ready() { return pool.size > 0; },
-    /** This frame's riders (`seated`) or crews (`standing`): [{ m, i }]. */
-    place(kind, list) { lists[kind] = list; draw(); },
+    /** This frame's riders (`seated`; in a rolling chair, `footboard`), crews and those waiting (`standing`), those stepping
+     *  on and off (`walking`, each with `f`, its frame of the step) and those rising from a seat
+     *  or sitting down (`rising`, `f` its frame, at the seated origin): [{ m, i, f? }]. */
+    place(kind, list) { lists[kind] = list; put(kind, list); },
     matrix: () => m4,
     dispose() {
       disposed = true;

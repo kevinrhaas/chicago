@@ -232,6 +232,35 @@
     ]
    ],
    "basis": "Boulevard median south of 35th; real centreline ~1683, placed 17 m west of the drawn South Park ribbon. Estimate"
+  },
+  {
+   "id": "chicago_coliseum_1933",
+   "label": "Chicago Coliseum",
+   "e": 1039.7,
+   "n": -2751.4,
+   "w": 53.5,
+   "d": 123.4,
+   "bearing_deg": 0.77,
+   "pts": [
+    [
+     1012.95,
+     -2690.09
+    ],
+    [
+     1014.61,
+     -2813.48
+    ],
+    [
+     1066.4,
+     -2812.79
+    ],
+    [
+     1064.94,
+     -2689.39
+    ]
+   ],
+   "basis": "T-4421. Sanborn 1911 vol. 3 sheet 12: hall, annex and storage, the front on the east line of the 100 ft Wabash Avenue; use pts; forecourt: the stone front met the Wabash Avenue walk (Lawrence photograph)",
+   "forecourt": true
   }
  ]
 }

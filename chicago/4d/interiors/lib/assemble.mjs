@@ -31,6 +31,7 @@ import { gasoliers } from './lamp-draw.mjs';
 import { drawCrosbyDecor } from './crosby-decor.mjs';
 import { drawCivicDecor } from './civic-decor.mjs';
 import { drawWorksDecor } from './works-decor.mjs';
+import { drawCommerceDecor } from './commerce-decor.mjs';
 
 export const MESH_SCHEMA = 'interior-mesh/1';
 /** The material classes of the interior kit (T-4063's library ids), in draw order. */
@@ -107,7 +108,7 @@ function ceilingRoses(B, plan, r, cls, y0, regions, stairs) {
 export const CORNICE = { depth_m: 0.24, bed_m: 0.06, fascia_m: 0.035, proud_m: 0.18, least_m: 0.1 };
 /** T-4075: a door's casing, its width on the wall and how far it stands out (prouder than SKIRTING). */
 export const CASING = { w_m: 0.1, proud_m: 0.028 };
-const CASED = new Set(['doorway', 'archway', 'sliding_doors', 'street_door', 'hoist_door']);
+export const CASED = new Set(['doorway', 'archway', 'sliding_doors', 'street_door', 'hoist_door']);
 const partyEdge = (fp, p, q) => {
   const hw = (fp?.width_m ?? 0) / 2;
   return hw > 0 && [hw, -hw].some((x) => Math.abs(p[0] - x) < 0.02 && Math.abs(q[0] - x) < 0.02);
@@ -425,6 +426,8 @@ export function flightDirection(stair, below, above, others = null) {
     const foot = s > 0 ? lo : hi, head = s > 0 ? hi : lo;
     return { head: reach(above.polygon, at(head), dirV(s)), foot: reach(below.polygon, at(foot), dirV(-s)) };
   };
+  // a plan may say which way a flight climbs (`climbs`, a plan direction: a dog-leg's, T-4183)
+  if (Array.isArray(stair.climbs)) return { alongX, box, dir: Math.sign(alongX ? stair.climbs[0] : stair.climbs[1]) || 1 };
   const up = landing(1), down = landing(-1);
   let dir = down.head > up.head + 1e-6 || (Math.abs(down.head - up.head) <= 1e-6 && down.foot > up.foot + 1e-6) ? -1 : 1;
   if (others) {
@@ -789,6 +792,7 @@ export function assembleInterior({ plan, template = null, finishes = {}, debug =
     if (crosby) drawCrosbyDecor(B, plan, r, TAG);
     drawCivicDecor(B, plan, r, TAG);
     drawWorksDecor(B, plan, r, TAG);
+    drawCommerceDecor(B, plan, r, TAG);
     const tris = triangulate(r.polygon);
     // the floor, with the well of every flight that arrives in this room cut out
     let floor = tris;

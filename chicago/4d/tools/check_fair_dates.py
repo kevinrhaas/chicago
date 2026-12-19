@@ -151,6 +151,10 @@ def check_site(year, site, target):
                     # Engineering account for the cars and return track only. See SKY-SERVICE.md.
                     require(site, GUIDES[year])
                     require(site, "kaufmann_fabry_century_progress_panorama_1933")
+                elif (year, key, source, when) == ("1933", "leif_eriksen_concession", "lohr_fair_management_sky_ride", "1952"):
+                    # Lohr names and describes the Cactus Pergola only; the footprint
+                    # and its 50 ft height stay with the April 1933 plan. See LAWNS.md.
+                    require(site, PLANS[year][0])
                 elif (year, key, source, when) != ("1933", "time_fortune_1933", "kf_time_fortune_1933", "1934"):
                     raise ValueError(f"{key}: review {source} ({when}) as later evidence for {target}")
     if year == "1933":

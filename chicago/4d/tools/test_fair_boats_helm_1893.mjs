@@ -24,7 +24,8 @@ const ok=(v,m)=>{assert.ok(v,m);checks++;};
 const pier=createLandingPier('light',null);
 const crossings=fairCrossings(ground,null,'light');
 const decks=[...pier.decks,...crossings.decks];
-ok(pier.boats.length===6,'six lagoon boats');
+// T-4407: the study's two parked lagoon launches were taken out (the register's five run the circuit)
+ok(pier.boats.length===4,'four lagoon boats');
 for(const k of Object.keys(FAIR_KINDS_1893))for(const b of [0,90,213])ok(Math.abs(bearingFor(FAIR_KINDS_1893[k].bow,yawFor(FAIR_KINDS_1893[k].bow,b))-b)<1e-9,'yaw round trip');
 let pilot=null;
 const helm=createFairBoatsHelm1893({boats:pier.boats,terrain,water,decks:()=>decks,pilot:()=>pilot});

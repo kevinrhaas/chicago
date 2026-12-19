@@ -1,0 +1,27 @@
+{
+ "id": "chicago_evening_post_1868_08_17_field_leiter",
+ "type": "newspaper",
+ "citation": "Description of Potter Palmer's building for Field, Leiter & Co., Chicago Evening Post, 17 August 1868. Transcribed on chicagology.com, \"Field Leiter Building (Potter Palmer Block)\" (pre-fire series, page prefire070).",
+ "author": "Chicago Evening Post",
+ "date": "1868-08-17",
+ "describes_date": "1868-08 (the building nearly finished)",
+ "repository": "Chicago Evening Post; transcription on chicagology.com.",
+ "url": "https://chicagology.com/prefire/prefire070/",
+ "locator": "The Evening Post's account on the Chicagology page: the storeys' heights (the first 18 feet, the second 15 feet 6 inches, the third 14 feet, the fourth 13 feet 4 inches, the fifth 12 feet 8 inches, the sixth 12 feet), the first story's fronts of iron Corinthian columns 16 inches across, 'large areas of floor light in first story', the basement lit by Hyatt's prismatic lights round three sides, and the building '89 feet high from the sidewalk to the balustrade'.",
+ "tier": 2,
+ "rights_status": "public_domain",
+ "rights_note": "A US newspaper article published in 1868, in the public domain. Read for the storeys' heights and the first story's light; no asset is derived from it.",
+ "asset_use": "text_only",
+ "verified": true,
+ "access_notes": "undated; read 2026-12-18 (T-4091) from the chicagology.com transcription. To be checked against the Evening Post's own page.",
+ "note": "Its frontages (160 feet on State Street, 150 on Washington) and its basement's size disagree with the Tribune's; the town's model is fitted to the photograph and is smaller, and the plan follows the model.",
+ "what_it_supplies": [
+  "the first story's height, 18 feet",
+  "iron Corinthian columns 16 inches across in the first story's fronts",
+  "floor lights in the first story over the lit basement"
+ ],
+ "what_it_does_not_supply": [
+  "the columns inside the store",
+  "any room's plan"
+ ]
+}

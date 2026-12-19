@@ -1,0 +1,22 @@
+{
+  "id": "wikipedia_chicago_coliseum",
+  "type": "website",
+  "citation": "Wikipedia, 'Chicago Coliseum'. Read 18 December 2026.",
+  "author": "Wikipedia contributors",
+  "date": "accessed 2026-12-18",
+  "url": "https://en.wikipedia.org/wiki/Chicago_Coliseum",
+  "archived_url": "https://web.archive.org/web/20261213011143/https://en.wikipedia.org/wiki/Chicago_Coliseum",
+  "locator": "The article's sections on the Wabash Avenue building: the castellated Libby Prison wall kept as its front, the Black Hawks' games there to November 1932, its closure in 1971 and demolition from 1982.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Wikipedia text (CC BY-SA 4.0); cited in words only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "note": "A general encyclopedia article. Used for the building's history on its card and for the fact that it was standing and in use in 1932-35.",
+  "what_it_supplies": [
+    "The front's origin in the Libby Prison museum wall; the building's use around 1933; its closure and demolition."
+  ],
+  "what_it_does_not_supply": [
+    "Any geometry."
+  ]
+}

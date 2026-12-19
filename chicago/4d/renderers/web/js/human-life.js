@@ -101,6 +101,9 @@ export const POSTURES = Object.freeze({
   crouch: { l: { thigh: 108, calf: -128, foot: 22 }, r: { thigh: 104, calf: -122, foot: 20 }, planted: 'l', lean: -24, look: 14 },
   // Sitting on the ground, the knees a little up, the legs before him.
   sit: { l: { thigh: 84, calf: -28, foot: 6 }, r: { thigh: 80, calf: -18, foot: 4 }, planted: 'seat', lean: -6, look: 0 },
+  // T-4419: sitting up on a bench or a chair (its seat is where the figure stands, standY): the
+  // thighs level along the seat, the shins down to the ground before it, the back upright.
+  bench: { l: { thigh: 86, calf: -84, foot: 0 }, r: { thigh: 82, calf: -78, foot: 2 }, planted: 'seat', lean: -2, look: 0 },
   // Lying face down, the head up, watching ahead: the elbows out and the forearms on the
   // ground before the head, the legs a little apart (the owner, 2026-11-16, of a figure lying
   // in wait on the beach: "they would have their arms and legs in a different position").
