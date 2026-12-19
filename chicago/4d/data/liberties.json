@@ -97378,15 +97378,15 @@
         },
         {
           "label": "What is read, not invented",
-          "text": "the visitors on each date (Baseball-Reference's schedule); the 1871 rules (The Base-Ball Guide for 1871: Rules and Regulations of the Game of Base-Ball…): bases ninety feet apart, the pitcher between his lines at 45 and 51 feet with no mound, the ball delivered underhand with a straight arm, the bat's size, three out and the sides change; each club's uniform as the papers of 1871 describe it (the threads of our game_* sources, which quote them): the White Stockings' blue knee breeches and white stockings in the spring and white throughout with a red string at the stockings from July; Boston's red stockings; the Olympics', Cleveland's and the Athletics' blue; the Mutuals' green; the Kekiongas' red stockings and checked caps."
+          "text": "the visitors on each date (Baseball-Reference's schedule); the 1871 rules (The Base-Ball Guide for 1871: Rules and Regulations of the Game of Base-Ball…): bases ninety feet apart, the pitcher between his lines at 45 and 51 feet with no mound, the ball delivered underhand with a straight arm, the bat's size, three out and the sides change; each club's uniform as the papers of 1871 describe it (the threads of our game_* sources, which quote them): the White Stockings' blue knee breeches and white stockings in the spring and white throughout with a red string at the stockings from July; Boston's red stockings; the Olympics', Cleveland's and the Athletics' blue; the Mutuals' green; the Kekiongas' red stockings and checked caps. Round two (Kevin, 2026-12-18: \"the players are unnamed • the uniforms have no lettering • there are no game sounds • the waiting side stands still • the spectators don't react yet\"): every player's name, position and place in the batting order, and the umpire's name, from that day's box score (Retrosheet, Game Logs, 1871 (gl1871.zip), the National Association's games of…); the clubs' lettering as the papers and photographs describe it (Boston's red \"Boston\" in German text across the breast, the Mutuals' green German-text \"M\", the Kekiongas' old-English \"K\", Rockford's 1870 \"F.C.\", Cleveland's small monogram, the light blue \"C\" the spring White Stockings \"may have been\" wearing)."
         },
         {
           "label": "What is reconstructed",
-          "text": "every play (a ground ball, a single, a long hit with a run home, a fly caught, three strikes), the order and how the inning runs; where each fielder stands; that the catcher stands well back and the umpire beside the first-base line; the players' hours; Rockford's 1871 uniform (its 1870 green); every shade of cloth, the breeches' cut, the caps, Boston's belt (Kaese, 1954); the umpire's dress; the few spectators before the stand who cheer the home nine's hits and runs; every face and body."
+          "text": "every play (a ground ball, a single, a long hit with a run home, a fly caught, three strikes), the order and how the inning runs; where each fielder stands; that the catcher stands well back and the umpire beside the first-base line; the players' hours; Rockford's 1871 uniform (its 1870 green); every shade of cloth, the breeches' cut, the caps, Boston's belt (Kaese, 1954); the umpire's dress; the few spectators before the stand who cheer the home nine's hits and runs; every face and body. Round two: each named man's face, build and every play he makes (the box score gives who played, not what each did), his complexion and eyes seeded within the range of the white clubs of 1871 (the National Association kept the colour line); the lettering's letterforms, size, place and arch (a modern blackletter face, UnifrakturMaguntia), the colours of the Kekiongas' \"K\" and Cleveland's monogram (its shield left off), and that the spring White Stockings wore the \"C\" at all; the waiting side sitting on its bench, talking, rising to cheer a hit and the next striker swinging a bat on deck; the far spectators rising a few inches on their toes at a hit or a run, the stand's claps and cheers; the sounds (a wooden bat, a ball into bare hands, an umpire's \"You're out\", an outdoor crowd's cheer, all modern recordings standing in, the licenses model) and the umpire's words."
         },
         {
           "label": "Not drawn (left over)",
-          "text": "the players are not named (no roster by position was read); the clubs' lettering and monograms (Boston's red \"Boston\", the Mutuals' \"M\", the Kekiongas' \"K\"); the waiting side stands by its bench rather than sitting on it; a bat dropped by a runner is not left on the ground; the crowd layer's spectators do not move at a hit, only the few staged before the stand; no sound of bat, ball or crowd."
+          "text": "a bat dropped by a runner is not left on the ground; the score is not kept or shown; no sound of the ball on the ground or of the crowd between plays; Cleveland's shield behind its monogram."
         },
         {
           "label": "How to resolve",
@@ -97394,7 +97394,7 @@
         },
         {
           "label": "Review",
-          "text": "node the ball game 1871 test; walk to the ball grounds at half past three on 29 September 1871, and on 16 May."
+          "text": "node the ball game 1871 test; walk to the ball grounds at half past three on 29 September 1871, and on 16 May; read a player's card, look at a Boston player's breast, listen from the stand."
         },
         {
           "label": "Recorded",

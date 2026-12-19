@@ -9831,7 +9831,7 @@
   "data/humans/variation/portraits/glessner_frances_m.json": "3657b3c37fbee13f3db263047cfc3a26f6299e88c3699760d822bf01270540a0",
   "tools/historical_photo_state.mjs": "963ce07a93e86e89bf467d6dfde16394bbf0d4984d9b507a5ef21d0690ba576b",
   "renderers/web/js/human-variation.js": "5998527015149c505f0158c90d61c617e9a736cc6e1c79f6e243e73bc6b5e666",
-  "renderers/web/js/human-looks.js": "4caa50231f1523ce9d5d0e51d291a1710de8d0398a99d82b2a350805ef82b4f6",
+  "renderers/web/js/human-looks.js": "8b5ece055db0b8f3b7cb27e62711042e7000aed6d5dc22f3c8b65e1a56de2a7b",
   "renderers/web/js/human-hair-styles.js": "22921660e2a98ed1236919c22ebb9806e7345d301eddf932de7387d9fa790965",
   "assets/humans/web/hm08_variation_persons.json": "8991fee28a304b587629c4e17ef211266171857fbd7b9407135b06bfc8b7f24b",
   "data/humans/variation/fits/glessner_john_j.json": "fe467d7b57439631829291c336ef5b94ff50692844e37f9a791471573ad211cf",

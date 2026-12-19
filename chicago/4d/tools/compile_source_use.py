@@ -105,7 +105,10 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # merged onto dev's 1871 missing places take the index to 468,286 bytes with
 # every citation whole. Another conscious 4 KB raw increase; the 120 KB
 # compressed first-open limit is unchanged and nothing is cut.
-INDEX_BUDGET = 472_000
+# T-4175 (round two): the 1871 ball players' Retrosheet game logs and the clubs' uniform
+# sources, merged onto the above, take it to 472,305 bytes; the same conscious raise, the
+# 120 KB compressed first-open limit unchanged.
+INDEX_BUDGET = 474_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}
