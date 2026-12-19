@@ -10282,6 +10282,10 @@ step "1893 heard: the fair's crowd and feet from the people drawn, launches unde
   node --test tools/test_fair_audio_1893.mjs
 step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts and the searchlights, on the evenings the fair kept open (T-4416)" \
   node tools/test_fair_illumination_1893.mjs
+step "1893 fireworks: on the named nights and twice a week from July, from a platform in the lake off Manufactures, each burst on a report in the recording heard with it, none drawn with motion reduced (T-4428)" \
+  node tools/test_fireworks_1893.mjs
+step "1893 small attractions: the model Eiffel Tower, the Siam pavilion, the squatter's hut, the Ferris power house and the Rolling Chair office stand on their traced plans, face their fronts, keep inside their walls and have their sources' sizes (T-4427)" \
+  node tools/test_fair_attractions_1893.mjs
 
 check_summary
 exit $CHECK_FAILED

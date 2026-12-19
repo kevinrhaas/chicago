@@ -1,0 +1,25 @@
+{
+  "id": "worldsfairchicago1893_fourth_at_the_fair",
+  "type": "website",
+  "citation": "\"Fourth at the Fair, Part 16: Music for Independence Day\" and \"Part 17: Fireworks of Unequaled Grandeur\", Chicago's 1893 World's Fair (worldsfairchicago1893.com), July 2026: transcriptions of the Chicago Herald, Chicago Tribune and New York Herald for 4-5 July 1893, with Cameron's History of the World's Columbian Exposition.",
+  "author": "worldsfairchicago1893.com (compiler); Chicago Herald, Chicago Tribune, New York Herald (1893)",
+  "date": "2026-07-13",
+  "describes_date": "1893-07-04",
+  "repository": "worldsfairchicago1893.com",
+  "url": "https://worldsfairchicago1893.com/2026/07/13/fourth-at-the-fair-part-16-music-for-independence-day/",
+  "locator": "Part 16: the printed concert programmes of 4 July 1893 for the Chicago Band, the Iowa State Band and the Cincinnati Band, with their hours and stands. Part 17 (https://worldsfairchicago1893.com/2026/07/14/fourth-at-the-fair-part-17-fireworks-of-unequaled-grandeur/): the evening's fireworks by James Pain & Sons from a platform in the lake east of the Manufactures Building, begun just before nine and lasting about an hour, the Columbian Bouquet of rockets at the close.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The newspapers transcribed were published in the United States in 1893. Facts only (programme titles and order, times, places); the compiler's own text and pictures are not reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "The pieces each band played on 4 July 1893 and their order, and the hours of the afternoon and evening concerts",
+    "Where the fireworks were fired (the lake east of Manufactures, not the Grand Basin), who fired them, when they began and how long they ran, and the massed rockets at the close"
+  ],
+  "what_it_does_not_supply": [
+    "Programmes for any other day",
+    "Which weekday nights the regular shows were given, the platform's distance from shore, or the shells' sizes"
+  ],
+  "note": "Read for T-4428 (2026-12-19). The Report of the President (higinbotham_1898_fair_report, p. 254) gives fireworks 'at least twice a week' from July."
+}

@@ -11753,19 +11753,22 @@
         "rest_s": 14,
         "day_windows": [
           [
-            "14:00",
-            "17:00"
+            "13:30",
+            "16:30"
           ]
         ],
         "evening_windows": [
           [
-            "19:30",
+            "20:00",
             "22:00"
           ]
         ],
         "evening_from": "1893-06-01",
-        "note": "A number at a time from a band stand, then a rest of 14 s: the Court of Honor's two stands take the numbers in turn ('the two bands alternated in the concert', Report of the President p. 253), afternoons 14:00-17:00 and, from June when the fair kept open at night, evenings 19:30-22:00; the lake shore's stand east of Manufactures in the evening only (p. 248). Heard to 420 m, falling off past 40 m. Hours and programme reconstructed (L-1893-sound-4416).",
-        "scene": "1893"
+        "note": "A number in its band's programme, in the programme's order, then a rest of 14 s. The Chicago Band (south stand) and the Iowa State Band (north stand) play the Court of Honor in turn (\"the two bands alternated in the concert\", Report of the President p. 253); the Cincinnati Band plays the lake shore pavilion. Afternoons 13:30-16:30 and, from June, evenings 20:00-22:00, the hours of the 4 July programmes. Heard to 420 m, falling off past 40 m (L-1893-band-programmes-4428). Not on the 4 July programmes: a march of the season added at the programme's end.",
+        "scene": "1893",
+        "bands": {
+          "chicago": 16
+        }
       },
       "original_integrity": {
         "bytes": 5508566,
@@ -11823,19 +11826,22 @@
         "rest_s": 14,
         "day_windows": [
           [
-            "14:00",
-            "17:00"
+            "13:30",
+            "16:30"
           ]
         ],
         "evening_windows": [
           [
-            "19:30",
+            "20:00",
             "22:00"
           ]
         ],
         "evening_from": "1893-06-01",
-        "note": "A number at a time from a band stand, then a rest of 14 s: the Court of Honor's two stands take the numbers in turn ('the two bands alternated in the concert', Report of the President p. 253), afternoons 14:00-17:00 and, from June when the fair kept open at night, evenings 19:30-22:00; the lake shore's stand east of Manufactures in the evening only (p. 248). Heard to 420 m, falling off past 40 m. Hours and programme reconstructed (L-1893-sound-4416).",
-        "scene": "1893"
+        "note": "A number in its band's programme, in the programme's order, then a rest of 14 s. The Chicago Band (south stand) and the Iowa State Band (north stand) play the Court of Honor in turn (\"the two bands alternated in the concert\", Report of the President p. 253); the Cincinnati Band plays the lake shore pavilion. Afternoons 13:30-16:30 and, from June, evenings 20:00-22:00, the hours of the 4 July programmes. Heard to 420 m, falling off past 40 m (L-1893-band-programmes-4428). Not on the 4 July programmes: a march of the season added at the programme's end.",
+        "scene": "1893",
+        "bands": {
+          "iowa": 16
+        }
       },
       "original_integrity": {
         "bytes": 8035286,
@@ -11851,6 +11857,1070 @@
       "gain_applied": 0.7211398884497738,
       "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
       "provenance": "Internet Archive MP3 (VBR); not a lossless master. John Philip Sousa's march \"On Parade\" (\"The Lion Tamer\", 1892), played by the United States Marine Band: the other band's number at the fair's band stands."
+    },
+    {
+      "id": "band-american-republic-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"American Republic March\" (Thiele) (Columbia Band, 1908)",
+      "creator": "Columbia Band",
+      "source_url": "https://archive.org/details/loc-jukebox-715020-american-republic-march-amerikai-k-zt-rsasagi-indul",
+      "license": "Public domain (Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/loc-jukebox-715020-american-republic-march-amerikai-k-zt-rsasagi-indul.mp3",
+      "evidence": "assets/audio/evidence/band-american-republic-1893.json",
+      "source_duration_s": 177.998,
+      "excerpt_start_s": 108,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"American Republic March\" (Thiele): a number on the programme of the Chicago Band (Adolph Liesegang) at the south stand of the Administration Plaza; the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1908) by a band of the same kind and size, played as the fair's band.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A number in its band's programme, in the programme's order, then a rest of 14 s. The Chicago Band (south stand) and the Iowa State Band (north stand) play the Court of Honor in turn (\"the two bands alternated in the concert\", Report of the President p. 253); the Cincinnati Band plays the lake shore pavilion. Afternoons 13:30-16:30 and, from June, evenings 20:00-22:00, the hours of the 4 July programmes. Heard to 420 m, falling off past 40 m (L-1893-band-programmes-4428).",
+        "scene": "1893",
+        "bands": {
+          "chicago": 1,
+          "cincinnati": 9
+        }
+      },
+      "original_integrity": {
+        "bytes": 5696827,
+        "sha256": "2d86f06193c833978107ffec18d6530b6fbf6e684a58ec6cab18d3080d8c7c09"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-american-republic-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "d59120f9279796259154d2dbd9a32b127629beaa1eb10bcecaaa2c406ceb607e"
+      },
+      "loop": false,
+      "gain_applied": 0.7898988719570996,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"American Republic March\" (Thiele): a number on the programme of the Chicago Band (Adolph Liesegang) at the south stand of the Administration Plaza; the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1908) by a band of the same kind and size, played as the fair's band."
+    },
+    {
+      "id": "band-poet-and-peasant-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"Poet and Peasant\" overture (Suppé) (Sousa's Band, Arthur Pryor conducting, 1902)",
+      "creator": "Sousa's Band, Arthur Pryor conducting",
+      "source_url": "https://archive.org/details/loc-jukebox-241804-poet-and-peasant-overture",
+      "license": "Public domain (Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/loc-jukebox-241804-poet-and-peasant-overture.mp3",
+      "evidence": "assets/audio/evidence/band-poet-and-peasant-1893.json",
+      "source_duration_s": 170.893,
+      "excerpt_start_s": 31,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"Poet and Peasant\" overture (Suppé): a number on the programme of the Chicago Band (Adolph Liesegang) at the south stand of the Administration Plaza; the Iowa State Band (Frederick Phinney) at the north stand on 4 July 1893. An early recording (1902) by a band of the same kind and size, played as the fair's band.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A number in its band's programme, in the programme's order, then a rest of 14 s. The Chicago Band (south stand) and the Iowa State Band (north stand) play the Court of Honor in turn (\"the two bands alternated in the concert\", Report of the President p. 253); the Cincinnati Band plays the lake shore pavilion. Afternoons 13:30-16:30 and, from June, evenings 20:00-22:00, the hours of the 4 July programmes. Heard to 420 m, falling off past 40 m (L-1893-band-programmes-4428).",
+        "scene": "1893",
+        "bands": {
+          "chicago": 2,
+          "iowa": 1
+        }
+      },
+      "original_integrity": {
+        "bytes": 1367578,
+        "sha256": "05f0d75fd25c56bbc2bdd769b939871ca26a349d4955a06a78ce5f294ffa8954"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-poet-and-peasant-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "b527c3e8ca5326f490f7e4544965effacf7053ba47782fd80711c51def6c1b99"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"Poet and Peasant\" overture (Suppé): a number on the programme of the Chicago Band (Adolph Liesegang) at the south stand of the Administration Plaza; the Iowa State Band (Frederick Phinney) at the north stand on 4 July 1893. An early recording (1902) by a band of the same kind and size, played as the fair's band."
+    },
+    {
+      "id": "band-jolly-fellows-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"Jolly Fellows\" waltz (Vollstedt) (Sousa's Band, Arthur Pryor conducting, 1902)",
+      "creator": "Sousa's Band, Arthur Pryor conducting",
+      "source_url": "https://archive.org/details/loc-jukebox-3366-jolly-fellows-waltz",
+      "license": "Public domain (Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/loc-jukebox-3366-jolly-fellows-waltz.mp3",
+      "evidence": "assets/audio/evidence/band-jolly-fellows-1893.json",
+      "source_duration_s": 180.454,
+      "excerpt_start_s": 21,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"Jolly Fellows\" waltz (Vollstedt): a number on the programme of the Chicago Band (Adolph Liesegang) at the south stand of the Administration Plaza; the Iowa State Band (Frederick Phinney) at the north stand on 4 July 1893. An early recording (1902) by a band of the same kind and size, played as the fair's band.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A number in its band's programme, in the programme's order, then a rest of 14 s. The Chicago Band (south stand) and the Iowa State Band (north stand) play the Court of Honor in turn (\"the two bands alternated in the concert\", Report of the President p. 253); the Cincinnati Band plays the lake shore pavilion. Afternoons 13:30-16:30 and, from June, evenings 20:00-22:00, the hours of the 4 July programmes. Heard to 420 m, falling off past 40 m (L-1893-band-programmes-4428).",
+        "scene": "1893",
+        "bands": {
+          "chicago": 12,
+          "iowa": 2
+        }
+      },
+      "original_integrity": {
+        "bytes": 1444064,
+        "sha256": "80f8a3a36d4604256e6f064f688afd43f2c3fd8c805788600076725bb538c101"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-jolly-fellows-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "bc0fe33f28196d21675843994ccca5cce8594ecb091299ea62bf297384ddac54"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"Jolly Fellows\" waltz (Vollstedt): a number on the programme of the Chicago Band (Adolph Liesegang) at the south stand of the Administration Plaza; the Iowa State Band (Frederick Phinney) at the north stand on 4 July 1893. An early recording (1902) by a band of the same kind and size, played as the fair's band."
+    },
+    {
+      "id": "band-nearer-my-god-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"Nearer, My God, to Thee\" (Mason) (Arthur Pryor, trombone, with Walter B. Rogers, 1901)",
+      "creator": "Arthur Pryor, trombone, with Walter B. Rogers",
+      "source_url": "https://archive.org/details/loc-jukebox-360485-nearer-my-god-to-thee",
+      "license": "Public domain (Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/loc-jukebox-360485-nearer-my-god-to-thee.mp3",
+      "evidence": "assets/audio/evidence/band-nearer-my-god-1893.json",
+      "source_duration_s": 164.937,
+      "excerpt_start_s": 11,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"Nearer, My God, to Thee\" (Mason): a number on the programme of the Chicago Band (Adolph Liesegang) at the south stand of the Administration Plaza on 4 July 1893. An early recording (1901) by a band of the same kind and size, played as the fair's band.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A number in its band's programme, in the programme's order, then a rest of 14 s. The Chicago Band (south stand) and the Iowa State Band (north stand) play the Court of Honor in turn (\"the two bands alternated in the concert\", Report of the President p. 253); the Cincinnati Band plays the lake shore pavilion. Afternoons 13:30-16:30 and, from June, evenings 20:00-22:00, the hours of the 4 July programmes. Heard to 420 m, falling off past 40 m (L-1893-band-programmes-4428).",
+        "scene": "1893",
+        "bands": {
+          "chicago": 15
+        }
+      },
+      "original_integrity": {
+        "bytes": 2639462,
+        "sha256": "76f0e2c4ff3330d5ed48c041f909c79fa8b2b45878b2163567eb56ae866e741a"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-nearer-my-god-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "edeac3fe104fe5de02d130bf305fe835ed1d04e2c78de7a6cacb02bf7041ba0c"
+      },
+      "loop": false,
+      "gain_applied": 0.6253720315882165,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"Nearer, My God, to Thee\" (Mason): a number on the programme of the Chicago Band (Adolph Liesegang) at the south stand of the Administration Plaza on 4 July 1893. An early recording (1901) by a band of the same kind and size, played as the fair's band."
+    },
+    {
+      "id": "band-forge-in-the-forest-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"The Forge in the Forest\" (Michaelis) (Kendle's First Regiment Band, 1901)",
+      "creator": "Kendle's First Regiment Band",
+      "source_url": "https://archive.org/details/loc-jukebox-5482-the-forge-in-the-forest",
+      "license": "Public domain (Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/loc-jukebox-5482-the-forge-in-the-forest.mp3",
+      "evidence": "assets/audio/evidence/band-forge-in-the-forest-1893.json",
+      "source_duration_s": 167.993,
+      "excerpt_start_s": 61,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"The Forge in the Forest\" (Michaelis): a number on the programme of the Iowa State Band (Frederick Phinney) at the north stand on 4 July 1893. An early recording (1901) by a band of the same kind and size, played as the fair's band.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A number in its band's programme, in the programme's order, then a rest of 14 s. The Chicago Band (south stand) and the Iowa State Band (north stand) play the Court of Honor in turn (\"the two bands alternated in the concert\", Report of the President p. 253); the Cincinnati Band plays the lake shore pavilion. Afternoons 13:30-16:30 and, from June, evenings 20:00-22:00, the hours of the 4 July programmes. Heard to 420 m, falling off past 40 m (L-1893-band-programmes-4428).",
+        "scene": "1893",
+        "bands": {
+          "iowa": 6
+        }
+      },
+      "original_integrity": {
+        "bytes": 1344382,
+        "sha256": "800c0dfe983b9036cd9500ff4097a0246f652a6f2fe392d387c38bad7a2d6ea6"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-forge-in-the-forest-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "264fabf5a51f546c6c13731a0519d394a291abca3d61fff04ba7da7510431db4"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"The Forge in the Forest\" (Michaelis): a number on the programme of the Iowa State Band (Frederick Phinney) at the north stand on 4 July 1893. An early recording (1901) by a band of the same kind and size, played as the fair's band."
+    },
+    {
+      "id": "band-high-school-cadets-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"The High School Cadets\" (Sousa, 1890)",
+      "creator": "United States Marine Band",
+      "source_url": "https://archive.org/details/InternetJukebox.JPS.40",
+      "license": "Public domain (Public Domain Mark 1.0) (US Government work)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/InternetJukebox.JPS.40.mp3",
+      "evidence": "assets/audio/evidence/band-high-school-cadets-1893.json",
+      "source_duration_s": 156.984,
+      "excerpt_start_s": 0,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"The High School Cadets\" (Sousa, 1890): a number on the programme of the Iowa State Band (Frederick Phinney) at the north stand on 4 July 1893. A modern Marine Band performance.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A number in its band's programme, in the programme's order, then a rest of 14 s. The Chicago Band (south stand) and the Iowa State Band (north stand) play the Court of Honor in turn (\"the two bands alternated in the concert\", Report of the President p. 253); the Cincinnati Band plays the lake shore pavilion. Afternoons 13:30-16:30 and, from June, evenings 20:00-22:00, the hours of the 4 July programmes. Heard to 420 m, falling off past 40 m (L-1893-band-programmes-4428).",
+        "scene": "1893",
+        "bands": {
+          "iowa": 7
+        }
+      },
+      "original_integrity": {
+        "bytes": 6305366,
+        "sha256": "a398383d54ed95bf541085929c1e23da7d38381c8f70b15d872c6d292b0eb149"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-high-school-cadets-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "92c30b17e3e68713f498ab6b9126c918b8b0fc8ddeb2a117fb3fa0ac0c540387"
+      },
+      "loop": false,
+      "gain_applied": 0.7717407793521215,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"The High School Cadets\" (Sousa, 1890): a number on the programme of the Iowa State Band (Frederick Phinney) at the north stand on 4 July 1893. A modern Marine Band performance."
+    },
+    {
+      "id": "band-espana-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"España\" waltz (Waldteufel) (Arthur Pryor's Band, 1904)",
+      "creator": "Arthur Pryor's Band",
+      "source_url": "https://archive.org/details/loc-jukebox-245953-espa-a",
+      "license": "Public domain (Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/loc-jukebox-245953-espa-a.mp3",
+      "evidence": "assets/audio/evidence/band-espana-1893.json",
+      "source_duration_s": 226.09,
+      "excerpt_start_s": 25,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"España\" waltz (Waldteufel): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1904) by a band of the same kind and size, played as the fair's band.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A number in its band's programme, in the programme's order, then a rest of 14 s. The Chicago Band (south stand) and the Iowa State Band (north stand) play the Court of Honor in turn (\"the two bands alternated in the concert\", Report of the President p. 253); the Cincinnati Band plays the lake shore pavilion. Afternoons 13:30-16:30 and, from June, evenings 20:00-22:00, the hours of the 4 July programmes. Heard to 420 m, falling off past 40 m (L-1893-band-programmes-4428).",
+        "scene": "1893",
+        "bands": {
+          "cincinnati": 3
+        }
+      },
+      "original_integrity": {
+        "bytes": 3617688,
+        "sha256": "188ea491aaa1b1638d2d53f6bcc560749ef5bd94910969167855da6037764e0b"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-espana-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "8278253400def4064dfa9f00f0c38c31d244b3b2fb1885dc0cdf183f4cf3123c"
+      },
+      "loop": false,
+      "gain_applied": 0.7408237573389462,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"España\" waltz (Waldteufel): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1904) by a band of the same kind and size, played as the fair's band."
+    },
+    {
+      "id": "band-zampa-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"Zampa\" overture (Hérold) (Sousa's Band, Arthur Pryor conducting, 1902)",
+      "creator": "Sousa's Band, Arthur Pryor conducting",
+      "source_url": "https://archive.org/details/loc-jukebox-1767-zampa-overture",
+      "license": "Public domain (Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/loc-jukebox-1767-zampa-overture.mp3",
+      "evidence": "assets/audio/evidence/band-zampa-1893.json",
+      "source_duration_s": 135.367,
+      "excerpt_start_s": 94,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"Zampa\" overture (Hérold): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1902) by a band of the same kind and size, played as the fair's band.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A number in its band's programme, in the programme's order, then a rest of 14 s. The Chicago Band (south stand) and the Iowa State Band (north stand) play the Court of Honor in turn (\"the two bands alternated in the concert\", Report of the President p. 253); the Cincinnati Band plays the lake shore pavilion. Afternoons 13:30-16:30 and, from June, evenings 20:00-22:00, the hours of the 4 July programmes. Heard to 420 m, falling off past 40 m (L-1893-band-programmes-4428).",
+        "scene": "1893",
+        "bands": {
+          "cincinnati": 5
+        }
+      },
+      "original_integrity": {
+        "bytes": 2166330,
+        "sha256": "6c895fa674495752a0a7f14fcabad83c9ffe865538d22a11a826a8e4010ca81d"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-zampa-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "62c5789dcb3e31d0e13e88f24c5ca6bcd7102bb8ced02e7076e2da59bc0b9d4e"
+      },
+      "loop": false,
+      "gain_applied": 0.617570583535832,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"Zampa\" overture (Hérold): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1902) by a band of the same kind and size, played as the fair's band."
+    },
+    {
+      "id": "band-awakening-of-the-lion-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"The Awakening of the Lion\" (Kontski) (Arthur Pryor's Band, 1906)",
+      "creator": "Arthur Pryor's Band",
+      "source_url": "https://archive.org/details/loc-jukebox-118928-the-awakening-of-the-lion",
+      "license": "Public domain (Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/loc-jukebox-118928-the-awakening-of-the-lion.mp3",
+      "evidence": "assets/audio/evidence/band-awakening-of-the-lion-1893.json",
+      "source_duration_s": 227.291,
+      "excerpt_start_s": 189,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"The Awakening of the Lion\" (Kontski): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1906) by a band of the same kind and size, played as the fair's band.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A number in its band's programme, in the programme's order, then a rest of 14 s. The Chicago Band (south stand) and the Iowa State Band (north stand) play the Court of Honor in turn (\"the two bands alternated in the concert\", Report of the President p. 253); the Cincinnati Band plays the lake shore pavilion. Afternoons 13:30-16:30 and, from June, evenings 20:00-22:00, the hours of the 4 July programmes. Heard to 420 m, falling off past 40 m (L-1893-band-programmes-4428).",
+        "scene": "1893",
+        "bands": {
+          "cincinnati": 6
+        }
+      },
+      "original_integrity": {
+        "bytes": 3636914,
+        "sha256": "36ef82c4905e0612fcff7115307418a2c91329a7bfe791783a66418ed246ccc6"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-awakening-of-the-lion-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "20e4d8542b67abe487c9726a7e5427fc6e60628f9e4937cb3a9bc766ab67fa70"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"The Awakening of the Lion\" (Kontski): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1906) by a band of the same kind and size, played as the fair's band."
+    },
+    {
+      "id": "band-william-tell-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"William Tell\" overture (Rossini) (Arthur Pryor's Band, 1907)",
+      "creator": "Arthur Pryor's Band",
+      "source_url": "https://archive.org/details/loc-jukebox-119720-william-tell-overture",
+      "license": "Public domain (Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/loc-jukebox-119720-william-tell-overture.mp3",
+      "evidence": "assets/audio/evidence/band-william-tell-1893.json",
+      "source_duration_s": 157.074,
+      "excerpt_start_s": 77,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"William Tell\" overture (Rossini): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1907) by a band of the same kind and size, played as the fair's band.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A number in its band's programme, in the programme's order, then a rest of 14 s. The Chicago Band (south stand) and the Iowa State Band (north stand) play the Court of Honor in turn (\"the two bands alternated in the concert\", Report of the President p. 253); the Cincinnati Band plays the lake shore pavilion. Afternoons 13:30-16:30 and, from June, evenings 20:00-22:00, the hours of the 4 July programmes. Heard to 420 m, falling off past 40 m (L-1893-band-programmes-4428).",
+        "scene": "1893",
+        "bands": {
+          "cincinnati": 13
+        }
+      },
+      "original_integrity": {
+        "bytes": 2513652,
+        "sha256": "3897900306575af2295d94e85187986fe35315e0effc71b1567765963ed31d8e"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-william-tell-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "0f5301ce7e7ce3136839fd12f37f1030166d64e2638984a71bfe99fdf9100032"
+      },
+      "loop": false,
+      "gain_applied": 0.6288670673774225,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"William Tell\" overture (Rossini): a number on the programme of the Cincinnati Band (Michael Brand) at the lake shore pavilion east of Manufactures on 4 July 1893. An early recording (1907) by a band of the same kind and size, played as the fair's band."
+    },
+    {
+      "id": "band-semper-fidelis-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"Semper Fidelis\" (Sousa, 1888) (Sousa's Band, Arthur Pryor conducting, 1904)",
+      "creator": "Sousa's Band, Arthur Pryor conducting",
+      "source_url": "https://archive.org/details/loc-jukebox-120914-semper-fidelis-march",
+      "license": "Public domain (Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/loc-jukebox-120914-semper-fidelis-march.mp3",
+      "evidence": "assets/audio/evidence/band-semper-fidelis-1893.json",
+      "source_duration_s": 144.536,
+      "excerpt_start_s": 14,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"Semper Fidelis\" (Sousa, 1888): one of Sousa's own marches, the standard band music of 1893 (Sousa's Band played the fair's first weeks), in every band's repertoire on the days the papers printed no programme. An early recording (1904) by Sousa's Band, played as the fair's band.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A march in every band's repertoire: on a day with no printed programme each band plays its own numbers and these, in a day's order (fair-audio-1893.js dayProgramme), then rests 14 s. Hours and reach as the programmed numbers (L-1893-band-days-4431).",
+        "scene": "1893",
+        "repertoire": true
+      },
+      "original_integrity": {
+        "bytes": 1156717,
+        "sha256": "12e1b305c075bb86d2dd54c71598143f91ce19a16fb6cfb03bb766a066c55d8b"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-semper-fidelis-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "a4f582affc7fca8e3863ab033ccb185e96b0602ecc8972774df03588ae5056ed"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"Semper Fidelis\" (Sousa, 1888): one of Sousa's own marches, the standard band music of 1893 (Sousa's Band played the fair's first weeks), in every band's repertoire on the days the papers printed no programme. An early recording (1904) by Sousa's Band, played as the fair's band."
+    },
+    {
+      "id": "band-thunderer-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"The Thunderer\" (Sousa, 1889) (Sousa's Band, Arthur Pryor conducting, 1902)",
+      "creator": "Sousa's Band, Arthur Pryor conducting",
+      "source_url": "https://archive.org/details/loc-jukebox-4102-the-thunderer-march",
+      "license": "Public domain (Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/loc-jukebox-4102-the-thunderer-march.mp3",
+      "evidence": "assets/audio/evidence/band-thunderer-1893.json",
+      "source_duration_s": 159.739,
+      "excerpt_start_s": 14,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"The Thunderer\" (Sousa, 1889): one of Sousa's own marches, the standard band music of 1893 (Sousa's Band played the fair's first weeks), in every band's repertoire on the days the papers printed no programme. An early recording (1902) by Sousa's Band, played as the fair's band.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A march in every band's repertoire: on a day with no printed programme each band plays its own numbers and these, in a day's order (fair-audio-1893.js dayProgramme), then rests 14 s. Hours and reach as the programmed numbers (L-1893-band-days-4431).",
+        "scene": "1893",
+        "repertoire": true
+      },
+      "original_integrity": {
+        "bytes": 1278346,
+        "sha256": "1fdbda520585a260bf940cedb47cea5bf71d4db310a4e57a812762c57293634c"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-thunderer-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "c12ecfd5fc1c12f37cd4b663a46d37ace78a5f2425360d4573253d71f907b19b"
+      },
+      "loop": false,
+      "gain_applied": 1,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"The Thunderer\" (Sousa, 1889): one of Sousa's own marches, the standard band music of 1893 (Sousa's Band played the fair's first weeks), in every band's repertoire on the days the papers printed no programme. An early recording (1902) by Sousa's Band, played as the fair's band."
+    },
+    {
+      "id": "band-washington-post-1893",
+      "kind": "candidate",
+      "category": "music",
+      "title": "\"The Washington Post\" (Sousa, 1889) (Sousa's Band, 1912)",
+      "creator": "Sousa's Band",
+      "source_url": "https://archive.org/details/loc-jukebox-118166-washington-post-march",
+      "license": "Public domain (Public Domain Mark 1.0)",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/loc-jukebox-118166-washington-post-march.mp3",
+      "evidence": "assets/audio/evidence/band-washington-post-1893.json",
+      "source_duration_s": 145.293,
+      "excerpt_start_s": 10,
+      "excerpt_duration_s": 27,
+      "fade_out_s": 3,
+      "source_format": "Internet Archive MP3 (VBR); not a lossless master",
+      "status": "reconstructed-music-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "\"The Washington Post\" (Sousa, 1889): one of Sousa's own marches, the standard band music of 1893 (Sousa's Band played the fair's first weeks), in every band's repertoire on the days the papers printed no programme. An early recording (1912) by Sousa's Band, played as the fair's band.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "band-concert",
+        "gain": 0.32,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "rest_s": 14,
+        "day_windows": [
+          [
+            "13:30",
+            "16:30"
+          ]
+        ],
+        "evening_windows": [
+          [
+            "20:00",
+            "22:00"
+          ]
+        ],
+        "evening_from": "1893-06-01",
+        "note": "A march in every band's repertoire: on a day with no printed programme each band plays its own numbers and these, in a day's order (fair-audio-1893.js dayProgramme), then rests 14 s. Hours and reach as the programmed numbers (L-1893-band-days-4431).",
+        "scene": "1893",
+        "repertoire": true
+      },
+      "original_integrity": {
+        "bytes": 2325152,
+        "sha256": "34b62b2cca2057d285cd5aae7b3d6139af362cd0273728f4268c9e945eb80583"
+      },
+      "duration_s": 27.0,
+      "url": "candidates/band-washington-post-1893.mp3",
+      "delivery": {
+        "bytes": 432813,
+        "sha256": "3b3bebeb8d38104ca15760536070afef0ed9848e8d0319c0b25ee9a3127ff84c"
+      },
+      "loop": false,
+      "gain_applied": 0.6333882956109473,
+      "processing": "Mono 48 kHz MP3 128 kbps; 10 ms fade in, 3 s fade out on the decay.",
+      "provenance": "Internet Archive MP3 (VBR); not a lossless master. \"The Washington Post\" (Sousa, 1889): one of Sousa's own marches, the standard band music of 1893 (Sousa's Band played the fair's first weeks), in every band's repertoire on the days the papers printed no programme. An early recording (1912) by Sousa's Band, played as the fair's band."
+    },
+    {
+      "id": "fireworks-1893",
+      "kind": "candidate",
+      "category": "environment",
+      "title": "Fireworks display, distant",
+      "creator": "Bruce Burbank",
+      "source_url": "https://freesound.org/people/Bruce%20Burbank/sounds/136594/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/136594_2115643-hq.mp3",
+      "evidence": "assets/audio/evidence/fireworks-1893.json",
+      "source_duration_s": 261.068,
+      "excerpt_start_s": 103,
+      "excerpt_duration_s": 28,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "The regular show: the reports of the fair's fireworks from the platform in the lake east of Manufactures, heard late by the sound's travel. A modern display stands in for Pain's.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "fireworks",
+        "gain": 0.34,
+        "half_m": 260,
+        "max_distance_m": 3200,
+        "speed_of_sound_mps": 343,
+        "role": "show",
+        "scene": "1893",
+        "note": "Plays while a show is on (fireworks-1893.js: Tuesdays and Saturdays from July, 21:00-22:00, and the named nights), its loop held to the show clock so each burst drawn is answered by its own report, late by distance/343 m/s. Heard across the lake front, falling off past 260 m (L-1893-fireworks-4428)."
+      },
+      "highpass_hz": 60,
+      "original_integrity": {
+        "bytes": 6070396,
+        "sha256": "be9f654ec6ad825d4fc55642915432ecf512ad17024f9fabfdf05316b8871504"
+      },
+      "duration_s": 26.0,
+      "url": "candidates/fireworks-1893.mp3",
+      "delivery": {
+        "bytes": 417069,
+        "sha256": "2bd5ad988dfaf44d399f0d0fc26d106f0ca96caf28deb542388cceecca1b9736"
+      },
+      "loop": true,
+      "gain_applied": 0.6966378410149631,
+      "processing": "Mono 48 kHz MP3 128 kbps; 60 Hz high-pass; 2-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. The regular show: the reports of the fair's fireworks from the platform in the lake east of Manufactures, heard late by the sound's travel. A modern display stands in for Pain's."
+    },
+    {
+      "id": "fireworks-finale-1893",
+      "kind": "candidate",
+      "category": "environment",
+      "title": "Fireworks display, distant (the closing barrage)",
+      "creator": "Bruce Burbank",
+      "source_url": "https://freesound.org/people/Bruce%20Burbank/sounds/136594/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/136594_2115643-hq.mp3",
+      "evidence": "assets/audio/evidence/fireworks-1893.json",
+      "source_duration_s": 261.068,
+      "excerpt_start_s": 216,
+      "excerpt_duration_s": 28,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "The last minute of each show: the reports of the fair's fireworks from the platform in the lake east of Manufactures, heard late by the sound's travel. A modern display stands in for Pain's.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "fireworks",
+        "gain": 0.34,
+        "half_m": 260,
+        "max_distance_m": 3200,
+        "speed_of_sound_mps": 343,
+        "role": "finale",
+        "scene": "1893",
+        "note": "Plays while a show is on (fireworks-1893.js: Tuesdays and Saturdays from July, 21:00-22:00, and the named nights), its loop held to the show clock so each burst drawn is answered by its own report, late by distance/343 m/s. Heard across the lake front, falling off past 260 m (L-1893-fireworks-4428)."
+      },
+      "highpass_hz": 60,
+      "original_integrity": {
+        "bytes": 6070396,
+        "sha256": "be9f654ec6ad825d4fc55642915432ecf512ad17024f9fabfdf05316b8871504"
+      },
+      "duration_s": 26.0,
+      "url": "candidates/fireworks-finale-1893.mp3",
+      "delivery": {
+        "bytes": 417069,
+        "sha256": "03911cdf5ae6190e1bd49adfbaf106c57ce3a6a72dafe3905557de193448eb1c"
+      },
+      "loop": true,
+      "gain_applied": 0.6980631810157963,
+      "processing": "Mono 48 kHz MP3 128 kbps; 60 Hz high-pass; 2-second crossfade seam.",
+      "provenance": "Freesound HQ MP3 preview; not a lossless master. The last minute of each show: the reports of the fair's fireworks from the platform in the lake east of Manufactures, heard late by the sound's travel. A modern display stands in for Pain's."
     }
   ],
   "jaunt_score": {

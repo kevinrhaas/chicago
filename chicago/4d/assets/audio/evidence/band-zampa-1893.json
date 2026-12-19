@@ -1,0 +1,19 @@
+{
+  "source_url": "https://archive.org/details/loc-jukebox-1767-zampa-overture",
+  "creator": "Sousa's Band, Arthur Pryor conducting (recorded 1902)",
+  "description": "\"Zampa\" overture (Hérold), played by Sousa's Band, Arthur Pryor conducting, recorded 1902. A piece on the bands' programmes at the fair on 4 July 1893 (Chicago Herald, New York Herald and Chicago Tribune programmes, as gathered at worldsfairchicago1893.com, \"Fourth at the Fair, Part 16\").",
+  "license": "Public domain (Public Domain Mark 1.0)",
+  "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "retrieved": "2026-12-19",
+  "source_page_sha256": "cad2e9aba63f05b5c3ce61b4a699f61218abcb2bbe34bb0b4d74de3335a40322",
+  "download_url": "https://archive.org/download/loc-jukebox-1767-zampa-overture/jukebox-1767_zampa-overture.mp3",
+  "file_sha256": "6c895fa674495752a0a7f14fcabad83c9ffe865538d22a11a826a8e4010ca81d",
+  "file_bytes": 2166330,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 2,
+    "bits_per_sample": 0
+  },
+  "rights_note": "A commercial recording made in 1902, before 1923: in the public domain in the United States since 1 January 2022 (Music Modernization Act, 17 U.S.C. 1401); the composition is public domain by age. The Library of Congress National Jukebox transfer on the Internet Archive carries the Public Domain Mark 1.0."
+}

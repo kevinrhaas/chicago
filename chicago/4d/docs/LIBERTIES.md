@@ -51613,4 +51613,83 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **What is reconstructed:** All colours (the photographs are black and white); the storey heights (21 m to the parapet, read by eye from BB-01 with its upward perspective); the ornament, simplified (the lattice, spandrel and parapet panels are flat tints, and the pier lanterns are not drawn); its state in 1933 (the photographs are from 1946 and later, after the bank had failed and before IIT bought the buildings in 1952). Shop signs are omitted. No camera was solved into data/reference_views and no photo_match.mjs run was made, so the image gate is still open.
 **How to resolve:** A photograph of the building dated 1933 or earlier, and a camera solved on BB-01 so the image gate can be run.
 **Ticket:** T-4426.
+### L-1893-band-programmes-4428 — The 1893 bands' programmes
+
+**Decision:** Let each band at the 1893 fair play its own programme, in its order: the Chicago Band and the Iowa State Band in turn at the Court of Honor's two stands, the Cincinnati Band at the lake shore pavilion east of Manufactures, afternoons 13:30–16:30 and, from June, evenings 20:00–22:00.
+**Evidence:** The printed programmes of 4 July 1893 for the three bands, their stands and hours (worldsfairchicago1893_fourth_at_the_fair, Part 16); "the two bands alternated in the concert" (higinbotham_1898_fair_report, p. 253).
+**What is reconstructed:** One day's programmes are played every day of the season. Each piece is a 26–28 s excerpt of an early recording (1902–1915) by a band of the same kind, not the fair's own bands, and a rest of 14 s follows it. Pieces on the programmes with no public-domain recording found are left out, so each band plays fewer numbers than it did.
+**How to resolve:** Programmes for other days of the season would let the bands change their numbers by date.
+**Ticket:** T-4428.
+**Recorded:** 2026-12-19.
+
+### L-1893-fireworks-4428 — The fair's fireworks over the lake
+
+**Decision:** Fire the 1893 fireworks from a platform in the lake east of the Manufactures Building on the named nights (8 June, 4 July, 9 October) and twice a week from July, Tuesdays and Saturdays 21:00–22:00, each show ending in a minute of massed rockets.
+**Evidence:** Fireworks were fired from the lake east of Manufactures, not the Grand Basin, by James Pain & Sons; on the Fourth they began just before nine and lasted about an hour, closing with the Columbian Bouquet of rockets (worldsfairchicago1893_fourth_at_the_fair, Part 17). Fireworks "at least twice a week" from July, the Eulalia display of 8 June and the Chicago Day programme of 9 October (higinbotham_1898_fair_report, pp. 220, 254, 260).
+**What is reconstructed:** Which two nights a week (Tuesday and Saturday), the regular shows' hour, the platform's place some 270 m out from the shore, the shells' heights, sizes, colours and timing. The bursts follow the onsets of a modern CC0 display recording (Freesound 136594) heard with them, so the reports are a stand-in for Pain's. The set pieces (fire portraits, devices, fire buoys) are not drawn.
+**How to resolve:** A season list of Pain's displays would replace the weekdays; a description or plan of the firing platform would place it.
+**Ticket:** T-4428.
+**Recorded:** 2026-12-19.
+
+### L-1893-ferris-lamps-4428 — The Ferris Wheel's own lamps
+
+**Decision:** Light the Ferris Wheel's 1,540 lamps after dark from 21 June 1893: two outer circles of 360 just inside the rim, two inner circles of 200, twelve radial arms, a star near the axle on each side and a spiral round the axle, with lamps along the pillars, the station's arches and the braces.
+**Evidence:** Barrett gives the circles' diameters and counts, the twelve arms, the stars and spiral together, the 1,540 lamps eighteen inches apart, set just within the rim, and the lit pillars and offices (barrett_1894_electricity, pp. 19–21). The wheel first carried passengers on 21 June (tribune_ferris_wheel_1893).
+**What is reconstructed:** The star's points and radii, the spiral's turns and the split of the 210 lamps between arms and star; the lamp counts on the pillars, arches and braces; lighting from the first day of passengers. On Light detail every other lamp is drawn.
+**How to resolve:** A night photograph of the lit wheel showing the star would fix its shape.
+**Ticket:** T-4428.
+**Recorded:** 2026-12-19.
+
+### L-1893-attractions-4427 — Five small 1893 attractions and the Wild West's scenery
+
+**Decision:** Draw the model Eiffel Tower, the Royal Pavilion of Siam, the Australian Squatter's Hut, the Ferris Wheel's power house and the Columbia Rolling Chair Company's office where their sources put them, and give Buffalo Bill's arena its painted mountain scenery and the Deadwood coach.
+**Evidence:** rand_mcnally_1893_exposition_handbook (map squares; the Eiffel model at one-fiftieth with gardens, two little lakes and statuary, 25 cents, next to the Persian concession, pp. 216–217; Siam 26 feet square, 32 feet high in front, carved and gilded, the white elephant standard, pp. 172–173; the hut on the east end of Hunter's Island, pp. 143–144; the chair concession, pp. 113–114); barrett_1894_electricity (the wheel's boilers, engines and dynamos 700 feet from the wheel, pp. 20–21); union_news_jackson_park_1893 (the hut's lot); tribune_wild_west_1893 (the scenery and the coach).
+**What is reconstructed:** The Eiffel enclosure's size, fence, ticket house and board (the model itself is scaled from the 1889 tower's published dimensions). Siam is placed by its map square D-19, although the text puts East India "immediately east of Siam", which the Union News map does not bear out; its plinth, the hall's colours, the two-tier roof and its finials are estimates. The hut's slab walls, bark roof, chimney and verandah follow the bush hut of the period. The power house's site south of 60th Street, its brick walls, monitors and 30 m stack. The chair office's site in square H-20, its form and the chairs ranked before it. The Wild West scenery is placed across the arena's open north end in two wings, leaving the approach open; its painting, size and frame, and the coach's colours and place, are estimates.
+**How to resolve:** Photographs or plans of any of these would replace the forms; a survey of the Wild West grounds would place the scenery.
+**Ticket:** T-4427.
+**Recorded:** 2026-12-19.
+
+### L-1893-fire-pieces-4431 — The fireworks' set pieces
+
+**Decision:** Burn the Fourth's set pieces in the 1893 shows: a crescent of red fire buoys from the Peristyle's shore to the North Pier and a red light on the Casino Pier through every show; on the Fourth and the named nights a fire balloon (a white globe changing to blue and red, two green fires) rising and drifting over the water, the flag "in flame in midair" some 91 m long with 44 stars, floating jerbs, a silver fire-wheel growing from 60 to 150 ft across, Washington's portrait in fire in a laurel oval, and the arms of Spain with "1492" beside the arms of the United States with "1893"; on the regular nights the buoys, the jerbs, the wheel and the arms.
+**Evidence:** The Fourth's pieces and their descriptions: the Chicago Herald, Chicago Tribune, Chicago Times, Scientific American, Frank Leslie's and Cameron, with the published programme (worldsfairchicago1893_fourth_at_the_fair, Part 17). The portrait's lines are traced from Gilbert Stuart's Washington (stuart_washington_met_07_160). Regular shows cost about half the Fourth's (higinbotham_1898_fair_report, p. 254).
+**What is reconstructed:** Each piece's minute in the show; which pieces a regular night repeats; the frames' size and their place on the firing platform; the flag's height and place over the water; the buoys' line and count; the balloon's path; the jerbs' places. Which likeness of Washington Pain's lancework followed is not recorded: Stuart's was the standard one. Spain's shield is drawn quarterly without its charges, crowned; the United States' as blazoned. The laurel is an oval of white lances.
+**How to resolve:** A programme or newspaper account of a regular night's display, or a picture of the set pieces, would replace the choices.
+**Ticket:** T-4431.
+**Recorded:** 2026-12-19.
+
+### L-1893-band-days-4431 — The bands' programmes on other days
+
+**Decision:** On any 1893 day but 4 July, each band plays a programme of the day: eight numbers in that day's order, at least half its own 4 July numbers, the rest the other bands' numbers and three of Sousa's marches ("Semper Fidelis", "The Thunderer", "The Washington Post"), a march opening where one is drawn. The same day always gives the same programme.
+**Evidence:** The 4 July 1893 programmes are the only printed programmes in our sources (worldsfairchicago1893_fourth_at_the_fair, Part 16). The bands that played the fair (Sousa's for about six weeks, Brand's Cincinnati and Liesegang's Chicago bands in the first months, Phinney's Iowa State Band all summer) are in Guion's account of the fair's music (guion_1984_music_wce).
+**What is reconstructed:** Every programme but the Fourth's; which bands played on which day (the three of the Fourth play all season); the three marches as repertoire, which no programme we hold names. The recordings are early ones (1902-1912) by Sousa's Band, public domain.
+**How to resolve:** Printed daily programmes (the Chicago papers ran them) would replace the drawn ones; the Bureau of Music's report would give the bands' engagements.
+**Ticket:** T-4431.
+**Recorded:** 2026-12-19.
+
+### L-1893-wild-west-audience-4431 — Buffalo Bill's audience
+
+**Decision:** Seat an audience in the Wild West's grandstand at show times from 3 April to 31 October 1893: an afternoon show 14:30-16:45 and an evening one 20:30-22:30, the stands filling for half an hour before and emptying after; every seat on Sundays and holidays in the afternoon, about six in ten on other afternoons, about 2,000 in the evening before June and a third to a half of the stands after.
+**Evidence:** On Sunday 7 May "more than 18,000" saw the afternoon show, already under way before three, and about 2,000 the evening's (tribune_wild_west_1893). The season's dates are the show's own.
+**What is reconstructed:** The hours of both shows; the house on every other day; who sits where; the seats at half-metre spacing on the treads of the drawn stands (which hold 15,600).
+**How to resolve:** The show's advertised hours and a few days' attendance would replace the shares.
+**Ticket:** T-4431.
+**Recorded:** 2026-12-19.
+
+### L-1893-chair-stations-4431 — The Rolling Chair Company's stations
+
+**Decision:** Draw five of the Columbian Rolling Chair Company's stations, each a small booth with its board and four chairs ranked before it, at the Terminal Station's plaza, the Casino by the landing pier, the head of the Midway by the Woman's Building, the 57th Street side by the Palace of Fine Arts and the Mines and Transportation junction.
+**Evidence:** The company kept 22 stations (higinbotham_1898_fair_report, pp. 312-313), "at the gates and building entrances" (flinn_1893_official_guide, p. 21); the chairs as drawn at its office (L-1893-attractions-4427).
+**What is reconstructed:** Which stations, their places, their booths, how many chairs waited at each.
+**How to resolve:** A list or map of the 22 stations would place them.
+**Ticket:** T-4431.
+**Recorded:** 2026-12-19.
+
+### L-1893-siam-carving-4431 — Siam's carving
+
+**Decision:** Carve the Royal Pavilion of Siam in relief: flame-scroll leaves and a medallion in each gable over a darker gilded ground, a beaded frieze, serrated blades along the rakes, hooked finials at the ridge ends and upturned heads at the eaves, turned posts with lotus capitals, a carved door surround with a pointed crown, carved panels and a frieze of leaves across the front.
+**Evidence:** The facade and roof were "carved and gilded" (rand_mcnally_1893_exposition_handbook, pp. 172-173).
+**What is reconstructed:** Every motif and its place, drawn from the Siamese temple and pavilion vocabulary (kranok, bai raka, chofa, hang hong), not from a picture of this building.
+**How to resolve:** A photograph of the pavilion would replace the pattern.
+**Ticket:** T-4431.
 **Recorded:** 2026-12-19.

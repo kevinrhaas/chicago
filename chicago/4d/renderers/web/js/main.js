@@ -2093,7 +2093,8 @@ function fairHeard1893() {
     if (!last || dt > .05) launchTrack.set(l, { at, t: now, speed: speed < 20 ? speed : 0 });
     launches.push({ x: at.x, y: at.y, z: at.z, speed: launchTrack.get(l).speed });
   }
-  return { doc: ctx.doc, people, near, launches };
+  // T-4428: the fireworks show under way, its clock and where it is fired from (fireworks-1893.js).
+  return { doc: ctx.doc, people, near, launches, fireworks: ctx.fireworks?.state ?? null };
 }
 const gesture = createGestureGate({ journey, tagEl: document.getElementById('look-tag'),
   onGesture: () => { void loadSound().then((sound) => sound?.sync()); },
@@ -12525,6 +12526,10 @@ async function boot() {
     contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime, api.timeOfDay?.current?.date);
     // T-4416: the 1893 illumination, on the evenings the fair was lit (fair-lighting-1893.js).
     contextCity.illumination?.update(visualDt, world.sun?.elevationDeg, world.sunTime, api.timeOfDay?.current?.date);
+    // T-4428: the fireworks over the lake, on the show nights (fireworks-1893.js).
+    contextCity.fireworks?.update(visualDt, world.sunTime, api.timeOfDay?.current?.date);
+    // T-4431: Buffalo Bill's audience in its stands at show times (wild-west-audience-1893.js).
+    contextCity.wildWestAudience?.update(world.sunTime, api.timeOfDay?.current?.date);
     contextCity.updateRide?.(visualDt, world.sun?.elevationDeg, animationHold || gateOpen || document.hidden);
     flora.update(dt, camera, floraBudget);
     trees.update(dt, camera, scene3d.fog?.color);
