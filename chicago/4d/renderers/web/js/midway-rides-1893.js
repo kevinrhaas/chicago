@@ -263,6 +263,7 @@ function iceTrains(record,base,light,at) {
       q3.setFromEuler(e3);
       m.compose(v3,q3,one);
       sleds.setMatrixAt(k.i*ICE.sleds+j,m);
+      (k.mats??=[])[j]=(k.mats[j]??new THREE.Matrix4()).copy(m);
       if(j===0){
         // The front sled's front bench: the ice ahead, not the sled in front.
         const seat=new THREE.Vector3(.22,.36,-.5).applyMatrix4(m);
@@ -276,6 +277,13 @@ function iceTrains(record,base,light,at) {
     iceAt(k.s-train/2,p);
     Object.assign(k.car.body,{e:p.e,n:p.n,y:base(p.e,p.n)+p.h});
   }
+  // A bench's back edge on its cushion, facing the way the sled runs (a seated figure faces +z).
+  const TURN=new THREE.Matrix4().makeRotationY(Math.PI);
+  function benchAt(k,j,b,x) {
+    const f=-ICE.sled/2+.35+b*.7;
+    return new THREE.Matrix4().makeTranslation(x*.22,.36,-(f-.18)).premultiply(k.mats[j]).multiply(TURN);
+  }
+  const near=(k,eye,reach)=>!eye || Math.hypot(k.car.body.e-eye.e,k.car.body.n-eye.n)<reach+train;
   const ahead=(k,o)=>mod((o.s-train)-k.s,loop);
   function tick(dt) {
     for(const k of trains){
@@ -318,6 +326,28 @@ function iceTrains(record,base,light,at) {
   trains.forEach(place);
   const service={
     stops:[stop],cars:()=>trains.map(k=>k.car),
+    /** The brakeman on each train's last sled, at its back bench (context.js draws him on the
+     *  people rigs); `riders` the visitors on the benches, the front right seat left for the visitor. */
+    crews(eye,reach){
+      const out=[];
+      for(const k of trains){
+        if(!near(k,eye,reach))continue;
+        out.push({m:benchAt(k,ICE.sleds-1,0,-1),i:k.i,kind:'seated'});
+      }
+      return out;
+    },
+    riders(eye,reach){
+      const out=[];
+      for(const k of trains){
+        if(!near(k,eye,reach))continue;
+        for(let j=0;j<ICE.sleds;j++)for(let b=0;b<3;b++)for(const x of [-1,1]){
+          if((j===0 && b===2 && x>0) || (j===ICE.sleds-1 && b===0 && x<0))continue;
+          const seed=(k.i*131+j*29+b*7+(x>0?3:0))%11;
+          if(seed<5)out.push({m:benchAt(k,j,b,x),i:seed+k.i,kind:'seated'});
+        }
+      }
+      return out;
+    },
     routes:[{name:'Ice Railway',word:'ice sled',pts:Array.from({length:49},(_,i)=>{iceAt(i*loop/48,p);return [p.e,p.n];})}],
     waitFor(id){
       if(id!==stop.id || trains.some(k=>k.phase==='dwell'))return;
@@ -371,7 +401,7 @@ function iceTrains(record,base,light,at) {
 // ---------------------------------------------------------- Captive Balloon
 const BALLOON={C:[2922.5,-11062],ring:8,deck:.9,radius:10,lines:4,ring_r:1.6,car_r:1.6,car_h:1.1,
   top_m:455,up_m_s:3,dwell_s:60,top_s:45};
-export const CAPTIVE_BALLOON=Object.freeze({top_m:BALLOON.top_m,up_m_s:BALLOON.up_m_s,dwell_s:BALLOON.dwell_s,top_s:BALLOON.top_s});
+export const CAPTIVE_BALLOON=Object.freeze({car_r:BALLOON.car_r,top_m:BALLOON.top_m,up_m_s:BALLOON.up_m_s,dwell_s:BALLOON.dwell_s,top_s:BALLOON.top_s});
 
 // The balloon, its net, lines, load ring and car, in a frame whose origin
 // is the car's floor at its centre.
@@ -523,9 +553,26 @@ function balloonFlight(record,light,at,deckY) {
     if(phase==='up' && lift>=BALLOON.top_m-.01){lift=BALLOON.top_m;v=0;phase='top';clock=BALLOON.top_s;}
     if(phase==='down' && lift<=.01){lift=0;v=0;phase='dwell';clock=BALLOON.dwell_s;}
   }
+  // A figure standing at the car's rail at bearing `a` in the car (+z the gate side), `inset`
+  // in from the wicker, facing out (`out` 1) or in to the middle (0). A figure faces +z.
+  const ry=new THREE.Matrix4();
+  function standAt(a,inset,out) {
+    const r=BALLOON.car_r-inset, x=r*Math.cos(a), z=r*Math.sin(a);
+    const face=out ? Math.atan2(x,z) : Math.atan2(-x,-z);
+    return new THREE.Matrix4().makeTranslation(x,0,z).premultiply(balloon.matrix).multiply(ry.makeRotationY(face));
+  }
+  const near=(eye,reach)=>!eye || Math.hypot(ce-eye.e,cn-eye.n)<reach+lift;
   place();
   const service={
     stops:[stop],cars:()=>[car],
+    /** The aeronaut in the car with his hand on the valve line; `riders` a few passengers at
+     *  the rail looking out (context.js draws them on the people rigs). The visitor's place, on
+     *  the gate side (+z), is left clear. */
+    crews(eye,reach){return near(eye,reach) ? [{m:standAt(-Math.PI/2,.55,0),i:0,kind:'standing'}] : [];},
+    riders(eye,reach){
+      if(!near(eye,reach))return [];
+      return [[Math.PI*.12,1],[Math.PI*.88,2],[Math.PI*1.2,3],[Math.PI*1.78,4]].map(([a,i])=>({m:standAt(a,.5,1),i,kind:'standing'}));
+    },
     routes:[],
     waitFor(id){
       if(id!==stop.id || (phase==='dwell' && lift<.01))return;

@@ -4651,6 +4651,7 @@ async function boot() {
         scene3d.add(contextCity.group);
         scene3d.remove(previous.group);
         api.contextCity = contextCity;
+        contextCity.rideFigures?.attach(api.humans?.assets);
         contextCity.cityTraffic?.setBlockers?.(cityTrafficBlockers);
         if (previous.fairTransit) {
           // Switching detail replaces all the vehicles. Return any passenger
@@ -5581,6 +5582,8 @@ async function boot() {
     if (cityPeople) { api.crowd.addSource(cityPeople); api.cityPeople = cityPeople; }
     scene3d.add(api.crowd.group);
   }
+  // T-4411, T-4412: the fair rides' crews and riders are the people rigs' own figures, posed once.
+  contextCity?.rideFigures?.attach(api.humans?.assets);
   // T-3504 (owner, 2026-11-08: "two people occupying the same space? Prevent that"): every year's
   // figures kept a body's width apart, standing or walking, after the layers above move them;
   // never into a building, by the router's grid once something has built it.

@@ -106,4 +106,39 @@ for(const [name,{fn,id,box}] of Object.entries(rides)) {
   for(let i=0;i<3000&&!car.stop;i++)s.update(.1);
   assert.ok(part>1 && car.stop,'handed back aloft, the aeronaut brings it down to the platform');
 }
+// The crews and riders (T-4411/T-4412 follow-up, the owner 2026-12-18: "no drivers, brakemen or
+// aeronaut are drawn"): a brakeman on each train's last sled, riders on its benches clear of the
+// visitor's seat, the aeronaut and passengers inside the balloon's car clear of the visitor's place.
+{
+  const s=rides.ice.ride, cars=s.cars();
+  s.update(.1);
+  const crews=s.crews(null,0), riders=s.riders(null,0);
+  assert.equal(crews.length,2,'a brakeman a train');
+  assert.ok(crews.every(c=>c.kind==='seated'));
+  assert.ok(riders.length>=10 && riders.length<44,'riders on the benches: '+riders.length);
+  const at=x=>{const e=x.m.elements;return [e[12],e[13],-e[14]];};
+  for(const r of [...crews,...riders]){
+    const [e,y,n]=at(r);
+    assert.ok([e,y,n].every(Number.isFinite));
+    const nearest=Math.min(...cars.map(c=>Math.hypot(c.body.e-e,c.body.n-n)));
+    assert.ok(nearest<6.5,'a figure rides its train: '+nearest.toFixed(1));
+    for(const c of cars) assert.ok(Math.hypot(c.e-e,c.n-n,c.y-y)>.35,'the visitor\'s seat is left free');
+  }
+  const pts=[...crews,...riders].map(at);
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++)
+    assert.ok(Math.hypot(pts[i][0]-pts[j][0],pts[i][2]-pts[j][2])>.3,'two figures never share a seat');
+}
+{
+  const s=rides.balloon.ride, car=s.cars()[0];
+  s.waitFor('captive_balloon'); s.update(.1);
+  const crews=s.crews(null,0), riders=s.riders(null,0);
+  assert.equal(crews.length,1,'the aeronaut');
+  assert.ok(crews[0].kind==='standing' && riders.every(r=>r.kind==='standing'));
+  for(const f of [...crews,...riders]){
+    const e=f.m.elements, x=e[12], y=e[13], n=-e[14];
+    assert.ok(Math.hypot(x-car.body.e,n-car.body.n)<CAPTIVE_BALLOON.car_r-.3,'inside the car: '+[x,n,car.body.e,car.body.n].map(v=>v.toFixed(2)));
+    assert.ok(Math.abs(y-car.body.y)<.05,'standing on its floor');
+    assert.ok(Math.hypot(x-car.e,n-car.n)>.6,'clear of the visitor\'s place');
+  }
+}
 console.log('midway rides 1893: Ice Railway and Captive Balloon in their lots, running, boardable and driveable');

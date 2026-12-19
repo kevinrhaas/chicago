@@ -73,7 +73,15 @@ const limits=(()=>{
 const limitAt=s=>limits[Math.floor(mod(s))%limits.length];
 
 // One 1933 sedan, built from the parked cars' plan (approaches-1933.js) in
-// a frame with x to the right, y forward and z up, wheels drawn apart.
+// a frame with x to the right, y forward and z up, wheels drawn apart. The
+// parked plan's cabin is solid; a car a visitor sits in is open inside
+// (owner, 2026-12-18: "the car is plain inside"): floor, door panels, a
+// dash with its two dials, the wheel on its column, two mohair benches,
+// pillars, a headliner, and glass in the windshield and the back light
+// (the side windows wound down). Its cabin runs from y -1.83 to .79.
+/** A seated figure faces +z; a car's forward is -z. */
+const TURN=new THREE.Matrix4().makeRotationY(Math.PI);
+export const SEDAN=Object.freeze({floor:.3,cushion:.72,frontBack:-.62,rearBack:-1.66,driverX:-.42,cabin:[-1.83,.79],side:.77});
 function sedan(paint,light) {
   const p=[],c=[],color=new THREE.Color();
   const pos=(x,y,z)=>[x,z,-y];
@@ -81,6 +89,7 @@ function sedan(paint,light) {
     color.set(tint);
     for(const v of [a,b,d,d,e,a]){p.push(...v);c.push(color.r,color.g,color.b);}
   }
+  const both=(a,b,d,e,tint,inner=tint)=>{quad(a,b,d,e,tint);quad(e,d,b,a,inner);};
   function block(x,y,z,w,d,h,tint,scale=1) {
     const ring=(u,k)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>pos(x+w*a*k/2,y+d*b*k/2,u));
     const r=ring(z,1),s=ring(z+h,scale);
@@ -88,16 +97,69 @@ function sedan(paint,light) {
     quad(...s,tint);
     if(z>.05)quad(...r.reverse(),tint);
   }
-  // Its eight-sided wheels and hubs are left out: the turning wheels
-  // below stand in for them on every tier.
-  parkedCar({block:(x,y,z,w,d,h,tint,scale)=>(Math.abs(w-.06)<.001 && Math.abs(d-.33)<.001) ? null : block(x,y,z,w,d,h,tint,scale),
-    solid:()=>{},quad:()=>{},pos,light:false},0,0,1,paint);
-  if(!light){
-    // Chromed radiator shell and bumpers, after the 1933 Plymouth PD.
-    block(0,2.13,.52,.86,.05,.5,0xb9b7ae);
-    block(0,2.24,.32,1.7,.07,.09,0xada596);
-    block(0,-2.24,.32,1.7,.07,.09,0xada596);
+  const near=(a,b)=>Math.abs(a-b)<.001;
+  // The parked plan without its solid body, belt and glass (and the hubs
+  // the turning wheels stand in for).
+  parkedCar({block:(x,y,z,w,d,h,tint,scale)=>{
+    if((near(w,.06)&&near(d,.33)) || (near(w,1.54)&&near(d,4.32)) || (near(w,1.63)&&near(d,2.62)) || (near(w,1.54)&&near(d,2.46)))return null;
+    return block(x,y,z,w,d,h,tint,scale);
+  },solid:()=>{},quad:()=>{},pos,light:false},0,0,1,paint);
+  const S=SEDAN, [y0,y1]=S.cabin, W=S.side, fl=S.floor;
+  const trim='#6b5845', mohair='#5c4a3a', dash='#4a3426', floor='#2f2a26', head='#c9bb9c';
+  // The engine's body ahead of the cabin, the boot behind it.
+  block(0,(y1+2.16)/2,.35,1.54,2.16-y1,.59,paint);
+  block(0,(y0-2.16)/2,.35,1.54,y0+2.16,.85,paint);
+  // The floor, and the door panels: paint outside, trim inside.
+  quad(pos(-W,y0,fl),pos(W,y0,fl),pos(W,y1,fl),pos(-W,y1,fl),floor);
+  for(const k of [-1,1]){
+    const x=k*W, a=pos(x,y0,.35), b=pos(x,y1,.35), d=pos(x,y1,1.2), e=pos(x,y0,1.2);
+    if(k>0)both(a,b,d,e,paint,trim); else both(e,d,b,a,paint,trim);
+    block(x,(y0+y1)/2,1.2,.07,y1-y0,.04,paint);                 // the belt rail
+    block(x*.97,.72,1.2,.06,.06,.55,paint);                      // the windshield pillar
+    block(x*.97,y0+.05,1.2,.06,.1,.55,paint);                    // the rear quarter
   }
+  // The back of the cabin under the back light, and the dash with the scuttle.
+  both(pos(-W,y0,fl),pos(W,y0,fl),pos(W,y0,1.2),pos(-W,y0,1.2),paint,trim);
+  both(pos(W,y1,fl),pos(-W,y1,fl),pos(-W,y1,1.2),pos(W,y1,1.2),paint,dash);
+  block(0,y1-.09,1.0,1.5,.18,.2,dash);
+  if(!light){
+    // Two dials before the driver, their faces toward him.
+    for(const dx of [-.5,-.3]){
+      const cx=dx, cy=y1-.181, cz=1.1, r=.045;
+      quad(pos(cx-r,cy,cz-r),pos(cx+r,cy,cz-r),pos(cx+r,cy,cz+r),pos(cx-r,cy,cz+r),'#ddd3bc');
+    }
+  }
+  // The wheel on its column, raked back toward the driver: close in over his lap, where the
+  // seated figure's hands rest (the rim's near side 35 cm ahead of the seat back).
+  {
+    const cx=S.driverX, cy=S.frontBack+.52, cz=1.0, R=.2, n=light?10:16, rake=.85;
+    const at=(a,r)=>pos(cx+r*Math.cos(a),cy-r*Math.sin(a)*Math.sin(rake),cz+r*Math.sin(a)*Math.cos(rake));
+    for(let i=0;i<n;i++){
+      const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n;
+      both(at(a,R-.018),at(b,R-.018),at(b,R+.018),at(a,R+.018),'#1d1b19');
+    }
+    for(const a of [0,2*Math.PI/3,4*Math.PI/3])both(at(a-.06,.02),at(a+.06,.02),at(a+.03,R),at(a-.03,R),'#1d1b19');
+    // The column, from the hub down through the dash.
+    const hub=[cx,cy,cz], foot=[cx,y1-.12,.9], r=.022;
+    for(const [u,v] of [[[r,0],[0,r]],[[0,r],[-r,0]],[[-r,0],[0,-r]],[[0,-r],[r,0]]])
+      both(pos(hub[0]+u[0],hub[1],hub[2]+u[1]),pos(foot[0]+u[0],foot[1],foot[2]+u[1]),pos(foot[0]+v[0],foot[1],foot[2]+v[1]),pos(hub[0]+v[0],hub[1],hub[2]+v[1]),'#1d1b19');
+  }
+  // Two benches: a cushion and a back each.
+  for(const back of [S.frontBack,S.rearBack]){
+    block(0,back+.25,fl,1.36,.5,S.cushion-fl,mohair);
+    block(0,back-.06,S.cushion,1.36,.12,.58,mohair);
+  }
+  // The headliner under the roof.
+  quad(pos(-.74,y1-.05,1.73),pos(.74,y1-.05,1.73),pos(.74,y0+.05,1.73),pos(-.74,y0+.05,1.73),head);
+  return geometry(p,c);
+}
+/** The windshield and the back light: the only glass with the side windows down. */
+function sedanGlass() {
+  const p=[],c=[],color=new THREE.Color('#a9c2c9');
+  const pos=(x,y,z)=>[x,z,-y];
+  const [y0,y1]=SEDAN.cabin;
+  for(const [y,w] of [[.74,.7],[y0+.02,.55]])
+    for(const v of [pos(-w,y,1.22),pos(w,y,1.22),pos(w,y,1.73),pos(w,y,1.73),pos(-w,y,1.73),pos(-w,y,1.22)]){p.push(...v);c.push(color.r,color.g,color.b);}
   return geometry(p,c);
 }
 function wheel(light) {
@@ -197,9 +259,14 @@ export function chryslerTrack(record, datum, api) {
 function testCars(record,base,light) {
   const liveries=[0x2c3f58,0x5a2a2a,0x2b2a28];
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.15});
+  const glass=sedanGlass();
+  const glassMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.05,metalness:.1,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide});
   const bodies=liveries.map((paint,i)=>{
     const mesh=new THREE.Mesh(sedan(paint,light),material);
     mesh.name='context:fair:chrysler-test-car-'+(i+1);
+    const pane=new THREE.Mesh(glass,glassMaterial);
+    pane.name=mesh.name+':glass';pane.renderOrder=2;
+    mesh.add(pane);
     mesh.castShadow=mesh.receiveShadow=true;
     return mesh;
   });
@@ -305,6 +372,15 @@ function testCars(record,base,light) {
   const meshes=[...bodies,wheels];
   const service={
     stops:[stop],cars:()=>[ride],
+    /** Each car's driver at the wheel (context.js draws them on the people rigs): beside the
+     *  visitor, in the other front seat while the visitor has the wheel. */
+    crews(){
+      return bodies.map((body,i)=>{
+        const x=i===0 && driven ? -SEDAN.driverX : SEDAN.driverX;
+        const m=new THREE.Matrix4().makeTranslation(x,SEDAN.cushion,-SEDAN.frontBack).premultiply(body.matrix).multiply(TURN);
+        return {m,i,kind:'seated'};
+      });
+    },
     routes:[{name:'Chrysler test track',word:'test car',pts:Array.from({length:61},(_,i)=>{trackAt(i*lap/60,at);return [at.e,at.n];})}],
     waitFor(id){
       if(id!==stop.id || phase==='dwell')return;

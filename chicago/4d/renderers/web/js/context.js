@@ -703,6 +703,30 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const {fairTransit1933} = await import('./fair-transit-1933.js');
     out.fairTransit = fairTransit1933([...services]);
   }
+  // T-4411, T-4412 (the owner, 2026-12-18: "no drivers, brakemen or aeronaut are drawn"): the
+  // crews a ride names (`crews`) and its riders (`riders`), each { m, i, kind: 'seated'|'standing' },
+  // drawn on the people rigs, posed once (fair-figures-1893.js): the crews in working clothes,
+  // the riders in the fair visitors' dresses. Placed after the rides have moved this frame.
+  const crewed = [...services].filter((s) => s.crews || s.riders);
+  if (crewed.length) {
+    const { createFairFigures } = await import('./fair-figures-1893.js');
+    const light = detail === 'light';
+    const crew = createFairFigures({ parent: out.group, light, dresses: ['anonymous_working_driver_1904'] });
+    const folk = createFairFigures({ parent: out.group, light });
+    out.rideFigures = { attach(store) { crew.attach(store); folk.attach(store); }, dispose() { crew.dispose(); folk.dispose(); } };
+    const reach = light ? 160 : detail === 'balanced' ? 240 : 320, eye = { e: 0, n: 0 };
+    const before = out.update;
+    out.update = (dt, camera, windMps) => {
+      before?.(dt, camera, windMps);
+      if (camera?.position) { eye.e = camera.position.x; eye.n = -camera.position.z; }
+      const c = { seated: [], standing: [] }, r = { seated: [], standing: [] };
+      for (const s of crewed) {
+        for (const x of s.crews?.(eye, reach) ?? []) c[x.kind]?.push(x);
+        for (const x of s.riders?.(eye, reach) ?? []) r[x.kind]?.push(x);
+      }
+      for (const kind of ['seated', 'standing']) { crew.place(kind, c[kind]); folk.place(kind, r[kind]); }
+    };
+  }
   if (smallCraft && water) {
     const {reflectFairBoats} = await import('./fair-hull-reflections.js');
     const reflect = reflectFairBoats(water, smallCraft, out.group, confidence);
@@ -942,6 +966,7 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
   out.transitMap = () => ({ lines: railLines, key: [...railKey.values()] });
   out.dispose = () => {
     out.disposeFairWind?.();
+    out.rideFigures?.dispose();
     for (const mesh of meshes) { mesh.geometry.dispose(); mesh.dispose?.(); }
     for (const material of new Set(meshes.map(m=>m.material))) material.dispose();
   };

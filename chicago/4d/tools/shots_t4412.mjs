@@ -56,9 +56,13 @@ const choose = async () => {
 
 const views = [
   ['ice-from-midway', { e: 3150, n: -11118, yaw: 182, pitch: 2 }],
-  ['ice-entrance', { e: 3144, n: -11150, yaw: 180, pitch: 0 }],
+  // Not on a round metre: an eye exactly on a row of ground corners (n -11150) is drawn wrong by
+  // the cloud's software renderer (a band of water shows through the ground).
+  ['ice-entrance', { e: 3144.4, n: -11150.6, yaw: 180, pitch: 0 }],
   ['ice-above', { e: 3175, n: -11135, alt: 40, yaw: 196, pitch: -32 }],
+  ['ice-platform', { e: 3137.5, n: -11166.2, yaw: 120, pitch: -14 }],
   ['balloon-from-midway', { e: 2923, n: -11116, yaw: 0, pitch: 12 }],
+  ['balloon-car', { e: 2925.5, n: -11071.5, yaw: 340, pitch: -12 }],
   ['balloon-above', { e: 2960, n: -11125, alt: 45, yaw: 325, pitch: -22 }],
 ];
 const report = { tag };

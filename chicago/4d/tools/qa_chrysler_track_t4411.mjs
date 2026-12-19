@@ -93,6 +93,13 @@ try {
   for (let j = 0; j < 6; j++) { await frames(10); await settle(300); }
   report.boarded = await car();
   await shot('04-aboard');
+  // The cabin from the front seat: a look across at the driver at the wheel, and back at the rear bench.
+  for (const [tag, turn, pitch] of [['04b-driver', 1.15, -.3], ['04c-cabin-back', 2.6, -.2], ['04d-driver-other-way', -1.15, -.3]]) {
+    await page.evaluate(([turn, pitch]) => { const s = window.__chicago4d.walker.state; s.yaw += turn; s.pitch = pitch; }, [turn, pitch]);
+    for (let j = 0; j < 3; j++) { await frames(4); await settle(200); }
+    await shot(tag);
+    await page.evaluate(([turn]) => { const s = window.__chicago4d.walker.state; s.yaw -= turn; s.pitch = 0; }, [turn, pitch]);
+  }
   // Ride with the driver until under way.
   for (let j = 0; j < 30 && !((await car())?.speed > 5); j++) { await frames(20); await settle(200); }
   report.riding = await car();
