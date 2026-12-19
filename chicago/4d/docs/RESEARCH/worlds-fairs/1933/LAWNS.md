@@ -17,12 +17,14 @@ The owner, walking the 1933 fair: "so many open areas". The fair's own accounts 
 
 Open lawn was mapped from the compiled walks, buildings and water (`data/context/1933.json`). The furniture went to the largest lawns: the Northerly Island lake front, the Agricultural Building's lakeside lawn and the Adler approach, the mainland lawns along the lagoon from the Avenue of Flags to the Hall of Religion, the lawns around the Midway, and the long lawns between the model homes, General Motors and Travel and Transport. Each piece clears the walks, the buildings, the water and the walking parties, so no walker's path changed.
 
-The lawn south of the Horticultural Building stays empty. The [Kaufmann & Fabry panorama](https://www.loc.gov/pictures/item/2007663370/) labels the Pabst Blue Ribbon Casino and Hollywood there; those buildings are not yet in the model, and furniture would stand where they belong. The same panorama shows the strip inside the fence west of General Exhibits as a narrow walk with lamps, not a lawn to furnish.
+The lawn south of the Horticultural Building stays empty. The [Kaufmann & Fabry panorama](https://www.loc.gov/pictures/item/2007663370/) labels the Pabst Blue Ribbon Casino and Hollywood there; those buildings are not yet in the model, and furniture would stand where they belong.
+
+T-4419 built them there (`pabst_casino_1933`, `hollywood_1933` in lagoon.json), and the casino's garden now has fifteen tables with striped parasols round its dance canopy, from the Chicago Tribune's advertisement of 4 June 1933 (open-air gardens for 2,500; `tribune_1933_06_04_pabst_casino_ad`). Visitors now sit at the tables, on the benches and on the chairs near the visitor (`fair-sitters-1933.js`, L-1933-seated-visitors-4419); beyond 70 m the seats read empty. The same panorama shows the strip inside the fence west of General Exhibits as a narrow walk with lamps, not a lawn to furnish.
 
 ## Not done
 
 - No directional signboards: no source found here describes their form or sites.
-- The Midway is not yet a continuous street of show fronts. The gaps between its shows are furnished with stands and seats, not new shows.
+- The Midway is not yet a continuous street of show fronts. The gaps between its shows are furnished with stands and seats, not new shows. T-4419 filled the largest gap on the west side with the Seminole Indian Village and Alligator Farm (The Billboard, 3 June 1933, p. 61; the April map's Florida Alligator Show). Still unbuilt from the April map: the Heydey ride, The Barrels, the Scenic Railway and the empty plot south of the village.
 - The guide's fold-out map was not read for concession sites; it would replace most of the placements above.
 
 The register is `data/traces/fairgrounds/1933/lawns-details.json`, compiled by `tools/fair_planting.py` through `tools/build_fair_context_1933.py`.
