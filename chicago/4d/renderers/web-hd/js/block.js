@@ -206,7 +206,7 @@ export async function loadBlock({ renderer, dataBase, onProgress = () => {} }) {
       const url = new URL(rec.asset, dataBase);
       const buf = await (await fetch(url)).arrayBuffer();
       bytes += buf.byteLength;
-      const gltf = await loader.parseAsync(buf, String(url));
+      const gltf = await loader.parseAsync(buf, new URL('.', url).href); // the GLB's own folder: shared texture sheets resolve beside it
       const root = gltf.scene;
       root.name = rec.id;
       const p = rec.sidecar.placement;

@@ -1,0 +1,7 @@
+{
+  "title": "Nothing you can see changed: a WebGPU look test",
+  "kind": "chore",
+  "items": [
+    "A test page draws the Glessner block on WebGPU with bounce light and smoother edges, to compare with Full and Ultra. The town is unchanged."
+  ]
+}
