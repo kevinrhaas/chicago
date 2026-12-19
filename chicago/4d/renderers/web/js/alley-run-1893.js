@@ -21,6 +21,7 @@
 import * as THREE from 'three';
 import { alleyTrain, alleyWheelset, ENGINE_AXLES, ENGINE_FRONT, coachAxles, coachCentre, coachSeats } from './alley-train-1893.js';
 import { stubLine, handOver } from './fair-line-1893.js';
+import { createExchange, standOf, viewOf } from './fair-boarding-1893.js';
 
 export const ALLEY_TRAIN = Object.freeze({ coaches: 3, coach_length_m: 14.02, coach_width_m: 2.64, coach_height_m: 3.81 });
 const CRUISE_M_S = 10, STAND_S = 90, AWAY_S = 240, MARGIN = 4, CANOPY = 69;
@@ -155,6 +156,84 @@ export function alleyRun({ el, railAt, spacing, material, light = false }) {
       body: { e: mid.e, n: mid.n, y: mid.y, length: trainLength }, height: 3.9,
     };
   }
+  // ---- riders stepping off and on at the terminal (fair-boarding-1893.js) ----
+  // The coaches' seats, two to a side of the aisle in thirteen rows, all facing the engine; a
+  // rider leaves by the door at their own half's end, along the aisle and out across the end
+  // platform to the station platform.
+  const rows = coachSeats(L), cabin = L / 2 - 1.02, HALF = ALLEY_TRAIN.coach_width_m / 2;
+  const COACH_FLOOR = 0.88, PLATFORM_FLOOR = 0.598, SEAT_Y = 1.245;
+  const doors = [];
+  for (let j = 0; j < C; j++) for (const sg of [-1, 1]) doors.push({ c: j, z: sg * cabin, sg });
+  const doorOf = (j, b) => j * 2 + (b < 0 ? 0 : 1);
+  const seatsOf = lines.map((_, i) => {
+    const list = [];
+    for (let j = 0; j < C; j++) rows.forEach((b, k) => [-1.05, -0.55, 0.55, 1.05].forEach((x, q) => {
+      list.push({ c: j, door: doorOf(j, b), x, z: b + 0.2, face: -1, row: k,
+        who: seeded(i * 7 + j, k, q) < TAKEN ? Math.floor(seeded(q, k, j + i * 5) * 997) : -1 });
+    }));
+    return list;
+  });
+  // each track's coaches standing at the buffer: their frames, and the platform's side of them
+  const stopFrames = lines.map(({ side, stop }) => centres.map((c) => frame(new THREE.Matrix4(), side, stop.s, c - L / 2 + 2.53, c + L / 2 - 2.53, c)));
+  const sideOf = lines.map(({ stop }, i) => {
+    const inv = stopFrames[i][0].clone().invert();
+    return Math.sign(new THREE.Vector3(stop.e, 0, -stop.n).applyMatrix4(inv).x) || 1;
+  });
+  const exchanges = lines.map(({ side, line, stop, }, i) => {
+    const P = sideOf[i];
+    // the canopy's posts down the platform's middle (fair-rail-1893.js), in each coach's frame
+    const posts = [];
+    for (let k = 0; k <= 10; k++) {
+      const m = el.at(el.length - CANOPY + k * CANOPY / 10), off = side * PLATFORM_X;
+      posts.push(new THREE.Vector3(m.e + m.x * off, 0, -(m.n - m.z * off)));
+    }
+    const spots = [doors.map((d) => {
+      const inv = stopFrames[i][d.c].clone().invert();
+      const near = posts.map((p) => p.clone().applyMatrix4(inv));
+      const pz = d.z + d.sg * 0.47;
+      // in a row along the platform, toward their own coach's middle, clear of the next door's
+      const list = [[2.3, pz - d.sg * 0.3], [2.3, pz - d.sg * 0.95], [2.3, pz - d.sg * 1.6]]
+        .filter(([x, z]) => near.every((p) => Math.hypot(p.x - P * x, p.z - z) > 0.6));
+      return list.map(([x, z], q) => ({ x: P * x, z, yaw: P > 0 ? -Math.PI / 2 : Math.PI / 2,
+        who: seeded(i * 13 + d.c, q, d.sg + 5) < 0.55 ? Math.floor(seeded(d.c, q + 3, i + 17) * 997) : -1 }));
+    })];
+    const t = line.trains[0];
+    // The way off: along the platform behind the canopy's posts to the station's concourse at the
+    // track ends (fair-rail-1893.js `station`), across it toward the three broad flights down at
+    // the Annex's end; those who come up to ride come the same way.
+    const inv0 = stopFrames[i][0].clone().invert();
+    const postX = posts.map((p) => Math.abs(p.clone().applyMatrix4(inv0).x)).sort((a, b) => a - b)[5];
+    const tip = el.at(el.length);
+    const at = (x, s) => ({ e: tip.e + tip.x * x + tip.z * s, n: tip.n - tip.z * x + tip.x * s, y: stop.y });
+    const away = () => ({
+      laneX: P * (postX + 0.75),
+      head: at(side * (PLATFORM_X + 0.75 * Math.sign(postX)), 0.8), foot: at(side * 3.2, 6.5),
+      ends: [[1.5, 17], [4.5, 18.5], [7.5, 17.5], [3, 20], [6, 20.5]].map(([x, s]) => at(side * x, s)),
+    });
+    return createExchange({
+      trains: [t], stops: [stop], doors, seats: [seatsOf[i]], spots, floor: COACH_FLOOR, seatY: SEAT_Y,
+      frameOf: (_, c) => frames[i].coaches[c], stopFrameOf: (_, c) => stopFrames[i][c],
+      // down the aisle to the door at the rider's own end, out over the end platform
+      pathOut: (q, d) => {
+        const p = standOf(q), pz = d.z + d.sg * 0.47;
+        return [[p.x, p.z], [0, p.z], [0, d.z], [0, pz], [P * (HALF + 0.3), pz]];
+      },
+      // the aisle seat is in the window seat's way
+      blocks: (o, q) => o.door === q.door && o.row === q.row && Math.sign(o.x) === Math.sign(q.x) && Math.abs(o.x) < Math.abs(q.x),
+      floorAt: (x) => (Math.abs(x) < HALF ? COACH_FLOOR : PLATFORM_FLOOR),
+      // along the platform's edge, then out to the place: never through those already waiting
+      toSpot: (p) => [[P * 1.72, p.z]],
+      // the visitor stands on the last coach's far end platform: that door is theirs
+      keep: (_, d) => d === doorOf(C - 1, 1),
+      offShare: 0.6, onShare: 0.8,
+      // only standing at the buffer stop (one handed back short of it is not at the platform)
+      standsAt: (x) => Math.abs(x.s - stop.s) < 0.3,
+      away, leaveShare: 0.8, fill: 0.4, comeEvery: 6, seatCap: 0.6,
+    });
+  });
+  const view = viewOf(400);
+  for (const x of exchanges) x.watch(view.seen);
+
   let current = [];
   const refresh = () => { place(); current = lines.map((_, i) => record(i)).filter((r) => !r.end || riding.has(r.id)); };
   const riding = new Set();
@@ -163,8 +242,9 @@ export function alleyRun({ el, railAt, spacing, material, light = false }) {
     stops: lines.map((l) => l.stop),
     routes: [],
     cars: () => current,
-    update(dt) { for (const l of lines) l.line.update(dt); refresh(); },
+    update(dt) { for (const l of lines) l.line.update(dt); for (const x of exchanges) x.update(dt); refresh(); },
     waitFor(id) {
+      for (const x of exchanges) x.settle();
       const l = lines.find((x) => x.stop.id === id);
       const ok = l ? l.line.waitFor(id) : false;
       refresh();
@@ -178,31 +258,13 @@ export function alleyRun({ el, railAt, spacing, material, light = false }) {
   };
   // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
   service.driver = handOver(service, { seat: 'cab' });
+  service.boarding = exchanges; // the riders stepping off and on, one exchange a track
 
   // ---- the people aboard: riders on the cross seats, the engineer and fireman in the cab ----
-  const seats = coachSeats(L);
-  const riderPool = [], crewPool = [], l4 = new THREE.Matrix4();
-  function riders(eye, reach = Infinity) {
-    let n = 0;
-    lines.forEach((ln, i) => {
-      const f = frames[i];
-      if (!f.shown) return;
-      f.coaches.forEach((cm, j) => {
-        local.setFromMatrixPosition(cm);
-        if (eye && Math.hypot(local.x - eye.e, -local.z - eye.n) > reach) return;
-        seats.forEach((z, k) => [-1.05, -0.55, 0.55, 1.05].forEach((x, q) => {
-          if (seeded(i * 7 + j, k, q) >= TAKEN) return;
-          const item = riderPool[n] ?? (riderPool[n] = { m: new THREE.Matrix4(), i: 0 });
-          // the back edge of the seat, facing the engine (-z)
-          l4.makeRotationY(Math.PI).setPosition(x, 1.245, z + 0.2);
-          item.m.multiplyMatrices(cm, l4);
-          item.i = Math.floor(seeded(q, k, j + i * 5) * 997);
-          n++;
-        }));
-      });
-    });
-    return riderPool.slice(0, n);
-  }
+  const crewPool = [], l4 = new THREE.Matrix4();
+  /** Riders this frame (the seated, and those rising, stepping or waiting on the platforms). */
+  const gather = (what) => (eye, reach) => exchanges.flatMap((x, i) => (frames[i].shown || what === 'standing' ? x[what](eye, reach) : []));
+  const riders = gather('seated'), rising = gather('rising'), walkers = gather('walking'), waiting = gather('standing');
   function crews(eye, reach = Infinity) {
     let n = 0;
     lines.forEach((ln, i) => {
@@ -223,7 +285,8 @@ export function alleyRun({ el, railAt, spacing, material, light = false }) {
   }
   return {
     meshes: [engines, coaches, ...wheelKinds.map((k) => k.mesh)],
-    service, lines: lines.map((l) => l.line), riders, crews, frames, trainLength,
+    service, lines: lines.map((l) => l.line), riders, crews, rising, walkers, waiting, exchanges, seats: seatsOf, doors, frames, trainLength,
     platforms: lines.map(({ side }) => ({ x: side * PLATFORM_X, length: CANOPY })),
+    watch: (camera) => view.look(camera),
   };
 }
