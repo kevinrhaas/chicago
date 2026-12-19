@@ -702,9 +702,10 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.rollingChairs = chairs;
   }
   // T-4431: the Rolling Chair Company's stations at the gates and building entrances.
+  let stations = null;
   if (historic) {
     const { createChairStations } = await import('./chair-stations-1893.js');
-    const stations = createChairStations({ ground, confidence, detail });
+    stations = createChairStations({ ground, confidence, detail });
     for (const mesh of stations.meshes) {
       out.group.add(mesh);
       meshes.push(mesh);
@@ -761,7 +762,11 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       figures.place('walking', walking);
       figures.place('rising', rising);
       figures.place('footboard', footboard);
-      if (attendants) attendants.place(chairs.attendants(eye, reach));
+      if (attendants) {
+        // T-4431: the stations' attendants wait at their chairs' bars while the chairs are let (not on a closed day)
+        const going = chairs.attendants(eye, reach), open = !chairs.parked;
+        attendants.place(stations && open ? going.concat(stations.attendants(eye, reach)) : going);
+      }
     };
   }
   const wind = historic ? await import('./fair-wind-1893.js') : null;

@@ -127,6 +127,17 @@ const segD = (p, [a, b, c, d]) => { const vx = c - a, vy = d - b, t = Math.max(0
 const stations = CS.createChairStations({ ground: () => 180 });
 assert.equal(stations.footprints.length, CS.CHAIR_STATIONS_1893.length);
 assert.equal(stations.posts.length, 2 * CS.CHAIR_STATIONS_1893.length);
+// two attendants wait at their chairs' bars, out of the booth, and only within reach of the eye
+for (const [id, , e, n] of CS.CHAIR_STATIONS_1893) {
+  const near = stations.attendants({ e, n }, 30);
+  assert.equal(near.length, 2, `${id}: two attendants waiting`);
+  for (const a of near) {
+    assert.ok(Math.hypot(a.p.e - e, a.p.n - n) < 4, `${id}: an attendant by the booth`);
+    assert.ok(!inside(stations.footprints.find((f) => f.id === `rolling_chair_station_${id}`).pts, a.p.e, a.p.n), `${id}: an attendant outside the booth`);
+    assert.equal(a.bar, true);
+  }
+}
+assert.equal(stations.attendants({ e: 0, n: 0 }, 300).length, 0, 'none drawn beyond reach');
 for (const [id, , e, n] of CS.CHAIR_STATIONS_1893) {
   for (const [dx, dn] of [[0, 0], [-4, -3], [4, 3], [-4, 3], [4, -3]]) {
     const p = [e + dx, n + dn];

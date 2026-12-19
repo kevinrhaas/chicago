@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { drawRollingChair } from './fair-attractions-1893.js';
+import { PUSHER_Z } from './rolling-chairs-1893.js';
 
 /** [id, label, e, n, yaw (the chairs' +z turned to face the open walk)] */
 export const CHAIR_STATIONS_1893 = Object.freeze([
@@ -38,7 +39,11 @@ export function drawStation(g, light) {
   for (let i = 0; i < 4; i++) drawRollingChair(g, -2.1 + i * 1.4, 1.6, light);
 }
 
-/** The stations' meshes and footprints (the booths), and where each attendant waits ({ e, n, y, yaw }). */
+/**
+ * The stations' meshes and footprints (the booths), where each attendant waits ({ e, n, y, yaw }), and
+ * `attendants(eye, reach)`: those posts within reach as the chair attendants' layer takes them (standing
+ * at the bar, step -1), the uniformed men of rolling-chair-attendants-1893.js.
+ */
 export function createChairStations({ ground = () => 0, confidence = null, detail = 'full' } = {}) {
   const light = detail === 'light';
   const g = sculpture(); drawStation(g, light);
@@ -56,13 +61,16 @@ export function createChairStations({ ground = () => 0, confidence = null, detai
     // the booth's corners in the world (frame x right, z toward the walk)
     const at = (x, z) => [e + x * Math.cos(yaw) + z * Math.sin(yaw), n - (-x * Math.sin(yaw) + z * Math.cos(yaw))];
     footprints.push({ id: `rolling_chair_station_${id}`, pts: [at(-1.4, -2.15), at(1.4, -2.15), at(1.4, -.3), at(-1.4, -.3)], top: base + 3.6 });
-    // two attendants: one at the counter, one by the chairs
-    for (const [x, z, turn] of [[.9, -.1, 0], [-2.9, 2.6, Math.PI / 2]]) { const [pe, pn] = at(x, z); posts.push({ e: pe, n: pn, y: base, yaw: yaw + turn, station: id }); }
+    // two attendants waiting at the bar behind the first and third chairs: their soles PUSHER_Z behind
+    // the chair's axle (drawRollingChair puts the axle 0.08 m behind the chair's z), facing the walk
+    for (const x of [-2.1, .7]) { const [pe, pn] = at(x, 1.6 - .08 + PUSHER_Z); posts.push({ e: pe, n: pn, y: base, yaw, station: id }); }
   });
   mesh.instanceMatrix.needsUpdate = true;
   mesh.computeBoundingSphere();
   const site = { id: 'rolling_chair_stations', label: 'Rolling chair station', confidence: 'reconstructed',
     source_ids: ['higinbotham_1898_fair_report', 'flinn_1893_official_guide'],
     note: 'One of the Columbian Rolling Chair Company\u2019s 22 stations, where chairs waited for hire at the gates and building entrances, with or without an attendant to push. Which stations stood where is not recorded; these follow the guide\u2019s gates and entrances.' };
-  return { meshes: [mesh], footprints, posts, site };
+  const waiting = posts.map((p) => ({ m: new THREE.Matrix4().makeRotationY(p.yaw).setPosition(p.e, p.y, -p.n), step: -1, bar: true, p }));
+  const attendants = (eye, reach = Infinity) => waiting.filter(({ p }) => Math.hypot(p.e - eye.e, p.n - eye.n) <= reach);
+  return { meshes: [mesh], footprints, posts, attendants, site };
 }
