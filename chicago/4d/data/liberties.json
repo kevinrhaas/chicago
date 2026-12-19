@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1572,
+  "count": 1574,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -98363,6 +98363,74 @@
         }
       ],
       "work_refs": []
+    },
+    {
+      "id": "L-1893-fair-crowd",
+      "title": "The day's crowd at the fair",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Size the fair's crowd from the paid admissions of the day the visitor picks and the hour, add the free admissions in the season's share, and deal those out of doors onto the fair's paving, more at the Court of Honor, the Grand Basin, the Midway and the Wooded Island. Put 170 Columbian Guards out of doors, at posts and on rounds, in a light blue tunic and cap."
+        },
+        {
+          "label": "Evidence",
+          "text": "How many were at the fair (the project's notes on attendance): the report's monthly gate receipts, named days, Sundays and closed days, free admissions, hours and the Guard's numbers; Bancroft for opening day and 8 June; the Official Directory and the Dream City plate for the Guard's uniform."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every day not named in the report (its month's receipts shared out by weekday), the share on the grounds at each hour and the share out of doors, where each person stands or walks, who walks together, every person's body and dress, the Guards' posts and rounds and their uniform's shade and cut (the 1904 suit body in blue, a cap for the kepi). Far from the visitor fewer are drawn than were there, to keep within the device's limit."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Daily admission tables for each day of the season, and dated photographs of a place at a known hour, would set the day's numbers and the crowd's density."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4415"
+      ]
+    },
+    {
+      "id": "L-1893-fair-dress",
+      "title": "Women and girls at the fair dressed for 1893",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Deal each woman at the 1893 fair her own skirt (black, navy, brown, bottle green, grey or plum), a jacket of the skirt's cloth or a light one, or a white or light shirtwaist, and a small hat (a straw sailor, a toque with a bow or a small brimmed hat) in place of the 1904 plumed picture hat; a girl a frock of one light cloth or a dark skirt under a light bodice. Men keep the sack suits and hats of the 1890s already dealt."
+        },
+        {
+          "label": "Evidence",
+          "text": "Visitors and staff (the project's notes on fair people): the Midway and Court views in Official Views show dark long skirts with lighter tops, jackets and small hats."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every colour, share and hat shape. The bodies are the 1904 cut: no leg-of-mutton sleeves, and skirts are the 1904 skirts' length and line."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Model 1893 sleeves and skirts as their own bodies from dated photographs of the fair's crowds."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4415"
+      ]
     },
     {
       "id": "L-1893-rail-runs-4414",

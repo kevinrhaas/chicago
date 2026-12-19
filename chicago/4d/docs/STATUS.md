@@ -1,3 +1,16 @@
+## A crowd at the 1893 fair (18 December 2026)
+
+T-4415 sizes the fair's crowd to the picked day from the report's gate
+receipts and named days, with free admissions added. At 11 on 8 July
+about 24,000 people are out of doors; the Fourth and Chicago Day are
+far busier; the gates are shut on 23 July. Visitors walk and stand on
+the paving, thickest at the Court of Honor, the Midway and the Wooded
+Island, with Columbian Guards at posts and on rounds. Women wear 1893
+skirts and small hats; the bodies are still 1904 cut. Far from the
+visitor fewer are drawn than were there, to keep within each detail's
+limit. Rolling chairs are not drawn yet. Unverified: phone memory on a
+real handset. [Sources](RESEARCH/worlds-fairs/1893/ATTENDANCE.md)
+
 ## Riding at the 1933 fair (16 December 2026)
 
 T-4382 offers both Sky Ride decks at both entrances. The cars carry
