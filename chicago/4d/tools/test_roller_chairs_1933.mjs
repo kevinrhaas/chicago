@@ -16,7 +16,7 @@ const {WALK}=await import('../renderers/web/js/travel-settings.js');
 const data=f=>JSON.parse(readFileSync(new URL('../data/'+f+'.json',import.meta.url)));
 const scene=data('scenes/1933'),field=await loadHeightfield(scene.terrain_epoch);
 const doc=data('context/1933');
-const {addChairService}=await import('../renderers/web/js/roller-chairs-1933.js');
+const {addChairService,CREW}=await import('../renderers/web/js/roller-chairs-1933.js');
 const {pavingData}=await import('../renderers/web/js/paving-data.js');
 
 // Check the finished paving triangles including turns, rather than just
@@ -108,5 +108,27 @@ for(const tier of ['full','light']){
     service.update(50);
     assert.equal(car.stop,b);
     console.log(tier,car.word,'returns to',car.stop.id,'on dry pavement');
+    // T-4430: the student at the handle (the runner in the shafts), on dry paving, standing while
+    // the hire stands; beside it, hands free, while the visitor pushes or pulls
+    {
+      const crewAt=(it)=>[it.m.elements[12],-it.m.elements[14]];
+      const k=car.word==='rickshaw'?CREW.rickshaw.at:CREW.chair.at, fe=Math.sin(car.heading*Math.PI/180), fn=Math.cos(car.heading*Math.PI/180);
+      let it=service.attendant();
+      assert.ok(it&&it.bar&&it.step===-1&&it.kind===(car.word==='rickshaw'?'rickshaw':'chair'),'attendant standing at the handle');
+      let [ce,cn]=crewAt(it);
+      const body0=[body.position.x,-body.position.z];
+      assert.ok(Math.hypot(ce-(body0[0]+fe*k),cn-(body0[1]+fn*k))<.05,`attendant at his place: ${[ce,cn]}`);
+      paved(ce,cn);
+      assert.ok(service.driver.take(car.id));
+      for(let i=0;i<40;i++)service.driver.drive(car.id,{throttle:1,steer:0},.1);
+      it=service.attendant();
+      assert.ok(it&&!it.bar&&it.step>=0,'walking beside, hands free, while the visitor pushes');
+      [ce,cn]=crewAt(it);
+      const side=Math.hypot(ce-body.position.x,cn+body.position.z);
+      assert.ok(side>.6&&side<1.2,`beside the chair: ${side.toFixed(2)} m`);
+      service.driver.give(car.id);
+      assert.equal(service.attendant(null,0)===null || service.attendant({e:1e6,n:1e6},10)===null,true,'out of reach: none');
+      console.log(tier,car.word,'has its',car.word==='rickshaw'?'runner':'student','walking beside',side.toFixed(2),'m while the visitor pushes');
+    }
   }
 }

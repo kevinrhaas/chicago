@@ -1895,6 +1895,92 @@ batches do not carry, and were dropped; they are now the pale plaster tinted bra
 
 See L-1871-bank-field-leiter-interiors-4091.
 
+## Hotel guest floors in 1871 (T-4089)
+
+| Hotel | Guest floor | Reached by | Chambers |
+| --- | --- | --- | ---: |
+| Palmer House | over the State Street parlors (2026-12-17) | a flight from the reception room | 8 |
+| Sherman House | over the reception floor, along Clark and Randolph Streets | a flight from the grand hall's west end | 24 |
+| Tremont House | over the parlors, along Dearborn and Lake Streets | a flight from the exchange's west side | 17 |
+
+`interiors/lib/hotel-guest-floor.mjs` (`guestFloor`) lays a floor from a hotel's own windows: a range
+of chambers along the front and one along the side street, partitioned midway between windows (one
+or two to a chamber), a corridor behind each range, and the corner chamber entered through its
+neighbour as a suite. The corner falls between windows at the depth nearest the one asked for.
+The Sherman and Tremont builders call it and add the stair hall and the flight. Chambers are
+furnished as a first-class house's (bedstead, bureau, washstand, wardrobe, rocker and chair) and
+dressed as chambers; corridors carry a settle and a hall table and are dressed as a house's hall.
+`hotelFinish` gives every `guest_` room in the three hotels the house's paper over its dado;
+chambers are carpeted wall to wall, corridors and stair halls stay boarded under a runner (the
+marble stays on the public floors). The landmark walk test reaches every room in all three hotels
+within the 60-draw ceiling.
+
+Review round (one fix round, no re-grade): an independent critic gave the first pictures 4.1
+(Sherman 3.9, Tremont 4.3), for bare chambers, unpapered walls and marble corridors. The fix round
+above answers those.
+
+Kevin's leftovers round (2026-12-19: "room numbers on the doors, curtains, chamber lamps that look
+unlit, and a taller bed headboard"):
+- **Headboard.** Guest chambers take the kind's `hotel` model (`models.mjs` reads a `guest_`
+  chamber as `hotel_chamber`): `bed_hotel_carved`, a walnut bedstead whose panelled headboard
+  rises 2.3 m to a carved crest, drawn at its own height (`scale: xz`). Before, the 1.9 m
+  headboard was squashed to the bedstead piece's 1.2 m.
+- **Lamps.** Guest-floor gas carries `house_lights` (`guestLampTags`), so it burns for a visit by
+  day as the auditorium's does; the visitor can still put it out.
+- **Curtains.** A guest chamber's window (`hotelFinish` → `windows`) hangs crimson drapes 20 % in
+  over the glass under a valance, over a blind half down; the daylight is cut where they hang.
+- **Numbers.** `hotel-guest-decor.mjs` folds each chamber's panelled leaf back against the
+  chamber wall and paints the number in gilt on a black plate over the door on the corridor side,
+  or beside it at eye level where the corridor is too low (the Tremont).
+- **Runner** (Kevin 2026-12-19 "Keep going": the last leftover). `hotel-guest-decor.mjs` lays a
+  0.9 m runner of the chambers' carpet down the middle of every guest corridor, 0.3 m short of
+  the far walls and 1 cm proud of the boards, with cut edges. Where one corridor opens off the
+  side of another (the corner), a tongue of carpet runs across to the shared line and the other
+  corridor's runner starts there, so the two read as one turned length.
+
+See L-1871-hotel-guest-floors-4089.
+
+## Crosby's art gallery, studios and offices in 1871 (T-4087)
+
+| Floor | Rooms | What stands in them |
+| --- | --- | --- |
+| Second (over the shops) | the offices at either end | desks and chairs, a standing desk, a safe, a letter press, a bookcase, a settee, a hat stand |
+| Third | the office hall, three front offices (the middle one the Opera House's own), the offices at either end | desks and chairs, a centre table, a safe, a letter press and a bookcase in each |
+| Top | the gallery hall, Atkins's art gallery (Sheahan's 30 by 60 feet, on the front), Gookins's studio (west), Highwood's studio (east) | walls hung close, settees, the dealer's desk; settees and two easels under a laylight; easels, a model stand, stacked canvases, a screen, a paint table and a couch |
+
+The plan is in `crosbys()` (`tools/build_landmark_interiors_1871.mjs`); offices are the
+landmark-only kind `let_office`, which places only its stove and leaves the rest to the plan.
+`interiors/lib/crosby-rooms-decor.mjs` draws the gallery's wall cloth, dado, picture rail,
+laylight and pictures, and the studios' easels, model stand, canvases, palette and screen.
+
+The critic's round 1 on the phone views gave 4.54 (gallery 4.69, studios 4.63, front offices
+4.13, end offices 4.50); one fix round followed (the wall cloth and dado, larger pictures with a
+mass of trees in each landscape, the two studios laid out differently, and the gallery cut to
+Sheahan's 30 by 60 feet behind a hall), with no second grade.
+
+See L-1871-crosbys-upper-rooms-4087.
+
+## The Second Presbyterian Church and St. Michael's in 1871 (T-4092)
+
+| Place | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| Second Presbyterian | any of the three Wabash Avenue doors | 11 | 2 | Through the vestibule under the organ gallery into the body of the church, its pews under the galleries' iron columns, to the pulpit's platform and the session room behind; up a stair under either side gallery to the galleries, the organ and choir gallery and the lecture room. |
+| St. Michael's | up five steps to the middle door | 8 | 0 | Through the vestibule under the loft into the nave between its columns, down the aisles to the side altars, through the altar rail's gate to the high altar and the sacristies either side. |
+
+The plans are written by `interiors/lib/church-1871.mjs`; `interiors/lib/church-decor.mjs`
+draws the galleries' panelled fronts and columns, the organ cases, the pulpit's platform and
+screen, the windows' coloured glass (drawn in the reveal behind each window's own glass),
+St. Michael's clustered columns, its vault (a pointed barrel over the nave with its ribs), the
+loft's front and organ, the altars and retables, the rail, pulpit, font and bell ropes, and the
+chandeliers' frames over their gas pendants. The pews are `walnut_pew` and `oak_pew`, kinds
+only these plans place (`models.json` `authored_kinds`).
+
+Seen from inside a landmark, a street tree's outer sprays stood in its galleries: the walk
+trees' crown fit (`lay_1871_street_furniture.py`) now gives a walkable landmark's walls the
+crown's full reach, which set four trees smaller and left one out.
+
+See L-1871-church-naves-interiors-4092.
+
 ## The Water Works, the Galena elevator and the O'Leary cottage and barn in 1871 (T-4093)
 
 | Place | Entrance | Rooms | Flights | Route |

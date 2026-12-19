@@ -159,7 +159,7 @@ ok(bg.ballAt(plan, plan.stage.loop_from - 1) === null, 'no ball in the air befor
 
 // ---- the sounds and the crowd ----------------------------------------------------------------------
 const kinds = new Set(plan.sounds.map((x) => x.kind));
-for (const k of ['bat', 'catch', 'call', 'cheer']) ok(kinds.has(k), `the game sounds a ${k}`);
+for (const k of ['bat', 'catch', 'call', 'cheer', 'bounce', 'bat_down']) ok(kinds.has(k), `the game sounds a ${k}`);
 ok(plan.sounds.every((x, i, a) => Number.isFinite(x.t) && Array.isArray(x.at) && (i === 0 || a[i - 1].t <= x.t)), 'the sounds are placed and in order');
 for (const x of plan.sounds.filter((q) => q.kind === 'bat')) ok(cast.some((c) => c.beats.some((b) => b.act === 'swing' && Math.abs(b.t - x.t) < 1.2)), `the bat at ${x.t.toFixed(1)} s is a swing's`);
 ok(plan.cheers.length >= 1 && plan.cheers.every((c) => c.s > 1), 'the crowd rises at a hit');
@@ -170,10 +170,72 @@ ok(lift > 0.02 && lift <= bc.BOUNCE.up_m + 1e-9, `the far crowd rises on its toe
 {
   const audio = src('city-audio.js');
   const modes = await import(new URL('../renderers/web/js/city-audio.js', import.meta.url).href).then((m) => m.BALL_MODES).catch(() => null);
-  ok(modes ? Object.keys(modes).join() === 'bat,catch,call,cheer' : /BALL_MODES = Object\.freeze\(\{ bat:/.test(audio), 'the city hears the ball game');
+  ok(modes ? Object.keys(modes).join() === 'bat,catch,call,cheer,bounce,bat_down' : /BALL_MODES = Object\.freeze\(\{ bat:/.test(audio), 'the city hears the ball game');
   const cat = read('renderers/web/audio/catalog.json');
-  const rows = (cat.assets ?? cat.items ?? cat).filter?.((a) => /^ball-(bat|catch|call|cheer)-1871$/.test(a.id)) ?? [];
-  ok(rows.length === 4 && rows.every((a) => a.runtime_enabled && a.approved_eras?.includes('1871')), 'four ball sounds are in the catalogue for 1871');
+  const rows = (cat.assets ?? cat.items ?? cat).filter?.((a) => /^ball-(bat|catch|call|cheer|bounce|bat-down)-1871$/.test(a.id)) ?? [];
+  ok(rows.length === 6 && rows.every((a) => a.runtime_enabled && a.approved_eras?.includes('1871')), 'six ball sounds are in the catalogue for 1871');
+  ok(Object.values(modes ?? {}).every((m) => rows.some((a) => a.scene_placement?.mode === m)), 'every ball sound mode has its recording');
+}
+
+// ---- the bats (T-4175 round three: "the runner's bat is not dropped") ---------------------------
+{
+  const bats = plan.bats ?? [];
+  const strikers = cast.filter((c) => c.beats.some((b) => b.arm === 'bat'));
+  ok(bats.length >= strikers.length, `every bat lies somewhere when no one holds it (${bats.length} lying spells)`);
+  ok(bats.every((b) => b.t1 > b.t0 && Array.isArray(b.at) && Number.isFinite(b.yaw)), 'each lying bat has a spell, a place and a heading');
+  const flung = bats.filter((b) => b.t0 > plan.stage.loop_from && b.t1 < plan.stage.loop_s);
+  ok(flung.length >= 4, `strikers fling their bats down by the plate and take them up again (${flung.length})`);
+  for (const b of flung) {
+    // the man who takes it up crouches there
+    const taker = cast.find((c) => c.beats.some((x) => x.arm === 'bat' && Math.abs(x.t - b.t1) < 0.01));
+    ok(!!taker, `someone takes up the bat dropped at ${b.t0.toFixed(1)} s`);
+    if (taker) ok(taker.beats.some((x) => x.pose === 'crouch' && Math.abs(x.t - b.t1) < 0.8), `${taker.extra} stoops for his bat`);
+  }
+  for (const c of strikers) {
+    // no bat leaves his hands without being laid down, and none comes to them from nowhere
+    let held = 'none';
+    const arms = c.beats.filter((b) => b.arm).sort((a, b) => a.t - b.t).filter((b) => {
+      const turn = (held === 'bat') !== (b.arm === 'bat');
+      held = b.arm;
+      return turn;
+    });
+    for (const a of arms) {
+      const lie = bats.some((b) => (a.arm === 'none' ? Math.abs(b.t0 - a.t) < 0.3 : Math.abs(b.t1 - a.t) < 0.01));
+      ok(lie, `${c.extra}'s bat ${a.arm === 'none' ? 'is laid down' : 'is taken up'} at ${a.t.toFixed(1)} s`);
+    }
+  }
+  const down = bg.batsAt(plan, plan.stage.loop_from + 1);
+  ok(down.length === 18, `before the inning all eighteen bats lie before the benches (${down.length})`);
+  ok(plan.sounds.filter((x) => x.kind === 'bat_down').length === flung.length, 'each bat flung down is heard');
+}
+
+// ---- the scoreboard (T-4175 round three: "no score shown") -------------------------------------
+{
+  for (const g of doc.games) {
+    ok(Array.isArray(g.line?.visitors) && g.line.visitors.length === 9 && g.line.home?.length === 9, `${g.date}: the game's line, nine innings a side`);
+    ok(g.sources?.includes('retrosheet_game_logs_1871'), `${g.date}: its line is the game log's`);
+  }
+  const g0 = doc.games.find((g) => g.date === '1871-09-29');
+  const sum = (a) => a.reduce((x, y) => x + (y ?? 0), 0);
+  ok(sum(g0.line.visitors) === 8 && sum(g0.line.home) === 10, 'the last game before the fire: Boston 8, Chicago 10');
+  ok(bg.boardAt(doc, { date: '1871-09-30', minute: 16 * 60 }) === null, 'no score on a day without a game');
+  const early = bg.boardAt(doc, { date: '1871-09-29', minute: 14 * 60 + 50 });
+  ok(early && early.home.every((x) => x === null) && early.visitors.every((x) => x === null), 'nothing hung before the first inning');
+  const mid = bg.boardAt(doc, { date: '1871-09-29', minute: 16 * 60 });
+  const hungV = mid.visitors.filter((x) => x !== null).length, hungH = mid.home.filter((x) => x !== null).length;
+  ok(hungV >= 4 && hungV <= 5 && (hungH === hungV || hungH === hungV - 1), `at 4 o'clock the board stands in the middle innings (${hungV}/${hungH})`);
+  const end = bg.boardAt(doc, { date: '1871-09-29', minute: 17 * 60 + 30 });
+  ok(end.over && sum(end.home) === 10 && sum(end.visitors) === 8 && end.home.every((x) => x !== null), 'after the game the whole line stands');
+  const struct = read('data/structures/white_stockings_ball_grounds_1871.json');
+  let face = null;
+  (function find(o) { if (!o || typeof o !== 'object' || face) return; if (o.board === 'scoreboard') { face = o; return; } for (const v of Object.values(o)) find(v); })(struct);
+  ok(face && JSON.stringify(face.line) === JSON.stringify(doc.players.scoreboard.line) && JSON.stringify(face.z) === JSON.stringify(doc.players.scoreboard.z), 'the runs hang on the scoreboard the grounds have');
+  const at = bg.boardPlace(doc);
+  ok(at && Math.abs(at.w - 10) < 1e-6 && Math.abs(at.h - 3) < 1e-6, 'the board is ten metres by three');
+  const toHome = doc.players.diamond.home;
+  const hd = ((Math.atan2(toHome[0] - at.e, toHome[1] - at.n) * 180) / Math.PI + 360) % 360;
+  const dh = Math.abs(((hd - at.heading + 540) % 360) - 180);
+  ok(dh < 45, `the board faces the field (${dh.toFixed(0)} degrees off the plate)`);
 }
 
 // ---- the loop ---------------------------------------------------------------------------------

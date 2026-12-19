@@ -1716,7 +1716,8 @@ export class HumanActor {
     const w = lying ? this.posture.w : 0;
     const face = lying && lying.root < 0 ? 180 : 0;
     this.root.rotation.y = headingToYaw((this.heading + face * (w > 0 ? 1 : 0)) % 360);
-    this.root.rotation.x = lying ? lying.root * (Math.PI / 180) * w : 0;
+    // T-4434: standing, `lean` (degrees, forward) tips him from the ankles, feet kept where they are (an oarsman's rock).
+    this.root.rotation.x = lying ? lying.root * (Math.PI / 180) * w : (this.lean ? this.lean * (Math.PI / 180) : 0);
     if (lying) this.root.position.y += lying.lift * w;
   }
 

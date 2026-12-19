@@ -5,6 +5,7 @@ import { facadeFrame } from './exhibition-facades-1933.js';
 import { fountainGarden } from './fair-lighting-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { addIslandRailway } from './island-railway-1933.js';
+import { enchantedPlay1933 } from './enchanted-play-1933.js';
 
 const cream='#fff0cc', shadow='#342f31', glass='#364c56', red='#b53927';
 const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
@@ -373,8 +374,107 @@ function firestone(parts,datum,bottom,api) {
   block(ring(e,n,.115,8),datum+.17,datum+6.096,'#e3fffa',cream,api);
 }
 
+// T-4435. The play pieces the guide (p. 122) names, laid out by
+// enchanted-play-1933.js. Painted wood and iron pipe, both reconstructed.
+function playPieces(datum,api) {
+  const {strip,slab,vertex,light}=api, P=enchantedPlay1933;
+  const at=(e,n)=>api.ground?.(e,n)??datum;
+  const turn=(e,n,yaw)=>{
+    const a=yaw*Math.PI/180, u=[Math.sin(a),Math.cos(a)], v=[Math.cos(a),-Math.sin(a)];
+    return (x,y)=>[e+u[0]*x+v[0]*y,n+u[1]*x+v[1]*y];
+  };
+  // A box: x along the bearing, y across it, from lo to hi over grade y0.
+  const box=(f,x0,x1,y0,y1,lo,hi,side,top=side)=>block([f(x0,y0),f(x1,y0),f(x1,y1),f(x0,y1)],lo,hi,side,top,api);
+  // Both faces of a sloping panel through four corners [e,n,y].
+  const panel=(a,b,c,d,tint)=>{
+    for (const [p,q,r] of [[a,b,c],[a,c,d],[c,b,a],[d,c,a]]) for (const t of [p,q,r]) vertex([t[0],t[1]],t[2],tint);
+  };
+  const pipe='#4f5a5c', paint='#2f6f9f', wood='#a8774a', red2='#c0402e', yellow='#e3b23c';
+  // The whirl: a low round deck on a post with four push bars.
+  {
+    const {e,n,r}=P.whirl, y=at(e,n), deck=ring(e,n,r,light?8:12);
+    block(deck,y+.28,y+.36,red2,'#d9a25a',api);
+    block(ring(e,n,.12,6),y,y+.95,pipe,pipe,api);
+    if (!light) for (let k=0;k<4;k++) {
+      const f=turn(e,n,45+90*k);
+      box(f,.15,r-.08,-.025,.025,y+.86,y+.91,pipe);
+      box(f,r-.13,r-.08,-.025,.025,y+.36,y+.91,pipe);
+    }
+  }
+  // The swings: two splayed legs at each end, a beam, two seats on chains.
+  {
+    const {e,n,yaw,beam,height}=P.swings, f=turn(e,n,yaw), y=at(e,n);
+    for (const x of [-beam/2,beam/2]) for (const s of [-1,1])
+      panel([...f(x-.04,s*.75),y],[...f(x+.04,s*.75),y],[...f(x+.04,s*.04),y+height],[...f(x-.04,s*.04),y+height],paint);
+    box(f,-beam/2-.1,beam/2+.1,-.05,.05,y+height-.06,y+height+.04,paint);
+    for (const x of [-beam/4,beam/4]) {
+      box(f,x-.24,x+.24,-.13,.13,y+.42,y+.46,wood);
+      if (!light) for (const dx of [-.21,.21]) box(f,x+dx-.01,x+dx+.01,-.01,.01,y+.46,y+height-.06,pipe);
+    }
+  }
+  // The see-saw: an iron trestle and a plank with two hand grips.
+  {
+    const {e,n,yaw,plank}=P.seesaw, f=turn(e,n,yaw), y=at(e,n);
+    for (const s of [-1,1]) panel([...f(-.04,s*.35),y],[...f(.04,s*.35),y],[...f(.04,s*.06),y+.55],[...f(-.04,s*.06),y+.55],pipe);
+    box(f,-plank/2,plank/2,-.14,.14,y+.55,y+.6,yellow,wood);
+    for (const x of [-plank/2+.45,plank/2-.45]) box(f,x-.02,x+.02,-.12,.12,y+.6,y+.85,pipe);
+  }
+  // The slide: a ladder at the high end and a chute with low sides.
+  {
+    const {from,to,height}=P.slide, y=at(...from), y1=at(...to);
+    const yaw=Math.atan2(to[0]-from[0],to[1]-from[1])*180/Math.PI;
+    const f=turn(...from,yaw), L=Math.hypot(to[0]-from[0],to[1]-from[1]);
+    for (const s of [-1,1]) box(f,-.55,-.47,s*.26,s*.26+s*.05,y,y+height+.7,paint);
+    if (!light) for (let k=1;k<=5;k++) box(f,-.55,-.47,-.26,.26,y+k*height/6-.02,y+k*height/6+.02,pipe);
+    box(f,-.55,0,-.3,.3,y+height-.05,y+height,paint,wood);
+    panel([...f(0,-.28),y+height],[...f(L,-.28),y1+.28],[...f(L,.28),y1+.28],[...f(0,.28),y+height],'#c9ced0');
+    if (!light) for (const s of [-1,1]) panel([...f(0,s*.28),y+height],[...f(L,s*.28),y1+.28],[...f(L,s*.28),y1+.48],[...f(0,s*.28),y+height+.2],paint);
+    for (const x of [L*.55,L-.15]) box(f,x-.04,x+.04,-.25,.25,y1,y+height-(height-.28)*x/L,pipe);
+  }
+  // The push-wagon, fifteen feet high: four spoked wheels, a bed with a
+  // shop under it, and the long handle out in front.
+  {
+    const {e,n,yaw,length,width,height}=P.wagon, f=turn(e,n,yaw), y=at(e,n);
+    const wheel=1.55, bed=height-1.5;
+    box(f,-length/2+.4,length/2-.4,-width/2+.35,width/2-.35,y,y+bed-.6,'#e9dcc0','#5b3a26');
+    const panes=light?1:2;
+    for (let k=0;k<panes;k++) box(f,-length/2+.39,-length/2+.4,-.9+k*1.1,-.1+k*1.1,y+.9,y+2.1,glass);
+    box(f,-length/2,length/2,-width/2,width/2,y+bed-.6,y+bed,red2,red2);
+    for (const s of [-1,1]) box(f,-length/2,length/2,s*width/2,s*(width/2-.1),y+bed,y+height,red2,'#9c2f22');
+    for (const s of [-1,1]) box(f,s*length/2,s*(length/2-.1),-width/2,width/2,y+bed,y+height,red2,'#9c2f22');
+    for (const x of [-length/2+.95,length/2-.95]) for (const s of [-1,1]) {
+      const c=f(x,s*(width/2+.06)), rim=[];
+      const count=light?8:14;
+      for (let k=0;k<count;k++) {
+        const t=k*2*Math.PI/count, u=Math.cos(t)*wheel, w=Math.sin(t)*wheel;
+        rim.push(f(x+u,s*(width/2+.06)).map((v,i)=>v),y+wheel+w);
+      }
+      for (let k=0;k<count;k++) {
+        const a=rim[2*k],ay=rim[2*k+1],b=rim[(2*k+2)%(2*count)],by=rim[(2*k+3)%(2*count)];
+        const hub=(p,py)=>[...mix(p,c,.09),py+(y+wheel-py)*.09];
+        panel([...a,ay],[...b,by],hub(b,by),hub(a,ay),'#2c2c2c');
+        if (!light && k%2===0) panel([...c,y+wheel-.04],[...c,y+wheel+.04],[...a,ay+.04],[...a,ay-.04],'#3a3a3a');
+      }
+      box(f,x-.18,x+.18,s*(width/2),s*(width/2+.14),y+wheel-.18,y+wheel+.18,'#2c2c2c');
+    }
+    panel([...f(length/2,-.06),y+bed-.3],[...f(length/2,.06),y+bed-.3],[...f(length/2+3.2,.06),y+.25],[...f(length/2+3.2,-.06),y+.25],'#3a3a3a');
+    box(f,length/2+3.1,length/2+3.3,-.55,.55,y+.2,y+.32,'#3a3a3a');
+  }
+  // The chute down the mountain's west flank, on a few trestles.
+  {
+    const {top,foot,width}=P.chute;
+    const yt=at(top[0],top[1])+top[2], yf=at(foot[0],foot[1])+foot[2];
+    const yaw=Math.atan2(foot[0]-top[0],foot[1]-top[1])*180/Math.PI;
+    const f=turn(top[0],top[1],yaw), L=Math.hypot(foot[0]-top[0],foot[1]-top[1]), hw=width/2;
+    panel([...f(0,-hw),yt],[...f(L,-hw),yf],[...f(L,hw),yf],[...f(0,hw),yt],'#c9ced0');
+    for (const s of [-1,1]) panel([...f(0,s*hw),yt],[...f(L,s*hw),yf],[...f(L,s*hw),yf+.3],[...f(0,s*hw),yt+.3],'#d68747');
+    box(f,L-.06,L+.06,-hw,hw,at(foot[0],foot[1]),yf,pipe);
+  }
+}
+
 function playground(parts,datum,bottom,api) {
   addIslandRailway(api);
+  playPieces(datum,api);
   const {strip,slab,peak,light}=api, frame=facadeFrame(datum,api);
   for (const [i,p] of parts.entries()) {
     const h=p.height_m;

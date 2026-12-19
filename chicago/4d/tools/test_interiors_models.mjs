@@ -104,7 +104,8 @@ test('every model builds low-poly, in the library\'s classes, its materials by n
       else assert.ok(mk.materials_wanted[s.wants]?.colour, `${id}.${role}: wanted ${s.wants} has no colour`);
     }
   }
-  assert.ok(Object.values(mk.models).length < 212, 'fewer models than kinds: the families are shared');
+  // the count of kinds, not a fixed number: a kind's hotel variant (T-4089) adds a model and a kind's worth of use
+  assert.ok(Object.values(mk.models).length < Object.keys(mk.kinds).length, 'fewer models than kinds: the families are shared');
 });
 
 test('a kind re-tints a part, never moves it, and a dressing piece is of the material its kit names', () => {

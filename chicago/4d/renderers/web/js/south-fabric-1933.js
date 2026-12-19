@@ -136,7 +136,11 @@ function ribbon(rows, width, ground, lift, piece = 10) {
 
 function polygons(list, ground, lift) {
   const p = [], conf = [];
-  for (const pts of list) {
+  for (let pts of list) {
+    // T-4437: wound counter-clockwise from above, so the face (and its normal) is up. Half the
+    // aprons were wound the other way and, seen from above, drew dark brown like bare earth.
+    const twice = pts.reduce((a, [e, n], i) => { const [x, y] = pts[(i + 1) % pts.length]; return a + e * y - x * n; }, 0);
+    if (twice < 0) pts = pts.slice().reverse();
     const v = pts.map(([e, n]) => [e, ground(e, n) + lift, -n]);
     for (let i = 1; i + 1 < v.length; i++) { p.push(...v[0], ...v[i], ...v[i + 1]); conf.push(1, 1, 1); }
   }
@@ -147,6 +151,28 @@ function polygons(list, ground, lift) {
   for (let i = 1; i < nrm.length; i += 3) nrm[i] = 1;
   g.setAttribute('normal', new T.Float32BufferAttribute(nrm, 3));
   return g;
+}
+
+// A ground sheet from the 1904 surface library, laid flat in metres; a plain colour until it
+// loads, and where it cannot (headless checks). Light keeps its colour (no extra texture).
+function surface(mesh, dir, span, light) {
+  const position = mesh.geometry.getAttribute('position');
+  const uv = new Float32Array(position.count * 2);
+  for (let i = 0; i < position.count; i++) { uv[i * 2] = position.getX(i) / span; uv[i * 2 + 1] = -position.getZ(i) / span; }
+  mesh.geometry.setAttribute('uv', new T.BufferAttribute(uv, 2));
+  if (light || typeof document === 'undefined') return;
+  const material = mesh.material;
+  import('./scene-loader.js').then(async ({ resolveBases }) => {
+    const file = dir.slice(dir.lastIndexOf('/') + 1) + '_basecolor_web.jpg';
+    const map = await new T.TextureLoader().loadAsync(new URL('textures/prairie_1904_' + dir + '/' + file, resolveBases().assetBase).href);
+    map.colorSpace = T.SRGBColorSpace;
+    map.wrapS = map.wrapT = T.RepeatWrapping;
+    map.anisotropy = 4;
+    material.color.set(0xffffff);
+    material.map = map;
+    material.needsUpdate = true;
+    material.addEventListener('dispose', () => map.dispose());
+  }).catch(() => {});
 }
 
 function bottomOf(m, ground) {
@@ -202,19 +228,26 @@ export function southFabric(doc, ground, confidence, detail) {
         continue;
       }
       parts.add(e, n, g, face, w, deck, depth, '#8f8676');
+      // T-4437: every floor of a porch stands on four corner posts running from the deck to
+      // the roof (they had two, on Full only, and the stacked floors read as floating slabs),
+      // with a rail round its open sides on Full; Balanced keeps the posts.
+      const reach = levels * roofH;
+      for (const [f, s] of [[1, -1], [1, 1], [-1, -1], [-1, 1]]) {
+        const pe = e + fwd[0] * f * (depth / 2 - .15) + side[0] * s * (w / 2 - .12);
+        const pn = n + fwd[1] * f * (depth / 2 - .15) + side[1] * s * (w / 2 - .12);
+        posts.add(pe, pn, g + deck, face, .17, reach - .03, .17, paint);
+      }
       for (let level = 0; level < levels; level++) {
         const base = g + deck + level * roofH;
         const top = base + roofH - .25;
         parts.add(e, n, top, face, w + .3, .22, depth + .25, level === levels - 1 ? '#5d5650' : floor);
-        if (detail === 'full') {
-          for (const s of [-1, 1]) {
-            const pe = e + fwd[0] * (depth / 2 - .15) + side[0] * s * (w / 2 - .12);
-            const pn = n + fwd[1] * (depth / 2 - .15) + side[1] * s * (w / 2 - .12);
-            posts.add(pe, pn, base, face, .16, roofH - .25, .16, paint);
-          }
-          // The rail between the posts.
-          const re = e + fwd[0] * (depth / 2 - .15), rn = n + fwd[1] * (depth / 2 - .15);
-          rails.add(re, rn, base + .1, face, w - .3, .82, 1, paint);
+        // On Full, the rail between the front posts and along both open sides.
+        if (detail !== 'full') continue;
+        const re = e + fwd[0] * (depth / 2 - .15), rn = n + fwd[1] * (depth / 2 - .15);
+        rails.add(re, rn, base + .1, face, w - .3, .82, 1, paint);
+        for (const s of [-1, 1]) {
+          const se = e + side[0] * s * (w / 2 - .12), sn = n + side[1] * s * (w / 2 - .12);
+          rails.add(se, sn, base + .1, face + 90, depth - .3, .82, 1, paint);
         }
       }
     }
@@ -248,19 +281,22 @@ export function southFabric(doc, ground, confidence, detail) {
     ...rails.meshes(), ...sheds.meshes(),
     ...shedRoofs.meshes(), ...fences.meshes()];
 
-  // Cinder alleys and the paving in front of the shops.
+  // Cinder alleys and the paving in front of the shops. T-4437: each takes the existing 1904
+  // surface sheet for its kind (earth and cinders; the Portland cement walk) once it loads.
   if (fabric.alleys.length) {
     const mesh = new T.Mesh(ribbon(fabric.alleys, 4.88, ground, .035),
       mat({ color: '#6e675d', polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
     mesh.name = 'context:fair:south-fabric:alleys';
     mesh.receiveShadow = true;
+    surface(mesh, 'pbr/alley/earth_and_cinders', 4, light);
     meshes.push(mesh);
   }
   if (fabric.aprons.length) {
     const mesh = new T.Mesh(polygons(fabric.aprons, ground, .03),
-      mat({ color: '#b7afa0', side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+      mat({ color: '#b7afa0', polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
     mesh.name = 'context:fair:south-fabric:shop-paving';
     mesh.receiveShadow = true;
+    surface(mesh, 'pbr/walk/portland_cement_walk', 3.048, light);
     meshes.push(mesh);
   }
   for (const mesh of meshes) pieces.push({ mesh, record });

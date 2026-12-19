@@ -30,7 +30,8 @@ export function studyLook(record,seed){
   const a=appearance(record,seed);
   const {role,sex,child,variant:v,accent}=a;
   const police=role==='police',guide=role==='guide',female=sex==='f',visitor=role==='visitor';
-  const cloth=police||guide?0xb6332a:role==='usher'?0x535f67:a.cloth;
+  // T-4435: a Boy Scout in the khaki shirt and breeches of the 1930s uniform.
+  const cloth=police||guide?0xb6332a:role==='usher'?0x535f67:role==='scout'?0x9a8758:a.cloth;
   const formal=police||guide||role==='usher'||role==='operator'||role==='ticket';
   const jacket=(!female||police||guide)&&!child&&(formal||role==='waiter'||(visitor&&[0,1,3,5,6,8,10].includes(v)));
   const print=female&&visitor&&v%3===1;
