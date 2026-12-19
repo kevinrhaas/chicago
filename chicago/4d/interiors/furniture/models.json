@@ -8606,6 +8606,37 @@
      0.468
     ]
    }
+  },
+  "washbasin_gwashbasin_drawn": {
+   "family": "fixture",
+   "size": [
+    0.6,
+    0.85,
+    0.45
+   ],
+   "params": {
+    "style": "basin"
+   },
+   "materials": {
+    "body": {
+     "wants": "marble"
+    },
+    "well": {
+     "wants": "porcelain"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/washbasin_drawn.glb",
+    "source": "reconstructed:ai-drawn reference washbasin",
+    "credit": "AI-drawn reference picture of an 1870s washbasin (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.739,
+     0.85,
+     0.462
+    ]
+   }
   }
  },
  "kinds": {
@@ -11616,6 +11647,13 @@
    {
     "years": [
      1870,
+     1895
+    ],
+    "model": "washbasin_gwashbasin_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "washbasin"
