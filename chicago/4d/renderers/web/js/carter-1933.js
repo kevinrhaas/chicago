@@ -1,7 +1,7 @@
 // Carter's scenic front faces Leif Eriksen Drive. The Midway plate shows
 // the sign rising above the long auditorium. See MIDWAY.md for the limits.
 import { facadeFrame } from './exhibition-facades-1933.js';
-import { showEntrance, ticketWindow } from './show-fronts-1933.js';
+import { showEntrance, ticketWindow, dressBack } from './show-fronts-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
 const ivory='#ffedca', ochre='#c88b4b', blue='#253c52', ink='#201f24';
@@ -178,6 +178,8 @@ export function drawCarter(record,datum,bottom,api) {
   sideWord('MYSTERY',2.919,2.449,.583);
   const a=left.xy(left.w-bay),b=right.xy(bay);
   strip(p[2],p[1],bottom,datum+roof,'#bba17f');
+  // T-4436: the back of the auditorium, toward the west walk: the stage door and vents.
+  { const g=frame(p[2],p[1]); dressBack(g,datum,api,roof,'#bba17f',{door:g.w*.62,vents:3}); }
   strip(a,b,datum+low,datum+roof,ochre);
   slab([p[1],a,b,p[2]],datum+roof,'#665950');
   slab([a,p[0],p[3],b],datum+low,'#736456');

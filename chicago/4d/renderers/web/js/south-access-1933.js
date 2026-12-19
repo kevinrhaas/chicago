@@ -136,6 +136,26 @@ export function southAccess(ground,confidence,detail){
         }
       }
     }
+    // T-4434: lamp standards along the Oakwood viaduct and the approach to the South Entrance,
+    // staggered every 24 m, on the parapet where it is raised and at the walk's edge where it is
+    // not, as on the other viaducts (surroundings-1933.js). Their form and spacing are estimates.
+    if(id!=='31st'){
+      const lengths=section.slice(1).map((b,i)=>section[i](0).distanceTo(b(0)));
+      let s0=0,k=0;
+      for(let i=1;i<section.length;i++){
+        const L=lengths[i-1], a=section[i-1], b=section[i];
+        for(let u=12+k*24-s0;u<L;u+=24,k++){
+          const side=k%2?1:-1, x=side*(half-.15), d=.16/L;
+          const p=sectionAt(a,b,u/L), q=sectionAt(a,b,Math.min(1,u/L+d));
+          const base=path[i][2]>0||path[i-1][2]>0?.1:0;
+          block(p,q,x,.34,base,.5,concrete);
+          block(p,q,x,.14,base+.5,5.1,steel);
+          block(p,q,x,.5,base+5.6,.6,0xe8e1cc);
+          block(p,q,x,.62,base+6.2,.15,steel);
+        }
+        s0+=L;
+      }
+    }
     const g=new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
     g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
