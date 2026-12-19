@@ -39,6 +39,9 @@ export const ON_VIEW = Object.freeze({
   // the Viking ship on July 8 as a liberty", so it is drawn from 8 July, four days early.
   viking_ship: Object.freeze({ from: '1893-07-08', arrived: '1893-07-12', liberty: true, cite: 'Official Views, plate 70; Chicago Tribune via Chicagology for 12 July', url: 'https://chicagology.com/columbiaexpo/fair005/' }),
   ic_express_terminal: Object.freeze({ from: '1893-07-03', source_id: REPORT, cite: 'Report of the President, printed p. 140', url: REPORT_URL }),
+  // T-4433: the Iroquois party's arrival was reported on 29 June ("Famous Indians Arrive", Chicago Inter
+  // Ocean, cited by Beck); their bark house beside the Penobscot wigwams is drawn from that day.
+  iroquois_bark_house_1893: Object.freeze({ from: '1893-06-29', source_id: 'beck_wcf_ethnology_villages_2016', cite: 'Chicago Inter Ocean, 29 June 1893, via Beck, note 28', url: 'https://worldhistoryconnected.press.uillinois.edu/13.3/forum_01_beck.html' }),
 });
 
 /**

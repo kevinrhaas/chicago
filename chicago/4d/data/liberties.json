@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1591,
+  "count": 1592,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -100705,6 +100705,40 @@
       ],
       "work_refs": [
         "T-4429"
+      ]
+    },
+    {
+      "id": "L-1893-peoples-villages-4433",
+      "title": "The peoples' villages on South Pond, the Esquimaux Village and the whaler Progress",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the Department of Anthropology's ethnographic grounds on the strip between South Pond's east bank and the Intramural trestle: a Kwakwaka'wakw cedar-plank house facing the pond with five carved poles before it and a dugout on the bank; four Penobscot birch-bark wigwams with two birch canoes drawn up on the bank; and, from 29 June, the Iroquois bark house of New York State's exhibit. Draw the Esquimaux Village inside the fence by the 57th Street entrance as a board stockade with a gate, sign and piece of work booth, five skin tents, one domed hut, a rack of three kayaks, two sledges and a drying rack. Moor the whaling bark Progress against South Pond's east bank, her hull black, sails furled, with a gangway to the bank that visitors can walk up onto her deck."
+        },
+        {
+          "label": "Evidence",
+          "text": "Wade's Rand McNally handbook (the Ethnographical exhibit along the banks of South Pond, O 24; the Esquimau Village, A 14, on the left inside the 57th Street entrance, 25 cents; the Old Whaling Bark Progress, P 24, in the southeastern part of South Pond close to the Ethnographical exhibit, 25 cents), its index squares fitted to the drawn fair (the research notes on worlds fairs); The Dream City plates \"The Totem Poles\", \"Penobscot Indians\" and the Esquimaux Village; Beck (2016) for the peoples and dates (Kwakwaka'wakw by April, Iroquois reported 29 June, Penobscots 9 July); Peabody Museum prints naming members of the Kwakwaka'wakw party; the Memorial University thesis for the Labrador Inuit, their arrival in October 1892 and the split before the opening; Westerly's history of the Charles Phelps (built 1842, 362 tons, 107.6 ft) and the 1893 fair site's posts on her mooring; Kevin, 2026-12-19 (\"Keep going\")."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every dwelling's size, plan, finish and exact place; the house front is left plain and the poles carry painted bands and two pairs of wings rather than invented crests, because the plates cannot be read at that detail; the number and places of the poles, wigwams, canoes, tents and kayaks; the stockade's size, boarding and gate side, the booth inside the gate (the walk runs close outside), and the domed hut's form beyond the plate's single view. The Penobscot camp is drawn on every fair day: the day they arrived is not known. The Progress is the lakes' bark of the 1871 fleet scaled to her length (beam, rig, deck fittings and paint are that model's), and her gangway's place and length are set where she lies. No residents are drawn: none of the fair's dress fits them yet, and drawing them in another people's dress would misrepresent them."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Place each dwelling from a plan of the Anthropology grounds or a measured photograph; paint the house front and carve the poles from a readable photograph of them (the Peabody and Field Museum prints); date the Penobscot arrival from the Inter Ocean; replace the Progress with a drawing or photograph of her at Chicago; draw the residents only in dress taken from photographs of them at the fair."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4433"
       ]
     },
     {

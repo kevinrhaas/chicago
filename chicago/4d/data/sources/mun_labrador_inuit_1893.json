@@ -1,0 +1,23 @@
+{
+  "id": "mun_labrador_inuit_1893",
+  "type": "manuscript",
+  "citation": "Memorial University of Newfoundland thesis on the Labrador Inuit exhibited at the World's Columbian Exposition, 1892-1893 (research.library.mun.ca/15042), chapter 2.",
+  "author": "Memorial University of Newfoundland",
+  "date": "n.d.",
+  "repository": "Memorial University of Newfoundland, Research Repository",
+  "url": "https://research.library.mun.ca/15042/1/thesis.pdf",
+  "locator": "Chapter 2, on the \"Esquimaux Village\" concession.",
+  "tier": 2,
+  "rights_status": "check_required",
+  "rights_note": "Modern scholarship, cited in text only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "The Esquimaux Village held 59 Inuit from the coast of Labrador, recruited in summer 1892 by a concession that meant to show them \"in a life-like setting\" with families, kayaks, sled dogs and hunting implements.",
+    "They arrived in Chicago in October 1892 and the village was open through the winter and spring.",
+    "Weeks before the opening on 1 May 1893 confrontations over conditions and treatment led a number of families to leave and set up a rival venue just outside the fairgrounds; several cases went to the Cook County courts."
+  ],
+  "what_it_does_not_supply": [
+    "The village's plan or dwellings."
+  ]
+}

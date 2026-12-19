@@ -22,7 +22,7 @@ function hash(...v) {
 
 /** Vertex-coloured geometry in a moving local frame (x along, y left, z up),
  * with an optional texture coordinate for the sign atlas. */
-function kit() {
+export function kit() {
   const p=[],c=[],t=[],color=new THREE.Color();
   let pos=(x,y,z)=>[x,z,-y];
   const api={
@@ -85,7 +85,7 @@ function kit() {
   return api;
 }
 
-function material(confidence,opts={}) {
+export function material(confidence,opts={}) {
   const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88,side:THREE.DoubleSide,...opts});
   confidence?.patch(m);
   return m;

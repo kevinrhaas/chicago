@@ -16,7 +16,7 @@ The 23 entries below expand the grouped holds in the [Court](../../../../data/tr
 | Agriculture fire and guard station | The Union News corners near (4781, 2986) originally fell inside the inlet. The Raymond plan confirms the headland and station key. | The [revised bank](SHORELINES.md) leaves 5.2 m of dry ground. The terminal fire station is separate. |
 | Vanderbilt railroad exhibit | Handy p. 782 places an arch and two rooms along the south edge of the Transportation Annex. Flinn p. 114 describes a station and trains. | The arch and display stock follow the [railway study](INTRAMURAL.md). Track and room limits are approximate. |
 | Ore Mining Company exhibit | The Court survey reads a display label without an enclosing polygon. | Retain an outdoor display candidate. No basis here for a building or operating equipment. |
-| Ethnographical exhibit | Flinn p. 54 independently places the outdoor exhibit on the east and southeast shores of South Pond west of Leather, matching the plan. | Treat as grounds. The sources do not resolve individual structures. |
+| Ethnographical exhibit | Flinn p. 54 independently places the outdoor exhibit on the east and southeast shores of South Pond west of Leather, matching the plan. | Treat as grounds. The sources do not resolve individual structures. The plates' dwellings (Kwakwaka'wakw house and poles, Penobscot wigwams, Iroquois bark house) are now drawn on the strip as estimates: [PEOPLES-VILLAGES.md](PEOPLES-VILLAGES.md) (T-4433). |
 
 ## North Pond and Wooded Island
 
