@@ -32,7 +32,7 @@
       "edwards_chicago_directory_1871",
       "andreas_1885_v2"
     ],
-    "position_note": "'DEARBORN SEMINARY FOR LADIES - ?65 Wabash av.' (Edwards' list, the first figure lost in the OCR) and its inset: 'the elegant and capacious residence of C. Follansbee, Esq., Cor. Wabash Ave. and Twenty-second Street, standing in the midst of ample grounds'. The scene's model of the old numbering puts No. 865 at Twenty-second Street on the avenue's east (odd) side, so the south-east corner is taken (inferred); the house stands 6 m back in its grounds, which is reconstructed. Its middle stands at local E 1032.4 N -3789.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "position_note": "'DEARBORN SEMINARY FOR LADIES - 985 Wabash av.' (Edwards' list, p. 48, read on the page image; the scanned text has '065') and its inset: 'the elegant and capacious residence of C. Follansbee, Esq., Cor. Wabash Ave. and Twenty-second Street, standing in the midst of ample grounds'. The inset's corner is taken; the scene's model of the old numbering, carried past its last anchor near Fourteenth Street, would put No. 985 near Twenty-fourth Street, and is not followed. The south-east corner is inferred; the house stands 6 m back in its grounds, which is reconstructed. Its middle stands at local E 1032.4 N -3789.9, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
     "symbolic_location": "South-east corner of Wabash Avenue and Twenty-second Street, in its grounds.",
     "uncertainty_m": 20,
     "placement_provisional": false,
@@ -318,7 +318,7 @@
         "edwards_chicago_directory_1871",
         "andreas_1885_v2"
       ],
-      "note": "Dearborn Seminary for ladies (Z. Grover, principal), moved in September 1871 from the building erected for it at 81 and 83 Wabash Avenue into C. Follansbee's residence (its inset in Edwards). Wabash Avenue, corner of Twenty-second Street (Edwards' list prints No. ?65, its first figure lost in the OCR)."
+      "note": "Dearborn Seminary for ladies (Z. Grover, principal), moved in September 1871 from the building erected for it at 81 and 83 Wabash Avenue into C. Follansbee's residence (its inset in Edwards). Wabash Avenue, corner of Twenty-second Street (Edwards' list prints No. 985)."
     },
     "built": {
       "value": 1871,
@@ -367,7 +367,7 @@
       ]
     }
   ],
-  "research_note": "DEARBORN SEMINARY, WABASH AVENUE AND TWENTY-SECOND STREET, built by T-4193 (Kevin 2026-12-14, on the 1871 missing-places audit: 'tell me if anything at all is missing', then 'seminaries and nunneries'). Dearborn Seminary for ladies (Z. Grover, principal), moved in September 1871 from the building erected for it at 81 and 83 Wabash Avenue into C. Follansbee's residence (its inset in Edwards). Wabash Avenue, corner of Twenty-second Street (Edwards' list prints No. ?65, its first figure lost in the OCR). Read in: City and County Record, 'Academies and Seminaries' and 'Colleges and Seminaries' (Internet Archive OCR djvu.txt lines 5596-5662); the Dearborn Seminary's advertising inset (djvu.txt lines 1955-1985): 'After a very successful experience of fifteen years, in the building erected for its special use, at 81 & 83 Wabash Ave., it has become necessary ... to remove the Seminary ... the elegant and capacious residence of C. Follansbee, Esq., Cor. Wabash Ave. and Twenty-second Street, standing in the midst of ample grounds ... the next year of the school will open on September 18, 1871'; vol. 2, pp. 115-117, the private schools 1858-71: 'Dearborn Seminary, Z. Grover, principal, Nos. 79 and 81 Wabash Avenue, 1860-1871'. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-institutions-4193).",
+  "research_note": "DEARBORN SEMINARY, WABASH AVENUE AND TWENTY-SECOND STREET, built by T-4193 (Kevin 2026-12-14, on the 1871 missing-places audit: 'tell me if anything at all is missing', then 'seminaries and nunneries'). Dearborn Seminary for ladies (Z. Grover, principal), moved in September 1871 from the building erected for it at 81 and 83 Wabash Avenue into C. Follansbee's residence (its inset in Edwards). Wabash Avenue, corner of Twenty-second Street (Edwards' list prints No. 985). Read in: City and County Record, 'Academies and Seminaries' and 'Colleges and Seminaries' (Internet Archive OCR djvu.txt lines 5596-5662); the Dearborn Seminary's advertising inset (djvu.txt lines 1955-1985): 'After a very successful experience of fifteen years, in the building erected for its special use, at 81 & 83 Wabash Ave., it has become necessary ... to remove the Seminary ... the elegant and capacious residence of C. Follansbee, Esq., Cor. Wabash Ave. and Twenty-second Street, standing in the midst of ample grounds ... the next year of the school will open on September 18, 1871'; vol. 2, pp. 115-117, the private schools 1858-71: 'Dearborn Seminary, Z. Grover, principal, Nos. 79 and 81 Wabash Avenue, 1860-1871'. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-institutions-4193).",
   "research_doc": "",
   "review_required": false,
   "asset_lods": {

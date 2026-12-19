@@ -37,7 +37,7 @@
    "white_block": 4,
    "white_roman": 1
   },
-  "skipped": 286
+  "skipped": 289
  },
  "numbers": [
   {
@@ -315,6 +315,10 @@
   },
   {
    "structure": "chicago_water_tower_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "christian_brothers_academy_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -606,6 +610,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "holy_name_academy_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "holy_name_cathedral_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -887,6 +895,10 @@
   },
   {
    "structure": "post_office_custom_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "prairie_avenue_seminary_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {

@@ -1,0 +1,505 @@
+{
+  "id": "christian_brothers_academy_1871",
+  "phase": "school_1871",
+  "name": "Academy of the Christian Brothers, Van Buren Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/christian_brothers_academy_1871__school_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1869-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2",
+      "andreas_1886_v3",
+      "colbert_chamberlin_1871_great_conflagration"
+    ],
+    "note": "Standing by 1869 (inferred) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+  },
+  "change_note": "",
+  "history": "The academy and college for boys of the Brothers of the Christian Schools, on Van Buren Street from 1869. It burned in the fire of October 1871, a loss put at $80,000.",
+  "placement": {
+    "local_e": 655.111,
+    "local_n": -1073.694,
+    "rotation_deg": 359.14,
+    "position_confidence": "reconstructed",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2",
+      "andreas_1886_v3",
+      "colbert_chamberlin_1871_great_conflagration"
+    ],
+    "position_note": "'ACADEMY OF THE CHRISTIAN BROTHERS - 99 East Van Buren' (Edwards 1871, p. 48, read on the page image; the scanned text has '(Kt East Van Burt-n'), 'Christian Brothers College, Bro. Mathew, prin. 99 Van Buren' (p. 198) and Andreas's 'No. 99 VanBuren Street, 1869-1871'. The South Division's east-west streets were numbered from the lake (Edwards p. 55), and the five whose crossings the scene anchors put No. 99 at a median of about 445 m west of Michigan Avenue (Lake, Randolph and Madison Streets 444-450 m), which on Van Buren Street is the crossing of Fourth Avenue; the German Methodist church 'bet. Clark and 4th av.' with its pastor at No. 100 (Edwards) agrees. The scene's numbering model (a pooled rate from the lake, no anchor on Van Buren) would put No. 99 a block east, and is not followed. The north side is taken, where three of the four anchored streets with a vote put their odd numbers, and the corner west of Fourth Avenue: the place on the block is reconstructed. Its middle stands at local E 655.1 N -1073.7, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "symbolic_location": "North side of Van Buren Street at the corner of Fourth Avenue, at old No. 99.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        -9.0,
+        -12.0
+      ],
+      [
+        9.0,
+        -12.0
+      ],
+      [
+        9.0,
+        12.0
+      ],
+      [
+        -9.0,
+        12.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2",
+      "andreas_1886_v3",
+      "colbert_chamberlin_1871_great_conflagration"
+    ],
+    "note": "18.0 m across the front by 24.0 m deep: a college whose loss in the fire was put at $80,000 (Colbert and Chamberlin), about St. John's school of 1869 ($75,000, Andreas); four storeys of brick under a mansard, reconstructed; how the parts lie together is reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "blocks": [
+          {
+            "name": "the school-house: class-rooms on every floor, the assembly hall at the top",
+            "box": [
+              -9.0,
+              -12.0,
+              9.0,
+              12.0
+            ],
+            "storeys": [
+              4.4,
+              4.2,
+              4.1,
+              4.0
+            ],
+            "wall": "brick_red",
+            "trim": "stone_trim",
+            "water_table": 0.45,
+            "belts": [
+              1,
+              2,
+              3
+            ],
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.6,
+              "brackets": 0.6
+            },
+            "roof": {
+              "kind": "mansard",
+              "h": 4.0,
+              "covering": "slate",
+              "dormers": {
+                "S": {
+                  "kind": "arched",
+                  "w": 1.2,
+                  "h": 2.0,
+                  "body": "wood_trim",
+                  "at": [
+                    3.0,
+                    9.0,
+                    15.0
+                  ]
+                },
+                "N": {
+                  "kind": "arched",
+                  "w": 1.2,
+                  "h": 2.0,
+                  "body": "wood_trim",
+                  "at": [
+                    3.0,
+                    9.0,
+                    15.0
+                  ]
+                }
+              }
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 7,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ],
+                "pilasters": [
+                  {
+                    "s": 0.4,
+                    "w": 0.8,
+                    "proj": 0.12
+                  },
+                  {
+                    "s": 17.6,
+                    "w": 0.8,
+                    "proj": 0.12
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      3
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 1.9,
+                    "h": 3.4,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 8,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 8,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 7,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 1.1,
+                    "h": 2.7,
+                    "sill": 0.9,
+                    "hood": "cornice"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 7.4,
+            "s1": 10.6,
+            "n": 6,
+            "rise": 0.167,
+            "tread": 0.25
+          }
+        ],
+        "towers": [
+          {
+            "name": "the bell cupola",
+            "at": [
+              0.0,
+              0.0
+            ],
+            "z0": 20.1,
+            "plan": "square",
+            "wall": "clapboard",
+            "stages": [
+              {
+                "w": 3.2,
+                "h": 2.6,
+                "cornice": true,
+                "cornice_proj": 0.25,
+                "openings": {
+                  "kind": "round",
+                  "w": 1.02,
+                  "h": 1.69,
+                  "sill": 0.4,
+                  "hood": "none",
+                  "count": 1
+                }
+              }
+            ],
+            "cap": {
+              "kind": "dome",
+              "h": 2.08,
+              "covering": "tin"
+            },
+            "finial": 0.8
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              -7.8,
+              10.0
+            ],
+            "z0": 16.7,
+            "h": 5.0,
+            "w": 0.8,
+            "d": 0.8,
+            "material": "brick_wall",
+            "cap": true,
+            "cap_material": "stone_trim"
+          },
+          {
+            "at": [
+              7.8,
+              10.0
+            ],
+            "z0": 16.7,
+            "h": 5.0,
+            "w": 0.8,
+            "d": 0.8,
+            "material": "brick_wall",
+            "cap": true,
+            "cap_material": "stone_trim"
+          }
+        ],
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Within the burnt district (data/fire/1871.json); burned with its quarter. What stood afterwards is reconstructed."
+        },
+        "note": "No picture of this building is read: its form is the period's type for a Catholic academy for boys at the size its use needs (docs/RESEARCH/institutions-1871-4193), reconstructed, at the size its source gives (a college whose loss in the fire was put at $80,000 (Colbert and Chamberlin), about St. John's school of 1869 ($75,000, Andreas); four storeys of brick under a mansard, reconstructed); see L-1871-academies-4193.",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2",
+          "andreas_1886_v3",
+          "colbert_chamberlin_1871_great_conflagration"
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2",
+        "andreas_1886_v3",
+        "colbert_chamberlin_1871_great_conflagration"
+      ],
+      "note": "The period's type for its use, at its use's size; see L-1871-academies-4193."
+    },
+    "function": {
+      "value": "school",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2",
+        "andreas_1886_v3",
+        "colbert_chamberlin_1871_great_conflagration"
+      ],
+      "note": "The Academy (Christian Brothers' College) of the Brothers of the Christian Schools, Brother Mathew principal (Edwards); the Union Catholic Library Association, organized in 1868, held its first meeting 'in the Academy of the Christian Brothers, on Van Buren Street' (Andreas vol. 3); its loss in the fire was put at $80,000 (Colbert and Chamberlin). No. 99 Van Buren Street."
+    },
+    "built": {
+      "value": 1869,
+      "confidence": "inferred",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2",
+        "andreas_1886_v3",
+        "colbert_chamberlin_1871_great_conflagration"
+      ],
+      "note": "Standing by 1869 (vol. 2, p. 115, the private schools 1858-71: 'Academy of the Christian Brothers, No. 99 VanBuren Street. 1869-1871')."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1886_v3",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 3, From the Fire of 1871 until 1885. Chicago: A. T. Andreas, 1886.",
+      "url": "https://archive.org/details/historyofchicago03andruoft",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the North Side horse-railway lines built after the fire, and their dates",
+        "the West Division Railway's fire losses (its tracks east of the river)"
+      ],
+      "what_it_does_not_supply": [
+        "the routes of 1871 themselves (vol. 2 and the 1871 directory give those)"
+      ]
+    },
+    {
+      "source_id": "colbert_chamberlin_1871_great_conflagration",
+      "citation": "Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration. Cincinnati and New York: C. F. Vent; Chicago: J. S. Goodman & Co., 1871.",
+      "url": "https://archive.org/details/chicagogreatconf1871colb",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "A citywide ratio of building materials before the fire: in spring 1868, 35,654 wooden buildings to 3,712 of brick and stone (about nine in ten wooden).",
+        "The city's 59,500 buildings in 1871 by division, with the West Division largest (29,400).",
+        "Descriptions that the West Side's burned blocks were nearly all frame, and that the South Division's burned centre held the city's most expensive structures."
+      ],
+      "what_it_does_not_supply": [
+        "A material for any particular lot, block or street; a material ratio by division or for 1871 itself; paint colours."
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    }
+  ],
+  "research_note": "ACADEMY OF THE CHRISTIAN BROTHERS, VAN BUREN STREET, built by T-4193 (Kevin 2026-12-14, on the 1871 missing-places audit: 'tell me if anything at all is missing', then 'seminaries and nunneries'). The Academy (Christian Brothers' College) of the Brothers of the Christian Schools, Brother Mathew principal (Edwards); the Union Catholic Library Association, organized in 1868, held its first meeting 'in the Academy of the Christian Brothers, on Van Buren Street' (Andreas vol. 3); its loss in the fire was put at $80,000 (Colbert and Chamberlin). No. 99 Van Buren Street. Read in: City and County Record, p. 48, 'Academies and Seminaries, etc.', read on the page image (Internet Archive image n39), the scanned text being torn there: 'ACADEMY OF THE CHRISTIAN BROTHERS - 99 East Van Buren.'; alphabetical p. 198 (Internet Archive image n191): 'Christian Brothers College, Bro. Mathew, prin. 99 Van Buren'; vol. 2, p. 115, the private schools 1858-71: 'Academy of the Christian Brothers, No. 99 VanBuren Street. 1869-1871'; vol. 3, p. 416, 'Union Catholic Library Association': 'The first meeting was held in the Academy of the Christian Brothers, on Van Buren Street'; p. 293, the losses by the fire, Roman Catholic: 'Christian Brothers' College, $80,000'; City and County Record, the churches (djvu.txt lines 3804-4870): 'VAN BUREN STREET - Bet. Clark and 4th av. R. Fickensher, pastor, res. 100 Van Buren' (the German churches). No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-academies-4193).",
+  "research_doc": "",
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/christian_brothers_academy_1871__school_1871.light.glb"
+  }
+}
