@@ -137,7 +137,7 @@ for (const prog of Object.values(P)) for (const [k, [a, b]] of Object.entries(pr
 const { FIRE_PIECES } = await import('../renderers/web/js/fireworks-pieces-1893.js');
 for (const [k, min] of [['washington', 1500], ['arms', 800], ['flag', 1000]]) {
   const p = FIRE_PIECES[k];
-  assert.ok(p.c.length >= min && p.xy.length === 2 * p.c.length && p.c.every((c) => c <= 3), `${k}: ${p.c.length} lances`);
+  assert.ok(p.c.length >= min && p.xy.length === 2 * p.c.length && p.c.every((c) => c <= 4), `${k}: ${p.c.length} lances`);
 }
 // The flag is the Herald's 100 yards long; the portrait's lances are mostly gold, framed in white.
 const span = (p) => { let a = Infinity, b = -Infinity; for (let i = 0; i < p.c.length; i++) { a = Math.min(a, p.xy[2 * i]); b = Math.max(b, p.xy[2 * i]); } return (b - a) / 10; };

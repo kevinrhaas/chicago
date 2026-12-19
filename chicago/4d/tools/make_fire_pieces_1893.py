@@ -45,22 +45,29 @@ def portrait(path, width_m=14.0, step=3):
     pts, fill = [], []
     # T-4441: shaded, not outlined. A lancework portrait shaded with the density of its lances: where the
     # painting is light (the powdered hair, the face, the cravat) lances stand close, where it is dark
-    # none; an ordered (Bayer 4 x 4) dither of the painting's tone sets which cells burn (on every other
-    # cell, so the outline reads through), the brightest in white lances. The dither and the threshold are ours (L-1893-fire-portrait-shaded-4441).
-    bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dtype=float) / 16 + 1 / 32
+    # none. A lance's flame is about 0.4 m across, so the shading lances stand on a coarser grid than the
+    # lines (every fourth cell, about 0.54 m apart) and burn a dimmer amber, so each reads as its own
+    # point and the drawn lines stay the brightest; an ordered (Bayer 2 x 2) dither of the painting's tone
+    # sets which of them burn. The grid, the dither and the colour are ours (L-1893-fire-portrait-shaded-4441).
+    bayer = np.array([[.2, .6], [.8, .4]])
     lo, hi = 95.0, 205.0
+    edge_cells = set()
     for j, y in enumerate(range(0, h, step)):
         for i, x in enumerate(range(0, w, step)):
-            at = (x * m - width_m / 2, (h - y) * m + 3.0)
             if edge[y:y + step, x:x + step].any():
-                pts.append(at)
+                pts.append((x * m - width_m / 2, (h - y) * m + 3.0))
+                edge_cells.add((i, j))
+    g = 4
+    for j, y in enumerate(range(0, h, step * g)):
+        for i, x in enumerate(range(0, w, step * g)):
+            ci, cj = i * g, j * g
+            # never on top of a line, nor beside one
+            if any((ci + di, cj + dj) in edge_cells for di in (-1, 0, 1) for dj in (-1, 0, 1)):
                 continue
-            # half the edge's pitch at most (every other cell), so the outline still reads through it
-            if (i + j) % 2:
-                continue
-            tone = min(1.0, max(0.0, (a[y:y + step, x:x + step].mean() - lo) / (hi - lo)))
-            if tone > bayer[j % 4, (i // 2) % 4] * 0.85 + 0.12:
-                fill.append((at, 1 if tone > 0.9 else 3))
+            tone = min(1.0, max(0.0, (a[y:y + step * g, x:x + step * g].mean() - lo) / (hi - lo)))
+            if tone > bayer[j % 2, i % 2]:
+                fill.append(((x + step * g / 2) * m - width_m / 2, (h - y - step * g / 2) * m + 3.0))
+    fill = [(p, 4) for p in fill]
     # the laurel frame: an oval of lances round the portrait, and the motto's bar below it
     cx, cy, rx, ry = 0.0, 3.0 + h * m / 2, width_m * .62, h * m * .58
     n = 220

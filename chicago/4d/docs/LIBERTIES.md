@@ -51979,9 +51979,9 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 
 ### L-1893-fire-portrait-shaded-4441 — The fire portrait shaded
 
-**Decision:** Shade the fire portrait of Washington with its lances: close-set where Stuart's painting is light (the hair, the face, the cravat), none where it is dark, the brightest in white lances, keeping the outline.
+**Decision:** Shade the fire portrait of Washington with its lances: where Stuart's painting is light (the hair, the face, the cravat) shading lances burn on a grid about half a metre apart, fewer where it is darker and none where it is dark, in a dimmer amber than the outline's gold, never beside an outline lance, so the outline still reads.
 **Evidence:** The portrait was fired on 4 July 1893 (L-1893-fire-pieces-4431); it is traced from Gilbert Stuart's portrait (Metropolitan Museum of Art 07.160, public domain).
-**What is reconstructed:** The shading, its dither and threshold, and the white lances; how the original piece was shaded is not described.
+**What is reconstructed:** The shading, its grid, dither and threshold, and the amber of its lances; how the original piece was shaded is not described.
 **How to resolve:** A description or print of the 1893 piece would replace the shading.
 **Ticket:** T-4441.
 **Recorded:** 2026-12-19.
