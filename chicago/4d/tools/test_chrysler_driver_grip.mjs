@@ -66,7 +66,7 @@ const [L, R] = WHEEL.grip.map((d) => d * Math.PI / 180);
 const rest = [round(lap, L), round(lap, R)];
 assert.ok(STEER_POSES.length >= 5 && STEER_POSES.includes(0), 'the wheel is held straight and turned both ways');
 for (const phi of STEER_POSES) {
-  const pts = pointsOf(bakeFigure(gltf, clip, true, wheelGrip(phi)).geometry);
+  const pts = pointsOf(bakeFigure(gltf, clip, true, { grip: wheelGrip(phi) }).geometry);
   for (const [i, a] of [L, R].entries()) {
     const at = round(pts, a + phi);
     assert.ok(at.near < 0.02, `turned ${Math.round(phi * 180 / Math.PI)}°: the ${i ? 'right' : 'left'} hand meets the rim (${at.near.toFixed(3)} m)`);
@@ -75,7 +75,7 @@ for (const phi of STEER_POSES) {
 }
 // Nothing of the driver but his hands goes through the rim's middle (his knees clear of it).
 {
-  const pts = pointsOf(bakeFigure(gltf, clip, true, wheelGrip(0)).geometry);
+  const pts = pointsOf(bakeFigure(gltf, clip, true, { grip: wheelGrip(0) }).geometry);
   const hub = fig(WHEEL.hub);
   const through = pts.filter((p) => p.distanceTo(hub) < WHEEL.r * 0.6).length;
   assert.ok(through < 30, `the hub stands clear of the driver (${through} points inside it)`);

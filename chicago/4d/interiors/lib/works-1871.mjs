@@ -34,7 +34,7 @@ const CARBUTT = 'loc_stereo_1s47911_carbutt_cnw_elevator';
 const MOUNTFORD = 'loc_cph_3b04891_oleary_cottage';
 
 /** The exterior face's line, moved in by the wall, as a plan edge between a and c. */
-function inward(toPlan, face, wall) {
+export function inward(toPlan, face, wall) {
   const n = { S: [0, 1], N: [0, -1], E: [-1, 0], W: [1, 0] }[face];
   const o = toPlan(0, 0), d = toPlan(n[0], n[1]);
   const v = [d[0] - o[0], d[1] - o[1]];
@@ -46,7 +46,7 @@ function inward(toPlan, face, wall) {
 }
 
 /** The exterior's steps up to a door (landmark_1871.py steps) as the plan's stoop, on any face. */
-function stoopAt(step, box, toPlan, wall) {
+export function stoopAt(step, box, toPlan, wall) {
   const n = step.n, rise = step.rise ?? 0.17, tread = step.tread ?? 0.32, out = [];
   const [nu, nv] = { S: [0, -1], N: [0, 1], E: [1, 0], W: [-1, 0] }[step.face];
   for (let i = 0; i < n; i++) {

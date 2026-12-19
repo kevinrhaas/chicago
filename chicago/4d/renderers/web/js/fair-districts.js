@@ -37,6 +37,9 @@ import { drawDanceShip } from './dance-ship-1933.js';
 import { drawCareBuildings } from './care-1933.js';
 import { drawIndiana } from "./indiana-1933.js";
 import { urbanColours } from './fair-colours-1933.js';
+import { drawPabst, drawHollywood } from './island-south-1933.js';
+import { drawPergola } from './cactus-pergola-1933.js';
+import { drawSeminole } from './seminole-village-1933.js';
 
 // Keep these distinctive elevations in the same pickable tile as their neighbours.
 const facades = new Map([
@@ -124,6 +127,10 @@ const facades = new Map([
   ['maya_temple', drawMaya],
   ['chrysler_motors', drawChrysler],
   ['air_show', drawAirShow],
+  ['pabst_casino_1933', drawPabst],
+  ['hollywood_1933', drawHollywood],
+  ['leif_eriksen_concession', drawPergola],
+  ['seminole_village_1933', drawSeminole],
 ]);
 
 const TILE = 300;

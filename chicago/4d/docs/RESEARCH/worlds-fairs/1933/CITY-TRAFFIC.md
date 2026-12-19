@@ -62,6 +62,29 @@ northern area.
   streetcars. A vehicle turning a corner, or turning round at the end of a street, has the
   crossing to itself. Cars turn round 16 m or more short of a crossing where their street
   ends. Vehicles stop for people and for the visitor in their lane.
+- **Motor coaches (T-4421).** Chicago Motor Coach double-deck buses run the length of
+  Michigan Avenue and South Park Avenue on the modelled ground, the two streets the 1933
+  Surface Lines map colours as motor coach streets (`csl_routes_1933_chicagorailfan`). The
+  company ran Yellow Coach double-deckers (Z-A-199, Z-B-200 of 1922–26; model 706 from 1933),
+  first open-topped and later closed in (`chicagorailfan_cmc_roster`); the dark green and gold
+  follow a 1920s postcard (`carter_cmc_double_deck_postcard_1920s`). The model is a closed-top
+  double-decker with a bonnet, an open rear platform and a stair: the closed top, the colours,
+  the dimensions (8.8 m long, 4.1 m high), about one coach every 700 m each way and their
+  stops at every crossing (4–14 s) are liberties. They turn back like the streetcars, in the
+  traffic lane, and draw no wires. A coach standing at a corner is boarded at its rear
+  platform and ridden; its driver keeps the wheel.
+- **Turning cars (T-4421).** At about a third of the crossings of two public streets one car
+  runs an L-shaped route: along the longer arm of one street, round the corner into the
+  longer arm of the other, and round at each far end (a right turn one way, a left turn
+  back). Its station at the corner is a turn, so it gives way to through traffic and holds
+  the crossing alone while it turns; every street's stop line there stands 12 m back. 77
+  such routes, 77 cars, on the 1 July 1933 network.
+- **Kerb clear of bends (T-4421).** Parked cars are kept clear of the swing of a long body
+  where a path bends (corners, turns round, crossovers), not only of the path's line.
+- **Shallow crossings (T-4421).** Two streets that cross at under about 16° (Cottage Grove
+  over Prairie, south of Cermak) now hold their whole long crossing (the stop line is set back by the
+  angle), and two vehicles there no longer count as on the same road; this cleared two
+  standing jams (Cottage Grove at Prairie, State at Cermak) in a twelve-minute run.
 - **People.** Their places, numbers, hours out, pace and dress are chosen. They walk the
   blocks there and back, stand at shop doors and at streetcar corners, and stand in front of
   houses (in place of porches and stoops). Their dress comes from the fair's 1933 clothing
@@ -69,9 +92,8 @@ northern area.
 
 ## Not yet done
 
-- Chicago Motor Coach double-deck buses on Michigan Avenue and South Park Avenue.
 - The Cermak and Indiana cars over the 23rd Street viaduct to the fair entrances (the
   viaduct is not modelled). The extension of route 12 into Grant Park came on 1 August 1933,
   after the scene date.
-- Turning traffic at crossings (each car keeps to its own street); wheels that turn;
+- Wheels that turn;
   headlamps after dark; riders boarding and alighting.

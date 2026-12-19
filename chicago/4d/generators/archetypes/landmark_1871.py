@@ -1280,9 +1280,28 @@ def porch(m, blocks, p, conf):
         railing(m, fr, 0.0, dep - 0.05, zb, rh, conf, kind, d=s1, along="d")
 
 
-def steps(m, blocks, p, conf):
-    b = blocks[p["block"]]
-    fr, L = face_frame(b["box"], p["face"])
+def tower_face_frame(t, i):
+    """The frame of face `i` of a tower's lowest stage, as tower() lays its walls (T-4091)."""
+    cx, cy = t["at"]
+    plan = t.get("plan", "square")
+    sides = {"square": 4, "octagon": 8, "round": 12}[plan]
+    w = t["stages"][0]["w"]
+    R = (w / 2) / math.cos(math.pi / sides)
+    rot = math.pi / sides if plan != "square" else math.pi / 4
+    a = (cx + R * math.cos(rot + 2 * math.pi * i / sides), cy + R * math.sin(rot + 2 * math.pi * i / sides))
+    b = (cx + R * math.cos(rot + 2 * math.pi * (i + 1) / sides), cy + R * math.sin(rot + 2 * math.pi * (i + 1) / sides))
+    side_len = 2 * R * math.sin(math.pi / sides)
+    tx, ty = (b[0] - a[0]) / side_len, (b[1] - a[1]) / side_len
+    return Frame(a, (tx, ty), (ty, -tx)), side_len
+
+
+def steps(m, blocks, p, conf, towers=()):
+    # T-4091: a flight may stand on a tower's face (`tower`: its index, `face`: the face's
+    # number as the tower's openings count them), the First National Bank's corner door
+    if "tower" in p:
+        fr, L = tower_face_frame(towers[p["tower"]], p["face"])
+    else:
+        fr, L = face_frame(blocks[p["block"]]["box"], p["face"])
     n, rise, tread = p["n"], p.get("rise", 0.17), p.get("tread", 0.32)
     for i in range(n):
         fr.fbox(m, p.get("material", "stone_trim"), p["s0"], p["s1"], 0.0, rise * (n - i), 0.0, tread * (i + 1) + p.get("landing", 0.0) * (i == 0),
@@ -2062,7 +2081,7 @@ def _build(params: LandmarkParams) -> Mesh:
     for p in c.get("porches") or []:
         porch(m, blocks, p, CONF.get(p.get("confidence"), base_conf))
     for p in c.get("steps") or []:
-        steps(m, blocks, p, CONF.get(p.get("confidence"), base_conf))
+        steps(m, blocks, p, CONF.get(p.get("confidence"), base_conf), c.get("towers") or ())
     for r in c.get("railings") or []:   # T-3688: a free-standing railing along a block's face (a square's fence on its kerb)
         fr, L = face_frame(blocks[r["block"]]["box"], r["face"])
         railing(m, fr, r.get("s0", 0.0), r.get("s1", L), r["z"], r.get("h", 1.0),

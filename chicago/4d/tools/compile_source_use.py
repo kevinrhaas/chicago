@@ -101,7 +101,15 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # and cartographic references. Keep the 120 KB compressed first-open cap.
 # T-4271: The three added Prairie Avenue references bring the combined
 # index to 464,846 bytes. Retain the compressed first-open limit of 120 KB.
-INDEX_BUDGET = 468_000
+# T-4418..T-4421: eleven 1933 surroundings, Coliseum and motor-coach records
+# merged onto dev's 1871 missing places take the index to 468,286 bytes with
+# every citation whole. Another conscious 4 KB raw increase; the 120 KB
+# compressed first-open limit is unchanged and nothing is cut.
+# T-4409..T-4412: the fair treks' and rides' references (Wade's handbook, the
+# Chicago Dispatch, the 1933 guide pages) merged onto dev's 1893 riders and
+# 1933 round 2 take the index to 472,969 bytes, every citation whole. Another
+# conscious 4 KB raw increase; the 120 KB compressed first-open limit stands.
+INDEX_BUDGET = 476_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}
