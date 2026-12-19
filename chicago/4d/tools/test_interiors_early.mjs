@@ -355,13 +355,14 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // seminaries, West Market Hall, Clarke and Bellinger houses...) take the generic buildings
     // that stood on their ground (22 shops, 8 houses, 8 works fewer).
     // T-4183: the town drawn to the 1868-9 Sanborn sheets redraws, adds and clears buildings on the
-    // traced blocks, so every 1871 plan count and digest moves with it.
+    // traced blocks, so every 1871 plan count and digest moves with it; and a garret flight now
+    // keeps the passage past the stair well below (lib/roof.mjs), which moves the houses' digest.
     '1871 shops': [9778, '04a127fce0c10ea8f9422995b8558773b9024d2c797c4d211cd4f03ea3ea63e1'],
     // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
     // a servant's room or a water closet; a house without an ell is planned byte for byte as before.
     // T-4080: closets, chimney breasts, coves and double parlours' archways and sliding doors
     // in about 2,800 of these houses (counted before T-4169), from their own seed
-    '1871 houses': [5024, 'e6200bd29783e93cd3523c7c4579699e55e727cad7ee230205be4434f564584a'],
+    '1871 houses': [5024, '61369384adfd8e34bcdd7c2309ecfafc17f94285590d9b871dab7a5db2b710a3'],
     '1871 works': [9911, 'ef597b5f50263c149d2c773bc74b0294a429d2b1155a3aa4eb6c129ac4e495fb'],
   });
 });

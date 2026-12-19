@@ -317,7 +317,7 @@ FIRE_WARP = {
 # T-4167 laid the town's houses again (Pine Street, buildings off the walks), so two drivers and two
 # conductors take the nearest card on their street still cut for the same body.
 # T-4183 drew the town to the traced 1868-9 Sanborn sheets and the households moved again, so one driver
-# and two conductors take the nearest card on their street still cut for the same body.
+# takes the nearest card on his street still cut for the same body.
 # T-4194 cleared the Haymarket and the Catholic Cemetery of houses, and the households moved again, so one
 # driver and one conductor take the nearest card on their street still cut for the same body.
 CREW = {
@@ -327,7 +327,7 @@ CREW = {
                             "hh_1871_city_11_006_1", "hh_1871_south_clark_012_1", "hh_1871_kilgubbin_001_1",
                             "hh_1871_water_works_015_1"]},
     "conductor": {"asset_id": "glessner_john_j_1904",
-                  "dress_of": ["hh_1871_city_05_003_1", "hh_1871_archer_road_019_1", "hh_1871_south_wabash_039_1",
+                  "dress_of": ["hh_1871_city_05_005_1", "hh_1871_archer_road_018_1", "hh_1871_south_wabash_039_1",
                                "hh_1871_union_park_009_1", "hh_1871_union_park_004_1", "hh_1871_state_madison_107_1",
                                "hh_1871_west_madison_049_1", "hh_1871_north_clark_083_1", "hh_1871_west_madison_089_1",
                                "hh_1871_north_clark_002_1"]},

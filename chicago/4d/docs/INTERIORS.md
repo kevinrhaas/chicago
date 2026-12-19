@@ -684,6 +684,12 @@ piece (a stair rail, a lamp) off the casing of a door on the neighbouring wall, 
 `CASING.w_m` past the opening and `CASING.proud_m` into the room: in a hall barely wider than
 its door (a 4.8 m cottage's) the casing reaches the corner the rail ran into.
 
+**A garret flight keeps the passage past the stair below (T-4183).** `roof.mjs` places the flight
+up to the roof where a visitor at its foot still reaches every door of its room; it now also counts
+the stair well of the flight arriving from the storey below as no floor, keeping 0.6 m past it. A
+7.9 m house had laid its garret flight 0.4 m beside the main flight and cut its back chambers and
+ell off the hall. A roof with no such place takes the first that clears its own flight, as before.
+
 **Dog-legs mended (T-4183).** A flight may now say which way it climbs: `climbs`, a direction
 in the plan (`[0, 1]` climbs toward +z), which `flightDirection` takes over any landing. The
 shop and house planners give it to every dog-leg flight: the first climbs away from the end the
