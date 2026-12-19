@@ -1,0 +1,28 @@
+{
+ "id": "andreas_1885_v2_mccagg_ruins_plate",
+ "type": "illustration",
+ "citation": "Wood engraving 'RUINS OF E. B. MCCAGG'S RESIDENCE; WITH UNBURNED CONSERVATORY.' in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 752.",
+ "describes_date": "E. B. McCagg's house on North Clark Street just after the fire of October 1871",
+ "locator": "p. 752: the house's standing brick walls with gables and chimneys, and beside them the long glass conservatory with a raised middle and a stack, standing whole.",
+ "access_notes": "Read 2026-12-18 (T-4195) from the Internet Archive's page image of p. 752 (item historyofchicago02andr, leaf n783).",
+ "note": "Drawn for the 1885 history; its proportions are drawn, not measured.",
+ "what_it_supplies": [
+  "the house's masonry walls, gables and chimneys, as ruins",
+  "the conservatory's long glass house, raised middle and stack"
+ ],
+ "what_it_does_not_supply": [
+  "dimensions",
+  "colour",
+  "the grounds' plan",
+  "the roofs before the fire"
+ ],
+ "tier": 3,
+ "rights_status": "public_domain",
+ "rights_note": "Published 1885 in the United States; public domain.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "author": "Engravers for A. T. Andreas",
+ "date": "1885",
+ "repository": "Internet Archive, item historyofchicago02andr.",
+ "url": "https://archive.org/details/historyofchicago02andr"
+}

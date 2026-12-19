@@ -304,7 +304,7 @@ function smallBoat(s,kind,light) {
 export function lakeTraffic(api) {
   columbus(api);
   const {attach,water,light}=api;
-  const boats=[];
+  const boats=[],helm=[];
   const placements=[
     ['sail',4509,-11731,23,'Venetian sailing boat',
       'Two angled yards carried sails of different sizes. Plate 35 shows the boat opposite the north entrance of Mines and Mining. The position is estimated.'],
@@ -324,9 +324,11 @@ export function lakeTraffic(api) {
     smallBoat(s,kind,light);
     const owner=vessel('lagoon_'+kind+'_'+e,title,note,[e,n]);
     boats.push(attach(s.geometry(),owner,water,bearing*pi/180,[e,n]));
+    // T-4413 boats: what fair-boats-helm-1893.js takes at the helm or rides.
+    helm.push({mesh:boats.at(-1),kind,title,id:owner.id,e,n,yaw:bearing});
   }
   let t=0;
-  return dt=>{
+  const update=dt=>{
     if(!(dt>0)) return;
     t+=Math.min(dt,.2);
     for(let i=0;i<boats.length;i++) {
@@ -336,4 +338,6 @@ export function lakeTraffic(api) {
       mesh.rotation.x=.013*Math.sin(phase+.8);
     }
   };
+  update.boats=helm;
+  return update;
 }

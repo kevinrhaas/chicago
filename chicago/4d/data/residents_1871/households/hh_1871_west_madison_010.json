@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_010",
  "scene": "1871",
- "name": "Patrick Fitzgerald's lodging at 36 W. Madison",
+ "name": "Walter Carroll's lodging at 101 W. Madison",
  "head": "hh_1871_west_madison_010_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0229_003_s_r04",
+   "place_or_structure_id": "context1871_core_0229_007_s_r07",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Patrick Fitzgerald at 36 W. Madison (p. 319); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Walter Carroll at 101 W. Madison (p. 185); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 319",
-   "claim": "The head of the household as the alphabetical directory prints them: Fitzgerald Patrick, dancing master and musician, 233 Randolph, r. 36 W. Madison. The rest of the household is reconstructed."
+   "locator": "p. 185",
+   "claim": "The head of the household as the alphabetical directory prints them: Carroll Walter, coft'eehouse, 101 W. Madison Carrol! Walter T. waiter, r. 101 W. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_010_1",
-   "name": "Patrick Fitzgerald",
+   "name": "Walter Carroll",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 319: printed 'Fitzgerald Patrick', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 185: printed 'Carroll Walter', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 319)",
+     "value": "As Edwards' 1871 directory prints it (p. 185)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "36 W. Madison",
+     "value": "101 W. Madison",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "233 Randolph",
+     "value": "101 W. Madison",
      "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 319",
-     "claim": "Fitzgerald Patrick, dancing master and musician, 233 Randolph, r. 36 W. Madison"
+     "locator": "p. 185",
+     "claim": "Carroll Walter, coft'eehouse, 101 W. Madison Carrol! Walter T. waiter, r. 101 W. Madison"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Patrick Fitzgerald living at 36 W. Madison (p. 319). He was born about 1849 in County Roscommon, Ireland and came to Chicago about 1860. On a working day he leaves home in the morning for work at 233 Randolph (the directory prints it). The family's church is Holy Family."
+     "Edwards' 1871 directory prints Walter Carroll living at 101 W. Madison (p. 185). He was born about 1849 in County Roscommon, Ireland and came to Chicago about 1860. On a working day he leaves home in the morning for work at 101 W. Madison (the directory prints it). The family's church is Holy Family."
     ]
    }
   }

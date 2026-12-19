@@ -618,6 +618,46 @@ GROUNDS.append({"park": "lincoln_park", "polys":
                 + [{"kind": "pond", "pts": rp(q)} for q in lp_lakes],
                 "surface": "grass, gravel drives and walks, lakes"})
 
+# ---- T-4194 (owner, 2026-12-14, the missing 1871 places): the old Catholic Cemetery, 'On North side,
+# bet. Schiller and North av.' (Edwards 1871), Mitchell's CATHOLIC CEMETERY from Dearborn Street to the
+# lake. Laid here as ground (it refuses the context city's lots, as a park does); a patch of its graves
+# is a structure (docs/RESEARCH/markets-parks-1871-4194/build.py, catholic_cemetery_1871). Its edges: the
+# east walk line of North Dearborn Street, the north walk line of Schiller Street, the shore (3 m in)
+# and North Avenue's line, leaving out the Lake Hospital's ground at its north-east corner.
+TICKET_4194, LIBERTY_4194 = 'T-4194', 'L-1871-markets-parks-4194'
+S['edwards_cemeteries'] = {"id": "edwards_chicago_directory_1871",
+                           "locator": "City and County Record, Cemeteries: 'CATHOLIC — On North side, bet. Schiller and North av. Office, 15 East Madison. T. D. Guinea, supt.'"}
+S['mitchell_catholic'] = {"id": "mitchell_1870_chicago_map", "locator": "CATHOLIC CEMETERY lettered between Schiller Street and North Avenue, Dearborn Street to the lake"}
+S['andreas_clarke'] = {"id": "andreas_1885_v2",
+                       "locator": "the fire narrative: William H. Clarke's residence 'on Dearborn Street, fronting the Catholic Cemetery on the lake shore, and about two blocks south of the old Chicago Cemetery'"}
+cc = [(678.6, 2346.3), (910.0, 2346.3), (851.0, 2655.0), (804.0, 2662.0), (804.0, 2699.5), (673.1, 2699.5), (675.9, 2519.7)]
+cc_graves = [(686.0, 2462.0), (728.0, 2462.0), (728.0, 2526.0), (686.0, 2526.0)]   # catholic_cemetery_1871's patch
+cc_path = stroke([(674.5, 2600.0), (760.0, 2600.0), (800.0, 2560.0)], 2.0)
+cc_trees = scatter('catholic_cemetery', cc, 26, 16.0, [(cc_graves, 3.0)] + [(q, 2.0) for q in cc_path], edge=4.0, young=0.25)
+PARKS.append({
+    "id": "catholic_cemetery", "name": "The Catholic Cemetery", "polygon": rp(cc),
+    "placed_by": "between North Dearborn Street's east walk, Schiller Street's north walk, the 1870 plan's shore and North Avenue's "
+                 "line, the Lake Hospital's ground at the north-east corner left out",
+    "state": "the old Catholic burial ground, burials stopped and the removals to Calvary begun, grass-grown behind a board fence",
+    "sources": [S['edwards_cemeteries'], S['mitchell_catholic'], S['andreas_clarke']],
+    "says": "The old Catholic Cemetery on the lake shore, between Schiller Street and North Avenue from Dearborn Street to the lake, "
+            "south of the City Cemetery. Burials there had stopped and its dead were being moved to Calvary; houses on Dearborn "
+            "Street faced it across the street.",
+    "trees": [[r1(e), r1(n), k] for e, n, k in cc_trees],
+    "tree_note": "No source read counts the cemetery's trees; a few are set about the ground, each spot this project's.",
+    "ticket": TICKET_4194, "liberty": LIBERTY_4194,
+    "fence_note": "A board fence along the cemetery's street fronts, posts eight feet apart with two boards, a gate where the path "
+                  "goes in; no source read describes it, so it is this project's (L-1871-markets-parks-4194).",
+})
+GROUNDS.append({"park": "catholic_cemetery", "polys": [{"kind": "park_grass", "pts": rp(cc)}] + [{"kind": "park_path", "pts": rp(q)} for q in cc_path],
+                "surface": "rough grass over the graves, a path trodden in from Dearborn Street"})
+g3 = 1.6
+FENCES += [
+    ("catholic_cemetery", "west", "North Dearborn Street",
+     [[(678.3, 2347.0), (675.9, 2519.7), (674.7, 2598.4)], [(674.7, 2601.6), (673.4, 2698.8)]], BOARD),
+    ("catholic_cemetery", "south", "Schiller Street", [[(678.9 + g3, 2346.6), (905.0, 2346.6)]], BOARD),
+]
+
 KINDS = {
     "drive": {"hex": "#958771", "jitter": 0.08, "layer": 1, "what": "a park's carriage drive, gravelled"},
     "concrete_walk": {"hex": "#a9a397", "jitter": 0.05, "layer": 1, "what": "a park walk laid with concrete"},
@@ -627,6 +667,7 @@ KINDS = {
 }
 
 NAMES = {p['id']: p['name'] for p in PARKS}
+PK = {p['id']: p for p in PARKS}
 
 
 def ground_record(g):
@@ -651,7 +692,7 @@ def fence_landmark(park, side, street, lines, spec):
     return {
         "id": f"{park}_fence_{side}_1871", "name": f"{NAMES[park]}'s {'railing' if iron else 'fence'}, {street} side",
         "kind": "massing", "kind_words": "A park's iron railing" if iron else "A park's board fence",
-        "years": ["1871"], "ticket": TICKET, "liberty": LIBERTY,
+        "years": ["1871"], "ticket": PK[park].get("ticket", TICKET), "liberty": PK[park].get("liberty", LIBERTY),
         "at": {"local": [round(cx, 2), round(cz, 2)], "bearing": 0.0,
                "basis": "on the park's edge inside the street's walk, open at the corners"},
         "where": f"along the {street} side of {NAMES[park]}",
@@ -660,7 +701,7 @@ def fence_landmark(park, side, street, lines, spec):
                                  for L in lines]},
         "sources": next(x for x in PARKS if x['id'] == park)['sources'],
         "grade": "documented", "position_grade": "inferred", "form_grade": "reconstructed",
-        "form_note": ("An iron railing, as the guides of 1866 and 1868 say; its posts, rails and height are this project's, the gates at the corners where the park was cut across."
+        "form_note": PK[park].get("fence_note") or ("An iron railing, as the guides of 1866 and 1868 say; its posts, rails and height are this project's, the gates at the corners where the park was cut across."
                       if iron else "'A simple board fence' (1869); posts eight feet apart with two boards, painted pale like Lake Park's, the gates at the corners where the diagonal walks begin."),
     }
 
@@ -678,7 +719,7 @@ if __name__ == '__main__':
              "parks": [{"id": p["id"], "name": p["name"], "sources": p["sources"], "tree_note": p["tree_note"], "trees": p["trees"],
                         **({"liberty": p["liberty"]} if p.get("liberty") else {})} for p in PARKS]}
     for p in PARKS:
-        rec = {k: v for k, v in p.items() if k not in ("trees", "tree_note")}
+        rec = {k: v for k, v in p.items() if k not in ("trees", "tree_note", "fence_note")}
         if p.get('cut_streets'):
             rec['cut_polygon'] = rp(inset([tuple(q) for q in p['polygon']], 1.5))
         doc['parks'].append(rec)
@@ -700,5 +741,5 @@ if __name__ == '__main__':
     if '--write' in sys.argv:
         OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=True) + '\n')
         TREES.write_text(json.dumps(trees, indent=1, ensure_ascii=True) + '\n')
-        RES.write_text(json.dumps(R, indent=1, ensure_ascii=True) + '\n')
+        RES.write_text(json.dumps(R, indent=1, ensure_ascii=False) + '\n')
         print('wrote', OUT, TREES, RES)

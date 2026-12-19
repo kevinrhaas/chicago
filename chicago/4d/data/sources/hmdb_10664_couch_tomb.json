@@ -1,0 +1,23 @@
+{
+  "id": "hmdb_10664_couch_tomb",
+  "type": "photograph",
+  "citation": "The Historical Marker Database (HMDB). 'Couch Tomb' marker, Lincoln Park, Chicago, entry 10664, with contributors' photographs of the tomb.",
+  "date": "accessed 2026-12-18",
+  "describes_date": "2000s",
+  "url": "https://www.hmdb.org/m.asp?m=10664",
+  "locator": "the marker's position (41 54.791 N, 87 37.908 W) and the photographs of the tomb's north front, its iron door and fence.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Contributors' photographs; read for form and place only, no image copied.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-4194).",
+  "what_it_supplies": [
+    "the tomb's place beside the Chicago History Museum",
+    "its front: a stone vault with an iron door between pilasters, under a cornice and an attic"
+  ],
+  "what_it_does_not_supply": [
+    "its 1871 setting among the graves",
+    "measurements"
+  ]
+}

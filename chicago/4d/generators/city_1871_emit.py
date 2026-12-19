@@ -562,6 +562,21 @@ LATTICE_WALK_EXTRA=-2.75
 # cross streets run to the lake) and keeps its buildings too. The west edge is
 # Michigan Avenue's drawn centreline (no lot on its west side reaches it); the
 # north and south edges are the centrelines of Randolph and Twelfth streets.
+# T-4194: the Haymarket. The city built the West Market Hall in 1850 "in the middle of Randolph
+# St., west of Desplaines", in a stretch of the street widened for it from Desplaines to Halsted,
+# and an 1860 ordinance made that stretch the city's principal hay market (City of Chicago,
+# Fulton-Randolph Market District designation report, 2015, pp. 4, 8-9; Palmatary's 1857 view
+# draws the wide street and the towered hall in it). The widening still stands: today's building
+# lines on the two sides of that stretch are 44.8 to 45.1 m apart (OpenStreetMap footprints,
+# docs/RESEARCH/markets-parks-1871-4194/randolph_width.json), so the stretch is drawn 45 m between
+# its building lines, its walks the street's own; the 1871 kerb lines inside it are reconstructed
+# (L-1871-markets-parks-4194). Its ends are the drawn crossings of Desplaines and Halsted streets.
+WIDENED_STREETS = [{"id": "haymarket_west_randolph_1871", "name": "West Randolph Street",
+    "ends": [(-520.8, -250.7), (-788.9, -251.0)], "snap_m": 3.0, "width_m": 36.6, "walk_m": 4.2,
+    "widened": {"what": "the Haymarket: Randolph Street widened from Desplaines to Halsted for the West Market Hall (1850), the city's hay market by an 1860 ordinance",
+                "sources": ["chicago_landmarks_fulton_randolph_2015", "palmatary_1857_chicago_view", "osm_randolph_haymarket_2026"],
+                "liberty": "L-1871-markets-parks-4194", "ticket": "T-4194"}}]
+
 UNBUILT_GROUND = [{"id": "lake_park_1871", "name": "Lake Park, Michigan Avenue to the breakwater",
     "polygon": [[1118.8, -258.0], [1700.0, -258.0], [1700.0, -2150.0], [1151.4, -2150.0]],
     "sources": ["mitchell_1870_chicago_map"], "grade": "attested", "liberty": "L-1871-lake-park-3751",
@@ -1103,6 +1118,7 @@ class City:
         arterials=self.arterial_pieces(core)
         self.join_arterial_ends(arterials,us,vs)
         core=self.prune_stubs(core,arterials)
+        core=self.widen_market_streets(core)
         lattice=self.lattice_pieces(us,vs,arterials)
         self.core,self.arterial_runs=core,arterials
         self.streets=lattice+arterials+core
@@ -1436,6 +1452,50 @@ class City:
     def in_north(self,p):
         if not self.north_polygon:return False
         return inside(p,self.north_polygon) or distance(p,self.north_polygon+[self.north_polygon[0]])<3
+
+    def widen_market_streets(self,core):
+        """T-4194: a market street the city widened is drawn at its widened width between its cross
+        streets (WIDENED_STREETS). The plan may carry the stretch in more than one record: in each
+        record of the street's name, the run of vertices lying on the stretch (between its two ends,
+        within snap_m of the line joining them) is cut out and widened. A record wholly on the stretch
+        is widened in place; one that runs past it keeps its id on its first piece, and the widened
+        piece and the piece beyond are appended after every other core street, so no other street's
+        lots change their ids."""
+        out=list(core);extra=[]
+        for spec in WIDENED_STREETS:
+            (ax,ay),(bx,by)=spec["ends"];L=math.hypot(bx-ax,by-ay);ux,uy=(bx-ax)/L,(by-ay)/L
+            def on(p):
+                t=(p[0]-ax)*ux+(p[1]-ay)*uy
+                return -spec["snap_m"]<=t<=L+spec["snap_m"] and abs((p[0]-ax)*uy-(p[1]-ay)*ux)<=spec["snap_m"]
+            n=0
+            for k,r in enumerate(list(out)):
+                if r.get("name")!=spec["name"]:continue
+                pts=[tuple(p) for p in r["points"]]
+                flags=[on(p) for p in pts]
+                if sum(flags)<2:continue
+                i0=flags.index(True);i1=i0
+                while i1+1<len(pts) and flags[i1+1]:i1+=1
+                if i1-i0<1:continue
+                base={key:v for key,v in r.items() if key!="points"}
+                widened=dict(width_m=spec["width_m"],walk_m=spec["walk_m"],widened=spec["widened"])
+                if i0==0 and i1==len(pts)-1:
+                    out[k]=dict(r,**widened);continue
+                n+=1
+                wid=spec["id"] if n==1 else f"{spec['id']}_{n}"
+                pieces=[pts[:i0+1],pts[i0:i1+1],pts[i1:]]
+                kept=[]
+                for jj,piece in enumerate(pieces):
+                    if len(piece)<2 or polyline_length(piece)<4:continue
+                    rec=dict(base,points=piece)
+                    if jj==1:rec.update(id=wid,**widened)
+                    elif jj==2:rec["id"]=f"{r['id']}_beyond_{wid}"
+                    kept.append((jj,rec))
+                first=[rec for jj,rec in kept if jj==0]
+                if first:
+                    out[k]=first[0];extra+=[rec for jj,rec in kept if jj>0]
+                else:
+                    out[k]=next(rec for jj,rec in kept if jj==1);extra+=[rec for jj,rec in kept if jj>1]
+        return out+extra
 
     def prune_stubs(self,core,arterials):
         """A platted street piece that stops short on open ground, where no

@@ -3,7 +3,7 @@
 // sidings are separate structures and remain independent of these bents.
 import { sculpture } from './basin-mesh.js';
 import { route, loops } from './intramural-line-1893.js';
-import { drawTrain } from './intramural-train-1893.js';
+import { intramuralRun } from './intramural-run-1893.js';
 import { drawStations } from './intramural-stations-1893.js';
 
 const signs=[-1,1];
@@ -48,7 +48,7 @@ function exclusions(doc,decks,footprints) {
   return p=>(grid.get(Math.floor(p[0]/stride)*65536+Math.floor(p[1]/stride))??[]).some(([a,b,r])=>near(p,a,b,r));
 }
 
-export function intramural({doc,ground,light,base,add,roadbed,span,H,footprints,decks,districtFootprints}) {
+export function intramural({doc,ground,light,base,add,addMesh,material,roadbed,span,H,footprints,decks,districtFootprints}) {
   const main=route(doc.intramural,base), g=sculpture(), stations=sculpture();
   const stationClear=exclusions(doc,decks,[...districtFootprints,...footprints]);
   const stops=drawStations(stations,light,{...main,base,footprints,decks,ground,districtFootprints,doc,blocked:stationClear});
@@ -160,26 +160,10 @@ export function intramural({doc,ground,light,base,add,roadbed,span,H,footprints,
   const line=add(g.geometry(),'intramural');
   line.castShadow=!light;
   add(stations.geometry(),'intramural-stations').castShadow=!light;
-  // Share one four-car mesh across the four display positions. Keep
-  // each consist on a straight with both trucks on a common grade.
-  const train=sculpture();
-  drawTrain(train,light);
-  const stock=train.geometry(), trainPoints=[];
-  for(const [i,[e,n]] of doc.intramural.trains.entries()) {
-    let closest=Infinity,center;
-    for(const seg of main.segments) {
-      const u=Math.max(0,Math.min(seg.d,(e-seg.e)*seg.x-(n-seg.n)*seg.z));
-      const d=Math.hypot(e-seg.e-u*seg.x,n-seg.n+u*seg.z);
-      if(d<closest){closest=d;center=seg.s+u;}
-    }
-    const p=main.at(center),sign=i%2?-1:1;
-    const mesh=add(stock,'intramural-train'+(i?'-'+i:''));
-    mesh.castShadow=!light;
-    mesh.rotation.y=Math.atan2(sign*p.x,sign*p.z);
-    mesh.position.set(...off(p,sign*1.83));
-    trainPoints.push([-1.5,-.5,.5,1.5].map(j=>off(main.at(center+sign*j*47*.3048),sign*1.83,3.6)));
-  }
+  // T-4414: the trains run the circuit (intramural-run-1893.js); none stands parked any more.
+  const run=intramuralRun({main,north:returns[0],south:returns[1],stations:stops,light,material,ground});
+  for(const mesh of run.meshes) addMesh(mesh);
   const length=2*main.length+returns[0].length+returns[1].length;
-  line.userData.railway={length,double:main.length,stops,trains:trainPoints,bents:bents.length+7*stops.length};
-  return {lines,stops,bents};
+  line.userData.railway={length,double:main.length,stops,trains:run.line.trains.length,bents:bents.length+7*stops.length};
+  return {lines,stops,bents,run};
 }

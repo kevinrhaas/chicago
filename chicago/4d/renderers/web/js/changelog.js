@@ -1,4 +1,93 @@
 export const CHANGELOG = [ // newest first
+  { v: 3952, ts: '2026-12-19T01:32:26.648Z', date: 'Dec 18, 2026, 7:32 PM CT', title: '1893 trains run, with riders: board, ride or drive', kind: 'feature',
+    items: [
+      'Intramural trains circle the grounds and Alley L trains come in over the Annex, with riders and crews.',
+      'Illinois Central trains come into the Terminal Station from 3 July, with passengers waiting.',
+      'The Moving Sidewalk carries riders round the pier. Board any of them; take the trains\' controls.',
+    ] },
+  { v: 3951, ts: '2026-12-18T23:39:13.727Z', date: 'Dec 18, 2026, 5:39 PM CT', title: '1871: the Clarke house and four other notable houses', kind: 'feature',
+    items: [
+      'The Clarke house stands on Michigan Avenue near Sixteenth Street, porticoes and cupola, from its survey drawings.',
+      'Policeman Bellinger\'s cottage on Lincoln Place survives the fire and stands in the after-fire roam.',
+      'E. B. McCagg\'s and W. B. Ogden\'s houses stand in their grounds; McCagg\'s west conservatory comes through the fire.',
+    ] },
+  { v: 3950, ts: '2026-12-18T23:39:13.727Z', date: 'Dec 18, 2026, 5:39 PM CT', title: '1871: the Haymarket and market hall, cemeteries, ship yards', kind: 'feature',
+    items: [
+      'Randolph Street widens into the Haymarket, the West Market Hall in its middle, farmers\' wagons in rows.',
+      'The Couch tomb stands in the old City Cemetery; the Catholic Cemetery\'s graves fill Schiller to North Avenue.',
+      'Washington Skating Park Hall on West Randolph, Doolittle\'s dry dock and Miller Brothers\' ship yard on the river.',
+    ] },
+  { v: 3949, ts: '2026-12-18T23:39:13.727Z', date: 'Dec 18, 2026, 5:39 PM CT', title: '1871 gains Grace Church, seminaries, convents and mission chapels', kind: 'feature',
+    items: [
+      'Grace Church on Wabash Avenue is rebuilt from Andreas\'s engraving: rose window, gabled side and tall spire.',
+      'The Home for the Friendless, two theological seminaries, Dearborn Seminary and two academies stand at their directory addresses.',
+      'Two convents and four churches and missions are added, from Bridgeport to the North Side.',
+    ] },
+  { v: 3948, ts: '2026-12-18T23:39:13.727Z', date: 'Dec 18, 2026, 5:39 PM CT', title: 'The Lind Block survives the fire; downtown banks stand', kind: 'feature',
+    items: [
+      'The Lind Block stands at Randolph and Market, and still stands the morning after the fire.',
+      'Hooley\'s Opera House, the Exchange Bank, Union National, the Bee Hive, Republic Life and Culver, Page & Hoyne stand from Andreas\'s engravings.',
+      'Forty-nine more named blocks, halls and small hotels from the 1871 directory are lettered on their fronts.',
+    ] },
+  { v: 3947, ts: '2026-12-18T23:39:13.727Z', date: 'Dec 18, 2026, 5:39 PM CT', title: 'Cows, pigs, hens, dogs and cats in the 1871 town', kind: 'feature',
+    items: [
+      'The O\'Learys\' five cows and their calf stand in the yard before their barn on DeKoven Street.',
+      'Cows graze by their sheds, pigs root in their pens and hens peck about their coops.',
+      'Dogs trot the walks and cats sit on back steps, on phones too.',
+    ] },
+  { v: 3946, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: 'Drive the 1933 buses, trains, streetcars and parked cars', kind: 'feature',
+    items: [
+      'Aboard a Greyhound, the Cermak coach, an Illinois Central or L train, or the miniature train, take the wheel or the controller.',
+      'Push a roller chair or pull a rickshaw yourself; the Sky Ride stays ride-only.',
+      'Board a South Side streetcar at a corner, ride or drive it, ride beside a motorist, or drive a parked car.',
+    ] },
+  { v: 3945, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: 'Steer the fair\'s launches, or ride while the captain steers', kind: 'feature',
+    items: [
+      'At a 1933 lagoon landing, take the helm of a launch or the gondola beside Board.',
+      'In 1835 and 1871, ride aboard while a vessel\'s crew sails her out and back.',
+      'On the 1893 lagoon, steer a launch, gondola or sailing boat, or ride with her pilot.',
+    ] },
+  { v: 3944, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: '1933 opens at the fair\'s North Entrance', kind: 'feature',
+    items: [
+      'Free roam in 1933 now starts between the North Entrance\'s blue and red pylons, with the Sky Ride beyond.',
+      'Home\'s Starting at choice lists seven fair places, from the Avenue of Flags to Travel and Transport.',
+    ] },
+  { v: 3943, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: 'Streetcars, cars and neighbours on the 1933 South Side', kind: 'feature',
+    items: [
+      'Red and cream streetcars run under wires on State, Indiana, Cottage Grove, Cermak, 26th, 31st and 35th.',
+      'Cars and trucks drive and park on the streets; service trucks use Leif Eriksen Drive.',
+      'Neighbours in summer clothes walk the blocks and wait at car stops, shops and houses.',
+    ] },
+  { v: 3942, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: '1933 fair lawns furnished and the Saturday crowd filled in', kind: 'feature',
+    items: [
+      'Giant striped umbrellas with benches, coloured chairs and rows of refreshment stands stand on the open lawns.',
+      'Picnic tables, drinking fountains and waste cans fill the lakeside picnic grounds on Northerly Island.',
+      'About four times as many visitors walk the fair\'s promenades on the July Saturday.',
+    ] },
+  { v: 3941, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: '1933 fair halls take Joseph Urban\'s guide colours', kind: 'improvement',
+    items: [
+      'Sears\' tower panel is blue on grey walls; the Administration entrance is silver.',
+      'The Electrical Building\'s lagoon halls are red, Agriculture\'s east side blue, black, red and white.',
+      'General Exhibits\' long back wall is banded and seamed, and flat roofs carry ventilators.',
+    ] },
+  { v: 3940, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: '1933 South Side landmarks built from their photographs', kind: 'feature',
+    items: [
+      'The Lakeside Press plant and its tower stand at 22nd and Calumet.',
+      'In Bronzeville: the Eighth Regiment Armory, Victory Monument, Overton Hygienic and Chicago Bee buildings.',
+      'Quinn Chapel at 24th and Wabash and Olivet Baptist at 31st and South Park; click any for its history.',
+    ] },
+  { v: 3939, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: '1933 South Side blocks filled with houses, flats and shops', kind: 'improvement',
+    items: [
+      'Two-flats, greystones, row houses and frame cottages stand on 25-foot lots, many with porches and pitched roofs.',
+      'Shops on State, 31st, 35th and Cermak and Motor Row\'s showrooms meet the sidewalk.',
+      'Alleys, fenced back yards, garages and parkway elms; 31st and Cermak have sidewalks on both sides.',
+    ] },
+  { v: 3938, ts: '2026-12-18T20:49:39.978Z', date: 'Dec 18, 2026, 2:49 PM CT', title: '1933 fair edge: parking fields, fence and 18th Street bridge', kind: 'improvement',
+    items: [
+      'Thousands of parked cars fill the fair\'s lots between the railway and the fair from 16th to 27th Streets.',
+      'The fair\'s long two-tone boundary fence and the Inner Drive now run from Soldier Field to 31st Street.',
+      'A lattice footbridge carries 18th Street over the tracks, with stairs to the fair platform.',
+    ] },
   { v: 3937, ts: '2026-12-18T18:26:38.590Z', date: 'Dec 18, 2026, 12:26 PM CT', title: 'Walk into the Water Works, an elevator and O\'Leary\'s barn', kind: 'feature',
     items: [
       'Watch the four pumping engines from the Water Works gallery.',

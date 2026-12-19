@@ -40,6 +40,8 @@ const SKIRTS = /(^|_)(gored_skirt|walking_skirt|maid_skirt|cook_skirt|child_froc
 const APRONS = /(^|_)(maid_apron_skirt|cook_apron_skirt)$/;
 const GIRLS = /(^|_)child_frock_skirt$/;
 const PLUMES = /(^|_)lady_hat_plumes$/;
+/** Scenes whose women set the plumes aside and keep their skirts' length (T-4415). */
+export const PLUMES_ONLY = Object.freeze([1893]);
 const ADULT_LEG_M = 0.85;
 const pieceOf = (o) => String(o.name ?? '').replace(/_lod\d*$/, '');
 
@@ -87,7 +89,10 @@ export function hemHeight(fr, piece) {
  */
 export function hemSkirts(root, { sceneId = null } = {}) {
   const year = sceneYear(sceneId);
-  if (!(year >= HEM.from) || !root?.traverse) return null;
+  // T-4415: at the 1893 fair the 1904 picture hat's ostrich plumes are put away too (a woman of
+  // 1893 wears a small hat of her own, human-wear-1893.js); her skirt keeps its length.
+  const plumesOnly = PLUMES_ONLY.includes(year);
+  if (!(year >= HEM.from || plumesOnly) || !root?.traverse) return null;
   const meshes = [];
   root.traverse((o) => {
     if (!o.isSkinnedMesh || !o.skeleton || !o.geometry?.index || Array.isArray(o.material)) return;
@@ -101,6 +106,7 @@ export function hemSkirts(root, { sceneId = null } = {}) {
     o.material.visible = false;
     report[pieceOf(o)] = 0;
   });
+  if (plumesOnly) return Object.keys(report).length ? report : null;
   root.traverse((o) => {
     if (!o.isSkinnedMesh || !SACK.skirts.test(o.name ?? '') || !o.geometry?.index || Array.isArray(o.material) || o.userData.hem) return;
     const pos = o.geometry.attributes.position;

@@ -22,7 +22,7 @@ const camera=new THREE.PerspectiveCamera(62,16/9,.1,3000);
 let outlines;
 for(const detail of ['full','light']) {
   const {pieces,footprints,decks}=approaches(city.rail_yards,field.sample,createConfidenceView(),detail);
-  const [sky,coaches,station,lot]=pieces.map(p=>p.mesh);
+  const [sky,coaches,station]=pieces.map(p=>p.mesh);
   const main=railYards(city.rail_yards,field.sample,null,detail);
   const overhead=main.at(-1).geometry.attributes.position;
   assert.ok(overhead.count/3<(detail==='light'?6500:13000));
@@ -41,7 +41,7 @@ for(const detail of ['full','light']) {
     for (const t of tris)assert.ok(t.closestPointToPoint(v,new THREE.Vector3()).distanceTo(v)>.5,'support foot on track');
   }
   assert.ok(feet.size>=6);
-  assert.equal(pieces.length,4);
+  assert.equal(pieces.length,3);  // the parking fields moved to edges-1933.js (T-4399)
   for(const {mesh,record} of pieces){
     assert.ok(record.source_ids.includes('koss_century_progress_panorama_1933'));
     for(const a of Object.values(mesh.geometry.attributes))assert.ok(a.array.every(Number.isFinite));
@@ -85,7 +85,7 @@ for(const detail of ['full','light']) {
       for(const a of scene.anchors)assert.ok(Math.hypot(a.local_e-e,a.local_n-n)>3);
     }
   }
-  assert.equal(footprints.filter(f=>f.id.startsWith('ic_coaches_')).length,5);
+  assert.equal(footprints.filter(f=>f.id.startsWith('ic_coaches_')).length,14);
   assert.ok(footprints.every(f=>!f.id.startsWith('loop_')));
   assert.equal(decks.length,1);
   const [a,b,,d]=decks[0].pts;

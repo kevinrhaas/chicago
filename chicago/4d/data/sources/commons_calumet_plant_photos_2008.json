@@ -1,0 +1,22 @@
+{
+  "id": "commons_calumet_plant_photos_2008",
+  "type": "photograph",
+  "citation": "Wikimedia Commons, 'Calumet Plant R R Donnelly and Sons Company A/B/C/D Chicago IL.jpg' (corner tower, view along the facade, tower base, detail of piers and spandrels).",
+  "author": "Wikimedia Commons contributor (as credited on each file page)",
+  "date": "c. 2008",
+  "describes_date": "1929 fabric as surviving",
+  "url": "https://commons.wikimedia.org/wiki/File:Calumet_Plant_R_R_Donnelly_and_Sons_Company_B_Chicago_IL.jpg",
+  "locator": "Files A (tower), B (tower and long facade), C (limestone tower base), D (piers, sash and spandrel plaques) of the series used on the English Wikipedia article.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "Free-licence photographs used only as a visual reference; no texture or tracing taken.",
+  "asset_use": "cross_check",
+  "note": "Read at 1280 px 2026-12-18. The NR form says the building retains its 1929 appearance, so these later photographs stand for the 1933 exterior: tapered brick piers, eight-storey bays with a limestone ground storey, pointed top-floor window heads, the tower's tall stone-capped corner piers, its stone balcony course and lettered limestone base. The loading docks, the company sign and the painted green sash are later or uncertain.",
+  "what_it_supplies": [
+    "Bay rhythm, pier proportion, tower massing and the limestone base."
+  ],
+  "what_it_does_not_supply": [
+    "The 1933 sash colour; a dated period photograph."
+  ],
+  "verified": true
+}
