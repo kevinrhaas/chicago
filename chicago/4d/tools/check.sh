@@ -10273,5 +10273,13 @@ step "The Hall of Religion keeps the stepped opening and shaded east windows (T-
 step "Visitors can climb and descend all four General Exhibits ramps (T-4389)" \
   node tools/test_gallery_walks_1933.mjs
 
+# T-4416: added at the end so the steps declared before them keep their --part k/N slots
+# (each part runs every N-th step in declared order; two steps added mid-list moved
+# every later step two slots, and part 3 then ran past the 900 s cap three times).
+step "1893 heard: the fair's crowd and feet from the people drawn, launches under way, the Midway's villages and barkers by place and hour, the Court of Honor's bands alternating and the lake shore's in the evening (T-4416)" \
+  node --test tools/test_fair_audio_1893.mjs
+step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts and the searchlights, on the evenings the fair kept open (T-4416)" \
+  node tools/test_fair_illumination_1893.mjs
+
 check_summary
 exit $CHECK_FAILED

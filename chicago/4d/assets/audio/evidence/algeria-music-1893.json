@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/blaukreuz/sounds/520229/",
+  "creator": "blaukreuz",
+  "description": "Jamaa El Fna, Marrakesh: a snake charmer performing on a summer evening, accompanied by a gnawa band with a ghaita player, a crowd in the foreground (5.1 field recording, Zoom H2n, 2019).",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-18",
+  "source_page_sha256": "a5297052bc73fd1aa955c75dce81d0a03f4c252fc0d3a3cdac8ac76bb6ae70b6",
+  "download_url": "https://cdn.freesound.org/previews/520/520229_623488-hq.mp3",
+  "file_sha256": "0a19fc414b60a59f402602fd58148e73b75d33131a47fb92a5734a41404f34fd",
+  "file_bytes": 1369152,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

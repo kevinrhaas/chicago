@@ -2008,6 +2008,8 @@ const loadSound = (early = false) => (api.soundReady ??= import('./sound.js')
       // T-4161: the rain falling and each strike's thunder (weather-view.js heard).
       weather: api.weather?.heard ?? null,
       get city1871() { return YEAR === '1871' ? cityHeard1871() : null; },
+      // T-4416: the 1893 fair's crowd, launches, Midway and band stands (fair-audio-1893.js).
+      get fair1893() { return YEAR === '1893' ? fairHeard1893() : null; },
       // T-4172 (L16): the room the visitor stands in, heard by its kind (room-tone.js).
       get room() { return api.interiorEntry?.room ?? null; } }),
     walls: () => api.soundWalls ?? null, // T-4037: heard through the walls between
@@ -2059,6 +2061,36 @@ function cityHeard1871() {
   try { steamers = api.fireEnginesHeard?.(eye) ?? []; } catch { /* a stage being rebuilt is heard on the next read */ }
   return { fire, heaps, ruins: !!after, engines, steamers, diggers: diggers.sort((u, w) => u.d - w.d),
     crowd: { people, runners, frontM: fire?.nearest ?? Infinity, minute: after ? null : fire?.minute ?? null } };
+}
+// T-4416: what of the 1893 fair is heard where the visitor stands: the people drawn about them
+// (the near figures outdoors and the crowd layer's, each counted 1 - d/40 for the crowd's talk and
+// 1 - d/15 for the feet close by), the launches with their speed (a moored one is silent), and the
+// context document the Midway's villages and the band stands are placed from.
+const launchTrack = new Map();
+function fairHeard1893() {
+  const eye = api.camera?.position, ctx = api.contextCity;
+  if (!eye || !ctx?.doc) return null;
+  const e = eye.x, n = -eye.z;
+  let people = 0, near = 0;
+  try {
+    for (const a of api.humans?.actors ?? []) {
+      if (!a?.root?.visible || a.indoors) continue;
+      const d = Math.hypot(a.e - e, a.n - n);
+      if (d < 40) people += 1 - d / 40;
+      if (d < 15) near += 1 - d / 15;
+    }
+    people += api.crowd?.heard?.(40)?.people ?? 0;
+    near += api.crowd?.heard?.(15)?.people ?? 0;
+  } catch { /* a layer being replaced is heard on the next read */ }
+  const now = performance.now() / 1000, launches = [];
+  for (const l of ctx.fairLaunches ?? []) {
+    const at = new THREE.Vector3(...l.at).applyMatrix4(l.mesh.matrixWorld);
+    const last = launchTrack.get(l), dt = last ? now - last.t : 0;
+    const speed = last && dt > .05 ? at.distanceTo(last.at) / dt : last?.speed ?? 0;
+    if (!last || dt > .05) launchTrack.set(l, { at, t: now, speed: speed < 20 ? speed : 0 });
+    launches.push({ x: at.x, y: at.y, z: at.z, speed: launchTrack.get(l).speed });
+  }
+  return { doc: ctx.doc, people, near, launches };
 }
 const gesture = createGestureGate({ journey, tagEl: document.getElementById('look-tag'),
   onGesture: () => { void loadSound().then((sound) => sound?.sync()); },
@@ -12448,7 +12480,9 @@ async function boot() {
     api.boatCrew?.update(visualDt, camera); // T-4420: the boats' men, where their boats are now
     api.fairSitters?.update(visualDt, camera); // T-4419: visitors resting on the fair's seats
     api.fairPeople?.update(visualDt,camera,api.timeOfDay.current.hhmm,detailLevel);
-    contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime);
+    contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime, api.timeOfDay?.current?.date);
+    // T-4416: the 1893 illumination, on the evenings the fair was lit (fair-lighting-1893.js).
+    contextCity.illumination?.update(visualDt, world.sun?.elevationDeg, world.sunTime, api.timeOfDay?.current?.date);
     contextCity.updateRide?.(visualDt, world.sun?.elevationDeg, animationHold || gateOpen || document.hidden);
     flora.update(dt, camera, floraBudget);
     trees.update(dt, camera, scene3d.fog?.color);
