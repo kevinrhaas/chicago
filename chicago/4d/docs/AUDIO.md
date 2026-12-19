@@ -296,6 +296,10 @@ standing together and chatting and not walking around aimlessly"*): two found at
 (`pairUp(a, b, s)`: their work or round waits, then resumes), or are not voiced; a day's chat
 still walking its last steps is not listed; and a talk stops the moment either sets off walking.
 
+### The 1893 fair heard — T-4416 (2026-12-18)
+
+The owner, 2026-12-18: "No sound and no night lighting for 1893 at all." `renderers/web/js/fair-audio-1893.js`, on the ambience bus beside the 1871 city, plays only in the fair scene (`?year=1893`), each sound owned by something the scene draws: visitors' talk and feet from the people within 40 m and 15 m (silent for a pair, full in a throng); the electric launches' motor from a launch under way (a moored launch is silent, so the launches stay quiet until they move); the Street in Cairo's, Algeria and Tunis's and the Javanese village's music from their buildings and the barkers at the nearest show front on the Midway's walk, 09:00-23:00; and band concerts, one number at a time with a rest between, at the Court of Honor's two stands in turn (14:00-17:00, and 19:30-22:00 from June) and at the lake shore's stand east of Manufactures (evenings). Nine recordings: seven CC0 Freesound previews (the crowd reuses the 1871 walla's hosted bytes) and two Sousa marches of 1892 by the United States Marine Band (public domain, a US Government work, Internet Archive's Public Jukebox). Budget: seven loops, two band numbers, 18 MiB decoded, recordings no longer wanted let go past 9 MiB. Sources and the table of what plays where: [RESEARCH/worlds-fairs/1893/NIGHT.md](RESEARCH/worlds-fairs/1893/NIGHT.md). Liberty L-1893-sound-4416; test `node --test tools/test_fair_audio_1893.mjs`.
+
 ### 1871 and the Great Fire heard — T-3865 (2026-11-29)
 
 The owner asked for "a lot of distance based ambiance, like the sound of fire lots of background

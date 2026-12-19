@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 3970, ts: '2026-12-19T14:48:33.504Z', date: 'Dec 19, 2026, 8:48 AM CT', title: '1893 fair lit after dark; crowds, Midway and bands heard', kind: 'feature',
+    items: [
+      'After dark from June: lamps along the Court of Honor\'s cornices, the Administration dome and the Basin; glowing posts; searchlights sweep from the Manufactures roof.',
+      'Crowd talk and footsteps, the Midway\'s Cairo, Algerian and Javanese music and barkers, and launches humming when under way.',
+      'Band concerts at the Court of Honor\'s two stands in turn, and evenings by the lake.',
+    ] },
   { v: 3969, ts: '2026-12-19T13:13:04.637Z', date: 'Dec 19, 2026, 7:13 AM CT', title: '1893 fair fenced in, with gates and Stony Island\'s stands', kind: 'feature',
     items: [
       'A board fence closes Jackson Park and the Midway, with thirteen street gates of turnstiles and ticket booths.',

@@ -6,6 +6,7 @@ import { drawRepublic } from './republic-1893.js';
 import { drawColumbia } from './columbian-fountain-1893.js';
 import { drawElectric } from './electric-fountain-1893.js';
 import { drawLionFountain } from './lion-fountain-1893.js';
+import { illuminatedAt } from './fair-lighting-1893.js';
 
 const builders = { republic:drawRepublic, columbia:drawColumbia, electric:drawElectric, obelisk:drawLionFountain };
 
@@ -134,8 +135,9 @@ export function grandBasin(plan,detail,confidence) {
   }
   // A representative evening display, not a claim about a specific
   // performance. Flinn reports that the electric displays were intermittent.
-  function update(dt,sun,time) {
-    const on=sun < -3 && time >= '16:00' && time < '23:00';
+  // T-4416: on the evenings the fair was lit (fair-lighting-1893.js), the same hours as its lamps.
+  function update(dt,sun,time,date=null) {
+    const on=illuminatedAt(sun,time,date);
     for (const jet of projections) jet.visible=on;
     if (dt>0) spray.offset.y=(spray.offset.y+1-.62*Math.min(dt,.1))%1;
   }
