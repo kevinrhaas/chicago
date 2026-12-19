@@ -11,7 +11,8 @@
  * its people get off and on, backs out the way it came and is gone a while (fair-line-1893.js
  * `stubLine`). The eight are on eight separate leads out of the fan, so no train ever meets
  * another. Four more tracks hold a standing set of coaches. Passengers wait on the platforms of
- * the running tracks; an engineer and fireman ride each cab.
+ * the running tracks, and at the stand some step down out of the coaches and others go aboard;
+ * an engineer and fireman ride each cab.
  *
  * Board from the platform (the visitor stands on the last coach's open end platform) and ride
  * out with the crew, or take the engine's throttle and hand it back.
@@ -23,6 +24,7 @@ import * as THREE from 'three';
 import { DRIVER_R, GAUGE_HALF, DRIVERS_Z, LOCO, locoGeometry, tenderGeometry, coachGeometry, wheelsetGeometry,
   driverGeometry, sideRodGeometry, mainRodGeometry, crossheadGeometry, locoMotion, stockMaterial } from './train-stock-1871.js';
 import { stubLine, handOver } from './fair-line-1893.js';
+import { createExchange, standOf, viewOf } from './fair-boarding-1893.js';
 
 /** The running tracks (0-based in terminal_01..35, one per lead out of the fan) and the standing ones. */
 export const RUNNING = Object.freeze([1, 4, 6, 9, 12, 18, 24, 30]);
@@ -32,7 +34,6 @@ const PAIRS = [1, 4, 6, 9, 11, 13, 15, 18, 21, 24, 27, 30, 33];
 export const COACHES = 6;
 const COACH_L = 16.4, GAP = 0.6, TENDER_L = 6.8, CRUISE_M_S = 8, STAND_S = 300, AWAY_S = 300, MARGIN = 2.2;
 const BODY = '#4a3326', ENGINE = '#30332f';
-const WAITING = 5;
 const deg = (de, dn) => ((Math.atan2(de, dn) * 180 / Math.PI) + 360) % 360;
 function seeded(a, b = 0) {
   let h = (Math.imul(a + 1, 73856093) ^ Math.imul(b + 7, 19349663)) >>> 0;
@@ -220,12 +221,81 @@ export function icTerminalRun({ lines, path, ground, H, light = false, running =
   const riding = new Set();
   const refresh = () => { place(); current = tracks.map((_, i) => record(i)).filter((r) => !r.end || riding.has(r.id)); };
   refresh();
+
+  // ---- passengers out of the coaches and in again at the stand (fair-boarding-1893.js) ----
+  // A passenger leaves by the door at their own end of the coach, out over the end platform and
+  // down its steps to the station platform, and waits there; those waiting go up the steps and in.
+  // Inside, the coaches' windows show nobody (the 1871 stock's sashes are drawn closed), so the
+  // places within are not drawn; nobody is made or taken away.
+  const ZE = COACH_L / 2 - 0.75, ZO = COACH_L / 2 - 0.05, DECK = 1.2, STEP_X = 1.3, DOWN_X = 1.75;
+  const coachIdx = cars.map((c, j) => (c.kind === 'coach' ? j : -1)).filter((j) => j >= 0);
+  const doors = coachIdx.flatMap((c) => [-1, 1].map((sg) => ({ c, z: sg * ZE, sg })));
+  const view = viewOf(400);
+  const exchanges = tracks.map((tr, i) => {
+    const t = tr.line.trains[0];
+    const stopFrames = cars.map((c) => frameAt(new THREE.Matrix4(), tr.route, tr.lift, tr.stop.s - c.d, c.half));
+    // the platform's side of the train, and its floor, in the coaches' frame
+    const inv = stopFrames[cars.length - 1].clone().invert();
+    const mid = new THREE.Vector3(tr.stop.e, tr.platform.floor, -tr.stop.n).applyMatrix4(inv);
+    const P = Math.sign(mid.x) || 1, PLAT = mid.y;
+    // the umbrella posts stand down the platform's middle, well clear of these places
+    const seats = doors.flatMap((d, j) => [1.0, 1.7].flatMap((back, r) => [-0.45, 0.45].map((x, q) => ({
+      c: d.c, door: j, x, z: d.sg * (ZE - back), face: d.sg, row: r,
+      who: seeded(i * 41 + j, r * 2 + q + 50) < 0.55 ? Math.floor(seeded(j + r * 7, i + q * 3 + 60) * 997) : -1,
+    }))));
+    const spots = [doors.map((d, j) => [0.55, 1.25].map((back, q) => ({ x: P * 2.5, z: d.sg * (ZO - back - 0.35), yaw: -P * Math.PI / 2,
+      who: seeded(i * 23 + j, q + 70) < 0.45 ? Math.floor(seeded(j + 11, q + i * 5 + 80) * 997) : -1 })))];
+    const visitorDoor = doors.findIndex((d) => d.c === cars.length - 1 && d.sg < 0);
+    // The way off: along the platform behind the umbrella posts (down its middle) past the engine
+    // to the stop blocks and onto the perron, the station's long platform across the track ends
+    // (terminal-sheds-1893.js); those who come to ride come the same way.
+    const [a, b] = platformOf(tr.k), own = path(terminals[tr.k].points), other = path(terminals[tr.k === a ? b : a].points);
+    const out = (s, d) => {
+      const p = own.at(s), q = other.at(s), l = Math.hypot(q.e - p.e, q.n - p.n) || 1;
+      return { e: p.e + (q.e - p.e) * d / l, n: p.n + (q.n - p.n) * d / l, y: tr.platform.floor };
+    };
+    const away = () => ({
+      laneX: P * 3.75, head: out(1, 3.75), foot: out(-2.4, 3.185),
+      ends: [[-6, 1.6], [-7.5, 3.2], [-6.5, 4.8], [-9, 2.4], [-9.5, 4.2]].map(([s0, d]) => out(s0, d)),
+    });
+    const ex = createExchange({
+      trains: [t], stops: [tr.stop], doors, seats: [seats], spots, floor: DECK, seatY: DECK + 0.45,
+      frameOf: (_, c) => frames[i][c], stopFrameOf: (_, c) => stopFrames[c],
+      // to the door at the passenger's end, out over the end platform, down its steps
+      pathOut: (q, d) => {
+        const p = standOf(q), zm = d.sg * (ZE + ZO) / 2;
+        return [[p.x, p.z], [0, p.z], [0, d.z], [0, zm], [P * STEP_X, zm], [P * DOWN_X, zm]];
+      },
+      // anyone nearer the door is in the aisle's way
+      blocks: (o, q) => o.door === q.door && Math.abs(o.z) > Math.abs(q.z) + 1e-3,
+      floorAt: (x) => {
+        const a = Math.abs(x);
+        return a <= STEP_X ? DECK : a >= DOWN_X ? PLAT : DECK + (PLAT - DECK) * (a - STEP_X) / (DOWN_X - STEP_X);
+      },
+      // along the platform a pace in from its edge, then across to the place
+      toSpot: (p) => [[P * 2.0, p.z]],
+      standsAt: (x) => Math.abs(x.s - tr.stop.s) < 0.3,
+      visible: (x) => !x.gone,
+      // the visitor rides out on the last coach's rear platform: that door is theirs
+      keep: (_, d) => d === visitorDoor && riding.has(ids[i]),
+      offShare: 0.7, onShare: 0.75,
+      away, leaveShare: 0.85, fill: 0.4, comeEvery: 4, seatCap: 0.7,
+    });
+    ex.watch(view.seen);
+    return ex;
+  });
   const service = {
     stops: tracks.map((tr) => tr.stop),
     routes: [],
     cars: () => current,
-    update(dt) { for (const tr of tracks) tr.line.update(dt); refresh(); },
-    waitFor(id) { const tr = tracks.find((x) => x.stop.id === id); const ok = tr ? tr.line.waitFor(id) : false; refresh(); return ok; },
+    update(dt) { for (const tr of tracks) tr.line.update(dt); for (const x of exchanges) x.update(dt); refresh(); },
+    waitFor(id) {
+      for (const x of exchanges) x.settle();
+      const tr = tracks.find((x) => x.stop.id === id);
+      const ok = tr ? tr.line.waitFor(id) : false;
+      refresh();
+      return ok;
+    },
     hold(id, on) { tracks[index(id)]?.line.hold(0, on); },
     riding(id, on) { if (on) riding.add(id); else riding.delete(id); },
     controls: () => ({ name: 'throttle', taken: 'You have the engine’s throttle', back: 'The engineer takes the throttle back' }),
@@ -234,19 +304,11 @@ export function icTerminalRun({ lines, path, ground, H, light = false, running =
   };
   // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
   service.driver = handOver(service, { seat: 'cab' });
+  service.boarding = exchanges; // for the shot tools and tests
 
-  // ---- people: the engine crews, and passengers waiting on the running tracks' platforms ----
+  // ---- people: the engine crews; passengers waiting on the platforms, and stepping out and in ----
   const crewPool = [];
-  const waiting = tracks.flatMap((tr, i) => Array.from({ length: WAITING }, (_, q) => {
-    const d = MARGIN + 12 + (trainLength - 20) * seeded(i, q), a = tr.platform.A.at(d), b = tr.platform.B.at(d);
-    const across = (seeded(q, i + 9) - 0.5) * 0.8;
-    const e = (a.e + b.e) / 2 + (b.e - a.e) * across / 2, n = (a.n + b.n) / 2 + (b.n - a.n) * across / 2;
-    // facing the track the train comes in on (a), turned a little each
-    // (a figure's +z faces: world (sin y, cos y) is (e, -n))
-    const yaw = Math.atan2(a.e - e, -(a.n - n)) + (seeded(i + 3, q) - 0.5) * 1.2;
-    const m = new THREE.Matrix4().makeRotationY(yaw).setPosition(e, tr.platform.floor, -n);
-    return { m, i: Math.floor(seeded(q, i) * 997), e, n };
-  }));
+  const gather = (what) => (eye, reach) => exchanges.flatMap((x) => x[what](eye, reach));
   function crews(eye, reach = Infinity) {
     let n = 0;
     tracks.forEach((tr, i) => {
@@ -261,12 +323,12 @@ export function icTerminalRun({ lines, path, ground, H, light = false, running =
         item.i = 3; n++;
       }
     });
-    const out = crewPool.slice(0, n);
-    for (const w of waiting) if (!eye || Math.hypot(w.e - eye.e, w.n - eye.n) <= reach) out.push(w);
-    return out;
+    return crewPool.slice(0, n);
   }
   return {
     meshes: [locos, tenders, coachMesh, wheelsets, drivers, sideRods, mainRods, crossheads],
     service, lines: tracks.map((t) => t.line), routes: tracks.map((t) => t.route), crews, riders: () => [], frames, trainLength,
+    waiting: gather('standing'), walkers: gather('walking'), rising: gather('rising'), exchanges, doors,
+    watch: (camera) => view.look(camera),
   };
 }

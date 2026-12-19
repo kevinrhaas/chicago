@@ -4665,6 +4665,7 @@ async function boot() {
         api.contextCity = contextCity;
         contextCity.fairFigures?.attach(api.humans?.assets);
         contextCity.cityTraffic?.setBlockers?.(cityTrafficBlockers);
+        contextCity.rollingChairs?.park(!!api.fairClosed);
         if (previous.fairTransit) {
           // Switching detail replaces all the vehicles. Return any passenger
           // to a public landing before dropping the old meshes and decks.
@@ -5652,6 +5653,11 @@ async function boot() {
     // T-4404: the South Side's own people on the walks, at the shop doors, corners and houses.
     const cityPeople = daysScene === '1933' && contextCity?.cityTraffic
       ? (await import('./city-people-1933.js')).createCityPeople1933(sunHour, contextCity.cityTraffic) : null;
+    // T-4415: on a day the fair was shut the rolling chairs stand at their stations.
+    if (daysScene === '1893' && contextCity?.rollingChairs) {
+      api.fairClosed = (await import('./fair-attendance-1893.js')).crowdAt(loaded.scene.target_date, 12).closed;
+      contextCity.rollingChairs.park(api.fairClosed);
+    }
     api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene,
       heightAt: figureGround, assetIds: [...new Set([...fairPeople.assetIds, ...(fairThrong?.assetIds ?? []), ...(cityPeople?.assetIds ?? [])])],
       problems: layerProblems('context'),
@@ -5660,6 +5666,27 @@ async function boot() {
     if (fairThrong) api.crowd.addSource(fairThrong);
     if (cityPeople) { api.crowd.addSource(cityPeople); api.cityPeople = cityPeople; }
     scene3d.add(api.crowd.group);
+  }
+  // T-4420: a pilot or boatman at the helm of each 1933 lagoon boat and 1893 fair boat (boat-crew.js).
+  if (api.humans?.createActor && (api.lagoonHelm || api.fairBoatsHelm)) {
+    try {
+      const crew = await import('./boat-crew.js');
+      const group = new THREE.Group(); group.name = 'boat crews';
+      api.boatCrew = crew.createBoatCrew({ humans: api.humans, scene: daysScene, tier: detailLevel, group, problems: layerProblems('context'),
+        stations: api.lagoonHelm ? crew.lagoonStations1933(api.lagoonHelm) : crew.fairStations1893(api.fairBoatsHelm, () => api.pilot) });
+      scene3d.add(group);
+    } catch (error) { layerProblems('context').push(`boat crew: ${error.message}`); }
+  }
+  // T-4419: visitors resting on the 1933 lawns' tables, benches and chairs and the Cactus Pergola's benches.
+  if (daysScene === '1933' && api.humans?.createActor && contextCity?.doc?.fair_furnishings?.length) {
+    try {
+      const sitters = await import('./fair-sitters-1933.js');
+      const group = new THREE.Group(); group.name = 'fair sitters';
+      const records = (contextCity.doc.fair_districts ?? []).flatMap((d) => d.buildings).filter((r) => r.id === 'leif_eriksen_concession');
+      api.fairSitters = sitters.createFairSitters({ humans: api.humans, tier: detailLevel, rows: contextCity.doc.fair_furnishings,
+        records, ground: figureGround, group, problems: layerProblems('context') });
+      scene3d.add(group);
+    } catch (error) { layerProblems('context').push(`fair sitters: ${error.message}`); }
   }
   // T-4414: the 1893 trains' riders and crews are the fair visitors' own figures, posed once.
   contextCity?.fairFigures?.attach(api.humans?.assets);
@@ -5680,7 +5707,9 @@ async function boot() {
   }
   api.teamBodies = createTeamBodies({ sources: () => [...(api.townTransport?.bodies?.() ?? []),
     ...(api.horseRailway?.bodies?.() ?? []), ...(api.riding?.bodies?.() ?? []),
-    ...(api.contextCity?.cityTraffic?.bodies?.() ?? [])] });   // T-4404: 1933's cars and streetcars
+    ...(api.contextCity?.cityTraffic?.bodies?.() ?? []),   // T-4404: 1933's cars and streetcars
+    // T-4415: and the 1893 rolling chairs with their attendants
+    ...(api.contextCity?.rollingChairs?.bodies?.() ?? [])] });
   // T-4404: and the cars and streetcars stop for the people (and the visitor) in their way.
   api.contextCity?.cityTraffic?.setBlockers?.(cityTrafficBlockers);
   const keepOffWay = (e, n) => !!api.trains1871?.trainAt?.(e, n, TRAIN_KEEP_OFF_M) || api.teamBodies.at(e, n);
@@ -12336,6 +12365,8 @@ async function boot() {
     // frame (T-1154).
     terrain.updateGroundReach(camera.position);
     contextCity.update?.(dt, camera, fairWindMps);
+    api.boatCrew?.update(visualDt, camera); // T-4420: the boats' men, where their boats are now
+    api.fairSitters?.update(visualDt, camera); // T-4419: visitors resting on the fair's seats
     api.fairPeople?.update(visualDt,camera,api.timeOfDay.current.hhmm,detailLevel);
     contextCity.updateBasin?.(visualDt, world.sun?.elevationDeg, world.sunTime);
     contextCity.updateRide?.(visualDt, world.sun?.elevationDeg, animationHold || gateOpen || document.hidden);

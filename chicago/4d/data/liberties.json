@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1564,
+  "count": 1586,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -98640,6 +98640,108 @@
       ]
     },
     {
+      "id": "L-1893-intramural-riders-4414",
+      "title": "Intramural riders stepping off and on at the stations",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "At every Intramural stop the train's platform-side gates slide open; riders rise and step off one at a time, the one nearest the gate first, and people waiting on the platform step on and take the farthest seat they can reach; the gates close and the train goes when they are done. Nobody is made or taken away: those waiting are the people earlier trains set down, and anyone who gets off stays on that platform for a later train. The platform's iron rail along the track edge, drawn while the trains stood still, is gone so riders can cross."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-18 (\"Go for it\", to riders getting on and off at each station) and his standing rule that people never pop in or out of sight (2026-11-29). The cars' sliding side gates and cross benches are the scene's own (the walkthrough's intramural train 1893 code, after the Electrical Review, 9 September 1893, pp. 35–36)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "That all the platform-side gates open at once, how far they slide, who gets off and on and how many (at most two each way at a gate), where people wait, the walking pace, the rise from the bench, that the train waits for the last rider, and the open platform edge. People who get off do not yet go down the stairs into the fair."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Photographs of an Intramural station with a train standing, and an account of the line's platform working."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4414"
+      ]
+    },
+    {
+      "id": "L-1893-termini-riders-4414",
+      "title": "Riders stepping off and on at the Alley L terminal, the Terminal Station and the cable car corners",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Riders get off and on the other 1893 lines too, the Intramural's way: nobody is made or taken away, those who get off wait for a later train, and a train does not move until the last of them is clear. At the Alley L's Annex terminal riders go down the coach's aisle to the door at their own end, which stands open while the train is in, across the end platform to the station platform, and wait in a row beside the coach; those waiting go in and take the farthest seat they can reach. At the Terminal Station the Illinois Central's passengers come out of the coach's end door, across its end platform and down its steps to the station platform, and others go up and in; the coaches' windows are drawn closed, so the people inside are not drawn. At each corner a downtown cable car calls at, some riders on the open cars' cross benches step out along the knee space in front of their bench, between the side posts, onto the running board and down into the street on the curb side, and wait there beside the track; those waiting step up the same way. The two middle benches of a trailer face each other knee to knee, and their riders stay aboard."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-19 (\"Keep going\", after the Intramural riders) and his standing rule that people never pop in or out of sight (2026-11-29). The coaches, cars, benches, doors, end platforms and steps are the scene's own (the walkthrough's alley train 1893 code, the walkthrough's train stock 1871 code, the walkthrough's downtown transit 1893 code)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Who gets off and on and how many, where people wait (in the street beside the cable cars, not on the sidewalk), the walking pace, that the Alley L coach doors stand open at the terminal, and that a cable train waits for the last rider. Where those who got off go next, and where those who board come from, is “Riders walking off from the 1893 stations into the fair and the city, and visitors walking up to ride”."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Photographs of the Annex terminal, the Terminal Station platforms and a downtown cable car corner with people boarding, and accounts of how each line handled its passengers."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4414"
+      ]
+    },
+    {
+      "id": "L-1893-riders-come-and-go-4414",
+      "title": "Riders walking off from the 1893 stations into the fair and the city, and visitors walking up to ride",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Most of those who get off a train or cable car do not stay to wait for the next one: they walk away. At the Intramural's stations they cross behind the people waiting, along the platform to the station's stair, down it to the fair's ground and a few steps on, where they stand a while among the fair's own crowd; at the Alley L's Annex terminal they go down to the concourse, at the Terminal Station along the platform and down to the perron, and from a downtown cable car corner across the street to the sidewalk. People come the other way, up the same stairs and across the same street, to wait and ride. A person only joins or leaves the town at the far end of that walk, and only while that spot is out of sight, so nobody is seen to appear or vanish; the trains keep about a third of their seats free, so there is room for those coming up."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-19 (\"Keep going\", after riders getting off and on), and his standing rule that people never pop in or out of sight (2026-11-29). The stairs, platforms, concourse, perron and sidewalks are the scene's own (the walkthrough's intramural stations 1893 code, the walkthrough's alley run 1893 code, the walkthrough's ic terminal run 1893 code, the downtown streets)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "How many get off and walk away, and how many come up, at each stop; how full the trains run; the walking line along each platform; where people linger at the foot of a stair or on the sidewalk; and which of the 22 Intramural stairs and 32 cable car corners have a way down (the 3 stairs and 11 corners whose way would pass through the waiting people or round too sharp a curve keep their riders waiting, as before)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "The Intramural's and the cable lines' passenger counts by station, and photographs of the station stairs and the corners in use."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4414"
+      ]
+    },
+    {
       "id": "L-1871-downtown-4192",
       "title": "The Lind Block, Hooley's Opera House and five banks and office blocks of 1871 from Andreas's engravings, and the city record's named blocks and halls on their fronts",
       "section": "per_subject",
@@ -99698,6 +99800,40 @@
       ]
     },
     {
+      "id": "L-1893-rolling-chairs",
+      "title": "Rolling chairs round the Court of Honor",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Run eighteen of the Columbian Roller Chair Company's wicker rolling chairs round the Court of Honor (the Peristyle's north end, the Grand Basin's north terrace and its bridge, the Administration Building's east front, Machinery Hall and its bridge, the south terrace, the Peristyle's south end), out on one side of the walk and back on the other, calling at six stations, each pushed by an attendant in a light-blue uniform and cap, most carrying a visitor. The visitor may hire one at a station and ride with the attendant, or take the push bar (the attendant walks beside until it is handed back). On a day the fair was shut they stand empty at their stations."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Report (Higinbotham), printed p. 93 (\"light-running, comfortable wicker rolling chairs, each pushed by an uniformed attendant who was trained to be an efficient and courteous guide\") and pp. 312-313 (2,200 chairs, up to 1,400 attendants, chiefly college students, in a light-blue uniform and cap; 22 stations joined by telephone; 794,100 users). Flinn's Official Guide, p. 21 (stations \"inside all the main gates; at the entrances of the great buildings and at various points throughout the grounds\"; 75 cents an hour with a guide to push, 40 cents without; \"may be handled by a companion\"). The walks and bridges are the scene's own (the 1893 context data, the walkthrough's fair crossings 1893 code). The owner, 2026-12-18: \"everything you could board or drive you should be able to do both\"."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The chair's form, size and colours (a wicker armchair with a rounded back on two large rear wheels and two casters, a push bar behind), the attendants' body and the uniform's shade and cut (the 1904 suit body in light blue, a cap), the round and the six stations' places, the number of chairs out, who rides, the pace and the calls. A Chicago Record piece of May 1893 calls one pusher \"one of the boys in gray\"; the Report's light blue is kept."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of a Columbian rolling chair and its attendant (the Chicago History Museum's ICHi-061768, \"Wheelchair stand\", is one) and the company's station list."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4415"
+      ]
+    },
+    {
       "id": "L-1893-walk-surfaces-4417",
       "title": "Which fair walk had which surface",
       "section": "per_subject",
@@ -99797,6 +99933,618 @@
       ],
       "work_refs": [
         "T-4417"
+      ]
+    },
+    {
+      "id": "L-1933-central-station-4418",
+      "title": "Central Station's head house in 1933",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Build the Illinois Central's Central Station (Bradford Gilbert, 1893) at Michigan Avenue and Roosevelt Road as a nine-storey office block with a hipped slate roof, a clock tower at its east end with turrets, three dials and a pyramid roof, a long lower range to the east under a hipped roof, and a round carriage arch beside the tower. Place it from the 1938 aerial (e 1189.5–1254.1, n −2147.75 to −2093.5), not at the 1893 model's position, and remove the five USGS survey boxes that stood for it."
+        },
+        {
+          "label": "Evidence",
+          "text": "Rand, McNally & Co.’s Bird’s-Eye Views and Guide to Chicago (212 ft front, 178 ft deep, main roof 157 ft, tower 225 ft); Detroit Publishing Co., views of the Illinois Central depot (Central Station)… (the north front's order and proportions, the carriage arch, open park north); Historic American Buildings Survey, HABS IL-1106, \"Illinois Central Railroad… (the same order in 1971, umbrella canopies, no shed); Illinois Historical Aerial Photography, Cook County, flight line 11, frame… (the head house between Michigan Avenue and the tracks, its south side on Roosevelt Road, no shed); U.S. Geological Survey. Jackson Park, Ill.–Ind., 1:24,000 quadrangle, edition… (the site). The ruling and its reasoning are in the research notes on worlds fairs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The split of the 212 ft front between office block, tower and east range (17.5, 12 and 35 m); heights scaled from one Detroit view against the tower (cornice 38.6 m, tower eaves 54.5 m, dials 51.6 m, east range walls 16.5 m and ridge 26 m); window counts and rhythm; roof pitches; the east and south sides, which no picture shows whole; every colour (dark red brick, terra cotta bands, grey granite base, slate). The east wall is held at the edge of the model's ballast. No train shed is built for 1933, and the terminal's own tracks, platforms and umbrella canopies are not built."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A 1930s photograph of the station from the south or east, or the railroad's plan of the terminal, would fix the east range and the platforms."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4418"
+      ]
+    },
+    {
+      "id": "L-1933-roosevelt-viaduct-4418",
+      "title": "The Roosevelt Road viaduct and the 12th Street stair",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Build Roosevelt Road as a viaduct over the Illinois Central from Michigan Avenue to the Field Museum approach: a 16 m deck (roadway and two walks) 9.2 m over the rails, ramps of about 8.5% and 6.4% filled between retaining walls below 5 m and open on concrete bents above it, concrete parapets and lamp standards every 24 m, and a stair from its south walk down to the north end of the 12th Street suburban platform."
+        },
+        {
+          "label": "Evidence",
+          "text": "Panorama of A Century of Progress Exposition, Chicago, 1933 (the labelled \"12TH ST. BRIDGE\", a long pale span over the yards ramping east); Illinois Historical Aerial Photography, Cook County, flight line 11, frame… (the viaduct rising from Michigan Avenue beside the station and coming down toward the Field Museum); Chicago Public Library. \"History of Grant Park, 1915-1930.\" Chicago Public… (the South Park Commissioners' \"ornamental viaducts across the Illinois Central tracks\"); A Century of Progress. Official Guide, Book of the Fair (p. 143: bridges across the tracks near the suburban stations for all entrances); U.S. Geological Survey. Jackson Park, Ill.–Ind., 1:24,000 quadrangle, edition… (the road's line)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Width, height, ramp lengths and grades, the bend onto the Field Museum approach, the bents' places (every column 2.2 m clear of the model's track centres; the longest span about 43 m), the parapets, the lamps and their spacing, the colours, and the stair's place, width and form. No photograph of the viaduct's structure in 1933 was found."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the viaduct from the yards or a South Park Commissioners drawing."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4418"
+      ]
+    },
+    {
+      "id": "L-1933-23rd-viaduct-4418",
+      "title": "The 23rd Street viaduct",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Build a 14 m viaduct over the Illinois Central at 23rd Street, 9.2 m over the rails, reached at its west end by a 3.2 m stair from the end of East 23rd Street (beside the Cermak transfer bus's turning loop, which holds the street's end) and coming down by a ramp in the open ground between the two parking fields west of the Inner Drive, on the same construction as the Roosevelt Road viaduct."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair (p. 142: the Twenty-second Street car line \"crosses the Twenty-third Street viaduct and deposits passengers at the Twenty-third Street entrance\"; p. 143: bridges across the tracks for all entrances); Illinois Historical Aerial Photography, Cook County, flight line 11, frame… (a viaduct crossing the tracks at 23rd Street); U.S. Geological Survey. Jackson Park, Ill.–Ind., 1:24,000 quadrangle, edition… (East 23rd Street's line)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The west stair in place of a road ramp, so the guide's streetcars cannot cross; the whole line (straight along 23rd Street; the 1938 aerial shows it bending east-north-east to a junction east of the tracks), the width, height, ramps, bents, parapets and lamps, and where it comes down. The plan's steel walk over the drive to the gate is not built."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the 23rd Street approach in 1933 or the fair's plan of the 23rd Street entrance."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4418"
+      ]
+    },
+    {
+      "id": "L-1933-grant-park-4418",
+      "title": "Buckingham Fountain and Grant Park's trees, as a far view",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Build Buckingham Fountain on the flat ground beyond the terrain's north edge (at its surveyed place on the Congress Street axis) with an 85 m pool, a gravel plaza, three stepped pink-marble rows, four sea-horse groups and a single daytime jet; and instanced trees in close groves either side of it, in rows along Michigan Avenue and the park drives, and scattered on the lawns north of Roosevelt Road."
+        },
+        {
+          "label": "Evidence",
+          "text": "Chicago Park District, 'Clarence F. Buckingham Memorial Fountain' (history… (1927; Bennett, Loyau and Lambert; twice the Latona basin); Illinois Historical Aerial Photography, Cook County, flight line 11, frame… (the pool about 85 m across, the groves and tree rows); Chicago Public Library. \"History of Grant Park, 1915-1930.\" Chicago Public… (landscaping of the park in the 1920s)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The fountain stands on the terrain's skirt, which carries the north edge's height outward; the rows' diameters (31, 18 and 7 m) and heights, the sea horses as simple blocks, the jet's height; every tree's place, size and green; the grove pitch. The park's paths, drives, lamps and the 1926 parking lot at Monroe Street are not built."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Extending the terrain north of Roosevelt Road would let the park be built at ground detail."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4418"
+      ]
+    },
+    {
+      "id": "L-1933-pabst-casino-4419",
+      "title": "The Pabst Blue Ribbon Casino, its garden and dance canopy",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Build the Pabst Blue Ribbon Casino at the south end of Northerly Island, lagoonward across from Hollywood, as a round two-storey restaurant with the name in raised blue letters on the band over its lower windows, a set-back upper storey under a blue-and-white striped awning, a sign pylon carrying PABST / BLUE / RIBBON / CASINO, a canopy-covered round dance floor south of it, and fifteen garden tables with striped parasols round the canopy."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair (p. 216: the casino on the way south from the Horticultural Building, \"a large restaurant with a terrace garden and music\"; p. 135: across from Hollywood, lagoonward, with a revolving stage, terraces for tables outdoors, dining rooms within and an outdoor garden seating 2,000; p. 134 photograph: the curved facade with raised PABST BLUE RIBBON letters on a band over tall multi-pane windows between white piers); Chicago Sunday Tribune, 1933-06-04, Century of Progress section, p. 12 (enclosed casino seating 1,000, open-air gardens for 2,500, a canopy-covered dance floor, a boardwalk along the lagoon, the site across the Concourse Bridge at 23rd Street; the drawing: a round two-storey casino, the name on the lower band, a striped awning round the upper terrace, a tall sign pylon, garden tables); Kaufmann & Fabry. A Century of Progress, Chicago, 1933 (labels the casino as a long low white building on the lagoon shore south of Horticulture, with a tower); Sanborn. A Century of Progress International Exposition, Chicago, April 1933 (the parcel, labelled only HOLLYWOOD; no building drawn)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The plan (an oval 31 by 42 m, 7.9 m high, its upper storey at 0.7 of the lower), the pylon's size (2.2 by 4.6 m, rising to 24.4 m over the roof's middle) and its white shaft with blue sign panels (the guide photograph shows a dark tower, the panorama a white one), the canopy's size (21 m across, 3.4 m to its eaves) and striping, the window rhythm, every colour, the exact position on the parcel, and the garden tables' number, places and parasols (picnic-table models stand in for the garden's café tables). The revolving stage and the boardwalk are not built. The Tribune advertisement is rights check required and is used only as a cross-check; nothing is derived from its image."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the casino from the lagoon or a concession plan of the Hollywood parcel would fix the plan, the pylon and the garden."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4419"
+      ]
+    },
+    {
+      "id": "L-1933-hollywood-4419",
+      "title": "Hollywood: the studio, its outdoor sets and Spoor's Spectaculum",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Build Hollywood (Burton Holmes and Oscar W. Rosenthal's sound-recording and photographic studio) on the south end of Northerly Island as a dark studio block with HOLLYWOOD in cream letters on boards along its north and west roof edges; outdoor sets round a court south of it (a frontier street front, a mission gable and a pedimented front on the east, a crenellated castle wall on the west); and Spoor's Spectaculum closing the court's south side with a marquee and a red name board."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair (p. 122: just south of Enchanted Island, a 60-foot stage, filming watched through glass, outdoor sets that surround the building; p. 216: \"Around a court... buildings of different periods and styles\", and Spoor's Spectaculum adjoining; the concession list: \"Hollywood — sound-recording-photographic studio — South end of Northerly island\"); Kaufmann & Fabry. A Century of Progress, Chicago, 1933 (a tall dark block with a lettered top and lower signboards behind the Pabst Casino); Sanborn. A Century of Progress International Exposition, Chicago, April 1933 (the parcel labelled HOLLYWOOD, with no building drawn)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every plan and height (studio 24 by 28 m and 13.5 m high; sets 8.5 and 6.2 m; theatre 24 by 20 m and 10.5 m high), the court's layout, which periods the sets show and how they are drawn, the sign boards and their wording placement, the marquee, and every colour. The proposed washrooms the map marks on the parcel stay unbuilt."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of Hollywood's court or studio, or the concession's plan."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4419"
+      ]
+    },
+    {
+      "id": "L-1933-cactus-pergola-4419",
+      "title": "The Cactus Pergola opposite the General Exhibits Group",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Identify the April map's horseshoe opposite the General Exhibits Group, marked 50 feet, as Lohr's Cactus Pergola, and build it as a flat roof in the shape of a segment of a ring carried at 13.9 to 15.2 m on two rows of slender round columns, with curved concrete benches beneath facing a fountain of rain-spout pipes branching like cacti in the open middle. The two low concession buildings beside it are kept as traced."
+        },
+        {
+          "label": "Evidence",
+          "text": "Lenox R. Lohr. Fair Management, 1952, pp. 108, 172–173, 232–233. (p. 95: \"Opposite the General Exhibits Group was the Cactus Pergola. A flat roof in the form of a segment of a circle was supported high in the air by slender, round columns. It sheltered concrete benches and a small fountain, made of rain spouting, and suggestive of a clump of cacti.\"); Sanborn. A Century of Progress International Exposition, Chicago, April 1933 (the horseshoe, steel frame and wooden roof, 50 ft, between two low buildings on the drive)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The identification is inferred from Lohr's placement (the record keeps the id leif eriksen concession). No photograph has been found. Reading the map's 50 feet as the roof's height, the column count (13 on each edge, 7 in Light), the roof's depth, the benches' number, form and places, the fountain's size and the number and shape of its pipes are estimates."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the pergola, or a plan of it in the fair's records."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4419"
+      ]
+    },
+    {
+      "id": "L-1933-seminole-village-4419",
+      "title": "The Seminole Indian Village and Alligator Farm on the Midway",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Build the show on its mapped plot on the Midway: thatched screens on the drive with painted banners (FLORIDA, ALLIGATORS), a gateway over the piece of work booth naming SEMINOLE INDIAN VILLAGE and ALLIGATOR FARM, bleachers round three sides of a concrete-kerbed pool with alligators on its kerb and in the water, ten open, thatched chickees on raised floors behind, and twelve palms in tubs. No villager is shown."
+        },
+        {
+          "label": "Evidence",
+          "text": "Sanborn. A Century of Progress International Exposition, Chicago, April 1933 (the plot, labelled Florida Alligator Show, with bleachers and a booth on the drive); The Billboard, June 3, 1933, vol. 45, no. 22, pp. 3, 38, 61 (The Billboard, 3 June 1933, p. 61: Seminole Indian Village and Alligator Farm, Max Kimerer and Ross D. Young of Miami, Allen Davis of Musa Isle in charge; \"probably the most picturesque show on the midway\", with grass huts, palmetto trees and coconut palms); A Century of Progress. Official Guide, Book of the Fair (p. 122: young men dive into tanks and wrestle alligators)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The huts follow the open, palmetto-thatched chickee of the Florida villages of the period; their number, sizes and places, the pool's size and place, the bleachers' rows, the front's screens, the banners' wording (drawn from the show's name and the map's label), the alligators' number and poses, the palms' number, places and tubs, and every colour are estimates. The Seminole people of the village are not staged. The Billboard attests them (\"the grass huts peopled by the brilliantly garbed Seminoles\"), but the shared people layer has no dress for them (the patchwork clothing of the Florida villages of the period), and drawing them in a fair visitor's clothes would misrepresent them; so the depiction stops at the structures until a dress study exists. The alligator wrestlers The Billboard names (Tex Farless, Phil Wofford, Harvey Parrish) and Capt. Jack Kelley's high dive are not staged either."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of the village or its front, or the concession's plan."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4419"
+      ]
+    },
+    {
+      "id": "L-1933-seated-visitors-4419",
+      "title": "Visitors resting on the fair's seats",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Seat anonymous visitors on the 1933 lawns' picnic tables, park benches and folding chairs, the Pabst garden's tables and the Cactus Pergola's benches near the visitor: about half the table places, two in five bench places and a third of the chairs, the same seats every visit, each figure sitting up on the seat facing the way it faces, dressed as the fair's strolling visitors."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair (p. 145: thousands of gaily coloured chairs and benches throughout the grounds; the picnic grounds); Chicago Sunday Tribune, 1933-06-04, Century of Progress section, p. 12 (the garden drawn full of seated guests). No source places any individual on any seat."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which seats are taken and by whom (men, women and, at picnic tables, now and then a child), the share taken, and the sitting pose (the walkthrough's human life code POSTURES bench). Figures are drawn only near the visitor (within 70 m at Full, 55 m at Balanced, 40 m at Light; at most 14, 8 and 4), so a distant lawn's seats read empty: the crowd's far bodies have no seated form."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Photographs of the lawns and the picnic grounds in use would set the share and the mix of people."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4419"
+      ]
+    },
+    {
+      "id": "L-1933-boat-crew-4420",
+      "title": "A pilot or boatman at the helm of each 1933 lagoon boat and 1893 fair boat",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Put one anonymous man at the helm of every 1933 lagoon launch and the Water Gate gondola, and of every 1893 fair boat that the visitor can take the helm of (electric launches, gondolas, the steam launch and the Japanese boat). In 1933 the launch pilot stands on the boards just abaft the wheel (mesh x 2.62, z 0, a little short so his cap clears the covered launches' 2.28 m awning) and the gondolier on the stern deck abaft the oar's fork (x −3.75, z 0.22); in 1893 the man stands where the walkthrough's fair boats helm 1893 code puts the visitor's eye at the helm. He is drawn from the shared people layer (the walkthrough's humans code createActor), standing, idle; the 1933 men wear the fair's ride operators' jacket and peaked cap (the walkthrough's fair wardrobe 1933 code studyLook, role operator), the 1893 launch man a suit and the gondolier and others a working man's clothes. He is not drawn while the visitor holds or has left that boat (and in 1893 comes back aboard when the visitor asks him to captain). At most 8 (full), 6 (balanced) or 4 (light) men are drawn, the nearest within 140, 120 or 90 m."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair (p. 195: the five shuttle stops, the launches' fares and gondola hire by the hour; p. 53: gondolas and motor launches at the Water Gate; the p. 56 photograph of an open launch under way) establishes a manned launch and gondola service. For 1893, Higinbotham's report pp. 223–224 (electric launches and gondolas in service by late June) and Flinn's official guide p. 169 (local, express and steam launches), as cited in the research notes on worlds fairs."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Everything about the men themselves: that there is exactly one a boat, where he stands, how he stands (idle, not working the wheel or oar), his height, face and dress. No source names any crew or shows a pilot clearly enough to draw him. The gondoliers in 1933 may have worn costume; that is not modelled."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A close 1933 photograph of a lagoon launch or gondola with her crew, or the concessionaire's uniform record; for 1893, a close plate of an electric launch's man at the wheel."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4420"
+      ]
+    },
+    {
+      "id": "L-1933-tt-ends-4420",
+      "title": "Travel and Transport: the wing ends, the Great Hall's sides and the link",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Finish the faces of the Travel and Transport building that stood as plain colour fields: the far north and south ends of the two wings (dark plinth, vertical sheet joints every 2.44 m, cream courses at the floor and roof levels with a red line, silver coping), the red Great Hall's four sides (plinth, joints up to the wing roof, a cream course at the wing roof line, a glass clerestory band with cream mullions every 0.8 m between silver sill and head, silver coping at the eaves), and the low link (plinth, joints, a cream course and coping). On the light grade (phones) every other joint is drawn and the mullions are wider apart."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair (p. 221: Travel and Transport's plan and colours, and its material \"Transite with steel frame\", i.e. jointed asbestos-cement sheet; p. 45 and pp. 46–47 photographs of the group); Allen D. Albert. Official View Book, A Century of Progress Exposition (leaves 19–22: the group from the lagoon and the air). The colours themselves were already applied to the guide (the research notes on worlds fairs)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The sheet width (2.44 m, a standard board), the batten size, the courses' heights, the clerestory band's height and mullion spacing, and every face that the photographs do not show (the ends and the Great Hall's sides are all seen only obliquely or not at all)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A 1933 photograph of the north or south end of the wings, or of the Great Hall's side above the wing roofs."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4420"
+      ]
+    },
+    {
+      "id": "L-1933-wall-joints-4420",
+      "title": "Hall of States: the outer walls and the backs of the court screens",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the Hall of States' outer walls and the backs of its 65 ft court screens as jointed board (vertical joints about every 2.44 m, horizontal joints every 2.44 m up the wall), with a gold coping band and a gold line under the roof, so they no longer read as blank ivory fields. On the light grade (phones) every other vertical joint is drawn and no horizontal ones."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair (p. 210: the Federal Building and Hall of States, \"walls white, entrances to the state exhibits in the various colors of the States\", height 65 ft; p. 209: the fair's exhibit halls built of \"steel frame, plaster board walls and small amount of plywood\"); Allen D. Albert. Official View Book, A Century of Progress Exposition (leaves 39–44, the Federal group from the lagoon)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The joint spacing and colour, the gold coping and line (the gold follows the building's own gold trim already in the model), and the rear faces, which no picture found shows."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A 1933 photograph of the Hall of States from the east (lake) side or of a court screen's back."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4420"
+      ]
+    },
+    {
+      "id": "L-1933-giles-avenue-4421",
+      "title": "Giles Avenue from 35th to 39th Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw Giles (Forest until 1922) Avenue as a public street from 35th to 39th Street between Prairie and Calumet: its east line on the Eighth Regiment Armory's Giles front (e 1511 at 35th), carried south at a fixed 53.6 m east of the drawn Prairie Avenue, as a 10.5 m roadway with two walks like the rest of the grid (south side giles, the giles avenue 1933 data). The generated lots and their porches, sheds and fences are laid to face it and kept off its line."
+        },
+        {
+          "label": "Evidence",
+          "text": "Sanborn Map Company, Fire Insurance Map from Chicago, Cook County, Illinois… and Sanborn Map Company, Fire Insurance Map from Chicago, Cook County, Illinois… (Forest Avenue, 66 ft, between Prairie and Calumet, the house numbers 3404–3859, no 36th Street across those blocks); National Register of Historic Places Inventory–Nomination Form, Eighth Regiment… (the armory at 35th and Giles)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The line is not traced from a registered sheet: it is set from the armory's front and held parallel to the drawn Prairie Avenue, so it may sit a few metres off. The roadway and walk widths are the model's standard, not the 66 ft right of way. Its 1933 paving is unknown."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Register Sanborn 1912 vol. 4 sheets 79 and 118 (or a 1930s sheet) and trace the street's lines."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4421"
+      ]
+    },
+    {
+      "id": "L-1933-paved-fronts-4421",
+      "title": "Business fronts paved to the walk",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Pave the strip between the public walk and the front of every kept loft, store or works building that stands back from a shopping street (State, Wabash, Michigan, Cermak, 22nd, 31st, 35th, Cottage Grove, Roosevelt), and before any loft on any street, so no lawn is left before a business front (689 fronts, about 120,000 m²). Houses keep their yards; the Prairie Avenue district keeps its lawns except on Michigan, Cermak and Roosevelt. The Coliseum's front is paved the same way."
+        },
+        {
+          "label": "Evidence",
+          "text": "No record of these particular frontages. The owner's review of round 1 asked for walks to the building line in front of the lofts on Michigan and Cermak and on State Street. The Coliseum's Wabash front meets the walk in George R. Lawrence Co., 'Coliseum, Chicago' (exterior from across Wabash…."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The model's building fronts stand where the survey's ink put them, often metres behind the real lot line, so the paving fills a setback that may not have existed. The rule (which streets, which building kinds) is a choice, not a record, and the paving's colour is one tone for all."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Register 1920s–30s Sanborn sheets for the shopping streets and move the fronts to the lot line."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4421"
+      ]
+    },
+    {
+      "id": "L-1933-coliseum-4421",
+      "title": "The Chicago Coliseum on Wabash Avenue",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Build the Chicago Coliseum (1899–1900) on the east side of Wabash Avenue between 14th and 16th Streets: a hall 92.4 m along Wabash and 52 m deep to a curved, ribbed roof 19.8 m high with a glazed clerestory along its ridge; a one-storey rock-faced stone front 6.8 m high with a crenellated parapet and arched doorways; a round north corner tower with a conical roof, a slender round tower 18.3 m high, an entrance pavilion with a stepped gable, arch, 'COLISEUM' board, steel awning and two turrets, and a south tower; six round-arched windows in the hall's west wall rising into round-headed gables; a boiler chimney; and the 40 ft annex and 20 ft storage range to the south. The front stands on the east line of the 100 ft Wabash Avenue, with its forecourt paved to the walk."
+        },
+        {
+          "label": "Evidence",
+          "text": "Sanborn Map Company, Fire Insurance Map from Chicago, Cook County, Illinois… (plan, the hall '65' to top', annex 40 ft, storage 20 ft, tower 60 ft, clerestory 'raised 6'', steel awning); George R. Lawrence Co., 'Coliseum, Chicago' (exterior from across Wabash… (the Wabash front, towers, entrance, windows, roof and chimney); Wikipedia, 'Chicago Coliseum'. Read 18 December 2026. (dates and use)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The registration (front on the drawn Wabash's east line; the hall's north wall 146.5 m south of the drawn 14th Street's south line); the eave (12.5 m) and the roof's curve; the stone front's height; the towers' radii and heights other than the 60 ft tower; the windows' sizes and spacing; every colour (the photograph is black and white); and its state in 1933 (the photograph is about 1906)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A 1930s photograph of the Coliseum, or the 1911 sheet registered and a camera solved on the Lawrence view."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4421"
+      ]
+    },
+    {
+      "id": "L-1933-motor-coaches-4421",
+      "title": "Chicago Motor Coach double-deck buses on Michigan and South Park",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Run closed-top double-deck motor coaches, dark green lined in gold with gold wheels, the length of Michigan Avenue and South Park Avenue on the modelled ground: about one every 700 m of route each way (21 in all), stopping at the near side of every crossing for 4–14 s, turning back in the street at the edge of the model like the streetcars, with no overhead wire. The model is 8.8 m long and 4.1 m high, with a bonnet ahead of the lower deck, six saloon windows and seven upper-deck windows a side, a route board, an open rear platform and stair, and riders at the windows. A coach standing at a corner can be boarded at its platform and ridden; its driver keeps the wheel."
+        },
+        {
+          "label": "Evidence",
+          "text": "Chicago-L.org / chicagorailfan.com, \"Chicago Surface Lines 1933 map\" (the 1933 Surface Lines map colours Michigan and South Park as Chicago Motor Coach streets); chicagorailfan.com, \"Chicago Motor Coach Company\" bus roster (the company's Yellow Coach Z-A-199 and Z-B-200 double-deckers of 1922–26 and a model 706 of 1933; open tops at first, later closed, some converted); Max Rigot Selling Co., 'Double Deck Motor Coach, Chicago' (no. 414), halftone… (the coaches' form and dark green and gold livery in the 1920s)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Closed top rather than open (both ran; the share in July 1933 is unknown); the exact green and gold (the postcard is a printer's colouring); the dimensions and window counts; the numbers, headways and stops; the route ends (the real routes ran on to the Loop and to Washington Park); and the route boards' wording (blank)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A 1933 photograph of a coach on Michigan or South Park Avenue, and the company's 1933 timetable."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4421"
+      ]
+    },
+    {
+      "id": "L-1933-turning-cars-4421",
+      "title": "Cars that turn at corners",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "At about a third of the crossings of two public streets (chosen by a fixed seed: 77 on the 1 July 1933 network), one car runs an L-shaped route along the longer arm of one street, round the corner into the longer arm of the other, and round at each far end, so it turns right one way and left the other. It gives way to through traffic and holds the crossing alone while it turns; every street's stop line at those crossings stands 12 m back. Parked cars are also kept clear of the swing of long bodies at bends, and two streets crossing at a shallow angle hold their whole crossing."
+        },
+        {
+          "label": "Evidence",
+          "text": "None for the particular movements: the traffic rules follow the round-1 traffic model (“Cars and trucks on the South Side streets”)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which crossings have a turning car, the route shapes, the corner radius (a 12 m cut each side), and the counts. Cars do not signal, and their front wheels do not turn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Not a matter of evidence; adjust the share or the radius if a period traffic count or film shows otherwise."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4421"
+      ]
+    },
+    {
+      "id": "L-1893-island-woods-4429",
+      "title": "Wooded Island massed as a wood",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Plant Wooded Island's groves densely enough that the crowns cover about half the island (about 810 trees, measured with a crown radius of 0.35 of the height), leaving the walks, landings, bridge ends, beds, the open view lines and the glades round them clear."
+        },
+        {
+          "label": "Evidence",
+          "text": "Official Views plates 54 and 57 and the views from the Manufactures roof show the island as a continuous mass of foliage with glades, not single trees on a lawn."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every tree's place, height (8.5 to 16 m) and species, the canopy share, and the understory shrubs. No planting list or survey of the island's trees has been found."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A planting plan or a measured photograph of a named part of the island would fix the density and the species."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4429"
       ]
     },
     {
