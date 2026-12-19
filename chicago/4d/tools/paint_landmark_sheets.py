@@ -38,7 +38,10 @@ FONTS = ROOT / "renderers" / "web" / "fonts"
 FACE = {"roman": "sign-old-standard-700.woff2", "fat": "sign-abril-fatface-400.woff2",
         "egyptian": "sign-alfa-slab-one-400.woff2", "tuscan": "sign-alfa-slab-one-400.woff2",
         "condensed": "sign-anton-400.woff2", "italic": "sign-old-standard-400-italic.woff2",
-        "roman_plain": "sign-old-standard-400.woff2"}
+        "roman_plain": "sign-old-standard-400.woff2",
+        # T-4194: a round geometric sans (circular O and C, plain stems), for letters cut in
+        # stone in that style (the Couch tomb's name); its weight is the line's `weight`
+        "geometric": "jost.woff2"}
 PAD = 4   # px of bleed round each board, so a mip never samples its neighbour
 
 
@@ -435,8 +438,82 @@ def _composed(b, ppm, rng):
     return im
 
 
+def _carved(b, ppm, rng):
+    """T-4194: letters cut in a stone face (the Couch tomb's name on its attic block): a sunk
+    panel, `panel` (`in_m` in from the board's edge, `radius_m` its corners' radius, as much as
+    half its height for round ends), and in it one line of letters, `text` in `face` (and its
+    `weight`, for a variable face), capitals `cap_m` high, `track_m` apart, `relief` "raised"
+    (standing proud of the panel's floor) or "incised" (cut into it). Lit from above: an edge
+    facing down is in shadow, an edge facing up catches the light, `depth_m` deep. The ground is
+    the stone's own colour with a faint grain, so the board reads as the wall it is set on."""
+    from PIL import ImageChops
+    w, h = round(b["w_m"] * ppm), round(b["h_m"] * ppm)
+    ground = _rgb(b["ground"])
+    im = Image.new("RGB", (w, h), ground)
+    d = ImageDraw.Draw(im)
+    for _ in range(int(w * h / 40)):   # the stone's grain
+        d.point((rng.randrange(w), rng.randrange(h)),
+                fill=_mix(ground, (60, 54, 46) if rng.random() < 0.6 else (240, 236, 224), rng.uniform(0.03, 0.12)))
+    shadow, light = _rgb(b.get("shadow", "#3e3a30")), _rgb(b.get("light", "#e4dcc6"))
+    k = max(1, round(b.get("depth_m", 0.02) * ppm))
+    dx = round(k * b.get("from_left", 0.5))   # the light a little from the left, as the shadows fall
+
+    def edges(mask, raised):
+        """Paint the shadowed and the lit edges of `mask` (L, 255 inside): a raised shape
+        throws its shadow below it and catches the light on its top edge; a sunk one the
+        reverse (its upper lip shadows its floor, its lower reveal faces up)."""
+        down = Image.new("L", mask.size, 0)   # shifted, not rolled: nothing wraps round the edge
+        down.paste(mask, (dx, k))
+        up = Image.new("L", mask.size, 0)
+        up.paste(mask, (-dx, -k))
+        if raised:
+            sh = ImageChops.subtract(down, mask)      # just below the shape, outside it
+            li = ImageChops.subtract(mask, down)      # its top edge
+        else:
+            sh = ImageChops.subtract(mask, down)      # inside, under the upper lip
+            li = ImageChops.subtract(mask, up)        # inside, the lower reveal
+        im.paste(Image.new("RGB", im.size, _mix(ground, shadow, 0.75)), (0, 0), sh)
+        im.paste(Image.new("RGB", im.size, _mix(ground, light, 0.6)), (0, 0), li)
+    pn = b["panel"]
+    m = round(pn.get("in_m", 0.02) * ppm)
+    pm = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(pm).rounded_rectangle([m, m, w - 1 - m, h - 1 - m], radius=round(pn.get("radius_m", 0.0) * ppm), fill=255)
+    # the panel's floor, a shade darker than the face round it
+    im.paste(Image.new("RGB", im.size, _mix(ground, shadow, pn.get("floor", 0.12))), (0, 0), pm)
+    for _ in range(int(w * h / 40)):
+        x, y = rng.randrange(w), rng.randrange(h)
+        if pm.getpixel((x, y)):
+            d.point((x, y), fill=_mix(ground, (60, 54, 46), rng.uniform(0.08, 0.2)))
+    edges(pm, raised=False)
+    ln = b["line"]
+    font = ImageFont.truetype(str(FONTS / FACE.get(ln.get("face", "roman"), FACE["roman"])), 40)
+    if ln.get("weight") and font.get_variation_axes():
+        font.set_variation_by_axes([ln["weight"]])
+    cap = ln["cap_m"] * ppm
+    bb = font.getbbox("H")
+    fpx = 40 * cap / (bb[3] - bb[1])
+    font = ImageFont.truetype(str(FONTS / FACE.get(ln.get("face", "roman"), FACE["roman"])), max(6, round(fpx)))
+    if ln.get("weight") and font.get_variation_axes():
+        font.set_variation_by_axes([ln["weight"]])
+    track = ln.get("track_m", 0.0) * ppm
+    widths = [d.textlength(ch, font=font) for ch in ln["text"]]
+    total = sum(widths) + track * (len(widths) - 1)
+    x = (w - total) / 2
+    bb = font.getbbox("H")
+    y = h / 2 - (bb[1] + bb[3]) / 2
+    lm = Image.new("L", (w, h), 0)
+    ld = ImageDraw.Draw(lm)
+    for ch, cw in zip(ln["text"], widths):
+        ld.text((x, y), ch, font=font, fill=255)
+        x += cw + track
+    im.paste(Image.new("RGB", im.size, _mix(ground, light, 0.12) if ln.get("relief", "raised") == "raised"
+                       else _mix(ground, shadow, 0.35)), (0, 0), lm)
+    edges(lm, raised=ln.get("relief", "raised") == "raised")
+    return im
+
+
 PAINT = {"lettered": _lettered, "scoreboard": _scoreboard, "us_flag": _us_flag, "pennant": _pennant,
-         "arch_screen": _arch_screen, "roundel": _roundel, "composed": _composed}
+         "arch_screen": _arch_screen, "roundel": _roundel, "composed": _composed, "carved": _carved}
 
 
 def paint(name: str) -> None:

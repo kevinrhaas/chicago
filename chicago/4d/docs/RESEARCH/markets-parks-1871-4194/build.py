@@ -54,6 +54,7 @@ OSM_RANDOLPH = "osm_randolph_haymarket_2026"
 CPD_COUCH = "chicago_park_district_couch_tomb"
 HMDB_COUCH = "hmdb_10664_couch_tomb"
 NU_COUCH = "northwestern_hidden_truths_couch_tomb"
+BURLEY_COUCH = "commons_burley_couch_tomb_2020"
 NPS48 = "nps_preservation_brief_48_grave_markers"
 COLBERT = "colbert_chamberlin_1871_great_conflagration"
 
@@ -223,9 +224,10 @@ def couch_tomb():
                  f"size is read from them and reconstructed ({LIBERTY}).",
                  name="the vault", box=[0.0, 0.0, W, D], z0=0.45, storeys=[2.85], wall=stone,
                  cornice={"kind": "stone", "proj": 0.32}, roof={"kind": "flat", "covering": "stone_trim"}, faces=blank4()),
-            part("inferred", src, "The attic block over the entablature, which bears the family's name (its letters not drawn).",
+            part("inferred", src + [BURLEY_COUCH],
+                 "The attic block over the entablature, plain-faced with no cornice of its own, bearing the family's name "
+                 "in a sunk panel on its front (the lettered board below), as today's photographs show it.",
                  name="the attic", box=[0.6, 0.8, W - 0.6, D - 0.8], z0=3.38, storeys=[0.8], wall=stone,
-                 cornice={"kind": "light", "proj": 0.12, "material": "stone_trim"},
                  roof={"kind": "flat", "covering": "stone_trim"}, faces=blank4()),
         ],
         "face_boxes": [
@@ -239,6 +241,17 @@ def couch_tomb():
                  z0=0.75, z1=2.05, d0=0.0, d1=0.06, material="marble_stone"),
             part("inferred", src, "The hoods over the tablets.", block=1, face="N", at=[0.85, W - 0.85], w=1.0,
                  z0=2.05, z1=2.2, d0=0.0, d1=0.16, material="stone_trim"),
+        ],
+        # the family's name on the attic block (tools/paint_landmark_sheets.py, data/landmarks/sheets/couch_tomb_1871.json)
+        "sheet": "couch_tomb_1871",
+        "lettered": [
+            part("attested", [BURLEY_COUCH, NU_COUCH, HMDB_COUCH],
+                 "'COUCH', raised capitals without serifs in a sunk panel with round ends, centred on the front of the attic "
+                 "block, as today's photographs show it (Burley's of 2020, the close one 2020-9474). The panel's size is "
+                 "read from them against the tomb and the face stands in for the carver's letters; that the name was cut in "
+                 "1858 is reconstructed, no source read dating it (L-1871-couch-lettering-4194).",
+                 board="couch", block=2, face="N", s0=(W - 1.2) / 2 - 0.9, s1=(W - 1.2) / 2 + 0.9,
+                 z=[3.58, 3.98], d=0.03),
         ],
         "note": "The Couch family's tomb, read from today's photographs of it (Northwestern's Hidden Truths; HMDB): it has "
                 "not changed since 1858 but for the iron fence, which is a replica.",
@@ -270,7 +283,8 @@ def couch_tomb():
         "M. Van Osdel, of stone weighing some fifty tons (Chicago Park District), the only family tomb left where the City "
         "Cemetery was. It stands south of North LaSalle Drive on the axis of North Stockton Drive. Its form is read from "
         "today's photographs: a vault of coursed grey limestone, an iron door between pilasters, two blank marble tablets "
-        "under hoods, a projecting entablature and an attic block; the iron fence round it today is a replica.",
+        "under hoods, a projecting entablature and an attic block with the family's name, COUCH, in raised letters in a sunk "
+        "panel; the iron fence round it today is a replica.",
         phase)
 
 

@@ -51103,3 +51103,13 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Dated operating and staffing records for each service would replace the paces and the driver's places.
 **Ticket:** T-4413.
 **Recorded:** 2026-12-18.
+
+### L-1871-couch-lettering-4194 — The family's name on the Couch tomb's attic block
+
+**Decision:** draw the word COUCH that today's photographs show on the tomb's attic block, which T-4194 had left undrawn ("its letters not drawn"), as a lettered board on the attic's north front.
+**Evidence:** Paul R. Burley's photographs of 13 June 2020 on Wikimedia Commons (`commons_burley_couch_tomb_2020`: 2020-9474, the panel close; 2020-9468 and 2020-9470, the whole front), cross-checked with the photographs at HMDB 10664 and Northwestern's Hidden Truths: the one word COUCH, raised capitals without serifs (round C and O, plain stems) standing in a sunk panel with round ends, centred on the front of a plain attic block that has no cornice of its own.
+**What is reconstructed:** that the name was cut in 1858: it is drawn as today's photographs show it, and no source read says when it was cut. The panel's size (1.76 by 0.36 m) and height on the block, read off the photographs against the tomb's own reconstructed size; the letter face, a geometric sans standing in for the carver's letters; the stone's colour, matched to the limestone the tomb is drawn in; the relief drawn as painted light and shadow on a flat board, not modelled.
+**How to resolve:** a record of the tomb's building (Van Osdel's papers, a contract or a notice of 1858) or a photograph from before 1900 would date the lettering; a measured drawing of the tomb would give the panel's size.
+**Ticket:** T-4194.
+**Review:** `node tools/markets_parks_shots_1871.mjs ../../site <out> --stands couch-tomb-front`; in the 1871 scene stand north of the tomb in the old City Cemetery and look south at its front.
+**Recorded:** 2026-12-19 (T-4194).

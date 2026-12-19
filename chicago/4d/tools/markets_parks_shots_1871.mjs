@@ -57,6 +57,8 @@ const STANDS = [
   { name: 'haymarket-top', eye: [-655, -430, 170], target: [-655, -251, 0] },
   // M3: the Couch tomb among the old City Cemetery's graves.
   { name: 'couch-tomb', eye: [578, 2912, 9], target: [549, 2933, 3] },
+  // M3: the Couch tomb's front, its name on the attic block (T-4194, the lettering).
+  { name: 'couch-tomb-front', eye: [552, 2948, 3.4], target: [549.2, 2936, 3.2] },
   // M3: the Catholic Cemetery, Schiller Street to North Avenue, Dearborn Street to the lake.
   { name: 'catholic-cemetery', eye: [600, 2230, 110], target: [760, 2520, 0] },
   // M5: Washington Skating Park Hall, W. Randolph at the south-east corner of Sheldon.

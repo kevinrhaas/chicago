@@ -1,0 +1,36 @@
+{
+ "_doc": "T-4194. The Couch family's name on the attic block of their tomb: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/couch_tomb_1871.jpg (and its layout .json), which the landmark generator maps onto the quad the record places by the board's id.",
+ "structure_id": "couch_tomb_1871",
+ "px_per_m": 136,
+ "sheet_px": [
+  256,
+  64
+ ],
+ "grade": "attested",
+ "liberty": "L-1871-markets-parks-4194",
+ "note": "COUCH, in raised round-letter capitals without serifs in a sunk panel with round ends, centred on the front of the attic block, as today's photographs show it (Paul R. Burley's photographs of 2020 on Wikimedia Commons; HMDB 10664; Northwestern's Hidden Truths). The word, its place, the letters' style and the panel's shape are read from the photographs; the panel's size is read from them against the tomb, the face is a geometric sans standing in for the carver's letters, and the ground is matched to the tomb's limestone as drawn.",
+ "boards": {
+  "couch": {
+   "kind": "carved",
+   "w_m": 1.8,
+   "h_m": 0.4,
+   "ground": "#a3997f",
+   "shadow": "#3a362c",
+   "light": "#e6dfca",
+   "depth_m": 0.018,
+   "panel": {
+    "in_m": 0.02,
+    "radius_m": 0.18,
+    "floor": 0.1
+   },
+   "line": {
+    "text": "COUCH",
+    "face": "geometric",
+    "weight": 700,
+    "cap_m": 0.22,
+    "track_m": 0.045,
+    "relief": "raised"
+   }
+  }
+ }
+}
