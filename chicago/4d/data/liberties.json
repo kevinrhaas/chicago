@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1588,
+  "count": 1589,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -99708,6 +99708,40 @@
       ],
       "work_refs": [
         "T-4413"
+      ]
+    },
+    {
+      "id": "L-1893-rolling-chairs",
+      "title": "Rolling chairs round the Court of Honor",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-18",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Run eighteen of the Columbian Roller Chair Company's wicker rolling chairs round the Court of Honor (the Peristyle's north end, the Grand Basin's north terrace and its bridge, the Administration Building's east front, Machinery Hall and its bridge, the south terrace, the Peristyle's south end), out on one side of the walk and back on the other, calling at six stations, each pushed by an attendant in a light-blue uniform and cap, most carrying a visitor. The visitor may hire one at a station and ride with the attendant, or take the push bar (the attendant walks beside until it is handed back). On a day the fair was shut they stand empty at their stations."
+        },
+        {
+          "label": "Evidence",
+          "text": "The Report (Higinbotham), printed p. 93 (\"light-running, comfortable wicker rolling chairs, each pushed by an uniformed attendant who was trained to be an efficient and courteous guide\") and pp. 312-313 (2,200 chairs, up to 1,400 attendants, chiefly college students, in a light-blue uniform and cap; 22 stations joined by telephone; 794,100 users). Flinn's Official Guide, p. 21 (stations \"inside all the main gates; at the entrances of the great buildings and at various points throughout the grounds\"; 75 cents an hour with a guide to push, 40 cents without; \"may be handled by a companion\"). The walks and bridges are the scene's own (the 1893 context data, the walkthrough's fair crossings 1893 code). The owner, 2026-12-18: \"everything you could board or drive you should be able to do both\"."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The chair's form, size and colours (a wicker armchair with a rounded back on two large rear wheels and two casters, a push bar behind), the attendants' body and the uniform's shade and cut (the 1904 suit body in light blue, a cap), the round and the six stations' places, the number of chairs out, who rides, the pace and the calls. A Chicago Record piece of May 1893 calls one pusher \"one of the boys in gray\"; the Report's light blue is kept."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A photograph of a Columbian rolling chair and its attendant (the Chicago History Museum's ICHi-061768, \"Wheelchair stand\", is one) and the company's station list."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4415"
       ]
     },
     {

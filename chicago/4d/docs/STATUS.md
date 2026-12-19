@@ -1,3 +1,14 @@
+## Rolling chairs at the 1893 fair (19 December 2026)
+
+T-4415 adds 18 rolling chairs on a 1,046 m round of the Court of Honor,
+out along the north terrace and back past the Administration Building,
+with ten calls at building entrances. Each light-blue attendant walks at
+the push bar. A visitor may ride with an attendant, or push the chair
+themselves while the attendant walks beside. On a day the gates are shut
+the chairs stand at their stations. The round is a reconstruction (the
+company had 22 stations and 2,200 chairs). Unverified: phone memory on a
+real handset. [Sources](RESEARCH/worlds-fairs/1893/ATTENDANCE.md)
+
 ## A crowd at the 1893 fair (18 December 2026)
 
 T-4415 sizes the fair's crowd to the picked day from the report's gate
@@ -8,7 +19,7 @@ the paving, thickest at the Court of Honor, the Midway and the Wooded
 Island, with Columbian Guards at posts and on rounds. Women wear 1893
 skirts and small hats; the bodies are still 1904 cut. Far from the
 visitor fewer are drawn than were there, to keep within each detail's
-limit. Rolling chairs are not drawn yet. Unverified: phone memory on a
+limit. Unverified: phone memory on a
 real handset. [Sources](RESEARCH/worlds-fairs/1893/ATTENDANCE.md)
 
 ## Riding at the 1933 fair (16 December 2026)
