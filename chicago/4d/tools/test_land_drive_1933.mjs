@@ -238,6 +238,22 @@ for (let i = 0; i < 160; i++) {
 keys.forward = 0; keys.strafe = 0;
 const drove = Math.hypot(parked.e - p0[0], parked.n - p0[1]);
 assert.ok(drove > 8, 'the car driven ' + drove.toFixed(1) + ' m');
+// the visitor's car standing in the street holds up only what is behind it: within a minute every
+// vehicle about it moves again, but one queued (however far back) on the car itself. (A truck it
+// pulled out beside once took the car for one in front and stood, the crossing it held with it,
+// and the streetcars and both streets' queues behind them, for ever.)
+{
+  const byVisitor = (o) => { for (let x = o, k = 0; x && k < 12; x = x.by, k++) if (x === parked) return true; return false; };
+  const about = traffic.vehicles.filter((o) => o !== parked && !o.parked && Math.hypot(o.e - parked.e, o.n - parked.n) < 40)
+    .map((o) => ({ o, e: o.e, n: o.n, moved: false }));
+  for (let i = 0; i < 600; i++) {
+    tick(0.1);
+    for (const a of about) if (Math.hypot(a.o.e - a.e, a.o.n - a.n) > 1) a.moved = true;
+  }
+  const still = about.filter((a) => !a.moved && !byVisitor(a.o)).map((a) => `${a.o.id} at ${a.o.e.toFixed(0)}, ${a.o.n.toFixed(0)}`);
+  assert.deepEqual(still, [], 'the traffic about the visitor\'s car moves again within a minute');
+  report.push(`${about.filter((a) => a.moved).length} of ${about.length} vehicles about it moved on in a minute`);
+}
 // and it backs, with the brake held from a stand
 const p1 = [parked.e, parked.n];
 keys.forward = -1;

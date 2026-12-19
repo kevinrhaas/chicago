@@ -14,8 +14,14 @@
  * (liberty L-1933-seated-visitors-4419).
  *
  * Cost: a whole figure only within SIT_NEAR_M of the visitor and never more than SIT_CAP at once,
- * nearest first (someone seated keeps the place over a few metres' walk); none at all beyond, so a far lawn's seats read empty (the crowd has no seated
- * body to stand in for them).
+ * nearest first (someone seated keeps the place over a few metres' walk).
+ *
+ * T-4425 (Kevin, 2026-12-19, "Keep going"): beyond that ring the seats no longer read empty. Every
+ * other taken seat is handed to the crowd (crowd.js addSource, the shared people layer's middle
+ * bodies and far cards, as the fair's strollers are): the same person, in the same dress, set
+ * down into the seat to the hip (FAR_HIP_M), so that past a lawn's width what shows over the
+ * bench or the table is a body sitting at it. The crowd draws them in its own caps and costs
+ * (crowd.js CAPS, MID, FAR): no figure, draw or texture of this module's own.
  */
 import { visitorDress1933 } from './fair-people-1933.js';
 import { pergolaSeats } from './cactus-pergola-1933.js';
@@ -28,6 +34,9 @@ const DEG = Math.PI / 180;
 // hip joint sits about 0.09 m over the seat it rests on.
 const HIP_OVER_SEAT = 0.09 - 0.12;
 const KEEP_M = 6;
+/** T-4425: how high a standing body's hip joint is, a grown visitor's and a child's (m): the crowd's
+ *  standing body is set this far down into the seat, its hip at the seat's hip height. */
+const FAR_HIP_M = Object.freeze({ adult: 0.93, child: 0.62 });
 
 function hash(id) {
   let h = 2166136261;
@@ -87,7 +96,7 @@ export function sitterOf(seat) {
  * @param {object} o humans (humans.js: createActor) · tier · rows (context fair_furnishings) ·
  *   records (the pergola's fair_districts record, if any) · ground (e, n) → height · group · problems
  */
-export function createFairSitters({ humans, tier = 'full', rows = [], records = [], ground, group, problems = [] }) {
+export function createFairSitters({ humans, tier = 'full', rows = [], records = [], ground, group, problems = [], changed = null }) {
   const seats = taken(seatsOf(rows, records));
   const near = SIT_NEAR_M[tier] ?? SIT_NEAR_M.full, cap = SIT_CAP[tier] ?? SIT_CAP.full;
   const held = new Map();   // seat key → actor
@@ -133,7 +142,9 @@ export function createFairSitters({ humans, tier = 'full', rows = [], records = 
     wanted.sort((a, b) => rank(a) - rank(b));
     const keep = wanted.slice(0, cap);
     const keys = new Set(keep.map((w) => w.s.key));
-    for (const key of [...held.keys()]) if (!keys.has(key)) drop(key);
+    const before = held.size;
+    let moved = false;
+    for (const key of [...held.keys()]) if (!keys.has(key)) { drop(key); moved = true; }
     for (const { s } of keep) {
       if (held.has(s.key)) continue;
       try { held.set(s.key, make(s)); } catch (err) {
@@ -142,6 +153,32 @@ export function createFairSitters({ humans, tier = 'full', rows = [], records = 
         census.error = String(err?.message ?? err);
       }
     }
+    // T-4425: who is drawn whole changed: the crowd's list of the rest is read again (`changed`).
+    if (moved || held.size !== before) changed?.();
+  }
+  // T-4425: the seats nobody is drawn whole on, for the crowd (crowd.js addSource `outdoors`).
+  const farOf = new Map();   // seat key → { row, y }
+  function farRow(s) {
+    let f = farOf.get(s.key);
+    if (!f) {
+      const dress = sitterOf(s), base = ground?.(s.at[0], s.at[1]);
+      const child = dress.asset_id?.startsWith('child_');
+      const y = (Number.isFinite(base) ? base - 0.012 : 0) + s.seat + HIP_OVER_SEAT + 0.12 - (child ? FAR_HIP_M.child : FAR_HIP_M.adult);
+      f = { row: { person: `sit1933:${s.key}`, asset_id: dress.asset_id, ...(dress.dress_of ? { dress_of: dress.dress_of } : {}),
+        look1933: dress.look1933, far: true, at: { e: s.e, n: s.n, heading_deg: s.heading }, y } };
+      farOf.set(s.key, f);
+    }
+    return f.row;
+  }
+  function outdoors(v, within, limit = Infinity) {
+    if (!v || !Number.isFinite(v.e) || !Number.isFinite(v.n)) return [];
+    const found = [];
+    for (const s of seats) {
+      if (held.has(s.key) || refused.has(s.key)) continue;
+      const d = Math.hypot(s.e - v.e, s.n - v.n);
+      if (d <= within) found.push({ ...farRow(s), d });
+    }
+    return found.sort((a, b) => a.d - b.d).slice(0, limit);
   }
   function update(dt, camera) {
     if (!humans?.createActor || !camera?.position || !seats.length) return;
@@ -151,7 +188,7 @@ export function createFairSitters({ humans, tier = 'full', rows = [], records = 
     for (const actor of held.values()) { actor.update(dt, camera.position); census.shown++; }
   }
   return {
-    group, census, update,
+    group, census, update, outdoors,
     get figures() { return [...held.values()]; },
     dispose() { for (const key of [...held.keys()]) drop(key); },
   };

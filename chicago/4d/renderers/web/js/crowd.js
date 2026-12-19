@@ -1200,6 +1200,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // T-4149: a source's standing people (the fire's refugees, fire-refuges.js) may be drawn only
         // here (`far`), never handed over, and hold what they carried (`load`); the day's never do.
         p.farOnly = o.far === true;
+        // T-4425: a source's person at a height of its own (one seated, fair-sitters-1933.js).
+        p.fixedY = Number.isFinite(o.y) ? o.y : null;
         p.task = o.task ?? null;
         p.outfitPin = o.outfitPin;
         p.load = LOADS[o.load] ? o.load : null;
@@ -1670,6 +1672,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       sources.add(src); readAt = -Infinity;
       return () => { if (sources.delete(src)) readAt = -Infinity; };
     },
+    /** T-4425: a source's list changed (one of its people now drawn whole elsewhere): read again next frame. */
+    refresh() { readAt = -Infinity; },
     /**
      * T-4178, HARNESS ONLY: draw on held frames (the clock stopped) as on a running one, every
      * fade settled at once and nobody handed to a whole figure, so a held frame shows the
@@ -1875,7 +1879,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           // A spectator at our elbow has the same claim as someone walking by.
           for (const p of ranked) {
             if (walkers.count > walkers.cap || asked >= HAND_PER_SORT) break;
-            if (p.d >= m0 + NEAR_STEP_M * headroom.level || !p.farOnly || p.walker || p.gone || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
+            // T-4425: one seated (a height of their own) is never made a standing whole figure.
+            if (p.d >= m0 + NEAR_STEP_M * headroom.level || !p.farOnly || p.fixedY != null || p.walker || p.gone || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
             let y = p.y;
             if (p.route) {
               if (p.pivot > 0 || p.yPath != null || !((p.loopFade ?? 0) >= 1) || !(p.cum[p.cum.length - 1] - p.s > WALKER_END_M + 4)) continue;
@@ -2035,7 +2040,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // Kevin, 2026-11-29 (people bob on stairs): one walking a way up a stoop stands at the
         // height the way gives (humans.js standY, eased across each riser), not at whichever
         // tread the ground under them is read from, a jump of a riser at a time.
-        const standY = (p.actor ?? p.handing)?.standY;
+        const standY = (p.actor ?? p.handing)?.standY ?? p.fixedY;
         if (Number.isFinite(standY)) { p.y = standY; p.ye = p.e; p.yn = p.n; }
         else if (p.route && p.yPath != null) p.y = p.yPath;
         else if (p.y == null || Math.abs(p.ye - p.e) + Math.abs(p.yn - p.n) > (p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M)) {
