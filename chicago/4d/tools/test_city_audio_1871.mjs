@@ -20,7 +20,7 @@ const TEAMS = read('data/transport/driven/loops.json').rows.filter((r) => r.scen
 const src = (d, heat = 1, area = 300) => ({ x: d, y: 6, z: 0, heat, area, d });
 
 test('the 1871 city sounds are catalogued, CC0, sourced and only for 1871', () => {
-  assert.deepEqual(Object.keys(placements).sort(), ['ball-bat', 'ball-call', 'ball-catch', 'ball-cheer', 'collapse-chimney', 'collapse-frame', 'collapse-masonry', 'collapse-whoosh',
+  assert.deepEqual(Object.keys(placements).sort(), ['ball-bat', 'ball-bat-down', 'ball-bounce', 'ball-call', 'ball-catch', 'ball-cheer', 'collapse-chimney', 'collapse-frame', 'collapse-masonry', 'collapse-whoosh',
     'crowd-talk', 'engine-chuff', 'engine-cock', 'engine-valve', 'engine-whistle', 'fire-crackle', 'fire-crowd', 'fire-roar', 'fire-timber', 'open-wind', 'salvage-shovel', 'steamer-pump', 'steamer-whistle', 'struck-bell']);
   assert.deepEqual(cityPlacements(catalog, '1904'), {});
   assert.deepEqual(cityPlacements(catalog, '1835'), {});

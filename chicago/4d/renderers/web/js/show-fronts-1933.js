@@ -37,6 +37,60 @@ export function showEntrance(f,datum,bottom,api,top,wall,left,right,head,depth,l
   }
 }
 
+// T-4436: the back and side walls of a Midway show, which the street photographs never
+// show and which were built as cheaply as the fronts were built dear: board walls on a
+// light timber frame, battened at the joints, with a girt at the plate, a stage or exit
+// door, louvred vents high under the roof and, on a wall long and tall enough, a raking
+// brace. `f` is a facadeFrame on the wall (outward is +out); `top` its height over datum;
+// `door` the door's centre along it (or null) and `vents` how many vents. Reconstructed:
+// the arrangement follows ordinary show and exposition carpentry (LIBERTIES).
+const shade=(hex,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
+export function dressBack(f,datum,api,top,wall,{door=null,vents=0,brace=true}={}) {
+  const {vertex,light}=api;
+  const {w,xy,panel,ledge}=f;
+  if(w<2.5||top<2.2) return;
+  const batten=shade(wall,.82),girt=shade(wall,.74);
+  // Battens over the board joints; a girt along the plate and one at door height.
+  const pitch=light?2.4:1.2;
+  for(let x=pitch/2;x<w-.1;x+=pitch) {
+    if(door!=null && Math.abs(x-door)<1.15) continue;
+    panel(x-.045,x+.045,.05,top-.32,batten,.03);
+  }
+  ledge(0,w,top-.32,top-.12,girt,.07);
+  if(!light) ledge(0,w,2.62,2.72,girt,.05);
+  // One raking brace in an end bay of a long, tall wall: the frame's own bracing,
+  // nailed on outside where the boards are thin.
+  if(brace && !light && w>9 && top>3.6) {
+    const x0=1.4,x1=Math.min(w-1.4,x0+(top-.6)*.9),lo=.25,hi=top-.45,t=.16,o=.055;
+    const strip=api.strip;
+    strip(xy(x0,o),xy(x0+t,o),datum+lo,datum+hi,batten,xy(x1+t,o),xy(x1,o));
+  }
+  if(door!=null) {
+    // A pair of painted board doors in the period door slot of the shared atlas,
+    // framed by casings, with a drip hood over them and a step below.
+    const l=door-.82,r=door+.82,h=2.3,d=.025;
+    for(const [q,u,v] of [[xy(l,d),113,0],[xy(r,d),222,0],[xy(r,d),222,1],[xy(l,d),113,0],[xy(r,d),222,1],[xy(l,d),113,1]])
+      vertex(q,datum+(v?h:.02),'#6b5a48',u/256,v);
+    for(const [a,b] of [[l-.12,l],[r,r+.12]]) ledge(a,b,0,h+.1,girt,.06);
+    ledge(l-.12,r+.12,h,h+.12,girt,.06);
+    ledge(l-.35,r+.35,h+.22,h+.32,shade(wall,.6),.55);
+    ledge(l-.25,r+.25,0,.17,'#8e877a',.6);
+  }
+  // Louvred vents: a cased opening with slats canted down and out.
+  for(let k=0;k<vents;k++) {
+    const x=w*(k+1)/(vents+1);
+    if(door!=null && Math.abs(x-door)<1.4) continue;
+    const y0=top-1.55,y1=top-.6,half=.55;
+    panel(x-half,x+half,y0,y1,'#2a2724',.005);
+    ledge(x-half-.08,x+half+.08,y0-.08,y0,girt,.07);
+    ledge(x-half-.08,x+half+.08,y1,y1+.08,girt,.07);
+    for(const e of [x-half-.08,x+half]) ledge(e,e+.08,y0,y1,girt,.07);
+    if(!light) for(let y=y0+.1;y<y1-.05;y+=.16) {
+      api.strip(xy(x-half,.06),xy(x+half,.06),datum+y,datum+y+.12,shade(wall,.9),xy(x+half,-.02),xy(x-half,-.02));
+    }
+  }
+}
+
 // Cut the lower light of each front window around a little pass-through.
 // A metal tray sits on the counter just below the opening.
 export function ticketWindow(g,datum,api,lintel,trim,centre=false,centreTop=1.604) {
@@ -76,6 +130,11 @@ export function drawShows(record,datum,bottom,api) {
     const entrance=(...args)=>showEntrance(f,datum,bottom,api,h,wall,...args);
     for(let j=1;j<4;j++) strip(p[j],p[j-1],bottom,datum+h,wall);
     slab(p,datum+h,roof);
+    // T-4436: the sides and back are board walls, battened and braced, with a stage door.
+    for(let j=1;j<4;j++) {
+      const g=frame(p[j],p[j-1]);
+      dressBack(g,datum,api,h,wall,j===2 ? {door:g.w*.3,vents:2} : {vents:j===1||j===3 ? 0 : 1});
+    }
     // Keep the traced shell and stop walkers at each projecting booth.
     // The folded marquee is overhead and the pavement below stays clear.
     const solid=(...paths)=>api.walkEdges(record.parts[i],...paths);

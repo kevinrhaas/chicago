@@ -3790,6 +3790,100 @@
       }
     },
     {
+      "id": "ball-bounce-1871",
+      "kind": "candidate",
+      "category": "movement",
+      "title": "A ball dropping on turf",
+      "creator": "jamesdrake89",
+      "source_url": "https://freesound.org/people/jamesdrake89/sounds/662258/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/662258_4980667-hq.mp3",
+      "evidence": "assets/audio/evidence/ball-bounce-1871.json",
+      "source_duration_s": 37.704,
+      "excerpt_start_s": 2.04,
+      "excerpt_duration_s": 0.3,
+      "fade_out_s": 0.15,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-ball-game-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "A tennis ball bounced on grass, a field recording (the second of a run of bounces). T-4175: a struck ball coming down on the grounds' turf before a fielder takes it up, or a ground ball skipping, in the White Stockings' 1871 games (ball-game-1871.js), heard where it lands. The 1871 ball (base_ball_guide_1871) is a stitched leather ball, heavier than a tennis ball: a proxy.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "ball-bounce",
+        "scene": "1871",
+        "gain": 0.4,
+        "half_m": 12,
+        "max_distance_m": 90,
+        "lowpass_hz": [
+          12000,
+          1800
+        ],
+        "lowpass_far_m": 80,
+        "note": "Once where a struck ball comes down on the turf or a ground ball skips; a level and reach chosen by ear (L-1871-ball-players-4175)."
+      }
+    },
+    {
+      "id": "ball-bat-down-1871",
+      "kind": "candidate",
+      "category": "movement",
+      "title": "A wooden bat flung down",
+      "creator": "kyles",
+      "source_url": "https://freesound.org/people/kyles/sounds/637200/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/637200_612689-hq.mp3",
+      "evidence": "assets/audio/evidence/ball-bat-down-1871.json",
+      "source_duration_s": 10.728,
+      "excerpt_start_s": 0.66,
+      "excerpt_duration_s": 0.55,
+      "fade_out_s": 0.25,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-ball-game-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "A wooden baseball bat dropped and bouncing, a field recording (the first of two drops). T-4175: the striker flinging his bat down by the plate as he runs, in the White Stockings' 1871 games (ball-game-1871.js), heard where it falls; an 1871 bat was turned ash, as this one is wood.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "ball-bat-down",
+        "scene": "1871",
+        "gain": 0.16,
+        "half_m": 12,
+        "max_distance_m": 90,
+        "lowpass_hz": [
+          12000,
+          1800
+        ],
+        "lowpass_far_m": 80,
+        "note": "Once where the striker flings his bat down by the plate; a level and reach chosen by ear (L-1871-ball-players-4175)."
+      }
+    },
+    {
       "id": "crowd-walla-1893",
       "kind": "candidate",
       "category": "voices",

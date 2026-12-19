@@ -24,23 +24,27 @@ import { ATTENDANT, STEPS, BAR_Y, BAR_Z, PUSHER_Z } from './rolling-chairs-1893.
 
 const V = () => new THREE.Vector3();
 
-/** The dress: the chair company's uniform on the suit body. */
-function dressOf(root) {
-  const worn = wearFor(ATTENDANT.wear);
+/** The dress: the chair company's uniform on the suit body (`wear`, human-wear.js). */
+function dressWear(root, wear = ATTENDANT.wear) {
+  const worn = wearFor(wear);
   dressCloth(root, worn);
   wearCut(root, worn);
   if (worn?.hat) dressHat(root, worn.hat, { lod: 3 });
 }
 
-/** Both hands onto the bar: `ahead` m in front of the soles, at BAR_Y, a shoulder's width apart. */
-export function handsOnBar(root, ahead = BAR_Z - PUSHER_Z) {
+/** Both hands onto the bar: `ahead` m in front of the soles (behind, negative), `y` up, `half` m
+ *  each side of the middle (T-4430: the 1933 chair's handle and the rickshaw's crossbar too). */
+export function handsOnBar(root, ahead = BAR_Z - PUSHER_Z, y = BAR_Y, half = 0.21) {
+  return barHands(root, ahead, y, half);
+}
+function barHands(root, ahead = BAR_Z - PUSHER_Z, y = BAR_Y, half = 0.21) {
   const bones = new Map();
   root.traverse((o) => { if (o.isBone) bones.set(o.name, o); });
   for (const [side, x] of [['l', 1], ['r', -1]]) {
     const upper = bones.get(`upperarm_${side}`), lower = bones.get(`lowerarm_${side}`), hand = bones.get(`hand_${side}`);
     if (!upper || !lower || !hand) continue;
     // the figure faces +z, so its left (l) is +x
-    reach(upper, lower, hand, new THREE.Vector3(0.21 * x, BAR_Y, ahead), new THREE.Vector3(0.7 * x, -1, -0.3));
+    reach(upper, lower, hand, new THREE.Vector3(half * x, y, ahead), new THREE.Vector3(0.7 * x, -1, ahead < 0 ? 0.3 : -0.3));
     const middle = bones.get(`middle_01_${side}`), index = bones.get(`index_01_${side}`), pinky = bones.get(`pinky_01_${side}`);
     if (middle && index && pinky) layHand(hand, middle, index, pinky, V().set(0, -0.35, 1).normalize(), V().set(-x, 0, 0));
   }
@@ -50,7 +54,9 @@ export function handsOnBar(root, ahead = BAR_Z - PUSHER_Z) {
  * Bake the attendant into `layer` (rolling-chairs-1893.js attendantLayer) from humans.js's asset
  * `store`. Each bake yields to the page between poses. Returns the dress id held (to release).
  */
-export async function bakeAttendants(layer, store, { isDisposed = () => false } = {}) {
+export async function bakeAttendants(layer, store, { isDisposed = () => false, wear = ATTENDANT.wear, bar = null } = {}) {
+  const dressOf = (root) => dressWear(root, wear);
+  const handsOnBar = bar ? (root) => barHands(root, bar.ahead, bar.y, bar.half) : barHands;
   const gltf = await store.acquire(ATTENDANT.dress, 3, () => 0);
   if (isDisposed()) return ATTENDANT.dress;
   const walk = gltf.animations?.find((c) => c.name === 'walk') ?? null;

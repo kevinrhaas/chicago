@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Fair-season water transport. The 1893 deck arrangement precedes the
 // additional passenger deck later built on Christopher Columbus.
+import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { drawBoat } from './marine-landing-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
@@ -196,7 +197,7 @@ function smallBoat(s,kind,light) {
     // Keep these shorter launches and the photographed gondolas in the
     // original -X bow convention of the pier study.
     drawBoat(s,([x,y,z])=>[z,y,-x],pi/2,0,light,
-      {launch,length:launch?11.24:10.82,width:launch?2.46:1.44,doubleSided:true});
+      {launch,length:launch?11.24:10.82,width:launch?2.46:1.44,doubleSided:true,working:!launch});
     return;
   }
   const venetian=kind==='sail',r=4.9,w=1.02;
@@ -299,6 +300,72 @@ function smallBoat(s,kind,light) {
   }
 }
 
+// T-4434: what each boat's man holds, in her own frame (x ahead, y up from the
+// water, z to starboard): where he stands and his heading off her bow, the
+// launch's wheel (hub and rim radius), an oar's pivot, its shaft's way per unit
+// and the handle's measure, the stroke's swing (rad at full way). boat-crew.js
+// puts his hands on them. The gondolier and the oar keep the 1933 gondola's
+// geometry from her after oar rest; the Japanese boat's sweep is worked the
+// same way from a thole on her quarter; the sailing boat's man stands on her
+// stern deck with no helm to hold (a tiller lies below a standing man's knees).
+// All reconstructed (L-1893-boatmen-hands-4434).
+const shaft=[1.41,-.9,1.69];
+export const GEAR_1893=Object.freeze({
+  launch:{station:{x:-4.4,y:.2,z:0,heading:0,scale:1},wheel:{x:-4.19,y:1.05,z:0,r:.22}},
+  gondola:{station:{x:-4.08,y:.37,z:-.1,heading:-45,scale:1},
+    oar:{pivot:[-3.14,.85,.52],dir:shaft,handle:-.57},stroke:.31,max_speed_m_s:1.4},
+  japan:{station:{x:-4.3,y:.68,z:-.1,heading:-45,scale:1},
+    oar:{pivot:[-3.36,1.16,.51],dir:[1.41,-1.2,1.69],handle:-.57},stroke:.25,max_speed_m_s:1.5},
+  sail:{station:{x:-4,y:.63,z:0,heading:0,scale:1}},
+});
+// The gear as meshes on her own mesh: a group turned to her frame (her bow is
+// the mesh's -x), the wheel's rim and the oar each a mesh to be worked.
+function helmGear(boat,kind,light) {
+  const spec=GEAR_1893[kind];
+  if(!spec||(!spec.wheel&&!spec.oar)) return {spec};
+  const frame=new THREE.Group();
+  frame.rotation.y=pi;
+  boat.add(frame);
+  const fixed=sculpture(), n=light?4:6;
+  const part=(s,[x,y,z])=>{
+    const mesh=new THREE.Mesh(s.geometry(),boat.material);
+    mesh.position.set(x,y,z);
+    frame.add(mesh);
+    return mesh;
+  };
+  const out={spec,wheel:null,oar:null};
+  if(spec.wheel) {
+    const {x,y,z,r}=spec.wheel, rim=sculpture(), k=light?8:12;
+    fixed.rod([x+.19,.16,z],[x+.19,y,z],.07,.05,oak,n);
+    fixed.rod([x+.19,y,z],[x,y,z],.026,.026,gold,n);
+    const at=(i,u=r)=>[0,u*Math.cos(2*pi*i/k),u*Math.sin(2*pi*i/k)];
+    for(let i=0;i<k;i++) {
+      rim.rod(at(i),at(i+1),.022,.022,oak,n,false);
+      if(i%(k/4)===0) rim.rod([0,0,0],at(i,r+.07),.016,.02,oak,n);
+    }
+    out.wheel=part(rim,[x,y,z]);
+  }
+  if(spec.oar) {
+    const {pivot:[x,y,z],dir}=spec.oar, oar=sculpture();
+    const blade=(t,w)=>[dir[0]*t+.77*w,dir[1]*t,dir[2]*t-.64*w];
+    if(kind==='gondola') fixed.box([-4.15,.33,0],[.8,.06,.5],deck);
+    else {
+      // A thole post with a crutch on her quarter rail.
+      fixed.rod([x,y-.62,z],[x,y,z],.05,.04,oak,n);
+      for(const t of signs) fixed.rod([x,y-.06,z],[x+t*.1,y+.12,z],.025,.02,oak,n);
+    }
+    oar.rod(blade(spec.oar.handle,0),blade(.88,0),.03,.034,oak,n);
+    oar.rod(blade(spec.oar.handle,0),blade(spec.oar.handle+.14,0),.036,.036,hull,n);
+    for(const [a,b,u,v] of [[.86,.96,.03,.105],[.96,1.084,.105,.081]]) {
+      oar.quad(blade(a,-u),blade(a,u),blade(b,v),blade(b,-v),oak);
+      oar.quad(blade(a,-u),blade(b,-v),blade(b,v),blade(a,u),oak);
+    }
+    out.oar=part(oar,[x,y,z]);
+  }
+  part(fixed,[0,0,0]);
+  return out;
+}
+
 // The other inland craft. Their own frame has the bow on -X.
 const placements=[
   ['sail',4509,-11731,23,'Venetian sailing boat',
@@ -331,8 +398,8 @@ export function lakeTraffic(api) {
     smallBoat(s,kind,light);
     const owner=vessel('lagoon_'+kind+'_'+e,title,note,[e,n]);
     boats.push(attach(s.geometry(),owner,water,bearing*pi/180,[e,n]));
-    // T-4413 boats: what fair-boats-helm-1893.js takes at the helm or rides.
-    helm.push({mesh:boats.at(-1),kind,title,id:owner.id,e,n,yaw:bearing});
+    // T-4413 boats: what fair-boats-helm-1893.js takes at the helm or rides; T-4434: her man's gear.
+    helm.push({mesh:boats.at(-1),kind,title,id:owner.id,e,n,yaw:bearing,gear:helmGear(boats.at(-1),kind,light)});
   }
   let t=0;
   const update=dt=>{
