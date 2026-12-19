@@ -1932,6 +1932,11 @@ unlit, and a taller bed headboard"):
 - **Numbers.** `hotel-guest-decor.mjs` folds each chamber's panelled leaf back against the
   chamber wall and paints the number in gilt on a black plate over the door on the corridor side,
   or beside it at eye level where the corridor is too low (the Tremont).
+- **Runner** (Kevin 2026-12-19 "Keep going": the last leftover). `hotel-guest-decor.mjs` lays a
+  0.9 m runner of the chambers' carpet down the middle of every guest corridor, 0.3 m short of
+  the far walls and 1 cm proud of the boards, with cut edges. Where one corridor opens off the
+  side of another (the corner), a tongue of carpet runs across to the shared line and the other
+  corridor's runner starts there, so the two read as one turned length.
 
 See L-1871-hotel-guest-floors-4089.
 

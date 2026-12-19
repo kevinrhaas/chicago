@@ -4,6 +4,7 @@
 // No hotel's door or numbering survives here; leaf, plate and figures are reconstructed in the
 // manner of a first-class house of the 1860s (L-1871-hotel-guest-floors-4089).
 import { painter } from './works-decor.mjs';
+import { HOTEL_PATTERN } from './hotel-patterns.mjs';
 
 const WALNUT = [112, 78, 56], PANEL = [92, 62, 44], GILT = [214, 170, 88], PLATE = [30, 27, 25];
 
@@ -105,12 +106,66 @@ function plate(P, hall, portal, label, y) {
   });
 }
 
+const RUNNER_W = 0.9, RUNNER_END = 0.3, RUNNER_H = 0.01;
+const box2 = (r) => {
+  const x = r.polygon.map((p) => p[0]), z = r.polygon.map((p) => p[1]);
+  return { x0: Math.min(...x), x1: Math.max(...x), z0: Math.min(...z), z1: Math.max(...z) };
+};
+
+/** A runner down the middle of a guest corridor, in the chambers' carpet (T-4089, Kevin 2026-12-19
+ * leftovers). Where a second corridor opens off this one's side, a tongue of the same carpet runs
+ * across to meet that corridor's runner; where it opens off this one's end, the runner runs on to
+ * the meeting line. */
+function runner(B, plan, room, tags, y) {
+  if (room.polygon.length !== 4) return;
+  const b = box2(room), alongX = b.x1 - b.x0 >= b.z1 - b.z0;
+  const span = alongX ? b.z1 - b.z0 : b.x1 - b.x0, w = Math.min(RUNNER_W, span - 0.5);
+  if (w < 0.4) return;
+  const mid = alongX ? (b.z0 + b.z1) / 2 : (b.x0 + b.x1) / 2;
+  let lo = (alongX ? b.x0 : b.z0) + RUNNER_END, hi = (alongX ? b.x1 : b.z1) - RUNNER_END;
+  const tongues = [];
+  for (const o of plan.rooms) {
+    if (o === room || o.kind !== 'hotel_hall' || o.level !== room.level || !o.id?.startsWith('guest_') || o.polygon.length !== 4) continue;
+    const q = box2(o), e = 1e-3;
+    const touch = !(q.x0 > b.x1 + e || q.x1 < b.x0 - e || q.z0 > b.z1 + e || q.z1 < b.z0 - e);
+    if (!touch) continue;
+    const oAlongX = q.x1 - q.x0 >= q.z1 - q.z0;
+    if (oAlongX === alongX) continue;
+    const oMid = oAlongX ? (q.z0 + q.z1) / 2 : (q.x0 + q.x1) / 2;
+    // the other corridor crosses this one's line at oMid along it: past an end, it opens off that
+    // end and the runner runs on to the meeting line
+    const start = alongX ? b.x0 : b.z0, end = alongX ? b.x1 : b.z1;
+    if (oMid <= start) { lo = start; continue; }
+    if (oMid >= end) { hi = end; continue; }
+    // it opens off this one's side: a tongue from the runner's edge to the shared wall
+    const side = (alongX ? q.z0 : q.x0) >= mid ? 1 : -1;
+    const wall = side > 0 ? (alongX ? b.z1 : b.x1) : (alongX ? b.z0 : b.x0);
+    tongues.push([oMid - w / 2, oMid + w / 2, mid + side * w / 2, wall]);
+    lo = Math.min(lo, oMid - w / 2); hi = Math.max(hi, oMid + w / 2);
+  }
+  const top = y + RUNNER_H, P = (u, v, h = top) => (alongX ? [u, h, v] : [v, h, u]);
+  const lay = (u0, u1, v0, v1, edges) => {
+    [v0, v1] = [Math.min(v0, v1), Math.max(v0, v1)];
+    const pts = [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)];
+    B.poly('textile', room.level, pts, pts.map(([x, , z]) => [x, z]), [0, 1, 0], tags.floor, null, HOTEL_PATTERN.carpet);
+    // the cut edges of the strip, standing the carpet's thickness off the boards
+    for (const [a, c, n] of edges) {
+      const e = [P(a[0], a[1], y), P(c[0], c[1], y), P(c[0], c[1]), P(a[0], a[1])];
+      B.poly('textile', room.level, e, e.map(([x, h, z]) => [x + z, h]), alongX ? [n[0], 0, n[1]] : [n[1], 0, n[0]], tags.floor, null, HOTEL_PATTERN.carpet);
+    }
+  };
+  const v0 = mid - w / 2, v1 = mid + w / 2;
+  lay(lo, hi, v0, v1, [[[lo, v0], [hi, v0], [0, -1]], [[lo, v1], [hi, v1], [0, 1]], [[lo, v0], [lo, v1], [-1, 0]], [[hi, v0], [hi, v1], [1, 0]]]);
+  for (const [u0, u1, va, vb] of tongues) lay(u0, u1, va, vb, [[[u0, va], [u0, vb], [-1, 0]], [[u1, va], [u1, vb], [1, 0]]]);
+}
+
 /** The guest floors' doors: the leaf in each chamber, the number on the corridor side. */
 export function drawGuestDecor(B, plan, room, tags) {
   if (!room.id?.startsWith('guest_')) return;
   const byId = new Map(plan.rooms.map((r) => [r.id, r]));
   const y = plan.levels[room.level].floor_m;
   const doors = (plan.portals ?? []).filter((p) => p.kind === 'doorway' && p.rooms.includes(room.id));
+  if (room.kind === 'hotel_hall') runner(B, plan, room, tags, y);
   let P = null;
   for (const p of doors) {
     const other = byId.get(p.rooms.find((id) => id !== room.id));
