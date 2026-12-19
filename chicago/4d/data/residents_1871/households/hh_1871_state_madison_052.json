@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_052",
  "scene": "1871",
- "name": "The Adams household at 124 Randolph",
+ "name": "The Drew household at 188 Wabash av.",
  "head": "hh_1871_state_madison_052_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_010_s_r07",
+   "place_or_structure_id": "context1871_wabash_0209_076",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Louis Adams at 124 Randolph (p. 69); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles W. Drew at 188 Wabash av. (p. 276); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 69",
-   "claim": "The head of the household as the alphabetical directory prints them: Adams Louis, (Adams & Sehlossman), r. 124 Randolph. The rest of the household is reconstructed."
+   "locator": "p. 276",
+   "claim": "The head of the household as the alphabetical directory prints them: Drew Charles W., (Miller & Drew), r. 188 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_052_1",
-   "name": "Louis Adams",
+   "name": "Charles W. Drew",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 69: printed 'Adams Louis', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 276: printed 'Drew Charles W.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 69)",
+     "value": "As Edwards' 1871 directory prints it (p. 276)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "124 Randolph",
+     "value": "188 Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A bank at 162 LaSalle",
+     "value": "A bank at 60 N. Clark",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 69",
-     "claim": "Adams Louis, (Adams & Sehlossman), r. 124 Randolph"
+     "locator": "p. 276",
+     "claim": "Drew Charles W., (Miller & Drew), r. 188 Wabash av."
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Louis Adams living at 124 Randolph (p. 69). He was born about 1837 in Michigan and came to Chicago about 1854. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Charles W. Drew living at 188 Wabash av. (p. 276). He was born about 1837 in Michigan and came to Chicago about 1854. On a working day he leaves home in the morning for work at a bank at 60 N. Clark. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_052_2",
-   "name": "Sarah Adams",
+   "name": "Sarah Drew",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1842 in Michigan and came to Chicago about 1854. She keeps house for her husband Louis and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Lake Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1842 in Michigan and came to Chicago about 1854. She keeps house for her husband Charles and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Lake Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_052_3",
-   "name": "Daniel Adams",
+   "name": "Daniel Drew",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +281,7 @@
   },
   {
    "id": "hh_1871_state_madison_052_4",
-   "name": "Frederick Adams",
+   "name": "Frederick Drew",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -428,7 +428,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1845 in County Roscommon, Ireland. She is the hired girl of the Adams household, living in, and has Sunday afternoons to herself."
+     "She was born about 1845 in County Roscommon, Ireland. She is the hired girl of the Drew household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

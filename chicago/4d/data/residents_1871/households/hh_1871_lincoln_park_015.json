@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_015",
  "scene": "1871",
- "name": "The Hedges household at 774 Sedgwick",
+ "name": "The Erbe household at 729 N. Wells",
  "head": "hh_1871_lincoln_park_015_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0346_016_s_03",
+   "place_or_structure_id": "context1871_core_0336_007_s_08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Samuel P. Hedges at 774 Sedgwick (p. 415); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Philip Erbe at 729 N. Wells (p. 299); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 415",
-   "claim": "The head of the household as the alphabetical directory prints them: Hedges Samuel P, physician, r. 774 Sedgwick. The rest of the household is reconstructed."
+   "locator": "p. 299",
+   "claim": "The head of the household as the alphabetical directory prints them: Erbe Philip, cooper, r. 729 N. Wells. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_015_1",
-   "name": "Samuel P. Hedges",
+   "name": "Philip Erbe",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "physician",
+    "value": "cooper",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 415."
+    "note": "As Edwards' 1871 directory prints the calling, p. 299."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 415: printed 'Hedges Samuel P', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 299: printed 'Erbe Philip', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 415)",
+     "value": "As Edwards' 1871 directory prints it (p. 299)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "774 Sedgwick",
+     "value": "729 N. Wells",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Physician",
+     "value": "Cooper",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A physician's office on Dearborn Street",
+     "value": "A manufacturer's shop at 8 N. Dearborn",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 415",
-     "claim": "Hedges Samuel P, physician, r. 774 Sedgwick"
+     "locator": "p. 299",
+     "claim": "Erbe Philip, cooper, r. 729 N. Wells"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Samuel P. Hedges, physician, living at 774 Sedgwick (p. 415). He was born about 1828 in Ohio and came to Chicago about 1852. He works as a physician, and the household lives on the North Side near Lincoln Park. On a working day he goes down town to a physician's office on Dearborn Street. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Philip Erbe, cooper, living at 729 N. Wells (p. 299). He was born about 1828 in Ohio and came to Chicago about 1852. He works as a cooper, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at a manufacturer's shop at 8 N. Dearborn. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_015_2",
-   "name": "Frances Hedges",
+   "name": "Frances Erbe",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1830 in Ohio and came to Chicago about 1852. She keeps house for her husband Samuel and their family on the North Side near Lincoln Park. On a weekday afternoon she goes down town to the stores, to a dry goods store on Clark Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1830 in Ohio and came to Chicago about 1852. She keeps house for her husband Philip and their family on the North Side near Lincoln Park. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_015_3",
-   "name": "Susan Hedges",
+   "name": "Susan Erbe",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

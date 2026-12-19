@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_047",
  "scene": "1871",
- "name": "The Bidwell household at 49 Jackson",
+ "name": "The Richmond household at 182 Dearborn",
  "head": "hh_1871_state_madison_047_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0100_001_n_r01",
+   "place_or_structure_id": "context1871_core_0059_002_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Maria Bidwell at 49 Jackson (p. 122); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Isadore Richmond at 182 Dearborn (p. 754); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 122",
-   "claim": "The head of the household as the alphabetical directory prints them: Bidwell Maria Mrs, no calling printed, r. 49 Jackson. The rest of the household is reconstructed."
+   "locator": "p. 754",
+   "claim": "The head of the household as the alphabetical directory prints them: Richmond Isadore Miss, no calling printed, r. 182 Dearborn. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_047_1",
-   "name": "Mrs. Maria Bidwell",
+   "name": "Isadore Richmond",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 122: printed 'Bidwell Maria Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 754: printed 'Richmond Isadore Miss', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 122)",
+     "value": "As Edwards' 1871 directory prints it (p. 754)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "49 Jackson",
+     "value": "182 Dearborn",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 122",
-     "claim": "Bidwell Maria Mrs, no calling printed, r. 49 Jackson"
+     "locator": "p. 754",
+     "claim": "Richmond Isadore Miss, no calling printed, r. 182 Dearborn"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Maria Bidwell living at 49 Jackson (p. 122). She was born about 1820 in County Limerick, Ireland and came to Chicago about 1858. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Isadore Richmond living at 182 Dearborn (p. 754). She was born about 1820 in County Limerick, Ireland and came to Chicago about 1858. The family's church is Holy Family."
     ]
    }
   }

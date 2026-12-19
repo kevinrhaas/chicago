@@ -36,16 +36,16 @@ def read_table(name):
 
 def house_scales():
     """Use neighboring models for size only. No identity is inferred from proximity."""
-    earlier = [r for r in read(DATA/'context/1871.json')['buildings']
-               if 690 < r['e'] < 1220 and -2945 < r['n'] < -1235
-               and r['kit'] not in ('stable', 'frame_shop') and not r['kit'].startswith('commercial')]
+    # T-4183: the 1871 town's houses here, measured before it was drawn to the 1868-9 Sanborn
+    # sheets (766 houses, dev 52d16e9d5): the 1893 neighbours keep the sizes they were built at.
+    earlier = (8.91, 17.48)
     later = read(DATA/'context/1904.json')
     rows = [r for r in later['buildings']
             if later['enums']['rule'][r[12]] == 'dwelling_masonry'
             and later['enums']['src'][r[11]] in later['sheet_sources']]
     # Traced Prairie lots may face either way. The shorter dimension is a
     # frontage proxy here. Never import the projected 1904 blocks or residents.
-    return ((median(r['width_m'] for r in earlier), median(r['depth_m'] for r in earlier)),
+    return (earlier,
             (median(min(r[3:5]) for r in rows), median(max(r[3:5]) for r in rows)))
 
 

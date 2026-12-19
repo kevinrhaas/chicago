@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_046",
  "scene": "1871",
- "name": "The Moran household at 217 Randolph",
+ "name": "The Nicholas household at 211 Randolph",
  "head": "hh_1871_court_house_046_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -17,9 +17,9 @@
    "kind": "home",
    "place_or_structure_id": "context1871_core_0165_013_n_r04",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James P. Moran at 217 Randolph (p. 641); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Fred C. Nicholas at 211 Randolph (p. 666); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 641",
-   "claim": "The head of the household as the alphabetical directory prints them: Moran James P., (Straub & Moran), \"r. 1485 State .Morau James, tailor, r. 217 Randolph. The rest of the household is reconstructed."
+   "locator": "p. 666",
+   "claim": "The head of the household as the alphabetical directory prints them: Nicholas Fred C., clerk M. C. R. R, r. 211 Randolph. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_046_1",
-   "name": "James P. Moran",
+   "name": "Fred C. Nicholas",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,6 +57,12 @@
     "high": 42,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "clerk",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 666."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -75,23 +81,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 641: printed 'Moran James P.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 666: printed 'Nicholas Fred C.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 641)",
+     "value": "As Edwards' 1871 directory prints it (p. 666)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "217 Randolph",
+     "value": "211 Randolph",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
+    },
+    {
+     "label": "Calling",
+     "value": "Clerk",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 15 N. Carpenter",
+     "value": "A clothing store at 224 5th av.",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 641",
-     "claim": "Moran James P., (Straub & Moran), \"r. 1485 State .Morau James, tailor, r. 217 Randolph"
+     "locator": "p. 666",
+     "claim": "Nicholas Fred C., clerk M. C. R. R, r. 211 Randolph"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James P. Moran living at 217 Randolph (p. 641). He was born about 1829 in County Mayo, Ireland and came to Chicago about 1850. On a working day he leaves home in the morning for work at an office at 15 N. Carpenter. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Fred C. Nicholas, clerk, living at 211 Randolph (p. 666). He was born about 1829 in County Mayo, Ireland and came to Chicago about 1850. He works as a clerk, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a clothing store at 224 5th av.. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_046_2",
-   "name": "Honora Moran",
+   "name": "Honora Nicholas",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1829 in County Mayo, Ireland and came to Chicago about 1850. She keeps house for her husband James and their family near the Court House square. On a weekday afternoon she goes down town to the stores, to a clothing store on State Street and along the street. The family's church is Holy Family."
+     "She was born about 1829 in County Mayo, Ireland and came to Chicago about 1850. She keeps house for her husband Fred and their family near the Court House square. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_046_3",
-   "name": "Bernard Moran",
+   "name": "Bernard Nicholas",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

@@ -46,13 +46,15 @@ export function flightGap(len, used, spare = 0) {
   return round(Math.min(LANDING_M, Math.max(EDGE_GAP_M, (len - used) / 2) + spare));
 }
 /**
- * A dog-leg's flights stand level at the end they turn at, close to its wall unless a full
- * landing fits at both ends: the turn's way across from one strip to the other is the
- * open floor at the far end, and a part landing there would leave which way each flight
- * climbs to chance (assemble.mjs flightDirection), stranding the floors above.
+ * A dog-leg's flights stand level at one end, close to its wall unless a full landing fits
+ * at both ends: the first floor's way across from one strip to the other is the open floor
+ * at the far end, and each flight says which way it climbs (`climbs`, T-4183).
  */
-export function doglegGap(len, longest) {
-  return longest + 2 * LANDING_M <= len ? LANDING_M : EDGE_GAP_M;
+export function doglegGap(len, longest, flights = 2) {
+  if (longest + 2 * LANDING_M <= len) return LANDING_M;
+  // T-4183: three flights or more turn at both ends (the first and last floors they climb
+  // between are crossed at the far end, the next at this one), so each end keeps what it can
+  return flights >= 3 ? round(Math.max(EDGE_GAP_M, Math.min(LANDING_M, (len - longest) / 2))) : EDGE_GAP_M;
 }
 const DOOR_CLEAR_M = 1.4;     // and this far back from the front door in a centre hall
 const PASSAGE_M = 0.9;        // clear width beside a flight
@@ -88,13 +90,18 @@ export function placeFlights(levels, zLo, zHi, xFlight, dog, R) {
   const startBack = R.chance(0.6);
   for (const f of flights) {
     // a dog-leg's flights stand level at the end they turn at; straight flights share the hall
-    const gap = dogleg ? doglegGap(len, longest) : flightGap(len, n <= 2 ? longest : 2 * longest + 0.9, n <= 2 ? 0 : longest - f.run_m);
+    const gap = dogleg ? doglegGap(len, longest, flights.length) : flightGap(len, n <= 2 ? longest : 2 * longest + 0.9, n <= 2 ? 0 : longest - f.run_m);
     const back = dogleg ? startBack : (f.k % 2 === 0) === startBack;
     const z0 = back ? round(zHi - gap - f.run_m) : round(zLo + gap);
     const xs = dogleg ? dog[f.k % 2] : xFlight;
     f.poly = rect(xs[0], z0, xs[1], round(z0 + f.run_m));
     f.z = [z0, round(z0 + f.run_m)];
     f.strip = xs;
+    // T-4183: a dog-leg's flights turn at the end they stand level at: the first climbs to it,
+    // the next back from it, and so on. Said, not left to the landings (assemble.mjs
+    // flightDirection takes the larger one, which sends both flights the same way and strands
+    // the floor above wherever the open end's landing is the larger)
+    if (dogleg) f.climbs = [0, (f.k % 2 === 0) === startBack ? -1 : 1];
   }
   return { flights, dogleg };
 }
@@ -219,6 +226,7 @@ function layout(building, t, library, year, seed, { garret = true, roomy = false
   const across = (x, z0, z1, width) => { const c = (z0 + z1) / 2; return [[x, c - width / 2], [x, c + width / 2]]; };
   const door = (a, b, edge) => portal('doorway', a, b, edge);
   let flights = [];
+  let dogleg = false;                               // T-4183: the flights double back in the hall
   let stairRoom = null;                             // the ground room a flight stands in
 
   if (scheme === 'centre_hall') {
@@ -238,6 +246,7 @@ function layout(building, t, library, year, seed, { garret = true, roomy = false
       const out = placeFlights(levels, zLo, zK, xFlight, dog, R);
       if (!out.flights) return out;
       flights = out.flights;
+      dogleg = out.dogleg;
       stairRoom = 'g_hall';
     }
     // Each side splits into a front and a back room on a side bay line.
@@ -282,9 +291,9 @@ function layout(building, t, library, year, seed, { garret = true, roomy = false
         const kf = rooms.find((r) => r.id === front).kind, kb = rooms.find((r) => r.id === back).kind;
         const wide = L === 0 && ['parlor', 'sitting_room'].includes(kf) && ['parlor', 'sitting_room', 'dining_room'].includes(kb) && xs[1] - xs[0] >= 2.6;
         if (wide && R.chance(0.6)) portal('sliding_doors', front, back, along(z, xs[0] + 0.3, xs[1] - 0.3, Math.min(1.8, xs[1] - xs[0] - 0.8)), { head_m: 2.5 });
-        else if (reached < 2 || R.chance(0.4)) door(front, back, along(z, xs[0] + 0.3, xs[1] - 0.3, 0.85));
+        else if (dogleg || reached < 2 || R.chance(0.4)) door(front, back, along(z, xs[0] + 0.3, xs[1] - 0.3, 0.85));
         // the dining room serves from the kitchen
-        if (L === 0 && kb === 'dining_room') door(back, `${p}_back`, along(zK, xs[0] + 0.3, xs[1] - 0.3, 0.85));
+        if ((L === 0 && kb === 'dining_room') || (L > 0 && dogleg)) door(back, `${p}_back`, along(zK, xs[0] + 0.3, xs[1] - 0.3, 0.85));
       }
     }
   } else {
@@ -309,6 +318,7 @@ function layout(building, t, library, year, seed, { garret = true, roomy = false
       const out = placeFlights(levels, zA, zK, xFlight, dog, R);
       if (!out.flights) return out;
       flights = out.flights;
+      dogleg = out.dogleg;
       stairRoom = 'g_hall';
     }
     const hallPass = n > 1 ? xPass : xHall;
@@ -345,13 +355,15 @@ function layout(building, t, library, year, seed, { garret = true, roomy = false
         // the rooms open one to the next, and the last to the back room, so none is
         // left behind a flight
         ids.forEach((m, i) => {
-          if (i > 0 && (!m.hallDoor || !ids[i - 1].hallDoor || R.chance(0.5))) door(ids[i - 1].id, m.id, along(m.z0, xRooms[0] + 0.3, xRooms[1] - 0.3, 0.85));
+          // T-4183: a dog-leg's flights fill the hall between its landings, so its turning
+          // floor is reached from one end of the hall only: there the rooms always open through
+          if (i > 0 && (dogleg || !m.hallDoor || !ids[i - 1].hallDoor || R.chance(0.5))) door(ids[i - 1].id, m.id, along(m.z0, xRooms[0] + 0.3, xRooms[1] - 0.3, 0.85));
         });
         const last = ids[ids.length - 1];
-        if (!last.hallDoor || (L === 0 && rooms.find((r) => r.id === last.id).kind === 'dining_room') || R.chance(0.3)) {
+        if (dogleg || !last.hallDoor || (L === 0 && rooms.find((r) => r.id === last.id).kind === 'dining_room') || R.chance(0.3)) {
           door(last.id, back, along(zK, xRooms[0] + 0.3, xRooms[1] - 0.3, 0.85));
         }
-        if (!ids[0].hallDoor) door(front, ids[0].id, along(zA, xRooms[0] + 0.3, xRooms[1] - 0.3, 0.85));
+        if (dogleg || !ids[0].hallDoor) door(front, ids[0].id, along(zA, xRooms[0] + 0.3, xRooms[1] - 0.3, 0.85));
       } else {
         // a cottage without a hall: the rooms run one behind another, each door off the
         // same flank, as in a railroad flat
@@ -410,6 +422,7 @@ function layout(building, t, library, year, seed, { garret = true, roomy = false
     from: { level: f.k, room: f.k === 0 ? stairRoom : `f${f.k}_hall` },
     to: { level: f.k + 1, room: `f${f.k + 1}_hall` },
     polygon: f.poly, width_m: round(f.strip[1] - f.strip[0]), risers: f.risers, tread_m: f.tread_m,
+    ...(f.climbs ? { climbs: f.climbs } : {}),
     grade: 'reconstructed', sources: [],
   }));
   if (roofStair) stairs.push(roofStair);
