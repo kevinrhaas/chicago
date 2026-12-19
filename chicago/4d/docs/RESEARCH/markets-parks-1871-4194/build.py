@@ -17,7 +17,11 @@ and the ship yards and dry dock Edwards lists (M6). It writes:
   merged in place into data/landmarks/research.json (a record already there is rewritten where
   it stands, a new one added at the end);
 * the farmers' wagons standing in the Haymarket, rows `haymarket_stand_1871_*` of
-  data/transport/parked/placements.json (the other rows untouched).
+  data/transport/parked/placements.json (the other rows untouched);
+* the Catholic Cemetery's graveled walks, a ground in data/landmarks/research.json
+  (`catholic_cemetery_walks_1871`), and the arborvitae in its family lots,
+  data/context/1871/catholic_cemetery_evergreens_1871.json (drawn by
+  tools/lay_1871_street_furniture.py with the parks' trees).
 
 The widened street itself is the emitter's (generators/city_1871_emit.py WIDENED_STREETS); the
 Catholic Cemetery's ground, fence and trees are laid with the parks
@@ -41,6 +45,7 @@ ROOT = HERE.parents[2]
 ORIGIN_E, ORIGIN_N = 447072.7, 4637395.8   # data/datum.json
 TICKET = "T-4194"
 LIBERTY = "L-1871-markets-parks-4194"
+CATH_LIBERTY = "L-1871-catholic-cemetery-finish-4194"
 RESEARCH = ROOT / "data/landmarks/research.json"
 PARKED = ROOT / "data/transport/parked/placements.json"
 PARKED_PREFIX = "haymarket_stand_1871_"
@@ -433,8 +438,21 @@ def couch_railing():
 CATH_E0, CATH_N0 = 686.0, 2462.0
 CATH_W, CATH_D = 42.0, 64.0
 LOT, ALLEY = 6.1, 1.83        # twenty-foot lots, six-foot alleys (the 1845 plat, Bannos)
+# T-4194 (the cemetery's finish, 2026-12-19): the alleys between the columns are graveled walks
+# (Pinkerton 1878, p. 84: a foot-stone "fell from the elevation of the graded mound with a sharp
+# crash upon the graveled walk below"), and the middle one of the patch's four is a ten-foot
+# thoroughfare, as the plat has ten-foot main thoroughfares (Bannos). Where the plat runs its
+# thoroughfares south of Burton Place is not known, so this one's place is reconstructed.
+THOROUGHFARE = 3.05
+CATH_GAPS = (ALLEY, ALLEY, THOROUGHFARE, ALLEY)   # west to east, between the five columns of lots
+CATH_WALK_KIND = "gravel_walk"
 PINKERTON = "pinkerton_1878_criminal_reminiscences"
 NU_CATH = "northwestern_hidden_truths_catholic_cemetery"
+# T-4194: Pinkerton hid "within a heavy clump of arbor vita ornamenting a family lot" (p. 80) and ran
+# past "clumps of evergreens" (p. 85). Some families' lots keep a clump of American arborvitae, grown
+# in a grave's room the lot had left empty; which lots, how many plants and their size are
+# reconstructed. Written for tools/lay_1871_street_furniture.py, which draws them with the parks' trees.
+CATH_EVERGREENS = ROOT / "data/context/1871/catholic_cemetery_evergreens_1871.json"
 
 #: a lot's means -> weights of each grave's marker: (none, wooden cross, pine head-board, headstone,
 #: marble cross). Reconstructed (L-1871-markets-parks-4194): Pinkerton has crosses everywhere,
@@ -442,6 +460,39 @@ NU_CATH = "northwestern_hidden_truths_catholic_cemetery"
 #: beside it; a wooden marker of the 1840s and 50s was often gone by 1871, so many mounds are bare.
 CATH_MARKS = {0: (0.34, 0.44, 0.14, 0.06, 0.02), 1: (0.26, 0.38, 0.06, 0.20, 0.10), 2: (0.16, 0.22, 0.0, 0.34, 0.28)}
 CATH_PAINT = (("black", 0.5), ("white", 0.16), ("blue", 0.12), ("red", 0.08), ("bare", 0.14))
+
+
+evergreens = []      # [e, n, scale] of each arborvitae, filled by catholic_graves()
+
+
+def catholic_walks():
+    """The patch's graveled walks: the alleys between its columns of lots and the ten-foot thoroughfare."""
+    polys, x = [], 1.0
+    for g in CATH_GAPS:
+        x += LOT
+        e0, e1 = CATH_E0 + x, CATH_E0 + x + g
+        n0, n1 = CATH_N0 + 0.3, CATH_N0 + CATH_D - 0.3
+        polys.append({"kind": CATH_WALK_KIND, "pts": [[round(e0, 2), round(n0, 2)], [round(e1, 2), round(n0, 2)],
+                                                      [round(e1, 2), round(n1, 2)], [round(e0, 2), round(n1, 2)]]})
+        x += g
+    src = [{"id": PINKERTON, "locator": "p. 84: a small foot-stone 'fell from the elevation of the graded mound with a sharp "
+                                        "crash upon the graveled walk below' (of 1857)"},
+           {"id": NU_CATH, "locator": "cath_cem_main.html: the 1845 plat's twenty-foot square lots, the north-south alleys "
+                                      "between them five and six feet wide, and its ten-foot main thoroughfares (text only)"}]
+    return {"id": "catholic_cemetery_walks_1871", "name": "The Catholic Cemetery's graveled walks", "years": ["1871"],
+            "kind": CATH_WALK_KIND, "polys": polys,
+            "where": "between the columns of family lots in the patch of graves by the Dearborn Street front",
+            "surface": "gravel, raked between the lots' grass",
+            "says": "The graveled walks between the family lots of the old Catholic Cemetery: six-foot alleys between the "
+                    "columns of twenty-foot lots, and a ten-foot thoroughfare.",
+            "grade": "documented", "position_grade": "reconstructed", "surface_grade": "inferred",
+            "placed_by": "between the patch's columns of lots (catholic_cemetery_1871): the alleys six feet wide as in the "
+                         "plat's south half, the middle one ten feet as its main thoroughfares are",
+            "sources": src,
+            "note": "Pinkerton names the graveled walk (of 1857); Bannos's reading of the 1845 plat gives the alleys' and "
+                    "thoroughfares' widths. Where the plat's walks ran south of Burton Place is not known: these follow the "
+                    f"patch's own lots, and which one is the thoroughfare is this project's ({CATH_LIBERTY}).",
+            "ticket": TICKET, "liberty": CATH_LIBERTY}
 
 
 def _pick(rng, pairs):
@@ -486,10 +537,14 @@ def catholic_graves():
                        "storeys": [round(h, 2)], "wall": wall, "roof": {"kind": "flat", "covering": "stone_trim"},
                        "faces": blank4(), "confidence": "reconstructed", "sources": srcs, "note": note, "marker": mk})
 
-    ncol = int((CATH_W - 2.0 + ALLEY) // (LOT + ALLEY))
+    cols = [1.0]
+    for g in CATH_GAPS:
+        cols.append(cols[-1] + LOT + g)
+    assert cols[-1] + LOT <= CATH_W - 1.0, "the lots overrun the patch"
     nrow = int((CATH_D - 2.0) // LOT)
-    for c in range(ncol):
-        lx = 1.0 + c * (LOT + ALLEY)
+    ev_rng = random.Random(41941)            # the evergreens' own draw, so the graves' stay as they were
+    evergreens.clear()
+    for c, lx in enumerate(cols):
         for r in range(nrow):
             ly = 1.0 + r * LOT
             if rng.random() < 0.16:          # a family has taken its dead up to Calvary
@@ -497,6 +552,7 @@ def catholic_graves():
                 continue
             means = _pick(rng, ((0, 0.45), (1, 0.4), (2, 0.15)))
             fill = rng.uniform(0.6, 1.0)
+            planted = means >= 1 and ev_rng.random() < 0.3   # a family that kept up its lot planted arborvitae
             monument = means == 2 and rng.random() < 0.8
             if monument:                     # at the head of the lot, its west tier's middle left for it
                 mk_kind = "cross" if rng.random() < 0.7 else "obelisk"
@@ -512,6 +568,15 @@ def catholic_graves():
                     if monument and tier == 0 and j in (1, 2):
                         continue
                     if rng.random() > fill:
+                        if planted:              # the grave's room left empty: a clump of arborvitae in it
+                            planted = False
+                            sx, sy = lx + 0.62 + tier * 3.05 + 0.925, ly + 0.36 + j * 1.45 + 0.425
+                            for k in range(ev_rng.choice((1, 2, 2, 3))):
+                                ox = (k - 0.5) * 0.7 if k < 2 else 0.0
+                                oy = 0.0 if k < 2 else ev_rng.choice((-0.35, 0.35))
+                                evergreens.append([round(CATH_E0 + sx + ox + ev_rng.uniform(-0.08, 0.08), 2),
+                                                   round(CATH_N0 + sy + oy + ev_rng.uniform(-0.08, 0.08), 2),
+                                                   round(ev_rng.uniform(0.85, 1.15), 2)])
                         continue
                     gx = lx + 0.62 + tier * 3.05 + rng.uniform(-0.08, 0.08)
                     y = ly + 0.36 + j * 1.45 + rng.uniform(-0.06, 0.06)
@@ -560,9 +625,11 @@ def catholic_graves():
                          "stand, the wooden crosses and head-boards are not drawn burning."},
         "blocks": blocks,
         "note": "A patch of the old Catholic Cemetery's graves by its Dearborn Street front, in twenty-foot lots with six-foot "
-                "alleys between their columns as the cemetery's 1845 plat lays them out (Bannos, Hidden Truths), and marked "
-                "as Pinkerton saw it: painted wooden crosses, white marble crosses, headstones and foot-stones, a cross on a "
-                f"family's monument. Which lot holds what, and every marker's design, size and place, are reconstructed ({LIBERTY}).",
+                "alleys between their columns as the cemetery's 1845 plat lays them out (Bannos, Hidden Truths), the middle "
+                "one a ten-foot thoroughfare, and marked as Pinkerton saw it: painted wooden crosses, white marble crosses, "
+                "headstones and foot-stones, a cross on a family's monument. The alleys are graveled walks "
+                "(catholic_cemetery_walks_1871) and some lots keep a clump of arborvitae (Pinkerton, pp. 80, 84-85). Which lot "
+                f"holds what, and every marker's design, size and place, are reconstructed ({LIBERTY}, {CATH_LIBERTY}).",
         "sources": [EDWARDS, ANDREAS, MITCHELL, NU_CATH, PINKERTON, NPS48],
     }
     pos = position(CATH_E0, CATH_N0, 0.0, "The Catholic Cemetery, between Schiller Street and North Avenue, Dearborn Street to the lake.",
@@ -579,10 +646,11 @@ def catholic_graves():
                              "note": "The Catholic burial ground on the lake shore, listed in 1871; burials had stopped and the "
                                      "removals begun. The scene's phase ends with the fire."},
         "build_note": "Built T-4194 (2026-12-18) on the landmark_1871 archetype (T-4147's grave markers); the lots and the "
-                      "crosses T-4194 (2026-12-19).",
-        "history": "The old Catholic burial ground on the lake shore, laid out in twenty-foot family lots and marked with "
-                   "crosses painted black or bright colours or carved in white marble. Burials stopped in 1866 and some families "
-                   "had moved their dead to Calvary. The rest were taken up from 1873, when the ground was laid out for houses.",
+                      "crosses T-4194 (2026-12-19); the ten-foot thoroughfare between the third and fourth columns, the "
+                      "graveled walks and the arborvitae T-4194 (2026-12-19, the cemetery's finish).",
+        "history": "The old Catholic burial ground on the lake shore: family lots along graveled walks, some planted with "
+                   "arborvitae, their crosses painted black or bright colours or carved in white marble. Burials stopped in 1866 "
+                   "and some families had moved their dead to Calvary. The rest were taken up from 1873 for house lots.",
         "position": pos,
         "footprint": {"polygon": [[0, 0], [CATH_W, 0], [CATH_W, CATH_D], [0, CATH_D]], "confidence": "reconstructed",
                       "sources": [EDWARDS, MITCHELL],
@@ -600,7 +668,8 @@ def catholic_graves():
         "North av.' and Mitchell's 1870 map letters CATHOLIC CEMETERY from Dearborn Street to the lake. Andreas's fire "
         "narrative has William H. Clarke's house 'on Dearborn Street, fronting the Catholic Cemetery on the lake shore, and "
         f"about two blocks south of the old Chicago Cemetery'. {mounds} graves and {markers} markers ({crosses} of them crosses) "
-        f"are drawn in one patch by the Dearborn Street front, in twenty-foot lots, {lots_empty} of them emptied for Calvary.",
+        f"are drawn in one patch by the Dearborn Street front, in twenty-foot lots, {lots_empty} of them emptied for Calvary, "
+        f"along graveled walks (Pinkerton, p. 84), with {len(evergreens)} arborvitae in clumps in family lots (Pinkerton, p. 80).",
         phase)
 
 
@@ -825,7 +894,9 @@ def miller():
 
 
 GROUND_KINDS = {"dock_basin": {"hex": "#3b4848", "jitter": 0.04, "layer": 2,
-                               "what": "a dry dock's basin, flooded: still water between timber walls"}}
+                               "what": "a dry dock's basin, flooded: still water between timber walls"},
+                CATH_WALK_KIND: {"hex": "#a1968a", "jitter": 0.07, "layer": 1,
+                                 "what": "a cemetery's graveled walk between its lots"}}
 
 
 # --------------------------------------------------------------------------- M2 the Haymarket's wagons
@@ -902,7 +973,7 @@ def main():
     d_lm, d_g = doolittle()
     m_lm, m_g = miller()
     lms = couch_railing() + [d_lm, m_lm]
-    grounds = [d_g, m_g]
+    grounds = [d_g, m_g, catholic_walks()]
     if a.probe:
         for r in recs:
             print(r["id"], world_poly(r))
@@ -930,7 +1001,23 @@ def main():
     keep = {r["id"] for r in hay}
     P["scenes"]["1871"] = merge([r for r in have if not r["id"].startswith(PARKED_PREFIX) or r["id"] in keep], hay)
     print(len(lms), "landmarks,", len(grounds), "grounds,", len(P["scenes"]["1871"]) - len(rows), "Haymarket wagons")
+    ev = {"kind": "catholic_cemetery_evergreens_1871", "ticket": TICKET, "liberty": CATH_LIBERTY,
+          "generated_by": "docs/RESEARCH/markets-parks-1871-4194/build.py",
+          "note": "The arborvitae in the old Catholic Cemetery's family lots, [e, n, scale], drawn by "
+                  "tools/lay_1871_street_furniture.py with the parks' trees as the front yards' American arborvitae.",
+          "name": "An arborvitae in a family lot of the Catholic Cemetery",
+          "structure": "catholic_cemetery_1871",
+          "sources": [PINKERTON],
+          "species": "American arborvitae (Thuja occidentalis)",
+          "species_note": "Pinkerton (1878, p. 80) hid 'within a heavy clump of arbor vita ornamenting a family lot' here "
+                          "in 1857, and ran past 'clumps of evergreens' (p. 85).",
+          "tree_note": "Pinkerton (1878, of 1857) saw a 'heavy clump of arbor vita ornamenting a family lot' and 'clumps of "
+                       "evergreens' among the graves. Which lots keep a clump, how many plants and their size are "
+                       f"reconstructed ({CATH_LIBERTY}).",
+          "trees": evergreens}
+    print(len(evergreens), "arborvitae in the Catholic Cemetery's lots")
     if a.write:
+        CATH_EVERGREENS.write_text(json.dumps(ev, indent=1, ensure_ascii=True) + "\n")
         RESEARCH.write_text(json.dumps(R, indent=1, ensure_ascii=False) + "\n")
         PARKED.write_text(json.dumps(P, indent=2, ensure_ascii=True) + "\n")
         print("wrote", RESEARCH.relative_to(ROOT), PARKED.relative_to(ROOT))

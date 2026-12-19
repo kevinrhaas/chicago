@@ -120,9 +120,38 @@ The patch of graves was redrawn from what was found about the cemetery itself:
   build scatters the ground's trees outside it, and widening it means re-running that build and the
   1871 city's regeneration chain. Inside it, about one lot in six stands empty and the rest are
   fuller than before.
-- **Not drawn:** Pinkerton's arbor vitae and evergreens in the family lots (no conifer in the tree
-  kit), the graveled walks (the alleys are left as grass), lot railings or curbs (no source read
-  describes any here), the vault at the plat's centre and the Dearborn Street gateway (both north of
-  the patch, on the 1845 ground). No photograph of the Catholic Cemetery before 1873 was found;
+- **Not drawn (first pass):** Pinkerton's arbor vitae and evergreens in the family lots, the graveled
+  walks (the alleys were left as grass), lot railings or curbs (no source read describes any here), the
+  vault at the plat's centre and the Dearborn Street gateway (both north of the patch, on the 1845
+  ground). The walks and the arborvitae were drawn in the finish below. No photograph of the Catholic Cemetery before 1873 was found;
   Andreas vol. 2 says nothing of its markers. Pinkerton's chapter is a detective's tale (Hubin lists
   the book as crime fiction): only its setting is read, and it describes 1857, not 1871.
+
+### The Catholic Cemetery's finish: walks and arborvitae (T-4194, 2026-12-19)
+
+- **Graveled walks.** Pinkerton (p. 84) has a foot-stone fall "from the elevation of the graded mound
+  with a sharp crash upon the graveled walk below"; Bannos's reading of the 1845 plat (text only, its
+  rights unresolved) gives the alleys between the columns of lots, five and six feet wide, and ten-foot
+  main thoroughfares. The patch's four alleys are now a ground of graveled walk
+  (`catholic_cemetery_walks_1871` in data/landmarks/research.json, ground kind `gravel_walk`), and the
+  middle one is a ten-foot thoroughfare, so the two columns east of it stand 1.22 m further east. Where
+  the plat's walks ran south of Burton Place is not known: the plan follows the patch's own lots
+  (`L-1871-catholic-cemetery-finish-4194`).
+- **Arborvitae.** Pinkerton hid "within a heavy clump of arbor vita ornamenting a family lot" (p. 80) and
+  ran past "clumps of evergreens" (p. 85). The tree kit grows an American arborvitae (tree-model.js
+  `thuja_occidentalis`, the 1904 front yards' plant), so about three in ten of the lots of families with
+  some means keep a clump of one to three, unclipped and 3.5-6 m tall, in a grave's room the lot left
+  empty (data/context/1871/catholic_cemetery_evergreens_1871.json, drawn by
+  tools/lay_1871_street_furniture.py and street-trees.js `form: 'arborvitae'`, with their own card).
+  Which lots, how many and how tall are reconstructed. The graves' own draw is untouched: the same
+  graves and markers stand in the same lots.
+- **Still not drawn.** The vault, "at the northwest corner of the center intersection of the ten-foot
+  wide main thoroughfares", and the Gateway on Dearborn Street "midway through the grounds" (Bannos,
+  reading the 1845 plat) stand on the 1845 ground between Burton Place and North Avenue. Only Bannos's
+  text places them, its rights are unresolved, and no source read says what either looked like
+  (Pinkerton names neither; his chapter has only the fence on the west side), so drawing them would be
+  geometry from an unresolved source with a wholly invented form. If the plat's rights are cleared (or
+  another plan is found), the gateway stands on the Dearborn Street fence about midway between Burton
+  Place's line (about N 2614, 280 feet south of North Avenue) and North Avenue (N 2699.5), near N 2657,
+  and the vault near the 1845 ground's centre, north-east of the patch. Lot railings and curbs: no
+  source read describes any here.
