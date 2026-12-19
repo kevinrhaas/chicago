@@ -15249,9 +15249,11 @@
     {
       "id": "australian_squatters_hut",
       "label": "Australian Squatters’ Hut",
-      "note": "Union News locates the hut on a separate island at Hunters’ Camp. Its materials, roof shape and height are inferred.",
+      "note": "Australia was represented on the Wooded Island by a bushman's cabin (Flinn p. 130): the Australian Squatter's Hut, 'a true copy of those antipodean structures', on the east end of Hunter's Island east of Davy Crockett's cabin (Rand McNally Handbook pp. 143-144). Union News locates it. The slab walls, bark roof held down by poles, chimney and verandah follow the bush hut of the period and are inferred.",
       "source_ids": [
-        "union_news_jackson_park_1893"
+        "union_news_jackson_park_1893",
+        "rand_mcnally_1893_exposition_handbook",
+        "flinn_1893_official_guide"
       ],
       "parts": [
         {
@@ -15296,14 +15298,84 @@
           "wall": "#966644",
           "roof": "#816144"
         }
+      ],
+      "custom": "squatters_hut"
+    },
+    {
+      "id": "siam_pavilion",
+      "label": "Royal Pavilion of Siam",
+      "custom": "siam_pavilion",
+      "note": "The Siamese Government's Royal Pavilion, designed by a native architect and built of native wood by native labour: 26 feet square, a front elevation of 32 feet, its facade and roof carved and gilded, the royal standard of a white elephant on red above the roof (Rand McNally Handbook pp. 172-173; Flinn p. 97). Placed in its map square D-19 on the Union News lot between Germany and the railway; the plan, the tiers of the roof and the colours under the gold are estimates.",
+      "source_ids": [
+        "rand_mcnally_1893_exposition_handbook",
+        "flinn_1893_official_guide",
+        "union_news_jackson_park_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4797.0,
+              -10874.0
+            ],
+            [
+              4804.92,
+              -10874.0
+            ],
+            [
+              4804.92,
+              -10866.08
+            ],
+            [
+              4797.0,
+              -10866.08
+            ]
+          ],
+          "height_m": 9.75,
+          "style": "flat",
+          "wall": "#a8322a",
+          "roof": "#c79a3a"
+        }
+      ]
+    },
+    {
+      "id": "rolling_chair_office",
+      "label": "Columbia Rolling Chair Co.",
+      "custom": "rolling_chair_office",
+      "note": "The rolling chair concession's office in its map square H-20, east of the Government Plaza by the lake. Some 2,500 chairs stood at twenty-one pavilions or more about the grounds, with uniformed guides: 75 cents an hour with a guide, 40 cents without (Rand McNally Handbook pp. 113-116; Flinn p. 21). The pavilion's form, size and the chairs ranked before it are estimates.",
+      "source_ids": [
+        "rand_mcnally_1893_exposition_handbook",
+        "flinn_1893_official_guide"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              4884.0,
+              -11250.0
+            ],
+            [
+              4884.0,
+              -11240.0
+            ],
+            [
+              4896.0,
+              -11240.0
+            ],
+            [
+              4896.0,
+              -11250.0
+            ]
+          ],
+          "height_m": 6.0,
+          "style": "flat",
+          "wall": "#e4d6b8",
+          "roof": "#6f7d8c"
+        }
       ]
     }
   ],
   "unresolved": [
-    {
-      "label": "Siam (V)",
-      "reason": "Union News labels a parcel between Germany and the railway. It shows no colored footprint there."
-    },
     {
       "label": "Village by the north entrance",
       "reason": "The northwest village site is labeled without individual building outlines."
@@ -15319,10 +15391,6 @@
     {
       "label": "Public Comfort at 56th Street",
       "reason": "This parcel label could refer to the structure at the entrance. There is no separate footprint."
-    },
-    {
-      "label": "Rolling Chair Co.",
-      "reason": "The index places this company on the lakefront, but the exact footprint is unclear."
     }
   ]
 }
