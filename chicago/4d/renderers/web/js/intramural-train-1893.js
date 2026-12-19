@@ -8,7 +8,46 @@ const black='#292428', steel='#605b56', tire='#958e83', iron='#423e3b';
 const body='#7b4129', dark='#552c20', oak='#985832', shadow='#43231c', pine='#b27543';
 const brass='#c4944d', glass='#f7ebc9', canvas='#c1aa8c', edge='#775d49', shade='#977455';
 
-export function drawTrain(g,light) {
+/** T-4414: the cars' pitch (m, coupled), and the cross benches a car carries: { z, face } in the car
+ * frame (face +1: the sitter looks toward +z, the way the train leads), seat top SEAT_Y over the rail. */
+export const CAR_PITCH=pitch, SEAT_Y=1.506, SEAT_X=Object.freeze([-.885,-.295,.295,.885]);
+export const BENCHES=Object.freeze((()=>{
+  const step=12.32/7, out=[];
+  for(let i=-3;i<=3;i++) for(const a of sides) out.push(Object.freeze({z:i*step+(step/2-.289)*a,face:-a}));
+  return out;
+})());
+/** T-4414: the wheels' radius and where each car's axles stand (car frame, +z leads). */
+export const WHEEL_R=.407;
+export const axlesOf=motor=>{
+  const wb=motor ? .898 : .835;
+  return [-1,1].flatMap(a=>[-1,1].map(b=>a*4.672+b*wb));
+};
+/**
+ * One wheelset at the origin, its axle on x, to be turned about x (T-4414, Kevin 2026-12-06: every
+ * wheel turns with its vehicle). The web carries four lighter bosses so the turn shows.
+ */
+export function drawWheelset(g,light) {
+  const {rod,tri}=g, r=WHEEL_R;
+  rod([-.963,0,0],[.963,0,0],.094,.094,steel,6,false);
+  for(const t of sides) {
+    const n=light?8:12;
+    rod([t*.686,0,0],[t*.818,0,0],r,r,tire,n,true);
+    if(!light) rod([t*.663,0,0],[t*.687,0,0],r+.022,r+.022,iron,8,false);
+    const f=j=>[t*.821,.347*Math.cos(j*2*pi/n),.347*t*Math.sin(j*2*pi/n)];
+    for(let i=0;i<n;i++) tri([t*.821,0,0],f(i),f(i+1),black);
+    for(let k=0;k<4;k++) {
+      const a=k*pi/2+.4;
+      rod([t*.83,.12*Math.cos(a),.12*Math.sin(a)],[t*.83,.3*Math.cos(a),.3*Math.sin(a)],.028,.028,tire,4,false);
+    }
+  }
+}
+
+/**
+ * The four-car train (as parked before T-4414), or with `car` one car at the origin: 'motor' (the
+ * leading car, the motorman's platform at +z) or 'trailer'. `wheels: false` leaves the wheelsets
+ * to drawWheelset.
+ */
+export function drawTrain(g,light,{car=null,wheels=true}={}) {
   const {box,rod,quad,tri}=g;
   const floor=1.055, sill=1.992, rail=3.395;
   let center;
@@ -30,7 +69,7 @@ export function drawTrain(g,light) {
     rect(0,.761,z,1.96,.19,.51,black);
     for(const a of sides) {
       const u=z+a*wb;
-      bar([-.963,r,u],[.963,r,u],.094,steel,6);
+      if(wheels) bar([-.963,r,u],[.963,r,u],.094,steel,6);
       if(motor) {
         const v=u-a*.271;
         bar([-.49,.454,v],[.49,.454,v],.307,iron,light?6:10,true);
@@ -38,8 +77,8 @@ export function drawTrain(g,light) {
       }
       for(const t of sides) {
         const n=light?8:12;
-        bar([t*.686,r,u],[t*.818,r,u],r,tire,n,true);
-        if(!light) {
+        if(wheels) bar([t*.686,r,u],[t*.818,r,u],r,tire,n,true);
+        if(wheels && !light) {
           bar([t*.663,r,u],[t*.687,r,u],r+.022,iron,8,false);
           for(let i=0;i<n;i++) {
             const f=j=>p(t*.82,r+.347*Math.cos(j*2*pi/n),u+.347*t*Math.sin(j*2*pi/n));
@@ -233,8 +272,9 @@ export function drawTrain(g,light) {
   }
 
   for(let k=0;k<4;k++) {
+    if(car && k!==(car==='motor' ? 3 : 0)) continue;
     const motor=k===3;
-    center=(k-1.5)*pitch;
+    center=car ? 0 : (k-1.5)*pitch;
     underframe(motor);
     roof();
     const step=12.32/7;

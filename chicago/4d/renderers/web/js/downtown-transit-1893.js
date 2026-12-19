@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { lettering } from './fair-signs-1893.js';
 import { sculpture } from './basin-mesh.js';
+import { cableRuns } from './cable-run-1893.js';
 
 const iron=0x3f4642, timber=0x6d4933, steel=0x898b83, glass=0x40545b;
 const rect=(x,a,b,w)=>[[x-w,a],[x+w,a],[x+w,b],[x-w,b]];
@@ -196,7 +197,7 @@ function market(g,s,ground,out,full) {
 
 const mix=(p,q,t)=>p.map((a,j)=>a+(q[j]-a)*t);
 const len=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]);
-function offset(path,d) {
+export function offset(path,d) {
   const normals=path.slice(1).map((p,i)=>{
     const q=path[i], l=len(p,q);
     return [(p[1]-q[1])/l,(q[0]-p[0])/l];
@@ -207,7 +208,7 @@ function offset(path,d) {
     return [e+k*(a[0]+b[0]),n+k*(a[1]+b[1])];
   });
 }
-function turnout(path) {
+export function turnout(path) {
   const curve=[];
   path.forEach((p,i)=>{
     const a=path[i-1],b=path[i+1];
@@ -221,13 +222,15 @@ function turnout(path) {
   return curve;
 }
 
-function cableTrain(g,s,p,q,ground,out,lift,full) {
+/** T-4414: `wheels:false` leaves the wheels to cable-run-1893.js, which turns them; `only` draws that car alone. */
+export function cableTrain(g,s,p,q,ground,out,lift,full,{wheels=true,only=null}={}) {
   const state=s.id.endsWith('state_cable');
   const paint=state?0x792d22:0x255048, brass=0xd4a34a;
   const angle=Math.atan2(q[0]-p[0],p[1]-q[1]), cos=Math.cos(angle), sin=Math.sin(angle);
   const destinations=[state?'SIXTY-THIRD ST.':'JACKSON PARK',...Array(s.trailer_count ?? 0).fill(s.trailer_destination)];
   const spacing=8.16;
   for(const [i,destination] of destinations.entries()) {
+    if(only!==null && i!==only) continue;
     const [e,n]=mix(p,q,.5-i*spacing/len(p,q)), y=ground(e,n)+lift;
     const pos=(x,h,z)=>[e+x*cos+z*sin,y+h,-n+z*cos-x*sin];
     const box=(x,h,z,w,b,d,c)=>g.box(pos(x,h,z),[w,b,d],c,angle);
@@ -252,7 +255,7 @@ function cableTrain(g,s,p,q,ground,out,lift,full) {
     for(const sign of [-1,1]) {
       box(sign*.83,.42,0,.105,.19,4.56,iron);
       for(const z of [-2,2]) {
-        g.rod(pos(sign*.67,.33,z),pos(sign*.83,.33,z),.33,.33,iron,12);
+        if(wheels) g.rod(pos(sign*.67,.33,z),pos(sign*.83,.33,z),.33,.33,iron,12);
         box(sign*.92,.34,z,.13,.18,.18,steel);
       }
       for(const z of [-3,-1,1,3])box(sign*1.1,.52,z,.15,.19,.086,iron);
@@ -330,8 +333,7 @@ function tracks(g,s,ground,out,full) {
     let path=offset(s.path,shift);
     if(cable) {
       sidewalks(g,s,ground,full);
-      // Both grips face south in the return tracks between Adams and Monroe.
-      cableTrain(g,s,path.at(-5),path.at(-4),ground,out,lift,full);
+      // T-4414: the trains run now (cable-run-1893.js), so none stands parked on the return track.
       path=turnout(path);
     }
     const points=[path[0]];
@@ -366,10 +368,16 @@ function tracks(g,s,ground,out,full) {
   }
 }
 
-export function createDowntownTransit(transit,ground,confidence,detail) {
+export function createDowntownTransit(transit,ground,confidence,detail,streets=[]) {
   const out={pieces:[],footprints:[],decks:[],buildings:0};
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,side:THREE.DoubleSide});
   confidence?.patch(material);
+  // T-4414: the cable trains run (cable-run-1893.js), riders aboard.
+  if((transit ?? []).some(s=>s.kind==='cable')) {
+    out.cable=cableRuns({transit,streets,ground,material,full:detail==='full'});
+    const site=transit.find(s=>s.kind==='cable');
+    for(const piece of out.cable.meshes) out.pieces.push({piece,pick:()=>transit.find(s=>piece.name.startsWith(s.id)) ?? site});
+  }
   for(const site of transit ?? []) {
     const g=sculpture();
     const draw=site.kind==='bridge'?bridge:site.kind==='quay'?market:tracks;
