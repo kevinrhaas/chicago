@@ -140,4 +140,32 @@ assert.ok(Math.abs(L.ferrisWheelLamps('light').wheel.length - 770) < 10, 'Light 
   assert.ok(!wl.visible, 'dark by day');
   assert.equal(wl.raycast(), undefined, 'not a thing to pick');
 }
+// T-4441: the Wooded Island's 101 lamp posts (Barrett p. 8) stand on the island beside its main paths,
+// clear of every building, their coloured globes lit with the rest of the grounds.
+{
+  const I = await import('../renderers/web/js/island-lamps-1893.js');
+  const { ISLAND_LAMP_POSTS_1893: posts } = await import('../renderers/web/js/island-lamps-1893-data.js');
+  assert.equal(posts.length, 101, 'Barrett: 101 posts');
+  const walks = JSON.parse(await readFile(new URL('traces/fairgrounds/1893/north-walks.json', data))).features.filter((f) => f.line);
+  const segD = ([e, n], [a, b], [c, d]) => { const vx = c - a, vy = d - b, t = Math.max(0, Math.min(1, ((e - a) * vx + (n - b) * vy) / (vx * vx + vy * vy))); return Math.hypot(a + vx * t - e, b + vy * t - n); };
+  const toWalk = (p) => Math.min(...walks.flatMap((w) => w.line.slice(1).map((q, i) => segD(p, w.line[i], q) - w.width_m / 2)));
+  const insidePoly = (pts, e, n) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > n) !== (yj > n) && e < (xj - xi) * (n - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const parts = doc.fair_districts.flatMap((d) => d.buildings).flatMap((b) => b.parts.map((q) => q.pts).filter(Boolean));
+  const water = doc.fair_basin?.water_m ?? 176.4;
+  for (const [e, n] of posts) {
+    const w = toWalk([e, n]);
+    assert.ok(w > 0.05 && w < 0.8, `a post at ${e},${n} beside a walk, not on it (${w.toFixed(2)} m)`);
+    assert.ok(ground(e, n) > water + 0.2, `a post at ${e},${n} on dry ground`);
+    assert.ok(!parts.some((q) => insidePoly(q, e, n)), `a post at ${e},${n} outside every building`);
+  }
+  const gaps = posts.slice(1).map((p, i) => Math.hypot(p[0] - posts[i][0], p[1] - posts[i][1]));
+  assert.ok(gaps.filter((g) => g < 30).length > 90, 'about thirty feet apart along the paths');
+  assert.equal(I.ISLAND_POST.base, 18 * 0.0254); assert.ok(Math.abs(I.ISLAND_POST.lamp - 2.39) < 0.1, 'a lamp at about 7.8 ft');
+  const island = I.createIslandLamps({ ground });
+  assert.equal(island.meshes[0].count, 101); assert.equal(island.lamps.length, 101);
+  for (const detail of ['full', 'light']) {
+    const lit = L.createFairIllumination1893({ doc, ground, detail, extraLamps: { lamps: island.lamps, tints: island.tints, group: 'wooded_island' } });
+    assert.equal(lit.state.groups.wooded_island, 101, `${detail}: every island lamp lit`);
+  }
+}
 console.log(`fair illumination 1893: ${lamps.length} lamps (${Object.entries(groups).map(([k, v]) => `${k} ${v}`).join(', ')}), ${lights.length} searchlights, ${bridgeLamps.length} bridge lamps`);

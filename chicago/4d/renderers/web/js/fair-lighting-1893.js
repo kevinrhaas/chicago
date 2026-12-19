@@ -350,7 +350,8 @@ const POST_KINDS = new Set(['lantern', 'globe']);
 /**
  * Build the layer. Returns { meshes, update(dt, sun, hhmm, date, camera), state }.
  */
-export function createFairIllumination1893({ doc, ground, detail = 'full', confidence = null, fountainTargets = [], bridgeLamps = [], ferris = null }) {
+export function createFairIllumination1893({ doc, ground, detail = 'full', confidence = null, fountainTargets = [], bridgeLamps = [], ferris = null,
+  extraLamps = null }) {
   const light = detail === 'light';
   const on = { value: 0 };
   const meshes = [];
@@ -358,6 +359,10 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
   const { lamps, tints, groups } = illuminationLamps(doc, ground);
   const keep = light ? lamps.filter((_, i) => i % 2 === 0) : lamps;
   const keepTint = light ? tints.filter((_, i) => i % 2 === 0) : tints;
+  // T-4441: lamps the scene draws elsewhere (the Wooded Island's posts), each with its own glass's tint;
+  // every one kept at every detail, since each has its post.
+  for (const [i, p] of (extraLamps?.lamps ?? []).entries()) { keep.push(p); keepTint.push(extraLamps.tints?.[i] ?? WARM); }
+  if (extraLamps?.lamps?.length) groups[extraLamps.group ?? 'extra'] = extraLamps.lamps.length;
   const scale = { value: 600 };
   function lampMaterial() {
     return new THREE.ShaderMaterial({
