@@ -40,3 +40,7 @@ node tools/test_court_walk_1893.mjs
 ```
 
 The first check exercises both detail levels with the real walker, deck profiles and nearby collision boundaries. It traverses every span in both directions, tests the two rails, compares drawn surfaces with walking heights at the slopes and crest, and follows the side stairs down to the quay and back. The first also checks the lamp silhouettes and reads the orientation of the two date faces at the western lamp pier. The second covers the prior dry detour along the south canal and the Water Gate route.
+
+## The South Inlet bridge (T-4406)
+
+The Union News plan draws a short bridge over the neck where the South Pond meets the South Inlet, read at about (4845, 3141) → (4879, 3133) on the 5,949-pixel sheet. It joined the walk along the Agricultural Building's east side to the strip with the convent of La Rábida and the Krupp pavilion. Without it a visitor walked about 690 m round the pond for a 140 m crossing. The span (`south_inlet_bridge` in `fair-crossings-1893.js`) runs from the Agriculture walk across about 11.5 m of water to the La Rábida inlet bank path, with both ends on the same ground height. Its timber form, 7 m width and 1.6 m rise follow the island's timber crossings. The plan gives only its place and rough width. See L-1893-walk-joins.
