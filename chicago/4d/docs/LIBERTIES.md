@@ -50956,9 +50956,9 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 ### L-1893-fair-dress — Women and girls at the fair dressed for 1893
 **Decision:** Deal each woman at the 1893 fair her own skirt (black, navy, brown, bottle green, grey or plum), a jacket of the skirt's cloth or a light one, or a white or light shirtwaist, and a small hat (a straw sailor, a toque with a bow or a small brimmed hat) in place of the 1904 plumed picture hat; a girl a frock of one light cloth or a dark skirt under a light bodice. Men keep the sack suits and hats of the 1890s already dealt.
 **Evidence:** [Visitors and staff](RESEARCH/worlds-fairs/1893/FAIR-PEOPLE.md): the Midway and Court views in Official Views show dark long skirts with lighter tops, jackets and small hats.
-**What is reconstructed:** Every colour, share and hat shape. The bodies are the 1904 cut: no leg-of-mutton sleeves, and skirts are the 1904 skirts' length and line.
-**How to resolve:** Model 1893 sleeves and skirts as their own bodies from dated photographs of the fair's crowds.
-**Ticket:** T-4415.
+**What is reconstructed:** Every colour, share and hat shape. The bodies are the 1904 bodies with their cloth reshaped for 1893 (T-4430, human-shape-1893.js): each sleeve let out at the head, fullest a quarter of the way down the upper arm and fitted again by the elbow (the great leg-of-mutton sleeve of 1895 is not yet worn), and each skirt let out from the hips to a bell at the knee, kept to the hem, fuller behind. How full the sleeve and how wide the bell are reconstructed; the skirts keep the 1904 skirts' length.
+**How to resolve:** Fit the sleeve's fullness and the skirt's line to dated photographs of the fair's crowds and the 1893 fashion plates.
+**Ticket:** T-4415, T-4430.
 **Recorded:** 2026-12-18.
 
 ### L-1893-rail-runs-4414 — The 1893 trains and the Moving Sidewalk running, with their riders and crews
@@ -51211,6 +51211,22 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** A photograph of a Columbian rolling chair and its attendant (the Chicago History Museum's ICHi-061768, "Wheelchair stand", is one) and the company's station list.
 **Ticket:** T-4415.
 **Recorded:** 2026-12-18.
+
+### L-1893-far-crowd-4430 — The fair's crowd past where its people are drawn, and on the bridges
+**Decision:** Draw the rest of the day's crowd where the crowd's own people stop (past the device's far edge, and past the reach inside which everyone is listed): one small figure for each place dealt on the fair's paving at the day's busiest hour, shown while that place's own rank says it is out of doors at the hour and where the crowd does not list someone, and giving way to the crowd's people where a figure would be more than a few pixels tall. A phone deals fewer places, each a little larger. Deal people onto the bridges' carriageways too, inside their balustrades, as on the paving.
+**Evidence:** Kevin, 2026-12-19 ("a thin-looking crowd from the air"; "an empty phone view of the Basin bridge"). The numbers are the day's own (L-1893-fair-crowd, fair-attendance-1893.js); the bridges are the scene's (fair-crossings-1893.js, island-crossings-1893.js).
+**What is reconstructed:** Every place, its rank, its colours (dark skirts and coats under lighter waists and hats), the figure's shape at a distance, the size a far figure is drawn at, and where on a bridge people stand.
+**How to resolve:** Fit the density of far figures to dated aerial and roof-top photographs of the Court of Honor and the Midway.
+**Ticket:** T-4430.
+**Recorded:** 2026-12-19.
+
+### L-1933-roller-crew-4430 — The 1933 roller chair's student and the rickshaw's runner
+**Decision:** Draw the Daggett company's man with each 1933 hire: a college student with both hands on the roller chair's handle, standing while it waits and walking it on its outing, and a runner in the rickshaw's shafts, the crossbar behind him at his hands; while the visitor pushes or pulls, he walks beside it on the right. Both wear a white duck jacket and cap over dark trousers.
+**Evidence:** The 1933 Official Guide, printed pp. 144 and 195 (college students push the roller chairs and explain the sights; rickshaws listed apart). The race photograph listed in [ROLLER-CHAIRS.md](RESEARCH/worlds-fairs/1933/ROLLER-CHAIRS.md) puts the runner ahead of the rickshaw with the crossbar at his waist. Kevin, 2026-12-19 ("chairs in other years").
+**What is reconstructed:** Their dress (no source found describes it), their places at the handle and in the shafts, the walk beside the visitor, and that one man goes with each hire.
+**How to resolve:** A dated photograph of a Daggett chair boy or rickshaw runner at work in 1933.
+**Ticket:** T-4430.
+**Recorded:** 2026-12-19.
 
 ### L-1893-walk-surfaces-4417 — Which fair walk had which surface
 **Decision:** Lay the 1893 courts and basin terraces in smooth sheet asphalt, the avenues and the whole Midway in macadam, the garden walks and building aprons in gravel, the gutter border in brick and the neighbourhood's sidewalks in plank. Wear the turf to earth where two walks meet at an angle.

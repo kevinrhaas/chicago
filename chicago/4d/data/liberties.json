@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1623,
+  "count": 1625,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -98662,11 +98662,11 @@
         },
         {
           "label": "What is reconstructed",
-          "text": "Every colour, share and hat shape. The bodies are the 1904 cut: no leg-of-mutton sleeves, and skirts are the 1904 skirts' length and line."
+          "text": "Every colour, share and hat shape. The bodies are the 1904 bodies with their cloth reshaped for 1893 (the walkthrough's human shape 1893 code): each sleeve let out at the head, fullest a quarter of the way down the upper arm and fitted again by the elbow (the great leg-of-mutton sleeve of 1895 is not yet worn), and each skirt let out from the hips to a bell at the knee, kept to the hem, fuller behind. How full the sleeve and how wide the bell are reconstructed; the skirts keep the 1904 skirts' length."
         },
         {
           "label": "How to resolve",
-          "text": "Model 1893 sleeves and skirts as their own bodies from dated photographs of the fair's crowds."
+          "text": "Fit the sleeve's fullness and the skirt's line to dated photographs of the fair's crowds and the 1893 fashion plates."
         },
         {
           "label": "Recorded",
@@ -98674,6 +98674,7 @@
         }
       ],
       "work_refs": [
+        "T-4430",
         "T-4415"
       ]
     },
@@ -99903,6 +99904,74 @@
       ],
       "work_refs": [
         "T-4415"
+      ]
+    },
+    {
+      "id": "L-1893-far-crowd-4430",
+      "title": "The fair's crowd past where its people are drawn, and on the bridges",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the rest of the day's crowd where the crowd's own people stop (past the device's far edge, and past the reach inside which everyone is listed): one small figure for each place dealt on the fair's paving at the day's busiest hour, shown while that place's own rank says it is out of doors at the hour and where the crowd does not list someone, and giving way to the crowd's people where a figure would be more than a few pixels tall. A phone deals fewer places, each a little larger. Deal people onto the bridges' carriageways too, inside their balustrades, as on the paving."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-19 (\"a thin-looking crowd from the air\"; \"an empty phone view of the Basin bridge\"). The numbers are the day's own (“The day's crowd at the fair”, the walkthrough's fair attendance 1893 code); the bridges are the scene's (the walkthrough's fair crossings 1893 code, the walkthrough's island crossings 1893 code)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every place, its rank, its colours (dark skirts and coats under lighter waists and hats), the figure's shape at a distance, the size a far figure is drawn at, and where on a bridge people stand."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Fit the density of far figures to dated aerial and roof-top photographs of the Court of Honor and the Midway."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4430"
+      ]
+    },
+    {
+      "id": "L-1933-roller-crew-4430",
+      "title": "The 1933 roller chair's student and the rickshaw's runner",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the Daggett company's man with each 1933 hire: a college student with both hands on the roller chair's handle, standing while it waits and walking it on its outing, and a runner in the rickshaw's shafts, the crossbar behind him at his hands; while the visitor pushes or pulls, he walks beside it on the right. Both wear a white duck jacket and cap over dark trousers."
+        },
+        {
+          "label": "Evidence",
+          "text": "The 1933 Official Guide, printed pp. 144 and 195 (college students push the roller chairs and explain the sights; rickshaws listed apart). The race photograph listed in the project's notes on roller chairs puts the runner ahead of the rickshaw with the crossbar at his waist. Kevin, 2026-12-19 (\"chairs in other years\")."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Their dress (no source found describes it), their places at the handle and in the shafts, the walk beside the visitor, and that one man goes with each hire."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A dated photograph of a Daggett chair boy or rickshaw runner at work in 1933."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4430"
       ]
     },
     {
