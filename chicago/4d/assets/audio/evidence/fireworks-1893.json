@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/Bruce%20Burbank/sounds/136594/",
+  "creator": "Bruce Burbank",
+  "description": "\"fireworks.aif\": a fireworks display recorded at a distance, bursts and crackle over a quiet night.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-19",
+  "source_page_sha256": "a003e282cbf06da08e956d6dfface9e8650e9cca1d463f3990a2d6736634afc2",
+  "download_url": "https://cdn.freesound.org/previews/136/136594_2115643-hq.mp3",
+  "file_sha256": "be9f654ec6ad825d4fc55642915432ecf512ad17024f9fabfdf05316b8871504",
+  "file_bytes": 6070396,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

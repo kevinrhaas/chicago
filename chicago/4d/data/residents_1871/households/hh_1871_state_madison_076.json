@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_076",
  "scene": "1871",
- "name": "The Anderson household at 76 Dearborn",
+ "name": "The Love household at 183 Clark",
  "head": "hh_1871_state_madison_076_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0059_010_s_r00",
+   "place_or_structure_id": "context1871_core_0052_032_n_r02",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Andrew Anderson at 76 Dearborn (p. 77); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George Love at 183 Clark (p. 563); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 77",
-   "claim": "The head of the household as the alphabetical directory prints them: Anderson Andrew, waiter, Thomson's Restauran*, r. 76 Dearborn. The rest of the household is reconstructed."
+   "locator": "p. 563",
+   "claim": "The head of the household as the alphabetical directory prints them: Love George, broker, r. 183 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_076_1",
-   "name": "Andrew Anderson",
+   "name": "George Love",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "waiter",
+    "value": "broker",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 77."
+    "note": "As Edwards' 1871 directory prints the calling, p. 563."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 77: printed 'Anderson Andrew', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 563: printed 'Love George', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 77)",
+     "value": "As Edwards' 1871 directory prints it (p. 563)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "76 Dearborn",
+     "value": "183 Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Waiter",
+     "value": "Broker",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An eating house on Washington Street",
+     "value": "An office at 10 Madison",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 77",
-     "claim": "Anderson Andrew, waiter, Thomson's Restauran*, r. 76 Dearborn"
+     "locator": "p. 563",
+     "claim": "Love George, broker, r. 183 Clark"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Andrew Anderson, waiter, living at 76 Dearborn (p. 77). He was born about 1830 in Illinois. He works as a waiter, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to an eating house on Washington Street. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints George Love, broker, living at 183 Clark (p. 563). He was born about 1830 in Illinois. He works as a broker, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at an office at 10 Madison. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_076_2",
-   "name": "Hattie Anderson",
+   "name": "Hattie Love",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1832 in Illinois. She keeps house for her husband Andrew and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1832 in Illinois. She keeps house for her husband George and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a jeweller's on Lake Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_076_3",
-   "name": "Harriet Anderson",
+   "name": "Harriet Love",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -282,6 +282,85 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1854 in Illinois and born in Chicago. On a weekday afternoon she goes down town to the stores, to a hardware store on Randolph Street and along the street."
+    ]
+   }
+  },
+  {
+   "id": "hh_1871_state_madison_076_9",
+   "name": "Barbara Weber",
+   "relationship": "servant",
+   "grade": "reconstructed",
+   "sources": [
+    "census_1870_us_vol1",
+    "edwards_chicago_directory_1871",
+    "mitchell_1870_chicago_map"
+   ],
+   "sex": "female",
+   "age_band": {
+    "value": "17-17",
+    "low": 17,
+    "high": 17,
+    "tier": "reconstructed",
+    "note": "Seeded within the household's believable spread of ages; not recorded."
+   },
+   "occupation": {
+    "value": "servant",
+    "tier": "reconstructed",
+    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
+   },
+   "present_on_scene_date": {
+    "value": "present",
+    "confidence": "reconstructed",
+    "note": "A reconstructed resident of the 1871 city; no source places this person."
+   },
+   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
+   "reconstruction": {
+    "stage": "reconstructed_resident",
+    "ticket": "T-3690",
+    "liberty": "L-town-people-1871",
+    "name": "reconstructed",
+    "history": "reconstructed"
+   },
+   "name_basis": {
+    "value": "reconstructed",
+    "grade": "reconstructed",
+    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+   },
+   "card_facts": [
+    {
+     "label": "Name",
+     "value": "Reconstructed (no source names them)",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Age in 1871",
+     "value": "About 17",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Born",
+     "value": "Bavaria",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Community",
+     "value": "German",
+     "grade": "reconstructed"
+    },
+    {
+     "label": "Work",
+     "value": "Servant",
+     "grade": "reconstructed"
+    }
+   ],
+   "evidence": [],
+   "history": {
+    "title": "A reconstructed history",
+    "grade": "reconstructed",
+    "liberty": "L-town-people-1871",
+    "caveat": "No source tells this life: every particular of it is ours.",
+    "paragraphs": [
+     "She was born about 1854 in Bavaria. She is the hired girl of the Love household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_012",
  "scene": "1871",
- "name": "John Thielen's lodging at 273 Rush",
+ "name": "John Holier's lodging at 378 Chicago",
  "head": "hh_1871_north_clark_012_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0167_012_n_05",
+   "place_or_structure_id": "context1871_core_0051_008_s_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Thielen at 273 Rush (p. 883); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Holier at 378 Chicago (p. 442); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 883",
-   "claim": "The head of the household as the alphabetical directory prints them: Thielen John, (Thielen* Son\"), r. 273 Rush. The rest of the household is reconstructed."
+   "locator": "p. 442",
+   "claim": "The head of the household as the alphabetical directory prints them: Holier John, mus^ical instruments, 117 Randolph, r. 378 Chicago. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_012_1",
-   "name": "John Thielen",
+   "name": "John Holier",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 883: printed 'Thielen John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 442: printed 'Holier John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 883)",
+     "value": "As Edwards' 1871 directory prints it (p. 442)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "273 Rush",
+     "value": "378 Chicago",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 333 N. Wells",
-     "grade": "reconstructed"
+     "value": "117 Randolph",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 883",
-     "claim": "Thielen John, (Thielen* Son\"), r. 273 Rush"
+     "locator": "p. 442",
+     "claim": "Holier John, mus^ical instruments, 117 Randolph, r. 378 Chicago"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Thielen living at 273 Rush (p. 883). He was born about 1832 in Connecticut and came to Chicago about 1869. On a working day he leaves home in the morning for work at an office at 333 N. Wells. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John Holier living at 378 Chicago (p. 442). He was born about 1832 in Connecticut and came to Chicago about 1869. On a working day he leaves home in the morning for work at 117 Randolph (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   }

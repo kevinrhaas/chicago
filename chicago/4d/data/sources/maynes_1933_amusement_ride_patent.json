@@ -1,0 +1,23 @@
+{
+  "id": "maynes_1933_amusement_ride_patent",
+  "type": "legal",
+  "citation": "Maynes, Hyla F. Amusement Ride. U.S. Patent 1,906,763, filed March 11, 1932, issued May 2, 1933.",
+  "author": "Hyla F. Maynes",
+  "date": "1933-05-02",
+  "describes_date": "1933",
+  "repository": "United States Patent and Trademark Office, via Google Patents",
+  "url": "https://patents.google.com/patent/US1906763",
+  "locator": "Specification and drawings: the trackway in a darkened tunnel and the rotating barrel of hooped canvas units along the midway side.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A United States patent; public domain.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4423) on Google Patents.",
+  "what_it_supplies": [
+    "Maynes's own design for a train of cars on an undulating track in a canopied tunnel, its midway stretch inside a large barrel of canvas on hoops, turned on rollers by a reversible motor and opened for loading."
+  ],
+  "what_it_does_not_supply": [
+    "The dimensions or paint of the ride built at the fair, or proof that it followed every claim."
+  ]
+}

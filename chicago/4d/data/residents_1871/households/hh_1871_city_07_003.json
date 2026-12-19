@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_07_003",
  "scene": "1871",
- "name": "The Alt household at 466 Wells",
+ "name": "The Howard household at 68 Hill",
  "head": "hh_1871_city_07_003_1",
  "division": "city_07",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0149_022_n_r10",
+   "place_or_structure_id": "context1871_core_0089_000_n_14",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mathias Alt at 466 Wells (p. 75); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Robert Howard at 68 Hill (p. 449); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 75",
-   "claim": "The head of the household as the alphabetical directory prints them: Alt Mathias, glazier, George A. Misch & Bro, r. 466 Wells. The rest of the household is reconstructed."
+   "locator": "p. 449",
+   "claim": "The head of the household as the alphabetical directory prints them: Howard Robert, printer, r. 68 Hill. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_07_003_1",
-   "name": "Mathias Alt",
+   "name": "Robert Howard",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "glazier",
+    "value": "printer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 75."
+    "note": "As Edwards' 1871 directory prints the calling, p. 449."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 75: printed 'Alt Mathias', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 449: printed 'Howard Robert', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 75)",
+     "value": "As Edwards' 1871 directory prints it (p. 449)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "466 Wells",
+     "value": "68 Hill",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Glazier",
+     "value": "Printer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A smithy at 105 W. Madison",
+     "value": "A smithy at 546 N. Wells",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 75",
-     "claim": "Alt Mathias, glazier, George A. Misch & Bro, r. 466 Wells"
+     "locator": "p. 449",
+     "claim": "Howard Robert, printer, r. 68 Hill"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mathias Alt, glazier, living at 466 Wells (p. 75). He was born about 1842 in Scotland and came to Chicago about 1864. He works as a glazier, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a smithy at 105 W. Madison. The family's church is St. James's."
+     "Edwards' 1871 directory prints Robert Howard, printer, living at 68 Hill (p. 449). He was born about 1842 in Scotland and came to Chicago about 1864. He works as a printer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a smithy at 546 N. Wells. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_city_07_003_2",
-   "name": "Jane Alt",
+   "name": "Jane Howard",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in Scotland and came to Chicago about 1864. She keeps house for her husband Mathias and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a drug store on Randolph Street and along the street. The family's church is St. James's."
+     "She was born about 1846 in Scotland and came to Chicago about 1864. She keeps house for her husband Robert and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a drug store on Randolph Street and along the street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_city_07_003_3",
-   "name": "George Alt",
+   "name": "George Howard",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

@@ -1058,5 +1058,25 @@
     "The bridge from the Rose Garden crossed a smaller island marked Hunters’ Camp. The fair map places the Australian hut on its east side, just off the bridge.",
     "union_news_jackson_park_1893",
     "key ez, K-17"
+  ],
+  "eiffel_model": [
+    "A perfect reproduction of the Paris tower at one-fiftieth its size, with the gardens, lawns, flower beds, two little lakes with swans and all the bronze statuary of the Champ de Mars. The booth charged 25 cents.",
+    "rand_mcnally_1893_exposition_handbook",
+    "pp. 216-217"
+  ],
+  "siam_pavilion": [
+    "The Siamese Government's Royal Pavilion was 26 feet square with a front 32 feet high, its facade and roof carved and gilded. The royal standard, a white elephant on red, flew over it.",
+    "rand_mcnally_1893_exposition_handbook",
+    "pp. 172-173"
+  ],
+  "rolling_chair_office": [
+    "Some 2,500 Columbia rolling chairs waited at twenty-one pavilions or more, with uniformed guides. A single chair with an attendant cost 75 cents an hour; without one, 40 cents.",
+    "rand_mcnally_1893_exposition_handbook",
+    "pp. 113-114"
+  ],
+  "ferris_power_house": [
+    "The wheel made its own steam and light, 700 feet away: three 250-horsepower boilers burning oil, the wheel’s engine, and four dynamos for the 1,540 lamps on the wheel and those on its pillars.",
+    "barrett_1894_electricity",
+    "pp. 20-21"
   ]
 }

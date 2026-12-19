@@ -18,7 +18,7 @@
  */
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
-import { cableTrain, offset, turnout } from './downtown-transit-1893.js';
+import { cableTrain, offset, turnout, walkAxes } from './downtown-transit-1893.js';
 import { loopLine, handOver } from './fair-line-1893.js';
 import { createExchange, standOf, viewOf } from './fair-boarding-1893.js';
 
@@ -211,9 +211,10 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
     const street = -r.lift;
     // The way to the sidewalk: from the street beside the car, up the curb between the grip car
     // and its trailer, and a few steps along the walk either way. The sidewalks are drawn from the
-    // street's axis (downtown-transit-1893.js `sidewalks`): the curb 6 m out, the walk on to the
+    // street's axis (downtown-transit-1893.js `walkAxes`): the curb 6 m out, the walk on to the
     // street's half width, 6.5 m short of each corner; a corner without one has no way off.
-    const axis = r.s.path.slice((r.s.path.length + 1) / 2, -1);
+    // (any cable line's walks: the State cars' Wabash leg runs by the Wabash line's)
+    const axes = transit.filter((c) => c.kind === 'cable').flatMap((c) => walkAxes(c, transit));
     const sv = new THREE.Vector3();
     const awayOf = (k) => {
       const f = r.stopFrames[k][0];
@@ -222,8 +223,8 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
       const re = side.e - car.e, rn = side.n - car.n; // the curb side, a metre
       // the street's axis beside the car: how far out its curb is on that side
       let best = null;
-      for (let i = 1; i < axis.length; i++) {
-        const a = axis[i - 1], b = axis[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      for (const { a, b } of axes) {
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
         if (l < 14) continue;
         const te = (b[0] - a[0]) / l, tn = (b[1] - a[1]) / l;
         const t = (car.e - a[0]) * te + (car.n - a[1]) * tn;

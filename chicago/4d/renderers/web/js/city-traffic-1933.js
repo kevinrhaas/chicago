@@ -137,6 +137,89 @@ function inside(pts, e, n) {
   }
   return c;
 }
+/**
+ * T-4425: a body of `length` x 2 `half` standing on a loop at chainage s, as the simulation
+ * draws it (its middle on the path, turned along the chord 1.5 m either side), and whether two
+ * such bodies overlap (oriented rectangles, by separating axes, `pad` metres apart).
+ */
+function bodyOn(loop, s, length, half) {
+  const L = loop.length, w = (x) => ((x % L) + L) % L;
+  const p = at(loop, w(s)), q = at(loop, w(s + 1.5)), r = at(loop, w(s - 1.5));
+  const du = q.e - r.e, dv = q.n - r.n, d = hyp(du, dv);
+  return { e: p.e, n: p.n, u: d > 0.5 ? du / d : p.u, v: d > 0.5 ? dv / d : p.v, length, half };
+}
+function cornersOf(b, pad = 0) {
+  const h = b.length / 2 + pad, w = b.half + pad;
+  return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, c]) => [b.e + a * h * b.u + c * w * b.v, b.n + a * h * b.v - c * w * b.u]);
+}
+export function bodiesOverlap(a, b, pad = 0) {
+  if (hyp(a.e - b.e, a.n - b.n) > (a.length + b.length) / 2 + 2 * pad + 3) return false;
+  return cornersOverlap(cornersOf(a, pad), cornersOf(b, pad));
+}
+function cornersOverlap(A, B) {
+  for (const P of [A, B]) for (let i = 0; i < 2; i++) {
+    const ax = P[i + 1][0] - P[i][0], ay = P[i + 1][1] - P[i][1];
+    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+    for (const q of A) { const x = q[0] * ax + q[1] * ay; a0 = Math.min(a0, x); a1 = Math.max(a1, x); }
+    for (const q of B) { const x = q[0] * ax + q[1] * ay; b0 = Math.min(b0, x); b1 = Math.max(b1, x); }
+    if (a1 < b0 || b1 < a0) return false;
+  }
+  return true;
+}
+/**
+ * T-4425 (Kevin, 2026-12-19, "Keep going": streetcars ran through each other at the corners and
+ * the terminal crossovers): the stretches of streetcar track where a car on one track would foul
+ * a car on another. At a corner the long body sweeps across the other track as it turns, at a
+ * crossover one track runs into the other, where two lines cross each crosses the other's two
+ * tracks, and where two lines share a street they foul where one turns off. Each such stretch is
+ * a BLOCK, worked as a block signal: a car enters it only when no car is in (or has taken) a
+ * stretch it fouls. Cars following one another along the same track (whatever their line) are
+ * kept apart by their headway, not here. Returns [{ id, loop, s0, len, fouls: Set, holders: Set }],
+ * s0 and len the stretch of the loop where a car's middle stands while its body fouls another
+ * track (a block that fouls itself, a crossover's, takes one car at a time).
+ */
+export function trackBlocks(loops, length, half, { step = 2, pad = 0.3 } = {}) {
+  const samples = [], C = 24, grid = new Map(), pairs = [];
+  loops.forEach((loop, li) => {
+    for (let s = 0; s < loop.length; s += step) {
+      const b = bodyOn(loop, s, length, half), k = Math.floor(b.e / C) + ',' + Math.floor(b.n / C);
+      const x = { li, s, b, c: cornersOf(b, pad), k: samples.length, hit: false, block: null };
+      samples.push(x);
+      if (!grid.has(k)) grid.set(k, []);
+      grid.get(k).push(x);
+    }
+  });
+  const apart = (a, b) => { const L = loops[a.li].length, d = Math.abs(a.s - b.s); return Math.min(d, L - d); };
+  for (const a of samples) {
+    const cx = Math.floor(a.b.e / C), cy = Math.floor(a.b.n / C);
+    for (let gx = cx - 1; gx <= cx + 1; gx++) for (let gy = cy - 1; gy <= cy + 1; gy++) for (const b of grid.get(gx + ',' + gy) ?? []) {
+      if (b.k <= a.k) continue;
+      // Followers on one track (any line): their headway keeps them apart.
+      if (a.b.u * b.b.u + a.b.v * b.b.v > 0.966) continue;
+      // One car's own length of track.
+      if (a.li === b.li && apart(a, b) < length + 2.5) continue;
+      if (hyp(a.b.e - b.b.e, a.b.n - b.b.n) > length + 2 * pad || !cornersOverlap(a.c, b.c)) continue;
+      a.hit = b.hit = true;
+      pairs.push([a, b]);
+    }
+  }
+  // Each run of fouling samples along a loop is one block.
+  const out = [];
+  loops.forEach((loop, li) => {
+    const L = loop.length, mine = samples.filter((x) => x.li === li && x.hit);
+    const runs = [];
+    for (const x of mine) { const r = runs[runs.length - 1]; if (r && x.s - r.b <= 2 * step + 0.01) { r.b = x.s; r.xs.push(x); } else runs.push({ a: x.s, b: x.s, xs: [x] }); }
+    if (runs.length > 1 && runs[0].a < step && runs[runs.length - 1].b > L - 2 * step) { const last = runs.pop(); runs[0].a = last.a - L; runs[0].xs.push(...last.xs); }
+    for (const r of runs) {
+      // (a sample is where the car's middle stands; between samples a step either way)
+      const block = { id: out.length, loop, s0: (((r.a - step - 0.5) % L) + L) % L, len: r.b - r.a + 2 * step + 1, fouls: new Set(), holders: new Set() };
+      for (const x of r.xs) x.block = block;
+      out.push(block);
+    }
+  });
+  for (const [a, b] of pairs) { a.block.fouls.add(b.block); b.block.fouls.add(a.block); }
+  return out;
+}
 /** Where segment ab crosses cd: [t along ab, s along cd] or null. */
 function cross(a, b, c, d) {
   const r0 = b[0] - a[0], r1 = b[1] - a[1], s0 = d[0] - c[0], s1 = d[1] - c[1];
@@ -1032,7 +1115,37 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       if (hit) vehicles.splice(i, 1);
     }
   }
+  // T-4425: and never where a streetcar's or a motor coach's body passes, measured as the body
+  // swings on its path (the overhang at a corner or a crossover), not from the path's line alone.
+  {
+    const C = 20, cells = new Map(), shape = new Map();
+    vehicles.forEach((v, i) => {
+      if (!v.parked) return;
+      const k = Math.floor(v.e / C) + ',' + Math.floor(v.n / C);
+      if (!cells.has(k)) cells.set(k, []);
+      cells.get(k).push(i); shape.set(i, cornersOf(v, 0.15));
+    });
+    const gone = new Set();
+    for (const l of lines) {
+      const k = l.bus ? KINDS.bus : KINDS.streetcar;
+      for (let s = 0; s < l.loop.length; s += 1.5) {
+        const b = bodyOn(l.loop, s, k.length, k.half), cx = Math.floor(b.e / C), cy = Math.floor(b.n / C);
+        let mine = null;
+        for (let gx = cx - 1; gx <= cx + 1; gx++) for (let gy = cy - 1; gy <= cy + 1; gy++) for (const i of cells.get(gx + ',' + gy) ?? []) {
+          const o = vehicles[i];
+          if (gone.has(i) || hyp(o.e - b.e, o.n - b.n) > (b.length + o.length) / 2 + 1) continue;
+          if (cornersOverlap(mine ??= cornersOf(b, 0.15), shape.get(i))) gone.add(i);
+        }
+      }
+    }
+    for (const i of [...gone].sort((a, b) => b - a)) vehicles.splice(i, 1);
+  }
   const movers = vehicles.filter((v) => !v.parked);
+  // T-4425: the streetcar blocks (trackBlocks): a car takes a block before its body enters it and
+  // gives it up when its body is clear; until the block is free it stands short of it.
+  const blocks = trackBlocks(lines.filter((l) => !l.bus).map((l) => l.loop), KINDS.streetcar.length, KINDS.streetcar.half);
+  for (const l of lines) l.claims = l.bus ? [] : blocks.filter((b) => b.loop === l.loop).map((b) => ({ s0: b.s0, len: b.len, block: b }));
+  for (const v of movers) v.claims = v.line?.claims ?? [];
 
   // ---- the meshes: per kind a near (whole) and a far (plain) instanced mesh
   const kinds = ['sedan', 'coupe', 'truck', 'streetcar', 'bus'];
@@ -1099,6 +1212,9 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   const atw = (loop, s) => at(loop, ((s % loop.length) + loop.length) % loop.length);
   let blockers = () => [];
   let stand = [];
+  let simT = 0;
+  const WAIT_TURN_S = 8;
+  const GIVE_UP_S = 5;
   // ---- turning places: the end of every loop (a U-turn, or a streetcar's crossover). Only one
   // loop's vehicles at a time are in a turning place, so nothing turns through anything else.
   const zones = [];
@@ -1159,6 +1275,17 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
         continue;
       }
       const de = o.e - v.e, dn = o.n - v.n, z = de * v.u + dn * v.v;
+      if (o.loose) {
+        // T-4413 land: the car the visitor drives (or left in the roadway) stands anywhere, at any
+        // angle: what counts is where this one's nose would first touch its body, swept along this
+        // one's own path. Abreast of it, or close by its flank, it is no one in front (taken for
+        // one in front, a car pulled out beside a truck held the truck, the truck the car, and the
+        // crossing the truck held, the streetcars, for ever).
+        if (z <= -(v.length + o.length) / 2 - 1 || z > 60) continue;
+        const t = noseContact(v, o, Math.min(50, Math.max(0, z + o.length / 2 + o.half + 1)));
+        if (t !== null && t - STOP_GAP < free) { free = t - STOP_GAP; v.by = o; }
+        continue;
+      }
       if (z <= 0 || z > 60) continue;
       // The other's body (a capsule) against the road this one will sweep, along its own path.
       const h = v.length / 2, k = o.length / 2, reach = v.half + o.half + 0.25;
@@ -1187,6 +1314,35 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     }
     return free;
   }
+  /** T-4413 land: how far v's nose goes along its path before it touches body `o` (null: not within
+   *  `reach` metres): the sliver just ahead of its nose, swept forward half a metre at a time. */
+  function noseContact(v, o, reach) {
+    const h = v.length / 2;
+    for (let t = 0; t <= reach; t += 0.5) {
+      const b = bodyOn(v.loop, v.s + h + t - 0.25, 0.5, v.half + 0.1);
+      if (bodiesOverlap(b, o)) return t;
+    }
+    return null;
+  }
+  /** T-4413 land: v, held short by the visitor's car, gives up the crossings (and the streetcar
+   *  blocks and turning places taken with them) that it has not yet come into: the cross traffic,
+   *  the streetcars above all, is not kept waiting on a vehicle that waits on the visitor. It takes
+   *  them again, by the ordinary rules, when the way is clear. */
+  function giveUp(v) {
+    const notYet = (x) => { const d = ahead(v.loop, v.s, x.s); return d < v.loop.length / 2 && d - x.box - v.length / 2 >= 0; };
+    for (const j of new Set([...v.holds].map((x) => x.j))) {
+      const mine = [...v.holds].filter((x) => x.j === j);
+      if (!mine.every(notYet)) continue;
+      for (const x of mine) v.holds.delete(x);
+      j.holders.delete(v);
+      if (v.uturn === j) v.uturn = null;
+    }
+    for (const p of v.passes ?? []) {
+      const d = ahead(v.loop, v.s, p.s0);
+      if (p.zone.users.has(v) && !inside(v, p) && d < v.loop.length / 2 && d - v.length / 2 - 1 >= 0) p.zone.users.delete(v);
+    }
+    for (const [b, k] of [...(v.blocks ?? [])]) if (k !== 2) { b.holders.delete(v); v.blocks.delete(b); }
+  }
   function junctionLimit(v, free) {
     // The next crossings: give way, or hold them while passing through.
     const st = v.stations;
@@ -1208,23 +1364,88 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       }
       // Anyone crossing the other way already holds it (and is still at it).
       // Anyone turning round in it has it to themselves.
-      let yieldTo = blocked(v, x);
-      if (!yieldTo && !x.through) {
-        // A cross street gives way to traffic coming on the through street.
-        const cx = Math.floor(x.j.e / CELL), cy = Math.floor(x.j.n / CELL);
-        search: for (let gx = cx - 1; gx <= cx + 1; gx++) for (let gy = cy - 1; gy <= cy + 1; gy++) for (const o of grid.get(gx + ',' + gy) ?? []) {
-          if (o === v || !o.stations || sameRoad(o, v) || o.speed < 0.4) continue;
-          if (hyp(o.e - x.j.e, o.n - x.j.n) > 36) continue;
-          if (o.stations.some((y) => y.j === x.j && y.through && ahead(o.loop, o.s, y.s) < 34)) { yieldTo = true; break search; }
-        }
-      }
+      const yieldTo = mustYield(v, x) || waitedFor(v, x);
       const brake = (v.speed * v.speed) / (2 * 2.6) + 1;
       // (T-4421: and only with nothing between it and the line: a car queued behind a bus that
       // waits at the same crossing must not take the crossing from it)
-      if (!yieldTo && line <= brake + 1 && free >= line - 0.5) { v.holds.add(x); x.j.holders.add(v); if (x.turn || uturnHere(v, x)) v.uturn = x.j; continue; }
+      if (!yieldTo && line <= brake + 1 && free >= line - 0.5) {
+        // T-4425: never into a crossing it cannot clear. The crossings its body is in before it is
+        // clear of this one (two streets a car's length apart: Prairie, 24th and Cottage Grove),
+        // and the streetcar blocks, are taken with this one, or it waits at this one's line.
+        const clearAt = d + x.box + v.length / 2 + 1;
+        const chain = st.filter((y) => y !== x && y.j !== x.j && !v.holds.has(y) && ahead(v.loop, v.s, y.s) < v.loop.length / 2
+          && ahead(v.loop, v.s, y.s) - y.box - v.length / 2 < clearAt + 8);
+        const bl = blocksWithin(v, clearAt);
+        // T-4425: nor to stand in it at the end of its line (Cermak's cars at State, Cottage
+        // Grove's at Oakwood): a car that would stand at its terminal, or wait for the turning
+        // place there, inside the crossing does it at the crossing's line instead.
+        const tz = turnWithin(v, clearAt);
+        if (tz?.stand && line < 0.6 && v.speed < 0.3) { v.turned = tz.zone; v.wait = 12 + 12 * hash(v.id + tz.crossing.s0); }
+        if (bl && !tz && roomPast(v, free, clearAt) && !chain.some((y) => mustYield(v, y))) {
+          take(v, bl, 1);
+          for (const y of [x, ...chain]) { v.holds.add(y); y.j.holders.add(v); y.j.queue?.delete(v); if (y.turn || uturnHere(v, y)) v.uturn = y.j; }
+          continue;
+        }
+      }
+      // T-4425: standing at the line, it is in the crossing's queue (waitedFor).
+      if (line < 1.5 && v.speed < 0.3 && !x.j.queue?.has(v)) (x.j.queue ??= new Map()).set(v, simT);
       limit = Math.min(limit, Math.max(0, line));
     }
     return limit;
+  }
+  /** T-4425: whether there is room for v's body past a crossing it would clear `clearAt` metres on:
+   *  what stands still ahead of it in its lane leaves it that much room (or the most a look ahead
+   *  sees). A queue standing at the crossing's own line (a streetcar's line stands further back
+   *  than a car's) is in the way: what waits there for the crossing must not be shut out by a
+   *  vehicle behind it that takes the crossing over its head. */
+  const roomPast = (v, free, clearAt) => !(v.by && v.by.speed < 0.5) || free >= Math.min(clearAt, 55);
+  /** T-4425: a turning place v would come to within `reach` metres that it cannot go into yet:
+   *  its line's terminal, where it has still to stand (`stand`), or one another loop's vehicle is
+   *  turning in. Null when there is none. */
+  function turnWithin(v, reach) {
+    for (const p of v.passes ?? []) {
+      const z = p.zone;
+      if (z.users.has(v)) continue;
+      const d = ahead(v.loop, v.s, p.s0);
+      if (d - v.length / 2 - 1 > reach || d > v.loop.length / 2) continue;
+      if (v.line?.zones.includes(z) && v.turned !== z) return { stand: true, zone: z, crossing: p };
+      if (![...z.users].every((o) => o.loop === v.loop)) return { zone: z, crossing: p };
+    }
+    return null;
+  }
+  /** T-4425 (the long holds at State and Cermak: a crossing held by one stream after another and
+   *  never free for the other street): first come, first served. A vehicle that has stood at the
+   *  line of a crossing more than WAIT_TURN_S has it before anyone coming on another heading who
+   *  came later; one on its own street, either way, goes with it. */
+  function waitedFor(v, x) {
+    const q = x.j.queue;
+    if (!q?.size) return false;
+    const mine = q.get(v) ?? Infinity;
+    for (const [o, t] of q) {
+      if (o === v) continue;
+      if (o.loop && (hyp(o.e - x.j.e, o.n - x.j.n) > 80 || o.holds.size && [...o.holds].some((h) => h.j === x.j))) { q.delete(o); continue; }
+      if (sameRoad(o, v)) continue;
+      // (not to one that is held by a streetcar block, perhaps one v is on: it could not go)
+      if (o.claims?.length && !blocksWithin(o, 40)) continue;
+      // (T-4413 land: nor to one the visitor's car stands in front of: it could not go either)
+      if (o.by?.loose) continue;
+      if (simT - t > WAIT_TURN_S && (t < mine || (t === mine && o.id < v.id))) return true;
+    }
+    return false;
+  }
+  /** Whether v must wait at crossing x: another holds it the other way, or x is on a cross street
+   *  and traffic is coming on the through street. */
+  function mustYield(v, x) {
+    if (blocked(v, x)) return true;
+    if (x.through) return false;
+    // A cross street gives way to traffic coming on the through street.
+    const cx = Math.floor(x.j.e / CELL), cy = Math.floor(x.j.n / CELL);
+    for (let gx = cx - 1; gx <= cx + 1; gx++) for (let gy = cy - 1; gy <= cy + 1; gy++) for (const o of grid.get(gx + ',' + gy) ?? []) {
+      if (o === v || !o.stations || sameRoad(o, v) || o.speed < 0.4) continue;
+      if (hyp(o.e - x.j.e, o.n - x.j.n) > 36) continue;
+      if (o.stations.some((y) => y.j === x.j && y.through && ahead(o.loop, o.s, y.s) < 34)) return true;
+    }
+    return false;
   }
   // Two vehicles share a crossing only if they run straight along the same street through it
   // (either way), or follow one another on the same path. One turning (a streetcar turning the
@@ -1267,7 +1488,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       const line = d - v.length / 2 - 1;
       if (line < -2) continue;
       if (v.line?.zones.includes(z) && v.turned !== z) {
-        if (line < 0.6 && v.speed < 0.3) { v.turned = z; v.wait = 25 + 20 * hash(v.id + p.s0); }
+        if (line < 0.6 && v.speed < 0.3) { v.turned = z; v.wait = 12 + 12 * hash(v.id + p.s0); }
         free = Math.min(free, Math.max(0, line));
         continue;
       }
@@ -1276,7 +1497,9 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
         // The crossings in or just past the turning place are taken with it, or not at all.
         const far = ahead(v.loop, v.s, p.s1) + 10;
         const with_ = (v.stations ?? []).filter((x) => ahead(v.loop, v.s, x.s) - x.box - v.length <= far && ahead(v.loop, v.s, x.s) < v.loop.length / 2 && !v.holds.has(x));
-        if (with_.some((x) => blocked(v, x))) clear = false;
+        // T-4425: nor over the heads of what waits in its lane for those crossings
+        const past = Math.max(0, ...with_.map((x) => ahead(v.loop, v.s, x.s) + x.box + v.length / 2 + 1));
+        if (with_.some((x) => blocked(v, x)) || (with_.length && !roomPast(v, free, past))) clear = false;
         else {
           for (const x of with_) { v.holds.add(x); x.j.holders.add(v); if (x.turn || uturnHere(v, x)) v.uturn = x.j; }
           z.users.add(v); v.turning = true; continue;
@@ -1286,7 +1509,65 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     }
     return free;
   }
+  // T-4425: the streetcar blocks (trackBlocks). A claim is the stretch of a car's own loop over
+  // which its middle puts its body in the block.
+  const freeFor = (v, b) => [...b.fouls].every((f) => [...f.holders].every((o) => o === v));
+  /** The blocks a car's body is in now are its own (taken even if another car is in one: the
+   *  start, a car moved on out of sight, the car the visitor drives); the ones it is clear of are
+   *  given up. */
+  // v.blocks: block -> 0 taken ahead of it (given up again if it is held short of the block by
+  // anything else), 1 taken with a crossing it holds (kept: it must not wait in the crossing for
+  // a block), 2 its body is on the block.
+  function occupy(v) {
+    if (!v.claims?.length) return;
+    const was = v.blocks ??= new Map(), now = new Set();
+    for (const c of v.claims) {
+      const x = ahead(v.loop, c.s0, v.s);
+      if (x >= c.len) continue;
+      now.add(c.block);
+      if (was.has(c.block)) was.set(c.block, 2);
+      else if (x > 0.25) { c.block.holders.add(v); was.set(c.block, 2); }
+    }
+    for (const [b, k] of [...was]) {
+      if (now.has(b)) continue;
+      if (k === 2 || !v.claims.some((c) => c.block === b && ahead(v.loop, v.s, c.s0) < 60)) { b.holders.delete(v); was.delete(b); }
+    }
+  }
+  /** The blocks a car would be on before it has gone `reach` metres: [blocks], or null if any is
+   *  fouled by another car. */
+  function blocksWithin(v, reach) {
+    const out = new Set();
+    for (const c of v.claims ?? []) {
+      if (v.blocks?.has(c.block)) continue;
+      const d = ahead(v.loop, v.s, c.s0);
+      if (d > reach || d > v.loop.length / 2) continue;
+      if (!freeFor(v, c.block)) return null;
+      out.add(c.block);
+    }
+    return [...out];
+  }
+  const take = (v, list, k) => { v.blocks ??= new Map(); for (const b of list) { b.holders.add(v); v.blocks.set(b, Math.max(k, v.blocks.get(b) ?? 0)); } };
+  /** The blocks ahead (after the crossings and the turning places have had their say: `free`). */
+  function signals(v, free) {
+    occupy(v);
+    const other = free;
+    for (const c of v.claims ?? []) {
+      const d = ahead(v.loop, v.s, c.s0);
+      if (d > 45 || d > v.loop.length / 2) continue;
+      const k = v.blocks?.get(c.block);
+      // Taken ahead, and held short of it now by something else: given up until it moves on.
+      if (k === 0) { if (other < d - 0.2 && d > 0.25) { c.block.holders.delete(v); v.blocks.delete(c.block); } continue; }
+      if (k !== undefined) continue;
+      if (d > (v.speed * v.speed) / 5.2 + 3 || other < d - 0.2) continue;
+      // Every block it is on before its body is clear of this one: taken together, or none.
+      const list = blocksWithin(v, d + c.len);
+      if (list) { take(v, list, 0); continue; }
+      free = Math.min(free, Math.max(0, d - 0.5));
+    }
+    return free;
+  }
   function step(dt) {
+    simT += dt;
     rebuildGrid();
     stand = blockers() ?? [];
     for (const v of movers) {
@@ -1298,11 +1579,11 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     }
     for (const v of movers) {
       // T-4413 land: the streetcar the visitor drives goes by their hand; one being boarded waits
-      if (v.driven) { v.stuck = 0; continue; }
+      if (v.driven) { v.stuck = 0; occupy(v); continue; }
       if (v.boarding) { v.speed = 0; v.stuck = 0; continue; }
       if (v.wait > 0) { v.wait -= dt; v.speed = 0; v.stuck = 0; continue; }
-      let free = terminals(v, freeAhead(v));
-      free = junctionLimit(v, free);
+      // T-4425: the streetcar blocks after the crossings and turning places have had their say
+      const free = signals(v, junctionLimit(v, terminals(v, freeAhead(v))));
       const a = atw(v.loop, v.s + 6), b = atw(v.loop, v.s);
       const curve = Math.abs(Math.atan2(a.u * b.v - a.v * b.u, a.u * b.u + a.v * b.v));
       const target = Math.min(v.cruise, Math.sqrt(Math.max(0, 2 * 2.6 * Math.max(0, free))), curve > 0.15 ? 2.6 : curve > 0.05 ? 5 : v.cruise);
@@ -1310,6 +1591,8 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       const run = Math.max(0, Math.min(v.speed * dt, Math.max(0, free)));
       if (run <= 0) v.speed = Math.min(v.speed, 0.2);
       v.stuck = run < 0.01 ? (v.stuck ?? 0) + dt : 0;
+      // T-4413 land: held short by the visitor's car, it lets go of what it has not reached yet
+      if (v.stuck > GIVE_UP_S && v.by?.loose) giveUp(v);
       v.s = (v.s + run) % v.loop.length;
       if (v.served && ahead(v.loop, v.served.s, v.s) > 10 && ahead(v.loop, v.served.s, v.s) < v.loop.length / 2) v.served = null;
       release(v);
@@ -1462,6 +1745,9 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
         if (movers.some((o) => o !== v && hyp(o.e - p.e, o.n - p.n) < 30)) continue;
         if (v.stations?.some((x) => Math.abs(ahead(v.loop, s, x.s)) < 40 || ahead(v.loop, x.s, s) < 20)) continue;
         if (v.passes.some((q) => ahead(v.loop, q.s0, s) < q.s1 - q.s0 + 20 || ahead(v.loop, s, q.s0) < 30)) continue;
+        if (v.claims?.some((c) => ahead(v.loop, c.s0, s) < c.len + 20 || ahead(v.loop, s, c.s0) < 30)) continue;   // T-4425
+        for (const b of v.blocks?.keys() ?? []) b.holders.delete(v);
+        v.blocks?.clear();
         for (const x of v.holds) x.j.holders.delete(v);
         v.holds.clear(); v.uturn = null;
         for (const q of v.passes) q.zone.users.delete(v);
@@ -1726,6 +2012,8 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     census: () => ({ streetcars: movers.filter((v) => v.kind === 'streetcar').length, buses: movers.filter((v) => v.kind === 'bus').length, turning: autoLoops.filter((a) => a.route).length, moving: movers.length,
       parked: vehicles.length - movers.length, lines: lines.length, pieces: pieces.length, triangles: furniture.triangles }),
     vehicles,
+    /** T-4425: the streetcar blocks (trackBlocks), each { id, loop, s0, len, fouls, holders }. */
+    blocks,
     /** T-4413 land: board, ride and drive (a transit-ride.js source). */
     ride,
     /** People and the visitor the vehicles stop for: `() => [{ e, n }]`. */

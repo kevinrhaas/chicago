@@ -5,7 +5,7 @@
  "near_m": 120.0,
  "census": {
   "agrees nearby": 2,
-  "listed elsewhere": 12,
+  "listed elsewhere": 11,
   "not listed": 6
  },
  "names": [
@@ -181,28 +181,6 @@
    "printed": "Coates & Co",
    "verdict": "not listed",
    "edwards": []
-  },
-  {
-   "building": "context1871_core_0137_008_n_08",
-   "sanborn": "s1_t0153",
-   "printed": "Singer's Distillery",
-   "verdict": "listed elsewhere",
-   "edwards": [
-    {
-     "name": "S. Singer",
-     "address": "426 Milwaukee av.",
-     "page": 990,
-     "line": 262781,
-     "building": null
-    },
-    {
-     "name": "Singer & Talcott",
-     "address": "210 Market",
-     "page": 1098,
-     "line": 286615,
-     "building": null
-    }
-   ]
   },
   {
    "building": "context1871_core_0137_008_n_09",

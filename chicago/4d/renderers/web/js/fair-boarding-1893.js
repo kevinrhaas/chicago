@@ -246,7 +246,10 @@ export function createExchange({ trains, stops, doors, gate, seats, spots, frame
     const toHead = (q) => Math.hypot(q.e - head.e, q.n - head.n);
     const x = way.laneX ?? local(doors[d].c).x;
     const a = at(doors[d].c, x, p.z);
-    const mids = doors.map((o) => ({ c: o.c, q: at(o.c, x, o.z) })).filter(({ q }) => toHead(q) < toHead(a) - 0.5)
+    // (only those between the place and the stair: a stair beside the middle of the train has
+    // gates on both sides of it)
+    const fromA = (q) => Math.hypot(q.e - a.e, q.n - a.n);
+    const mids = doors.map((o) => ({ c: o.c, q: at(o.c, x, o.z) })).filter(({ q }) => toHead(q) < toHead(a) - 0.5 && fromA(q) < toHead(a))
       .sort((m, o) => toHead(o.q) - toHead(m.q));
     const last = mids.at(-1)?.c ?? doors[d].c;
     return [a, ...mids.map((m) => m.q), at(last, x, local(last).z)];
@@ -258,15 +261,18 @@ export function createExchange({ trains, stops, doors, gate, seats, spots, frame
     const f = Math.max(0, Math.min(1, ((q.e - a.e) * de + (q.n - a.n) * dn) / l2));
     return Math.hypot(q.e - a.e - f * de, q.n - a.n - f * dn);
   };
+  const dropped = [];
   ways.forEach((way, k) => {
     if (!way) return;
     const places = [];
     (spots[k] ?? []).forEach((list, d) => list?.forEach((p) => places.push({ d, p, w: spotWorld(k, d, p) })));
-    const clear = places.every(({ d, p, w }) => {
+    const clear = () => places.every(({ d, p, w }) => {
       const path = [w, ...laneOf(k, d, p), way.head];
       return places.every((o) => o.p === p || path.every((a, i) => i === 0 || segDist(o.w, path[i - 1], a) >= 0.45));
     });
-    if (!clear) { ways[k] = null; lingering[k] = null; }
+    // `laneX` may offer lines to try in turn: the first that clears everyone is the walk
+    const lanes = Array.isArray(way.laneX) ? way.laneX : [way.laneX];
+    if (!lanes.some((x) => { way.laneX = x; return clear(); })) { ways[k] = null; lingering[k] = null; dropped.push(k); }
   });
   const yawOf = (a, b) => Math.atan2(b.e - a.e, -(b.n - a.n));
   function spotYaw(k, d, p) {
@@ -280,7 +286,7 @@ export function createExchange({ trains, stops, doors, gate, seats, spots, frame
     const j = lingering[k].findIndex((x) => x === null);
     if (j < 0) return;
     const from = spotWorld(k, d, spot);
-    const path = [from, ...laneOf(k, d, spot), way.head, way.foot, way.ends[j]];
+    const path = [from, ...laneOf(k, d, spot), way.head, ...(way.via ?? []), way.foot, way.ends[j]];
     const g = { kind: 'leave', who: spot.who, k, end: j, path, seg: 0, at0: 0, dist: 0, phase: 'walk',
       yaw: spotYaw(k, d, spot), clock: 0 };
     lingering[k][j] = g;
@@ -299,7 +305,7 @@ export function createExchange({ trains, stops, doors, gate, seats, spots, frame
     const [d, p] = free[Math.floor(seeded(k, comes, 31) * free.length)];
     p.claimed = true;
     const who = Math.floor(seeded(comes++, k, 77) * 997);
-    const path = [way.ends[j], way.foot, way.head, ...laneOf(k, d, p).reverse(), spotWorld(k, d, p)];
+    const path = [way.ends[j], way.foot, ...(way.via ?? []).slice().reverse(), way.head, ...laneOf(k, d, p).reverse(), spotWorld(k, d, p)];
     const g = { kind: 'come', who, k, d, spot: p, path, seg: 0, at0: 0, dist: 0, phase: 'walk',
       yaw: yawOf(way.ends[j], way.foot), turnTo: spotYaw(k, d, p), clock: 0 };
     goers.push(g);
@@ -526,7 +532,7 @@ export function createExchange({ trains, stops, doors, gate, seats, spots, frame
     return { e: v3.x, n: -v3.z, y: v3.y };
   }
   return { update, settle, seated, rising, standing, walking, census, placeOf, spotsAt: (k, d) => spots[k]?.[d] ?? [], walkers, state, gateOf: (t) => state[ix(t)].gate, where,
-    goers, goerAt, ways, counts, spotWorld: (k, d, p) => ({ ...spotWorld(k, d, p) }),
+    goers, goerAt, ways, dropped, counts, spotWorld: (k, d, p) => ({ ...spotWorld(k, d, p) }),
     /** `fn({ e, n, y })`: is that place in view now (nobody comes or goes where it is) */
     watch(fn) { seen = fn ?? (() => false); } };
 }
