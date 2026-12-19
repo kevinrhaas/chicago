@@ -61,7 +61,34 @@ the platform on the north row's line and 6 m west of Union Street's kerb line.
 - **Wabash Avenue Rink**: burned 13 December 1867; no source read confirms it rebuilt or open in 1871.
 - **Grand National Skating Park** (State and 23rd): no source read confirms it open in 1871.
 - **Bates' dry dock**: only an office address found, not the dock's site.
-- The skating park's ice ground is not drawn. (Drawn since 2026-12-19: the hay loads and the hay scales, the COUCH lettering from Burley's photographs, when it was cut not known, and the cemetery's crosses: see below.)
+- Drawn since 2026-12-19: the hay loads and the hay scales, the COUCH lettering (from Burley's photographs; when it was cut is not known) and the cemetery's crosses (see below).
+- **Washington Skating Park's ice ground** (researched 2026-12-19, not drawn; `data/exclusions.json`
+  `washington_skating_park_ice_ground_1871`). Where it lay is sourced: the Chicago Tribune of 11 November 1862
+  (`chicago_tribune_1862_11_11_washington_skating_park`) has the West Side skating park's ground as the whole
+  block "bounded by Washington, Sheldon, Randolph, and Ada streets, some 488 feet square, covering nearly five
+  acres", to be enclosed, piped, given fire plugs and ditched; the hall stands at its north-west corner. The park was
+  kept every winter from 1862-63 to 1866-67 (`chicago_tribune_1863_1867_washington_skating_park_notices`: bands,
+  moonlight, masquerades, skates to rent, a refreshment saloon; in summer a balloon ascension, July 1864, and a
+  floral festival, May 1866; Andreas: curling on 17 January 1867; a tournament advertised for 11-12 February 1867).
+  It is not drawn because nothing shows it kept in 1871:
+  - the Internet Archive's full-text search for "Washington Skating Park" finds 75 hits, the Chicago ones all of
+    1862-1867, none later;
+  - about 340 Tribune issues of December 1867 to February 1871 (every December, January and February the archive
+    holds, OCR text) were scanned for "Washington" beside "skating" or "park": none. Their skating columns
+    advertise Central Park, the Great National (State and 23rd), Ogden, Great Western (12th near Halsted), Lincoln
+    Park, the Franklin and Centre Street park, and the West Side and Wabash Avenue rinks;
+  - the covered West Side Rink opened in August 1866 on the next block east, "Randolph, se. cor. Ada" (Andreas;
+    Edwards 1871), and is advertised every winter from 1867-68;
+  - Edwards 1871 lists WASHINGTON SKATING PARK HALL among the public halls (so the hall stands) but no park.
+  Not reachable from here: Chronicling America and HathiTrust (both refuse this machine), Mitchell 1870 (too small a
+  scale to show a skating ground). Not found: any 1868-71 atlas, deed or notice of the block. Drawing the block as
+  flooded ice (in the winter season) or as an empty fenced ground (in October) would assert a use no source of
+  1868-71 gives, so the scene's reconstructed West Side houses stand on the block as on its neighbours. The hall's
+  record now carries the ground, the dates and the reason (built 1863 from the Tribune, not 1866).
+  If a notice, atlas or deed of 1868-71 shows the park still kept, lay the block inside its building lines
+  (about E -2020 to -1895, N -404 to -276) as a park ground of its own kind: bare trodden ground in October and
+  ice only where the season layer (`renderers/web/js/season.js`) whitens the ground, clearing the reconstructed
+  houses on it.
 
 ## The Catholic Cemetery's grave markers (T-4194, 2026-12-19)
 

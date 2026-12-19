@@ -48,6 +48,9 @@ PARKED_PREFIX = "haymarket_stand_1871_"
 ANDREAS = "andreas_1885_v2"
 EDWARDS = "edwards_chicago_directory_1871"
 MITCHELL = "mitchell_1870_chicago_map"
+TRIB_SKATE_1862 = "chicago_tribune_1862_11_11_washington_skating_park"
+TRIB_SKATE_HOUSE_1863 = "chicago_tribune_1863_10_23_washington_skating_park_house"
+TRIB_SKATE_NOTICES = "chicago_tribune_1863_1867_washington_skating_park_notices"
 PALMATARY = "palmatary_1857_chicago_view"
 FULTON = "chicago_landmarks_fulton_randolph_2015"
 OSM_RANDOLPH = "osm_randolph_haymarket_2026"
@@ -607,6 +610,9 @@ def catholic_graves():
 # W. Randolph at the south-east corner of Sheldon Street (Edwards). The plan draws Sheldon Street
 # north of Randolph and again south of Washington, not between; its line here is carried between
 # the two (e -2027 at the hall), and the hall stands east of it on Randolph's south building line.
+# The park's ground was the whole block south of it, Randolph, Sheldon, Washington and Ada streets
+# (Chicago Tribune, 11 November 1862), but no notice of the park after February 1867 was found, so
+# its ice is not drawn in 1871 (data/exclusions.json washington_skating_park_ice_ground_1871).
 SKATE_W, SKATE_D = 18.0, 30.0
 SKATE_E0 = -2027.2 + 6.5 + 3.5 + 0.3
 SKATE_N0 = -268.3 - 8.0 - 4.2 - 0.3 - SKATE_D
@@ -645,12 +651,19 @@ def skating_hall():
                    "Randolph and south of Washington.", "Set on the 1871 plan's street lines at the corner the directory names.")
     phase = {
         "id": "hall_by_1871",
-        "documented_range": {"from": "1866-01-01", "to": "1871-10-09", "confidence": "inferred", "sources": [EDWARDS, ANDREAS],
-                             "note": "Listed in 1871; Washington Park's skating is in Andreas's sporting chronology from "
-                                     "January 1866 (vol. 2, pp. 614-615)."},
+        "documented_range": {"from": "1863-01-01", "to": "1871-10-09", "confidence": "inferred",
+                             "sources": [EDWARDS, TRIB_SKATE_1862, TRIB_SKATE_HOUSE_1863, TRIB_SKATE_NOTICES],
+                             "note": "The park was got up in November 1862 (Chicago Tribune, 11 November 1862) and advertised "
+                                     "from January 1863 (the Tribune's notices); West Side citizens met at the 'Washington Skating Park "
+                                     "House' on 22 October 1863 (Chicago Tribune, 23 October 1863); the hall is listed in "
+                                     "1871 (Edwards)."},
         "build_note": "Built T-4194 (2026-12-18) on the landmark_1871 archetype; no picture found, form reconstructed.",
-        "history": "In the skating craze of the later 1860s the West Side had its own skating park, with a hall at the corner of "
-                   "Randolph and Sheldon Streets for skaters to warm themselves, and for tournaments and curling matches.",
+        "history": "In November 1862 West Side men subscribed a thousand dollars for a skating park on the whole block between "
+                   "Randolph, Sheldon, Washington and Ada Streets, nearly five acres, to be enclosed, piped and ditched. Its hall at "
+                   "the corner of Randolph and Sheldon Streets held meetings, a supper for the poor and a festival; the park "
+                   "rented skates, kept a refreshment saloon and had bands by moonlight, masquerades, curling and a tournament "
+                   "in February 1867. The covered West Side "
+                   "Rink opened on the next block in 1866, and no notice of the park's ice after that winter has been found.",
         "position": pos,
         "footprint": {"polygon": [[0, 0], [W, 0], [W, D], [0, D]], "confidence": "reconstructed", "sources": [EDWARDS],
                       "note": f"{W} m on Randolph Street by {D} m, reconstructed ({LIBERTY})."},
@@ -659,12 +672,17 @@ def skating_hall():
     return record(
         "washington_skating_park_hall_1871", "Washington Skating Park Hall, West Randolph Street",
         {"value": "schoolhouse_or_meeting_hall", "confidence": "attested", "sources": [EDWARDS], "note": "A skating park's hall, listed among the public halls (Edwards 1871); the schema's nearest function is a meeting hall."},
-        {"value": 1866, "confidence": "inferred", "sources": [ANDREAS],
-         "note": "A skating tournament at Washington Park in January 1866 (Andreas vol. 2, pp. 614-615); the hall's year is not given."},
+        {"value": 1863, "confidence": "inferred", "sources": [TRIB_SKATE_1862, TRIB_SKATE_HOUSE_1863],
+         "note": "The park was organised in November 1862 (Chicago Tribune, 11 November 1862) and its house held a public "
+                 "meeting on 22 October 1863 (Chicago Tribune, 23 October 1863); the hall's own year is not given."},
         "WASHINGTON SKATING PARK HALL, built by T-4194 for the 1871 scene: 'W. Randolph se. cor. Sheldon' (Edwards 1871, public "
-        "halls). Andreas's sporting chronology has a skating tournament at Washington Park in January 1866 and curling at the "
-        "Washington Skating Park on 17 January 1867 (vol. 2, pp. 614-615). No picture of the hall was found, so it is built "
-        "as a frame hall; the skating ground itself, wherever it lay, is not drawn.",
+        "halls). The park's ground was the block 'bounded by Washington, Sheldon, Randolph, and Ada streets, some 488 feet "
+        "square, covering nearly five acres', to be enclosed, piped and ditched (Chicago Tribune, 11 November 1862). Andreas's "
+        "sporting chronology has a skating tournament at Washington Park in January 1866 and curling at the Washington "
+        "Skating Park on 17 January 1867 (vol. 2, pp. 614-615). No picture of the hall was found, so it is built as a frame "
+        "hall. The ice is not drawn: the Tribune's skating notices name the park from 1863 to February 1867 and never in "
+        "the winters from 1867-68 to 1870-71, so it is not known that the ground was still a skating park in 1871 "
+        "(data/exclusions.json).",
         phase)
 
 
