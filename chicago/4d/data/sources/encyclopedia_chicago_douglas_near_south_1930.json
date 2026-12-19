@@ -1,0 +1,23 @@
+{
+  "id": "encyclopedia_chicago_douglas_near_south_1930",
+  "type": "website",
+  "citation": "Encyclopedia of Chicago (Newberry Library / Chicago Historical Society), community-area demographic tables: entry 388 \"Douglas\" (community area 35) and entry 877 \"Near South Side\" (community area 33), 1930 census rows.",
+  "author": "Encyclopedia of Chicago",
+  "date": "2004-2005",
+  "describes_date": "1930",
+  "repository": "Encyclopedia of Chicago",
+  "url": "https://www.encyclopedia.chicagohistory.org/pages/388.html",
+  "locator": "Douglas, 1930: total 50,285; White 5,517 (11.0%); Negro 44,644 (88.8%); Other 124 (0.2%). Near South Side (pages/877.html), 1930: total 10,416; White 7,745 (74.4%); Negro 2,474 (23.8%); Other 197 (1.9%).",
+  "tier": 4,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-4404) through a fetch of both pages' demographic tables.",
+  "what_it_supplies": [
+    "the 1930 population and its shares by race for Douglas and the Near South Side"
+  ],
+  "what_it_does_not_supply": [
+    "where on each block people lived or walked",
+    "dress, age or occupation of anyone in the street in July 1933"
+  ]
+}

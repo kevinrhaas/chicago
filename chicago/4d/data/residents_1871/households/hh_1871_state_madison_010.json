@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_010",
  "scene": "1871",
- "name": "The Sager household at 111 Adams",
+ "name": "The Miller household at Madison",
  "head": "hh_1871_state_madison_010_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_021_n_r03",
+   "place_or_structure_id": "context1871_core_0116_002_s_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frank Sager at 111 Adams (p. 781); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George Miller at Madison (p. 629); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 781",
-   "claim": "The head of the household as the alphabetical directory prints them: Sager Frank, no calling printed, r. 111 Adams. The rest of the household is reconstructed."
+   "locator": "p. 629",
+   "claim": "The head of the household as the alphabetical directory prints them: Miller George, hiksiiiith, C. Sionc, r. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_010_1",
-   "name": "Frank Sager",
+   "name": "George Miller",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 781: printed 'Sager Frank', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 629: printed 'Miller George', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 781)",
+     "value": "As Edwards' 1871 directory prints it (p. 629)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "111 Adams",
+     "value": "Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 781",
-     "claim": "Sager Frank, no calling printed, r. 111 Adams"
+     "locator": "p. 629",
+     "claim": "Miller George, hiksiiiith, C. Sionc, r. Madison"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank Sager living at 111 Adams (p. 781). He was born about 1831 in Bavaria and came to Chicago about 1851. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints George Miller living at Madison (p. 629). He was born about 1831 in Bavaria and came to Chicago about 1851. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_010_2",
-   "name": "Friederike Sager",
+   "name": "Friederike Miller",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in Bavaria and came to Chicago about 1851. She keeps house for her husband Frank and their family in the blocks about State and Madison streets. The family's church is St. Michael's."
+     "She was born about 1835 in Bavaria and came to Chicago about 1851. She keeps house for her husband George and their family in the blocks about State and Madison streets. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_010_3",
-   "name": "Adam Sager",
+   "name": "Adam Miller",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

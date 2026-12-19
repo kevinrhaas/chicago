@@ -1,0 +1,33 @@
+{
+  "id": "csl_routes_1933_chicagorailfan",
+  "type": "website",
+  "citation": "Chicago-L.org / chicagorailfan.com, \"Chicago Surface Lines 1933 map\" (mapt1933.html, map1933s.gif) and the Chicago Surface Lines route histories (rte00109, rte01019, rte02029, rte03039, rte04049).",
+  "author": "chicagorailfan.com (Andre Kristopans, compiler)",
+  "date": "accessed 2026-12-18",
+  "describes_date": "1933",
+  "repository": "chicagorailfan.com",
+  "url": "https://www.chicagorailfan.com/mapt1933.html",
+  "locator": "1933 map: red lines (streetcars) on State Street, Clark Street, Indiana Avenue from 18th Street south, 18th Street from State to Indiana, Cermak Road from State to Cottage Grove, Cottage Grove Avenue from Cermak south, 26th, 31st and 35th Streets and Pershing Road; Michigan Avenue and South Park Avenue drawn in the Chicago Motor Coach colour. Route histories: 4 Cottage Grove (streetcar to 1955); 18 16th-18th; 21 Cermak (horse car 'from Indiana to Grove', 1888; streetcar to 1954); 26 26th ('from Cottage Grove to Halsted'; streetcar to 1948); 29/36 State; 31 31st (Lake Park to Ashland; streetcar to 1948); 35 35th (State to Racine, extended east to Cottage Grove in 1898; streetcar to 1951); 38 Indiana (streetcar to 1953).",
+  "tier": 3,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-4404): the 1933 map image and the five route-history pages fetched and read; the map read by its colours.",
+  "what_it_supplies": [
+    "which South Side streets carried Surface Lines streetcars in 1933",
+    "that Michigan Avenue and South Park Avenue were motor coach (bus) streets, not streetcar streets"
+  ],
+  "what_it_does_not_supply": [
+    "the cars assigned to each route in July 1933",
+    "headways, stop places or the cars' numbers",
+    "whether Wabash Avenue carried a line in 1933 (not shown)"
+  ],
+  "transcribes": [
+    {
+      "work": "chicagorailfan.com's compiled Surface Lines route histories and its reproduction of the 1933 system map",
+      "date": "1933",
+      "tier": 3,
+      "note": "The site's compilation (route histories) with a small reproduction of the 1933 map (map1933s.gif), read by its colours. The original 1933 map itself was not handled."
+    }
+  ]
+}

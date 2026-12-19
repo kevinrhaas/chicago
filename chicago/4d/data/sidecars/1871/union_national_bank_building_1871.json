@@ -1,0 +1,435 @@
+{
+  "id": "union_national_bank_building_1871",
+  "phase": "bank_building_by_1871",
+  "name": "The Union National Bank Building, LaSalle and Washington Streets",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/union_national_bank_building_1871__bank_building_by_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1867-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+    ],
+    "note": "The bank was at Lake and LaSalle in 1865-66 (Andreas vol. 2, p. 630) and at LaSalle and Washington in Edwards' 1871 directory; when it moved is not read. Burned in the fire."
+  },
+  "change_note": "",
+  "history": "The Union National Bank, W. F. Coolbaugh's bank, kept the corner across LaSalle Street from the Court House square, with printers and insurance offices on the floors above. It burned in the Great Fire.",
+  "placement": {
+    "local_e": 405.993,
+    "local_n": -425.494,
+    "rotation_deg": 358.46,
+    "position_confidence": "attested",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2_union_national_bank_building_plate",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "'Union National Bank ... LaSalle, cor. Washington' (Edwards 1871, banks); 'UNION BUILDING— LaSalle, sw. cor. Washington' (public halls, blocks and buildings); the engraving's caption names the corner. Set on the corner's building lines, its long front on Washington Street. IT LAPS THE 1835 PLAT'S LASALLE STREET BY ABOUT 10.2 m, AND THAT IS REFUSED IN WRITING, NOT REPAIRED (T-4192; tools/corridor_intrusion_baseline.json `refused`). The corridor is derived from the 1835 street control, whose LaSalle Street in the original town lies west of the 1871 plan's, its edge reaching past the plan's building line; the 1871 scene draws the plan's street, and moving the building 10.2 m west to clear the older line would take it off the corner and leave its Washington Street front ten metres short of the walk. The footprint's origin is local E 405.99 N -425.49.",
+    "symbolic_location": "South-west corner of LaSalle and Washington Streets.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        42.0,
+        0
+      ],
+      [
+        42.0,
+        21.0
+      ],
+      [
+        0,
+        21.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2_union_national_bank_building_plate"
+    ],
+    "note": "42.0 m on Washington Street by 21.0 m on LaSalle Street, read from the engraving's bays (L-1871-downtown-4192)."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "burned",
+          "left": "walls",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "In the burnt district at LaSalle and Washington Streets; that its walls stood is reconstructed."
+        },
+        "blocks": [
+          {
+            "name": "the bank building",
+            "box": [
+              0.0,
+              0.0,
+              37.0,
+              21.0
+            ],
+            "storeys": [
+              5.0,
+              4.1,
+              3.9,
+              3.7,
+              3.5
+            ],
+            "wall": "brick_red",
+            "belts": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "water_table": 0.3,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.9,
+              "brackets": 0.5
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "n": 12,
+                  "margin": 1.7
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.4,
+                    "h": 3.6,
+                    "sill": 0.5,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.15,
+                    "h": 2.8,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.15,
+                    "h": 2.7,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 2.6,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.05,
+                    "h": 2.3,
+                    "sill": 0.75,
+                    "hood": "arch"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      5
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_round",
+                    "w": 1.8,
+                    "h": 3.8,
+                    "sill": 0.0
+                  }
+                ]
+              },
+              "E": "none",
+              "S": "blank",
+              "W": "blank"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "Five storeys of brick with stone trim, round-headed windows in moulded arches on every storey, a belt at each floor and a bracketed cornice with a panelled parapet, fourteen bays along the long front, as Andreas's engraving 'UNION NATIONAL BANK BUILDING, CORNER OF LA SALLE AND WASHINGTON STREETS' draws it (vol. 2, p. 620). Sizes read from the bays; the brick's colour reconstructed."
+          },
+          {
+            "name": "the corner pavilion and LaSalle Street front",
+            "box": [
+              37.0,
+              0.0,
+              42.0,
+              21.0
+            ],
+            "storeys": [
+              5.0,
+              4.1,
+              3.9,
+              3.7,
+              4.3
+            ],
+            "wall": "brick_red",
+            "belts": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "water_table": 0.3,
+            "quoins": true,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.9,
+              "brackets": 0.5
+            },
+            "roof": {
+              "kind": "flat",
+              "covering": "tin"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    2.5
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_round",
+                    "w": 2.0,
+                    "h": 4.2,
+                    "sill": 0.0,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.9,
+                    "h": 2.7,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.9,
+                    "h": 2.7,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.9,
+                    "h": 2.7,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "pair_round",
+                    "w": 1.9,
+                    "h": 2.7,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 5,
+                  "margin": 2.2
+                },
+                "storeys": [
+                  {
+                    "kind": "round",
+                    "w": 1.4,
+                    "h": 3.6,
+                    "sill": 0.5,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.15,
+                    "h": 2.8,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.15,
+                    "h": 2.7,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.1,
+                    "h": 2.6,
+                    "sill": 0.8,
+                    "hood": "arch"
+                  },
+                  {
+                    "kind": "round",
+                    "w": 1.05,
+                    "h": 2.3,
+                    "sill": 0.75,
+                    "hood": "arch"
+                  }
+                ]
+              },
+              "S": "blank",
+              "W": "none"
+            },
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "The corner pavilion, a little taller, its corner cut back and the bank's arched door in it up a flight of steps, paired arched windows over it on each upper storey and a raised parapet over the cornice, as the engraving draws it; the LaSalle Street front beyond it four bays long."
+          }
+        ],
+        "steps": [
+          {
+            "block": 1,
+            "face": "N",
+            "s0": 1.2,
+            "s1": 3.8,
+            "n": 4,
+            "confidence": "attested",
+            "sources": [
+              "andreas_1885_v2_union_national_bank_building_plate"
+            ],
+            "note": "The curved steps up to the corner door, as the engraving draws them (rise reconstructed)."
+          }
+        ],
+        "note": "Built to Andreas's engraving of the Union National Bank Building (vol. 2, p. 620). The engraving's corner is cut back to the door; here the door stands in the corner pavilion's Washington Street front (the archetype's blocks are square), a simplification recorded in the liberty.",
+        "sources": [
+          "andreas_1885_v2_union_national_bank_building_plate",
+          "andreas_1885_v2",
+          "edwards_chicago_directory_1871"
+        ]
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2_union_national_bank_building_plate",
+        "andreas_1885_v2",
+        "edwards_chicago_directory_1871"
+      ],
+      "note": "Built to Andreas's engraving of the Union National Bank Building (vol. 2, p. 620). The engraving's corner is cut back to the door; here the door stands in the corner pavilion's Washington Street front (the archetype's blocks are square), a simplification recorded in the liberty."
+    },
+    "function": {
+      "value": "bank",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2_union_national_bank_building_plate"
+      ],
+      "note": "'Union National Bank, W. F. Coolbaugh, pres. ... LaSalle, cor. Washington' (Edwards 1871)."
+    },
+    "built": {
+      "value": 1867,
+      "confidence": "reconstructed",
+      "sources": [
+        "andreas_1885_v2"
+      ],
+      "note": "After 1866, when the bank was still at Lake and LaSalle (Andreas vol. 2, p. 630); the year is not read."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "andreas_1885_v2_union_national_bank_building_plate",
+      "citation": "Wood engraving 'UNION NATIONAL BANK BUILDING, CORNER OF LA SALLE AND WASHINGTON STREETS.' in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 620.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "the fronts, storeys and bays",
+        "the corner pavilion and door"
+      ],
+      "what_it_does_not_supply": [
+        "dimensions",
+        "colour"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "THE UNION NATIONAL BANK BUILDING, built by T-4192 for the 1871 scene: the Union National Bank at 'LaSalle, cor. Washington' and the Union Building at 'LaSalle, sw. cor. Washington' (Edwards 1871). Andreas engraves it (vol. 2, p. 620): five storeys of brick, round-arched windows on every floor, a corner pavilion with the bank's door up a flight of steps, a long front of fourteen bays. It burned in the fire.",
+  "research_doc": "",
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/union_national_bank_building_1871__bank_building_by_1871.light.glb"
+  }
+}

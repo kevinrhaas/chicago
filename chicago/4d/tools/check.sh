@@ -620,6 +620,8 @@ step "Non-fading tree tiers keep quiet boundaries and all shadow passes share le
   node tools/test_tree_motion.mjs
 step "1871 lot plants sway on the shared gust from a fixed foot; soil, fences and sheds stay rigid (T-3930)" \
   node tools/test_lots_1871_wind.mjs
+step "1871 town animals: the O'Leary herd in its yard, cows at sheds, pigs in pens, rigged bodies within budget (T-3553 P11)" \
+  node tools/test_town_animals_1871.mjs
 step "Paired cornice brackets and raised display sills on 1871 shops (T-4380)" \
   node tools/test_photo_shops_1871.mjs
 step "1871 garden silhouettes, flowers and winter branches (T-4380)" \
@@ -962,6 +964,8 @@ step "1812 people keep their day: off their dates nowhere (Lalime gone by 14 Aug
   node tools/test_human_days.mjs
 step "The town at a distance: every person has one tier at every distance, middle bodies and far cards handed over without a gap or a double, a templated day read one span at a time is its whole day's, only people out and not built are read, a shared body folds inner layers under outer ones and walks, and every team has a card to bake (T-3555)" \
   node tools/test_crowd.mjs
+step "The 1893 fair's crowd follows the day's paid admissions and the hour (the season sums to the printed total, each month to its gate receipts, closed days shut), walks and stands only on the fair's paving clear of its furnishings and anything drawn over it, keeps within every detail's limit and its people in place as the visitor walks, with the Columbian Guard out and visitors in 1893 dress (T-4415)" \
+  node tools/test_fair_throng_1893.mjs
 step "1933 fair visitors turn, pause and talk while leaving room for each other (T-4365)" \
   node tools/test_fair_people_1933.mjs
 step "1933 promenade routes and queues clear transit and service posts on Light (T-4365)" \
@@ -5299,6 +5303,8 @@ step "Congress Street terminal stairs meet both platforms (T-4262)" \
   node tools/test_congress_terminal_1893.mjs
 step "The downtown river bridges and cable lines connect with the July streets (T-4262)" \
   node tools/test_downtown_transit_1893.mjs
+step "1893 trains and the Moving Sidewalk run: board, ride, drive, never through one another (T-4414)" \
+  node tools/test_fair_rail_runs_1893.mjs
 step "The two dated Illinois Central grain elevators clear the 1893 harbor slips (T-4262)" \
   node tools/test_central_elevators_1893.mjs
 step "Thirty-six state and territorial buildings retain distinct, sourced elevations (T-4260)" \
@@ -5321,6 +5327,24 @@ step "The 1893 stock yards retain their walking lanes and intact Cold Storage ex
 
 step "1933 fair streets rederive from the dated exhibit and neighborhood maps (T-4042)" \
   python3 tools/build_fair_context_1933.py --check
+step "1933 fair parking fields, west fence and 18th Street footbridge rederive from the April 1933 plan (T-4399)" \
+  python3 tools/edges_1933.py --check
+step "1933 parking fields keep their cars off the tracks and halls, the fence has no gaps and the footbridge stairs climb evenly (T-4399)" \
+  node tools/test_edges_1933.mjs
+step "1933 South Side lots, alleys, houses and shops keep to their blocks and off the landmarks (T-4400)" \
+  node tools/test_south_fabric_1933.mjs
+step "1933 South Side landmarks stand clear of the streets and the block fill (T-4401)" \
+  python3 tools/test_south_landmarks_1933.py
+step "1933 Saturday crowd circuits are what fair_crowd_1933.mjs writes (T-4403)" \
+  node tools/fair_crowd_1933.mjs --check
+step "1933 lagoon launches and the gondola can be steered by the water, banks and bridges (T-4413)" \
+  node tools/test_lagoon_helm_1933.mjs
+step "Boats with a crew can be ridden while her people sail her, out and back or round her course (T-4413)" \
+  node tools/test_boat_captain.mjs
+step "1893 lagoon boats can be steered or ridden with their pilot (T-4413)" \
+  node tools/test_fair_boats_helm_1893.mjs
+step "1933 buses, trains, streetcars, chairs and parked cars can be driven, and streetcars and cars ridden (T-4413)" \
+  node tools/test_land_drive_1933.mjs
 
 # T-3895. The 1871 house lots (owner, 2026-11-29: "alleys and front yards and fences and gardens
 # and furniture all over the city is missing"): every house's fences, yards, outbuildings,
@@ -5328,6 +5352,9 @@ step "1933 fair streets rederive from the dated exhibit and neighborhood maps (T
 # is what the tool writes, and none of it stands on a building or a named structure.
 step "1871 house lots re-lay from the city and its households (T-3895)" \
   python3 tools/lay_1871_lots.py --check
+# T-3553 P11. The town's animals stand by the lots' own sheds, pens and coops, and none in a wall.
+step "1871 town animals re-lay from the lots, clear of every building, fence and shed (T-3553 P11)" \
+  python3 tools/lay_1871_animals.py --check
 
 # Kevin 2026-12-17 ("no alley furniture, horses, wagons"): a wagon and standing team down the
 # business district's alleys; the committed placements are what the tool writes.

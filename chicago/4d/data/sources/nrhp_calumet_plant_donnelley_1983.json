@@ -1,0 +1,22 @@
+{
+  "id": "nrhp_calumet_plant_donnelley_1983",
+  "type": "legal",
+  "citation": "National Register of Historic Places Inventory–Nomination Form, Calumet Plant, R. R. Donnelley & Sons Company, 350 East Twenty-Second Street, Chicago (NRIS 83000308).",
+  "author": "National Park Service / Illinois Department of Conservation",
+  "date": "1983",
+  "describes_date": "1912–1983",
+  "url": "https://archive.org/download/NationalRegisterNominationsForChicago/CalumetPlantRrDonnellyNrNom_text.pdf",
+  "locator": "Item 7, summary paragraph and sections b.1–b.2 (evolution of Buildings A–D, structural and exterior description).",
+  "tier": 3,
+  "rights_status": "public_domain",
+  "rights_note": "United States federal government form.",
+  "asset_use": "text_only",
+  "note": "Read 2026-12-18. Eight-storey red-brick plant with a fourteen-storey south-east corner tower, built in four sections 1912–1929 (B north 1912/1918/1924, C east 1918/1924 by Howard Van Doren Shaw; A west and D south with the tower and main entrance 1929 under Charles Z. Klauder). Reinforced concrete clad in red brick with Indiana limestone; expansive windows recessed behind dominant tapered brick piers; limestone first floor with paired printers' medallions; terra cotta spandrel plaques; arched two-storey main entry on 22nd Street. Occupies the whole block between 21st and 22nd, Calumet and the Illinois Central right of way. Alterations: a small 1951 ninth-floor addition on the east section and the company sign (both later than 1933).",
+  "what_it_supplies": [
+    "Storey counts (8 and 14), section dates, materials, the corner-tower position and the block it fills."
+  ],
+  "what_it_does_not_supply": [
+    "Heights in feet, bay widths or the 1933 colour of the steel sash."
+  ],
+  "verified": true
+}

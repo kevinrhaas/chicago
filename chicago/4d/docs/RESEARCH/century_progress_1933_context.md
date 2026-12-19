@@ -56,3 +56,7 @@ The [July 1933 Lake Survey chart 752](https://www.historicalcharts.noaa.gov/imag
 The reconstruction borrows the earlier alignments only. It leaves the 1871 paving, shoreline, building lots and street widths in their original era. State and Wabash lie outside the western terrain limit here. The 1904 filled alignment for 34th Street crosses existing building masses and needs independent evidence before reuse.
 
 For a local check, run `node tools/test_mainland_links_1933.mjs` after rebuilding the context. For each detail tier the test checks seven map segments, casts 246 rays onto roads and sidewalks, and walks all three routes forward and back, along the centers and both sidewalks. Texture decoding is stubbed during these geometry checks.
+
+## Lots, alleys and period buildings (T-4400)
+
+The mainland compiler now calls `tools/south_fabric_1933.py` after the survey partition. It closes the street centrelines into blocks, lays 25-foot lots and a 16-foot alley in each long block, and replaces the smaller generic survey rectangles on those blocks with period flats, row houses, frame cottages and shops at the lot line. It also writes porches, fences, sheds, alleys and shop paving to `south_fabric`, and the walks that the city approaches lacked. The landmark reservations come from `data/traces/century_progress_1933/south_landmark_sites.json`. Evidence and limits: [SOUTH-FABRIC.md](worlds-fairs/1933/SOUTH-FABRIC.md). Check with `node tools/test_south_fabric_1933.mjs`.

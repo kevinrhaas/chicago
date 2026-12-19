@@ -823,6 +823,12 @@ const COVERAGE = [
   ['data/lots/', NONE, 'the 1871 house lots: lay_1871_lots.py --check'],
   ['tools/lay_1871_lots.py', NONE, 'the 1871 house lots writer \u2014 read by no renderer: its own --check in check.sh'],
   ['tools/lot_shots_1871.mjs', NONE, 'the 1871 house lots\u2019 before-and-after camera (T-3895), a diagnostic'],
+  // T-3553 P11: the town's animals mount beside the 1871 lots only (main.js, after lots1871); its
+  // data rides data/lots/ above. test_town_animals_1871.mjs and lay_1871_animals.py --check hold it.
+  ['renderers/web/js/town-animals-1871.js', NONE, 'the 1871 town animals as drawn (T-3553 P11): animals_shots_1871.mjs, test_town_animals_1871.mjs'],
+  ['tools/lay_1871_animals.py', NONE, 'the 1871 town animals writer \u2014 read by no renderer: its own --check in check.sh'],
+  ['tools/test_town_animals_1871.mjs', NONE, 'the 1871 town animals\u2019 node test, in check.sh'],
+  ['tools/animals_shots_1871.mjs', NONE, 'the 1871 town animals\u2019 before-and-after camera (T-3553 P11), a diagnostic'],
   // T-3806: the 1871 horse railways mount only in 1871 (main.js, YEAR === '1871'); the smoke
   // body walks 1835 and never loads them. tools/test_horse_railway_1871.mjs (check.sh) holds
   // the laid data, the timetable, the hours, the track cells and the car.
