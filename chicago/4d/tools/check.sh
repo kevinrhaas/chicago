@@ -5344,8 +5344,6 @@ step "1893 fair fence, gates and Stony Island stands rederive from the Directory
   python3 tools/edges_1893.py --check
 step "1893 fair fence closes round the grounds, gate lanes stay clear, stands keep off streets and tracks, and no unexplained open grass lies outside (T-4408)" \
   node tools/test_edges_1893.mjs
-step "1893 peoples' villages and the whaler Progress stand in their handbook squares on dry ground off walks, halls and the trestle, the Progress afloat with a gangway to the bank (T-4433)" \
-  node tools/test_peoples_villages_1893.mjs
 
 step "1933 fair streets rederive from the dated exhibit and neighborhood maps (T-4042)" \
   python3 tools/build_fair_context_1933.py --check
@@ -10282,6 +10280,9 @@ step "1893 heard: the fair's crowd and feet from the people drawn, launches unde
   node --test tools/test_fair_audio_1893.mjs
 step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts and the searchlights, on the evenings the fair kept open (T-4416)" \
   node tools/test_fair_illumination_1893.mjs
+# T-4433: also at the end, for the same reason.
+step "1893 peoples' villages and the whaler Progress stand in their handbook squares on dry ground off walks, halls and the trestle, the Progress afloat with a gangway to the bank (T-4433)" \
+  node tools/test_peoples_villages_1893.mjs
 
 check_summary
 exit $CHECK_FAILED
