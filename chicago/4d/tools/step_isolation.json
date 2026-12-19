@@ -6174,6 +6174,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_chrysler_driver_grip.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_chrysler_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7651,6 +7655,10 @@
       "wrote_ignored": []
     },
     "tools/test_midway_hotels_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_midway_rides_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

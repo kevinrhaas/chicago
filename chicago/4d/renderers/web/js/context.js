@@ -557,6 +557,12 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       }
       const { addNash1933 } = await import('./nash-1933.js');
       southern.push(addNash1933(result, ground, confidence, detail, flags));
+    } else {
+      // T-4412: the 1893 Midway's Ice Railway and Captive Balloon run as fair services.
+      for (const {service, meshes, record} of result.services) {
+        registerService(service);
+        for (const piece of meshes) result.pieces.push({piece, pick: () => record});
+      }
     }
     for (const { piece, pick } of result.pieces) {
       out.group.add(piece);
@@ -747,7 +753,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     // aboard is under a couple of pixels.
     const reach = detail === 'light' ? 160 : detail === 'balanced' ? 240 : 320;
     const eye = { e: 0, n: 0 };
-    out.placeFairFigures = (camera) => {
+    out.placeFairFigures = (camera, more = null) => {
       if (camera?.position) { eye.e = camera.position.x; eye.n = -camera.position.z; }
       const seated = [], standing = [], walking = [], rising = [], footboard = [];
       for (const run of fairRuns) {
@@ -759,6 +765,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
         walking.push(...(run.walkers?.(eye, reach) ?? []));
         rising.push(...(run.rising?.(eye, reach) ?? []));
       }
+      // T-4412: the midway rides' riders, drawn with the same figures (context below).
+      if (more) { seated.push(...more.seated); standing.push(...more.standing); }
       figures.place('seated', seated);
       figures.place('standing', standing);
       figures.place('walking', walking);
@@ -913,9 +921,43 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     };
   }
   if ((historic || fairRuns.length) && services.size) {
-    // T-4414: 1893's trains on the same boarding, riding and driving layer as 1933's.
+    // T-4414: 1893's trains on the same boarding, riding and driving layer as 1933's
+    // (T-4412: the Ice Railway and the Captive Balloon board from their platforms the same way).
     const {fairTransit1933} = await import('./fair-transit-1933.js');
     out.fairTransit = fairTransit1933([...services], undefined, { year:'1893', base:() => out.transitMap?.() });
+  }
+  // T-4411, T-4412 (the owner, 2026-12-18: "no drivers, brakemen or aeronaut are drawn"): the
+  // crews a ride names (`crews`) and its riders (`riders`), each { m, i, kind: 'seated'|'standing' },
+  // drawn on the people rigs, posed once (fair-figures-1893.js): the crews in working clothes,
+  // the riders in the fair visitors' dresses (1893: the trains' own figures, one pool).
+  const crewed = [...services].filter((s) => s.crews || s.riders);
+  if (crewed.length) {
+    const { createFairFigures } = await import('./fair-figures-1893.js');
+    const light = detail === 'light';
+    // (T-4411: a driver's hands closed on his wheel, posed once for each turn of it: `grips`)
+    const crew = createFairFigures({ parent: out.group, light, dresses: ['anonymous_working_driver_1904'],
+      grips: crewed.flatMap((s) => s.grips ?? []) });
+    const folk = out.fairFigures ?? createFairFigures({ parent: out.group, light });
+    const ownFolk = folk !== out.fairFigures;
+    out.rideFigures = {
+      attach(store) { crew.attach(store); if (ownFolk) folk.attach(store); },
+      dispose() { crew.dispose(); if (ownFolk) folk.dispose(); },
+    };
+    const reach = light ? 160 : detail === 'balanced' ? 240 : 320, eye = { e: 0, n: 0 };
+    // Places the crews; the riders too where the pool is this layer's own, else hands them back
+    // for the trains' placing to draw with its own (one place() a pool a frame).
+    out.placeRideFigures = (camera) => {
+      if (camera?.position) { eye.e = camera.position.x; eye.n = -camera.position.z; }
+      const c = Object.fromEntries(crew.kinds.map((k) => [k, []])), r = { seated: [], standing: [] };
+      for (const s of crewed) {
+        for (const x of s.crews?.(eye, reach) ?? []) c[x.kind]?.push(x);
+        for (const x of s.riders?.(eye, reach) ?? []) r[x.kind]?.push(x);
+      }
+      for (const kind of crew.kinds) crew.place(kind, c[kind]);
+      if (!ownFolk) return r;
+      for (const kind of ['seated', 'standing']) folk.place(kind, r[kind]);
+      return null;
+    };
   }
   // T-4430 (Kevin, 2026-12-19: "chairs in other years"): the 1933 roller chair's student and the
   // rickshaw's runner, baked on the people rigs as the 1893 attendants are, at the handle or in the
@@ -955,11 +997,12 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       layers.chair.place(by.chair); layers.rickshaw.place(by.rickshaw);
     };
   }
-  if (out.placeFairFigures) {
+  if (out.placeFairFigures || out.placeRideFigures) {
     const before = out.update;
     out.update = (dt, camera, windMps) => {
       before?.(dt, camera, windMps);
-      out.placeFairFigures(camera);
+      const riders = out.placeRideFigures?.(camera) ?? null;
+      out.placeFairFigures?.(camera, riders);
     };
   }
   if (smallCraft && water) {
@@ -1219,6 +1262,7 @@ async function fairNeighborhood(out, terrain, confidence, detail) {
   out.transitMap = () => ({ lines: railLines, key: [...railKey.values()] });
   out.dispose = () => {
     out.disposeFairWind?.();
+    out.rideFigures?.dispose();
     out.fairFigures?.dispose();
     for (const mesh of meshes) { mesh.geometry.dispose(); mesh.dispose?.(); }
     for (const material of new Set(meshes.map(m=>m.material))) material.dispose();

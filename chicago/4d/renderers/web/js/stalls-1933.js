@@ -2,6 +2,7 @@
 // Group. See STALLS.md for the Florida Show and stockade kiosk comparisons.
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
+import { floridaArena } from './florida-arena-1933.js';
 
 const ivory='#ffebc2', blue='#286372', red='#bf4936', gold='#e8aa40';
 const wood='#865038', dark='#443331', shadow='#24252a', sill='#854632';
@@ -539,7 +540,8 @@ export function drawStalls(record,datum,bottom,api) {
   for (const [i,{pts:p,height_m:h,wall,roof}] of record.parts.entries()) {
     if(record.id==='ride_booths'&&i===2) { driveStand(p,h); continue; }
     if(lincoln&&i===4) { stockade(p); continue; }
-    if(lincoln&&i===0) { florida(p); continue; }
+    // T-4411: the stands, arena, tank and alligators behind the front.
+    if(lincoln&&i===0) { florida(p); floridaArena(record,datum,api); continue; }
     const tint=(games?[red,blue,'#9d3a33']:[blue,red,'#337262',red])[i];
     slab(p,y(h),roof);
     walls(p,(f,j)=>{
