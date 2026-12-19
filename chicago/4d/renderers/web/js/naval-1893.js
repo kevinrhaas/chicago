@@ -232,12 +232,19 @@ function battleship(K,F,light,level,ground,add,ropes,footprints,decks,record,con
     }
   }
   // Lamps on posts at both ends of her and along the lake edge (plate 69).
+  // ...on both edges, 0.4 m in, every 24 m or so from the pier's first bend to its end.
   const lampAt=[];
-  for(let i=2;i+1<m;i++) { const a=outline[2*m-1-i], b=outline[2*m-2-i]; const seg=Math.hypot(b[0]-a[0],b[1]-a[1]), k=Math.floor(seg/24);
-    for(let j=0;j<=k;j++) lampAt.push([a[0]+(b[0]-a[0])*j/Math.max(1,k),a[1]+(b[1]-a[1])*j/Math.max(1,k)]); }
+  for(const side of [1,-1]) for(let i=2;i+1<m;i++) {
+    const a=PL[i], b=PL[i+1], dx=b[0]-a[0], dy=b[1]-a[1], seg=Math.hypot(dx,dy), k=Math.max(1,Math.floor(seg/24)), off=(NAVAL_PIER.width/2-.4)*side;
+    for(let j=(i===2?1:0);j<k;j++) lampAt.push([a[0]+dx*j/k-dy/seg*off,a[1]+dy*j/k+dx/seg*off]);
+    if(i+2===m) lampAt.push([b[0]-dy/seg*off,b[1]+dx/seg*off]);
+  }
   for(const [e,nn] of lampAt) {
-    P.bar([e,nn,pd],[e,nn,pd+3.4],.12,0x2c2b28);
-    P.block(e,nn,pd+3.4,.36,.36,.48,0xe8dfc4);
+    const [lx,ly]=F.inv(e,nn);
+    if(lx>-43&&lx<-24&&ly<14) continue;   // not on the gangway
+    P.bar([e,nn,pd],[e,nn,pd+3.4],.16,0x2c2b28);
+    P.block(e,nn,pd+3.3,.46,.46,.6,0xe8dfc4);
+    P.block(e,nn,pd+3.9,.56,.56,.12,0x2c2b28);
   }
   add(P.geometry(),material(confidence,{roughness:.95}),'naval-pier',record);
   for(let i=1;i+1<m;i++) { const a=outline[2*m-1-i], b=outline[2*m-2-i];
