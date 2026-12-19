@@ -10,7 +10,9 @@
   "credit": "Butter churn, E. Norton & Co. (American, 1881–1885), 1881–85 (Art Institute of Chicago 1950.1678, public domain)",
   "public_domain": true,
   "made_by": 1885,
-  "serves_from": 1880
+  "serves_from": 1880,
+  "dimensions": "43.2 × 21 ✕ 21 cm (17 × 8 1/4 ✕ 8 1/4 in.)",
+  "true_height_m": 0.432
  },
  {
   "piece": "fire_screen_aic74059",
@@ -23,7 +25,9 @@
   "credit": "Fire Screen, Artist unknown (American, 19th century), c. 1855 (Art Institute of Chicago 1989.155, public domain)",
   "public_domain": true,
   "made_by": 1855,
-  "serves_from": 1850
+  "serves_from": 1850,
+  "dimensions": "170.1 × 108.6 cm (67 × 42 3/4 in.)",
+  "true_height_m": 1.701
  },
  {
   "piece": "inkstand_aic67443",
@@ -36,7 +40,9 @@
   "credit": "Inkstand, Possibly East Liverpool Pottery (American, 1844–1939_, 1850–80 (Art Institute of Chicago 1912.957, public domain)",
   "public_domain": true,
   "made_by": 1880,
-  "serves_from": 1875
+  "serves_from": 1875,
+  "dimensions": "10.8 × 16.5 cm (4 1/4 × 6 1/2 in.)",
+  "true_height_m": 0.108
  },
  {
   "piece": "sewing_machine_si_NMAH-AHB2020q127096",
@@ -49,7 +55,9 @@
   "credit": "Experimental Sewing Machine, Isaac Singer, ca. 1850 (Smithsonian National Museum of American History, Open Access record ld1-1643399055209-1643399077395-0, image NMAH-AHB2020q127096, CC0)",
   "public_domain": true,
   "made_by": 1850,
-  "serves_from": 1845
+  "serves_from": 1845,
+  "dimensions": null,
+  "true_height_m": null
  },
  {
   "piece": "table_lamp_aic150061",
@@ -62,7 +70,9 @@
   "credit": "Sicilian Glass Lamp, Frederick S. Shirley, c. 1878 (Art Institute of Chicago 1998.314, public domain)",
   "public_domain": true,
   "made_by": 1878,
-  "serves_from": 1873
+  "serves_from": 1873,
+  "dimensions": "61 × 15.2 cm (24 × 6 in.)",
+  "true_height_m": 0.61
  },
  {
   "piece": "bench_met459",
@@ -75,7 +85,9 @@
   "credit": "Bench, United Society of Believers in Christ’s Second Appearing (“Shakers”), ca. 1850 (Metropolitan Museum of Art 66.10.4, public domain)",
   "public_domain": true,
   "made_by": 1850,
-  "serves_from": 1845
+  "serves_from": 1845,
+  "dimensions": "16 5/8 x 35 1/2 x 9 1/2 in. (42.2 x 90.2 x 24.1 cm)",
+  "true_height_m": 0.422
  },
  {
   "piece": "bookcase_met560",
@@ -88,7 +100,9 @@
   "credit": "Bookcase, American, ca. 1855 (Metropolitan Museum of Art 1977.310.1, public domain)",
   "public_domain": true,
   "made_by": 1855,
-  "serves_from": 1850
+  "serves_from": 1850,
+  "dimensions": "95 1/2 x 60 x 22 in. (242.6 x 152.4 x 55.9 cm)",
+  "true_height_m": 2.426
  },
  {
   "piece": "bureau_met2021",
@@ -101,7 +115,9 @@
   "credit": "Chest of Drawers, Herter Brothers, ca. 1880 (Metropolitan Museum of Art 69.146.2, public domain)",
   "public_domain": true,
   "made_by": 1880,
-  "serves_from": 1875
+  "serves_from": 1875,
+  "dimensions": "31 3/8 x 52 7/8 x 23 3/4 in. (79.7 x 134.3 x 60.3 cm)",
+  "true_height_m": 0.797
  },
  {
   "piece": "chair_aic154050",
@@ -114,7 +130,9 @@
   "credit": "Side Chair, Designed by Michael Thonet, Designed c. 1851; Manufactured c. 1855 (Art Institute of Chicago 1999.555, public domain)",
   "public_domain": true,
   "made_by": 1855,
-  "serves_from": 1850
+  "serves_from": 1850,
+  "dimensions": "90.9 × 40.7 × 42 cm (35 3/4 × 16 × 16 1/2 in.)",
+  "true_height_m": 0.909
  },
  {
   "piece": "crockery_aic66070",
@@ -127,7 +145,9 @@
   "credit": "Pitcher, Artist unknown (American, 19th century), about 1850 (Art Institute of Chicago 1912.284, public domain)",
   "public_domain": true,
   "made_by": 1850,
-  "serves_from": 1845
+  "serves_from": 1845,
+  "dimensions": "20.3 × 22.2 cm (8 × 8 3/4 in.)",
+  "true_height_m": 0.203
  },
  {
   "piece": "easy_chair_aic40232",
@@ -140,7 +160,9 @@
   "credit": "Armchair, John and Joseph W. Meeks Company, 1856–65 (Art Institute of Chicago 1972.813, public domain)",
   "public_domain": true,
   "made_by": 1865,
-  "serves_from": 1860
+  "serves_from": 1860,
+  "dimensions": "123.8 × 57.5 × 61.9 cm (48 3/4 × 22 5/8 × 24 3/8 in.)",
+  "true_height_m": 1.238
  },
  {
   "piece": "hall_chair_aic145133",
@@ -153,7 +175,9 @@
   "credit": "Side Chair, Designed by Augustus Welby Northmore Pugin, c. 1848 (Art Institute of Chicago 1996.78, public domain)",
   "public_domain": true,
   "made_by": 1848,
-  "serves_from": 1843
+  "serves_from": 1843,
+  "dimensions": "101 × 46.4 × 50.8 cm (39 3/4 × 18 1/4 × 20 in.)",
+  "true_height_m": 1.01
  },
  {
   "piece": "hall_settle_aic209921",
@@ -166,7 +190,9 @@
   "credit": "Hall Stand, Designed by Christopher Dresser (English, born Scotland, 1834-1904), c. 1870 (Art Institute of Chicago 2011.1167, public domain)",
   "public_domain": true,
   "made_by": 1870,
-  "serves_from": 1865
+  "serves_from": 1865,
+  "dimensions": "231.8 × 111.8 × 52.8 cm (91 1/4 × 44 × 20 3/4 in.)",
+  "true_height_m": 2.318
  },
  {
   "piece": "hall_table_aic70175",
@@ -179,7 +205,9 @@
   "credit": "Table, John Henry Belter & Co., 1856–61 (Art Institute of Chicago 1987.272, public domain)",
   "public_domain": true,
   "made_by": 1861,
-  "serves_from": 1856
+  "serves_from": 1856,
+  "dimensions": "74.9 × 113 × 76.2 cm (29 1/2 × 44 1/2 × 30 in.)",
+  "true_height_m": 0.749
  },
  {
   "piece": "leather_chair_aic122135",
@@ -192,7 +220,9 @@
   "credit": "Armchair, Design attributed to Francis H. Bacon (American, 1856–1940), c. 1885 (Art Institute of Chicago 1993.209, public domain)",
   "public_domain": true,
   "made_by": 1885,
-  "serves_from": 1880
+  "serves_from": 1880,
+  "dimensions": "107.9 × 59.7 × 50.8 cm (42 1/2 × 23 1/2 × 20 in.)",
+  "true_height_m": 1.079
  },
  {
   "piece": "library_table_aic121580",
@@ -205,7 +235,10 @@
   "credit": "Center Table, Marquetry top by Joseph Cremer (French, active 1836–1878), c. 1862 (Art Institute of Chicago 1993.122, public domain)",
   "public_domain": true,
   "made_by": 1862,
-  "serves_from": 1857
+  "serves_from": 1857,
+  "dimensions": "137.2 × 91.4 × 74.6 cm (54 × 36 × 29 3/8 in.)",
+  "true_height_m": 0.746,
+  "dimensions_note": "AIC lists width x depth x height for this table"
  },
  {
   "piece": "looking_glass_aic146865",
@@ -218,7 +251,9 @@
   "credit": "Mirror, Siena, Italy, 1870 (Art Institute of Chicago 1997.333, public domain)",
   "public_domain": true,
   "made_by": 1870,
-  "serves_from": 1865
+  "serves_from": 1865,
+  "dimensions": "45.8 × 41.3 × 3.9 cm (18 × 16 1/4 × 1 1/2 in.)",
+  "true_height_m": 0.458
  },
  {
   "piece": "pitcher_basin_aic40347",
@@ -231,7 +266,9 @@
   "credit": "Pitcher, Sèvres Porcelain Manufactory, 1845 (Art Institute of Chicago 1904.234, public domain)",
   "public_domain": true,
   "made_by": 1845,
-  "serves_from": 1840
+  "serves_from": 1840,
+  "dimensions": "15.3 × 10.2 × 7.7 cm (6 × 4 × 3 in.)",
+  "true_height_m": 0.153
  },
  {
   "piece": "rocking_chair_aic103115",
@@ -244,7 +281,9 @@
   "credit": "Rocking Chair, Artist unknown (American, 19th century), 1850–65 (Art Institute of Chicago 1984.1131, public domain)",
   "public_domain": true,
   "made_by": 1865,
-  "serves_from": 1860
+  "serves_from": 1860,
+  "dimensions": "41 1/4 × 24 1/2 × 27 1/2 in. (overall)\n19 1/2 × D. 17 1/4 in. (seat)",
+  "true_height_m": 1.048
  },
  {
   "piece": "settee_aic103857",
@@ -257,7 +296,9 @@
   "credit": "Sofa, Artist unknown (American, 19th century), 1860–70 (Art Institute of Chicago 1985.7, public domain)",
   "public_domain": true,
   "made_by": 1870,
-  "serves_from": 1865
+  "serves_from": 1865,
+  "dimensions": "115.5 × 188 × 76.2 cm (45 1/2 × 74 × 30 in.)",
+  "true_height_m": 1.155
  },
  {
   "piece": "sewing_table_met10008",
@@ -270,7 +311,9 @@
   "credit": "Sewing Table, Peter Glass, 1865–75 (Metropolitan Museum of Art 1978.284, public domain)",
   "public_domain": true,
   "made_by": 1875,
-  "serves_from": 1870
+  "serves_from": 1870,
+  "dimensions": "H. 28 1/2 in. (72.4 cm); Diam. 27 1/2 in. (69.9 cm)",
+  "true_height_m": 0.724
  },
  {
   "piece": "shelf_clock_aic49773",
@@ -283,7 +326,9 @@
   "credit": "Mantel Clock, England, 1875/80 (Art Institute of Chicago 1975.709, public domain)",
   "public_domain": true,
   "made_by": 1880,
-  "serves_from": 1875
+  "serves_from": 1875,
+  "dimensions": "31.8 × 20.6 × 12.4 cm (12 1/2 × 8 1/8 × 4 7/8 in.)",
+  "true_height_m": 0.318
  },
  {
   "piece": "sideboard_aic142408",
@@ -296,7 +341,9 @@
   "credit": "Sideboard, Alexander Roux (American, born France, c. 1813–1886), 1850–57 (Art Institute of Chicago 1995.245, public domain)",
   "public_domain": true,
   "made_by": 1857,
-  "serves_from": 1852
+  "serves_from": 1852,
+  "dimensions": "238 × 204.5 × 58.4 cm (93 3/4 × 80 1/2 × 23 in.)",
+  "true_height_m": 2.38
  },
  {
   "piece": "stable_bucket_si_NMAH-AHB2014q063048-000001",
@@ -309,7 +356,9 @@
   "credit": "Bucket (Pail), 1850s (Smithsonian National Museum of American History, Open Access record ld1-1643398853934-1643398861641-0, image NMAH-AHB2014q063048-000001, CC0)",
   "public_domain": true,
   "made_by": 1859,
-  "serves_from": 1854
+  "serves_from": 1854,
+  "dimensions": null,
+  "true_height_m": null
  },
  {
   "piece": "whatnot_met3557",
@@ -322,7 +371,9 @@
   "credit": "Étagère Shelves, Alexander Roux, ca. 1850–57 (Metropolitan Museum of Art 1971.220, public domain)",
   "public_domain": true,
   "made_by": 1857,
-  "serves_from": 1852
+  "serves_from": 1852,
+  "dimensions": "86 x 79 1/2 x 31 3/4 in. (218.4 x 201.9 x 80.6 cm)",
+  "true_height_m": 2.184
  },
  {
   "piece": "writing_desk_met10414",
@@ -335,6 +386,8 @@
   "credit": "Desk, Kimbel and Cabus, ca.1875 (Metropolitan Museum of Art 2000.58, public domain)",
   "public_domain": true,
   "made_by": 1875,
-  "serves_from": 1870
+  "serves_from": 1870,
+  "dimensions": "55 1/8 x 39 1/4 x 20 1/2 in. (140 x 99.7 x 52.1 cm)",
+  "true_height_m": 1.4
  }
 ]

@@ -4,12 +4,12 @@
   python3 tools/ai3d_pilot/wire_generated.py picks.json [--era 1871]
 
 picks.json: [{"glb": polished GLB path, "piece": name, "kind": kind, "source": "aic:N" |
-"met:N" | "si:..." | "reconstructed:...", "credit": text, "made_by": year, "regions": [...]}]
+"met:N" | "si:..." | "reconstructed:...", "credit": text, "made_by": year, "height_m": the object's height, "regions": [...]}]
 
 Each pick is copied to interiors/furniture/generated/<era>/<piece>.glb and becomes a model
 "<procedural model>_g<piece>" that keeps the procedural spec as its fallback and carries
 glb {file, source, credit, made}. The kind uses it from five years before the object's date
-to 25 years after, inside the kind's own span; the procedural entries are split around it.
+to 30 years after, inside the kind's own span; the procedural entries are split around it.
 A kind models.json does not place yet (a new kind) is skipped: it needs furnishing rules first.
 """
 import json, os, shutil, sys
@@ -23,7 +23,7 @@ for p in picks:
     kind = p['kind']
     if kind not in k['kinds']: skipped.append((p['piece'], 'new kind')); continue
     ents = k['kinds'][kind]; ents = ents if isinstance(ents, list) else [ents]
-    lo, hi = p['made_by'] - 5, p['made_by'] + 25
+    lo, hi = p['made_by'] - 5, p['made_by'] + 30
     out = []; base = None
     for e in ents:
         y0, y1 = e.get('years', [1600, 2100])
@@ -43,6 +43,19 @@ for p in picks:
     spec['glb'] = {'file': rel, 'source': p['source'], 'credit': p['credit'],
                    'made': 'TRELLIS.2 image-to-3D from ' + ('an AI-drawn reference picture (reconstructed, not evidence)' if p['source'].startswith('reconstructed') else 'the museum photo') + ', polished (tools/ai3d_pilot)'}
     if p.get('regions'): spec['glb']['regions'] = p['regions']
+    # The piece's own size at true scale (its height from the museum's dimensions, else the
+    # procedural height), and a quarter turn when the image-to-3D model came out lying across its
+    # slot (long side front to back where the slot is long side to side, or the reverse). The
+    # procedural size and the plan's footprint stay; the drawn piece keeps its own proportions
+    # and is scaled down only where it is wider or deeper than the footprint allows.
+    import trimesh
+    ex, ey, ez = (lambda b: b[1] - b[0])(trimesh.load(p['glb']).bounds)
+    nw, nh, nd = spec['size']
+    turn = 90 if (nw > 1.5 * nd and ez > 1.5 * ex) or (nd > 1.5 * nw and ex > 1.5 * ez and nd > 0.1) else 0
+    if turn: ex, ez = ez, ex
+    H = p.get('height_m') or nh; s = H / ey
+    spec['glb']['size'] = [round(ex * s, 3), round(H, 3), round(ez * s, 3)]
+    if turn: spec['glb']['turn'] = turn
     k['models'][mid] = spec
     for e in out:
         if e['model'] is None: e['model'] = mid

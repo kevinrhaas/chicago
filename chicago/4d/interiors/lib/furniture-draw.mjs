@@ -31,6 +31,32 @@ export { DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor };
  * a phone) keeps its procedural model, which is always built, so nothing is ever missing.
  */
 /** A generated piece's region tint: its instance colour on the texels whose base-colour alpha is under 0.75. */
+/** How far a generated piece drawn at its own size may pass the plan's footprint: across (its
+ * neighbours sit beside it) a little, out from the wall (the room is in front of it) more. */
+export const FIT_ACROSS = 1.15, FIT_OUT = 1.5;
+/** The fit of a generated piece that knows its own size (models.json glb.size), else null. */
+export function fitOf(spec) {
+  const g = spec?.glb?.size;
+  return g ? { nw: spec.size[0], nd: spec.size[2], W: g[0], D: g[2] } : null;
+}
+/**
+ * A generated piece's instance matrix from the plan's (models.mjs instancesOf: columns x across
+ * scaled to the footprint's width over the model's, y up scaled to its height, z out to its
+ * depth, then the place): the same place and facing, one scale for all three axes, 1 (its own
+ * size) unless that passes the footprint by more than FIT_ACROSS across or FIT_OUT out from the
+ * wall, so a piece is never squashed and never much larger than the slot cleared for it. A
+ * piece hung flat on a wall (footprint under 0.1 m deep) is fitted across only.
+ */
+export function fitGenerated(src, so, out, oo, fit) {
+  const ax = Math.hypot(src[so], src[so + 2]), az = Math.hypot(src[so + 8], src[so + 10]);
+  const w = ax * fit.nw, d = az * fit.nd;
+  const s = Math.min(1, FIT_ACROSS * w / fit.W, fit.nd < 0.1 ? Infinity : FIT_OUT * d / fit.D);
+  const ux = ax ? src[so] / ax : 1, uz = ax ? src[so + 2] / ax : 0, nx = az ? src[so + 8] / az : 0, nz = az ? src[so + 10] / az : 1;
+  out[oo] = ux * s; out[oo + 1] = 0; out[oo + 2] = uz * s; out[oo + 3] = 0;
+  out[oo + 4] = 0; out[oo + 5] = s; out[oo + 6] = 0; out[oo + 7] = 0;
+  out[oo + 8] = nx * s; out[oo + 9] = 0; out[oo + 10] = nz * s; out[oo + 11] = 0;
+  out[oo + 12] = src[so + 12]; out[oo + 13] = src[so + 13]; out[oo + 14] = src[so + 14]; out[oo + 15] = 1;
+}
 export function regionPatch(shader) {
   shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
 #if defined( USE_MAP ) && ( defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR ) )
@@ -58,13 +84,16 @@ export function createModelKit(THREE, kit, generated = null) {
     gltf.scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
     if (meshes.length !== 1) throw new Error(`a generated piece holds ${meshes.length} meshes, not one`);
     const m = meshes[0], geometry = m.geometry.clone().applyMatrix4(m.matrixWorld);
+    if (spec.glb.turn) geometry.rotateY(spec.glb.turn * Math.PI / 180);   // made lying across its slot
     geometry.computeBoundingBox();
     const b = geometry.boundingBox, ext = new THREE.Vector3().subVectors(b.max, b.min);
     const [nw, nh, nd] = spec.size;
     geometry.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
     // one scale, never squashed: the model's height, unless that would take it more than FIT_SPILL
     // past the model's footprint (the plan clears that footprint for it)
-    const k = Math.min(nh / ext.y, FIT_SPILL * nw / ext.x, FIT_SPILL * nd / ext.z);
+    // a piece that knows its own size (glb.size, metres: its museum height) is drawn at it, and
+    // each instance fits it to the slot (fitGenerated); else one scale into the model's box
+    const k = spec.glb.size ? spec.glb.size[1] / ext.y : Math.min(nh / ext.y, FIT_SPILL * nw / ext.x, FIT_SPILL * nd / ext.z);
     geometry.scale(k, k, k);
     geometry.deleteAttribute('color');
     geometry.computeBoundingSphere();
@@ -202,7 +231,7 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     // a generated piece takes its own region tints (models.mjs regionTintOf), or none
     const tints = gen ? (d.gtints ?? null) : d.tints, tinted = !!tints;
-    if (gen) d = { ...d, tints: tints ?? d.tints };
+    if (gen) d = { ...d, tints: tints ?? d.tints, fit: fitOf(modelKit.kit.models[d.model]) };
     for (let j = 0; j < n; j++) {
       const t = d.tints.subarray(j * 3, j * 3 + 3);
       mesh.setColorAt(j, tinted ? colour.setRGB(t[0], t[1], t[2]) : colour.setRGB(1, 1, 1));
@@ -246,7 +275,8 @@ export function furnitureOf(THREE, modelKit, inst, materialFor, renderOrder = 0)
     for (let j = 0; j < d.instances.length; j++) {
       const i = d.instances[j];
       if (rooms && !rooms.has(inst.instances.room[i])) continue;
-      im.set(inst.instances.matrix.subarray(i * 16, i * 16 + 16), n * 16);
+      if (d.fit) fitGenerated(inst.instances.matrix, i * 16, im, n * 16, d.fit);
+      else im.set(inst.instances.matrix.subarray(i * 16, i * 16 + 16), n * 16);
       if (ic && mesh.userData.furniture?.tinted !== false) ic.set(d.tints.subarray(j * 3, j * 3 + 3), n * 3);
       n++;
     }

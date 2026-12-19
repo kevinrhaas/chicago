@@ -5991,6 +5991,762 @@
    },
    "reference": "beecher_1869",
    "note": "A generated parlour stove's pipe (models.json glb.with), set on the GLB's own top: its body is the GLB's."
+  },
+  "bench_gbench_met459": {
+   "family": "seat",
+   "size": [
+    1.5,
+    0.45,
+    0.4
+   ],
+   "params": {
+    "style": "bench"
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards"
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/bench_met459.glb",
+    "source": "met:459",
+    "credit": "Bench, United Society of Believers in Christ’s Second Appearing (“Shakers”), ca. 1850 (Metropolitan Museum of Art 66.10.4, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     0.849,
+     0.422,
+     0.263
+    ],
+    "turn": 90
+   }
+  },
+  "bookcase_gbookcase_met560": {
+   "family": "carcase",
+   "size": [
+    2.0,
+    2.0,
+    0.4
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 1,
+    "cols": 2,
+    "upper": {
+     "frac": 0.6,
+     "depth": 0.85,
+     "shelves": 3,
+     "doors": true,
+     "role": "body"
+    },
+    "cornice": 0.06
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "artistic_houses_1884",
+   "glb": {
+    "file": "1871/bookcase_met560.glb",
+    "source": "met:560",
+    "credit": "Bookcase, American, ca. 1855 (Metropolitan Museum of Art 1977.310.1, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     1.584,
+     2.426,
+     0.741
+    ]
+   }
+  },
+  "bureau_gbureau_met2021": {
+   "family": "carcase",
+   "size": [
+    1.0,
+    1.1,
+    0.5
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 3,
+    "cols": 1,
+    "top_t": 0.03,
+    "splash": 0.0
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "top": {
+     "wants": "marble"
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1871/bureau_met2021.glb",
+    "source": "met:2021",
+    "credit": "Chest of Drawers, Herter Brothers, ca. 1880 (Metropolitan Museum of Art 69.146.2, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     1.233,
+     0.797,
+     0.701
+    ]
+   }
+  },
+  "chair_windsor_gchair_aic154050": {
+   "family": "chair",
+   "size": [
+    0.45,
+    0.9,
+    0.45
+   ],
+   "params": {
+    "style": "windsor",
+    "seat_h": 0.45
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      0.45,
+      0.6,
+      0.42
+     ]
+    },
+    "seat": {
+     "material": "pine_boards",
+     "tint": [
+      0.45,
+      0.6,
+      0.42
+     ]
+    }
+   },
+   "reference": "windsor",
+   "glb": {
+    "file": "1871/chair_aic154050.glb",
+    "source": "aic:154050",
+    "credit": "Side Chair, Designed by Michael Thonet, Designed c. 1851; Manufactured c. 1855 (Art Institute of Chicago 1999.555, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     0.4,
+     0.909,
+     0.506
+    ]
+   }
+  },
+  "easy_chair_geasy_chair_aic40232": {
+   "family": "chair",
+   "size": [
+    0.8,
+    0.95,
+    0.8
+   ],
+   "params": {
+    "style": "easy",
+    "seat_h": 0.42
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "seat": {
+     "wants": "upholstery",
+     "colour": [
+      0.4,
+      0.38,
+      0.25
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/easy_chair_aic40232.glb",
+    "source": "aic:40232",
+    "credit": "Armchair, John and Joseph W. Meeks Company, 1856–65 (Art Institute of Chicago 1972.813, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     0.662,
+     1.238,
+     0.803
+    ]
+   }
+  },
+  "hall_chair_ghall_chair_aic145133": {
+   "family": "chair",
+   "size": [
+    0.5,
+    1.0,
+    0.5
+   ],
+   "params": {
+    "style": "hall",
+    "seat_h": 0.45
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "seat": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1871/hall_chair_aic145133.glb",
+    "source": "aic:145133",
+    "credit": "Side Chair, Designed by Augustus Welby Northmore Pugin, c. 1848 (Art Institute of Chicago 1996.78, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     0.454,
+     1.01,
+     0.532
+    ]
+   }
+  },
+  "hall_settle_ghall_settle_aic209921": {
+   "family": "seat",
+   "size": [
+    1.6,
+    1.2,
+    0.6
+   ],
+   "params": {
+    "style": "settle"
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "artistic_houses_1884",
+   "glb": {
+    "file": "1871/hall_settle_aic209921.glb",
+    "source": "aic:209921",
+    "credit": "Hall Stand, Designed by Christopher Dresser (English, born Scotland, 1834-1904), c. 1870 (Art Institute of Chicago 2011.1167, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     1.193,
+     2.318,
+     0.612
+    ]
+   }
+  },
+  "hall_table_ghall_table_aic70175": {
+   "family": "table",
+   "size": [
+    1.0,
+    0.8,
+    0.5
+   ],
+   "params": {
+    "legs": "turned",
+    "drawer": true,
+    "shelf": true
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "eastlake_1872",
+   "glb": {
+    "file": "1871/hall_table_aic70175.glb",
+    "source": "aic:70175",
+    "credit": "Table, John Henry Belter & Co., 1856–61 (Art Institute of Chicago 1987.272, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     1.122,
+     0.749,
+     0.866
+    ]
+   }
+  },
+  "leather_chair_gleather_chair_aic122135": {
+   "family": "chair",
+   "size": [
+    0.8,
+    0.9,
+    0.8
+   ],
+   "params": {
+    "style": "club",
+    "seat_h": 0.42
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "seat": {
+     "wants": "leather"
+    }
+   },
+   "reference": "artistic_houses_1884",
+   "glb": {
+    "file": "1871/leather_chair_aic122135.glb",
+    "source": "aic:122135",
+    "credit": "Armchair, Design attributed to Francis H. Bacon (American, 1856–1940), c. 1885 (Art Institute of Chicago 1993.209, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     0.594,
+     1.079,
+     0.56
+    ]
+   }
+  },
+  "library_table_glibrary_table_aic121580": {
+   "family": "table",
+   "size": [
+    1.6,
+    0.76,
+    0.9
+   ],
+   "params": {
+    "legs": "turned",
+    "leg_t": 0.09,
+    "drawer": true,
+    "stretcher": true
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "artistic_houses_1884",
+   "glb": {
+    "file": "1871/library_table_aic121580.glb",
+    "source": "aic:121580",
+    "credit": "Center Table, Marquetry top by Joseph Cremer (French, active 1836–1878), c. 1862 (Art Institute of Chicago 1993.122, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     1.125,
+     0.746,
+     1.222
+    ]
+   }
+  },
+  "framed_glooking_glass_aic146865": {
+   "family": "framed",
+   "size": [
+    0.5,
+    0.6,
+    0.03
+   ],
+   "params": {
+    "frame": 0.04
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "face": {
+     "wants": "paper_print",
+     "colour": [
+      0.72,
+      0.68,
+      0.58
+     ]
+    }
+   },
+   "reference": "textiles_type",
+   "note": "a framed print, sampler or looking glass",
+   "glb": {
+    "file": "1871/looking_glass_aic146865.glb",
+    "source": "aic:146865",
+    "credit": "Mirror, Siena, Italy, 1870 (Art Institute of Chicago 1997.333, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     0.414,
+     0.458,
+     0.056
+    ]
+   }
+  },
+  "rocking_chair_grocking_chair_aic103115": {
+   "family": "chair",
+   "size": [
+    0.6,
+    1.0,
+    0.9
+   ],
+   "params": {
+    "style": "rocker",
+    "seat_h": 0.42,
+    "arms": true,
+    "spindles": 7
+   },
+   "materials": {
+    "frame": {
+     "material": "pine_boards",
+     "tint": [
+      0.32,
+      0.25,
+      0.2
+     ]
+    },
+    "seat": {
+     "material": "pine_boards",
+     "tint": [
+      0.32,
+      0.25,
+      0.2
+     ]
+    }
+   },
+   "reference": "boston_rocker",
+   "glb": {
+    "file": "1871/rocking_chair_aic103115.glb",
+    "source": "aic:103115",
+    "credit": "Rocking Chair, Artist unknown (American, 19th century), 1850–65 (Art Institute of Chicago 1984.1131, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     0.591,
+     1.048,
+     0.683
+    ]
+   }
+  },
+  "settee_gsettee_aic103857": {
+   "family": "seat",
+   "size": [
+    1.5,
+    0.95,
+    0.7
+   ],
+   "params": {
+    "style": "settee",
+    "seat_h": 0.44
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "upholstery"
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1871/settee_aic103857.glb",
+    "source": "aic:103857",
+    "credit": "Sofa, Artist unknown (American, 19th century), 1860–70 (Art Institute of Chicago 1985.7, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "regions": [
+     {
+      "role": "cloth",
+      "alpha": 0.5,
+      "mean": [
+       0.5354,
+       0.4041,
+       0.236
+      ]
+     }
+    ],
+    "size": [
+     1.764,
+     1.155,
+     0.675
+    ]
+   }
+  },
+  "sewing_table_gsewing_table_met10008": {
+   "family": "table",
+   "size": [
+    0.6,
+    0.75,
+    0.45
+   ],
+   "params": {
+    "legs": "turned",
+    "drawer": true,
+    "apron": 0.16
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1871/sewing_table_met10008.glb",
+    "source": "met:10008",
+    "credit": "Sewing Table, Peter Glass, 1865–75 (Metropolitan Museum of Art 1978.284, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     0.682,
+     0.724,
+     0.681
+    ]
+   }
+  },
+  "shelf_clock_gshelf_clock_aic49773": {
+   "family": "clock",
+   "size": [
+    0.3,
+    0.45,
+    0.12
+   ],
+   "params": {
+    "shelf": true
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "face": {
+     "material": "pine_boards",
+     "tint": [
+      1.45,
+      1.45,
+      1.4
+     ]
+    }
+   },
+   "reference": "terry_clock",
+   "glb": {
+    "file": "1871/shelf_clock_aic49773.glb",
+    "source": "aic:49773",
+    "credit": "Mantel Clock, England, 1875/80 (Art Institute of Chicago 1975.709, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     0.205,
+     0.318,
+     0.123
+    ]
+   }
+  },
+  "sideboard_1871_gsideboard_aic142408": {
+   "family": "carcase",
+   "size": [
+    1.6,
+    1.0,
+    0.55
+   ],
+   "params": {
+    "plinth": 0.1,
+    "rows": 2,
+    "cols": 3,
+    "gallery": 0.25
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1871/sideboard_aic142408.glb",
+    "source": "aic:142408",
+    "credit": "Sideboard, Alexander Roux (American, born France, c. 1813–1886), 1850–57 (Art Institute of Chicago 1995.245, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     2.032,
+     2.38,
+     0.569
+    ]
+   }
+  },
+  "stable_bucket_gstable_bucket_si_NMAH-AHB2014q063048-000001": {
+   "family": "vessel",
+   "size": [
+    0.35,
+    0.3,
+    0.35
+   ],
+   "params": {
+    "profile": "pail",
+    "n": 1,
+    "bail": true,
+    "hoops": [
+     0.2,
+     0.8
+    ]
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "band": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/stable_bucket_si_NMAH-AHB2014q063048-000001.glb",
+    "source": "si:NMAH-AHB2014q063048-000001",
+    "credit": "Bucket (Pail), 1850s (Smithsonian National Museum of American History, Open Access record ld1-1643398853934-1643398861641-0, image NMAH-AHB2014q063048-000001, CC0)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     0.323,
+     0.3,
+     0.326
+    ]
+   }
+  },
+  "desk_slant_gwriting_desk_met10414": {
+   "family": "carcase",
+   "size": [
+    1.1,
+    1.1,
+    0.6
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 3,
+    "cols": 1,
+    "slant": true
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.05,
+      0.72,
+      0.6
+     ]
+    }
+   },
+   "reference": "sheraton_1793",
+   "glb": {
+    "file": "1871/writing_desk_met10414.glb",
+    "source": "met:10414",
+    "credit": "Desk, Kimbel and Cabus, ca.1875 (Metropolitan Museum of Art 2000.58, public domain)",
+    "made": "TRELLIS.2 image-to-3D from the museum photo, polished (tools/ai3d_pilot)",
+    "size": [
+     1.005,
+     1.4,
+     0.544
+    ]
+   }
   }
  },
  "kinds": {
@@ -6103,6 +6859,20 @@
    {
     "years": [
      1800,
+     1844
+    ],
+    "model": "bench"
+   },
+   {
+    "years": [
+     1845,
+     1880
+    ],
+    "model": "bench_gbench_met459"
+   },
+   {
+    "years": [
+     1881,
      1904
     ],
     "model": "bench"
@@ -6135,6 +6905,26 @@
    {
     "years": [
      1870,
+     1885
+    ],
+    "model": "bookcase_gbookcase_met560",
+    "hotel": {
+     "model": "wall_shelves",
+     "materials": {
+      "body": {
+       "material": "pine_boards",
+       "tint": [
+        0.85,
+        0.59,
+        0.43
+       ]
+      }
+     }
+    }
+   },
+   {
+    "years": [
+     1886,
      1904
     ],
     "model": "bookcase",
@@ -6216,9 +7006,16 @@
    {
     "years": [
      1840,
-     1904
+     1874
     ],
     "model": "bureau"
+   },
+   {
+    "years": [
+     1875,
+     1904
+    ],
+    "model": "bureau_gbureau_met2021"
    }
   ],
   "cabinet": [
@@ -6305,13 +7102,20 @@
    {
     "years": [
      1826,
-     1858
+     1849
     ],
     "model": "chair_windsor"
    },
    {
     "years": [
-     1859,
+     1850,
+     1885
+    ],
+    "model": "chair_windsor_gchair_aic154050"
+   },
+   {
+    "years": [
+     1886,
      1890
     ],
     "model": "chair_bentwood"
@@ -6606,6 +7410,34 @@
    {
     "years": [
      1860,
+     1895
+    ],
+    "model": "easy_chair_geasy_chair_aic40232",
+    "hotel": {
+     "model": "hotel_armchair",
+     "materials": {
+      "cover": {
+       "wants": "upholstery",
+       "colour": [
+        0.395,
+        0.345,
+        0.19
+       ]
+      },
+      "welt": {
+       "wants": "upholstery",
+       "colour": [
+        0.665,
+        0.745,
+        0.435
+       ]
+      }
+     }
+    }
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "easy_chair",
@@ -6850,6 +7682,20 @@
    {
     "years": [
      1840,
+     1842
+    ],
+    "model": "hall_chair"
+   },
+   {
+    "years": [
+     1843,
+     1878
+    ],
+    "model": "hall_chair_ghall_chair_aic145133"
+   },
+   {
+    "years": [
+     1879,
      1904
     ],
     "model": "hall_chair"
@@ -6873,6 +7719,13 @@
    {
     "years": [
      1870,
+     1900
+    ],
+    "model": "hall_settle_ghall_settle_aic209921"
+   },
+   {
+    "years": [
+     1901,
      1904
     ],
     "model": "hall_settle"
@@ -6882,6 +7735,13 @@
    {
     "years": [
      1860,
+     1891
+    ],
+    "model": "hall_table_ghall_table_aic70175"
+   },
+   {
+    "years": [
+     1892,
      1904
     ],
     "model": "hall_table"
@@ -7114,9 +7974,19 @@
    {
     "years": [
      1870,
-     1904
+     1879
     ],
     "model": "leather_chair",
+    "hotel": {
+     "model": "hotel_armchair"
+    }
+   },
+   {
+    "years": [
+     1880,
+     1904
+    ],
+    "model": "leather_chair_gleather_chair_aic122135",
     "hotel": {
      "model": "hotel_armchair"
     }
@@ -7162,6 +8032,13 @@
    {
     "years": [
      1860,
+     1892
+    ],
+    "model": "library_table_glibrary_table_aic121580"
+   },
+   {
+    "years": [
+     1893,
      1904
     ],
     "model": "library_table"
@@ -7189,6 +8066,30 @@
    {
     "years": [
      1800,
+     1864
+    ],
+    "model": "framed",
+    "materials": {
+     "face": {
+      "wants": "mirror_glass"
+     }
+    }
+   },
+   {
+    "years": [
+     1865,
+     1900
+    ],
+    "model": "framed_glooking_glass_aic146865",
+    "materials": {
+     "face": {
+      "wants": "mirror_glass"
+     }
+    }
+   },
+   {
+    "years": [
+     1901,
      1904
     ],
     "model": "framed",
@@ -7552,6 +8453,20 @@
    {
     "years": [
      1830,
+     1859
+    ],
+    "model": "rocking_chair"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "rocking_chair_grocking_chair_aic103115"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "rocking_chair"
@@ -7675,6 +8590,62 @@
    {
     "years": [
      1830,
+     1864
+    ],
+    "model": "settee",
+    "hotel": {
+     "model": "hotel_sofa",
+     "materials": {
+      "cover": {
+       "wants": "upholstery",
+       "colour": [
+        0.405,
+        0.197,
+        0.185
+       ]
+      },
+      "welt": {
+       "wants": "upholstery",
+       "colour": [
+        0.605,
+        0.665,
+        0.365
+       ]
+      }
+     }
+    }
+   },
+   {
+    "years": [
+     1865,
+     1900
+    ],
+    "model": "settee_gsettee_aic103857",
+    "hotel": {
+     "model": "hotel_sofa",
+     "materials": {
+      "cover": {
+       "wants": "upholstery",
+       "colour": [
+        0.405,
+        0.197,
+        0.185
+       ]
+      },
+      "welt": {
+       "wants": "upholstery",
+       "colour": [
+        0.605,
+        0.665,
+        0.365
+       ]
+      }
+     }
+    }
+   },
+   {
+    "years": [
+     1901,
      1904
     ],
     "model": "settee",
@@ -7723,18 +8694,32 @@
    {
     "years": [
      1820,
-     1904
+     1869
     ],
     "model": "sewing_table"
+   },
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "sewing_table_gsewing_table_met10008"
    }
   ],
   "shelf_clock": [
    {
     "years": [
      1840,
-     1904
+     1874
     ],
     "model": "shelf_clock"
+   },
+   {
+    "years": [
+     1875,
+     1904
+    ],
+    "model": "shelf_clock_gshelf_clock_aic49773"
    }
   ],
   "shelf_goods": [
@@ -7775,13 +8760,20 @@
    {
     "years": [
      1846,
-     1885
+     1851
     ],
     "model": "sideboard_1871"
    },
    {
     "years": [
-     1886,
+     1852,
+     1887
+    ],
+    "model": "sideboard_1871_gsideboard_aic142408"
+   },
+   {
+    "years": [
+     1888,
      1904
     ],
     "model": "sideboard_1900"
@@ -7877,6 +8869,20 @@
    {
     "years": [
      1800,
+     1853
+    ],
+    "model": "stable_bucket"
+   },
+   {
+    "years": [
+     1854,
+     1889
+    ],
+    "model": "stable_bucket_gstable_bucket_si_NMAH-AHB2014q063048-000001"
+   },
+   {
+    "years": [
+     1890,
      1904
     ],
     "model": "stable_bucket"
@@ -8343,9 +9349,16 @@
    {
     "years": [
      1800,
-     1904
+     1869
     ],
     "model": "desk_slant"
+   },
+   {
+    "years": [
+     1870,
+     1904
+    ],
+    "model": "desk_slant_gwriting_desk_met10414"
    }
   ],
   "writing_shelf": [

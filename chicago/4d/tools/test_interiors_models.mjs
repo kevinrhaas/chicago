@@ -157,7 +157,7 @@ test('1871 hotels share shaped suites without changing placements or ordinary ro
   const standard = kinds.map((k) => M.modelFor(mk, k, 1871).id);
   assert.deepEqual(ids(place(1871, 'auditorium')), standard);
   assert.deepEqual(ids(place(1871, 'parlor')), standard);
-  assert.deepEqual(ids(place(1904, 'hotel_parlor')), kinds);
+  assert.deepEqual(ids(place(1904, 'hotel_parlor')), kinds.map((k) => M.modelFor(mk, k, 1904).id));
   for (const id of suite.models) {
     const { size: [w, h, d], parts, triangles } = built.get(id);
     assert.ok(triangles <= 400, id);
