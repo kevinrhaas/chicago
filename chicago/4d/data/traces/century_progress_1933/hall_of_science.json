@@ -43,7 +43,7 @@
     {"id": "court", "height_ft": 16, "pixels": [[851, 5388], [1102, 5486], [1170, 5499], [1428, 5530], [1378, 5752], [786, 5623]]},
     {"id": "north_return", "height_ft": 25, "pixels": [[734, 5142], [838, 5165], [865, 5180], [882, 5204], [891, 5229], [889, 5268], [803, 5618], [677, 5590]]},
     {"id": "south_return", "height_ft": 25, "pixels": [[1452, 5414], [1464, 5382], [1487, 5354], [1522, 5338], [1558, 5336], [1631, 5351], [1596, 5488], [1485, 5464], [1438, 5661], [1399, 5649]]},
-    {"id": "terrace_base", "height_ft": 24, "pixels": [[668, 5740], [1420, 5911], [1402, 5969], [655, 5802]]},
+    {"id": "terrace_base", "height_ft": 24, "pixels": [[668, 5655], [1420, 5830], [1402, 5969], [655, 5802]], "note": "T-4445: the sheet draws this base as one mass with the west wing; the traced east edge (x 668, y 5740 to x 1420, y 5911) left a 1.5-1.9 m slot against the wing's outer wall. The edge is carried 70 px under the taller wing instead, where it is hidden, so the two plans meet with no slot and a visitor pushed out of either lands outside both."},
     {"id": "tower", "height_ft": 176, "pixels": [[1356, 5699], [1429, 5716], [1413, 5790], [1340, 5773]]},
     {"id": "rostrum", "height_ft": 16, "pixels": [[1102, 5490], [1108, 5453], [1120, 5439], [1146, 5435], [1165, 5447], [1171, 5467], [1165, 5502]]},
     {"id": "north_ramp", "height_ft": 24, "pixels": [[604, 5693], [680, 5711], [716, 5775], [693, 5864], [655, 5858], [592, 5755]]},

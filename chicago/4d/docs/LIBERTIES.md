@@ -52000,3 +52000,111 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** A 1933 Chicago traffic or pedestrian count for State, Michigan, 31st, 35th or Cottage Grove.
 **Ticket:** T-4437.
 **Recorded:** 2026-12-19.
+
+### L-1933-gate-arrivals-4442 — Visitors coming and going at the 23rd Street entrance
+
+**Decision:** Amends L-1933-23rd-gate-4436 ("No arriving walkers are added"). A small stream of visitors uses the 23rd Street entrance on the shared people layer (renderers/web/js/gate-arrivals-1933.js): from the Cermak transfer bus's stop at the end of East 23rd Street, up the viaduct stair, over the viaduct and down its ramp, across the forecourt and the Inner Drive, through three of the turnstile lanes, and up the entrance court's diagonal walk to the Walgreen luncheonette; and back out the other way through the north exit gate. One person sets out on each lane every 33 seconds, and one leaves every 17 seconds: 65 people over the day's visiting hours. They fade in and out only over 6 m at the bus stop and 6 m inside the luncheonette's door, never in view on the walk.
+**Evidence:** century_of_progress_1933_official_guide (p. 142: the Twenty-second Street car line "crosses the Twenty-third Street viaduct and deposits passengers at the Twenty-third Street entrance"). The gate, the viaduct and the transfer bus's loop are the model's own (L-1933-23rd-gate-4436, L-1933-23rd-viaduct-4418). No count of visitors through this entrance was found.
+**What is reconstructed:** How many came and went and how often, their line through the forecourt and the court, which lanes and which exit gate they use, the bus stop and the luncheonette as the ends of their walk, and their dress (the fair's visitor wardrobe).
+**How to resolve:** A gate count for the 23rd Street entrance, or a photograph of it in use.
+**Ticket:** T-4442.
+**Recorded:** 2026-12-19.
+
+### L-1933-door-walks-4442 — Walks to the Pabst Casino, the Electrical Group's radio booths and Travel and Transport's north face
+
+**Decision:** Amends L-1933-door-walks-4435. The doors that rule left on their lawn are linked where a straight 2.4 m walk can reach them: the Pabst Casino (one walk, from the door on its face nearest the lagoon walk, up to 30 m), the three Electrical Group shoreline radio booths (each laid on the bank's slope, which the walks otherwise keep off), and Travel and Transport (up to 48 m). For these buildings a walk is never laid through the building's own walls or over a lamp, bench, tree or stand of the photograph surveys, and runs no more than 45 degrees off straight out from its door, to the nearest clear point of a walk. Travel and Transport's existing walks are re-laid by the same rule and its north face gains one. The doors in the courts between its wings and the dome stay on their grass: every straight line from them to a walk crosses another part of the building.
+**Evidence:** sanborn_1933_century_progress (the buildings and the walks); the doors are where the model's facades put them. No plan of these connecting walks was found.
+**What is reconstructed:** Every such walk: its line, width, slope and surface.
+**How to resolve:** A detailed walk plan of the 1933 grounds.
+**Ticket:** T-4442.
+**Recorded:** 2026-12-19.
+
+### L-1933-hollywood-shops-4442 — A row of small shops by the Brown Derby
+
+**Decision:** Amends L-1933-hollywood-beach-4434 ("The shops are not built"). Four small shop booths (record hollywood_shops_1933), each about 2.4 by 4 m and 2.9 m high, stand in a row on the lawn south of the Brown Derby, between the island's road (kept clear for the Greyhound coaches) and the beach. Each has an open counter toward the road, a coloured fascia and a striped awning; cream walls; no lettering. No shopkeepers are staged.
+**Evidence:** century_of_progress_1933_official_view_book (PDF page 40: shops, with the Brown Derby and an awning-covered beach, among Hollywood's five acres); sanborn_1933_century_progress (sheet 2: the parcel labelled HOLLYWOOD, nothing drawn on it). No source places, counts or describes the shops.
+**What is reconstructed:** That the shops stood here, their number, size, form, colours and awnings, and their row.
+**How to resolve:** A photograph or plan of Hollywood at the fair showing its shops.
+**Ticket:** T-4442.
+**Recorded:** 2026-12-19.
+
+### L-1933-night-light-4444 — The fair's evening light: when it comes on, how strong, and what stays dark
+
+**Decision:** Amends L-1933-exhibition-districts (its night lighting). (1) The fair's lamps, floodlit walls, fountains, signs, searchlights and lit glass come on at dusk: from the sun 3° above the horizon to 4° below it, about the half hour after sunset, rising from nothing to full, and while the twilight sky is still brighter than the fade allows, their own light is lifted (up to about 1.9 times twenty minutes after sunset) so they read as on; after that the shared solar fade (night-lights.js windowGlowFor) carries them as before. (2) The clear floodlight wash on the floodlit buildings is about three times as strong as before (fixture 2: 0.055 + 0.5 of the fan pattern, was 0.016 + 0.22), and the Hall of Science's rib lamps about 1.4 times, so the floodlit buildings read as lit against the moonlit walks. (3) Each lamp's pool on the paving is about 1.8 times as strong and fills more of its disc, and the halos and pools are drawn to 220 m on Light and 320 m otherwise (were 170 and 280). (4) The Sky Ride's light is held to the broad faces of its two tower shafts and decks above 55 m; its ropes, stays, track lattice and every member under 2 m across stay dark steel. (5) Fair glass at night shows lit rooms rather than one lit sheet: each pane of about 1.25 m by a 3.6 m storey has its own warm lamp share (about one in seven dark), strongest toward the top of each 3.6 m storey, and what the glass shows (the painted openings, the General Motors showroom cars) keeps its own colour, dimly lit. (6) The shop windows at the two ends of the Time–Fortune Building take the same lit-room glass, as windows into the illuminated reading room. (7) The lagoon's reflections of the lit towers break into short ragged dashes, evened out where a pixel covers more than a dash.
+**Evidence:** century_of_progress_1933_official_guide, pp. 28–29 (15,000 exterior incandescent lamps; most outdoor lighting clear; special displays in coloured light), p. 104 (the illuminated reading room), p. 28 (the lagoon at night, with broken vertical reflections). See docs/RESEARCH/worlds-fairs/1933/NIGHT.md. No source gives the switching time, a lamp's or floodlight's output, which windows were lit, or the Sky Ride's own night lighting.
+**What is reconstructed:** The dusk ramp's limits; every strength, reach and colour above; the 2 m test for which Sky Ride members glow; the pane size, the share of dark panes and the storey gradient of the lit glass; the dash pattern of the reflections.
+**How to resolve:** A dated night photograph of the grounds at dusk, of the Sky Ride towers at night, or of the showroom glass at General Motors or Time–Fortune; an electrical report of the fair's lighting schedule.
+**Ticket:** T-4444.
+**Recorded:** 2026-12-19.
+
+### L-1933-midway-night-4444 — The Midway and the Pabst Casino lit at night
+
+**Decision:** The Midway's show fronts, rides, restaurants and villages (the Streets of Paris and its stands, Heidelberg, Carlson's, the Oriental Village, the Funhouse, Edwards Rancho, Flying Turns, Lindy Loop, Bozo, the games, the ride booths, Fisher's, the Miniature Village, the Dance Ship, Carter's, the three shows, Hey Dey, the Rapids and the Seminole village) take the clear floodlight wash of the gates on their walls, and every bulb painted on any of them lights (before: only Lindy Loop, Bozo and the Dance Ship). The Pabst Casino's walls take the same wash, and its ground-storey French windows, transoms and upper ribbon windows show lit rooms. The Midway's 28 lamp standards light it as the rest of the grounds. No new lamps, bulb rows or signs are added.
+**Evidence:** century_of_progress_1933_official_guide, p. 29 (clear illumination as the fair's general practice; the same inference already made for the gates' ticket fronts in NIGHT.md); p. 134 (the Pabst Casino's lagoon front, already the model's reference view; it does not show the casino at night). No photograph of the Midway or the casino at night was found.
+**What is reconstructed:** That these fronts were floodlit at all, which faces and how strongly, that the casino's windows were lit, and the bulbs' brightness.
+**How to resolve:** A night photograph of the 1933 Midway or of the Pabst Casino from the lagoon.
+**Ticket:** T-4444.
+**Recorded:** 2026-12-19.
+
+### L-1933-searchlight-battery-4444 — The battery of 24 searchlights at the south end
+
+**Decision:** A row of 24 searchlights stands on the lawn between the road to the South Entrance and the lake shore, east of Domestic Animals (centre at local 2812 E, 6125 S; the row 37 m long, running east-north-east toward the shore so the fan faces the grounds to the north, a lamp every 1.6 m). From after dusk their 24 beams stand in one fixed fan across the row's line, from 42° one way to 42° the other, each about 420 m long and narrow, clear white, seen from up to about 2 km. No lamp housings are drawn, and the beams do not sweep.
+**Evidence:** century_of_progress_1933_official_guide, pp. 28–29 (a battery of 24 searchlights at the south end of the grounds). Nothing gives its site, its pattern, its colours or its programme; NIGHT.md already says the model's other beams do not establish where the battery stood.
+**What is reconstructed:** The site, the row, the spacing, the fan, the beams' length, width and colour, and that they stand still.
+**How to resolve:** A night photograph showing the battery, or a lighting plan or electrical report of the fair.
+**Ticket:** T-4444.
+**Recorded:** 2026-12-19.
+
+### L-night-light-people-4444 — The 1933 fair's lamps light the people who pass
+
+**Decision:** Amends L-night-light-people-4030. In 1933 the fair's 445 lamp standards and 84 globe lamps light the people beside them as the street lamps do in the other years (the same reach; a globe at 0.8 of a standard), and over the grounds east of the Illinois Central, from the 12th Street to the Oakwood entrances, a faint even share of the fair's light (linear 0.30, 0.26, 0.20, ramping in over 40 m) lights people mostly from above. Other years are unchanged.
+**Evidence:** century_of_progress_1933_official_guide, pp. 28–29 (15,000 exterior lamps; floodlit buildings). The lamps' positions are the model's own (fair furnishings).
+**What is reconstructed:** How strongly and how far each lamp lights a person, and the strength, colour and edges of the even share.
+**How to resolve:** As L-night-light-people-4030; a night photograph of a crowd on the 1933 grounds.
+**Ticket:** T-4444.
+**Recorded:** 2026-12-19.
+
+### L-1933-hall-west-face-4445 — The Hall of Science's west face, dressed from its own court motifs
+
+**Decision:** Amends L-1933-hall-of-science. The west (drive) faces of the west wing and the Great Hall carry the forked red relief of the court face (guide p. 21) on the same northings as the court bays (14 bays, 5.97 m apart, n -3078 to -3000): two rows on the west wing over the apron, one row on the Great Hall above it. The apron and the seven west ramps, plain stone masses in the Sanborn trace, take the circular terrace's own motif on their drive side: three sky-blue reveals under an ivory parapet with a dark coping, a shade plinth, and pale pilasters under the relief bays.
+**Evidence:** century_of_progress_1933_official_guide (p. 21, the forked relief on the court face; pp. 197-198, red and white on the east). sanborn_1933_century_progress (the plan and heights of the west wing, apron and ramps). No picture on file shows the west elevation.
+**What is reconstructed:** The whole west elevation: that it carried the court face's relief at all, its colour (red, as on the court face; the guide names no colour for the west), the bay count and spacing, the parapet, reveals and pilasters.
+**How to resolve:** A photograph of the hall from Leif Eriksen Drive or the Illinois Central side.
+**Ticket:** T-4445.
+**Recorded:** 2026-12-19.
+
+### L-1933-hall-apron-plan-4445 — The Hall of Science's apron carried under the west wing
+
+**Decision:** Amends L-1933-hall-of-science. The traced east edge of the 24 ft apron (terrace_base) stood 1.5 to 1.9 m off the west wing's outer wall, a slot the sheet does not draw (it draws them as one mass) and into which a visitor pushed out of the hall could be set, with a walk drawn inside it. The edge now runs 70 px (about 10 m) under the taller wing, where it is hidden, so the plans meet with no slot (data/traces/century_progress_1933/hall_of_science.json, the part's `note`).
+**Evidence:** sanborn_1933_century_progress (image 2; the apron and wing drawn as one mass).
+**What is reconstructed:** The apron's eastern limit, which lies inside the west wing and is not seen.
+**How to resolve:** Nothing visible depends on it; a plan of the hall's west side would place the apron's own back wall.
+**Ticket:** T-4445.
+**Recorded:** 2026-12-19.
+
+### L-1933-facade-standoff-4445 — The eye held 2.5 m off the fair's tall fronts, and "Look inside"
+
+**Decision:** A visitor on foot who faces (within about 35 degrees) a wall 4.5 m or more high of a 1933 fair building (those traced from the April Sanborn, and the Hall of Science) is held 2.5 m off it, not the shoulders' 0.34 m, wherever that spot is on the same floor and clear of every other plan. Walking past a wall, or along a walk that runs close by, keeps the old clearance; so do a stoop, stair, ramp or ticket lane within 2.5 m of the spot, a raised floor, a passage narrower than two stand-offs, and the Flying Turns, whose ticket lanes end at a rail on its wall. At an exhibit building's fronts (each fair building traced from the April Sanborn, but the Sky Ride, Soldier Field and the Midway rides) the Interact list offers "Look inside", which says that its exhibit halls inside are not modelled yet. A visitor caught between two overlapping tall plans is set at the nearest point clear of every plan.
+**Evidence:** None; it is a rule of the walk, not a claim about 1933. Real visitors walked up to these doors and in.
+**What is reconstructed:** The distance (chosen so the 62-degree view takes in about 3 m of wall, a door whole) and the height threshold. The halls' interiors are not built: the note says so instead of the door seeming shut.
+**How to resolve:** Build an exhibit hall's interior from its photographs and plans; its doors then open as 1871's do (interior-entry.js).
+**Ticket:** T-4445.
+**Recorded:** 2026-12-19.
+
+### L-1933-india-parcel-rest-4445 — A rest ground on the Midway's India parcel
+
+**Decision:** Amends L-1933-lawn-furniture. The lawn south of the Streets of Paris, which the April Sanborn marks only as the dashed INDIA parcel with nothing built on it, takes a giant umbrella ringed with eight benches, a row of two food stands and an awning, a drinking fountain, two waste cans and seven folding chairs (lawns-details.json, from the guide's and Lohr's accounts already cited there). A ninth Saturday crowd zone, "Midway north end" (2140, -3925, 40 m), lays eight more circuits on the walks round it (amends L-1933-saturday-crowd).
+**Evidence:** sanborn_1933_century_progress (image 3: the India parcel's dashed outline, empty; Old Heidelberg to its south); century_of_progress_1933_official_guide p. 145 and Lohr pp. 94, 165-166, 248, 263 (the kinds, as cited in lawns-details.json).
+**What is reconstructed:** Every position, count, colour and the crowd's routes. Whether anything stood on the India parcel by July 1933 is not known; the April sheet shows it empty.
+**How to resolve:** A summer 1933 photograph or the concession register's site for an India exhibit.
+**Ticket:** T-4445.
+**Recorded:** 2026-12-19.
+
+### L-1933-goto-stands-4445 — Go to stands at Firestone, Federal, House of Tomorrow and Time-Fortune
+
+**Decision:** Four hand-placed Go to stands in tools/build_goto_places.mjs (`fixed`, each with the point it faces): Firestone on the lawn west of the Singing Color Fountain's pool, facing it with the building behind (1972, -3700); the Government Building from the lagoon walk west of it, facing its dome (2320, -2745); the House of Tomorrow from the walk west of it (2342, -4850); Time-Fortune from the walk west of its two portrait towers (1993, -3211). They replace stands 2-3 m off a blank wall.
+**Evidence:** None; a choice of viewpoint, checked dry and clear like every stand.
+**What is reconstructed:** The viewpoints only.
+**How to resolve:** A period photograph's camera for each, if one is solved later.
+**Ticket:** T-4445.
+**Recorded:** 2026-12-19.

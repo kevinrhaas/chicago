@@ -972,7 +972,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     // T-4359. A cloth worker already has the source, the rig and the fitted
     // garments. Ask it for the shared body on the same pass, only on Full.
     const bake = tier === 'full' ? { run: !!run } : null;
-    store.acquire(id, 3, () => nearestOf.get(id) ?? Infinity, bake).then(async (gltf) => {
+    store.acquire(id, 3, () => rankOf(id), bake).then(async (gltf) => {
       if (disposed || bodies.get(id) !== b) return;
       const textures = new Set();
       gltf.scene.traverse((o) => { const m = o.material; for (const x of Array.isArray(m) ? m : [m]) if (x?.map) textures.add(x.map); });
@@ -1011,7 +1011,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           return null;
         }
         const body = humans.scheduleCrowdBody
-          ? await humans.scheduleCrowdBody(() => nearestOf.get(id) ?? Infinity, build)
+          ? await humans.scheduleCrowdBody(() => rankOf(id), build)
           : buildCrowdBody(gltf, options);
         if (!live()) { body?.geometry.dispose(); body?.vat.dispose(); return; }
         if (!body) throw Error('no body');
@@ -1033,18 +1033,44 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
 
   // T-4435: a body already made for someone whose own is not: the same sex and the same side of
   // childhood (the variation kit's assets table), or none. Read once a frame per dress.
-  const standInCache = new Map();
-  function standInFor(id) {
-    if (standInCache.has(id)) return standInCache.get(id);
-    const meta = kit?.kit?.header?.assets ?? null, own = meta?.[id];
-    const young = (a) => (a.base_age_years ?? 35) < 16;
-    let found = null;
-    if (own?.sex) for (const [other, b] of bodies) {
-      const m = meta[other];
-      if (other !== id && b.status === 'ready' && rows.has(other) && m?.sex === own.sex && young(m) === young(own)) { found = [other, b]; break; }
+  // T-4442: a grown visitor drawn only as a far card (past the middle tier, a few pixels tall)
+  // whose sex has no body yet is drawn on the other sex's, so a phone's first seconds at the fair
+  // are not a half-empty promenade. Nearer, and every child, still waits for their own. A source
+  // may say each dress's sex and age itself (`bands`), so this works before the kit has come.
+  const standInCache = new Map(), bandHint = new Map();
+  const young = (a) => (a.base_age_years ?? 35) < 16;
+  function bandOf(id) {
+    if (bandHint.has(id)) return bandHint.get(id);
+    const m = kit?.kit?.header?.assets?.[id];
+    return m?.sex ? m.sex + (young(m) ? ':young' : '') : null;
+  }
+  const grown = (band) => !band.endsWith(':young');
+  function standInFor(id, far = false) {
+    const key = far ? id + '|far' : id;
+    if (standInCache.has(key)) return standInCache.get(key);
+    const own = bandOf(id);
+    let found = null, other = null;
+    if (own) for (const [them, b] of bodies) {
+      if (them === id || b.status !== 'ready' || !rows.has(them)) continue;
+      const band = bandOf(them);
+      if (band === own) { found = [them, b]; break; }
+      if (band && grown(band) === grown(own)) other ??= [them, b];
     }
-    standInCache.set(id, found);
+    if (!found && far && own && grown(own)) found = other;
+    standInCache.set(key, found);
     return found;
+  }
+  // T-4442: the nearest dress of each sex and age whose band has no body yet waits ahead of the
+  // rest (four at most), so the stand-ins above cover the whole crowd soonest.
+  const BAND_FIRST_M = 1e5;
+  function rankOf(id) {
+    const d = nearestOf.get(id) ?? Infinity, band = bandOf(id);
+    if (!(d < Infinity) || !band) return d;
+    for (const [them, b] of bodies) {
+      if (them === id || b.status === 'failed' || bandOf(them) !== band) continue;
+      if (b.status !== 'loading' || (nearestOf.get(them) ?? Infinity) < d) return d;
+    }
+    return d - BAND_FIRST_M;
   }
 
   function mountMid(b) {
@@ -1689,6 +1715,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     addSource(src) {
       if (!src) return () => {};
       sources.add(src); readAt = -Infinity;
+      for (const [id, band] of Object.entries(src.bands ?? {})) if (band && !bandHint.has(id)) bandHint.set(id, band);
       return () => { if (sources.delete(src)) readAt = -Infinity; };
     },
     /** T-4425: a source's list changed (one of its people now drawn whole elsewhere): read again next frame. */
@@ -2031,7 +2058,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           // T-4435: until their own dress's body is made, one of the same sex and age is drawn
           // on a body already made (`standInFor`), never nobody. On a phone that took up to a
           // minute from arriving at the fair, and they were missing all that while.
-          const stand = standInFor(p.assetId);
+          const stand = standInFor(p.assetId, p.wm <= 0 && p.t >= 1);
           p.body = b.status === 'loading' ? null : b;
           if (!stand) {
             if (renderer) { p.reveal = 0; p.wm = p.wf = 0; }
