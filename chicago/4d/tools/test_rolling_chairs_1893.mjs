@@ -122,23 +122,23 @@ for (const stop of chairs.stops) {
   const stop = chairs.stops[1];
   const car = ft.prepare(ft.boardable(stop.e, stop.n, 12, stop.y).find((o) => o.station.stop.id === stop.id));
   ft.hold(car.id, false);
-  ok(ft.controls(car.id)?.name === 'push bar', 'the attendant offers the push bar');
+  ok(ft.controls(car.id)?.label === 'Push it yourself', 'the attendant offers the push bar');
   const i = Number(car.id.split(':')[1]), tr = line.trains[i];
   const others = chairs.riders().length;
   chairs.service.riding(car.id, true);
   ok(chairs.riders().length <= others, 'the visitor\'s chair has no other rider');
-  ok(ft.drive(car.id, true), 'take the push bar');
+  ok(ft.take(car.id), 'take the push bar');
   const pushing = ft.seat(car.id);
   ok(!pushing.seated, 'pushing, the visitor stands behind the chair');
   const u0 = tr.u;
-  for (let t = 0; t < 40; t++) { ft.throttle(car.id, 1); ft.update(1); }
+  for (let t = 0; t < 40; t++) { ft.drive(car.id, { throttle: 1 }, 1); ft.update(1); }
   const pushed = ((tr.u - u0) % line.length + line.length) % line.length;
   ok(pushed > 20, `the visitor pushes it on ${pushed.toFixed(1)} m`);
   const att = chairs.attendants().find((a) => !a.bar);
   ok(att, 'the attendant walks beside the visitor, hands off the bar');
-  for (let t = 0; t < 30; t++) { ft.throttle(car.id, 0); ft.update(1); }
+  for (let t = 0; t < 30; t++) { ft.drive(car.id, { throttle: 0 }, 1); ft.update(1); }
   ok(tr.v === 0, 'let go of the keys and the chair stands');
-  ft.drive(car.id, false);
+  ft.give(car.id);
   const u1 = tr.u;
   for (let t = 0; t < 120; t++) ft.update(1);
   ok(((tr.u - u1) % line.length + line.length) % line.length > 20, 'handed back, the attendant pushes it on');

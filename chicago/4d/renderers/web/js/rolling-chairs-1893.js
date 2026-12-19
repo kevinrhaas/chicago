@@ -29,7 +29,7 @@
  */
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
-import { loopLine } from './fair-line-1893.js';
+import { loopLine, handOver } from './fair-line-1893.js';
 import { ROUTE, STATIONS } from './rolling-chairs-1893-route.js';
 
 /** Pushing pace, the side of the walk a chair keeps, a station call. */
@@ -261,6 +261,13 @@ export function rollingChairs({ ground = () => 0, material, light = false, chair
     drive(id, on) { line.drive(indexOf(id), on); refresh(); },
     throttle(id, f) { line.throttle(indexOf(id), f); },
   };
+  // The hand on the push bar, in the shape transit-ride.js drives (fair-line-1893.js handOver):
+  // the visitor pushes, and hands the chair back to the attendant.
+  const hand = handOver(service, { verb: 'Pushing', seat: 'handles' });
+  service.driver = { ...hand, controls: (id) => {
+    const c = hand.controls(id);
+    return c && { ...c, label: 'Push it yourself', back: 'Let the attendant take it', nextStop: 'The attendant takes it on: off at the next station' };
+  } };
 
   // ---- people: the seated (fair-figures-1893.js) and the attendants (attendantFigures) ----
   const pool = [], walkers = [];
