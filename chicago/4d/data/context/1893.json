@@ -13965,7 +13965,7 @@
           "id": "rolling_chair_office",
           "label": "Columbia Rolling Chair Co.",
           "custom": "rolling_chair_office",
-          "note": "The rolling chair concession's office in its map square H-20, east of the Government Plaza by the lake. Some 2,500 chairs stood at twenty-one pavilions or more about the grounds, with uniformed guides: 75 cents an hour with a guide, 40 cents without (Rand McNally Handbook pp. 113-116; Flinn p. 21). The pavilion's form, size and the chairs ranked before it are estimates.",
+          "note": "The rolling chair concession's office in its map square H-20, east of the Government Plaza by the lake, where the Union News index also puts the company on the lakefront. Some 2,500 chairs stood at twenty-one pavilions or more about the grounds, with uniformed guides: 75 cents an hour with a guide, 40 cents without (Rand McNally Handbook pp. 113-116; Flinn p. 21). The pavilion's form, size and the chairs ranked before it are estimates.",
           "parts": [
             {
               "pts": [
@@ -13993,6 +13993,7 @@
             }
           ],
           "source_ids": [
+            "union_news_jackson_park_1893",
             "rand_mcnally_1893_exposition_handbook",
             "flinn_1893_official_guide"
           ],

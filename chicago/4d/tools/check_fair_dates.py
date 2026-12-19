@@ -13,6 +13,15 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 PLANS = {"1893": ("union_news_jackson_park_1893", "1893"),
          "1933": ("sanborn_1933_century_progress", "April 1933")}
 GUIDES = {"1893": "flinn_1893_official_guide", "1933": "century_of_progress_1933_official_guide"}
+# T-4427. Small 1893 attractions placed by a dated 1893-94 source other than
+# the Union News plan, which draws no footprint for them: Rand McNally's
+# Handbook map squares (the model Eiffel Tower, F-6) and Barrett's account of
+# the Ferris Wheel's plant, 700 ft from the wheel and outside the grounds. Each
+# still needs a period description of the thing itself.
+PLACED_1893 = {
+    "eiffel_model": ("rand_mcnally_1893_exposition_handbook", "flinn_1893_official_guide"),
+    "ferris_power_house": ("barrett_1894_electricity", "tribune_ferris_wheel_1893"),
+}
 
 
 # These buildings lie outside the exposition plan. Require the reviewed
@@ -105,7 +114,9 @@ def check_site(year, site, target):
             if record["id"] != source or not record.get("verified") or record.get("date") != edition:
                 raise ValueError(f"{key}: review changed evidence for {source}")
     else:
-        if PLANS[year][0] not in site["source_ids"]:
+        if year == "1893" and key in PLACED_1893:
+            require(site, *PLACED_1893[key])
+        elif PLANS[year][0] not in site["source_ids"]:
             raise ValueError(f"{key}: review footprint against the {year} plan")
         for source in site["source_ids"]:
             when = evidence(source)
@@ -129,9 +140,13 @@ def check_site(year, site, target):
                     require(site, "official_views_columbian_1893", "official_directory_columbian_1893")
                 elif year == "1893" and (source, when) == ("higinbotham_1898_fair_report", "1898") and key in {
                     "ferris_wheel", "midway_16", "midway_37", "midway_30", "midway_11",
-                    "midway_5", "midway_26", "midway_34",
+                    "midway_5", "midway_26", "midway_34", "eiffel_model",
                 }:
                     require(site, "tribune_ferris_wheel_1893" if key == "ferris_wheel" else GUIDES[year])
+                elif (year, key, source, when) == ("1893", "ferris_power_house", "barrett_1894_electricity", "1894"):
+                    # T-4427. Barrett's report of the 1893 installations describes the
+                    # plant that lit and drove the wheel; the wheel ran from June 21.
+                    require(site, "tribune_ferris_wheel_1893")
                 elif (year, key, source, when) == ("1933", "sky_ride_1933", "lohr_fair_management_sky_ride", "1952"):
                     # Engineering account for the cars and return track only. See SKY-SERVICE.md.
                     require(site, GUIDES[year])
