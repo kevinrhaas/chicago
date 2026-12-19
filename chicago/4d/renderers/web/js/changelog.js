@@ -1,4 +1,25 @@
 export const CHANGELOG = [ // newest first
+  { v: 3965, ts: '2026-12-19T11:43:15.510Z', date: 'Dec 19, 2026, 5:43 AM CT', title: 'Wooded Island grown into a wood', kind: 'improve',
+    items: [
+      'Wooded Island\'s groves fill out to a continuous canopy with glades and open views, seen from the walks and from the air.',
+    ] },
+  { v: 3964, ts: '2026-12-19T11:43:15.510Z', date: 'Dec 19, 2026, 5:43 AM CT', title: '1871 town drawn to the 1868-9 Sanborn atlas', kind: 'feature',
+    items: [
+      'About 1,650 buildings take the atlas\'s size and place, 1,500 its storeys or walls; 1,550 more are added.',
+      'No building was moved onto a street, walk, track or quay; tall buildings\' stairs reach every floor.',
+      'A building card names its sheet and the firm or block printed on it.',
+    ] },
+  { v: 3963, ts: '2026-12-19T08:57:01.162Z', date: 'Dec 19, 2026, 2:57 AM CT', title: 'Rolling chairs go round the 1893 Court of Honor', kind: 'feature',
+    items: [
+      'Wicker chairs, pushed by attendants in light blue, carry visitors round the Grand Basin.',
+      'Hire one at a station to ride, or take the push bar yourself.',
+    ] },
+  { v: 3962, ts: '2026-12-19T07:42:57.178Z', date: 'Dec 19, 2026, 1:42 AM CT', title: '1893 riders come and go at more stops', kind: 'feature',
+    items: [
+      'Alley L and Illinois Central riders step out at their terminals; others board.',
+      'Cable car riders step down into the street at the corners and cross to the sidewalk.',
+      'Riders walk down the station stairs into the fair; visitors come up to ride.',
+    ] },
   { v: 3961, ts: '2026-12-19T06:11:02.472Z', date: 'Dec 19, 2026, 12:11 AM CT', title: 'The Coliseum, Giles Avenue and double-deck buses arrive', kind: 'feature',
     items: [
       'The Chicago Coliseum stands on Wabash Avenue, with its stone front, towers and curved roof.',

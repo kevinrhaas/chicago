@@ -2804,7 +2804,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/check_1871_buildings_off_ways.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/check_1871_filler_overlaps.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/check_1871_sanborn_names.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -4600,6 +4608,10 @@
       "wrote_ignored": []
     },
     "tools/lay_railways_1871.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/lay_rolling_chairs_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8035,6 +8047,10 @@
       "wrote_ignored": []
     },
     "tools/test_roam_tip.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_rolling_chairs_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

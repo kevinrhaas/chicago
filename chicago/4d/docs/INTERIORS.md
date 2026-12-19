@@ -321,6 +321,33 @@ workshops on shop lots). The shop generator now plans a one-storey shop and a ga
 pitched roof for these forms. The fronts `street_walls.json` adds to fill a row are not
 generated buildings and are not checked against the sheets.
 
+### The town drawn to the traced outlines (T-4183)
+
+`generators/sanborn_draw_1871.py`, called from `lay_sanborn`, draws the 1871 town to T-4182's
+traced outlines (`tracings.json`): each block's outlines are moved together onto the block the
+drawn streets and walks leave (never a street moved; at most 25 m, a median of 2.2 m), a town
+building an outline falls on takes the outline's rectangle where they differ by more than 2 m,
+an outline the town lacked is added from the kit, and a lot the sheet draws empty or with
+another building is cleared. Nothing is drawn onto a carriageway, walk, crossing, bridge deck,
+quay or track (`tools/check_1871_buildings_off_ways.py`). Every building drawn to an outline
+carries `sanborn` (the tracing id), and `sanbornIndex` now indexes by it, so each such interior
+is planned with its own outline's reading. An outline smaller than the generated rooms plan
+in (narrower than 4.8 m, shallower than 8.5 m; 12 m under a sheet's half storey over two, 17 m
+for a works) is grown to that size back into its lot, its front line kept, and a redrawn
+form's eave is kept at no less than 3 m a storey, so every one of them plans (10.5 m deep at
+four storeys, so a dog-leg's flights land at both ends). A rectangle that laps a neighbour on the
+town's lattice is cut back to the shared wall, by at most 1.5 m and never under those sizes
+(`tools/check_city_1871.py`'s overlap rule), and one larger than 24 by 40 m is not drawn. A name the sheet
+prints on a building (a firm, a hotel, a block) is kept as `sanborn_name`;
+`tools/check_1871_sanborn_names.py` looks each up in Edwards 1871 (`names_1871.json`).
+`data/traces/sanborn_1868_9/drawn_1871.json` lists every outline's outcome.
+
+The census, 2026-12-18: 4,681 generated buildings are drawn to an outline, and 3,152 of their
+interiors are `inferred` (315 before). The rest stay reconstructed: 1,288 with no storey figure
+legible, 179 with a use the generators do not plan, 50 with a half storey no kit form draws
+(built at the whole storeys below), 10 with no construction legible, one with more storeys
+than any form draws and one frame building taller than any frame form.
+
 ## Rooms under the roof (T-4082)
 
 `interiors/lib/roof.mjs` floors the roof of a house where the roof the outside draws can
@@ -651,6 +678,29 @@ count and must only fall. Each is the planners', not the walk's:
 
 Putting the foot in the contract (a `from` end on each flight) would let the planners state
 the way up rather than the assembler guess it.
+
+**A hung piece stops short of a door's casing (T-4183).** `furnish.mjs` `wallRuns` keeps a hung
+piece (a stair rail, a lamp) off the casing of a door on the neighbouring wall, which stands
+`CASING.w_m` past the opening and `CASING.proud_m` into the room: in a hall barely wider than
+its door (a 4.8 m cottage's) the casing reaches the corner the rail ran into.
+
+**A garret flight keeps the passage past the stair below (T-4183).** `roof.mjs` places the flight
+up to the roof where a visitor at its foot still reaches every door of its room; it now also counts
+the stair well of the flight arriving from the storey below as no floor, keeping 0.6 m past it. A
+7.9 m house had laid its garret flight 0.4 m beside the main flight and cut its back chambers and
+ell off the hall. A roof with no such place takes the first that clears its own flight, as before.
+
+**Dog-legs mended (T-4183).** A flight may now say which way it climbs: `climbs`, a direction
+in the plan (`[0, 1]` climbs toward +z), which `flightDirection` takes over any landing. The
+shop and house planners give it to every dog-leg flight: the first climbs away from the end the
+flights stand level at, the next back to it, and so on, so each floor's arrival and departure
+are at one end (the larger landings had sent both flights the same way), and three flights or
+more keep what they can of a landing at both ends, where they turn. Since a dog-leg's two
+flights fill its hall between the landings, every room on its floors also opens through to the
+next (the shop's front room to the first side room; a house's rooms one to the next, the last
+to the back room and the first to the front), so the floor is a loop from either end. Plans
+with no dog-leg are unchanged. The sheet forms' stranded plans fell from 69 to 2 (two frame
+stores whose half storey's room lies beyond its flight), and dev's one stranded rowhouse walks.
 
 ## Furnishing a plan (T-4073)
 

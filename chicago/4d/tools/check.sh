@@ -962,6 +962,10 @@ step "The town at a distance: every person has one tier at every distance, middl
   node tools/test_crowd.mjs
 step "The 1893 fair's crowd follows the day's paid admissions and the hour (the season sums to the printed total, each month to its gate receipts, closed days shut), walks and stands only on the fair's paving clear of its furnishings and anything drawn over it, keeps within every detail's limit and its people in place as the visitor walks, with the Columbian Guard out and visitors in 1893 dress (T-4415)" \
   node tools/test_fair_throng_1893.mjs
+step "The 1893 rolling chairs go round the Court of Honor on its paving and bridges (the round is what the layer lays), call at six stations without closing on each other, carry riders with an attendant at every push bar, and the visitor can ride one from any station or push it and hand it back (T-4415)" \
+  node tools/test_rolling_chairs_1893.mjs
+step "The 1893 rolling chairs' round is what tools/lay_rolling_chairs_1893.mjs lays on the published context's paving and canal bridges, clear of every furnishing (T-4415)" \
+  node tools/lay_rolling_chairs_1893.mjs --check
 step "1933 fair visitors turn, pause and talk while leaving room for each other (T-4365)" \
   node tools/test_fair_people_1933.mjs
 step "1933 promenade routes and queues clear transit and service posts on Light (T-4365)" \
@@ -5456,6 +5460,15 @@ step "No 1871 filler building stands more than half a metre inside a landmark or
   python3 -I tools/check_1871_filler_overlaps.py
 selftest "The filler-overlap check refuses what it is for: a row reaching into a landmark is dropped, two fronts crossing in a plus are refused, a row touching a landmark's line is kept" \
   python3 -I tools/check_1871_filler_overlaps.py --self-test
+# T-4183 (the owner, 2026-12-13: "just make sure you don't start needing to shift things to block
+# roads or rails or walkways etc"): no more filler buildings on a carriageway, walk, crossing,
+# bridge deck, quay or track than dev had when the town was drawn to the Sanborn sheets.
+step "No more 1871 filler buildings stand on a street, walk, crossing, deck, quay or track than dev had (T-4183)" \
+  python3 -I tools/check_1871_buildings_off_ways.py
+selftest "The ways check counts a building on a road, a deck or by a track, and not one touching a walk's edge" \
+  python3 -I tools/check_1871_buildings_off_ways.py --self-test
+step "The names the 1868-9 Sanborn sheets print on 1871 buildings are looked up in Edwards 1871 as the town places it (T-4183)" \
+  python3 -I tools/check_1871_sanborn_names.py --check
 
 # T-4167 (Kevin's leftovers list, 2026-12-12). Named 1871 buildings stand off the walks and
 # roadways the 1871 plan draws (each refusal written in the tool), and the THEN line's old

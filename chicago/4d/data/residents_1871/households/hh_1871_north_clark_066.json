@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_066",
  "scene": "1871",
- "name": "The Jansen household at 123 Erie",
+ "name": "The Hansen household at 205 N. LaSalle",
  "head": "hh_1871_north_clark_066_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0071_018_s_05",
+   "place_or_structure_id": "context1871_sanborn_s1_t0735",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry E. Jansen at 123 Erie (p. 468); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George Hansen at 205 N. LaSalle (p. 398); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 468",
-   "claim": "The head of the household as the alphabetical directory prints them: Jansen Henry E., butcher, Brinkworth & Leopold, r. 123 Erie. The rest of the household is reconstructed."
+   "locator": "p. 398",
+   "claim": "The head of the household as the alphabetical directory prints them: Hansen George, bookkeeper C. Gerstenberg, r. 205 N. LaSalle. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_066_1",
-   "name": "Henry E. Jansen",
+   "name": "George Hansen",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "butcher",
+    "value": "bookkeeper",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 468."
+    "note": "As Edwards' 1871 directory prints the calling, p. 398."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 468: printed 'Jansen Henry E.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 398: printed 'Hansen George', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 468)",
+     "value": "As Edwards' 1871 directory prints it (p. 398)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "123 Erie",
+     "value": "205 N. LaSalle",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Butcher",
+     "value": "Bookkeeper",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "Brinkworth & Leopold, 73 Monroe",
-     "grade": "reconstructed"
+     "value": "C. Gerstenberg, 182 Kinzie",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 468",
-     "claim": "Jansen Henry E., butcher, Brinkworth & Leopold, r. 123 Erie"
+     "locator": "p. 398",
+     "claim": "Hansen George, bookkeeper C. Gerstenberg, r. 205 N. LaSalle"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry E. Jansen, butcher, living at 123 Erie (p. 468). He was born about 1817 in Sweden and came to Chicago about 1852. He works as a butcher, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at Brinkworth & Leopold, 73 Monroe (the directory prints it). The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints George Hansen, bookkeeper, living at 205 N. LaSalle (p. 398). He was born about 1817 in Sweden and came to Chicago about 1852. He works as a bookkeeper, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at C. Gerstenberg, 182 Kinzie (the directory prints it). The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_066_2",
-   "name": "Sigrid Jansen",
+   "name": "Sigrid Hansen",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1820 in Sweden and came to Chicago about 1852. She keeps house for her husband Henry and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Our Saviour's."
+     "She was born about 1820 in Sweden and came to Chicago about 1852. She keeps house for her husband George and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_066_3",
-   "name": "Lars Jansen",
+   "name": "Lars Hansen",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
