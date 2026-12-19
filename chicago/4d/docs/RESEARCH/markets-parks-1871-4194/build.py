@@ -322,86 +322,171 @@ def couch_railing():
 # --------------------------------------------------------------------------- M3 the Catholic Cemetery's graves
 
 # A patch of the old Catholic Cemetery's graves by its Dearborn Street front (the ground itself is
-# laid as a park: docs/RESEARCH/parks-1871-3985/build.py). Graves in rows running north and south,
-# each mound's head to the west with its marker; many already emptied (the removals to Calvary
-# had begun), so the rows are gapped.
+# laid as a park: docs/RESEARCH/parks-1871-3985/build.py). T-4194 (graves, 2026-12-19, "finish the
+# grave markers"): laid out as the cemetery's own plat of 1845 lays its ground (Bannos, Hidden
+# Truths, reading the Archdiocese's plat): square lots twenty feet on a side in columns, the alleys
+# between the columns running north and south, six feet wide in the south half. Each lot holds a
+# family's graves in two tiers, heads to the west with their markers; Pinkerton (1878, of 1857) saw
+# "the cross, in every manner of design, somber with black paint or bright with fanciful colors, or
+# still white in chiseled marble", on monuments and modest graves alike, among mounds, headstones
+# and foot-stones. In October 1871 the ground was still a burial ground (the Tribune, 8 December 1872:
+# its "thirty acres" to be platted "another year"; the bodies taken up only from 1873, and roughly,
+# by 15 August 1876), but burials had stopped in 1866 and families had been moving their dead to
+# Calvary since 1860, so some lots stand empty.
 CATH_E0, CATH_N0 = 686.0, 2462.0
 CATH_W, CATH_D = 42.0, 64.0
+LOT, ALLEY = 6.1, 1.83        # twenty-foot lots, six-foot alleys (the 1845 plat, Bannos)
+PINKERTON = "pinkerton_1878_criminal_reminiscences"
+NU_CATH = "northwestern_hidden_truths_catholic_cemetery"
+
+#: a lot's means -> weights of each grave's marker: (none, wooden cross, pine head-board, headstone,
+#: marble cross). Reconstructed (L-1871-markets-parks-4194): Pinkerton has crosses everywhere,
+#: Colbert and Chamberlin a pine head-board "usually" at the head of a grave in the City Cemetery
+#: beside it; a wooden marker of the 1840s and 50s was often gone by 1871, so many mounds are bare.
+CATH_MARKS = {0: (0.34, 0.44, 0.14, 0.06, 0.02), 1: (0.26, 0.38, 0.06, 0.20, 0.10), 2: (0.16, 0.22, 0.0, 0.34, 0.28)}
+CATH_PAINT = (("black", 0.5), ("white", 0.16), ("blue", 0.12), ("red", 0.08), ("bare", 0.14))
+
+
+def _pick(rng, pairs):
+    r = rng.random()
+    for v, w in pairs:
+        r -= w
+        if r < 0:
+            return v
+    return pairs[-1][0]
 
 
 def catholic_graves():
     rng = random.Random(4194)
     blocks = []
-    mounds = markers = 0
-    say_mound = ("A grave's mound in the old Catholic Cemetery, grass-grown, the burials stopped and the removals to "
-                 "Calvary begun (Andreas vol. 2, Medical History: the City Cemetery 'and ... the old Catholic Cemetery'); "
-                 "the row, the spacing and which graves are already emptied are reconstructed.")
-    x = 1.8
-    while x < CATH_W - 2.4:
-        y = 1.2 + rng.uniform(-0.3, 0.3)
-        while y < CATH_D - 1.4:
-            if rng.random() < 0.52:
-                gx = x + rng.uniform(-0.12, 0.12)
-                mounds += 1
-                blocks.append({"name": f"grave {mounds}", "box": [round(gx, 2), round(y, 2), round(gx + 1.9, 2), round(y + 0.9, 2)],
-                               "storeys": [0.15], "wall": "sod", "roof": {"kind": "hip", "h": 0.16, "eave": 0.05, "covering": "sod"},
-                               "faces": blank4(), "confidence": "reconstructed", "sources": [ANDREAS, EDWARDS], "note": say_mound})
-                r = rng.random()
-                if r < 0.62:
-                    markers += 1
-                    mx0 = gx - 0.32
-                    ym = y + 0.45
-                    roll = rng.random()
-                    if roll < 0.22:      # a pine head-board
-                        wd, h, wall, mk = 0.5, round(rng.uniform(0.7, 0.95), 2), "boards", {"kind": "tablet", "top": "pointed", "thick": 0.04, "lettered": False}
-                        say = ("A painted pine head-board at a grave's head, the poor family's marker (as Colbert and Chamberlin, p. 267, "
-                               "say of the City Cemetery beside it); its shape, size and place are reconstructed.")
-                    elif roll < 0.9:     # a tablet
-                        wd, h = round(rng.uniform(0.42, 0.62), 2), round(rng.uniform(0.6, 1.0), 2)
-                        wall = rng.choice(["limestone", "limestone_pale"])
-                        mk = {"kind": "tablet", "top": rng.choice(["round", "segmental", "shouldered", "pointed"]), "thick": 0.08}
-                        say = ("A headstone, a tablet set in the ground, the period's common marker (NPS Preservation Brief 48, pp. 2-3); "
-                               "its shape, size, stone, lean and place are reconstructed. The crosses many Catholic graves bore are not drawn.")
-                    else:                # an obelisk
-                        wd, h = 0.62, round(rng.uniform(2.2, 3.2), 2)
-                        wall = "limestone"
-                        mk = {"kind": "obelisk"}
-                        say = ("An obelisk on its stacked bases, the period's family monument (NPS Preservation Brief 48, p. 2); "
-                               "which grave has one, its size and its stone are reconstructed.")
-                    mk = dict(mk, front="W", seed=markers % 13, lean=round(rng.choice([0.0, 0.0, rng.uniform(-9, 9)]), 1),
-                              grime=round(rng.uniform(0.08, 0.2), 2)) if mk["kind"] == "tablet" else dict(mk, front="W", seed=markers % 13)
-                    deep = 0.22 if mk["kind"] == "tablet" else wd
-                    blocks.append({"name": f"headstone {markers}", "box": [round(mx0, 2), round(ym - wd / 2, 2), round(mx0 + deep, 2), round(ym + wd / 2, 2)],
-                                   "storeys": [h], "wall": wall, "roof": {"kind": "flat", "covering": "stone_trim"},
-                                   "faces": blank4(), "confidence": "reconstructed", "sources": [ANDREAS, NPS48], "note": say,
-                                   "marker": mk})
-            y += rng.choice([1.5, 1.6, 1.6, 1.8])
-        x += 3.4
+    mounds = markers = crosses = lots_empty = 0
+    say_mound = ("A grave's graded mound in the old Catholic Cemetery (Pinkerton 1878, p. 84: 'the graded mound'), "
+                 "grass-grown, burials stopped in 1866 (Bannos, Hidden Truths); the lot, the row and which graves are "
+                 "already taken up to Calvary are reconstructed.")
+    say = {
+        "wood": ("A painted wooden cross at a grave's head: Pinkerton (1878, p. 75) saw 'the cross, in every manner of design, "
+                 "somber with black paint or bright with fanciful colors' on the most modest graves of this cemetery; its "
+                 "design, size, paint, lean and place are reconstructed."),
+        "board": ("A painted pine head-board at a grave's head, the poor family's marker (Colbert and Chamberlin, p. 267, "
+                  "of the City Cemetery beside it); its shape, size and place are reconstructed."),
+        "tablet": ("A headstone, a tablet set in the ground (Pinkerton 1878, p. 85: 'Mounds, headstones'; NPS Preservation "
+                   "Brief 48, pp. 2-3, the period's common marker); its shape, size, stone, lean and place are reconstructed."),
+        "stone": ("A white marble cross on its stepped base (Pinkerton 1878, p. 75: the cross 'still white in chiseled "
+                  "marble'); its design, size and place are reconstructed."),
+        "foot": ("A small foot-stone at a grave's foot (Pinkerton 1878, p. 84: 'a small foot-stone, which fell from the "
+                 "elevation of the graded mound'); its size and place are reconstructed."),
+        "monument": ("A family's monument at the head of its lot, a cross on a lettered pedestal (Pinkerton 1878, p. 75: "
+                     "the cross 'upon the great cenotaph or monument'); which lot has one, its design and size are reconstructed."),
+        "obelisk": ("A family's obelisk on its stacked bases at the head of its lot (NPS Preservation Brief 48, p. 2); which "
+                    "lot has one, its size and its stone are reconstructed."),
+    }
+
+    def add_marker(kind, x0, ym, wd, deep, h, wall, mk, note, srcs):
+        nonlocal markers
+        markers += 1
+        mk = dict(mk, kind=kind, front="W", seed=markers % 13)
+        blocks.append({"name": f"marker {markers}", "box": [round(x0, 2), round(ym - wd / 2, 2), round(x0 + deep, 2), round(ym + wd / 2, 2)],
+                       "storeys": [round(h, 2)], "wall": wall, "roof": {"kind": "flat", "covering": "stone_trim"},
+                       "faces": blank4(), "confidence": "reconstructed", "sources": srcs, "note": note, "marker": mk})
+
+    ncol = int((CATH_W - 2.0 + ALLEY) // (LOT + ALLEY))
+    nrow = int((CATH_D - 2.0) // LOT)
+    for c in range(ncol):
+        lx = 1.0 + c * (LOT + ALLEY)
+        for r in range(nrow):
+            ly = 1.0 + r * LOT
+            if rng.random() < 0.16:          # a family has taken its dead up to Calvary
+                lots_empty += 1
+                continue
+            means = _pick(rng, ((0, 0.45), (1, 0.4), (2, 0.15)))
+            fill = rng.uniform(0.6, 1.0)
+            monument = means == 2 and rng.random() < 0.8
+            if monument:                     # at the head of the lot, its west tier's middle left for it
+                mk_kind = "cross" if rng.random() < 0.7 else "obelisk"
+                if mk_kind == "cross":
+                    crosses += 1
+                    add_marker("cross", lx + 0.7 - 0.36, ly + LOT / 2, 0.72, 0.72, rng.uniform(2.4, 3.2), "marble",
+                               {"style": "monument"}, say["monument"], [PINKERTON, NU_CATH])
+                else:
+                    add_marker("obelisk", lx + 0.7 - 0.31, ly + LOT / 2, 0.62, 0.62, rng.uniform(2.3, 3.0), "limestone",
+                               {}, say["obelisk"], [NPS48, NU_CATH])
+            for tier in (0, 1):
+                for j in range(4):
+                    if monument and tier == 0 and j in (1, 2):
+                        continue
+                    if rng.random() > fill:
+                        continue
+                    gx = lx + 0.62 + tier * 3.05 + rng.uniform(-0.08, 0.08)
+                    y = ly + 0.36 + j * 1.45 + rng.uniform(-0.06, 0.06)
+                    mounds += 1
+                    blocks.append({"name": f"grave {mounds}", "box": [round(gx, 2), round(y, 2), round(gx + 1.85, 2), round(y + 0.85, 2)],
+                                   "storeys": [0.15], "wall": "sod", "roof": {"kind": "hip", "h": 0.16, "eave": 0.05, "covering": "sod"},
+                                   "faces": blank4(), "confidence": "reconstructed", "sources": [PINKERTON, NU_CATH, ANDREAS],
+                                   "note": say_mound})
+                    pick = _pick(rng, list(zip(("none", "wood", "board", "tablet", "stone"), CATH_MARKS[means])))
+                    if pick == "none":
+                        continue
+                    ym = y + 0.425
+                    mx = gx - 0.3
+                    if pick == "wood":
+                        crosses += 1
+                        h = rng.uniform(0.85, 1.3)
+                        lean = round(rng.choice([0.0, 0.0, rng.uniform(-6, 6), rng.uniform(-14, 14)]), 1)
+                        add_marker("cross", mx - 0.03, ym, round(min(0.62, h * 0.56), 2), 0.2, h, "boards",
+                                   {"style": "wood", "paint": _pick(rng, CATH_PAINT), "ends": rng.choice(["plain", "plain", "pointed"]),
+                                    "thick": 0.055, "lean": lean}, say["wood"], [PINKERTON])
+                    elif pick == "board":
+                        h = rng.uniform(0.7, 0.95)
+                        add_marker("tablet", mx, ym, 0.5, 0.22, h, "boards",
+                                   {"top": "pointed", "thick": 0.04, "lettered": False,
+                                    "lean": round(rng.choice([0.0, rng.uniform(-8, 8)]), 1), "grime": 0.1},
+                                   say["board"], [COLBERT])
+                    elif pick == "tablet":
+                        wd, h = rng.uniform(0.42, 0.6), rng.uniform(0.6, 1.0)
+                        add_marker("tablet", mx, ym, wd, 0.22, h, rng.choice(["limestone", "limestone_pale"]),
+                                   {"top": rng.choice(["round", "segmental", "shouldered", "pointed"]), "thick": 0.08,
+                                    "lean": round(rng.choice([0.0, 0.0, rng.uniform(-7, 7)]), 1), "grime": round(rng.uniform(0.08, 0.2), 2)},
+                                   say["tablet"], [PINKERTON, NPS48])
+                    else:
+                        crosses += 1
+                        add_marker("cross", mx - 0.14, ym, 0.5, 0.42, rng.uniform(1.0, 1.45), "marble",
+                                   {"style": "stone", "ends": "plain"}, say["stone"], [PINKERTON])
+                    if pick in ("tablet", "stone") and rng.random() < 0.6:   # the stone's foot-stone
+                        add_marker("tablet", gx + 1.85 + 0.02, ym, 0.3, 0.2, rng.uniform(0.26, 0.36),
+                                   rng.choice(["limestone", "limestone_pale"]),
+                                   {"top": rng.choice(["segmental", "flat"]), "thick": 0.06, "lettered": False, "grime": 0.08},
+                                   say["foot"], [PINKERTON])
     comp = {
         "confidence": "reconstructed",
         "fire": {"fate": "survived", "left": "whole", "sources": [ANDREAS, COLBERT],
                  "note": "The fire swept the North Side to its edge and over the burial grounds by the lake; the mounds and stones "
-                         "stand, the wooden head-boards are not drawn burning."},
+                         "stand, the wooden crosses and head-boards are not drawn burning."},
         "blocks": blocks,
-        "note": "A patch of the old Catholic Cemetery's graves by its Dearborn Street front: the rows, the spacing, the gaps "
-                f"left by the removals and every marker are reconstructed ({LIBERTY}).",
-        "sources": [EDWARDS, ANDREAS, MITCHELL, NPS48],
+        "note": "A patch of the old Catholic Cemetery's graves by its Dearborn Street front, in twenty-foot lots with six-foot "
+                "alleys between their columns as the cemetery's 1845 plat lays them out (Bannos, Hidden Truths), and marked "
+                "as Pinkerton saw it: painted wooden crosses, white marble crosses, headstones and foot-stones, a cross on a "
+                f"family's monument. Which lot holds what, and every marker's design, size and place, are reconstructed ({LIBERTY}).",
+        "sources": [EDWARDS, ANDREAS, MITCHELL, NU_CATH, PINKERTON, NPS48],
     }
     pos = position(CATH_E0, CATH_N0, 0.0, "The Catholic Cemetery, between Schiller Street and North Avenue, Dearborn Street to the lake.",
                    "inferred", [EDWARDS, MITCHELL, ANDREAS],
                    "Inside the cemetery's ground (Edwards: 'On North side, bet. Schiller and North av.'; Mitchell's 1870 map letters "
                    "CATHOLIC CEMETERY from Dearborn Street to the shore), by its Dearborn Street front, where Andreas has a house "
                    "on Dearborn Street 'fronting the Catholic Cemetery'.",
-                   "Placed within the cemetery's ground by its street front; no plan of its graves is known.")
+                   "Placed within the cemetery's ground by its street front; the 1845 plat (Bannos) gives the lots' size and "
+                   "alleys, but no plan of its graves is read, and this patch is south of Burton Place, where the ground was "
+                   "added after 1845.")
     phase = {
         "id": "graves_1871",
         "documented_range": {"from": "1843-01-01", "to": "1871-10-09", "confidence": "inferred", "sources": [EDWARDS, ANDREAS],
                              "note": "The Catholic burial ground on the lake shore, listed in 1871; burials had stopped and the "
                                      "removals begun. The scene's phase ends with the fire."},
-        "build_note": "Built T-4194 (2026-12-18) on the landmark_1871 archetype (T-4147's grave markers).",
-        "history": "The old Catholic burial ground on the lake shore, south of the City Cemetery. Burials had stopped and families "
-                   "were moving their dead to Calvary, so its rows were gapped and grown over; the houses of Dearborn Street "
-                   "faced it across the street.",
+        "build_note": "Built T-4194 (2026-12-18) on the landmark_1871 archetype (T-4147's grave markers); the lots and the "
+                      "crosses T-4194 (2026-12-19).",
+        "history": "The old Catholic burial ground on the lake shore, south of the City Cemetery, laid out in twenty-foot family "
+                   "lots. Its graves were marked with crosses of every kind, painted black or bright colours or carved in white "
+                   "marble. Burials stopped in 1866 and some families had moved their dead to Calvary, so lots stood empty; the "
+                   "rest were taken up from 1873, when the Bishop laid the ground out for houses.",
         "position": pos,
         "footprint": {"polygon": [[0, 0], [CATH_W, 0], [CATH_W, CATH_D], [0, CATH_D]], "confidence": "reconstructed",
                       "sources": [EDWARDS, MITCHELL],
@@ -418,8 +503,8 @@ def catholic_graves():
         "THE OLD CATHOLIC CEMETERY, built by T-4194 for the 1871 scene: Edwards lists it 'On North side, bet. Schiller and "
         "North av.' and Mitchell's 1870 map letters CATHOLIC CEMETERY from Dearborn Street to the lake. Andreas's fire "
         "narrative has William H. Clarke's house 'on Dearborn Street, fronting the Catholic Cemetery on the lake shore, and "
-        f"about two blocks south of the old Chicago Cemetery'. {mounds} graves and {markers} markers are drawn in one patch "
-        "by the Dearborn Street front.",
+        f"about two blocks south of the old Chicago Cemetery'. {mounds} graves and {markers} markers ({crosses} of them crosses) "
+        f"are drawn in one patch by the Dearborn Street front, in twenty-foot lots, {lots_empty} of them emptied for Calvary.",
         phase)
 
 

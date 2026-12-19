@@ -636,9 +636,9 @@
     "catholic_cemetery_1871__graves_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1681668,
+      "bytes": 1858144,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "ffd36cd1c99b0640f874fd6dfc79bed8c7b065491045baad4a271eabe7b57899",
+      "inputs_sha256": "2f8d68ad80117ae068b5cc7f65c9cd00f0c409ce237ab9f015edcb35ab560207",
       "kind": "generated",
       "phase_id": "graves_1871",
       "structure_id": "catholic_cemetery_1871"
@@ -646,10 +646,10 @@
     "catholic_cemetery_1871__graves_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 1560372,
+      "bytes": 1787080,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "ffd36cd1c99b0640f874fd6dfc79bed8c7b065491045baad4a271eabe7b57899",
+      "inputs_sha256": "2f8d68ad80117ae068b5cc7f65c9cd00f0c409ce237ab9f015edcb35ab560207",
       "kind": "generated",
       "phase_id": "graves_1871",
       "structure_id": "catholic_cemetery_1871"

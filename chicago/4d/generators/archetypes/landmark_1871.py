@@ -137,6 +137,11 @@ MATERIALS = {
     "marble_stone": ("k02", "limestone_bedford", (0.88, 0.88, 0.86), 0.8, "walls", {}),
     "marble_old": ("k02", "limestone_lemont", (0.80, 0.81, 0.78), 0.88, "walls", {}),
     "incised": (None, None, (0.11, 0.11, 0.10), 0.95, "walls", {}),
+    # T-4194: the old Catholic Cemetery's wooden crosses, "somber with black paint or bright
+    # with fanciful colors" (Pinkerton 1878, p. 75): the paint a few years in the weather
+    "paint_black": (None, None, (0.035, 0.034, 0.032), 0.78, "trim", {}),
+    "paint_blue": (None, None, (0.13, 0.21, 0.33), 0.8, "trim", {}),
+    "paint_red": (None, None, (0.36, 0.10, 0.07), 0.8, "trim", {}),
     "grime": (None, None, (0.09, 0.085, 0.06), 0.97, "walls", {}),
     # T-4168 (the Court House "reads flat grey close up", PR 2710; "photo maps for the landmark
     # materials", PR 2615): photographed finishes, the same CC0 scans the context city's walls and
@@ -1780,7 +1785,12 @@ def medallion(m, md, conf):
 # (L-old-city-cemetery-markers-4147); Colbert and Chamberlin attest only "old headstones scattered
 # about" (pp. 265-266).
 
-MARKER_KINDS = ("tablet", "obelisk", "box_tomb", "table_tomb")
+MARKER_KINDS = ("tablet", "obelisk", "box_tomb", "table_tomb", "cross")
+#: T-4194: a cross's three forms: a painted wooden cross, a chiseled marble cross on its stepped
+#: base, and a cross on a lettered pedestal (Pinkerton's "great cenotaph or monument")
+CROSS_STYLES = ("wood", "stone", "monument")
+CROSS_PAINT = {"black": "paint_black", "white": "wood_white", "blue": "paint_blue", "red": "paint_red",
+               "bare": "boards"}
 MARKER_TOPS = ("round", "segmental", "shouldered", "pointed", "flat")
 MARKER_STONE = {"limestone_pale": "marble_stone", "marble": "marble_stone", "lockport_marble": "marble_stone",
                 "limestone": "marble_old", "lockport_weathered": "stone_weathered",
@@ -1884,6 +1894,69 @@ def _grime(m, fr, ring_w, t, h, conf):
            _sub(fr.p(0, t + 1, 0), fr.p(0, t, 0)))
 
 
+def _cross_rings(cw, ch, z0, z1, za, span, ends):
+    """A Latin cross in (s, z) as convex pieces: the upright from z0 to z1, the arm `ch` deep
+    centred at za and `span` across. `ends` "pointed" cuts the head and the arms' ends to a
+    point (a carpenter's cross), "plain" leaves them square."""
+    w = cw / 2
+    a = span / 2
+    if ends == "pointed":
+        tip = min(cw * 0.7, ch * 0.7)
+        up = [(-w, z0), (w, z0), (w, z1 - tip), (0.0, z1), (-w, z1 - tip)]
+        right = [(w, za - ch / 2), (a - tip, za - ch / 2), (a, za), (a - tip, za + ch / 2), (w, za + ch / 2)]
+    else:
+        up = [(-w, z0), (w, z0), (w, z1), (-w, z1)]
+        right = [(w, za - ch / 2), (a, za - ch / 2), (a, za + ch / 2), (w, za + ch / 2)]
+    left = [(-s, z) for s, z in reversed(right)]
+    return [up, right, left]
+
+
+def grave_cross(m: Mesh, fr, mk, wide, deep, h, stone, conf, seed):
+    """T-4194: a grave's cross (Pinkerton 1878, p. 75: "the cross, in every manner of design,
+    somber with black paint or bright with fanciful colors, or still white in chiseled marble").
+    `style` wood: a painted wooden cross, square battens set in the ground; stone: a marble Latin
+    cross on a stepped base lettered on its front; monument: a cross on a pedestal of stacked
+    bases and a lettered die. Its size, design, paint and lean are reconstructed."""
+    style = mk.get("style", "wood")
+    ends = mk.get("ends", "plain")
+    if style == "wood":
+        mat = CROSS_PAINT[mk.get("paint", "black")]
+        th = mk.get("thick", 0.055)
+        cw = min(0.085, wide * 0.18)
+        span = min(wide, h * 0.56)
+        for ring in _cross_rings(cw, cw * 0.9, -0.12, h, h - max(0.2, h * 0.27), span, ends):
+            _solid(m, mat, fr, ring, -th / 2, th / 2, conf)
+        return
+    if style == "stone":
+        z = -0.05
+        for wd, dp, hh, mat in ((wide, deep, 0.2, "stone_weathered"), (wide * 0.72, deep * 0.72, 0.16, stone)):
+            _hbox(m, mat, fr, -wd / 2, wd / 2, -dp / 2, dp / 2, z, z + hh, conf)
+            z += hh
+        _lettering(m, fr, deep * 0.36 + 0.003, wide * 0.3, z - 0.035, z - 0.15, conf, seed)
+        th = min(0.1, deep * 0.4)
+        cw = min(0.13, wide * 0.24)
+        tall = h - z
+        for ring in _cross_rings(cw, cw * 0.95, z, h, h - tall * 0.3, min(wide * 0.9, tall * 0.58), ends):
+            _solid(m, stone, fr, ring, -th / 2, th / 2, conf)
+        _grime(m, fr, wide / 2 + 0.001, deep / 2 + 0.002, 0.14, conf)
+        return
+    # monument: stacked bases, the die with its inscription, a cap course, the cross over all
+    base = min(wide, deep)
+    z = -0.05
+    for wd, hh, mat in ((base, 0.24, "stone_weathered"), (base * 0.8, 0.18, stone), (base * 0.6, 0.62, stone),
+                        (base * 0.7, 0.08, stone), (base * 0.44, 0.14, stone)):
+        _hbox(m, mat, fr, -wd / 2, wd / 2, -wd / 2, wd / 2, z, z + hh, conf)
+        if hh == 0.62:
+            _lettering(m, fr, wd / 2 + 0.003, wd / 2 - 0.05, z + hh - 0.08, z + 0.1, conf, seed)
+        z += hh
+    th = base * 0.2
+    cw = base * 0.22
+    tall = max(0.6, h - z)
+    for ring in _cross_rings(cw, cw, z, z + tall, z + tall * 0.7, tall * 0.58, ends):
+        _solid(m, stone, fr, ring, -th / 2, th / 2, conf)
+    _grime(m, fr, base / 2 + 0.002, base / 2 + 0.002, 0.12, conf)
+
+
 def marker(m: Mesh, b, conf):
     """One grave marker (T-4147), from its block's box and its `marker`."""
     mk = b["marker"]
@@ -1916,6 +1989,9 @@ def marker(m: Mesh, b, conf):
                            conf, _sub(fr.p(0, 1, 0), fr.p(0, 0, 0)))
         _grime(m, fr, wide / 2 + 0.001, th / 2 + 0.002, mk.get("grime", 0.1), conf)
         _grime(m, fr, wide / 2 + 0.001, -th / 2 - 0.002, mk.get("grime", 0.1), conf)
+        return
+    if kind == "cross":
+        grave_cross(m, fr, mk, wide, deep, h, stone, conf, seed)
         return
     if kind == "obelisk":
         # stacked bases, the die with its inscription, a cap course, the tapering shaft and its point

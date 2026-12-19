@@ -1,0 +1,27 @@
+{
+  "id": "pinkerton_1878_criminal_reminiscences",
+  "type": "book",
+  "citation": "Allan Pinkerton, Criminal Reminiscences and Detective Sketches. New York: G. W. Carleton & Co.; London: S. Low, Son & Co., 1879 (copyright 1878): chapter III, 'The Ghost of the Old Catholic Cemetery', pp. 73-87.",
+  "author": "Allan Pinkerton",
+  "date": "1878",
+  "describes_date": "summer 1857 (written 1878)",
+  "repository": "University of California Libraries, digitized by the Internet Archive",
+  "url": "https://archive.org/details/criminalreminisc00pinkrich",
+  "locator": "pp. 74-75: the 'Old Catholic Burying-Ground' or 'Old French Cemetery', 'a high, narrow, sandy strip of land' on the lake shore; 'Quaint inscriptions and devices were there seen, and everywhere upon the great cenotaph or monument, or upon the most modest of graves, the cross, in every manner of design, somber with black paint or bright with fanciful colors, or still white in chiseled marble, could be found'; p. 80: 'the heavy copse of scrub-oak and willow that then lined the shore', 'a heavy clump of arbor vita ornamenting a family lot'; p. 82: 'the base of the monument above the grave'; p. 84: 'a small foot-stone, which fell from the elevation of the graded mound with a sharp crash upon the graveled walk below'; p. 85: 'Mounds, headstones, clumps of evergreens, newly-dug graves', and the fence on 'the western boundary of the cemetery'.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States in 1878-79; public domain by age (the Internet Archive records it NOT_IN_COPYRIGHT). Only its descriptions are used; the chapter's illustration is not copied.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4194) in the Internet Archive's full text of the 1879 printing (criminalreminisc00pinkrich); the passages were found first quoted on Pamela Bannos's Hidden Truths site ('Visualizing the Grounds') and checked against the book's own text.",
+  "what_it_supplies": [
+    "what marked the graves of the old Catholic Cemetery: crosses everywhere, wooden ones painted black or bright colours and white marble ones, on monuments and modest graves; headstones, foot-stones and graded mounds",
+    "that the ground had family lots planted with evergreens (arbor vitae), graveled walks, a fence on its west side, and scrub oak and willow along the shore"
+  ],
+  "what_it_does_not_supply": [
+    "the cemetery's state in 1871 (it describes 1857, fourteen years earlier)",
+    "how many graves bore which marker, or any marker's size",
+    "a reliable narrative: the chapter is a detective's tale told for entertainment (Hubin lists the book as crime fiction); only its setting is read"
+  ],
+  "note": "T-4194 (graves) reads its description of the ground for the markers of the 1871 cemetery's patch of graves; its wooden crosses of the 1840s and 50s may have weathered or fallen by 1871, which the patch's bare mounds stand for."
+}

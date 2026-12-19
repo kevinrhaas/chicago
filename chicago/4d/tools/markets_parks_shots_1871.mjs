@@ -61,6 +61,9 @@ const STANDS = [
   { name: 'couch-tomb-front', eye: [552, 2948, 3.4], target: [549.2, 2936, 3.2] },
   // M3: the Catholic Cemetery, Schiller Street to North Avenue, Dearborn Street to the lake.
   { name: 'catholic-cemetery', eye: [600, 2230, 110], target: [760, 2520, 0] },
+  // M3 (graves worker): the Catholic Cemetery's patch of graves close to, from over the Dearborn Street walk and at eye height.
+  { name: 'catholic-graves', eye: [676, 2450, 8], target: [703, 2484, 0] },
+  { name: 'catholic-graves-low', eye: [684, 2466, 1.7], target: [706, 2486, 0.5] },
   // M5: Washington Skating Park Hall, W. Randolph at the south-east corner of Sheldon.
   { name: 'skating-hall', eye: [-1960, -335, 32], target: [-2012, -290, 4] },
   // M6: E. M. Doolittle's dry dock on Charles Street, the South Branch's west bank.
