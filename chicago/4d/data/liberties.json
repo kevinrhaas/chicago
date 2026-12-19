@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1583,
+  "count": 1585,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -98704,6 +98704,74 @@
         {
           "label": "Recorded",
           "text": "2026-12-18."
+        }
+      ],
+      "work_refs": [
+        "T-4414"
+      ]
+    },
+    {
+      "id": "L-1893-termini-riders-4414",
+      "title": "Riders stepping off and on at the Alley L terminal, the Terminal Station and the cable car corners",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Riders get off and on the other 1893 lines too, the Intramural's way: nobody is made or taken away, those who get off wait for a later train, and a train does not move until the last of them is clear. At the Alley L's Annex terminal riders go down the coach's aisle to the door at their own end, which stands open while the train is in, across the end platform to the station platform, and wait in a row beside the coach; those waiting go in and take the farthest seat they can reach. At the Terminal Station the Illinois Central's passengers come out of the coach's end door, across its end platform and down its steps to the station platform, and others go up and in; the coaches' windows are drawn closed, so the people inside are not drawn. At each corner a downtown cable car calls at, some riders on the open cars' cross benches step out along the knee space in front of their bench, between the side posts, onto the running board and down into the street on the curb side, and wait there beside the track; those waiting step up the same way. The two middle benches of a trailer face each other knee to knee, and their riders stay aboard."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-19 (\"Keep going\", after the Intramural riders) and his standing rule that people never pop in or out of sight (2026-11-29). The coaches, cars, benches, doors, end platforms and steps are the scene's own (the walkthrough's alley train 1893 code, the walkthrough's train stock 1871 code, the walkthrough's downtown transit 1893 code)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Who gets off and on and how many, where people wait (in the street beside the cable cars, not on the sidewalk), the walking pace, that the Alley L coach doors stand open at the terminal, and that a cable train waits for the last rider. Where those who got off go next, and where those who board come from, is “Riders walking off from the 1893 stations into the fair and the city, and visitors walking up to ride”."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Photographs of the Annex terminal, the Terminal Station platforms and a downtown cable car corner with people boarding, and accounts of how each line handled its passengers."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4414"
+      ]
+    },
+    {
+      "id": "L-1893-riders-come-and-go-4414",
+      "title": "Riders walking off from the 1893 stations into the fair and the city, and visitors walking up to ride",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Most of those who get off a train or cable car do not stay to wait for the next one: they walk away. At the Intramural's stations they cross behind the people waiting, along the platform to the station's stair, down it to the fair's ground and a few steps on, where they stand a while among the fair's own crowd; at the Alley L's Annex terminal they go down to the concourse, at the Terminal Station along the platform and down to the perron, and from a downtown cable car corner across the street to the sidewalk. People come the other way, up the same stairs and across the same street, to wait and ride. A person only joins or leaves the town at the far end of that walk, and only while that spot is out of sight, so nobody is seen to appear or vanish; the trains keep about a third of their seats free, so there is room for those coming up."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-19 (\"Keep going\", after riders getting off and on), and his standing rule that people never pop in or out of sight (2026-11-29). The stairs, platforms, concourse, perron and sidewalks are the scene's own (the walkthrough's intramural stations 1893 code, the walkthrough's alley run 1893 code, the walkthrough's ic terminal run 1893 code, the downtown streets)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "How many get off and walk away, and how many come up, at each stop; how full the trains run; the walking line along each platform; where people linger at the foot of a stair or on the sidewalk; and which of the 22 Intramural stairs and 32 cable car corners have a way down (the 3 stairs and 11 corners whose way would pass through the waiting people or round too sharp a curve keep their riders waiting, as before)."
+        },
+        {
+          "label": "How to resolve",
+          "text": "The Intramural's and the cable lines' passenger counts by station, and photographs of the station stairs and the corners in use."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
         }
       ],
       "work_refs": [

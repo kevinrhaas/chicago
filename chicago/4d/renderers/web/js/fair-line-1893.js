@@ -183,7 +183,7 @@ export function stubLine({ length, stops, train = 60, cruise = 9, accel = 0.5, b
       // Against the way it rolls it brakes; from a stand it reverses.
       const way = Math.sign(t.throttle);
       if (way && way !== t.dir && t.v <= STAND_M_S) t.dir = way;
-      want = way && way === t.dir ? cruise * Math.abs(t.throttle) : 0;
+      want = way && way === t.dir && !t.busy ? cruise * Math.abs(t.throttle) : 0;
       limit = stopping(t.dir > 0 ? toBuffer : toEdge, brake);
       if (t.at && t.v > STAND_M_S) { t.left = t.at; t.at = null; }
     } else {
