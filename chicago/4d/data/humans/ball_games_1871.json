@@ -2116,7 +2116,8 @@
     "home",
     "visitors"
    ],
-   "note": "The grounds' scoreboard on the left-field fence, its board line and height as the grounds' structure has them (data/structures/white_stockings_ball_grounds_1871.json, board `scoreboard`; painted by tools/paint_landmark_sheets.py with CHICAGO over VISITORS and nine empty frames): the runs are hung in those frames (ball-game-1871.js boardAt, main.js)."
+   "total": true,
+   "note": "The grounds' scoreboard on the left-field fence, its board line and height as the grounds' structure has them (data/structures/white_stockings_ball_grounds_1871.json, board `scoreboard`; painted by tools/paint_landmark_sheets.py with CHICAGO over VISITORS, nine empty frames and a tenth headed R): the runs are hung in those frames, and the runs in all so far in the R frame (ball-game-1871.js boardAt, main.js). The R frame is reconstructed, as the board is."
   }
  }
 }

@@ -107,7 +107,11 @@ export function boardAt(doc, { date = null, minute = null } = {}) {
   if (a === null || b === null || !Number.isFinite(minute)) return null;
   const per = (b - a) / 9;
   const hung = (side, half) => game.line[side].map((r, i) => (minute >= a + per * (i + half) ? r : null));
-  return { visitors: hung('visitors', 0.5), home: hung('home', 1), over: minute >= b };
+  const visitors = hung('visitors', 0.5), home = hung('home', 1);
+  // T-4175 (round four): the board's last frame, "R", the runs in all so far (`scoreboard.total`)
+  const runs = (side) => (side.some((r) => r !== null) ? side.reduce((t, r) => t + (r ?? 0), 0) : null);
+  const total = doc.players.scoreboard?.total ? { visitors: runs(visitors), home: runs(home) } : null;
+  return { visitors, home, total, over: minute >= b };
 }
 
 /** Where the scoreboard's face is in the scene: its middle { e, n }, the compass heading it faces,

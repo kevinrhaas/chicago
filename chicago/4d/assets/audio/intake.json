@@ -2535,7 +2535,18 @@
         "people_few": 4,
         "people_full": 18,
         "fire_night_share": 0.35,
-        "note": "Level from the people drawn within 40 m (the near figures outdoors and the crowd layer's), each counted 1 - d/40: silent up to 4 (a pair or a knot talking is heard as their own talk, street-talk.js, never as a crowd; T-3553, the owner 2026-11-30: \"when i walk up to just a couple people i hear crowd noises not a discussion\"), rising to full at 18 (a busy business street); on the fire night a third of that away from the front (\"Very little was said by anyone\", Andreas vol. 2 p. 746) and none near it, where the shouting takes over. Nobody about: silent."
+        "note": "Level from the people drawn within 40 m (the near figures outdoors and the crowd layer's), each counted 1 - d/40: silent up to 4 (a pair or a knot talking is heard as their own talk, street-talk.js, never as a crowd; T-3553, the owner 2026-11-30: \"when i walk up to just a couple people i hear crowd noises not a discussion\"), rising to full at 18 (a busy business street); on the fire night a third of that away from the front (\"Very little was said by anyone\", Andreas vol. 2 p. 746) and none near it, where the shouting takes over. Nobody about: silent.",
+        "stands": {
+          "gain": 0.07,
+          "people_full": 1500,
+          "near_m": 30,
+          "far_m": 240,
+          "lowpass_hz": [
+            9000,
+            1600
+          ],
+          "note": "T-4175 (round four): on a game day the stands' talk heard between the plays, from the spectators present (ball-crowd-1871.js heard): full within 30 m of the nearest of them, gone by 240 m and duller on the way, full at 1,500 spectators (a Saturday's middling crowd; 3,541 on the last home date), and less where this placement's own street talk (the people within 40 m) already carries it. Levels chosen by ear (L-1871-ball-players-4175)."
+        }
       },
       "highpass_hz": 150
     },
