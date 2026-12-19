@@ -8,6 +8,8 @@ The [official guide, printed p. 195](https://archive.org/details/officialguidebo
 
 The [photograph on p. 56](https://archive.org/details/officialguideboo00centu/page/n63/mode/1up) shows a light-sided open launch with a low wake. Four of the seven launches follow that silhouette. The three covered boats have estimated striped canvas awnings over their seats with an open aisle between the hoods. The wheel, instrument dial, screen, bench seams, fenders, gondola oar stroke and hull colours are reconstructed. Two open boats start out on the water. Both pick up passengers at the same landings as the other five. Visitors can ride a full circuit on any of them. The model combines the shuttle and excursion services. The guide distinguishes the fares and mentions afternoon and evening excursions, without saying whether those boats also worked the shuttle.
 
+T-4434 turns each launch's wheel on its shaft with her rate of turn, whether or not her pilot is drawn, and it returns amidships when she runs straight. The Water Gate gondolier keeps his feet on the deck and leans from the ankles with the stroke, where before he slid fore and aft. Both motions are reconstructed (L-1933-boatmen-work-4425, revised).
+
 ## Routes in the model
 
 The guide names the five shuttle stops in order and describes round trips “through the North and South Lagoons.” This suggests that launches could pass beneath [Science Bridge](BRIDGE-DETAIL.md). [Keystone’s view from the Court of the Hall of Science](https://calisphere.org/item/ark:/13030/kt8489p94c/) shows close uprights and braces. The picture does not settle the location, framing or dimensions of a boat passage.

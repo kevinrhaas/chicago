@@ -21,6 +21,8 @@ The lawn south of the Horticultural Building stays empty. The [Kaufmann & Fabry 
 
 T-4419 built them there (`pabst_casino_1933`, `hollywood_1933` in lagoon.json), and the casino's garden now has fifteen tables with striped parasols round its dance canopy, from the Chicago Tribune's advertisement of 4 June 1933 (open-air gardens for 2,500; `tribune_1933_06_04_pabst_casino_ad`). Visitors now sit at the tables, on the benches and on the chairs near the visitor (`fair-sitters-1933.js`, L-1933-seated-visitors-4419); beyond 70 m the seats read empty. The same panorama shows the strip inside the fence west of General Exhibits as a narrow walk with lamps, not a lawn to furnish.
 
+T-4434 adds Hollywood's Brown Derby and its beach on the lawn east of the studios (`hollywood_beach_1933`). The guide (p. 135) says only "Now comes Hollywood, and the Brown Derby of Hollywood fame attracts diners", and the View Book (PDF page 40) lists the Brown Derby, an awning-covered beach and shops among Hollywood's five acres; the April map draws the parcel empty, its east side the lake shore. Nothing places either, so both are a modest reconstruction (L-1933-hollywood-beach-4434): a plain cream one-storey restaurant, 6 by 12 m, beside the island's east walk with BROWN DERBY on a brown band toward it (its form is not the Los Angeles hat), a 9 m strip of sand along 64 m of shore below it, and five striped awnings on posts. The shops are not built. No bathers or diners are staged.
+
 ## Not done
 
 - No directional signboards: no source found here describes their form or sites.

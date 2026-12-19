@@ -59,6 +59,15 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     positions=[]; colors=[];
     return g;
   }
+  // T-4434: what was put down since `mark`, taken out into a geometry of its own about `o`.
+  function apart(mark,o){
+    const keep=[positions,colors];
+    positions=positions.slice(mark).map((v,i)=>v-o[i%3]); colors=colors.slice(mark);
+    keep[0].length=keep[1].length=mark;
+    const g=geometry();
+    [positions,colors]=keep;
+    return g;
+  }
   function place(id,label,note,e,n,a,g=geometry(),hulls=[]){
     const mesh=new T.Mesh(g,material);
     mesh.name='context:fair:'+id;
@@ -131,6 +140,7 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     // Bridge. Give the fixed Water Gate transfer deck standing headroom.
     const drop=moored ? 0 : .64;
     const length=11.4,width=2.68,height=.6;
+    let wheel=null;
     hull(z,length/2,width/2,height,covered?c:cream,oak,'launch',covered?cream:c);
     // Engine access cover on the after deck, clear of the boarding aisle.
     box(-3.84,.657,z,1.74,.112,1.08,wood);
@@ -196,17 +206,20 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       }
       // Wheel and shaft against the after face of the helm.
       spar([3.16,1.22,z],[3.4,1.22,z],.056,brass);
+      // T-4434: the rim and spokes are their own mesh, turned on the shaft by the pilot (boat-crew.js).
+      const mark=positions.length;
       const rim=i=>[3.16,1.22+.2*Math.sin(i*Math.PI/6),z+.2*Math.cos(i*Math.PI/6)];
       for(let i=0;i<12;i++){
         spar(rim(i),rim(i+1),.039,dark);
         if(i%3===0)spar([3.16,1.22,z],rim(i),.029,brass);
       }
+      wheel={at:[3.16,1.22,z],geometry:apart(mark,[3.16,1.22,z])};
     }
     if(covered)for(const x of [-3,3])for(const s of sides){
       solid(pipe,x,.39,z+s*1.38,.22,.56,.22,cream);
       spar([x,.65,z+s*1.38],[x,.87,z+s*1.06],.037,iron);
     }
-    return {z,length,width,height,canopy:covered?2.92-drop:0};
+    return {z,length,width,height,canopy:covered?2.92-drop:0,wheel};
   }
   function gondola(z){
     hull(z,5.3,.73,.4,dark,wood,'gondola',brass);
@@ -344,7 +357,15 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     const wake=new T.Mesh(foam,material);
     wake.position.x=-5.65;
     mesh.add(wake);
-    return {mesh,car,wake};
+    // T-4434: her wheel, turned about its shaft (x) as she turns.
+    let wheel=null;
+    if(hull.wheel){
+      wheel=new T.Mesh(hull.wheel.geometry,material);
+      wheel.name=id+':wheel';
+      wheel.position.set(...hull.wheel.at);
+      mesh.add(wheel);
+    }
+    return {mesh,car,wake,wheel};
   }
   for(const [i,[key,name,e,n,deg]] of sites.entries()){
     const gate=key==='gate', id=gate?'lagoon_gate':'lagoon_landing_'+key, a=deg*rad;

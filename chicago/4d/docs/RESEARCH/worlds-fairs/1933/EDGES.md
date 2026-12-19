@@ -109,3 +109,22 @@ The April 1933 plan writes STEEL WALK OVER DRIVE at 23rd Street. The model build
 
 Run `node tools/test_surroundings_1933.mjs` from `chicago/4d` to check the platforms, sheds, buffer stops and clearances, the drives, lamps and trees, the Seventh Street viaduct and the steel walk.
 
+
+# The Oakwood Boulevard approach at 39th Street (T-4434)
+
+The fair's south end was reached over Oakwood Boulevard (39th Street). `south-access-1933.js` already carried it over the Illinois Central on a viaduct to the lakeside turn, and from the turn north to the South Entrance, on the road axis of the registered July 1933 Lake Survey chart (`us_lake_survey_chicago_harbor_july_1933`, with the Rand McNally fair-season road map); see [SOUTH-ACCESS.md](SOUTH-ACCESS.md).
+
+## Evidence looked at again
+
+- **April 1933 Sanborn plan** (`sanborn_1933_century_progress`). Image 5 ends at the South Entrance; Oakwood Boulevard and its crossing lie beyond the sheet (the source record says it does not give the 39th Street crossing). It adds nothing to the approach.
+- **Official Guide** (`century_of_progress_1933_official_guide`). Its concessionaire list puts the Ukrainian exhibit at the "Thirty-ninth Street entrance", the gate the model builds as the South Entrance; p. 143 says the Illinois Central's suburban trains stop "near bridges thrown across its tracks for all entrances".
+- No photograph of the Oakwood viaduct in 1933 was found.
+
+## What the model adds
+
+- **Lamp standards** along the Oakwood viaduct and the approach to the South Entrance, staggered every 24 m: on the parapet where the deck is raised and at the walk's edge where it is not, by the same rule as the Roosevelt Road and 23rd Street viaducts (a concrete base, a steel post, a lantern at about 6 m). Their form and spacing are reconstructed. The deck keeps its two 1.1 m walks.
+
+## Not built
+
+- **An Illinois Central stop at 39th Street.** The guide implies a station near every entrance, but the model's suburban service stops only at 12th, 18th and 23rd Streets, and no plan or photograph of a 1933 platform or stair at Oakwood was found; adding one means a new stop in `rail-service-1933.js` and its timetable.
+- **Anything more at the city end** (a plaza, booths or signs at the foot of the ramp): no source shows it.

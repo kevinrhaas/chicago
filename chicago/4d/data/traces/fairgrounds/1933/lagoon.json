@@ -12619,6 +12619,59 @@
       ]
     },
     {
+      "id": "scenic_railway_lot_1933",
+      "label": "Small building on the Scenic Railway lot",
+      "note": "The April map labels this Midway lot SCENIC RAILWAY but draws no ride on it: only a small one-storey building marked 10 feet high, shaded grey as the map shades the steel-framed Duke Mills show beside it, inside a larger dashed outline, with a dashed strip along the label. No guide, roster or photograph names it. The solid building is drawn as the map gives it; the dashed outlines, which the map uses for work from plans and open structures, are not built. Its walls, roof and colour are estimates.",
+      "source_ids": [
+        "sanborn_1933_century_progress"
+      ],
+      "parts": [
+        {
+          "sheet": 3,
+          "pixels": [
+            [
+              3571.0,
+              6558.0
+            ],
+            [
+              3606.5,
+              6558.0
+            ],
+            [
+              3606.5,
+              6609.0
+            ],
+            [
+              3571.0,
+              6609.0
+            ]
+          ],
+          "pts": [
+            [
+              2149.85,
+              -4378.6
+            ],
+            [
+              2151.17,
+              -4383.84
+            ],
+            [
+              2143.64,
+              -4385.75
+            ],
+            [
+              2142.31,
+              -4380.51
+            ]
+          ],
+          "height_m": 3.048,
+          "style": "flat",
+          "wall": "#b9b6ad",
+          "roof": "#787c78"
+        }
+      ]
+    },
+    {
       "id": "midway_games",
       "label": "Midway games and booth group",
       "note": "Midway games included Hoop-la, Rollaball Alley and Fish Pond. The April map shows two 11-foot games buildings with a row of booths between them. A photograph suggests the striped awnings and open counters. The individual games cannot yet be matched to particular stalls.",
@@ -16041,6 +16094,199 @@
           "style": "flat",
           "wall": "#d8d3c6",
           "roof": "#7fa3ad"
+        }
+      ]
+    },
+    {
+      "id": "hollywood_beach_1933",
+      "label": "Hollywood: the Brown Derby and the beach",
+      "note": "“Now comes Hollywood, and the Brown Derby of Hollywood fame attracts diners” (guide, p. 135); the View Book lists the Brown Derby, an awning-covered beach and shops among Hollywood's five acres. Neither says where they stood on the parcel, and the April map draws nothing there, so the restaurant is set beside the walk on the lake side and the beach on the shore below it. Its form, size, the awnings and every colour are estimates.",
+      "source_ids": [
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "century_of_progress_1933_official_view_book"
+      ],
+      "parts": [
+        {
+          "basis": "Reconstructed. The guide (p. 135) puts the Brown Derby with Hollywood and the View Book (PDF page 40) an awning-covered beach there; neither, nor the April map, places them. Site, size, form and colours are estimates.",
+          "pts": [
+            [
+              2458.0,
+              -3594.0
+            ],
+            [
+              2464.0,
+              -3594.0
+            ],
+            [
+              2464.0,
+              -3606.0
+            ],
+            [
+              2458.0,
+              -3606.0
+            ]
+          ],
+          "height_m": 4.6,
+          "style": "flat",
+          "wall": "#efe6d2",
+          "roof": "#6f6a62"
+        },
+        {
+          "basis": "Reconstructed. The guide (p. 135) puts the Brown Derby with Hollywood and the View Book (PDF page 40) an awning-covered beach there; neither, nor the April map, places them. Site, size, form and colours are estimates.",
+          "pts": [
+            [
+              2464.3,
+              -3588.0
+            ],
+            [
+              2473.0,
+              -3588.0
+            ],
+            [
+              2479.4,
+              -3652.0
+            ],
+            [
+              2470.7,
+              -3652.0
+            ]
+          ],
+          "height_m": 0.06,
+          "base_m": 0.01,
+          "style": "flat",
+          "wall": "#dcc89a",
+          "roof": "#dcc89a"
+        },
+        {
+          "pts": [
+            [
+              2468.1,
+              -3595.0
+            ],
+            [
+              2471.3,
+              -3595.0
+            ],
+            [
+              2471.3,
+              -3599.0
+            ],
+            [
+              2468.1,
+              -3599.0
+            ]
+          ],
+          "height_m": 2.75,
+          "base_m": 2.2,
+          "style": "tent",
+          "wall": "#f4efe2",
+          "roof": "#d9752e",
+          "basis": "Reconstructed. The guide (p. 135) puts the Brown Derby with Hollywood and the View Book (PDF page 40) an awning-covered beach there; neither, nor the April map, places them. Site, size, form and colours are estimates."
+        },
+        {
+          "pts": [
+            [
+              2469.3,
+              -3607.0
+            ],
+            [
+              2472.5,
+              -3607.0
+            ],
+            [
+              2472.5,
+              -3611.0
+            ],
+            [
+              2469.3,
+              -3611.0
+            ]
+          ],
+          "height_m": 2.75,
+          "base_m": 2.2,
+          "style": "tent",
+          "wall": "#f4efe2",
+          "roof": "#d9752e",
+          "basis": "Reconstructed. The guide (p. 135) puts the Brown Derby with Hollywood and the View Book (PDF page 40) an awning-covered beach there; neither, nor the April map, places them. Site, size, form and colours are estimates."
+        },
+        {
+          "pts": [
+            [
+              2470.5,
+              -3619.0
+            ],
+            [
+              2473.7,
+              -3619.0
+            ],
+            [
+              2473.7,
+              -3623.0
+            ],
+            [
+              2470.5,
+              -3623.0
+            ]
+          ],
+          "height_m": 2.75,
+          "base_m": 2.2,
+          "style": "tent",
+          "wall": "#f4efe2",
+          "roof": "#d9752e",
+          "basis": "Reconstructed. The guide (p. 135) puts the Brown Derby with Hollywood and the View Book (PDF page 40) an awning-covered beach there; neither, nor the April map, places them. Site, size, form and colours are estimates."
+        },
+        {
+          "pts": [
+            [
+              2471.7,
+              -3631.0
+            ],
+            [
+              2474.9,
+              -3631.0
+            ],
+            [
+              2474.9,
+              -3635.0
+            ],
+            [
+              2471.7,
+              -3635.0
+            ]
+          ],
+          "height_m": 2.75,
+          "base_m": 2.2,
+          "style": "tent",
+          "wall": "#f4efe2",
+          "roof": "#d9752e",
+          "basis": "Reconstructed. The guide (p. 135) puts the Brown Derby with Hollywood and the View Book (PDF page 40) an awning-covered beach there; neither, nor the April map, places them. Site, size, form and colours are estimates."
+        },
+        {
+          "pts": [
+            [
+              2472.9,
+              -3643.0
+            ],
+            [
+              2476.1,
+              -3643.0
+            ],
+            [
+              2476.1,
+              -3647.0
+            ],
+            [
+              2472.9,
+              -3647.0
+            ]
+          ],
+          "height_m": 2.75,
+          "base_m": 2.2,
+          "style": "tent",
+          "wall": "#f4efe2",
+          "roof": "#d9752e",
+          "basis": "Reconstructed. The guide (p. 135) puts the Brown Derby with Hollywood and the View Book (PDF page 40) an awning-covered beach there; neither, nor the April map, places them. Site, size, form and colours are estimates."
         }
       ]
     },

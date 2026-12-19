@@ -89,7 +89,7 @@ The top plate on [leaf n29 of Official Pictures](https://archive.org/details/off
 
 Both signs use newly drawn letter shapes in the geometry. The photographs informed their proportions and spacing. Fine stroke endings and paint colors remain estimates.
 
-## The "Scenic Railway" parcel (not built)
+## The "Scenic Railway" parcel (no ride; its small building, T-4434)
 
 On the [April Sanborn plan, image 3](https://www.loc.gov/resource/g4104cm.g017901933/?sp=3), a dashed parcel labelled SCENIC RAILWAY lies between Duke Mills' building and the North Games Building, across the drive from Lindy Loop and Bozo (pixels about 3470–3680 across, 6515–6690 down; model about e 2140–2165, n −4360 to −4395). It holds only a short dashed line, a small cross-shaped dashed outline and a one-storey 10 ft booth: about 32 by 27 m, far too small for a coaster. The plan draws what was proposed in April.
 
@@ -100,3 +100,5 @@ Nothing later puts a scenic railway there:
 - On [postcard 18](https://www.loc.gov/pictures/item/2025665694/) (3,387 × 2,201 scan, x 2,050–2,620, y 1,300–1,600) this parcel holds a building: a tall white front with a stepped, rounded top, a framed screen wall and a flat-roofed walled enclosure behind it. No track can be seen.
 
 So in July 1933 no scenic railway stood on this parcel, and none is built. The card's building is probably one of the shows the lists name without a site, such as Laff in the Dark or the Funnies; no source ties a name to it. It is left unbuilt until a photograph or concession plan names it.
+
+T-4434 draws what the plan draws there, and only that. Read at full resolution (pixels 3571–3606.5 across, 6558–6609 down), the solid outline is a small building about 5.5 by 8 m, marked 10 ft high and shaded grey, the shade the plan gives the steel-framed Duke Mills show beside it. It stands inside the dashed cross-shaped outline, with the label's dashed strip (about 1.4 m wide and 29 m long) on the east side of both. The model builds the solid building as a plain one-storey block 3.05 m high (`scenic_railway_lot_1933` in lagoon.json, e 2142–2151, n −4378.6 to −4385.8); its walls, roof and colour are estimates. The dashed outlines are not built: on this sheet dashes mark work from plans and open structures, and neither the guide, the Billboard roster nor a photograph says what, if anything, was built to them. The postcard's taller white front is not built either, because nothing gives its plan or size. The model's reconstructed walk from the Midway to the washrooms ran across the lot; the walk is now cut round the building, and the hand-placed stroller loop on it stops short of it (`fair-circuits-1933.js`).

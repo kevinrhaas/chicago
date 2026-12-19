@@ -337,3 +337,39 @@ export function drawScoutCamp(record,datum,bottom,api) {
   if (!light) k.circle(c,1.6,12).forEach(p=>k.box(k.circle(p,.16,4),g,.18,'#f4f2ea'));
   api.flags?.fly(c,datum+13.05,2.5,1.4,'#ffffff',{sheet:1});
 }
+
+// T-4434. Hollywood's Brown Derby and its awning-covered beach. The guide (p. 135)
+// has the Brown Derby with Hollywood and the View Book (PDF page 40) an awning-covered
+// beach; neither, nor the April map, places them, so both are a modest reconstruction
+// on the parcel's lake side (L-1933-hollywood-beach-4434): a plain one-storey restaurant
+// by the walk, a strip of sand at the water and a row of striped awnings on posts.
+export function drawHollywoodBeach(record,datum,bottom,api) {
+  const {light,ground}=api, k=meshKit(datum,api), word=signWriter(datum,api), frame=facadeFrame(datum,api);
+  const at=(e,n)=>ground(e,n)-datum;
+  const [derby,sand,...awnings]=record.parts;
+  const g=bottom-datum, brown='#5b3a26';
+  // The restaurant: cream walls, a brown roof band and its name to the walk.
+  const [e0,,n0,n1]=extent(derby.pts), h=derby.height_m;
+  k.box(derby.pts,g,h,'#efe6d2','#6f6a62');
+  const fw=frame([e0,n1],[e0,n0]);
+  fw.ledge(0,fw.w,h-.9,h+.25,brown,.12);
+  word({xy:(x,d)=>fw.xy(x,.13+d)},'BROWN DERBY',(fw.w-measure('BROWN DERBY',.62))/2,h-.78,.62,'#f3e4bd',{depth:.05});
+  for (const x of light?[fw.w/2]:[fw.w*.25,fw.w*.75]) fw.panel(x-1.1,x+1.1,.6,2.6,'#2f3a40',.03);
+  fw.panel(fw.w/2-.8,fw.w/2+.8,0,2.4,'#3a2a20',.05);
+  // The sand, laid on the slope of the bank down to the water.
+  const [a,b,c,d]=sand.pts, U=2, V=light?8:16;
+  const P=(u,v)=>{const l=[a[0]+(d[0]-a[0])*v,a[1]+(d[1]-a[1])*v], r=[b[0]+(c[0]-b[0])*v,b[1]+(c[1]-b[1])*v];
+    const p=[l[0]+(r[0]-l[0])*u,l[1]+(r[1]-l[1])*u]; return [...p,at(...p)+.06];};
+  for (let i=0;i<U;i++) for (let j=0;j<V;j++)
+    k.quad(P(i/U,j/V),P(i/U,(j+1)/V),P((i+1)/U,(j+1)/V),P((i+1)/U,j/V),'#dcc89a');
+  // The awnings: canvas striped orange and white on four posts.
+  for (const aw of awnings) {
+    const [ae0,ae1,an0,an1]=extent(aw.pts), y=at((ae0+ae1)/2,(an0+an1)/2), lo=y+aw.base_m, hi=y+aw.height_m, S=light?4:8;
+    for (const [pe,pn] of aw.pts) k.post([pe,pn],.05,at(pe,pn)-.1,hi-.05,'#e8e2d2',4);
+    for (let i=0;i<S;i++) {
+      const s0=an0+(an1-an0)*i/S, s1=an0+(an1-an0)*(i+1)/S, tint=i%2?'#f4efe2':'#d9752e';
+      k.two([ae0,s0,lo+.3],[ae0,s1,lo+.3],[(ae0+ae1)/2,s1,hi],[(ae0+ae1)/2,s0,hi],tint);
+      k.two([(ae0+ae1)/2,s0,hi],[(ae0+ae1)/2,s1,hi],[ae1,s1,lo+.3],[ae1,s0,lo+.3],tint);
+    }
+  }
+}
