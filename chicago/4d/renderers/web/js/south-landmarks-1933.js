@@ -382,6 +382,91 @@ export function createCustom(building, ground, confidence, detail) {
       pyramid(sw, 19, 27.5, slate);
       for (const f of faces(sw)) { f.pane(f.len / 2 - .55, f.len / 2 + .55, 13.5, 16.6, dark); f.point(f.len / 2 - .55, f.len / 2 + .55, 16.6, .8, dark); }
     },
+    chicago_coliseum_1933: () => {
+      // T-4421. Sanborn 1911 vol. 3 sheet 12 for the plan and heights (hall 65 ft to the top,
+      // annex 40 ft, storage 20 ft); the George R. Lawrence photograph (c. 1906) for the
+      // rock-faced front, its towers and entrance, the hall's arched windows and curved roof.
+      const rock = 0x8d877b, rockDark = 0x77716a, brick = 0x8a5a45, roofCol = 0x4d4f52, rib = 0x3a3c3f;
+      const [front, hall, annex, store] = building.parts;
+      // The frame of the plan: a metres south along Wabash from the front's north corner, b east.
+      // The front's two corners on Wabash: north (a = 0) and south (a = 92.4).
+      const [o, sw] = front.pts.filter(p => p[0] < Math.min(...front.pts.map(q => q[0])) + 2).sort((p, q) => q[1] - p[1]);
+      const len = 92.4, A = [(sw[0] - o[0]) / len, (sw[1] - o[1]) / len];
+      const B = [-A[1], A[0]];
+      const W = (a, b) => [o[0] + A[0] * a + B[0] * b, o[1] + A[1] * a + B[1] * b];
+      const eave = 12.5, top = hall.height_m, crown = top - 1.8, b0 = 4, b1 = 52, mid = 28;
+      const roofY = b => { const x = Math.min(1, Math.abs(b - mid) / (mid - b0)); return eave + (crown - eave) * Math.pow(1 - x * x, 0.55); };
+      // The hall: brick walls to the eave, the curved roof over trusses spanning east-west.
+      prism(hall.pts, -.6, eave, brick, roofCol, false);
+      const inside = P(...W(len / 2, mid), eave);
+      const k = light ? 8 : 16, bs = Array.from({ length: k + 1 }, (_, i) => b0 + (b1 - b0) * i / k);
+      for (let i = 0; i < k; i++) {
+        const [p, q] = [bs[i], bs[i + 1]];
+        quad(P(...W(0, p), roofY(p)), P(...W(len, p), roofY(p)), P(...W(len, q), roofY(q)), P(...W(0, q), roofY(q)), roofCol, inside);
+        for (const a of [0, len]) tri(P(...W(a, p), eave), P(...W(a, p), roofY(p)), P(...W(a, q), roofY(q)), brick, inside),
+          tri(P(...W(a, p), eave), P(...W(a, q), roofY(q)), P(...W(a, q), eave), brick, inside);
+      }
+      // Ribs over the trusses, down the slope.
+      if (!light) for (let a = 4.6; a < len - 2; a += 9.2) for (let i = 0; i < k; i++) {
+        const [p, q] = [bs[i], bs[i + 1]];
+        quad(P(...W(a - .25, p), roofY(p) + .12), P(...W(a + .25, p), roofY(p) + .12), P(...W(a + .25, q), roofY(q) + .12), P(...W(a - .25, q), roofY(q) + .12), rib, P(...W(a, (p + q) / 2), roofY((p + q) / 2) - 1));
+      }
+      // The glazed clerestory along the ridge, raised six feet (the sheet's 'raised 6'').
+      const cl = face(W(3, mid - 2.2), W(len - 3, mid - 2.2)), cr = face(W(len - 3, mid + 2.2), W(3, mid + 2.2));
+      cl.box(0, cl.len, -4.4, 0, crown - .4, top, 0x5a5d60);
+      for (const f of [cl, cr]) for (let t = 1; t < f.len - 1; t += 2.2) f.pane(t, t + 1.6, crown + .1, top - .3, glass, .05);
+      // The west wall above the stone front: big round-arched windows rising through the eave
+      // into round-headed gables (the photograph's arched hoods, each with a finial), three
+      // north of the tall tower and three smaller south of the entrance.
+      const g = face(W(0, b0), W(len, b0));
+      const spring = eave - 2.4;
+      for (const [t, r] of [[9, 3.3], [18, 3.3], [27, 3.3], [62, 2.4], [71, 2.4], [80, 2.4]]) {
+        g.arch(t, r + 1.1, spring, brick, .02);                       // the gable's round head
+        if (!light) g.arch(t, r + .45, spring, 0xb3a58c, .03);        // its stone hood moulding
+        g.pane(t - r, t + r, 7.4, spring, glass);
+        g.arch(t, r, spring, glass);
+        if (!light) g.box(t - .25, t + .25, -.05, .3, spring + r + 1.1, spring + r + 2.0, 0xb3a58c);   // the finial
+      }
+      if (!light) g.box(0, len, -.1, .3, 7.0, 7.4, 0xb3a58c);
+      // The rock-faced front: one storey, crenellated, with arched doorways and windows.
+      prism(front.pts, -.6, front.height_m, rock, rockDark);
+      const s = face(W(0, 0), W(len, 0)), H = front.height_m;
+      if (!light) for (let t = .4; t < len - .4; t += 1.7) s.box(t, t + .9, -.6, .05, H, H + .75, rock);
+      s.box(0, len, -.08, .1, H - .9, H - .6, rockDark);
+      for (const t of [9.5, 22]) { s.pane(t - 1.9, t + 1.9, 0, 2.9, 0x2a2622, .06); s.arch(t, 1.9, 2.9, 0x2a2622, .06); }
+      if (!light) for (let t = 4; t < len - 3; t += 3.1) if (![9.5, 22].some(x => Math.abs(x - t) < 3) && (t < 37 || t > 57)) s.pane(t - .45, t + .45, 3.4, 4.9, glass, .06);
+      // Towers: the round north corner tower with its conical roof, the tall slender tower
+      // (the sheet's 'tower 60' high'), the entrance pavilion with its stepped gable and
+      // turrets, and the south tower.
+      const tower = (a, b, r, h, cap, roofTo) => {
+        const [e, n] = W(a, b);
+        prism(ring(e, n, r), -.6, h, rock, rockDark, !roofTo);
+        if (!light) for (let i = 0; i < 10; i += 2) { const q0 = 2 * Math.PI * i / 10, q1 = q0 + .45; prism([[e + r * Math.cos(q0), n + r * Math.sin(q0)], [e + r * Math.cos(q1), n + r * Math.sin(q1)], [e + (r - .5) * Math.cos(q1), n + (r - .5) * Math.sin(q1)], [e + (r - .5) * Math.cos(q0), n + (r - .5) * Math.sin(q0)]], h, h + cap, rock); }
+        if (roofTo) pyramid(ring(e, n, r + .25), h, roofTo, 0x4a4a4c);
+      };
+      tower(3.2, 1.6, 3.6, 10.8, 0, 15.8);
+      tower(31.5, 1.2, 2.1, 18.3, .8);
+      tower(80, 1.4, 2.4, 10.5, .8);
+      const ent = [W(39, -.6), W(55, -.6), W(55, 7.5), W(39, 7.5)];
+      prism(ent, -.6, 10.5, rock, rockDark);
+      const pf = face(W(39, -.6), W(55, -.6));
+      // Stepped gable over the entrance, facing the street.
+      for (let i = 0; i < 4; i++) pf.box(2 + i * 1.5, pf.len - 2 - i * 1.5, -1.2, 0, 10.5 + i * 1.3, 11.8 + i * 1.3, rock);
+      pf.pane(pf.len / 2 - 2.6, pf.len / 2 + 2.6, 0, 4.6, 0x2a2420, .06); pf.arch(pf.len / 2, 2.6, 4.6, 0x2a2420, .06);
+      pf.box(pf.len / 2 - 2.4, pf.len / 2 + 2.4, -.05, .12, 8.0, 9.0, 0x2d2a26);   // the 'COLISEUM' board
+      if (!light) for (const t of [3, pf.len - 3]) pf.pane(t - .6, t + .6, 5.2, 8.6, glass, .06);
+      for (const [a, b] of [[39.6, 0], [54.4, 0]]) tower(a, b, 1.5, 13.5, 0, 17.5);
+      // A steel awning over the entrance (the sheet's 'steel awning').
+      pf.box(pf.len / 2 - 3.2, pf.len / 2 + 3.2, .1, 2.2, 4.9, 5.1, 0x3a3836);
+      // The boiler-house chimney at the north-east corner (the sheet's engines and dynamos).
+      const [ce, cn] = W(5.5, 47.5);
+      prism(square(ce - 1.4, cn - 1.4, ce + 1.4, cn + 1.4), -.6, 30, 0x7d4b3a, 0x2a2a2a);
+      // The annex (40 ft) and the storage range (20 ft), plain brick with rows of windows.
+      for (const part of [annex, store]) prism(part.pts, -.6, part.height_m, brick, 0x4f4b48);
+      const an = face(W(len, 0), W(len + 22.5, 0));
+      for (let t = 2; t < an.len - 1.5; t += 3) for (const y of [1.2, 5.2, 8.6]) an.pane(t - .7, t + .7, y, y + (y < 2 ? 2.8 : 2.4), glass);
+      if (!light) an.box(0, an.len, -.05, .25, 11.7, 12.4, 0xb3a58c);
+    },
     victory_monument_1933: () => {
       // NR form: a granite drum on a stepped base with bronze reliefs. The
       // doughboy was added in 1936 and is left off.

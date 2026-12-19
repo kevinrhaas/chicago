@@ -25,6 +25,9 @@
  * stops short of a buffer, the end of the drawn line and the train ahead, and `drive(id, false)`
  * hands it back to its crew, who take it on to the next stop.
  *
+ * A train standing at a stop also waits while `t.busy` (riders still stepping off and on and its
+ * gates not yet shut, fair-boarding-1893.js), and a driven one will not start till then.
+ *
  * Reconstructed throughout (liberty L-1893-rail-runs-4414): speeds, dwells and headways follow
  * the period's reports in outline only.
  */
@@ -49,7 +52,7 @@ export function loopLine({ length, stops, trains = 4, train = 57, cruise = 10, a
   const list = [];
   for (let i = 0; i < trains; i++) {
     const u = ((start + i * length / trains) % length + length) % length;
-    list.push({ i, u, v: 0, dwell: 0, at: null, held: false, driven: false, throttle: 0, roll: 0,
+    list.push({ i, u, v: 0, dwell: 0, at: null, held: false, busy: false, driven: false, throttle: 0, roll: 0,
       next: order.findIndex((s) => s.u > u + AT_STOP_M) });
     if (list[i].next < 0) list[i].next = 0;
   }
@@ -65,13 +68,13 @@ export function loopLine({ length, stops, trains = 4, train = 57, cruise = 10, a
   function step(t, dt) {
     if (t.at && !t.driven) {
       if (!t.held) t.dwell -= dt;
-      if (t.dwell > 0 || t.held) { t.v = 0; return; }
+      if (t.dwell > 0 || t.held || t.busy) { t.v = 0; return; }
       depart(t);
     }
     const room = leaderGap(t) - gap;
     let want;
     if (t.driven) {
-      want = t.throttle > 0 ? cruise * t.throttle : 0;
+      want = t.throttle > 0 && !t.busy ? cruise * t.throttle : 0;
       if (t.throttle < 0) want = 0;
       if (t.at && t.v > STAND_M_S) { t.left = t.at; t.at = null; }
     } else {
@@ -140,7 +143,7 @@ export function stubLine({ length, stops, train = 60, cruise = 9, accel = 0.5, b
   phase = 0, margin = 2 }) {
   const order = [...stops].sort((a, b) => a.s - b.s);
   // s: the buffer-side end of the train; the train covers [s - train, s].
-  const t = { s: -1, dir: 0, v: 0, dwell: 0, at: null, left: null, held: false, driven: false, throttle: 0, away: 0, roll: 0, gone: true };
+  const t = { s: -1, dir: 0, v: 0, dwell: 0, at: null, left: null, held: false, busy: false, driven: false, throttle: 0, away: 0, roll: 0, gone: true };
   const cycleGuess = () => 2 * (length / cruise + 30) + order.reduce((a, s) => a + (s.dwell ?? dwell), 0) + away;
   function enter() { t.gone = false; t.dir = 1; t.s = 0; t.v = cruise * 0.8; t.at = null; t.dwell = 0; t.left = null; }
   // the next stop ahead, never the one just left; a stop a little behind still counts, so a
@@ -165,7 +168,7 @@ export function stubLine({ length, stops, train = 60, cruise = 9, accel = 0.5, b
     }
     if (t.at && !t.driven) {
       if (!t.held) t.dwell -= dt;
-      if (t.dwell > 0 || t.held) { t.v = 0; return; }
+      if (t.dwell > 0 || t.held || t.busy) { t.v = 0; return; }
       const wasEnd = t.at.end;
       t.left = t.at;
       t.at = null;

@@ -39,12 +39,23 @@
    "title": "Kaufmann & Fabry, A Century of Progress Exposition, Chicago, 1933 (panorama)",
    "url": "https://www.loc.gov/pictures/item/2007663370/",
    "reading": "The panorama from the west shows the grounds inside the fence thick with small structures, trees and people between the large halls, rather than open lawn. At the print's resolution individual stands and seats cannot be counted or placed."
+  },
+  {
+   "title": "Chicago Sunday Tribune, 4 June 1933, p. 12: Pabst Blue Ribbon Casino advertisement",
+   "url": "https://lib.msu.edu/branches/dmc/tribune/detail.jsp?id=14110",
+   "reading": "Open-air gardens for 2,500 round the casino, drawn with tables under small umbrellas, and a canopy-covered dance floor. The advertisement gives no plan; the table positions, count and parasol colours here are estimates."
+  },
+  {
+   "title": "The Billboard, 3 June 1933, p. 61: Seminole Indian Village and Alligator Farm",
+   "url": "https://archive.org/details/sim_billboard_1933-06-03_45_22/page/n60/mode/1up",
+   "reading": "Names the Midway show and describes its grass huts, palmetto trees and coconut palms. Their number, size and places, and the tubs they are drawn in, are estimates."
   }
  ],
  "notes": [
   "T-4403. The guide and Lohr's account record seats, picnic grounds, umbrellas, stands, fountains and waste cans across the grounds but give no plan for them. Each group here is placed on a lawn that is open in the model, clear of the mapped walks, buildings, water and the walking parties.",
   "Only the Northerly Island picnic grounds have a stated place. Every other site, the grouping of stands into small shopping rows, all colours and every count are reconstructed and recorded as a liberty.",
-  "The lawn south of the Horticultural Building is left open on purpose: the Kaufmann & Fabry panorama shows the Pabst Blue Ribbon Casino and its neighbours there, which are not yet built."
+  "The lawn south of the Horticultural Building is left open on purpose: the Kaufmann & Fabry panorama shows the Pabst Blue Ribbon Casino and its neighbours there, which are not yet built.",
+  "T-4419. Pabst Blue Ribbon Casino garden tables with striped parasols round the dance canopy (Tribune advertisement, 4 June 1933), and palms in tubs round the Seminole village on the Midway (The Billboard, 3 June 1933). Positions, counts and colours are reconstructed."
  ],
  "sites": [
   {
@@ -3696,6 +3707,357 @@
    "color": "#bf4c63",
    "width": 5.2,
    "depth": 1.1
+  },
+  {
+   "kind": "table",
+   "e": 2376.5,
+   "n": -3648.6,
+   "height": 0.76,
+   "yaw": 0,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2376.5,
+   "n": -3648.6,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2381.0,
+   "n": -3648.6,
+   "height": 0.76,
+   "yaw": 0,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2381.0,
+   "n": -3648.6,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#c23b30",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2385.5,
+   "n": -3648.6,
+   "height": 0.76,
+   "yaw": 0,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2385.5,
+   "n": -3648.6,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2390.0,
+   "n": -3648.6,
+   "height": 0.76,
+   "yaw": 0,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2390.0,
+   "n": -3648.6,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#d5ab42",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2394.5,
+   "n": -3648.6,
+   "height": 0.76,
+   "yaw": 0,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2394.5,
+   "n": -3648.6,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2399.0,
+   "n": -3648.6,
+   "height": 0.76,
+   "yaw": 0,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2399.0,
+   "n": -3648.6,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#c23b30",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2366.5,
+   "n": -3659.0,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2366.5,
+   "n": -3659.0,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2366.5,
+   "n": -3664.5,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2366.5,
+   "n": -3664.5,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#d5ab42",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2366.5,
+   "n": -3670.0,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2366.5,
+   "n": -3670.0,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2371.5,
+   "n": -3659.0,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2371.5,
+   "n": -3659.0,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#c23b30",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2371.5,
+   "n": -3664.5,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2371.5,
+   "n": -3664.5,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2371.5,
+   "n": -3670.0,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2371.5,
+   "n": -3670.0,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#d5ab42",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2404.0,
+   "n": -3651.0,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2404.0,
+   "n": -3651.0,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2404.0,
+   "n": -3656.5,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2404.0,
+   "n": -3656.5,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#c23b30",
+   "ref": 8
+  },
+  {
+   "kind": "table",
+   "e": 2404.0,
+   "n": -3662.0,
+   "height": 0.76,
+   "yaw": 90,
+   "ref": 8
+  },
+  {
+   "kind": "parasol",
+   "e": 2404.0,
+   "n": -3662.0,
+   "height": 2.7,
+   "yaw": 0,
+   "color": "#2b4f96",
+   "ref": 8
+  },
+  {
+   "kind": "palm",
+   "e": 2245.72,
+   "n": -4579.15,
+   "height": 5.2,
+   "yaw": 0,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2254.95,
+   "n": -4606.65,
+   "height": 4.6,
+   "yaw": 47,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2253.43,
+   "n": -4613.42,
+   "height": 5.6,
+   "yaw": 94,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2228.53,
+   "n": -4586.17,
+   "height": 4.8,
+   "yaw": 141,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2236.49,
+   "n": -4614.59,
+   "height": 5.0,
+   "yaw": 188,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2227.52,
+   "n": -4601.18,
+   "height": 5.8,
+   "yaw": 235,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2213.51,
+   "n": -4596.7,
+   "height": 4.4,
+   "yaw": 282,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2218.07,
+   "n": -4609.42,
+   "height": 5.4,
+   "yaw": 329,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2221.61,
+   "n": -4584.17,
+   "height": 4.6,
+   "yaw": 16,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2226.41,
+   "n": -4622.51,
+   "height": 5.0,
+   "yaw": 63,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2211.73,
+   "n": -4620.86,
+   "height": 4.8,
+   "yaw": 110,
+   "ref": 9
+  },
+  {
+   "kind": "palm",
+   "e": 2203.05,
+   "n": -4598.44,
+   "height": 5.2,
+   "yaw": 157,
+   "ref": 9
   }
  ],
  "views": [

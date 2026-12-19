@@ -78,6 +78,70 @@ function ride(ft, service, stop, seconds = 900) {
   said.push(`Intramural ${line.trains.length} trains, closest ${closest.toFixed(0)} m apart, ${r.alighted.name.split(' · ')[0]} reached`);
 }
 
+// ---- the Intramural's riders step off and on at the stations (Kevin 2026-12-18, "Go for it") ----
+{
+  const rail = fairRail(doc, flat, 'full', null);
+  const run = rail.electric.run, line = run.line, ex = run.exchange;
+  const { GATE_HALF } = await js('intramural-train-1893.js');
+  const tally = () => ex.census().map((p) => p.who).sort((a, b) => a - b).join(',');
+  const before = tally(), people = ex.census().length;
+  // the visitor's own bay is left as it is, whoever gets on and off elsewhere
+  const visitorBay = () => run.seats.map((list) => list.filter((s) => s.door === run.visitorDoor).map((s) => s.who).join(',')).join(';');
+  const bay0 = visitorBay();
+  const seen = new Set();
+  let offs = 0, ons = 0, longest = 0, through = 0, shut = 0, rolledOpen = 0, bumped = 0, crowded = 0;
+  const standing = line.trains.map(() => 0);
+  const kneesOf = (s) => [Math.min(s.z, s.z + s.face * 0.6), Math.max(s.z, s.z + s.face * 0.6)];
+  for (let k = 0; k < 9000; k++) {
+    run.service.update(0.1);
+    for (const t of line.trains) {
+      standing[t.i] = t.at && t.v === 0 ? standing[t.i] + 0.1 : 0;
+      longest = Math.max(longest, standing[t.i]);
+      if (t.v > 0 && ex.gateOf(t) > 0) rolledOpen++;
+    }
+    const live = ex.walkers.filter((w) => w.phase === 'walk' || w.phase === 'turn');
+    for (const w of ex.walkers) if (!seen.has(w)) { seen.add(w); if (w.kind === 'off') offs++; else ons++; }
+    for (const w of live) {
+      const p = ex.where(w), door = run.doors[w.bay.d];
+      // through the gate: only while it stands open, and inside its opening
+      if (p.x > 1.1 && p.x < 1.5) {
+        if (ex.gateOf(w.t) < 1) shut++;
+        if (Math.abs(p.z - door.z) > GATE_HALF - 0.2) shut++;
+      }
+      // never through a seated rider (the seat and the knees in front of it)
+      for (const s of run.seats[w.t.i]) {
+        if (s.who < 0 || s.c !== w.c || s === w.seat) continue;
+        const [lo, hi] = kneesOf(s);
+        const dz = p.z < lo ? lo - p.z : p.z > hi ? p.z - hi : 0;
+        if (Math.hypot(Math.max(0, Math.abs(p.x - s.x) - 0.2), dz) < 0.18) through++;
+      }
+      // nor through anyone waiting on the platform, nor another walker
+      const stop = run.spots[ex.state[w.t.i].k];
+      for (const list of stop ?? []) for (const q of list ?? []) {
+        if (q.who < 0 || q === w.spot) continue;
+        const d = run.doors[stop.indexOf(list)];
+        if (d.c === w.c && Math.hypot(q.x - p.x, q.z - p.z) < 0.42) bumped++;
+      }
+      for (const o of live) if (o !== w && o.t === w.t && o.c === w.c && Math.hypot(ex.where(o).x - p.x, ex.where(o).z - p.z) < 0.42) crowded++;
+    }
+  }
+  assert.equal(tally(), before, `nobody made or taken away: the same ${people} people, seated, waiting or stepping`);
+  assert.ok(offs > 100 && ons > 100, `riders step off (${offs}) and on (${ons}) in 15 minutes`);
+  assert.equal(shut, 0, 'nobody walks through a shut gate or its frame');
+  assert.equal(through, 0, 'nobody squeezes past a seated rider');
+  assert.equal(bumped, 0, 'nobody walks through someone waiting on the platform');
+  assert.equal(crowded, 0, 'nobody walks through another rider');
+  assert.equal(rolledOpen, 0, 'no train moves with its gates open');
+  assert.ok(longest < 45, `a train stands at most ${longest.toFixed(0)} s while riders change`);
+  assert.equal(visitorBay(), bay0, 'the bay of the visitor’s own bench keeps its riders');
+  // "Wait and board" settles every exchange first: nobody is left mid-step
+  ex.update(0.1);
+  run.service.waitFor(run.service.stops[3].id);
+  assert.equal(ex.walkers.length, 0, 'a wait for a train leaves nobody half way through a gate');
+  assert.equal(tally(), before, 'and still nobody made or taken away');
+  said.push(`Intramural riders ${offs} off, ${ons} on, ${people} people kept`);
+}
+
 // ---- the Alley L: one train a track, in to the buffer and out again ----
 {
   const rail = fairRail(doc, flat, 'full', null);
