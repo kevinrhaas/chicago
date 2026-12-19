@@ -1340,6 +1340,13 @@ building; `interiors/light/lamps.json` is the lamp kit.
   light, so it blows out as a flame does in a photograph) and as frosted glass in the room's
   key (`GLASS_OUT`) when it is out. Two instanced draws a building, packed by the rooms in view,
   taken from the furniture's allowance under `DRAWS_INSIDE`.
+  2026-12-19 (Kevin "Keep going"; the critics on PRs 3044, 3047 and 3049 found the pendants read
+  as grey balls): the glass is a turned frosted tulip (`SHADE_PROFILE`: a neck seated in its
+  gallery, a belly about the flame one radius across, a waist and an open flared lip, drawn both
+  sides), a pendant carries its gallery, burner body and key and a drop finial under the shade,
+  a bracket its gallery, and glass that is out shows at 1.5 times the room's key (`GLASS_OUT`),
+  milk-white beside the ceiling rather than grey. The churches' chandeliers carry twelve frosted
+  shades on their rings, a boss and a drop finial (`church-decor.mjs` `chandeliers`).
 - **The page.** The patched materials (one copy of each class's material a building, under one
   program a class) read their diffuse light from the grid by three's own LightProbeGrid maths
   and their specular light from the room's box-projected reflection probe, blended to the
