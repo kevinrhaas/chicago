@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/ZackSoundLab/sounds/789609/",
+  "creator": "ZackSoundLab",
+  "description": "Three people walking side by side on an outdoor concrete surface, natural steady footsteps with slight variations in rhythm and shoe type; Zoom H4n in an open courtyard.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-18",
+  "source_page_sha256": "ce55295997bb6d59494eb864ae5cf0a4d67ff97b5c972586bf01d6be995b3393",
+  "download_url": "https://cdn.freesound.org/previews/789/789609_15768996-hq.mp3",
+  "file_sha256": "845985c17bde3a299674d72b213c9a0b905941ee091a2ce169f4ef5b61f38f80",
+  "file_bytes": 184656,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/egovind/sounds/725184/",
+  "creator": "egovind",
+  "description": "A snippet of gamelan music from the Ramayana ballet in Yogyakarta, recorded on an iPhone 12.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-18",
+  "source_page_sha256": "fbe32fd5be8b0f0a0ff2594f4d42f05afbfd407067d9532ea02d30787d71e6cd",
+  "download_url": "https://cdn.freesound.org/previews/725/725184_4627405-hq.mp3",
+  "file_sha256": "26368df37e422c3eb2185def6d556e5aa3b5c16b24169853251064e1ef9f9f31",
+  "file_bytes": 3469536,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}
