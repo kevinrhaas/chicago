@@ -1,5 +1,5 @@
 {
- "note": "1904 redraws (round 2)",
+ "note": "1904 round 2: four redraws + ice box and wine bin again at 1024 (out of memory at the default)",
  "jobs": [
   {
    "name": "coal_scuttle_d1904-s1",
@@ -32,6 +32,24 @@
    "cutout": false,
    "seed": 1,
    "height_m": 0.6
+  },
+  {
+   "name": "ice_box_d1904-s2",
+   "kind": "ice_box",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/ice_box.webp",
+   "cutout": false,
+   "seed": 2,
+   "height_m": 1.4,
+   "pipeline_type": "1024"
+  },
+  {
+   "name": "wine_bin_d1904-s2",
+   "kind": "wine_bin",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1904/ai/wine_bin.webp",
+   "cutout": false,
+   "seed": 2,
+   "height_m": 1.8,
+   "pipeline_type": "1024"
   }
  ]
 }
