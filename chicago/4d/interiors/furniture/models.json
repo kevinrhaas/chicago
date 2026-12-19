@@ -8175,6 +8175,437 @@
    },
    "reference": "sears_1902",
    "note": "A generated laundry stove's pipe (models.json glb.with), set on the GLB's own top at its own depth: its body is the GLB's."
+  },
+  "forge_gforge_drawn": {
+   "family": "fireplace",
+   "size": [
+    1.2,
+    0.9,
+    1.0
+   ],
+   "params": {
+    "style": "forge"
+   },
+   "materials": {
+    "masonry": {
+     "material": "brick"
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/forge_drawn.glb",
+    "source": "reconstructed:ai-drawn reference forge",
+    "credit": "AI-drawn reference picture of an 1870s forge (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.488,
+     2.2,
+     1.067
+    ]
+   }
+  },
+  "hand_truck_ghand_truck_drawn": {
+   "family": "wheeled",
+   "size": [
+    0.5,
+    1.2,
+    0.4
+   ],
+   "params": {
+    "style": "truck"
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/hand_truck_drawn.glb",
+    "source": "reconstructed:ai-drawn reference hand_truck",
+    "credit": "AI-drawn reference picture of an 1870s hand truck (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.493,
+     1.2,
+     1.06
+    ]
+   }
+  },
+  "hoist_crab_ghoist_crab_drawn": {
+   "family": "plant",
+   "size": [
+    1.2,
+    1.3,
+    0.8
+   ],
+   "params": {
+    "style": "crab"
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    },
+    "rope": {
+     "wants": "rope"
+    }
+   },
+   "reference": "works_type",
+   "note": "T-4079: a hand crab, a geared winch on a timber frame, its rope wound on the drum",
+   "glb": {
+    "file": "1871/hoist_crab_drawn.glb",
+    "source": "reconstructed:ai-drawn reference hoist_crab",
+    "credit": "AI-drawn reference picture of an 1870s hoist crab (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.962,
+     0.9,
+     0.517
+    ]
+   }
+  },
+  "kettle_gkettle_drawn": {
+   "family": "vessel",
+   "size": [
+    0.3,
+    0.25,
+    0.3
+   ],
+   "params": {
+    "profile": "kettle",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/kettle_drawn.glb",
+    "source": "reconstructed:ai-drawn reference kettle",
+    "credit": "AI-drawn reference picture of an 1870s kettle (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.239,
+     0.25,
+     0.172
+    ]
+   }
+  },
+  "office_chair_goffice_chair_drawn": {
+   "family": "chair",
+   "size": [
+    0.5,
+    0.9,
+    0.5
+   ],
+   "params": {
+    "style": "windsor_low",
+    "seat_h": 0.45
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "seat": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "windsor",
+   "glb": {
+    "file": "1871/office_chair_drawn.glb",
+    "source": "reconstructed:ai-drawn reference office_chair",
+    "credit": "AI-drawn reference picture of an 1870s office chair (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.691,
+     0.9,
+     0.683
+    ]
+   }
+  },
+  "platform_scale_gplatform_scale_drawn": {
+   "family": "machine",
+   "size": [
+    0.9,
+    1.0,
+    1.2
+   ],
+   "params": {
+    "style": "platform_scale"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.45,
+      0.5,
+      0.42
+     ]
+    },
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "fairbanks_1831",
+   "glb": {
+    "file": "1871/platform_scale_drawn.glb",
+    "source": "reconstructed:ai-drawn reference platform_scale",
+    "credit": "AI-drawn reference picture of an 1870s platform scale (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.771,
+     1.0,
+     0.394
+    ]
+   }
+  },
+  "safe_gsafe_drawn": {
+   "family": "machine",
+   "size": [
+    0.8,
+    1.3,
+    0.8
+   ],
+   "params": {
+    "style": "safe"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.55,
+      0.6,
+      0.5
+     ]
+    },
+    "metal": {
+     "wants": "brass"
+    }
+   },
+   "reference": "pattern_books",
+   "note": "a fire-proof safe of the Herring or Diebold kind, painted; its maker is not read off a picture",
+   "glb": {
+    "file": "1871/safe_drawn.glb",
+    "source": "reconstructed:ai-drawn reference safe",
+    "credit": "AI-drawn reference picture of an 1870s safe (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.958,
+     1.3,
+     0.921
+    ]
+   }
+  },
+  "steam_engine_gsteam_engine_drawn": {
+   "family": "plant",
+   "size": [
+    2.4,
+    1.5,
+    1.0
+   ],
+   "params": {
+    "style": "engine"
+   },
+   "materials": {
+    "iron": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "works_type",
+   "note": "T-4079: a horizontal mill engine on its bed: the cylinder, the rod and guides, and the flywheel on its shaft",
+   "glb": {
+    "file": "1871/steam_engine_drawn.glb",
+    "source": "reconstructed:ai-drawn reference steam_engine",
+    "credit": "AI-drawn reference picture of an 1870s steam engine (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     2.08,
+     1.5,
+     0.887
+    ]
+   }
+  },
+  "umbrella_stand_gumbrella_stand_drawn": {
+   "family": "vessel",
+   "size": [
+    0.35,
+    0.7,
+    0.35
+   ],
+   "params": {
+    "profile": "umbrella",
+    "seg": 8
+   },
+   "materials": {
+    "body": {
+     "wants": "brass"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/umbrella_stand_drawn.glb",
+    "source": "reconstructed:ai-drawn reference umbrella_stand",
+    "credit": "AI-drawn reference picture of an 1870s umbrella stand (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.26,
+     0.7,
+     0.184
+    ]
+   }
+  },
+  "chopping_block_gchopping_block_drawn": {
+   "family": "table",
+   "size": [
+    0.8,
+    0.85,
+    0.8
+   ],
+   "params": {
+    "legs": "square",
+    "leg_t": 0.12,
+    "top_t": 0.4,
+    "overhang": 0.0,
+    "apron": 0.0
+   },
+   "materials": {
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.3,
+      1.18,
+      1.0
+     ]
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      1.1,
+      0.98,
+      0.84
+     ]
+    }
+   },
+   "reference": "trades_type",
+   "glb": {
+    "file": "1871/chopping_block_drawn.glb",
+    "source": "reconstructed:ai-drawn reference chopping_block",
+    "credit": "AI-drawn reference picture of an 1870s chopping block (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.416,
+     0.85,
+     1.416
+    ]
+   }
+  },
+  "water_closet_gwater_closet_drawn": {
+   "family": "fixture",
+   "size": [
+    0.5,
+    0.8,
+    0.7
+   ],
+   "params": {
+    "style": "closet"
+   },
+   "materials": {
+    "body": {
+     "wants": "porcelain"
+    },
+    "seat": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "tank": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "iron": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1871/water_closet_drawn.glb",
+    "source": "reconstructed:ai-drawn reference water_closet",
+    "credit": "AI-drawn reference picture of an 1870s water closet (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.759,
+     0.8,
+     0.468
+    ]
+   }
   }
  },
  "kinds": {
@@ -9137,6 +9568,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "forge"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "forge_gforge_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "forge"
@@ -9192,6 +9637,20 @@
    {
     "years": [
      1830,
+     1859
+    ],
+    "model": "steam_engine"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "steam_engine_gsteam_engine_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "steam_engine"
@@ -9233,6 +9692,20 @@
    {
     "years": [
      1830,
+     1859
+    ],
+    "model": "hoist_crab"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "hoist_crab_ghoist_crab_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "hoist_crab"
@@ -9375,6 +9848,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "hand_truck"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "hand_truck_ghand_truck_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "hand_truck"
@@ -9618,6 +10105,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "kettle"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "kettle_gkettle_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "kettle"
@@ -9932,6 +10433,20 @@
    {
     "years": [
      1840,
+     1859
+    ],
+    "model": "office_chair"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "office_chair_goffice_chair_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "office_chair"
@@ -10151,6 +10666,20 @@
    {
     "years": [
      1831,
+     1859
+    ],
+    "model": "platform_scale"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "platform_scale_gplatform_scale_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "platform_scale"
@@ -10293,6 +10822,20 @@
    {
     "years": [
      1840,
+     1859
+    ],
+    "model": "safe"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "safe_gsafe_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "safe"
@@ -11000,6 +11543,20 @@
    {
     "years": [
      1850,
+     1859
+    ],
+    "model": "umbrella_stand"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "umbrella_stand_gumbrella_stand_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "umbrella_stand"
@@ -11091,6 +11648,13 @@
    {
     "years": [
      1870,
+     1895
+    ],
+    "model": "water_closet_gwater_closet_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "water_closet"
@@ -11305,6 +11869,20 @@
    {
     "years": [
      1800,
+     1859
+    ],
+    "model": "chopping_block"
+   },
+   {
+    "years": [
+     1860,
+     1895
+    ],
+    "model": "chopping_block_gchopping_block_drawn"
+   },
+   {
+    "years": [
+     1896,
      1904
     ],
     "model": "chopping_block"
