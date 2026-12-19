@@ -12,7 +12,7 @@ register(`data:text/javascript,${encodeURIComponent(`export function resolve(s,c
   if(s.startsWith('three/addons/'))return {url:'${vendor}addons/'+s.slice(13),shortCircuit:true};
   return next(s,c);
 }`)}`,import.meta.url);
-const {cityContextCard,occupancyOf}=await import('../renderers/web/js/city-context.js');
+const {cityContextCard,occupancyOf,roomsOf}=await import('../renderers/web/js/city-context.js');
 const doc=JSON.parse(fs.readFileSync(new URL('../data/context/1871/occupancy.json',import.meta.url),'utf8'));
 const occ={doc,byId:new Map(doc.fillers.map(r=>[r[0],r])),tradeKeys:Object.keys(doc.trades)};
 const r={id:null,t:{name:'Frame shop',storeys:2,roof:'flat',material:'timber'},w:8,d:18,h:6,district:'west_residential'};
@@ -111,4 +111,35 @@ for (const k of alphaRows) {
   const short=at[0].slice(residentsDoc.id_prefix.length);
   assert.ok(!residentsDoc.houses.some(h=>h[0]===short),`${at[0]}: no residents placed by number`);
 }
+// T-4193: the named rooms. Each placed room is on its building's card: its name and what it was, the
+// printed line, page and page image (attested), its building inferred with its place note, the rooms
+// liberty on the card, and a sign's firm and the occupancy left as they were.
+const rooms=doc.rooms;
+assert.ok(rooms && rooms.placed.length>=10 && rooms.not_placed.length>=1,'the file carries placed and not-placed rooms');
+occ.roomsById=new Map();
+for (const x of rooms.placed) { if (!occ.roomsById.has(x.building)) occ.roomsById.set(x.building,[]); occ.roomsById.get(x.building).push(x); }
+for (const x of rooms.placed) {
+  const here=roomsOf(occ,x.building);
+  assert.ok(here.includes(x));
+  const rc=cityContextCard({...r,id:x.building},city,{},null,null,occupancyOf(occ,x.building),null,here);
+  const a=rc.sidecar.attributes;
+  assert.equal(a.rooms_and_offices.confidence,'attested');
+  assert.ok(a.rooms_and_offices.value.includes(`${x.name} — ${x.what}`),`${x.id}: name and what it was on the card`);
+  assert.ok(a.rooms_and_offices.note.includes(x.printed) && a.rooms_and_offices.note.includes(`p. ${x.page}`) && a.rooms_and_offices.note.includes(x.image),`${x.id}: printed line, page and page image`);
+  assert.notEqual(a.rooms_and_offices_place.confidence,'attested',`${x.id}: the building is never attested`);
+  assert.ok(a.rooms_and_offices_place.note.includes(x.place_note));
+  assert.ok(rc.libertyIds.includes('L-1871-rooms-4193'));
+  for (const c of x.citations ?? []) assert.ok(rc.sidecar.citations.some(y=>y.source_id===c.source_id),`${x.id}: ${c.source_id} cited`);
+  // a firm-lettered front keeps its firm and title, and gains the room row
+  const fc=cityContextCard({...r,id:x.building},city,{},{firm,signs:[{kind:'fascia'}]},null,null,null,here).sidecar;
+  assert.equal(fc.name,firm.name);
+  assert.ok(fc.attributes.firm && fc.attributes.rooms_and_offices);
+}
+// with no rooms, nothing changes
+const plain=cityContextCard({...r,id:listed[0]},city,{},null,null,o,null,[]).sidecar;
+assert.deepEqual(plain,card,'no rooms, no change to the card');
+// a building whose only listing is a room is titled by it
+const lone=rooms.placed.find(x=>!occupancyOf(occ,x.building) || occupancyOf(occ,x.building).kind!=='L');
+if (lone) assert.equal(cityContextCard({...r,id:lone.building},city,{},null,null,occupancyOf(occ,lone.building),null,roomsOf(occ,lone.building)).sidecar.name,roomsOf(occ,lone.building)[0].name);
+console.log(`PASS T-4193 rooms on the 1871 card: ${rooms.placed.length} placed, ${rooms.not_placed.length} not placed with their reasons`);
 console.log(`PASS T-4007 occupancy on the 1871 card: ${doc.stats.fillers_listed} listed, ${doc.stats.fillers_estimated} estimated; firm-lettered fronts unchanged`);

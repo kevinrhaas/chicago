@@ -948,6 +948,426 @@ ALPHABETICAL = [
 ]
 IA_PAGE = "https://archive.org/details/edwardsannualdir141871chic/page/{}"
 
+# T-4193 / T-4192: named ROOMS. Institutions, libraries, baths, banks and telegraph offices the
+# 1871 directory prints with an address that falls inside a building the town draws: a college
+# kept in rooms upstairs, a dispensary, a bank's office. Each line was read on the printed page
+# image (`image`, the Internet Archive leaf), not the OCR alone; `line` is its djvu.txt line. They
+# are a card row on the building, apart from the occupancy's fillers and listings (no business
+# moves for them, and no estimate or worker count is made). `at` says how the building is found:
+#   {"street", "numbers"}    the printed number on its street. On the 74 downtown faces
+#                            (directory_fronts.json) the face whose numbers and parity hold it, at
+#                            its share of the face's span, as the directory signs place a firm;
+#                            elsewhere the street's own numbering, only where it is anchored and
+#                            has a side.
+#   {"block"}                the named block it is printed in (block_names.json): the front its
+#                            name is lettered on.
+#   {"street", "corner", "cross"}  the corner the book prints, in the quarter it names.
+# A line with `not_placed` is a reviewed line no drawn building carries; the reason is printed.
+# The listing is attested; the building is inferred (a face's numbering, an anchored street's,
+# a printed corner or a named block), never better (docs/LIBERTIES.md L-1871-rooms-4193).
+RECORD = "City and County Record"
+ROOMS = [
+    # Edwards p. 48, the City and County Record (leaf n39).
+    {"id": "bryant_stratton_1871", "name": "Bryant and Stratton Business Institute", "what": "a business college",
+     "heading": f"{RECORD}, 'Academies and Seminaries, etc.'", "page": 48, "image": "n39", "line": 5612,
+     "printed": "THE BRYANT AND STRATTON BUSINESS INSTITUTE—Larmon Block. Clark, cor. Washington.",
+     "at": {"block": "larmon_block"}},
+    {"id": "dyhrenfurth_high_school_1871", "name": "Dyhrenfurth's Educational and High School", "what": "a school",
+     "heading": f"{RECORD}, 'Academies and Seminaries, etc.'", "page": 48, "image": "n39", "line": 5621,
+     "printed": "DYHRENFURTH'S EDUCATIONAL AND HIGH SCHOOL—122 and 124 Randolph.",
+     "at": {"street": "|randolph|", "numbers": [122, 124]}},
+    {"id": "dyhrenfurth_ladies_seminary_1871", "name": "Dyhrenfurth's Ladies' Seminary", "what": "a seminary for young women",
+     "heading": f"{RECORD}, 'Academies and Seminaries, etc.'", "page": 48, "image": "n39", "line": 5624,
+     "printed": "DYHRENFURTH'S LADIES SEMI ARY—124 Randolph.",
+     "at": {"street": "|randolph|", "numbers": [124]}},
+    {"id": "dyhrenfurth_commercial_college_1871", "name": "Dyhrenfurth's Commercial College", "what": "a commercial college",
+     "heading": f"{RECORD}, 'Academies and Seminaries, etc.'", "page": 48, "image": "n39", "line": 5627,
+     "printed": "DYHRENFURTH'S COMMERCIAL COLLEGE—116 and 118 Randolph.",
+     "at": {"street": "|randolph|", "numbers": [116, 118]}},
+    {"id": "conservatory_of_music_1871", "name": "Chicago Conservatory of Music", "what": "a music school",
+     "heading": f"{RECORD}, 'Colleges and Seminaries'", "page": 48, "image": "n39", "line": 5644,
+     "printed": "CHICAGO CONSERVATORY OF MUSIC—211 Wabash av.",
+     "not_placed": "Wabash Avenue's numbers have no side in the town's street numbering (no corner the book prints "
+                   "with a quarter and a number votes one), so which side of the avenue No. 211 stood on is not known."},
+    {"id": "law_department_1871", "name": "Law Department of the University of Chicago", "what": "a law school, in rooms 32 and 34",
+     "heading": f"{RECORD}, 'Colleges and Seminaries'", "page": 48, "image": "n39", "line": 5650,
+     "printed": "LAW DEPARTMENT OF THE UNIVERSITY OF CHICAGO—Rooms 32 and 34 Oriental building, 122 LaSalle.",
+     "at": {"street": "|lasalle|", "numbers": [122]}},
+    {"id": "college_of_pharmacy_1871", "name": "Chicago College of Pharmacy", "what": "a college of pharmacy",
+     "heading": f"{RECORD}, 'Medical Institutions, Colleges and Societies'", "page": 48, "image": "n39", "line": 5667,
+     "printed": "CHICAGO COLLEGE OF PHARMACY—77 Dearborn.",
+     "at": {"street": "|dearborn|", "numbers": [77]}},
+    {"id": "charity_dispensary_1871", "name": "Charity Dispensary of Chicago", "what": "a dispensary's office",
+     "heading": f"{RECORD}, 'Medical Institutions, Colleges and Societies'", "page": 48, "image": "n39", "line": 5675,
+     "printed": "CHARITY DISPENSARY OF CHICAGO—Office, Indiana, cor. N. Dearborn. Rush Medical College building.",
+     "not_placed": "Its office is in the Rush Medical College building, which the town draws as a structure of its own "
+                   "(rush_medical_college_1871) with its own card; this list writes only the generated buildings' cards."},
+    {"id": "hahnemann_dispensary_1871", "name": "Hahnemann College Dispensary", "what": "a free dispensary",
+     "heading": f"{RECORD}, 'Medical Institutions, Colleges and Societies'", "page": 48, "image": "n39", "line": 5678,
+     "printed": "HAHNEMANN COLLEGE DISPENSARY.—East side Cottage Grove av. nr. 29th. Open for the medical and surgical "
+                "treatment of the sick poor of the city, each day, except Sundays, throughout the year.",
+     "not_placed": "No number: it is printed at the Hahnemann Medical College's own address (east side of Cottage Grove "
+                   "Avenue near 29th Street), and the college is drawn as a structure of its own "
+                   "(hahnemann_medical_college_1871) with its own card."},
+    {"id": "brainard_dispensary_1871", "name": "Brainard Free Dispensary", "what": "a free dispensary",
+     "heading": f"{RECORD}, 'Medical Institutions, Colleges and Societies'", "page": 48, "image": "n39", "line": 5684,
+     "printed": "THE BRAINARD FREE DISPENSARY.—Jefferson, ne. cor. Randolph.",
+     "at": {"street": "N|jefferson|", "corner": "ne", "cross": "W|randolph|"}},
+    {"id": "bennett_college_1871", "name": "Bennett College of Eclectic Medicine and Surgery", "what": "a medical college",
+     "heading": f"{RECORD}, 'Medical Institutions, Colleges and Societies'", "page": 48, "image": "n39", "line": 5687,
+     "printed": "BENNETT COLLEGE OF ECLECTIC MEDICINE AND SURGERY—180 and 182 Washington.",
+     "at": {"street": "|washington|", "numbers": [180, 182]}},
+    {"id": "old_ladies_home_1871", "name": "Old Ladies' Home", "what": "a home for aged women",
+     "heading": f"{RECORD}, 'Hospitals and Asylums: Asylums'", "page": 48, "image": "n39", "line": 5750,
+     "printed": "OLD LADIES' HOME—Kimball block, Indiana av. bet. 26th and 27th.",
+     "not_placed": "The line gives a block, not a number or a side; the alphabetical list's 'Old Ladies Home ... 1245 "
+                   "Indiana av.' (OCR line 180984) is a number on a street numbered only at the pooled rate and with "
+                   "no side, so neither the block face nor the building is known."},
+    {"id": "chicago_law_institute_1871", "name": "Chicago Law Institute", "what": "a law library, in room 48",
+     "heading": f"{RECORD}, 'Libraries—Reading Rooms'", "page": 48, "image": "n39", "line": 5781,
+     "printed": "CHICAGO LAW INSTITUTE—Room 48 Court House. Julius Rosenthal, librarian.",
+     "not_placed": "Its room is in the Court House, which the town draws as a structure of its own "
+                   "(cook_county_court_house_1871) with its own card."},
+    {"id": "chicago_library_association_1871", "name": "Chicago Library Association", "what": "a library and reading room",
+     "heading": f"{RECORD}, 'Libraries—Reading Rooms'", "page": 48, "image": "n39", "line": 5784,
+     "printed": "CHICAGO LIBRARY ASSOCIATION—Library and reading room 50 LaSalle.",
+     "at": {"street": "|lasalle|", "numbers": [50]}},
+    {"id": "union_catholic_library_1871", "name": "Union Catholic Library Association", "what": "a library",
+     "heading": f"{RECORD}, 'Libraries—Reading Rooms'", "page": 48, "image": "n39", "line": 5798,
+     "printed": "UNION CATHOLIC LIBRARY ASSOCIATION—151 and 153 Monroe.",
+     "not_placed": "Monroe Street's numbers are read only at the pooled rate (no anchor) and have no side, so the "
+                   "block face is not known."},
+    {"id": "ymca_library_1871", "name": "Young Men's Christian Association library", "what": "a library and reading rooms",
+     "heading": f"{RECORD}, 'Libraries—Reading Rooms'", "page": 48, "image": "n39", "line": 5801,
+     "printed": "YOUNG MEN'S CHRISTIAN ASSOCIATION—Library and reading rooms, Insurance building, Arcade court.",
+     "not_placed": "No number: the Insurance building on Arcade Court, which is not one of the town's numbered faces "
+                   "and is not drawn as a named building (Andreas engraves it only in ruins)."},
+    # Edwards p. 982, classified 'Baths' (leaf n977).
+    {"id": "hettich_baths_1871", "name": "W. A. Hettich", "what": "baths",
+     "heading": "classified directory, 'Baths'", "page": 982, "image": "n977", "line": 261157,
+     "printed": "Hettich W. A. 135 Randolph", "at": {"street": "|randolph|", "numbers": [135]}},
+    {"id": "prescott_baths_1871", "name": "Medicated Sulphur and Vapor Baths", "what": "baths, kept by Joel Prescott, M. D.",
+     "heading": "classified directory, 'Baths'", "page": 982, "image": "n977", "line": 261159,
+     "printed": "MEDICATED SULPHUR AND VAPOR BATHS, Joel Prescott, M. D. 175 Madison",
+     "at": {"street": "|madison|", "numbers": [175]}},
+    {"id": "oliver_turkish_baths_1871", "name": "R. W. Oliver's Turkish Baths", "what": "Turkish baths",
+     "heading": "classified directory, 'Baths'", "page": 982, "image": "n977", "line": 261164,
+     "printed": "Oliver R. W. (Turkish Baths.) 32 Washington", "at": {"street": "|washington|", "numbers": [32]}},
+    {"id": "soldan_ward_baths_1871", "name": "Soldan & Ward", "what": "baths",
+     "heading": "classified directory, 'Baths'", "page": 982, "image": "n977", "line": 261167,
+     "printed": "Soldan & Ward, 92 State",
+     "at": {"street": "|state|", "numbers": [92], "within": "st_james_hotel_1871", "sources": ["andreas_1885_v2"],
+            "why": "Andreas (vol. 2, p. 508) says the hotel at State and Washington took in 'Nos. 92, 94, 96 and 98' "
+                   "State."}},
+    {"id": "becker_baths_1871", "name": "John Becker", "what": "baths",
+     "heading": "classified directory, 'Baths'", "page": 982, "image": "n977", "line": 261155,
+     "printed": "Becker John, Clark, ne. cor. Randolph",
+     "not_placed": "Printed at a corner, not a number; this round takes baths, banks and telegraph offices only at a "
+                   "printed number."},
+    {"id": "petillon_baths_1871", "name": "Petillon Bros.", "what": "baths",
+     "heading": "classified directory, 'Baths'", "page": 982, "image": "n977", "line": 261165,
+     "printed": "Petillon Bros. Dearborn, se. cor. Madison",
+     "not_placed": "Printed at a corner, not a number; this round takes baths, banks and telegraph offices only at a "
+                   "printed number."},
+    {"id": "bennett_baths_1871", "name": "C. E. Bennett", "what": "baths",
+     "heading": "classified directory, 'Baths'", "page": 982, "image": "n977", "line": 261156,
+     "printed": "Bennett C. E. 100 State",
+     "not_placed": "Already lettered on its front by the directory signs (directory_fronts.json), whose card names it."},
+    {"id": "ribolla_baths_1871", "name": "Alexander Ribolla", "what": "baths",
+     "heading": "classified directory, 'Baths'", "page": 982, "image": "n977", "line": 261166,
+     "printed": "Ribolla Alexander, 111 Monroe",
+     "not_placed": "Monroe Street's numbers are read only at the pooled rate and have no side (the occupancy already "
+                   "carries this line as a business, reconstructed)."},
+    # Edwards pp. 980-981, classified 'Banks' and 'Banks, For Savings' (leaves n975, n976).
+    {"id": "chicago_clearing_house_1871", "name": "Chicago Clearing House", "what": "the banks' clearing house",
+     "heading": "classified directory, 'Banks'", "page": 980, "image": "n975", "line": 260654,
+     "printed": "Chicago Clearing House, Geo. A. Ives, manager, 82 Dearborn", "at": {"street": "|dearborn|", "numbers": [82]}},
+    {"id": "city_national_bank_1871", "name": "City National Bank", "what": "a national bank",
+     "heading": "classified directory, 'Banks'", "page": 980, "image": "n975", "line": 260657,
+     "printed": "City National Bank, A. D. Reed, pres. A. B. Miner, asst. cash. 156 Washington",
+     "at": {"street": "|washington|", "numbers": [156]}},
+    {"id": "commercial_national_bank_1871", "name": "Commercial National Bank", "what": "a national bank",
+     "heading": "classified directory, 'Banks'", "page": 980, "image": "n975", "line": 260661,
+     "printed": "COMMERCIAL NATIONAL BANK, H. F. Eames, pres. M. D. Buchanan, cash. 55 Dearborn",
+     "at": {"street": "|dearborn|", "numbers": [55]}},
+    {"id": "germania_bank_1871", "name": "Germania Bank", "what": "a bank",
+     "heading": "classified directory, 'Banks'", "page": 980, "image": "n975", "line": 260692,
+     "printed": "GERMANIA BANK, C. Knobelsdorff, pres. W. J. Haller, cash. 40 Clark", "at": {"street": "|clark|", "numbers": [40]}},
+    {"id": "international_mutual_trust_1871", "name": "International Mutual Trust Co.", "what": "a trust company",
+     "heading": "classified directory, 'Banks'", "page": 980, "image": "n975", "line": 260701,
+     "printed": "INTERNATIONAL MUTUAL TRUST CO., B. Loewenthal, pres. Julius Busch, vice pres. F. A. Hoffmann, cash. "
+                "R. Schloesser, asst. cash. 147 and 149 Randolph",
+     "at": {"street": "|randolph|", "numbers": [147, 149]}},
+    {"id": "marine_company_1871", "name": "Marine Company of Chicago", "what": "a bank",
+     "heading": "classified directory, 'Banks'", "page": 980, "image": "n975", "line": 260711,
+     "printed": "MARINE COMPANY of Chicago, J. Young Scammon, pres. ... Eugene C. Long, treas. 156 Lake",
+     "not_placed": "The sources disagree: an even number puts it on the north side of Lake Street, but its office was "
+                   "probably the Marine Bank building at Lake and LaSalle's south-east corner, drawn as its own structure "
+                   "(directory_fronts.json records the same conflict)."},
+    {"id": "mechanics_national_bank_1871", "name": "Mechanics National Bank", "what": "a national bank",
+     "heading": "classified directory, 'Banks'", "page": 980, "image": "n975", "line": 260717,
+     "printed": "MECHANICS NATIONAL BANK J. Young Scammon, pres. ... 154 Lake",
+     "not_placed": "J. Young Scammon's second bank, with the Marine Company's conflict: its even number and the Marine "
+                   "Bank building disagree about the side of Lake Street."},
+    {"id": "merchants_national_bank_1871", "name": "Merchants National Bank", "what": "a national bank",
+     "heading": "classified directory, 'Banks'", "page": 980, "image": "n975", "line": 260721,
+     "printed": "Merchants National Bank, C. B. Blair, pres. H. C. Wilson, sec. 108 and 110 LaSalle",
+     "at": {"street": "|lasalle|", "numbers": [108, 110]}},
+    {"id": "national_bank_of_commerce_1871", "name": "National Bank of Commerce", "what": "a national bank",
+     "heading": "classified directory, 'Banks'", "page": 980, "image": "n975", "line": 260724,
+     "printed": "NATIONAL BANK OF COMMERCE, B. F. Hadduck, pres. E. Maynard, cash 83 Dearborn",
+     "at": {"street": "|dearborn|", "numbers": [83]}},
+    {"id": "national_loan_trust_1871", "name": "National Loan & Trust Co.", "what": "a loan and trust company",
+     "heading": "classified directory, 'Banks'", "page": 980, "image": "n975", "line": 260728,
+     "printed": "NATIONAL LOAN & TRUST CO., George C. Smith, pres. Lester Bradner, jr. vice pres. W. H. Park, cash. 92 LaSalle",
+     "at": {"street": "|lasalle|", "numbers": [92]}},
+    {"id": "prairie_state_loan_1871", "name": "Prairie State Loan and Trust Co.", "what": "a loan and trust company",
+     "heading": "classified directory, 'Banks'", "page": 981, "image": "n976", "line": 260752,
+     "printed": "Prairie State Loan and Trust Co. Bacon Wheeler, pres. C. B. Meyer, cash. 95 W. Randolph",
+     "not_placed": "West Randolph Street's numbers are anchored but have no side, so the block face is not known."},
+    {"id": "real_estate_loan_trust_1871", "name": "Real Estate Loan & Trust Co.", "what": "a loan and trust company",
+     "heading": "classified directory, 'Banks'", "page": 981, "image": "n976", "line": 260756,
+     "printed": "REAL ESTATE LOAN & TRUST CO., Benj. Lombard, pres. ... 105 and 107 Monroe",
+     "not_placed": "Monroe Street's numbers are read only at the pooled rate and have no side."},
+    {"id": "traders_national_bank_1871", "name": "Traders National Bank", "what": "a national bank",
+     "heading": "classified directory, 'Banks'", "page": 981, "image": "n976", "line": 260769,
+     "printed": "TRADERS NATIONAL BANK, J. O. Rutter, pres. Thomas P. Tallman, cash. 44 Clark",
+     "at": {"street": "|clark|", "numbers": [44]}},
+    {"id": "union_insurance_trust_1871", "name": "Union Insurance & Trust Co.", "what": "an insurance and trust company",
+     "heading": "classified directory, 'Banks'", "page": 981, "image": "n976", "line": 260774,
+     "printed": "UNION INSURANCE & TRUST CO., Stephan W. Rawson, pres. Wm. B. Hoswell, cash. 133 Dearborn",
+     "at": {"street": "|dearborn|", "numbers": [133]}},
+    {"id": "german_savings_bank_1871", "name": "German Savings Bank", "what": "a savings bank",
+     "heading": "classified directory, 'Banks, For Savings'", "page": 981, "image": "n976", "line": 260790,
+     "printed": "German Savings Bank, H. Greenebaum, pres. A. Wise, cash. 34 and 36 LaSalle",
+     "at": {"street": "|lasalle|", "numbers": [34, 36]}},
+    {"id": "merchants_farmers_mechanics_savings_1871", "name": "Merchants, Farmers and Mechanics Savings Bank",
+     "what": "a savings bank", "heading": "classified directory, 'Banks, For Savings'", "page": 981, "image": "n976",
+     "line": 260798,
+     "printed": "MERCHANTS, FARMERS AND MECHANICS SAVINGS BANK, exclusively a Savings Bank. Sydney Myers, cash. 13 Clark",
+     "at": {"street": "|clark|", "numbers": [13]}},
+    # Edwards p. 1102, classified 'Telegraph Colleges' and 'Telegraph Companies' (leaf n1103).
+    {"id": "porter_telegraph_college_1871", "name": "Porter's National Telegraph College", "what": "a telegraph school, in room 9",
+     "heading": "classified directory, 'Telegraph Colleges'", "page": 1102, "image": "n1103", "line": 287438,
+     "printed": "Porter's National Telegraph College, E. Payson Porter, propr. office, room 9, 124 Washington",
+     "at": {"street": "|washington|", "numbers": [124]}},
+    {"id": "atlantic_pacific_telegraph_1871", "name": "Atlantic & Pacific Telegraph Co.", "what": "a telegraph office",
+     "heading": "classified directory, 'Telegraph Companies'", "page": 1102, "image": "n1103", "line": 287443,
+     "printed": "Atlantic & Pacific Telegraph Co. 128 Washington", "at": {"street": "|washington|", "numbers": [128]}},
+    {"id": "great_western_telegraph_1871", "name": "Great Western Telegraph Co.", "what": "a telegraph office",
+     "heading": "classified directory, 'Telegraph Companies'", "page": 1102, "image": "n1103", "line": 287445,
+     "printed": "Great Western Telegraph Co. D. A. Gage, pres. J. R. Doolittle, jr sec. A. H. Bliss, gen. supt. 84 LaSalle",
+     "at": {"street": "|lasalle|", "numbers": [84]}},
+    {"id": "pacific_atlantic_telegraph_1871", "name": "Pacific & Atlantic Telegraph Co.", "what": "a telegraph office",
+     "heading": "classified directory, 'Telegraph Companies'", "page": 1102, "image": "n1103", "line": 287449,
+     "printed": "Pacific & Atlantic Telegraph Co. office, 91 Clark", "at": {"street": "|clark|", "numbers": [91]}},
+    {"id": "western_union_telegraph_1871", "name": "Western Union Telegraph Co.", "what": "a telegraph office",
+     "heading": "classified directory, 'Telegraph Companies'", "page": 1102, "image": "n1103", "line": 287451,
+     "printed": "Western Union Telegraph Co. R. C. Rankin, manager, 94 and 96 LaSalle",
+     "at": {"street": "|lasalle|", "numbers": [94, 96]}},
+]
+ROOM_LIBERTY = "L-1871-rooms-4193"
+BLOCK_NAMES = ROOT / "data" / "context" / "1871" / "block_names.json"
+# A front takes a room when the number's place along its face falls within this share of the
+# face of the front's own span (the directory signs' slack for a street firm, city-signs-1871.js).
+ROOM_SLACK = 0.06
+
+
+def _wall_kit(walls, fid, kit):
+    w = walls.get(fid)
+    return w[0] if w and w[0] in KIT_FORM else kit
+
+
+def face_fronts(B, faces, walls):
+    """Each downtown face's fronts, as city-signs-1871.js faceOf finds them: the building's front
+    centre (half its depth out along its bearing), on the face's side, looking at the street, with
+    its span along the face as fractions. face id -> [(t0, t, t1, building id)]."""
+    out = defaultdict(list)
+    for b in B:
+        br = math.radians(b["bearing_deg"])
+        oe, on = math.sin(br), math.cos(br)
+        fe, fn = b["e"] + oe * b["depth_m"] / 2, b["n"] + on * b["depth_m"] / 2
+        best = None
+        for f in faces:
+            (ax, ay), (bx, by) = f["a"], f["b"]
+            dx, dy = bx - ax, by - ay
+            L = math.hypot(dx, dy)
+            ux, uy = dx / L, dy / L
+            along = (fe - ax) * ux + (fn - ay) * uy
+            off = -(fe - ax) * uy + (fn - ay) * ux
+            if abs(off) > f["half_m"] + 9 or abs(off) < f["half_m"] - 4:
+                continue
+            side = ("n" if fn > ay + uy * along else "s") if abs(dx) > abs(dy) else ("e" if fe > ax + ux * along else "w")
+            if side != f["side"]:
+                continue
+            sgn = 1 if off > 0 else -1
+            if oe * (-uy * sgn) + on * (ux * sgn) > -0.7:
+                continue
+            span = L - f["cross_half_m"][0] - f["cross_half_m"][1]
+            t = (along - f["cross_half_m"][0]) / span
+            if t < -0.03 or t > 1.03:
+                continue
+            if best is None or abs(off) < abs(best[0]):
+                half = b["width_m"] / 2 / span
+                best = (off, f["id"], max(0.0, min(1.0, t)), half)
+        if best:
+            _, fid, t, half = best
+            out[fid].append((t - half, t, t + half, b["id"]))
+    for v in out.values():
+        v.sort()
+    return out
+
+
+def face_flanks(B, faces):
+    """The buildings whose SIDE stands on a downtown face: a corner building fronting the cross
+    street, whose flank fills the face's end. face id -> [(t0, t, t1, building id)], the span its
+    footprint's corners cover along the face."""
+    out = defaultdict(list)
+    for b in B:
+        br = math.radians(b["bearing_deg"])
+        oe, on = math.sin(br), math.cos(br)      # front direction
+        re_, rn = on, -oe                        # the building's right hand
+        w2, d2 = b["width_m"] / 2, b["depth_m"] / 2
+        corners = [(b["e"] + oe * d * d2 + re_ * w * w2, b["n"] + on * d * d2 + rn * w * w2) for d in (-1, 1) for w in (-1, 1)]
+        for f in faces:
+            (ax, ay), (bx, by) = f["a"], f["b"]
+            dx, dy = bx - ax, by - ay
+            L = math.hypot(dx, dy)
+            ux, uy = dx / L, dy / L
+            # the building's centre must stand on the face's side
+            along_c = (b["e"] - ax) * ux + (b["n"] - ay) * uy
+            side = ("n" if b["n"] > ay + uy * along_c else "s") if abs(dx) > abs(dy) else ("e" if b["e"] > ax + ux * along_c else "w")
+            if side != f["side"]:
+                continue
+            offs = [abs(-(x - ax) * uy + (y - ay) * ux) for x, y in corners]
+            if not (f["half_m"] - 4 <= min(offs) <= f["half_m"] + 9):
+                continue
+            span = L - f["cross_half_m"][0] - f["cross_half_m"][1]
+            ts = [((x - ax) * ux + (y - ay) * uy - f["cross_half_m"][0]) / span for x, y in corners]
+            t0, t1 = min(ts), max(ts)
+            if t1 < -0.03 or t0 > 1.03:
+                continue
+            out[f["id"]].append((t0, (t0 + t1) / 2, t1, b["id"]))
+    for v in out.values():
+        v.sort()
+    return out
+
+
+def _on_face(rows, along, ok, slack=ROOM_SLACK):
+    """The front whose span holds `along` (or comes nearest, within slack), of those `ok` takes."""
+    best = None
+    for t0, t, t1, fid in rows:
+        if not ok(fid):
+            continue
+        d = t0 - along if along < t0 else along - t1 if along > t1 else 0.0
+        key = (d, abs(along - t))
+        if d <= slack and (best is None or key < best[0]):
+            best = (key, fid)
+    return best[1] if best else None
+
+
+def place_rooms(B, walls, walls_doc_buildings, fronts, groups, index, models, front, by_group, cache):
+    """T-4193: each reviewed room's building, or why none. Returns the doc's `rooms`."""
+    blocks = {b["id"]: b for b in json.loads(BLOCK_NAMES.read_text())["blocks"]}
+    faces = fronts["faces"]
+    rows_of = face_fronts(B, faces, walls)
+    flanks_of = face_flanks(B, faces)
+    bmap = {b["id"]: b for b in B}
+
+    def upstairs_ok(fid):   # a room is kept in a shop or business block of two storeys or more
+        kit = _wall_kit(walls, fid, bmap[fid]["kit"])
+        return KIT_FORM.get(kit) in ("shop", "block") and STOREYS.get(kit, 1) >= 2
+
+    placed, not_placed = [], []
+    for r in ROOMS:
+        base = {k: r[k] for k in ("id", "name", "what", "heading", "printed", "page", "line")}
+        base["image"] = IA_PAGE.format(r["image"])
+        if "not_placed" in r:
+            not_placed.append({**base, "why": r["not_placed"]})
+            continue
+        at = r["at"]
+        fid = how = address = None
+        if "block" in at:
+            bk = blocks.get(at["block"])
+            if not bk:
+                raise SystemExit(f"ROOMS {r['id']}: no named block {at['block']}")
+            fid = _on_face(rows_of.get(bk["face"], []), bk["along"], upstairs_ok, 0.04 if bk["placed_by"] != "between" else 0.25)
+            address = f"the {bk['name']}"
+            how = (f"In the {bk['name']}, which the directory prints at {bk['listing']['text'].split('—')[-1].strip().rstrip('.')} "
+                   f"(its list of blocks, p. {bk['listing']['page']}); this is the building that stands at that corner "
+                   f"(inferred).")
+        elif "corner" in at:
+            key = resolve(at["street"], groups, index)
+            x = resolve(at["cross"], groups, index)
+            P = crossing(groups[key], groups[x], cache) if key and x else None
+            if not P:
+                raise SystemExit(f"ROOMS {r['id']}: its corner is not drawn")
+            q = at["corner"]
+            best = []
+            for k in (key, x):
+                g = groups[k]
+                t = chain(g, P)
+                for ft, fside, b_id in by_group.get(k, []):
+                    if abs(ft - t) > 30 or not upstairs_ok(b_id):
+                        continue
+                    b = bmap[b_id]
+                    if (q[0] == "n") != (b["n"] > P[1]) or (q[1] == "e") != (b["e"] > P[0]):
+                        continue
+                    best.append((math.hypot(b["e"] - P[0], b["n"] - P[1]), b_id))
+            fid = min(best)[1] if best else None
+            address = f"{street_display(at['street'])}, {q}. cor. {street_display(at['cross'])}"
+            how = (f"At the corner the book prints, in its {q}. quarter: the building of two storeys or more nearest "
+                   f"the crossing of the drawn streets (inferred).")
+        else:
+            nums = at["numbers"]
+            mid = (nums[0] + nums[-1]) / 2
+            address = f"{' and '.join(map(str, nums))} {street_display(at['street'])}"
+            ds = {v: k for k, v in FRONT_STREETS.items()}.get(at["street"])
+            face = next((f for f in faces if ds and f["directory_street"] == ds and f["numbers"][0] <= nums[0] <= f["numbers"][1]
+                         and (nums[0] % 2 == 0) == (f["parity"] == "even")), None)
+            if face and at.get("within"):
+                # a named building of street_walls.json whose own source puts this number in it
+                nb = next(x for x in walls_doc_buildings if x["id"] == at["within"])
+                lo, hi = face["numbers"]
+                along = (mid - lo) / max(1, hi - lo)
+                fid = _on_face(rows_of.get(face["id"], []), along, lambda f: f in nb["rows"] and upstairs_ok(f), 0.25)
+                how = (f"In the {nb['name']}: {at['why']} This is the hotel's front nearest No. {nums[0]} by the "
+                       f"directory's numbering of the face (inferred).")
+            elif face:
+                lo, hi = face["numbers"]
+                along = (mid - lo) / max(1, hi - lo)
+                fid = _on_face(rows_of.get(face["id"], []), along, upstairs_ok)
+                where = "this is the front that stands there"
+                if not fid:
+                    # no front looks at the street there: the corner building whose side fills that stretch
+                    fid = _on_face(flanks_of.get(face["id"], []), along, upstairs_ok)
+                    where = "no front looks onto the street there, and this is the corner building whose side fills that stretch"
+                how = (f"By the directory's numbering of the downtown faces (directory_fronts.json): No. {nums[0]} is on the "
+                       f"{face['side']}. side of {face['street']} between {face['between'][0]} and {face['between'][1]} "
+                       f"(Nos. {lo}-{hi}), about {round(along * 100)} per cent of the way along; {where} (inferred).")
+            else:
+                key = resolve(at["street"], groups, index)
+                m = models.get(key) if key else None
+                if not m or m.get("tier") not in ("anchors", "anchor_origin") or not m.get("odd"):
+                    raise SystemExit(f"ROOMS {r['id']}: its street is not numbered from anchors with a side")
+                g = groups[key]
+                t = m["origin_t"] + m["dir"] * number_at(m, mid)
+                sides = ("n", "s") if g["ew"] else ("e", "w")
+                side = m["odd"] if nums[0] % 2 else (sides[1] if m["odd"] == sides[0] else sides[0])
+                best = [(abs(ft - t), b_id) for ft, fside, b_id in by_group.get(key, [])
+                        if fside == side and abs(ft - t) <= 20 and upstairs_ok(b_id)]
+                fid = min(best)[1] if best else None
+                how = (f"By the street's own numbering, fitted through the book's anchors: No. {nums[0]} on the {side}. "
+                       f"side; the nearest building of two storeys or more (inferred).")
+        if not fid:
+            raise SystemExit(f"ROOMS {r['id']}: no building of two storeys or more stands at {address}")
+        placed.append({**base, "building": fid, "address": address, "grade": "inferred", "place_note": how,
+                       "place_sources": [SOURCE] + at.get("sources", []),
+                       "citations": source_citations(at.get("sources", []))})
+    return {"liberty": ROOM_LIBERTY, "source_id": SOURCE,
+            "grades": {"listing": "attested", "building": "inferred"},
+            "placed": placed, "not_placed": not_placed}
+
 
 def build(ex, ctx, walls_doc, fronts, landmarks=()):
     VOCAB.clear()
@@ -1152,6 +1572,8 @@ def build(ex, ctx, walls_doc, fronts, landmarks=()):
                       "note": {"printed": r["printed"], "image": IA_PAGE.format(r["image"]), "place": r["place"],
                                "place_note": r["place_note"], "place_sources": r["place_sources"], "later": r.get("later"),
                                "citations": alpha_citations(r)}})
+    # T-4193: the reviewed rooms, on the buildings their printed addresses reach (no listing moves).
+    rooms = place_rooms(B, walls, walls_doc.get("buildings", []), fronts, groups, index, models, front, by_group, cache) if ROOMS else None
     estimates = {}
     for b in B:
         fid = b["id"]
@@ -1292,6 +1714,8 @@ def build(ex, ctx, walls_doc, fronts, landmarks=()):
     }
     if alpha:
         doc["alphabetical"] = {str(a["i"]): a["note"] for a in alpha}
+    if rooms:
+        doc["rooms"] = rooms
     return doc
 
 
@@ -1301,8 +1725,12 @@ ALPHA_HEADING = "(the alphabetical list)"
 def alpha_citations(r):
     """The card names a reviewed line's other sources by their titles: each one's citation, read
     from its data/sources record (city-context.js adds them to the building's citations)."""
+    return source_citations(r["place_sources"] + ((r.get("later") or {}).get("sources") or []))
+
+
+def source_citations(sids):
     out = []
-    for sid in dict.fromkeys(r["place_sources"] + ((r.get("later") or {}).get("sources") or [])):
+    for sid in dict.fromkeys(sids):
         src = json.loads((ROOT / "data" / "sources" / f"{sid}.json").read_text())
         tier = src.get("tier")
         out.append({"source_id": sid, "tier": int(tier) if str(tier).isdigit() else tier,
@@ -1441,12 +1869,57 @@ def verify(text, ctx_ids):
                 errs.append(f"listing {i}: source {sid} does not resolve")
             elif sid not in {c.get("source_id") for c in n.get("citations") or []}:
                 errs.append(f"listing {i}: source {sid} has no citation for the card")
+    errs += verify_rooms(doc.get("rooms"), ctx_ids)
     for key, m in doc["numbering"].items():
         if m["tier"] in ("anchors", "anchor_origin") and not m["anchors"]:
             errs.append(f"{key}: an anchored street without anchors")
         for a in m.get("anchors", []):
             if not a[2]:
                 errs.append(f"{key}: an anchor without evidence")
+    return errs
+
+
+def verify_rooms(rooms, ctx_ids):
+    """T-4193: every room is a reviewed line with its printed text, page and page image; a placed one
+    stands in a building of the city, graded no better than inferred, its sources resolving; and every
+    reviewed line is either placed or set down as not placed with its reason, never dropped."""
+    errs = []
+    if not ROOMS:
+        return errs
+    if not rooms:
+        return ["rooms: the reviewed list is not in the file"]
+    if rooms.get("liberty") != ROOM_LIBERTY or rooms.get("source_id") != SOURCE:
+        errs.append("rooms: liberty or source")
+    reviewed = {r["id"]: r for r in ROOMS}
+    seen = Counter()
+    for kind in ("placed", "not_placed"):
+        for x in rooms.get(kind, []):
+            rid = x.get("id")
+            seen[rid] += 1
+            r = reviewed.get(rid)
+            if not r or (x.get("printed"), x.get("page"), x.get("line")) != (r["printed"], r["page"], r["line"]):
+                errs.append(f"room {rid}: a line nobody reviewed, or its printed text, page or line changed")
+                continue
+            if x.get("image") != IA_PAGE.format(r["image"]):
+                errs.append(f"room {rid}: without the page image it was read on")
+            if kind == "not_placed":
+                if "not_placed" not in r or not x.get("why"):
+                    errs.append(f"room {rid}: set down as not placed without its reason")
+                continue
+            if "not_placed" in r:
+                errs.append(f"room {rid}: placed though reviewed as not placed")
+            if x.get("building") not in ctx_ids:
+                errs.append(f"room {rid}: not a building of the 1871 city")
+            if x.get("grade") not in ("inferred", "reconstructed"):
+                errs.append(f"room {rid}: its building graded above inferred")
+            if not x.get("place_note") or not x.get("address"):
+                errs.append(f"room {rid}: no place note")
+            for sid in x.get("place_sources", []):
+                if not (ROOT / "data" / "sources" / f"{sid}.json").exists():
+                    errs.append(f"room {rid}: source {sid} does not resolve")
+    for rid in reviewed:
+        if seen[rid] != 1:
+            errs.append(f"room {rid}: set down {seen[rid]} times (a reviewed line is placed or not placed, once)")
     return errs
 
 
@@ -1507,6 +1980,21 @@ def self_test():
         d2 = copy.deepcopy(d)
         d2["alphabetical"][str(al)]["place_sources"] = ["stead_1894_invented"]
         expect("an alphabetical line resting on an invented source", json.dumps(d2), True)
+    if d.get("rooms"):
+        d2 = copy.deepcopy(d); d2["rooms"]["placed"][0]["printed"] = "SOMEBODY UNREAD—1 Nowhere."
+        expect("a room nobody read on the page", json.dumps(d2), True)
+        d2 = copy.deepcopy(d); d2["rooms"]["placed"][0]["building"] = "context1871_nowhere"
+        expect("a room moved onto a building that is not in the city", json.dumps(d2), True)
+        d2 = copy.deepcopy(d); d2["rooms"]["placed"][0]["grade"] = "attested"
+        expect("a room's building graded attested", json.dumps(d2), True)
+        d2 = copy.deepcopy(d); d2["rooms"]["placed"][0]["image"] = ""
+        expect("a room without its page image", json.dumps(d2), True)
+        d2 = copy.deepcopy(d); d2["rooms"]["not_placed"].pop(0)
+        expect("a reviewed room silently dropped", json.dumps(d2), True)
+        d2 = copy.deepcopy(d); d2["rooms"]["not_placed"][0]["why"] = ""
+        expect("a room not placed without its reason", json.dumps(d2), True)
+        d2 = copy.deepcopy(d); d2["rooms"]["placed"][0]["place_sources"] = ["edwards_1871_invented"]
+        expect("a room resting on an invented source", json.dumps(d2), True)
     damaged = good[: len(good) // 2]
     try:
         json.loads(damaged)

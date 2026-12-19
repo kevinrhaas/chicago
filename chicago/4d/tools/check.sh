@@ -5427,7 +5427,9 @@ step "1871 boards say whole, sensible words: headings read the right way round, 
 # every listed building's listing keeps its page, line and placement.
 step "1871 occupancy reproduces from its directory extraction and keeps its listings (T-4007)" \
   python3 -I tools/build_1871_occupancy.py --check
-selftest "1871 occupancy check refuses an invented source, an estimate passed off as a listing and a lost line (T-4007)" \
+# T-4193: and its named rooms (ROOMS) — each a line read on the page image, on a building of the city graded
+# no better than inferred, every reviewed line placed or set down as not placed with its reason.
+selftest "1871 occupancy check refuses an invented source, an estimate passed off as a listing, a lost line, and an unread, dropped or over-graded room (T-4007, T-4193)" \
   python3 -I tools/build_1871_occupancy.py --self-test
 step "1871 cards carry their occupancy: a listing attested with page and line, an estimate reconstructed, firm-lettered fronts unchanged (T-4007)" \
   node tools/test_1871_occupancy_card.mjs
