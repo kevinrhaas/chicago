@@ -1,0 +1,30 @@
+{
+ "_doc": "T-4192. The lettering on The State Savings Institution (the \"Bee Hive\"), 80-82 LaSalle Street: what tools/paint_landmark_sheets.py letters into assets/textures/landmark_1871_sheets/bee_hive_bank_1871.jpg (and its layout .json), which the landmark generator maps onto the quads the record places by each board's id.",
+ "structure_id": "bee_hive_bank_1871",
+ "px_per_m": 40,
+ "sheet_px": [
+  1024,
+  256
+ ],
+ "grade": "attested",
+ "liberty": "L-1871-downtown-4192",
+ "note": "The words and their places are read from Andreas's engraving (for Hooley's, the house's name from the directory and Andreas's text); the letters' face and colours are reconstructed, the grounds matched to the walls.",
+ "boards": {
+  "savings_institution": {
+   "w_m": 4.6,
+   "h_m": 0.5,
+   "ground": "#d9d2c0",
+   "letter": "#2b221a",
+   "seams_m": 0,
+   "margin_m": 0.02,
+   "lines": [
+    {
+     "text": "SAVINGS  INSTITUTION",
+     "face": "roman",
+     "size": 1.0
+    }
+   ],
+   "border": false
+  }
+ }
+}

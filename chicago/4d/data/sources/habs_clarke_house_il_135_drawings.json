@@ -1,0 +1,29 @@
+{
+ "id": "habs_clarke_house_il_135_drawings",
+ "type": "illustration",
+ "citation": "Historic American Buildings Survey. The Widow Clarke House, Chicago, Cook County, Illinois. HABS IL-135 (HABS ILL,16-CHIG,4-), measured drawings, sheets 0-6 (sheet 2: east, south and north elevations, 1/8\" = 1'-0\", del. Paul C. Shattuck; sheet 3: entrance, cornice, basement-window and shutter details, del. Mary Ann E. Crawford), with the written historical and descriptive data (4 pp., District No. Ill. 1, Earl H. Reed, district officer). Library of Congress, Prints and Photographs Division.",
+ "author": "Historic American Buildings Survey (Northern Illinois district, Earl H. Reed, district officer)",
+ "date": "1934-1935",
+ "describes_date": "1934-1935 (the house as surveyed at 4526 South Wabash Avenue, moved there in 1872; built 1836)",
+ "repository": "Library of Congress, Prints and Photographs Division (HABS/HAER/HALS collection), item il0096",
+ "url": "https://www.loc.gov/item/il0096/",
+ "locator": "Sheet 0: 'Originally located on Michigan Avenue, near Sixteenth Street'. Sheet 2 dimension strings: basement 6'-6\" above grade, first storey 12'-0\", 17'-9\" first floor to the eaves, 25'-10\" to the pediment's apex, 29'-4\" to the ridge; the cupola, four chimneys, the gable ends' oculus and round-headed window. Sheet 1 (plan): 47'-7\" by 42'-6\"; 'originally had porticos with wide steps both front and rear'. Sheet 3: door 3'-2 1/2\" by 7'-7\", the side lights and transom, first-floor shutters 9'-9\". Data pages 1-3: built 1836 by Henry B. Clarke; block 2 between State Street and the lake, Sixteenth and Eighteenth Streets; foreclosed 1860, subdivided 1862; 'in 1872 it was moved and the porticos were removed, orientation remained the same'; with W. B. Ogden's house by Van Osdel, 'one of the two most pretentious houses in Chicago'.",
+ "tier": 4,
+ "rights_status": "no_known_restrictions",
+ "rights_note": "Works of the U.S. Government (HABS). LOC rights advisory: 'No known restrictions on images made by the U.S. Government; images copied from other sources may be restricted.' The measured drawings are HABS's own work.",
+ "asset_use": "geometry",
+ "verified": true,
+ "access_notes": "Read 2026-12-18 (T-4195) from the Library's sheet images (tile.loc.gov storage-services, master/pnp/habshaer/il/il0000/il0096/sheet/0000Na.tif) and the data pages PDF; dimensions quoted from the printed strings, the bay centres scaled off sheet 2.",
+ "note": "Drawn about 1934 of the house as it stood after its 1872 move, without its porticoes; the porticoes are known from sheet 1's note and the copy photograph (habs_clarke_house_il_135_photo_1).",
+ "what_it_supplies": [
+  "the house's plan, storey heights, eave, pediment and ridge heights",
+  "the five-bay fronts, the gable ends, the cupola and the chimneys",
+  "the door, windows and shutters",
+  "the first site, the date and the builder"
+ ],
+ "what_it_does_not_supply": [
+  "the porticoes' form (removed by 1872)",
+  "colour",
+  "the lot in 1871"
+ ]
+}

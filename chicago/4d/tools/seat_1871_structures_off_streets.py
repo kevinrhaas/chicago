@@ -64,6 +64,10 @@ REFUSED: dict[str, str] = {
     "protestant_orphan_asylum_1871":
         "the plan draws Michigan Avenue twice here, the 1870 map's reading and the eased arterial 10 to 35 m "
         "east of it, and the asylum's lot lies between them; it moves when the doubled avenue is taken out",
+    "west_market_hall_1871":
+        "the market hall stood in the middle of Randolph Street, which was widened round it from Desplaines "
+        "to Halsted (T-4194; City of Chicago, Fulton-Randolph Market District report, pp. 4, 8): its place "
+        "is the street's crown, and the horse cars part round it",
 }
 
 

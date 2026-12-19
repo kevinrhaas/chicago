@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_067",
  "scene": "1871",
- "name": "The Bucklev household at 13 Ewing",
+ "name": "The Costello household at 334 W. Polk",
  "head": "hh_1871_dekoven_067_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0072_002_n_10",
+   "place_or_structure_id": "context1871_core_0233_003_n_08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Bucklev at 13 Ewing (p. 161); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Michael Costello at 334 W. Polk (p. 228); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 161",
-   "claim": "The head of the household as the alphabetical directory prints them: Bucklev Michael, l«b, r. 13 Ewing. The rest of the household is reconstructed."
+   "locator": "p. 228",
+   "claim": "The head of the household as the alphabetical directory prints them: Costello Michael, no calling printed, r. 334 W. Polk. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_067_1",
-   "name": "Michael Bucklev",
+   "name": "Michael Costello",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 161: printed 'Bucklev Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 228: printed 'Costello Michael', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 161)",
+     "value": "As Edwards' 1871 directory prints it (p. 228)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "13 Ewing",
+     "value": "334 W. Polk",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 161",
-     "claim": "Bucklev Michael, l«b, r. 13 Ewing"
+     "locator": "p. 228",
+     "claim": "Costello Michael, no calling printed, r. 334 W. Polk"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Bucklev living at 13 Ewing (p. 161). He was born about 1831 in County Limerick, Ireland and came to Chicago about 1857. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Michael Costello living at 334 W. Polk (p. 228). He was born about 1831 in County Limerick, Ireland and came to Chicago about 1857. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_067_2",
-   "name": "Catherine Bucklev",
+   "name": "Catherine Costello",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +202,7 @@
   },
   {
    "id": "hh_1871_dekoven_067_3",
-   "name": "Ellen Bucklev",
+   "name": "Ellen Costello",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +271,7 @@
   },
   {
    "id": "hh_1871_dekoven_067_4",
-   "name": "Ann Bucklev",
+   "name": "Ann Costello",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

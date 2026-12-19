@@ -1,0 +1,24 @@
+{
+  "id": "browne_1855_american_poultry_yard",
+  "type": "book",
+  "citation": "D. J. Browne, The American Poultry Yard: Comprising the Origin, History, and Description of the Different Breeds of Domestic Poultry. New York: C. M. Saxton, 1855.",
+  "author": "Daniel Jay Browne (1804-1867)",
+  "date": "1855",
+  "describes_date": "American domestic fowl of the 1850s",
+  "repository": "Cornell University Library, digitized by the Internet Archive (identifier 31924002975393)",
+  "url": "https://archive.org/details/31924002975393",
+  "locator": "p. 29, engraving 'The Dorking Fowl' (cock and hen, leaf n34 of the scan); p. 74, 'Mongrels and barn-door fowls'; p. 80, 'The Dominique, or Dominica Fowl' ('very common, at present, in the New-York markets ... light-grey color, each feather barred crosswise by bands of a darker shade').",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States in 1855; public domain by age. The Internet Archive's record: 'Public domain. The BHL considers that this work is no longer under copyright protection.' No page image is committed.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-3553 P11) from the Internet Archive's page images of pp. 29-31, 60, 71-80 and the book's OCR text.",
+  "what_it_supplies": [
+    "A period side view of a hen (the Dorking hen's full body, raised tail, small head and single comb) and the colours of the common American fowl: the barred grey Dominique and the mixed barn-door fowl."
+  ],
+  "what_it_does_not_supply": [
+    "Any Chicago hen or flock; how many hens a lot kept."
+  ],
+  "note": "T-3553 P11: the shape and colours of the 1871 town's hens. Flock sizes are reconstructed."
+}

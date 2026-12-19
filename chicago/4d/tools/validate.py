@@ -344,7 +344,12 @@ WIDE_RANGE_YEARS = 12
 # 2026-12-12, 782 -> 790 MiB: the owner's card choice "Raise to 790 MB" for the evening's 1871
 # PRs (batch #2871 read 782.2; #2840, #2869, #2870 stood at the line on their own).
 # 790 + 138.5 = 928.5 MiB, 25 MiB under the deploy's 953.674 MiB limit. docs/SITE-BUDGET.md §26.
-SITE_BUDGET_MB = 790
+# T-4192..T-4196, 2026-12-18, 790 -> 795 MiB: the 1871 missing places (Lind Block, the
+# engraved banks and blocks, seminaries, the Home for the Friendless, West Market Hall, the
+# Couch tomb and Catholic Cemetery, Clarke and Bellinger houses, the town's animals) add about
+# 7 MiB with their phone twins; with dev's growth under it the PR's tree read 791.13.
+# 795 + 138.5 = 933.5 MiB, 20 MiB under the deploy's 953.674 MiB limit. docs/SITE-BUDGET.md §28.
+SITE_BUDGET_MB = 795
 # Warn at 90 % of it. See run_site_check for why this band exists (T-0722).
 SITE_WARN_FRACTION = 0.90
 # Identical files smaller than this are not worth a merge refusal (T-0722).

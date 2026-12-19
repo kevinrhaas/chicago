@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_030",
  "scene": "1871",
- "name": "The Keith household at S. Green",
+ "name": "The Warren household at 15 N. Morgan",
  "head": "hh_1871_west_madison_030_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0583_003_s_07",
+   "place_or_structure_id": "context1871_core_0537_004_s_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William G. Keith at S. Green (p. 493); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John B. Warren at 15 N. Morgan (p. 925); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 493",
-   "claim": "The head of the household as the alphabetical directory prints them: Keith William G., ship owner, r. S. Green. The rest of the household is reconstructed."
+   "locator": "p. 925",
+   "claim": "The head of the household as the alphabetical directory prints them: Warren John B., steamboat inspector 144 Madison, r. 15 N. Morgan. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_030_1",
-   "name": "William G. Keith",
+   "name": "John B. Warren",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 493: printed 'Keith William G.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 925: printed 'Warren John B.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 493)",
+     "value": "As Edwards' 1871 directory prints it (p. 925)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "S. Green",
+     "value": "15 N. Morgan",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "144 Madison",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 493",
-     "claim": "Keith William G., ship owner, r. S. Green"
+     "locator": "p. 925",
+     "claim": "Warren John B., steamboat inspector 144 Madison, r. 15 N. Morgan"
     }
    ],
    "history": {
@@ -122,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William G. Keith living at S. Green (p. 493). He was born about 1842 in New York and came to Chicago about 1867. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John B. Warren living at 15 N. Morgan (p. 925). He was born about 1842 in New York and came to Chicago about 1867. On a working day he leaves home in the morning for work at 144 Madison (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_030_2",
-   "name": "Frances Keith",
+   "name": "Frances Warren",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in New York and came to Chicago about 1867. She keeps house for her husband William and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1843 in New York and came to Chicago about 1867. She keeps house for her husband John and their family on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_030_3",
-   "name": "Horace Keith",
+   "name": "Horace Warren",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

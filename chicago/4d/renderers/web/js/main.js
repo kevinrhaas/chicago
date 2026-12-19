@@ -3232,6 +3232,16 @@ async function boot() {
     })).catch((err) => { problems.push(`lots: ${err?.message ?? err}`); return null; })
     : null;
   if (lots1871) { scene3d.add(lots1871.group); api.lots1871 = lots1871; }
+  // T-3553 P11 — the town's animals (data/lots/1871.animals.json, beside the lots): cows by their
+  // sheds and the O'Learys' herd in its yard, pigs in their pens, hens about their coops, dogs and
+  // cats in the yards and on the walks; rigged, instanced, cross-faded near to far.
+  const townAnimals = lots1871
+    ? await import('./town-animals-1871.js').then((m) => m.createTownAnimals1871({
+      dataBase: layerBase('lots'), terrain, problems: layerProblems('lots'), ...detailOpts(),
+      floorAt: (e, n) => api.contextCity?.floorHeight?.(e, n) ?? null,
+    })).catch((err) => { problems.push(`town animals: ${err?.message ?? err}`); return null; })
+    : null;
+  if (townAnimals) { scene3d.add(townAnimals.group); api.townAnimals = townAnimals; }
   // T-3488 — the house lots' back and side yards (data/back_yards/<scene>.json): the paved
   // terraces by the rear doors, the walks to the coach houses and round to the front steps,
   // the gangways, drying yards and kitchen gardens, as textured ground decals on the
@@ -3489,6 +3499,8 @@ async function boot() {
     engine.onFire((iso) => { try { streetTrees.setBurnt?.(iso ? burntTree : null); } catch (err) { console.warn('[fire] trees', err); } });
     // T-3895: a lot the fire has reached chars; once it has passed, its wood is gone.
     engine.onFire((iso) => { try { lots1871?.setFire(iso ? engine : null); } catch (err) { console.warn('[fire] lots', err); } });
+    // T-3553 P11: the animals are gone from a lot the fire has reached.
+    engine.onFire((iso) => { try { townAnimals?.setFire(iso ? engine : null); } catch (err) { console.warn('[fire] animals', err); } });
     // T-3885: the downtown name boards outside the stops go with their fronts, by the trees' clock.
     engine.onFire((iso) => { try { contextCity?.setSignsBurnt?.(iso ? burntTree : null); } catch (err) { console.warn('[fire] signs', err); } });
     // Kevin 2026-12-11: the wooden poles, wires and goods on the walks burn with the district at the
@@ -4651,6 +4663,7 @@ async function boot() {
         scene3d.add(contextCity.group);
         scene3d.remove(previous.group);
         api.contextCity = contextCity;
+        contextCity.fairFigures?.attach(api.humans?.assets);
         contextCity.cityTraffic?.setBlockers?.(cityTrafficBlockers);
         if (previous.fairTransit) {
           // Switching detail replaces all the vehicles. Return any passenger
@@ -4694,6 +4707,7 @@ async function boot() {
       streetFurniture.setDetail(level);
       api.figureLight?.setDetail(level);
       lots1871?.setDetail(level);
+      townAnimals?.setDetail(level);
       frontYards.setDetail(level);
       backYards.setDetail(level);
       gardens.setDetail(level);
@@ -4785,6 +4799,7 @@ async function boot() {
     streetFurniture.setDetail(level);
     api.figureLight?.setDetail(level);
     lots1871?.setDetail(level);
+    townAnimals?.setDetail(level);
     frontYards.setDetail(level);
     backYards.setDetail(level);
     gardens.setDetail(level);
@@ -5203,6 +5218,55 @@ async function boot() {
   // T-3490: men at a shared duty — a knot talking, a sentry's beat, a rank (human-duties.js).
   // The day engine owns quarters and trips; the duty layer owns a person at their post.
   const sunHour = () => { const [h, m] = String(world.sunTime ?? '').split(':').map(Number); return Number.isFinite(h) ? h + (m || 0) / 60 : null; };
+  // T-4175 (P6): the White Stockings' game, played on a stage of its own while the visitor is within
+  // reach of the grounds on a game day between the players' hours (ball-game-1871.js); let go as
+  // its people go (`drain`) when the game ends or the visitor walks away. The ball in flight is
+  // drawn where ballAt puts it; in a hand it is the hand's (human-fight.js `ball`).
+  function ballGameRunner(doc) {
+    let mods = null, loading = null, stage = null, plan = null, since = 1, ball = null;
+    const home = doc.players.diamond.home;
+    const off = () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; };
+    const load = () => (loading ??= Promise.all([import('./jaunt-stage.js'), import('./human-fight.js'), import('./ball-game-1871.js')])
+      .then(([js, fight, game]) => { useFightMotions(fight); mods = { js, fight, game }; }));
+    const runner = {
+      get plan() { return plan; },
+      get named() { return stage && plan ? stage.named : []; },
+      pick: (ray) => (stage && plan ? stage.pick(ray) : null),
+      meet: (hit, v) => !!(stage && plan && stage.meet(hit, v)),
+      snapshot: () => ({ plan: plan ? { id: plan.id, visitors: plan.game.visitors, loop: plan.loop } : null, clock: stage?.clock ?? null,
+        laps: stage?.laps ?? 0, ball: ball?.visible ? { e: ball.position.x, n: -ball.position.z, y: ball.position.y } : null, ...(stage?.snapshot() ?? {}) }),
+      update(dt) {
+        since += dt;
+        if (since >= 1) {
+          since = 0;
+          const h = sunHour();
+          const v = walker?.state;
+          const want = !!api.humans && !off() && Number.isFinite(h) && v && Math.hypot(v.e - home[0], v.n - home[1]) < 650;
+          if (want && !mods) { void load(); return; }
+          const next = want ? mods.game.planGame(doc, { date: world.sunDate ?? null, minute: h * 60 }) : null;
+          if (next && next.id !== plan?.id) {
+            stage ??= mods.js.createJauntStage({ humans: api.humans, parent: api.humans.group, tier: () => api.humans?.tier ?? 'full',
+              eye: () => camera.getWorldPosition(new THREE.Vector3()), view: () => camera, fight: mods.fight });
+            plan = next;
+            stage.sync(plan, { arrived: true });
+          } else if (!next && plan) { stage?.drain(); plan = null; }
+        }
+        if (!stage) return;
+        stage.update(dt);
+        const at = plan && mods ? mods.game.ballAt(plan, stage.clock) : null;
+        if (at && !ball) {
+          ball = new THREE.Mesh(new THREE.SphereGeometry(0.037, 12, 9), new THREE.MeshStandardMaterial({ color: 0xe6e0d2, roughness: 0.7 }));
+          ball.name = 'ball_game_ball';
+          scene3d.add(ball);
+        }
+        if (ball) {
+          ball.visible = !!at && api.humans?.shown !== false;
+          if (at) ball.position.set(at.e, terrain.surfaceHeight(at.e, at.n) + at.h, -at.n);
+        }
+      },
+    };
+    return runner;
+  }
   api.duties = createHumanDuties({ humans: api.humans, three: THREE, hour: sunHour,
     // Calls, requested activities, social breaks and jaunts temporarily release a duty.
     held: (actor) => api.days?.isOccupied(actor) ?? false });
@@ -5519,6 +5583,10 @@ async function boot() {
           off: () => { const m = fireState.engine?.minute; return (m !== null && m !== undefined) || !!api.postFire?.crowd; } });
         api.crowd.addSource({ outdoors: (v, within, limit) => ballCrowd.outdoors(v, within, limit) });
         api.ballCrowd = ballCrowd;
+        // T-4175 (P6, Kevin 2026-12-18: "We should add the ball players"): and the two nines at
+        // play on the field, an umpire and the cheering before the stand, staged on the people rigs
+        // (ball-game-1871.js, played by jaunt-stage.js) while the visitor is near the grounds.
+        if (ballDoc.players) api.ballGame = ballGameRunner(ballDoc);
       }
       // T-3887: and the night's crowd through the river tunnels, under the river.
       if (api.tunnels1871) api.crowd.addSource({ outdoors: (v, within) => api.tunnels1871.crowd(v, within, inside?.people ?? []) });
@@ -5571,16 +5639,30 @@ async function boot() {
     fairFooting = fair.fairFooting;
     const fairPeople = daysScene === '1933'
       ? (await import('./fair-people-1933.js')).createFairPeople1933(sunHour) : fair.createFairPeople(sunHour);
+    // T-4415 (the owner, 2026-12-18: "Almost nobody is there ... The fair drew more than 100,000
+    // visits a day"): the 1893 day's own crowd, sized from the paid admissions of the fair day
+    // and the hour, densest at the Court of Honor, the Midway and Wooded Island, with the
+    // Columbian Guard at posts and on rounds (fair-throng-1893.js, fair-attendance-1893.js).
+    const fairThrong = daysScene === '1893' && contextCity?.doc?.fair_walks
+      ? (await import('./fair-throng-1893.js')).createFairThrong({ doc: contextCity.doc, day: loaded.scene.target_date, hour: sunHour,
+        // On the paving itself, never on a gallery, deck or awning roof drawn over it.
+        standable: (e, n) => figureGround(e, n) - (fairFooting?.(contextCity, e, n) ?? terrain.surfaceHeight(e, n)) < 0.5 })
+      : null;
+    api.fairThrong = fairThrong;
     // T-4404: the South Side's own people on the walks, at the shop doors, corners and houses.
     const cityPeople = daysScene === '1933' && contextCity?.cityTraffic
       ? (await import('./city-people-1933.js')).createCityPeople1933(sunHour, contextCity.cityTraffic) : null;
     api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene,
-      heightAt: figureGround, assetIds: [...new Set([...fairPeople.assetIds, ...(cityPeople?.assetIds ?? [])])], problems: layerProblems('context'),
+      heightAt: figureGround, assetIds: [...new Set([...fairPeople.assetIds, ...(fairThrong?.assetIds ?? []), ...(cityPeople?.assetIds ?? [])])],
+      problems: layerProblems('context'),
       engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) });
     api.crowd.addSource(fairPeople);
+    if (fairThrong) api.crowd.addSource(fairThrong);
     if (cityPeople) { api.crowd.addSource(cityPeople); api.cityPeople = cityPeople; }
     scene3d.add(api.crowd.group);
   }
+  // T-4414: the 1893 trains' riders and crews are the fair visitors' own figures, posed once.
+  contextCity?.fairFigures?.attach(api.humans?.assets);
   // T-3504 (owner, 2026-11-08: "two people occupying the same space? Prevent that"): every year's
   // figures kept a body's width apart, standing or walking, after the layers above move them;
   // never into a building, by the router's grid once something has built it.
@@ -6325,6 +6407,8 @@ async function boot() {
     for (const m of api.fireScenes?.named ?? []) if (m.name) out.push(m);
     // T-3863: and the burnt district's people in the days after.
     for (const m of api.afterScenes?.named ?? []) if (m.name) out.push(m);
+    // T-4175: and the ball players.
+    for (const m of api.ballGame?.named ?? []) if (m.name) out.push(m);
     // T-3780: and classmates walking the town with the visitor, by first name.
     for (const m of api.classmates?.named ?? []) if (m.name) out.push(m);
     return out;
@@ -8111,7 +8195,7 @@ async function boot() {
         else open();
       } });
     }
-    if (resolved.from === 'transit:1933') {
+    if (/^transit:(1893|1933)$/.test(resolved.from ?? '')) {
       return travel.go(resolved, { onArrive: () => {
         // The street router finds a nearby approach. A platform may lie
         // above it, with a public street on the level below.
@@ -10021,15 +10105,16 @@ async function boot() {
   // T-3553: the staged castmate of a jaunt stop under `ndc` (the crosshair when null), or null.
   const stageRay = new THREE.Raycaster();
   function pickStaged(ndc = null) {
-    if (!api.jauntStage?.pick && !api.fireScenes?.pick && !api.afterScenes?.pick) return null;
+    if (!api.jauntStage?.pick && !api.fireScenes?.pick && !api.afterScenes?.pick && !api.ballGame?.pick) return null;
     stageRay.setFromCamera(ndc ?? new THREE.Vector2(0, 0), camera);
     stageRay.far = 220;
     // T-3816: the fire night's scenes in free roam are staged the same way.
     // T-3863: and the burnt district's in the days after.
-    const hits = [api.jauntStage?.pick?.(stageRay), api.fireScenes?.pick?.(stageRay), api.afterScenes?.pick?.(stageRay)].filter(Boolean);
+    // T-4175: and the ball players on a game day.
+    const hits = [api.jauntStage?.pick?.(stageRay), api.fireScenes?.pick?.(stageRay), api.afterScenes?.pick?.(stageRay), api.ballGame?.pick?.(stageRay)].filter(Boolean);
     return hits.length ? hits.reduce((x, y) => (y.distance < x.distance ? y : x)) : null;
   }
-  const meetStaged = (hit, visitor) => !!(api.jauntStage?.meet?.(hit, visitor) || api.fireScenes?.meet?.(hit, visitor) || api.afterScenes?.meet?.(hit, visitor));
+  const meetStaged = (hit, visitor) => !!(api.jauntStage?.meet?.(hit, visitor) || api.fireScenes?.meet?.(hit, visitor) || api.afterScenes?.meet?.(hit, visitor) || api.ballGame?.meet?.(hit, visitor));
   // T-3404: the tag (and only the tag) also names a person under the crosshair — a driver
   // on their box, a figure on the walk — nearer than the building behind them.
   const peopleLook = createPeopleLook({
@@ -12259,6 +12344,7 @@ async function boot() {
     streetTrees.update(dt, camera);
     streetFurniture.update(dt, camera);
     lots1871?.update(dt, camera);
+    if (townAnimals) { townAnimals.setHour(world.sunTime); townAnimals.update(dt, camera); }
     frontYards.update(dt, camera);
     backYards.update(dt, camera);
     gardens.update(dt, camera);
@@ -12363,6 +12449,8 @@ async function boot() {
     api.jauntStage?.update(frameDt);
     // T-3816: the fire night's scenes about the visitor in free roam, on the fire clock.
     api.fireScenes?.update(frameDt);
+    // T-4175: the White Stockings' game on a game day.
+    api.ballGame?.update(frameDt);
     // T-3780: classmates in town walk to where their pages say they are.
     api.classmates?.update(frameDt);
     // T-3863: the burnt district in the days after: its people, ruins and coal heaps.

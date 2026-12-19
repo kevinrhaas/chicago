@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_024",
  "scene": "1871",
- "name": "The Dwyer household at 148 Cass",
+ "name": "The Power household at 217 N. State",
  "head": "hh_1871_north_clark_024_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_curve_0086_l_071",
+   "place_or_structure_id": "context1871_core_0143_022_n_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Michael Dwyer at 148 Cass (p. 284); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Dennis Power at 217 N. State (p. 726); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 284",
-   "claim": "The head of the household as the alphabetical directory prints them: Dwyer Michael, messenger, r. 148 Cass. The rest of the household is reconstructed."
+   "locator": "p. 726",
+   "claim": "The head of the household as the alphabetical directory prints them: Power Dennis, engineer. Hall. Kimbark & Co, r. 217 N. State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_024_1",
-   "name": "Michael Dwyer",
+   "name": "Dennis Power",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "messenger",
+    "value": "engineer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 284."
+    "note": "As Edwards' 1871 directory prints the calling, p. 726."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 284: printed 'Dwyer Michael', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 726: printed 'Power Dennis', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 284)",
+     "value": "As Edwards' 1871 directory prints it (p. 726)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "148 Cass",
+     "value": "217 N. State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Messenger",
+     "value": "Engineer",
      "grade": "attested"
     },
     {
@@ -123,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 284",
-     "claim": "Dwyer Michael, messenger, r. 148 Cass"
+     "locator": "p. 726",
+     "claim": "Power Dennis, engineer. Hall. Kimbark & Co, r. 217 N. State"
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Michael Dwyer, messenger, living at 148 Cass (p. 284). He was born about 1825 in County Cork, Ireland and came to Chicago about 1858. He works as a messenger, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Dennis Power, engineer, living at 217 N. State (p. 726). He was born about 1825 in County Cork, Ireland and came to Chicago about 1858. He works as a engineer, and the household lives on the North Side near Clark Street and Chicago Avenue. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_024_2",
-   "name": "Julia Dwyer",
+   "name": "Julia Power",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +207,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1828 in County Cork, Ireland and came to Chicago about 1858. She keeps house for her husband Michael and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Holy Family."
+     "She was born about 1828 in County Cork, Ireland and came to Chicago about 1858. She keeps house for her husband Dennis and their family on the North Side near Clark Street and Chicago Avenue. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_024_3",
-   "name": "Kate Dwyer",
+   "name": "Kate Power",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -282,7 +282,7 @@
   },
   {
    "id": "hh_1871_north_clark_024_4",
-   "name": "Thomas Dwyer",
+   "name": "Thomas Power",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

@@ -1,0 +1,383 @@
+{
+  "id": "bellinger_cottage_1871",
+  "phase": "cottage_by_1871",
+  "name": "Policeman Bellinger's cottage, Lincoln Place",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/bellinger_cottage_1871__cottage_by_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1868-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "greatchicagofire_org_bellinger_cottage"
+    ],
+    "note": "Standing and lived in by Bellinger in 1871 (Edwards); built in the late 1860s (greatchicagofire.org). The phase ends with the scene."
+  },
+  "change_note": "",
+  "history": "Richard Bellinger, a policeman, lived in this little frame house on Lincoln Place. When the fire came he tore up the wooden walks and covered the house with blankets and carpets, wet with cider when the water gave out. It was one of the few North Side houses left standing.",
+  "placement": {
+    "local_e": -133.912,
+    "local_n": 3752.0,
+    "rotation_deg": 359.06,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871",
+      "greatchicagofire_org_bellinger_cottage",
+      "mitchell_1870_chicago_map"
+    ],
+    "position_note": "'Bellinger Richard, policeman, central station, r. 17 Lincoln pl.' (Edwards 1871); 'on Lincoln Place, about midway between Sophia Street and Webster Avenue' (Andreas vol. 2, p. 759). The house that survives there today is 2121 North Hudson Street (greatchicagofire.org), on the east side about a fifth of the way from Dickens (Sophia) to Webster; it is set there, the cottage 3 m back from the walk. Andreas's 'about midway' would put it some 55 m further north. The footprint's origin is local E -133.91 N 3752.00.",
+    "symbolic_location": "East side of Lincoln Place (the plan's Church Street) between Sophia Street and Webster Avenue.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        30.0,
+        0.0
+      ],
+      [
+        30.0,
+        21.0
+      ],
+      [
+        0.0,
+        21.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "andreas_1885_v2"
+    ],
+    "note": "The cottage 12.0 m deep by 7.0 m wide, on its lot with the 'vacant spaces contiguous' Andreas names either side of it: 21 m along the street by 30 m deep (L-1871-houses-4195)."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "andreas_1885_v2",
+            "colbert_chamberlin_1871_great_conflagration"
+          ],
+          "note": "'A small frame house on Lincoln Place, about midway between Sophia Street and Webster Avenue, was saved by its owner': Policeman Bellinger tore up the wooden sidewalks, raked and burned the leaves, covered the house with blankets and carpets and, when his water gave out, wetted them with cider from his cellar (Andreas vol. 2, p. 759; Colbert and Chamberlin, p. 349)."
+        },
+        "blocks": [
+          {
+            "name": "the cottage",
+            "box": [
+              2.7,
+              1.5,
+              14.7,
+              8.5
+            ],
+            "storeys": [
+              1.0,
+              3.3,
+              1.2
+            ],
+            "wall": "clapboard",
+            "trim": "wood_white",
+            "water_table": 0.25,
+            "cornice": {
+              "kind": "bracketed",
+              "proj": 0.45,
+              "brackets": 0.9,
+              "material": "wood_white"
+            },
+            "roof": {
+              "kind": "gable",
+              "h": 3.0,
+              "eave": 0.45,
+              "covering": "shingle",
+              "ridge": "x"
+            },
+            "faces": {
+              "W": {
+                "bays": {
+                  "at": [
+                    1.9,
+                    5.1
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 0.6,
+                    "h": 0.45,
+                    "sill": 0.3,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 0.9,
+                    "h": 2.1,
+                    "sill": 0.75,
+                    "hood": "crown"
+                  },
+                  {
+                    "bays": {
+                      "at": [
+                        3.5
+                      ]
+                    },
+                    "kind": "round",
+                    "w": 0.7,
+                    "h": 0.95,
+                    "sill": 0.15,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": {
+                "bays": {
+                  "at": [
+                    1.8,
+                    5.0,
+                    8.6,
+                    10.8
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "segment",
+                    "w": 0.6,
+                    "h": 0.45,
+                    "sill": 0.3,
+                    "hood": "none"
+                  },
+                  {
+                    "kind": "segment",
+                    "w": 0.9,
+                    "h": 2.1,
+                    "sill": 0.75,
+                    "hood": "crown"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      0
+                    ],
+                    "storeys": [
+                      1
+                    ],
+                    "kind": "door_flat",
+                    "w": 1.0,
+                    "h": 2.35,
+                    "sill": 0.0,
+                    "hood": "crown"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "at": [
+                    2.5,
+                    6.5,
+                    10.0
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "segment",
+                    "w": 0.9,
+                    "h": 2.1,
+                    "sill": 0.75,
+                    "hood": "crown"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    3.5
+                  ]
+                },
+                "storeys": [
+                  null,
+                  {
+                    "kind": "segment",
+                    "w": 0.9,
+                    "h": 2.1,
+                    "sill": 0.75,
+                    "hood": "crown"
+                  }
+                ]
+              }
+            },
+            "confidence": "inferred",
+            "sources": [
+              "andreas_1885_v2",
+              "colbert_chamberlin_1871_great_conflagration",
+              "greatchicagofire_org_bellinger_cottage"
+            ],
+            "note": "A small frame house (Andreas vol. 2, p. 759) with a shingled roof (Colbert and Chamberlin, p. 349) and a cellar (Andreas), its gable to the street: one storey and a half on a raised basement under bracketed eaves, hooded windows, as the house that stands on the lot today is built; its size and its details in 1871 are reconstructed."
+          }
+        ],
+        "steps": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 1.2,
+            "s1": 2.4,
+            "n": 6,
+            "rise": 0.17,
+            "tread": 0.3,
+            "landing": 0.9,
+            "material": "wood_white",
+            "confidence": "reconstructed",
+            "sources": [
+              "andreas_1885_v2",
+              "colbert_chamberlin_1871_great_conflagration"
+            ],
+            "note": "A stoop of wooden steps up to the side door on the basement."
+          }
+        ],
+        "note": "No picture of the house in 1871 was found. It is built as a small frame cottage of the kind the texts describe, in the form of the house that still stands on the lot (an Italianate cottage of the late 1860s, greatchicagofire.org): reconstructed.",
+        "sources": [
+          "andreas_1885_v2",
+          "colbert_chamberlin_1871_great_conflagration",
+          "edwards_chicago_directory_1871",
+          "greatchicagofire_org_bellinger_cottage"
+        ]
+      },
+      "confidence": "inferred",
+      "sources": [
+        "andreas_1885_v2",
+        "colbert_chamberlin_1871_great_conflagration",
+        "edwards_chicago_directory_1871",
+        "greatchicagofire_org_bellinger_cottage"
+      ],
+      "note": "No picture of the house in 1871 was found. It is built as a small frame cottage of the kind the texts describe, in the form of the house that still stands on the lot (an Italianate cottage of the late 1860s, greatchicagofire.org): reconstructed."
+    },
+    "function": {
+      "value": "dwelling",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "'Bellinger Richard, policeman, central station, r. 17 Lincoln pl.' (Edwards 1871); 'Policeman Bellinger, who lived there' (Andreas vol. 2, p. 759)."
+    },
+    "built": {
+      "value": 1868,
+      "confidence": "inferred",
+      "sources": [
+        "greatchicagofire_org_bellinger_cottage"
+      ],
+      "note": "Late 1860s (greatchicagofire.org)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "colbert_chamberlin_1871_great_conflagration",
+      "citation": "Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration. Cincinnati and New York: C. F. Vent; Chicago: J. S. Goodman & Co., 1871.",
+      "url": "https://archive.org/details/chicagogreatconf1871colb",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "A citywide ratio of building materials before the fire: in spring 1868, 35,654 wooden buildings to 3,712 of brick and stone (about nine in ten wooden).",
+        "The city's 59,500 buildings in 1871 by division, with the West Division largest (29,400).",
+        "Descriptions that the West Side's burned blocks were nearly all frame, and that the South Division's burned centre held the city's most expensive structures."
+      ],
+      "what_it_does_not_supply": [
+        "A material for any particular lot, block or street; a material ratio by division or for 1871 itself; paint colours."
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing."
+      ]
+    },
+    {
+      "source_id": "greatchicagofire_org_bellinger_cottage",
+      "citation": "'Bellinger Home.' The Great Chicago Fire and the Web of Memory. Chicago History Museum and Northwestern University, 2011.",
+      "url": "https://greatchicagofire.org/landmarks/bellinger-home/",
+      "archived_url": "",
+      "tier": 4,
+      "tier_label": "later scholarship",
+      "what_it_supplies": [
+        "the surviving house's address, 2121 North Hudson Street",
+        "its date (late 1860s) and its Italianate design by W. W. Boyington",
+        "the brother-in-law who helped and the fence torn up"
+      ],
+      "what_it_does_not_supply": [
+        "a picture usable here",
+        "the house's form in 1871"
+      ]
+    },
+    {
+      "source_id": "mitchell_1870_chicago_map",
+      "citation": "S. Augustus Mitchell, Jr. Chicago. 1870. Approximately 1:31,000. University of Illinois Map and Geography Library; Wikimedia Commons surrogate.",
+      "url": "https://commons.wikimedia.org/wiki/File:1870_Chicago_map_by_Mitchell.jpg",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Named streets and diagonals, river courses, lake edge, lakefront railroad and lagoon relationships, rail corridors and named parks.",
+        "Coverage from Fullerton Avenue to Thirty-first Street and Western Avenue to Lake Michigan."
+      ],
+      "what_it_does_not_supply": [
+        "Individual building footprints, occupants, exact paving, engineered widths or elevations.",
+        "The western extension to Fortieth Avenue or southern continuation to Egan Avenue; these require separate evidence and reconstructed geometry."
+      ]
+    }
+  ],
+  "research_note": "POLICEMAN BELLINGER'S COTTAGE, built by T-4195 for the 1871 scene: the small frame house on Lincoln Place that Richard Bellinger saved from the fire with blankets, carpets and the cider in his cellar (Andreas vol. 2, p. 759; Colbert and Chamberlin, p. 349). It stands in the after-fire roam. It survives as 2121 North Hudson Street. No picture of it in 1871 was found: its form is reconstructed.",
+  "research_doc": "",
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/bellinger_cottage_1871__cottage_by_1871.light.glb"
+  }
+}
