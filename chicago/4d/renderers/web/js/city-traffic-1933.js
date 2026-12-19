@@ -36,7 +36,7 @@ export const NEAR_M = Object.freeze({ full: 130, balanced: 100, light: 60 });
 /** Streets whose name is shared by several mapped streets: grouped by route id instead. */
 const GENERIC = /South Side (avenue|cross street)|vicinity/;
 /** Through streets: their traffic has the right of way over the cross streets (reconstructed). */
-const THROUGH = new Set(['South State Street', 'South Michigan Avenue', 'South Indiana Avenue',
+export const THROUGH = new Set(['South State Street', 'South Michigan Avenue', 'South Indiana Avenue',
   'South Cottage Grove Avenue', 'Cermak Road (East 22nd Street)', 'East 31st Street', 'East 35th Street',
   'South Wabash Avenue', 'South Park Avenue', 'East 26th Street', 'Roosevelt Road west of Illinois Central',
   'East 18th Street', 'Oakwood Boulevard (39th Street approach)']);
@@ -1048,10 +1048,11 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     for (let i = 0; i < count; i++) addVehicle('streetcar', l.loop, (i + random() * 0.4) * l.loop.length / count,
       { line: l, stations: l.stations, label: l.spec.label, paint: 0xffffff, street: `line:${l.spec.id}` });
   }
-  // Automobiles and trucks: one every ~190 m of loop on through streets, ~380 m on the others.
+  // Automobiles and trucks: one every ~125 m of loop on through streets, ~250 m on the others
+  // (T-4437: was 190 and 380; the streets by the fair read almost empty).
   for (const a of autoLoops) {
     const official = a.piece.kind === 'official';
-    const per = official ? 260 : THROUGH.has(a.piece.name) ? 190 : 380;
+    const per = official ? 260 : THROUGH.has(a.piece.name) ? 125 : 250;
     const count = a.route ? 1 : Math.max(official ? 1 : 0, Math.round(a.loop.length / per));
     for (let i = 0; i < count; i++) {
       const r = random();
@@ -1068,7 +1069,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   // Parked cars at the kerb: never within 12 m of a crossing or the end of the street.
   for (const p of publicPieces) {
     const shop = SHOPPING.has(p.name), stations = joins.flatMap((j) => j.members.filter((m) => m.piece === p).map((m) => m.s));
-    const chance = shop ? 0.26 : THROUGH.has(p.name) ? 0.16 : 0.1;
+    const chance = shop ? 0.38 : THROUGH.has(p.name) ? 0.24 : 0.15;   // T-4437: was .26, .16, .1
     for (const side of [-1, 1]) for (let s = 14; s < p.line.length - 14; s += 6.2) {
       if (stations.some((x) => Math.abs(x - s) < 12)) continue;
       if (random() > chance) continue;

@@ -54,6 +54,18 @@ def h(*xs):
     return (v % 100003) / 100003
 
 
+# T-4437. Frontages a cited Sanborn sheet shows built up lot by lot: no lot on them is left
+# vacant by the seeded draw, and none is a frame house. Sanborn 1912 vol. 4 sheet 118
+# (sanborn_1912_chicago_v4_sheet_118): Forest (Giles) Avenue from about 3550 to 37th Street
+# "lined with two- and three-storey brick flats and row houses". Everywhere else the vacant
+# share stays the reconstruction's (SOUTH-FABRIC.md; liberty L-1933-south-fabric).
+LINED = [("South Giles Avenue", -6585.0, -6290.0)]   # 3550 S. (about n -6290) to 37th (n -6585)
+
+
+def lined(name, p):
+    return any(name == street and lo <= p[1] <= hi for street, lo, hi in LINED)
+
+
 def commercial(name, n, e):
     """Kevin's main streets, read against the period sources (SOUTH-FABRIC.md)."""
     name = (name or "").lower()
@@ -346,7 +358,7 @@ def build(context, masses, protected, ink, project, rail_edge):
             kind = commercial(name, fr.o[1], fr.o[0]) if ok else None
             u = -L/2 + end_band[-1] + (.3 if end_band[-1] else 0)
             stop = L/2 - end_band[1] - (.3 if end_band[1] else 0)
-            run = []
+            run, lined_lots = [], set()
             while u + LOT <= stop + .01:
                 lot_u = u + LOT/2
                 corner = (u - (-L/2) < LOT*1.5 and not end_band[-1]) or (stop - u < LOT*2.5 and not end_band[1])
@@ -374,7 +386,9 @@ def build(context, masses, protected, ink, project, rail_edge):
                 front = Polygon([fr.p(u, vs*W/2), fr.p(u+LOT, vs*W/2),
                                  fr.p(u+LOT, vs*(W/2-22)), fr.p(u, vs*(W/2-22))])
                 evidence = inked(front)
-                if h(lot_u, vs, 11) > (.95 if evidence > .08 else .72):
+                if lined(name if ok else None, fr.p(lot_u, vs*W/2)):
+                    lined_lots.add(round(u, 2))
+                elif h(lot_u, vs, 11) > (.95 if evidence > .08 else .72):
                     stats["vacant"] += 1
                     u += LOT
                     continue
@@ -398,7 +412,7 @@ def build(context, masses, protected, ink, project, rail_edge):
                         stats["built"] += k
                     i += k
                     continue
-                typ = "frame" if r > .86 else "flat"
+                typ = "frame" if r > .86 and round(u, 2) not in lined_lots else "flat"
                 if house(fr, fabric, mass, u, 1, vs, reach(u, 1), depth, typ):
                     stats["built"] += 1
                 i += 1

@@ -5,6 +5,7 @@ import * as T from 'three';
 import {reducedMotion} from './motion.js';
 import {appearance,readStride,wardrobe,studyLook} from './fair-wardrobe-1933.js';
 import {fairStrollers1933} from './fair-strollers-1933.js';
+import {fairExtras1933} from './fair-circuits-1933.js'; // T-4435: bridges, play pieces, scouts
 import {fairUshers1933} from './fair-ushers-1933.js';
 import {fairVendors1933} from './fair-vendors-1933.js';
 
@@ -137,7 +138,7 @@ function present(person,minutes){
 
 export function fairPeople1933({gltf,ground,detail='full',reduce=reducedMotion}){
   const outfit=wardrobe(readStride(gltf));
-  const records=[...fairStrollers1933(),...fairUshers1933,...fairVendors1933];
+  const records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933];
   const group=new T.Group();group.name='1933 fair outings and staff';
   const states=records.map(person=>{
     const seed=hash(person.id);
@@ -248,7 +249,7 @@ export function visitorDress1933(id,sex,child=false){
   return {asset_id,...(dress?{dress_of:'pa1904_'+dress}:{}),look1933};
 }
 
-export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairUshers1933,...fairVendors1933]){
+export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933]){
   const people=records.map(r=>{
     const seed=hash(r.id);
     const look1933=studyLook(r,seed);

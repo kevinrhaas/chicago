@@ -3,7 +3,8 @@
 // Each axis gives a location and two turn centres in metres east and north.
 // The clearance test checks both sides of the loop against the rendered fair.
 // T-4403: fair-crowd-1933.js adds generated circuits for a July Saturday.
-import {saturdayAxes1933} from './fair-crowd-1933.js';
+import {saturdayAxes1933,saturdayWatchers1933} from './fair-crowd-1933.js';
+import {enchantedPlay1933 as play} from './enchanted-play-1933.js';
 const axes = [
   ["Shedd Aquarium entrance terrace",1919.26,-2092.35,1941.16,-2079.74],
   ["Shedd Aquarium entrance terrace",1889.5,-2136.22,1889.5,-2111.2],
@@ -155,7 +156,8 @@ const axes = [
   ["Village restaurant walk",2198.78,-4272.42,2219.77,-4290.69],
   ["Flying Turns and Lindy Loop bypass",2175.01,-4321.41,2194.72,-4322.24],
   ["Midway apron opposite Flying Turns",2192.65,-4349.75,2203.79,-4377.36],
-  ["Midway washrooms approach",2160.36,-4376.53,2134.27,-4385.43],
+  // T-4434: stops short of the small building the April map draws on the Scenic Railway lot.
+  ["Midway washrooms approach",2160.36,-4376.53,2153.58,-4378.84],
   ["Fisher’s restaurant approach",2278.35,-4376.81,2243.37,-4394.86],
   ["Midway apron opposite Flying Turns",2208.72,-4389.61,2229.1,-4440.14],
   ["Ride arcade to the fort",2190.28,-4422.57,2211.54,-4449.59],
@@ -327,5 +329,136 @@ export function fairCircuits1933({saturday=true}={}){
     people.push({id:'queue_1933_'+i, site, role:'visitor', action:'idle',
       sex:i%2?'f':'m', dy:.082, e,n,yaw});
   }
+  // T-4435: onlookers before the Midway's shows (tools/fair_crowd_1933.mjs).
+  if(saturday)for(const [i,[site,e,n,yaw]] of saturdayWatchers1933.entries()){
+    people.push({id:'watch_1933_'+i, site, role:'visitor', action:'idle',
+      sex:i%3?'m':'f', dy:.082, e,n,yaw});
+  }
   return people;
 }
+
+// T-4435. People the walk survey cannot hold: visitors crossing and leaning
+// on the lagoon bridges' plank decks, children at Enchanted Island's play
+// pieces, and Boy Scouts in their camp. Reconstructed, like every outing
+// here (L-1933-bridge-crowd-4435, L-1933-enchanted-play-4435, L-1933-scout-camp-4423). Each row is checked against the deck or the
+// lawn it stands on by tools/test_fair_strollers_1933.mjs.
+
+// The decks' centrelines (data/context/1933.json lagoon_bridges), from the
+// mainland, and each loop's two lane offsets from it in metres. Right of the
+// walking direction is positive, as in north-bridge-1933.js. The Venetian
+// Bridge's shops stand 4.75 m out, so its lanes keep inside 3.2 m.
+const bridgeWalks = [
+  {id:'science_bridge_1933', site:'Science Bridge', lanes:[1.2,3.4], per:14, speed:1.02,
+    axis:[[2114.5,-2933.16],[2238.2,-2931.53]], lean:[[30,-7.2],[58,7.2],[86,-7.2],[104,7.2]]},
+  {id:'venetian_bridge_1933', site:'Venetian Bridge', lanes:[1.1,3.0], per:14, speed:.97,
+    axis:[[2212.44,-3810.48],[2232.19,-3806.38],[2240.58,-3802.41],[2267.09,-3796.1],[2285.2,-3788.14],
+      [2300.48,-3778.9],[2313.33,-3764.8],[2320.68,-3746.94],[2325.8,-3730.67],[2327.24,-3716.58],[2324.6,-3698]],
+    lean:[[56,-7.2],[72,-7.2],[93,-7.2],[118,-7.2]]},
+];
+
+// The axis offset by d metres, with mitred corners as the deck is drawn.
+function offsetLine(axis,d){
+  const normals=axis.slice(1).map((p,i)=>{
+    const de=p[0]-axis[i][0], dn=p[1]-axis[i][1], l=Math.hypot(de,dn);
+    return [dn/l,-de/l];
+  });
+  return axis.map((p,i)=>{
+    const [a,b]=normals[Math.max(i-1,0)], [c,e]=normals[Math.min(i,normals.length-1)];
+    const k=1+a*c+b*e;
+    return [p[0]+d*(a+c)/k, p[1]+d*(b+e)/k];
+  });
+}
+// A point s metres along the axis and z metres to its right.
+function along(axis,s,z){
+  for(let i=1;i<axis.length;i++){
+    const [e,n]=axis[i-1], de=axis[i][0]-e, dn=axis[i][1]-n, l=Math.hypot(de,dn);
+    if(s<=l||i===axis.length-1){
+      const t=s/l;
+      return {e:e+de*t+z*dn/l, n:n+dn*t-z*de/l, yaw:(Math.atan2(de,dn)*180/Math.PI+360)%360};
+    }
+    s-=l;
+  }
+}
+// Out on the right-hand lane and back on the left, round a half turn at each end.
+function bridgeLoop(axis,d){
+  const out=offsetLine(axis,d), back=offsetLine(axis,-d).reverse(), path=[];
+  const turn=(end,from)=>{
+    const de=end[0]-from[0], dn=end[1]-from[1], l=Math.hypot(de,dn), t=[de/l,dn/l], r=[dn/l,-de/l];
+    for(let i=1;i<6;i++){
+      const a=i*Math.PI/6;
+      path.push([end[0]+d*(Math.cos(a)*r[0]+Math.sin(a)*t[0]),end[1]+d*(Math.cos(a)*r[1]+Math.sin(a)*t[1])]);
+    }
+  };
+  path.push(...out); turn(axis.at(-1),axis.at(-2));
+  path.push(...back); turn(axis[0],axis[1]);
+  path.push(path[0]);
+  return path.map(([e,n])=>[Math.round(e*100)/100,Math.round(n*100)/100]);
+}
+// A small closed ring of 8 chords about a point.
+function ringPath(e,n,r,a0=0){
+  const path=[];
+  for(let i=0;i<=12;i++){const t=a0+i*Math.PI/6;path.push([Math.round((e+r*Math.cos(t))*100)/100,Math.round((n+r*Math.sin(t))*100)/100]);}
+  return path;
+}
+
+export function fairExtras1933(){
+  const people=[];
+  const walkers=(id,site,path,count,speed,extra={})=>{
+    const es=path.map(p=>p[0]), ns=path.map(p=>p[1]);
+    const centerE=(Math.min(...es)+Math.max(...es))/2, centerN=(Math.min(...ns)+Math.max(...ns))/2;
+    const radius=Math.hypot(Math.max(...es)-centerE,Math.max(...ns)-centerN);
+    for(let j=0;j<count;j++)people.push({id:id+'_'+j,site,role:'visitor',action:'walk',circuit:true,
+      centerE,centerN,radius,sex:j%2?'m':'f',dy:.09,path,phase:((j+.37)/count)%1,speed,
+      e:path[0][0],n:path[0][1],yaw:0,...(typeof extra==='function'?extra(j):extra)});
+  };
+  const stand=(id,site,e,n,yaw,more={})=>people.push({id,site,role:'visitor',action:'idle',sex:'f',
+    e:Math.round(e*100)/100,n:Math.round(n*100)/100,yaw:Math.round(yaw),dy:.09,...more});
+  for(const b of bridgeWalks){
+    for(const [k,d] of b.lanes.entries())
+      walkers('bridge_1933_'+b.id+'_'+k,b.site,bridgeLoop(b.axis,d),b.per,b.speed+.05*k,{deck:b.id});
+    for(const [k,[s,z]] of b.lean.entries()){
+      const p=along(b.axis,s,z);
+      stand('bridge_1933_'+b.id+'_rail_'+k,b.site,p.e,p.n,(p.yaw+(z>0?90:270))%360,{deck:b.id,sex:k%2?'m':'f'});
+    }
+  }
+  // Enchanted Island: three children round the whirl, the rest at the
+  // swings, the see-saw and the slide, each within reach of a grown-up
+  // (a mother, or one of the guide's "trained attendants").
+  const lawn={lawn:'enchanted_island'};
+  const kid=(j)=>({child:true,sex:j%2?'m':'f',...lawn});
+  walkers('play_1933_whirl','Enchanted Island playground',ringPath(play.whirl.e,play.whirl.n,play.whirl.r+.75,Math.PI),3,.8,kid);
+  const sw=play.swings, ss=play.seesaw;
+  stand('play_1933_swing_0','Enchanted Island playground',sw.e-.75,sw.n+.95,180,{child:true,sex:'f',...lawn});
+  stand('play_1933_swing_1','Enchanted Island playground',sw.e+.75,sw.n+.95,180,{child:true,sex:'m',...lawn});
+  stand('play_1933_seesaw_0','Enchanted Island playground',ss.e-1.45,ss.n-.55,0,{child:true,sex:'m',...lawn});
+  stand('play_1933_seesaw_1','Enchanted Island playground',ss.e+1.45,ss.n-.55,0,{child:true,sex:'f',...lawn});
+  const [f0,f1]=[play.slide.from,play.slide.to], L=Math.hypot(f1[0]-f0[0],f1[1]-f0[1]);
+  const u=[(f1[0]-f0[0])/L,(f1[1]-f0[1])/L], slideYaw=Math.atan2(u[0],u[1])*180/Math.PI;
+  stand('play_1933_slide_0','Enchanted Island playground',f0[0]-1.1*u[0],f0[1]-1.1*u[1],slideYaw,{child:true,sex:'m',...lawn});
+  stand('play_1933_slide_1','Enchanted Island playground',f1[0]+.8*u[0],f1[1]+.8*u[1],slideYaw+180,{child:true,sex:'f',...lawn});
+  stand('play_1933_mother_0','Enchanted Island playground',2362.6,-3297.9,100,lawn);
+  stand('play_1933_mother_1','Enchanted Island playground',2369.4,-3305.0,0,lawn);
+  stand('play_1933_attendant_0','Enchanted Island playground',2370.6,-3297.4,180,lawn);
+  stand('play_1933_attendant_1','Enchanted Island playground',2370.2,-3296.1,0,lawn);
+  stand('play_1933_attendant_2','Enchanted Island playground',2363.4,-3304.0,20,lawn);
+  stand('play_1933_wagon_0','Enchanted Island push-wagon',2375.0,-3317.6,130,lawn);
+  stand('play_1933_wagon_1','Enchanted Island push-wagon',2375.9,-3316.9,135,{child:true,sex:'m',...lawn});
+  stand('play_1933_wagon_2','Enchanted Island push-wagon',2374.2,-3318.5,125,{child:true,sex:'f',...lawn});
+  // Boy Scouts: two pacing the parade ground, two at each tent row's door
+  // line, two at the cook fire and one at the woodpile.
+  const scout={role:'scout',sex:'m',lawn:'scout_camp_1933'};
+  walkers('scout_1933_parade','Boy Scouts camp',circuit(2471.5,-2940.3,2481.5,-2940.3),2,.95,scout);
+  walkers('scout_1933_parade_east','Boy Scouts camp',circuit(2491.5,-2940.3,2500.5,-2940.3),1,.9,scout);
+  stand('scout_1933_door_0','Boy Scouts camp',2477.8,-2937.5,180,scout);
+  stand('scout_1933_door_1','Boy Scouts camp',2494.6,-2937.4,170,scout);
+  stand('scout_1933_door_2','Boy Scouts camp',2483.4,-2943.0,0,scout);
+  stand('scout_1933_door_3','Boy Scouts camp',2499.9,-2943.1,350,scout);
+  const fire=scoutFire1933;
+  stand('scout_1933_fire_0','Boy Scouts camp',fire.e-1.5,fire.n+.4,105,scout);
+  stand('scout_1933_fire_1','Boy Scouts camp',fire.e+.6,fire.n+1.5,200,scout);
+  stand('scout_1933_wood','Boy Scouts camp',fire.wood[0]-1.1,fire.wood[1],90,scout);
+  return people;
+}
+
+// The camp's cook fire and woodpile (drawScoutCamp, island-three-1933.js).
+export const scoutFire1933={e:2508.6,n:-2940.2,wood:[2509.2,-2946.4]};

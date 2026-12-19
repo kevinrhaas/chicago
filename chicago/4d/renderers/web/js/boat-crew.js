@@ -29,6 +29,14 @@
  * two-handed hold (humans.js `handsOn`, as jaunt-stage.js puts a fireman's hands on his branch
  * pipe), reached by its arms (human-actions.js). How a 1933 launch was steered and a gondola
  * rowed at the fair is reconstructed (liberty L-1933-boatmen-work-4425).
+ *
+ * T-4434 (Kevin, 2026-12-19, "Keep going"): the launch's wheel itself now turns on its shaft with
+ * her turn (lagoon-boats-1933.js draws its rim apart), drawn or not; the gondolier keeps his feet
+ * on the deck and leans from the ankles with his stroke (humans.js `lean`) instead of sliding fore
+ * and aft over them; and the 1893 boatmen hold their helms as the 1933 men do: the electric
+ * launch's pilot his wheel, the gondolier and the Japanese boat's man their oars, worked through
+ * the stroke under way (fair-boats-1893.js GEAR_1893 draws the gear). Reconstructed (liberty
+ * L-1893-boatmen-hands-4434).
  */
 import { studyLook } from './fair-wardrobe-1933.js';
 
@@ -73,6 +81,9 @@ export const OAR_SWAY = Object.freeze({ rest: 0.3, max: 0.2 });
 /** The wheel's turn for her rate of turn: degrees of wheel a degree a second, at most WHEEL_MAX (as far
  *  as his hands go round on it without shifting their hold; hand over hand is not drawn). */
 const WHEEL_PER_DEG_S = 7, WHEEL_MAX = 45, WHEEL_EASE_S = 0.7;
+/** T-4434: a boat's way read from where she has got to is eased over this long (s); his shoulders'
+ *  height over his feet for the lean (m, at scale 1). */
+const SPEED_EASE_S = 0.5, SHOULDER_M = 1.42;
 /** Below this speed (m/s) a boat is lying still and her man stands easy. */
 export const UNDER_WAY_M_S = 0.2;
 
@@ -103,8 +114,8 @@ export function oarPoint(rot, t, oar = OAR_1933) {
   return [oar.pivot[0] + x, oar.pivot[1] + y, oar.pivot[2] + z];
 }
 /** Both hands on the oar's loom as it lies now, in the man's frame. */
-export function oarGrip(st, rot, hands = OAR_HANDS, sway = OAR_SWAY) {
-  const l = toMan(st, oarPoint(rot, hands.l)), r = toMan(st, oarPoint(rot, hands.r));
+export function oarGrip(st, rot, hands = OAR_HANDS, sway = OAR_SWAY, oar = OAR_1933) {
+  const l = toMan(st, oarPoint(rot, hands.l, oar)), r = toMan(st, oarPoint(rot, hands.r, oar));
   const axis = [r[0] - l[0], r[1] - l[1], r[2] - l[2]];
   // His rock over his feet (`step`, m ahead): the hands are where the oar is, from where he now is.
   const step = sway ? Math.max(-sway.max, Math.min(sway.max, (l[2] + r[2]) / 2 - sway.rest)) : 0;
@@ -150,7 +161,8 @@ export function lagoonStations1933(helm) {
       out.push({ key: `crew1933:${b.car.id}`, kind, e: p.e, n: p.n, y: p.y, heading: (p.bearing + st.heading) % 360,
         scale: st.scale, hidden: !!helm.isAway?.(b), dress: dress1933(b.car.id),
         // T-4425: what his hands work: her way, her heading and (a gondola) her oar as it lies.
-        speed: Math.abs(b.car.speed ?? 0), bearing: p.bearing, oar: b.oar ? b.oar.rotation : null, station: st });
+        speed: Math.abs(b.car.speed ?? 0), bearing: p.bearing, oar: b.oar ? b.oar.rotation : null, station: st,
+        wheel: b.wheel ?? null });
     }
     return out;
   };
@@ -164,11 +176,17 @@ export function fairStations1893(helm, pilot = () => null) {
     const out = [];
     const held = helm?.held ?? null, captained = !!pilot()?.captained;
     for (const b of helm?.boats ?? []) {
-      const at = b.k.helm, p = posePoint(b.pose, at.x, at.z);
+      // T-4434: where her gear (fair-boats-1893.js GEAR_1893) puts him, else at the visitor's helm.
+      const g = b.gear ?? null, st = g?.spec?.station ?? null, at = b.k.helm;
+      const p = st ? posePoint(b.pose, st.x, st.z) : posePoint(b.pose, at.x, at.z);
       // At the visitor's own hand, or left where they left her: her man is not aboard.
       const hidden = (held && held.id === b.id) ? !captained : !!b.away;
-      out.push({ key: `crew1893:${b.id}`, kind: b.kind, e: p.e, n: p.n, y: (b.mesh?.position?.y ?? 0) + Math.max(0.2, at.y - EYE_M),
-        heading: b.pose.bearing, scale: 1, hidden, dress: dress1893(b.kind) });
+      out.push({ key: `crew1893:${b.id}`, kind: b.kind, e: p.e, n: p.n,
+        y: (b.mesh?.position?.y ?? 0) + (st ? st.y : Math.max(0.2, at.y - EYE_M)),
+        heading: (b.pose.bearing + (st?.heading ?? 0) + 360) % 360, scale: st?.scale ?? 1, hidden, dress: dress1893(b.kind),
+        // What his hands hold: her wheel or her oar (its spec and mesh), her heading; her speed is read from her way.
+        station: st && (g.spec.wheel || g.spec.oar) ? st : null, bearing: b.pose.bearing, gear: g, hold: true,
+        wheel: g?.wheel ?? null, oar: g?.oar ? g.oar.rotation : null });
     }
     return out;
   };
@@ -196,33 +214,59 @@ export function createBoatCrew({ humans, scene, tier = 'full', stations, group, 
     actor.e = s.e; actor.n = s.n; actor.heading = s.heading; actor.standY = s.y;
     // T-4425: aboard, the boards are his ground wherever his hands reach, not the water under them.
     actor.heightAt = () => c.at.y;
-    // T-4425: a gondolier rocks fore and aft with his stroke (oarGrip `step`).
-    actor.tow = () => {
-      const u = c.step ?? 0, h = c.at.heading * DEG;
-      return { e: c.at.e + u * Math.sin(h), n: c.at.n + u * Math.cos(h), heading: c.at.heading };
-    };
+    // He rides his boat where his station is; T-4434: his feet stay there through the stroke (he leans, `work`).
+    actor.tow = () => ({ e: c.at.e, n: c.at.n, heading: c.at.heading });
     actor.setState?.('standing');
     group.add(actor.root);
     actor.place?.();
     census.built++;
     return c;
   }
-  /** T-4425: where his hands are this frame (humans.js handsOn), or null standing easy. */
-  function work(c, s, dt) {
-    if (!s.station) return null;
-    // Her rate of turn (degrees a second, to starboard positive), eased, for the wheel.
+  /** T-4434: each boat's helm, drawn or not: her rate of turn (degrees a second, to starboard positive),
+   *  eased, turns her wheel on its shaft; her way (given, or read from where she has got to) works an
+   *  1893 oar through its stroke. Kept by boat, so a wheel turns under the visitor's hands too. */
+  const helms = new Map();   // key → { bearing, phi, e, n, speed, ph }
+  function steer(s, dt) {
+    let g = helms.get(s.key);
+    if (!g) helms.set(s.key, (g = { phi: 0, ph: 0, speed: 0 }));
+    const t = dt > 0 ? dt : 0;
     let rate = 0;
-    if (Number.isFinite(c.bearing) && Number.isFinite(s.bearing) && dt > 0) rate = ((((s.bearing - c.bearing) % 360) + 540) % 360 - 180) / dt;
-    c.bearing = s.bearing;
+    if (Number.isFinite(g.bearing) && Number.isFinite(s.bearing) && t > 0) rate = ((((s.bearing - g.bearing) % 360) + 540) % 360 - 180) / t;
+    g.bearing = s.bearing;
+    if (Number.isFinite(s.speed)) g.speed = s.speed;
+    else if (t > 0 && Number.isFinite(g.e)) g.speed += (Math.hypot(s.e - g.e, s.n - g.n) / t - g.speed) * Math.min(1, t / SPEED_EASE_S);
+    g.e = s.e; g.n = s.n;
     const want = Math.max(-WHEEL_MAX, Math.min(WHEEL_MAX, rate * WHEEL_PER_DEG_S));
-    c.phi = (c.phi ?? 0) + (want - (c.phi ?? 0)) * Math.min(1, (dt > 0 ? dt : 0) / WHEEL_EASE_S);
-    if (!(s.speed > UNDER_WAY_M_S)) { c.phi *= 0.9; c.step = 0; return null; }
-    if (s.kind === 'gondola') {
-      const g = s.oar ? oarGrip(s.station, s.oar) : null;
-      c.step = g?.step ?? 0;
-      return g;
+    g.phi += (want - g.phi) * Math.min(1, t / WHEEL_EASE_S);
+    if (!(g.speed > UNDER_WAY_M_S)) g.phi *= 0.9;
+    if (s.wheel?.rotation) s.wheel.rotation.x = g.phi * DEG;
+    const spec = s.gear?.spec, oar = s.gear?.oar;
+    if (oar && spec?.stroke) {
+      // As the 1933 gondola's oar is worked (launch-service-1933.js): the stroke's swing and dip by her way.
+      const k = Math.min(1, g.speed / (spec.max_speed_m_s ?? 1.4));
+      g.ph = (g.ph + t * 2 * Math.PI / 2.6) % (2 * Math.PI);
+      oar.rotation.y = k * spec.stroke * Math.sin(g.ph);
+      oar.rotation.x = k * (0.015 + 0.068 * Math.cos(g.ph));
     }
-    return wheelGrip(s.station, c.phi);
+    return g;
+  }
+  /** T-4425: where his hands are this frame (humans.js handsOn), or null standing easy. T-4434: an
+   *  oarsman's rock is a lean from his ankles (`c.lean`, degrees forward), his feet kept on the deck. */
+  function work(c, s, g) {
+    c.lean = 0;
+    if (!s.station || !g) return null;
+    if (!(g.speed > UNDER_WAY_M_S) && !s.hold) return null;
+    const spec = s.gear?.spec;
+    if (spec?.oar || s.kind === 'gondola') {
+      if (!s.oar) return null;
+      const grip = oarGrip(s.station, s.oar, spec?.hands ?? OAR_HANDS, OAR_SWAY, spec?.oar ?? OAR_1933);
+      // The lean that brings his shoulders as far ahead as the step would have taken them; his
+      // hands go where the oar is, from where his feet are.
+      c.lean = Math.atan2(grip.step, SHOULDER_M * (s.scale ?? 1)) / DEG;
+      grip.l[2] += grip.step; grip.r[2] += grip.step;
+      return grip;
+    }
+    return wheelGrip(s.station, g.phi, spec?.wheel ?? WHEEL_1933);
   }
   function drop(key) {
     const c = crew.get(key);
@@ -239,6 +283,7 @@ export function createBoatCrew({ humans, scene, tier = 'full', stations, group, 
     try { list = stations(); } catch (err) { problems.push(`boat crew: ${err?.message ?? err}`); failed = true; return; }
     const wanted = list.filter((s) => !s.hidden).map((s) => ({ s, d: Math.hypot(s.e - ce, s.n - cn) }))
       .filter((w) => w.d < near).sort((a, b) => a.d - b.d).slice(0, cap);
+    const turned = new Map(list.map((s) => [s.key, steer(s, dt)]));
     const keep = new Set(wanted.map((w) => w.s.key));
     for (const key of [...crew.keys()]) if (!keep.has(key)) drop(key);
     census.shown = 0;
@@ -251,7 +296,8 @@ export function createBoatCrew({ humans, scene, tier = 'full', stations, group, 
       }
       c.at = s;
       c.actor.standY = s.y;
-      c.actor.handsOn = work(c, s, dt);
+      c.actor.handsOn = work(c, s, turned.get(s.key));
+      c.actor.lean = c.lean;
       c.actor.update(dt, camera.position);
       census.shown++;
     }
