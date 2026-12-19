@@ -73,7 +73,7 @@ const ride = (stop) => page.evaluate((stop) => {
     driven: !!c.driven, aboard: a.transitRide?.aboard?.word ?? null };
 }, stop);
 const board = async (stop) => {
-  const place = await page.evaluate((id) => window.__chicago4d.contextCity.fairTransit.places.find((p) => p.id === id), 'stop:1933:' + stop);
+  const place = await page.evaluate((id) => window.__chicago4d.contextCity.fairTransit.places.find((p) => p.id === id), 'stop:1893:' + stop);
   await stand(place.e, place.n, place.yaw_deg ?? 0, 0);
   await page.evaluate((s) => window.__chicago4d.contextCity.fairTransit.services.find((x) => x.stops?.[0]?.id === s).waitFor(s), stop);
   await frames(10);
