@@ -1168,6 +1168,15 @@ export function createHouseDoors({ registry, buildings, footprints = [], decks =
     /** T-3524: the doors drawn people open (the header): by id, and all of them. */
     passages,
     passage: (id) => passages.find((x) => x.id === id) ?? null,
+    /** T-4440: hide (or show again) a door's dark vestibule while the house's own rooms stand behind
+     *  it (interior-entry.js, a 1904 Prairie Avenue house held to walk into). True if one was found. */
+    setVestibule(id, shown) {
+      let found = false;
+      group.traverse((o) => {
+        if (o.name === `house-door-vestibule:${id}`) { o.visible = !!shown; found = true; }
+      });
+      return found;
+    },
     /** T-3554: passages another layer hangs (back-yards.js's back doors), swung and found here
      *  with these. Each needs id, swing, holders, setSwing, hold, release, isOpen and way. */
     adopt(list) {

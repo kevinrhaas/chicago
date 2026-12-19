@@ -37054,6 +37054,10 @@
   {
    "archetype": "k16_timber",
    "back_door": null,
+   "centre_uv": [
+    11.125,
+    2.5
+   ],
    "depth_m": 22.25,
    "door_floor_m": 1.645,
    "frame": "the record's lot plan (u toward the street, v along it): x = v - v_mid, z = u_mid - u; a block's floor is its doors' threshold, the water table's drip cap",
@@ -45972,6 +45976,10 @@
   },
   {
    "archetype": "k16_timber",
+   "centre_uv": [
+    2.237,
+    0.0
+   ],
    "depth_m": 4.474,
    "frame": "the record's lot plan (u toward the street, v along it): x = v - v_mid, z = u_mid - u; a block's floor is its doors' threshold, the water table's drip cap",
    "id": "house_1630_prairie_coach_house",

@@ -10291,5 +10291,11 @@ step "1893 fireworks: on the named nights and twice a week from July, from a pla
 step "1893 small attractions: the model Eiffel Tower, the Siam pavilion, the squatter's hut, the Ferris power house and the Rolling Chair office stand on their traced plans, face their fronts, keep inside their walls and have their sources' sizes; the rolling chair stations stand on the paving clear of the walkers with their attendants, and Buffalo Bill's stands fill at show hours (T-4427, T-4431)" \
   node tools/test_fair_attractions_1893.mjs
 
+# T-4440: every 1904 Prairie Avenue house is walked into in the page: planned in the page's frame
+# (the shells' is mirrored), placed where buildings.js draws the house, its front door at the
+# house's own front door. Added at the end to keep earlier steps in their --part k/N slots.
+step "Every 1904 Prairie Avenue house opens at its own front door, placed turned and never mirrored (T-4440)" \
+  node --test tools/test_interiors_1904_entry.mjs
+
 check_summary
 exit $CHECK_FAILED
