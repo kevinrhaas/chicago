@@ -51703,3 +51703,11 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** A park commissioners' planting record for the Eastern Division, or a measured photograph of a named avenue, would fix the rows and species.
 **Ticket:** T-4432.
 **Recorded:** 2026-12-19.
+
+### L-1893-street-trees-4443 — Street trees along the Woodlawn and Hyde Park house fronts
+**Decision:** Give each dwelling beyond the fair with a front yard of at least 2.2 m a street tree about a metre inside its front fence at the lot line, so the trees form rows along the walks (about 460 trees): 10.5 to 16.5 m tall north of the Midway, 7 to 11.5 m in Woodlawn.
+**Evidence:** Official Views plate 4, looking northwest from the Liberal Arts roof, shows the houses beyond the fair under a continuous canopy. Plate 98, east along the Midway from the Ferris Wheel, shows trees along the Woodlawn streets beside the Illinois Central.
+**What is reconstructed:** Every tree's place, height and species, the choice of the lot line inside the fence rather than a parkway at the curb, and the split in age at the Midway. The 1895 Sanborn plans record no trees.
+**How to resolve:** A dated street photograph of a named Woodlawn or Hyde Park block would fix the spacing, the side of the walk and the size of the trees.
+**Ticket:** T-4443.
+**Recorded:** 2026-12-19.

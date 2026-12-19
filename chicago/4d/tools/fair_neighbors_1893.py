@@ -167,6 +167,52 @@ def lot_dressing(homes, walls, sidewalks, lanes, trees, fixed, free, occupied):
     return fences, dooryards
 
 
+# T-4443: Official Views plate 4 (looking northwest from the Liberal Arts
+# roof) shows the houses beyond the fair standing under a continuous canopy,
+# and plate 98 (east from the Ferris Wheel) shows trees along the Woodlawn
+# streets beside the Illinois Central. The lots alone left the streets bare.
+# Each dwelling's front yard gets a street tree a little inside its front
+# fence, at the lot line, so the trees read as a row along the walk. North
+# of the Midway the Hyde Park streets are older and their trees taller.
+MIDWAY_NORTH_N = -11060
+
+def street_rows(homes, sidewalks, trees, free, occupied):
+    walks = STRtree(sidewalks)
+    near = {}
+    for t in trees:
+        near.setdefault((int(t[1]//20), int(t[2]//20)), []).append((t[1], t[2], t[3]))
+    def crowded(e, n, h):
+        return any(hypot(e-a, n-b) < .32*(h+c)
+                   for i in range(int(e//20)-1, int(e//20)+2)
+                   for j in range(int(n//20)-1, int(n//20)+2)
+                   for a, b, c in near.get((i, j), ()))
+    added = []
+    for key, e, n, bearing, w, d, setback, kind in homes:
+        if setback < 2.2:
+            continue
+        rng = Random(sha256(('street-tree/'+key).encode()).digest())
+        if rng.random() < .12:
+            continue
+        b = radians(bearing)
+        fx, fy = sin(b), cos(b)
+        ax, ay = fy, -fx
+        old = n > MIDWAY_NORTH_N
+        h = round(rng.uniform(10.5, 16.5) if old else rng.uniform(7.0, 11.5), 2)
+        out = d/2 + setback - rng.uniform(1.0, 1.3)
+        for along in (w/2 + .7, -(w/2 + .7)):
+            te, tn = round(e+ax*along+fx*out, 2), round(n+ay*along+fy*out, 2)
+            patch = Point(te, tn).buffer(.9)
+            if crowded(te, tn, h) or not free(patch) or walks.query(patch, predicate='intersects').size:
+                continue
+            tree = ['deciduous' if old and rng.random() < .35 else 'elm', te, tn, h, 0, None, 0, 0]
+            added.append(tree)
+            near.setdefault((int(te//20), int(tn//20)), []).append((te, tn, h))
+            occupied.setdefault((int(te//40), int(tn//40)), []).append(patch)
+            break
+    trees.extend(added)
+    return len(added)
+
+
 def compile_neighbors(doc, water, field):
     survey = read(TRACES / 'neighborhood.json')
     layers = doc['batches']
@@ -380,6 +426,7 @@ def compile_neighbors(doc, water, field):
             occupied.setdefault((int(te//40),int(tn//40)),[]).append(patch)
     # The measured hotels sit on their own plans.
     sidewalks.extend(p.buffer(2.6, join_style='mitre') for p in hotel_walls)
+    street_rows(homes, sidewalks, trees, free, occupied)
     fences, dooryards = lot_dressing(homes, walls, sidewalks, lanes, trees, fixed, free, occupied)
     doc['fair_furnishings'].extend(trees)
     doc['neighborhood'] = dict(source_ids=survey['source_ids'], hotel=hotel, epworth=survey['epworth'],
