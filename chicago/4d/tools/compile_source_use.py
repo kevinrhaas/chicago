@@ -105,11 +105,14 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # merged onto dev's 1871 missing places take the index to 468,286 bytes with
 # every citation whole. Another conscious 4 KB raw increase; the 120 KB
 # compressed first-open limit is unchanged and nothing is cut.
-# T-4194, T-4196: the 1871 leftovers' sources (the Council Proceedings on the hay scales,
+# T-4408 (2026-12-19): the five fair-edge records (the 60th Street fence and
+# gate photographs, the Tribune and Morse on Stony Island's stands, Rand
+# McNally's handbook) on top of that read 473 537 bytes; the next 4 KB, every
+# citation kept, the 120 KB compressed first-open limit unchanged.
+# T-4192..T-4196: the 1871 leftovers' sources (the Council Proceedings on the hay scales,
 # Pinkerton and Hidden Truths on the Catholic Cemetery, the Tribune on the skating park,
-# Stead and Asbury on 441 South Clark, Burley's Couch tomb photographs) merged onto
-# the 1933 records above bring the index to 476,198 bytes. A conscious 8 KB raw
-# increase; every citation whole, the 120 KB compressed first-open limit unchanged.
+# Stead and Asbury on 441 South Clark, Burley's Couch tomb photographs) on top of the fair
+# edges. Every citation kept, the 120 KB compressed first-open limit unchanged.
 INDEX_BUDGET = 480_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',

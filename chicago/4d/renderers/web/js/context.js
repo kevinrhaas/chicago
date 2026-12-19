@@ -597,6 +597,15 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     }
     out.updateBasin = basin.update;
   }
+  // T-4416: the 1893 illumination after dark (arc posts, cornice and dome lamps, the Basin's lamp
+  // line, the Midway's fronts, the searchlights); hidden by day, so the day frame is unchanged.
+  if (historic && out.doc.fair_districts?.length) {
+    const { createFairIllumination1893 } = await import('./fair-lighting-1893.js');
+    const lights = createFairIllumination1893({ doc: out.doc, ground, detail, confidence,
+      bridgeLamps: crossings?.lamps ?? [] });
+    for (const mesh of lights.meshes) out.group.add(mesh);
+    out.illumination = lights;
+  }
   if (out.doc.fair_rail) {
     const { fairRail } = await import('./fair-rail-1893.js');
     // T-4414: the IC's express trains came into the Terminal Station from 3 July (the fair
@@ -805,18 +814,68 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const { inlandBoats } = await import('./water-transport-1893.js');
     const boats = inlandBoats(out.doc.fair_boats, out.doc.fair_basin.water_m, detail, confidence);
     smallCraft = boats.pieces;
-    for (const { mesh, site, glints } of boats.pieces) {
-      out.group.add(mesh, glints.mesh);
-      meshes.push(mesh, glints.mesh);
+    // T-4416: the launches, heard while under way (fair-audio-1893.js launch-hum). Each hull is a
+    // mesh placed at its site (T-4407 moves it), so the motor sits at the hull's own origin.
+    out.fairLaunches = boats.pieces.filter(({ site }) => site.kind === 'launch')
+      .map(({ mesh }) => ({ mesh, at: [0, out.doc.fair_basin.water_m + .6, 0] }));
+    for (const { mesh, site, glints, wake, landing } of boats.pieces) {
+      out.group.add(mesh, glints.mesh, wake.mesh);
+      meshes.push(mesh, glints.mesh, wake.mesh);
       pickable.set(mesh, site);
-      out.census.triangles += (mesh.geometry.index.count + glints.mesh.geometry.attributes.position.count) / 3;
+      out.census.triangles += (mesh.geometry.index.count + glints.mesh.geometry.attributes.position.count
+        + wake.mesh.geometry.attributes.position.count) / 3;
+      if (landing) {
+        out.group.add(landing);
+        meshes.push(landing);
+        pickable.set(landing, site);
+        out.census.triangles += landing.geometry.index.count / 3;
+      }
     }
     (out.decks ??= []).push(...boats.decks);
     footprints.push(...boats.footprints);
+    // T-4407: the electric launches run Flinn's circuit, and are ridden and driven (launch-circuit-1893.js).
+    const { launchCircuit1893 } = await import('./launch-circuit-1893.js');
+    const { fairTransit1933 } = await import('./fair-transit-1933.js');
+    const { INLAND_CRAFT_1893 } = await import('./fair-boats-1893.js');
+    // ...and the gondolas row their round trips from their stages (gondolas-1893.js); each keeps clear of the others.
+    const { gondolas1893 } = await import('./gondolas-1893.js');
+    const level = out.doc.fair_basin.water_m;
+    let gondolas = null;
+    out.launches = launchCircuit1893({ pieces: boats.pieces, level, decks: boats.decks, ground,
+      craft: () => [...INLAND_CRAFT_1893, ...(gondolas?.hulls() ?? [])] });
+    const launchHulls = () => out.launches.boats.map((b) => ({ id: b.car.id, e: b.pose.e, n: b.pose.n, bearing: b.pose.bearing, length: b.L, beam: b.B }));
+    gondolas = gondolas1893({ pieces: boats.pieces, level, ground, craft: INLAND_CRAFT_1893,
+      movers: () => [...launchHulls(), ...gondolas.hulls()], material: boats.pieces[0].mesh.material });
+    out.gondolas = gondolas.services;
+    for (const st of gondolas.stages) {
+      out.group.add(st.mesh);
+      meshes.push(st.mesh);
+      out.census.triangles += st.mesh.geometry.index.count / 3;
+    }
+    out.decks.push(...gondolas.decks);
+    // ...and on the lake the Christopher Columbus and the Viking make their trips (lake-craft-1893.js).
+    out.lakeCraft = [];
+    if (landing) {
+      const { lakeCraft1893 } = await import('./lake-craft-1893.js');
+      const lake = lakeCraft1893({ pieces: landing.pieces, decks: out.decks, lake: 0.193, ground,
+        material: boats.pieces[0].mesh.material, bounds: { e: [2470, 5985], n: [-12645, -10400] } });
+      out.lakeCraft = lake.services;
+      for (const st of lake.stages) {
+        out.group.add(st.mesh);
+        meshes.push(st.mesh);
+        out.census.triangles += st.mesh.geometry.index.count / 3;
+      }
+      out.decks.push(...lake.decks);
+    }
+    // The boats ride the same boarding, riding and driving layer as the trains (T-4414 below):
+    // one fairTransit for the year, so neither replaces the other. Their decks are already laid.
+    const boatLines = [out.launches.line, ...gondolas.services.map((g) => g.line), ...out.lakeCraft.map((c) => c.line)];
+    for (const line of boatLines) services.add(line);
+    out.fairTransit = fairTransit1933(boatLines, undefined, { year: '1893' });
     const before = out.update;
     out.update = (dt, camera, windMps) => {
       before?.(dt, camera, windMps);
-      for (const { glints } of boats.pieces) glints.update(dt, camera);
+      for (const { glints, wake } of boats.pieces) { glints.update(dt, camera); if (wake.mesh.visible) wake.update(dt, camera); }
     };
   }
   if ((historic || fairRuns.length) && services.size) {
@@ -860,6 +919,24 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.cityTraffic=traffic;
     const before=out.update;
     out.update=(dt,camera,windMps)=>{ before?.(dt,camera,windMps); traffic.update(dt,camera); };
+  }
+  // T-4408: the fair fence, its street gates and what stood outside it.
+  if (out.doc.id==='jackson_park_neighborhood_1893') {
+    const {edges1893}=await import('./edges-1893.js');
+    const edges=await edges1893(ground,confidence,detail,footprints);
+    for(const {mesh,record,triangles} of edges.pieces) {
+      out.group.add(mesh);
+      approachSites.push(record);
+      meshes.push(mesh);
+      pickable.set(mesh,record);
+      out.census.triangles+=triangles ?? mesh.geometry.attributes.position.count/3;
+    }
+    footprints.push(...edges.footprints);
+    out.fairEdges=edges;
+    if (edges.update) {
+      const before=out.update;
+      out.update=(dt,camera,windMps)=>{ before?.(dt,camera,windMps); edges.update(dt); };
+    }
   }
   if (!footprints.length) return;
   const outlines = footprints.map((f) => f.pts);
@@ -1385,6 +1462,12 @@ export async function createContext({
     // Filter before building meshes, hit targets, walking obstacles or maps.
     // Leave the independently drawn streets, walkways and trees intact.
     doc = { ...doc, prairie_houses: doc.prairie_houses.filter(site => !placedModels.has(site.id)) };
+  }
+  if (sceneId === '1893' && doc.fair_districts?.length) {
+    // T-4398: a record the fair calendar dates (Cold Storage, burned 10 July) is left out on a
+    // day it was not there, before any mesh, wall, card or map mark is made of it.
+    const { districtsOn } = await import('./fair-calendar-1893.js');
+    doc = { ...doc, fair_districts: districtsOn(doc.fair_districts) };
   }
   out.doc = doc;
   if (doc.kind === 'fair_neighborhood') return fairNeighborhood(out, terrain, confidence, detail);

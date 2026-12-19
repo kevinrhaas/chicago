@@ -282,8 +282,10 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
   // T-3569: the library left the Pages artifact for R2 (T-3532; publish ships only the
   // catalogue), so this bounds the source tree, raised from 40 MiB for the owner's ten
   // 1904 ragtime tracks, and to 128 MiB for the jaunts' score (T-3710: eighteen cues, about
-  // 22 MB in both codecs). What a visitor holds is one streamed cue, bounded below.
-  assert(total<128*1024*1024,`both codec alternatives fit 128 MiB: ${total}`);
+  // 22 MB in both codecs). T-4416: to 144 MiB for the 1893 fair's nine recordings (about 2.6 MB;
+  // the tree stood at 127 MiB, under a megabyte of headroom). What a visitor holds is one streamed
+  // cue, bounded below, and the fair's decoded loops are bounded in fair-audio-1893.js.
+  assert(total<144*1024*1024,`both codec alternatives fit 144 MiB: ${total}`);
   for(const a of catalog.assets.filter(a=>a.id.startsWith('ragtime-')||a.id.startsWith('score-')))
     assert(a.delivery.opus.bytes<2.5*1024*1024&&a.delivery.aac.bytes<3.5*1024*1024&&a.delivery.opus.bytes*8/a.duration_s<96000,`${a.id}: compact stream`);
   assert(catalog.assets.filter(a=>a.kind==='environment').every(a=>a.license==='CC0-1.0'&&a.source_url));
@@ -297,7 +299,10 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     // T-4171: the big fire, the steamers' pumps and whistles, the shovels, and the town bell for the church bell (which stays as the treks' goal bell).
     ['bell-strike-1871','fire-timber-1871','steamer-pump-1871','steamer-whistle-1871','salvage-shovel-1871','town-bell-1871','chimney-fall-1871','coyote-distant','crowd-panic-1871','crowd-walla-1871','fire-roar-1871','frame-fall-1871','hammer-nail','horse-harness','horse-walking','late-summer-katydid','redwing-call','robin-calls','roof-whoosh-1871','summer-cicada-proxy','summer-crickets','wall-fall-1871','wind-open-1871','wood-fire','wood-wagon','musket-outdoors','engine-chuff-1871','engine-cock-1871','engine-whistle-1871','engine-valve-1871','room-clock-1871','room-stove-1871','room-stable-1871',
     // T-4161: the rain and the thunder, in every year, played only by the weather in force.
-    'rain-weather','thunder-strike','thunder-clap'].sort());
+    'rain-weather','thunder-strike','thunder-clap',
+    // T-4416: the 1893 fair's crowd, feet, launches, Midway music and barkers, and the band stands' two Sousa marches.
+    'crowd-walla-1893','fair-footsteps-1893','launch-hum-1893','cairo-street-1893','algeria-music-1893','java-gamelan-1893',
+    'midway-calls-1893','band-belle-of-chicago-1893','band-on-parade-1893'].sort());
   for (const asset of candidates) {
     assert(asset.evidence && asset.source_url);
     if (!asset.runtime_enabled) { assert.deepEqual(asset.approved_eras, []); continue; }
@@ -309,6 +314,10 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     } else if (['fire-roar','fire-crackle','crowd-talk','fire-crowd','struck-bell','open-wind','collapse-frame','collapse-masonry','collapse-chimney','collapse-whoosh','engine-chuff','engine-cock','engine-whistle','engine-valve','fire-timber','steamer-pump','steamer-whistle','salvage-shovel'].includes(p?.mode)) {
       // T-3865: 1871's fire, crowd, bell and open wind, owned by what the scene draws (tools/test_city_audio_1871.mjs).
       assert.deepEqual(asset.approved_eras, ['1871']); assert.equal(p.scene, '1871');
+    } else if (['fair-crowd','fair-footsteps','launch-hum','midway-music','midway-calls','band-concert'].includes(p?.mode)) {
+      // T-4416: the 1893 fair, owned by what the scene draws (tools/test_fair_audio_1893.mjs).
+      assert.deepEqual(asset.approved_eras, ['1893']); assert.equal(p.scene, '1893');
+      assert(p.gain > 0 && p.gain <= 0.4 && asset.duration_s <= 28, `${asset.id}: a quiet gain within the fair's budget`);
     } else if (p?.mode === 'room-tone') {
       // T-4172 (L16): 1871 room tone, played in a room of its kinds (room-tone.js; tools/test_room_tone.mjs).
       assert.deepEqual(asset.approved_eras, ['1871']); assert.equal(p.scene, '1871');

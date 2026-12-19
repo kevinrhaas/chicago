@@ -2987,6 +2987,35 @@ audio/evidence/room-stove-1871.json
 audio/evidence/room-stable-1871.json
 ```
 
+1893 fair sounds and band concerts (T-4416):
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/789609_15768996-hq.mp3` | ZackSoundLab — https://freesound.org/people/ZackSoundLab/sounds/789609/ | CC0-1.0 |
+| `audio/originals/intake/528569_2061858-hq.mp3` | Garuda1982 — https://freesound.org/people/Garuda1982/sounds/528569/ | CC0-1.0 |
+| `audio/originals/intake/511005_571436-hq.mp3` | 3bagbrew — https://freesound.org/people/3bagbrew/sounds/511005/ | CC0-1.0 |
+| `audio/originals/intake/520229_623488-hq.mp3` | blaukreuz — https://freesound.org/people/blaukreuz/sounds/520229/ | CC0-1.0 |
+| `audio/originals/intake/725184_4627405-hq.mp3` | egovind — https://freesound.org/people/egovind/sounds/725184/ | CC0-1.0 |
+| `audio/originals/intake/675012_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675012/ | CC0-1.0 |
+| `audio/originals/intake/marine-band-jps43-belle-of-chicago.mp3` | United States Marine Band, "The Belle of Chicago" (Sousa, 1892) — https://archive.org/details/InternetJukebox.JPS.43 | Public domain: a US Government work (17 U.S.C. 105), composition public domain by age; Public Domain Mark 1.0 on the item |
+| `audio/originals/intake/marine-band-jps45-on-parade.mp3` | United States Marine Band, "On Parade" (Sousa, 1892) — https://archive.org/details/InternetJukebox.JPS.45 | Public domain: a US Government work (17 U.S.C. 105), composition public domain by age; Public Domain Mark 1.0 on the item |
+
+The crowd (`crowd-walla-1893`) reuses the 1871 walla's original (`675047_2524442-hq.mp3`, listed above) and its hosted delivery byte for byte.
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/crowd-walla-1893.json
+audio/evidence/fair-footsteps-1893.json
+audio/evidence/launch-hum-1893.json
+audio/evidence/cairo-street-1893.json
+audio/evidence/algeria-music-1893.json
+audio/evidence/java-gamelan-1893.json
+audio/evidence/midway-calls-1893.json
+audio/evidence/band-belle-of-chicago-1893.json
+audio/evidence/band-on-parade-1893.json
+```
+
 
 ## Prairie Avenue portraits and child body sources (T-3546–T-3548)
 

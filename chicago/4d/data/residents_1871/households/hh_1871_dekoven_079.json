@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_079",
  "scene": "1871",
- "name": "The Enk household at 432 S. Halsted",
+ "name": "The Heartt household at 505 S. Halsted",
  "head": "hh_1871_dekoven_079_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0183_021_n_02",
+   "place_or_structure_id": "context1871_core_0183_023_n_15",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry Enk at 432 S. Halsted (p. 298); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Robert Heartt at 505 S. Halsted (p. 414); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 298",
-   "claim": "The head of the household as the alphabetical directory prints them: Enk Henry, moulder, r. 432 S. Halsted. The rest of the household is reconstructed."
+   "locator": "p. 414",
+   "claim": "The head of the household as the alphabetical directory prints them: Heartt Robert, (Heartt, Steinbouse & Heartt), r. 505 S. Halsted. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_079_1",
-   "name": "Henry Enk",
+   "name": "Robert Heartt",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 33,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "moulder",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 298."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 298: printed 'Enk Henry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 414: printed 'Heartt Robert', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 298)",
+     "value": "As Edwards' 1871 directory prints it (p. 414)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "432 S. Halsted",
+     "value": "505 S. Halsted",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Moulder",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 216 W. 12th",
+     "value": "An office at 12 N. Clinton",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 298",
-     "claim": "Enk Henry, moulder, r. 432 S. Halsted"
+     "locator": "p. 414",
+     "claim": "Heartt Robert, (Heartt, Steinbouse & Heartt), r. 505 S. Halsted"
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry Enk, moulder, living at 432 S. Halsted (p. 298). He was born about 1838 in Connecticut and came to Chicago about 1849. He works as a moulder, and the household lives on the West Side near DeKoven Street. On a working day he leaves home in the morning for work at a manufacturer's shop at 216 W. 12th. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Robert Heartt living at 505 S. Halsted (p. 414). He was born about 1838 in Connecticut and came to Chicago about 1849. On a working day he leaves home in the morning for work at an office at 12 N. Clinton. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_079_2",
-   "name": "Martha Enk",
+   "name": "Martha Heartt",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,30 +201,30 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1846 in Connecticut and came to Chicago about 1849. She keeps house for her husband Henry and their family on the West Side near DeKoven Street. The family's church is Second Presbyterian."
+     "She was born about 1846 in Connecticut and came to Chicago about 1849. She keeps house for her husband Robert and their family on the West Side near DeKoven Street. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on State Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
-   "id": "hh_1871_dekoven_079_10",
-   "name": "Francis Wood",
-   "relationship": "boarder",
+   "id": "hh_1871_dekoven_079_9",
+   "name": "Dorothea Krüger",
+   "relationship": "servant",
    "grade": "reconstructed",
    "sources": [
     "census_1870_us_vol1",
     "edwards_chicago_directory_1871",
     "mitchell_1870_chicago_map"
    ],
-   "sex": "male",
+   "sex": "female",
    "age_band": {
-    "value": "23-23",
-    "low": 23,
-    "high": 23,
+    "value": "20-20",
+    "low": 20,
+    "high": 20,
     "tier": "reconstructed",
     "note": "Seeded within the household's believable spread of ages; not recorded."
    },
    "occupation": {
-    "value": "moulder",
+    "value": "servant",
     "tier": "reconstructed",
     "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
    },
@@ -255,7 +244,7 @@
    "name_basis": {
     "value": "reconstructed",
     "grade": "reconstructed",
-    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
+    "note": "No source names her: a name common among the German people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
    },
    "card_facts": [
     {
@@ -265,22 +254,22 @@
     },
     {
      "label": "Age in 1871",
-     "value": "About 23",
+     "value": "About 20",
      "grade": "reconstructed"
     },
     {
      "label": "Born",
-     "value": "New York",
+     "value": "Holstein",
      "grade": "reconstructed"
     },
     {
      "label": "Community",
-     "value": "American-born",
+     "value": "German",
      "grade": "reconstructed"
     },
     {
      "label": "Work",
-     "value": "Moulder",
+     "value": "Servant",
      "grade": "reconstructed"
     }
    ],
@@ -291,7 +280,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1848 in New York. He boards with the Enk household and works as a moulder."
+     "She was born about 1851 in Holstein. She is the hired girl of the Heartt household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

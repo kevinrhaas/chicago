@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/3bagbrew/sounds/511005/",
+  "creator": "3bagbrew",
+  "description": "Khan El Khalili bazaar, Cairo, Egypt: an early evening walk through the streets of the bazaar (field recording, 2020).",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-18",
+  "source_page_sha256": "feefb32239ca74f329db548dc65f67439fd1074d868788d1ad494891ee3c54c4",
+  "download_url": "https://cdn.freesound.org/previews/511/511005_571436-hq.mp3",
+  "file_sha256": "c5cc2ad7d8a39d6326f44f93d81187c4a7bb8dab05bc3f01107f5ba491b9e4b0",
+  "file_bytes": 7143374,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}
