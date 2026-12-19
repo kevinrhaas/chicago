@@ -428,6 +428,18 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       }
       footprints.push(...edges.footprints);
       out.decks.push(...edges.decks);
+      // T-4418: Central Station, the Roosevelt Road and 23rd Street viaducts, Grant Park.
+      const {surroundings1933}=await import('./surroundings-1933.js');
+      const around=surroundings1933(rail,ground,confidence,detail);
+      for(const {mesh,record,instances} of around.pieces) {
+        out.group.add(mesh);
+        meshes.push(mesh);
+        approachSites.push(record);
+        pickable.set(mesh,record);
+        out.census.triangles+=(mesh.geometry.index??mesh.geometry.attributes.position).count*(instances??1)/3;
+      }
+      footprints.push(...around.footprints);
+      out.decks.push(...around.decks);
     }
     await prairieSurfaces(meshes);
     if (out.doc.date.startsWith('1933')) {
@@ -652,13 +664,19 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const eye = { e: 0, n: 0 };
     out.placeFairFigures = (camera) => {
       if (camera?.position) { eye.e = camera.position.x; eye.n = -camera.position.z; }
-      const seated = [], standing = [];
+      const seated = [], standing = [], walking = [], rising = [];
       for (const run of fairRuns) {
         seated.push(...(run.riders?.(eye, reach) ?? []));
         standing.push(...(run.crews?.(eye, reach) ?? []));
+        // T-4414: those waiting on the platforms, and riders stepping off and on
+        standing.push(...(run.waiting?.(eye, reach) ?? []));
+        walking.push(...(run.walkers?.(eye, reach) ?? []));
+        rising.push(...(run.rising?.(eye, reach) ?? []));
       }
       figures.place('seated', seated);
       figures.place('standing', standing);
+      figures.place('walking', walking);
+      figures.place('rising', rising);
     };
   }
   const wind = historic ? await import('./fair-wind-1893.js') : null;
