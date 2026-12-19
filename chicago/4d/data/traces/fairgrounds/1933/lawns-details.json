@@ -56,7 +56,7 @@
   "Only the Northerly Island picnic grounds have a stated place. Every other site, the grouping of stands into small shopping rows, all colours and every count are reconstructed and recorded as a liberty.",
   "The lawn south of the Horticultural Building is left open on purpose: the Kaufmann & Fabry panorama shows the Pabst Blue Ribbon Casino and its neighbours there, which are not yet built.",
   "T-4419. Pabst Blue Ribbon Casino garden tables with striped parasols round the dance canopy (Tribune advertisement, 4 June 1933), and palms in tubs round the Seminole village on the Midway (The Billboard, 3 June 1933). Positions, counts and colours are reconstructed.",
-  "T-4435. The Midway’s end lawns (north of the amusement court, the long lawn beside it and the triangle at its south end) carry beds of flowers, trees and shrubs with benches facing them, a second row of food stands, waste cans and a fountain, as the Kaufmann & Fabry panorama shows the grounds thick with small structures, trees and people. Every position, count, colour and species is reconstructed."
+  "T-4435. The Midway’s end lawns (the two south of the Oriental Village gate, the one north of the amusement court, the long lawn beside it and the triangle at the south end) carry beds of flowers, trees and shrubs with benches facing them, a second row of food stands, waste cans and a fountain, as the Kaufmann & Fabry panorama shows the grounds thick with small structures, trees and people. Every position, count, colour and species is reconstructed."
  ],
  "sites": [
   {
@@ -4429,6 +4429,132 @@
    "kind": "shrub",
    "e": 2260,
    "n": -4679,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2155,
+   "n": -3917.5,
+   "height": 0.5,
+   "yaw": 0,
+   "ref": 7,
+   "color": "#c43d3b",
+   "width": 9,
+   "depth": 1.4
+  },
+  {
+   "kind": "bench",
+   "e": 2155.0,
+   "n": -3915.1,
+   "height": 0.93,
+   "yaw": 180,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2155.0,
+   "n": -3919.9,
+   "height": 0.93,
+   "yaw": 0,
+   "ref": 0
+  },
+  {
+   "kind": "deciduous",
+   "e": 2144.5,
+   "n": -3917.5,
+   "height": 8.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2165.5,
+   "n": -3917.5,
+   "height": 8.8,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "flowerbed",
+   "e": 2148,
+   "n": -3947,
+   "height": 0.5,
+   "yaw": 0,
+   "ref": 7,
+   "color": "#d8a52e",
+   "width": 9,
+   "depth": 1.6
+  },
+  {
+   "kind": "bench",
+   "e": 2148.0,
+   "n": -3944.4,
+   "height": 0.93,
+   "yaw": 180,
+   "ref": 0
+  },
+  {
+   "kind": "bench",
+   "e": 2148.0,
+   "n": -3949.6,
+   "height": 0.93,
+   "yaw": 0,
+   "ref": 0
+  },
+  {
+   "kind": "deciduous",
+   "e": 2136,
+   "n": -3941,
+   "height": 9.0,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2136,
+   "n": -3954,
+   "height": 8.6,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2160,
+   "n": -3941,
+   "height": 9.2,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "deciduous",
+   "e": 2160,
+   "n": -3954,
+   "height": 8.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "can",
+   "e": 2153,
+   "n": -3953,
+   "height": 0.8,
+   "yaw": 0,
+   "ref": 6
+  },
+  {
+   "kind": "shrub",
+   "e": 2142,
+   "n": -3952,
+   "height": 1.4,
+   "yaw": 0,
+   "ref": 7
+  },
+  {
+   "kind": "shrub",
+   "e": 2154,
+   "n": -3941,
    "height": 1.4,
    "yaw": 0,
    "ref": 7

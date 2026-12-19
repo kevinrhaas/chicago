@@ -191,8 +191,8 @@ for(const [ze,zn,radius,site] of zones){
   }
 }
 // T-4435: onlookers before the Midway's shows, where the bus and the rickshaws
-// leave no room for a loop. Facing each front over 6 m long whose ground 4 m
-// out is paving, three people stand 3.4 to 5 m out, clear as a loop's points
+// leave no room for a loop. Facing each front over 6 m long whose ground 3 m
+// out is paving, three people stand 2.2 to 4.4 m out, clear as a loop's points
 // are and 1.95 m from every path and each other (L-1933-saturday-crowd).
 const watchers=[];
 const SHOWS={e0:2160,e1:2340,n0:-4640,n1:-4380};
@@ -211,9 +211,12 @@ for(const f of fronts){
     const [a,b]=pts[k],[c,d]=pts[(k+1)%pts.length],len=Math.hypot(c-a,d-b);
     if(len<=6)continue;
     const u=[(c-a)/len,(d-b)/len],o=[u[1],-u[0]],mid=[(a+c)/2,(b+d)/2];
-    if(!spot(mid[0]+o[0]*4,mid[1]+o[1]*4))continue;
-    for(const [along,out] of [[-1.3,3.6],[0,4.4],[1.3,3.4]]){
-      const e=Math.round((mid[0]+u[0]*along+o[0]*out)*100)/100, n=Math.round((mid[1]+u[1]*along+o[1]*out)*100)/100;
+    const probe=[mid[0]+o[0]*3,mid[1]+o[1]*3], ptile=tiles.get(Math.floor(probe[0]/12)*10000+Math.floor(probe[1]/12));
+    if(!ptile?.paving.some(tri=>inside(...probe,tri)))continue;
+    for(const [along,far,close] of [[-1.3,3.6,2.4],[0,4.4,3.0],[1.3,3.4,2.2]]){
+      // Nearer the front where the bus lane leaves only a narrow strip.
+      const at=out=>[mid[0]+u[0]*along+o[0]*out,mid[1]+u[1]*along+o[1]*out].map(v=>Math.round(v*100)/100);
+      const [e,n]=spot(...at(far))?at(far):at(close);
       if(!spot(e,n))continue;
       const yaw=Math.round(Math.atan2(-o[0],-o[1])*180/Math.PI+360)%360;
       index([[e,n]],1.95,'watch:'+watchers.length);
