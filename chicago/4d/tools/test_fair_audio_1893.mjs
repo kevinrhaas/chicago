@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fairPlacements, bandProgramme, fairSites, heardAt, crowdShare, within, concertNow, launchHeard, createFairAudio,
+import { fairPlacements, bandProgramme, fairSites, heardAt, crowdShare, within, concertNow, launchHeard, trainHeard, createFairAudio,
   FAIR_AUDIO_LIMITS } from '../renderers/web/js/fair-audio-1893.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -49,14 +49,14 @@ test('the fair sounds are catalogued, licensed, sourced, hosted and only for 189
   assert(placements.bands.filter((p) => p.repertoire).length === 3 && placements.bands.filter((p) => p.repertoire).every((p) => !p.bands), 'three repertoire marches, named to no band');
   for (const year of ['1871', '1904', '1933', '1893_downtown']) {
     const other = fairPlacements(catalog, year);
-    assert.equal(other.music.length + other.bands.length + Object.keys(other.fireworks).length + Object.keys(other).length - 3, 0, `${year} hears none of the fair`);
+    assert.equal(other.music.length + other.bands.length + other.trains.length + Object.keys(other.fireworks).length + Object.keys(other).length - 4, 0, `${year} hears none of the fair`);
   }
   const intake = read('assets/audio/intake.json').assets;
   const licences = fs.readFileSync(path.join(root, 'assets/LICENSES.md'), 'utf8');
   assert.deepEqual(Object.keys(placements.fireworks).sort(), ['finale', 'show'], 'the show and its finale');
-  const all = [...Object.values(placements).filter((p) => p?.asset), ...placements.music, ...placements.bands, ...Object.values(placements.fireworks)]
+  const all = [...Object.values(placements).filter((p) => p?.asset), ...placements.music, ...placements.bands, ...placements.trains, ...Object.values(placements.fireworks)]
     .filter((p, i, xs) => xs.findIndex((q) => q.asset.id === p.asset.id) === i);
-  assert.equal(all.length, 24);
+  assert.equal(all.length, 27, 'T-4441: three train recordings');
   for (const p of all) {
     const a = p.asset;
     assert(a.license === 'CC0-1.0' || /^Public domain/.test(a.license), `${a.id}: CC0 or public domain`);
@@ -100,6 +100,16 @@ test('levels by distance, crowd, hour and date', () => {
   assert.equal(launchHeard(hum, [{ x: 8, y: 0, z: 0, speed: 0 }], eye), null, 'a moored launch is silent');
   const under = launchHeard(hum, [{ x: 8, y: 0, z: 0, speed: 3 }, { x: 60, y: 0, z: 0, speed: 3 }], eye);
   assert(under && under.at.x === 8, 'the nearest launch under way');
+  // T-4441: the fair's trains, each recording from its own runs' cars, silent at a platform.
+  assert.deepEqual(placements.trains.map((p) => p.runs.join('+')).sort(), ['alley+ic', 'cable', 'intramural']);
+  const elec = placements.trains.find((p) => p.runs.includes('intramural')), steam = placements.trains.find((p) => p.runs.includes('alley'));
+  assert.equal(trainHeard(elec, [{ kind: 'intramural', x: 10, y: 0, z: 0, speed: 0 }], eye), null, 'a train at its station is silent');
+  assert.equal(trainHeard(elec, [{ kind: 'alley', x: 10, y: 0, z: 0, speed: 9 }], eye), null, 'the electric cars do not sound like steam');
+  const near = trainHeard(steam, [{ kind: 'ic', x: 30, y: 0, z: 0, speed: 8 }, { kind: 'alley', x: 12, y: 0, z: 0, speed: 8 }], eye);
+  assert(near && near.at.x === 12, 'the nearest steam train under way');
+  const slow = trainHeard(steam, [{ kind: 'alley', x: 12, y: 0, z: 0, speed: 2 }], eye);
+  assert(slow.gain < near.gain, 'harder at speed');
+  assert.equal(trainHeard(steam, [{ kind: 'alley', x: 500, y: 0, z: 0, speed: 9 }], eye), null, 'out of reach');
 });
 
 // A Web Audio stand-in (as tools/test_city_audio_1871.mjs).

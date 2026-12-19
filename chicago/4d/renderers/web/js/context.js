@@ -373,6 +373,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     if (downtownTransit?.cable) {
       registerService(downtownTransit.cable.service);
       fairRuns.push(downtownTransit.cable);
+      // T-4441: heard while they move (fair-audio-1893.js trainHeard)
+      (out.fairTrains ??= []).push({ kind: 'cable', service: downtownTransit.cable.service });
     }
   }
   const approachSites=[];
@@ -632,15 +634,18 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     if (rail.electric?.run) {
       registerService(rail.electric.run.service);
       fairRuns.push(rail.electric.run);
+      (out.fairTrains ??= []).push({ kind: 'intramural', service: rail.electric.run.service });
     }
     // T-4414: and the Alley L's trains run into the fair terminal over the Annex.
     if (rail.alley) {
       registerService(rail.alley.service);
       fairRuns.push(rail.alley);
+      (out.fairTrains ??= []).push({ kind: 'alley', service: rail.alley.service });
     }
     if (rail.terminal) {
       if (rail.terminal.service.stops.length) registerService(rail.terminal.service);
       fairRuns.push(rail.terminal);
+      (out.fairTrains ??= []).push({ kind: 'ic', service: rail.terminal.service });
     }
   }
   let landing;

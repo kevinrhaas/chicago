@@ -3922,6 +3922,151 @@
       "highpass_hz": 60
     },
     {
+      "id": "train-intramural-1893",
+      "kind": "candidate",
+      "category": "transport",
+      "title": "Riding an electric trolley",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/438784/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/438784_2524442-hq.mp3",
+      "evidence": "assets/audio/evidence/train-intramural-1893.json",
+      "source_duration_s": 175.728,
+      "excerpt_start_s": 21,
+      "excerpt_duration_s": 24,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-transport-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "An electric trolley's motors, wheels and rail joints from an old film-studio effects library: the Intramural Railway's electric cars under way on their elevated track (Barrett 1894 pp. 291-298: the first elevated electric railway worked by a third rail, four-car trains). A train standing at a station is silent.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "train-run",
+        "runs": [
+          "intramural"
+        ],
+        "gain": 0.16,
+        "half_m": 12,
+        "max_distance_m": 110,
+        "moving_mps": 0.5,
+        "full_mps": 9,
+        "note": "The nearest of the intramural cars under way (over 0.5 m/s), heard from where it is, falling off past 12 m, gone at 110 m, harder at speed. Levels by ear (L-1893-trains-heard-4441).",
+        "scene": "1893"
+      },
+      "highpass_hz": 60
+    },
+    {
+      "id": "train-steam-1893",
+      "kind": "candidate",
+      "category": "transport",
+      "title": "Steam train moving fast, steady",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/675312/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/675312_2524442-hq.mp3",
+      "evidence": "assets/audio/evidence/train-steam-1893.json",
+      "source_duration_s": 11.856,
+      "excerpt_start_s": 0.5,
+      "excerpt_duration_s": 11,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-transport-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "A steam train running steadily, from an old film-studio effects library: the South Side Rapid Transit's (Alley L) steam engines on their elevated line into the fair terminal, and the Illinois Central's trains at the terminal station. A train standing at its platform is silent.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "train-run",
+        "runs": [
+          "alley",
+          "ic"
+        ],
+        "gain": 0.18,
+        "half_m": 14,
+        "max_distance_m": 140,
+        "moving_mps": 0.5,
+        "full_mps": 10,
+        "note": "The nearest of the alley/ic cars under way (over 0.5 m/s), heard from where it is, falling off past 14 m, gone at 140 m, harder at speed. Levels by ear (L-1893-trains-heard-4441).",
+        "scene": "1893"
+      },
+      "highpass_hz": 60
+    },
+    {
+      "id": "train-cable-1893",
+      "kind": "candidate",
+      "category": "transport",
+      "title": "San Francisco cable car on its tracks",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/675314/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-19",
+      "original": "assets/audio/originals/intake/675314_2524442-hq.mp3",
+      "evidence": "assets/audio/evidence/train-cable-1893.json",
+      "source_duration_s": 61.296,
+      "excerpt_start_s": 30,
+      "excerpt_duration_s": 24,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-transport-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "A cable car running on its tracks, the cable singing in its slot, from an old film-studio effects library: the Chicago City Railway's grip cars and trailers on State Street and Wabash Avenue. A train standing at a corner is silent.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "train-run",
+        "runs": [
+          "cable"
+        ],
+        "gain": 0.16,
+        "half_m": 10,
+        "max_distance_m": 90,
+        "moving_mps": 0.5,
+        "full_mps": 4,
+        "note": "The nearest of the cable cars under way (over 0.5 m/s), heard from where it is, falling off past 10 m, gone at 90 m, harder at speed. Levels by ear (L-1893-trains-heard-4441).",
+        "scene": "1893"
+      },
+      "highpass_hz": 60
+    },
+    {
       "id": "cairo-street-1893",
       "kind": "candidate",
       "category": "music",
