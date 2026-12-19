@@ -165,7 +165,8 @@ function round(pts) {
   out.push(pts.at(-1));
   return out;
 }
-let route = thin(line, 0.35);
+// 0.3 m: a looser thinning cuts corners the rounding then carries within reach of an edge
+let route = thin(line, 0.3);
 for (let k = 0; k < 3; k++) route = round(route);
 route = thin(route, 0.04).map(([e, n]) => [Math.round(e * 100) / 100, Math.round(n * 100) / 100]);
 let worst = Infinity;

@@ -57,6 +57,75 @@ const FIRE_RED = Object.freeze([0.36, 0.035, 0.028]);
 const FIRE_RED_FADED = Object.freeze([0.25, 0.05, 0.04]);
 const FIRE_HELMET = Object.freeze({ kind: 'fire', rgb: Object.freeze([0.014, 0.012, 0.01]) });
 
+// T-4175 (P6): the ball nines' cloth. FLANNEL is white flannel as it photographs, a little cream.
+const FLANNEL = Object.freeze([0.64, 0.62, 0.56]);
+const CANVAS = Object.freeze([0.56, 0.54, 0.48]);
+const RUSSET = Object.freeze([0.2, 0.09, 0.04]);
+const HOSE_RED = Object.freeze([0.4, 0.03, 0.025]);
+const HOSE_BLUE = Object.freeze([0.025, 0.05, 0.2]);
+const HOSE_GREEN = Object.freeze([0.02, 0.11, 0.045]);
+const KNICKER_BLUE = Object.freeze([0.03, 0.045, 0.11]);
+/** The breeches' cloth on the shirt-and-waistcoat body, as the body was made: the knee at about
+ *  0.47 m, the waist band from 0.975 m. */
+const BREECHES = 'garment_lower__highwaist_pantaloons';
+const KNEE_M = 0.47;
+const stockings = (rgb, top = null) => Object.freeze([
+  Object.freeze({ material: BREECHES, below_m: KNEE_M, rgb }),
+  ...(top ? [Object.freeze({ material: BREECHES, from_m: KNEE_M - 0.03, to_m: KNEE_M + 0.01, rgb: top })] : []),
+]);
+const belt = (rgb) => Object.freeze({ material: BREECHES, from_m: 0.975, to_m: 1.02, rgb });
+const nine = (label, worn, { breeches = FLANNEL, hose, top = null, waist = null, shoes = CANVAS, hat = FLANNEL }) => Object.freeze({
+  label, worn,
+  base: Object.freeze({
+    // The body's waistcoat is cut from the same flannel, not left off: the shirt under it is not
+    // modelled where it covers, and a waistcoat left off shows the skin through the back.
+    colours: Object.freeze({ garment_upper__shirt_linen: FLANNEL, garment_outer__waistcoat_wool: FLANNEL,
+      garment_lower__highwaist_pantaloons: breeches, footwear__closed_leather_shoes: shoes }),
+    bands: Object.freeze([...stockings(hose, top), ...(waist ? [belt(waist)] : [])]),
+    hat: cap(hat),
+  }),
+  looks: Object.freeze([Object.freeze({ id: 'club', label: 'Club uniform', colours: {} })]),
+});
+/** The nines, by wear id. The ball game (ball-game-1871.js) names them in data/humans/ball_games_1871.json. */
+function ballNines() {
+  return {
+    // Chicago Tribune, 30 April 1871: "substantially the same style as those worn last year" (1870: a white
+    // flannel shirt trimmed with blue, "pants of bright blue flannel", white stockings, Cleveland Herald,
+    // 2 May 1870) under "a tasty white cloth hat, trimmed with blue cord".
+    ball_chicago_spring_1871: nine('White Stockings (spring)', 'A white flannel shirt, blue knee breeches, white stockings and a white cap.',
+      { breeches: KNICKER_BLUE, hose: FLANNEL }),
+    // Brooklyn Daily Eagle, 1 July 1871: "white throughout, with a red string and bow at the top of the
+    // stockings", the caps "white and no trimmings".
+    ball_chicago_1871: nine('White Stockings', 'White flannel throughout, a red string at the top of the white stockings, and a white cap.',
+      { hose: FLANNEL, top: HOSE_RED }),
+    // New York Tribune, 22 February 1871: "white flannel shirt and cap, knee breeches, and red hose"; the red
+    // belt is Kaese's (The Boston Braves, 1954). The red "Boston" on the breast is not drawn.
+    ball_boston_1871: nine('Boston Red Stockings', 'White flannel shirt, knee breeches and cap, red stockings to the knee and a red belt.',
+      { hose: HOSE_RED, waist: HOSE_RED }),
+    // Brooklyn Daily Eagle, 3 March 1871: blue stockings; New York Clipper, 18 March 1871: "blue belt and
+    // white hat with blue band".
+    ball_olympic_1871: nine('Washington Olympics', 'White shirt and breeches trimmed with blue, blue stockings and belt, a white cap.',
+      { hose: HOSE_BLUE, waist: HOSE_BLUE }),
+    // Cleveland Leader, 26 April 1871 (St. Louis Daily Democrat, 30 April): "white shirts trimmed with blue,
+    // blue hose and belt, and high-laced gaiters of russet leather".
+    ball_cleveland_1871: nine('Cleveland Forest Citys', 'White shirt and breeches, blue stockings and belt, russet leather shoes.',
+      { hose: HOSE_BLUE, waist: HOSE_BLUE, shoes: RUSSET }),
+    // Spirit of the Times, 18 March 1871: "white flannel shirt and pants", a white cap and green stockings.
+    ball_mutual_1871: nine('New York Mutuals', 'White flannel shirt and breeches, green stockings and a white cap.',
+      { hose: HOSE_GREEN }),
+    // Brooklyn Daily Eagle, 3 March 1871: "the Athletics will wear blue stockings"; the rest white, as the clubs wore.
+    ball_athletic_1871: nine('Philadelphia Athletics', 'White flannel, blue stockings and a white cap.',
+      { hose: HOSE_BLUE }),
+    // Fort Wayne Daily Gazette, 29 May 1871 (after the Cleveland Herald): white shirts and pants, "blue and
+    // white checked caps"; the red stockings are Egan's (Base Ball on the Western Reserve, 2008, 4 May 1871).
+    ball_kekionga_1871: nine('Fort Wayne Kekiongas', 'White shirt and breeches, red stockings and a blue-and-white checked cap.',
+      { hose: HOSE_RED, hat: Object.freeze([0.2, 0.22, 0.3]) }),
+    // No paper of 1871 found: the club's green belts and stockings of 1870 (Buffalo Courier and Republic, 20 May 1870).
+    ball_rockford_1871: nine('Rockford Forest Citys', 'White shirt and breeches, green stockings and belt (as in 1870).',
+      { hose: HOSE_GREEN, waist: HOSE_GREEN }),
+  };
+}
+
 export const WEARS = Object.freeze({
   // The shirt-and-waistcoat body (anonymous_working_driver_1904): every working man, groom and
   // watcher who wears it.
@@ -235,6 +304,13 @@ export const WEARS = Object.freeze({
       Object.freeze({ id: 'black', label: 'Black', colours: { garment_upper__plain_dress: CHARCOAL, garment_lower__plain_dress: CHARCOAL } }),
     ]),
   }),
+  // T-4175 (P6): the ball nines of 1871 on the White Stockings' grounds, on the shirt-and-waistcoat
+  // body with the waistcoat set aside: the flannel shirt, the knee breeches and, below the knee, the
+  // club's stockings (`bands`: a colour laid on the breeches' cloth below a height on the body as it
+  // was made, human-looks.js), with the belt and a cap. The cloth is each club's as the papers of
+  // 1871 describe it (the threads_of_our_game_* sources, which quote them); its shades, the
+  // breeches' cut and every unrecorded piece are reconstructed (L-1871-ball-players-4175).
+  ...ballNines(),
 });
 
 /** The bodies that wear a wear unless their figure names another (or none). */

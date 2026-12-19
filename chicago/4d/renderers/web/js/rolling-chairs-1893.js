@@ -217,10 +217,12 @@ export function rollingChairs({ ground = () => 0, material, light = false, chair
         l4.makeTranslation(x < 0 ? -CASTER_X : CASTER_X, CASTER_R, CASTER_Z).multiply(r4.makeRotationX(t.roll / CASTER_R));
         casters.setMatrixAt(2 * i + k, m4.multiplyMatrices(frames[i], l4));
       }
-      // the attendant's soles: PUSHER_Z behind the axle along the round, facing the bar
-      const p = round.at(rear + PUSHER_Z), b = behind[i];
+      // the attendant's soles: PUSHER_Z straight behind the axle, in line with the chair and facing
+      // its way, so the hands stay on the bar in the turns as on the straight
+      const b = behind[i];
+      X.set(0, 0, PUSHER_Z).applyMatrix4(frames[i]);
       // (a figure faces +z; turned by h about y it faces (sin h, cos h) in x, z, and z is -n)
-      b.e = p.e; b.n = p.n; b.y = ground(p.e, p.n); b.h = Math.atan2(B.x - p.e, B.z + p.n);
+      b.e = X.x; b.n = -X.z; b.y = ground(b.e, b.n); b.h = Math.atan2(Z.x, Z.z);
     });
     for (const m of [body, wheels, casters]) m.instanceMatrix.needsUpdate = true;
   }

@@ -1,4 +1,27 @@
 export const CHANGELOG = [ // newest first
+  { v: 3956, ts: '2026-12-19T04:55:06.492Z', date: 'Dec 18, 2026, 10:55 PM CT', title: '1893 fair walks paved as built, lagoon banks planted', kind: 'improve',
+    items: [
+      'Asphalt courts, macadam avenues and Midway, gravel garden walks, brick gutters; worn earth where crowds cut corners.',
+      'Willows and rushes line North Pond, the Lagoon and South Pond; Wooded Island\'s groves are fuller.',
+      'Woodlawn houses have fenced lots, plank sidewalks, bare dooryards and yard trees.',
+    ] },
+  { v: 3955, ts: '2026-12-19T04:55:06.492Z', date: 'Dec 18, 2026, 10:55 PM CT', title: 'The White Stockings play ball on 1871 game days', kind: 'feature',
+    items: [
+      'On a home game day both nines walk out from the gate in their 1871 club uniforms.',
+      'They play on: underhand pitching, batting, fielding, running, an umpire calling, innings coming round again.',
+      'Spectators before the stand cheer the hits.',
+    ] },
+  { v: 3954, ts: '2026-12-19T04:55:06.492Z', date: 'Dec 18, 2026, 10:55 PM CT', title: 'Walk into the First National Bank and Field, Leiter', kind: 'feature',
+    items: [
+      'Climb the bank\'s corner steps to its marble banking room and iron counter.',
+      'Browse Field, Leiter & Co.\'s counters, cloak room and second floor.',
+    ] },
+  { v: 3953, ts: '2026-12-19T02:45:25.907Z', date: 'Dec 18, 2026, 8:45 PM CT', title: 'The 1893 fair is crowded for the day you pick', kind: 'feature',
+    items: [
+      'About 24,000 people are out on the grounds at midday on 8 July, more on the Fourth and on Chicago Day.',
+      'Columbian Guards stand at posts and walk rounds in light blue.',
+      'Women wear 1893 skirts, shirtwaists and small straw hats.',
+    ] },
   { v: 3952, ts: '2026-12-19T01:32:26.648Z', date: 'Dec 18, 2026, 7:32 PM CT', title: '1893 trains run, with riders: board, ride or drive', kind: 'feature',
     items: [
       'Intramural trains circle the grounds and Alley L trains come in over the Annex, with riders and crews.',
