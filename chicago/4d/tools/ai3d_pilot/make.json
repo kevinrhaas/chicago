@@ -1,24 +1,15 @@
 {
- "max_usd": 0.5,
- "request": 8,
- "note": "1871 AI-drawn references, redraw of 11 the review turned down (extra objects, garbled lettering, wrong object or later form), clearer descriptions.",
- "dest": "inputs/1871/ai/drawn_r2",
+ "max_usd": 0.2,
+ "request": 9,
+ "note": "1871 AI-drawn references, third try at the spittoon (came out a footed bowl) and the wash basin (came out a pitcher on a table).",
+ "dest": "inputs/1871/ai/drawn_r3",
  "prompts": {
   "file": "inputs/1871/ai/prompts.json",
   "model": "fal-ai/flux/dev",
-  "seed": 7,
+  "seed": 11,
   "only": [
-   "office_chair",
-   "forge",
-   "safe",
    "spittoon",
-   "umbrella_stand",
-   "hand_truck",
-   "platform_scale",
-   "kettle",
-   "steam_engine",
-   "washbasin",
-   "hoist_crab"
+   "washbasin"
   ]
  },
  "jobs": []
