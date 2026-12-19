@@ -5330,6 +5330,10 @@ step "The 1893 Christopher Columbus and Viking make their lake trips afloat and 
   node tools/test_lake_craft_1893.mjs
 step "The 1893 stock yards retain their walking lanes and intact Cold Storage exterior (T-4265)" \
   node tools/test_stock_yards_1893.mjs
+step "1893 fair fence, gates and Stony Island stands rederive from the Directory, the Report and the 1893 context (T-4408)" \
+  python3 tools/edges_1893.py --check
+step "1893 fair fence closes round the grounds, gate lanes stay clear, stands keep off streets and tracks, and no unexplained open grass lies outside (T-4408)" \
+  node tools/test_edges_1893.mjs
 
 step "1933 fair streets rederive from the dated exhibit and neighborhood maps (T-4042)" \
   python3 tools/build_fair_context_1933.py --check

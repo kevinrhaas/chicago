@@ -2832,6 +2832,13 @@
       "measured": "2026-12-18",
       "finding": "Reproduces: a bare run rewrote renderers/web/js/edges-1933-data.js byte for byte (same md5) and changed no other file. The --check gate wrote nothing.",
       "placed": "Reads data/context/1933.json (build_fair_context_1933.py) and data/traces/century_progress_1933/edges_inputs.json; it must follow the 1933 context build. Its slot in the manifest order is not yet measured (T-4399)."
+    },
+    "edges_1893.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-19",
+      "finding": "Reproduces: a bare run rewrote renderers/web/js/edges-1893-data.js byte for byte (same md5) and changed no other file. The --check gate wrote nothing.",
+      "placed": "Reads data/context/1893.json, data/period_context.geojson, the 1893 water mask and data/traces/fairgrounds/1893/north-walks.json; it must follow the 1893 context build and the fair walk joins. Its slot in the manifest order is not yet measured (T-4408)."
     }
   }
 }

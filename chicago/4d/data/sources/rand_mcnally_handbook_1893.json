@@ -1,0 +1,24 @@
+{
+  "id": "rand_mcnally_handbook_1893",
+  "type": "book",
+  "citation": "Rand, McNally & Co.'s Handbook of the World's Columbian Exposition. Chicago, Rand, McNally & Co., 1893.",
+  "author": "Rand, McNally & Co.",
+  "date": "1893",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/randmcnallycosha00wade",
+  "locator": "Sections on entrances and admission; Washington Park; the south end of the grounds (Windmill exhibit, Q 22).",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1893.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "The entrance gates were turnstiles worked by the insertion of the ticket.",
+    "A list of gate facilities in the same order as the Official Directory.",
+    "Washington Park, west of the Midway, described as \"the largest of the city's breathing-spaces\": the open ground west of Cottage Grove is park, not vacant lots.",
+    "\"On the left of the roadway, near the French Bakery and almost opposite the White Horse Inn, is the Windmill exhibit (Q 22), on the west bank of South [Pond].\""
+  ],
+  "what_it_does_not_supply": [
+    "Gate positions; its Midway gate names (Monroe, Greenwood, Oglesby) disagree with the Directory and the Report, which are followed."
+  ]
+}

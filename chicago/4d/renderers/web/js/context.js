@@ -766,6 +766,24 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const before=out.update;
     out.update=(dt,camera,windMps)=>{ before?.(dt,camera,windMps); traffic.update(dt,camera); };
   }
+  // T-4408: the fair fence, its street gates and what stood outside it.
+  if (out.doc.id==='jackson_park_neighborhood_1893') {
+    const {edges1893}=await import('./edges-1893.js');
+    const edges=await edges1893(ground,confidence,detail,footprints);
+    for(const {mesh,record,triangles} of edges.pieces) {
+      out.group.add(mesh);
+      approachSites.push(record);
+      meshes.push(mesh);
+      pickable.set(mesh,record);
+      out.census.triangles+=triangles ?? mesh.geometry.attributes.position.count/3;
+    }
+    footprints.push(...edges.footprints);
+    out.fairEdges=edges;
+    if (edges.update) {
+      const before=out.update;
+      out.update=(dt,camera,windMps)=>{ before?.(dt,camera,windMps); edges.update(dt); };
+    }
+  }
   if (!footprints.length) return;
   const outlines = footprints.map((f) => f.pts);
   const bounds = indexFootprints(footprints);
