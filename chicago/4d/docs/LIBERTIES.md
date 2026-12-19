@@ -51613,6 +51613,8 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **What is reconstructed:** All colours (the photographs are black and white); the storey heights (21 m to the parapet, read by eye from BB-01 with its upward perspective); the ornament, simplified (the lattice, spandrel and parapet panels are flat tints, and the pier lanterns are not drawn); its state in 1933 (the photographs are from 1946 and later, after the bank had failed and before IIT bought the buildings in 1952). Shop signs are omitted. No camera was solved into data/reference_views and no photo_match.mjs run was made, so the image gate is still open.
 **How to resolve:** A photograph of the building dated 1933 or earlier, and a camera solved on BB-01 so the image gate can be run.
 **Ticket:** T-4426.
+**Recorded:** 2026-12-19.
+
 ### L-1893-band-programmes-4428 — The 1893 bands' programmes
 
 **Decision:** Let each band at the 1893 fair play its own programme, in its order: the Chicago Band and the Iowa State Band in turn at the Court of Honor's two stands, the Cincinnati Band at the lake shore pavilion east of Manufactures, afternoons 13:30–16:30 and, from June, evenings 20:00–22:00.
@@ -51692,6 +51694,8 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **What is reconstructed:** Every motif and its place, drawn from the Siamese temple and pavilion vocabulary (kranok, bai raka, chofa, hang hong), not from a picture of this building.
 **How to resolve:** A photograph of the pavilion would replace the pattern.
 **Ticket:** T-4431.
+**Recorded:** 2026-12-19.
+
 ### L-1893-north-park-trees-4432 — Full-grown park trees on the north end
 **Decision:** Plant the state-building grounds and the North Pond banks as an established park: double rows of elms 15 to 21 m tall along the broad avenues, taller trees 4 to 8 m back from the pond and lagoon banks, and groups of park trees 11 to 19 m tall on the lawns, about 550 trees in all, clear of walks, water, buildings, the Intramural line and visitor stops.
 **Evidence:** The north end of Jackson Park was improved in the late 1870s with graded lawns and planted trees (Bachrach, Jackson Park assessment, Chicago Park District 1995). Official Views plates 62, 63 and 64 show tall, full-crowned trees on the North Pond bank, along the Avenue of State Buildings and round the New York Building.
