@@ -3,6 +3,7 @@
 // The lamps stand where Barrett's list puts them (the Court's cornices, the Administration dome, the
 // Basin's balustrade, the Midway's fronts), every arc post burns, the searchlights stand on the roofs
 // he names, and the whole layer burns only on the evenings the fair was lit and is hidden by day.
+// T-4428: the Ferris Wheel's own 1,540 lamps and its pillars'.
 //   node tools/test_fair_illumination_1893.mjs
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -101,5 +102,42 @@ for (const detail of ['full', 'light']) {
   assert.ok(layer.meshes.every((m) => !m.visible), 'dark in early May');
   if (detail === 'light') assert.ok(layer.state.lamps < lamps.length * 0.6, 'Light halves the lamps');
   for (const m of layer.meshes) { m.geometry.dispose(); m.material.dispose(); }
+}
+// T-4428: the Ferris Wheel's own lamps, as Barrett counts them (pp. 19-21): two outer circles of 360,
+// two of 200, twelve arms and the star and spiral of 210 between them, 1,540 on the wheel; the pillars
+// lit from the ground up. They hang on the wheel itself, so they turn with it, and burn from 21 June.
+const F = L.ferrisWheelLamps('full'), FR = (await import('../renderers/web/js/ferris-wheel-1893.js')).FERRIS_FRAME;
+assert.deepEqual([F.counts.outer, F.counts.inner, F.counts.arms, F.counts.star + F.counts.spiral], [720, 400, 210, 210]);
+assert.equal(F.wheel.length, 1540, 'Barrett: 1,540 lamps on the wheel');
+const radius = (p) => Math.hypot(p[0], p[1]);
+assert.ok(F.wheel.every((p) => radius(p) <= FR.rim && Math.abs(p[2]) <= FR.side + 0.6), 'on the wheel, within its rim and faces');
+assert.ok(F.wheel.filter((p) => radius(p) > FR.rim - 0.6).length === 720, 'the outer circles just within the rim (250 ft)');
+assert.ok(Math.abs(Math.max(...F.wheel.filter((p) => Math.abs(radius(p) - FR.inside) < .05).map(radius)) * 2 / FR.foot - 170) < 0.5, 'the inner circles 170 ft');
+const pillarSpan = F.counts.pillars / 8 * L.FERRIS_LAMP_STEP;
+assert.ok(pillarSpan > FR.axle * .95 && pillarSpan < FR.axle * 1.15, `each stanchion lit its height (${pillarSpan.toFixed(0)} m of lamps)`);
+assert.ok(F.station.every((p) => p[1] >= 0 && p[1] <= FR.axle), 'the pillars from the ground to the axle');
+assert.ok(F.counts.arches > 0 && F.counts.braces > 0);
+assert.ok(Math.abs(L.ferrisWheelLamps('light').wheel.length - 770) < 10, 'Light keeps every other lamp');
+{
+  const THREE = await import('three');
+  const wheel = new THREE.Object3D(), station = new THREE.Object3D();
+  wheel.name = 'rim'; station.name = 'station';
+  const layer = L.createFairIllumination1893({ doc, ground, ferris: { wheel, station } });
+  assert.equal(wheel.children.length, 1, 'the wheel carries its lamps');
+  assert.equal(station.children.length, 1, 'the pillars carry theirs');
+  assert.equal(layer.state.ferris.lamps, F.wheel.length + F.station.length);
+  const [wl] = wheel.children;
+  for (let i = 0; i < 40; i++) layer.update(0.1, -8, '21:30', '1893-07-08');
+  assert.ok(wl.visible && station.children[0].visible, 'lit on a July night');
+  assert.equal(layer.state.ferris.lit, true);
+  // Turning the wheel turns its lamps.
+  wheel.rotation.z = -1; wheel.updateMatrixWorld(true);
+  const p0 = new THREE.Vector3(...F.wheel[0]).applyMatrix4(wl.matrixWorld);
+  assert.ok(Math.abs(Math.atan2(p0.x, p0.y) - Math.atan2(F.wheel[0][0], F.wheel[0][1]) + 1) < 1e-6 || Math.abs(p0.x - F.wheel[0][0]) > 1, 'lamps turn with the wheel');
+  for (let i = 0; i < 40; i++) layer.update(0.1, -8, '21:30', '1893-06-15');
+  assert.ok(!wl.visible && layer.meshes.every((m) => m.visible), 'the fair lit but not the wheel before it opened (21 June)');
+  for (let i = 0; i < 40; i++) layer.update(0.1, 30, '15:00', '1893-07-08');
+  assert.ok(!wl.visible, 'dark by day');
+  assert.equal(wl.raycast(), undefined, 'not a thing to pick');
 }
 console.log(`fair illumination 1893: ${lamps.length} lamps (${Object.entries(groups).map(([k, v]) => `${k} ${v}`).join(', ')}), ${lights.length} searchlights, ${bridgeLamps.length} bridge lamps`);

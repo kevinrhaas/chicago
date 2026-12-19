@@ -54,14 +54,37 @@ lamps inside the halls.
 | the Street in Cairo | its buildings, 09:00-23:00 | Khan El Khalili bazaar at evening (3bagbrew, CC0) |
 | Algeria and Tunis | its building, 09:00-23:00 | a snake charmer and gnawa band, Jamaa El Fna (blaukreuz, CC0) |
 | the Javanese village | its building, 09:00-23:00 | gamelan, Ramayana ballet, Yogyakarta (egovind, CC0) |
+| the fireworks (T-4428) | the platform in the lake east of Manufactures on show nights, late by the sound's travel | a distant fireworks display (Bruce Burbank, CC0) |
 | the barkers | the nearest show front on the Midway's walk | vintage carnival barkers (craigsmith, CC0) |
-| band concerts | the Court of Honor's two stands in turn, afternoons and (from June) evenings; the lake shore's stand east of Manufactures in the evening | Sousa's "The Belle of Chicago" and "On Parade" (both 1892), United States Marine Band (public domain) |
+| band concerts | the Court of Honor's two stands in turn and the lake shore's stand east of Manufactures, afternoons and (from June) evenings | each band's own programme of 4 July 1893 (T-4428): Sousa's "The Belle of Chicago" and "On Parade" (United States Marine Band) and ten early band recordings from the National Jukebox (public domain) |
 
 The two band stands in the Court of Honor, east of the Administration Building, were finished in May
 (Report p. 219); the bands "alternated in the concert" while the crowds swayed "backward and forward
 from one stand to another" (p. 253). There were at first two bands and later as many as five (p.
 253). Sousa's Band played at the Exposition in 1893; the two marches are ones its programme could
 hold, not a record of what was played on any day.
+
+## The Ferris Wheel's lamps, the fireworks and the bands' programmes — T-4428
+
+**The wheel** (Barrett pp. 19-21): two outer circles 250 ft across, 360 lamps each, just within the
+rim and set at 45° so the cars did not see them; two inner circles 170 ft across, 200 each, joined to
+the outer by twelve radial arms (six a side); a star near the axle on each side and a spiral round
+it; 1,540 lamps of 16 candlepower on the wheel, eighteen inches apart, fed through two copper
+collector rings, besides the lamps on the pillars, the offices, border and fences. `ferrisWheelLamps`
+in fair-lighting-1893.js lays them on the wheel's own frame (`FERRIS_FRAME`, `ferrisPost` from
+ferris-wheel-1893.js) so they turn with it; lit from the wheel's opening, 21 June. The star's shape
+and the spiral's turns are ours (L-1893-ferris-lamps-4428).
+
+**The fireworks** (fireworks-1893.js): fired only from the lake, from a platform east of the
+Manufactures Building, never in the Grand Basin, by James Pain & Sons; on the Fourth from just
+before nine for an hour, ending in the Columbian Bouquet of some 2,500 rockets (Herald, Cameron, in
+worldsfairchicago1893.com's "Fourth at the Fair, Part 17"). "At least twice a week" from July
+(Report p. 254); Eulalia's night, 8 June (p. 220); Chicago Day, 9 October, 7.30 pm (p. 260). The two
+regular nights, Tuesday and Saturday, and the platform's place 270 m out are ours
+(L-1893-fireworks-4428). Shells burst on the onsets of the recording heard with them.
+
+**The bands' programmes**: the printed programmes of 4 July 1893 ("Fourth at the Fair, Part 16")
+give each band's numbers in order; each band plays its own (L-1893-band-programmes-4428).
 
 ## Checking it
 
