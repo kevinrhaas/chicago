@@ -654,19 +654,66 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       fairRuns.push(run);
     }
   }
+  // T-4415: the rolling chairs go round the Court of Honor, pushed by their attendants (the
+  // Report, pp. 93, 312-313; Flinn's Guide, p. 21): hire one to ride, or push it yourself.
+  let chairs = null;
+  if (historic && out.doc.fair_walks) {
+    const [{ rollingChairs }, { insideDeck, deckHeightAt }, { WALK_LIFT }] = await Promise.all([import('./rolling-chairs-1893.js'),
+      import('./deck-surface.js'), import('./fair-walks.js')]);
+    const bridges = (out.decks ?? []).filter((d) => d.kind === 'bridge' && d.profile);
+    // on the walks' top (the round is laid on the paving, which stands WALK_LIFT over the ground),
+    // and on the canal bridges, their carriageway's own rise
+    const chairGround = (e, n) => {
+      let y = ground(e, n) + WALK_LIFT;
+      for (const d of bridges) if (insideDeck(e, n, d.pts)) { const h = deckHeightAt(d, e, n); if (Number.isFinite(h) && h > y) y = h; }
+      return y;
+    };
+    const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72 });
+    confidence?.patch(material);
+    chairs = rollingChairs({ ground: chairGround, material, light: detail === 'light' });
+    const record = { id: 'rolling_chairs_1893', label: 'Rolling chairs', confidence: 'reconstructed',
+      source_ids: ['higinbotham_1898_fair_report', 'flinn_1893_official_guide'],
+      note: 'The Columbian Roller Chair Company let 2,200 wicker rolling chairs, each pushed by an attendant in a light-blue uniform and cap, from 22 stations: 75 cents an hour with an attendant, 40 cents without. Ride with the attendant, or push the chair yourself. The chair\'s form, the round of the Court of Honor and the stations\' places are reconstructed.' };
+    for (const mesh of chairs.meshes) {
+      out.group.add(mesh);
+      meshes.push(mesh);
+      pickable.set(mesh, record);
+      out.census.triangles += mesh.geometry.index.count / 3 * mesh.count;
+    }
+    registerService(chairs.service);
+    fairRuns.push(chairs);
+    out.rollingChairs = chairs;
+  }
   if (fairRuns.length) {
     const { createFairFigures } = await import('./fair-figures-1893.js');
     const figures = createFairFigures({ parent: out.group, light: detail === 'light' });
     out.fairFigures = figures;
+    // T-4415: the chairs' attendants, baked from the same asset store when it is attached.
+    let attendants = null;
+    if (chairs) {
+      const { attendantLayer } = await import('./rolling-chairs-1893.js');
+      attendants = attendantLayer({ parent: out.group, light: detail === 'light' });
+      const attach = figures.attach, dispose = figures.dispose;
+      let held = null, gone = false, storeOf = null;
+      figures.attach = (store) => {
+        attach(store);
+        if (storeOf || !store?.acquire) return;
+        storeOf = store;
+        import('./rolling-chair-attendants-1893.js').then(({ bakeAttendants }) => bakeAttendants(attendants, store, { isDisposed: () => gone }))
+          .then((id) => { held = id; if (gone) store.release(id, 3); }).catch(() => {});
+      };
+      figures.dispose = () => { gone = true; dispose(); attendants.dispose(); if (held) storeOf?.release(held, 3); };
+    }
     // Riders and crews are drawn only on trains within REACH of the eye: past it a person
     // aboard is under a couple of pixels.
     const reach = detail === 'light' ? 160 : detail === 'balanced' ? 240 : 320;
     const eye = { e: 0, n: 0 };
     out.placeFairFigures = (camera) => {
       if (camera?.position) { eye.e = camera.position.x; eye.n = -camera.position.z; }
-      const seated = [], standing = [], walking = [], rising = [];
+      const seated = [], standing = [], walking = [], rising = [], footboard = [];
       for (const run of fairRuns) {
-        seated.push(...(run.riders?.(eye, reach) ?? []));
+        run.watch?.(camera); // T-4414: who may come up or go from a stair's foot is out of view
+        (run.riderKind === 'footboard' ? footboard : seated).push(...(run.riders?.(eye, reach) ?? []));
         standing.push(...(run.crews?.(eye, reach) ?? []));
         // T-4414: those waiting on the platforms, and riders stepping off and on
         standing.push(...(run.waiting?.(eye, reach) ?? []));
@@ -677,6 +724,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       figures.place('standing', standing);
       figures.place('walking', walking);
       figures.place('rising', rising);
+      figures.place('footboard', footboard);
+      if (attendants) attendants.place(chairs.attendants(eye, reach));
     };
   }
   const wind = historic ? await import('./fair-wind-1893.js') : null;

@@ -26,7 +26,12 @@ export const RIDER_DRESSES = Object.freeze(['glessner_john_j_1904', 'glessner_fr
   'nelson_christine_1904_errand', 'anonymous_working_driver_1904']);
 const CLIP_FROM = 'anonymous_working_driver_1904', SEAT_CLIP = 'sit_drive_look_v2';
 /** How many of each kind one dress may draw at once. */
-export const CAP = Object.freeze({ seated: 640, standing: 160, walking: 24, rising: 16 });
+export const CAP = Object.freeze({ seated: 640, standing: 160, walking: 24, rising: 16, footboard: 32 });
+/**
+ * On a seat with a footboard before it (`footboard`, a rolling chair, T-4415): the knees at 15°,
+ * not the bench's 60°, so the shins reach forward to the board, not down through the seat.
+ */
+export const FOOTBOARD = Object.freeze({ calf: 15 });
 /** The walk's frames baked, a step cycle (1.2 s) in eight. */
 export const WALK_FRAMES = 8, WALK_CYCLE_S = 1.2;
 /** Rising from a seat (or sitting down, the same frames backwards), in four. */
@@ -52,20 +57,27 @@ export function feetOf(geometry) {
  * from the seated pose to the idle, its feet kept where the seated figure's are (so a rider rises
  * from the bench over their own feet); the origin stays the seated one.
  */
-export function bakeFigure(gltf, clip, seated, { walk = null, time = 0, rise = null } = {}) {
+export function bakeFigure(gltf, clip, seated, opts = {}) {
+  // T-4415 (the rolling chairs): `opts.calf` the seated knees' bend; standing, `opts.clip` at
+  // `opts.time` s in place of the idle; `opts.dress(root)` dresses the clone before it is posed
+  // and `opts.pose(root)` bends it after (both before the skin is written)
+  const { walk = null, time = 0, rise = null } = opts;
   let toFeet = null;
   if (seated && rise != null) toFeet = feetOf(bakeFigure(gltf, clip, true).geometry);
   const root = cloneSkinned(gltf.scene);
   root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.set(1, 1, 1);
   root.updateMatrixWorld(true);
+  opts.dress?.(root);
   const mixer = new THREE.AnimationMixer(root);
   const idle = gltf.animations?.find((c) => c.name === 'idle') ?? gltf.animations?.[0];
-  const use = seated ? clip : walk ?? idle;
-  if (use) { const a = mixer.clipAction(use); a.play(); mixer.setTime(seated ? 0 : walk ? time : 0.5); }
+  const use = seated ? clip : walk ?? opts.clip ?? idle;
+  if (use) { const a = mixer.clipAction(use); a.play(); mixer.setTime(seated ? 0 : walk || opts.clip ? time : 0.5); }
   root.updateMatrixWorld(true);
   if (seated) {
-    // the cab's pose with the knees bent further (60°, not 30°): a bench's height, feet on the floor
-    const seat = seatInCab(root, { ...CAB_SEAT_POSE, bends: CAB_SEAT_POSE.bends.map(([b, d, a]) => [b, /^calf_/.test(b) ? 60 : d, a]), hide: null }, root);
+    // the cab's pose with the knees bent further (60°, not 30°): a bench's height, feet on the floor;
+    // `opts.calf` sets the knees' bend for another seat (a rolling chair's footboard)
+    const calf = opts.calf ?? 60;
+    const seat = seatInCab(root, { ...CAB_SEAT_POSE, bends: CAB_SEAT_POSE.bends.map(([b, d, a]) => [b, /^calf_/.test(b) ? calf : d, a]), hide: null }, root);
     seat.apply();
     root.updateMatrixWorld(true);
     if (toFeet && rise > 0) {
@@ -86,6 +98,7 @@ export function bakeFigure(gltf, clip, seated, { walk = null, time = 0, rise = n
       root.updateMatrixWorld(true);
     }
   }
+  if (opts.pose) { opts.pose(root); root.updateMatrixWorld(true); }
   const parts = new Map(); // material -> { pos, nor, uv, idx }
   const v = V(), n = V(), nm = new THREE.Matrix3();
   root.traverse((o) => {
@@ -178,7 +191,7 @@ export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = fal
   const pool = new Map(); // `${kind}:${dress}` -> InstancedMesh
   const held = [];
   let store = null, disposed = false;
-  const lists = { seated: [], standing: [], walking: [], rising: [] };
+  const lists = { seated: [], standing: [], walking: [], rising: [], footboard: [] };
   const frames = { walking: ['walk', WALK_FRAMES], rising: ['rise', RISE_FRAMES] };
   const m4 = new THREE.Matrix4();
   async function load() {
@@ -195,17 +208,18 @@ export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = fal
       try { gltf = await store.acquire(dress, 3, () => 0); held.push(dress); } catch { continue; }
       if (disposed) return;
       // seated, standing, and the walk's frames (T-4414: riders stepping on and off)
-      const kinds = ['seated', 'standing', ...(walk ? Array.from({ length: WALK_FRAMES }, (_, f) => 'walk' + f) : []),
+      const kinds = ['seated', 'standing', 'footboard', ...(walk ? Array.from({ length: WALK_FRAMES }, (_, f) => 'walk' + f) : []),
         ...Array.from({ length: RISE_FRAMES }, (_, f) => 'rise' + f)];
       for (const kind of kinds) {
-        if ((kind === 'seated' || kind.startsWith('rise')) && !clip) continue;
+        if ((kind === 'seated' || kind === 'footboard' || kind.startsWith('rise')) && !clip) continue;
         let baked;
         const f = kind.startsWith('walk') ? Number(kind.slice(4)) : -1;
         const r = kind.startsWith('rise') ? Number(kind.slice(4)) : -1;
         try {
           baked = f >= 0 ? bakeFigure(gltf, clip, false, { walk, time: walk.duration * f / WALK_FRAMES })
             : r >= 0 ? bakeFigure(gltf, clip, true, { rise: (r + 0.5) / RISE_FRAMES })
-              : bakeFigure(gltf, clip, kind === 'seated');
+              : kind === 'footboard' ? bakeFigure(gltf, clip, true, { calf: FOOTBOARD.calf })
+                : bakeFigure(gltf, clip, kind === 'seated');
         } catch { continue; }
         const cap = Math.round((f >= 0 ? CAP.walking : r >= 0 ? CAP.rising : CAP[kind]) / (light ? 2 : 1));
         const mesh = new THREE.InstancedMesh(baked.geometry, baked.materials, cap);
@@ -248,7 +262,7 @@ export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = fal
       load();
     },
     get ready() { return pool.size > 0; },
-    /** This frame's riders (`seated`), crews and those waiting (`standing`), those stepping
+    /** This frame's riders (`seated`; in a rolling chair, `footboard`), crews and those waiting (`standing`), those stepping
      *  on and off (`walking`, each with `f`, its frame of the step) and those rising from a seat
      *  or sitting down (`rising`, `f` its frame, at the seated origin): [{ m, i, f? }]. */
     place(kind, list) { lists[kind] = list; put(kind, list); },
