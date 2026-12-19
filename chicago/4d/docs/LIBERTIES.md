@@ -50513,6 +50513,16 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **Review:** Climb the bank's corner steps and look across the counter to the tellers' desks and the vault. Enter Field, Leiter & Co. from State Street, walk down the aisles to the cloak room's gate, and climb the stairway at the back to the second floor.
 **Recorded:** 2026-12-18.
 
+### L-1871-hotel-guest-floors-4089 — A guest floor in the Sherman House and the Tremont House
+**Decision:** Draw one guest floor in the Sherman House and one in the Tremont House, above their public floors, walkable from the grand hall and the exchange. The Palmer House keeps the guest floor drawn on 2026-12-17. The other guest floors, the service ranges and the courts behind the street ranges are not drawn.
+**What is attested:** Both houses were hotels with their guest rooms on the floors above the public rooms. The windows of these storeys, their spacing and their sizes come from the stereographs the exteriors are drawn from, and for the Tremont from Jevne & Almini's print.
+**What is inferred:** The chambers face the streets, one to each window in the Sherman House and one to each pair in the Tremont House, because the window bays set where a partition can stand.
+**What is reconstructed:** The plan of the floor: the chambers' depth, the corridors behind them, the corner chamber entered through its neighbour, the room numbers, the stair hall and the flight up to it; every bedstead, washstand, bureau and chair, and the lamps.
+**How to resolve:** A plan of either hotel's chamber floors, or a guidebook or newspaper account of their rooms.
+**Ticket:** T-4089.
+**Review:** In the Sherman House, climb from Clark Street to the grand hall and up the flight at its west end; walk the Clark Street corridor into a chamber and round the corner down the Randolph Street corridor. In the Tremont House, climb to the exchange and up the flight on its west side to the Dearborn Street corridor, and round into the Lake Street corridor.
+**Recorded:** 2026-12-19.
+
 ### L-1871-crosbys-upper-rooms-4087 — Crosby's art gallery, studios and offices
 **Decision:** Furnish the upper front rooms of Crosby's Opera House as they stood on October 8, 1871: the offices over the saloon, split along a hall behind them, the offices at either end on the second and third floors, and on the top floor Atkins's art gallery over the middle of the front, a hall from the stairs and a painter's studio at either end.
 **What is attested:** Sheahan (March 1866) gives four shops, offices on the second and third floors, and studios and a 30 by 60 foot gallery on the fourth. Andreas (vol. 2, p. 559) puts Mr. Atkins's gallery "for the exhibition and sale of paintings" in the Opera House until the fire, and (p. 603) "a large number of paintings and pieces of sculpture" in the building's art gallery; pp. 560-561 put C. Highwood's studio there (the second opened in the building) and J. F. Gookins's, "where the great fire found him".

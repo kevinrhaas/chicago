@@ -2,6 +2,7 @@
 // confirms the remodelling, not the positions of rooms. Only the two public
 // storeys are planned here. Leave the untraced service ranges unplanned.
 import { segmentOnEdge } from './geometry.mjs';
+import { guestFloor } from './hotel-guest-floor.mjs';
 
 const WORKS = 'chicago_tribune_1861_01_22_tremont_house';
 const PHOTO = 'loc_stereo_1s47905_tremont_house';
@@ -16,7 +17,8 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   // Looking in from Dearborn: +x towards Lake Street, +z east into the hotel.
   const across = (box[3] - box[1]) / 2, deep = (box[2] - box[0]) / 2;
   const X = r3(across - WALL_M), Z = r3(deep - WALL_M), F = -Z;
-  const levels = storeys.slice(0, 2).map((height_m, index) => ({ index, floor_m: index ? storeys[0] : 0, height_m }));
+  // T-4089: the public floors and one guest floor above them
+  const levels = storeys.slice(0, 3).map((height_m, index) => ({ index, floor_m: r3(storeys.slice(0, index).reduce((a, b) => a + b, 0)), height_m }));
   const rooms = [], portals = [], lamps = [];
   function room(id, level, kind, label, polygon, sources = []) {
     const height_m = r3(levels[level].height_m - 0.3);
@@ -118,6 +120,23 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   join('exchange', 'writing', [[1.982, 5], [1.982, 7]]);
   join('reading', 'ordinary', [[22, -9.5], [24, -9.5]]);
 
+  // T-4089. The guest floor over the parlors: chambers of two windows each along Dearborn and Lake
+  // Streets, a corridor behind each range, and a stair up from the exchange's west side to a stair
+  // hall off the Dearborn corridor. The proposals give the house's rooms, not this plan.
+  const G = guestFloor({
+    level: 2, F, X, x0: -X, z1: Z, corridor: 2, depth: 5.2, perFront: 2, perSide: 2,
+    front: faces.W.bays.at.map(at => r3(across - at)), side: faces.N.bays.at.map(at => r3(deep - at)),
+    room: (rid, kind, label, polygon) => {
+      room(rid, 2, kind, label, polygon);
+      if (kind === 'hotel_hall') rooms.at(-1).use = { furnishing: ['hall_settle'], dressing: 'office_hall' };
+    },
+    door: (a, b, edge, kind) => join(a, b, edge, kind),
+  });
+  room('guest_stairs', 2, 'stair_hall', 'Guest stair hall', rect(-10.21, G.hallZ, -6, -1.4));
+  join('guest_stairs', G.hall, [[-9.8, G.hallZ], [-6.4, G.hallZ]], 'archway');
+  stairs.push({ id: 'guest_stair', from: { level: 1, room: 'exchange' }, to: { level: 2, room: 'guest_stairs' },
+    polygon: rect(-9.9, -7.6, -7.9, -2), width_m: 2, risers: 21, tread_m: 0.267, ...rec });
+
   // Both facade runs count downwards in plan coordinates. The four end
   // panes of the shop fronts reach past the wall inset. Keep a 4 cm jamb.
   for (const [face, centre, limit, point] of [
@@ -134,7 +153,7 @@ export function tremontHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
   }
   const plan = {
     schema: SCHEMA, building: id, year: 1871, kit: 'landmark', library: library.id, label: 'Tremont House',
-    note: 'Dearborn entrance and Lake Street shops from Carbutt and Jevne & Almini. The Tribune reported proposals in January 1861. Sheahan confirms the remodelling in 1866, not this layout. Storeys, partitions, stairs and furnishings are reconstructed. The dining hall follows the ceiling height of the existing building model. Guest floors and most service rooms are omitted.',
+    note: 'Dearborn entrance and Lake Street shops from Carbutt and Jevne & Almini. The Tribune reported proposals in January 1861. Sheahan confirms the remodelling in 1866, not this layout. Storeys, partitions, stairs and furnishings are reconstructed. The dining hall follows the ceiling height of the existing building model. One guest floor is drawn over the parlors, reached by a flight from the exchange; the other guest floors and most service rooms are omitted.',
     grade: 'reconstructed', sources: [WORKS, PHOTO, PRINT, 'andreas_1885_v2_buildings', 'chicagology_prefire021', 'edwards_chicago_directory_1871'],
     footprint: { width_m: 2 * X, depth_m: 2 * Z, eave_m: r3(storeys.reduce((sum, h) => sum + h, 0)) },
     walk_cell_m: 0.1, levels, rooms, portals, stairs, lamps, slots: [], fittings: [], seats: [],

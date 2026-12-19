@@ -1845,6 +1845,24 @@ batches do not carry, and were dropped; they are now the pale plaster tinted bra
 
 See L-1871-bank-field-leiter-interiors-4091.
 
+## Hotel guest floors in 1871 (T-4089)
+
+| Hotel | Guest floor | Reached by | Chambers |
+| --- | --- | --- | ---: |
+| Palmer House | over the State Street parlors (2026-12-17) | a flight from the reception room | 8 |
+| Sherman House | over the reception floor, along Clark and Randolph Streets | a flight from the grand hall's west end | 24 |
+| Tremont House | over the parlors, along Dearborn and Lake Streets | a flight from the exchange's west side | 17 |
+
+`interiors/lib/hotel-guest-floor.mjs` (`guestFloor`) lays a floor from a hotel's own windows: a range
+of chambers along the front and one along the side street, partitioned midway between windows (one
+or two to a chamber), a corridor behind each range, and the corner chamber entered through its
+neighbour as a suite. The corner falls between windows at the depth nearest the one asked for.
+The Sherman and Tremont builders call it and add the stair hall and the flight. Chambers take
+the library's `chamber` furnishing (bedstead, washstand, bureau, chair); corridors carry a settle.
+The landmark walk test reaches every room in all three hotels within the 60-draw ceiling.
+
+See L-1871-hotel-guest-floors-4089.
+
 ## Crosby's art gallery, studios and offices in 1871 (T-4087)
 
 | Floor | Rooms | What stands in them |
