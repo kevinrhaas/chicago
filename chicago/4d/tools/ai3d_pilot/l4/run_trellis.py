@@ -76,15 +76,24 @@ for job in jobs:
             print('out of GPU memory, once more at 1024:', str(e)[:120], flush=True)
             import gc; gc.collect(); torch.cuda.empty_cache()
             kw = {'pipeline_type': '1024'}; mesh = make(**kw)
-        glb = o_voxel.postprocess.to_glb(
-            vertices=mesh.vertices, faces=mesh.faces, attr_volume=mesh.attrs, coords=mesh.coords,
-            attr_layout=mesh.layout, voxel_size=mesh.voxel_size, aabb=[[-0.5] * 3, [0.5] * 3],
-            decimation_target=job.get('triangles', 60000), texture_size=job.get('texture', 2048),
-            remesh=True, remesh_band=1, remesh_project=0)
+        def to_glb(remesh):
+            return o_voxel.postprocess.to_glb(
+                vertices=mesh.vertices, faces=mesh.faces, attr_volume=mesh.attrs, coords=mesh.coords,
+                attr_layout=mesh.layout, voxel_size=mesh.voxel_size, aabb=[[-0.5] * 3, [0.5] * 3],
+                decimation_target=job.get('triangles', 60000), texture_size=job.get('texture', 2048),
+                remesh=remesh, remesh_band=1, remesh_project=0)
+        try: glb = to_glb(job.get('remesh', True))
+        except Exception as e:
+            # the remesh step (CuMesh) can run the L4 out of memory on a busy surface: keep the
+            # pipeline's own mesh, decimated, instead (polish.sh welds and simplifies it after)
+            if 'CUDA' not in str(e) and 'memory' not in str(e): raise
+            print('remesh failed, once more without it:', str(e)[:120], flush=True)
+            import gc; gc.collect(); torch.cuda.empty_cache()
+            glb = to_glb(False); kw = {**kw, 'remesh': False}
         path = os.path.join(out, job['name'] + '.glb'); glb.export(path, extension_webp=False)
         receipt.append({'name': job['name'], 'seconds': round(time.time() - t0), 'bytes': os.path.getsize(path),
                         'height_m': job.get('height_m'), 'image_url': job['image_url'],
-                        'kind': job.get('kind'), 'seed': job.get('seed', 1), **({'pipeline_type': kw['pipeline_type']} if kw else {})})
+                        'kind': job.get('kind'), 'seed': job.get('seed', 1), **kw})
     except Exception as e:  # one bad piece never sinks the batch
         receipt.append({'name': job['name'], 'error': str(e)[:400]})
     print(receipt[-1], flush=True)
