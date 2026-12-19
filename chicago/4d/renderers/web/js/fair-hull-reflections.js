@@ -69,12 +69,13 @@ uniform vec4 uBoatKeel[${limit}], uBoatHull[${limit}];
 
 export function reflectFairBoats(water, pieces, group, confidence) {
   const boats = [];
-  for (const {mesh,site,hulls} of pieces) {
+  for (const {mesh,site,hulls,moves} of pieces) {
     // Inland craft in 1893 use surveyed world coordinates and local +z
     // along the keel. The 1933 traffic uses mesh-local +x along the keel.
     if (site) {
       const angle = site.heading*Math.PI/180, launch = site.kind === 'launch';
-      boats.push({mesh, fixed:true, x:site.e, z:-site.n, dx:-Math.sin(angle), dz:Math.cos(angle),
+      // T-4407: placed by its mesh (bow on local -z), so a launch under way keeps its reflection.
+      boats.push({mesh, fixed:true, posed:!!moves, x:site.e, z:-site.n, dx:-Math.sin(angle), dz:Math.cos(angle),
         length:site.length_m, width:site.width_m, height:launch ? .77 : .37, canopy:launch ? 2.58 : 1.57});
     }
     for (const hull of hulls ?? []) boats.push({mesh, ...hull, offset:hull.z});
@@ -90,7 +91,10 @@ export function reflectFairBoats(water, pieces, group, confidence) {
     for (const boat of boats) {
       const {mesh} = boat;
       if (!mesh.visible || (boat.fixed ? hidden?.z : hidden?.y)) continue;
-      if (!boat.fixed) {
+      if (boat.posed) {
+        boat.x = mesh.position.x; boat.z = mesh.position.z;
+        boat.dx = Math.sin(mesh.rotation.y); boat.dz = Math.cos(mesh.rotation.y);
+      } else if (!boat.fixed) {
         boat.dx = Math.cos(mesh.rotation.y);
         boat.dz = -Math.sin(mesh.rotation.y);
         boat.x = mesh.position.x - boat.dz*boat.offset;
