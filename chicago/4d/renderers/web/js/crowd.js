@@ -1031,6 +1031,22 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     return b;
   }
 
+  // T-4435: a body already made for someone whose own is not: the same sex and the same side of
+  // childhood (the variation kit's assets table), or none. Read once a frame per dress.
+  const standInCache = new Map();
+  function standInFor(id) {
+    if (standInCache.has(id)) return standInCache.get(id);
+    const meta = kit?.kit?.header?.assets ?? null, own = meta?.[id];
+    const young = (a) => (a.base_age_years ?? 35) < 16;
+    let found = null;
+    if (own?.sex) for (const [other, b] of bodies) {
+      const m = meta[other];
+      if (other !== id && b.status === 'ready' && rows.has(other) && m?.sex === own.sex && young(m) === young(own)) { found = [other, b]; break; }
+    }
+    standInCache.set(id, found);
+    return found;
+  }
+
   function mountMid(b) {
     // Reserve instance rows once. Changing quality must not rebuild the mesh
     // or take a dress out of the scene while its replacement warms up.
@@ -1952,6 +1968,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       const waitingWhy = { bodies: 0, cards: 0, atlas: 0 };
       const step = Math.max(0, dt || 0);
       drawNo++;
+      let standIns = 0;
+      standInCache.clear();
       for (const p of order) {
         if (half && p.route && p.t >= 1 && p.card >= 1 && p.v === p.tv && !p.handing && !p.walker && p.reveal == null) { p.lag = (p.lag ?? 0) + step; continue; }
         if (p.walker) {
@@ -2008,18 +2026,25 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.wm = p.v * (1 - p.t); p.wf = p.v * p.t;
         if (p.route) { p.wm *= p.loopFade ?? 1; p.wf *= p.loopFade ?? 1; }
         if (p.wm <= 0 && p.wf <= 0) continue;
-        const b = p.body ?? bodyFor(p.assetId);
+        let b = p.body ?? bodyFor(p.assetId), dressId = p.assetId;
         if (b.status !== 'ready') {
-          if (renderer) { p.reveal = 0; p.wm = p.wf = 0; }
-          if (b.status === 'loading' || b.status === 'warming') { waiting++; waitingWhy.bodies++; }
+          // T-4435: until their own dress's body is made, one of the same sex and age is drawn
+          // on a body already made (`standInFor`), never nobody. On a phone that took up to a
+          // minute from arriving at the fair, and they were missing all that while.
+          const stand = standInFor(p.assetId);
           p.body = b.status === 'loading' ? null : b;
-          continue;
-        }
-        p.body = b;
+          if (!stand) {
+            if (renderer) { p.reveal = 0; p.wm = p.wf = 0; }
+            if (b.status === 'loading' || b.status === 'warming') { waiting++; waitingWhy.bodies++; }
+            continue;
+          }
+          [dressId, b] = stand;
+          standIns++;
+        } else p.body = b;
         // At most one dress's pictures baked a frame (24 small draws).
         if (haveAtlas && !b.baked && baked < 1 && bakeReady(b.body)) {
           const k0 = performance.now();
-          b.baked = bake(p.assetId, b.body); baked++;
+          b.baked = bake(dressId, b.body); baked++;
           bakeMs += performance.now() - k0;
         }
         // Logical visibility also drives routes and hand-offs. If loading took longer
@@ -2071,7 +2096,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           p.ydAt = drawNo; p.yde = p.e; p.ydn = p.n;
         }
         if (!p.look || (!p.look.looked && kit) || p.look.body !== b.body || p.look.season !== (humans?.season ?? 'summer')) p.look = looksOf(p.lookKey ?? p.key, b.body, p.dressOf ?? p.key,
-          p.actor ?? { personId: p.key, instance: { scene, appearance: { asset_id: p.assetId, ...(scene === '1893' || scene === '1933' ? { dress_of:p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}), ...(p.wear ? { wear: p.wear } : {}) } } }, p.ownLooks);
+          p.actor ?? { personId: p.key, instance: { scene, appearance: { asset_id: dressId, ...(scene === '1893' || scene === '1933' ? { dress_of:p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}), ...(p.wear ? { wear: p.wear } : {}) } } }, p.ownLooks);
         const want = p.heading ?? 0;
         if (p.hd == null || drawNo - (p.hdAt ?? -9) > 3) p.hd = want;
         else { const d = ((want - p.hd + 540) % 360) - 180, most = Math.min(TURN_DEG_S * step, TURN_FRAME_DEG); p.hd = (p.hd + Math.max(-most, Math.min(most, d)) + 360) % 360; }
@@ -2127,7 +2152,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           cardAttrs.pos.setXYZW(i, p.e, p.yd, -p.n, yaw);
           if (p.bounce) cardAttrs.pos.setY(i, p.yd + (p.bounce(p.key) || 0));
           const pose = p.walk ? (p.cycle < 0.5 ? 1 : 2) : 0;
-          cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(p.assetId) * cardCols + pose * CARD_YAWS, Math.min(1, wf), p.look.shade);
+          cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(dressId) * cardCols + pose * CARD_YAWS, Math.min(1, wf), p.look.shade);
           const dc = p.look.card;
           for (let k = 0; k < CARD_SLOTS; k++) {
             if (dc) cardAttrs.dress[k].setXYZ(i, dc[k * 3], dc[k * 3 + 1], dc[k * 3 + 2]);
@@ -2183,7 +2208,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         cardMesh.visible = shown;
         for (const a of [cardAttrs.pos, cardAttrs.cell, ...cardAttrs.dress]) { a.needsUpdate = true; a.clearUpdateRanges?.(); a.addUpdateRange?.(0, nFar * a.itemSize); }
       }
-      stats.mid = nMid; stats.far = nFar; stats.midTriangles = tris; stats.waiting = waiting; stats.waitingWhy = waitingWhy;
+      stats.mid = nMid; stats.far = nFar; stats.midTriangles = tris; stats.waiting = waiting; stats.waitingWhy = waitingWhy; stats.standIns = standIns;
       // The frame's own cost; a dress's one-off bake is kept apart (`bakeMs`, the last one).
       stats.ms = stats.ms * 0.9 + (performance.now() - f0 - bakeMs) * 0.1;
       if (bakeMs) stats.bakeMs = bakeMs;

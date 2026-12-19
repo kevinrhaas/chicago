@@ -14,8 +14,15 @@ const schemes = {
   first_national_bank_1871: { ground: [60, 52, 40], ink: [90, 70, 44], tile: [40, 30, 20], cuts: 2, petals: 4 },
 };
 
+// A guest chamber's window: the blind half down behind drapes hung in over the glass (T-4089).
+const CHAMBER_WINDOWS = { blind: [0.15, 0.35], curtains: true, drapes: 0.2, drape_tint: [128, 44, 46] };
+
 export function hotelFinish(room) {
   const wall = { panel: P.panel, wall: P.paper };
+  // T-4089: the guest floors keep the house's paper and dado. Chambers are carpeted wall to wall;
+  // corridors and stair halls stay boarded under a runner.
+  if (room.id?.startsWith('guest_')) return room.kind === 'chamber'
+    ? { ...wall, floor: P.carpet, floorClass: 'textile', windows: CHAMBER_WINDOWS } : wall;
   switch (room.kind) {
     case 'hotel_hall':
     case 'hotel_lobby':

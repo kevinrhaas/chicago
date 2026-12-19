@@ -5,7 +5,7 @@
  "kit": "landmark",
  "library": "rooms-1871",
  "label": "Sherman House",
- "note": "Three flights rise from Clark and Randolph to the reception floor. The July 1861 Tribune describes the dining rooms and parlors. Sheahan in 1866 places the long hall and the office. Entrance bays, partitions, finishes and fittings are estimates. The shop, service and guest ranges and the projecting observation balcony are omitted.",
+ "note": "Three flights rise from Clark and Randolph to the reception floor. The July 1861 Tribune describes the dining rooms and parlors. Sheahan in 1866 places the long hall and the office. Entrance bays, partitions, finishes and fittings are estimates. One guest floor is drawn over the reception floor, reached by a flight from the grand hall; the shop and service ranges, the other guest floors and the projecting observation balcony are omitted.",
  "grade": "reconstructed",
  "sources": [
   "chicago_tribune_1861_07_08_sherman_house",
@@ -29,6 +29,11 @@
    "index": 1,
    "floor_m": 6,
    "height_m": 5.2
+  },
+  {
+   "index": 2,
+   "floor_m": 11.2,
+   "height_m": 5
   }
  ],
  "rooms": [
@@ -657,11 +662,1697 @@
    },
    "grade": "reconstructed",
    "sources": []
+  },
+  {
+   "id": "guest_201",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     -27.11,
+     -22.54
+    ],
+    [
+     -23.72,
+     -22.54
+    ],
+    [
+     -23.72,
+     -15.24
+    ],
+    [
+     -27.11,
+     -15.24
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 201",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_202",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     -23.72,
+     -22.54
+    ],
+    [
+     -20.1,
+     -22.54
+    ],
+    [
+     -20.1,
+     -15.24
+    ],
+    [
+     -23.72,
+     -15.24
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 202",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_203",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     -20.1,
+     -22.54
+    ],
+    [
+     -16.475,
+     -22.54
+    ],
+    [
+     -16.475,
+     -15.24
+    ],
+    [
+     -20.1,
+     -15.24
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 203",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_204",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     -16.475,
+     -22.54
+    ],
+    [
+     -12.85,
+     -22.54
+    ],
+    [
+     -12.85,
+     -15.24
+    ],
+    [
+     -16.475,
+     -15.24
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 204",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_205",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     -12.85,
+     -22.54
+    ],
+    [
+     -9.14,
+     -22.54
+    ],
+    [
+     -9.14,
+     -15.24
+    ],
+    [
+     -12.85,
+     -15.24
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 205",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_206",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     -9.14,
+     -22.54
+    ],
+    [
+     -5.43,
+     -22.54
+    ],
+    [
+     -5.43,
+     -15.24
+    ],
+    [
+     -9.14,
+     -15.24
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 206",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_207",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     -5.43,
+     -22.54
+    ],
+    [
+     -1.81,
+     -22.54
+    ],
+    [
+     -1.81,
+     -15.24
+    ],
+    [
+     -5.43,
+     -15.24
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 207",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_208",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     -1.81,
+     -22.54
+    ],
+    [
+     1.81,
+     -22.54
+    ],
+    [
+     1.81,
+     -15.24
+    ],
+    [
+     -1.81,
+     -15.24
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 208",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_209",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     1.81,
+     -22.54
+    ],
+    [
+     5.43,
+     -22.54
+    ],
+    [
+     5.43,
+     -15.24
+    ],
+    [
+     1.81,
+     -15.24
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 209",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_210",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     5.43,
+     -22.54
+    ],
+    [
+     9.14,
+     -22.54
+    ],
+    [
+     9.14,
+     -15.24
+    ],
+    [
+     5.43,
+     -15.24
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 210",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_211",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     9.14,
+     -22.54
+    ],
+    [
+     12.855,
+     -22.54
+    ],
+    [
+     12.855,
+     -15.24
+    ],
+    [
+     9.14,
+     -15.24
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 211",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_212",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     12.855,
+     -22.54
+    ],
+    [
+     16.48,
+     -22.54
+    ],
+    [
+     16.48,
+     -15.24
+    ],
+    [
+     12.855,
+     -15.24
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 212",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_213",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     16.48,
+     -22.54
+    ],
+    [
+     20.1,
+     -22.54
+    ],
+    [
+     20.1,
+     -15.24
+    ],
+    [
+     16.48,
+     -15.24
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 213",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_214",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     20.1,
+     -22.54
+    ],
+    [
+     27.11,
+     -22.54
+    ],
+    [
+     27.11,
+     -15.24
+    ],
+    [
+     20.1,
+     -15.24
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 214",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_hall",
+   "level": 2,
+   "kind": "hotel_hall",
+   "polygon": [
+    [
+     -27.11,
+     -15.24
+    ],
+    [
+     20.1,
+     -15.24
+    ],
+    [
+     20.1,
+     -13.24
+    ],
+    [
+     -27.11,
+     -13.24
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Guest corridor",
+   "use": {
+    "furnishing": [
+     "hall_settle",
+     "hall_table"
+    ],
+    "dressing": "house_hall"
+   }
+  },
+  {
+   "id": "guest_hall_side",
+   "level": 2,
+   "kind": "hotel_hall",
+   "polygon": [
+    [
+     18.1,
+     -13.24
+    ],
+    [
+     20.1,
+     -13.24
+    ],
+    [
+     20.1,
+     22.54
+    ],
+    [
+     18.1,
+     22.54
+    ]
+   ],
+   "ceiling": {
+    "form": "coved",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Guest corridor",
+   "use": {
+    "furnishing": [
+     "hall_settle",
+     "hall_table"
+    ],
+    "dressing": "house_hall"
+   }
+  },
+  {
+   "id": "guest_215",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     20.1,
+     -15.24
+    ],
+    [
+     27.11,
+     -15.24
+    ],
+    [
+     27.11,
+     -11.425
+    ],
+    [
+     20.1,
+     -11.425
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 215",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_216",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     20.1,
+     -11.425
+    ],
+    [
+     27.11,
+     -11.425
+    ],
+    [
+     27.11,
+     -7.62
+    ],
+    [
+     20.1,
+     -7.62
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 216",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_217",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     20.1,
+     -7.62
+    ],
+    [
+     27.11,
+     -7.62
+    ],
+    [
+     27.11,
+     -3.815
+    ],
+    [
+     20.1,
+     -3.815
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 217",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_218",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     20.1,
+     -3.815
+    ],
+    [
+     27.11,
+     -3.815
+    ],
+    [
+     27.11,
+     0
+    ],
+    [
+     20.1,
+     0
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 218",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_219",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     20.1,
+     0
+    ],
+    [
+     27.11,
+     0
+    ],
+    [
+     27.11,
+     3.815
+    ],
+    [
+     20.1,
+     3.815
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 219",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_220",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     20.1,
+     3.815
+    ],
+    [
+     27.11,
+     3.815
+    ],
+    [
+     27.11,
+     7.62
+    ],
+    [
+     20.1,
+     7.62
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 220",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_221",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     20.1,
+     7.62
+    ],
+    [
+     27.11,
+     7.62
+    ],
+    [
+     27.11,
+     11.425
+    ],
+    [
+     20.1,
+     11.425
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 221",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_222",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     20.1,
+     11.425
+    ],
+    [
+     27.11,
+     11.425
+    ],
+    [
+     27.11,
+     15.24
+    ],
+    [
+     20.1,
+     15.24
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 222",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_223",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     20.1,
+     15.24
+    ],
+    [
+     27.11,
+     15.24
+    ],
+    [
+     27.11,
+     19.055
+    ],
+    [
+     20.1,
+     19.055
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 223",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_224",
+   "level": 2,
+   "kind": "chamber",
+   "polygon": [
+    [
+     20.1,
+     19.055
+    ],
+    [
+     27.11,
+     19.055
+    ],
+    [
+     27.11,
+     22.54
+    ],
+    [
+     20.1,
+     22.54
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Room 224",
+   "use": {
+    "furnishing": [
+     "bedstead",
+     "bureau",
+     "washstand",
+     "wardrobe",
+     "rocking_chair",
+     "chair"
+    ],
+    "dressing": "chamber"
+   }
+  },
+  {
+   "id": "guest_stairs",
+   "level": 2,
+   "kind": "stair_hall",
+   "polygon": [
+    [
+     -27.11,
+     -13.24
+    ],
+    [
+     -23.5,
+     -13.24
+    ],
+    [
+     -23.5,
+     1.524
+    ],
+    [
+     -27.11,
+     1.524
+    ]
+   ],
+   "ceiling": {
+    "form": "flat",
+    "height_m": 4.7
+   },
+   "grade": "reconstructed",
+   "sources": [],
+   "label": "Guest stair hall"
   }
  ],
  "portals": [
   {
    "id": "p1",
+   "kind": "doorway",
+   "rooms": [
+    "guest_201",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     -25.865,
+     -15.24
+    ],
+    [
+     -24.965,
+     -15.24
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p2",
+   "kind": "doorway",
+   "rooms": [
+    "guest_202",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     -22.36,
+     -15.24
+    ],
+    [
+     -21.46,
+     -15.24
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p3",
+   "kind": "doorway",
+   "rooms": [
+    "guest_203",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     -18.737,
+     -15.24
+    ],
+    [
+     -17.837,
+     -15.24
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p4",
+   "kind": "doorway",
+   "rooms": [
+    "guest_204",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     -15.113,
+     -15.24
+    ],
+    [
+     -14.213,
+     -15.24
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p5",
+   "kind": "doorway",
+   "rooms": [
+    "guest_205",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     -11.445,
+     -15.24
+    ],
+    [
+     -10.545,
+     -15.24
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p6",
+   "kind": "doorway",
+   "rooms": [
+    "guest_206",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     -7.735,
+     -15.24
+    ],
+    [
+     -6.835,
+     -15.24
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p7",
+   "kind": "doorway",
+   "rooms": [
+    "guest_207",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     -4.07,
+     -15.24
+    ],
+    [
+     -3.17,
+     -15.24
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p8",
+   "kind": "doorway",
+   "rooms": [
+    "guest_208",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     -0.45,
+     -15.24
+    ],
+    [
+     0.45,
+     -15.24
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p9",
+   "kind": "doorway",
+   "rooms": [
+    "guest_209",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     3.17,
+     -15.24
+    ],
+    [
+     4.07,
+     -15.24
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p10",
+   "kind": "doorway",
+   "rooms": [
+    "guest_210",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     6.835,
+     -15.24
+    ],
+    [
+     7.735,
+     -15.24
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p11",
+   "kind": "doorway",
+   "rooms": [
+    "guest_211",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     10.548,
+     -15.24
+    ],
+    [
+     11.448,
+     -15.24
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p12",
+   "kind": "doorway",
+   "rooms": [
+    "guest_212",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     14.218,
+     -15.24
+    ],
+    [
+     15.118,
+     -15.24
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p13",
+   "kind": "doorway",
+   "rooms": [
+    "guest_213",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     17.84,
+     -15.24
+    ],
+    [
+     18.74,
+     -15.24
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p14",
+   "kind": "doorway",
+   "rooms": [
+    "guest_214",
+    "guest_213"
+   ],
+   "edge": [
+    [
+     20.1,
+     -19.34
+    ],
+    [
+     20.1,
+     -18.44
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p15",
+   "kind": "archway",
+   "rooms": [
+    "guest_hall",
+    "guest_hall_side"
+   ],
+   "edge": [
+    [
+     18.1,
+     -13.24
+    ],
+    [
+     20.1,
+     -13.24
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p16",
+   "kind": "doorway",
+   "rooms": [
+    "guest_215",
+    "guest_hall_side"
+   ],
+   "edge": [
+    [
+     20.1,
+     -13.09
+    ],
+    [
+     20.1,
+     -12.19
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p17",
+   "kind": "doorway",
+   "rooms": [
+    "guest_216",
+    "guest_hall_side"
+   ],
+   "edge": [
+    [
+     20.1,
+     -9.972
+    ],
+    [
+     20.1,
+     -9.073
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p18",
+   "kind": "doorway",
+   "rooms": [
+    "guest_217",
+    "guest_hall_side"
+   ],
+   "edge": [
+    [
+     20.1,
+     -6.167
+    ],
+    [
+     20.1,
+     -5.267
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p19",
+   "kind": "doorway",
+   "rooms": [
+    "guest_218",
+    "guest_hall_side"
+   ],
+   "edge": [
+    [
+     20.1,
+     -2.357
+    ],
+    [
+     20.1,
+     -1.457
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p20",
+   "kind": "doorway",
+   "rooms": [
+    "guest_219",
+    "guest_hall_side"
+   ],
+   "edge": [
+    [
+     20.1,
+     1.458
+    ],
+    [
+     20.1,
+     2.358
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p21",
+   "kind": "doorway",
+   "rooms": [
+    "guest_220",
+    "guest_hall_side"
+   ],
+   "edge": [
+    [
+     20.1,
+     5.268
+    ],
+    [
+     20.1,
+     6.168
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p22",
+   "kind": "doorway",
+   "rooms": [
+    "guest_221",
+    "guest_hall_side"
+   ],
+   "edge": [
+    [
+     20.1,
+     9.073
+    ],
+    [
+     20.1,
+     9.973
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p23",
+   "kind": "doorway",
+   "rooms": [
+    "guest_222",
+    "guest_hall_side"
+   ],
+   "edge": [
+    [
+     20.1,
+     12.883
+    ],
+    [
+     20.1,
+     13.782
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p24",
+   "kind": "doorway",
+   "rooms": [
+    "guest_223",
+    "guest_hall_side"
+   ],
+   "edge": [
+    [
+     20.1,
+     16.698
+    ],
+    [
+     20.1,
+     17.598
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p25",
+   "kind": "doorway",
+   "rooms": [
+    "guest_224",
+    "guest_hall_side"
+   ],
+   "edge": [
+    [
+     20.1,
+     20.348
+    ],
+    [
+     20.1,
+     21.248
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 2.6,
+   "state": "open",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p26",
+   "kind": "archway",
+   "rooms": [
+    "guest_stairs",
+    "guest_hall"
+   ],
+   "edge": [
+    [
+     -26.7,
+     -13.24
+    ],
+    [
+     -24,
+     -13.24
+    ]
+   ],
+   "sill_m": 0,
+   "head_m": 3.2,
+   "state": "fixed",
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "p27",
    "kind": "street_door",
    "rooms": [
     "clark_lobby",
@@ -687,7 +2378,7 @@
    ]
   },
   {
-   "id": "p2",
+   "id": "p28",
    "kind": "street_door",
    "rooms": [
     "ladies_lobby",
@@ -713,7 +2404,7 @@
    ]
   },
   {
-   "id": "p3",
+   "id": "p29",
    "kind": "street_door",
    "rooms": [
     "randolph_lobby",
@@ -739,7 +2430,7 @@
    ]
   },
   {
-   "id": "p4",
+   "id": "p30",
    "kind": "archway",
    "rooms": [
     "clark_landing",
@@ -762,7 +2453,7 @@
    "sources": []
   },
   {
-   "id": "p5",
+   "id": "p31",
    "kind": "archway",
    "rooms": [
     "ladies_reception",
@@ -785,7 +2476,7 @@
    "sources": []
   },
   {
-   "id": "p6",
+   "id": "p32",
    "kind": "archway",
    "rooms": [
     "randolph_landing",
@@ -808,7 +2499,7 @@
    "sources": []
   },
   {
-   "id": "p7",
+   "id": "p33",
    "kind": "archway",
    "rooms": [
     "ladies_reception",
@@ -831,7 +2522,7 @@
    "sources": []
   },
   {
-   "id": "p8",
+   "id": "p34",
    "kind": "archway",
    "rooms": [
     "ladies_reception",
@@ -854,7 +2545,7 @@
    "sources": []
   },
   {
-   "id": "p9",
+   "id": "p35",
    "kind": "sliding_doors",
    "rooms": [
     "ladies_parlor",
@@ -877,7 +2568,7 @@
    "sources": []
   },
   {
-   "id": "p10",
+   "id": "p36",
    "kind": "archway",
    "rooms": [
     "ladies_parlor",
@@ -900,7 +2591,7 @@
    "sources": []
   },
   {
-   "id": "p11",
+   "id": "p37",
    "kind": "archway",
    "rooms": [
     "clark_landing",
@@ -923,7 +2614,7 @@
    "sources": []
   },
   {
-   "id": "p12",
+   "id": "p38",
    "kind": "sliding_doors",
    "rooms": [
     "conversation_parlor",
@@ -946,7 +2637,7 @@
    "sources": []
   },
   {
-   "id": "p13",
+   "id": "p39",
    "kind": "archway",
    "rooms": [
     "conversation_parlor",
@@ -969,7 +2660,7 @@
    "sources": []
   },
   {
-   "id": "p14",
+   "id": "p40",
    "kind": "archway",
    "rooms": [
     "writing_room",
@@ -992,7 +2683,7 @@
    "sources": []
   },
   {
-   "id": "p15",
+   "id": "p41",
    "kind": "archway",
    "rooms": [
     "reading_room",
@@ -1015,7 +2706,7 @@
    "sources": []
   },
   {
-   "id": "p16",
+   "id": "p42",
    "kind": "archway",
    "rooms": [
     "randolph_landing",
@@ -1038,7 +2729,7 @@
    "sources": []
   },
   {
-   "id": "p17",
+   "id": "p43",
    "kind": "archway",
    "rooms": [
     "grand_hall",
@@ -1061,7 +2752,7 @@
    "sources": []
   },
   {
-   "id": "p18",
+   "id": "p44",
    "kind": "archway",
    "rooms": [
     "grand_hall",
@@ -1084,7 +2775,7 @@
    "sources": []
   },
   {
-   "id": "p19",
+   "id": "p45",
    "kind": "archway",
    "rooms": [
     "grand_hall",
@@ -1107,7 +2798,7 @@
    "sources": []
   },
   {
-   "id": "p20",
+   "id": "p46",
    "kind": "archway",
    "rooms": [
     "north_corridor",
@@ -1130,7 +2821,7 @@
    "sources": []
   },
   {
-   "id": "p21",
+   "id": "p47",
    "kind": "archway",
    "rooms": [
     "grand_hall",
@@ -1153,7 +2844,7 @@
    "sources": []
   },
   {
-   "id": "p22",
+   "id": "p48",
    "kind": "archway",
    "rooms": [
     "south_corridor",
@@ -1176,7 +2867,7 @@
    "sources": []
   },
   {
-   "id": "p23",
+   "id": "p49",
    "kind": "sliding_doors",
    "rooms": [
     "ladies_ordinary",
@@ -1199,7 +2890,7 @@
    "sources": []
   },
   {
-   "id": "p24",
+   "id": "p50",
    "kind": "sliding_doors",
    "rooms": [
     "dining_room",
@@ -1222,7 +2913,7 @@
    "sources": []
   },
   {
-   "id": "p25",
+   "id": "p51",
    "kind": "window",
    "rooms": [
     "reading_room",
@@ -1247,7 +2938,32 @@
    ]
   },
   {
-   "id": "p26",
+   "id": "p52",
+   "kind": "window",
+   "rooms": [
+    "guest_214",
+    "outside"
+   ],
+   "edge": [
+    [
+     24.88,
+     -22.54
+    ],
+    [
+     26.18,
+     -22.54
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p53",
    "kind": "window",
    "rooms": [
     "reading_room",
@@ -1272,7 +2988,32 @@
    ]
   },
   {
-   "id": "p27",
+   "id": "p54",
+   "kind": "window",
+   "rooms": [
+    "guest_214",
+    "outside"
+   ],
+   "edge": [
+    [
+     21.26,
+     -22.54
+    ],
+    [
+     22.56,
+     -22.54
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p55",
    "kind": "window",
    "rooms": [
     "reading_room",
@@ -1297,7 +3038,32 @@
    ]
   },
   {
-   "id": "p28",
+   "id": "p56",
+   "kind": "window",
+   "rooms": [
+    "guest_213",
+    "outside"
+   ],
+   "edge": [
+    [
+     17.64,
+     -22.54
+    ],
+    [
+     18.94,
+     -22.54
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p57",
    "kind": "window",
    "rooms": [
     "conversation_parlor",
@@ -1322,7 +3088,32 @@
    ]
   },
   {
-   "id": "p29",
+   "id": "p58",
+   "kind": "window",
+   "rooms": [
+    "guest_212",
+    "outside"
+   ],
+   "edge": [
+    [
+     14.02,
+     -22.54
+    ],
+    [
+     15.32,
+     -22.54
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p59",
    "kind": "window",
    "rooms": [
     "conversation_parlor",
@@ -1347,7 +3138,32 @@
    ]
   },
   {
-   "id": "p30",
+   "id": "p60",
+   "kind": "window",
+   "rooms": [
+    "guest_211",
+    "outside"
+   ],
+   "edge": [
+    [
+     10.39,
+     -22.54
+    ],
+    [
+     11.69,
+     -22.54
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p61",
    "kind": "window",
    "rooms": [
     "conversation_parlor",
@@ -1372,7 +3188,32 @@
    ]
   },
   {
-   "id": "p31",
+   "id": "p62",
+   "kind": "window",
+   "rooms": [
+    "guest_210",
+    "outside"
+   ],
+   "edge": [
+    [
+     6.59,
+     -22.54
+    ],
+    [
+     7.89,
+     -22.54
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p63",
    "kind": "window",
    "rooms": [
     "clark_lobby",
@@ -1397,7 +3238,7 @@
    ]
   },
   {
-   "id": "p32",
+   "id": "p64",
    "kind": "window",
    "rooms": [
     "clark_landing",
@@ -1422,7 +3263,32 @@
    ]
   },
   {
-   "id": "p33",
+   "id": "p65",
+   "kind": "window",
+   "rooms": [
+    "guest_209",
+    "outside"
+   ],
+   "edge": [
+    [
+     2.97,
+     -22.54
+    ],
+    [
+     4.27,
+     -22.54
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p66",
    "kind": "window",
    "rooms": [
     "clark_landing",
@@ -1447,7 +3313,32 @@
    ]
   },
   {
-   "id": "p34",
+   "id": "p67",
+   "kind": "window",
+   "rooms": [
+    "guest_208",
+    "outside"
+   ],
+   "edge": [
+    [
+     -0.65,
+     -22.54
+    ],
+    [
+     0.65,
+     -22.54
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p68",
    "kind": "window",
    "rooms": [
     "clark_lobby",
@@ -1472,7 +3363,7 @@
    ]
   },
   {
-   "id": "p35",
+   "id": "p69",
    "kind": "window",
    "rooms": [
     "clark_landing",
@@ -1497,7 +3388,32 @@
    ]
   },
   {
-   "id": "p36",
+   "id": "p70",
+   "kind": "window",
+   "rooms": [
+    "guest_207",
+    "outside"
+   ],
+   "edge": [
+    [
+     -4.27,
+     -22.54
+    ],
+    [
+     -2.97,
+     -22.54
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p71",
    "kind": "window",
    "rooms": [
     "ladies_parlor",
@@ -1522,7 +3438,32 @@
    ]
   },
   {
-   "id": "p37",
+   "id": "p72",
+   "kind": "window",
+   "rooms": [
+    "guest_206",
+    "outside"
+   ],
+   "edge": [
+    [
+     -7.89,
+     -22.54
+    ],
+    [
+     -6.59,
+     -22.54
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p73",
    "kind": "window",
    "rooms": [
     "ladies_parlor",
@@ -1547,7 +3488,32 @@
    ]
   },
   {
-   "id": "p38",
+   "id": "p74",
+   "kind": "window",
+   "rooms": [
+    "guest_205",
+    "outside"
+   ],
+   "edge": [
+    [
+     -11.69,
+     -22.54
+    ],
+    [
+     -10.39,
+     -22.54
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p75",
    "kind": "window",
    "rooms": [
     "ladies_parlor",
@@ -1572,7 +3538,32 @@
    ]
   },
   {
-   "id": "p39",
+   "id": "p76",
+   "kind": "window",
+   "rooms": [
+    "guest_204",
+    "outside"
+   ],
+   "edge": [
+    [
+     -15.31,
+     -22.54
+    ],
+    [
+     -14.01,
+     -22.54
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p77",
    "kind": "window",
    "rooms": [
     "ladies_reception",
@@ -1597,7 +3588,32 @@
    ]
   },
   {
-   "id": "p40",
+   "id": "p78",
+   "kind": "window",
+   "rooms": [
+    "guest_203",
+    "outside"
+   ],
+   "edge": [
+    [
+     -18.94,
+     -22.54
+    ],
+    [
+     -17.64,
+     -22.54
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p79",
    "kind": "window",
    "rooms": [
     "ladies_lobby",
@@ -1622,7 +3638,7 @@
    ]
   },
   {
-   "id": "p41",
+   "id": "p80",
    "kind": "window",
    "rooms": [
     "ladies_reception",
@@ -1647,7 +3663,32 @@
    ]
   },
   {
-   "id": "p42",
+   "id": "p81",
+   "kind": "window",
+   "rooms": [
+    "guest_202",
+    "outside"
+   ],
+   "edge": [
+    [
+     -22.56,
+     -22.54
+    ],
+    [
+     -21.26,
+     -22.54
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p82",
    "kind": "window",
    "rooms": [
     "ladies_reception",
@@ -1672,7 +3713,32 @@
    ]
   },
   {
-   "id": "p43",
+   "id": "p83",
+   "kind": "window",
+   "rooms": [
+    "guest_201",
+    "outside"
+   ],
+   "edge": [
+    [
+     -26.18,
+     -22.54
+    ],
+    [
+     -24.88,
+     -22.54
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p84",
    "kind": "window",
    "rooms": [
     "reading_room",
@@ -1697,7 +3763,32 @@
    ]
   },
   {
-   "id": "p44",
+   "id": "p85",
+   "kind": "window",
+   "rooms": [
+    "guest_214",
+    "outside"
+   ],
+   "edge": [
+    [
+     27.11,
+     -21.61
+    ],
+    [
+     27.11,
+     -20.31
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p86",
    "kind": "window",
    "rooms": [
     "reading_room",
@@ -1722,7 +3813,32 @@
    ]
   },
   {
-   "id": "p45",
+   "id": "p87",
+   "kind": "window",
+   "rooms": [
+    "guest_214",
+    "outside"
+   ],
+   "edge": [
+    [
+     27.11,
+     -17.8
+    ],
+    [
+     27.11,
+     -16.5
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p88",
    "kind": "window",
    "rooms": [
     "reading_room",
@@ -1747,7 +3863,32 @@
    ]
   },
   {
-   "id": "p46",
+   "id": "p89",
+   "kind": "window",
+   "rooms": [
+    "guest_215",
+    "outside"
+   ],
+   "edge": [
+    [
+     27.11,
+     -13.98
+    ],
+    [
+     27.11,
+     -12.68
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p90",
    "kind": "window",
    "rooms": [
     "reading_room",
@@ -1772,7 +3913,32 @@
    ]
   },
   {
-   "id": "p47",
+   "id": "p91",
+   "kind": "window",
+   "rooms": [
+    "guest_216",
+    "outside"
+   ],
+   "edge": [
+    [
+     27.11,
+     -10.17
+    ],
+    [
+     27.11,
+     -8.87
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p92",
    "kind": "window",
    "rooms": [
     "randolph_landing",
@@ -1797,7 +3963,32 @@
    ]
   },
   {
-   "id": "p48",
+   "id": "p93",
+   "kind": "window",
+   "rooms": [
+    "guest_217",
+    "outside"
+   ],
+   "edge": [
+    [
+     27.11,
+     -6.37
+    ],
+    [
+     27.11,
+     -5.07
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p94",
    "kind": "window",
    "rooms": [
     "randolph_lobby",
@@ -1822,7 +4013,7 @@
    ]
   },
   {
-   "id": "p49",
+   "id": "p95",
    "kind": "window",
    "rooms": [
     "randolph_landing",
@@ -1847,7 +4038,32 @@
    ]
   },
   {
-   "id": "p50",
+   "id": "p96",
+   "kind": "window",
+   "rooms": [
+    "guest_218",
+    "outside"
+   ],
+   "edge": [
+    [
+     27.11,
+     -2.56
+    ],
+    [
+     27.11,
+     -1.26
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p97",
    "kind": "window",
    "rooms": [
     "business_parlor",
@@ -1872,7 +4088,32 @@
    ]
   },
   {
-   "id": "p51",
+   "id": "p98",
+   "kind": "window",
+   "rooms": [
+    "guest_219",
+    "outside"
+   ],
+   "edge": [
+    [
+     27.11,
+     1.26
+    ],
+    [
+     27.11,
+     2.56
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p99",
    "kind": "window",
    "rooms": [
     "business_parlor",
@@ -1890,6 +4131,131 @@
    ],
    "sill_m": 1.1,
    "head_m": 4.5,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p100",
+   "kind": "window",
+   "rooms": [
+    "guest_220",
+    "outside"
+   ],
+   "edge": [
+    [
+     27.11,
+     5.07
+    ],
+    [
+     27.11,
+     6.37
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.2,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p101",
+   "kind": "window",
+   "rooms": [
+    "guest_221",
+    "outside"
+   ],
+   "edge": [
+    [
+     27.11,
+     8.87
+    ],
+    [
+     27.11,
+     10.17
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p102",
+   "kind": "window",
+   "rooms": [
+    "guest_222",
+    "outside"
+   ],
+   "edge": [
+    [
+     27.11,
+     12.68
+    ],
+    [
+     27.11,
+     13.98
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p103",
+   "kind": "window",
+   "rooms": [
+    "guest_223",
+    "outside"
+   ],
+   "edge": [
+    [
+     27.11,
+     16.5
+    ],
+    [
+     27.11,
+     17.8
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
+   "state": "fixed",
+   "grade": "inferred",
+   "sources": [
+    "loc_stereo_1s12371_sherman_house"
+   ]
+  },
+  {
+   "id": "p104",
+   "kind": "window",
+   "rooms": [
+    "guest_224",
+    "outside"
+   ],
+   "edge": [
+    [
+     27.11,
+     20.31
+    ],
+    [
+     27.11,
+     21.61
+    ]
+   ],
+   "sill_m": 1,
+   "head_m": 4.4,
    "state": "fixed",
    "grade": "inferred",
    "sources": [
@@ -1997,6 +4363,40 @@
    "width_m": 2.4,
    "risers": 34,
    "tread_m": 0.29,
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "guest_stair",
+   "from": {
+    "level": 1,
+    "room": "grand_hall"
+   },
+   "to": {
+    "level": 2,
+    "room": "guest_stairs"
+   },
+   "polygon": [
+    [
+     -26.9,
+     -7.2
+    ],
+    [
+     -24.7,
+     -7.2
+    ],
+    [
+     -24.7,
+     0.05
+    ],
+    [
+     -26.9,
+     0.05
+    ]
+   ],
+   "width_m": 2.2,
+   "risers": 29,
+   "tread_m": 0.25,
    "grade": "reconstructed",
    "sources": []
   }
@@ -3598,6 +5998,1145 @@
    ],
    "tags": [
     "gas"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_101",
+   "room": "guest_201",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -25.415,
+    14.9,
+    -20.715
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_102",
+   "room": "guest_201",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -25.415,
+    14.9,
+    -17.065
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_103",
+   "room": "guest_202",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -21.91,
+    14.9,
+    -20.715
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_104",
+   "room": "guest_202",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -21.91,
+    14.9,
+    -17.065
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_105",
+   "room": "guest_203",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -18.287,
+    14.9,
+    -20.715
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_106",
+   "room": "guest_203",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -18.287,
+    14.9,
+    -17.065
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_107",
+   "room": "guest_204",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -14.663,
+    14.9,
+    -20.715
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_108",
+   "room": "guest_204",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -14.663,
+    14.9,
+    -17.065
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_109",
+   "room": "guest_205",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -10.995,
+    14.9,
+    -20.715
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_110",
+   "room": "guest_205",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -10.995,
+    14.9,
+    -17.065
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_111",
+   "room": "guest_206",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -7.285,
+    14.9,
+    -20.715
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_112",
+   "room": "guest_206",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -7.285,
+    14.9,
+    -17.065
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_113",
+   "room": "guest_207",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -3.62,
+    14.9,
+    -20.715
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_114",
+   "room": "guest_207",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -3.62,
+    14.9,
+    -17.065
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_115",
+   "room": "guest_208",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    14.9,
+    -20.715
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_116",
+   "room": "guest_208",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    0,
+    14.9,
+    -17.065
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_117",
+   "room": "guest_209",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    3.62,
+    14.9,
+    -20.715
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_118",
+   "room": "guest_209",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    3.62,
+    14.9,
+    -17.065
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_119",
+   "room": "guest_210",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    7.285,
+    14.9,
+    -20.715
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_120",
+   "room": "guest_210",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    7.285,
+    14.9,
+    -17.065
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_121",
+   "room": "guest_211",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.998,
+    14.9,
+    -20.715
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_122",
+   "room": "guest_211",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    10.998,
+    14.9,
+    -17.065
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_123",
+   "room": "guest_212",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    14.668,
+    14.9,
+    -20.715
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_124",
+   "room": "guest_212",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    14.668,
+    14.9,
+    -17.065
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_125",
+   "room": "guest_213",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    18.29,
+    14.9,
+    -20.715
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_126",
+   "room": "guest_213",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    18.29,
+    14.9,
+    -17.065
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_127",
+   "room": "guest_214",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    21.853,
+    14.9,
+    -20.715
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_128",
+   "room": "guest_214",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    21.853,
+    14.9,
+    -17.065
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_129",
+   "room": "guest_214",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    25.358,
+    14.9,
+    -20.715
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_130",
+   "room": "guest_214",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    25.358,
+    14.9,
+    -17.065
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_131",
+   "room": "guest_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -24.159,
+    14.9,
+    -14.24
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_132",
+   "room": "guest_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -18.258,
+    14.9,
+    -14.24
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_133",
+   "room": "guest_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -12.357,
+    14.9,
+    -14.24
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_134",
+   "room": "guest_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -6.456,
+    14.9,
+    -14.24
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_135",
+   "room": "guest_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -0.554,
+    14.9,
+    -14.24
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_136",
+   "room": "guest_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    5.347,
+    14.9,
+    -14.24
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_137",
+   "room": "guest_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    11.248,
+    14.9,
+    -14.24
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_138",
+   "room": "guest_hall",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    17.149,
+    14.9,
+    -14.24
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_139",
+   "room": "guest_hall_side",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    19.1,
+    14.9,
+    -10.258
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_140",
+   "room": "guest_hall_side",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    19.1,
+    14.9,
+    -4.295
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_141",
+   "room": "guest_hall_side",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    19.1,
+    14.9,
+    1.668
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_142",
+   "room": "guest_hall_side",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    19.1,
+    14.9,
+    7.632
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_143",
+   "room": "guest_hall_side",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    19.1,
+    14.9,
+    13.595
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_144",
+   "room": "guest_hall_side",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    19.1,
+    14.9,
+    19.558
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_145",
+   "room": "guest_215",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    21.853,
+    14.9,
+    -13.332
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_146",
+   "room": "guest_215",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    25.358,
+    14.9,
+    -13.332
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_147",
+   "room": "guest_216",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    21.853,
+    14.9,
+    -9.522
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_148",
+   "room": "guest_216",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    25.358,
+    14.9,
+    -9.522
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_149",
+   "room": "guest_217",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    21.853,
+    14.9,
+    -5.717
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_150",
+   "room": "guest_217",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    25.358,
+    14.9,
+    -5.717
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_151",
+   "room": "guest_218",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    21.853,
+    14.9,
+    -1.907
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_152",
+   "room": "guest_218",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    25.358,
+    14.9,
+    -1.907
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_153",
+   "room": "guest_219",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    21.853,
+    14.9,
+    1.908
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_154",
+   "room": "guest_219",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    25.358,
+    14.9,
+    1.908
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_155",
+   "room": "guest_220",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    21.853,
+    14.9,
+    5.718
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_156",
+   "room": "guest_220",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    25.358,
+    14.9,
+    5.718
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_157",
+   "room": "guest_221",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    21.853,
+    14.9,
+    9.523
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_158",
+   "room": "guest_221",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    25.358,
+    14.9,
+    9.523
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_159",
+   "room": "guest_222",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    21.853,
+    14.9,
+    13.333
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_160",
+   "room": "guest_222",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    25.358,
+    14.9,
+    13.333
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_161",
+   "room": "guest_223",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    21.853,
+    14.9,
+    17.148
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_162",
+   "room": "guest_223",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    25.358,
+    14.9,
+    17.148
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_163",
+   "room": "guest_224",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    21.853,
+    14.9,
+    20.798
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_164",
+   "room": "guest_224",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    25.358,
+    14.9,
+    20.798
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_165",
+   "room": "guest_stairs",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -25.305,
+    14.9,
+    -10.779
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_166",
+   "room": "guest_stairs",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -25.305,
+    14.9,
+    -5.858
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
+   ],
+   "grade": "reconstructed",
+   "sources": []
+  },
+  {
+   "id": "gas_167",
+   "room": "guest_stairs",
+   "kind": "gas_pendant",
+   "fixed": true,
+   "at": [
+    -25.305,
+    14.9,
+    -0.937
+   ],
+   "tags": [
+    "gas",
+    "house_lights"
    ],
    "grade": "reconstructed",
    "sources": []

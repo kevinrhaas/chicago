@@ -53,7 +53,7 @@
   },
   "runtime_sha256": {
     "renderers/web/js/fabric.js": "d072fefd063b0f69a8bce156d2ec4a6c8f4179bfe88706f4ba3dbb921ffe3c27",
-    "renderers/web/js/human-looks.js": "8b5ece055db0b8f3b7cb27e62711042e7000aed6d5dc22f3c8b65e1a56de2a7b"
+    "renderers/web/js/human-looks.js": "3979db33fc59d0dd64d8a21b53d3ac7f9cdae711553b2f43885d14af3a4f2f49"
   },
   "actual_reproduction_proof_sha256": "fc94f3a36c0631686be63299f4f073d1fda8b2ac9978aa9d850cbc0ef4d6cd6f",
   "implementation_binding_basis": "Captured from the actual full integrated reproduction, whose four output bytes equal the previously validated children. Expected output hashes were not changed.",
@@ -72,6 +72,11 @@
       "ticket": "T-4175",
       "date": "2026-12-18",
       "basis": "human-looks.js gained club lettering (letterCloth, bindPoseRows) for the 1871 ball players' shirts; lettering is laid only on a material a dress names in `letters`, and Charles's coat names none, so its cloth draws as before."
+    },
+    {
+      "ticket": "T-4175",
+      "date": "2026-12-19",
+      "basis": "human-looks.js letterCloth can draw a club's monogram inside a shield's outline (Cleveland's); it is still laid only on a material a dress names in `letters`, and Charles's coat names none, so its cloth draws as before."
     }
   ]
 }

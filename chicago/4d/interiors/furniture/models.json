@@ -2848,6 +2848,34 @@
    },
    "reference": "downing_1850"
   },
+  "bed_hotel_carved": {
+   "family": "bed",
+   "size": [
+    1.45,
+    2.3,
+    2.0
+   ],
+   "scale": "xz",
+   "params": {
+    "style": "headboard",
+    "rail_h": 0.42,
+    "crest": true
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.62,
+      0.46,
+      0.38
+     ]
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "downing_1850"
+  },
   "bed_panel_oak": {
    "family": "bed",
    "size": [
@@ -5814,7 +5842,9 @@
   "dress_goods_navy": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
   "dress_goods_claret": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
   "dress_goods_brown": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
-  "dress_goods_grey": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed."
+  "dress_goods_grey": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4091, dress goods on Field, Leiter & Co.'s tables; colour reconstructed.",
+  "walnut_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, the Second Presbyterian Church's pews, grained dark as the period's city churches were (reconstructed).",
+  "oak_pew": "Placed only by authored landmark plans (interiors/landmarks/*.plan.json seats), never by a kit: T-4092, St. Michael's oak-grained pews (reconstructed)."
  },
  "kinds": {
   "almanac": [
@@ -5912,7 +5942,10 @@
      1846,
      1885
     ],
-    "model": "bed_high_headboard"
+    "model": "bed_high_headboard",
+    "hotel": {
+     "model": "bed_hotel_carved"
+    }
    },
    {
     "years": [
@@ -8302,6 +8335,44 @@
        0.5,
        0.48,
        0.45
+      ]
+     }
+    }
+   }
+  ],
+  "walnut_pew": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "pew",
+    "materials": {
+     "frame": {
+      "material": "pine_boards",
+      "tint": [
+       0.52,
+       0.36,
+       0.25
+      ]
+     }
+    }
+   }
+  ],
+  "oak_pew": [
+   {
+    "years": [
+     1840,
+     1904
+    ],
+    "model": "pew",
+    "materials": {
+     "frame": {
+      "material": "pine_boards",
+      "tint": [
+       0.78,
+       0.56,
+       0.36
       ]
      }
     }

@@ -86,7 +86,14 @@ for(const detail of ['full','light']) {
   counts=out.footprints.length;
   console.log(`${detail}: ${cars} cars (${checked} checked clear of tracks and halls), ${out.footprints.length} obstacles, ${out.decks.length} walkable decks`);
 }
-// The fence keeps to the plan's line except where it steps off a walk.
-assert.ok(EDGES.fence.length>700 && EDGES.fence_gaps.length===0);
+// The fence keeps to the plan's line except where it steps off a walk, and opens only
+// at the 23rd Street entrance (T-4436), whose turnstiles stand in the opening.
+assert.ok(EDGES.fence.length>700);
+assert.equal(EDGES.gates.length,1);
+{
+  const [g]=EDGES.gates, w=Math.hypot(g.b[0]-g.a[0],g.b[1]-g.a[1]);
+  assert.ok(w>14 && w<24, 'gate width '+w);
+  for(const i of EDGES.fence_gaps) assert.ok([EDGES.fence[i],EDGES.fence[i+1]].every(([,n])=>n<=g.a[1]+.01&&n>=g.b[1]-.01), 'gap '+i+' inside the gate');
+}
 assert.ok(EDGES.bridge.longest_span_m<=70);
 console.log('edges 1933 OK');

@@ -55,7 +55,7 @@ export const ENGINE_MODES = Object.freeze({ chuff: 'engine-chuff', cock: 'engine
  *  their whistles), and the shovels of the men at work in the ruins. */
 export const T4171_MODES = Object.freeze(['fire-timber', 'steamer-pump', 'steamer-whistle', 'salvage-shovel']);
 /** T-4175: what each sound of a ball game (main.js ballGameRunner `heard().sounds`) is heard as. */
-export const BALL_MODES = Object.freeze({ bat: 'ball-bat', catch: 'ball-catch', call: 'ball-call', cheer: 'ball-cheer' });
+export const BALL_MODES = Object.freeze({ bat: 'ball-bat', catch: 'ball-catch', call: 'ball-call', cheer: 'ball-cheer', bounce: 'ball-bounce', bat_down: 'ball-bat-down' });
 export const CITY_MODES = Object.freeze(['fire-roar', 'fire-crackle', 'crowd-talk', 'fire-crowd', 'struck-bell', 'open-wind', ...Object.values(FALL_MODES),
   ...Object.values(ENGINE_MODES), 'engine-valve', ...T4171_MODES, ...Object.values(BALL_MODES)]);
 const finite = Number.isFinite;

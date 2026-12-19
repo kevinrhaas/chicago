@@ -180,6 +180,26 @@ function paintLetters(canvas, spec, face) {
   ctx.textBaseline = 'alphabetic';
   const family = face ? `"${LETTER_FACE.family}"` : LETTER_FALLBACK;
   const arc = Number(spec.arc) || 0;
+  if (spec.shield) {
+    // A small monogram on a shield (Cleveland's, after the club's photographs): the shield's
+    // outline worked round the letters, flat across the top and drawn to a point below.
+    const lw = Math.max(2, W * 0.07), x0 = lw, x1 = W - lw, y0 = lw, y1 = H - lw, mid = W / 2;
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = lw;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + (y1 - y0) * 0.5);
+    ctx.quadraticCurveTo(x1, y0 + (y1 - y0) * 0.86, mid, y1);
+    ctx.quadraticCurveTo(x0, y0 + (y1 - y0) * 0.86, x0, y0 + (y1 - y0) * 0.5);
+    ctx.closePath();
+    ctx.stroke();
+    let sp = H * 0.4;
+    ctx.font = `${sp}px ${family}`;
+    const sw = ctx.measureText(spec.text).width;
+    if (sw > W * 0.7) { sp *= (W * 0.7) / sw; ctx.font = `${sp}px ${family}`; }
+    ctx.fillText(spec.text, mid, H * 0.44 + sp * 0.34);
+    return;
+  }
   let px = H * (arc ? 0.62 : 0.86);
   ctx.font = `${px}px ${family}`;
   const wide = ctx.measureText(spec.text).width;
@@ -238,7 +258,7 @@ export function letterCloth(material, letters, rows = null) {
   const list = letters.filter((l) => l && typeof l.text === 'string' && l.text && Array.isArray(l.rgb)
     && Array.isArray(l.x_m) && Array.isArray(l.y_m)).slice(0, 2);
   if (!list.length) return material;
-  const sheets = list.map((l) => letterSheet(l, `${l.text}|${l.arc ?? 0}|${l.x_m.map(f)}|${l.y_m.map(f)}`));
+  const sheets = list.map((l) => letterSheet(l, `${l.text}|${l.arc ?? 0}|${l.shield ? 's' : ''}|${l.x_m.map(f)}|${l.y_m.map(f)}`));
   material.userData.chiLetters = list;
   const g = (x) => x.toPrecision(9);
   const row = (r) => `${g(r[0])} * position.x + ${g(r[1])} * position.y + ${g(r[2])} * position.z + ${g(r[3])}`;

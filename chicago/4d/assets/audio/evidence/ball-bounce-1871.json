@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/jamesdrake89/sounds/662258/",
+  "creator": "jamesdrake89",
+  "description": "Tennis Bounce Ball on Grass",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-19",
+  "source_page_sha256": "6cf9bd7f6b133e61be189b7ee18c5aeafc77b9b9af7e9c1d2aa8838e40e2b1dc",
+  "download_url": "https://cdn.freesound.org/previews/662/662258_4980667-hq.mp3",
+  "file_sha256": "35f849793e55d4ce400373f855c72e3a214ec6c1fef30e82a4fa6eb2e2028717",
+  "file_bytes": 866016,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

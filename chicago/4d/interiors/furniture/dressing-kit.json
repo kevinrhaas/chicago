@@ -217,6 +217,7 @@
     "theatre_saloon": "best_room",
     "picture_gallery": "best_room",
     "studio": "workroom",
+    "let_office": "office",
     "public_corridor": "office_hall",
     "court_room": "audience",
     "judges_room": "office",
@@ -234,7 +235,13 @@
     "bank_vault": "store",
     "bank_office": "office",
     "sales_floor": "drygoods",
-    "cloak_room": "milliner"
+    "cloak_room": "milliner",
+    "church_nave": "meeting",
+    "church_gallery": "meeting",
+    "church_vestibule": "passage",
+    "sanctuary": "audience",
+    "sacristy": "office",
+    "lecture_room": "school"
   },
   "by_year": {"1871": {"stair_hall": "office_hall", "upper_room": "workroom"}}
 }

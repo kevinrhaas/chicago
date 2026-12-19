@@ -50513,6 +50513,37 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **Review:** Climb the bank's corner steps and look across the counter to the tellers' desks and the vault. Enter Field, Leiter & Co. from State Street, walk down the aisles to the cloak room's gate, and climb the stairway at the back to the second floor.
 **Recorded:** 2026-12-18.
 
+### L-1871-hotel-guest-floors-4089 — A guest floor in the Sherman House and the Tremont House
+**Decision:** Draw one guest floor in the Sherman House and one in the Tremont House, above their public floors, walkable from the grand hall and the exchange. The Palmer House keeps the guest floor drawn on 2026-12-17. The other guest floors, the service ranges and the courts behind the street ranges are not drawn.
+**What is attested:** Both houses were hotels with their guest rooms on the floors above the public rooms. The windows of these storeys, their spacing and their sizes come from the stereographs the exteriors are drawn from, and for the Tremont from Jevne & Almini's print.
+**What is inferred:** The chambers face the streets, one to each window in the Sherman House and one to each pair in the Tremont House, because the window bays set where a partition can stand.
+**What is reconstructed:** The plan of the floor: the chambers' depth, the corridors behind them, the corner chamber entered through its neighbour, the room numbers, the stair hall and the flight up to it; every bedstead, bureau, washstand, wardrobe, rocker and chair, the settles and hall tables, and the lamps; the chambers' carpet and the paper and dado of every guest room, the Palmer House's included, which repeat the house's public-room patterns; the carved bedsteads, the crimson drapes and valances, the open panelled door leaves, the gilt room numbers on black plates and the carpet runners down the corridors. The guest floors' gas is drawn burning by day during a visit, which no source states (Kevin asked for the chamber lamps lit, 2026-12-19).
+**How to resolve:** A plan of either hotel's chamber floors, or a guidebook or newspaper account of their rooms.
+**Ticket:** T-4089.
+**Review:** In the Sherman House, climb from Clark Street to the grand hall and up the flight at its west end; walk the Clark Street corridor into a chamber and round the corner down the Randolph Street corridor. In the Tremont House, climb to the exchange and up the flight on its west side to the Dearborn Street corridor, and round into the Lake Street corridor.
+**Recorded:** 2026-12-19.
+
+### L-1871-crosbys-upper-rooms-4087 — Crosby's art gallery, studios and offices
+**Decision:** Furnish the upper front rooms of Crosby's Opera House as they stood on October 8, 1871: the offices over the saloon, split along a hall behind them, the offices at either end on the second and third floors, and on the top floor Atkins's art gallery over the middle of the front, a hall from the stairs and a painter's studio at either end.
+**What is attested:** Sheahan (March 1866) gives four shops, offices on the second and third floors, and studios and a 30 by 60 foot gallery on the fourth. Andreas (vol. 2, p. 559) puts Mr. Atkins's gallery "for the exhibition and sale of paintings" in the Opera House until the fire, and (p. 603) "a large number of paintings and pieces of sculpture" in the building's art gallery; pp. 560-561 put C. Highwood's studio there (the second opened in the building) and J. F. Gookins's, "where the great fire found him".
+**What is inferred:** The gallery is laid 60 feet along the Washington Street front and 30 deep, lit by its middle windows; Highwood's studio is given the east end because Gookins's is given the west, which no source settles; the middle office over the saloon is labelled the Opera House's own.
+**What is reconstructed:** The office hall and the partitions between the windows; every desk, chair, safe, letter press, bookcase, settee and hat stand; the hall from the stairs to the gallery and the pictures hung in it; the gallery's red wall cloth, walnut dado, picture rail, laylight and settees, and every picture's size, frame and subject (tonal landscapes and seascapes, without figures); the studios' easels, model stands, stacked canvases, screens, paint tables and couches. The sculpture Andreas mentions is not drawn.
+**How to resolve:** An interior view of the gallery or a studio, an Atkins catalogue or advertisement, or a directory list of the Opera House's tenants for 1871.
+**Ticket:** T-4087.
+**Review:** Climb either stair from the foyer to the top floor, cross the hall and walk through its arch into the gallery; turn into either studio from its stair landing; on the floor below, walk the office hall into the three front offices.
+**Recorded:** 2026-12-18.
+
+### L-1871-church-naves-interiors-4092 — Inside the Second Presbyterian Church and St. Michael's
+
+**Decision:** Walk the Second Presbyterian Church at Wabash Avenue and Washington Street, entered by any of its three Wabash Avenue doors, and St. Michael's Church on North Avenue, entered up the steps to its middle door, as they stood on October 8, 1871. The Second Presbyterian's tower above its base, and St. Michael's tower, choir loft and roof spaces, are not entered.
+**What is attested:** Andreas (vol. 1, pp. 305-306) gives the Second Presbyterian Church its doors on Wabash Avenue, a lofty interior with walls fifty feet high, galleries along the sides and the choir and organ gallery facing the pulpit, a clock, seats for eighteen hundred, stained glass windows, a session room on the first floor and a semicircular lecture room on the second. Andreas (vol. 2, p. 405) gives St. Michael's 200 by 80 feet in brick, and the National Register nomination for the Old Town Triangle (item 8) its three front doors, the nave restored to its original form after the fire, its columns and the ribs of its vaulting, and the choir and organ loft over the entrance.
+**What is inferred:** The Second Presbyterian's galleries stand a third of the way up its fifty-foot walls; St. Michael's nave and aisles run the length of its exterior, the sanctuary and sacristies across its far end.
+**What is reconstructed:** The galleries' depth, panelled fronts and iron columns, their stairs and pews; the organ's case either side of the great window; the pulpit's platform, desk and panelled screen; the vestibules, session room and lecture room (drawn square); all pews, colours and lamp positions; the windows' glass pattern and colours (St. Michael's is glazed the same way, its glass not described); St. Michael's vault drawn as a pointed barrel with transverse and diagonal ribs, the columns' form, the loft's front and organ, the high and side altars and their retables (drawn without figures), the altar rail, pulpit, font, bell ropes and sacristy furniture; the number and size of St. Michael's front steps (5 of 0.2 by 0.32 m).
+**How to resolve:** A photograph, plan or interior view of either church before 1871, or a fuller description of their fittings.
+**Ticket:** T-4092.
+**Review:** Enter the Second Presbyterian from Wabash Avenue, walk up the aisle to the pulpit and look back at the organ gallery; climb a gallery stair to the side galleries and the lecture room. Climb St. Michael's steps, walk up the nave under the vault to the altar rail, and look back at the loft.
+**Recorded:** 2026-12-18.
+
 ### L-1871-fire-places-interiors-4093 — Inside the Water Works, the Galena elevator and the O'Leary cottage and barn
 
 **Decision:** Walk three places of the Great Fire as they stood on the evening of October 8, 1871: the Water Works' engine house on Pine Street with its four engines, the Galena elevator on the North Branch, and the O'Leary cottages and barn on DeKoven Street. The pump wells under the engine room and the elevator's bins are not entered.
@@ -50630,10 +50661,11 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **Decision:** Kevin, 2026-12-18 ("We should add the ball players"), for T-4175 P6: "White Stockings ball players on game days: both nines in 1871 uniforms, underhand pitching, no mound, batting, fielding, running, an umpire, innings looping, the crowd reacting to hits; built on the people rigs, never from primitives". On each home date the two nines come in through the grounds' gate from half past two, each to its bench, and from the game's start until five past five play an inning over and over: the White Stockings in the field and the visitors at bat, then the other way about (`renderers/web/js/ball-game-1871.js`, `data/humans/ball_games_1871.json` `players`). Every player and the umpire is a figure on the people rigs; the bat and the ball are held in the hand.
 **What is read, not invented:** the visitors on each date (Baseball-Reference's schedule); the 1871 rules (base_ball_guide_1871): bases ninety feet apart, the pitcher between his lines at 45 and 51 feet with no mound, the ball delivered underhand with a straight arm, the bat's size, three out and the sides change; each club's uniform as the papers of 1871 describe it (the threads_of_our_game_* sources, which quote them): the White Stockings' blue knee breeches and white stockings in the spring and white throughout with a red string at the stockings from July; Boston's red stockings; the Olympics', Cleveland's and the Athletics' blue; the Mutuals' green; the Kekiongas' red stockings and checked caps. Round two (Kevin, 2026-12-18: "the players are unnamed • the uniforms have no lettering • there are no game sounds • the waiting side stands still • the spectators don't react yet"): every player's name, position and place in the batting order, and the umpire's name, from that day's box score (retrosheet_game_logs_1871); the clubs' lettering as the papers and photographs describe it (Boston's red "Boston" in German text across the breast, the Mutuals' green German-text "M", the Kekiongas' old-English "K", Rockford's 1870 "F.C.", Cleveland's small monogram, the light blue "C" the spring White Stockings "may have been" wearing).
 **What is reconstructed:** every play (a ground ball, a single, a long hit with a run home, a fly caught, three strikes), the order and how the inning runs; where each fielder stands; that the catcher stands well back and the umpire beside the first-base line; the players' hours; Rockford's 1871 uniform (its 1870 green); every shade of cloth, the breeches' cut, the caps, Boston's belt (Kaese, 1954); the umpire's dress; the few spectators before the stand who cheer the home nine's hits and runs; every face and body. Round two: each named man's face, build and every play he makes (the box score gives who played, not what each did), his complexion and eyes seeded within the range of the white clubs of 1871 (the National Association kept the colour line); the lettering's letterforms, size, place and arch (a modern blackletter face, UnifrakturMaguntia), the colours of the Kekiongas' "K" and Cleveland's monogram (its shield left off), and that the spring White Stockings wore the "C" at all; the waiting side sitting on its bench, talking, rising to cheer a hit and the next striker swinging a bat on deck; the far spectators rising a few inches on their toes at a hit or a run, the stand's claps and cheers; the sounds (a wooden bat, a ball into bare hands, an umpire's "You're out", an outdoor crowd's cheer, all modern recordings standing in, assets/LICENSES.md) and the umpire's words.
-**Not drawn (left over):** a bat dropped by a runner is not left on the ground; the score is not kept or shown; no sound of the ball on the ground or of the crowd between plays; Cleveland's shield behind its monogram.
+**Round three** (Kevin, 2026-12-19, "Keep going", on round two's leftovers): **read:** each game's runs inning by inning (Retrosheet's game log of the day, retrosheet_game_logs_1871, `games[].line`), hung on the grounds' scoreboard; Cleveland's monogram on a shield (the club's photographs, threads_of_our_game_cleveland_1871). **Reconstructed:** the hours the innings are hung between (three to five o'clock, at an even pace), the figures' face and size on the board; the shield's shape and stroke; that each striker flings his bat down by the plate as he runs and takes it up on his way back, and that the clubs' bats lie on the ground before the benches; the sounds of a ball coming down on the turf and of the bat flung down (two CC0 recordings: a tennis ball on grass and a modern wooden bat, proxies for the 1871 ball and an ash bat).
+**Not drawn (left over):** no sound of the crowd between plays; the board has no column for the runs in all.
 **How to resolve:** a box score or Tribune account of an 1871 game at the grounds for the plays and the order; a picture of a game there.
 **Ticket:** T-4175.
-**Review:** `node tools/test_ball_game_1871.mjs`; walk to the ball grounds at half past three on 29 September 1871, and on 16 May; read a player's card, look at a Boston player's breast, listen from the stand.
+**Review:** `node tools/test_ball_game_1871.mjs`; walk to the ball grounds at half past three on 29 September 1871, and on 16 May; read a player's card, look at a Boston player's breast and a Cleveland player's (8 May), listen from the stand, read the scoreboard on the left-field fence, and watch a striker's bat by the plate after he runs.
 **Recorded:** 2026-12-18 (T-4175).
 ### L-planting-detail — Leaves, flowers and light across the six landscapes
 
@@ -50955,9 +50987,9 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 ### L-1893-fair-dress — Women and girls at the fair dressed for 1893
 **Decision:** Deal each woman at the 1893 fair her own skirt (black, navy, brown, bottle green, grey or plum), a jacket of the skirt's cloth or a light one, or a white or light shirtwaist, and a small hat (a straw sailor, a toque with a bow or a small brimmed hat) in place of the 1904 plumed picture hat; a girl a frock of one light cloth or a dark skirt under a light bodice. Men keep the sack suits and hats of the 1890s already dealt.
 **Evidence:** [Visitors and staff](RESEARCH/worlds-fairs/1893/FAIR-PEOPLE.md): the Midway and Court views in Official Views show dark long skirts with lighter tops, jackets and small hats.
-**What is reconstructed:** Every colour, share and hat shape. The bodies are the 1904 cut: no leg-of-mutton sleeves, and skirts are the 1904 skirts' length and line.
-**How to resolve:** Model 1893 sleeves and skirts as their own bodies from dated photographs of the fair's crowds.
-**Ticket:** T-4415.
+**What is reconstructed:** Every colour, share and hat shape. The bodies are the 1904 bodies with their cloth reshaped for 1893 (T-4430, human-shape-1893.js): each sleeve let out at the head, fullest a quarter of the way down the upper arm and fitted again by the elbow (the great leg-of-mutton sleeve of 1895 is not yet worn), and each skirt let out from the hips to a bell at the knee, kept to the hem, fuller behind. How full the sleeve and how wide the bell are reconstructed; the skirts keep the 1904 skirts' length.
+**How to resolve:** Fit the sleeve's fullness and the skirt's line to dated photographs of the fair's crowds and the 1893 fashion plates.
+**Ticket:** T-4415, T-4430.
 **Recorded:** 2026-12-18.
 
 ### L-1893-rail-runs-4414 — The 1893 trains and the Moving Sidewalk running, with their riders and crews
@@ -51210,6 +51242,22 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** A photograph of a Columbian rolling chair and its attendant (the Chicago History Museum's ICHi-061768, "Wheelchair stand", is one) and the company's station list.
 **Ticket:** T-4415.
 **Recorded:** 2026-12-18.
+
+### L-1893-far-crowd-4430 — The fair's crowd past where its people are drawn, and on the bridges
+**Decision:** Draw the rest of the day's crowd where the crowd's own people stop (past the device's far edge, and past the reach inside which everyone is listed): one small figure for each place dealt on the fair's paving at the day's busiest hour, shown while that place's own rank says it is out of doors at the hour and where the crowd does not list someone, and giving way to the crowd's people where a figure would be more than a few pixels tall. A phone deals fewer places, each a little larger. Deal people onto the bridges' carriageways too, inside their balustrades, as on the paving.
+**Evidence:** Kevin, 2026-12-19 ("a thin-looking crowd from the air"; "an empty phone view of the Basin bridge"). The numbers are the day's own (L-1893-fair-crowd, fair-attendance-1893.js); the bridges are the scene's (fair-crossings-1893.js, island-crossings-1893.js).
+**What is reconstructed:** Every place, its rank, its colours (dark skirts and coats under lighter waists and hats), the figure's shape at a distance, the size a far figure is drawn at, and where on a bridge people stand.
+**How to resolve:** Fit the density of far figures to dated aerial and roof-top photographs of the Court of Honor and the Midway.
+**Ticket:** T-4430.
+**Recorded:** 2026-12-19.
+
+### L-1933-roller-crew-4430 — The 1933 roller chair's student and the rickshaw's runner
+**Decision:** Draw the Daggett company's man with each 1933 hire: a college student with both hands on the roller chair's handle, standing while it waits and walking it on its outing, and a runner in the rickshaw's shafts, the crossbar behind him at his hands; while the visitor pushes or pulls, he walks beside it on the right. Both wear a white duck jacket and cap over dark trousers.
+**Evidence:** The 1933 Official Guide, printed pp. 144 and 195 (college students push the roller chairs and explain the sights; rickshaws listed apart). The race photograph listed in [ROLLER-CHAIRS.md](RESEARCH/worlds-fairs/1933/ROLLER-CHAIRS.md) puts the runner ahead of the rickshaw with the crossbar at his waist. Kevin, 2026-12-19 ("chairs in other years").
+**What is reconstructed:** Their dress (no source found describes it), their places at the handle and in the shafts, the walk beside the visitor, and that one man goes with each hire.
+**How to resolve:** A dated photograph of a Daggett chair boy or rickshaw runner at work in 1933.
+**Ticket:** T-4430.
+**Recorded:** 2026-12-19.
 
 ### L-1893-walk-surfaces-4417 — Which fair walk had which surface
 **Decision:** Lay the 1893 courts and basin terraces in smooth sheet asphalt, the avenues and the whole Midway in macadam, the garden walks and building aprons in gravel, the gutter border in brick and the neighbourhood's sidewalks in plank. Wear the turf to earth where two walks meet at an angle.
@@ -51702,4 +51750,193 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **What is reconstructed:** Every tree's place, height and species, the row spacing, and which avenues carry rows. No planting plan or tree survey of the north end in 1893 has been found.
 **How to resolve:** A park commissioners' planting record for the Eastern Division, or a measured photograph of a named avenue, would fix the rows and species.
 **Ticket:** T-4432.
+**Recorded:** 2026-12-19.
+
+### L-1933-hollywood-beach-4434 — Hollywood's Brown Derby and its awning-covered beach
+
+**Decision:** Build a modest Brown Derby and beach on the lake side of the Hollywood parcel on Northerly Island (record hollywood_beach_1933). The restaurant is a plain cream one-storey block, 4 by 18 m and 4.6 m high, between the island's road (kept clear for the Greyhound coaches) and the shore, with BROWN DERBY lettered on a brown band on the face toward the walk, plus windows and a door. Below it a strip of sand about 9 m wide runs 64 m along the shore, with five striped orange and white awnings (3.2 by 4 m) on posts. It is not the Los Angeles hat-shaped building. The shops are not built. No diners or bathers are staged.
+**Evidence:** century_of_progress_1933_official_guide (p. 135: "Now comes Hollywood, and the Brown Derby of Hollywood fame attracts diners"; no placement); century_of_progress_1933_official_view_book (PDF page 40: the Brown Derby, an awning-covered beach and shops among Hollywood's five acres); sanborn_1933_century_progress (sheet 2: the parcel labelled HOLLYWOOD, nothing drawn on it, the lake shore along its east side). No source places either feature on the parcel.
+**What is reconstructed:** The position of both, the restaurant's form, size, height, sign, windows and colours, the beach's extent, and the number, size, stripe and spacing of the awnings.
+**How to resolve:** A photograph or plan of Hollywood at the fair showing the Brown Derby or the beach, or a concession drawing.
+**Ticket:** T-4434.
+**Recorded:** 2026-12-19.
+
+### L-1933-oakwood-lamps-4434 — Lamp standards on the Oakwood Boulevard approach
+
+**Decision:** Line the Oakwood Boulevard (39th Street) viaduct over the Illinois Central and the approach from the lakeside turn to the South Entrance with lamp standards, staggered side to side every 24 m: on the parapet where the deck is raised and at the walk's edge where it is not. Each has a concrete base, a steel post and a pale lantern at about 6 m, the same type as the Roosevelt Road and 23rd Street viaducts. The deck and its two 1.1 m walks are unchanged. No Illinois Central stop at 39th Street is built, and nothing is added at the city end.
+**Evidence:** None specific to the lamps. us_lake_survey_chicago_harbor_july_1933 and the Rand McNally fair-season map give the road's line, already built. century_of_progress_1933_official_guide (the "Thirty-ninth Street entrance"; p. 143, Illinois Central trains stop "near bridges thrown across its tracks for all entrances"). sanborn_1933_century_progress ends at the South Entrance and does not show the approach. No photograph of the viaduct in 1933 was found.
+**What is reconstructed:** That there were lamps, and their form, height, spacing and placing.
+**How to resolve:** A 1933 photograph of Oakwood Boulevard over the Illinois Central or at the South Entrance.
+**Ticket:** T-4434.
+**Recorded:** 2026-12-19.
+
+### L-1893-boatmen-hands-4434 — The 1893 boatmen's hands on wheel and oar
+
+**Decision:** Extends L-1933-boatmen-work-4425 to the 1893 inland craft. The electric launch's pilot stands aft at a small wheel (radius 0.22 m) on a pedestal and holds its rim with both hands; the wheel turns on its shaft with her rate of turn. The gondolier stands on a short after deck board, and the Japanese boat's man stands aft at a thole with a crutch. Each holds a stern oar with both hands, and under way the oar swings and dips through a 2.6 s stroke scaled by her speed (to 1.4 and 1.5 m/s). The man leans from the ankles with the stroke, feet planted. The gondola's after starboard resting oar is dropped in favour of the working oar, and its rest post serves as the forcola. The sailing boat's man has no gear (a tiller would sit below a standing man's knees). At rest the men keep their hands on the gear.
+**Evidence:** None specific. The Official Views plates 43, 51, 52 and 67 (already used for the boats) show the hulls, oars at rest and shelters, not how the boats were steered or rowed under way.
+**What is reconstructed:** The wheel, pedestal and shaft; the deck board, thole and crutch; every station, hand position and lean; the oar's pivot, length, stroke, period and dip; the threshold speeds.
+**How to resolve:** A photograph of an 1893 electric launch's pilot, or of a gondola or the Japanese boat under way.
+**Ticket:** T-4434.
+**Recorded:** 2026-12-19.
+
+### L-1933-boatmen-wheel-turns-4434 — The launch wheels turn and the gondolier keeps his feet
+
+**Decision:** Amends L-1933-boatmen-work-4425. The note "the wheel mesh itself does not turn, only the hands go round its rim" no longer holds: each launch's wheel now turns on its shaft with her rate of turn, drawn or not, and returns amidships on a straight course. The Water Gate gondolier no longer lunges up to 0.2 m fore and aft over his feet. His feet stay planted and he leans from the ankles by the angle that brings his shoulders as far forward (shoulders taken at 1.42 m). Evidence and resolution are unchanged.
+**Evidence:** As in L-1933-boatmen-work-4425.
+**What is reconstructed:** As in L-1933-boatmen-work-4425.
+**How to resolve:** As in L-1933-boatmen-work-4425.
+**Ticket:** T-4434.
+**Recorded:** 2026-12-19.
+
+### L-1933-saturday-crowd-zones-4435 — Eight more crowd zones at the front doors and on the Midway
+
+**Decision:** Amends L-1933-saturday-crowd. Eight more zones for the July Saturday circuits, where the audit found the front doors and the Midway street nearly deserted: the North Entrance plaza and forecourt, the Avenue of Flags where it meets the plaza, the walk from Roosevelt Road to the Field Museum, the court inside the 23rd Street gate, the Midway street before the shows, the Midway's north lawns and its south end. The circuits grow from 306 to 428 (tools/fair_crowd_1933.mjs, same clearances as before). On the Midway, where the bus and rickshaw lanes leave no room for a loop, 85 onlookers stand in threes 2.2 to 4.4 m before the show fronts, facing them.
+**Evidence:** As before: The Billboard, July 8 and July 15, 1933; lohr_fair_management_sky_ride (p. 184). The entrances and the Midway were where the crowd came in and gathered.
+**What is reconstructed:** The routes, parties, phases and pace in the new zones; the onlookers' places and number.
+**How to resolve:** As before.
+**Ticket:** T-4403; T-4435.
+**Recorded:** 2026-12-19.
+
+### L-1933-bridge-crowd-4435 — People crossing the Science and Venetian bridges
+
+**Decision:** Walk visitors both ways across the Science Bridge and the Venetian Bridge on two lanes each (28 a bridge), and stand four at each bridge's rails looking at the water. The North Bridge is left clear: the island buses cross it.
+**Evidence:** century_of_progress_1933_official_guide (the bridges are the walking routes between the mainland and Northerly Island); sanborn_1933_century_progress (the crossings). No count of people on either bridge was found.
+**What is reconstructed:** The lanes, the number of people, their pace and where the four lean on the rails.
+**How to resolve:** A dated photograph of either bridge in use.
+**Ticket:** T-4435.
+**Recorded:** 2026-12-19.
+
+### L-1933-enchanted-play-4435 — Enchanted Island's play pieces and children
+
+**Decision:** On the lawn between Enchanted Island's buildings, build a whirl (merry-go-round platform), a pair of swings, a see-saw and a slide; east of them the 15-foot push-wagon with a big boy's place on top and a wagon shop under it; and a chute down the side of the Magic Mountain. Stand eleven children at them, three riding round the whirl, with two mothers and a mother at the wagon.
+**Evidence:** century_of_progress_1933_official_guide (p. 122: five acres for children, a towering mountain the youngsters slide down, "a huge push-wagon stands fifteen feet high, with a big boy on its top, and underneath it is a shop where wagons are made", "playgrounds with all sorts of devices", story-telling ladies and trained attendants). sanborn_1933_century_progress (the buildings).
+**What is reconstructed:** Which playground devices stood there (the guide says only "all sorts of devices"), their sizes, places and colours; the wagon's form, colours and place; the chute's line; every child and grown-up. The guide's "big boy on its top" is not drawn as a statue (people come only from the shared people layer).
+**How to resolve:** A photograph or plan of Enchanted Island's playground.
+**Ticket:** T-4435.
+**Recorded:** 2026-12-19.
+
+### L-1933-scout-camp-people-4435 — Scouts and their gear at the Boy Scouts' camp
+
+**Decision:** Amends L-1933-scout-camp-4423. Ten scouts in khaki at the camp: two pacing the parade ground and one beyond the flagpole, four at the tent rows' door lines, two at a cook fire and one at a woodpile. A stone fire ring with a kettle on a crossbar, a stacked woodpile and a wash bench with two basins stand east of the tents. "No scouts are staged" no longer holds.
+**Evidence:** century_of_progress_1933_official_guide (p. 144: 105 scouts on duty at a time, as messengers and guides, camped beside the picnic grounds).
+**What is reconstructed:** Every scout's place and dress colour, the fire, the woodpile and the wash bench.
+**How to resolve:** As before.
+**Ticket:** T-4423; T-4435.
+**Recorded:** 2026-12-19.
+
+### L-1933-door-walks-4435 — Short walks from the walks to doors on lawn
+
+**Decision:** Lay a 2.4 m walk from the nearest mapped walk to each door that opened straight onto lawn, where one lies within 22 m and the line crosses no other building or water: the North Beach dressing rooms, Enchanted Island's buildings, Travel and Transport, the pageant's toilets, south stage and grandstand, and the air show building. Each building's 1.8 m apron is kept; the scout tents lose theirs (they stand on the camp's grass).
+**Evidence:** sanborn_1933_century_progress (the buildings and the walks); the doors are where the model's facades put them. No plan of these connecting walks was found.
+**What is reconstructed:** Every such walk: its line, width and surface. Not linked: the Pabst Casino (no walk within reach), most of Travel and Transport's east lawn (34–46 m from a walk) and the Electrical Group's shoreline radio booths, which stand on the bank's slope where the walks are kept off.
+**How to resolve:** A detailed walk plan of the 1933 grounds.
+**Ticket:** T-4435.
+**Recorded:** 2026-12-19.
+
+### L-1933-midway-lawns-4435 — Planting and seats on the Midway's end lawns
+
+**Decision:** Furnish the bare lawns at the Midway's ends: the two south of the Oriental Village gate, the one beside the amusement court, the long lawn beside it and the triangle at its south end: seven flower beds with a bench facing each side, eighteen shade trees, seven shrubs, a second row of three food stands facing the east walk, five waste cans and a drinking fountain (lawns-details.json).
+**Evidence:** The Kaufmann & Fabry panorama shows the grounds "thick with small structures, trees and people"; century_of_progress_1933_official_guide (p. 145: chairs and benches scattered throughout the grounds); Lohr (pp. 165–166: stands grouped in small shopping centres; waste containers; drinking fountains).
+**What is reconstructed:** Every position, count, colour and species.
+**How to resolve:** A ground photograph of these lawns.
+**Ticket:** T-4435.
+**Recorded:** 2026-12-19.
+
+### L-1933-period-cars-4436 — Parked cars as early-1930s sedans, in mixed paint
+
+**Decision:** Revises L-1933-fair-parking-fields-4399 (the cars) and the far cars of the Prairie Avenue and Nash lots. Each parked car is a closed sedan of about 1930: a long hood with a nickel radiator shell, a body and roof in the car's paint, black arched fenders and running boards, round wheels with a painted disc, bumpers, and on Full a grille, drum headlamps, tail lamps and a spare on the back. Its plan size is unchanged. The paint comes from a list of 16 colours. About a third are black, and the rest are maroon, dark green, blue, gunmetal and tan. Far off, the car is a two-tone box with a dark lower band and a glass cabin.
+**Evidence:** None specific. The guide gives the lot and its capacity, and the Koss panorama shows the rows, but neither shows a car's make or colour. sanborn_1933_century_progress and century_of_progress_1933_official_guide (pp. 142–143) remain the place evidence.
+**What is reconstructed:** The body type and every dimension and detail, the colour list and the share of each colour, and which car gets which colour.
+**How to resolve:** A colour or ground photograph of the 1933 fair lots, or a registration count by colour for Chicago in 1933.
+**Ticket:** T-4436.
+**Recorded:** 2026-12-19.
+
+### L-1933-23rd-gate-4436 — A 23rd Street entrance in the west fence, with turnstiles and a forecourt
+
+**Decision:** Revises L-1933-fair-fence-and-inner-drive-4399. The fence opens for about 18 m opposite the foot of the 23rd Street viaduct (tools/edges_1933.py GATES, north −3827 to −3847). Two cream and slate pylons stand at the jambs. Between them is a bank of cast-iron turnstiles in lanes 1.2 m wide, parted by pipe rails, with an exit gate swung open at each end. Across the Inner Drive is a crushed-stone forecourt (record gate_23rd_forecourt_1933) about 30 m deep and 95 m long, with two ticket booths and three lamps. No arriving walkers are added.
+**Evidence:** century_of_progress_1933_official_guide (p. 142: the Twenty-second Street car line "crosses the Twenty-third Street viaduct and deposits passengers at the Twenty-third Street entrance"). sanborn_1933_century_progress (images 2–3) draws the STEEL FENCE and the INNER DRIVE and the 23rd Street entrance court inside, but no opening in the fence line itself. The 23rd Street viaduct comes down here (L-1933-23rd-viaduct-4418).
+**What is reconstructed:** That there was an opening in this fence at all, and its place, width and pylons; the turnstiles, their number, form and lanes; the exit gates; the forecourt, its surface and extent; the booths and the lamps.
+**How to resolve:** A photograph or plan of the fair's 23rd Street entrance from the west, or a gate list with the turnstile counts.
+**Ticket:** T-4436.
+**Recorded:** 2026-12-19.
+
+### L-1933-show-backs-4436 — The backs of the Midway shows and Carter's: boards, braces, stage doors and vents
+
+**Decision:** The plain back and side walls of the Midway show buildings and of the Carter's building are framed out: vertical battens every 1.2 m (2.4 m on Light), a girt at the plate and one at 2.6 m, a raking brace on long tall walls, a pair of stage doors with casings, a hood and a step on each back wall, and two or three louvred vents high on the back.
+**Evidence:** None specific. These walls were not photographed, and the plan gives only the footprints (sanborn_1933_century_progress).
+**What is reconstructed:** Every batten, girt, brace, door and vent, and their sizes, spacing and colours.
+**How to resolve:** A photograph of the service side of the 1933 Midway.
+**Ticket:** T-4436.
+**Recorded:** 2026-12-19.
+
+### L-1933-period-doors-4436 — Painted wood doors on the minor fair buildings
+
+**Decision:** The door pairs of the minor fair buildings (fair-districts.js, the modern branch) no longer use an aluminium frame with blue glass. They become a painted wood or pressed-steel pair: stiles and rails, two sunk panels below a lock rail, six small lights above it, and bronze pulls. The paint is chosen by building from five dark greens, oxide reds and browns.
+**Evidence:** None specific to these buildings. The 1933 views of the minor buildings show plain door openings, not their leaves. Place evidence: sanborn_1933_century_progress.
+**What is reconstructed:** The leaf design, light count, paint colours and hardware.
+**How to resolve:** A close photograph of a 1933 minor fair building's door.
+**Ticket:** T-4436.
+**Recorded:** 2026-12-19.
+
+### L-1933-yard-cuts-4436 — More standing coaches in the yards beside the fair
+
+**Decision:** Adds 16 cuts of 4 to 8 standing coaches to the reconstructed Illinois Central yard tracks between 16th and 33rd Streets, for 33 cuts in all. Each stands on its own track, at least 3.6 m from any other track centre, off the 18th Street bridge, clear of the street crossings and at least 15 m from the electric's run. Train frequency is unchanged.
+**Evidence:** The Koss panorama shows the yards beside the fair filled with cars. No car count or placement is known (koss_century_progress_panorama_1933; sanborn_1933_century_progress for the fair edge).
+**What is reconstructed:** Every cut, its place and length, and the coaches' simplified form and paint.
+**How to resolve:** A dated 1933 aerial of the Illinois Central yards from 16th to 31st Street.
+**Ticket:** T-4436.
+**Recorded:** 2026-12-19.
+
+### L-1933-footbridge-underside-4436 — The 18th Street footbridge deck and underside
+
+**Decision:** Amends L-1933-18th-street-footbridge-4399. The deck is a concrete slab cast between the lattice girders and finished like the walks. Under it are two inner stringers and a floor beam every 3 m (6 m on Light). The underside is no longer a flat brown slab. Evidence and resolution are unchanged.
+**Evidence:** As in L-1933-18th-street-footbridge-4399.
+**What is reconstructed:** As in L-1933-18th-street-footbridge-4399.
+**How to resolve:** As in L-1933-18th-street-footbridge-4399.
+**Ticket:** T-4436.
+**Recorded:** 2026-12-19.
+
+### L-1933-viaduct-concrete-4436 — The viaducts take the walks' cement texture
+
+**Decision:** Amends L-1933-roosevelt-viaduct-4418. The concrete of the Roosevelt Road, 23rd Street and Seventh Street viaducts takes the cement walk texture already used on the walks, at the same 10 ft board scale. The audit's "blue strip" along the viaduct's foot and the show backs is not a material. It is the shadow of the parapet or wall lying on pale paving, lit only by the measured clear-sky fill (world.js SKY_FILL_UP). It is left as it is. Evidence and resolution are unchanged.
+**Evidence:** As in L-1933-roosevelt-viaduct-4418.
+**What is reconstructed:** As in L-1933-roosevelt-viaduct-4418.
+**How to resolve:** As in L-1933-roosevelt-viaduct-4418.
+**Ticket:** T-4436.
+**Recorded:** 2026-12-19.
+
+### L-1933-lagoon-launches-4436 — A third excursion launch on the lagoon round
+
+**Decision:** Three open excursion launches, not two, work the round through both lagoons with the five shuttles. That makes eight launches, still one every 145 s at each landing. The return leg runs a gentler profile so that every boat clears the Science Bridge channel. No lake craft are added.
+**Evidence:** century_of_progress_1933_official_guide (p. 144: colourful launches; p. 195: the five landings, lagoon round trips); sanborn_1933_century_progress (the lagoons and landings). The guide does not give the fleet size.
+**What is reconstructed:** The number of launches, their timetable and their courses.
+**How to resolve:** A fleet list or timetable of the 1933 lagoon launch concession.
+**Ticket:** T-4436.
+**Recorded:** 2026-12-19.
+
+### L-1933-victory-monument-4437 — The Victory Monument's form, and its reliefs left as bronze ground
+
+**Decision:** Rebuild victory_monument_1933 from the photograph: a plain round granite base (4.6 m across, 1.7 m high, with a joint a third of the way up and a moulded top), a moulded step, a round drum 3.1 m across, four niches (2.2 m wide, 4 m high, 0.4 m deep) facing the four points of the compass, fluted pilasters between them, a band of carved panels over the niches and a moulded cornice, 8.8 m overall. The granite takes the fair's stone finish and the bronze the fair's metal finish (fair-materials-1933.js). The bronze relief figures (a soldier, a mother, Columbia) and the eagle are NOT modelled: each niche shows its dark bronze ground only. The doughboy on top (1936) stays off.
+**Evidence:** commons_victory_monument_2007 (the photograph: proportions of base, step, drum, niches, pilasters, frieze and cornice; colours), nrhp_victory_sculpture_1986 (granite pylon, four bronze relief plaques, 1928; the figure on top added 1936).
+**What is reconstructed:** The overall height (8.8 m, kept from T-4401's estimate) and so every dimension scaled from it; the niches' orientation (to the compass points) and depth; the frieze panels' tone; and the absence of the relief figures, which is an omission, not a claim.
+**How to resolve:** A measured drawing or the NR form's dimensions; a figure made for a bronze relief.
+**Ticket:** T-4437.
+**Recorded:** 2026-12-19.
+
+### L-1933-south-fabric-porches-4437 — Porches, paving, alleys and the Giles Avenue frontage
+
+**Decision:** Amends L-1933-south-fabric. (1) Every floor of a timber porch stands on four corner posts from its deck to its roof, on Full and Balanced, with rails along the front and both open sides on Full (was two front posts per floor, Full only). (2) The paved strips before the shops take the 1904 Portland cement walk sheet and the alleys the 1904 earth-and-cinders sheet, laid flat at their real size; Light keeps plain colours. (3) On Giles (Forest) Avenue from about 3550 South to 37th Street no lot is left vacant by the seeded draw and none is a frame house.
+**Evidence:** (3) sanborn_1912_chicago_v4_sheet_118: Forest Avenue from about 3550 to 37th "lined with two- and three-storey brick flats and row houses". (1) and (2): none specific; the surviving rear porches and the 1904 surface library.
+**What is reconstructed:** Post and rail sizes and colours; the surface sheets' choice and scale; on Giles Avenue, each lot's kit, height and front. Every other vacant lot in Bronzeville is still the generator's draw (72 percent built where the 1926 survey does not ink the front): no cited Sanborn sheet covers those blocks, so none was filled. The vacancy is the reconstruction's, not a record of empty ground in 1933.
+**How to resolve:** Register the Sanborn 1912/1950 vol. 4 sheets for the blocks between State and Michigan, 35th to 39th, and lay their lots from them.
+**Ticket:** T-4437.
+**Recorded:** 2026-12-19.
+
+### L-1933-city-density-4437 — Busier streets by the fair
+
+**Decision:** Amends L-1933-city-people and L-1933-city-traffic. Raise the South Side's people from 900 walkers' worth (about 1,780 in all) to 2,400 (about 3,840): the shopping streets weigh 2.6 and the other through streets toward the fair 1.7; twice as many stand at shop doors, wait at streetcar corners and stand before the houses. Moving cars go from one every 190 m of lane on through streets and 380 m elsewhere to one every 125 m and 250 m (735 to about 1,020 moving); parked cars from a chance of .26/.16/.10 a kerb space to .38/.24/.15 (about 1,440 to 1,980).
+**Evidence:** None for the numbers. The 1930 census shares for the people's looks are unchanged (Encyclopedia of Chicago, community areas 33 and 35).
+**What is reconstructed:** Every count and density. They were raised because the owner's audit found the streets by the fair almost empty, not from a traffic count.
+**How to resolve:** A 1933 Chicago traffic or pedestrian count for State, Michigan, 31st, 35th or Cottage Grove.
+**Ticket:** T-4437.
 **Recorded:** 2026-12-19.

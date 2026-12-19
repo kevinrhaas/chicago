@@ -63,7 +63,8 @@ for(const tier of ['full','light']){
       assert.ok(title>90&&service>90,record.id+' boarding sign');
     }
   }
-  assert.ok(triangles<=(tier==='light'?21000:34000),tier+' lagoon detail budget');
+  // T-4436: the third excursion launch (one draw) adds 572 triangles on light, 925 on full.
+  assert.ok(triangles<=(tier==='light'?21500:35000),tier+' lagoon detail budget');
   const accessible=pieces.filter(p=>!/^lagoon_(launch|shuttle)_/.test(p.record.id));
   assert.equal(accessible.length,7);
   for(const {mesh,record} of accessible){
@@ -122,12 +123,12 @@ for(const tier of ['full','light']){
     }
   }
   const moving=pieces.filter(p=>p.record.id.startsWith('lagoon_launch_'));
-  assert.equal(moving.length,2);
+  assert.equal(moving.length,3);
   assert.equal(moving[0].mesh.geometry,moving[1].mesh.geometry);
   const first=moving[0].mesh.position.clone();
   setMotionChoice('reduce');update(.1);assert.deepEqual(first,moving[0].mesh.position);
   setMotionChoice('full');
-  for(let i=0;i<10150;i++){
+  for(let i=0;i<11600;i++){ // one full round: eight launches at 145 s
     update(.1);
     if(i===300)assert.ok(first.distanceTo(moving[0].mesh.position)>30);
     for(const {mesh} of moving){
@@ -146,5 +147,5 @@ for(const tier of ['full','light']){
   assert.ok(first.distanceTo(moving[0].mesh.position)<.01);
   for(const g of new Set(pieces.map(p=>p.mesh.geometry)))g.dispose();
   pieces[0].mesh.material.dispose();
-  console.log(tier,triangles,'triangles, five shuttle stops, Water Gate, expedition ship, two excursion launches passed');
+  console.log(tier,triangles,'triangles, five shuttle stops, Water Gate, expedition ship, three excursion launches passed');
 }
