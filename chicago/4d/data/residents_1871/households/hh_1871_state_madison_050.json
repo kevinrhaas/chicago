@@ -15,7 +15,7 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0042_000_s_r08",
+   "place_or_structure_id": "context1871_core_0042_000_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
@@ -121,7 +121,7 @@
     },
     {
      "label": "Works at",
-     "value": "A yard at 367 N. Wells",
+     "value": "A yard at 18 W. Polk",
      "grade": "reconstructed"
     }
    ],
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Joseph Myer, laborer, living at Benton (p. 657). He was born about 1820 in Mecklenburg and came to Chicago about 1850. He works as a laborer, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a yard at 367 N. Wells. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Joseph Myer, laborer, living at Benton (p. 657). He was born about 1820 in Mecklenburg and came to Chicago about 1850. He works as a laborer, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a yard at 18 W. Polk. The family's church is St. Michael's."
     ]
    }
   },

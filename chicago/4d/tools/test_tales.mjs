@@ -564,12 +564,17 @@ for (const scene of SCENES) {
     const model = personModel({ row, person: hh.persons.find((p) => p.id === row.id), household: hh, sceneYear: 1871 });
     const f = lifeFacts(model);
     const doc = lifeStory(lib, model, { date: '1871-07-15' });
-    if (!(doc.text[0].includes(f.born) && /physician/.test(doc.text[1]) && /\b\d+ (?:[NSEW]\. )?[A-Z0-9]/.test(doc.text.join(' ')))) wrong.push(`${row.id} ${row.name}`);
+    // T-4422: where the book prints no number and the card's place of work is a street, not a
+    // door (a physician's office on Washington Street), the story names that street instead.
+    const numbered = /\d/.test(`${f.livesAt} ${f.worksAt}`);
+    const street = f.worksAt.match(/\bon ([A-Z][\w. ]+)$/)?.[1];
+    const said = numbered ? /\b\d+ (?:[NSEW]\. )?[A-Z0-9]/.test(doc.text.join(' ')) : !!street && doc.text.join(' ').includes(street);
+    if (!(doc.text[0].includes(f.born) && /physician/.test(doc.text[1]) && said)) wrong.push(`${row.id} ${row.name}`);
   }
   // T-4183: the town drawn to the 1868-9 Sanborn sheets re-lays the houses, and two attested
   // physicians' households are drawn now (three before).
   ok(doctors.length >= 2 && !wrong.length,
-    `1871: every drawn directory physician tells his own life: birthplace, calling, number (${doctors.length}; ${wrong.slice(0, 3).join('; ')})`);
+    `1871: every drawn directory physician tells his own life: birthplace, calling, number or street (${doctors.length}; ${wrong.slice(0, 3).join('; ')})`);
 }
 
 // T-4172 (L18): every year's people tell their own record where it says where they come from and
