@@ -357,12 +357,13 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // T-4183: the town drawn to the 1868-9 Sanborn sheets redraws, adds and clears buildings on the
     // traced blocks, so every 1871 plan count and digest moves with it; and a garret flight now
     // keeps the passage past the stair well below (lib/roof.mjs), which moves the houses' digest.
-    '1871 shops': [9778, '04a127fce0c10ea8f9422995b8558773b9024d2c797c4d211cd4f03ea3ea63e1'],
+    // T-4422: more blocks fitted to the sheets (and their rows pushed back) move them again.
+    '1871 shops': [9862, '42d904d2d57d75018ec6eb0075f170259b819679046833a47226e61151f309ea'],
     // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
     // a servant's room or a water closet; a house without an ell is planned byte for byte as before.
     // T-4080: closets, chimney breasts, coves and double parlours' archways and sliding doors
     // in about 2,800 of these houses (counted before T-4169), from their own seed
-    '1871 houses': [5024, '61369384adfd8e34bcdd7c2309ecfafc17f94285590d9b871dab7a5db2b710a3'],
-    '1871 works': [9911, 'ef597b5f50263c149d2c773bc74b0294a429d2b1155a3aa4eb6c129ac4e495fb'],
+    '1871 houses': [5042, '5d14d49f38e11482bc6f97eb94b71bac982b6c714eb2f46ddedd6230fa5fbae7'],
+    '1871 works': [9917, 'a1d0fdb52aac8a05dfda0a2cf25386878a67797ae14eb5c9d4d87ea2f63f79ab'],
   });
 });

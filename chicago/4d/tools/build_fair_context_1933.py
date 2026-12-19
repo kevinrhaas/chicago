@@ -426,6 +426,7 @@ def main():
     if not args.no_prairie_reuse:
         from fair_elevated_streets_1933 import elevated_streets
         readings["features"].extend(elevated_streets(readings["features"]))
+        fair_mainland_1933.cut_streets(readings["features"])  # T-4424: Central Station's tracks
     runtime = context_ribbons(readings, water, read(args.epoch / "heightfield.json"))
     runtime["fair_landmark"] = hall_of_science(read(TRACE / "hall_of_science.json"), registration, water)
     runtime["north_bridge"] = north_bridge(read(TRACE / "north_bridge.json"), registration, water)

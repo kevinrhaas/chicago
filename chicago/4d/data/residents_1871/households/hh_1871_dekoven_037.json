@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_037",
  "scene": "1871",
- "name": "The Hurbert household at 352 S. Desplaines",
+ "name": "The Carroll household at 243 W. Taylor",
  "head": "hh_1871_dekoven_037_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0180_013_s_19",
+   "place_or_structure_id": "context1871_curve_0278_r_028",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Bridget Hurbert at 352 S. Desplaines (p. 457); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. William Carroll at 243 W. Taylor (p. 186); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 457",
-   "claim": "The head of the household as the alphabetical directory prints them: Hurbert Bridget Mrs, no calling printed, r. 352 S. Desplaines. The rest of the household is reconstructed."
+   "locator": "p. 186",
+   "claim": "The head of the household as the alphabetical directory prints them: Carroll William Mrs, no calling printed, r. 243 W. Taylor. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_037_1",
-   "name": "Mrs. Bridget Hurbert",
+   "name": "Mrs. William Carroll",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 457: printed 'Hurbert Bridget Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 186: printed 'Carroll William Mrs', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 457)",
+     "value": "As Edwards' 1871 directory prints it (p. 186)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "352 S. Desplaines",
+     "value": "243 W. Taylor",
      "grade": "attested"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 457",
-     "claim": "Hurbert Bridget Mrs, no calling printed, r. 352 S. Desplaines"
+     "locator": "p. 186",
+     "claim": "Carroll William Mrs, no calling printed, r. 243 W. Taylor"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Bridget Hurbert living at 352 S. Desplaines (p. 457). She was born about 1816 in County Donegal, Ireland and came to Chicago about 1866. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Mrs. William Carroll living at 243 W. Taylor (p. 186). She was born about 1816 in County Donegal, Ireland and came to Chicago about 1866. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_dekoven_037_3",
-   "name": "Mary Ann Hurbert",
+   "name": "Mary Ann Carroll",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +202,7 @@
   },
   {
    "id": "hh_1871_dekoven_037_4",
-   "name": "Martin Hurbert",
+   "name": "Martin Carroll",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +286,7 @@
   },
   {
    "id": "hh_1871_dekoven_037_5",
-   "name": "Ellen Hurbert",
+   "name": "Ellen Carroll",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

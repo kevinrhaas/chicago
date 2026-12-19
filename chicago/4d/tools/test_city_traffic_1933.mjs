@@ -2,8 +2,10 @@
 // cars that turn at corners: builds the real 1933 context in Node, runs the traffic five simulated
 // minutes, and checks that
 //   - double-deck buses run on Michigan Avenue and South Park Avenue, and cars turn at corners;
-//   - no motor coach, car or truck overlaps another, moving or parked (a streetcar's long body
-//     at its own terminal crossovers and corners is the round-1 traffic's, and is only counted);
+//   - no motor coach, car or truck overlaps another, moving or parked;
+//   - T-4425: no streetcar overlaps anything either: streetcars hold for each other at the
+//     corners, crossings and terminal crossovers (block signals), and no car is parked where a
+//     streetcar's or a motor coach's body swings;
 //   - nothing stands jammed: no vehicle is held more than 130 s (out of sight the round-1 traffic
 //     moves a vehicle held two minutes on along its street; in sight nothing moves it, so a jam
 //     in view is a deadlock and fails here).
@@ -71,14 +73,15 @@ for (let i = 0; i < MINUTES * 60 * 5; i++) {
       if (o === v || (!o.parked && o.id < v.id) || !overlap(v, o)) continue;
       const key = [v.id, o.id].sort().join(' & ');
       if (v.kind === 'streetcar' || o.kind === 'streetcar') streetcar.add(key);
-      else if (!bad.has(key)) bad.set(key, `${key} at ${v.e.toFixed(0)}, ${v.n.toFixed(0)} (${v.street})`);
+      if (!bad.has(key)) bad.set(key, `${key} at ${v.e.toFixed(0)}, ${v.n.toFixed(0)} (${v.street})`);
     }
   }
 }
-assert.deepEqual([...bad.values()], [], 'no motor coach, car or truck overlaps another');
+assert.deepEqual([...bad.values()], [], 'no streetcar, motor coach, car or truck overlaps another');
+assert.ok(traffic.blocks.length >= 20 && traffic.blocks.every((b) => b.fouls.size > 0), `streetcar blocks at the corners, crossings and crossovers (${traffic.blocks.length})`);
 const jammed = movers.filter((v) => v.stuck > 60).map((v) => `${v.id} at ${v.e.toFixed(0)}, ${v.n.toFixed(0)}`);
 assert.ok(worst.stuck <= 130, `no vehicle held over 130 s: ${worst.where} held ${worst.stuck?.toFixed(0)} s`);
 city.dispose?.();
 console.log(`test_city_traffic_1933: ${buses.length} motor coaches on Michigan and South Park, ${census.turning} cars turning at corners, `
-  + `${movers.length} moving; ${MINUTES} min: no car, truck or coach overlaps; ${streetcar.size} streetcar overlaps (round-1 crossovers and corners); `
+  + `${movers.length} moving, ${traffic.blocks.length} streetcar blocks; ${MINUTES} min: nothing overlaps (${streetcar.size} streetcar overlaps); `
   + `longest hold ${worst.stuck.toFixed(0)} s; ${jammed.length} held a minute at the end`);
