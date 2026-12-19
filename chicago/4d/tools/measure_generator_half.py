@@ -808,8 +808,10 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # platform and scale house), one 1871 landmark with its phone twin.
 # 1715 -> 1721 on 2026-12-19 (T-4193): the Prairie Avenue Seminary, the Christian Brothers'
 # academy and the Academy of the Holy Name, three 1871 landmarks with their phone twins.
+# 1721 -> 1723 on 2026-12-19 (T-4193 round 4): the Church of the Messiah on Wabash Avenue,
+# one 1871 landmark with its phone twin.
 STATED = {
-    "assets": 1721,
+    "assets": 1723,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

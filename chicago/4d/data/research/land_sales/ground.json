@@ -35,7 +35,7 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1354,
+    "structures_placed": 1355,
     "structures_reached": 176,
     "structures_reached_by_grade": {
       "inferred": 57,
@@ -44,7 +44,7 @@
     "structures_unreached_by_section": {
       "09": 638,
       "10": 4,
-      "15": 21,
+      "15": 22,
       "16": 108,
       "outside the four sections": 407
     },
@@ -40806,6 +40806,7 @@
     ],
     "15": [
       "bennett_stable_1871",
+      "church_of_the_messiah_wabash_1871",
       "egleston_stable_1871",
       "fassetts_art_gallery_1871",
       "first_baptist_church_1871",

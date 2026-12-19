@@ -337,6 +337,12 @@
       "asset": "gltf/christian_brothers_academy_1871__school_1871.glb"
     },
     {
+      "id": "church_of_the_messiah_wabash_1871",
+      "name": "Church of the Messiah (Unitarian), Wabash Avenue at Hubbard Court",
+      "sidecar": "sidecars/1871/church_of_the_messiah_wabash_1871.json",
+      "asset": "gltf/church_of_the_messiah_wabash_1871__church_1863_1871.glb"
+    },
+    {
       "id": "city_armory_1871",
       "name": "The Armory, Franklin and Adams Streets",
       "sidecar": "sidecars/1871/city_armory_1871.json",
