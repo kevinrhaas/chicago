@@ -1,5 +1,6 @@
 // T-4088. The first Palmer House at State and Quincy. See docs/RESEARCH/palmer_house_1871.md.
 import { segmentOnEdge } from './geometry.mjs';
+import { guestLampTags } from './hotel-guest-floor.mjs';
 
 const PRESS = 'new_orleans_republican_1870_10_19_palmer_house';
 const PHOTO = 'greene_1871_palmer_house_no142';
@@ -36,7 +37,7 @@ export function palmerHouse({ sidecarOf, library, trades, WALL_M, SCHEMA }) {
       const x = x0 + (i + 0.5) * (x1 - x0) / nx, z = z0 + (j + 0.5) * (z1 - z0) / nz;
       if (z0 === split && Math.abs(x) < 2) continue;
       lamps.push({ id: 'gas_' + (lamps.length + 1), kind: 'gas_pendant', fixed: true, room: rid,
-        at: [x, levels[level].floor_m + height_m - 0.78, z].map(round), tags: ['gas'], ...REC });
+        at: [x, levels[level].floor_m + height_m - 0.78, z].map(round), tags: guestLampTags(rid), ...REC });
     }
   }
 

@@ -36,7 +36,11 @@ export function lagoonBridge(spec, ground, confidence, detail) {
     const xs=[start,...at.filter(x=>x>start&&x<end),end];
     return [...xs.map(x=>point(x,a)),...xs.reverse().map(x=>point(x,b))];
   }
-  const y = Math.max(...ends.map(p=>ground(...p))) + .13;
+  // T-4435: the walks lie 82 mm over the levelled grade, so a deck 130 mm
+  // over it stood 48 mm proud of the paving (more where the Science apron
+  // runs out over the falling bank) and showed its dark timber as a step.
+  // Sit the planks 8 mm over the walk and ramp each end down to the paving.
+  const y = Math.max(...ends.map(p=>ground(...p))) + .09;
   const deck = {id:spec.id, kind:'bridge', y, pts:ring(-half,half)};
   const rails = [];
   const full = detail !== 'light';
@@ -167,6 +171,20 @@ export function lagoonBridge(spec, ground, confidence, detail) {
     timber(end-dir*.006,-.068,0,.012,.151,half*2,0x89705a);
     if(full)for(let i=-Math.floor(half);i<=Math.floor(half);i++)
       timber(end+dir*.08,.01,i,.027,.008,.027,0x453a31);
+  }
+
+  // T-4435: a bevelled threshold board at each end meets the paving, sampled
+  // across the width so a falling bank gets its own slope, never a step.
+  for(const end of [0,span]){
+    const dir=end?1:-1, steps=Math.ceil(half*2/1.5);
+    for(let i=0;i<steps;i++){
+      const z0=-half+.16+(half*2-.32)*i/steps, z1=-half+.16+(half*2-.32)*(i+1)/steps;
+      const drop=z=>Math.min(-.004,ground(...point(end+dir*.75,z))+.084-y);
+      // Wound as the boards are: low x to high x, so the face looks up.
+      const [xa,ha,xb,hb]=dir<0?[end-.75,null,end,.002]:[end,.002,end+.75,null];
+      const h=(x,hh,z)=>hh??drop(z);
+      quad([xa,h(xa,ha,z0),z0],[xa,h(xa,ha,z1),z1],[xb,h(xb,hb,z1),z1],[xb,h(xb,hb,z0),z0],0xa88d6e);
+    }
   }
 
   // A shallow crown on the post cap sheds water. The iron washer

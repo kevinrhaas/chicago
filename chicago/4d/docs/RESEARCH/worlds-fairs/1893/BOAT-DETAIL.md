@@ -16,6 +16,10 @@ T-4283 revises seven electric launches, seven gondolas, the Japanese boat and th
 
 For a close view at Horticulture, stand on the north half of the float at east 4422.57 m, north −11377.12 m. Look south-southeast at bearing 159° and tilt down 13°. The mooring line crosses the near end of the view and the plank enters an open bay toward midships.
 
+## The boatmen at work (T-4434)
+
+The boatmen hold their helms as the 1933 men do. The electric launch's pilot stands at a small wheel on a pedestal aft, and the wheel turns on its shaft as she turns. The gondolier and the Japanese boat's man stand on the after deck and hold a stern oar in a crutch, which swings and dips through its stroke under way. The gondola's working oar replaces the after starboard oar that rested along her side. The sailing boat's man has no gear, because a tiller would sit below a standing man's knees. Plates 43, 51, 52 and 67 show the boats but not how they were steered or rowed. The wheel, the crutch, the stations and the stroke are reconstructed (L-1893-boatmen-hands-4434). `node tools/test_boat_crew.mjs` checks the reach, the blade at the water and the motion.
+
 ## Verification
 
 Run `node tools/test_water_transport_1893.mjs` from the 4D directory. The test checks both renderer detail settings, both coordinate conventions, the clear aisles, benches, canopy profiles, oar blades over water, raised prows and the plank and step heights at both berths. It also checks twelve walks onto and off the floats, water ripples and clearances to boats and bridges. `node tools/test_fair_districts.mjs` checks the pier study's low hull vertices against the water mask.

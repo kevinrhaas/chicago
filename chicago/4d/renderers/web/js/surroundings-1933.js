@@ -155,6 +155,30 @@ export function trackDistance(segs,e,n) {
   return best;
 }
 
+// T-4436: the viaducts' walls, piers and parapets were poured concrete, and read as such
+// only with the marks of the pour on them. Each face takes the cement texture the walks
+// already load, laid on in metres along its own plane (one 3.05 m tile, the board-formed
+// panel the texture's scoring stands for); the vertex colours stay the tint.
+function concreteUv(g) {
+  const p=g.attributes.position.array,n=g.attributes.normal.array,uv=new Float32Array(p.length/3*2),T=3.048;
+  for(let i=0;i<p.length/3;i++) {
+    const x=p[i*3],y=p[i*3+1],z=p[i*3+2],ax=Math.abs(n[i*3]),ay=Math.abs(n[i*3+1]),az=Math.abs(n[i*3+2]);
+    const [u,v]=ay>=ax&&ay>=az?[x,z]:ax>=az?[z,y]:[x,y];
+    uv[i*2]=u/T; uv[i*2+1]=v/T;
+  }
+  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  return g;
+}
+let cement=null;
+function concreteMap(m) {
+  if(typeof document==='undefined') return;
+  cement??=import('./scene-loader.js').then(({resolveBases})=>new THREE.TextureLoader().loadAsync(new URL(
+    'textures/prairie_1904_pbr/walk/portland_cement_walk/portland_cement_walk_basecolor_web.jpg',resolveBases().assetBase).href))
+    .then(map=>{ map.colorSpace=THREE.SRGBColorSpace; map.wrapS=map.wrapT=THREE.RepeatWrapping; map.anisotropy=4; return map; })
+    .catch(()=>null);
+  cement.then(map=>{ if(!map) return; m.map=map; m.color.setScalar(1.3); m.needsUpdate=true; });
+}
+
 // --- Central Station -------------------------------------------------------
 function station(ground,confidence,light) {
   const S=STATION,K=kit(),footprints=[];
@@ -486,7 +510,8 @@ function viaduct(spec,segs,ground,confidence,light) {
     }
     decks.push(...stairDecks);
   }
-  const mesh=new THREE.Mesh(K.geometry(),material(confidence,{roughness:.9,side:THREE.DoubleSide}));
+  const mesh=new THREE.Mesh(concreteUv(K.geometry()),material(confidence,{roughness:.9,side:THREE.DoubleSide}));
+  concreteMap(mesh.material);
   mesh.name='context:fair:surroundings:'+spec.id;
   mesh.castShadow=mesh.receiveShadow=true;
   return {mesh,footprints,decks,bents,deckTop,stairDecks,profile:V};

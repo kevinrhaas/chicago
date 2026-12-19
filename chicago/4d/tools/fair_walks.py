@@ -4,7 +4,7 @@ from shapely import constrained_delaunay_triangles, set_precision, get_parts
 from math import acos, atan2, ceil, cos, dist, floor, fsum, pi, sin, tan
 from shapely.affinity import rotate
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box, shape
-from shapely.ops import unary_union
+from shapely.ops import nearest_points, unary_union
 from fair_districts import DIRECTORIES, ROOT, read
 from fair_planting import BEDS, outline
 
@@ -184,6 +184,70 @@ def cut_corners(whole, available, furnishings):
     return unary_union(worn).difference(furnishings) if worn else Polygon()
 
 
+# T-4435. Minor buildings whose doors (fair-districts.js puts one at the middle
+# bay of every wall over 6 m) opened onto bare lawn, and Go to set the visitor
+# on the grass facing them. Each such door gets a short footway, 2.4 m wide,
+# straight to the nearest mapped walk, up to DOOR_WALK_M away. Which doors
+# had walks, and their line, are a liberty (L-1933-door-walks-4435).
+# The Electrical Group's shoreline radio booths stand on the bank's slope,
+# where the walks are kept off: they are left on their grass.
+DOOR_WALKS = {'1933': {'north_beach_dressing_rooms', 'enchanted_island',
+                       'travel_and_transport', 'pageant_toilets_north', 'pageant_toilets_south',
+                       'pageant_stage_south', 'pageant_grandstand', 'air_show'}}
+DOOR_WALK_M = 22
+# Enchanted Island's arcade (parts 7 on) is drawn with shop windows, not doors.
+DOOR_PARTS = {'enchanted_island': range(0, 7)}
+
+
+def door_walks(year, context, survey, buildings, wet):
+    """Footways from the lawn-side doors of DOOR_WALKS to the surveyed walks."""
+    ids = DOOR_WALKS.get(year, set())
+    target = survey.difference(buildings.buffer(2.3, join_style='mitre'))
+    out = []
+    for district in context['fair_districts']:
+        for building in district['buildings']:
+            if building['id'] not in ids:
+                continue
+            for index, part in enumerate(building['parts']):
+                kind = part.get('style')
+                if part.get('base_m') or kind in ('tower', 'tent'):
+                    continue
+                if index not in DOOR_PARTS.get(building['id'], range(index + 1)):
+                    continue
+                own = Polygon(part['pts'])
+                pts = list(own.exterior.coords)[:-1]
+                if not own.exterior.is_ccw:
+                    pts.reverse()
+                h = part['height_m']
+                pitched = kind not in ('flat', 'hall', 'artdeco', 'cylinder')
+                eave = h - (h * (.53 if kind in ('dome', 'rotunda') else .27) if pitched else 0)
+                others = buildings.difference(own.buffer(.05, join_style='mitre'))
+                for a, c in zip(pts, pts[1:] + pts[:1]):
+                    length = dist(a, c)
+                    if length <= 6 or eave < 2.3:
+                        continue
+                    bays = min(32, max(1, round(length / (6 if kind == 'hall' else 4.5))))
+                    x = (bays // 2 + .5) * length / bays
+                    u = ((c[0] - a[0]) / length, (c[1] - a[1]) / length)
+                    out_n = (u[1], -u[0])
+                    door = (a[0] + u[0] * x + out_n[0] * .05, a[1] + u[1] * x + out_n[1] * .05)
+                    probe = Point(door[0] + out_n[0] * 2.6, door[1] + out_n[1] * 2.6)
+                    if survey.contains(probe) or buildings.contains(probe):
+                        continue
+                    start = Point(door[0] + out_n[0] * .3, door[1] + out_n[1] * .3)
+                    goal = nearest_points(start, target)[1]
+                    reach = start.distance(goal)
+                    if not 0 < reach <= DOOR_WALK_M:
+                        continue
+                    end = (goal.x + (goal.x - start.x) / reach * .8, goal.y + (goal.y - start.y) / reach * .8)
+                    line = LineString([door, end])
+                    band = line.buffer(1.2, cap_style='flat')
+                    if line.intersects(others) or band.intersects(wet) or band.intersection(others).area > .05:
+                        continue
+                    out.append(band)
+    return out
+
+
 def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=()):
     sources = ROOT / 'data/traces/fairgrounds' / year
     epoch = ROOT / 'data/terrain/epochs' / context['terrain_epoch']
@@ -257,7 +321,15 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
         layers['plank' if year == '1893' else promenade].append(walk)
         if year == '1893' and plank_layer(walk) == 'plank_ew':
             across.append(walk)
-    layers[path].append(unary_union(walls).buffer(1.8, join_style='mitre', mitre_limit=2))
+    # T-4435: the Boy Scouts' tents pitch on the turf; the apron round
+    # every other wall stood one of them on a paved square.
+    tents = [Polygon(p['pts']) for d in context['fair_districts'] for b in d['buildings']
+             if b['id'] == 'scout_camp_1933' for p in b['parts']]
+    apron = [w for w in walls if not any(w.equals(t) for t in tents)]
+    if year == '1933':
+        survey = unary_union([piece for pieces in layers.values() for piece in pieces]).intersection(open_ground)
+        layers[path].extend(door_walks(year, context, survey, buildings, wet))
+    layers[path].append(unary_union(apron).buffer(1.8, join_style='mitre', mitre_limit=2))
     slopes = unary_union(banks).difference(land).intersection(domain)
     shoulders = slopes.difference(buildings.buffer(.03, join_style='mitre')).difference(drives)
     available = set_precision(open_ground.union(shoulders), .01)

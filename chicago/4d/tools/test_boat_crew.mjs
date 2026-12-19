@@ -5,6 +5,8 @@
 // T-4425: under way the men work their boats: the pilot's hands on his wheel's rim, turning with
 // her turn; the gondolier's on his oar's loom through its stroke (read from lagoon-boats-1933.js's
 // own oar), within his arms; at rest, hands free.
+// T-4434: the launch's wheel mesh turns with her turn; the gondolier's feet stay on the deck (he
+// leans from the ankles); the 1893 men hold their helms (fair-boats-1893.js GEAR_1893), worked under way.
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/three.module.js', import.meta.url).href;
@@ -16,6 +18,7 @@ const { meshPoint, posePoint, STATIONS_1933, lagoonStations1933, fairStations189
 import { readFileSync } from 'node:fs';
 const { HELM_EYE } = await import('../renderers/web/js/lagoon-helm-1933.js');
 const { FAIR_KINDS_1893 } = await import('../renderers/web/js/fair-boats-helm-1893.js');
+const { GEAR_1893 } = await import('../renderers/web/js/fair-boats-1893.js');
 
 let checks = 0;
 const ok = (v, m) => { assert.ok(v, m); checks++; };
@@ -170,10 +173,17 @@ for (const tier of ['full', 'light']) {
   const level = pilot.handsOn.l[1];
   for (let i = 0; i < 15; i++) { lst.bearing += 2; crew.update(0.1, camera); }   // 20 degrees a second to starboard
   ok(pilot.handsOn.l[1] > level + 0.02 && pilot.handsOn.r[1] < level, 'her turn to starboard turns his wheel under his hands');
-  ok(gondolier.handsOn && Math.abs(gondolier.handsOn.l[2] - oarGrip(STATIONS_1933.gondola, oar).l[2]) < 1e-9, 'gondolier under way: hands on the oar as it lies');
+  {
+    const g0 = oarGrip(STATIONS_1933.gondola, oar);
+    ok(gondolier.handsOn && Math.abs(gondolier.handsOn.l[2] - (g0.l[2] + g0.step)) < 1e-9, 'gondolier under way: hands on the oar as it lies');
+  }
+  // T-4434: through the stroke his feet stay where they are and he leans from the ankles instead.
   oar.y = 0.31; crew.update(0.1, camera);
-  const e1 = gondolier.e; oar.y = -0.31; crew.update(0.1, camera);
-  ok(Math.abs(gondolier.e - e1) > 0.05, 'the gondolier rocks fore and aft with his stroke');
+  const e1 = gondolier.e, n1 = gondolier.n, lean1 = gondolier.lean; oar.y = -0.31; crew.update(0.1, camera);
+  near(gondolier.e, e1, 'the gondolier\'s feet stay put through the stroke (east)', 1e-9);
+  near(gondolier.n, n1, 'the gondolier\'s feet stay put through the stroke (north)', 1e-9);
+  ok(Math.abs(gondolier.lean - lean1) > 3 && Math.abs(gondolier.lean) <= 9 && Math.abs(lean1) <= 9, `he leans with his stroke instead (${lean1.toFixed(1)} to ${gondolier.lean.toFixed(1)} degrees)`);
+  ok(pilot.lean === 0, 'the pilot stands upright at his wheel');
   lst.speed = 0; gst.speed = UNDER_WAY_M_S / 2; crew.update(0.1, camera);
   ok(pilot.handsOn === null && gondolier.handsOn === null, 'lying still: both stand easy');
   near(gondolier.e, gst.e, 'standing easy, the gondolier is at his station', 1e-9);
@@ -181,6 +191,102 @@ for (const tier of ['full', 'light']) {
   ok(gondolier.disposed, 'the visitor takes the gondola: her man steps off');
   crew.dispose();
 }
-// The 1893 men have no station to work (their boats are not drawn with a wheel or an oar to hold).
-ok(fairStations1893({ boats: [fb('x', 'launch')], held: null })().every((x) => !x.station), '1893 men stand at their helms');
+// A boat with no gear drawn keeps her man standing at her helm with nothing to hold.
+ok(fairStations1893({ boats: [fb('x', 'launch')], held: null })().every((x) => !x.station), 'an 1893 man with no gear stands at his helm');
+
+// T-4434: the launch's wheel itself turns with her turn, drawn or not (her man away included).
+{
+  const humans = fakeHumans(), wheel = { rotation: { x: 0 } };
+  const st = { key: 'W', kind: 'launch', e: 0, n: 0, y: 0, heading: 90, scale: 0.92, hidden: true, dress: { asset_id: 'glessner_john_j_1904' }, speed: 3, bearing: 90, oar: null, station: STATIONS_1933.launch, wheel };
+  const crew = createBoatCrew({ humans, scene: '1933', tier: 'full', stations: () => [st], group });
+  const camera = { position: { x: 0, y: 2, z: 0 } };
+  for (let i = 0; i < 15; i++) { st.bearing += 2; crew.update(0.1, camera); }
+  ok(wheel.rotation.x > 20 * DEG && wheel.rotation.x <= 45 * DEG, `her turn to starboard turns her wheel (${(wheel.rotation.x / DEG).toFixed(1)} degrees), her man away`);
+  for (let i = 0; i < 30; i++) crew.update(0.1, camera);
+  ok(wheel.rotation.x < 2 * DEG, 'steadied, her wheel comes back amidships');
+  const b = boat('lagoon_launch_1', 'launch', 2300); b.wheel = wheel;
+  ok(lagoonStations1933({ boats: [b] })()[0].wheel === wheel, 'the 1933 station carries her wheel');
+  crew.dispose();
+}
+ok(boatsSrc.includes('wheel={at:[3.16,1.22,z],geometry:apart(mark,[3.16,1.22,z])}'), 'the launch draws her rim and spokes apart, about her hub');
+
+// T-4434: the 1893 boatmen's gear, as fair-boats-1893.js draws it, and their hands on it.
+const fairSrc = readFileSync(new URL('../renderers/web/js/fair-boats-1893.js', import.meta.url), 'utf8');
+const landingSrc = readFileSync(new URL('../renderers/web/js/marine-landing-1893.js', import.meta.url), 'utf8');
+ok(fairSrc.includes('working:!launch') && landingSrc.includes('if(working&&side>0)continue;'), 'the worked gondola\'s after oar is her gondolier\'s, not laid in its rest');
+// The 1893 gondola's after rest (marine-landing-1893.js drawBoat: row(1, .58, .95) at the rest's top) is her oar's pivot.
+{
+  const L = 10.82, W = 1.44, t = 0.58;
+  const half = 0.025 + (W * 0.5 - 0.025) * Math.pow(1 - t * t, 0.72);
+  const piv = GEAR_1893.gondola.oar.pivot;
+  near(piv[0], -t * L / 2, 'gondola oar pivot at her after rest (ahead)', 0.01);
+  near(piv[2], half * 0.95, 'gondola oar pivot at her after rest (starboard)', 0.01);
+  near(piv[1], 0.85, 'gondola oar pivot at the rest\'s top', 1e-9);
+}
+const H1893 = { launch: { length: 11.24, beam: 2.46 }, gondola: { length: 10.82, beam: 1.44 }, japan: { length: 9.8, beam: 2.04 }, sail: { length: 9.8, beam: 2.04 } };
+for (const [kind, g] of Object.entries(GEAR_1893)) {
+  const st = g.station, h = H1893[kind];
+  ok(Math.abs(st.x) < h.length / 2 - 0.4 && Math.abs(st.z) < h.beam / 2 - 0.3, `1893 ${kind}: her man stands within her`);
+  ok(st.y > 0.15 && st.y < 0.75, `1893 ${kind}: on her floor or stern deck`);
+  const S = shoulders(st.scale);
+  if (g.wheel) {
+    ok(g.wheel.x - st.x > 0.1 && g.wheel.x - st.x < 0.35, '1893 pilot a forearm short of his wheel');
+    for (const phi of [-45, 0, 45]) {
+      const w = wheelGrip(st, phi, g.wheel);
+      for (const side of ['l', 'r']) ok(dist(w[side], S[side]) < REACH && w[side][2] > 0.1 && w[side][1] > 0.7, `1893 pilot's ${side} hand on his wheel within his arm at ${phi}`);
+    }
+  }
+  if (g.oar) {
+    const seen = new Set();
+    for (let k = 0; k < 16; k++) {
+      const ph = k * Math.PI / 8, rot = { y: g.stroke * Math.sin(ph), x: 0.015 + 0.068 * Math.cos(ph) };
+      const w = oarGrip(st, rot, undefined, OAR_SWAY, g.oar);
+      ok(Math.abs(w.step) <= OAR_SWAY.max + 1e-12, `1893 ${kind}: his lean within ${OAR_SWAY.max} m at the shoulder`);
+      for (const side of ['l', 'r']) {
+        const onOar = toMan(st, oarPoint(rot, side === 'l' ? -0.55 : -0.44, g.oar));
+        near(dist([w[side][0], w[side][1], w[side][2] + w.step], onOar), 0, `1893 ${kind}: ${side} hand on the loom (${k})`, 1e-9);
+        ok(dist(w[side], S[side]) < REACH, `1893 ${kind}: ${side} hand within his arm (${k}): ${dist(w[side], S[side]).toFixed(2)}`);
+        ok(w[side][2] > 0.1 && w[side][1] > 0.7 && w[side][1] < 1.3, `1893 ${kind}: ${side} hand before him, waist to chest (${k}): ${w[side].map((v) => v.toFixed(2))}`);
+      }
+      seen.add(w.l.map((v) => v.toFixed(2)).join());
+    }
+    ok(seen.size > 8, `1893 ${kind}: his hands go where the oar goes`);
+    // The blade dips to the water at the end of the stroke's reach.
+    const tip = oarPoint({ x: 0, y: 0 }, 0.96, g.oar);
+    ok(tip[1] > -0.25 && tip[1] < 0.3, `1893 ${kind}: the blade at the water (${tip[1].toFixed(2)})`);
+  }
+}
+{
+  // The layer: 1893 men hold their gear lying still and work it under way; the visitor's hand works it too.
+  const humans = fakeHumans();
+  const gear = (kind) => ({ spec: GEAR_1893[kind], wheel: GEAR_1893[kind].wheel ? { rotation: { x: 0 } } : null, oar: GEAR_1893[kind].oar ? { rotation: { x: 0, y: 0 } } : null });
+  const gl = fb('gl', 'launch', { gear: gear('launch') }), gg = fb('gg', 'gondola', { gear: gear('gondola') }), gj = fb('gj', 'japan', { gear: gear('japan') }), gs = fb('gs', 'sail', { gear: gear('sail') });
+  for (const b of [gl, gg, gj, gs]) { b.pose = { e: 0, n: 0, bearing: 0 }; }
+  gg.pose.e = 4; gj.pose.e = 8; gs.pose.e = 12;
+  const h = { boats: [gl, gg, gj, gs], held: null };
+  const list = fairStations1893(h)();
+  for (const x of list) {
+    const b = h.boats.find((q) => x.key.endsWith(':' + q.id)), st = GEAR_1893[b.kind].station;
+    const at = posePoint(b.pose, st.x, st.z);
+    near(x.e, at.e, `${b.kind}: her man at his station (east)`); near(x.n, at.n, `${b.kind}: her man at his station (north)`);
+    near(x.y, b.mesh.position.y + st.y, `${b.kind}: her man on her boards`);
+  }
+  ok(list.find((x) => x.kind === 'sail').station === null, 'the sailing boat\'s man has no helm to hold');
+  const crew = createBoatCrew({ humans, scene: '1893', tier: 'full', stations: fairStations1893(h), group });
+  const camera = { position: { x: 0, y: 2, z: 0 } };
+  crew.update(0.1, camera);
+  const man = (id) => humans.made.find((a) => a.instance.id === `crew1893:${id}`);
+  for (const id of ['gl', 'gg', 'gj']) ok(man(id).handsOn?.l && man(id).handsOn?.r, `1893 ${id}: lying still on the lagoon, hands on his helm`);
+  ok(man('gs').handsOn === null, '1893 sailing boat: hands free');
+  ok(gg.gear.oar.rotation.y === 0, 'lying still, the oar lies still');
+  // Under way: 1.2 m/s north and turning to starboard.
+  for (let i = 0; i < 20; i++) { for (const b of h.boats) { b.pose.n += 0.12; b.pose.bearing += 1.5; } crew.update(0.1, camera); }
+  ok(Math.abs(gg.gear.oar.rotation.y) > 0.02 || Math.abs(gj.gear.oar.rotation.y) > 0.02, 'under way, the oars are worked through the stroke');
+  ok(gl.gear.wheel.rotation.x > 30 * DEG, `under way and turning, the 1893 launch's wheel turns (${(gl.gear.wheel.rotation.x / DEG).toFixed(1)} degrees)`);
+  const before = man('gg').handsOn.l.slice();
+  for (let i = 0; i < 6; i++) { for (const b of h.boats) b.pose.n += 0.12; crew.update(0.1, camera); }
+  ok(man('gg').handsOn.l.some((v, k) => Math.abs(v - before[k]) > 0.01), 'the 1893 gondolier\'s hands go with his oar');
+  ok(man('gg').lean !== 0, 'and he leans with it');
+  crew.dispose();
+}
 console.log(`test_boat_crew: ${checks} checks passed`);

@@ -9,9 +9,11 @@ import {EDGES} from './edges-1933-data.js';
 
 const sanborn='sanborn_1933_century_progress', guide='century_of_progress_1933_official_guide',
   koss='koss_century_progress_panorama_1933', kaufmann='kaufmann_fabry_century_progress_panorama_1933';
-// A summer Saturday's cars: mostly black, then the darker factory colours.
-const PAINT=[0x1b1c1e,0x1b1c1e,0x1b1c1e,0x222427,0x2c3533,0x2e3543,0x634337,0x4b4840,
-  0x3f4a3c,0x665c45,0x23272c,0x5a2f2b,0x7b7466,0x1b1c1e,0x34302c];
+// A summer Saturday's cars (T-4436): about a third still black, the rest the darker factory
+// lacquers of 1928-33 (maroons, Brewster and moss greens, gunmetal and navy blues, the sand
+// and drab tans), each on black fenders. The mix is reconstructed (LIBERTIES).
+const PAINT=[0x16171a,0x16171a,0x16171a,0x1d2024,0x16171a,0x5b2423,0x6e2c2a,0x274233,0x3d5440,
+  0x2b3a52,0x34465f,0x4a5058,0x8f8467,0x7c6a4c,0xa39776,0x3c2f2a];
 const ROW_SIDE_M=2.4, CAR_PITCH_M=2.65;
 
 function hash(a,b) {
@@ -30,6 +32,10 @@ function kit() {
     quad(a,b,d,e,tint) {
       color.setHex(tint);
       for(const v of [a,b,d,d,e,a]) { p.push(...v); c.push(color.r,color.g,color.b); }
+    },
+    tri(a,b,d,tint) {
+      color.setHex(tint);
+      for(const v of [a,b,d]) { p.push(...v); c.push(color.r,color.g,color.b); }
     },
     block(x,y,z,w,d,h,tint,scale=1) {
       const ring=(u,k)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>pos(x+w*a*k/2,y+d*b*k/2,u));
@@ -64,8 +70,9 @@ function kit() {
   return api;
 }
 
-function material(confidence,opts={}) {
+function material(confidence,opts={},prepare=null) {
   const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,...opts});
+  prepare?.(m);
   confidence?.patch(m);
   return m;
 }
@@ -120,16 +127,43 @@ async function texture(mesh,dir,tint) {
   mesh.material.addEventListener('dispose',()=>map.dispose());
 }
 
-/** One parked car at the origin, length along local y, front toward +y. */
+/** One parked car at the origin, length along local y, front toward +y. The parts in
+ * pure white take the instance's paint (`paint` = 1, see paintByInstance); the rest
+ * (tyres, fenders, glass, nickel) keep their own colour, so a maroon car keeps black
+ * fenders and grey glass. The far car (T-4436) is 28 triangles: a black running-gear
+ * band, the painted body over it, and the glass cabin under a painted roof. */
 function carGeometry(level) {
   const k=kit();
   if(level==='far') {
-    k.block(0,0,.3,1.62,4.3,.62,0xffffff);
-    k.block(0,-.5,.92,1.52,2.5,.82,0x8a8a8a,.9);
+    const P=(x,y,z)=>k.at(x,y,z);
+    const box=(w,y0,y1,z0,z1,sides,top,scale=1)=>{
+      const r=(z,c)=>[[-w/2,y0],[w/2,y0],[w/2,y1],[-w/2,y1]].map(([x,y])=>P(x*c,(y-(y0+y1)/2)*c+(y0+y1)/2,z));
+      const a=r(z0,1),b=r(z1,scale);
+      for(let i=0;i<4;i++) { const j=(i+1)%4; k.quad(a[i],a[j],b[j],b[i],sides); }
+      if(top!=null) k.quad(...b,top);
+    };
+    box(1.6,-2.08,2.1,.05,.64,0x1d1d1c,null);
+    box(1.6,-2.08,2.1,.64,1.0,0xffffff,0xffffff);
+    box(1.48,-1.85,.5,1.0,1.74,0x3a4b55,0xffffff,.95);
   } else {
-    parkedCar({block:k.block,quad:k.quad,pos:k.at,solid(){},light:level==='mid'},0,0,1,0xffffff);
+    parkedCar({block:k.block,quad:k.quad,tri:k.tri,pos:k.at,solid(){},light:level==='mid'},0,0,1,0xffffff);
   }
-  return k.geometry();
+  const g=k.geometry(),col=g.attributes.color.array,paint=new Float32Array(col.length/3);
+  for(let i=0;i<paint.length;i++) paint[i]=col[i*3]>.999&&col[i*3+1]>.999&&col[i*3+2]>.999?1:0;
+  g.setAttribute('paint',new THREE.Float32BufferAttribute(paint,1));
+  return g;
+}
+
+/** The instance colour paints only the vertices marked `paint`. */
+function paintByInstance(material) {
+  material.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute float paint;\n'+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+#ifdef USE_INSTANCING_COLOR
+  vColor.rgb = color.rgb * mix(vec3(1.0), instanceColor.rgb, paint);
+#endif`);
+  };
+  material.customProgramCacheKey=()=>'edges-1933-paint-by-instance';
+  return material;
 }
 
 export async function edges1933(ground,confidence,detail) {
@@ -167,8 +201,10 @@ export async function edges1933(ground,confidence,detail) {
   // car in the distance. Every tier draws them.
   const levels=light?['mid','far']:['full','mid','far'];
   const geos=Object.fromEntries(levels.map(l=>[l,carGeometry(l)]));
-  const mats=Object.fromEntries(levels.map(l=>[l,material(confidence,{roughness:l==='far'?.7:.55,metalness:.12})]));
-  const reach=light?{mid:0,far:55}:{full:0,mid:70,far:170};
+  // T-4436: varnished paint and nickel take a highlight; the reaches are pulled in because
+  // the near models now carry round wheels and arched fenders (README: triangles per tier).
+  const mats=Object.fromEntries(levels.map(l=>[l,material(confidence,{roughness:l==='far'?.6:.38,metalness:.18},paintByInstance)]));
+  const reach=light?{mid:0,far:40}:{full:0,mid:45,far:110};
   const matrix=new THREE.Matrix4(),tint=new THREE.Color();
   const X=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3();
   const avoid=[];  // circles (e, n, r) kept free of cars: bents, stairs, pylon, booths, lamps
@@ -182,7 +218,7 @@ export async function edges1933(ground,confidence,detail) {
     return best;
   };
   // Entrances: an opening in the lot edge with a pay booth either side.
-  const furniture=kit();
+  const furniture=kit(),lampSpots=[];
   const entrances=EDGES.entrances.map(([e,n],k)=>{
     const i=nearest([e,n]);
     const a=axis[Math.max(i-1,0)],b=axis[Math.min(i+1,axis.length-1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -235,6 +271,67 @@ export async function edges1933(ground,confidence,detail) {
   pieces.push({mesh:fenceMesh,record:record('fair_fence_1933','The fair fence',
     'The fair charged admission, and the April 1933 plan draws a steel fence along the whole west side from Soldier Field to 31st Street. The Koss and Kaufmann & Fabry panoramas show it as a long low wall of alternating light and dark panels. Its height, panel width and colours are estimates.',[sanborn,koss,kaufmann])});
 
+  // --- T-4436: the 23rd Street entrance in the fence line (tools/edges_1933.py GATES):
+  // two pylons, a bank of turnstiles between pipe-railed lanes, an exit gate swung open
+  // at either end; across the drive a crushed-stone forecourt where the 23rd Street
+  // viaduct comes down, with ticket booths and lamps. Reconstructed (LIBERTIES).
+  for(const gate of EDGES.gates??[]) {
+    const [ae,an]=gate.a,[be,bn]=gate.b,L=Math.hypot(be-ae,bn-an),u=[(be-ae)/L,(bn-an)/L];
+    const left=[-u[1],u[0]],out=left[0]<0?-1:1;          // +y inside the fence
+    const at=(x,y)=>[ae+u[0]*x+left[0]*y*out,an+u[1]*x+left[1]*y*out];
+    const G=(x,y,z,w,d,h,tint)=>{ const [e,n]=at(x,y); furniture.frame(e,n,ground(e,n),u[0]*out,u[1]*out);
+      furniture.block(0,0,z,w,d,h,tint); };
+    const rect=(x,y,w,d,top,id)=>{ const c=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,b])=>at(x+a,y+b));
+      footprints.push({id:'gate_23rd_fence_1933:'+id,pts:c,top:ground(...at(x,y))+top}); };
+    const iron=0x2f3a33,cream=0xd9d0bb,dark=0x2f3335;
+    for(const x of [0,L]) {
+      G(x,0,0,.9,.9,.5,0xb9b09c); G(x,0,.5,.7,.7,3.1,cream); G(x,0,3.6,.86,.86,.18,dark);
+      G(x,0,2.7,.74,.74,.5,0x46525c); rect(x,0,.9,.9,3.8,'pylon'+x);
+    }
+    // Lanes of 1.2 m: a cast-iron turnstile on its pedestal at one side of each, its arms
+    // across the lane at waist height, the lanes parted by pipe rails 2.4 m long.
+    const x0=3.2,x1=L-3.2,lanes=Math.max(4,Math.floor((x1-x0)/1.2)),pitch=(x1-x0)/lanes;
+    for(let k=0;k<=lanes;k++) {
+      const x=x0+k*pitch;
+      for(const y of [-1.2,1.2]) G(x,y,0,.06,.06,1.0,iron);
+      G(x,0,.95,.05,2.4,.05,iron);
+      if(!light) G(x,0,.5,.04,2.4,.04,iron);
+      rect(x,0,.12,2.4,1.0,'rail'+k);
+      if(k===lanes) break;
+      const px=x+.24;
+      G(px,0,0,.34,.34,.86,0x2e4a3a); G(px,0,.86,.42,.42,.08,0x8a6b3f);
+      G(px+.36,0,.9,.6,.05,.04,0x9a9384); if(!light) G(px,.0,.9,.05,.72,.04,0x9a9384);
+      rect(px,0,.36,.36,1.0,'stile'+k);
+    }
+    // Exit gates, each leaf swung back against the lane rail.
+    for(const [xa,xb] of [[.45,x0],[x1,L-.45]]) {
+      for(const [x,y] of [[xa+.05,1.1],[xb-.05,1.1]]) { G(x,y,.05,.05,2.0,1.8,0x46525c); rect(x,y,.1,2.0,1.9,'leaf'+x+y); }
+      G((xa+xb)/2,0,0,xb-xa,.6,.02,0x8f877a);
+    }
+    // The forecourt: from the drive's west kerb 30 m out, along the drive from 30 m north
+    // of the opening to the viaduct's foot.
+    const mid=[(ae+be)/2,(an+bn)/2],run=axis.map((p,i)=>i).filter(i=>axis[i][1]<mid[1]+30&&axis[i][1]>-3902);
+    const off=(i,d)=>side(i,d/half);
+    const court=[...run.map(i=>off(i,half+.6)),...run.slice().reverse().map(i=>off(i,half+30))];
+    const courtMesh=surface('gate-23rd-forecourt',drape(court,ground,.05),5,0x9e998e,confidence,2);
+    pieces.push({mesh:courtMesh,record:record('gate_23rd_forecourt_1933','23rd Street entrance forecourt',
+      'Where the 23rd Street viaduct came down beside the Inner Drive, opposite the gate. The surface, extent, booths and lamps are reconstructed.',[sanborn,guide])});
+    textures.push(texture(courtMesh,'pbr/roadway/macadam_limestone',0xd4cfc4));
+    const k0=run[Math.floor(run.length*.45)],dir=(()=>{ const a=axis[k0-1],b=axis[k0+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]); return [(b[0]-a[0])/l,(b[1]-a[1])/l]; })();
+    const P=(s,d)=>{ const [e,n]=off(k0,d); return [e+dir[0]*s,n+dir[1]*s]; };
+    const near=half;
+    for(const [s,label] of [[-6,'west'],[12,'east']]) {
+      const [x,y]=P(s,near+6);
+      furniture.frame(x,y,ground(x,y),dir[0],dir[1]);
+      furniture.block(0,0,0,2.4,2.0,2.5,0xd8cdb4);
+      furniture.block(0,0,2.5,2.9,2.5,.22,0x3e4a52);
+      furniture.block(0,1.01,1.0,1.6,.04,.9,0x27313a);
+      furniture.block(0,1.06,.95,1.7,.12,.06,0x8a6b3f);
+      footprints.push({id:'gate_23rd_booth_'+label,pts:[[x-1.4,y-1.4],[x+1.4,y-1.4],[x+1.4,y+1.4],[x-1.4,y+1.4]],top:ground(x,y)+2.7});
+    }
+    for(const s of [-30,0,30]) lampSpots.push(P(s,near+1.2));
+  }
+
   // --- The 18th Street footbridge: a lattice span on open cross-braced
   // bents, with stairs to 18th Street, the platform and the lot.
   const B=kit(),steel=0x3a3d3c,deckTint=0x8a7f70,deckId='ic_18th_footbridge_1933';
@@ -242,7 +339,24 @@ export async function edges1933(ground,confidence,detail) {
   for(let t=0;t<=blen;t+=4) top=Math.max(top,ground(bw+bu[0]*t,bn+bu[1]*t));
   const deckY=top+bridge.deck_m,hw=bridge.half_m;
   B.frame(bw,bn,0,bu[0],bu[1]);
-  B.block(blen/2,0,deckY-.35,blen,2*hw,.35,deckTint);
+  // T-4436: the deck is a concrete slab cast between steel stringers, read from below as
+  // the board-marked underside of a pour; under it two inner stringers and a floor beam
+  // every 3 m (6 m on Light) carry it to the lattice girders. The slab has its own mesh so
+  // it can take the cement texture the walks already load.
+  const slab=[],slabUv=[],lo=deckY-.35,hi=deckY;
+  {
+    const corner=(t,s,y)=>{ const [e,n]=[bw+bu[0]*t-bu[1]*s,bn+bu[1]*t+bu[0]*s]; return [e,y,-n]; };
+    const face=(a,b,c,d,uvs)=>{ for(const j of [0,1,2,0,2,3]) { slab.push(...[a,b,c,d][j]); slabUv.push(...uvs[j]); } };
+    const L=blen/3.048,W=2*hw/3.048,H=.35/3.048;
+    face(corner(0,-hw,lo),corner(0,hw,lo),corner(blen,hw,lo),corner(blen,-hw,lo),[[0,0],[W,0],[W,L],[0,L]]);
+    face(corner(0,-hw,hi),corner(blen,-hw,hi),corner(blen,hw,hi),corner(0,hw,hi),[[0,0],[0,L],[W,L],[W,0]]);
+    for(const sd of [-1,1]) {
+      const [a,b]=sd<0?[0,blen]:[blen,0];
+      face(corner(a,sd*hw,lo),corner(b,sd*hw,lo),corner(b,sd*hw,hi),corner(a,sd*hw,hi),[[0,0],[L,0],[L,H],[0,H]]);
+    }
+  }
+  for(const s of [-.62,.62]) B.block(blen/2,s,lo-.32,blen,.14,.32,steel);
+  for(let t=1.5;t<blen-1;t+=light?6:3) B.block(t,0,lo-.24,.12,2*hw,.24,steel);
   const along=(t,s)=>[bw+bu[0]*t-bu[1]*s,bn+bu[1]*t+bu[0]*s];
   const rect=(t0,t1,s0,s1)=>[along(t0,s0),along(t1,s0),along(t1,s1),along(t0,s1)];
   for(let t=0;t<blen;t+=6) decks.push({id:deckId+':'+decks.length,kind:'platform',pts:rect(t,Math.min(blen,t+6),-hw,hw),y:deckY,noFall:true,allowUnder:true});
@@ -320,16 +434,26 @@ export async function edges1933(ground,confidence,detail) {
   const bridgeMesh=new THREE.Mesh(B.geometry(),material(confidence,{roughness:.7,metalness:.25,side:THREE.DoubleSide}));
   bridgeMesh.name='context:fair:edges:18th-bridge';
   bridgeMesh.castShadow=bridgeMesh.receiveShadow=true;
+  const slabGeo=new THREE.BufferGeometry();
+  slabGeo.setAttribute('position',new THREE.Float32BufferAttribute(slab,3));
+  slabGeo.setAttribute('uv',new THREE.Float32BufferAttribute(slabUv,2));
+  slabGeo.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(slab.length/3).fill(1),1));
+  slabGeo.computeVertexNormals();
+  const slabMat=new THREE.MeshStandardMaterial({color:deckTint,roughness:.92});
+  confidence?.patch(slabMat);
+  const slabMesh=new THREE.Mesh(slabGeo,slabMat);
+  slabMesh.name='context:fair:edges:18th-bridge-deck';
+  slabMesh.castShadow=slabMesh.receiveShadow=true;
+  textures.push(texture(slabMesh,'pbr/walk/portland_cement_walk',0xb9b2a6));
   const bridgeRecord=record(deckId,'18th Street footbridge',
     'The Koss panorama labels the 18th Street bridge over the Illinois Central: a light lattice span on open cross-braced bents, with pale stairs down to the low platform south of it. The guide says the suburban trains stopped beside bridges thrown across the tracks to every entrance. The bents stand in the gaps of the reconstructed track layout; spans, height, stairs and finish are estimates.',[koss,guide]);
-  pieces.push({mesh:bridgeMesh,record:bridgeRecord});
+  pieces.push({mesh:bridgeMesh,record:bridgeRecord},{mesh:slabMesh,record:bridgeRecord});
   for(const g of stairs) {
     const m=new THREE.Mesh(g,bridgeMesh.material);
     m.name='context:fair:edges:18th-stair';
     m.castShadow=m.receiveShadow=true;
     pieces.push({mesh:m,record:bridgeRecord});
   }
-  const lampSpots=[];
   let cars=0;
   for(const lot of EDGES.lots) {
     const tiles=[];

@@ -31,6 +31,7 @@ import { cutGeometry } from './human-cut.js';
 import { frameOf } from './human-frockcoat.js';
 import { sceneYear } from './human-regulars.js';
 import { SACK } from './human-menswear.js';
+import { shape1893 } from './human-shape-1893.js';
 
 /** From `from`, a skirt's hem `calf` of the way from the knee joint down to the ankle; a girl's
  * frock `kneeUp` above the knee joint; an apron `apronUp` above the skirt it covers (metres per
@@ -106,7 +107,8 @@ export function hemSkirts(root, { sceneId = null } = {}) {
     o.material.visible = false;
     report[pieceOf(o)] = 0;
   });
-  if (plumesOnly) return Object.keys(report).length ? report : null;
+  // T-4430: and the 1893 fair's sleeves full at the shoulder and the bell skirt (human-shape-1893.js).
+  if (plumesOnly) { Object.assign(report, shape1893(root) ?? {}); return Object.keys(report).length ? report : null; }
   root.traverse((o) => {
     if (!o.isSkinnedMesh || !SACK.skirts.test(o.name ?? '') || !o.geometry?.index || Array.isArray(o.material) || o.userData.hem) return;
     const pos = o.geometry.attributes.position;

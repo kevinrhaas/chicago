@@ -122,6 +122,30 @@
     25.5
    ],
    "plan": "field_leiter_1871.plan.json"
+  },
+  {
+   "id": "second_presbyterian_church_1871",
+   "front": "W",
+   "wall_m": 0.32,
+   "box": [
+    0,
+    0,
+    45,
+    25
+   ],
+   "plan": "second_presbyterian_church_1871.plan.json"
+  },
+  {
+   "id": "st_michaels_church_1871",
+   "front": "N",
+   "wall_m": 0.32,
+   "box": [
+    0,
+    0,
+    24.549999999999997,
+    61
+   ],
+   "plan": "st_michaels_church_1871.plan.json"
   }
  ]
 }
