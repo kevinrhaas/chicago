@@ -82,6 +82,8 @@ function ride(ft, service, stop, seconds = 900) {
 {
   const rail = fairRail(doc, flat, 'full', null);
   const run = rail.electric.run, line = run.line, ex = run.exchange;
+  // everywhere in view: nobody comes up from the fair or goes down into it (see the next block)
+  ex.watch(() => true);
   const { GATE_HALF } = await js('intramural-train-1893.js');
   const tally = () => ex.census().map((p) => p.who).sort((a, b) => a - b).join(',');
   const before = tally(), people = ex.census().length;
@@ -142,6 +144,42 @@ function ride(ft, service, stop, seconds = 900) {
   said.push(`Intramural riders ${offs} off, ${ons} on, ${people} people kept`);
 }
 
+// ---- the Intramural's riders go down the station stairs into the fair, and visitors come up ----
+{
+  const rail = fairRail(doc, flat, 'full', null);
+  const run = rail.electric.run, ex = run.exchange, stops = run.line.stops;
+  const withWay = ex.ways.filter(Boolean).length;
+  assert.ok(withWay >= 18, `the platforms' own stairs lead down (${withWay} of ${stops.length} stops)`);
+  // the north half's stair feet in view, the south half's not
+  const watched = (p) => p.n > -11300;
+  ex.watch(watched);
+  let lane = 0, bumped = 0;
+  for (let i = 0; i < 9000; i++) {
+    run.service.update(0.2);
+    if (i % 5) continue;
+    for (const g of ex.goers) {
+      if (g.phase !== 'walk' || (g.kind === 'leave' ? g.seg >= g.path.length - 4 : g.seg < 3)) continue;
+      // along the platform's middle, clear of those waiting at the gates
+      const p = ex.goerAt(g);
+      (run.spots[g.k] ?? []).forEach((list, d) => list?.forEach((q) => {
+        if (q.who < 0 || q === g.spot) return;
+        const w = ex.spotWorld(g.k, d, q);
+        if (Math.hypot(w.e - p.e, w.n - p.n) < 0.42) bumped++;
+      }));
+      lane++;
+    }
+  }
+  const north = ex.counts.at.reduce((a, c, k) => (watched(stops[k]) ? a + c.released + c.arrived : a), 0);
+  const south = ex.counts.at.reduce((a, c, k) => (!watched(stops[k]) ? a + c.released + c.arrived : a), 0);
+  assert.equal(north, 0, 'nobody comes up or goes at a stair foot in view');
+  assert.ok(ex.counts.released > 50 && ex.counts.arrived > 50, `riders go down into the fair (${ex.counts.released}) and visitors come up (${ex.counts.arrived}) where no one is looking`);
+  assert.ok(south > 0 && lane > 0);
+  assert.equal(bumped, 0, 'those going to and from the stairs never walk through anyone waiting');
+  const fill = run.seats.flat(), full = fill.filter((s) => s.who >= 0).length / fill.length;
+  assert.ok(full > 0.4 && full < 0.72, `the trains stay about two-thirds full (${(full * 100).toFixed(0)}%)`);
+  said.push(`Intramural ${ex.counts.released} down the stairs, ${ex.counts.arrived} up, ${withWay} stairs, seats ${(full * 100).toFixed(0)}% full`);
+}
+
 // ---- the Alley L: one train a track, in to the buffer and out again ----
 {
   const rail = fairRail(doc, flat, 'full', null);
@@ -176,6 +214,57 @@ function ride(ft, service, stop, seconds = 900) {
   said.push(`Alley L 2 trains in and out, ridden ${r.moved.toFixed(0)} m`);
 }
 
+// ---- the Alley L's riders step off and on at the Annex terminal ----
+{
+  const rail = fairRail(doc, flat, 'full', null);
+  const alley = rail.alley, { ALLEY_TRAIN } = await js('alley-run-1893.js');
+  const half = ALLEY_TRAIN.coach_width_m / 2, cabin = ALLEY_TRAIN.coach_length_m / 2 - 1.02;
+  alley.exchanges.forEach((x) => x.watch(() => true)); // all in view: nobody comes or goes
+  const tally = () => alley.exchanges.map((x) => x.census().map((p) => p.who).sort((a, b) => a - b).join(',')).join('|');
+  const before = tally();
+  const seen = new Set();
+  let offs = 0, ons = 0, walls = 0, through = 0, rolledOff = 0, bumped = 0;
+  for (let k = 0; k < 24000; k++) {
+    alley.service.update(0.1);
+    alley.exchanges.forEach((ex, i) => {
+      const t = alley.lines[i].trains[0];
+      if (t.v > 0 && ex.walkers.some((w) => w.phase !== 'turn' || w.kind === 'on')) rolledOff++;
+      for (const w of ex.walkers) {
+        if (!seen.has(w)) { seen.add(w); if (w.kind === 'off') offs++; else ons++; }
+        if (w.phase !== 'walk') continue;
+        const p = ex.where(w), door = alley.doors[w.bay.d];
+        // through the coach's side only over its end platform; inside, never through a wall
+        if (Math.abs(p.x) > half - 0.25 && Math.abs(p.x) < half + 0.25 && Math.abs(p.z) < cabin) walls++;
+        if (Math.abs(p.z) > cabin + 0.1 && Math.abs(p.z) < cabin + 0.95 && Math.abs(p.x) < 0.44 && Math.abs(p.z - door.z) > 1.2) walls++;
+        for (const q of ex.spotsAt?.(0, w.bay.d) ?? []) if (q.who >= 0 && q !== w.spot && Math.hypot(q.x - p.x, q.z - p.z) < 0.42) bumped++;
+        for (const s of alley.seats[i]) {
+          if (s.who < 0 || s.c !== w.c || s === w.seat) continue;
+          // the seated body: the seat's back edge to the knees, toward the engine (-z)
+          const dz = p.z > s.z ? p.z - s.z : p.z < s.z - 0.6 ? s.z - 0.6 - p.z : 0;
+          if (Math.hypot(Math.max(0, Math.abs(p.x - s.x) - 0.2), dz) < 0.18) through++;
+        }
+      }
+    });
+  }
+  assert.equal(tally(), before, 'Alley L: nobody made or taken away');
+  assert.ok(offs > 20 && ons > 20, `Alley L riders step off (${offs}) and on (${ons})`);
+  assert.equal(walls, 0, 'Alley L riders leave by the end doors and platforms, never through a wall');
+  assert.equal(through, 0, 'Alley L riders never squeeze past a seated rider');
+  assert.equal(rolledOff, 0, 'no Alley L train moves while riders are getting off or on');
+  assert.equal(bumped, 0, 'Alley L riders never walk through someone waiting on the platform');
+  said.push(`Alley L riders ${offs} off, ${ons} on`);
+}
+
+// ---- the Alley L's riders go on across the concourse, and people come from it to ride ----
+{
+  const alley = fairRail(doc, flat, 'full', null).alley;
+  assert.ok(alley.exchanges.every((x) => x.ways[0]), 'both Annex platforms lead to the concourse');
+  for (let k = 0; k < 12000; k++) alley.service.update(0.2);
+  const went = alley.exchanges.reduce((a, x) => a + x.counts.released, 0), came = alley.exchanges.reduce((a, x) => a + x.counts.arrived, 0);
+  assert.ok(went > 10 && came > 10, `Alley L riders go off across the concourse (${went}) and people come to ride (${came})`);
+  said.push(`Alley L ${went} off to the concourse, ${came} from it`);
+}
+
 // ---- the Illinois Central into the Terminal Station: eight tracks, never meeting ----
 {
   const rail = fairRail(doc, flat, 'full', null, [], { icRunning: true });
@@ -201,6 +290,52 @@ function ride(ft, service, stop, seconds = 900) {
   const none = fairRail(doc, flat, 'light', null, [], { icRunning: false }).terminal;
   assert.equal(none.service.stops.length, 0, 'before 3 July no IC train runs into the station');
   said.push(`IC 8 trains, closest cars ${closest.toFixed(1)} m apart`);
+}
+
+// ---- the IC passengers step down out of the coaches and up again at the stand ----
+{
+  const rail = fairRail(doc, flat, 'full', null, [], { icRunning: true });
+  const ic = rail.terminal;
+  ic.exchanges.forEach((x) => x.watch(() => true)); // all in view: nobody comes or goes
+  const tally = () => ic.exchanges.map((x) => x.census().map((p) => p.who).sort((a, b) => a - b).join(',')).join('|');
+  const before = tally();
+  const seen = new Set();
+  let offs = 0, ons = 0, walls = 0, rolledOff = 0, bumped = 0, shown = 0;
+  for (let k = 0; k < 12000; k++) {
+    ic.service.update(0.25);
+    ic.exchanges.forEach((ex, i) => {
+      const t = ic.lines[i].trains[0];
+      for (const w of ex.walkers) {
+        if (!seen.has(w)) { seen.add(w); if (w.kind === 'off') offs++; else ons++; }
+        if (t.v > 0 && (w.phase !== 'turn' || w.kind === 'on')) rolledOff++;
+        if (w.phase !== 'walk') continue;
+        const p = ex.where(w);
+        // out of the body only by the end door, off the end platform only at its side
+        if (Math.abs(p.z) < 7.45 - 0.05 && Math.abs(p.x) > 1.2 && Math.abs(p.x) < 1.6) walls++;
+        if (Math.abs(p.z) > 7.45 && Math.abs(p.z) < 8.15 && Math.abs(p.x) > 0.3 && Math.abs(p.x) < 1.3 && Math.abs(Math.abs(p.z) - 7.8) > 0.05) walls++;
+        for (const q of ex.spotsAt(0, w.bay.d)) if (q.who >= 0 && q !== w.spot && Math.hypot(q.x - p.x, q.z - p.z) < 0.42) bumped++;
+      }
+      shown += ex.walking().length;
+    });
+  }
+  assert.equal(tally(), before, 'IC: nobody made or taken away');
+  assert.ok(offs > 20 && ons > 20, `IC passengers step down (${offs}) and up (${ons})`);
+  assert.equal(walls, 0, 'IC passengers go by the end doors and down the platform steps, never through a wall');
+  assert.equal(rolledOff, 0, 'no IC train moves while passengers are getting off or on');
+  assert.equal(bumped, 0, 'IC passengers never walk through someone waiting on the platform');
+  assert.ok(shown > 0, 'those stepping are drawn');
+  said.push(`IC passengers ${offs} down, ${ons} up`);
+}
+
+// ---- the IC passengers go on along the platform to the perron, and others come from it ----
+{
+  const ic = fairRail(doc, flat, 'full', null, [], { icRunning: true }).terminal;
+  const ways = ic.exchanges.filter((x) => x.ways[0]).length;
+  assert.ok(ways >= 6, `the platforms lead to the perron (${ways} of ${ic.exchanges.length})`);
+  for (let k = 0; k < 8000; k++) ic.service.update(0.25);
+  const went = ic.exchanges.reduce((a, x) => a + x.counts.released, 0), came = ic.exchanges.reduce((a, x) => a + x.counts.arrived, 0);
+  assert.ok(went > 20 && came > 20, `IC passengers go off to the perron (${went}) and others come to ride (${came})`);
+  said.push(`IC ${ways} platforms to the perron, ${went} off, ${came} on`);
 }
 
 // ---- the Moving Sidewalk: round the pier at six miles an hour, ride only ----
@@ -244,5 +379,71 @@ function ride(ft, service, stop, seconds = 900) {
   const r = ride(ft, cable.service, stop, 600);
   assert.ok(r.alighted && r.alighted.id !== stop.id, 'ride a cable train to the next corner');
   said.push(`cable ${cable.lines.reduce((a, l) => a + l.trains.length, 0)} trains, ${stop.name.split(' · ')[1]} to ${r.alighted.name.split(' · ')[1]}`);
+}
+
+// ---- the cable cars' riders step down at the corners and up again ----
+{
+  const { createDowntownTransit } = await js('downtown-transit-1893.js');
+  const down = JSON.parse(await readFile(new URL('../data/context/1893_downtown.json', import.meta.url)));
+  const streets = down.batches.filter((b) => /^downtown_(main_)?streets$|^south_crossings$/.test(b.id)).flatMap((b) => b.rows);
+  const cable = createDowntownTransit(down.downtown_transit, flat, null, 'full', streets).cable;
+  cable.exchanges.forEach((x) => x.watch(() => true)); // all in view: nobody comes or goes (next block)
+  const tally = () => cable.exchanges.map((x) => x.census().map((p) => p.who).sort((a, b) => a - b).join(',')).join('|');
+  const before = tally();
+  const POSTS = [1.28, 2.4, 3.48];
+  const seen = new Set();
+  let offs = 0, ons = 0, posts = 0, through = 0, rolledOff = 0, bumped = 0, ahead = 0;
+  for (let k = 0; k < 9000; k++) {
+    cable.service.update(0.2);
+    cable.runs.forEach((r) => {
+      const ex = r.exchange;
+      for (const w of ex.walkers) {
+        if (!seen.has(w)) { seen.add(w); if (w.kind === 'off') offs++; else ons++; }
+        if (w.t.v > 0 && (w.phase !== 'turn' || w.kind === 'on')) rolledOff++;
+        if (w.phase !== 'walk') continue;
+        const p = ex.where(w);
+        // out between the side posts, never through one
+        if (Math.abs(p.x) > 0.95 && Math.abs(p.x) < 1.2 && POSTS.some((z) => Math.abs(Math.abs(p.z) - z) < 0.2)) posts++;
+        // only ever out on the curb side
+        if (p.x > 1.0) posts++;
+        const k = r.stops.indexOf(w.t.at);
+        for (const q of ex.spotsAt(k, w.bay.d)) if (q.who >= 0 && q !== w.spot && Math.hypot(q.x - p.x, q.z - p.z) < 0.42) bumped++;
+        for (const s of r.seats[w.t.i]) {
+          if (s.who < 0 || s.c !== w.c || s === w.seat) continue;
+          // the seated body: from the hips to the knees, the way the rider faces
+          const lo = Math.min(s.z, s.z + s.face * 0.55), hi = Math.max(s.z, s.z + s.face * 0.55);
+          const dz = p.z > hi ? p.z - hi : p.z < lo ? lo - p.z : 0;
+          if (Math.hypot(Math.max(0, Math.abs(p.x - s.x) - 0.2), dz) < 0.12) through++;
+        }
+      }
+      // the train's own corner: nobody waits on the track
+      for (const list of ex.spotsAt(0, 0)) if (list && Math.abs(list.x) < 1.6) ahead++;
+    });
+  }
+  assert.equal(tally(), before, 'cable cars: nobody made or taken away');
+  assert.ok(offs > 20 && ons > 20, `cable car riders step down (${offs}) and up (${ons})`);
+  assert.equal(posts, 0, 'cable car riders step out between the side posts, on the curb side');
+  assert.equal(through, 0, 'cable car riders never squeeze past a seated rider');
+  assert.equal(rolledOff, 0, 'no cable train moves while riders are stepping down or up');
+  assert.equal(bumped, 0, 'cable car riders never walk through someone waiting');
+  assert.equal(ahead, 0, 'nobody waits on the track');
+  said.push(`cable car riders ${offs} down, ${ons} up`);
+}
+
+// ---- the cable cars' riders go on along the sidewalk, and people come off it to ride ----
+{
+  const { createDowntownTransit } = await js('downtown-transit-1893.js');
+  const down = JSON.parse(await readFile(new URL('../data/context/1893_downtown.json', import.meta.url)));
+  const streets = down.batches.filter((b) => /^downtown_(main_)?streets$|^south_crossings$/.test(b.id)).flatMap((b) => b.rows);
+  const cable = createDowntownTransit(down.downtown_transit, flat, null, 'full', streets).cable;
+  const ways = cable.exchanges.reduce((a, x) => a + x.ways.filter(Boolean).length, 0);
+  const all = cable.service.stops.length;
+  assert.ok(ways >= all / 2, `most corners have a way to the sidewalk (${ways} of ${all})`);
+  for (let i = 0; i < 6000; i++) cable.service.update(0.2);
+  const went = cable.exchanges.reduce((a, x) => a + x.counts.released, 0), came = cable.exchanges.reduce((a, x) => a + x.counts.arrived, 0);
+  assert.ok(went > 10 && came > 10, `cable car riders walk off along the sidewalk (${went}) and people come to ride (${came})`);
+  // the sidewalk's places are on the walk: past the curb, short of the fronts
+  for (const x of cable.exchanges) x.ways.forEach((w) => { if (w) for (const e of w.ends) assert.ok(Number.isFinite(e.e) && Math.abs(e.y - 0.085) < 1e-6); });
+  said.push(`cable ${ways} corners to the sidewalk, ${went} off, ${came} on`);
 }
 console.log('PASS 1893 rail runs —', said.join('; '));

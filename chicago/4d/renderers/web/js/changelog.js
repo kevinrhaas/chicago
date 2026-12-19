@@ -1,4 +1,33 @@
 export const CHANGELOG = [ // newest first
+  { v: 3961, ts: '2026-12-19T06:11:02.472Z', date: 'Dec 19, 2026, 12:11 AM CT', title: 'The Coliseum, Giles Avenue and double-deck buses arrive', kind: 'feature',
+    items: [
+      'The Chicago Coliseum stands on Wabash Avenue, with its stone front, towers and curved roof.',
+      'Giles Avenue runs past the Eighth Regiment Armory, and shop and loft fronts are paved to the walk.',
+      'Green double-deck motor coaches run on Michigan and South Park, and cars turn at corners.',
+    ] },
+  { v: 3960, ts: '2026-12-19T06:11:02.472Z', date: 'Dec 19, 2026, 12:11 AM CT', title: 'Boatmen at the helm; finished walls at two halls', kind: 'feature',
+    items: [
+      'A pilot stands at the wheel of each lagoon launch and a boatman at the gondola\'s oar, in 1933 and 1893.',
+      'Travel and Transport\'s plain end walls and Great Hall now show panel joints, cream bands and clerestory windows.',
+      'The Hall of States\' blank outer walls show their board joints and gold trim.',
+    ] },
+  { v: 3959, ts: '2026-12-19T06:11:02.472Z', date: 'Dec 19, 2026, 12:11 AM CT', title: 'Pabst Casino, Hollywood and a Seminole village at the fair', kind: 'feature',
+    items: [
+      'The Pabst Blue Ribbon Casino, its garden and dance canopy, and Hollywood\'s studio and sets fill Northerly Island\'s south end.',
+      'The Midway gains the Seminole Indian Village and Alligator Farm; the Cactus Pergola stands opposite General Exhibits.',
+      'Visitors now sit resting at picnic tables, on benches and on chairs.',
+    ] },
+  { v: 3958, ts: '2026-12-19T06:11:02.472Z', date: 'Dec 19, 2026, 12:11 AM CT', title: 'Central Station and viaducts over the railroad near the fair', kind: 'feature',
+    items: [
+      'Central Station\'s clock tower and head house stand at Michigan Avenue and Roosevelt Road.',
+      'Walk the Roosevelt Road viaduct over the tracks or its stair to the 12th Street platform; another viaduct crosses at 23rd Street.',
+      'Buckingham Fountain and Grant Park\'s trees fill the view north of Roosevelt Road.',
+    ] },
+  { v: 3957, ts: '2026-12-19T06:11:02.472Z', date: 'Dec 19, 2026, 12:11 AM CT', title: 'Intramural riders step off and on at every station', kind: 'feature',
+    items: [
+      'The cars\' gates slide open at each stop; riders rise, step out, and waiting people step in.',
+      'People wait along the platforms, and trains wait until everyone is aboard.',
+    ] },
   { v: 3956, ts: '2026-12-19T04:55:06.492Z', date: 'Dec 18, 2026, 10:55 PM CT', title: '1893 fair walks paved as built, lagoon banks planted', kind: 'improve',
     items: [
       'Asphalt courts, macadam avenues and Midway, gravel garden walks, brick gutters; worn earth where crowds cut corners.',

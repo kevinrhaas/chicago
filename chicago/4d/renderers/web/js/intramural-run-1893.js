@@ -24,10 +24,13 @@ import { sculpture } from './basin-mesh.js';
 import { drawTrain, drawWheelset, drawGateLeaf, axlesOf, WHEEL_R, CAR_PITCH, BENCHES, SEAT_Y, SEAT_X, BAYS, BAY_STEP,
   GATE_X, GATE_TRAVEL } from './intramural-train-1893.js';
 import { loopLine, handOver } from './fair-line-1893.js';
-import { createExchange } from './fair-boarding-1893.js';
+import { createExchange, viewOf } from './fair-boarding-1893.js';
 
 export const TRAINS = 8, CARS = 4, CRUISE_M_S = 11, DWELL_S = 20;
 const TRACK = 1.83, TRUCK = 4.672, FLOOR = 1.055, HALF_W = 1.3;
+/** Nobody comes up or goes from a stair foot nearer than this that the visitor can see (m): past
+ * it no rider is drawn at all (context.js REACH is at most 320 m). */
+const SEEN_M = 400;
 const ft = 0.3048;
 const deg = (de, dn) => ((Math.atan2(de, dn) * 180 / Math.PI) + 360) % 360;
 
@@ -234,6 +237,32 @@ export function intramuralRun({ main, north, south, stations, light, material, g
         ({ x, z: d.z + dz, who: seeded(k * 53 + n, j, 11) < 0.3 ? Math.floor(seeded(n, k, j + 5) * 997) : -1 }));
     });
   });
+  // The way down from each stop's platform: its own flight (intramural-stations-1893.js), the one
+  // on the platform's side of the train whose head is on the platform's middle; and the places a
+  // few metres on from its foot where one who came down stands a moment, or one coming up is first
+  // met. No way down (the Administration perron's stair serves the passage, not a platform end):
+  // those who get off wait on the platform for a later train.
+  const awayV = new THREE.Vector3(), awayInv = new THREE.Matrix4();
+  function awayOf(k) {
+    const st = line.stops[k];
+    const station = stations.find((s) => st.id.startsWith(`intramural:${s.site}:`));
+    let best = null;
+    for (const fl of station?.flights ?? []) {
+      if (!fl.id.startsWith('platform:')) continue;
+      awayV.set(fl.head.e, fl.head.y, -fl.head.n).applyMatrix4(awayInv.copy(stopFrames[k][1].m).invert());
+      if (awayV.x < 1.5 || awayV.x > 5 || Math.abs(awayV.y - FLOOR) > 0.5) continue;
+      if (!best || awayV.x < best.x) best = { fl, x: awayV.x };
+    }
+    if (!best) return null;
+    const { head, foot } = best.fl;
+    const de = foot.e - head.e, dn = foot.n - head.n, l = Math.hypot(de, dn) || 1, ue = de / l, un = dn / l;
+    const ends = [[4.2, -0.9], [4.2, 0], [4.2, 0.9], [5.4, -0.45], [5.4, 0.45]].map(([a, b]) => {
+      const e = foot.e + ue * a + un * b, n = foot.n + un * a - ue * b;
+      return { e, n, y: ground(e, n) };
+    });
+    // along the platform behind those waiting at the gates (2.15-2.85 m out), clear of the posts
+    return { head, foot, ends, laneX: 3.6 };
+  }
   exchange = createExchange({
     trains: line.trains, stops: line.stops, doors, seats, spots, floor: FLOOR, seatY: SEAT_Y,
     gate: { inside: 1.0, outside: 1.85 },
@@ -241,6 +270,12 @@ export function intramuralRun({ main, north, south, stations, light, material, g
     stopFrameOf: (k, c) => stopFrames[k][c].m,
     // the visitor's own bay stays as it is, whether or not they are aboard
     keep: (t, d) => d === visitorDoor,
+    // only a train standing where it stopped by itself (one handed back short of the stop is not at the platform)
+    standsAt: (t) => !!t.at && Math.abs(t.u - t.at.u) < 0.3,
+    // down the station's stair into the fair, and up it: the flight at this platform's end
+    away: (k) => awayOf(k),
+    // trains about two-thirds full in the season's afternoons (reconstructed)
+    seatCap: 0.66,
   });
 
   let current = [];
@@ -283,6 +318,10 @@ export function intramuralRun({ main, north, south, stations, light, material, g
     }
     return crewPool.slice(0, n);
   }
+  // what the visitor can see now: nobody comes up or goes from the foot of a stair in view
+  const view = viewOf(SEEN_M);
+  exchange.watch(view.seen);
+  const watch = (camera) => view.look(camera);
   return { meshes: [motor, trailer, wheelsets, gates], service, line, track, riders, crews, waiting, walkers, rising, exchange,
-    carFrames, trainLength, spots, seats, doors, visitorDoor };
+    carFrames, trainLength, spots, seats, doors, visitorDoor, watch };
 }
