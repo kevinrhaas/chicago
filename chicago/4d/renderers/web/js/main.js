@@ -5316,6 +5316,49 @@ async function boot() {
   // drawn where ballAt puts it; in a hand it is the hand's (human-fight.js `ball`).
   function ballGameRunner(doc) {
     let mods = null, loading = null, stage = null, plan = null, since = 1, ball = null;
+    const batsDown = [];
+    // T-4175: the day's runs hung on the grounds' scoreboard, inning by inning (ball-game-1871.js
+    // boardAt), chalk-white figures in the painted board's frames, on a sheet just before its face.
+    let board = null, boardKey = '';
+    function showBoard(want) {
+      const now = want && mods ? mods.game.boardAt(doc, { date: world.sunDate ?? null, minute: sunHour() * 60 }) : null;
+      const key = now ? JSON.stringify(now) : '';
+      if (key === boardKey) return;
+      boardKey = key;
+      if (!now) { if (board) board.visible = false; return; }
+      if (!board) {
+        const at = mods.game.boardPlace(doc);
+        if (!at) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = 1000; canvas.height = Math.round(1000 * at.h / at.w);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        board = new THREE.Mesh(new THREE.PlaneGeometry(at.w, at.h), new THREE.MeshStandardMaterial({ map: tex, transparent: true,
+          alphaTest: 0.05, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+        board.name = 'ball_game_scoreboard_runs';
+        board.position.set(at.e, terrain.surfaceHeight(at.e, at.n) + at.z0 + at.h / 2, -at.n);
+        board.rotation.y = Math.PI - at.heading * Math.PI / 180;
+        board.userData.canvas = canvas;
+        scene3d.add(board);
+      }
+      // the painted board's own layout (tools/paint_landmark_sheets.py _scoreboard): a head row of
+      // inning numbers, the names' column, nine frames to a row, CHICAGO over VISITORS
+      const canvas = board.userData.canvas, ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height, ppm = W / 10;
+      ctx.clearRect(0, 0, W, H);
+      const head = H * 0.26, nameW = W * 0.28, cell = (W - nameW - 0.1 * ppm) / 9, rh = (H - head - 0.1 * ppm) / 2;
+      ctx.fillStyle = '#efe9da';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `bold ${Math.round(rh * 0.62)}px Georgia, 'Times New Roman', serif`;
+      [now.home, now.visitors].forEach((runs, r) => runs.forEach((x, i) => {
+        if (x === null || x === undefined) return;
+        ctx.fillText(String(x), nameW + (i + 0.5) * cell, head + (r + 0.53) * rh);
+      }));
+      board.material.map.needsUpdate = true;
+      board.visible = true;
+    }
     // T-4175 (Kevin 2026-12-18: "there are no game sounds", the spectators "don't react"): the
     // plan's sounds and cheers as the stage's clock passes them, stamped by the wall clock for
     // city-audio.js (`heard`) and the stands' crowd (`cheering`, ball-crowd-1871.js); and everyone
@@ -5364,6 +5407,7 @@ async function boot() {
           const h = sunHour();
           const v = walker?.state;
           const want = !!api.humans && !off() && Number.isFinite(h) && v && Math.hypot(v.e - home[0], v.n - home[1]) < 650;
+          showBoard(want);
           if (want && !mods) { void load(); return; }
           const next = want ? mods.game.planGame(doc, { date: world.sunDate ?? null, minute: h * 60 }) : null;
           if (next && next.id !== plan?.id) {
@@ -5391,6 +5435,25 @@ async function boot() {
         if (ball) {
           ball.visible = !!at && api.humans?.shown !== false;
           if (at) ball.position.set(at.e, terrain.surfaceHeight(at.e, at.n) + at.h, -at.n);
+        }
+        // T-4175: the bats on the ground: before the benches, and flung down by the plate until
+        // their strikers take them up again (ball-game-1871.js batsAt), each laid along its heading.
+        const down = plan && mods ? mods.game.batsAt(plan, stage.clock) : [];
+        for (let i = 0; i < Math.max(down.length, batsDown.length); i++) {
+          let g = batsDown[i];
+          if (!g && i < down.length) {
+            g = mods.fight.weaponGroup('bat');
+            if (!g) break;
+            g.name = 'ball_game_bat_down';
+            scene3d.add(g);
+            batsDown.push(g);
+          }
+          const bd = down[i];
+          g.visible = !!bd && api.humans?.shown !== false;
+          if (bd) {
+            g.position.set(bd.e, terrain.surfaceHeight(bd.e, bd.n) + 0.03, -bd.n);
+            g.rotation.set(-Math.PI / 2, -bd.yaw * Math.PI / 180, 0, 'YXZ');
+          }
         }
       },
     };

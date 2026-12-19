@@ -301,7 +301,7 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     // T-4161: the rain and the thunder, in every year, played only by the weather in force.
     'rain-weather','thunder-strike','thunder-clap',
     // T-4175: the 1871 ball game's bat, catches, umpire's call and cheer.
-    'ball-bat-1871','ball-catch-1871','ball-call-1871','ball-cheer-1871',
+    'ball-bat-1871','ball-catch-1871','ball-call-1871','ball-cheer-1871','ball-bounce-1871','ball-bat-down-1871',
     // T-4416: the 1893 fair's crowd, feet, launches, Midway music and barkers, and the band stands' two Sousa marches.
     'crowd-walla-1893','fair-footsteps-1893','launch-hum-1893','cairo-street-1893','algeria-music-1893','java-gamelan-1893',
     'midway-calls-1893','band-belle-of-chicago-1893','band-on-parade-1893',
@@ -320,7 +320,7 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     if (['moving-transport','hoof-contact'].includes(p?.mode)) {
       assert(p.bindings.length > 0 && p.bindings.every(b => asset.approved_eras.includes(b.scene)
         && b.scene_date.startsWith(b.scene+'-') && b.actor_ids.length > 0));
-    } else if (['fire-roar','fire-crackle','crowd-talk','fire-crowd','struck-bell','open-wind','collapse-frame','collapse-masonry','collapse-chimney','collapse-whoosh','engine-chuff','engine-cock','engine-whistle','engine-valve','fire-timber','steamer-pump','steamer-whistle','salvage-shovel','ball-bat','ball-catch','ball-call','ball-cheer'].includes(p?.mode)) {
+    } else if (['fire-roar','fire-crackle','crowd-talk','fire-crowd','struck-bell','open-wind','collapse-frame','collapse-masonry','collapse-chimney','collapse-whoosh','engine-chuff','engine-cock','engine-whistle','engine-valve','fire-timber','steamer-pump','steamer-whistle','salvage-shovel','ball-bat','ball-catch','ball-call','ball-cheer','ball-bounce','ball-bat-down'].includes(p?.mode)) {
       // T-3865: 1871's fire, crowd, bell and open wind, owned by what the scene draws (tools/test_city_audio_1871.mjs); T-4175 the ball game's.
       assert.deepEqual(asset.approved_eras, ['1871']); assert.equal(p.scene, '1871');
     } else if (['fair-crowd','fair-footsteps','launch-hum','midway-music','midway-calls','band-concert','fireworks'].includes(p?.mode)) {
