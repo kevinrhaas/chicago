@@ -2804,7 +2804,15 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/check_1871_buildings_off_ways.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/check_1871_filler_overlaps.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/check_1871_sanborn_names.py": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -4603,6 +4611,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/lay_rolling_chairs_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/lay_street_signs.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6042,6 +6054,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_ball_game_1871.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_batch_coalesce.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6071,6 +6087,10 @@
       "wrote_ignored": []
     },
     "tools/test_boat_captain.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_boat_crew.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -6151,6 +6171,10 @@
       "wrote_ignored": []
     },
     "tools/test_city_context_kit_names.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_city_traffic_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7110,6 +7134,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_island_south_1933.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_island_views_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8026,6 +8054,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_rolling_chairs_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_room_tone.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8303,6 +8335,10 @@
       "wrote_ignored": []
     },
     "tools/test_sub_pixel.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_surroundings_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

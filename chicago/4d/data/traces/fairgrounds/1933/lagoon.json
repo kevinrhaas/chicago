@@ -1216,10 +1216,11 @@
     },
     {
       "id": "leif_eriksen_concession",
-      "label": "Concession north of Christian Science",
-      "note": "Two low buildings faced Leif Eriksen Drive in front of a horseshoe-shaped structure marked 50 feet high. The April map calls the site a concession and specifies a steel frame and wooden roof. It gives no operator or trade name. The height of the low buildings and the finish of the curved wall are estimates.",
+      "label": "Cactus Pergola",
+      "note": "Lohr records the Cactus Pergola opposite the General Exhibits Group: a flat roof in the form of a segment of a circle, carried high on slender round columns, sheltering concrete benches and a small fountain of rain spouting made to suggest a clump of cacti. The April map draws a horseshoe here marked 50 feet high, steel frame and wooden roof, between two low concession buildings on the drive. The identification of the horseshoe as the pergola is inferred from Lohr’s placement; the column count, roof depth, benches and fountain are estimates.",
       "source_ids": [
-        "sanborn_1933_century_progress"
+        "sanborn_1933_century_progress",
+        "lohr_fair_management_sky_ride"
       ],
       "parts": [
         {
@@ -1438,8 +1439,10 @@
           ],
           "height_m": 15.24,
           "style": "flat",
-          "wall": "#d89140",
-          "roof": "#787c78"
+          "wall": "#f1ead9",
+          "roof": "#e9e1cf",
+          "base_m": 13.9,
+          "basis": "Sanborn horseshoe marked 50 feet high; the roof is drawn as the top 1.3 m, carried on columns (Lohr p. 95)."
         },
         {
           "sheet": 2,
@@ -15531,16 +15534,729 @@
           "roof": "#787c78"
         }
       ]
+    },
+    {
+      "id": "pabst_casino_1933",
+      "label": "Pabst Blue Ribbon Casino",
+      "note": "College Inn Management ran the casino on the south end of Northerly Island, across the Concourse Bridge at 23rd Street. The enclosed casino seated 1,000; its open-air garden held 2,500, with a canopy-covered dance floor and a boardwalk along the lagoon. Orchestras played on a revolving stage. The June 1933 Tribune advertisement shows a round two-storey casino with PABST BLUE RIBBON CASINO on its lower band, a striped awning round the upper terrace and a tall sign pylon; the guide photograph shows the raised letters on the curved band over tall multi-pane windows. The April map shows the parcel only as Hollywood. Size, colours and position on the parcel are estimates.",
+      "source_ids": [
+        "century_of_progress_1933_official_guide",
+        "tribune_1933_06_04_pabst_casino_ad",
+        "kaufmann_fabry_century_progress_panorama_1933",
+        "sanborn_1933_century_progress"
+      ],
+      "parts": [
+        {
+          "basis": "Reconstructed plan. The Tribune advertisement of June 4, 1933 shows a round two-storey casino with a round canopy-covered dance floor beside it; the guide places it across from Hollywood, lagoonward. Size and position on the parcel are estimates.",
+          "pts": [
+            [
+              2402.5,
+              -3621.0
+            ],
+            [
+              2401.972,
+              -3615.565
+            ],
+            [
+              2400.423,
+              -3610.5
+            ],
+            [
+              2397.96,
+              -3606.151
+            ],
+            [
+              2394.75,
+              -3602.813
+            ],
+            [
+              2391.012,
+              -3600.716
+            ],
+            [
+              2387.0,
+              -3600.0
+            ],
+            [
+              2382.988,
+              -3600.716
+            ],
+            [
+              2379.25,
+              -3602.813
+            ],
+            [
+              2376.04,
+              -3606.151
+            ],
+            [
+              2373.577,
+              -3610.5
+            ],
+            [
+              2372.028,
+              -3615.565
+            ],
+            [
+              2371.5,
+              -3621.0
+            ],
+            [
+              2372.028,
+              -3626.435
+            ],
+            [
+              2373.577,
+              -3631.5
+            ],
+            [
+              2376.04,
+              -3635.849
+            ],
+            [
+              2379.25,
+              -3639.187
+            ],
+            [
+              2382.988,
+              -3641.284
+            ],
+            [
+              2387.0,
+              -3642.0
+            ],
+            [
+              2391.012,
+              -3641.284
+            ],
+            [
+              2394.75,
+              -3639.187
+            ],
+            [
+              2397.96,
+              -3635.849
+            ],
+            [
+              2400.423,
+              -3631.5
+            ],
+            [
+              2401.972,
+              -3626.435
+            ]
+          ],
+          "height_m": 7.9,
+          "style": "flat",
+          "wall": "#f3eee2",
+          "roof": "#8f938e"
+        },
+        {
+          "basis": "Reconstructed plan. The Tribune advertisement of June 4, 1933 shows a round two-storey casino with a round canopy-covered dance floor beside it; the guide places it across from Hollywood, lagoonward. Size and position on the parcel are estimates.",
+          "pts": [
+            [
+              2390.9,
+              -3623.3
+            ],
+            [
+              2393.1,
+              -3623.3
+            ],
+            [
+              2393.1,
+              -3618.7
+            ],
+            [
+              2390.9,
+              -3618.7
+            ]
+          ],
+          "height_m": 24.4,
+          "base_m": 7.9,
+          "style": "tower",
+          "wall": "#1f3f78",
+          "roof": "#1f3f78"
+        },
+        {
+          "basis": "Reconstructed plan. The Tribune advertisement of June 4, 1933 shows a round two-storey casino with a round canopy-covered dance floor beside it; the guide places it across from Hollywood, lagoonward. Size and position on the parcel are estimates.",
+          "pts": [
+            [
+              2399.5,
+              -3666.0
+            ],
+            [
+              2398.701,
+              -3661.982
+            ],
+            [
+              2396.425,
+              -3658.575
+            ],
+            [
+              2393.018,
+              -3656.299
+            ],
+            [
+              2389.0,
+              -3655.5
+            ],
+            [
+              2384.982,
+              -3656.299
+            ],
+            [
+              2381.575,
+              -3658.575
+            ],
+            [
+              2379.299,
+              -3661.982
+            ],
+            [
+              2378.5,
+              -3666.0
+            ],
+            [
+              2379.299,
+              -3670.018
+            ],
+            [
+              2381.575,
+              -3673.425
+            ],
+            [
+              2384.982,
+              -3675.701
+            ],
+            [
+              2389.0,
+              -3676.5
+            ],
+            [
+              2393.018,
+              -3675.701
+            ],
+            [
+              2396.425,
+              -3673.425
+            ],
+            [
+              2398.701,
+              -3670.018
+            ]
+          ],
+          "height_m": 7.2,
+          "base_m": 3.4,
+          "style": "tent",
+          "wall": "#f3eee2",
+          "roof": "#e9e2cf"
+        }
+      ]
+    },
+    {
+      "id": "hollywood_1933",
+      "label": "Hollywood",
+      "note": "Burton Holmes and Oscar W. Rosenthal’s World’s Fair Hollywood filled the south end of Northerly Island. Visitors watched pictures being filmed through glass before a 60-foot stage, and radio broadcasts from two studios; amateur cameramen could shoot on the outdoor sets round the building. The guide describes buildings of different periods and styles round a court, and Spoor’s Spectaculum, a theatre for three-dimensional pictures, beside it. The Kaufmann & Fabry panorama shows a tall dark block with a lettered top and lower signboards behind the Pabst Casino. The April map labels the lot but draws no buildings; the plan, the set fronts and all colours are estimates.",
+      "source_ids": [
+        "century_of_progress_1933_official_guide",
+        "sanborn_1933_century_progress",
+        "kaufmann_fabry_century_progress_panorama_1933"
+      ],
+      "parts": [
+        {
+          "basis": "Reconstructed plan inside the parcel the April Sanborn map labels HOLLYWOOD. The guide gives a studio with a 60-foot stage, outdoor sets round the building and buildings of different periods and styles round a court, with Spoor’s Spectaculum adjoining.",
+          "pts": [
+            [
+              2410.0,
+              -3627.0
+            ],
+            [
+              2434.0,
+              -3627.0
+            ],
+            [
+              2434.0,
+              -3599.0
+            ],
+            [
+              2410.0,
+              -3599.0
+            ]
+          ],
+          "height_m": 13.5,
+          "style": "flat",
+          "wall": "#2d2f36",
+          "roof": "#55585a"
+        },
+        {
+          "basis": "Reconstructed plan inside the parcel the April Sanborn map labels HOLLYWOOD. The guide gives a studio with a 60-foot stage, outdoor sets round the building and buildings of different periods and styles round a court, with Spoor’s Spectaculum adjoining.",
+          "pts": [
+            [
+              2428.5,
+              -3658.0
+            ],
+            [
+              2434.5,
+              -3658.0
+            ],
+            [
+              2434.5,
+              -3634.0
+            ],
+            [
+              2428.5,
+              -3634.0
+            ]
+          ],
+          "height_m": 8.5,
+          "style": "flat",
+          "wall": "#d9c7a3",
+          "roof": "#6f6a62"
+        },
+        {
+          "basis": "Reconstructed plan inside the parcel the April Sanborn map labels HOLLYWOOD. The guide gives a studio with a 60-foot stage, outdoor sets round the building and buildings of different periods and styles round a court, with Spoor’s Spectaculum adjoining.",
+          "pts": [
+            [
+              2409.75,
+              -3644.5
+            ],
+            [
+              2414.25,
+              -3644.5
+            ],
+            [
+              2414.25,
+              -3635.5
+            ],
+            [
+              2409.75,
+              -3635.5
+            ]
+          ],
+          "height_m": 6.2,
+          "style": "flat",
+          "wall": "#e7d9b8",
+          "roof": "#6f6a62"
+        },
+        {
+          "basis": "Reconstructed plan inside the parcel the April Sanborn map labels HOLLYWOOD. The guide gives a studio with a 60-foot stage, outdoor sets round the building and buildings of different periods and styles round a court, with Spoor’s Spectaculum adjoining.",
+          "pts": [
+            [
+              2410.0,
+              -3686.0
+            ],
+            [
+              2434.0,
+              -3686.0
+            ],
+            [
+              2434.0,
+              -3666.0
+            ],
+            [
+              2410.0,
+              -3666.0
+            ]
+          ],
+          "height_m": 10.5,
+          "style": "flat",
+          "wall": "#e9e4d6",
+          "roof": "#6f6a62"
+        }
+      ]
+    },
+    {
+      "id": "seminole_village_1933",
+      "label": "Seminole Indian Village and Alligator Farm",
+      "note": "Max Kimerer and Ross D. Young of Miami ran the Seminole Indian Village and Alligator Farm on the Midway, south of the Fort Dearborn Massacre paintings. Allen Davis, head of the Musa Isle village at Miami, was in charge of the village. The Billboard called it probably the most picturesque show on the Midway: grass huts, palmetto trees and coconut palms. The guide’s Midway page invites visitors to watch young men dive into tanks and wrestle alligators. The April map labels the plot Florida Alligator Show, with bleachers and a booth on the drive. The huts follow the open, palmetto-thatched chickee of the Florida villages; their number, sizes and places, the pool and the front are estimates. No villager is shown.",
+      "source_ids": [
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_guide",
+        "billboard_midway_june_1933"
+      ],
+      "parts": [
+        {
+          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "pts": [
+            [
+              2249.088,
+              -4573.572
+            ],
+            [
+              2251.897,
+              -4582.438
+            ],
+            [
+              2250.944,
+              -4582.74
+            ],
+            [
+              2248.135,
+              -4573.874
+            ]
+          ],
+          "height_m": 3.6,
+          "style": "flat",
+          "wall": "#c9a86a",
+          "roof": "#8a6a3c"
+        },
+        {
+          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "pts": [
+            [
+              2257.032,
+              -4598.644
+            ],
+            [
+              2261.653,
+              -4613.229
+            ],
+            [
+              2260.7,
+              -4613.531
+            ],
+            [
+              2256.079,
+              -4598.946
+            ]
+          ],
+          "height_m": 3.6,
+          "style": "flat",
+          "wall": "#c9a86a",
+          "roof": "#8a6a3c"
+        },
+        {
+          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "pts": [
+            [
+              2231.346,
+              -4588.424
+            ],
+            [
+              2237.991,
+              -4609.397
+            ],
+            [
+              2234.177,
+              -4610.605
+            ],
+            [
+              2227.533,
+              -4589.633
+            ]
+          ],
+          "height_m": 2.6,
+          "style": "flat",
+          "wall": "#b39a72",
+          "roof": "#7d6a4e"
+        },
+        {
+          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "pts": [
+            [
+              2243.739,
+              -4584.498
+            ],
+            [
+              2244.947,
+              -4588.311
+            ],
+            [
+              2232.554,
+              -4592.238
+            ],
+            [
+              2231.346,
+              -4588.424
+            ]
+          ],
+          "height_m": 2.6,
+          "style": "flat",
+          "wall": "#b39a72",
+          "roof": "#7d6a4e"
+        },
+        {
+          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "pts": [
+            [
+              2249.175,
+              -4601.657
+            ],
+            [
+              2250.383,
+              -4605.471
+            ],
+            [
+              2237.991,
+              -4609.397
+            ],
+            [
+              2236.782,
+              -4605.584
+            ]
+          ],
+          "height_m": 2.6,
+          "style": "flat",
+          "wall": "#b39a72",
+          "roof": "#7d6a4e"
+        },
+        {
+          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "pts": [
+            [
+              2220.001,
+              -4585.725
+            ],
+            [
+              2221.269,
+              -4589.729
+            ],
+            [
+              2218.219,
+              -4590.695
+            ],
+            [
+              2216.95,
+              -4586.692
+            ]
+          ],
+          "height_m": 4.6,
+          "style": "gable",
+          "wall": "#9a7b4f",
+          "roof": "#b59a5e"
+        },
+        {
+          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "pts": [
+            [
+              2220.812,
+              -4594.909
+            ],
+            [
+              2222.081,
+              -4598.913
+            ],
+            [
+              2219.03,
+              -4599.879
+            ],
+            [
+              2217.762,
+              -4595.875
+            ]
+          ],
+          "height_m": 4.6,
+          "style": "gable",
+          "wall": "#9a7b4f",
+          "roof": "#b59a5e"
+        },
+        {
+          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "pts": [
+            [
+              2224.786,
+              -4604.14
+            ],
+            [
+              2226.055,
+              -4608.144
+            ],
+            [
+              2223.004,
+              -4609.11
+            ],
+            [
+              2221.735,
+              -4605.106
+            ]
+          ],
+          "height_m": 4.6,
+          "style": "gable",
+          "wall": "#9a7b4f",
+          "roof": "#b59a5e"
+        },
+        {
+          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "pts": [
+            [
+              2230.015,
+              -4614.022
+            ],
+            [
+              2231.283,
+              -4618.026
+            ],
+            [
+              2228.233,
+              -4618.992
+            ],
+            [
+              2226.964,
+              -4614.988
+            ]
+          ],
+          "height_m": 4.6,
+          "style": "gable",
+          "wall": "#9a7b4f",
+          "roof": "#b59a5e"
+        },
+        {
+          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "pts": [
+            [
+              2209.165,
+              -4591.256
+            ],
+            [
+              2210.434,
+              -4595.26
+            ],
+            [
+              2207.383,
+              -4596.226
+            ],
+            [
+              2206.115,
+              -4592.223
+            ]
+          ],
+          "height_m": 4.6,
+          "style": "gable",
+          "wall": "#9a7b4f",
+          "roof": "#b59a5e"
+        },
+        {
+          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "pts": [
+            [
+              2210.581,
+              -4602.346
+            ],
+            [
+              2211.849,
+              -4606.35
+            ],
+            [
+              2208.799,
+              -4607.317
+            ],
+            [
+              2207.53,
+              -4603.313
+            ]
+          ],
+          "height_m": 4.6,
+          "style": "gable",
+          "wall": "#9a7b4f",
+          "roof": "#b59a5e"
+        },
+        {
+          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "pts": [
+            [
+              2215.159,
+              -4613.484
+            ],
+            [
+              2216.427,
+              -4617.488
+            ],
+            [
+              2213.377,
+              -4618.454
+            ],
+            [
+              2212.108,
+              -4614.45
+            ]
+          ],
+          "height_m": 4.6,
+          "style": "gable",
+          "wall": "#9a7b4f",
+          "roof": "#b59a5e"
+        },
+        {
+          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "pts": [
+            [
+              2220.086,
+              -4622.413
+            ],
+            [
+              2221.354,
+              -4626.417
+            ],
+            [
+              2218.304,
+              -4627.383
+            ],
+            [
+              2217.035,
+              -4623.379
+            ]
+          ],
+          "height_m": 4.6,
+          "style": "gable",
+          "wall": "#9a7b4f",
+          "roof": "#b59a5e"
+        },
+        {
+          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "pts": [
+            [
+              2236.858,
+              -4579.335
+            ],
+            [
+              2238.126,
+              -4583.339
+            ],
+            [
+              2235.076,
+              -4584.305
+            ],
+            [
+              2233.807,
+              -4580.302
+            ]
+          ],
+          "height_m": 4.6,
+          "style": "gable",
+          "wall": "#9a7b4f",
+          "roof": "#b59a5e"
+        },
+        {
+          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "pts": [
+            [
+              2246.476,
+              -4613.003
+            ],
+            [
+              2247.744,
+              -4617.006
+            ],
+            [
+              2244.694,
+              -4617.973
+            ],
+            [
+              2243.425,
+              -4613.969
+            ]
+          ],
+          "height_m": 4.6,
+          "style": "gable",
+          "wall": "#9a7b4f",
+          "roof": "#b59a5e"
+        }
+      ]
     }
   ],
   "unresolved": [
     {
       "label": "Byrd’s mooring and pier, China and the Science Bridge terrace",
       "reason": "The guide confirms Byrd’s ship near the Venetian Bridge. The proposed pier, the China building and the shops on the curved Science Bridge terrace still need placement evidence."
-    },
-    {
-      "label": "Hollywood parcel and proposed washrooms",
-      "reason": "The plan labels the lot but provides no final set of studio buildings here."
     },
     {
       "label": "Two small booths by the proposed Byrd pier",
@@ -15565,6 +16281,10 @@
     {
       "label": "Additional Midway booths and the Florida Alligator Show",
       "reason": "Small stands, outdoor shows and fragments at the sheet edge await more detailed reading."
+    },
+    {
+      "label": "Proposed washrooms on the Hollywood parcel",
+      "reason": "The April plan marks them proposed; no later evidence places them."
     }
   ]
 }

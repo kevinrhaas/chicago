@@ -60,11 +60,21 @@ const LINES = [
   { id: '31st', label: '31st Street', legs: [['East 31st Street', 'e']] },
   { id: '35th', label: '35th Street', legs: [['East 35th Street', 'e']], to: 'South Cottage Grove Avenue' },
 ];
+/**
+ * T-4421. Chicago Motor Coach double-deck buses on the two boulevards the 1933 Surface Lines map
+ * draws as motor coach streets (dark brown): Michigan Avenue and South Park Avenue. Each runs the
+ * length of its street on the modelled ground and turns back at the edge, like the streetcars.
+ */
+const BUS_LINES = [
+  { id: 'cmc-michigan', label: 'Michigan Avenue', legs: [['South Michigan Avenue', 's']], bus: true },
+  { id: 'cmc-south-park', label: 'South Park Avenue', legs: [['South Park Avenue', 's']], bus: true },
+];
 const DIRS = { n: [0, 1], s: [0, -1], e: [1, 0], w: [-1, 0] };
 
 const SOURCES = {
   street: ['usgs_jackson_park_quadrangle_1929', 'century_of_progress_1933_official_guide'],
   csl: ['csl_routes_1933_chicagorailfan', 'trolley_dodger_csl_cars', 'century_of_progress_1933_official_guide'],
+  cmc: ['csl_routes_1933_chicagorailfan', 'chicagorailfan_cmc_roster', 'carter_cmc_double_deck_postcard_1920s'],
 };
 
 /* ---------------------------------------------------------------------------------------- */
@@ -551,6 +561,70 @@ function streetcar(b) {
   b.box(4.0, 0, 3.72, 3.6, 0.06, 0.06, 0x1e1c1a);
 }
 
+/**
+ * T-4421. A Chicago Motor Coach double-deck bus of the Yellow Coach type the company ran from the
+ * 1920s: an engine under a bonnet ahead of the driver's cab, a lower saloon, the entrance platform
+ * and stair at the rear, and the upper deck closed in (the roster: the early open tops were later
+ * closed, and later buses were built closed). Dark green with gold lining, after the 1920s
+ * postcard; 8.8 m long, 2.3 m wide, 4.1 m high (reconstructed). `paint` is the body colour.
+ */
+function bus(b) {
+  const far = b.detail === 'far' || b.detail === 'distant', W = 1.15, GOLD = 0xb8963f, ROOF_C = 0x6e6f69, FRAME = 0x1d1f1c;
+  if (far) {
+    b.paint(true); b.box(-0.4, 0, 1.55, 7.9, 2.3, 1.7, 0xffffff); b.box(-0.55, 0, 3.25, 7.6, 2.26, 1.5, 0xffffff); b.paint(false);
+    b.box(3.95, 0, 1.05, 0.9, 1.3, 0.8, FRAME);
+    b.box(-0.55, 0, 4.05, 7.5, 2.1, 0.12, ROOF_C);
+    for (const k of [-1, 1]) { b.box(-0.4, k * 1.16, 1.95, 6.6, 0.02, 0.6, GLASS); b.box(-0.55, k * 1.14, 3.35, 6.8, 0.02, 0.6, GLASS); }
+    if (b.detail === 'far') for (const [x, r] of [[3.0, 0.5], [-2.5, 0.52]]) for (const k of [-1, 1]) b.box(x, k * 0.95, r, r * 1.8, 0.3, r * 2, TYRE);
+    return;
+  }
+  // Wheels: steered front pair, dual rear; the chassis frame.
+  for (const k of [-1, 1]) { b.wheel(3.0, k * 0.92, 0.5, 0.2, GOLD); b.wheel(-2.5, k * 0.86, 0.52, 0.2, GOLD); b.wheel(-2.5, k * 1.05, 0.52, 0.18, GOLD); }
+  b.box(0, 0, 0.62, 8.2, 1.3, 0.2, FRAME);
+  // The bonnet and radiator ahead of the cab; black wings over the front wheels.
+  b.paint(true); b.loft([b.section(4.3, 0.55, 0.7, 1.55, 0.12), b.section(3.35, 0.62, 0.7, 1.68, 0.12)], 0xffffff); b.paint(false);
+  b.box(4.38, 0, 1.12, 0.1, 1.0, 0.9, FRAME);
+  b.box(4.44, 0, 1.12, 0.02, 0.82, 0.74, GRILLE);
+  for (const k of [-1, 1]) {
+    b.box(3.0, k * 0.95, 1.12, 1.25, 0.42, 0.06, FRAME);
+    b.drum(4.45, k * 0.62, 1.45, 0.13, 0.12, CHROME, true); b.drum(4.52, k * 0.62, 1.45, 0.11, 0.02, LAMP, true);
+  }
+  b.box(4.62, 0, 0.62, 0.1, 2.0, 0.14, FRAME);
+  // Lower deck: the cab and saloon, lined in gold; the rear platform is open.
+  b.paint(true);
+  b.box(-0.5, 0, 1.55, 7.6, 2 * W, 1.6, 0xffffff);          // lower body, x -4.3 .. 3.3
+  b.box(-0.62, 0, 3.28, 7.85, 2 * W - 0.04, 1.5, 0xffffff); // upper deck, overhanging the cab
+  b.paint(false);
+  const top = 4.03;
+  b.loft([-4.55, 3.28].map((x) => b.section(x, W - 0.02, top - 0.02, top + 0.12, 0.1)), ROOF_C);
+  for (const k of [-1, 1]) {
+    const y = k * (W + 0.005), yu = k * (W - 0.015);
+    for (const z of [1.18, 2.36, 2.56, 3.98]) b.box(-0.5, y, z, 7.6, 0.012, 0.05, GOLD);
+    // Saloon windows (six a side) and the upper deck's seven.
+    for (let i = 0; i < 6; i++) { const x0 = -3.0 + i * 1.02; b.quad([x0, y, 1.82], [x0 + 0.86, y, 1.82], [x0 + 0.86, y, 2.28], [x0, y, 2.28], GLASS); }
+    b.quad([2.35, y, 1.7], [3.2, y, 1.7], [3.2, y, 2.3], [2.35, y, 2.3], GLASS);   // the cab
+    for (let i = 0; i < 7; i++) { const x0 = -4.25 + i * 1.07; b.quad([x0, yu, 3.12], [x0 + 0.9, yu, 3.12], [x0 + 0.9, yu, 3.78], [x0, yu, 3.78], GLASS); }
+    if (!b.light) b.box(-0.5, y, 2.46, 6.6, 0.012, 0.14, 0xe6dcbc);   // the name panel between the decks
+  }
+  // The cab's windscreen; the upper deck's front windows and route board.
+  b.quad([3.305, -0.95, 1.7], [3.305, 0.95, 1.7], [3.305, 0.95, 2.3], [3.305, -0.95, 2.3], GLASS);
+  b.quad([3.31, -1.0, 3.05], [3.31, 1.0, 3.05], [3.31, 1.0, 3.7], [3.31, -1.0, 3.7], GLASS);
+  b.box(3.31, 0, 3.86, 0.03, 1.5, 0.22, 0xece3c6);
+  // The rear: open platform, its pole and the stair up to the top deck.
+  b.box(-4.45, 0, 0.82, 0.5, 2.1, 0.12, 0x4a443b);
+  b.box(-4.62, -0.85, 1.6, 0.05, 0.05, 1.5, CHROME);
+  for (let i = 0; i < 6; i++) b.box(-4.5 + i * 0.12, 0.55 - i * 0.02, 1.0 + i * 0.32, 0.32, 0.8, 0.06, 0x4a443b);
+  b.quad([-4.305, -1.0, 1.8], [-4.305, -0.1, 1.8], [-4.305, -0.1, 2.3], [-4.305, -1.0, 2.3], GLASS);
+  // Riders at the windows, upstairs and down.
+  if (!b.light) for (let i = 0; i < 7; i++) for (const [k, z] of [[-1, 1.9], [1, 1.9], [-1, 3.2], [1, 3.2]]) {
+    if ((i * 5 + k * 3 + (z > 3 ? 1 : 0)) % 3 === 0) continue;
+    const x = -3.4 + i * 0.95, y = k * 0.72;
+    b.paint(false); b.box(x, y, z + 0.05, 0.34, 0.44, 0.5, [0x2d3140, 0x3e3328, 0x51463c, 0x6a2f2a][(i + k + 2) % 4]);
+    b.box(x, y, z + 0.47, 0.19, 0.17, 0.23, [0xc89a78, 0x8a5a3c, 0x6b4430, 0xe0b597][(i * 3 + k + 4) % 4]);
+    b.box(x, y, z + 0.63, 0.24, 0.24, 0.07, [0x2b2b2b, 0xd6c79a, 0x3a3229][(i * 2 + k + 2) % 3]);
+  }
+}
+
 /** A driver at the wheel, seen through the glass: coat, face (instance colour) and hat. */
 function driver(b) {
   b.box(0, 0, -0.12, 0.34, 0.44, 0.42, 0x262a33);
@@ -597,7 +671,10 @@ const KINDS = {
   coupe: { length: 4.1, half: 0.9, speed: 10.5, word: 'automobile', seat: [0.05, 0.32, 1.3] },
   truck: { length: 5.4, half: 1.02, speed: 7.5, word: 'truck', seat: [0.8, 0.34, 1.42] },
   streetcar: { length: 15.0, half: 1.34, speed: 7.6, word: 'streetcar' },
+  bus: { length: 8.8, half: 1.16, speed: 7.2, word: 'motor coach', seat: [3.2, 0.5, 1.62] },
 };
+/** The Chicago Motor Coach Company's dark green (the 1920s postcard; the 1933 shade is a liberty). */
+const CMC_GREEN = 0x2b4433;
 
 /** Lane offsets from the centreline (m): moving traffic and parked cars. */
 const LANE = 1.9, TRACK = 1.75, KERB_CAR = 4.25, OFFICIAL_LANE = 2.4;
@@ -720,6 +797,12 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     const line = lineFromLegs(spec, publicPieces);
     if (line) lines.push({ spec, line, loop: loopOf(line, TRACK, 'cross') });
   }
+  // T-4421: the motor coaches run like the cars on their line, in the traffic lane, and cross to
+  // the other lane to turn back at the edge of the modelled city.
+  for (const spec of BUS_LINES) {
+    const line = lineFromLegs(spec, publicPieces);
+    if (line) lines.push({ spec, line, loop: loopOf(line, LANE, 'cross'), bus: true });
+  }
   // ---- the auto loops: every public piece, and Leif Eriksen's for the official vehicles
   // A street that ends at a crossing (a tee) turns round 16 m short of it, clear of the other street.
   const atJoin = (q) => joins.some((j) => hyp(j.e - q[0], j.n - q[1]) < 16);
@@ -754,6 +837,55 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     const a = at(l.line, Math.max(0, bs - 20)), b = at(l.line, Math.min(l.line.length, bs + 20));
     if (a.u * b.u + a.v * b.v < 0.85) j.turnBox = 16;
   }
+  // T-4421: cars that turn the corner. At about a third of the crossings of two public streets,
+  // one car runs a route along the longer arm of one street, turns into the longer arm of the
+  // other and turns round at the far end of each (a right turn one way, a left turn back). It is
+  // an auto loop like the others, so it gives way, stops for people and holds the crossing alone
+  // while it turns (its station there is a turn). Every street's stop line there stands back.
+  const turnRandom = rng(0.4421);
+  const nearestS = (line, e, n) => {
+    let bs = 0, bd = Infinity;
+    for (let i = 0; i < line.pts.length; i++) { const q = line.pts[i], dd = hyp(q[0] - e, q[1] - n); if (dd < bd) { bd = dd; bs = line.cum[i]; } }
+    return bs;
+  };
+  const endTrim = (p, from) => {
+    // As the auto loops: a street that ends at a crossing turns round short of it, clear of others.
+    const end = at(p.line, from ? p.line.length : 0);
+    if (!atJoin([end.e, end.n])) return 0;
+    const others = publicPieces.filter((o) => o !== p);
+    for (let t = 16; t < 60; t += 4) {
+      const q = at(p.line, from ? p.line.length - t : t);
+      if (others.every((o) => lineDist(o.line.pts, q.e, q.n) > 10)) return t;
+    }
+    return 60;
+  };
+  for (const j of junctionState) {
+    const two = j.members.filter((m) => m.piece.kind === 'public');
+    if (two.length < 2 || turnRandom() > 0.36) continue;
+    const [ma, mb] = turnRandom() < 0.5 ? [two[0], two[1]] : [two[1], two[0]];
+    // The longer arm of each street at this crossing; the arm in (a) and the arm out (b).
+    const arm = (m) => {
+      const L = m.piece.line.length, toEnd = m.piece.line.length - m.s;
+      return toEnd >= m.s ? { s0: m.s, s1: L - endTrim(m.piece, true), out: true, len: toEnd } : { s0: m.s, s1: endTrim(m.piece, false), out: false, len: m.s };
+    };
+    const A = arm(ma), B = arm(mb), CUT = 12;
+    if (Math.abs(A.s1 - A.s0) < CUT + 40 || Math.abs(B.s1 - B.s0) < CUT + 40) continue;
+    // In along a, toward the crossing; out along b, away from it.
+    const inPts = A.out ? resample(ma.piece.line, A.s0 + CUT, A.s1, 4).reverse() : resample(ma.piece.line, A.s1, A.s0 - CUT, 4);
+    const outPts = B.out ? resample(mb.piece.line, B.s0 + CUT, B.s1, 4) : resample(mb.piece.line, B.s1, B.s0 - CUT, 4).reverse();
+    const P = inPts[inPts.length - 1], Q = outPts[0], X = [j.e, j.n];
+    const du = [X[0] - P[0], X[1] - P[1]], dv = [Q[0] - X[0], Q[1] - X[1]];
+    const cos = (du[0] * dv[0] + du[1] * dv[1]) / ((hyp(...du) * hyp(...dv)) || 1);
+    if (cos > 0.7 || cos < -0.7) continue;   // nearly straight on, or a hairpin: no turn here
+    const fillet = [];
+    for (let k = 1; k < 8; k++) { const t = k / 8; fillet.push([(1 - t) ** 2 * P[0] + 2 * (1 - t) * t * X[0] + t * t * Q[0], (1 - t) ** 2 * P[1] + 2 * (1 - t) * t * X[1] + t * t * Q[1]]); }
+    const line0 = measure([...inPts, ...fillet, ...outPts]);
+    const line = measure(resample(line0, 0, line0.length, 4));
+    // The turn's path must keep off every other street's crossing it does not run through.
+    j.turnBox = Math.max(j.turnBox ?? 7, 12);
+    autoLoops.push({ piece: { kind: 'public', name: ma.piece.name, line }, route: { j, names: [ma.piece.name, mb.piece.name], turnS: nearestS(line, j.e, j.n) },
+      line, loop: loopOf(line, LANE, 'loop') });
+  }
   function stationsFor(loop, members) {
     const out = [];
     for (const j of junctionState) {
@@ -765,9 +897,11 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       let sin = 1;
       for (const m of j.members) {
         const q = at(m.piece.line, m.s), c = Math.abs(d.u * q.v - d.v * q.u);
-        if (c > 0.28) sin = Math.min(sin, c);
+        if (c > 0.12) sin = Math.min(sin, c);   // T-4421: down to ~7°, so a shallow crossing (Cottage Grove over Prairie) holds its whole length
       }
-      const box = Math.max(Math.min(24, 7 / sin), j.turnBox ?? 7);
+      // (T-4421: a very shallow crossing, Cottage Grove over Prairie, keeps its lanes within reach
+      // of each other for some 30 m: its stop lines stand back that far)
+      const box = Math.max(sin < 0.35 ? Math.min(36, 9 / sin) : Math.min(24, 7 / sin), j.turnBox ?? 7);
       for (const s of loopStations(loop, mine.line, mine.s)) {
         // A turn: the path leaves the crossing on another heading than it came in on.
         const a = at(loop, (s - 18 + loop.length) % loop.length), b = at(loop, (s + 18) % loop.length);
@@ -777,6 +911,18 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     return out.sort((a, b) => a.s - b.s);
   }
   for (const a of autoLoops) {
+    if (a.route) {
+      // Every crossing within 6 m of the route (8 m at its own corner): it gives way at the corner,
+      // and goes on at the others as the street it is on there does.
+      const r = a.route;
+      a.stations = stationsFor(a.loop, (j) => {
+        const d = lineDist(a.line.pts, j.e, j.n);
+        if (d > (j === r.j ? 8 : 6)) return null;
+        const s = j === r.j ? r.turnS : nearestS(a.line, j.e, j.n);
+        return { line: a.line, s, through: j !== r.j && THROUGH.has(r.names[s < r.turnS ? 0 : 1]) };
+      });
+      continue;
+    }
     a.stations = a.piece.kind === 'public'
       ? stationsFor(a.loop, (j) => { const m = j.members.find((x) => x.piece === a.piece); return m ? { line: a.piece.line, s: m.s, through: THROUGH.has(a.piece.name) } : null; }) : [];
   }
@@ -796,7 +942,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   const clearAt = (e, n, r) => placed.every((p) => hyp(p[0] - e, p[1] - n) > r);
   function addVehicle(kind, loop, s, extra) {
     const p = at(loop, s);
-    if (!clearAt(p.e, p.n, kind === 'streetcar' ? 18 : 9)) return null;
+    if (!clearAt(p.e, p.n, kind === 'streetcar' ? 18 : kind === 'bus' ? 13 : 9)) return null;
     placed.push([p.e, p.n]);
     const k = KINDS[kind];
     const v = { kind, loop, s, speed: 0, wait: 0, granted: null, pass: -1, e: p.e, n: p.n, u: p.u, v: p.v,
@@ -807,6 +953,14 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   }
   // Streetcars: one about every 420 m of track, each way (a few minutes' headway).
   for (const l of lines) {
+    if (l.bus) {
+      // Motor coaches: one about every 700 m of route, each way.
+      const count = Math.max(2, Math.round(l.loop.length / 700));
+      for (let i = 0; i < count; i++) addVehicle('bus', l.loop, (i + random() * 0.4) * l.loop.length / count,
+        { line: l, stations: l.stations, label: l.spec.label, paint: CMC_GREEN, street: l.spec.legs[0][0],
+          skin: SKINS[Math.floor(random() * SKINS.length)] });
+      continue;
+    }
     const count = Math.max(2, Math.round(l.loop.length / 420));
     for (let i = 0; i < count; i++) addVehicle('streetcar', l.loop, (i + random() * 0.4) * l.loop.length / count,
       { line: l, stations: l.stations, label: l.spec.label, paint: 0xffffff, street: `line:${l.spec.id}` });
@@ -815,12 +969,14 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   for (const a of autoLoops) {
     const official = a.piece.kind === 'official';
     const per = official ? 260 : THROUGH.has(a.piece.name) ? 190 : 380;
-    const count = Math.max(official ? 1 : 0, Math.round(a.loop.length / per));
+    const count = a.route ? 1 : Math.max(official ? 1 : 0, Math.round(a.loop.length / per));
     for (let i = 0; i < count; i++) {
       const r = random();
       const kind = official ? (r < 0.6 ? 'truck' : 'sedan') : r < 0.16 ? 'truck' : r < 0.36 ? 'coupe' : 'sedan';
-      const v = addVehicle(kind, a.loop, (i + random() * 0.5) * a.loop.length / Math.max(1, count),
-        { stations: a.stations, official, street: a.piece.name,
+      // (a turning route's one car tries further along its loop until it finds a clear place)
+      let v = null;
+      for (let k = 0; k < (a.route ? 8 : 1) && !v; k++) v = addVehicle(kind, a.loop, (((i + random() * 0.5) / Math.max(1, count) + k / 8) % 1) * a.loop.length,
+        { stations: a.stations, official, street: a.piece.name, turns: !!a.route,
           paint: kind === 'truck' ? TRUCK_PAINTS[Math.floor(random() * TRUCK_PAINTS.length)] : PAINTS[Math.floor(random() * PAINTS.length)],
           skin: SKINS[Math.floor(random() * SKINS.length)] });
       if (v && official) v.cruise = 4.2 + random();
@@ -846,13 +1002,21 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   const laneSegs = new Map(), LANE_CELL = 10;   // T-4413 land: kept, to ask where a car is left
   {
     const segs = laneSegs, C = LANE_CELL;
-    for (const [loop, w] of [...lines.map((l) => [l.loop, 1.34]), ...autoLoops.map((a) => [a.loop, 1.02])]) {
-      for (let i = 1; i < loop.pts.length; i++) {
-        const a = loop.pts[i - 1], b = loop.pts[i], k = Math.floor((a[0] + b[0]) / 2 / C) + ',' + Math.floor((a[1] + b[1]) / 2 / C);
+    for (const [loop, w, swing] of [...lines.map((l) => [l.loop, 1.34, l.bus ? 1.6 : 2.2]), ...autoLoops.map((a) => [a.loop, 1.02, 1.5])]) {
+      const P = loop.pts, dir = (i) => { const a = P[Math.max(0, Math.min(P.length - 2, i - 1))], b = P[Math.max(1, Math.min(P.length - 1, i))], L = hyp(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
+      for (let i = 1; i < P.length; i++) {
+        const a = P[i - 1], b = P[i], k = Math.floor((a[0] + b[0]) / 2 / C) + ',' + Math.floor((a[1] + b[1]) / 2 / C);
         if (!segs.has(k)) segs.set(k, []);
-        segs.get(k).push([a[0], a[1], b[0], b[1], w]);
+        // T-4421: where the path bends (a corner, a turn round, a crossover), a long body swings
+        // out past it: the kerb is kept clear further.
+        const d0 = dir(i - 2), d1 = dir(i + 2), bend = d0[0] * d1[0] + d0[1] * d1[1] < 0.985;
+        segs.get(k).push([a[0], a[1], b[0], b[1], bend ? w + swing : w]);
       }
     }
+    const stops = lines.flatMap((l) => l.stations.map((x) => {
+      const len = l.bus ? KINDS.bus.length : KINDS.streetcar.length, p = at(l.loop, ((x.s - x.box - len / 2) % l.loop.length + l.loop.length) % l.loop.length);
+      return [p.e, p.n, len / 2 + 3];
+    }));
     for (let i = vehicles.length - 1; i >= 0; i--) {
       const v = vehicles[i];
       if (!v.parked) continue;
@@ -863,14 +1027,16 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
         const g = crosses(ax, ay, bx, by, x0, y0, x1, y1) ? 0 : Math.min(segDist(x0, y0, ax, ay, bx, by), segDist(x1, y1, ax, ay, bx, by), segDist(ax, ay, x0, y0, x1, y1), segDist(bx, by, x0, y0, x1, y1));
         if (g < v.half + w + 0.1) { hit = true; break; }
       }
+      // T-4421: nor at a car stop, beside where a streetcar or motor coach stands for its riders
+      if (!hit) hit = stops.some(([e, n, r]) => Math.abs(e - v.e) < r && Math.abs(n - v.n) < r && hyp(e - v.e, n - v.n) < r);
       if (hit) vehicles.splice(i, 1);
     }
   }
   const movers = vehicles.filter((v) => !v.parked);
 
   // ---- the meshes: per kind a near (whole) and a far (plain) instanced mesh
-  const kinds = ['sedan', 'coupe', 'truck', 'streetcar'];
-  const make = { sedan: (b) => sedan(b), coupe: (b) => sedan(b, true), truck, streetcar };
+  const kinds = ['sedan', 'coupe', 'truck', 'streetcar', 'bus'];
+  const make = { sedan: (b) => sedan(b), coupe: (b) => sedan(b, true), truck, streetcar, bus };
   const meshes = {};
   const capOf = (kind) => vehicles.filter((v) => v.kind === kind).length;
   const big = new THREE.Sphere(new THREE.Vector3(2200, 0, 4500), 4500);
@@ -895,7 +1061,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   }
   // T-4413 land: the one the visitor sits in, seen from inside: cut away at the belt (the window
   // sill of a streetcar), so the eye looks out over the hood or the dash, not into its roof
-  const CUT = { sedan: 1.17, coupe: 1.17, truck: 1.42, streetcar: 2.0 }, LID = { streetcar: [1.8, 1.95] };
+  const CUT = { sedan: 1.17, coupe: 1.17, truck: 1.42, streetcar: 2.0, bus: 1.8 }, LID = { streetcar: [1.8, 1.95] };
   const cutaway = {};
   for (const kind of kinds) {
     const b = builder(tier, CUT[kind], LID[kind]); make[kind](b);
@@ -916,7 +1082,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   })();
 
   // ---- the wires, poles and rails of the streetcar lines
-  const furniture = overhead(lines, ground, confidence, tier, joins);
+  const furniture = overhead(lines.filter((l) => !l.bus), ground, confidence, tier, joins);
   for (const m of furniture.meshes) group.add(m);
 
   // ---- the simulation
@@ -1035,8 +1201,8 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       const line = d - x.box - v.length / 2;   // the stop line, to the vehicle's middle
       if (line < -0.5) continue;              // already over the line
       // A streetcar stops on the near side of each crossing for its riders.
-      if (v.kind === 'streetcar' && v.served !== x) {
-        if (line < 0.6 && v.speed < 0.3) { v.served = x; v.wait = 6 + 10 * hash(v.id + x.s); }
+      if ((v.kind === 'streetcar' || v.kind === 'bus') && v.served !== x) {
+        if (line < 0.6 && v.speed < 0.3) { v.served = x; v.wait = (v.kind === 'bus' ? 4 : 6) + 10 * hash(v.id + x.s); }
         limit = Math.min(limit, Math.max(0, line));
         continue;
       }
@@ -1053,7 +1219,9 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
         }
       }
       const brake = (v.speed * v.speed) / (2 * 2.6) + 1;
-      if (!yieldTo && line <= brake + 1) { v.holds.add(x); x.j.holders.add(v); if (x.turn || uturnHere(v, x)) v.uturn = x.j; continue; }
+      // (T-4421: and only with nothing between it and the line: a car queued behind a bus that
+      // waits at the same crossing must not take the crossing from it)
+      if (!yieldTo && line <= brake + 1 && free >= line - 0.5) { v.holds.add(x); x.j.holders.add(v); if (x.turn || uturnHere(v, x)) v.uturn = x.j; continue; }
       limit = Math.min(limit, Math.max(0, line));
     }
     return limit;
@@ -1061,7 +1229,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   // Two vehicles share a crossing only if they run straight along the same street through it
   // (either way), or follow one another on the same path. One turning (a streetcar turning the
   // corner, a car turning round) has it to itself.
-  const sameRoad = (o, v) => Math.abs(o.u * v.u + o.v * v.v) > 0.96;
+  const sameRoad = (o, v) => Math.abs(o.u * v.u + o.v * v.v) > 0.985;   // T-4421: not two streets crossing at 15°
   const blocked = (v, x) => [...x.j.holders].some((o) => o !== v && o.loop !== v.loop &&
     (o.uturn === x.j || x.turn || uturnHere(v, x) || !sameRoad(o, v)));
   function uturnHere(v, x) {
@@ -1098,7 +1266,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       if (d > 45) continue;
       const line = d - v.length / 2 - 1;
       if (line < -2) continue;
-      if (v.kind === 'streetcar' && v.line?.zones.includes(z) && v.turned !== z) {
+      if (v.line?.zones.includes(z) && v.turned !== z) {
         if (line < 0.6 && v.speed < 0.3) { v.turned = z; v.wait = 25 + 20 * hash(v.id + p.s0); }
         free = Math.min(free, Math.max(0, line));
         continue;
@@ -1252,6 +1420,8 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   const notes = {
     streetcar: (v) => ({ id: 'csl_streetcar_1933', label: `Chicago Surface Lines streetcar · ${v.label}`, confidence: 'reconstructed', source_ids: SOURCES.csl,
       note: `The 1933 Surface Lines map shows streetcars on ${v.label === 'Cottage Grove' ? 'State Street, Cermak Road and Cottage Grove Avenue' : v.label === 'Indiana' ? '18th Street and Indiana Avenue' : v.label}. The Surface Lines painted its cars red and cream from the early 1920s. The car follows the double-truck, two-man cars of 1908–14. Its details, the number of cars, the stops at each corner and the turning points at the edge of the modelled city are liberties.` }),
+    bus: (v) => ({ id: 'cmc_motor_coach_1933', label: `Chicago Motor Coach double-deck bus · ${v.label}`, confidence: 'reconstructed', source_ids: SOURCES.cmc,
+      note: `The 1933 Surface Lines map marks ${v.label} as a Chicago Motor Coach route. The company ran double-deck buses built by Yellow Coach; its first had open tops and later ones were closed in. The dark green and gold follow a 1920s postcard of its buses. The model, the number of buses, their stops at each corner and the turning points at the edge of the modelled city are liberties.` }),
     official: () => ({ id: 'fair_service_vehicle_1933', label: 'Exposition service vehicle · Leif Eriksen Drive', confidence: 'reconstructed', source_ids: ['century_of_progress_1933_official_guide'],
       note: 'The Official Guide (p. 143) admits no vehicles to the grounds except official ones. These trucks and cars stand for the fair’s own service traffic on the drive. Their makes, colours, number and loads are liberties.' }),
     auto: (v) => ({ id: v.parked ? 'parked_automobile_1933' : 'south_side_traffic_1933', label: `${v.parked ? 'Parked ' : ''}${KINDS[v.kind].word} · ${v.street ?? 'South Side street'}`, confidence: 'reconstructed', source_ids: SOURCES.street,
@@ -1260,7 +1430,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   const pickTargets = [];
   for (const kind of kinds) for (const lod of ['near', 'far']) {
     const mesh = meshes[kind][lod];
-    pickTargets.push({ mesh, pick: (_face, i) => { const v = mesh.owners[i]; return !v ? null : v.kind === 'streetcar' ? notes.streetcar(v) : v.official ? notes.official(v) : notes.auto(v); } });
+    pickTargets.push({ mesh, pick: (_face, i) => { const v = mesh.owners[i]; return !v ? null : v.kind === 'streetcar' ? notes.streetcar(v) : v.kind === 'bus' ? notes.bus(v) : v.official ? notes.official(v) : notes.auto(v); } });
   }
 
   // A knot that no rule untangles (rare: three streets at one corner) is cleared out of sight:
@@ -1322,12 +1492,13 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
   const yawOf = (v) => Math.atan2(v.u, -v.v);
   const headingOf = (v) => (Math.atan2(v.u, v.v) * 180 / Math.PI + 360) % 360;
   // Seats in the vehicle's frame: x ahead, y to its left, and the cushion's height over the road.
-  const SEATS = { driver: { sedan: [0.05, 0.32, 0.36], coupe: [0.05, 0.32, 0.36], truck: [0.8, 0.34, 0.47], streetcar: [7.0, -0.35, 1.05] },
-    rider: { sedan: [0.05, -0.32, 0.36], coupe: [0.05, -0.32, 0.36], truck: [0.8, -0.34, 0.47], streetcar: [-3.3, -0.85, 1.0] } };
+  const SEATS = { driver: { sedan: [0.05, 0.32, 0.36], coupe: [0.05, 0.32, 0.36], truck: [0.8, 0.34, 0.47], streetcar: [7.0, -0.35, 1.05], bus: [3.2, 0.5, 1.15] },
+    rider: { sedan: [0.05, -0.32, 0.36], coupe: [0.05, -0.32, 0.36], truck: [0.8, -0.34, 0.47], streetcar: [-3.3, -0.85, 1.0], bus: [-1.0, -0.72, 1.2] } };
   const toWorld = (v, x, y) => [v.e + x * v.u - y * v.v, v.n + x * v.v + y * v.u];
   const wordOf = (v) => (v.kind === 'streetcar' ? 'streetcar' : KINDS[v.kind].word);
-  const nameOf = (v) => (v.kind === 'streetcar' ? `Surface Lines streetcar · ${v.label}` : `${v.parked ? 'Parked ' : ''}${KINDS[v.kind].word} · ${shortName(v.street) || 'South Side'}`);
-  const standingAt = (v) => (v.kind === 'streetcar' ? v.wait > 0 && v.speed < 0.3 : v.speed < 0.3);
+  const nameOf = (v) => (v.kind === 'streetcar' ? `Surface Lines streetcar · ${v.label}` : v.kind === 'bus' ? `Chicago Motor Coach · ${v.label}`
+    : `${v.parked ? 'Parked ' : ''}${KINDS[v.kind].word} · ${shortName(v.street) || 'South Side'}`);
+  const standingAt = (v) => (v.kind === 'streetcar' || v.kind === 'bus' ? v.wait > 0 && v.speed < 0.3 : v.speed < 0.3);
   /** Who may be boarded from where the visitor stands: a streetcar standing at a corner, a parked
    *  car, a car standing at a crossing. In transit-ride.js's shape (yaw: forward = (sin, -cos)). */
   function rBoardable(e, n, reach) {
@@ -1338,15 +1509,15 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       if (v.official || v.driven) continue;
       if (!v.parked && !standingAt(v)) continue;
       out.push({ id: v.id, kind: 'fair', word: wordOf(v), name: nameOf(v), e: v.e, n: v.n, y: heightOf(v, v.e, v.n),
-        yaw: yawOf(v), length: v.length, width: 2 * v.half, height: v.kind === 'streetcar' ? 3.6 : v.kind === 'truck' ? 2.2 : 1.8, speed: v.speed ?? 0 });
+        yaw: yawOf(v), length: v.length, width: 2 * v.half, height: v.kind === 'streetcar' ? 3.6 : v.kind === 'bus' ? 4.15 : v.kind === 'truck' ? 2.2 : 1.8, speed: v.speed ?? 0 });
     }
     return out;
   }
   /** The stop a rider steps down at: the corner it stands at, or beside its kerb-side door. */
   function stopOf(v) {
     if (!(v.driven ? Math.abs(v.drive.speed) < 0.05 : v.parked || standingAt(v))) return null;
-    const door = v.kind === 'streetcar' ? toWorld(v, v.driven ? 6.4 : -3.3, -(v.half + 1.0)) : toWorld(v, 0, -(v.half + 0.9));
-    const corner = v.kind === 'streetcar' && !v.driven && v.served ? cornerName(v.served.j) : null;
+    const door = v.kind === 'streetcar' ? toWorld(v, v.driven ? 6.4 : -3.3, -(v.half + 1.0)) : v.kind === 'bus' ? toWorld(v, -4.2, -(v.half + 0.9)) : toWorld(v, 0, -(v.half + 0.9));
+    const corner = (v.kind === 'streetcar' || v.kind === 'bus') && !v.driven && v.served ? cornerName(v.served.j) : null;
     return standHere(v.id, door[0], door[1], corner ?? 'Here');
   }
   function nextCorner(v) {
@@ -1364,7 +1535,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     const heading = headingOf(v);
     return { e, n, y: g + up, heading, travel: heading, speed: v.driven ? Math.abs(v.drive.speed) : v.speed ?? 0,
       seated: v.kind !== 'streetcar' || where === 'rider', halfWidth: v.half,
-      body: { e: v.e, n: v.n, y: g, length: v.length }, stop: stopOf(v), nextStop: v.kind === 'streetcar' ? nextCorner(v) : null };
+      body: { e: v.e, n: v.n, y: g, length: v.length }, stop: stopOf(v), nextStop: v.kind === 'streetcar' || v.kind === 'bus' ? nextCorner(v) : null };
   }
   function rPrepare(car) {
     const v = byId.get(car.id);
@@ -1552,7 +1723,7 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
     network: net,
     joins,
     lines: lines.map((l) => ({ id: l.spec.id, label: l.spec.label, pts: l.line.pts, length: l.line.length })),
-    census: () => ({ streetcars: movers.filter((v) => v.kind === 'streetcar').length, moving: movers.length,
+    census: () => ({ streetcars: movers.filter((v) => v.kind === 'streetcar').length, buses: movers.filter((v) => v.kind === 'bus').length, turning: autoLoops.filter((a) => a.route).length, moving: movers.length,
       parked: vehicles.length - movers.length, lines: lines.length, pieces: pieces.length, triangles: furniture.triangles }),
     vehicles,
     /** T-4413 land: board, ride and drive (a transit-ride.js source). */

@@ -16,7 +16,7 @@ FOOTPRINTS = "chicago_building_footprints_2026"
 # dates are what put each building in the July 1933 scene.
 BUILT = {"lakeside_press_1933": 1929, "eighth_regiment_armory_1933": 1915, "overton_hygienic_1933": 1923,
          "chicago_bee_1933": 1931, "quinn_chapel_1933": 1892, "olivet_baptist_1933": 1876,
-         "victory_monument_1933": 1928}
+         "victory_monument_1933": 1928, "chicago_coliseum_1933": 1900}
 
 
 def ccw(pts):
@@ -114,7 +114,34 @@ def buildings():
         parts=[part([[1690 + 3.1 * c, -6212 + 3.1 * s] for c, s in
                      ((1, 0), (.707, .707), (0, 1), (-.707, .707), (-1, 0), (-.707, -.707), (0, -1), (.707, -.707))],
                     8.8, "#d8d4c8", "#cfcabd")])
-    return [lakeside, armory, overton, bee, quinn, olivet, victory]
+    # T-4421. The Coliseum, from the 1911 Sanborn sheet (vol. 3 sheet 12): laid out
+    # along the drawn Wabash Avenue, its front on the east line of the 100 ft street,
+    # the hall's north wall 146.5 m south of the south line of 14th Street.
+    def wabash(a, b):
+        # a metres south along the drawn Wabash centreline, b metres east of the front.
+        return [round(1012.946 + a * 0.013474 + b * 0.999909, 2),
+                round(-2690.095 - a * 0.999909 + b * 0.013474, 2)]
+
+    def strip(a0, a1, b0, b1):
+        return [wabash(a0, b0), wabash(a1, b0), wabash(a1, b1), wabash(a0, b1)]
+    coliseum = dict(
+        id="chicago_coliseum_1933", custom=custom, confidence="attested",
+        label="Chicago Coliseum",
+        source_ids=["sanborn_1911_chicago_v3_sheet_12", "commons_chicago_coliseum_lawrence_c1906",
+                    "wikipedia_chicago_coliseum"],
+        note="Opened in 1900 on Wabash Avenue between 14th and 16th Streets, Chicago's great hall for "
+        "conventions, automobile shows, bicycle races and boxing; the Republican national conventions "
+        "of 1904 to 1920 met here, and the Black Hawks played hockey here until 1932. Its castellated "
+        "rock-faced front, with round towers and the arched entrance, was the wall of the Libby Prison "
+        "war museum, kept when the hall was built behind it. Plan and heights from the 1911 Sanborn "
+        "sheet (the hall 65 feet to the top, the annex 40 feet); the front, windows and roof from the "
+        "George R. Lawrence photograph. The towers' sizes and the eave height are estimated. The hall "
+        "closed in 1971 and was pulled down from 1982.",
+        parts=[part(strip(0, 92.4, 0, 4.0), 6.8, "#8d877b", "#6f6a62"),
+               part(strip(0, 92.4, 4.0, 52.0), 19.8, "#8a5a45", "#4d4f52"),
+               part(strip(92.4, 114.9, 0, 51.8), 12.2, "#875a46", "#4f4b48"),
+               part(strip(114.9, 123.4, 0, 51.8), 6.1, "#7f5644", "#4f4b48")])
+    return [lakeside, armory, overton, bee, quinn, olivet, victory, coliseum]
 
 
 def install(context):

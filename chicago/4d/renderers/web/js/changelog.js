@@ -1,4 +1,77 @@
 export const CHANGELOG = [ // newest first
+  { v: 3965, ts: '2026-12-19T11:43:15.510Z', date: 'Dec 19, 2026, 5:43 AM CT', title: 'Wooded Island grown into a wood', kind: 'improve',
+    items: [
+      'Wooded Island\'s groves fill out to a continuous canopy with glades and open views, seen from the walks and from the air.',
+    ] },
+  { v: 3964, ts: '2026-12-19T11:43:15.510Z', date: 'Dec 19, 2026, 5:43 AM CT', title: '1871 town drawn to the 1868-9 Sanborn atlas', kind: 'feature',
+    items: [
+      'About 1,650 buildings take the atlas\'s size and place, 1,500 its storeys or walls; 1,550 more are added.',
+      'No building was moved onto a street, walk, track or quay; tall buildings\' stairs reach every floor.',
+      'A building card names its sheet and the firm or block printed on it.',
+    ] },
+  { v: 3963, ts: '2026-12-19T08:57:01.162Z', date: 'Dec 19, 2026, 2:57 AM CT', title: 'Rolling chairs go round the 1893 Court of Honor', kind: 'feature',
+    items: [
+      'Wicker chairs, pushed by attendants in light blue, carry visitors round the Grand Basin.',
+      'Hire one at a station to ride, or take the push bar yourself.',
+    ] },
+  { v: 3962, ts: '2026-12-19T07:42:57.178Z', date: 'Dec 19, 2026, 1:42 AM CT', title: '1893 riders come and go at more stops', kind: 'feature',
+    items: [
+      'Alley L and Illinois Central riders step out at their terminals; others board.',
+      'Cable car riders step down into the street at the corners and cross to the sidewalk.',
+      'Riders walk down the station stairs into the fair; visitors come up to ride.',
+    ] },
+  { v: 3961, ts: '2026-12-19T06:11:02.472Z', date: 'Dec 19, 2026, 12:11 AM CT', title: 'The Coliseum, Giles Avenue and double-deck buses arrive', kind: 'feature',
+    items: [
+      'The Chicago Coliseum stands on Wabash Avenue, with its stone front, towers and curved roof.',
+      'Giles Avenue runs past the Eighth Regiment Armory, and shop and loft fronts are paved to the walk.',
+      'Green double-deck motor coaches run on Michigan and South Park, and cars turn at corners.',
+    ] },
+  { v: 3960, ts: '2026-12-19T06:11:02.472Z', date: 'Dec 19, 2026, 12:11 AM CT', title: 'Boatmen at the helm; finished walls at two halls', kind: 'feature',
+    items: [
+      'A pilot stands at the wheel of each lagoon launch and a boatman at the gondola\'s oar, in 1933 and 1893.',
+      'Travel and Transport\'s plain end walls and Great Hall now show panel joints, cream bands and clerestory windows.',
+      'The Hall of States\' blank outer walls show their board joints and gold trim.',
+    ] },
+  { v: 3959, ts: '2026-12-19T06:11:02.472Z', date: 'Dec 19, 2026, 12:11 AM CT', title: 'Pabst Casino, Hollywood and a Seminole village at the fair', kind: 'feature',
+    items: [
+      'The Pabst Blue Ribbon Casino, its garden and dance canopy, and Hollywood\'s studio and sets fill Northerly Island\'s south end.',
+      'The Midway gains the Seminole Indian Village and Alligator Farm; the Cactus Pergola stands opposite General Exhibits.',
+      'Visitors now sit resting at picnic tables, on benches and on chairs.',
+    ] },
+  { v: 3958, ts: '2026-12-19T06:11:02.472Z', date: 'Dec 19, 2026, 12:11 AM CT', title: 'Central Station and viaducts over the railroad near the fair', kind: 'feature',
+    items: [
+      'Central Station\'s clock tower and head house stand at Michigan Avenue and Roosevelt Road.',
+      'Walk the Roosevelt Road viaduct over the tracks or its stair to the 12th Street platform; another viaduct crosses at 23rd Street.',
+      'Buckingham Fountain and Grant Park\'s trees fill the view north of Roosevelt Road.',
+    ] },
+  { v: 3957, ts: '2026-12-19T06:11:02.472Z', date: 'Dec 19, 2026, 12:11 AM CT', title: 'Intramural riders step off and on at every station', kind: 'feature',
+    items: [
+      'The cars\' gates slide open at each stop; riders rise, step out, and waiting people step in.',
+      'People wait along the platforms, and trains wait until everyone is aboard.',
+    ] },
+  { v: 3956, ts: '2026-12-19T04:55:06.492Z', date: 'Dec 18, 2026, 10:55 PM CT', title: '1893 fair walks paved as built, lagoon banks planted', kind: 'improve',
+    items: [
+      'Asphalt courts, macadam avenues and Midway, gravel garden walks, brick gutters; worn earth where crowds cut corners.',
+      'Willows and rushes line North Pond, the Lagoon and South Pond; Wooded Island\'s groves are fuller.',
+      'Woodlawn houses have fenced lots, plank sidewalks, bare dooryards and yard trees.',
+    ] },
+  { v: 3955, ts: '2026-12-19T04:55:06.492Z', date: 'Dec 18, 2026, 10:55 PM CT', title: 'The White Stockings play ball on 1871 game days', kind: 'feature',
+    items: [
+      'On a home game day both nines walk out from the gate in their 1871 club uniforms.',
+      'They play on: underhand pitching, batting, fielding, running, an umpire calling, innings coming round again.',
+      'Spectators before the stand cheer the hits.',
+    ] },
+  { v: 3954, ts: '2026-12-19T04:55:06.492Z', date: 'Dec 18, 2026, 10:55 PM CT', title: 'Walk into the First National Bank and Field, Leiter', kind: 'feature',
+    items: [
+      'Climb the bank\'s corner steps to its marble banking room and iron counter.',
+      'Browse Field, Leiter & Co.\'s counters, cloak room and second floor.',
+    ] },
+  { v: 3953, ts: '2026-12-19T02:45:25.907Z', date: 'Dec 18, 2026, 8:45 PM CT', title: 'The 1893 fair is crowded for the day you pick', kind: 'feature',
+    items: [
+      'About 24,000 people are out on the grounds at midday on 8 July, more on the Fourth and on Chicago Day.',
+      'Columbian Guards stand at posts and walk rounds in light blue.',
+      'Women wear 1893 skirts, shirtwaists and small straw hats.',
+    ] },
   { v: 3952, ts: '2026-12-19T01:32:26.648Z', date: 'Dec 18, 2026, 7:32 PM CT', title: '1893 trains run, with riders: board, ride or drive', kind: 'feature',
     items: [
       'Intramural trains circle the grounds and Alley L trains come in over the Annex, with riders and crews.',

@@ -8,7 +8,8 @@
  * trains, a grip car and its trailers drawn as before, now run on the cable at about nine miles an
  * hour, calling at the corners, a block apart (fair-line-1893.js `loopLine`, the stretch beyond the
  * scene's edge kept out of sight), every wheel turning. Riders sit on the open cars' cross benches;
- * the gripman stands at his lever.
+ * the gripman stands at his lever. At each corner some riders step down into the street and wait
+ * there, and those waiting step up (fair-boarding-1893.js: nobody is made or taken away).
  *
  * Board at any corner and ride with the gripman, or take the grip and hand it back.
  *
@@ -19,6 +20,7 @@ import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { cableTrain, offset, turnout } from './downtown-transit-1893.js';
 import { loopLine, handOver } from './fair-line-1893.js';
+import { createExchange, standOf, viewOf } from './fair-boarding-1893.js';
 
 const CRUISE_M_S = 4.0, DWELL_S = 12, SPACING = 8.16, OUT_OF_SIGHT = 1500, EXT = 600, WHEEL_R = 0.33, TAKEN = 0.4;
 const deg = (de, dn) => ((Math.atan2(de, dn) * 180 / Math.PI) + 360) % 360;
@@ -57,7 +59,8 @@ function benchesOf(i, closed) {
 
 /**
  * `transit`: doc.downtown_transit; `streets`: the scene's named street rows [e0, n0, e1, n1, id, label];
- * `ground(e, n)`; `material`: the transit's own. Returns { meshes, service, riders, crews, lines }.
+ * `ground(e, n)`; `material`: the transit's own. Returns { meshes, service, riders, rising, walkers,
+ * waiting, crews, lines, exchanges }.
  */
 export function cableRuns({ transit, streets = [], ground, material, full = true }) {
   const sites = (transit ?? []).filter((s) => s.kind === 'cable');
@@ -141,6 +144,15 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
     up = new THREE.Vector3(0, 1, 0), C = new THREE.Vector3();
   const hide = new THREE.Matrix4().makeScale(0, 0, 0), l4 = new THREE.Matrix4(), r4 = new THREE.Matrix4(), m4 = new THREE.Matrix4();
   const point = (out, r, s) => { const p = r.route.at(s); return out.set(p.e, ground(p.e, p.n) + r.lift, -p.n); };
+  // car `c`'s frame with the train's head at `head` (+x its left, +z the way it runs, y up from
+  // the rail head)
+  function carFrame(out, r, head, c) {
+    const mid = head - SPACING / 2 - c * SPACING;
+    point(A, r, mid + 2); point(B, r, mid - 2);
+    Z.subVectors(A, B).normalize(); X.crossVectors(up, Z).normalize(); Y.crossVectors(Z, X);
+    C.addVectors(A, B).multiplyScalar(0.5);
+    return out.makeBasis(X, Y, Z).setPosition(C);
+  }
   function place(r) {
     let nW = 0;
     r.line.trains.forEach((t, i) => {
@@ -151,13 +163,7 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
       r.shown[i] = shown;
       for (let c = 0; c < r.cars; c++) {
         const f = r.frames[i][c];
-        if (shown) {
-          const mid = head - SPACING / 2 - c * SPACING;
-          point(A, r, mid + 2); point(B, r, mid - 2);
-          Z.subVectors(A, B).normalize(); X.crossVectors(up, Z).normalize(); Y.crossVectors(Z, X);
-          C.addVectors(A, B).multiplyScalar(0.5);
-          f.makeBasis(X, Y, Z).setPosition(C);
-        }
+        if (shown) carFrame(f, r, head, c);
         r.carMeshes[c].setMatrixAt(i, shown ? f : hide);
         for (const z of [-2, 2]) {
           l4.makeTranslation(0, WHEEL_R, z).multiply(r4.makeRotationX(t.roll / WHEEL_R));
@@ -168,6 +174,102 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
     for (const m of [...r.carMeshes, r.wheels]) m.instanceMatrix.needsUpdate = true;
   }
   for (const r of runs) place(r);
+
+  // ---- riders stepping down at the corners and up again (fair-boarding-1893.js) ----
+  // An open car's cross benches seat three; a rider steps out along the knee space in front of
+  // their bench, between the side posts, onto the running board and down to the street on the
+  // curb side (the car's right, -x), and waits there beside the track for a later car; those
+  // waiting step up the same way and take the seat farthest along the bench they can reach.
+  // The two middle benches of a trailer face each other knee to knee: their riders stay aboard.
+  const CAR_FLOOR = 0.77, BOARD_Y = 0.49, SEAT_Y = 1.225, POSTS = [1.28, 2.4, 3.48], CLEAR = 0.3;
+  // where a rider stands up is between two posts already, or is moved clear of the nearer one
+  const clearOfPosts = (z) => {
+    for (const p of POSTS) if (Math.abs(Math.abs(z) - p) < CLEAR) return Math.sign(z) * (Math.abs(z) < p ? p - CLEAR : p + CLEAR);
+    return z;
+  };
+  const view = viewOf(400);
+  for (const [ri, r] of runs.entries()) {
+    const doors = [], benches = [];
+    for (let c = 0; c < r.cars; c++) {
+      for (const [z, face] of benchesOf(c, r.state && c > 0)) {
+        const seat = z - face * 0.2, stand = standOf({ x: 0, z: seat, face }).z;
+        const door = Math.abs(z) < 0.5 ? null : doors.push({ c, z: clearOfPosts(stand) }) - 1;
+        benches.push({ c, z: seat, face, door });
+      }
+    }
+    // the visitor rides on the grip car's front bench, at its curb end
+    r.visitorDoor = doors.findIndex((d) => d.c === 0 && d.z > 0 && d.z < 1.28);
+    r.seats = r.line.trains.map((t, i) => benches.flatMap((b, k) => [-0.7, 0, 0.7].map((x, q) => ({
+      c: b.c, door: b.door, x, z: b.z, face: b.face, visitor: b.c === 0 && b.door === r.visitorDoor && x === -0.7,
+      who: seeded(ri * 31 + i, b.c * 16 + k, q) < TAKEN ? Math.floor(seeded(q, k, b.c + i * 3 + ri * 11) * 997) : -1,
+    }))).filter((s) => !s.visitor));
+    // the cars standing at each corner, and those waiting in the street beside them
+    r.stopFrames = r.stops.map((stop) => Array.from({ length: r.cars }, (_, c) => carFrame(new THREE.Matrix4(), r, stop.u - EXT, c)));
+    const spots = r.stops.map((_, k) => doors.map((d, j) => [d.z - 0.3, d.z + 0.3].map((z, q) => ({ x: -2.3, z, yaw: Math.PI / 2,
+      who: seeded(ri * 17 + k, j, q + 9) < 0.4 ? Math.floor(seeded(ri * 1009 + k * 53 + j * 7 + q, 91, 13) * 997) : -1 }))));
+    r.ridden = new Set();
+    const street = -r.lift;
+    // The way to the sidewalk: from the street beside the car, up the curb between the grip car
+    // and its trailer, and a few steps along the walk either way. The sidewalks are drawn from the
+    // street's axis (downtown-transit-1893.js `sidewalks`): the curb 6 m out, the walk on to the
+    // street's half width, 6.5 m short of each corner; a corner without one has no way off.
+    const axis = r.s.path.slice((r.s.path.length + 1) / 2, -1);
+    const sv = new THREE.Vector3();
+    const awayOf = (k) => {
+      const f = r.stopFrames[k][0];
+      const out = (x, z, h = 0) => { sv.set(x, 0, z).applyMatrix4(f); return { e: sv.x, n: -sv.z, y: ground(sv.x, -sv.z) + h }; };
+      const car = out(0, -SPACING / 2), side = out(-1, -SPACING / 2);
+      const re = side.e - car.e, rn = side.n - car.n; // the curb side, a metre
+      // the street's axis beside the car: how far out its curb is on that side
+      let best = null;
+      for (let i = 1; i < axis.length; i++) {
+        const a = axis[i - 1], b = axis[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (l < 14) continue;
+        const te = (b[0] - a[0]) / l, tn = (b[1] - a[1]) / l;
+        const t = (car.e - a[0]) * te + (car.n - a[1]) * tn;
+        if (t < 6.5 + 1 || t > l - 6.5 - 1) continue;
+        const across = (car.e - a[0]) * tn - (car.n - a[1]) * te; // + to the axis's right
+        if (Math.abs(across) > 3) continue;
+        const towards = re * tn - rn * te; // the curb side's sense across the axis
+        best = { curb: 6 - Math.sign(towards) * across, a, l, te, tn };
+      }
+      if (!best) return null;
+      const head = out(-(best.curb - 0.15), -SPACING / 2), foot = out(-(best.curb + 0.8), -SPACING / 2, 0.085);
+      // only where the walk is drawn: 6.5 m short of the corners
+      const along = (p) => (p.e - best.a[0]) * best.te + (p.n - best.a[1]) * best.tn;
+      const ends = [[-7, 1.6], [-5.5, 2.6], [6, 1.9], [7.5, 2.9], [-9, 2.2], [4.5, 2.4]].map(([a, b]) =>
+        out(-(best.curb + b), -SPACING / 2 + a, 0.085)).filter((p) => along(p) > 7 && along(p) < best.l - 7);
+      if (ends.length < 2 || along(foot) < 7 || along(foot) > best.l - 7) return null;
+      return { head, foot, ends, laneX: -2.95 };
+    };
+    r.exchange = createExchange({
+      trains: r.line.trains, stops: r.stops, doors, spots, seats: r.seats,
+      frameOf: (t, c) => r.frames[t.i][c], stopFrameOf: (k, c) => r.stopFrames[k][c], floor: CAR_FLOOR, seatY: SEAT_Y,
+      // along the knee space to the car's side, onto the running board, down to the street
+      pathOut: (q, d) => {
+        const p = standOf(q), path = [[p.x, p.z]];
+        if (Math.abs(p.z - d.z) > 1e-3) path.push([p.x, d.z]);
+        return [...path, [-1.17, d.z], [-1.75, d.z]];
+      },
+      // the rider nearer the curb end of the bench is in the way
+      blocks: (o, q) => o.door === q.door && o.c === q.c && o.x < q.x - 1e-3,
+      floorAt: (x) => {
+        const a = Math.abs(x);
+        if (a <= 1.0) return CAR_FLOOR;
+        if (a < 1.1) return CAR_FLOOR + (BOARD_Y - CAR_FLOOR) * (a - 1.0) / 0.1;
+        if (a <= 1.25) return BOARD_Y;
+        if (a < 1.6) return BOARD_Y + (street - BOARD_Y) * (a - 1.25) / 0.35;
+        return street;
+      },
+      // only a car standing where it stopped by itself (one handed back mid-block is not at the corner)
+      standsAt: (t) => !!t.at && Math.abs(t.u - t.at.u) < 0.3,
+      visible: (t) => r.shown[t.i],
+      keep: (t, d) => d === r.visitorDoor && r.ridden.has(t),
+      offShare: 0.3, onShare: 0.6,
+      away: awayOf, leaveShare: 0.75, fill: 0.3, comeEvery: 8, seatCap: 0.7,
+    });
+    r.exchange.watch(view.seen);
+  }
 
   // ---- the fair transit service: one for both lines ----
   const v = new THREE.Vector3();
@@ -194,41 +296,30 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
     stops: runs.flatMap((r) => r.stops),
     routes: runs.map((r) => ({ name: r.s.label, word: 'cable car', pts: Array.from({ length: 64 }, (_, k) => { const p = r.route.at(k * r.L / 63); return [p.e, p.n]; }) })),
     cars: () => current,
-    update(dt) { for (const r of runs) { r.line.update(dt); place(r); } refresh(); },
-    waitFor(id) { const r = lineOf(id); const ok = r ? r.line.waitFor(id) : false; if (r) place(r); refresh(); return ok; },
+    update(dt) { for (const r of runs) { r.line.update(dt); r.exchange.update(dt); place(r); } refresh(); },
+    waitFor(id) {
+      const r = lineOf(id);
+      if (r) r.exchange.settle();
+      const ok = r ? r.line.waitFor(id) : false;
+      if (r) place(r);
+      refresh();
+      return ok;
+    },
     hold(id, on) { const x = find(id); if (x) x.r.line.hold(x.t.i, on); },
-    riding() {},
+    // the visitor's own bench end is theirs while they ride: that bench is not emptied or filled
+    riding(id, on) { const x = find(id); if (x) x.r.ridden[on ? 'add' : 'delete'](x.t); },
     controls: () => ({ name: 'grip', taken: 'You have the grip lever', back: 'The gripman takes the grip back' }),
     drive(id, on) { const x = find(id); if (x) x.r.line.drive(x.t.i, on); refresh(); },
     throttle(id, f) { const x = find(id); if (x) x.r.line.throttle(x.t.i, f); },
   };
   // T-4413's hand on the controls (transit-ride.js): take them, drive, hand them back
   service.driver = handOver(service, { seat: 'platform' });
+  service.boarding = runs.map((r) => r.exchange); // for the shot tools and tests
 
-  // ---- people: riders on the open benches, a gripman at each lever ----
-  const pool = [], crewPool = [];
-  function riders(eye, reach = Infinity) {
-    let n = 0;
-    for (const [ri, r] of runs.entries()) r.line.trains.forEach((t, i) => {
-      if (!r.shown[i]) return;
-      for (let c = 0; c < r.cars; c++) {
-        const f = r.frames[i][c];
-        v.setFromMatrixPosition(f);
-        if (eye && Math.hypot(v.x - eye.e, -v.z - eye.n) > reach) continue;
-        const closed = r.state && c > 0;
-        benchesOf(c, closed).forEach(([z, face], k) => [-0.7, 0, 0.7].forEach((x, q) => {
-          if (c === 0 && z === 1.38 && x === -0.7) return; // the visitor's place
-          if (seeded(ri * 31 + i, c * 16 + k, q) >= TAKEN) return;
-          const item = pool[n] ?? (pool[n] = { m: new THREE.Matrix4(), i: 0 });
-          l4.makeRotationY(face > 0 ? 0 : Math.PI).setPosition(x, 1.225, z - face * 0.2);
-          item.m.multiplyMatrices(f, l4);
-          item.i = Math.floor(seeded(q, k, c + i * 3 + ri * 11) * 997);
-          n++;
-        }));
-      }
-    });
-    return pool.slice(0, n);
-  }
+  // ---- people: riders on the open benches and those stepping down and up, a gripman at each lever ----
+  const gather = (what) => (eye, reach) => runs.flatMap((r) => r.exchange[what](eye, reach));
+  const riders = gather('seated'), rising = gather('rising'), walkers = gather('walking'), waiting = gather('standing');
+  const crewPool = [];
   function crews(eye, reach = Infinity) {
     let n = 0;
     for (const r of runs) r.line.trains.forEach((t, i) => {
@@ -243,5 +334,6 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
     });
     return crewPool.slice(0, n);
   }
-  return { meshes, service, riders, crews, lines: runs.map((r) => r.line), runs };
+  return { meshes, service, riders, rising, walkers, waiting, crews, lines: runs.map((r) => r.line), runs,
+    exchanges: runs.map((r) => r.exchange), watch: (camera) => view.look(camera) };
 }

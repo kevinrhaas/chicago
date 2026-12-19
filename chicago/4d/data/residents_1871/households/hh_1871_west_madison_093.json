@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_093",
  "scene": "1871",
- "name": "The Conlon household at 202 Fulton",
+ "name": "The Fell household at 150 W. Washington",
  "head": "hh_1871_west_madison_093_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0470_017_n_07",
+   "place_or_structure_id": "context1871_sanborn_s6_t0396",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Kaie Conlon at 202 Fulton (p. 218); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Rebecca Fell at 150 W. Washington (p. 310); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 218",
-   "claim": "The head of the household as the alphabetical directory prints them: Conlon Kaie Mrs, no calling printed, r. 202 Fulton. The rest of the household is reconstructed."
+   "locator": "p. 310",
+   "claim": "The head of the household as the alphabetical directory prints them: Fell Rebecca Mrs., seamstress, r. 150 W. Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_093_1",
-   "name": "Mrs. Kaie Conlon",
+   "name": "Mrs. Rebecca Fell",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -52,6 +52,12 @@
     "high": 59,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
+   },
+   "occupation": {
+    "value": "seamstress",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 310."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -70,17 +76,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 218: printed 'Conlon Kaie Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 310: printed 'Fell Rebecca Mrs.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 218)",
+     "value": "As Edwards' 1871 directory prints it (p. 310)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "202 Fulton",
+     "value": "150 W. Washington",
      "grade": "attested"
     },
     {
@@ -89,9 +95,9 @@
      "grade": "reconstructed"
     },
     {
-     "label": "Work",
-     "value": "Keeping house",
-     "grade": "reconstructed"
+     "label": "Calling",
+     "value": "Seamstress",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -112,8 +118,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 218",
-     "claim": "Conlon Kaie Mrs, no calling printed, r. 202 Fulton"
+     "locator": "p. 310",
+     "claim": "Fell Rebecca Mrs., seamstress, r. 150 W. Washington"
     }
    ],
    "history": {
@@ -122,13 +128,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Kaie Conlon living at 202 Fulton (p. 218). She was born about 1812 in New York. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Mrs. Rebecca Fell, seamstress, living at 150 W. Washington (p. 310). She was born about 1812 in New York. She works as a seamstress, and the household lives on the West Side near Halsted and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_093_3",
-   "name": "Anna Conlon",
+   "name": "Anna Fell",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -197,7 +203,7 @@
   },
   {
    "id": "hh_1871_west_madison_093_4",
-   "name": "Benjamin Conlon",
+   "name": "Benjamin Fell",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

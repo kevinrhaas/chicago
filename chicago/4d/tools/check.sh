@@ -966,6 +966,10 @@ step "The town at a distance: every person has one tier at every distance, middl
   node tools/test_crowd.mjs
 step "The 1893 fair's crowd follows the day's paid admissions and the hour (the season sums to the printed total, each month to its gate receipts, closed days shut), walks and stands only on the fair's paving clear of its furnishings and anything drawn over it, keeps within every detail's limit and its people in place as the visitor walks, with the Columbian Guard out and visitors in 1893 dress (T-4415)" \
   node tools/test_fair_throng_1893.mjs
+step "The 1893 rolling chairs go round the Court of Honor on its paving and bridges (the round is what the layer lays), call at six stations without closing on each other, carry riders with an attendant at every push bar, and the visitor can ride one from any station or push it and hand it back (T-4415)" \
+  node tools/test_rolling_chairs_1893.mjs
+step "The 1893 rolling chairs' round is what tools/lay_rolling_chairs_1893.mjs lays on the published context's paving and canal bridges, clear of every furnishing (T-4415)" \
+  node tools/lay_rolling_chairs_1893.mjs --check
 step "1933 fair visitors turn, pause and talk while leaving room for each other (T-4365)" \
   node tools/test_fair_people_1933.mjs
 step "1933 promenade routes and queues clear transit and service posts on Light (T-4365)" \
@@ -986,6 +990,8 @@ step "1871's Sunday street crowd: at four on the Sunday every block face of Stat
   node tools/test_town_crowd_1871.mjs
 step "1871's ball grounds on game days: the White Stockings' sixteen home dates before the fire, sourced; the grounds fill through the afternoon, the stands first and the outfield ropes only for the biggest crowds, 29 September fullest, everyone in by a gate, facing the field, standing on the stands' rows; nobody on another day, outside the hours or while the fire has the city (T-4172)" \
   node tools/test_ball_crowd_1871.mjs
+step "1871's ball game on game days: both nines in their club's 1871 wear (spring and summer for the White Stockings), unnamed, out from the gate to their benches, underhand pitches from the box, swings, throws and catches whose ball reaches a player, an umpire, spectators cheering the hits, innings looping to the same places, on game days in the players' hours only (T-4175)" \
+  node tools/test_ball_game_1871.mjs
 step "The Great Fire in free roam: a clock from before the barn catches to the fire's end, real time up to a quarter hour a second, the jaunt's twelve moments at their hours and places, the fire's edge a street the front reaches minutes on and facing it, where the visitor stands in words (T-3816)" \
   node tools/test_fire_clock.mjs
 step "The fire night's scenes about the visitor in free roam: on the street they stand in, groups out of the accounts (a trunk dragged, a sick woman in her mattress, bundles, a feather bed, people running from it, sightseers, watchers) by the fire's minutes to it, on the walk on their right away from the fire, past the visitor, shown and hidden well away, on a loop, fewer on a phone, made again off the block or as the fire comes (T-3816)" \
@@ -5331,20 +5337,28 @@ step "1933 fair parking fields, west fence and 18th Street footbridge rederive f
   python3 tools/edges_1933.py --check
 step "1933 parking fields keep their cars off the tracks and halls, the fence has no gaps and the footbridge stairs climb evenly (T-4399)" \
   node tools/test_edges_1933.mjs
+step "1933 Central Station and the Roosevelt Road and 23rd Street viaducts stand clear of the tracks and the survey boxes, and the 12th Street stair climbs evenly (T-4418)" \
+  node tools/test_surroundings_1933.mjs
 step "1933 South Side lots, alleys, houses and shops keep to their blocks and off the landmarks (T-4400)" \
   node tools/test_south_fabric_1933.mjs
 step "1933 South Side landmarks stand clear of the streets and the block fill (T-4401)" \
   python3 tools/test_south_landmarks_1933.py
 step "1933 Saturday crowd circuits are what fair_crowd_1933.mjs writes (T-4403)" \
   node tools/fair_crowd_1933.mjs --check
+step "1933 Pabst Casino, Hollywood, Cactus Pergola and Seminole village stand on their plans, and resting visitors sit on real seats (T-4419)" \
+  node tools/test_island_south_1933.mjs
 step "1933 lagoon launches and the gondola can be steered by the water, banks and bridges (T-4413)" \
   node tools/test_lagoon_helm_1933.mjs
 step "Boats with a crew can be ridden while her people sail her, out and back or round her course (T-4413)" \
   node tools/test_boat_captain.mjs
 step "1893 lagoon boats can be steered or ridden with their pilot (T-4413)" \
   node tools/test_fair_boats_helm_1893.mjs
+step "1933 launch pilots, the gondolier and 1893 boatmen stand at their helms and leave when the visitor steers (T-4420)" \
+  node tools/test_boat_crew.mjs
 step "1933 buses, trains, streetcars, chairs and parked cars can be driven, and streetcars and cars ridden (T-4413)" \
   node tools/test_land_drive_1933.mjs
+step "1933 South Side motor coaches run on Michigan and South Park, cars turn at corners, and no coach, car or truck overlaps another or stands jammed (T-4421)" \
+  node tools/test_city_traffic_1933.mjs
 
 # T-3895. The 1871 house lots (owner, 2026-11-29: "alleys and front yards and fences and gardens
 # and furniture all over the city is missing"): every house's fences, yards, outbuildings,
@@ -5450,6 +5464,15 @@ step "No 1871 filler building stands more than half a metre inside a landmark or
   python3 -I tools/check_1871_filler_overlaps.py
 selftest "The filler-overlap check refuses what it is for: a row reaching into a landmark is dropped, two fronts crossing in a plus are refused, a row touching a landmark's line is kept" \
   python3 -I tools/check_1871_filler_overlaps.py --self-test
+# T-4183 (the owner, 2026-12-13: "just make sure you don't start needing to shift things to block
+# roads or rails or walkways etc"): no more filler buildings on a carriageway, walk, crossing,
+# bridge deck, quay or track than dev had when the town was drawn to the Sanborn sheets.
+step "No more 1871 filler buildings stand on a street, walk, crossing, deck, quay or track than dev had (T-4183)" \
+  python3 -I tools/check_1871_buildings_off_ways.py
+selftest "The ways check counts a building on a road, a deck or by a track, and not one touching a walk's edge" \
+  python3 -I tools/check_1871_buildings_off_ways.py --self-test
+step "The names the 1868-9 Sanborn sheets print on 1871 buildings are looked up in Edwards 1871 as the town places it (T-4183)" \
+  python3 -I tools/check_1871_sanborn_names.py --check
 
 # T-4167 (Kevin's leftovers list, 2026-12-12). Named 1871 buildings stand off the walks and
 # roadways the 1871 plan draws (each refusal written in the tool), and the THEN line's old

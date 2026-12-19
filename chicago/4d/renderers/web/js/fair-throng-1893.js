@@ -84,7 +84,11 @@ export function densityAt(e, n) {
 }
 const MAX_DENSITY = Math.max(1, ...DENSITY.map((z) => z.w));
 /** The paving's finishes weighed as walked: the narrow border less than the open courts. */
-const FINISH_W = Object.freeze({ edging: 0.35, court: 1, terrace: 1, promenade: 1, path: 0.85 });
+// The walks' finishes (fair_walks.py SURFACES_1893): asphalt courts and terraces, macadam
+// promenades and Midway, gravel paths, plank sidewalks outside the fence, worn earth at cut
+// corners and in the Woodlawn lanes, brick gutters. (The older names stay for older docs.)
+const FINISH_W = Object.freeze({ edging: 0.35, asphalt: 1, macadam: 1, gravel: 0.85, plank_ns: 0.6, plank_ew: 0.6, worn: 0.3,
+  court: 1, terrace: 1, promenade: 1, path: 0.85 });
 
 function hash(str) {
   let h = 2166136261;

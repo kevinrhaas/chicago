@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_079",
  "scene": "1871",
- "name": "The Anderson household at 245 Superior",
+ "name": "The Whipple household at 253 Oak",
  "head": "hh_1871_north_clark_079_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0194_009_n_05",
+   "place_or_structure_id": "context1871_core_0153_002_s_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Anna Anderson at 245 Superior (p. 77); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mary H. Whipple at 253 Oak (p. 943); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 77",
-   "claim": "The head of the household as the alphabetical directory prints them: Anderson Anna Mrs., midwife, HiS Milwaukee av. Anderson Anna Mrs, r. 245 Superior. The rest of the household is reconstructed."
+   "locator": "p. 943",
+   "claim": "The head of the household as the alphabetical directory prints them: Whipple Mary H. Miss, assistant teacher, P.ush St. school, r. 253 Oak. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_079_1",
-   "name": "Mrs. Anna Anderson",
+   "name": "Mary H. Whipple",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 77: printed 'Anderson Anna Mrs.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 943: printed 'Whipple Mary H. Miss', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 77)",
+     "value": "As Edwards' 1871 directory prints it (p. 943)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "245 Superior",
+     "value": "253 Oak",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 77",
-     "claim": "Anderson Anna Mrs., midwife, HiS Milwaukee av. Anderson Anna Mrs, r. 245 Superior"
+     "locator": "p. 943",
+     "claim": "Whipple Mary H. Miss, assistant teacher, P.ush St. school, r. 253 Oak"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Anna Anderson living at 245 Superior (p. 77). She was born about 1831 in Connecticut and came to Chicago about 1866. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Mary H. Whipple living at 253 Oak (p. 943). She was born about 1831 in Connecticut and came to Chicago about 1866. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_079_3",
-   "name": "Horace Anderson",
+   "name": "Horace Whipple",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -217,7 +217,7 @@
   },
   {
    "id": "hh_1871_north_clark_079_4",
-   "name": "John Anderson",
+   "name": "John Whipple",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

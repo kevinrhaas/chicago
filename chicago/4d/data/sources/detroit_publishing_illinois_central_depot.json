@@ -1,0 +1,26 @@
+{
+  "id": "detroit_publishing_illinois_central_depot",
+  "type": "photograph",
+  "citation": "Detroit Publishing Co., views of the Illinois Central depot (Central Station), Chicago, c.1890-1910: \"Illinois Central depot, Chicago\" (LC-D4-13260); \"[Illinois Central Railway depot, Chicago, Ill.]\" (LC-D4-34704, LC-D4-34705); \"Illinois Central [Railway] station, Chicago, Ill.\" (LC-D4-70181); \"Lake front from Illinois Central station, Chicago, Ill.\" (LC-D4-12544).",
+  "author": "Detroit Publishing Co.",
+  "date": "1890-1910",
+  "describes_date": "1900",
+  "repository": "Library of Congress, Prints and Photographs Division, Detroit Publishing Company Collection",
+  "url": "https://www.loc.gov/pictures/item/2016808531/",
+  "locator": "LoC items 2016808531, 2016809850, 2016809851, 2016813819 and 2016801916.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "No known restrictions on publication (Library of Congress rights statement for the Detroit Publishing collection).",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Viewed the service images on 2026-12-18 (T-4418). Heights were scaled from LC-D4-13260 against the Rand McNally tower height; no camera was solved.",
+  "what_it_supplies": [
+    "The north elevation: a nine-storey office block three bays wide under a hipped roof, the clock tower with corner turrets, clock dials and a pyramid roof, and a lower range with a large hipped roof to the east",
+    "The round carriage arch at the base of the tower's west side",
+    "Open park north of the station, and the lake front looking north from the tower (LC-D4-12544)"
+  ],
+  "what_it_does_not_supply": [
+    "The building as it stood in 1933",
+    "Colours, or the south and east sides in full"
+  ]
+}
