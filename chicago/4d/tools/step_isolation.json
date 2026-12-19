@@ -6386,6 +6386,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fair_attractions_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fair_boats_helm_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6483,6 +6487,10 @@
       "wrote_ignored": []
     },
     "tools/test_fire_scenes.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_fireworks_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7651,6 +7659,10 @@
       "wrote_ignored": []
     },
     "tools/test_midway_rides_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_midway_three_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

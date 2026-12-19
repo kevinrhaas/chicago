@@ -607,10 +607,18 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   // line, the Midway's fronts, the searchlights); hidden by day, so the day frame is unchanged.
   if (historic && out.doc.fair_districts?.length) {
     const { createFairIllumination1893 } = await import('./fair-lighting-1893.js');
+    // T-4428: the Ferris Wheel's own lamps hang on its turning wheel and its pillars.
+    const ferris = { wheel: out.group.getObjectByName('context:fair:ferris-wheel-1893:rim'),
+      station: out.group.getObjectByName('context:fair:ferris-wheel-1893') };
     const lights = createFairIllumination1893({ doc: out.doc, ground, detail, confidence,
-      bridgeLamps: crossings?.lamps ?? [] });
+      bridgeLamps: crossings?.lamps ?? [], ferris: ferris.wheel && ferris.station ? ferris : null });
     for (const mesh of lights.meshes) out.group.add(mesh);
     out.illumination = lights;
+    // T-4428: the fireworks from the platform in the lake, on the nights the sources give.
+    const { createFireworks1893 } = await import('./fireworks-1893.js');
+    const fireworks = createFireworks1893({ ground, detail, confidence });
+    for (const mesh of fireworks.meshes) out.group.add(mesh);
+    out.fireworks = fireworks;
   }
   if (out.doc.fair_rail) {
     const { fairRail } = await import('./fair-rail-1893.js');
@@ -699,6 +707,26 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     fairRuns.push(chairs);
     out.rollingChairs = chairs;
   }
+  // T-4431: the Rolling Chair Company's stations at the gates and building entrances.
+  let stations = null;
+  if (historic) {
+    const { createChairStations } = await import('./chair-stations-1893.js');
+    stations = createChairStations({ ground, confidence, detail });
+    for (const mesh of stations.meshes) {
+      out.group.add(mesh);
+      meshes.push(mesh);
+      pickable.set(mesh, stations.site);
+      out.census.triangles += mesh.geometry.index ? mesh.geometry.index.count / 3 * mesh.count : mesh.geometry.getAttribute('position').count / 3 * mesh.count;
+    }
+    footprints.push(...stations.footprints);
+  }
+  // T-4431: Buffalo Bill's grandstand, filled at show times (its stands are drawn with the 1893
+  // neighbourhood by streets-1893.js / west-grounds-1893.js).
+  if (historic && out.doc.neighborhood) {
+    const { wildWestAudience } = await import('./wild-west-audience-1893.js');
+    out.wildWestAudience = wildWestAudience({ ground, detail });
+    fairRuns.push(out.wildWestAudience);
+  }
   if (fairRuns.length) {
     const { createFairFigures } = await import('./fair-figures-1893.js');
     const figures = createFairFigures({ parent: out.group, light: detail === 'light' });
@@ -742,7 +770,11 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       figures.place('walking', walking);
       figures.place('rising', rising);
       figures.place('footboard', footboard);
-      if (attendants) attendants.place(chairs.attendants(eye, reach));
+      if (attendants) {
+        // T-4431: the stations' attendants wait at their chairs' bars while the chairs are let (not on a closed day)
+        const going = chairs.attendants(eye, reach), open = !chairs.parked;
+        attendants.place(stations && open ? going.concat(stations.attendants(eye, reach)) : going);
+      }
     };
   }
   const wind = historic ? await import('./fair-wind-1893.js') : null;

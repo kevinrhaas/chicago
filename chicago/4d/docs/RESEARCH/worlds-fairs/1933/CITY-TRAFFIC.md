@@ -56,7 +56,8 @@ northern area.
   stand at the kerb, more of them on the shopping streets.
 - **Streetcars.** There is about one car every 420 m of track each way. Each car stops at
   the near side of every crossing for 6–16 s. It turns back at the edge of the modelled city
-  by a crossover, after a 25–45 s stand. Overhead wire is at 5.6 m, with span wires and
+  by a crossover, after a 12–24 s stand (T-4425; was 25–45 s), taken at the crossing's
+  stop line, never inside the crossing. Overhead wire is at 5.6 m, with span wires and
   poles every 36 m.
 - **Right of way.** Traffic keeps right. Cross streets give way to through streets and to
   streetcars. A vehicle turning a corner, or turning round at the end of a street, has the
@@ -85,6 +86,18 @@ northern area.
   over Prairie, south of Cermak) now hold their whole long crossing (the stop line is set back by the
   angle), and two vehicles there no longer count as on the same road; this cleared two
   standing jams (Cottage Grove at Prairie, State at Cermak) in a twelve-minute run.
+- **Streetcars clear of each other (T-4425).** Where two tracks come close enough for two
+  cars to touch (a terminal's crossover, a corner where one line turns across another, a
+  shallow crossing), the track is cut into signal blocks; each block knows which others it
+  fouls. A car takes every block ahead of it before it moves into the first, together with
+  the crossing it is about to cross, and holds it until its whole body is past. Two cars on
+  the same track one behind the other never foul each other. A car waiting at a crossing
+  for more than 8 s is let through before a newer arrival (first come, first served), and no
+  car enters a crossing until there is room for it on the far side (do not block the box).
+  Parked cars that touch any streetcar or motor coach path are taken away when the network
+  is laid. In a five-minute run no streetcar overlaps another (14 before), and the longest
+  hold fell from 121 s to 80 s. The block signals, their extent and the stand times are
+  liberties; the 1933 Surface Lines' own rules at these places are not recorded here.
 - **People.** Their places, numbers, hours out, pace and dress are chosen. They walk the
   blocks there and back, stand at shop doors and at streetcar corners, and stand in front of
   houses (in place of porches and stoops). Their dress comes from the fair's 1933 clothing
@@ -95,5 +108,11 @@ northern area.
 - The Cermak and Indiana cars over the 23rd Street viaduct to the fair entrances (the
   viaduct is not modelled). The extension of route 12 into Grant Park came on 1 August 1933,
   after the scene date.
+- A twelve-minute run still builds a slow queue at State and Cermak in busy minutes (the
+  longest hold about 150 s, every car moving in turn, none locked); the old figure was 122 s.
 - Wheels that turn;
   headlamps after dark; riders boarding and alighting.
+
+### The visitor's car never freezes a junction (T-4425, round 3)
+
+A car the visitor drives, or leaves in the roadway, is a loose obstacle. Room ahead of a vehicle is measured to where its nose would first touch that car's outline along its own path, so a car alongside is not "in front". A vehicle held more than 5 s by a loose car gives back the crossings, turning places and streetcar blocks it has not yet reached, and takes them again under the ordinary rules. A vehicle queued on the visitor's car gets no first-come precedence at a crossing. `test_land_drive_1933` asserts that everything within 40 m of the visitor's car moves on within a minute, except what is queued on the car itself.

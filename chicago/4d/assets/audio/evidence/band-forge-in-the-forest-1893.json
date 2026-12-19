@@ -1,0 +1,19 @@
+{
+  "source_url": "https://archive.org/details/loc-jukebox-5482-the-forge-in-the-forest",
+  "creator": "Kendle's First Regiment Band (recorded 1901)",
+  "description": "\"The Forge in the Forest\" (Michaelis), played by Kendle's First Regiment Band, recorded 1901. A piece on the bands' programmes at the fair on 4 July 1893 (Chicago Herald, New York Herald and Chicago Tribune programmes, as gathered at worldsfairchicago1893.com, \"Fourth at the Fair, Part 16\").",
+  "license": "Public domain (Public Domain Mark 1.0)",
+  "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "retrieved": "2026-12-19",
+  "source_page_sha256": "441a9e4d9c3a73a0901472b3f6ed10c2e84ddc0386461d5fe2478dd4ab0ee671",
+  "download_url": "https://archive.org/download/loc-jukebox-5482-the-forge-in-the-forest/jukebox-5482_the-forge-in-the-forest.mp3",
+  "file_sha256": "800c0dfe983b9036cd9500ff4097a0246f652a6f2fe392d387c38bad7a2d6ea6",
+  "file_bytes": 1344382,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 1,
+    "bits_per_sample": 0
+  },
+  "rights_note": "A commercial recording made in 1901, before 1923: in the public domain in the United States since 1 January 2022 (Music Modernization Act, 17 U.S.C. 1401); the composition is public domain by age. The Library of Congress National Jukebox transfer on the Internet Archive carries the Public Domain Mark 1.0."
+}

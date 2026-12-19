@@ -330,6 +330,8 @@ export function rollingChairs({ ground = () => 0, material, light = false, chair
   return {
     // riders sit with their feet forward on the footboard (fair-figures-1893.js `footboard`)
     meshes: [body, wheels, casters], service, riders, riderKind: 'footboard', crews: () => [], attendants, bodies, update, round, path, stops, line,
+    /** T-4431: whether this is a closed day (the stations' attendants stay away too). */
+    get parked() { return parked; },
     /** A closed day: the chairs stand empty at their stations and nobody is hired. */
     park(on) {
       parked = !!on;

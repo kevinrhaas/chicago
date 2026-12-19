@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_002",
  "scene": "1871",
- "name": "The Forbes household at 18 Erie",
+ "name": "The Peterson household at 215 N. Green",
  "head": "hh_1871_milwaukee_avenue_002_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0071_022_s_02",
+   "place_or_structure_id": "context1871_curve_5526_r_177",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John H. Forbes at 18 Erie (p. 326); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Christian Peterson at 215 N. Green (p. 712); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 326",
-   "claim": "The head of the household as the alphabetical directory prints them: Forbes John H., porter, French & Baker, r. 18 Erie. The rest of the household is reconstructed."
+   "locator": "p. 712",
+   "claim": "The head of the household as the alphabetical directory prints them: Peterson Christian, tailor, (i.W. Mathews, r. 215 N. Green. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_002_1",
-   "name": "John H. Forbes",
+   "name": "Christian Peterson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "porter",
+    "value": "tailor",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 326."
+    "note": "As Edwards' 1871 directory prints the calling, p. 712."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 326: printed 'Forbes John H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 712: printed 'Peterson Christian', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 326)",
+     "value": "As Edwards' 1871 directory prints it (p. 712)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "18 Erie",
+     "value": "215 N. Green",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Porter",
+     "value": "Tailor",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "French & Baker, 113 Kinzie",
-     "grade": "inferred"
+     "value": "(i.W. Mathews, 224 S. Jefferson",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 326",
-     "claim": "Forbes John H., porter, French & Baker, r. 18 Erie"
+     "locator": "p. 712",
+     "claim": "Peterson Christian, tailor, (i.W. Mathews, r. 215 N. Green"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John H. Forbes, porter, living at 18 Erie (p. 326). He was born about 1814 in Pennsylvania and came to Chicago about 1865. He works as a porter, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at French & Baker, 113 Kinzie (the directory prints it). The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Christian Peterson, tailor, living at 215 N. Green (p. 712). He was born about 1814 in Pennsylvania and came to Chicago about 1865. He works as a tailor, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at (i.W. Mathews, 224 S. Jefferson (the directory prints it). The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_002_2",
-   "name": "Ellen Forbes",
+   "name": "Ellen Peterson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1820 in Pennsylvania and came to Chicago about 1865. She keeps house for her husband John and their family on the West Side near Milwaukee Avenue. The family's church is Second Presbyterian."
+     "She was born about 1820 in Pennsylvania and came to Chicago about 1865. She keeps house for her husband Christian and their family on the West Side near Milwaukee Avenue. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_002_3",
-   "name": "Abby Forbes",
+   "name": "Abby Peterson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -282,90 +282,6 @@
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
      "She was born about 1854 in Pennsylvania and came to Chicago about 1865."
-    ]
-   }
-  },
-  {
-   "id": "hh_1871_milwaukee_avenue_002_10",
-   "name": "Daniel Wright",
-   "relationship": "boarder",
-   "grade": "reconstructed",
-   "sources": [
-    "census_1870_us_vol1",
-    "edwards_chicago_directory_1871",
-    "mitchell_1870_chicago_map"
-   ],
-   "sex": "male",
-   "age_band": {
-    "value": "23-23",
-    "low": 23,
-    "high": 23,
-    "tier": "reconstructed",
-    "note": "Seeded within the household's believable spread of ages; not recorded."
-   },
-   "occupation": {
-    "value": "freight handler",
-    "tier": "reconstructed",
-    "note": "A trade in the words of Edwards's 1871 directory, chosen for the household's means and community; not a listing."
-   },
-   "present_on_scene_date": {
-    "value": "present",
-    "confidence": "reconstructed",
-    "note": "A reconstructed resident of the 1871 city; no source places this person."
-   },
-   "note": "One of the city's 298,977 people of the 1870 census, whom no source names; carded so the streets of 8 October 1871 have their people. Name, age, birthplace, trade, household and day are reconstructed (L-town-people-1871).",
-   "reconstruction": {
-    "stage": "reconstructed_resident",
-    "ticket": "T-3690",
-    "liberty": "L-town-people-1871",
-    "name": "reconstructed",
-    "history": "reconstructed"
-   },
-   "name_basis": {
-    "value": "reconstructed",
-    "grade": "reconstructed",
-    "note": "No source names him: a name common among the American-born people of the period, chosen for this card. Any likeness to a real Chicagoan of 1871 is the commonness of the name."
-   },
-   "card_facts": [
-    {
-     "label": "Name",
-     "value": "Reconstructed (no source names them)",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Age in 1871",
-     "value": "About 23",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Born",
-     "value": "Illinois",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Community",
-     "value": "American-born",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Work",
-     "value": "Freight handler",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A commission house's door on South Water Street, where its dray stands",
-     "grade": "reconstructed"
-    }
-   ],
-   "evidence": [],
-   "history": {
-    "title": "A reconstructed history",
-    "grade": "reconstructed",
-    "liberty": "L-town-people-1871",
-    "caveat": "No source tells this life: every particular of it is ours.",
-    "paragraphs": [
-     "He was born about 1848 in Illinois and born in Chicago. He boards with the Forbes household and works as a freight handler. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands."
     ]
    }
   }

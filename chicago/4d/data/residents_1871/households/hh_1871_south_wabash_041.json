@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_041",
  "scene": "1871",
- "name": "The Mason household at 288 State",
+ "name": "The Webster household at Eldridge ct.",
  "head": "hh_1871_south_wabash_041_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s15_t1595",
+   "place_or_structure_id": "context1871_core_0066_013_n_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Alfred Mason at 288 State (p. 611); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John H. Webster at Eldridge ct. (p. 931); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 611",
-   "claim": "The head of the household as the alphabetical directory prints them: Mason Alfred, shoes, r. 288 State. The rest of the household is reconstructed."
+   "locator": "p. 931",
+   "claim": "The head of the household as the alphabetical directory prints them: Webster John H, no calling printed, r. Eldridge ct.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_041_1",
-   "name": "Alfred Mason",
+   "name": "John H. Webster",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 611: printed 'Mason Alfred', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 931: printed 'Webster John H', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 611)",
+     "value": "As Edwards' 1871 directory prints it (p. 931)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "288 State",
+     "value": "Eldridge ct.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 611",
-     "claim": "Mason Alfred, shoes, r. 288 State"
+     "locator": "p. 931",
+     "claim": "Webster John H, no calling printed, r. Eldridge ct."
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Alfred Mason living at 288 State (p. 611). He was born about 1830 in Indiana and came to Chicago about 1855. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints John H. Webster living at Eldridge ct. (p. 931). He was born about 1830 in Indiana and came to Chicago about 1855. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_041_2",
-   "name": "Caroline Mason",
+   "name": "Caroline Webster",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1833 in Indiana and came to Chicago about 1855. She keeps house for her husband Alfred and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "She was born about 1833 in Indiana and came to Chicago about 1855. She keeps house for her husband John and their family on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   }

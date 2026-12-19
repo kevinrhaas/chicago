@@ -127,17 +127,43 @@ function campus(g,walk,length,width,levels,bays,cobb,light) {
 
 // Horse-shoe plan opens to the north. Each pair gives the inner and
 // outer ends of a radial bent, shared by adjoining bays of timber seating.
-function grounds(g,earth,light,block) {
-  const edge=[], radius=82, depth=17;
-  function bent(x,z,dx,dz) {
-    edge.push((r,y)=>[x+r*dx,y,z+r*dz]);
-  }
+const STAND={radius:82,depth:17,steps:18,rise:6.32,first:.55};
+function bents() {
+  const out=[], {radius}=STAND;
+  const bent=(x,z,dx,dz)=>out.push({x,z,dx,dz});
   for(let i=10;i>0;i--) bent(-radius,-9*i,-1,0);
   for(let i=0;i<=30;i++) {
     const t=i*Math.PI/30, x=-Math.cos(t), z=Math.sin(t);
     bent(radius*x,radius*z,x,z);
   }
   for(let i=1;i<=10;i++) bent(radius,-9*i,1,0);
+  return out;
+}
+/** T-4431: where the Wild West's grandstand stands (its frame: x east, z south, y up from the ground at
+ *  its origin), and its seats: on each tread of each bay, a place every 0.5 m along the row, facing the
+ *  arena. { x, y, z, yaw } in that frame, yaw turning the sitter's +z to face the arena's middle. */
+export const WILD_WEST_ORIGIN=Object.freeze({e:4049,n:-11683});
+export function wildWestSeats() {
+  const list=bents(), out=[], {depth,steps,rise,first}=STAND;
+  for(let i=1;i<list.length;i++) {
+    const a=list[i-1], b=list[i];
+    for(let j=1;j<steps;j++) {
+      const r=(j+.62)*depth/steps, y=first+rise*j/steps;
+      const ax=a.x+r*a.dx, az=a.z+r*a.dz, bx=b.x+r*b.dx, bz=b.z+r*b.dz;
+      const len=Math.hypot(bx-ax,bz-az), n=Math.max(1,Math.floor(len/.5));
+      // facing in: against the bay's outward direction
+      const dx=(a.dx+b.dx)/2, dz=(a.dz+b.dz)/2, yaw=Math.atan2(-dx,-dz);
+      for(let k=0;k<n;k++) {
+        const t=(k+.5)/n;
+        out.push({x:ax+(bx-ax)*t,y,z:az+(bz-az)*t,yaw,bay:i,row:j});
+      }
+    }
+  }
+  return out;
+}
+function grounds(g,earth,light,block) {
+  const edge=[], {radius,depth}=STAND;
+  for(const {x,z,dx,dz} of bents()) edge.push((r,y)=>[x+r*dx,y,z+r*dz]);
   const beam=(p,q,r=.14)=>g.rod(p,q,r,r,wood,4,false);
   for(const [i,a] of edge.entries()) {
     for(const r of [0,depth])beam(a(r,-.23),a(r,r?11:8.5),.21);
@@ -194,6 +220,82 @@ function grounds(g,earth,light,block) {
     const d=j%3?3.45:5;
     block([[x-3.5,0,z-d],[x+3.5,0,z-d],[x+3.5,0,z+d],[x-3.5,0,z+d]],j%3?6:4.6);
   }
+  backdrop(g,light,block);
+  deadwoodCoach(g,light,block,24,-66);
+}
+
+// T-4427: the painted canvas mountains that closed the arena's open end, the
+// show's scenery (Tribune, May 1893). Two wings on timber frames leave the
+// north approach open between them. The painting faces the stands (+z).
+const BACKDROP={z:-92,inner:10,outer:80,height:9.2};
+function backdrop(g,light,block) {
+  const {z,inner,outer,height}=BACKDROP, frame='#6d5035';
+  const sky='#a9bccb', haze='#c9d2d2', rock='#7b7688', shade='#625f73', snow='#eeeeea', hill='#6f7247', plain='#a58a5a';
+  for(const side of [-1,1]) {
+    const x0=side<0?-outer:inner, x1=side<0?-inner:outer;
+    // The canvas: sky above haze, painted side to the south; plain canvas behind.
+    g.quad([x0,.6,z],[x1,.6,z],[x1,height*.55,z],[x0,height*.55,z],haze);
+    g.quad([x0,height*.55,z],[x1,height*.55,z],[x1,height,z],[x0,height,z],sky);
+    g.quad([x1,.6,z-.03],[x0,.6,z-.03],[x0,height,z-.03],[x1,height,z-.03],canvas);
+    g.box([(x0+x1)/2,.3,z],[x1-x0,.6,.12],frame);
+    // Ranges of peaks, a far violet line and a nearer grey one, snow on the tallest.
+    const peaks=light?7:14;
+    for(const [k,tint,lo,hi,dz] of [[0,shade,5.4,8.6,.03],[1,rock,3.8,7.2,.05]]) {
+      let prev=[x0,2.4];
+      for(let i=1;i<=peaks;i++) {
+        const t=i/peaks, x=x0+(x1-x0)*t-(i<peaks?(x1-x0)/peaks*.5:0);
+        const y=i<peaks?lo+(hi-lo)*(.5+.5*Math.sin(i*2.3+k*1.7+side)):2.4;
+        const mid=[(prev[0]+x)/2,(prev[1]+y)/2-.9*(1-k*.3)];
+        for(const [a,b] of [[prev,mid],[mid,[x,y]]]) g.quad([a[0],2.4,z+dz],[b[0],2.4,z+dz],[b[0],b[1],z+dz],[a[0],a[1],z+dz],tint);
+        if(y>7&&!light) g.tri([x-.9,y-1.1,z+dz+.01],[x+.9,y-1.1,z+dz+.01],[x,y,z+dz+.01],snow);
+        prev=[x,y];
+      }
+    }
+    // Foothills and the plain painted down to the arena floor.
+    const rolls=light?4:9;
+    for(let i=0;i<rolls;i++) {
+      const a=x0+(x1-x0)*i/rolls, b=x0+(x1-x0)*(i+1)/rolls;
+      const ya=2.6+.9*Math.sin(i*1.9+side), yb=2.6+.9*Math.sin((i+1)*1.9+side);
+      g.quad([a,.6,z+.07],[b,.6,z+.07],[b,yb,z+.07],[a,ya,z+.07],i%2?hill:'#66683f');
+    }
+    g.quad([x0,.6,z+.09],[x1,.6,z+.09],[x1,1.3,z+.09],[x0,1.3,z+.09],plain);
+    // The frame behind: posts every seven metres, raking struts to the ground.
+    for(let x=x0;x<=x1+.01;x+=(x1-x0)/10) {
+      g.rod([x,0,z-.12],[x,height+.2,z-.12],.11,.11,frame,4,false);
+      if(!light)g.rod([x,height*.7,z-.12],[x,0,z-5],.07,.07,frame,4,false);
+    }
+    block([[x0,0,z-.3],[x1,0,z-.3],[x1,0,z+.3],[x0,0,z+.3]],height);
+  }
+}
+
+// The Deadwood mail coach the show's Indians attacked in the arena: a Concord
+// coach on leather thoroughbraces, standing ready by the scenery between acts.
+function deadwoodCoach(g,light,block,cx,cz) {
+  const body='#6b2f25', gear='#c49a3a', leather='#3b2a20', dark='#2a2522';
+  g.box([cx,1.75,cz],[1.5,1.35,2.5],body);
+  g.oval([cx,1.15,cz],[.75,.25,1.3],body,light?8:12,3);
+  for(const s of [-1,1]) {
+    g.box([cx+s*.76,2.05,cz],[.04,.55,1.6],dark);
+    g.rod([cx+s*.55,1.1,cz-1.4],[cx+s*.55,1.1,cz+1.4],.04,.04,leather,4,false);
+    // Wheels: the rear ones larger, yellow running gear, spokes on the near faces.
+    for(const [wz,r] of [[cz+1.15,.78],[cz-1.2,.62]]) {
+      g.rod([cx+s*.95,r,wz],[cx+s*1.03,r,wz],r,r,gear,light?10:16,true);
+      g.rod([cx+s*.9,r,wz],[cx+s*1.08,r,wz],.12,.12,dark,8,true);
+      if(!light) for(let k=0;k<6;k++) {
+        const t=k*Math.PI/6;
+        g.rod([cx+s*1.04,r+Math.cos(t)*r*.92,wz+Math.sin(t)*r*.92],[cx+s*1.04,r-Math.cos(t)*r*.92,wz-Math.sin(t)*r*.92],.025,.025,leather,4,false);
+      }
+    }
+  }
+  g.rod([cx-.95,.62,cz-1.2],[cx+.95,.62,cz-1.2],.05,.05,gear,6);
+  g.rod([cx-.95,.78,cz+1.15],[cx+.95,.78,cz+1.15],.05,.05,gear,6);
+  g.box([cx,2.25,cz-1.55],[1.3,.25,.6],leather);
+  g.box([cx,2.65,cz-1.35],[1.3,.55,.12],leather);
+  g.box([cx,1.6,cz+1.6],[1.2,.8,.7],leather);
+  g.box([cx,2.5,cz],[1.45,.08,2.3],dark);
+  for(const s of [-1,1]) g.rod([cx+s*.7,2.62,cz-1.1],[cx+s*.7,2.62,cz+1.1],.025,.025,gear,4,false);
+  g.rod([cx,.65,cz-1.5],[cx,.75,cz-4.2],.05,.04,gear,6);
+  block([[cx-1.1,0,cz-4.2],[cx+1.1,0,cz-4.2],[cx+1.1,0,cz+2],[cx-1.1,0,cz+2]],2.8);
 }
 
 export function addWestGrounds(pieces,footprints,ground,material,light) {
@@ -256,7 +358,7 @@ export function addWestGrounds(pieces,footprints,ground,material,light) {
       top:mesh.position.y+mesh.geometry.boundingBox.max.y});
     north-=length;
   }
-  const g=sculpture(), e=4049, n=-11683, y=ground(e,n);
+  const g=sculpture(), {e,n}=WILD_WEST_ORIGIN, y=ground(e,n);
   const owner={id:'wild_west_1893',label:'Buffalo Bill’s Wild West · grandstand and camp',
     source_ids:['tribune_wild_west_1893','raymond_whitcomb_jackson_park_1893'],confidence:'reconstructed',
     note:'An independent show outside the exposition. The May 8 Tribune describes the wooden pavilion. A promotional map places the arena between 62nd and 63rd Streets. Dimensions, roofing and tent arrangement are estimates.'};
