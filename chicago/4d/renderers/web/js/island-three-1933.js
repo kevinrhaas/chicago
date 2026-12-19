@@ -400,3 +400,25 @@ export function drawHollywoodBeach(record,datum,bottom,api) {
     }
   }
 }
+
+// T-4442. Hollywood's shops. The View Book (PDF page 40) lists shops with the Brown Derby and
+// the beach among Hollywood's five acres; nothing places or pictures them, so they are a modest
+// reconstruction (L-1933-hollywood-shops-4442): four small booths south of the Derby, open to
+// the island's walk over a counter, a coloured fascia and a striped awning. No lettering: what
+// they sold is not recorded.
+export function drawHollywoodShops(record,datum,bottom,api) {
+  const {light,ground}=api, k=meshKit(datum,api), frame=facadeFrame(datum,api);
+  const S=light?4:8;
+  for (const part of record.parts) {
+    const [a,b]=part.pts, c=mean(part.pts), g=ground(...c)-datum, h=part.height_m;
+    k.box(part.pts,g-.1,g+h,part.wall,'#6f6a62');
+    const fw=frame(a,b), w=fw.w;
+    fw.panel(.35,w-.35,g+1.0,g+2.25,'#2f2a26',.02);
+    fw.ledge(.25,w-.25,g+.92,g+1.0,'#8b6a48',.38);
+    fw.ledge(0,w,g+2.5,g+h,part.roof,.08);
+    for (let i=0;i<S;i++) {
+      const x0=w*i/S, x1=w*(i+1)/S, tint=i%2?'#f4efe2':part.roof;
+      k.two([...fw.xy(x0,.1),g+2.45],[...fw.xy(x1,.1),g+2.45],[...fw.xy(x1,.9),g+2.05],[...fw.xy(x0,.9),g+2.05],tint);
+    }
+  }
+}

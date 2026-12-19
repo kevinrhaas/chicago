@@ -16291,6 +16291,117 @@
       ]
     },
     {
+      "id": "hollywood_shops_1933",
+      "label": "Hollywood: the shops",
+      "note": "The View Book (PDF page 40) lists “shops” with the Brown Derby and the awning-covered beach among Hollywood's five acres. No source says where they stood or what they sold, and the April map draws the parcel empty, so they are a modest row of four small booths south of the Brown Derby, between the island's road (kept clear for the Greyhound coaches) and the beach, each open to the walk under a striped awning. Their number, size, form and colours are estimates.",
+      "source_ids": [
+        "sanborn_1933_century_progress",
+        "century_of_progress_1933_official_view_book"
+      ],
+      "parts": [
+        {
+          "basis": "Reconstructed. The View Book (PDF page 40) lists shops among Hollywood's five acres; neither it, the guide nor the April map places them. A row of four small booths beside the Brown Derby, facing the island's walk: site, size, form and colours are estimates.",
+          "pts": [
+            [
+              2462.03,
+              -3613.14
+            ],
+            [
+              2462.5,
+              -3617.11
+            ],
+            [
+              2464.88,
+              -3616.83
+            ],
+            [
+              2464.41,
+              -3612.86
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "flat",
+          "wall": "#efe6d2",
+          "roof": "#2b747f"
+        },
+        {
+          "basis": "Reconstructed. The View Book (PDF page 40) lists shops among Hollywood's five acres; neither it, the guide nor the April map places them. A row of four small booths beside the Brown Derby, facing the island's walk: site, size, form and colours are estimates.",
+          "pts": [
+            [
+              2462.63,
+              -3618.24
+            ],
+            [
+              2463.1,
+              -3622.21
+            ],
+            [
+              2465.48,
+              -3621.93
+            ],
+            [
+              2465.02,
+              -3617.96
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "flat",
+          "wall": "#e8dcc2",
+          "roof": "#c65835"
+        },
+        {
+          "basis": "Reconstructed. The View Book (PDF page 40) lists shops among Hollywood's five acres; neither it, the guide nor the April map places them. A row of four small booths beside the Brown Derby, facing the island's walk: site, size, form and colours are estimates.",
+          "pts": [
+            [
+              2463.23,
+              -3623.34
+            ],
+            [
+              2463.7,
+              -3627.31
+            ],
+            [
+              2466.08,
+              -3627.03
+            ],
+            [
+              2465.62,
+              -3623.06
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "flat",
+          "wall": "#efe6d2",
+          "roof": "#cb7e33"
+        },
+        {
+          "basis": "Reconstructed. The View Book (PDF page 40) lists shops among Hollywood's five acres; neither it, the guide nor the April map places them. A row of four small booths beside the Brown Derby, facing the island's walk: site, size, form and colours are estimates.",
+          "pts": [
+            [
+              2463.77,
+              -3628.52
+            ],
+            [
+              2464.12,
+              -3632.51
+            ],
+            [
+              2466.51,
+              -3632.29
+            ],
+            [
+              2466.16,
+              -3628.31
+            ]
+          ],
+          "height_m": 2.9,
+          "style": "flat",
+          "wall": "#e8dcc2",
+          "roof": "#438885"
+        }
+      ]
+    },
+    {
       "id": "seminole_village_1933",
       "label": "Seminole Indian Village and Alligator Farm",
       "note": "Max Kimerer and Ross D. Young of Miami ran the Seminole Indian Village and Alligator Farm on the Midway, south of the Fort Dearborn Massacre paintings. Allen Davis, head of the Musa Isle village at Miami, was in charge of the village. The Billboard called it probably the most picturesque show on the Midway: grass huts, palmetto trees and coconut palms. The guide’s Midway page invites visitors to watch young men dive into tanks and wrestle alligators. The April map labels the plot Florida Alligator Show, with bleachers and a booth on the drive. The huts follow the open, palmetto-thatched chickee of the Florida villages; their number, sizes and places, the pool and the front are estimates. No villager is shown.",
