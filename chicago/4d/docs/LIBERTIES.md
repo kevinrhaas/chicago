@@ -51367,3 +51367,11 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** A planting plan or a measured photograph of a named part of the island would fix the density and the species.
 **Ticket:** T-4429.
 **Recorded:** 2026-12-19.
+
+### L-1893-north-park-trees-4432 — Full-grown park trees on the north end
+**Decision:** Plant the state-building grounds and the North Pond banks as an established park: double rows of elms 15 to 21 m tall along the broad avenues, taller trees 4 to 8 m back from the pond and lagoon banks, and groups of park trees 11 to 19 m tall on the lawns, about 550 trees in all, clear of walks, water, buildings, the Intramural line and visitor stops.
+**Evidence:** The north end of Jackson Park was improved in the late 1870s with graded lawns and planted trees (Bachrach, Jackson Park assessment, Chicago Park District 1995). Official Views plates 62, 63 and 64 show tall, full-crowned trees on the North Pond bank, along the Avenue of State Buildings and round the New York Building.
+**What is reconstructed:** Every tree's place, height and species, the row spacing, and which avenues carry rows. No planting plan or tree survey of the north end in 1893 has been found.
+**How to resolve:** A park commissioners' planting record for the Eastern Division, or a measured photograph of a named avenue, would fix the rows and species.
+**Ticket:** T-4432.
+**Recorded:** 2026-12-19.
