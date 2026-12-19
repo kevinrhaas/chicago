@@ -14919,9 +14919,9 @@
     "st_michaels_church_1871__church_1869_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 876164,
+      "bytes": 876944,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "50a6e1ef1cfdd1a52ec22666622009773ffb3c0aead08f118fae46a7ffa546c7",
+      "inputs_sha256": "ab8d008118c59fa53aa10cc9943352eeede2ed926ad721c0782430b927d5ea3c",
       "kind": "generated",
       "phase_id": "church_1869_1871",
       "structure_id": "st_michaels_church_1871"
@@ -14929,10 +14929,10 @@
     "st_michaels_church_1871__church_1869_1871.light.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
-      "bytes": 759444,
+      "bytes": 760224,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "50a6e1ef1cfdd1a52ec22666622009773ffb3c0aead08f118fae46a7ffa546c7",
+      "inputs_sha256": "ab8d008118c59fa53aa10cc9943352eeede2ed926ad721c0782430b927d5ea3c",
       "kind": "generated",
       "phase_id": "church_1869_1871",
       "structure_id": "st_michaels_church_1871"
