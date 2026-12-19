@@ -38,6 +38,9 @@ if [ ! -f /opt/ai3d/.installed ]; then
   pip install pybind11 setuptools wheel ninja packaging cmake scikit-build-core cython numpy   # build deps, no isolation
   pip install "https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.3/flash_attn-2.7.3+cu12torch2.6cxx11abiFALSE-cp310-cp310-linux_x86_64.whl"
   . ./setup.sh --basic --nvdiffrast --nvdiffrec --cumesh --o-voxel --flexgemm
+  # TRELLIS.2 reaches DINOv3's blocks as model.layer, the layout of transformers 4.56-4.57;
+  # later releases moved them (run 50426384523: "'DINOv3ViTModel' object has no attribute 'layer'").
+  pip install "transformers>=4.56,<4.58"
   conda activate trellis2
   pip install "rembg[gpu]" scipy
   touch /opt/ai3d/.installed

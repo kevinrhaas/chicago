@@ -78,6 +78,8 @@ for job in jobs:
     except Exception as e:  # one bad piece never sinks the batch
         receipt.append({'name': job['name'], 'error': str(e)[:400]})
     print(receipt[-1], flush=True)
+    if len(receipt) >= 3 and all('error' in r for r in receipt):   # the same fault every time: stop, don't burn the batch
+        json.dump(receipt, open(os.path.join(out, 'receipt.json'), 'w'), indent=2); sys.exit('first three pieces failed: ' + receipt[-1]['error'][:200])
     json.dump(receipt, open(os.path.join(out, 'receipt.json'), 'w'), indent=2)   # so far, for a cut-short batch
     torch.cuda.empty_cache()
 json.dump(receipt, open(os.path.join(out, 'receipt.json'), 'w'), indent=2)
