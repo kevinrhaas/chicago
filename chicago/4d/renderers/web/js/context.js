@@ -589,10 +589,18 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
   // line, the Midway's fronts, the searchlights); hidden by day, so the day frame is unchanged.
   if (historic && out.doc.fair_districts?.length) {
     const { createFairIllumination1893 } = await import('./fair-lighting-1893.js');
+    // T-4428: the Ferris Wheel's own lamps hang on its turning wheel and its pillars.
+    const ferris = { wheel: out.group.getObjectByName('context:fair:ferris-wheel-1893:rim'),
+      station: out.group.getObjectByName('context:fair:ferris-wheel-1893') };
     const lights = createFairIllumination1893({ doc: out.doc, ground, detail, confidence,
-      bridgeLamps: crossings?.lamps ?? [] });
+      bridgeLamps: crossings?.lamps ?? [], ferris: ferris.wheel && ferris.station ? ferris : null });
     for (const mesh of lights.meshes) out.group.add(mesh);
     out.illumination = lights;
+    // T-4428: the fireworks from the platform in the lake, on the nights the sources give.
+    const { createFireworks1893 } = await import('./fireworks-1893.js');
+    const fireworks = createFireworks1893({ ground, detail, confidence });
+    for (const mesh of fireworks.meshes) out.group.add(mesh);
+    out.fireworks = fireworks;
   }
   if (out.doc.fair_rail) {
     const { fairRail } = await import('./fair-rail-1893.js');

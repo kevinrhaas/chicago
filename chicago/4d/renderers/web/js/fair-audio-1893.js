@@ -20,6 +20,9 @@
  *                  forward from one stand to another" (Report p. 253); and in the evening "a concert at
  *                  the band stand east of the center of the Manufactures Building on the shore of the
  *                  lake" (p. 248). Evening concerts only once the fair kept open at night (from June).
+ *                  T-4428: each band plays its own 4 July 1893 programme, in its order.
+ *   the fireworks  the reports of the shows fired from the platform in the lake (fireworks-1893.js), held
+ *                  to the bursts drawn and heard late by the sound's travel (T-4428).
  *
  * Recordings are catalogued proxies (a picnic crowd's walla, a courtyard's footsteps, an electric
  * ferry's motor, a Cairo bazaar, a Marrakesh snake charmer's band, a Yogyakarta gamelan, a vintage
@@ -30,8 +33,9 @@
 import { wallsHeard } from './sound-walls.js';
 
 export const FAIR_AUDIO_LIMITS = Object.freeze({ sourceSeconds: 28, decodedBytes: 18 * 1024 * 1024, evictBytes: 9 * 1024 * 1024,
-  loops: 7, bandVoices: 2 });
-export const FAIR_MODES = Object.freeze(['fair-crowd', 'fair-footsteps', 'launch-hum', 'midway-music', 'midway-calls', 'band-concert']);
+  loops: 8, bandVoices: 2 });
+export const FAIR_MODES = Object.freeze(['fair-crowd', 'fair-footsteps', 'launch-hum', 'midway-music', 'midway-calls', 'band-concert',
+  'fireworks']);
 const finite = Number.isFinite;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -40,7 +44,7 @@ const point = (p) => !!p && [p.x, p.y, p.z].every(finite);
 /** The scene's own placements: only runtime-enabled, 1893-approved, hosted recordings. Midway music and
  *  band pieces may be several; the rest one each. */
 export function fairPlacements(catalog, year) {
-  const out = { music: [], bands: [] };
+  const out = { music: [], bands: [], fireworks: {} };
   if (String(year) !== '1893') return out;
   for (const a of catalog?.assets ?? []) {
     const p = a.scene_placement;
@@ -49,9 +53,17 @@ export function fairPlacements(catalog, year) {
     const placed = { asset: a, ...p };
     if (p.mode === 'midway-music') out.music.push(placed);
     else if (p.mode === 'band-concert') out.bands.push(placed);
+    else if (p.mode === 'fireworks') { if (p.role === 'show' || p.role === 'finale') out.fireworks[p.role] ??= placed; }
     else out[p.mode] ??= placed;
   }
   return out;
+}
+
+/** One band's programme: the pieces it plays (`bands[band]` set), in their programme order. A piece that
+ *  names no band is in every band's programme, after the named ones. */
+export function bandProgramme(pieces, band) {
+  const named = pieces.filter((p) => p.bands && Number.isFinite(p.bands[band])).sort((a, b) => a.bands[band] - b.bands[band]);
+  return named.length || pieces.some((p) => p.bands) ? named : pieces.slice();
 }
 
 /** Minutes after midnight of 'HH:MM', or null. */
@@ -119,13 +131,28 @@ export function launchHeard(p, launches, eye) {
   return { ...heard, gain: heard.gain * (.55 + .45 * clamp(best.speed / (p.full_mps ?? 3), 0, 1)), at: { x: best.x, y: best.y, z: best.z } };
 }
 
-/** The concert in force at `hhmm` on `date` for a programme ('court' or 'lake'), or null. The court's bands
- *  play by day and, from the night the fair first kept open (`evening_from`), in the evening; the lake
- *  shore's stand only in the evening. */
+/** The fireworks heard from `fw` (fireworks-1893.js state: { on, clock, finale, at }) at `eye`: the
+ *  recording for the part of the show under way ('show' or 'finale'), its level, and where in its loop it
+ *  should be, late by the sound's travel from the platform. Null when no show is on, the first reports
+ *  have not yet arrived, or the platform is out of hearing. */
+export function fireworksHeard(pl, fw, eye) {
+  if (!fw?.on || !point(fw.at) || !point(eye) || !finite(fw.clock)) return null;
+  const role = fw.finale ? 'finale' : 'show', p = pl?.[role] ?? pl?.show;
+  if (!p) return null;
+  const d = Math.hypot(fw.at.x - eye.x, fw.at.y - eye.y, fw.at.z - eye.z);
+  const heard = heardAt(p, d);
+  const late = d / (p.speed_of_sound_mps ?? 343);
+  if (!heard || fw.clock < late) return null;
+  return { p, role, ...heard, at: fw.at, late, offset: fw.clock - late };
+}
+
+/** The concert in force at `hhmm` on `date` for a programme ('court' or 'lake'), or null. Both play by day
+ *  (the 4 July 1893 programmes: the Chicago Band at 1:30, the Cincinnati Band at the lake at 2:30) and, from
+ *  the night the fair first kept open (`evening_from`), in the evening. */
 export function concertNow(p, programme, hhmm, date) {
   if (!p) return null;
   const evening = !date || String(date) >= (p.evening_from ?? '1893-06-01');
-  if (programme === 'court' && within(hhmm, p.day_windows)) return 'day';
+  if ((programme === 'court' || programme === 'lake') && within(hhmm, p.day_windows)) return 'day';
   if (evening && within(hhmm, p.evening_windows)) return 'evening';
   return null;
 }
@@ -201,33 +228,66 @@ export function createFairAudio({ ctx, output, catalog, environment, decodeAudio
     }
     ease(v, target);
   }
+  /** The fireworks: one looping voice for the part of the show under way, its place in the loop held to
+   *  the show's clock (less the sound's travel), so each burst drawn is answered by its own report. */
+  function fireworks(pl, fw, eye, wanted) {
+    const heard = fireworksHeard(pl, fw, eye);
+    for (const role of ['show', 'finale']) if (role !== heard?.role) stop(`fireworks:${role}`);
+    if (!heard) return;
+    const key = `fireworks:${heard.role}`;
+    wanted.add(heard.p.asset.id);
+    const buffer = buffers.get(heard.p.asset.id);
+    if (!buffer) { void load(heard.p.asset); return; }
+    const dur = buffer.duration, want = ((heard.offset % dur) + dur) % dur;
+    let v = voices.get(key);
+    if (v) {
+      // Drifted from the show (a dropped frame, a jump in the clock): start it again in its place.
+      const at = (((ctx.currentTime - v.t0) % dur) + dur) % dur, off = Math.abs(at - want);
+      if (Math.min(off, dur - off) > .5) { stop(key, true); v = null; }
+    }
+    if (!v) {
+      if (voices.size >= FAIR_AUDIO_LIMITS.loops) return;
+      v = voice(buffer, heard, true); voices.set(key, v);
+      v.t0 = ctx.currentTime - want;
+      v.source.start(0, want);
+    }
+    ease(v, heard);
+  }
   /** The bands: each programme plays one number at a time, a piece from the start with its own fade, then
-   *  rests `rest_s`; the court's two stands take the numbers in turn. */
+   *  rests `rest_s`. Each band plays its own programme in its order (`bands: { chicago: 1, ... }` on each
+   *  piece, the place in that band's 4 July 1893 programme): the Court of Honor's two bands take the numbers
+   *  in turn, the Chicago Band from the south stand and the Iowa State Band from the north; the Cincinnati
+   *  Band plays the lake shore pavilion. A piece with no `bands` is in every programme. */
   function concerts(bands, eye, time, wanted) {
     const p0 = bands[0];
     // A number past its end is let go even if its `ended` event never came (a suspended context).
     for (const n of numbers) if (ctx.currentTime > n.endAt + 1) { numbers.delete(n); for (const x of [n.source, n.filter, n.gain, n.pan]) x?.disconnect(); }
     const progs = [];
-    if (sites.court.length) progs.push({ key: 'court', stands: sites.court });
-    if (sites.lake) progs.push({ key: 'lake', stands: [sites.lake] });
+    const court = [...sites.court].sort((a, b) => a.n - b.n);
+    if (court.length) progs.push({ key: 'court', turns: court.length > 1 ? [['chicago', court[0]], ['iowa', court[court.length - 1]]] : [['chicago', court[0]]] });
+    if (sites.lake) progs.push({ key: 'lake', turns: [['cincinnati', sites.lake]] });
     for (const prog of progs) {
       const when = concertNow(p0, prog.key, time?.hhmm, time?.date);
-      const near = Math.min(...prog.stands.map((s) => Math.hypot(s.x - eye.x, s.y - eye.y, s.z - eye.z)));
+      const near = Math.min(...prog.turns.map(([, s]) => Math.hypot(s.x - eye.x, s.y - eye.y, s.z - eye.z)));
       let state = programmes.get(prog.key);
       if (!when || near > (p0.max_distance_m ?? 400)) { programmes.delete(prog.key); continue; }
-      for (const b of bands) wanted.add(b.asset.id);
-      if (!state) { state = { n: Math.floor(Math.random() * 4), next: ctx.currentTime + 1 }; programmes.set(prog.key, state); }
+      const lists = prog.turns.map(([band]) => bandProgramme(bands, band));
+      if (!state) { state = { n: Math.floor(Math.random() * 2), idx: prog.turns.map(() => Math.floor(Math.random() * 3)), next: ctx.currentTime + 1 }; programmes.set(prog.key, state); }
+      // Only each band's next number is kept decoded: the programme's other pieces may be let go.
+      lists.forEach((list, t) => { if (list.length) wanted.add(list[state.idx[t] % list.length].asset.id); });
       if (ctx.currentTime < state.next) continue;
-      const piece = bands[state.n % bands.length], stand = prog.stands[state.n % prog.stands.length];
+      const turn = state.n % prog.turns.length, list = lists[turn];
+      if (!list.length) { state.n++; continue; }
+      const piece = list[state.idx[turn] % list.length], [band, stand] = prog.turns[turn];
       const buffer = buffers.get(piece.asset.id);
       if (!buffer) { void load(piece.asset); continue; }
       if (numbers.size >= FAIR_AUDIO_LIMITS.bandVoices) continue;
       const v = voice(buffer, { at: stand, lowpassHz: 18000 }, false);
-      const number = { ...v, p: piece, stand, key: prog.key, endAt: ctx.currentTime + .05 + buffer.duration };
+      const number = { ...v, p: piece, stand, band, key: prog.key, endAt: ctx.currentTime + .05 + buffer.duration };
       numbers.add(number);
       v.source.onended = () => { numbers.delete(number); for (const n of [v.source, v.filter, v.gain, v.pan]) n?.disconnect(); };
       v.source.start(ctx.currentTime + .05);
-      state.n++; state.next = ctx.currentTime + buffer.duration + (piece.rest_s ?? 12);
+      state.idx[turn]++; state.n++; state.next = ctx.currentTime + buffer.duration + (piece.rest_s ?? 12);
     }
     // A number under way follows the listener: nearer is louder; a concert that has ended fades out.
     for (const n of numbers) {
@@ -275,13 +335,18 @@ export function createFairAudio({ ctx, output, catalog, environment, decodeAudio
         const heard = best && heardAt(calls, best.d);
         loop('midway-calls', calls, heard && { ...heard, at: best.s }, wanted);
       }
+      fireworks(placements.fireworks, fair.fireworks, eye, wanted);
       if (placements.bands.length) concerts(placements.bands, eye, time, wanted);
       else for (const n of numbers) ease(n, { gain: 0, at: n.stand });
       // Decoded recordings no longer wanted are let go once the set grows large (the Midway's three
-      // villages and the two marches never all sound at once).
+      // villages and a band's whole programme never all sound at once).
       if (bytes() > FAIR_AUDIO_LIMITS.evictBytes) {
         const playing = new Set([...voices.values()].map((v) => v.source.buffer).concat([...numbers].map((n) => n.source.buffer)));
         for (const [id, b] of buffers) if (!wanted.has(id) && !playing.has(b)) buffers.delete(id);
+      }
+      // A band's next number is decoded ahead, while the one before it plays.
+      if (placements.bands.length && bytes() <= FAIR_AUDIO_LIMITS.evictBytes) {
+        for (const id of wanted) if (!buffers.has(id)) { const a = placements.bands.find((b) => b.asset.id === id)?.asset; if (a) void load(a); }
       }
     },
     setDuck(next) { duck = next; },
@@ -289,7 +354,8 @@ export function createFairAudio({ ctx, output, catalog, environment, decodeAudio
     get state() {
       return { voices: [...voices.keys(), ...[...numbers].map((n) => `band:${n.key}:${n.p.asset.id}`)], decodedBytes: bytes(), loading: loads.size,
         errors: [...errors], gains: Object.fromEntries([...voices].map(([k, v]) => [k, +v.gain.gain.value.toFixed(3)])),
-        programmes: Object.fromEntries([...programmes].map(([k, s]) => [k, s.n])) };
+        programmes: Object.fromEntries([...programmes].map(([k, s]) => [k, s.n])),
+        playing: [...numbers].map((n) => ({ band: n.band, piece: n.p.asset.id })) };
     },
     dispose() { disposed = true; reset(); },
   };

@@ -51135,3 +51135,39 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Dated operating and staffing records for each service would replace the paces and the driver's places.
 **Ticket:** T-4413.
 **Recorded:** 2026-12-18.
+
+### L-1893-band-programmes-4428 — The 1893 bands' programmes
+
+**Decision:** Let each band at the 1893 fair play its own programme, in its order: the Chicago Band and the Iowa State Band in turn at the Court of Honor's two stands, the Cincinnati Band at the lake shore pavilion east of Manufactures, afternoons 13:30–16:30 and, from June, evenings 20:00–22:00.
+**Evidence:** The printed programmes of 4 July 1893 for the three bands, their stands and hours (worldsfairchicago1893_fourth_at_the_fair, Part 16); "the two bands alternated in the concert" (higinbotham_1898_fair_report, p. 253).
+**What is reconstructed:** One day's programmes are played every day of the season. Each piece is a 26–28 s excerpt of an early recording (1902–1915) by a band of the same kind, not the fair's own bands, and a rest of 14 s follows it. Pieces on the programmes with no public-domain recording found are left out, so each band plays fewer numbers than it did.
+**How to resolve:** Programmes for other days of the season would let the bands change their numbers by date.
+**Ticket:** T-4428.
+**Recorded:** 2026-12-19.
+
+### L-1893-fireworks-4428 — The fair's fireworks over the lake
+
+**Decision:** Fire the 1893 fireworks from a platform in the lake east of the Manufactures Building on the named nights (8 June, 4 July, 9 October) and twice a week from July, Tuesdays and Saturdays 21:00–22:00, each show ending in a minute of massed rockets.
+**Evidence:** Fireworks were fired from the lake east of Manufactures, not the Grand Basin, by James Pain & Sons; on the Fourth they began just before nine and lasted about an hour, closing with the Columbian Bouquet of rockets (worldsfairchicago1893_fourth_at_the_fair, Part 17). Fireworks "at least twice a week" from July, the Eulalia display of 8 June and the Chicago Day programme of 9 October (higinbotham_1898_fair_report, pp. 220, 254, 260).
+**What is reconstructed:** Which two nights a week (Tuesday and Saturday), the regular shows' hour, the platform's place some 270 m out from the shore, the shells' heights, sizes, colours and timing. The bursts follow the onsets of a modern CC0 display recording (Freesound 136594) heard with them, so the reports are a stand-in for Pain's. The set pieces (fire portraits, devices, fire buoys) are not drawn.
+**How to resolve:** A season list of Pain's displays would replace the weekdays; a description or plan of the firing platform would place it.
+**Ticket:** T-4428.
+**Recorded:** 2026-12-19.
+
+### L-1893-ferris-lamps-4428 — The Ferris Wheel's own lamps
+
+**Decision:** Light the Ferris Wheel's 1,540 lamps after dark from 21 June 1893: two outer circles of 360 just inside the rim, two inner circles of 200, twelve radial arms, a star near the axle on each side and a spiral round the axle, with lamps along the pillars, the station's arches and the braces.
+**Evidence:** Barrett gives the circles' diameters and counts, the twelve arms, the stars and spiral together, the 1,540 lamps eighteen inches apart, set just within the rim, and the lit pillars and offices (barrett_1894_electricity, pp. 19–21). The wheel first carried passengers on 21 June (tribune_ferris_wheel_1893).
+**What is reconstructed:** The star's points and radii, the spiral's turns and the split of the 210 lamps between arms and star; the lamp counts on the pillars, arches and braces; lighting from the first day of passengers. On Light detail every other lamp is drawn.
+**How to resolve:** A night photograph of the lit wheel showing the star would fix its shape.
+**Ticket:** T-4428.
+**Recorded:** 2026-12-19.
+
+### L-1893-attractions-4427 — Five small 1893 attractions and the Wild West's scenery
+
+**Decision:** Draw the model Eiffel Tower, the Royal Pavilion of Siam, the Australian Squatter's Hut, the Ferris Wheel's power house and the Columbia Rolling Chair Company's office where their sources put them, and give Buffalo Bill's arena its painted mountain scenery and the Deadwood coach.
+**Evidence:** rand_mcnally_1893_exposition_handbook (map squares; the Eiffel model at one-fiftieth with gardens, two little lakes and statuary, 25 cents, next to the Persian concession, pp. 216–217; Siam 26 feet square, 32 feet high in front, carved and gilded, the white elephant standard, pp. 172–173; the hut on the east end of Hunter's Island, pp. 143–144; the chair concession, pp. 113–114); barrett_1894_electricity (the wheel's boilers, engines and dynamos 700 feet from the wheel, pp. 20–21); union_news_jackson_park_1893 (the hut's lot); tribune_wild_west_1893 (the scenery and the coach).
+**What is reconstructed:** The Eiffel enclosure's size, fence, ticket house and board (the model itself is scaled from the 1889 tower's published dimensions). Siam is placed by its map square D-19, although the text puts East India "immediately east of Siam", which the Union News map does not bear out; its plinth, the hall's colours, the two-tier roof and its finials are estimates. The hut's slab walls, bark roof, chimney and verandah follow the bush hut of the period. The power house's site south of 60th Street, its brick walls, monitors and 30 m stack. The chair office's site in square H-20, its form and the chairs ranked before it. The Wild West scenery is placed across the arena's open north end in two wings, leaving the approach open; its painting, size and frame, and the coach's colours and place, are estimates.
+**How to resolve:** Photographs or plans of any of these would replace the forms; a survey of the Wild West grounds would place the scenery.
+**Ticket:** T-4427.
+**Recorded:** 2026-12-19.

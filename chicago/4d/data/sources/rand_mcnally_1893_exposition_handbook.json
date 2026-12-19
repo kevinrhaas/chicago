@@ -1,0 +1,26 @@
+{
+  "id": "rand_mcnally_1893_exposition_handbook",
+  "type": "book",
+  "citation": "Stuart C. Wade. Rand, McNally & Co.'s Handbook of the World's Columbian Exposition. Chicago, Rand, McNally & Company, 1893.",
+  "author": "Stuart C. Wade",
+  "date": "1893",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/randmcnallycosha00wade",
+  "locator": "Index of the exposition map with grid squares (Eiffel Tower F-6, Siam D-19, Australian Squatters' Hut K-17, Rolling Chair Co. H-20); the Rolling Chair concession, printed pp. 113-116; the Australian Squatter's Hut, pp. 143-144; the Siamese Royal Pavilion, pp. 172-173; the Ferris Wheel and the model Eiffel Tower, pp. 215-217.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in Chicago in 1893. Text, positions and dimensions only.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "The model Eiffel Tower's place on the Midway, next to the Persian concession on the same side of the walk, at one-fiftieth scale with its gardens, two little lakes and statuary, 25 cents to enter",
+    "The Siamese Royal Pavilion: 26 feet square, a front elevation of 32 feet, facade and roof carved and gilded, the royal standard (a white elephant on red) above the roof, East India beside it",
+    "The Australian Squatter's Hut on the east end of Hunter's Island, east of the Davy Crockett cabin, 'a true copy'",
+    "The Columbia Rolling Chair Co.'s map square and its 2,500 chairs at twenty-one pavilions or more"
+  ],
+  "what_it_does_not_supply": [
+    "Measured plans, elevations or colours of these small buildings",
+    "The exact footprint inside each map square"
+  ],
+  "note": "Read for T-4427 (2026-12-19). The text puts East India 'immediately east of Siam', while Siam's map square, D-19, lies north-east of East India's place on the Union News map; the map square is used and the disagreement is recorded in docs/LIBERTIES.md (L-1893-attractions-4427)."
+}

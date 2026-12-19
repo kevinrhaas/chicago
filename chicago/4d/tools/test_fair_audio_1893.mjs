@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fairPlacements, fairSites, heardAt, crowdShare, within, concertNow, launchHeard, createFairAudio,
+import { fairPlacements, bandProgramme, fairSites, heardAt, crowdShare, within, concertNow, launchHeard, createFairAudio,
   FAIR_AUDIO_LIMITS } from '../renderers/web/js/fair-audio-1893.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,16 +20,24 @@ const sites = fairSites(doc, () => 0);
 test('the fair sounds are catalogued, licensed, sourced, hosted and only for 1893', () => {
   assert.deepEqual(['fair-crowd', 'fair-footsteps', 'launch-hum', 'midway-calls'].filter((m) => placements[m]), ['fair-crowd', 'fair-footsteps', 'launch-hum', 'midway-calls']);
   assert.deepEqual(placements.music.map((p) => p.building).sort(), ['midway_16', 'midway_18', 'midway_24']);
-  assert.deepEqual(placements.bands.map((p) => p.asset.id).sort(), ['band-belle-of-chicago-1893', 'band-on-parade-1893']);
+  assert.equal(placements.bands.length, 12, 'twelve band numbers');
+  // Each band's programme follows the 4 July 1893 programmes: their own pieces, in their order.
+  assert.deepEqual(bandProgramme(placements.bands, 'chicago').map((p) => p.asset.id),
+    ['band-american-republic-1893', 'band-poet-and-peasant-1893', 'band-jolly-fellows-1893', 'band-nearer-my-god-1893', 'band-belle-of-chicago-1893']);
+  assert.deepEqual(bandProgramme(placements.bands, 'iowa').map((p) => p.asset.id),
+    ['band-poet-and-peasant-1893', 'band-jolly-fellows-1893', 'band-forge-in-the-forest-1893', 'band-high-school-cadets-1893', 'band-on-parade-1893']);
+  assert.deepEqual(bandProgramme(placements.bands, 'cincinnati').map((p) => p.asset.id),
+    ['band-espana-1893', 'band-zampa-1893', 'band-awakening-of-the-lion-1893', 'band-american-republic-1893', 'band-william-tell-1893']);
   for (const year of ['1871', '1904', '1933', '1893_downtown']) {
     const other = fairPlacements(catalog, year);
-    assert.equal(other.music.length + other.bands.length + Object.keys(other).length - 2, 0, `${year} hears none of the fair`);
+    assert.equal(other.music.length + other.bands.length + Object.keys(other.fireworks).length + Object.keys(other).length - 3, 0, `${year} hears none of the fair`);
   }
   const intake = read('assets/audio/intake.json').assets;
   const licences = fs.readFileSync(path.join(root, 'assets/LICENSES.md'), 'utf8');
-  const all = [...Object.values(placements).filter((p) => p?.asset), ...placements.music, ...placements.bands]
+  assert.deepEqual(Object.keys(placements.fireworks).sort(), ['finale', 'show'], 'the show and its finale');
+  const all = [...Object.values(placements).filter((p) => p?.asset), ...placements.music, ...placements.bands, ...Object.values(placements.fireworks)]
     .filter((p, i, xs) => xs.findIndex((q) => q.asset.id === p.asset.id) === i);
-  assert.equal(all.length, 9);
+  assert.equal(all.length, 21);
   for (const p of all) {
     const a = p.asset;
     assert(a.license === 'CC0-1.0' || /^Public domain/.test(a.license), `${a.id}: CC0 or public domain`);
@@ -65,7 +73,7 @@ test('levels by distance, crowd, hour and date', () => {
   const band = placements.bands[0];
   assert.equal(concertNow(band, 'court', '15:00', '1893-07-08'), 'day');
   assert.equal(concertNow(band, 'court', '20:30', '1893-07-08'), 'evening');
-  assert.equal(concertNow(band, 'lake', '15:00', '1893-07-08'), null, 'the lake shore stand plays in the evening');
+  assert.equal(concertNow(band, 'lake', '15:00', '1893-07-08'), 'day', 'the Cincinnati Band played the lake shore at 2:30');
   assert.equal(concertNow(band, 'lake', '20:30', '1893-07-08'), 'evening');
   assert.equal(concertNow(band, 'court', '20:30', '1893-05-10'), null, 'no evening concert before the fair kept open at night');
   assert.equal(concertNow(band, 'court', '10:00', '1893-07-08'), null);
@@ -124,6 +132,19 @@ test('the engine plays what is near at its hour, alternates the court bands, and
   }
   assert(stands.length >= 3, `${stands.length} numbers in 140 s`);
   assert(stands.every((x, i) => i === 0 || x !== stands[i - 1]), `the stands alternate (${stands})`);
+  // The south stand is the Chicago Band's, the north the Iowa State Band's; each plays its own pieces.
+  const south = [...sites.court].sort((p, q) => p.n - q.n)[0];
+  const heardBands = new Set();
+  for (let t = 140; t < 400; t += 0.25) {
+    ctx.currentTime = t; engine.sync({ enabled: true, year: '1893' }); await flush();
+    for (const n of engine.state.playing) heardBands.add(`${n.band}:${n.piece}`);
+  }
+  for (const k of heardBands) {
+    const [band, piece] = k.split(':');
+    assert(bandProgramme(placements.bands, band).some((p) => p.asset.id === piece), `${piece} is on the ${band} programme`);
+  }
+  assert([...heardBands].some((k) => k.startsWith('chicago:')) && [...heardBands].some((k) => k.startsWith('iowa:')), `both court bands play (${[...heardBands]})`);
+  assert(south.n < Math.max(...sites.court.map((c) => c.n)));
   assert(engine.state.decodedBytes <= FAIR_AUDIO_LIMITS.decodedBytes, `${engine.state.decodedBytes} bytes decoded`);
   // A launch under way, heard; moored, silent.
   fair = { ...fair, launches: [{ x: eye.x + 6, y: 0, z: eye.z, speed: 2.5 }] }; await step();
@@ -132,5 +153,45 @@ test('the engine plays what is near at its hour, alternates the court bands, and
   assert(!engine.state.voices.includes('launch-hum'));
   engine.sync({ enabled: false, year: '1893' });
   assert.deepEqual(engine.state.voices, [], 'Ambience off: silent');
+  engine.dispose();
+});
+
+// T-4428: the fireworks' reports, held to the show's clock and late by the sound's travel.
+test('the fireworks are heard with their bursts, late by distance, the finale in its last minute', async () => {
+  const ctx = context(), output = ctx.createGain();
+  const at = { x: 5450, y: 180, z: 11570 };
+  let eye = { x: 5150, y: 1.7, z: 11570 }, fw = { on: true, clock: 10, finale: false, at };
+  const env = () => ({ camera: { position: eye }, groundAt: () => 0, time: { hhmm: '21:10', date: '1893-07-08' },
+    fair1893: { doc, people: 0, near: 0, launches: [], fireworks: fw } });
+  const engine = createFairAudio({ ctx, output, catalog: () => catalog, environment: env,
+    decodeAudio: async (bytes) => decoded(bytes.byteLength / 100),
+    fetcher: async (url) => { const a = catalog.assets.find((x) => String(url).endsWith(x.url));
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(Math.round(a.duration_s * 100)) }; } });
+  const step = async () => { engine.sync({ enabled: true, year: '1893' }); await flush(); engine.sync({ enabled: true, year: '1893' }); };
+  const d = Math.hypot(at.x - eye.x, at.y - eye.y, at.z - eye.z), late = d / 343;
+  // Before the first reports have crossed the water: nothing yet.
+  fw = { ...fw, clock: late * .5 }; await step();
+  assert(!engine.state.voices.some((k) => k.startsWith('fireworks')), 'not before the sound arrives');
+  fw = { ...fw, clock: 10 }; ctx.currentTime = 3; await step();
+  assert(engine.state.voices.includes('fireworks:show'), engine.state.voices.join());
+  const show = ctx.sources.filter((s) => s.loop && s.args).at(-1);
+  const dur = placements.fireworks.show.asset.duration_s;
+  assert(Math.abs(show.args[1] - (((10 - late) % dur) + dur) % dur) < 1e-6, `started at the show's place less ${late.toFixed(2)} s (${show.args[1]})`);
+  // Kept in step: a small drift is let be, a jump restarts it in its place.
+  ctx.currentTime = 3.2; fw = { ...fw, clock: 10.2 }; await step();
+  assert.equal(ctx.sources.filter((s) => s.loop && s.args).length, 1, 'in step: not restarted');
+  fw = { ...fw, clock: 18 }; await step();
+  assert.equal(ctx.sources.filter((s) => s.loop && s.args).length, 2, 'a jump in the show clock restarts it in place');
+  // Farther off, quieter; out of hearing, silent.
+  const near = engine.state.gains['fireworks:show'];
+  eye = { x: 3900, y: 1.7, z: 11570 }; await step();
+  assert(engine.state.gains['fireworks:show'] < near, 'quieter from the Court of Honor');
+  eye = { x: 1500, y: 1.7, z: 11570 }; await step();
+  assert(!engine.state.voices.includes('fireworks:show'), 'out of hearing past 3.2 km');
+  // The finale has its own recording; the show's ends with it.
+  eye = { x: 5150, y: 1.7, z: 11570 }; fw = { ...fw, finale: true, clock: 3570 }; await step(); await step();
+  assert(engine.state.voices.includes('fireworks:finale') && !engine.state.voices.includes('fireworks:show'), engine.state.voices.join());
+  fw = { ...fw, on: false }; await step();
+  assert(!engine.state.voices.some((k) => k.startsWith('fireworks')), 'silent when the show is over');
   engine.dispose();
 });

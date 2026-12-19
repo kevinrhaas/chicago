@@ -383,10 +383,14 @@ step "Recorded transport follows moving dated actors with bounded spatial voices
   node tools/test_transport_audio.mjs
 step "1871 heard: the fire by distance on its clock, the crowd, the Court House bell, the teams, the river, the ruins and each roam's bed (T-3865)" \
   node --test tools/test_city_audio_1871.mjs
-step "1893 heard: the fair's crowd and feet from the people drawn, launches under way, the Midway's villages and barkers by place and hour, the Court of Honor's bands alternating and the lake shore's in the evening (T-4416)" \
+step "1893 heard: the fair's crowd and feet from the people drawn, launches under way, the Midway's villages and barkers by place and hour, each band's own programme from its own stand, and the fireworks' reports late by distance (T-4416, T-4428)" \
   node --test tools/test_fair_audio_1893.mjs
-step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts and the searchlights, on the evenings the fair kept open (T-4416)" \
+step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts, the searchlights and the Ferris Wheel's 1,540 lamps, on the evenings the fair kept open (T-4416, T-4428)" \
   node tools/test_fair_illumination_1893.mjs
+step "1893 fireworks: on the named nights and twice a week from July, from a platform in the lake off Manufactures, each burst on a report in the recording heard with it, none drawn with motion reduced (T-4428)" \
+  node tools/test_fireworks_1893.mjs
+step "1893 small attractions: the model Eiffel Tower, the Siam pavilion, the squatter's hut, the Ferris power house and the Rolling Chair office stand on their traced plans, face their fronts, keep inside their walls and have their sources' sizes (T-4427)" \
+  node tools/test_fair_attractions_1893.mjs
 step "An 1871 room's own sound by its kind: a clock in a house's rooms and an office, the stove in a kitchen and in a parlor from October to April, the horses in a stable, the muffled street alone elsewhere and none once it burns; three CC0 recordings with their evidence, short loops, hosted; played in the room and not through its walls, let go on leaving, on their own budget (T-4172)" \
   node tools/test_room_tone.mjs
 step "The town heard through walls: indoors, a stockade, a tunnel or a cab muffles the street, an open door toward it lets it in, walking out eases it back, a building between dulls a source, a few line tests a tick (T-4037)" \

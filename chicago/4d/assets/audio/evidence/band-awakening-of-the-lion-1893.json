@@ -1,0 +1,19 @@
+{
+  "source_url": "https://archive.org/details/loc-jukebox-118928-the-awakening-of-the-lion",
+  "creator": "Arthur Pryor's Band (recorded 1906)",
+  "description": "\"The Awakening of the Lion\" (Kontski), played by Arthur Pryor's Band, recorded 1906. A piece on the bands' programmes at the fair on 4 July 1893 (Chicago Herald, New York Herald and Chicago Tribune programmes, as gathered at worldsfairchicago1893.com, \"Fourth at the Fair, Part 16\").",
+  "license": "Public domain (Public Domain Mark 1.0)",
+  "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "retrieved": "2026-12-19",
+  "source_page_sha256": "908ce206e45d62dfa2633fa9e6d41dc099386cec827f214239bcbe4bde5aafc3",
+  "download_url": "https://archive.org/download/loc-jukebox-118928-the-awakening-of-the-lion/jukebox-118928_the-awakening-of-the-lion.mp3",
+  "file_sha256": "36ef82c4905e0612fcff7115307418a2c91329a7bfe791783a66418ed246ccc6",
+  "file_bytes": 3636914,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "44100",
+    "channels": 2,
+    "bits_per_sample": 0
+  },
+  "rights_note": "A commercial recording made in 1906, before 1923: in the public domain in the United States since 1 January 2022 (Music Modernization Act, 17 U.S.C. 1401); the composition is public domain by age. The Library of Congress National Jukebox transfer on the Internet Archive carries the Public Domain Mark 1.0."
+}

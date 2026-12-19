@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1559,
+  "count": 1563,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -99590,6 +99590,142 @@
       ],
       "work_refs": [
         "T-4413"
+      ]
+    },
+    {
+      "id": "L-1893-band-programmes-4428",
+      "title": "The 1893 bands' programmes",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Let each band at the 1893 fair play its own programme, in its order: the Chicago Band and the Iowa State Band in turn at the Court of Honor's two stands, the Cincinnati Band at the lake shore pavilion east of Manufactures, afternoons 13:30–16:30 and, from June, evenings 20:00–22:00."
+        },
+        {
+          "label": "Evidence",
+          "text": "The printed programmes of 4 July 1893 for the three bands, their stands and hours (\"Fourth at the Fair, Part 16: Music for Independence Day\" and \"Part 17…, Part 16); \"the two bands alternated in the concert\" (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…, p. 253)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "One day's programmes are played every day of the season. Each piece is a 26–28 s excerpt of an early recording (1902–1915) by a band of the same kind, not the fair's own bands, and a rest of 14 s follows it. Pieces on the programmes with no public-domain recording found are left out, so each band plays fewer numbers than it did."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Programmes for other days of the season would let the bands change their numbers by date."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4428"
+      ]
+    },
+    {
+      "id": "L-1893-fireworks-4428",
+      "title": "The fair's fireworks over the lake",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Fire the 1893 fireworks from a platform in the lake east of the Manufactures Building on the named nights (8 June, 4 July, 9 October) and twice a week from July, Tuesdays and Saturdays 21:00–22:00, each show ending in a minute of massed rockets."
+        },
+        {
+          "label": "Evidence",
+          "text": "Fireworks were fired from the lake east of Manufactures, not the Grand Basin, by James Pain & Sons; on the Fourth they began just before nine and lasted about an hour, closing with the Columbian Bouquet of rockets (\"Fourth at the Fair, Part 16: Music for Independence Day\" and \"Part 17…, Part 17). Fireworks \"at least twice a week\" from July, the Eulalia display of 8 June and the Chicago Day programme of 9 October (Harlow N. Higinbotham. Report of the President to the Board of Directors of the…, pp. 220, 254, 260)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which two nights a week (Tuesday and Saturday), the regular shows' hour, the platform's place some 270 m out from the shore, the shells' heights, sizes, colours and timing. The bursts follow the onsets of a modern CC0 display recording (Freesound 136594) heard with them, so the reports are a stand-in for Pain's. The set pieces (fire portraits, devices, fire buoys) are not drawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A season list of Pain's displays would replace the weekdays; a description or plan of the firing platform would place it."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4428"
+      ]
+    },
+    {
+      "id": "L-1893-ferris-lamps-4428",
+      "title": "The Ferris Wheel's own lamps",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Light the Ferris Wheel's 1,540 lamps after dark from 21 June 1893: two outer circles of 360 just inside the rim, two inner circles of 200, twelve radial arms, a star near the axle on each side and a spiral round the axle, with lamps along the pillars, the station's arches and the braces."
+        },
+        {
+          "label": "Evidence",
+          "text": "Barrett gives the circles' diameters and counts, the twelve arms, the stars and spiral together, the 1,540 lamps eighteen inches apart, set just within the rim, and the lit pillars and offices (John Patrick Barrett. Electricity at the Columbian Exposition, pp. 19–21). The wheel first carried passengers on 21 June (Chicago Tribune, June 18, 1893, account of the Ferris Wheel on the Midway…)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The star's points and radii, the spiral's turns and the split of the 210 lamps between arms and star; the lamp counts on the pillars, arches and braces; lighting from the first day of passengers. On Light detail every other lamp is drawn."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A night photograph of the lit wheel showing the star would fix its shape."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4428"
+      ]
+    },
+    {
+      "id": "L-1893-attractions-4427",
+      "title": "Five small 1893 attractions and the Wild West's scenery",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Draw the model Eiffel Tower, the Royal Pavilion of Siam, the Australian Squatter's Hut, the Ferris Wheel's power house and the Columbia Rolling Chair Company's office where their sources put them, and give Buffalo Bill's arena its painted mountain scenery and the Deadwood coach."
+        },
+        {
+          "label": "Evidence",
+          "text": "Stuart C. Wade. Rand, McNally & Co.'s Handbook of the World's Columbian… (map squares; the Eiffel model at one-fiftieth with gardens, two little lakes and statuary, 25 cents, next to the Persian concession, pp. 216–217; Siam 26 feet square, 32 feet high in front, carved and gilded, the white elephant standard, pp. 172–173; the hut on the east end of Hunter's Island, pp. 143–144; the chair concession, pp. 113–114); John Patrick Barrett. Electricity at the Columbian Exposition (the wheel's boilers, engines and dynamos 700 feet from the wheel, pp. 20–21); The Union News Company’s indexed map of the World’s Columbian Exposition at… (the hut's lot); Chicago Tribune, May 8, 1893, Thousands See the Wild West (the scenery and the coach)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The Eiffel enclosure's size, fence, piece of work house and board (the model itself is scaled from the 1889 tower's published dimensions). Siam is placed by its map square D-19, although the text puts East India \"immediately east of Siam\", which the Union News map does not bear out; its plinth, the hall's colours, the two-grade roof and its finials are estimates. The hut's slab walls, bark roof, chimney and verandah follow the bush hut of the period. The power house's site south of 60th Street, its brick walls, monitors and 30 m stack. The chair office's site in square H-20, its form and the chairs ranked before it. The Wild West scenery is placed across the arena's open north end in two wings, leaving the approach open; its painting, size and frame, and the coach's colours and place, are estimates."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Photographs or plans of any of these would replace the forms; a survey of the Wild West grounds would place the scenery."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4427"
       ]
     },
     {
