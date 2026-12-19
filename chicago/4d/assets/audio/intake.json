@@ -3600,6 +3600,194 @@
         "max_distance_m": 30,
         "note": "The nearest figure drawn at work with a shovel (human-tasks.js shovel, shovel_sand, shovel_grain, shovel_rubble), within 30 m, falling off as (1 - d / 30)^1.5. A level and reach chosen by ear (L-city-audio-1871-3865)."
       }
+    },
+    {
+      "id": "ball-bat-1871",
+      "kind": "candidate",
+      "category": "movement",
+      "title": "A wooden bat striking a ball",
+      "creator": "bowlingballout",
+      "source_url": "https://freesound.org/people/bowlingballout/sounds/860786/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-18",
+      "original": "assets/audio/originals/intake/860786_485650-hq.mp3",
+      "evidence": "assets/audio/evidence/ball-bat-1871.json",
+      "source_duration_s": 5.088,
+      "excerpt_start_s": 0.48,
+      "excerpt_duration_s": 0.9,
+      "fade_out_s": 0.4,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-ball-game-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "A softball or baseball struck by a wooden bat, a field recording (the first of three hits). T-4175: the crack of the bat at each hit in the White Stockings' 1871 games (ball-game-1871.js), heard at the plate; an 1871 bat was turned ash or hickory, as this one is wood.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "ball-bat",
+        "scene": "1871",
+        "gain": 0.3,
+        "half_m": 40,
+        "max_distance_m": 420,
+        "lowpass_hz": [
+          12000,
+          1400
+        ],
+        "lowpass_far_m": 380,
+        "note": "Once at each hit, where the striker stands, late by the time sound takes to come; a level and reach chosen by ear (L-1871-ball-players-4175)."
+      }
+    },
+    {
+      "id": "ball-catch-1871",
+      "kind": "candidate",
+      "category": "movement",
+      "title": "A ball slapped into bare hands",
+      "creator": "CrownieYT",
+      "source_url": "https://freesound.org/people/CrownieYT/sounds/445673/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-18",
+      "original": "assets/audio/originals/intake/445673_2689358-hq.mp3",
+      "evidence": "assets/audio/evidence/ball-catch-1871.json",
+      "source_duration_s": 8.64,
+      "excerpt_start_s": 4.07,
+      "excerpt_duration_s": 0.35,
+      "fade_out_s": 0.2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-ball-game-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "A slap of skin, recorded as a catch in the hands (one of several). T-4175: a fielder taking the ball bare-handed, as every 1871 player did (base_ball_guide_1871 names no glove), heard where he catches it.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "ball-catch",
+        "scene": "1871",
+        "gain": 0.16,
+        "half_m": 14,
+        "max_distance_m": 110,
+        "lowpass_hz": [
+          12000,
+          1800
+        ],
+        "lowpass_far_m": 100,
+        "note": "Once at each catch on the field, where it is made; a level and reach chosen by ear (L-1871-ball-players-4175)."
+      }
+    },
+    {
+      "id": "ball-call-1871",
+      "kind": "candidate",
+      "category": "voices",
+      "title": "An umpire calling a man out",
+      "creator": "jcookvoice",
+      "source_url": "https://freesound.org/people/jcookvoice/sounds/625473/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-18",
+      "original": "assets/audio/originals/intake/625473_9341034-hq.mp3",
+      "evidence": "assets/audio/evidence/ball-call-1871.json",
+      "source_duration_s": 24.738,
+      "excerpt_start_s": 4.9,
+      "excerpt_duration_s": 1.85,
+      "fade_out_s": 0.3,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-ball-game-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "A trained voice actor's umpire calls; the second, \"You're out\". T-4175: the umpire's call when a striker or a runner is put out in the 1871 games (ball-game-1871.js umpireCalls), heard where he stands beside the plate. A present-day voice and wording: the 1871 rules have the umpire decide outs but give no words for the call (reconstructed).",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "ball-call",
+        "scene": "1871",
+        "gain": 0.26,
+        "half_m": 22,
+        "max_distance_m": 260,
+        "lowpass_hz": [
+          12000,
+          1500
+        ],
+        "lowpass_far_m": 240,
+        "note": "Once at each out the umpire calls; a level and reach chosen by ear (L-1871-ball-players-4175)."
+      }
+    },
+    {
+      "id": "ball-cheer-1871",
+      "kind": "candidate",
+      "category": "voices",
+      "title": "An outdoor crowd cheering",
+      "creator": "craigsmith",
+      "source_url": "https://freesound.org/people/craigsmith/sounds/675102/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-18",
+      "original": "assets/audio/originals/intake/675102_2524442-hq.mp3",
+      "evidence": "assets/audio/evidence/ball-cheer-1871.json",
+      "source_duration_s": 51.408,
+      "excerpt_start_s": 23.6,
+      "excerpt_duration_s": 6.2,
+      "fade_out_s": 2.0,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-ball-game-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1871"
+      ],
+      "approved_eras": [
+        "1871"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "Outdoor crowd reactions, cheering, from a library of 35 mm optical film sound; one burst and its fall. T-4175: the crowd's cheer at a White Stockings hit or run home (ball-game-1871.js cheers), heard from the middle of the field; the 29 September crowd was at least 7,000.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "ball-cheer",
+        "scene": "1871",
+        "gain": 0.34,
+        "half_m": 70,
+        "max_distance_m": 900,
+        "lowpass_hz": [
+          12000,
+          900
+        ],
+        "lowpass_far_m": 700,
+        "note": "Once at each cheer, from the middle of the diamond; a level and reach chosen by ear (L-1871-ball-players-4175)."
+      }
     }
   ]
 }

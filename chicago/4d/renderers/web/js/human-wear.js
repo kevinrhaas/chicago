@@ -70,7 +70,21 @@ const stockings = (rgb, top = null) => Object.freeze([
   ...(top ? [Object.freeze({ material: BREECHES, from_m: KNEE_M - 0.03, to_m: KNEE_M + 0.01, rgb: top })] : []),
 ]);
 const belt = (rgb) => Object.freeze({ material: BREECHES, from_m: 0.975, to_m: 1.02, rgb });
-const nine = (label, worn, { breeches = FLANNEL, hose, top = null, waist = null, shoes = CANVAS, hat = FLANNEL }) => Object.freeze({
+/** T-4175 (round two): a club's lettering on the breast of the shirt and the waistcoat cut from
+ *  the same flannel (human-looks.js letterCloth): the box on the body as made, +z its front, the
+ *  chest at about 1.22-1.40 m. `wide` is a word worked across the breast and arched; otherwise one
+ *  letter (or two) on the middle of the bib; `small` sits high on the wearer's left. */
+const BREAST = Object.freeze(['garment_upper__shirt_linen', 'garment_outer__waistcoat_wool']);
+const breast = (text, rgb, { wide = false, small = false } = {}) => Object.freeze([Object.freeze({
+  materials: BREAST, text, rgb, arc: wide ? 0.9 : 0,
+  x_m: Object.freeze(wide ? [-0.125, 0.125] : small ? [0.025, 0.105] : [-0.055, 0.055]),
+  y_m: Object.freeze(wide ? [1.24, 1.37] : small ? [1.30, 1.36] : [1.235, 1.345]),
+})]);
+const LETTER_RED = Object.freeze([0.42, 0.03, 0.03]);
+const LETTER_BLUE = Object.freeze([0.12, 0.2, 0.42]);
+const LETTER_GREEN = Object.freeze([0.03, 0.16, 0.06]);
+const LETTER_NAVY = Object.freeze([0.03, 0.04, 0.12]);
+const nine = (label, worn, { breeches = FLANNEL, hose, top = null, waist = null, shoes = CANVAS, hat = FLANNEL, letters = null }) => Object.freeze({
   label, worn,
   base: Object.freeze({
     // The body's waistcoat is cut from the same flannel, not left off: the shirt under it is not
@@ -79,6 +93,7 @@ const nine = (label, worn, { breeches = FLANNEL, hose, top = null, waist = null,
       garment_lower__highwaist_pantaloons: breeches, footwear__closed_leather_shoes: shoes }),
     bands: Object.freeze([...stockings(hose, top), ...(waist ? [belt(waist)] : [])]),
     hat: cap(hat),
+    ...(letters ? { letters } : {}),
   }),
   looks: Object.freeze([Object.freeze({ id: 'club', label: 'Club uniform', colours: {} })]),
 });
@@ -88,37 +103,45 @@ function ballNines() {
     // Chicago Tribune, 30 April 1871: "substantially the same style as those worn last year" (1870: a white
     // flannel shirt trimmed with blue, "pants of bright blue flannel", white stockings, Cleveland Herald,
     // 2 May 1870) under "a tasty white cloth hat, trimmed with blue cord".
-    ball_chicago_spring_1871: nine('White Stockings (spring)', 'A white flannel shirt, blue knee breeches, white stockings and a white cap.',
-      { breeches: KNICKER_BLUE, hose: FLANNEL }),
+    // The light blue "C" on the bib is from a photograph of Jimmy Wood thought to be of 1870 or 1871,
+    // where there "may have been" one (Threads of Our Game): drawn, and called reconstructed.
+    ball_chicago_spring_1871: nine('White Stockings (spring)', 'A white flannel shirt with a light blue C on the bib, blue knee breeches, white stockings and a white cap.',
+      { breeches: KNICKER_BLUE, hose: FLANNEL, letters: breast('C', LETTER_BLUE) }),
     // Brooklyn Daily Eagle, 1 July 1871: "white throughout, with a red string and bow at the top of the
     // stockings", the caps "white and no trimmings".
     ball_chicago_1871: nine('White Stockings', 'White flannel throughout, a red string at the top of the white stockings, and a white cap.',
       { hose: FLANNEL, top: HOSE_RED }),
     // New York Tribune, 22 February 1871: "white flannel shirt and cap, knee breeches, and red hose"; the red
-    // belt is Kaese's (The Boston Braves, 1954). The red "Boston" on the breast is not drawn.
-    ball_boston_1871: nine('Boston Red Stockings', 'White flannel shirt, knee breeches and cap, red stockings to the knee and a red belt.',
-      { hose: HOSE_RED, waist: HOSE_RED }),
+    // belt is Kaese's (The Boston Braves, 1954). The word "Boston" in red German text worked on the breast
+    // (Boston Journal, 20 February 1871; Washington Chronicle, 3 May: "in red letters upon the breast"),
+    // arched across the chest as the club's photographs show it.
+    ball_boston_1871: nine('Boston Red Stockings', 'White flannel shirt with "Boston" in red German text across the breast, knee breeches and cap, red stockings to the knee and a red belt.',
+      { hose: HOSE_RED, waist: HOSE_RED, letters: breast('Boston', LETTER_RED, { wide: true }) }),
     // Brooklyn Daily Eagle, 3 March 1871: blue stockings; New York Clipper, 18 March 1871: "blue belt and
     // white hat with blue band".
     ball_olympic_1871: nine('Washington Olympics', 'White shirt and breeches trimmed with blue, blue stockings and belt, a white cap.',
       { hose: HOSE_BLUE, waist: HOSE_BLUE }),
     // Cleveland Leader, 26 April 1871 (St. Louis Daily Democrat, 30 April): "white shirts trimmed with blue,
     // blue hose and belt, and high-laced gaiters of russet leather".
-    ball_cleveland_1871: nine('Cleveland Forest Citys', 'White shirt and breeches, blue stockings and belt, russet leather shoes.',
-      { hose: HOSE_BLUE, waist: HOSE_BLUE, shoes: RUSSET }),
-    // Spirit of the Times, 18 March 1871: "white flannel shirt and pants", a white cap and green stockings.
-    ball_mutual_1871: nine('New York Mutuals', 'White flannel shirt and breeches, green stockings and a white cap.',
-      { hose: HOSE_GREEN }),
+    // The club's photographs show a small monogram high on the breast (drawn "FC", its shield left off).
+    ball_cleveland_1871: nine('Cleveland Forest Citys', 'White shirt with a small blue FC on the breast, white breeches, blue stockings and belt, russet leather shoes.',
+      { hose: HOSE_BLUE, waist: HOSE_BLUE, shoes: RUSSET, letters: breast('FC', LETTER_BLUE, { small: true }) }),
+    // Spirit of the Times, 18 March 1871: "white flannel shirt and pants", a white cap and green stockings,
+    // "the letter 'M' worked in German text on the breast" (green, as Peck & Snyder's 1873 plate shows it).
+    ball_mutual_1871: nine('New York Mutuals', 'White flannel shirt with a green German-text M on the breast, white breeches, green stockings and a white cap.',
+      { hose: HOSE_GREEN, letters: breast('M', LETTER_GREEN) }),
     // Brooklyn Daily Eagle, 3 March 1871: "the Athletics will wear blue stockings"; the rest white, as the clubs wore.
     ball_athletic_1871: nine('Philadelphia Athletics', 'White flannel, blue stockings and a white cap.',
       { hose: HOSE_BLUE }),
     // Fort Wayne Daily Gazette, 29 May 1871 (after the Cleveland Herald): white shirts and pants, "blue and
     // white checked caps"; the red stockings are Egan's (Base Ball on the Western Reserve, 2008, 4 May 1871).
-    ball_kekionga_1871: nine('Fort Wayne Kekiongas', 'White shirt and breeches, red stockings and a blue-and-white checked cap.',
-      { hose: HOSE_RED, hat: Object.freeze([0.2, 0.22, 0.3]) }),
+    // The players' 1871 portraits show a large old-English "K" on the bib.
+    ball_kekionga_1871: nine('Fort Wayne Kekiongas', 'White shirt with an old-English K on the bib, white breeches, red stockings and a blue-and-white checked cap.',
+      { hose: HOSE_RED, hat: Object.freeze([0.2, 0.22, 0.3]), letters: breast('K', LETTER_NAVY) }),
     // No paper of 1871 found: the club's green belts and stockings of 1870 (Buffalo Courier and Republic, 20 May 1870).
-    ball_rockford_1871: nine('Rockford Forest Citys', 'White shirt and breeches, green stockings and belt (as in 1870).',
-      { hose: HOSE_GREEN, waist: HOSE_GREEN }),
+    // The 1870 team photograph shows an old-English "F.C." on the bib, in the club's green.
+    ball_rockford_1871: nine('Rockford Forest Citys', 'White shirt with an old-English F.C. on the bib, white breeches, green stockings and belt (as in 1870).',
+      { hose: HOSE_GREEN, waist: HOSE_GREEN, letters: breast('F.C.', LETTER_GREEN) }),
   };
 }
 

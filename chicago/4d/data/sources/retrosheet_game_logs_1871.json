@@ -1,0 +1,23 @@
+{
+  "id": "retrosheet_game_logs_1871",
+  "type": "website",
+  "citation": "Retrosheet, Game Logs, 1871 (gl1871.zip), the National Association's games of 1871 with each side's starting nine, batting order and positions, the umpire, the score and the crowd where it is known. The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at www.retrosheet.org.",
+  "author": "Retrosheet",
+  "date": "undated",
+  "describes_date": "1871",
+  "repository": "retrosheet.org",
+  "url": "https://www.retrosheet.org/gamelogs/index.html",
+  "locator": "gl1871.txt, the rows whose home side is CH1 at park CHI01: May 8, 16, 19, 22; June 24, 30; July 4, 7, 14, 28; August 1, 5, 10, 16; September 18, 29. For 29 September: Boston 8, Chicago 10, 7,000 present, Harry McLean umpire; Boston batting George Wright ss, Ross Barnes 2b, Dave Birdsall rf, Cal McVey c, Al Spalding p, Charlie Gould 1b, Harry Schafer 3b, Frank Barrows lf, Harry Wright cf; Chicago batting Bub McAtee 1b, Jimmy Wood 2b, Fred Treacey lf, Ed Duffy ss, Joe Simmons cf, Tom Foley rf, Marshall King c, Charlie Hodes 3b, George Zettlein p.",
+  "tier": 3,
+  "rights_status": "cleared",
+  "rights_note": "Retrosheet's terms: the information may be used freely if its notice is shown (\"The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at www.retrosheet.org.\"), as the citation does. Only facts are used: names, positions and the order of batting.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-4175). Downloaded https://www.retrosheet.org/gamelogs/gl1871.zip (sha256 a89761dbb5236a06efd79e4771c871346b8c4131be1c349103a4f01afd319fb4; gl1871.txt sha256 34b50ed40137fcb0a6c0c98d232f27fb96a5c5d0a5578b7d874db2edeb19a718). Retrosheet compiled the logs from the box scores of the time; its notice, as its terms ask, is in the citation.",
+  "what_it_supplies": [
+    "Each 1871 home game's two starting nines, their batting order and positions, and the umpire's name"
+  ],
+  "what_it_does_not_supply": [
+    "How any play went, who batted first, or where each fielder stood"
+  ]
+}

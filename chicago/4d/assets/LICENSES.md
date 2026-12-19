@@ -2931,6 +2931,10 @@ audio/evidence/church-bell-proxy.json
 | `audio/originals/intake/483323_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/483323/ | CC0-1.0 |
 | `audio/originals/intake/489515_9265419-hq.mp3` | vquesada — https://freesound.org/people/vquesada/sounds/489515/ | CC0-1.0 |
 | `audio/originals/intake/558413_5454234-hq.mp3` | guyburns — https://freesound.org/people/guyburns/sounds/558413/ | CC0-1.0 |
+| `audio/originals/intake/860786_485650-hq.mp3` | bowlingballout — https://freesound.org/people/bowlingballout/sounds/860786/ | CC0-1.0 |
+| `audio/originals/intake/445673_2689358-hq.mp3` | CrownieYT — https://freesound.org/people/CrownieYT/sounds/445673/ | CC0-1.0 |
+| `audio/originals/intake/625473_9341034-hq.mp3` | jcookvoice — https://freesound.org/people/jcookvoice/sounds/625473/ | CC0-1.0 |
+| `audio/originals/intake/675102_2524442-hq.mp3` | craigsmith — https://freesound.org/people/craigsmith/sounds/675102/ | CC0-1.0 |
 
 Project-authored evidence metadata:
 
@@ -2953,6 +2957,10 @@ audio/evidence/steamer-whistle-1871.json
 audio/evidence/fire-timber-1871.json
 audio/evidence/town-bell-1871.json
 audio/evidence/salvage-shovel-1871.json
+audio/evidence/ball-bat-1871.json
+audio/evidence/ball-catch-1871.json
+audio/evidence/ball-call-1871.json
+audio/evidence/ball-cheer-1871.json
 ```
 
 Rain and thunder, every year (T-4161):
