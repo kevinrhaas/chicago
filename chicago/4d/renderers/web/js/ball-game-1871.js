@@ -217,7 +217,7 @@ function script(doc, D, wears, game = null) {
     const p = team[side].find((x) => x.id === id), m = cast.get(id);
     if (m.pos[0] === p.seat[0] && m.pos[1] === p.seat[1]) return t;
     const arrive = walk(id, Math.max(t, m.free), [door[side], p.front, p.seat], pace, p.facing);
-    beat(id, { t: arrive, pose: 'bench', ease: 0.9 });
+    beat(id, { t: arrive, pose: 'bench_feet', ease: 0.9 });
     m.seated = true;
     m.free = arrive + 0.9;
     return m.free;
@@ -330,7 +330,7 @@ function script(doc, D, wears, game = null) {
         if (!m.seated) return;
         beat(p.id, { t: t + i * 0.25, pose: 'stand', ease: 0.5 });
         beat(p.id, { t: t + 0.6 + i * 0.25, act: 'cheer' });
-        beat(p.id, { t: t + 3.4 + i * 0.25, pose: 'bench', ease: 0.9 });
+        beat(p.id, { t: t + 3.4 + i * 0.25, pose: 'bench_feet', ease: 0.9 });
       });
     }
     // The striker walks up from the bench (or from where he waited) with his bat.

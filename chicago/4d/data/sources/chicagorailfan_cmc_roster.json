@@ -1,0 +1,33 @@
+{
+  "id": "chicagorailfan_cmc_roster",
+  "type": "website",
+  "citation": "chicagorailfan.com, \"Chicago Motor Coach Company\" bus roster (roscmc.html), in 'Bus rosters of the past'.",
+  "author": "chicagorailfan.com (compiler)",
+  "date": "accessed 2026-12-18",
+  "describes_date": "1917-1952",
+  "repository": "chicagorailfan.com",
+  "url": "https://www.chicagorailfan.com/roscmc.html",
+  "archived_url": "https://web.archive.org/web/20240724020528/http://www.chicagorailfan.com/roscmc.html",
+  "locator": "Earliest buses (1917-1929): Yellow Z-A-199 (1923-24) and Z-B-200 (1922-24) double deck, nos. 501-570, 1001-1097, 1501-1609; Yellow Z-AAI-297 (1926) double deck; later buses: 103 Yellow 1933 model 706 double deck; 104-244 Yellow 720 (1934-38). Note under the tables: 'The original double decker buses had open tops, later buses had closed tops. Some earlier open top buses were converted to closed top.'",
+  "tier": 3,
+  "rights_status": "check_required",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-4421): the roster page fetched and read in full.",
+  "what_it_supplies": [
+    "that the Chicago Motor Coach Company ran double-deck buses, mostly Yellow Coach Z-series of 1922-26, in 1933",
+    "that the early buses had open tops and later ones closed tops, some open ones being converted"
+  ],
+  "what_it_does_not_supply": [
+    "which buses ran on Michigan or South Park Avenue in July 1933",
+    "their livery, dimensions or headways"
+  ],
+  "transcribes": [
+    {
+      "work": "Chicago Motor Coach Company fleet records, as compiled by the site",
+      "date": "1917-1952",
+      "tier": 3,
+      "note": "A compiled roster; the company's own records were not handled."
+    }
+  ]
+}

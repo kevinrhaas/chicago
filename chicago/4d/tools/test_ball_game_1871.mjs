@@ -117,7 +117,7 @@ for (const g of doc.games) {
   for (const s of ['visitors', 'home']) ok(new Set(g.nines[s].map(([, p]) => p)).size === 9, `${g.date}: the ${s} fill nine places`);
 }
 // the waiting side sits on its bench; the next striker waits on deck with his bat
-const posed = (c) => c.beats.filter((b) => b.pose === 'bench').length;
+const posed = (c) => c.beats.filter((b) => b.pose === 'bench_feet').length;
 ok(players.filter((c) => posed(c) > 0).length >= 12, `the waiting side sits (${players.filter((c) => posed(c) > 0).length} sit)`);
 {
   const swings = cast.flatMap((c) => c.beats.filter((b) => b.act === 'swing').map((b) => { const s = castAt(c, b.t); return Math.hypot(...D.field([s.e, s.n])); }));

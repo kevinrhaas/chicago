@@ -66,6 +66,13 @@ def streets(raster, registration):
             "checked_in_1933": survey["source_ids"][1:2]},
             "geometry": {"type": "LineString", "coordinates": [
                 [round(x0+x*scale, 2), round(y0-y*scale, 2)] for x, y in points]}}
+    # T-4421. Giles (Forest) Avenue, drawn on the Sanborn sheets but not
+    # traced from the USGS survey; already in local metres.
+    giles = read(TRACE / "giles_avenue_1933.json")
+    yield {"type": "Feature", "id": giles["id"], "properties": {
+        "id": giles["id"], "name": giles["name"], "district": "south_side", "role": "street",
+        "describes": giles["describes"], "sources": giles["sources"], "checked_in_1933": []},
+        "geometry": {"type": "LineString", "coordinates": giles["points"]}}
 
 
 def railway(context, survey, project):
@@ -171,6 +178,8 @@ def compile_mainland(context, water, raster, registration):
         *(h["source_ids"] for h in earlier_houses)))
     # Reserve each house including its stoop, wings and rear ranges.
     obstacles = unary_union([obstacles, *(reserve_geometry(h, ROOT).buffer(5) for h in earlier_houses)])
+    # T-4418: Central Station and the viaducts (surroundings-1933.js) stand clear of survey boxes.
+    obstacles = unary_union([obstacles, *(Polygon(s["pts"]) for s in read(TRACE / "surroundings_1933.json")["reserve"])])
     protected = prep(obstacles)
     width, height = raster["size_px"]
     ink = np.zeros((height, width), dtype=bool)

@@ -112,7 +112,7 @@ export const DISMOUNT_M = 1.0;
 /** ... and how fast a ridden horse turns to a new heading, degrees a second. */
 export const HORSE_TURN_DEG_S = 90;
 export const PACES = Object.freeze({ walk: null, brisk: 1.75, hurry: 2.2, slow: 0.9, jog: 2.6, run: 3.6, flee: 4.5, sprint: 5.6 });
-export const POSES = Object.freeze(['stand', 'kneel', 'kneel2', 'crouch', 'sit', 'bench', 'prone', 'lie', 'fallen']);
+export const POSES = Object.freeze(['stand', 'kneel', 'kneel2', 'crouch', 'sit', 'bench_feet', 'prone', 'lie', 'fallen']);
 /** How far beyond the people layer's animation range a posed figure keeps its pose drawn. */
 export const STAGE_ANIMATE_M = 160;
 /** T-3553: a stand with a run beginning within this many seconds of it is a spring up into the run. */

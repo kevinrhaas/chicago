@@ -39,29 +39,31 @@ cut:
 | `quinn_chapel_1933` | Built 1891–92, "virtually unchanged" (NR 1979) | `commons_quinn_chapel_2013` (from 24th and Wabash). Text: `nrhp_quinn_chapel_1979` | Eave 10.5 m, ridge 19.5 m, NW tower 26.5 m plus roof to 34 m, SW tower 19 m plus roof to 24 m; dormers and buttresses as simple blocks |
 | `olivet_baptist_1933` | Built 1874–76; Olivet's from 1918 | `negro_in_chicago_1922_olivet` (1922 plate, from the north-west). Text: `preservation_chicago_olivet` (steeple about 160 ft) | The spire's survival to 1933 (no removal date found); eave 13 m, ridge 25 m, belfry and SW tower heights |
 | `victory_monument_1933` | Dedicated 1928. The doughboy on top was added in **1936**, so it is left off | `commons_victory_monument_2007`. Text: `nrhp_victory_sculpture_1986` | Size: drum about 3.6 m across and 8.8 m tall, scaled from the photograph |
+| `chicago_coliseum_1933` (T-4421) | Built 1899–1900; in use to 1971 | Plan and heights: `sanborn_1911_chicago_v3_sheet_12` (hall "65' to top", annex 40 ft, storage 20 ft, tower 60 ft, the front on Wabash). Picture: `commons_chicago_coliseum_lawrence_c1906` (the Wabash front from the north-west). Text: `wikipedia_chicago_coliseum` | The plan is registered to the drawn 100 ft Wabash Avenue (front on its east line) and to 14th Street (the hall's north wall 146.5 m south of 14th's south line). Estimated: eave 12.5 m and the roof's curve, the stone front 6.8 m, the towers' radii and heights (only the 60 ft tower is on the sheet), the arched windows and gables, the colours (the photograph is black and white), and its 1933 state (the photograph is c. 1906). A paved forecourt meets the walk, as in the photograph |
 
 The photographs were read at 1280 px. No camera was solved into
 `data/reference_views/` this round, and no `photo_match.mjs` comparison was
 run. Each model was checked by eye against its picture in the T-4401 shots
 (`/mnt/project-files/1933-round/T-4401/`). The image gate is still open for
-all seven (see leftovers).
+all seven (see leftovers). The Coliseum (T-4421) was checked by eye against the
+Lawrence photograph in `/mnt/project-files/1933-round2/T-4421/`; no camera was solved.
+
+## Giles Avenue (T-4421)
+
+Giles (Forest until 1922) Avenue is drawn from 35th to 39th Street, from the Sanborn 1912
+vol. 4 sheets 79 and 118 (`south_side_giles`, in
+`data/traces/century_progress_1933/giles_avenue_1933.json`): the armory's front on its east
+line, carried south parallel to Prairie. There is no 36th Street on those blocks (35th to 37th
+is one block). The generated lots now face it, clear of its line.
 
 ## Left for later
 
-- **The Chicago Coliseum** (1513 S. Wabash, 1899–1900; closed 1971, demolished 1982). Two
-  Commons pictures are in hand: the c. 1906 George R. Lawrence kite photograph
-  (`ColiseumChicagoGeoRLawrenceExterior.jpg`) and a postcard view (`Chicago Coliseum.jpg`).
-  The plan is not: neither the address nor the Wikipedia article gives the extent, and the
-  project's Sanborn sheets (v3 sheets 20, 27, 28, 35, 87) do not cover 15th and Wabash. Next
-  step: the Sanborn sheet for 14th Place to 16th Street, then build it from the Lawrence view.
 - **Binga State Bank (1924) and Binga Arcade (1929)**, NW corner of 35th and State
   (10 W. 35th, demolished 1965; IIT building history). IIT's archive has photographs
   (repository.iit.edu), rights to be checked. The plan is unknown.
 - **Michael Reese Hospital**, 29th and Ellis. The 1933 campus had several buildings and none
-  survive. It needs Sanborn sheets and dated photographs.
+  survive. It needs Sanborn sheets and dated photographs. T-4421 located the site (between
+  Cottage Grove and the Illinois Central at 29th, inside the terrain) but found no plan, so
+  nothing is drawn.
 - **Olivet's later spire.** If a source dates the steeple's removal before July 1933, drop the
   spire.
-- **Giles (Forest) Avenue is not drawn.** The 1933 street network carries only the mapped
-  routes, so the armory's front faces the generated back yards and sheds between Prairie and
-  Calumet. Drawing Giles Avenue from 35th to 36th Street (or keeping its line clear of the
-  generated lots) would give the front its street.
