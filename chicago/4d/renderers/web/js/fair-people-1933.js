@@ -241,6 +241,13 @@ function outfit1933(r,seed,look){
   return r.role==='visitor'?suits[(seed>>>7)%suits.length]:[suit1933];
 }
 
+// T-4419: a visitor resting on a seat dresses as one strolling (fair-sitters-1933.js).
+export function visitorDress1933(id,sex,child=false){
+  const r={id,role:'visitor',sex,child}, seed=hash(id), look1933=studyLook(r,seed);
+  const [asset_id,dress]=outfit1933(r,seed,look1933);
+  return {asset_id,...(dress?{dress_of:'pa1904_'+dress}:{}),look1933};
+}
+
 export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairUshers1933,...fairVendors1933]){
   const people=records.map(r=>{
     const seed=hash(r.id);

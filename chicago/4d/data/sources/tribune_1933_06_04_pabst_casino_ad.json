@@ -1,0 +1,25 @@
+{
+  "id": "tribune_1933_06_04_pabst_casino_ad",
+  "type": "newspaper",
+  "citation": "Chicago Sunday Tribune, 1933-06-04, Century of Progress section, p. 12. Advertisement, Make the Pabst Blue Ribbon Casino Your Headquarters at the Fair.",
+  "author": "Premier-Pabst Corporation (advertiser)",
+  "date": "1933-06-04",
+  "describes_date": "1933-06",
+  "repository": "Michigan State University Libraries, Janet A. Ginsburg Chicago Tribune Collection",
+  "url": "https://lib.msu.edu/branches/dmc/tribune/detail.jsp?id=14110",
+  "archived_url": "https://archive.lib.msu.edu/DMC/tribune/trib06041933/trib06041933012.jpg",
+  "locator": "Whole page. The text column gives the enclosed casino (seats 1,000), the open-air gardens (2,500) with a canopy-covered dance floor and a boardwalk along the lagoon, and the site on the southern end of Northerly Island across the Concourse Bridge at 23rd Street. The bird's-eye map marks the site with a star; the drawing at the foot shows the round two-storey casino, its lettered band, the striped awning on the upper terrace, the tall sign pylon, the round dance canopy, the garden tables and the lagoon boardwalk.",
+  "tier": 1,
+  "rights_status": "check_required",
+  "rights_note": "Period advertisement read for facts and form. No newspaper text or image is reproduced.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read the 750 x 1168 px page image on 2026-12-18. The drawing is an advertiser's rendering made before or at opening; it is a cross-check for massing, not a measured elevation.",
+  "what_it_supplies": [
+    "Site, capacities and parts of the Pabst Blue Ribbon Casino: enclosed casino, open-air garden, canopy-covered round dance floor, lagoon boardwalk.",
+    "The drawn form: a round two-storey casino with PABST BLUE RIBBON CASINO on its lower band, a striped awning round the upper terrace and a tall vertical sign pylon."
+  ],
+  "what_it_does_not_supply": [
+    "Dimensions, colours or a plan. Sizes and colours in the model are estimates."
+  ]
+}

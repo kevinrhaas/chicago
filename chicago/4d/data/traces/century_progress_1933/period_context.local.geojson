@@ -2609,6 +2609,44 @@
     },
     {
       "type": "Feature",
+      "id": "south_side_giles",
+      "properties": {
+        "id": "south_side_giles",
+        "name": "South Giles Avenue",
+        "district": "south_side",
+        "role": "street",
+        "describes": "1912-1933",
+        "sources": [
+          "sanborn_1912_chicago_v4_sheet_79",
+          "sanborn_1912_chicago_v4_sheet_118",
+          "nrhp_eighth_regiment_armory_1986"
+        ],
+        "checked_in_1933": []
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            1500.4,
+            -6188.27
+          ],
+          [
+            1504.14,
+            -6584.7
+          ],
+          [
+            1505.98,
+            -6787.72
+          ],
+          [
+            1507.81,
+            -6991.73
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
       "id": "prairie_grid_indiana_16_18",
       "properties": {
         "id": "prairie_grid_indiana_16_18",

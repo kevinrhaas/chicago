@@ -7,8 +7,8 @@ import {saturdayAxes1933} from './fair-crowd-1933.js';
 const axes = [
   ["Shedd Aquarium entrance terrace",1919.26,-2092.35,1941.16,-2079.74],
   ["Shedd Aquarium entrance terrace",1889.5,-2136.22,1889.5,-2111.2],
-  ["Inner Drive stadium walk",1460.73,-2149.03,1485.25,-2229.76],
-  ["Roosevelt Road museum walk",1467.11,-2150.01,1547.92,-2150],
+  ["Inner Drive stadium walk",1466.25,-2167.21,1485.25,-2229.76],
+  ["Roosevelt Road museum walk",1541,-2150,1610,-2150],
   ["Field Museum north promenade",1635.92,-2150.18,1661.3,-2154.38],
   ["Roosevelt Road museum walk",1666.06,-2154.55,1692.22,-2158.36],
   ["Field Museum west approach",1637.29,-2155.09,1647.17,-2174.88],
