@@ -79,11 +79,12 @@ def cts():
     return 44.0, 15.0, comp, (0.0, 0.0)
 
 
-def residence():
+def residence(w=18.0, d=16.0, name="C. Follansbee's residence, the seminary's house from September 1871"):
     """C. Follansbee's 'elegant and capacious residence', the Dearborn Seminary from September 1871: an
-    Italianate brick villa of two storeys and an attic, its cupola over a low hipped roof."""
-    w, d, comp, off = CF.asylum(w=18.0, d=16.0, storeys=2, mansard=False)
-    comp["blocks"][0]["name"] = "C. Follansbee's residence, the seminary's house from September 1871"
+    Italianate brick villa of two storeys and an attic, its cupola over a low hipped roof. (The Prairie
+    Avenue Seminary's house is drawn in the same form, at its own size.)"""
+    w, d, comp, off = CF.asylum(w=w, d=d, storeys=2, mansard=False)
+    comp["blocks"][0]["name"] = name
     comp["blocks"][0]["cornice"] = {"kind": "bracketed", "proj": 0.9, "brackets": 0.7}
     return w, d, comp, off
 
@@ -92,7 +93,12 @@ def form(kind):
     name, kw = (kind, {}) if isinstance(kind, str) else kind
     mine = {"cts": cts, "residence": residence}
     if name not in mine:
-        return CF.form(kind)
+        kw = dict(kw)
+        block_name = kw.pop("name", None)      # a T-3955 kind given a name of its own (round 3)
+        w, d, c, off = CF.form((name, kw))
+        if block_name:
+            c["blocks"][0]["name"] = block_name
+        return w, d, c, off
     w, d, c, off = mine[name](**kw)
     # the same normalising pass T-3955's form() gives its kinds: steps by block face, dormers by face
     for k, st in enumerate(c.get("steps") or []):
@@ -118,7 +124,7 @@ def research_note(site):
     return (f"{site['name'].upper()}, built by T-4193 (Kevin 2026-12-14, on the 1871 missing-places audit: 'tell me if anything "
             f"at all is missing', then 'seminaries and nunneries'). {'; '.join(site['who'])}. {site['address']}. Read in: "
             + "; ".join(site["loc"]) + ". No picture of it is read, so its form is the period's type at its use's size "
-            "(reconstructed, " + LIBERTY + ").")
+            "(reconstructed, " + site.get("liberty", LIBERTY) + ").")
 
 
 # T-3955's record() reads these from its own module at call time
@@ -149,7 +155,9 @@ def structure_records(probe):
             if place.PLAN.on_carriageway(P):
                 t.append("road")
             return t
+        CS.LIBERTY = site.get("liberty", LIBERTY)
         rec, (e, n, rot, poly, nudge) = CS.record(site, trouble)
+        CS.LIBERTY = LIBERTY
         if site["id"] in SEAT:
             # carried along the street off a crossing, the house stands where the plan's building line lies
             # further out than at the number's point: set its front on the line there
@@ -166,7 +174,10 @@ def structure_records(probe):
                                  pos["note"])
         comp = rec["phases"][0]["form"]["composition"]["value"]
         comp["note"] = comp["note"].replace("(forms.py)", "(docs/RESEARCH/institutions-1871-4193)")
-        rec["phases"][0]["build_note"] = "Built T-4193 (2026-12-18) on the landmark_1871 archetype; no picture found, form reconstructed."
+        rec["phases"][0]["build_note"] = ("Built T-4193 (" + site.get("built_on", "2026-12-18")
+                                          + ") on the landmark_1871 archetype; no picture found, form reconstructed.")
+        if site.get("history"):
+            rec["phases"][0]["history"] = site["history"]
         P = CS.poly_world(e, n, rot, poly)
         zone = next((zid for zid, Z in zones if inside(e, n, Z)), None)
         flag = []

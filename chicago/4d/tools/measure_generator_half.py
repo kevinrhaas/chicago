@@ -806,8 +806,10 @@ TABLE_CLOSE = "<!-- end T-0252 layer export table -->"
 # landmarks with their phone twins.
 # 1713 -> 1715 on 2026-12-19 (T-4194): the Haymarket's hay scales (the city weigher's
 # platform and scale house), one 1871 landmark with its phone twin.
+# 1715 -> 1721 on 2026-12-19 (T-4193): the Prairie Avenue Seminary, the Christian Brothers'
+# academy and the Academy of the Holy Name, three 1871 landmarks with their phone twins.
 STATED = {
-    "assets": 1715,
+    "assets": 1721,
     "restales": {
         "generators/common/*.py": 820,
         "generators/common/__init__.py": 0,

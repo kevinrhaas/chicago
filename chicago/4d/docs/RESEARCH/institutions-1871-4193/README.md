@@ -22,6 +22,9 @@ Andreas's engraving.
 | I4 | `dearborn_seminary_1871` | Wabash Avenue and Twenty-second Street, the Follansbee house (Edwards' inset: moved there in September 1871) | a large house, reconstructed |
 | I5 | `st_agatha_academy_1871` | Michigan Avenue between Twenty-fifth and Twenty-sixth (Edwards) | 3 storeys under a mansard, reconstructed |
 | I5 | `chicago_academy_1871` | No. 11 Eighteenth Street (Edwards), by the numbering model | 2 storeys, reconstructed |
+| I5 | `prairie_avenue_seminary_1871` | Nos. 819 and 821 Prairie Avenue (Edwards p. 48 read on the page image; Andreas vol. 2, p. 116): east side, about 22 m south of Sixteenth Street (see "Round 3" below) | a brick house of 2 storeys and an attic, reconstructed |
+| I5 | `christian_brothers_academy_1871` | No. 99 Van Buren Street (Edwards pp. 48 and 198, read on the page images; Andreas vol. 2, p. 115): north side, at the corner west of Fourth Avenue; burned (Colbert and Chamberlin, p. 293) | 4-storey brick school under a mansard, reconstructed |
+| I5 | `holy_name_academy_1871` | Nos. 295-97 Huron Street (Edwards p. 48; Andreas vol. 2, pp. 115 and 404), by the numbering model; burned | 2-storey frame house, reconstructed |
 | I6 | `house_of_the_good_shepherd_1871` (research landmark) | east side of Sedgwick Street near Division (Edwards) | convent massing |
 | I6 | `redemptorist_fathers_convent_1871` (research landmark) | No. 190 Church Street, beside St. Michael's (Edwards) | convent massing |
 | I7 | `st_bridgets_bridgeport_1871` (research landmark) | Archer Avenue at Church Place (Edwards) | medium brick church |
@@ -45,8 +48,8 @@ Grace Church's research massing (`grace_episcopal_1871`) is withdrawn from 1871 
 - **I8 SS. Peter and Paul, Sinai, the Messiah, the Immaculate Conception**: Andreas's list of
   illustrations has no engraving of any of them, and no other picture was found; they stay as
   T-4007's massing.
-- **I5 Prairie Avenue Seminary and the Christian Brothers' academy**: their numbers are torn in
-  the OCR. **The Academy of the Holy Name** is the Sisters of Charity's house, already standing.
+- **I5** (Prairie Avenue Seminary, the Christian Brothers' academy, the Academy of the Holy Name):
+  first noted only; read and built in round 3, below.
 - **I2 and I2b rooms** (the Old Ladies' Home in the Kimball block; the Brainard, Charity and
   Hahnemann dispensaries) and the seminaries and colleges kept in rooms (Bryant & Stratton's,
   Dyhrenfurth's, the Conservatory of Music, the College of Pharmacy, Bennett College, the Law
@@ -54,12 +57,84 @@ Grace Church's research massing (`grace_episcopal_1871`) is withdrawn from 1871 
   done in round 3, below ("Rooms on the generated buildings' cards"), except the Conservatory,
   the Old Ladies' Home and the Charity and Hahnemann dispensaries, which are not placed, with why.
 
+## Round 3 (2026-12-19): the I5 academies read on the page images
+
+The scanned text of Edwards' "Academies and Seminaries, etc." (p. 48, Internet Archive image n39,
+`https://archive.org/details/edwardsannualdir141871chic/page/n39/mode/1up`) is torn; the page
+image reads plainly:
+
+- "ACADEMY OF THE CHRISTIAN BROTHERS—99 East Van Buren." (scanned: "(Kt East Van Burt-n"). The
+  alphabetical list agrees: "Christian Brothers College, Bro. Mathew, prin. 99 Van Buren" (p. 198,
+  image n191), and so does Andreas (vol. 2, p. 115: "No. 99 VanBuren Street. 1869-1871"). Andreas
+  vol. 3, p. 416: the Union Catholic Library Association's first meeting (1868) "was held in the
+  Academy of the Christian Brothers, on Van Buren Street". Colbert and Chamberlin, p. 293, list
+  "Christian Brothers' College, $80,000" among the Catholic losses by the fire.
+- "PRAIRIE AVENUE SEMINARY—821 Prairie av." (scanned: "H->1"). Andreas vol. 2, p. 116: "Barker,
+  Mrs. Alice, No. 819 Prairie Avenue, 1868 (afterward Prairie Avenue Seminary)" and "Prairie Avenue
+  Seminary, Oscar Fullaber, principal, Nos. 819 and 821 Prairie Avenue, 1870-1871".
+- "DEARBORN SEMINARY FOR LADIES—985 Wabash av." (scanned: "065"; T-4193 read "?65", see below).
+- "ACADEMY OF THE HOLY NAME—295 and 297 Huron."
+
+No picture of any of the three was found (Andreas's list of illustrations has none; the Tribune
+was not reachable from here: loc.gov timed out).
+
+**Where Nos. 819-821 Prairie Avenue fall.** The scene's numbering model numbers Prairie Avenue at
+the South Division's pooled rate from the river, with no anchor, and puts No. 821 between
+Eighteenth and Twentieth Streets. Edwards' own street guide says otherwise (p. 60, image n51):
+"PRAIRIE AV. fr. 16th s. to 31st ... This av. is numbered to correspond with State for the
+convenience of parties using that line of cars." Two numbers the directory prints fix that
+numbering here: "586 State, cor 12th" (p. 53, image n44) and "Ingraham G. S. ... r. 882 Prairie
+av." (p. 461, image n454), whose house is the corner lot north-west of Eighteenth Street (old
+No. 882, 1736 Prairie Avenue after the renumbering: the Tribune's permit of 8 August 1875 "at 882
+Prairie avenue" for the lot's later owner, `chicago_tribune_1875_08_08_building_permits`; the
+Glessner House blog and chicagology's page for 1736 Prairie, both cited in text only, name Ingraham
+and old No. 882 there). On the line between them Nos. 819-821 fall about 22 m south of Sixteenth
+Street, where the avenue began, and No. 815, the lowest number the directory prints on the avenue,
+falls at Sixteenth Street: the two agree. The seminary is built there, on the east side (the odd
+side: Ingraham's even number is on the west), as a brick house of two storeys and an attic
+(`institutions._prairie_point`). Its place on the block is reconstructed.
+
+**Where No. 99 Van Buren Street falls.** The model numbers Van Buren Street at the pooled rate from
+the lake, with no anchor on the street, and puts No. 99 between State Street and Third Avenue. The
+five downtown east-west streets the scene does anchor, from the directory's own corners, put No. 99
+444-450 m west of Michigan Avenue on Lake, Randolph and Madison Streets (about 360 m on South Water
+Street and 503 m on Washington Street); their median, about 445 m, is on Van Buren Street the
+crossing of Fourth Avenue. (The pooled rate runs from the lake at about 0.28 to the metre, but the
+anchored streets' first block, to Wabash Avenue, holds only about 22 numbers.) The German Methodist church "VAN BUREN STREET—Bet. Clark and 4th
+av." with its pastor at No. 100 (Edwards) and the German and English school between Clark and
+Fourth Avenue (`german_english_school_van_buren_1871`, already standing) agree. The academy is built
+at the north-west corner of Van Buren Street and Fourth Avenue (the north side, where three of the
+four anchored streets with a vote put their odd numbers), a four-storey brick school under a
+mansard (a college whose fire loss was put at $80,000, about St. John's school of 1869 at $75,000).
+It burned.
+
+**The Academy of the Holy Name is a building of its own.** T-4193 set it aside as the Sisters of
+Charity's convent, already standing opposite the cathedral (`sisters_of_charity_convent_1871`).
+Andreas's sketch of the Church of the Holy Name (vol. 2, p. 404) tells it apart: opened in 1858 "in
+a small building on Huron Street, near State", the academy moved in 1861 into "an old college
+building, which had been moved from its former site, and located at Nos. 295-97 Huron Street",
+which the fire destroyed; it was not reopened. So it is built at Nos. 295-97 Huron Street by the
+scene's numbering model (Huron Street has no anchor: the place is reconstructed), on the north side,
+as a two-storey frame house (a building that had been moved). The convent house stands as drawn;
+whether the Sisters lived in the academy building is not read.
+
+Liberty `L-1871-academies-4193`. Pictures: `/mnt/project-files/1871-leftovers-3/academies/`.
+
 ## Where the sources disagree
 
-- **Dearborn Seminary**: Edwards' list of seminaries prints it at "?65 Wabash av." (first figure
-  lost) while his inset says it left 81-83 Wabash in September 1871 for the Follansbee house at
-  Wabash and Twenty-second. The inset is the later word; the numbering model puts No. 865 at
-  Twenty-second Street, which agrees. Built at the corner.
+- **Dearborn Seminary**: Edwards' list of seminaries prints it at "985 Wabash av." (read on the page
+  image in round 3; the scanned text has "065", which T-4193 read as "?65") while his inset says it
+  left 81-83 Wabash in September 1871 for the Follansbee house at Wabash and Twenty-second. The inset
+  is the later word and is kept; the scene's numbering model, carried past its last anchor near
+  Fourteenth Street, puts No. 985 near Twenty-fourth Street (it would put No. 865 at Twenty-second,
+  which T-4193 took for agreement). Built at the corner.
+- **The numbering model south of Twelfth Street and on the unanchored downtown streets**: the model
+  numbers Prairie Avenue and Van Buren Street at pooled rates and so falls a block or more from where
+  the directory's own anchors put Nos. 819-821 Prairie and No. 99 Van Buren (above); State Street's
+  586 at Twelfth, 882 Prairie at Eighteenth and 985 Wabash at Twenty-second all say the South
+  Division's north-south numbers ran faster south of Twelfth Street than the model's rate. The model
+  (`data/context/1871/street_numbering.json`, `tools/build_1871_occupancy.py`) is not changed here; the
+  address the visitor's THEN line shows at these three buildings is the model's.
 - **The House of the Good Shepherd**: Edwards puts it on Sedgwick near Division; Andreas vol. 3
   tells of its later house at Market and Hill Streets. The 1871 directory is taken for 1871.
 - **Grace Church's side of Wabash Avenue**: neither Andreas nor Edwards names it; the east side

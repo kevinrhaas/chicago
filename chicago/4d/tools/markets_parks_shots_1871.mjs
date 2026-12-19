@@ -75,6 +75,13 @@ const STANDS = [
   { name: 'doolittle-dock', eye: [175, -1300, 60], target: [55, -1235, 0] },
   // M6: Miller Bros.' yard on the North Branch at North Halsted Street.
   { name: 'miller-yard', eye: [-700, 1150, 75], target: [-815, 1265, 0] },
+  // T-4193 round 3 (the I5 academies): the Prairie Avenue Seminary on Prairie Avenue south of
+  // Sixteenth Street, from the avenue's south-west; the Christian Brothers' academy at the north-west
+  // corner of Van Buren Street and Fourth Avenue, from across the crossing; the Academy of the Holy
+  // Name on Huron Street west of State, from the street's south-west.
+  { name: 'prairie-seminary', eye: [1393.3, -3008.7, 8.3], target: [1414.6, -2977.3, 5] },
+  { name: 'christian-brothers', eye: [681.3, -1121.7, 12.3], target: [655.1, -1076.7, 8] },
+  { name: 'holy-name-academy', eye: [703.3, 881.7, 8.3], target: [727.6, 914.0, 4] },
 ];
 const only = flags['--stands'] ? new Set(flags['--stands'].split(',')) : null;
 const shots = only ? STANDS.filter((s) => only.has(s.name)) : STANDS;
