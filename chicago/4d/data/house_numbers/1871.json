@@ -37,7 +37,7 @@
    "white_block": 4,
    "white_roman": 1
   },
-  "skipped": 285
+  "skipped": 286
  },
  "numbers": [
   {
@@ -575,6 +575,10 @@
   },
   {
    "structure": "hayes_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "haymarket_hay_scales_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {

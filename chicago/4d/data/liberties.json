@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1583,
+  "count": 1585,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -888,6 +888,10 @@
     {
       "id": "hayes_school_1871",
       "name": "Hayes School, Leavitt Street"
+    },
+    {
+      "id": "haymarket_hay_scales_1871",
+      "name": "The city weigher's hay scales, Haymarket"
     },
     {
       "id": "heacock_house_monroe",
@@ -98923,6 +98927,7 @@
       "subjects": [
         "catholic_cemetery_1871",
         "couch_tomb_1871",
+        "haymarket_hay_scales_1871",
         "washington_skating_park_hall_1871",
         "west_market_hall_1871"
       ],
@@ -98953,6 +98958,12 @@
         },
         {
           "domain": "structure",
+          "structure": "haymarket_hay_scales_1871",
+          "phase": "hay_scales_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
           "structure": "washington_skating_park_hall_1871",
           "phase": "hall_by_1871",
           "aspect": "footprint"
@@ -98979,19 +98990,19 @@
         },
         {
           "label": "Not invented",
-          "text": "the West Market Hall built in 1850 in the middle of Randolph Street west of Desplaines, the street widened for it from Desplaines to Halsted and made the city's hay market by an 1860 ordinance, farmers selling from their wagons in the street, the hall torn down about a year after the fire (City of Chicago, Fulton-Randolph Market District designation report, pp. 4, 8-9); its two storeys, gable to the east and bell tower (Palmatary's 1857 view, key 19); its upper hall's evening schools of 1856 and the Second Precinct Station at its west end (Andreas vol. 2). The Couch tomb's place, year, architect and weight (Chicago Park District; HMDB) and its form (today's photographs; the tomb is unchanged since 1858). The Catholic Cemetery \"On North side, bet. Schiller and North av.\" (Edwards 1871), lettered by Mitchell's 1870 map from Dearborn Street to the lake, faced by houses on Dearborn Street (Andreas's fire narrative). Washington Skating Park Hall at \"W. Randolph se. cor. Sheldon\" (Edwards 1871, public halls). E. M. Doolittle's dry dock at 64 West Charles Street, between Van Buren and Harrison on the South Branch, and Miller Bros.' ship yard on the North Branch at North Halsted (Edwards 1871)."
+          "text": "the West Market Hall built in 1850 in the middle of Randolph Street west of Desplaines, the street widened for it from Desplaines to Halsted and made the city's hay market by an 1860 ordinance, farmers selling from their wagons in the street, the hall torn down about a year after the fire (City of Chicago, Fulton-Randolph Market District designation report, pp. 4, 8-9); its two storeys, gable to the east and bell tower (Palmatary's 1857 view, key 19); its upper hall's evening schools of 1856 and the Second Precinct Station at its west end (Andreas vol. 2). The Couch tomb's place, year, architect and weight (Chicago Park District; HMDB) and its form (today's photographs; the tomb is unchanged since 1858). The Catholic Cemetery \"On North side, bet. Schiller and North av.\" (Edwards 1871), lettered by Mitchell's 1870 map from Dearborn Street to the lake, faced by houses on Dearborn Street (Andreas's fire narrative); its 1845 plat's twenty-foot square lots with north-south alleys five and six feet wide between their columns, burials stopped in 1866, families moving their dead to Calvary from 1860, and the ground still a cemetery of some thirty acres in December 1872, its bodies taken up from 1873 (Bannos, Hidden Truths, reading the plat and the Tribune of 1872, 1873 and 1876); its graves marked with crosses 'in every manner of design, somber with black paint or bright with fanciful colors, or still white in chiseled marble', on monuments and modest graves, and with headstones and foot-stones on graded mounds (Pinkerton 1878, of 1857, pp. 74-85). Washington Skating Park Hall at \"W. Randolph se. cor. Sheldon\" (Edwards 1871, public halls). The city weigher's scales and building moved to West Randolph Street with the hay market by the Council's order of 24 August 1868, the scales 'located on the site of the present scales near Union street' (Proceedings 1868-69, pp. 182-183); the weigher furnished his own scales and office building, $660 the lot (his letter of 15 March 1870, Proceedings 1869-70); the market still on West Randolph Street in May 1871, 33,740 loads weighed in the year (Proceedings 1870-71, 15 May 1871); a load weighed on its wagon and the wagon again empty (the hay ordinance of 1872, Proceedings 1871-72). E. M. Doolittle's dry dock at 64 West Charles Street, between Van Buren and Harrison on the South Branch, and Miller Bros.' ship yard on the North Branch at North Halsted (Edwards 1871)."
         },
         {
           "label": "What is reconstructed",
-          "text": "the widened street's width, 36.6 m, read off the building lines that face each other across West Randolph Street today (OpenStreetMap, OpenStreetMap contributors. Building outlines along West Randolph Street…); the hall's size (the State Street hall's eighty feet long), its bays, round-arched stall openings, colours and its tower's size; how the Randolph Street horse cars passed the hall (here their two tracks part round it and close up beyond); the farmers' wagons, thirteen in two rows in the street west of Union Street, drawn empty, with no hay load or weigh scale. The Couch tomb's measurements and its iron railing's form (today's is a replica). The Catholic Cemetery's bounds against the shore and the Lake Hospital, its board fence, its path and its trees, and its graves: one patch by Dearborn Street, the rows, the gaps left by the removals to Calvary, every marker's kind, size and place, and no crosses (the marker kit has none). Washington Skating Park Hall's whole form, a two-storey frame hall, and its size; its skating ground is not drawn. Both ship yards' plans: the dry dock's size (64 by 14 m), its flooded basin shut at the quay, the shops and timber stacks; Miller Brothers' corner of the crossing (the north-west), its two launching ways and the vessel in frame on its stocks."
+          "text": "the widened street's width, 36.6 m, read off the building lines that face each other across West Randolph Street today (OpenStreetMap, OpenStreetMap contributors. Building outlines along West Randolph Street…); the hall's size (the State Street hall's eighty feet long), its bays, round-arched stall openings, colours and its tower's size; how the Randolph Street horse cars passed the hall (here their two tracks part round it and close up beyond); the farmers' wagons, thirteen in two rows in the street west of Union Street, each loaded with loose hay heaped above its box's sides: how full each load is, the heap's shape and lean and its colour (the 1812 haystacks' combed-hay sheet) are reconstructed, and so is that every wagon stands loaded at the scene's hour. The city weigher's hay scales: a planked wagon platform fourteen feet by eight and a one-room frame scale house beside it, their size, form and boards drawn at the common size of a wagon scale; their place, just west of Union Street on the north row's line, is read from 'near Union street', and that they still stood there on 8 October 1871 is inferred (the Council ordered a new hay market leased at Desplaines and Sebor streets in July 1871, and no meeting before the fire says it had moved). The Couch tomb's measurements and its iron railing's form (today's is a replica). The Catholic Cemetery's bounds against the shore and the Lake Hospital, its board fence, its path and its trees, and its graves: one patch by Dearborn Street (the whole ground was still graves in 1871), laid in the plat's twenty-foot lots and six-foot alleys though the patch lies south of Burton Place, on ground added after the 1845 plat; which lots stand emptied for Calvary (about one in six), how full each is and its graves' rows; every marker's kind, design, paint, size, lean and place, and the mix of them (about two graves in ten unmarked or their wooden marker gone, four in ten a painted wooden cross, half of those black, the rest headstones, pine head-boards as in the City Cemetery, white marble crosses on stepped bases with foot-stones, and in a few better-off lots a cross on a pedestal or an obelisk at the lot's head). Pinkerton's evergreens in the family lots and graveled walks are not drawn. Washington Skating Park Hall's whole form, a two-storey frame hall, and its size; its skating ground, the whole block south of the hall to Washington Street and east to Ada Street (Chicago Tribune, 11 November 1862), is not drawn, because no notice of the park after February 1867 was found (the exclusions record Washington Skating Park's ice ground (Randolph, Sheldon, Washington and Ada streets)). Both ship yards' plans: the dry dock's size (64 by 14 m), its flooded basin shut at the quay, the shops and timber stacks; Miller Brothers' corner of the crossing (the north-west), its two launching ways and the vessel in frame on its stocks."
         },
         {
           "label": "How to resolve",
-          "text": "a plat or a photograph of the Haymarket before 1872 would fix the street's width, the hall's size and the rails' way round it; a plan of the Catholic Cemetery or its removal records would place its graves; a view of the West Side skating park or of the two yards would replace their forms."
+          "text": "a plat or a photograph of the Haymarket before 1872 would fix the street's width, the hall's size and the rails' way round it, and show the wagons' loads and the scales; the date the hay market left West Randolph Street (a Council meeting of the summer of 1871, or a newspaper) would confirm or remove the scales; a plan of the Catholic Cemetery south of Burton Place, its removal records or a photograph of it before 1873 would place its graves and fix their markers; a view of the West Side skating park or of the two yards would replace their forms, and a notice, atlas or deed of 1868-71 showing the skating park still kept would let its ice be laid on its block."
         },
         {
           "label": "Covers",
-          "text": "`west_market_hall_1871.market_hall_1850_1871.footprint`, `couch_tomb_1871.tomb_1858_1871.footprint`, `catholic_cemetery_1871.graves_1871.footprint`, `catholic_cemetery_1871.graves_1871.form.composition`, `washington_skating_park_hall_1871.hall_by_1871.footprint`, `washington_skating_park_hall_1871.hall_by_1871.form.composition`, `catholic_cemetery_1871.built`."
+          "text": "`west_market_hall_1871.market_hall_1850_1871.footprint`, `haymarket_hay_scales_1871.hay_scales_1868_1871.footprint`, `couch_tomb_1871.tomb_1858_1871.footprint`, `catholic_cemetery_1871.graves_1871.footprint`, `catholic_cemetery_1871.graves_1871.form.composition`, `washington_skating_park_hall_1871.hall_by_1871.footprint`, `washington_skating_park_hall_1871.hall_by_1871.form.composition`, `catholic_cemetery_1871.built`."
         },
         {
           "label": "Review",
@@ -98999,7 +99010,7 @@
         },
         {
           "label": "Recorded",
-          "text": "2026-12-18 (T-4194)."
+          "text": "2026-12-18 (T-4194); the Catholic Cemetery's lots and markers, the hay loads and the hay scales 2026-12-19 (T-4194)."
         }
       ],
       "work_refs": [
@@ -99708,6 +99719,86 @@
       ],
       "work_refs": [
         "T-4413"
+      ]
+    },
+    {
+      "id": "L-1871-couch-lettering-4194",
+      "title": "The family's name on the Couch tomb's attic block",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "draw the word COUCH that today's photographs show on the tomb's attic block, which this work had left undrawn (\"its letters not drawn\"), as a lettered board on the attic's north front."
+        },
+        {
+          "label": "Evidence",
+          "text": "Paul R. Burley's photographs of 13 June 2020 on Wikimedia Commons (Couch Tomb, Lincoln Park, Chicago, Illinois: 2020-9474, the panel close; 2020-9468 and 2020-9470, the whole front), cross-checked with the photographs at HMDB 10664 and Northwestern's Hidden Truths: the one word COUCH, raised capitals without serifs (round C and O, plain stems) standing in a sunk panel with round ends, centred on the front of a plain attic block that has no cornice of its own."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "that the name was cut in 1858: it is drawn as today's photographs show it, and no source read says when it was cut. The panel's size (1.76 by 0.36 m) and height on the block, read off the photographs against the tomb's own reconstructed size; the letter face, a geometric sans standing in for the carver's letters; the stone's colour, matched to the limestone the tomb is drawn in; the relief drawn as painted light and shadow on a flat board, not modelled."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a record of the tomb's building (Van Osdel's papers, a contract or a notice of 1858) or a photograph from before 1900 would date the lettering; a measured drawing of the tomb would give the panel's size."
+        },
+        {
+          "label": "Review",
+          "text": "node the markets parks shots 1871 tool../../site <out> --stands couch-tomb-front; in the 1871 scene stand north of the tomb in the old City Cemetery and look south at its front."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19 (T-4194)."
+        }
+      ],
+      "work_refs": [
+        "T-4194"
+      ]
+    },
+    {
+      "id": "L-1871-vice-4196",
+      "title": "C. V. Watson's boarding house at 441 South Clark Street, on a generated front across Clark Street from St. Peter's church",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work, the 1871 vice districts: a place is drawn only where a period or near-period source locates it, and only as a card on an existing front, with factual text. Edwards' 1871 directory prints 'Watson C. V. boardinghouse, 441 Clark' in its alphabetical list (p. 927, read on the page image; the classified 'Boarding Houses' does not carry it). the 1871 occupancy generator now takes a short reviewed list of such alphabetical lines (`ALPHABETICAL`), places each after the classified listings on the block face its sources name, and the card (the walkthrough's city context code) names it with its printed line and page image."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards’ Annual Directory of the City of Chicago, 1871 p. 927 (the listing); Stead, William T. If Christ Came to Chicago! A Plea for the Union of All Who… p. 444 ('Carrie V. Watson, 441 S. Clark St.', assessed 1893) and p. 239 (her house in Clark Street 'there before the fire', a Catholic church 'just across the way'); Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time p. 400 (St. Peter's, German Catholic, at the south-west corner of Clark and Polk); Asbury, Herbert. Gem of the Prairie: An Informal History of the Chicago… p. 136 (No. 441 South Clark 'between Polk and Taylor')."
+        },
+        {
+          "label": "What is inferred",
+          "text": "that the 1871 directory's C. V. Watson is the Carrie V. Watson Stead names at the same number (the name and the number); that the house stood on the east side of Clark Street between Polk and Taylor, opposite St. Peter's (Stead's church across the way, the one Catholic church on that stretch, and Asbury's block). Clark Street's own numbers are anchored only as far as Monroe Street (No. 159); read on at the anchors' rate they would put No. 441 a block further south, just past Taylor Street, so the occupancy's other listings on this stretch may stand about a block south of their true doors."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "which building on the block face it was (the generated row nearest the point across from the church, context1871 core 0052 023 n r12); its form, storeys and size, which are the generated city's (a frame shop front; Stead's 'brown stone house' is of 1894, and no picture of it in 1871 is known); the head count. The card states the house's later use only as Stead states it, cited and graded, never as a fact of 1871. The Chicago Tribune of 22 January 1871 (a notice naming 'the house of Mrs. Carrie Watson, No. 441 South Clark st.') and of 24 March 1872 were not re-read for this change (the Library of Congress pages would not load) and are not used. The building takes no residence placed by the street's numbering (the 1871 residents generator): by that numbering this block face is about No. 385, and a card that printed both addresses would contradict itself; the residents the numbering would have put here stand next door."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a lot-numbered atlas of 1869-71 or the 1870 census enumerator's street numbers for Clark Street south of Harrison, which would fix where No. 441 stood on the block and anchor the street's numbers past Monroe."
+        },
+        {
+          "label": "Review",
+          "text": "python3 -I the 1871 occupancy generator --check, `--self-test`; node the 1871 occupancy card test; the research notes on vice 1871; in 1871, stand on Clark Street at Polk by St. Peter's and open the card of the front across the street."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4196"
       ]
     },
     {

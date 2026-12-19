@@ -18,6 +18,12 @@ const draws = t => (REACH[t] ?? 0) > 0;
  *  or its mouth), and is then fetched within ROW_LOAD_MARGIN_M of that reach, not the scene's
  *  whole prefetch margin, so a team behind the business fronts costs nothing until it can be seen. */
 const ROW_LOAD_MARGIN_M = 10;
+/** T-4194: a row's `load` (the Haymarket's hay) stands on the farm-box bed: the planks' top over
+ *  the wagon's ground (farm-box-master bed_top_m; jaunt-stage.js LOAD_SEAT). */
+const LOAD_BED_Y = 0.955;
+/** The 1812 stacks' combed-hay sheet (T-3401), the hay a load wears (assets/textures/camp_1812_pbr). */
+const HAY_SHEET = 'textures/camp_1812_pbr/hay_stack/';
+const seedOf = (id) => { let h = 2166136261; for (const ch of String(id)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
 
 /** T-3300: with `loadWithin` set, a vehicle's GLB is fetched only once the camera
  * comes within its tier's REACH plus that many metres, not at boot. The 1835 boot
@@ -92,6 +98,8 @@ function card(row, manifest, team = null) {
       parked: { value: team ? 'Unoccupied, with a pair of horses in harness' : 'Unoccupied and unhitched', confidence: 'reconstructed', sources: [],
         note: team ? 'A reconstructed stationary team. No seated coachman, passengers or boarding is enabled; no household ownership is attested.'
           : 'A parked example, without a driver, passengers or a claim of ownership.' },
+      ...(row.load ? { load: { value: row.load.value, confidence: row.load.grade ?? 'reconstructed',
+        sources: row.load.sources ?? [], note: row.load.note } } : {}),
     },
     citations: row.source_ids.map(source_id => ({ source_id })),
     research_note: `${manifest.basis} ${row.note} Liberties: ${row.liberty}${team ? `; ${row.stationary_team.liberty}` : ''}.`,
@@ -353,7 +361,56 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
   let record = null, rows = [];
   // the wagon files a standing team in this scene is bound to (any tier's)
   const teamFiles = new Set();
-  let teamTools = null;
+  let teamTools = null, propsTools = null, haySheet = null;
+  /** T-4194: a row's load (stage-props.js still goods) on its wagon's bed, in the wagon's frame, so
+   *  it is drawn, hidden and picked with the wagon within the row's reach. A failed load leaves the
+   *  wagon standing empty. */
+  async function addLoad(instance) {
+    const { row } = instance;
+    try {
+      propsTools ??= import('./stage-props.js');
+      const props = await propsTools;
+      if (disposed) return;
+      const seed = seedOf(row.id);
+      const goods = props.createGoods(row.load.kind, { still: true, seed, light: tier === 'light' });
+      if (!goods) throw Error(`no load of kind ${row.load.kind}`);
+      goods.name = `${row.id}:load`;
+      goods.position.set(0, LOAD_BED_Y, 0);
+      if ((seed >>> 3) & 1) goods.scale.x = -1;          // a heap the other way about
+      goods.traverse(n => {
+        if (!n.isMesh) return;
+        confidence?.patch(n.material);
+        n.castShadow = tier === 'full'; n.receiveShadow = true;
+      });
+      instance.group.add(goods);
+      instance.load = goods;
+      if (row.load.kind === 'load_hay') bindHay(props);
+    } catch (error) { problems.push(`parked transport ${row.id} load: ${error.message}; the wagon stands empty`); }
+  }
+  /** The hay sheet, once for the layer: base colour on every tier, its normal on Full. Until it
+   *  arrives (or if it never does) a load wears the sheet's mean colour. */
+  function bindHay(props) {
+    haySheet ??= (async () => {
+      const [{ resolveBases }, { loadSheet, ktx2Beside }] = await Promise.all([import('./scene-loader.js'), import('./ktx2.js')]);
+      const here = new URL(HAY_SHEET, resolveBases().assetBase);
+      const res = await fetch(new URL('material.json', here));
+      if (!res.ok) throw Error(`hay sheet HTTP ${res.status}`);
+      const doc = await res.json(), web = doc.web ?? {};
+      const file = (k) => new URL(web[k] ?? `${doc.id}_${k}_web.jpg`, here).href;
+      const loader = new THREE.TextureLoader();
+      const sheet = async (k, srgb) => {
+        const tex = await loadSheet(ktx2Beside(file(k)), file(k), loader, { srgb });
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+        tex.anisotropy = 4;
+        return tex;
+      };
+      const map = await sheet('basecolor', true);
+      const normalMap = tier === 'full' ? await sheet('normal_gl', false).catch(() => null) : null;
+      if (!disposed) props.bindHaySheet({ map, normalMap });
+    })().catch(error => { problems.push(`parked transport hay sheet: ${error.message}; hay in its mean colour`); });
+    return haySheet;
+  }
   function ensureTeam(instance) {
     if (!stationaryTeams || !instance.row.stationary_team || !instance.retainedPole
       || !shown || confidence?.hidden?.reconstructed || !draws(tier) || disposed || !lastCamera
@@ -570,6 +627,7 @@ export async function createParkedTransport({ dataBase, sceneId, terrain, confid
           instance.group = model;
         }
         group.add(instance.group);
+        if (row.load?.kind) await addLoad(instance);
         instance.draw_batches = near.children.filter(n => n.userData.parkedBatchGeometry).length
           + (instance.retainedPole ? 2 : 0);
         if (instance.team) {

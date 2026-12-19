@@ -48,12 +48,16 @@ PARKED_PREFIX = "haymarket_stand_1871_"
 ANDREAS = "andreas_1885_v2"
 EDWARDS = "edwards_chicago_directory_1871"
 MITCHELL = "mitchell_1870_chicago_map"
+TRIB_SKATE_1862 = "chicago_tribune_1862_11_11_washington_skating_park"
+TRIB_SKATE_HOUSE_1863 = "chicago_tribune_1863_10_23_washington_skating_park_house"
+TRIB_SKATE_NOTICES = "chicago_tribune_1863_1867_washington_skating_park_notices"
 PALMATARY = "palmatary_1857_chicago_view"
 FULTON = "chicago_landmarks_fulton_randolph_2015"
 OSM_RANDOLPH = "osm_randolph_haymarket_2026"
 CPD_COUCH = "chicago_park_district_couch_tomb"
 HMDB_COUCH = "hmdb_10664_couch_tomb"
 NU_COUCH = "northwestern_hidden_truths_couch_tomb"
+BURLEY_COUCH = "commons_burley_couch_tomb_2020"
 NPS48 = "nps_preservation_brief_48_grave_markers"
 COLBERT = "colbert_chamberlin_1871_great_conflagration"
 
@@ -198,6 +202,100 @@ def west_market_hall():
         phase)
 
 
+# --------------------------------------------------------------------------- M2 the city weigher's hay scales
+
+# The Council moved the hay market to West Randolph Street between Desplaines and Halsted in August
+# 1868, "the present city weigher's scales and building" with it, the scales "located on the site of
+# the present scales near Union street" (Proceedings 1868-69, 24 August 1868, pp. 182-183); in May 1871
+# the market was still there and the City Weigher had weighed 33,740 loads in the year (Proceedings
+# 1870-71, 15 May 1871). The weigher furnished his own scales and office building, $660 the lot
+# (Proceedings 1869-70, 4 April 1870). Drawn just west of Union Street, on the market ground between
+# the north row of wagons and the horse cars' north track: a wagon platform eight feet by fourteen on
+# the north row's line and a small frame scale house on its south side.
+PROC68 = "chicago_common_council_proceedings_1868_69"
+PROC69 = "chicago_common_council_proceedings_1869_70"
+PROC70 = "chicago_common_council_proceedings_1870_71"
+PROC71 = "chicago_common_council_proceedings_1871_72"
+SCALE_L, SCALE_W = 4.27, 2.44          # the platform, fourteen feet by eight
+SCALE_HOUSE = (2.44, 1.83)             # the scale house, eight feet by six
+SCALES_E0 = -633.2                     # 6 m west of Union Street's west kerb line
+SCALES_N0 = RANDOLPH_N + 3.3           # the house's south wall 1.1 m clear of the north track's car
+
+
+def hay_scales():
+    L, W = SCALE_L, SCALE_W
+    hw, hd = SCALE_HOUSE
+    hx0 = round((L - hw) / 2, 2)
+    py0 = round(hd + 0.17, 2)
+    py1 = round(py0 + W, 2)
+    src = [PROC68, PROC69, PROC70]
+    comp = {
+        "confidence": "inferred",
+        "fire": {"fate": "survived", "left": "whole", "sources": [FULTON],
+                 "note": "West of the river, beside the West Market Hall, which the fire did not reach (the designation report, p. 9)."},
+        "blocks": [part("reconstructed", [PROC69],
+                        "The city weigher's office, the 'office building' he furnished at his own cost with his scales "
+                        "($660 the lot, the City Weigher's letter of 15 March 1870): a one-room frame house with the scale's beam "
+                        "inside, a window onto the platform and a door to the east. Its size, its boards and roof are "
+                        f"reconstructed ({LIBERTY}).",
+                        name="the scale house", box=[hx0, 0.0, round(hx0 + hw, 2), hd], storeys=[2.4], wall="clapboard_bare",
+                        roof={"kind": "gable", "h": 0.7, "eave": 0.25, "covering": "shingle", "ridge": "x"},
+                        faces={"N": face({"at": [round(hw / 2, 2)]}, [win("flat", 0.7, 0.8, 1.0)]),
+                               "E": face({"at": [round(hd / 2, 2)]}, [win("door_flat", 0.8, 2.0, 0.0)]),
+                               "S": "blank", "W": "blank"})],
+        "timbers": [part("reconstructed", src + [PROC71],
+                         "The wagon platform of the city weigher's hay scales, where a load was weighed on its wagon and the "
+                         "wagon weighed again empty (the hay ordinance of 1872): fourteen feet by eight, planked, on the north "
+                         f"row's line; its size and its planking are reconstructed ({LIBERTY}).",
+                         box=[0.0, py0, L, py1], z=[0.0, 0.1], material="plank"),
+                    part("reconstructed", src, "The platform's curb, a timber along each long side (reconstructed).",
+                         box=[0.0, py0 - 0.15, L, py0], z=[0.0, 0.14]),
+                    part("reconstructed", src, "The platform's curb, a timber along each long side (reconstructed).",
+                         box=[0.0, py1, L, py1 + 0.15], z=[0.0, 0.14])],
+        "note": "The city weigher's hay scales in the Haymarket: a wagon platform and a small frame scale house, set near "
+                "Union Street by the Council's order of 24 August 1868 and still weighing the market's loads in May 1871.",
+        "sources": src,
+    }
+    pos = position(SCALES_E0, SCALES_N0, 0.0, "In the Haymarket on West Randolph Street, just west of Union Street.", "inferred",
+                   [PROC68, PROC70],
+                   "The Council's order of 24 August 1868 put the city weigher's scales and building 'on the site of the present "
+                   "scales near Union street' when the hay market moved to West Randolph Street (Proceedings 1868-69, pp. "
+                   "182-183); the market and its weighing were still there in May 1871 (Proceedings 1870-71). Which side of Union "
+                   "Street and of the crown they stood on is not known; set just west of the corner on the north row's line.",
+                   "The order says only 'near Union street'; no plan of the scales is known.")
+    phase = {
+        "id": "hay_scales_1868_1871",
+        "documented_range": {"from": "1868-08-24", "to": "1871-10-09", "confidence": "inferred", "sources": [PROC68, PROC70, PROC71],
+                             "note": "Moved here by the order of 24 August 1868, and still weighing on West Randolph Street in May 1871. "
+                                     "The hay market's lease at Desplaines and Sebor streets was ordered in July 1871 and it stood there "
+                                     "by October 1872; no meeting before the fire says it had moved, so the scales stand in the 1871 scene "
+                                     f"(inferred, {LIBERTY})."},
+        "build_note": "Built T-4194 (2026-12-19) on the landmark_1871 archetype from the Council's proceedings.",
+        "history": "When the hay market came to West Randolph Street in 1868 the city weigher's scales came with it, set near "
+                   "Union Street. Every load sold was weighed on its wagon, the wagon weighed again empty and the weigher's "
+                   "certificate given; 33,740 loads were weighed in the year to May 1871.",
+        "position": pos,
+        "footprint": {"polygon": [[0, 0], [L, 0], [L, py1 + 0.15], [0, py1 + 0.15]], "confidence": "reconstructed",
+                      "sources": [PROC68], "note": f"The platform and the house beside it, reconstructed ({LIBERTY})."},
+        "form": {"composition": wrap(comp)},
+    }
+    return record(
+        "haymarket_hay_scales_1871", "The city weigher's hay scales, Haymarket",
+        {"value": "small_utility_building", "confidence": "attested", "sources": [PROC68, PROC69],
+         "note": "The city weigher's scales and his office building (Proceedings 1868-69, 1869-70)."},
+        {"value": 1868, "confidence": "inferred", "sources": [PROC68],
+         "note": "Set here when the hay market moved to West Randolph Street (order of 24 August 1868)."},
+        "HAYMARKET HAY SCALES, built by T-4194 for the 1871 scene. On 24 August 1868 the Common Council moved the hay "
+        "market from Market Street to West Randolph Street between Desplaines and Halsted streets, 'and that the present "
+        "city weigher's scales and building be removed to the last named place, and the city weigher's scales be located "
+        "on the site of the present scales near Union street' (Proceedings 1868-69, pp. 182-183). The weigher furnished his "
+        "own scales and office building, $660 in all (his letter of 15 March 1870, Proceedings 1869-70). In May 1871 the "
+        "Committee on Markets found the market still on West Randolph Street and 33,740 loads weighed in the year "
+        "(Proceedings 1870-71); a new ground at Desplaines and Sebor streets was being leased that July. The platform and "
+        "house are drawn at the common size of a wagon scale; their size, form and exact place are reconstructed.",
+        phase)
+
+
 # --------------------------------------------------------------------------- M3 the Couch tomb
 
 COUCH_C = (549.2, 2933.2)      # HMDB's marker and Atlas Obscura's point, on Stockton Drive's axis
@@ -223,9 +321,10 @@ def couch_tomb():
                  f"size is read from them and reconstructed ({LIBERTY}).",
                  name="the vault", box=[0.0, 0.0, W, D], z0=0.45, storeys=[2.85], wall=stone,
                  cornice={"kind": "stone", "proj": 0.32}, roof={"kind": "flat", "covering": "stone_trim"}, faces=blank4()),
-            part("inferred", src, "The attic block over the entablature, which bears the family's name (its letters not drawn).",
+            part("inferred", src + [BURLEY_COUCH],
+                 "The attic block over the entablature, plain-faced with no cornice of its own, bearing the family's name "
+                 "in a sunk panel on its front (the lettered board below), as today's photographs show it.",
                  name="the attic", box=[0.6, 0.8, W - 0.6, D - 0.8], z0=3.38, storeys=[0.8], wall=stone,
-                 cornice={"kind": "light", "proj": 0.12, "material": "stone_trim"},
                  roof={"kind": "flat", "covering": "stone_trim"}, faces=blank4()),
         ],
         "face_boxes": [
@@ -239,6 +338,17 @@ def couch_tomb():
                  z0=0.75, z1=2.05, d0=0.0, d1=0.06, material="marble_stone"),
             part("inferred", src, "The hoods over the tablets.", block=1, face="N", at=[0.85, W - 0.85], w=1.0,
                  z0=2.05, z1=2.2, d0=0.0, d1=0.16, material="stone_trim"),
+        ],
+        # the family's name on the attic block (tools/paint_landmark_sheets.py, data/landmarks/sheets/couch_tomb_1871.json)
+        "sheet": "couch_tomb_1871",
+        "lettered": [
+            part("attested", [BURLEY_COUCH, NU_COUCH, HMDB_COUCH],
+                 "'COUCH', raised capitals without serifs in a sunk panel with round ends, centred on the front of the attic "
+                 "block, as today's photographs show it (Burley's of 2020, the close one 2020-9474). The panel's size is "
+                 "read from them against the tomb and the face stands in for the carver's letters; that the name was cut in "
+                 "1858 is reconstructed, no source read dating it (L-1871-couch-lettering-4194).",
+                 board="couch", block=2, face="N", s0=(W - 1.2) / 2 - 0.9, s1=(W - 1.2) / 2 + 0.9,
+                 z=[3.58, 3.98], d=0.03),
         ],
         "note": "The Couch family's tomb, read from today's photographs of it (Northwestern's Hidden Truths; HMDB): it has "
                 "not changed since 1858 but for the iron fence, which is a replica.",
@@ -270,7 +380,8 @@ def couch_tomb():
         "M. Van Osdel, of stone weighing some fifty tons (Chicago Park District), the only family tomb left where the City "
         "Cemetery was. It stands south of North LaSalle Drive on the axis of North Stockton Drive. Its form is read from "
         "today's photographs: a vault of coursed grey limestone, an iron door between pilasters, two blank marble tablets "
-        "under hoods, a projecting entablature and an attic block; the iron fence round it today is a replica.",
+        "under hoods, a projecting entablature and an attic block with the family's name, COUCH, in raised letters in a sunk "
+        "panel; the iron fence round it today is a replica.",
         phase)
 
 
@@ -308,86 +419,171 @@ def couch_railing():
 # --------------------------------------------------------------------------- M3 the Catholic Cemetery's graves
 
 # A patch of the old Catholic Cemetery's graves by its Dearborn Street front (the ground itself is
-# laid as a park: docs/RESEARCH/parks-1871-3985/build.py). Graves in rows running north and south,
-# each mound's head to the west with its marker; many already emptied (the removals to Calvary
-# had begun), so the rows are gapped.
+# laid as a park: docs/RESEARCH/parks-1871-3985/build.py). T-4194 (graves, 2026-12-19, "finish the
+# grave markers"): laid out as the cemetery's own plat of 1845 lays its ground (Bannos, Hidden
+# Truths, reading the Archdiocese's plat): square lots twenty feet on a side in columns, the alleys
+# between the columns running north and south, six feet wide in the south half. Each lot holds a
+# family's graves in two tiers, heads to the west with their markers; Pinkerton (1878, of 1857) saw
+# "the cross, in every manner of design, somber with black paint or bright with fanciful colors, or
+# still white in chiseled marble", on monuments and modest graves alike, among mounds, headstones
+# and foot-stones. In October 1871 the ground was still a burial ground (the Tribune, 8 December 1872:
+# its "thirty acres" to be platted "another year"; the bodies taken up only from 1873, and roughly,
+# by 15 August 1876), but burials had stopped in 1866 and families had been moving their dead to
+# Calvary since 1860, so some lots stand empty.
 CATH_E0, CATH_N0 = 686.0, 2462.0
 CATH_W, CATH_D = 42.0, 64.0
+LOT, ALLEY = 6.1, 1.83        # twenty-foot lots, six-foot alleys (the 1845 plat, Bannos)
+PINKERTON = "pinkerton_1878_criminal_reminiscences"
+NU_CATH = "northwestern_hidden_truths_catholic_cemetery"
+
+#: a lot's means -> weights of each grave's marker: (none, wooden cross, pine head-board, headstone,
+#: marble cross). Reconstructed (L-1871-markets-parks-4194): Pinkerton has crosses everywhere,
+#: Colbert and Chamberlin a pine head-board "usually" at the head of a grave in the City Cemetery
+#: beside it; a wooden marker of the 1840s and 50s was often gone by 1871, so many mounds are bare.
+CATH_MARKS = {0: (0.34, 0.44, 0.14, 0.06, 0.02), 1: (0.26, 0.38, 0.06, 0.20, 0.10), 2: (0.16, 0.22, 0.0, 0.34, 0.28)}
+CATH_PAINT = (("black", 0.5), ("white", 0.16), ("blue", 0.12), ("red", 0.08), ("bare", 0.14))
+
+
+def _pick(rng, pairs):
+    r = rng.random()
+    for v, w in pairs:
+        r -= w
+        if r < 0:
+            return v
+    return pairs[-1][0]
 
 
 def catholic_graves():
     rng = random.Random(4194)
     blocks = []
-    mounds = markers = 0
-    say_mound = ("A grave's mound in the old Catholic Cemetery, grass-grown, the burials stopped and the removals to "
-                 "Calvary begun (Andreas vol. 2, Medical History: the City Cemetery 'and ... the old Catholic Cemetery'); "
-                 "the row, the spacing and which graves are already emptied are reconstructed.")
-    x = 1.8
-    while x < CATH_W - 2.4:
-        y = 1.2 + rng.uniform(-0.3, 0.3)
-        while y < CATH_D - 1.4:
-            if rng.random() < 0.52:
-                gx = x + rng.uniform(-0.12, 0.12)
-                mounds += 1
-                blocks.append({"name": f"grave {mounds}", "box": [round(gx, 2), round(y, 2), round(gx + 1.9, 2), round(y + 0.9, 2)],
-                               "storeys": [0.15], "wall": "sod", "roof": {"kind": "hip", "h": 0.16, "eave": 0.05, "covering": "sod"},
-                               "faces": blank4(), "confidence": "reconstructed", "sources": [ANDREAS, EDWARDS], "note": say_mound})
-                r = rng.random()
-                if r < 0.62:
-                    markers += 1
-                    mx0 = gx - 0.32
-                    ym = y + 0.45
-                    roll = rng.random()
-                    if roll < 0.22:      # a pine head-board
-                        wd, h, wall, mk = 0.5, round(rng.uniform(0.7, 0.95), 2), "boards", {"kind": "tablet", "top": "pointed", "thick": 0.04, "lettered": False}
-                        say = ("A painted pine head-board at a grave's head, the poor family's marker (as Colbert and Chamberlin, p. 267, "
-                               "say of the City Cemetery beside it); its shape, size and place are reconstructed.")
-                    elif roll < 0.9:     # a tablet
-                        wd, h = round(rng.uniform(0.42, 0.62), 2), round(rng.uniform(0.6, 1.0), 2)
-                        wall = rng.choice(["limestone", "limestone_pale"])
-                        mk = {"kind": "tablet", "top": rng.choice(["round", "segmental", "shouldered", "pointed"]), "thick": 0.08}
-                        say = ("A headstone, a tablet set in the ground, the period's common marker (NPS Preservation Brief 48, pp. 2-3); "
-                               "its shape, size, stone, lean and place are reconstructed. The crosses many Catholic graves bore are not drawn.")
-                    else:                # an obelisk
-                        wd, h = 0.62, round(rng.uniform(2.2, 3.2), 2)
-                        wall = "limestone"
-                        mk = {"kind": "obelisk"}
-                        say = ("An obelisk on its stacked bases, the period's family monument (NPS Preservation Brief 48, p. 2); "
-                               "which grave has one, its size and its stone are reconstructed.")
-                    mk = dict(mk, front="W", seed=markers % 13, lean=round(rng.choice([0.0, 0.0, rng.uniform(-9, 9)]), 1),
-                              grime=round(rng.uniform(0.08, 0.2), 2)) if mk["kind"] == "tablet" else dict(mk, front="W", seed=markers % 13)
-                    deep = 0.22 if mk["kind"] == "tablet" else wd
-                    blocks.append({"name": f"headstone {markers}", "box": [round(mx0, 2), round(ym - wd / 2, 2), round(mx0 + deep, 2), round(ym + wd / 2, 2)],
-                                   "storeys": [h], "wall": wall, "roof": {"kind": "flat", "covering": "stone_trim"},
-                                   "faces": blank4(), "confidence": "reconstructed", "sources": [ANDREAS, NPS48], "note": say,
-                                   "marker": mk})
-            y += rng.choice([1.5, 1.6, 1.6, 1.8])
-        x += 3.4
+    mounds = markers = crosses = lots_empty = 0
+    say_mound = ("A grave's graded mound in the old Catholic Cemetery (Pinkerton 1878, p. 84: 'the graded mound'), "
+                 "grass-grown, burials stopped in 1866 (Bannos, Hidden Truths); the lot, the row and which graves are "
+                 "already taken up to Calvary are reconstructed.")
+    say = {
+        "wood": ("A painted wooden cross at a grave's head: Pinkerton (1878, p. 75) saw 'the cross, in every manner of design, "
+                 "somber with black paint or bright with fanciful colors' on the most modest graves of this cemetery; its "
+                 "design, size, paint, lean and place are reconstructed."),
+        "board": ("A painted pine head-board at a grave's head, the poor family's marker (Colbert and Chamberlin, p. 267, "
+                  "of the City Cemetery beside it); its shape, size and place are reconstructed."),
+        "tablet": ("A headstone, a tablet set in the ground (Pinkerton 1878, p. 85: 'Mounds, headstones'; NPS Preservation "
+                   "Brief 48, pp. 2-3, the period's common marker); its shape, size, stone, lean and place are reconstructed."),
+        "stone": ("A white marble cross on its stepped base (Pinkerton 1878, p. 75: the cross 'still white in chiseled "
+                  "marble'); its design, size and place are reconstructed."),
+        "foot": ("A small foot-stone at a grave's foot (Pinkerton 1878, p. 84: 'a small foot-stone, which fell from the "
+                 "elevation of the graded mound'); its size and place are reconstructed."),
+        "monument": ("A family's monument at the head of its lot, a cross on a lettered pedestal (Pinkerton 1878, p. 75: "
+                     "the cross 'upon the great cenotaph or monument'); which lot has one, its design and size are reconstructed."),
+        "obelisk": ("A family's obelisk on its stacked bases at the head of its lot (NPS Preservation Brief 48, p. 2); which "
+                    "lot has one, its size and its stone are reconstructed."),
+    }
+
+    def add_marker(kind, x0, ym, wd, deep, h, wall, mk, note, srcs):
+        nonlocal markers
+        markers += 1
+        mk = dict(mk, kind=kind, front="W", seed=markers % 13)
+        blocks.append({"name": f"marker {markers}", "box": [round(x0, 2), round(ym - wd / 2, 2), round(x0 + deep, 2), round(ym + wd / 2, 2)],
+                       "storeys": [round(h, 2)], "wall": wall, "roof": {"kind": "flat", "covering": "stone_trim"},
+                       "faces": blank4(), "confidence": "reconstructed", "sources": srcs, "note": note, "marker": mk})
+
+    ncol = int((CATH_W - 2.0 + ALLEY) // (LOT + ALLEY))
+    nrow = int((CATH_D - 2.0) // LOT)
+    for c in range(ncol):
+        lx = 1.0 + c * (LOT + ALLEY)
+        for r in range(nrow):
+            ly = 1.0 + r * LOT
+            if rng.random() < 0.16:          # a family has taken its dead up to Calvary
+                lots_empty += 1
+                continue
+            means = _pick(rng, ((0, 0.45), (1, 0.4), (2, 0.15)))
+            fill = rng.uniform(0.6, 1.0)
+            monument = means == 2 and rng.random() < 0.8
+            if monument:                     # at the head of the lot, its west tier's middle left for it
+                mk_kind = "cross" if rng.random() < 0.7 else "obelisk"
+                if mk_kind == "cross":
+                    crosses += 1
+                    add_marker("cross", lx + 0.7 - 0.36, ly + LOT / 2, 0.72, 0.72, rng.uniform(2.4, 3.2), "marble",
+                               {"style": "monument"}, say["monument"], [PINKERTON, NU_CATH])
+                else:
+                    add_marker("obelisk", lx + 0.7 - 0.31, ly + LOT / 2, 0.62, 0.62, rng.uniform(2.3, 3.0), "limestone",
+                               {}, say["obelisk"], [NPS48, NU_CATH])
+            for tier in (0, 1):
+                for j in range(4):
+                    if monument and tier == 0 and j in (1, 2):
+                        continue
+                    if rng.random() > fill:
+                        continue
+                    gx = lx + 0.62 + tier * 3.05 + rng.uniform(-0.08, 0.08)
+                    y = ly + 0.36 + j * 1.45 + rng.uniform(-0.06, 0.06)
+                    mounds += 1
+                    blocks.append({"name": f"grave {mounds}", "box": [round(gx, 2), round(y, 2), round(gx + 1.85, 2), round(y + 0.85, 2)],
+                                   "storeys": [0.15], "wall": "sod", "roof": {"kind": "hip", "h": 0.16, "eave": 0.05, "covering": "sod"},
+                                   "faces": blank4(), "confidence": "reconstructed", "sources": [PINKERTON, NU_CATH, ANDREAS],
+                                   "note": say_mound})
+                    pick = _pick(rng, list(zip(("none", "wood", "board", "tablet", "stone"), CATH_MARKS[means])))
+                    if pick == "none":
+                        continue
+                    ym = y + 0.425
+                    mx = gx - 0.3
+                    if pick == "wood":
+                        crosses += 1
+                        h = rng.uniform(0.85, 1.3)
+                        lean = round(rng.choice([0.0, 0.0, rng.uniform(-6, 6), rng.uniform(-14, 14)]), 1)
+                        add_marker("cross", mx - 0.03, ym, round(min(0.62, h * 0.56), 2), 0.2, h, "boards",
+                                   {"style": "wood", "paint": _pick(rng, CATH_PAINT), "ends": rng.choice(["plain", "plain", "pointed"]),
+                                    "thick": 0.055, "lean": lean}, say["wood"], [PINKERTON])
+                    elif pick == "board":
+                        h = rng.uniform(0.7, 0.95)
+                        add_marker("tablet", mx, ym, 0.5, 0.22, h, "boards",
+                                   {"top": "pointed", "thick": 0.04, "lettered": False,
+                                    "lean": round(rng.choice([0.0, rng.uniform(-8, 8)]), 1), "grime": 0.1},
+                                   say["board"], [COLBERT])
+                    elif pick == "tablet":
+                        wd, h = rng.uniform(0.42, 0.6), rng.uniform(0.6, 1.0)
+                        add_marker("tablet", mx, ym, wd, 0.22, h, rng.choice(["limestone", "limestone_pale"]),
+                                   {"top": rng.choice(["round", "segmental", "shouldered", "pointed"]), "thick": 0.08,
+                                    "lean": round(rng.choice([0.0, 0.0, rng.uniform(-7, 7)]), 1), "grime": round(rng.uniform(0.08, 0.2), 2)},
+                                   say["tablet"], [PINKERTON, NPS48])
+                    else:
+                        crosses += 1
+                        add_marker("cross", mx - 0.14, ym, 0.5, 0.42, rng.uniform(1.0, 1.45), "marble",
+                                   {"style": "stone", "ends": "plain"}, say["stone"], [PINKERTON])
+                    if pick in ("tablet", "stone") and rng.random() < 0.6:   # the stone's foot-stone
+                        add_marker("tablet", gx + 1.85 + 0.02, ym, 0.3, 0.2, rng.uniform(0.26, 0.36),
+                                   rng.choice(["limestone", "limestone_pale"]),
+                                   {"top": rng.choice(["segmental", "flat"]), "thick": 0.06, "lettered": False, "grime": 0.08},
+                                   say["foot"], [PINKERTON])
     comp = {
         "confidence": "reconstructed",
         "fire": {"fate": "survived", "left": "whole", "sources": [ANDREAS, COLBERT],
                  "note": "The fire swept the North Side to its edge and over the burial grounds by the lake; the mounds and stones "
-                         "stand, the wooden head-boards are not drawn burning."},
+                         "stand, the wooden crosses and head-boards are not drawn burning."},
         "blocks": blocks,
-        "note": "A patch of the old Catholic Cemetery's graves by its Dearborn Street front: the rows, the spacing, the gaps "
-                f"left by the removals and every marker are reconstructed ({LIBERTY}).",
-        "sources": [EDWARDS, ANDREAS, MITCHELL, NPS48],
+        "note": "A patch of the old Catholic Cemetery's graves by its Dearborn Street front, in twenty-foot lots with six-foot "
+                "alleys between their columns as the cemetery's 1845 plat lays them out (Bannos, Hidden Truths), and marked "
+                "as Pinkerton saw it: painted wooden crosses, white marble crosses, headstones and foot-stones, a cross on a "
+                f"family's monument. Which lot holds what, and every marker's design, size and place, are reconstructed ({LIBERTY}).",
+        "sources": [EDWARDS, ANDREAS, MITCHELL, NU_CATH, PINKERTON, NPS48],
     }
     pos = position(CATH_E0, CATH_N0, 0.0, "The Catholic Cemetery, between Schiller Street and North Avenue, Dearborn Street to the lake.",
                    "inferred", [EDWARDS, MITCHELL, ANDREAS],
                    "Inside the cemetery's ground (Edwards: 'On North side, bet. Schiller and North av.'; Mitchell's 1870 map letters "
                    "CATHOLIC CEMETERY from Dearborn Street to the shore), by its Dearborn Street front, where Andreas has a house "
                    "on Dearborn Street 'fronting the Catholic Cemetery'.",
-                   "Placed within the cemetery's ground by its street front; no plan of its graves is known.")
+                   "Placed within the cemetery's ground by its street front; the 1845 plat (Bannos) gives the lots' size and "
+                   "alleys, but no plan of its graves is read, and this patch is south of Burton Place, where the ground was "
+                   "added after 1845.")
     phase = {
         "id": "graves_1871",
         "documented_range": {"from": "1843-01-01", "to": "1871-10-09", "confidence": "inferred", "sources": [EDWARDS, ANDREAS],
                              "note": "The Catholic burial ground on the lake shore, listed in 1871; burials had stopped and the "
                                      "removals begun. The scene's phase ends with the fire."},
-        "build_note": "Built T-4194 (2026-12-18) on the landmark_1871 archetype (T-4147's grave markers).",
-        "history": "The old Catholic burial ground on the lake shore, south of the City Cemetery. Burials had stopped and families "
-                   "were moving their dead to Calvary, so its rows were gapped and grown over; the houses of Dearborn Street "
-                   "faced it across the street.",
+        "build_note": "Built T-4194 (2026-12-18) on the landmark_1871 archetype (T-4147's grave markers); the lots and the "
+                      "crosses T-4194 (2026-12-19).",
+        "history": "The old Catholic burial ground on the lake shore, south of the City Cemetery, laid out in twenty-foot family "
+                   "lots. Its graves were marked with crosses of every kind, painted black or bright colours or carved in white "
+                   "marble. Burials stopped in 1866 and some families had moved their dead to Calvary, so lots stood empty; the "
+                   "rest were taken up from 1873, when the Bishop laid the ground out for houses.",
         "position": pos,
         "footprint": {"polygon": [[0, 0], [CATH_W, 0], [CATH_W, CATH_D], [0, CATH_D]], "confidence": "reconstructed",
                       "sources": [EDWARDS, MITCHELL],
@@ -404,8 +600,8 @@ def catholic_graves():
         "THE OLD CATHOLIC CEMETERY, built by T-4194 for the 1871 scene: Edwards lists it 'On North side, bet. Schiller and "
         "North av.' and Mitchell's 1870 map letters CATHOLIC CEMETERY from Dearborn Street to the lake. Andreas's fire "
         "narrative has William H. Clarke's house 'on Dearborn Street, fronting the Catholic Cemetery on the lake shore, and "
-        f"about two blocks south of the old Chicago Cemetery'. {mounds} graves and {markers} markers are drawn in one patch "
-        "by the Dearborn Street front.",
+        f"about two blocks south of the old Chicago Cemetery'. {mounds} graves and {markers} markers ({crosses} of them crosses) "
+        f"are drawn in one patch by the Dearborn Street front, in twenty-foot lots, {lots_empty} of them emptied for Calvary.",
         phase)
 
 
@@ -414,6 +610,9 @@ def catholic_graves():
 # W. Randolph at the south-east corner of Sheldon Street (Edwards). The plan draws Sheldon Street
 # north of Randolph and again south of Washington, not between; its line here is carried between
 # the two (e -2027 at the hall), and the hall stands east of it on Randolph's south building line.
+# The park's ground was the whole block south of it, Randolph, Sheldon, Washington and Ada streets
+# (Chicago Tribune, 11 November 1862), but no notice of the park after February 1867 was found, so
+# its ice is not drawn in 1871 (data/exclusions.json washington_skating_park_ice_ground_1871).
 SKATE_W, SKATE_D = 18.0, 30.0
 SKATE_E0 = -2027.2 + 6.5 + 3.5 + 0.3
 SKATE_N0 = -268.3 - 8.0 - 4.2 - 0.3 - SKATE_D
@@ -452,12 +651,19 @@ def skating_hall():
                    "Randolph and south of Washington.", "Set on the 1871 plan's street lines at the corner the directory names.")
     phase = {
         "id": "hall_by_1871",
-        "documented_range": {"from": "1866-01-01", "to": "1871-10-09", "confidence": "inferred", "sources": [EDWARDS, ANDREAS],
-                             "note": "Listed in 1871; Washington Park's skating is in Andreas's sporting chronology from "
-                                     "January 1866 (vol. 2, pp. 614-615)."},
+        "documented_range": {"from": "1863-01-01", "to": "1871-10-09", "confidence": "inferred",
+                             "sources": [EDWARDS, TRIB_SKATE_1862, TRIB_SKATE_HOUSE_1863, TRIB_SKATE_NOTICES],
+                             "note": "The park was got up in November 1862 (Chicago Tribune, 11 November 1862) and advertised "
+                                     "from January 1863 (the Tribune's notices); West Side citizens met at the 'Washington Skating Park "
+                                     "House' on 22 October 1863 (Chicago Tribune, 23 October 1863); the hall is listed in "
+                                     "1871 (Edwards)."},
         "build_note": "Built T-4194 (2026-12-18) on the landmark_1871 archetype; no picture found, form reconstructed.",
-        "history": "In the skating craze of the later 1860s the West Side had its own skating park, with a hall at the corner of "
-                   "Randolph and Sheldon Streets for skaters to warm themselves, and for tournaments and curling matches.",
+        "history": "In November 1862 West Side men subscribed a thousand dollars for a skating park on the whole block between "
+                   "Randolph, Sheldon, Washington and Ada Streets, nearly five acres, to be enclosed, piped and ditched. Its hall at "
+                   "the corner of Randolph and Sheldon Streets held meetings, a supper for the poor and a festival; the park "
+                   "rented skates, kept a refreshment saloon and had bands by moonlight, masquerades, curling and a tournament "
+                   "in February 1867. The covered West Side "
+                   "Rink opened on the next block in 1866, and no notice of the park's ice after that winter has been found.",
         "position": pos,
         "footprint": {"polygon": [[0, 0], [W, 0], [W, D], [0, D]], "confidence": "reconstructed", "sources": [EDWARDS],
                       "note": f"{W} m on Randolph Street by {D} m, reconstructed ({LIBERTY})."},
@@ -466,12 +672,17 @@ def skating_hall():
     return record(
         "washington_skating_park_hall_1871", "Washington Skating Park Hall, West Randolph Street",
         {"value": "schoolhouse_or_meeting_hall", "confidence": "attested", "sources": [EDWARDS], "note": "A skating park's hall, listed among the public halls (Edwards 1871); the schema's nearest function is a meeting hall."},
-        {"value": 1866, "confidence": "inferred", "sources": [ANDREAS],
-         "note": "A skating tournament at Washington Park in January 1866 (Andreas vol. 2, pp. 614-615); the hall's year is not given."},
+        {"value": 1863, "confidence": "inferred", "sources": [TRIB_SKATE_1862, TRIB_SKATE_HOUSE_1863],
+         "note": "The park was organised in November 1862 (Chicago Tribune, 11 November 1862) and its house held a public "
+                 "meeting on 22 October 1863 (Chicago Tribune, 23 October 1863); the hall's own year is not given."},
         "WASHINGTON SKATING PARK HALL, built by T-4194 for the 1871 scene: 'W. Randolph se. cor. Sheldon' (Edwards 1871, public "
-        "halls). Andreas's sporting chronology has a skating tournament at Washington Park in January 1866 and curling at the "
-        "Washington Skating Park on 17 January 1867 (vol. 2, pp. 614-615). No picture of the hall was found, so it is built "
-        "as a frame hall; the skating ground itself, wherever it lay, is not drawn.",
+        "halls). The park's ground was the block 'bounded by Washington, Sheldon, Randolph, and Ada streets, some 488 feet "
+        "square, covering nearly five acres', to be enclosed, piped and ditched (Chicago Tribune, 11 November 1862). Andreas's "
+        "sporting chronology has a skating tournament at Washington Park in January 1866 and curling at the Washington "
+        "Skating Park on 17 January 1867 (vol. 2, pp. 614-615). No picture of the hall was found, so it is built as a frame "
+        "hall. The ice is not drawn: the Tribune's skating notices name the park from 1863 to February 1867 and never in "
+        "the winters from 1867-68 to 1870-71, so it is not known that the ground was still a skating park in 1871 "
+        "(data/exclusions.json).",
         phase)
 
 
@@ -630,6 +841,16 @@ HAY_ROWS = [(+6.6, 270.0, [-646.0, -661.0, -679.0, -697.0, -716.0, -741.0, -760.
             (-6.6, 90.0, [-652.0, -670.0, -690.0, -712.0, -729.0, -752.0])]
 
 
+# Each wagon's load: loose hay heaped in the farm box (renderers/web/js/stage-props.js `load_hay`, drawn
+# by parked-transport.js on the bed). The designation report makes the street the city's hay market
+# (p. 9); its produce market came with the 1881 ordinance, so the 1871 loads are hay, not produce.
+HAY_LOAD = {"kind": "load_hay", "value": "A load of loose hay, heaped above the box's sides",
+            "grade": "reconstructed", "sources": [FULTON], "liberty": LIBERTY,
+            "note": "The Haymarket was the city's principal market for hay by an 1860 ordinance (the designation report, "
+                    "p. 9). Loose hay pitched into the farm box and heaped over its sides; how full, the heap's shape and its "
+                    f"colour are reconstructed ({LIBERTY}), its hay the 1812 stacks' combed-hay sheet."}
+
+
 def haymarket_rows(template):
     out = []
     k = 0
@@ -644,9 +865,10 @@ def haymarket_rows(template):
                       "at_local_enu_m": [e, round(RANDOLPH_N + dn, 2)], "bearing_deg": bearing,
                       "source_ids": [FULTON], "liberty": LIBERTY,
                       "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened "
-                              "Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing "
-                              "team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load "
-                              f"is modelled) ({LIBERTY})."})
+                              "Randolph Street, the city's principal market for hay by an 1860 ordinance (the designation report, "
+                              "p. 9). The project's photographed farm-box wagon and standing team, loaded with loose hay; the stand, "
+                              f"the rows, the hour and how full and how shaped each load is are reconstructed ({LIBERTY}).",
+                      "load": HAY_LOAD})
             st = r.get("stationary_team")
             if st:
                 st["liberty"] = LIBERTY
@@ -659,7 +881,7 @@ def haymarket_rows(template):
 # --------------------------------------------------------------------------- writing
 
 def structures():
-    return [west_market_hall(), couch_tomb(), catholic_graves(), skating_hall()]
+    return [west_market_hall(), hay_scales(), couch_tomb(), catholic_graves(), skating_hall()]
 
 
 def world_poly(rec):
@@ -704,9 +926,13 @@ def main():
     R["landmarks"] = merge(R["landmarks"], lms)
     R["grounds"] = merge(R["grounds"], grounds)
     P = json.loads(PARKED.read_text())
-    rows = [r for r in P["scenes"]["1871"] if not r["id"].startswith(PARKED_PREFIX)]
+    have = P["scenes"]["1871"]
+    rows = [r for r in have if not r["id"].startswith(PARKED_PREFIX)]
     template = next(r for r in rows if r["id"].startswith("alley_stand_1871_"))
-    P["scenes"]["1871"] = rows + haymarket_rows(template)
+    hay = haymarket_rows(template)
+    # rewritten where they stand (a wagon no longer written is dropped), new ones at the end
+    keep = {r["id"] for r in hay}
+    P["scenes"]["1871"] = merge([r for r in have if not r["id"].startswith(PARKED_PREFIX) or r["id"] in keep], hay)
     print(len(lms), "landmarks,", len(grounds), "grounds,", len(P["scenes"]["1871"]) - len(rows), "Haymarket wagons")
     if a.write:
         RESEARCH.write_text(json.dumps(R, indent=1, ensure_ascii=False) + "\n")

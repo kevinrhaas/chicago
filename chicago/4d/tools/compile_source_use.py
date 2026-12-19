@@ -105,7 +105,12 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # merged onto dev's 1871 missing places take the index to 468,286 bytes with
 # every citation whole. Another conscious 4 KB raw increase; the 120 KB
 # compressed first-open limit is unchanged and nothing is cut.
-INDEX_BUDGET = 472_000
+# T-4194, T-4196: the 1871 leftovers' sources (the Council Proceedings on the hay scales,
+# Pinkerton and Hidden Truths on the Catholic Cemetery, the Tribune on the skating park,
+# Stead and Asbury on 441 South Clark, Burley's Couch tomb photographs) merged onto
+# the 1933 records above bring the index to 476,198 bytes. A conscious 8 KB raw
+# increase; every citation whole, the 120 KB compressed first-open limit unchanged.
+INDEX_BUDGET = 480_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

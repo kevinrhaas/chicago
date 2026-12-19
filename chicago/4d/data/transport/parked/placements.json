@@ -916,7 +916,7 @@
           "chicago_landmarks_fulton_randolph_2015"
         ],
         "liberty": "L-1871-markets-parks-4194",
-        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load is modelled) (L-1871-markets-parks-4194).",
+        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street, the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). The project's photographed farm-box wagon and standing team, loaded with loose hay; the stand, the rows, the hour and how full and how shaped each load is are reconstructed (L-1871-markets-parks-4194).",
         "reach_m": 40,
         "light_model": true,
         "stationary_team": {
@@ -978,6 +978,16 @@
             0.0,
             0.375
           ]
+        },
+        "load": {
+          "kind": "load_hay",
+          "value": "A load of loose hay, heaped above the box's sides",
+          "grade": "reconstructed",
+          "sources": [
+            "chicago_landmarks_fulton_randolph_2015"
+          ],
+          "liberty": "L-1871-markets-parks-4194",
+          "note": "The Haymarket was the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). Loose hay pitched into the farm box and heaped over its sides; how full, the heap's shape and its colour are reconstructed (L-1871-markets-parks-4194), its hay the 1812 stacks' combed-hay sheet."
         }
       },
       {
@@ -995,7 +1005,7 @@
           "chicago_landmarks_fulton_randolph_2015"
         ],
         "liberty": "L-1871-markets-parks-4194",
-        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load is modelled) (L-1871-markets-parks-4194).",
+        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street, the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). The project's photographed farm-box wagon and standing team, loaded with loose hay; the stand, the rows, the hour and how full and how shaped each load is are reconstructed (L-1871-markets-parks-4194).",
         "reach_m": 40,
         "light_model": true,
         "stationary_team": {
@@ -1057,6 +1067,16 @@
             0.0,
             0.375
           ]
+        },
+        "load": {
+          "kind": "load_hay",
+          "value": "A load of loose hay, heaped above the box's sides",
+          "grade": "reconstructed",
+          "sources": [
+            "chicago_landmarks_fulton_randolph_2015"
+          ],
+          "liberty": "L-1871-markets-parks-4194",
+          "note": "The Haymarket was the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). Loose hay pitched into the farm box and heaped over its sides; how full, the heap's shape and its colour are reconstructed (L-1871-markets-parks-4194), its hay the 1812 stacks' combed-hay sheet."
         }
       },
       {
@@ -1074,7 +1094,7 @@
           "chicago_landmarks_fulton_randolph_2015"
         ],
         "liberty": "L-1871-markets-parks-4194",
-        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load is modelled) (L-1871-markets-parks-4194).",
+        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street, the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). The project's photographed farm-box wagon and standing team, loaded with loose hay; the stand, the rows, the hour and how full and how shaped each load is are reconstructed (L-1871-markets-parks-4194).",
         "reach_m": 40,
         "light_model": true,
         "stationary_team": {
@@ -1136,6 +1156,16 @@
             0.0,
             0.375
           ]
+        },
+        "load": {
+          "kind": "load_hay",
+          "value": "A load of loose hay, heaped above the box's sides",
+          "grade": "reconstructed",
+          "sources": [
+            "chicago_landmarks_fulton_randolph_2015"
+          ],
+          "liberty": "L-1871-markets-parks-4194",
+          "note": "The Haymarket was the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). Loose hay pitched into the farm box and heaped over its sides; how full, the heap's shape and its colour are reconstructed (L-1871-markets-parks-4194), its hay the 1812 stacks' combed-hay sheet."
         }
       },
       {
@@ -1153,7 +1183,7 @@
           "chicago_landmarks_fulton_randolph_2015"
         ],
         "liberty": "L-1871-markets-parks-4194",
-        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load is modelled) (L-1871-markets-parks-4194).",
+        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street, the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). The project's photographed farm-box wagon and standing team, loaded with loose hay; the stand, the rows, the hour and how full and how shaped each load is are reconstructed (L-1871-markets-parks-4194).",
         "reach_m": 40,
         "light_model": true,
         "stationary_team": {
@@ -1215,6 +1245,16 @@
             0.0,
             0.375
           ]
+        },
+        "load": {
+          "kind": "load_hay",
+          "value": "A load of loose hay, heaped above the box's sides",
+          "grade": "reconstructed",
+          "sources": [
+            "chicago_landmarks_fulton_randolph_2015"
+          ],
+          "liberty": "L-1871-markets-parks-4194",
+          "note": "The Haymarket was the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). Loose hay pitched into the farm box and heaped over its sides; how full, the heap's shape and its colour are reconstructed (L-1871-markets-parks-4194), its hay the 1812 stacks' combed-hay sheet."
         }
       },
       {
@@ -1232,7 +1272,7 @@
           "chicago_landmarks_fulton_randolph_2015"
         ],
         "liberty": "L-1871-markets-parks-4194",
-        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load is modelled) (L-1871-markets-parks-4194).",
+        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street, the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). The project's photographed farm-box wagon and standing team, loaded with loose hay; the stand, the rows, the hour and how full and how shaped each load is are reconstructed (L-1871-markets-parks-4194).",
         "reach_m": 40,
         "light_model": true,
         "stationary_team": {
@@ -1294,6 +1334,16 @@
             0.0,
             0.375
           ]
+        },
+        "load": {
+          "kind": "load_hay",
+          "value": "A load of loose hay, heaped above the box's sides",
+          "grade": "reconstructed",
+          "sources": [
+            "chicago_landmarks_fulton_randolph_2015"
+          ],
+          "liberty": "L-1871-markets-parks-4194",
+          "note": "The Haymarket was the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). Loose hay pitched into the farm box and heaped over its sides; how full, the heap's shape and its colour are reconstructed (L-1871-markets-parks-4194), its hay the 1812 stacks' combed-hay sheet."
         }
       },
       {
@@ -1311,7 +1361,7 @@
           "chicago_landmarks_fulton_randolph_2015"
         ],
         "liberty": "L-1871-markets-parks-4194",
-        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load is modelled) (L-1871-markets-parks-4194).",
+        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street, the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). The project's photographed farm-box wagon and standing team, loaded with loose hay; the stand, the rows, the hour and how full and how shaped each load is are reconstructed (L-1871-markets-parks-4194).",
         "reach_m": 40,
         "light_model": true,
         "stationary_team": {
@@ -1373,6 +1423,16 @@
             0.0,
             0.375
           ]
+        },
+        "load": {
+          "kind": "load_hay",
+          "value": "A load of loose hay, heaped above the box's sides",
+          "grade": "reconstructed",
+          "sources": [
+            "chicago_landmarks_fulton_randolph_2015"
+          ],
+          "liberty": "L-1871-markets-parks-4194",
+          "note": "The Haymarket was the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). Loose hay pitched into the farm box and heaped over its sides; how full, the heap's shape and its colour are reconstructed (L-1871-markets-parks-4194), its hay the 1812 stacks' combed-hay sheet."
         }
       },
       {
@@ -1390,7 +1450,7 @@
           "chicago_landmarks_fulton_randolph_2015"
         ],
         "liberty": "L-1871-markets-parks-4194",
-        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load is modelled) (L-1871-markets-parks-4194).",
+        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street, the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). The project's photographed farm-box wagon and standing team, loaded with loose hay; the stand, the rows, the hour and how full and how shaped each load is are reconstructed (L-1871-markets-parks-4194).",
         "reach_m": 40,
         "light_model": true,
         "stationary_team": {
@@ -1452,6 +1512,16 @@
             0.0,
             0.375
           ]
+        },
+        "load": {
+          "kind": "load_hay",
+          "value": "A load of loose hay, heaped above the box's sides",
+          "grade": "reconstructed",
+          "sources": [
+            "chicago_landmarks_fulton_randolph_2015"
+          ],
+          "liberty": "L-1871-markets-parks-4194",
+          "note": "The Haymarket was the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). Loose hay pitched into the farm box and heaped over its sides; how full, the heap's shape and its colour are reconstructed (L-1871-markets-parks-4194), its hay the 1812 stacks' combed-hay sheet."
         }
       },
       {
@@ -1469,7 +1539,7 @@
           "chicago_landmarks_fulton_randolph_2015"
         ],
         "liberty": "L-1871-markets-parks-4194",
-        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load is modelled) (L-1871-markets-parks-4194).",
+        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street, the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). The project's photographed farm-box wagon and standing team, loaded with loose hay; the stand, the rows, the hour and how full and how shaped each load is are reconstructed (L-1871-markets-parks-4194).",
         "reach_m": 40,
         "light_model": true,
         "stationary_team": {
@@ -1531,6 +1601,16 @@
             0.0,
             0.375
           ]
+        },
+        "load": {
+          "kind": "load_hay",
+          "value": "A load of loose hay, heaped above the box's sides",
+          "grade": "reconstructed",
+          "sources": [
+            "chicago_landmarks_fulton_randolph_2015"
+          ],
+          "liberty": "L-1871-markets-parks-4194",
+          "note": "The Haymarket was the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). Loose hay pitched into the farm box and heaped over its sides; how full, the heap's shape and its colour are reconstructed (L-1871-markets-parks-4194), its hay the 1812 stacks' combed-hay sheet."
         }
       },
       {
@@ -1548,7 +1628,7 @@
           "chicago_landmarks_fulton_randolph_2015"
         ],
         "liberty": "L-1871-markets-parks-4194",
-        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load is modelled) (L-1871-markets-parks-4194).",
+        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street, the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). The project's photographed farm-box wagon and standing team, loaded with loose hay; the stand, the rows, the hour and how full and how shaped each load is are reconstructed (L-1871-markets-parks-4194).",
         "reach_m": 40,
         "light_model": true,
         "stationary_team": {
@@ -1610,6 +1690,16 @@
             0.0,
             0.375
           ]
+        },
+        "load": {
+          "kind": "load_hay",
+          "value": "A load of loose hay, heaped above the box's sides",
+          "grade": "reconstructed",
+          "sources": [
+            "chicago_landmarks_fulton_randolph_2015"
+          ],
+          "liberty": "L-1871-markets-parks-4194",
+          "note": "The Haymarket was the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). Loose hay pitched into the farm box and heaped over its sides; how full, the heap's shape and its colour are reconstructed (L-1871-markets-parks-4194), its hay the 1812 stacks' combed-hay sheet."
         }
       },
       {
@@ -1627,7 +1717,7 @@
           "chicago_landmarks_fulton_randolph_2015"
         ],
         "liberty": "L-1871-markets-parks-4194",
-        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load is modelled) (L-1871-markets-parks-4194).",
+        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street, the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). The project's photographed farm-box wagon and standing team, loaded with loose hay; the stand, the rows, the hour and how full and how shaped each load is are reconstructed (L-1871-markets-parks-4194).",
         "reach_m": 40,
         "light_model": true,
         "stationary_team": {
@@ -1689,6 +1779,16 @@
             0.0,
             0.375
           ]
+        },
+        "load": {
+          "kind": "load_hay",
+          "value": "A load of loose hay, heaped above the box's sides",
+          "grade": "reconstructed",
+          "sources": [
+            "chicago_landmarks_fulton_randolph_2015"
+          ],
+          "liberty": "L-1871-markets-parks-4194",
+          "note": "The Haymarket was the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). Loose hay pitched into the farm box and heaped over its sides; how full, the heap's shape and its colour are reconstructed (L-1871-markets-parks-4194), its hay the 1812 stacks' combed-hay sheet."
         }
       },
       {
@@ -1706,7 +1806,7 @@
           "chicago_landmarks_fulton_randolph_2015"
         ],
         "liberty": "L-1871-markets-parks-4194",
-        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load is modelled) (L-1871-markets-parks-4194).",
+        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street, the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). The project's photographed farm-box wagon and standing team, loaded with loose hay; the stand, the rows, the hour and how full and how shaped each load is are reconstructed (L-1871-markets-parks-4194).",
         "reach_m": 40,
         "light_model": true,
         "stationary_team": {
@@ -1768,6 +1868,16 @@
             0.0,
             0.375
           ]
+        },
+        "load": {
+          "kind": "load_hay",
+          "value": "A load of loose hay, heaped above the box's sides",
+          "grade": "reconstructed",
+          "sources": [
+            "chicago_landmarks_fulton_randolph_2015"
+          ],
+          "liberty": "L-1871-markets-parks-4194",
+          "note": "The Haymarket was the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). Loose hay pitched into the farm box and heaped over its sides; how full, the heap's shape and its colour are reconstructed (L-1871-markets-parks-4194), its hay the 1812 stacks' combed-hay sheet."
         }
       },
       {
@@ -1785,7 +1895,7 @@
           "chicago_landmarks_fulton_randolph_2015"
         ],
         "liberty": "L-1871-markets-parks-4194",
-        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load is modelled) (L-1871-markets-parks-4194).",
+        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street, the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). The project's photographed farm-box wagon and standing team, loaded with loose hay; the stand, the rows, the hour and how full and how shaped each load is are reconstructed (L-1871-markets-parks-4194).",
         "reach_m": 40,
         "light_model": true,
         "stationary_team": {
@@ -1847,6 +1957,16 @@
             0.0,
             0.375
           ]
+        },
+        "load": {
+          "kind": "load_hay",
+          "value": "A load of loose hay, heaped above the box's sides",
+          "grade": "reconstructed",
+          "sources": [
+            "chicago_landmarks_fulton_randolph_2015"
+          ],
+          "liberty": "L-1871-markets-parks-4194",
+          "note": "The Haymarket was the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). Loose hay pitched into the farm box and heaped over its sides; how full, the heap's shape and its colour are reconstructed (L-1871-markets-parks-4194), its hay the 1812 stacks' combed-hay sheet."
         }
       },
       {
@@ -1864,7 +1984,7 @@
           "chicago_landmarks_fulton_randolph_2015"
         ],
         "liberty": "L-1871-markets-parks-4194",
-        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street (the designation report, p. 9). The project's photographed farm-box wagon and standing team; the stand, the rows and the hour are reconstructed, and the wagons are drawn empty (no hay load is modelled) (L-1871-markets-parks-4194).",
+        "note": "The farmers 'sold from their wagons in the middle of the street' in the Haymarket, the widened Randolph Street, the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). The project's photographed farm-box wagon and standing team, loaded with loose hay; the stand, the rows, the hour and how full and how shaped each load is are reconstructed (L-1871-markets-parks-4194).",
         "reach_m": 40,
         "light_model": true,
         "stationary_team": {
@@ -1926,6 +2046,16 @@
             0.0,
             0.375
           ]
+        },
+        "load": {
+          "kind": "load_hay",
+          "value": "A load of loose hay, heaped above the box's sides",
+          "grade": "reconstructed",
+          "sources": [
+            "chicago_landmarks_fulton_randolph_2015"
+          ],
+          "liberty": "L-1871-markets-parks-4194",
+          "note": "The Haymarket was the city's principal market for hay by an 1860 ordinance (the designation report, p. 9). Loose hay pitched into the farm box and heaped over its sides; how full, the heap's shape and its colour are reconstructed (L-1871-markets-parks-4194), its hay the 1812 stacks' combed-hay sheet."
         }
       },
       {

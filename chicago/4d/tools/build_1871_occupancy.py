@@ -70,6 +70,7 @@ WALLS = ROOT / "data" / "context" / "1871" / "street_walls.json"
 FRONTS = ROOT / "data" / "context" / "1871" / "directory_fronts.json"
 EXTRACT = ROOT / "data" / "context" / "1871" / "occupancy_listings.json"
 OUT = ROOT / "data" / "context" / "1871" / "occupancy.json"
+LANDMARKS = ROOT / "data" / "landmarks" / "1871.json"   # T-4196: a reviewed line's `opposite`
 SOURCE = "edwards_chicago_directory_1871"
 LIBERTY = "L-1871-occupancy-4007"
 
@@ -914,8 +915,41 @@ REVIEWED_ADDRESSES = {
     272137: (192, 192),  # Farmers Hotel, John Kessel, p. 1030, image 1027.
 }
 
+# T-4196: businesses the ALPHABETICAL directory prints with an address of business and the
+# classified list does not carry (its 'Boarding Houses', p. 986, has no Clark Street house at 441).
+# Each line was read on the printed page image, not the OCR alone. They are placed after the
+# classified listings have their buildings, so no classified placement moves. A line's number may
+# lie where its street's numbering is only extrapolated, so each one names the block face the
+# sources put it on (`between` its cross streets, on `side`) and, where a source says so, the
+# landmark it stood across the way from (`opposite`, data/landmarks/1871.json); it takes the
+# nearest free building of its trade's form on that face to that point. `place_note` says what the
+# place rests on, and `later` what a later source says of the same house (cited, never shown as 1871).
+ALPHABETICAL = [
+    {"name": "C. V. Watson", "trade": "boarding", "street": "|clark|", "number": 441, "page": 927, "line": 246165,
+     "image": "n922", "printed": "Watson C. V. boardinghouse, 441 Clark",
+     "side": "e", "between": ["W|polk|", "W|taylor|"], "opposite": "st_peters_clark_polk_1871",
+     "place": "441 South Clark Street, east side, between Polk and Taylor Streets, across Clark Street from St. Peter's church",
+     "place_note": "Clark Street's numbers are anchored only as far as No. 159, at Monroe Street; read on at the "
+                   "anchors' rate they would put No. 441 just south of Taylor Street, a block further on. The house "
+                   "is set where two later accounts put it instead: W. T. Stead (1894, p. 239) has a Catholic church "
+                   "'just across the way' from Carrie Watson's house in Clark Street, and the one Catholic church on "
+                   "that stretch of the street is St. Peter's, at the south-west corner of Polk (Andreas, vol. 2, "
+                   "p. 400); Herbert Asbury (1940, p. 136) puts No. 441 South Clark 'between Polk and Taylor'. Which "
+                   "building on the block face it was is not known; this is the one across from the church "
+                   "(reconstructed).",
+     "place_sources": ["stead_1894_if_christ_came_to_chicago", "andreas_1885_v2", "asbury_1940_gem_of_the_prairie"],
+     "later": {"value": "Carrie V. Watson, 441 S. Clark St., in W. T. Stead's If Christ Came to Chicago (1894)",
+               "confidence": "inferred", "sources": ["stead_1894_if_christ_came_to_chicago"],
+               "note": "Stead prints 'Carrie V. Watson, 441 S. Clark St.' among the city's personal-property "
+                       "assessments of 1893 (p. 444), and writes that Carrie Watson's brown stone house in Clark "
+                       "Street, a brothel, 'has long been one of the scandals of Chicago. She was there before the "
+                       "fire and is there still' (p. 239). That the directory's C. V. Watson at the same number in "
+                       "1871 is she is inferred from the name and the number."}},
+]
+IA_PAGE = "https://archive.org/details/edwardsannualdir141871chic/page/{}"
 
-def build(ex, ctx, walls_doc, fronts):
+
+def build(ex, ctx, walls_doc, fronts, landmarks=()):
     VOCAB.clear()
     VOCAB.update(geometry_key(s["name"])[1] for s in ctx["streets"] if s.get("name"))
     L = ex["listings"]
@@ -1084,6 +1118,40 @@ def build(ex, ctx, walls_doc, fronts):
             if not any(slots.values()):
                 del occ[fid]
             where[i] = None
+    # T-4196: the reviewed lines of the alphabetical list, after every classified listing has its
+    # building (so none of those moves), on the block face their sources name.
+    alpha = []
+    marks = {lm["id"]: lm for lm in landmarks}
+    for r in ALPHABETICAL:
+        i = len(L["name"]) + len(alpha)
+        key = resolve(r["street"], groups, index)
+        ends = [resolve(x, groups, index) for x in r["between"]]
+        if not key or not all(ends):
+            raise SystemExit(f"ALPHABETICAL {r['printed']!r}: its street or a cross street is not drawn")
+        g = groups[key]
+        ts = [crossing(g, groups[x], cache) for x in ends]
+        if not all(ts):
+            raise SystemExit(f"ALPHABETICAL {r['printed']!r}: its cross streets do not cross it")
+        t0, t1 = sorted(chain(g, p) for p in ts)
+        lm = marks.get(r.get("opposite"))
+        if r.get("opposite") and not lm:
+            raise SystemExit(f"ALPHABETICAL {r['printed']!r}: no landmark {r['opposite']}")
+        target = chain(g, (lm["e"], lm["n"])) if lm else (t0 + t1) / 2
+        best = []
+        for ft, fside, fid in by_group.get(key, []):
+            rank = form_rank(TRADES[r["trade"]][2], front[fid][3])
+            if fside != r["side"] or not t0 < ft < t1 or rank is None or fid in signs_own or occ.get(fid, {}).get("main"):
+                continue
+            best.append((abs(ft - target) + 15 * rank, fid))
+        if not best:
+            raise SystemExit(f"ALPHABETICAL {r['printed']!r}: no free building of its form on its block face")
+        fid = min(best)[1]
+        occ.setdefault(fid, {"main": [], "up": []})["main"].append(i)
+        alpha.append({"i": i, "fid": fid, "trade": r["trade"],
+                      "row": [r["name"], r["trade"], r["street"], r["number"], r["number"], "", "", r["page"], r["line"], "alphabetical"],
+                      "note": {"printed": r["printed"], "image": IA_PAGE.format(r["image"]), "place": r["place"],
+                               "place_note": r["place_note"], "place_sources": r["place_sources"], "later": r.get("later"),
+                               "citations": alpha_citations(r)}})
     estimates = {}
     for b in B:
         fid = b["id"]
@@ -1115,6 +1183,10 @@ def build(ex, ctx, walls_doc, fronts):
                 pick = k; break
         estimates[fid] = (pick, "street" if sum(sw[k] for k in allowed) >= 3 else "district")
     # 4. The output.
+    alpha_trade = {a["i"]: a["trade"] for a in alpha}
+
+    def trade_of(i):
+        return L["t"][i] if i < len(L["t"]) else alpha_trade[i]
     trade_keys = list(TRADES)
     heads = ex["heads"]
     rows = []
@@ -1127,9 +1199,9 @@ def build(ex, ctx, walls_doc, fronts):
         if fid in occ:
             o = occ[fid]
             main = o["main"]
-            tr = L["t"][main[0]] if main else L["t"][o["up"][0]]
+            tr = trade_of(main[0]) if main else trade_of(o["up"][0])
             house = form == "house"
-            wk = sum(workers(L["t"][i], kit, b["width_m"], b["depth_m"], house) for i in main) + 2 * len(o["up"])
+            wk = sum(workers(trade_of(i), kit, b["width_m"], b["depth_m"], house) for i in main) + 2 * len(o["up"])
             rows.append([fid, trade_keys.index(tr), "L", main, o["up"], wk])
             stats_fill["listed_" + form] += 1
             workers_by[TRADES[tr][2]] += wk
@@ -1149,9 +1221,18 @@ def build(ex, ctx, walls_doc, fronts):
         n1, n2 = REVIEWED_ADDRESSES.get(L["line"][i], (L["n1"][i], L["n2"][i]))
         lrows.append([L["name"][i], trade_keys.index(L["t"][i]) if L["t"][i] else -1, hidx[L["h"][i]], L["st"][i],
                       n1, n2, L["q"][i], L["x"][i], L["page"][i], L["line"][i], placement[i]])
+    headings = list(heads)
+    if alpha:
+        headings.append(ALPHA_HEADING)
+    for a in alpha:
+        r = a["row"]
+        lrows.append([r[0], trade_keys.index(r[1]), len(headings) - 1, *r[2:]])
     per_trade = defaultdict(Counter)
     for i in range(len(L["name"])):
         per_trade[L["t"][i] or "(other heading)"][placement[i]] += 1
+    for a in alpha:
+        per_trade[a["row"][1]]["alphabetical"] += 1
+    placement = placement + ["alphabetical"] * len(alpha)
     numbering = {}
     for key in sorted(models):
         m = models[key]
@@ -1160,7 +1241,7 @@ def build(ex, ctx, walls_doc, fronts):
         numbering[key] = {k: m[k] for k in ("names", "tier", "rule", "origin_t", "dir", "rate", "anchors", "dropped", "odd") if k in m}
     tiers = Counter(m["tier"] for m in numbering.values())
     stats = {
-        "listings": len(L["name"]),
+        "listings": len(lrows),
         "listings_by_placement": dict(sorted(Counter(placement).items())),
         "listings_by_trade": {k: dict(sorted(v.items())) for k, v in sorted(per_trade.items())},
         "fillers": dict(sorted(stats_fill.items())),
@@ -1193,6 +1274,7 @@ def build(ex, ctx, walls_doc, fronts):
                        "anchor_origin": "on its street by one anchor and the numbering's origin (inferred)",
                        "rate": "on its street by the numbering's origin and the pooled rate (reconstructed)",
                        "corner": "at the corner the book prints (inferred building)",
+                       "alphabetical": "a line of the book's alphabetical list, read on the printed page; its building on the block face its sources name (reconstructed: see `alphabetical`)",
                        "directory_fronts": "on one of the 74 downtown faces whose fronts the directory signs letter (directory_fronts.json, T-3803)",
                        "no_building": "on its street, but no free building of a fitting form stands there in the drawn city",
                        "beyond": "its number falls past the drawn street's end",
@@ -1200,7 +1282,7 @@ def build(ex, ctx, walls_doc, fronts):
                        "no_trade": "a heading this tool does not sort into a trade"},
         "pooled_rates": pooled,
         "numbering": numbering,
-        "headings": heads,
+        "headings": headings,
         "street_names": {t: street_display(t) for t in sorted(set(L["st"]) | {x for x in L["x"] if x})},
         "listing_columns": ["name", "trade", "heading", "street", "n1", "n2", "quarter", "cross", "page", "line", "placement"],
         "listings": lrows,
@@ -1208,7 +1290,25 @@ def build(ex, ctx, walls_doc, fronts):
         "fillers": rows,
         "stats": stats,
     }
+    if alpha:
+        doc["alphabetical"] = {str(a["i"]): a["note"] for a in alpha}
     return doc
+
+
+ALPHA_HEADING = "(the alphabetical list)"
+
+
+def alpha_citations(r):
+    """The card names a reviewed line's other sources by their titles: each one's citation, read
+    from its data/sources record (city-context.js adds them to the building's citations)."""
+    out = []
+    for sid in dict.fromkeys(r["place_sources"] + ((r.get("later") or {}).get("sources") or [])):
+        src = json.loads((ROOT / "data" / "sources" / f"{sid}.json").read_text())
+        tier = src.get("tier")
+        out.append({"source_id": sid, "tier": int(tier) if str(tier).isdigit() else tier,
+                    "citation": src["citation"], "url": src.get("url")})
+    return out
+PLACED = ("anchors", "anchor_origin", "rate", "corner", "alphabetical")
 
 
 DOC = ("T-4007. A use for every shop, store, business block and works of the 1871 city, and, where Edwards' 1871 "
@@ -1220,7 +1320,9 @@ DOC = ("T-4007. A use for every shop, store, business block and works of the 187
        "listing when its number lands on the building's block face. Listings are attested; their buildings are "
        "inferred (anchored streets) or reconstructed (streets numbered by the pooled rate); estimated trades and "
        "worker counts are reconstructed (docs/LIBERTIES.md L-1871-occupancy-4007). Listing `trade` indexes `trades`; "
-       "a filler's `listings` and `upstairs` index `listings`.")
+       "a filler's `listings` and `upstairs` index `listings`. T-4196: a few reviewed lines of the alphabetical list "
+       "(ALPHABETICAL: a business address the classified list does not carry) are placed after the classified "
+       "listings, each with its printed text, page image and place note in `alphabetical` (keyed by listing).")
 
 
 def street_display(token):
@@ -1276,7 +1378,7 @@ def load_inputs():
 
 def make():
     ex, ctx, walls, fronts = load_inputs()
-    return dumps(build(ex, ctx, walls, fronts))
+    return dumps(build(ex, ctx, walls, fronts, json.loads(LANDMARKS.read_text())["landmarks"]))
 
 
 def verify(text, ctx_ids):
@@ -1303,7 +1405,7 @@ def verify(text, ctx_ids):
             if not main and not up:
                 errs.append(f"{fid}: listed without a listing")
             for i in main + up:
-                if not (0 <= i < len(L)) or L[i][10] not in ("anchors", "anchor_origin", "rate", "corner"):
+                if not (0 <= i < len(L)) or L[i][10] not in PLACED:
                     errs.append(f"{fid}: listing {i} is not a placed listing")
                 elif not L[i][8] or not L[i][9]:
                     errs.append(f"{fid}: listing {i} has no page and line")
@@ -1318,8 +1420,27 @@ def verify(text, ctx_ids):
             errs.append(f"{fid}: workers {wk}")
     placed = Counter(i for r in doc["fillers"] for i in r[3] + r[4])
     for i, l in enumerate(L):
-        if l[10] in ("anchors", "anchor_origin", "rate", "corner") and placed[i] != 1:
+        if l[10] in PLACED and placed[i] != 1:
             errs.append(f"listing {i} placed {placed[i]} times")
+    # T-4196: a listing from the alphabetical list is one of the reviewed lines, with its printed
+    # text and the page image it was read on, and its building is graded no better than reconstructed.
+    reviewed = {(a["name"], a["page"], a["line"]) for a in ALPHABETICAL}
+    notes = doc.get("alphabetical", {})
+    for i, l in enumerate(L):
+        if l[10] != "alphabetical":
+            continue
+        n = notes.get(str(i), {})
+        if (l[0], l[8], l[9]) not in reviewed:
+            errs.append(f"listing {i}: an alphabetical line nobody reviewed ({l[0]})")
+        if not n.get("printed") or not str(n.get("image", "")).startswith(IA_PAGE.format("")) or not n.get("place_note"):
+            errs.append(f"listing {i}: an alphabetical line without its printed text, page image or place note")
+        elif "(reconstructed)" not in n["place_note"]:
+            errs.append(f"listing {i}: an alphabetical line's building graded above reconstructed")
+        for sid in n.get("place_sources", []) + ((n.get("later") or {}).get("sources") or []):
+            if not (ROOT / "data" / "sources" / f"{sid}.json").exists():
+                errs.append(f"listing {i}: source {sid} does not resolve")
+            elif sid not in {c.get("source_id") for c in n.get("citations") or []}:
+                errs.append(f"listing {i}: source {sid} has no citation for the card")
     for key, m in doc["numbering"].items():
         if m["tier"] in ("anchors", "anchor_origin") and not m["anchors"]:
             errs.append(f"{key}: an anchored street without anchors")
@@ -1341,7 +1462,7 @@ def check():
         print("OCCUPANCY FAIL —", "; ".join(errs[:12]))
         return 1
     s = json.loads(committed)["stats"]
-    print(f"OCCUPANCY PASS — {s['fillers_listed']} buildings carry {sum(1 for r in json.loads(committed)['listings'] if r[10] in ('anchors','anchor_origin','rate','corner'))} "
+    print(f"OCCUPANCY PASS — {s['fillers_listed']} buildings carry {sum(1 for r in json.loads(committed)['listings'] if r[10] in PLACED)} "
           f"directory listings, {s['fillers_estimated']} an estimated trade; reproduces from the committed extraction")
     return 0
 
@@ -1375,6 +1496,17 @@ def self_test():
     lst = next(r for r in d2["fillers"] if r[2] == "L" and r[3])
     d2["listings"][lst[3][0]][9] = 0
     expect("a listing without its line", json.dumps(d2), True)
+    d2 = copy.deepcopy(d)
+    al = next((i for i, l in enumerate(d2["listings"]) if l[10] == "alphabetical"), None)
+    if al is not None:
+        d2["listings"][al][0] = "Someone Unread"
+        expect("an alphabetical line nobody reviewed", json.dumps(d2), True)
+        d2 = copy.deepcopy(d)
+        d2["alphabetical"][str(al)]["place_note"] = d2["alphabetical"][str(al)]["place_note"].replace("(reconstructed)", "(inferred)")
+        expect("an alphabetical line's building graded above reconstructed", json.dumps(d2), True)
+        d2 = copy.deepcopy(d)
+        d2["alphabetical"][str(al)]["place_sources"] = ["stead_1894_invented"]
+        expect("an alphabetical line resting on an invented source", json.dumps(d2), True)
     damaged = good[: len(good) // 2]
     try:
         json.loads(damaged)

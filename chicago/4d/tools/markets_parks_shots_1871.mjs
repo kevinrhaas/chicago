@@ -51,14 +51,24 @@ mkdirSync(OUT, { recursive: true });
 const STANDS = [
   // M1/M2: the Haymarket, looking west along Randolph Street from over Desplaines Street.
   { name: 'haymarket-east', eye: [-470, -272, 30], target: [-640, -251, 4] },
+  // M2 (T-4194 hay): the farmers' wagons and their loads, west along the Haymarket from among
+  // the rows (within the wagons' 40 m reach), and one wagon of the north row close to.
+  { name: 'haymarket-wagons', eye: [-628, -262, 6], target: [-690, -248, 1.5] },
+  { name: 'haymarket-wagon-close', eye: [-704, -253, 3.2], target: [-716, -244.2, 1.6] },
+  { name: 'haymarket-scales', eye: [-617, -259, 3.6], target: [-631, -245, 1.2] },
   // M1: the West Market Hall in the middle of the widened street, from its north-east.
   { name: 'west-market-hall', eye: [-522, -230, 14], target: [-560, -251, 6] },
   // M2: the widened street from above, Desplaines to Halsted.
   { name: 'haymarket-top', eye: [-655, -430, 170], target: [-655, -251, 0] },
   // M3: the Couch tomb among the old City Cemetery's graves.
   { name: 'couch-tomb', eye: [578, 2912, 9], target: [549, 2933, 3] },
+  // M3: the Couch tomb's front, its name on the attic block (T-4194, the lettering).
+  { name: 'couch-tomb-front', eye: [552, 2948, 3.4], target: [549.2, 2936, 3.2] },
   // M3: the Catholic Cemetery, Schiller Street to North Avenue, Dearborn Street to the lake.
   { name: 'catholic-cemetery', eye: [600, 2230, 110], target: [760, 2520, 0] },
+  // M3 (graves worker): the Catholic Cemetery's patch of graves close to, from over the Dearborn Street walk and at eye height.
+  { name: 'catholic-graves', eye: [676, 2450, 8], target: [703, 2484, 0] },
+  { name: 'catholic-graves-low', eye: [684, 2466, 1.7], target: [706, 2486, 0.5] },
   // M5: Washington Skating Park Hall, W. Randolph at the south-east corner of Sheldon.
   { name: 'skating-hall', eye: [-1960, -335, 32], target: [-2012, -290, 4] },
   // M6: E. M. Doolittle's dry dock on Charles Street, the South Branch's west bank.
@@ -137,6 +147,8 @@ for (const vp of WANT_VP) {
         pitch_deg: Math.atan2(target[2] - eye[2], Math.hypot(target[0] - eye[0], target[1] - eye[1])) * 180 / Math.PI });
     }, t);
     await page.waitForTimeout(6000);
+    // T-4194 hay: the parked wagons and their teams load only once the eye is within reach; wait them in.
+    await page.waitForFunction(() => (window.__chicago4d.parkedTransport?.pending ?? 0) === 0, null, { timeout: 120000 }).catch(() => {});
     await page.evaluate(() => window.__chicago4d.streetTrees?.settle?.());
     await page.waitForTimeout(800);
     const stats = await page.evaluate(() => {
