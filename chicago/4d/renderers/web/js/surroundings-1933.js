@@ -262,6 +262,80 @@ function station(ground,confidence,light) {
   return {pieces:[{mesh,record}],footprints};
 }
 
+// --- Central Station's platforms (T-4424) ----------------------------------
+// The stub tracks, their fan and lead are rail_yards groups (laid by
+// tools/fair_mainland_1933.py from surroundings_1933.json "station"); this
+// builds what stands on them: low concrete platforms between the tracks, the
+// umbrella sheds over them south of the viaduct, and a buffer stop at the end
+// of each track under the head house's south wall. The 1938 aerial and the
+// 1971 HABS photographs show long narrow sheds here, not a wide train shed.
+export const SHED={height:4.3,rise:.45,bay:8.2,overhang:.75,platform:.3};
+function terminal(rail,ground,confidence,light) {
+  const T=rail.station;
+  if(!T) return null;
+  const K=kit(),footprints=[],decks=[];
+  const concrete=0xa39c8f,edge=0xd6ceba,side=0x8c8578,roof=0x4b4741,under=0x75705f,steel=0x39403a,
+    timber=0x5b4636,lamp=0xe9e2c8,buffer=0x7a2e22;
+  const [pn0,pn1]=T.platform_n,[cn0,cn1]=T.canopy_n,S=SHED;
+  T.platforms.forEach(([e0,e1],k)=>{
+    // In ten-metre lengths, each level at the highest ground under it.
+    for(let n=pn0;n>pn1+1e-6;n-=10) {
+      const m=Math.max(pn1,n-10);
+      const y=Math.max(ground(e0,n),ground(e1,n),ground(e0,m),ground(e1,m))+S.platform;
+      K.box(e0,e1,m,n,y-S.platform-.25,y,side);
+      K.box(e0+.04,e0+.34,m,n,y,y+.01,edge);
+      K.box(e1-.34,e1-.04,m,n,y,y+.01,edge);
+      decks.push({id:`central_station_platform_${k+1}:${Math.round(-n)}`,kind:'platform',
+        pts:[[e0,m],[e1,m],[e1,n],[e0,n]],y});
+    }
+    // The umbrella shed: a row of posts down the platform's middle, each
+    // carrying a pair of brackets, and a butterfly roof that drains to a
+    // gutter over the posts. It stops short of the viaduct overhead.
+    const c=(e0+e1)/2,half=(e1-e0)/2+S.overhang;
+    const bays=Math.max(1,Math.round((cn0-cn1)/S.bay)),step=(cn0-cn1)/bays;
+    let top=0;
+    for(let n=cn1;n<=cn0+1e-6;n+=step) top=Math.max(top,ground(c,n)+S.platform);
+    const gutter=top+S.height,eaves=gutter+S.rise;
+    // Roof: two sloping leaves, a fascia on each outer edge and the gutter.
+    for(const s of [-1,1]) {
+      const a=c+s*.15,b=c+s*half,[lo,hi]=s<0?[b,a]:[a,b];
+      const zA=s<0?eaves:gutter,zB=s<0?gutter:eaves;
+      K.quad([lo,zA,-cn1],[hi,zB,-cn1],[hi,zB,-cn0],[lo,zA,-cn0],roof);
+      K.quad([lo,zA-.09,-cn0],[hi,zB-.09,-cn0],[hi,zB-.09,-cn1],[lo,zA-.09,-cn1],under);
+      K.box(b-(s>0?.08:0),b+(s<0?.08:0),cn1,cn0,eaves-.32,eaves+.04,roof);
+    }
+    K.box(c-.16,c+.16,cn1,cn0,gutter-.22,gutter+.02,steel);
+    for(const n of [cn1,cn0]) K.box(c-half,c+half,n-.05,n+.05,gutter-.12,eaves,roof);
+    for(let i=0;i<=bays;i++) {
+      const n=cn1+i*step;
+      K.box(c-.13,c+.13,n-.13,n+.13,top-.02,gutter-.2,steel);
+      K.box(c-.22,c+.22,n-.22,n+.22,top-.02,top+.45,steel);
+      for(const s of [-1,1]) {
+        const reach=half-.35;
+        K.quad([c,gutter-1.15,-(n-.06)],[c+s*reach,eaves-.2,-(n-.06)],[c+s*reach,eaves-.12,-(n-.06)],[c,gutter-.95,-(n-.06)],steel);
+        K.quad([c,gutter-.95,-(n+.06)],[c+s*reach,eaves-.12,-(n+.06)],[c+s*reach,eaves-.2,-(n+.06)],[c,gutter-1.15,-(n+.06)],steel);
+      }
+      if(i%2===0 && !light) K.box(c-.17,c+.17,n+1.2-.17,n+1.2+.17,gutter-1.05,gutter-.7,lamp);
+      footprints.push({id:`central_station_shed_${k+1}:post:${i}`,pts:[[c-.25,n-.25],[c+.25,n-.25],[c+.25,n+.25],[c-.25,n+.25]],top:gutter});
+    }
+  });
+  // A buffer stop at the head of every stub track.
+  const tracks=rail.groups.slice(T.first_group).filter(g=>g.count===1);
+  for(const g of tracks) {
+    const [e,n]=g.line[0],y=ground(e,n)+.09;
+    K.box(e-1.1,e+1.1,n-.35,n+.35,y,y+1.05,timber);
+    for(const s of [-1,1]) K.box(e+s*.72-.2,e+s*.72+.2,n-.42,n-.3,y+.55,y+.95,buffer);
+    footprints.push({id:`central_station_buffer:${e}`,pts:[[e-1.1,n-.35],[e+1.1,n-.35],[e+1.1,n+.35],[e-1.1,n+.35]],top:y+1.05});
+  }
+  const mesh=new THREE.Mesh(K.geometry(),material(confidence,{roughness:.88,side:THREE.DoubleSide}));
+  mesh.name='context:fair:surroundings:central-station-platforms';
+  mesh.castShadow=mesh.receiveShadow=true;
+  const record={id:'central_station_platforms_1933',label:'Central Station · platforms and umbrella sheds',confidence:'reconstructed',
+    note:'Central Station\'s trains stood at low concrete platforms south of the head house, under long narrow umbrella sheds, passing under the Roosevelt Road viaduct to buffer stops at the building\'s south wall. The 1938 aerial photograph shows the narrow sheds directly south of the station; the Historic American Buildings Survey photographed them in 1971. The number of tracks, the platforms\' widths and lengths, the sheds\' height, posts and lamps, and the throat that joins the yard are estimates.',
+    source_ids:[aerial,habs,rand,det]};
+  return {pieces:[{mesh,record}],footprints,decks};
+}
+
 // --- Viaducts --------------------------------------------------------------
 /** Chainage along a polyline axis: point, unit direction and the easting's chainage. */
 export function axisOf(pts) {
@@ -418,8 +492,182 @@ function viaduct(spec,segs,ground,confidence,light) {
   return {mesh,footprints,decks,bents,deckTop,stairDecks,profile:V};
 }
 
+// --- The steel walk over the Inner Drive at 23rd Street (T-4424) ------------
+// The April 1933 plan writes STEEL WALK OVER DRIVE at 23rd Street: a footbridge
+// over the Inner Drive and the fence, here in the open ground between the two
+// parking fields where the 23rd Street viaduct comes down. Its place along the
+// drive, its height, trusses, stairs and posts are reconstructed.
+export const WALK23={id:'steel_walk_23rd_1933',n:-3880,west:1983,east:2012,width:2.6,clear:4.6,truss:1.5};
+function steelWalk(ground,confidence,light) {
+  const W=WALK23,K=kit(),footprints=[],decks=[],steps=[];
+  const steel=0x4f5b57,steelD=0x3b4542,tread=0x8d867a,plank=0x9a907f;
+  let top=0;
+  for(let e=W.west;e<=W.east;e+=1) top=Math.max(top,ground(e,W.n));
+  const deck=top+W.clear+.6,h=W.width/2,n0=W.n-h,n1=W.n+h;
+  // Deck, floor beams and the two Warren trusses, which are its parapets.
+  K.box(W.west,W.east,n0,n1,deck-.35,deck,plank,true);
+  for(const n of [n0,n1]) {
+    const o=n<W.n?-.08:.08;
+    K.box(W.west,W.east,n-.08+o,n+.08+o,deck-.5,deck-.3,steelD);
+    K.box(W.west,W.east,n-.08+o,n+.08+o,deck+W.truss-.12,deck+W.truss,steel);
+    const bays=Math.round((W.east-W.west)/1.8),bay=(W.east-W.west)/bays;
+    for(let i=0;i<bays;i++) {
+      const a=W.west+i*bay,b=a+bay,up=i%2===0;
+      const [ea,za,eb,zb]=up?[a,deck-.3,b,deck+W.truss-.12]:[a,deck+W.truss-.12,b,deck-.3];
+      K.quad([ea,za,-(n+o)],[eb,zb,-(n+o)],[eb,zb+.12,-(n+o)],[ea,za+.12,-(n+o)],steel);
+      K.quad([ea,za+.12,-(n+o)],[eb,zb+.12,-(n+o)],[eb,zb,-(n+o)],[ea,za,-(n+o)],steel);
+      if(!light) K.box(a-.05,a+.05,n-.06+o,n+.06+o,deck-.3,deck+W.truss-.12,steel);
+    }
+  }
+  decks.push({id:W.id+':deck',kind:'platform',pts:[[W.west,n0+.2],[W.east,n0+.2],[W.east,n1-.2],[W.west,n1-.2]],y:deck,noFall:true,allowUnder:true});
+  // Posts at each end, braced, down to the ground.
+  for(const e of [W.west+.3,W.east-.3]) for(const n of [n0-.1,n1+.1]) {
+    const g=ground(e,n);
+    K.box(e-.15,e+.15,n-.15,n+.15,g-.2,deck-.35,steelD);
+    footprints.push({id:`${W.id}:post:${e}:${n}`,pts:[[e-.2,n-.2],[e+.2,n-.2],[e+.2,n+.2],[e-.2,n+.2]],top:deck,clearAbove:true});
+  }
+  // A straight stair down from each end, away from the drive.
+  for(const [e0,dir] of [[W.west,-1],[W.east,1]]) {
+    let foot=ground(e0+dir*9,W.n);
+    const count=Math.ceil((deck-foot)/.17),r=(deck-foot)/count,run=.28;
+    for(let i=0;i<count;i++) {
+      const y=deck-(i+1)*r,a=e0+dir*i*run,b=e0+dir*(i+1)*run,[lo,hi]=dir<0?[b,a]:[a,b];
+      K.box(lo,hi,n0,n1,y-.06,y,tread);
+      steps.push({id:`${W.id}:stair:${dir}:${i}`,kind:'step',pts:[[lo,n0],[hi,n0],[hi,n1],[lo,n1]],y,noFall:true,allowUnder:true});
+    }
+    const len=count*run;
+    for(const n of [n0,n1]) {
+      const A=[e0,deck+1,-n],B=[e0+dir*len,deck-count*r+1,-n];
+      K.quad([A[0],A[1]-1.1,A[2]],[B[0],B[1]-1.1,B[2]],B,A,steel);
+      K.quad(A,B,[B[0],B[1]-1.1,B[2]],[A[0],A[1]-1.1,A[2]],steel);
+      const pe=e0+dir*len*.55;
+      K.box(pe-.08,pe+.08,n-.08,n+.08,ground(pe,n)-.1,deck-count*r*.55-.2,steelD);
+    }
+  }
+  decks.push(...steps);
+  const mesh=new THREE.Mesh(K.geometry(),material(confidence,{roughness:.7,metalness:.2,side:THREE.DoubleSide}));
+  mesh.name='context:fair:surroundings:'+W.id;
+  mesh.castShadow=mesh.receiveShadow=true;
+  const record={id:W.id,label:'Steel walk over the Inner Drive at 23rd Street',confidence:'reconstructed',
+    note:'The April 1933 Sanborn plan of the fair marks a "STEEL WALK OVER DRIVE" at 23rd Street, carrying people on foot over the Inner Drive and the fair\'s steel fence. Its exact place along the drive, its height, the lattice trusses, stairs and posts are estimates.',
+    source_ids:['sanborn_1933_century_progress']};
+  return {pieces:[{mesh,record}],footprints,decks,steps};
+}
+
+// --- Grant Park's drives, walks and lamps north of the terrain (T-4424) -----
+// The 1938 aerial, read against Michigan Avenue and Roosevelt Road: the
+// Illinois Central's tracks run on north past the park in a wide bundle
+// between Michigan Avenue and the park; Columbus Drive runs north through the
+// park east of them and, at its south end, turns east along the viaduct's
+// north side to the road past the Field Museum; Seventh Street (Balbo Drive
+// from 1934) crosses from Michigan Avenue over the tracks; the fountain sits
+// on cross walks. Positions are read loosely (the frame is not rectified) and
+// every width, the lamps and the bridge are reconstructed.
+export const PARK={
+  tracks:{first:1260,count:14,pitch:4.3,gap:{after:7,m:4.4},n:[-1962.5,-1050]},
+  michigan:{e:1139.3,width:10.5,n:[-1965.3,-1050]},
+  columbus:{line:[[1440,-1050],[1440,-2095],[1455,-2118],[1480,-2124],[1540,-2123],[1590,-2130],[1630,-2137]],width:14,walk:3},
+  seventh:{n:-1522,east:1660},
+  lampEvery:30,
+};
+export const SEVENTH={id:'seventh_street_viaduct_1933',label:'Seventh Street viaduct (Balbo Drive from 1934)',
+  axis:[[1146,-1522],[1436,-1522]],width:16,rise:7.5,level:[1250,1330]};
+function skirtGround(field) {
+  return (e,n)=>field(Math.min(SKIRT.e[1],Math.max(SKIRT.e[0],e)),Math.min(SKIRT.n[1],Math.max(SKIRT.n[0],n)));
+}
+// Two groups of seven, with room between them for the bridges' piers.
+export function parkTrackEastings() {
+  const T=PARK.tracks;
+  return Array.from({length:T.count},(_,j)=>T.first+j*T.pitch+(j>=T.gap.after?T.gap.m:0));
+}
+export function parkTrackSegments() {
+  const T=PARK.tracks;
+  return parkTrackEastings().map(e=>[e,T.n[0],e,T.n[1]]);
+}
+function parkDrives(field,confidence,light) {
+  const ground=skirtGround(field),K=kit(),T=PARK.tracks;
+  const asphalt=0x5d5952,walk=0xb9b2a2,gravel=0xc9bfa8,cinder=0x5f5a53,steelRail=0x8f8c86,curb=0xcfc8b8;
+  // A strip along a polyline, draped every few metres on the ground.
+  const ribbon=(line,o0,o1,lift,tint)=>{
+    for(let i=0;i+1<line.length;i++) {
+      const [a,b]=[line[i],line[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),ue=(b[0]-a[0])/l,un=(b[1]-a[1])/l;
+      const ve=-un,vn=ue,steps=Math.max(1,Math.ceil(l/(light?12:6)));
+      for(let k=0;k<steps;k++) {
+        const t0=k/steps*l,t1=(k+1)/steps*l;
+        const pt=(t,o)=>{ const e=a[0]+ue*t+ve*o,n=a[1]+un*t+vn*o; return [e,ground(e,n)+lift,-n]; };
+        K.quad(pt(t0,o0),pt(t1,o0),pt(t1,o1),pt(t0,o1),tint);
+      }
+    }
+  };
+  // The Illinois Central past the park: cinders, and the rails of each track.
+  const east=parkTrackEastings(),mid=(east[0]+east.at(-1))/2,half=(east.at(-1)-east[0])/2+2.6;
+  ribbon([[mid,T.n[1]],[mid,T.n[0]]],-half,half,.04,cinder);
+  for(const e of east) {
+    for(const s of [-1,1]) ribbon([[e,T.n[1]],[e,T.n[0]]],s*.72-.04,s*.72+.04,.2,steelRail);
+  }
+  // Michigan Avenue on along the park, with its east walk.
+  const M=PARK.michigan,ml=[[M.e,M.n[1]],[M.e,M.n[0]]];
+  ribbon(ml,-M.width/2,M.width/2,.06,asphalt);
+  ribbon(ml,M.width/2,M.width/2+3,.1,walk);
+  // Columbus Drive and its walks; Seventh Street east of the viaduct.
+  const C=PARK.columbus,hw=C.width/2;
+  ribbon(C.line,-hw,hw,.06,asphalt);
+  for(const s of [-1,1]) {
+    ribbon(C.line,s*hw,s*(hw+.3),.12,curb);
+    ribbon(C.line,s*(hw+.3),s*(hw+.3+C.walk),.1,walk);
+  }
+  const sev=[[SEVENTH.axis.at(-1)[0],PARK.seventh.n],[PARK.seventh.east,PARK.seventh.n]];
+  ribbon(sev,-SEVENTH.width/2+2.2,SEVENTH.width/2-2.2,.06,asphalt);
+  for(const s of [-1,1]) ribbon(sev,s*(SEVENTH.width/2-2.2),s*SEVENTH.width/2,.1,walk);
+  // The fountain's cross walks: west to Columbus Drive, east toward the
+  // lake, north and south between the groves.
+  const F=FOUNTAIN,r=F.pool+12;
+  for(const line of [[[C.line[0][0]+hw+3.3,F.n],[F.e-r+1,F.n]],[[F.e+r-1,F.n],[PARK.seventh.east,F.n]],
+    [[F.e,F.n+r-1],[F.e,F.n+200]],[[F.e,F.n-r+1],[F.e,PARK.seventh.n+SEVENTH.width/2]]]) ribbon(line,-5,5,.08,gravel);
+  // Lamp standards: park posts with a single globe, every 30 m along the
+  // drives' walks and the fountain's cross walks.
+  const lamps=[];
+  const along=(line,o)=>{
+    for(let i=0;i+1<line.length;i++) {
+      const [a,b]=[line[i],line[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),ue=(b[0]-a[0])/l,un=(b[1]-a[1])/l;
+      for(let t=PARK.lampEvery/2;t<l;t+=PARK.lampEvery) lamps.push([a[0]+ue*t-un*o,a[1]+un*t+ue*o]);
+    }
+  };
+  for(const s of [-1,1]) { along(C.line,s*(hw+1)); along(sev,s*(SEVENTH.width/2-.6)); }
+  along([[C.line[0][0]+hw+4,F.n],[F.e-r,F.n]],5.6);
+  along([[F.e,F.n+r],[F.e,F.n+200]],5.6);
+  along([[F.e,F.n-r],[F.e,PARK.seventh.n+10]],-5.6);
+  along(ml,M.width/2+.7);
+  const mesh=new THREE.Mesh(K.geometry(),material(confidence,{roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));
+  mesh.name='context:fair:surroundings:grant-park-drives';
+  mesh.receiveShadow=true;
+  const post=new THREE.CylinderGeometry(.07,.1,1,6),globe=new THREE.SphereGeometry(.24,light?6:8,light?4:6);
+  for(const geo of [post,globe]) geo.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1),1));
+  const posts=new THREE.InstancedMesh(post,material(confidence,{vertexColors:false,color:0x343a35,roughness:.6,metalness:.3}),lamps.length);
+  const globes=new THREE.InstancedMesh(globe,material(confidence,{vertexColors:false,color:0xf1ead6,roughness:.3}),lamps.length);
+  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),sc=new THREE.Vector3();
+  lamps.forEach(([e,n],i)=>{
+    const y=ground(e,n);
+    m.compose(v.set(e,y+2.05,-n),q,sc.set(1,4.1,1)); posts.setMatrixAt(i,m);
+    m.compose(v.set(e,y+4.3,-n),q,sc.set(1,1.15,1)); globes.setMatrixAt(i,m);
+  });
+  for(const x of [posts,globes]) { x.computeBoundingSphere(); x.castShadow=false; }
+  posts.name='context:fair:surroundings:grant-park-lamp-posts';
+  globes.name='context:fair:surroundings:grant-park-lamp-globes';
+  // Where no tree may stand: the tracks, the drives and their walks, the cross walks.
+  const segDist=(e,n,a,b)=>{ const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((e-a[0])*dx+(n-a[1])*dy)/(dx*dx+dy*dy))); return Math.hypot(e-a[0]-t*dx,n-a[1]-t*dy); };
+  const lineDist=(e,n,line)=>Math.min(...line.slice(1).map((b,i)=>segDist(e,n,line[i],b)));
+  const avoid=(e,n)=>(n>T.n[0]-20&&Math.abs(e-mid)<half+3)||lineDist(e,n,C.line)<hw+C.walk+2.5||
+    lineDist(e,n,ml)<M.width/2+4.5||lineDist(e,n,[SEVENTH.axis[0],sev[1]])<SEVENTH.width/2+2.5||
+    lineDist(e,n,[[C.line[0][0],F.n],[PARK.seventh.east,F.n]])<7.5||lineDist(e,n,[[F.e,F.n+200],[F.e,PARK.seventh.n]])<7.5;
+  const record={id:'grant_park_drives_1933',label:'Grant Park · drives, walks and lamps',confidence:'reconstructed',
+    note:'Grant Park south of Congress Street as the 1938 aerial photograph shows it: the Illinois Central\'s tracks running north past the park beside Michigan Avenue, Columbus Drive through the park turning east along the Roosevelt Road viaduct toward the Field Museum, Seventh Street crossing the tracks on a viaduct, and cross walks meeting at Buckingham Fountain. The South Park Commissioners laid out the drives and built the viaducts in the 1910s and 1920s. Widths, the number of tracks, the lamp posts and their spacing are estimates.',
+    source_ids:[aerial,cpl,park]};
+  return {pieces:[{mesh,record},{mesh:posts,record,instances:lamps.length},{mesh:globes,record,instances:lamps.length}],avoid,lamps:lamps.length,ground};
+}
+
 // --- Grant Park north of the terrain ---------------------------------------
-function grantPark(field,confidence,light) {
+function grantPark(field,confidence,light,avoid=()=>false) {
   // North of the measured box the ground drawn is its skirt, which carries the
   // box's north edge outward; stand on that, not on the field's zero beyond it.
   const ground=(e,n)=>field(Math.min(SKIRT.e[1],Math.max(SKIRT.e[0],e)),Math.min(SKIRT.n[1],Math.max(SKIRT.n[0],n)));
@@ -470,11 +718,12 @@ function grantPark(field,confidence,light) {
     grove(F.e+s*62-35,F.e+s*62+35,F.n-190,F.n-60,p);
   }
   row(1166,-2070,1166,-1210,light?16:11);
-  row(1300,-1960,1300,-1210,light?18:12);
-  row(1455,-1960,1455,-1210,light?18:12);
+  row(1336,-1960,1336,-1210,light?18:12);   // east of the tracks (T-4424)
+  row(1424,-1960,1424,-1210,light?18:12);   // both sides of Columbus Drive
+  row(1456,-1960,1456,-1210,light?18:12);
   row(1680,-1960,1680,-1210,light?18:12);
   for(let k=0;k<(light?30:70);k++) spots.push([1180+hash(k,3)*260,-2080+hash(7,k)*120]);
-  const kept=spots.filter(([e,n])=>!(Math.abs(e-F.e)<F.pool+16&&Math.abs(n-F.n)<F.pool+16));
+  const kept=spots.filter(([e,n])=>!(Math.abs(e-F.e)<F.pool+16&&Math.abs(n-F.n)<F.pool+16)&&!avoid(e,n));
   const crown=new THREE.IcosahedronGeometry(1,light?0:1),trunk=new THREE.CylinderGeometry(.18,.26,1,5);
   for(const geo of [crown,trunk]) {
     geo.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1),1));
@@ -502,6 +751,8 @@ export function surroundings1933(rail,ground,confidence,detail) {
   const light=detail==='light',pieces=[],footprints=[],decks=[],segs=trackSegments(rail);
   const cs=station(ground,confidence,light);
   pieces.push(...cs.pieces); footprints.push(...cs.footprints);
+  const yard=terminal(rail,ground,confidence,light);
+  if(yard) { pieces.push(...yard.pieces); footprints.push(...yard.footprints); decks.push(...yard.decks); }
   const built=[];
   for(const spec of VIADUCTS) {
     const v=viaduct(spec,segs,ground,confidence,light);
@@ -517,7 +768,20 @@ export function surroundings1933(rail,ground,confidence,detail) {
     footprints.push(...v.footprints);
     decks.push(...v.decks);
   }
-  const park=grantPark(ground,confidence,light);
+  const walk=steelWalk(ground,confidence,light);
+  pieces.push(...walk.pieces); footprints.push(...walk.footprints); decks.push(...walk.decks);
+  // T-4424: Grant Park's drives and walks, and Seventh Street's viaduct over
+  // the tracks that run on past the park, on the skirt north of the terrain.
+  const drives=parkDrives(ground,confidence,light);
+  pieces.push(...drives.pieces);
+  const sv=viaduct(SEVENTH,[...segs,...parkTrackSegments()],drives.ground,confidence,light);
+  built.push({id:SEVENTH.id,...sv});
+  pieces.push({mesh:sv.mesh,record:{id:SEVENTH.id,label:SEVENTH.label,confidence:'reconstructed',
+    note:'The 1938 aerial photograph shows Seventh Street (named Balbo Drive in 1934) carried from Michigan Avenue over the Illinois Central tracks into Grant Park, one of the ornamental viaducts the South Park Commissioners built across the tracks in the 1910s and 1920s. Its width, height, ramps, piers, parapets and lamps are estimates.',
+    source_ids:[aerial,cpl]}});
+  footprints.push(...sv.footprints);
+  decks.push(...sv.decks);
+  const park=grantPark(ground,confidence,light,(e,n)=>drives.avoid(e,n)||trackDistance(segs,e,n)<5);
   pieces.push(...park.pieces);
-  return {pieces,footprints,decks,viaducts:built,trees:park.trees};
+  return {pieces,footprints,decks,viaducts:built,trees:park.trees,lamps:drives.lamps,walk23:walk};
 }

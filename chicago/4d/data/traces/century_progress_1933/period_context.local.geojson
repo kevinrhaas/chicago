@@ -69,12 +69,8 @@
             -2157.8
           ],
           [
-            1247.3,
+            1200.0,
             -2157.8
-          ],
-          [
-            1299.3,
-            -2161.8
           ]
         ]
       }
@@ -1196,8 +1192,8 @@
         "type": "LineString",
         "coordinates": [
           [
-            1247.3,
-            -2161.8
+            1254.72,
+            -2538.0
           ],
           [
             1259.3,
@@ -1421,12 +1417,13 @@
       "id": "south_side_08",
       "properties": {
         "id": "south_side_08",
-        "name": "South Side avenue",
+        "name": "South Ellis Avenue",
         "district": "south_side",
         "role": "street",
         "describes": "1926",
         "sources": [
-          "usgs_jackson_park_quadrangle_1929"
+          "usgs_jackson_park_quadrangle_1929",
+          "sanborn_1950_chicago_v3_sheet_128"
         ],
         "checked_in_1933": [
           "us_lake_survey_chicago_harbor_july_1933"
@@ -1436,8 +1433,24 @@
         "type": "LineString",
         "coordinates": [
           [
-            1923.3,
+            1855.4,
             -4821.8
+          ],
+          [
+            1893.0,
+            -4955.7
+          ],
+          [
+            1901.5,
+            -4990.0
+          ],
+          [
+            1903.0,
+            -5040.0
+          ],
+          [
+            1930.9,
+            -5170.0
           ],
           [
             1943.3,
@@ -1554,7 +1567,7 @@
             -2341.8
           ],
           [
-            1251.3,
+            1212.0,
             -2341.8
           ]
         ]
@@ -2480,12 +2493,13 @@
       "id": "south_side_37",
       "properties": {
         "id": "south_side_37",
-        "name": "South Side avenue",
+        "name": "South Lake Park Avenue",
         "district": "south_side",
         "role": "street",
         "describes": "1926",
         "sources": [
-          "usgs_jackson_park_quadrangle_1929"
+          "usgs_jackson_park_quadrangle_1929",
+          "sanborn_1950_chicago_v3_sheet_128"
         ],
         "checked_in_1933": [
           "us_lake_survey_chicago_harbor_july_1933"
@@ -2495,8 +2509,12 @@
         "type": "LineString",
         "coordinates": [
           [
-            1899.3,
+            1955.0,
             -4737.8
+          ],
+          [
+            1999.0,
+            -4955.7
           ],
           [
             2003.3,

@@ -105,7 +105,11 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # merged onto dev's 1871 missing places take the index to 468,286 bytes with
 # every citation whole. Another conscious 4 KB raw increase; the 120 KB
 # compressed first-open limit is unchanged and nothing is cut.
-INDEX_BUDGET = 472_000
+# T-4423..T-4426: five 1933 records (three Sanborn sheets, the Hey Dey patent, the
+# Binga catalogue) merged onto dev's 1893 crowd and trains take the index to
+# 473,361 bytes with every citation whole. Another conscious 4 KB raw increase;
+# the 120 KB compressed first-open limit is unchanged and nothing is cut.
+INDEX_BUDGET = 476_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

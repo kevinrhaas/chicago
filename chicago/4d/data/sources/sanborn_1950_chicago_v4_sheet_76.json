@@ -1,0 +1,17 @@
+{
+  "id": "sanborn_1950_chicago_v4_sheet_76",
+  "type": "map",
+  "author": "Sanborn Map Company",
+  "date": "1912, corrected to May 1950",
+  "tier": 1,
+  "verified": true,
+  "citation": "Sanborn Map Company, Insurance Maps of Chicago, Illinois, vol. 4, 1912, corrected to May 1950, sheet 76.",
+  "repository": "Library of Congress, Geography and Map Division",
+  "url": "https://www.loc.gov/item/sanborn01790_090/",
+  "locator": "Image 82 (file 01790_04_1950-0076), printed sheet 76: the north-west corner of 35th and State Streets. The 35th St. Arcade Bldg. (2-16 W. 35th, 3454-3460 S. State) is about 125 by 52 ft, fireproof, 'built 1928', reinforced concrete frame, floors and roof, brick exterior walls, five storeys and basement (six at the stair hall), stores along 35th Street, an entrance hall at 10 W. 35th and an arcade behind the stores. North of it the bank at 3452 S. State is a 23 ft strip, two storeys and basement at the front, one storey behind, with a vault basement.",
+  "asset_use": "geometry",
+  "rights_status": "public_domain",
+  "access_notes": "Read the digitized sheet at 25 and 100 percent (T-4426). No map image distributed.",
+  "what_it_supplies": ["Plan, storeys and construction of the Binga Arcade and the Binga State Bank building."],
+  "what_it_does_not_supply": ["Elevations, materials of the fronts, colours."]
+}
