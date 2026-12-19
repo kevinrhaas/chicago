@@ -3232,6 +3232,16 @@ async function boot() {
     })).catch((err) => { problems.push(`lots: ${err?.message ?? err}`); return null; })
     : null;
   if (lots1871) { scene3d.add(lots1871.group); api.lots1871 = lots1871; }
+  // T-3553 P11 — the town's animals (data/lots/1871.animals.json, beside the lots): cows by their
+  // sheds and the O'Learys' herd in its yard, pigs in their pens, hens about their coops, dogs and
+  // cats in the yards and on the walks; rigged, instanced, cross-faded near to far.
+  const townAnimals = lots1871
+    ? await import('./town-animals-1871.js').then((m) => m.createTownAnimals1871({
+      dataBase: layerBase('lots'), terrain, problems: layerProblems('lots'), ...detailOpts(),
+      floorAt: (e, n) => api.contextCity?.floorHeight?.(e, n) ?? null,
+    })).catch((err) => { problems.push(`town animals: ${err?.message ?? err}`); return null; })
+    : null;
+  if (townAnimals) { scene3d.add(townAnimals.group); api.townAnimals = townAnimals; }
   // T-3488 — the house lots' back and side yards (data/back_yards/<scene>.json): the paved
   // terraces by the rear doors, the walks to the coach houses and round to the front steps,
   // the gangways, drying yards and kitchen gardens, as textured ground decals on the
@@ -3489,6 +3499,8 @@ async function boot() {
     engine.onFire((iso) => { try { streetTrees.setBurnt?.(iso ? burntTree : null); } catch (err) { console.warn('[fire] trees', err); } });
     // T-3895: a lot the fire has reached chars; once it has passed, its wood is gone.
     engine.onFire((iso) => { try { lots1871?.setFire(iso ? engine : null); } catch (err) { console.warn('[fire] lots', err); } });
+    // T-3553 P11: the animals are gone from a lot the fire has reached.
+    engine.onFire((iso) => { try { townAnimals?.setFire(iso ? engine : null); } catch (err) { console.warn('[fire] animals', err); } });
     // T-3885: the downtown name boards outside the stops go with their fronts, by the trees' clock.
     engine.onFire((iso) => { try { contextCity?.setSignsBurnt?.(iso ? burntTree : null); } catch (err) { console.warn('[fire] signs', err); } });
     // Kevin 2026-12-11: the wooden poles, wires and goods on the walks burn with the district at the
@@ -4651,6 +4663,7 @@ async function boot() {
         scene3d.add(contextCity.group);
         scene3d.remove(previous.group);
         api.contextCity = contextCity;
+        contextCity.fairFigures?.attach(api.humans?.assets);
         contextCity.rideFigures?.attach(api.humans?.assets);
         contextCity.cityTraffic?.setBlockers?.(cityTrafficBlockers);
         if (previous.fairTransit) {
@@ -4695,6 +4708,7 @@ async function boot() {
       streetFurniture.setDetail(level);
       api.figureLight?.setDetail(level);
       lots1871?.setDetail(level);
+      townAnimals?.setDetail(level);
       frontYards.setDetail(level);
       backYards.setDetail(level);
       gardens.setDetail(level);
@@ -4786,6 +4800,7 @@ async function boot() {
     streetFurniture.setDetail(level);
     api.figureLight?.setDetail(level);
     lots1871?.setDetail(level);
+    townAnimals?.setDetail(level);
     frontYards.setDetail(level);
     backYards.setDetail(level);
     gardens.setDetail(level);
@@ -5582,7 +5597,9 @@ async function boot() {
     if (cityPeople) { api.crowd.addSource(cityPeople); api.cityPeople = cityPeople; }
     scene3d.add(api.crowd.group);
   }
-  // T-4411, T-4412: the fair rides' crews and riders are the people rigs' own figures, posed once.
+  // T-4414: the 1893 trains' riders and crews are the fair visitors' own figures, posed once.
+  contextCity?.fairFigures?.attach(api.humans?.assets);
+  // T-4411, T-4412: the fair rides' crews (and 1933's riders) likewise.
   contextCity?.rideFigures?.attach(api.humans?.assets);
   // T-3504 (owner, 2026-11-08: "two people occupying the same space? Prevent that"): every year's
   // figures kept a body's width apart, standing or walking, after the layers above move them;
@@ -8133,7 +8150,7 @@ async function boot() {
         else open();
       } });
     }
-    if (resolved.from === 'transit:1933') {
+    if (/^transit:(1893|1933)$/.test(resolved.from ?? '')) {
       return travel.go(resolved, { onArrive: () => {
         // The street router finds a nearby approach. A platform may lie
         // above it, with a public street on the level below.
@@ -12296,6 +12313,7 @@ async function boot() {
     streetTrees.update(dt, camera);
     streetFurniture.update(dt, camera);
     lots1871?.update(dt, camera);
+    if (townAnimals) { townAnimals.setHour(world.sunTime); townAnimals.update(dt, camera); }
     frontYards.update(dt, camera);
     backYards.update(dt, camera);
     gardens.update(dt, camera);

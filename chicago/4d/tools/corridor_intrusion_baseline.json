@@ -2,6 +2,21 @@
   "$note": "ROADMAP K30(a). Every committed structure phase whose footprint laps a platted street corridor, with the depth in metres from the corridor's own edge. DERIVED \u2014 regenerate with tools/measure_corridor_intrusion.py --write-baseline, and only ever to record a repair. This file is a RATCHET: tools/check.sh fails on an intruder that is not here and on a listed one whose depth has grown. It is NOT an allowance \u2014 K30(b) owns the fix, and these are the numbers it takes as its baseline. Never move a documented building to make an entry smaller: a position with a source outranks a corridor this project derived. `refused` is the other half of that sentence (T-0195): a lap whose only escape would move a source-argued coordinate is refused IN WRITING, per record, here and in the record's own position.note \u2014 not tolerated by silence. A refusal may not outlive the lap it refuses; the gate says so and --write-baseline drops the stale ones. T-0009, 2026-08-29, ON THE OWNER'S RULING: the corridor these depths are measured against is DERIVED FROM THE STREET CONTROL and no longer from the drawn line \u2014 `--control` prints where every street's corridor is centred and why. One street moves, south_water, whose committed line is drawn 8.58 m inside its own corridor for the dry-ground reason its record states; `--drawn` re-runs every mode against the pre-ruling corridor. No building moved and data/streets/1835.json did not move: this table changed because the question did. T-1191, 2026-09-19, AND FOR THE SAME REASON: the corridor layer now reaches the north bank. Until then `plat_corridors.corridors()` returned nothing north of the main stem \u2014 one pair of street lists decided both which streets a BLOCK may be cut between and which streets a BUILDING may be reported standing in \u2014 so every north-side lap was unmeasurable rather than absent. Eleven invented roofs turned out to be in the road and were moved out of it by tools/clear_north_corridors.py, which is a repair. The three that stayed are the other half of the rule above: `north_branch_bridge` is a bridge in a street, and `north_bank_shed_dearborn_e1` and `watkins_school_house` hold positions a source argues, which outrank a corridor this project derived. They are DEBT, entered here as found and owned by T-1197 and T-1198, not an allowance.",
   "corridors": 45,
   "lapping": {
+    "bee_hive_bank_1871:bank_1868_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 16.67,
+      "body_toward_street": true,
+      "category": "building",
+      "centroid_in": [
+        "lasalle"
+      ],
+      "depth_m": 7.92,
+      "layer": "research",
+      "phase": "bank_1868_1871",
+      "position_confidence": "inferred",
+      "street": "lasalle",
+      "structure": "bee_hive_bank_1871"
+    },
     "chamber_of_commerce_1871:chamber_1865_1871": {
       "anchor_in": [],
       "anchor_offset_m": 67.3,
@@ -159,6 +174,19 @@
       "position_confidence": "inferred",
       "street": "franklin",
       "structure": "dutton_stable_1871"
+    },
+    "exchange_bank_building_1871:bank_building_by_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 26.12,
+      "body_toward_street": true,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 3.57,
+      "layer": "research",
+      "phase": "bank_building_by_1871",
+      "position_confidence": "attested",
+      "street": "clark",
+      "structure": "exchange_bank_building_1871"
     },
     "field_leiter_1871:store_1868_1871": {
       "anchor_in": [
@@ -843,6 +871,19 @@
       "street": "lake",
       "structure": "tremont_house_1871"
     },
+    "union_national_bank_building_1871:bank_building_by_1871": {
+      "anchor_in": [],
+      "anchor_offset_m": 43.96,
+      "body_toward_street": true,
+      "category": "building",
+      "centroid_in": [],
+      "depth_m": 10.21,
+      "layer": "research",
+      "phase": "bank_building_by_1871",
+      "position_confidence": "attested",
+      "street": "lasalle",
+      "structure": "union_national_bank_building_1871"
+    },
     "washington_street_block_east_of_field_leiter_1871:block_1868_1871": {
       "anchor_in": [
         "washington"
@@ -936,9 +977,19 @@
       "structure": "wrights_stable_1871"
     }
   },
-  "measured": "2026-12-12",
-  "placed_phases": 1381,
+  "measured": "2026-12-18",
+  "placed_phases": 1411,
   "refused": {
+    "bee_hive_bank_1871:bank_1868_1871": {
+      "depth_m": 7.92,
+      "escape_bearing_deg": 270.34,
+      "escape_m": 7.921,
+      "escape_vs_facade": "along",
+      "on": "2026-12-18",
+      "street": "lasalle",
+      "ticket": "T-4192",
+      "why": "T-4192. TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's LaSalle Street, derived from the street control, which in the original town lies west of the 1871 plan's LaSalle Street (today's centreline, the street the 1871 scene draws and a visitor walks), its edge reaching 7.92 m past the plan's west building line. The building is drawn on the 1871 plan's building line at the place Edwards's 1871 directory gives; moving it west to clear the older line would leave it standing back from the walk its neighbours front. Argued in the record's position.note."
+    },
     "chamber_of_commerce_1871:chamber_1865_1871": {
       "depth_m": 0.51,
       "escape_bearing_deg": 180.46,
@@ -1028,6 +1079,16 @@
       "street": "franklin",
       "ticket": "T-3955",
       "why": "TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Franklin Street, derived from the street control; this building fronts the building line of the 1871 scene's Franklin Street (traced from Mitchell's 1870 map), the street a visitor walks in front of it, and the two tracings disagree by about 0.5 m here, a measurement about the plat and the georeference rather than a building in the road. The only escape (0.5 m east) would set it back from the walk it fronts. Refused rather than repaired (T-3955)."
+    },
+    "exchange_bank_building_1871:bank_building_by_1871": {
+      "depth_m": 3.57,
+      "escape_bearing_deg": 270.36,
+      "escape_m": 3.571,
+      "escape_vs_facade": "along",
+      "on": "2026-12-18",
+      "street": "clark",
+      "ticket": "T-4192",
+      "why": "T-4192. TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's Clark Street, derived from the street control, which in the original town lies west of the 1871 plan's Clark Street (today's centreline, the street the 1871 scene draws and a visitor walks), its edge reaching 3.57 m past the plan's west building line. The building is drawn on the 1871 plan's building line at the place Edwards's 1871 directory gives; moving it west to clear the older line would leave it standing back from the walk its neighbours front. Argued in the record's position.note."
     },
     "field_leiter_1871:store_1868_1871": {
       "depth_m": 2.35,
@@ -1392,6 +1453,16 @@
       "street": "lake",
       "ticket": "T-3688",
       "why": "T-3688. TWO TRACINGS OF ONE STREET, TWO AND A HALF METRES APART. The corridor is the 1835 plat's Lake Street, derived from the street control; the Tremont House's Lake Street front stands on the south building line of the 1871 scene's Lake Street (today's centreline, its carriageway and walk), the street a visitor walks in front of it. The two disagree by about 2.5 m here, a measurement about the plat and the georeference rather than a hotel in the road. The only escape (2.5 m south) would set it back from the walk it fronts. Refused rather than repaired; argued in the record's own position.note."
+    },
+    "union_national_bank_building_1871:bank_building_by_1871": {
+      "depth_m": 10.21,
+      "escape_bearing_deg": 270.34,
+      "escape_m": 10.213,
+      "escape_vs_facade": "along",
+      "on": "2026-12-18",
+      "street": "lasalle",
+      "ticket": "T-4192",
+      "why": "T-4192. TWO TRACINGS OF ONE STREET. The corridor is the 1835 plat's LaSalle Street, derived from the street control, which in the original town lies west of the 1871 plan's LaSalle Street (today's centreline, the street the 1871 scene draws and a visitor walks), its edge reaching 10.21 m past the plan's west building line. The building is drawn on the 1871 plan's building line at the place Edwards's 1871 directory gives; moving it west to clear the older line would leave it standing back from the walk its neighbours front. Argued in the record's position.note."
     },
     "washington_street_block_east_of_field_leiter_1871:block_1868_1871": {
       "depth_m": 1.58,

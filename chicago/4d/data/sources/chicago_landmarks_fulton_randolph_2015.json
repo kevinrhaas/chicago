@@ -1,0 +1,26 @@
+{
+  "id": "chicago_landmarks_fulton_randolph_2015",
+  "type": "article",
+  "citation": "Commission on Chicago Landmarks. Fulton-Randolph Market District: Final Landmark Designation Report. City of Chicago, Department of Planning and Development, Historic Preservation Division; adopted by the City Council May 13, 2015.",
+  "author": "Commission on Chicago Landmarks",
+  "date": "2015",
+  "describes_date": "1848-1875 (the market halls and the Haymarket)",
+  "repository": "City of Chicago",
+  "url": "https://www.chicago.gov/content/dam/city/depts/zlup/Historic_Preservation/Publications/Final_Designation_Report.pdf",
+  "locator": "pp. 4 and 7-9: the city's four market halls of 1848-50; the West Market Hall built in 1850 in the middle of Randolph Street west of Desplaines, in the street widened for it from Desplaines to Halsted; its upper floor a hall for public meetings and the first police station west of the river; the 1860 ordinance that made the widened street the city's hay market (the Haymarket); farmers selling from their wagons in the street; the hall torn down about a year after the 1871 fire; p. 8 reproduces the 1857 lithograph that draws the hall and the street.",
+  "tier": 4,
+  "rights_status": "public_domain",
+  "rights_note": "A City of Chicago government report; its text is read for facts only. The historical pictures it reproduces are cited from their own sources, not copied.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-4194), the PDF from the city's site.",
+  "what_it_supplies": [
+    "the West Market Hall's year (1850), its place in the middle of Randolph Street west of Desplaines, its bell tower, its upper-floor hall and police station, and its survival of the fire",
+    "the widening of Randolph Street from Desplaines to Halsted and its use as the Haymarket after an 1860 ordinance, farmers selling from wagons in the street"
+  ],
+  "what_it_does_not_supply": [
+    "the hall's measured size, or the widened street's width",
+    "the number of wagons in the street on a given day"
+  ],
+  "note": "A modern secondary history written for the district's landmark designation; its pre-fire account rests on Andreas and the period views."
+}

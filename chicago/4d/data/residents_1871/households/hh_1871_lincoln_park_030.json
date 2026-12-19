@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_030",
  "scene": "1871",
- "name": "The Dixon household at N. Franklin",
+ "name": "The Silverman household at 858 N. Franklin",
  "head": "hh_1871_lincoln_park_030_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0329_004_s_02",
+   "place_or_structure_id": "context1871_curve_5344_r_033",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Dixon at N. Franklin (p. 264); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Frank Silverman at 858 N. Franklin (p. 825); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 264",
-   "claim": "The head of the household as the alphabetical directory prints them: Dixon John, showcascmkr. Vredenburgh & Co, r. N. Franklin. The rest of the household is reconstructed."
+   "locator": "p. 825",
+   "claim": "The head of the household as the alphabetical directory prints them: Silverman Frank, no calling printed, r. 858 N. Franklin. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_030_1",
-   "name": "John Dixon",
+   "name": "Frank Silverman",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,22 +70,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 264: printed 'Dixon John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 825: printed 'Silverman Frank', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 264)",
+     "value": "As Edwards' 1871 directory prints it (p. 825)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "N. Franklin",
+     "value": "858 N. Franklin",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
+     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
      "grade": "reconstructed"
     },
     {
@@ -107,8 +107,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 264",
-     "claim": "Dixon John, showcascmkr. Vredenburgh & Co, r. N. Franklin"
+     "locator": "p. 825",
+     "claim": "Silverman Frank, no calling printed, r. 858 N. Franklin"
     }
    ],
    "history": {
@@ -117,13 +117,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Dixon living at N. Franklin (p. 264). He was born about 1835 in Maine. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Frank Silverman living at 858 N. Franklin (p. 825). He was born about 1835 in Maine. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_030_2",
-   "name": "Caroline Dixon",
+   "name": "Caroline Silverman",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -191,13 +191,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1841 in Maine. She keeps house for her husband John and their family on the North Side near Lincoln Park. The family's church is Second Presbyterian."
+     "She was born about 1841 in Maine. She keeps house for her husband Frank and their family on the North Side near Lincoln Park. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_030_3",
-   "name": "Henry Dixon",
+   "name": "Henry Silverman",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -271,7 +271,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_030_4",
-   "name": "Samuel Dixon",
+   "name": "Samuel Silverman",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -345,7 +345,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_030_5",
-   "name": "Silas Dixon",
+   "name": "Silas Silverman",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

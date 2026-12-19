@@ -37,7 +37,7 @@
    "white_block": 4,
    "white_roman": 1
   },
-  "skipped": 265
+  "skipped": 285
  },
  "numbers": [
   {
@@ -194,6 +194,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "baptist_theological_seminary_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "batehams_match_factory_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -207,6 +211,14 @@
   },
   {
    "structure": "batehams_yard_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "bee_hive_bank_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "bellinger_cottage_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -246,6 +258,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "catholic_cemetery_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "cemetery_dead_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -270,6 +286,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "chicago_academy_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "chicago_city_railway_barn_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -286,6 +306,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "chicago_theological_seminary_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "chicago_times_building_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -299,6 +323,10 @@
   },
   {
    "structure": "city_bridewell_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "clarke_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -338,6 +366,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "couch_tomb_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "court_house_square_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -358,6 +390,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "culver_page_hoyne_building_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "dalton_shed_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -375,6 +411,10 @@
   },
   {
    "structure": "dearborn_randolph_corner_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "dearborn_seminary_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -419,6 +459,10 @@
   },
   {
    "structure": "erring_womans_refuge_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "exchange_bank_building_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -487,6 +531,10 @@
   },
   {
    "structure": "gillett_stable_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "grace_episcopal_church_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -562,7 +610,15 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "home_for_the_friendless_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "honore_block_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "hooleys_opera_house_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -643,6 +699,10 @@
   },
   {
    "structure": "lincoln_street_primary_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "lind_block_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -854,6 +914,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "republic_life_building_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "rescue_hook_ladder_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -943,6 +1007,10 @@
   },
   {
    "structure": "south_branch_police_station_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "st_agatha_academy_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -1114,6 +1182,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "union_national_bank_building_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "union_park_congregational_church_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -1158,6 +1230,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "washington_skating_park_hall_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "washington_square_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -1183,6 +1259,10 @@
   },
   {
    "structure": "west_division_railway_barn_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "west_market_hall_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
