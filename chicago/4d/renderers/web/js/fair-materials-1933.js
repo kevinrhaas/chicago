@@ -342,7 +342,14 @@ const floodlit=new Set([...towers,'hall_of_science_1933','time_fortune_1933',
   'administration_1933','italian_pavilion','swedish_pavilion','foods_agriculture',
   'dairy_exhibit','carters_mystery_show','midway_show_fronts','streets_paris',
   'horticultural_1933','travel_and_transport','chrysler_motors','pabst_casino_1933',...midway]);
+// T-4446. The motor showrooms behind their glass: the ceiling lamps light as
+// lamps; what faces them (the floor, the daises, roofs and bonnets) takes the
+// strong even light (4) and the walls and the cars' sides the softer wash (10),
+// so the cars keep their form. Depth, finish and lamps are reconstructed.
+const showroomLamp=pigments([0xfff4dc]), showroomFloor=pigments([0x6e5f4f]);
+const carMetal=pigments([0xbdb8ad,0x6b665c]);
 function lighting(id,paint,layer,up,low,lit,edge) {
+  if(id==='motor_showroom_1933')return showroomLamp.has(paint)?11:up>.5?4:10;
   if(midway.has(id) && midwayBulb.has(paint))return 7;
   if(id==='pabst_casino_1933' && pabstGlass.has(paint) && Math.abs(up)<.65)return 9;
   if(lampGlass.has(paint)&&lagoonBridges.has(id))return 7;
@@ -398,8 +405,8 @@ function assign(geometry,records) {
   const rgb=color.array, p=position.array;
   const finish=new Uint8Array(position.count*2);
   let first=0;
-  for (const {record,datum,end} of records) {
-    const id=record.id, lit=floodlit.has(id);
+  for (const {record,datum,end,region} of records) {
+    const id=region ?? record.id, lit=floodlit.has(id);
     const bridge=lagoonBridges.has(id);
     const wall=bridge || timber.has(id) ? WOOD : masonry.has(id) ? STONE :
       plaster.has(id) ? PLASTER : ['sky_ride_1933','standard','speaker','lantern','cluster','globe','balustrade'].includes(id) ? METAL : PANEL;
@@ -410,7 +417,8 @@ function assign(geometry,records) {
       const low=Math.min(p[k+1],p[k+4],p[k+7])-datum;
       const atlas=uv && uv.array[i*2]<.88;
       let layer=wall;
-      if (id==='time_fortune_1933' && uv && uv.array[i*2]>1.69) layer=MURAL;
+      if (region) layer=showroomFloor.has(paint) && up>.9 ? STONE : carMetal.has(paint) ? METAL : PANEL;
+      else if (id==='time_fortune_1933' && uv && uv.array[i*2]>1.69) layer=MURAL;
       // The matte bristle layer also gives the painted parasols their
       // short fibres. Keep chair slats and poles in the wood finish.
       else if (id==='lido' && canvas.has(paint)) layer=MURAL;

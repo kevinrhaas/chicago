@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1673,
+  "count": 1674,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -103492,6 +103492,41 @@
       ],
       "work_refs": [
         "T-4439"
+      ]
+    },
+    {
+      "id": "L-1933-motor-showrooms-4446",
+      "title": "Rooms and cars behind the General Motors and Chrysler showroom glass",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “The lagoon, northern entrance and southern fairgrounds” (the General Motors and Chrysler glazing and the stationary display cars) and “The fair's evening light: when it comes on, how strong, and what stays dark” (its item 5, the General Motors showroom glass at night). (1) The showroom glass of the eight General Motors bays (WINTON ENGINES to the blank bay beside the south doors), of Chrysler's round showroom, and of two windows over Chrysler's inner court is clear plate glass with a faint grey-green tint that reflects more of the sky at a glancing look; it is drawn as one transparent surface, and no longer as painted dark panes. (2) Behind each General Motors bay stands a room 7.2 m deep, its floor 0.5 m above the walk, its ceiling at the glass head (6.55 m), with pale walls, a dark skirting, a warm terrazzo-toned floor and rows of flush ceiling lights. Behind Chrysler's round showroom a single room runs round the drum, 9 m deep from the glass, floor 0.3 m up, ceiling 7.0 m, crossed by the pylon blades where the plan puts them. Each court window opens on a room 2.5 m deep. (3) The Cadillac–La Salle, Chevrolet, Oldsmobile and Buick bays each show two cars on low round daises, angled toward the window with their bonnets meeting near its middle, in the four paints the bays already carried (maroon, dark green, slate blue, red-brown). Chrysler's round showroom shows one car on a dais in each of the twelve bays between the four doors (eight on Light, every other bay), moved along the bay where a pylon blade crosses the room; each court window shows one car standing along it. The WINTON ENGINES, TRUCKS and FRIGIDAIRE bays and the blank bay are lit and empty. (4) The display bays under Chrysler's viewing terrace are 3.1 m deep (were 0.86 m), and a car stands along every bay but each third (on Light, one bay in three), in the four paints they already carried. The two court windows are the 0 and 12 bays of the drum (were 0 and 8), because the 8 bay's window room would run into a pylon blade. (5) Every car is the generic early-1930s sedan of “Parked cars as early-1930s sedans, in mixed paint”, not a model of any particular Cadillac, La Salle, Buick, Oldsmobile, Chevrolet, Plymouth, Dodge, De Soto or Chrysler. (6) At night the rooms, daises and cars are lit as rooms under their own lamps (fixture 4 of the project's notes on night) and the ceiling lights glow (fixture 11); the glass itself no longer carries earlier work's per-pane lamp pattern. The flat painted side-view cars these replace are removed."
+        },
+        {
+          "label": "Evidence",
+          "text": "A Century of Progress. Official Guide, Book of the Fair, printed pp. 51 (the General Motors front with BUICK and FRIGIDAIRE over the glass), 52 (Chrysler's round showroom and the cars under the viewing terrace), 223 (General Motors: a showroom of the current models); the alternate guide's p. 4 night advertisement (the lit storefronts WINTON ENGINES, TRUCKS, CADILLAC, LA SALLE). See the research notes on worlds fairs, the project's notes on motors views and the project's notes on chrysler views. No source gives the rooms' depth, floor, walls or lamps, which cars stood in which bay or how they were set out, their colours, or what stood behind the WINTON ENGINES, TRUCKS and FRIGIDAIRE glass."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Everything behind the glass: the rooms' depths, heights, finishes and lamps; the daises; the number, placing, angle, shape and paint of every car; the glass's tint and reflection; the deeper terrace bays; the move of the second court window to the 0/12 pair; the night light in the rooms."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A 1933 interior photograph of the General Motors showroom or of Chrysler's round showroom, a photograph through their glass from the drive or the gardens, or a General Motors or Chrysler exhibit plan naming the cars on show."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4444",
+        "T-4446"
       ]
     },
     {
