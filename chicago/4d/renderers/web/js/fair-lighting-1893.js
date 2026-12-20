@@ -506,6 +506,8 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
         varying float vK;
         void main() {
           #include <clipping_planes_fragment>
+          // A lamp put out (an Ardois lamp between figures) has a black tint: no glow, no white core.
+          if (vTint.r + vTint.g + vTint.b < .001) discard;
           vec2 p = gl_PointCoord * 2. - 1.;
           float r = dot(p, p);
           if (r > 1.) discard;
