@@ -10335,6 +10335,9 @@ step "The human level-cost report reads a GLB's draws, skinning and pictures, an
   node tools/test_human_lod_cost_report.mjs
 step "People's GPU uploads level off within 5% over a ten-lap walk, no picture is held twice, and duplicate uploads are counted (T-4326)" \
   node tools/test_human_upload_ledger.mjs
+# T-4325: a busy street's people, timed pass by pass; at the end to keep the --part k/N slots.
+step "A busy street of 40 people poses the same with the per-pass clock on or off, allocates under a ceiling a posed figure each frame, and no build turn passes its 3 ms budget once its steps are learnt (T-4325)" \
+  node tools/test_human_stalls.mjs
 
 check_summary
 exit $CHECK_FAILED
