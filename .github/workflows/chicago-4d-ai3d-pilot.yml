@@ -13,7 +13,7 @@ name: Chicago 4D — AI 3D pilot (image to 3D, not for the town)
 # NEEDS the repository secret FAL_KEY.
 on:
   push:
-    branches-ignore: [main]
+    branches-ignore: [main, dev]
     paths:
       - 'chicago/4d/tools/ai3d_pilot/make.json'
   workflow_dispatch:
@@ -26,7 +26,24 @@ permissions:
   contents: write   # commits the made models to the pushed branch (never main)
 
 jobs:
+  # 2026-12-20: the request file is a branch's own and never merges (it is deleted before a
+  # merge to dev). Deleting it is itself a change to the path, so the run only goes ahead when
+  # the pushed commit still has a request; never on dev or main.
+  request:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.has.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /chicago/4d/tools/ai3d_pilot/make.json
+      - id: has
+        run: if [ -f 'chicago/4d/tools/ai3d_pilot/make.json' ]; then echo go=true >> "$GITHUB_OUTPUT"; else echo "No request file, nothing to make."; echo go=false >> "$GITHUB_OUTPUT"; fi
   make:
+    needs: request
+    if: needs.request.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
