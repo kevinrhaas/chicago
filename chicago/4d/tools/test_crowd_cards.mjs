@@ -40,7 +40,7 @@ const log = [];
 // ── layouts: Full carries the walk's eight phases (and 1871's run); the phones' details keep theirs ──
 const full = cardLayout('full'), fullRun = cardLayout('full', { run: true });
 ok(full.walk === 8 && full.frames.slice(1).join() === '0,1,2,3,4,5,6,7', `Full bakes the eight shared walk samples (${full.frames.join()})`);
-ok(fullRun.run === 4 && fullRun.frames.slice(9).join() === [WALK_FRAMES + 1, WALK_FRAMES + 3, WALK_FRAMES + 5, WALK_FRAMES + 7].join(), `and on a running crowd four phases of the run (${fullRun.frames.slice(9).join()})`);
+ok(fullRun.run === 0 && fullRun.frames.join() === full.frames.join(), `and a running crowd bakes no run of its own at Full: the walk's nine poses (${fullRun.frames.join()})`);
 for (const tier of ['balanced', 'light']) {
   const lay = cardLayout(tier, { run: true });
   ok(lay.poses === 3 && lay.frames.join() === [WALK_FRAMES, 1, 1 + WALK_FRAMES / 2].join(), `${tier} keeps idle and the same two strides (${lay.frames.join()})`);
@@ -110,10 +110,12 @@ for (const [tier, lay] of [['full', full], ['light', cardLayout('light')]]) {
 }
 // The run: its own poses where the layout has them; the walk's otherwise.
 {
-  const r = cardPose(fullRun, { running: true, cycle: 0.6, cyclesPerS: 1.5 });
+  // A layout with the run baked (none is today: CARD_RUN), so the reader stays proven for one.
+  const baked = Object.freeze({ ...full, run: 4, frames: Object.freeze([...full.frames, WALK_FRAMES + 1, WALK_FRAMES + 3, WALK_FRAMES + 5, WALK_FRAMES + 7]), poses: 13, cols: 13 * 8 });
+  const r = cardPose(baked, { running: true, cycle: 0.6, cyclesPerS: 1.5 });
   ok(r.start === 9 && r.count === 4 && Math.abs(r.u - 2.4) < 1e-9 && Math.abs(r.rate - 6) < 1e-9, 'a runner reads the run\'s poses');
-  const w = cardPose(full, { running: true, cycle: 0.6, cyclesPerS: 1.5 });
-  ok(w.start === 1 && w.count === 8, 'and with no run baked, the walk\'s');
+  const w = cardPose(fullRun, { running: true, cycle: 0.6, cyclesPerS: 1.5 });
+  ok(w.start === 1 && w.count === 8, 'and with no run baked (Full on a running crowd), the walk\'s');
 }
 
 // ── headings: no flip at the 180° wrap; the card's headings blend all round ────────────────────
