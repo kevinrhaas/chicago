@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4013, ts: '2026-12-20T07:07:44.798Z', date: 'Dec 20, 2026, 1:07 AM CT', title: 'Neighbours on a street no longer share one face', kind: 'improvement',
+    items: [
+      'Townspeople standing near each other now wear different faces where another fitting face exists, in all four years.',
+      'Everyone keeps the same face on every visit, at every distance and in every outfit; named people\'s own likenesses are unchanged.',
+    ] },
   { v: 4012, ts: '2026-12-20T06:24:27.643Z', date: 'Dec 20, 2026, 12:24 AM CT', title: 'More 1871 household furniture in the houses', kind: 'feature',
     items: [
       'Some parlours now have a reed organ, a loveseat or a footstool.',
