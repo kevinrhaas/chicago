@@ -157,7 +157,7 @@ const axes = [
   ["Flying Turns and Lindy Loop bypass",2175.01,-4321.41,2194.72,-4322.24],
   ["Midway apron opposite Flying Turns",2192.65,-4349.75,2203.79,-4377.36],
   // T-4434: stops short of the small building the April map draws on the Scenic Railway lot.
-  ["Midway washrooms approach",2160.36,-4376.53,2153.58,-4378.84],
+  ["Midway washrooms approach",2160.36,-4375.29,2153.20,-4375.03],
   ["Fisher’s restaurant approach",2278.35,-4376.81,2243.37,-4394.86],
   ["Midway apron opposite Flying Turns",2208.72,-4389.61,2229.1,-4440.14],
   ["Ride arcade to the fort",2190.28,-4422.57,2211.54,-4449.59],

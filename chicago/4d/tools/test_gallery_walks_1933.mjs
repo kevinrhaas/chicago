@@ -15,6 +15,7 @@ const THREE = await import('three');
 const { WALK } = await import('../renderers/web/js/travel-settings.js');
 const { createContext } = await import('../renderers/web/js/context.js');
 const { createWalker } = await import('../renderers/web/js/walker.js');
+const { WALK23 } = await import('../renderers/web/js/surroundings-1933.js');
 
 const dataBase = new URL('../data/', import.meta.url);
 const scene = JSON.parse(await readFile(new URL('scenes/1933.json', dataBase), 'utf8'));
@@ -52,6 +53,7 @@ const paths=[
   "Lunch room entrance",
   "Walgreen garden path",
   "Twenty-third Street main gate",
+  "Western Midway boundary walk",
   "Firestone arcade approach",
   "Firehouse and workshops",
   "Storehouse passage",
@@ -86,7 +88,17 @@ for (const detail of ['full', 'light']) {
   const roof=city.decks.find(d=>d.id==='general_exhibits:arcade').y;
   const walks=paths.map(name=>({name,line:routes.find(r=>r.name===name)?.line}));
   ramps.forEach((line,i)=>walks.push({name:'General Exhibits ramp '+(i+1),line,ramp:true}));
-  for(const {name,line,ramp} of walks) {
+  // The western edge of the boundary walk meets the bottom tread. Walk
+  // both sides of the span where the fence and forecourt lamps stand below.
+  const W=WALK23, deck=city.decks.find(d=>d.id===W.id+':deck');
+  const foot=Math.max(...city.decks.filter(d=>d.id?.startsWith(W.id+':stair:1:')).flatMap(d=>d.pts.map(p=>p[0])));
+  const path=routes.find(r=>r.name==='Western Midway boundary walk');
+  const i=path.line.findIndex(([,n])=>n<W.n);
+  assert(i>0 && path.line[i-1][1]>=W.n+W.width/2 && path.line[i][1]<=W.n-W.width/2,'full landing width');
+  for(const [e] of path.line.slice(i-1,i+1)) assert(Math.abs(e-path.width_m/2-foot)<.01,'east stair meets the Midway walk');
+  for(const n of [W.n-.6,W.n+.6]) walks.push({name:'23rd Street steel walk',bridge:true,
+    line:[[W.west-10,n],[W.west+1,n],[W.east-1,n],[foot+path.width_m/2,n]]});
+  for(const {name,line,ramp,bridge} of walks) {
     assert(line?.length>1,name);
     // Reverse the walk and change pace. Turn at the corners, without
     // teleporting to the other side of a wall or stepping over a pool.
@@ -110,9 +122,17 @@ for (const detail of ['full', 'light']) {
           const expected=line.indexOf(point)>=2 ? roof : field.sample(e,n);
           assert(Math.abs(state.groundY-expected)<.002,name+' height at '+[e,n]+' is '+state.groundY);
         }
+        if(bridge) {
+          const expected=e>W.west && e<W.east ? deck.y : field.sample(e,n);
+          assert(Math.abs(state.groundY-expected)<.002,name+' height at '+[e,n]+' is '+state.groundY);
+        }
       }
     }
   }
+  // Below that same span the visitor must still stop at the fence.
+  walker.teleport({local_e:2003,local_n:W.n,yaw_deg:90,platformY:field.sample(2003,W.n)});
+  for(let i=0;i<30;i++)walker.update(.05,move);
+  assert(state.e>2004 && state.e<2005.8,'the 23rd Street fence still blocks passage at grade');
   // A turn from the middle of an incline cannot take the visitor off
   // its open rail. The tall cross hall also closes the upper approach.
   const stopAt=(e,n,direction,limit)=>{
