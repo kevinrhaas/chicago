@@ -143,7 +143,7 @@ import { createWorkingBank } from './working-bank.js';
 import { createBoats } from './boats.js';
 import { createVessels } from './vessels.js';
 import { hasLandingDeck, insideDeck } from './deck-surface.js';
-import { mountHumans, useFightMotions, setHumanPixelScale } from './humans.js';
+import { mountHumans, useFightMotions, setHumanPixelScale, setHumanPeopleBudget, humanPeopleBudget } from './humans.js';
 import { photoFaceTextureStats } from './human-skin.js';
 import { setPhotoFaceCapacity, watchPhotoContext } from './photo-face-pages.js';
 import { createCrowd } from './crowd.js';
@@ -260,7 +260,7 @@ import { createSharpen, sharpenWanted } from './sharpen.js';
 import { createUltra, ultraEligible, resolveUltra, ultraWanted, ULTRA } from './ultra.js';
 import { isWeakDesktop, resolveAntialias, resolvePacing, describeDrawing, resolveSharpen } from './graphics-settings.js'; // T-3736
 import { mountPacingRead } from './pacing-read.js';
-import { decide as deviceChoice, profileDevice, readCached as cachedDeviceProfile } from './device-profile.js';
+import { decide as deviceChoice, profileDevice, readCached as cachedDeviceProfile, resolvePeopleBudget } from './device-profile.js';
 import { createPlantPassage } from './plant-passage.js';
 import { advanceGust, syncGustUniform } from './wind-gust.js';
 import { createTodayView } from './today-view.js';
@@ -2593,8 +2593,21 @@ async function boot() {
   // T-4292: nearby photo-face pages (photo-face-pages.js). Four at once on a computer Ultra is
   // offered to that is strong or has Ultra on; one on every other device, as before. No setting
   // of its own: it follows the profile and Ultra, and turning Ultra off lets the extra pages go.
-  const photoFacesCapable = () => !!device.ultraEligible && (device.cls === 'strong' || ultraOn);
-  setPhotoFaceCapacity({ capable: photoFacesCapable() });
+  // T-4291 (People H05): the people's own budget, on the same Ultra (device-profile.js
+  // resolvePeopleBudget): Ultra drawn on a strong computer draws the people by PEOPLE_ULTRA;
+  // everywhere else, and on the way back, each tier's own people exactly. It is applied again
+  // wherever Ultra, the detail or a headset session changes, and carries T-4292's face pages.
+  let peopleBudget = null;
+  const applyPeopleBudget = () => {
+    peopleBudget = resolvePeopleBudget({ detail: detailLevel, ultraOn, ultraEligible: device.ultraEligible,
+      cls: device.cls, touch: !!device.touch, coarse, headset, xr: !!renderer.xr?.isPresenting });
+    setHumanPeopleBudget(peopleBudget);
+    setPhotoFaceCapacity({ capable: peopleBudget.portraits.capable });
+    return peopleBudget;
+  };
+  applyPeopleBudget();
+  renderer.xr?.addEventListener?.('sessionstart', applyPeopleBudget);
+  renderer.xr?.addEventListener?.('sessionend', applyPeopleBudget);
   // A lost context keeps every page; its return re-uploads them from their kept images.
   watchPhotoContext(renderer.domElement);
   api.photoFaces = () => photoFaceTextureStats();
@@ -4873,6 +4886,7 @@ async function boot() {
       railway.setDetail(level);
       refreshGlessnerOcclusion();
       api.humans?.setTier(level);
+      applyPeopleBudget();
       void api.personSettings?.photoTownTierChanged?.();
       void api.person?.preparePhotoTemplate?.(level);
       api.crowd?.setTier(level);
@@ -4971,6 +4985,7 @@ async function boot() {
     railway.setDetail(level);
     // The figures' LOD ladder follows the tier (T-1788; docs/HUMAN-ASSET-CONTRACT.md § 8).
     api.humans?.setTier(level);
+    applyPeopleBudget();
     void api.personSettings?.photoTownTierChanged?.();
     void api.person?.preparePhotoTemplate?.(level);
     api.crowd?.setTier(level);
@@ -6563,7 +6578,7 @@ async function boot() {
         // T-4174: Ultra on or off, live: the frame's passes and the sun's finer map.
         ultraOn = resolveUltra(value === true, params.get('ultra'), device.ultraEligible);
         if (!ultraOn) ultra.release();
-        setPhotoFaceCapacity({ capable: photoFacesCapable() });
+        applyPeopleBudget();
         applyShadowTier(detailLevel);
         paintDrawing();
       } else if (key === 'detail') {
@@ -13306,7 +13321,7 @@ async function boot() {
     setSharpen(on) { sharpenOn = !!on; return sharpenOn; },
     /** T-4174: Ultra (ultra.js) on or off for a harness, past the device's offer; `set` its strengths. */
     ultra,
-    setUltra(on) { ultraOn = !!on; if (!ultraOn) ultra.release(); applyShadowTier(detailLevel); paintDrawing(); gateFrame.invalidate(); return ultraOn; },
+    setUltra(on) { ultraOn = !!on; if (!ultraOn) ultra.release(); applyPeopleBudget(); applyShadowTier(detailLevel); paintDrawing(); gateFrame.invalidate(); return ultraOn; },
     /** T-2106. Let `step()` spread the flora rebuild as the animation loop
      *  does — for `tools/measure_walk_frames.mjs`, which times that loop. */
     setFloraSpread(on) { stepFloraSpread = !!on; return stepFloraSpread; },
@@ -13386,6 +13401,12 @@ async function boot() {
     /** T-4174: whether Ultra is chosen, whether it is drawn now, and its frame's size. */
     ultraState: { get: () => ({ on: ultraOn, eligible: device.ultraEligible, drawn: ultraWanted({ on: ultraOn, detail: detailLevel, xr: renderer.xr.isPresenting }),
       shadowMap: world.shadowRig?.mapSize ?? null, ...ultra.stats }), enumerable: true },
+    /** T-4291 (H05): the people's budget in force: which (`id`: ultra, full, balanced or light),
+     *  whether this device may take Ultra's, why not (`fallback`), the numbers the figures are
+     *  drawn by now (`drawn`), the face pages' capacity, and the groom's heads this frame. */
+    peopleBudget: { get: () => ({ id: peopleBudget?.id ?? detailLevel, ultra: !!peopleBudget?.ultra, eligible: !!peopleBudget?.eligible,
+      fallback: peopleBudget?.fallback ?? null, portraits: { ...(peopleBudget?.portraits ?? {}) },
+      drawn: humanPeopleBudget(detailLevel), hair: api.humans?.hairStats ?? null }), enumerable: true },
     /** The ride in progress — phase, destination, distance left — live. */
     travelState: { get: () => travel?.state ?? { phase: 'idle' }, enumerable: true },
     /**

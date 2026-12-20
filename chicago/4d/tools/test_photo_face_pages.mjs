@@ -219,10 +219,20 @@ function harness({ capable = false, fail = () => false } = {}) {
   pages.setPhotoFaceCapacity({ capable: false });
   assert.equal(skin.photoFaceTextureStats().pageLimit, 1);
   const main = await fs.readFile(new URL('renderers/web/js/main.js', root), 'utf8');
-  const gate = /const photoFacesCapable = \(\) => (.+);/.exec(main)?.[1] ?? '';
-  assert(/device\.ultraEligible/.test(gate) && /device\.cls === 'strong'/.test(gate) && /ultraOn/.test(gate),
+  // T-4291 (H05): the rule moved into the people's budget (device-profile.js resolvePeopleBudget),
+  // read from the existing profile and Ultra, unchanged: a computer offered Ultra that is strong or
+  // has Ultra on. main.js sets it from that budget at boot and wherever Ultra or the detail changes.
+  const { resolvePeopleBudget } = await import(new URL('renderers/web/js/device-profile.js', root));
+  const capable = (o) => resolvePeopleBudget(o).portraits.capable;
+  assert.equal(capable({ ultraEligible: true, cls: 'strong' }), true, 'a strong computer offered Ultra');
+  assert.equal(capable({ ultraEligible: true, cls: 'standard', ultraOn: true }), true, 'a computer with Ultra on');
+  assert.equal(capable({ ultraEligible: true, cls: 'standard' }), false);
+  assert.equal(capable({ ultraEligible: false, cls: 'strong', ultraOn: true }), false, 'never where Ultra is not offered');
+  const apply = /const applyPeopleBudget = \(\) => \{([\s\S]*?)\n  \};/.exec(main)?.[1] ?? '';
+  assert(/resolvePeopleBudget\(\{[^}]*ultraOn, ultraEligible: device\.ultraEligible,\s*cls: device\.cls/.test(apply)
+    && /setPhotoFaceCapacity\(\{ capable: peopleBudget\.portraits\.capable \}\)/.test(apply),
     'the capable path reads the existing profile and Ultra, never a selector of its own');
-  assert.equal((main.match(/setPhotoFaceCapacity\(\{ capable: photoFacesCapable\(\) \}\)/g) ?? []).length, 2,
+  assert(/applyPeopleBudget\(\);\n  renderer\.xr/.test(main) && /if \(!ultraOn\) ultra\.release\(\);\n        applyPeopleBudget\(\);/.test(main),
     'set at boot and again when Ultra is switched');
   assert(/watchPhotoContext\(renderer\.domElement\)/.test(main), 'main.js hands the renderer\'s canvas to the context watcher');
   assert(/import \{[^}]*setPhotoFaceCapacity[^}]*watchPhotoContext[^}]*\} from '\.\/photo-face-pages\.js'/.test(main));
