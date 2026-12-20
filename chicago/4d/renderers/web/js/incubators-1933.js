@@ -6,6 +6,7 @@ import { signWriter } from './exhibition-signs-1933.js';
 import { drawIncubatorCanopy } from './incubator-canopy-1933.js';
 import { drawIncubatorFlags } from './incubator-flags-1933.js';
 import { incubatorSigns } from './incubator-signs-1933.js';
+import { drawIncubatorDirections } from './fair-directions-1933.js';
 
 const cream='#f7e7d5', ivory='#fff5e8', rose='#ebcecd', blue='#44566c';
 const gold='#bf9952', dark='#342e32', glass='#39474b', shadow='#af9284';
@@ -92,6 +93,8 @@ export function drawIncubators(record,datum,bottom,api) {
   // Roof bases land on different levels, one behind the stepped parapet.
   drawIncubatorFlags(datum,api,face,w,.92*roof,low);
   clerestory(side,low,signs,api,datum,write);
+  // Foreground posts on the broad west verge of Leif Eriksen Drive.
+  drawIncubatorDirections(datum,api,[2127.42,-3806.50],[2129.46,-3812.00]);
 }
 
 function clerestory(face,h,signs,api,datum,write) {

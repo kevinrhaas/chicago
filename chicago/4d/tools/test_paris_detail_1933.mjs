@@ -130,6 +130,20 @@ for(const tier of ['light','full']) {
   assert(Math.abs(down.point.y-datum-3.4275)<.01,'canopy over the plaza');
   const across=probe(new THREE.Vector3(2140,datum+3.2,3815.42),new THREE.Vector3(1,0,0));
   assert.equal(across.object.geometry.attributes.aFairFinish.getX(3*across.faceIndex)%16,glass);
+  // Read both faces from the approaches, on every level of the tall post.
+  function checkBoard(e,n,bearing,heights) {
+    const r=bearing*Math.PI/180;
+    const normal=new THREE.Vector3(Math.cos(r),0,Math.sin(r));
+    for(const h of heights) {
+      const target=new THREE.Vector3(e+.55*Math.sin(r),datum+h,-n-.55*Math.cos(r));
+      for(const sign of [-1,1]) {
+        const hit=probe(target.clone().addScaledVector(normal,sign),normal.clone().multiplyScalar(-sign));
+        assert(hit.point.distanceTo(target)<.04,'direction board missing or reversed');
+      }
+    }
+  }
+  for(const bearing of [350,264]) checkBoard(2127.42,-3806.50,bearing,[2.33,2.74,3.14,3.55]);
+  checkBoard(2129.46,-3812,270,[2.2]);
   const {e,n}=destination.places.find(p=>p.id===site.id);
   const eye=new THREE.Vector3(e,field.sample(e,n)+1.65,-n);
   const target=new THREE.Vector3(2148.9,datum+5.7,3811);
