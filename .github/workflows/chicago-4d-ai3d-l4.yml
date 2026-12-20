@@ -1,0 +1,170 @@
+name: Chicago 4D — AI 3D batch on our own Spot L4 (TRELLIS.2)
+
+# Owner, 2026-12-18: run TRELLIS.2 ourselves instead of paying per piece on fal ("let's
+# proceed"; the nvdiffrast licence accepted "for now"). One Spot g2-standard-4 (one L4, about
+# $0.42/h) is created in the chicago-stream project for the batch, installs TRELLIS.2, makes
+# every piece in tools/ai3d_pilot/l4/jobs.json, copies them to a bucket and powers off; this
+# workflow then polishes them, commits them to the pushed branch and deletes the machine.
+# The project's quota is one GPU, shared with cloud play: a batch waits rather than take a
+# player's machine (it is refused at create when one is running).
+#
+# NEEDS the repository secret HF_TOKEN (Hugging Face read token; that account must have
+# accepted the DINOv3 licence TRELLIS.2 conditions on) and GCP_STREAM_KEY: a JSON key for a chicago-stream service account
+# that may create and delete Compute instances and write a Cloud Storage bucket.
+on:
+  push:
+    branches-ignore: [main, dev]
+    paths:
+      - 'chicago/4d/tools/ai3d_pilot/l4/jobs.json'
+  workflow_dispatch:
+    inputs:
+      provisioning:
+        description: 'Machine kind(s) to try in order: "STANDARD SPOT" (default) or "SPOT"'
+        required: false
+        default: 'STANDARD SPOT'
+
+concurrency:
+  group: chicago-4d-ai3d-l4
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  PROJECT: chicago-stream
+  BUCKET: gs://chicago-stream-ai3d
+  IMAGE_PROJECT: deeplearning-platform-release
+
+jobs:
+  # 2026-12-20: the request file is a branch's own and never merges (it is deleted before a
+  # merge to dev). Deleting it is itself a change to the path, so the run only goes ahead when
+  # the pushed commit still has a request; never on dev or main.
+  request:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.has.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /chicago/4d/tools/ai3d_pilot/l4/jobs.json
+      - id: has
+        run: if [ -f 'chicago/4d/tools/ai3d_pilot/l4/jobs.json' ]; then echo go=true >> "$GITHUB_OUTPUT"; else echo "No request file, nothing to make."; echo go=false >> "$GITHUB_OUTPUT"; fi
+  batch:
+    needs: request
+    if: needs.request.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /chicago/4d/tools/ai3d_pilot/
+      - name: Need the key
+        env:
+          KEY: ${{ secrets.GCP_STREAM_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::The L4 batch needs the repository secret GCP_STREAM_KEY."; exit 1; fi
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_STREAM_KEY }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the batch on an L4 (new machine when Google takes one back; 5 h 40 min at most)
+        id: vm
+        working-directory: chicago/4d/tools/ai3d_pilot/l4
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          PROVISIONING: ${{ inputs.provisioning }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "::error::The L4 batch needs the repository secret HF_TOKEN: a Hugging Face read token from an account that accepted the DINOv3 licence (huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m)."; exit 1; fi
+          # Meta reviews DINOv3 access requests by hand: stop before paying for a machine until it is granted.
+          code=$(curl -s -o /dev/null -w '%{http_code}' -I -L -H "Authorization: Bearer $HF_TOKEN" \
+                 https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m/resolve/main/config.json)
+          if [ "$code" != 200 ]; then echo "::error::Hugging Face answers $code for DINOv3: the access request is not granted yet (or the token is wrong)."; exit 1; fi
+          echo "DINOv3 access: granted"
+          gcloud config set project "$PROJECT"
+          gcloud storage buckets describe "$BUCKET" >/dev/null 2>&1 || gcloud storage buckets create "$BUCKET" --location=us-central1
+          # The newest Deep Learning VM family with CUDA 12 on Ubuntu 22.04 (names move with each release).
+          fam=$(gcloud compute images list --project "$IMAGE_PROJECT" --no-standard-images \
+                --filter="family~^common-cu12[0-9]*-ubuntu-2204" --format="value(family)" | sort -uV | tail -1)
+          [ -n "$fam" ] || { echo "::error::no common-cu12*-ubuntu-2204 image family in $IMAGE_PROJECT"; exit 1; }
+          echo "image family: $fam"
+          out="$BUCKET/$GITHUB_RUN_ID"; echo "out=$out" >> "$GITHUB_OUTPUT"
+          # Spot machines are taken back at any time (three times in the first half hour on
+          # 2026-12-18; no plain L4 was free). Each piece reaches the bucket as it is made and a new
+          # machine skips pieces already there, so the batch starts a new machine, up to 6 in all.
+          start() {   # $1 = machine name; prints "zone" on success
+            printf %s "$HF_TOKEN" | gcloud storage cp - "$out/hf_token" >/dev/null
+            echo installing | gcloud storage cp - "$out/STATUS" >/dev/null
+            for model in ${PROVISIONING:-STANDARD SPOT}; do
+            for zone in us-central1-a us-central1-b us-central1-c us-east4-a us-east4-c us-east1-b us-east1-c us-east1-d \
+                        northamerica-northeast2-a northamerica-northeast2-b northamerica-northeast1-b northamerica-northeast1-c \
+                        us-west1-a us-west1-b us-west1-c us-west4-a us-west4-c; do
+              if gcloud compute instances create "$1" --zone "$zone" --machine-type g2-standard-4 \
+                   --provisioning-model "$model" --instance-termination-action DELETE --max-run-duration 6h \
+                   --maintenance-policy TERMINATE --image-family "$fam" --image-project "$IMAGE_PROJECT" \
+                   --boot-disk-size 200GB --scopes cloud-platform --labels "purpose=ai3d,run=$GITHUB_RUN_ID" \
+                   --metadata "results=$out,install-nvidia-driver=True" \
+                   --metadata-from-file startup-script=machine.sh,run_trellis=run_trellis.py,jobs=jobs.json >&2; then
+                echo "machine $1: $model in $zone" >&2; echo "$zone"; return 0
+              fi
+            done
+            done
+            return 1
+          }
+          t_end=$(( $(date +%s) + 340*60 ))
+          for attempt in 1 2 3 4 5 6; do
+            name="ai3d-$GITHUB_RUN_ID-$attempt"
+            zone=$(start "$name") || { echo "::error::No L4 free in any of our zones (or cloud play holds the one GPU). Try again later."; exit 1; }
+            while [ "$(date +%s)" -lt "$t_end" ]; do
+              sleep 60
+              s=$(gcloud storage cat "$out/STATUS" 2>/dev/null || echo starting)
+              echo "$(date -u +%H:%M) $s $(gcloud storage ls "$out/*.glb" 2>/dev/null | wc -l) pieces"
+              case "$s" in
+                done) gcloud compute instances delete "$name" --zone "$zone" --quiet >/dev/null 2>&1 || true; exit 0;;
+                failed) gcloud storage cat "$out/machine.log" | tail -80; gcloud compute instances delete "$name" --zone "$zone" --quiet || true; exit 1;;
+              esac
+              if ! gcloud compute instances describe "$name" --zone "$zone" --format='value(status)' >/dev/null 2>&1; then
+                echo "::warning::machine $name is gone after attempt $attempt:"
+                gcloud compute operations list --zones "$zone" --filter="targetLink~$name" \
+                  --format="value(insertTime,operationType,statusMessage)" 2>/dev/null | tail -4 || true
+                break
+              fi
+            done
+            [ "$(date +%s)" -lt "$t_end" ] || { echo "::error::the batch did not finish in time; polishing what is in the bucket"; exit 1; }
+          done
+          echo "::error::six machines were taken back; polishing what is in the bucket"; exit 1
+      - name: Polish and keep on the branch
+        if: ${{ !cancelled() && steps.vm.outputs.out != '' }}
+        working-directory: chicago/4d
+        env:
+          OUT: ${{ steps.vm.outputs.out }}
+        run: |
+          pip install -q trimesh numpy scipy pillow
+          raw="$RUNNER_TEMP/raw"; mkdir -p "$raw"; gcloud storage cp -r "$OUT/*" "$raw/"
+          dest=tools/ai3d_pilot/out/l4-$GITHUB_RUN_ID; mkdir -p "$dest"
+          [ -f "$raw/receipt.json" ] || { echo "no pieces made"; exit 0; }
+          cp "$raw"/receipt.json "$dest"/   # cut-outs stay in the bucket: the inputs are in the repo
+          node -e '
+            const r = require(process.argv[1]);
+            const METAL = /stove|sewing_machine|safe|scales|anvil|lathe|engine|boiler|press|kettle/;
+            for (const j of r) if (!j.error) console.log(j.name + " " + (j.height_m || 1) + " " + (METAL.test(j.kind || j.name) ? 1 : ""));
+          ' "$raw/receipt.json" | while read -r n h metal; do
+            [ -f "$raw/$n.glb" ] || continue
+            METAL=$metal bash tools/ai3d_pilot/polish.sh "$raw/$n.glb" "$dest/$n.glb" "$h"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse "$dest"
+          git diff --cached --quiet || { git commit -q -m "ai3d L4 batch: pieces from run $GITHUB_RUN_ID"; git pull -q --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"; }
+      - name: Delete the machine
+        if: always() && steps.vm.outputs.out != ''
+        run: |
+          for row in $(gcloud compute instances list --filter="labels.run=$GITHUB_RUN_ID" --format="csv[no-heading](name,zone.basename())"); do
+            gcloud compute instances delete "${row%%,*}" --zone "${row##*,}" --quiet || true
+          done
