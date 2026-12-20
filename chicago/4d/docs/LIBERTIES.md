@@ -52209,3 +52209,11 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Draw the shares from the 1870 census households (an infant for a cradle or high chair) and from inventories or directories of reed organ sales, when read.
 **Ticket:** T-4453.
 **Recorded:** 2026-12-20.
+
+### L-1893-photo-surfaces-4450 — Photographed surfaces on the 1893 pieces that were one flat colour
+**Decision:** Every 1893 piece still drawn in flat paint (the Intramural Railway, its stations and trains; the hotels, Woodlawn and Hyde Park houses and yards; the University halls; the island bridges; the Basin's statues and fountains; the lake pier, boats and landings; the Midway's smaller shows and the villages; rolling chairs, cable cars, edge stands, sheds and streets), and the roofs and painted walls of the Midway and state halls, wears one of the photographed surfaces already used for 1871 (brick, ashlar, clapboard, boards, shingle, slate, painted iron, dirt), laid at its real size in the face's plane with drawn courses, laps, joints and seams. Which surface a face wears comes from what the piece is (named in fair-photo-1893.js) and the face's own paint and slope: a red wall is brick, a pale frame wall clapboard, a roof shingle or slate, a pale hall roof painted tin, a deck boards. The paint itself is unchanged.
+**Evidence:** The record's own materials where data/context/1893.json states them (the Grand Hotel "buff brick", Hotel Ingram "brick", the Epworth "staff"); otherwise none. The photographs are modern CC0 scans and evidence of nothing in 1893.
+**What is reconstructed:** Every choice of surface by kind and colour, the course and lap sizes (brick 3 in, clapboard 4.5 in to the weather, boards 7.5 in, ashlar 22 in by 43 in, shingle and slate courses, tin seams 20 in), the weathering and streaks, and the varnished sheen of the balloon envelope.
+**How to resolve:** Give a piece its own material from a photograph or description of it (a named building's walls and roof), and name it in fair-photo-1893.js or give it a textured material of its own, which the sweep then leaves alone.
+**Ticket:** T-4450.
+**Recorded:** 2026-12-20.

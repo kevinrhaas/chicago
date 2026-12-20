@@ -219,14 +219,15 @@ export function createPersonPortrait({ renderer, humans, person, lod = 1,
 
   /** Render the stage into this size's own target and lay its pixels on `canvas`. */
   async function paintReady(canvas, current) {
-    const page = photoFaceTextureStats().page;
+    // T-4292: any page arriving or leaving (a capable computer holds several) asks for a repaint.
+    const page = photoFaceTextureStats().generation;
     const painted = await paint(canvas, current);
     if (!painted) return false;
     // A library face requests its sharp page from onBeforeRender. Imported face maps already
     // started during the build; both paths finish before a completed preview is returned.
     await ready();
     if (!current() || closed) return false;
-    return photoFaceTextureStats().page !== page ? paint(canvas, current) : true;
+    return photoFaceTextureStats().generation !== page ? paint(canvas, current) : true;
   }
   async function paint(canvas, current = () => true) {
     let finish;

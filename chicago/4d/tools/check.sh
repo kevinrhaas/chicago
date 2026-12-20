@@ -5338,6 +5338,8 @@ step "Eight Midway concessions keep their gates and distinctive fronts in both d
   node tools/test_midway_fronts_1893.mjs
 step "The 1893 Midway's Ice Railway and Captive Balloon stand in their lots and run, boarded, ridden and driven (T-4412)" \
   node tools/test_midway_rides_1893.mjs
+step "1893 round pieces shade round; octagonal buildings, boxes and ridges keep their edges (T-4452)" \
+  node tools/test_round_normals_1893.mjs
 step "Visitors can see into five 1893 exhibition halls in both detail settings (T-4264)" \
   node tools/test_hall_interiors_1893.mjs
 step "Wooded Island planting stays on dry ground and clear of walking routes (T-4265)" \
@@ -10342,6 +10344,10 @@ step "People's GPU uploads level off within 5% over a ten-lap walk, no picture i
 # T-4325: a busy street's people, timed pass by pass; at the end to keep the --part k/N slots.
 step "A busy street of 40 people poses the same with the per-pass clock on or off, allocates under a ceiling a posed figure each frame, and no build turn passes its 3 ms budget once its steps are learnt (T-4325)" \
   node tools/test_human_stalls.mjs
+# T-4292: nearby photo-face pages beside test_photo_face_rollout.mjs's single-page proof. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "Nearby face pages: four held through twenty swaps with no repeat upload on a capable computer, one page on a limited device, eviction, failure and context restore (T-4292)" \
+  node tools/test_photo_face_pages.mjs
 step "1893 Wooded Island lamp posts: the 101 posts' places along the main paths and the other 29 along the lesser paths are derived from the island's walks (T-4441)" \
   python3 tools/lay_island_lamps_1893.py --check
 

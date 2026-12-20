@@ -7922,6 +7922,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_photo_face_pages.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_photo_face_rollout.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -8171,6 +8175,10 @@
       "wrote_ignored": []
     },
     "tools/test_room_tone.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_round_normals_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
