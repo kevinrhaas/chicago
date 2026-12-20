@@ -10,11 +10,18 @@
  * resident, pending and transition bytes together, so four people from four pages stand sharp
  * at once and swapping which of them is nearest uploads nothing again. One page's worth of the
  * cap is a transition reserve: the next page loads while the page it replaces still draws, and
- * the replaced page is let go only once the new one has arrived. A person who is talking ranks
- * ahead of a nearer silent one, pages just beyond the sharp range are prefetched into spare
- * room, and the same page asked for by two libraries is one request (its address is the key).
- * The device profile picks the capable path (main.js `setPhotoFaceCapacity`); the limited one
- * is exactly the single page above.
+ * the replaced page is let go only once the new one has arrived. A caller that says a person is
+ * talking (`demand(page, d, { speaking: true })`) ranks them ahead of a nearer silent one; the
+ * wearers in human-skin.js do not say so yet (a follow-up: that file is a pinned library
+ * input). Pages just beyond the sharp range are prefetched into spare room, and the same page
+ * asked for by two libraries is one request (its address is the key).
+ * The device profile picks the capable path (main.js calls `setPhotoFaceCapacity` below); the
+ * limited one is exactly the single page above.
+ *
+ * The seam lives here, not in human-skin.js: human-skin.js is a pinned input of the photo-face
+ * review libraries (tools/photo_face_library.py), so its one cache is reached through the module
+ * registry below. Every cache built here follows `setPhotoFaceCapacity` and the canvases named to
+ * `watchPhotoContext`, and a THREE texture needs no hooks of its own to survive a lost context.
  */
 export const PHOTO_FACE_BUDGET = Object.freeze({ faces: 512, crowdBytes: 5_600_000,
   pageBytes: 5_600_000, pageEdge: 1024, nearM: 6, residentPages: 1 });
@@ -34,9 +41,39 @@ export function photoPageKey(url) {
   try { const u = new URL(url); u.hash = ''; return u.href; } catch { return url.split('#')[0] || null; }
 }
 
+/** A page's texture survives a lost context while it still holds its decoded image. */
+const keepsImage = texture => !!texture?.image;
+/** Mark a surviving texture to be uploaded again (THREE's `needsUpdate` bumps its version). */
+const reupload = texture => { if (texture && typeof texture === 'object') texture.needsUpdate = true; };
+
+/** Every live cache, so main.js can size them and hand them its canvas without reaching into a wearer. */
+const caches = new Set();
+let capableDefault = false;
+const watched = new WeakSet();
+
+/**
+ * T-4292: four nearby face pages on a capable computer, one everywhere else. main.js decides from
+ * the device profile it already has; there is no setting of its own. A cache built later starts
+ * on the same choice. Returns how many live caches were sized.
+ */
+export function setPhotoFaceCapacity({ capable = false } = {}) {
+  capableDefault = !!capable;
+  for (const cache of caches) cache.setCapacity({ capable: capableDefault });
+  return caches.size;
+}
+
+/** T-4292: a lost drawing context keeps every page; its return re-uploads them (or re-fetches). */
+export function watchPhotoContext(canvas) {
+  if (!canvas?.addEventListener || watched.has(canvas)) return false;
+  watched.add(canvas);
+  canvas.addEventListener('webglcontextlost', () => { for (const cache of caches) cache.contextLost(); });
+  canvas.addEventListener('webglcontextrestored', () => { for (const cache of caches) cache.contextRestored(); });
+  return true;
+}
+
 export class PhotoFacePages {
   constructor({ load, dispose, schedule = fn => setTimeout(fn, 0), now = () => Date.now(),
-    alive = () => true, revive = () => {}, capable = false }) {
+    alive = keepsImage, revive = reupload, capable = capableDefault }) {
     this.load = load; this.release = dispose; this.schedule = schedule; this.now = now;
     this.alive = alive; this.revive = revive;
     this.requests = new Map(); this.retry = new Map();
@@ -49,6 +86,7 @@ export class PhotoFacePages {
     this.counts = { uploads: 0, repeatUploads: 0, evictions: 0, failures: 0, restores: 0 };
     this.scheduled = false; this.closed = false; this.lost = false;
     this.limits = capable ? CAPABLE : LIMITED;
+    caches.add(this);
   }
   /** The single page or the capable cache; shrinking lets go of the extra pages at once. */
   setCapacity({ capable = false } = {}) {
@@ -185,6 +223,7 @@ export class PhotoFacePages {
       generation: this.generation, ...this.counts };
   }
   dispose() {
+    caches.delete(this);
     this.closed = true; this.wanted = []; this.requests.clear(); this.retry.clear();
     for (const held of this.resident.values()) this.release(held.texture);
     this.resident.clear();

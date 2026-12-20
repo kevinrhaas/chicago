@@ -44,7 +44,7 @@
  * confidence.js requires of a hook it chains beneath (and as fabric.js does).
  */
 import * as THREE from 'three';
-import { PhotoFacePages, PHOTO_FACE_BUDGET, PHOTO_FACE_CACHE } from './photo-face-pages.js';
+import { PhotoFacePages, PHOTO_FACE_BUDGET } from './photo-face-pages.js';
 import { dressLooks, EYE_COLOUR } from './human-looks.js';
 import { hairFor, HAIR_COLOURS } from './human-hair-styles.js';
 import { setLidRest } from './human-variation.js';
@@ -1582,29 +1582,9 @@ const photoPages = new PhotoFacePages({
     return texture;
   },
   dispose(texture) { texture.dispose(); texture.image?.close?.(); texture.image = null; },
-  // T-4292: after a lost context the renderer uploads a page again from its kept image.
-  alive: texture => !!texture.image,
-  revive(texture) { texture.needsUpdate = true; },
 });
 /** Photo detail is separate from permanent historical likenesses and their existing cache. */
 export const photoFaceTextureStats = () => photoPages.stats();
-/**
- * T-4292: four nearby face pages on a capable computer, one everywhere else (photo-face-pages.js).
- * main.js decides from the device profile it already has; there is no setting of its own.
- */
-export const setPhotoFaceCapacity = ({ capable = false } = {}) => photoPages.setCapacity({ capable: !!capable });
-const photoContexts = new WeakSet();
-function watchPhotoContext(canvas) {
-  if (!canvas?.addEventListener || photoContexts.has(canvas)) return;
-  photoContexts.add(canvas);
-  canvas.addEventListener('webglcontextlost', () => photoPages.contextLost());
-  canvas.addEventListener('webglcontextrestored', () => photoPages.contextRestored());
-}
-/** Whether a figure is talking now (human-mouth.js): a talking face keeps its sharp page first. */
-function talkingNow(root) {
-  const s = root.userData?.chiMouth?.state?.();
-  return !!s && (s.said !== null || s.last > .05);
-}
 export const photoFacePagesReady = async () => {
   // onBeforeRender batches visible heads on a timer; a still must let that
   // request become pending before it waits for the sharp page.
@@ -1830,17 +1810,15 @@ function watchPhotoPage(mesh, root, lib) {
   mesh.userData.chiPhotoPageWatch = true;
   const previous = mesh.onBeforeRender, head = root.getObjectByName('head') ?? root;
   const at = new THREE.Vector3(), eye = new THREE.Vector3();
-  // The ordinary crowd sheet is permanent and small; the sharper pages are bounded
-  // (one on a limited device, four on a capable one: photo-face-pages.js). Rebind before
-  // every draw so evicted maps cannot be re-uploaded.
+  // The ordinary crowd sheet is permanent and small; only one sharper page can be
+  // resident or loading. Rebind before every draw so evicted maps cannot be re-uploaded.
   const crowd = typeof document === 'undefined' ? null : likenessSheet(lib.url);
   mesh.onBeforeRender = function (renderer, scene, camera, ...args) {
     previous?.call(this, renderer, scene, camera, ...args);
     const uniforms = patched.get(this.material);
     if (!uniforms?.chiFaceLib) return;
-    watchPhotoContext(renderer?.domElement);
     const distance = head.getWorldPosition(at).distanceTo(camera.getWorldPosition(eye));
-    photoPages.demand(lib.detail, distance, distance <= PHOTO_FACE_CACHE.prefetchM ? { speaking: talkingNow(root) } : undefined);
+    photoPages.demand(lib.detail, distance);
     const sharp = distance <= PHOTO_FACE_BUDGET.nearM ? photoPages.get(lib.detail.url) : null;
     uniforms.chiFaceLib.value = sharp ?? crowd;
     uniforms.chiFaceLibAt.value.set(...(sharp ? lib.detail.at : lib.at));

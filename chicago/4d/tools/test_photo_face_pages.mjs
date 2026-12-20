@@ -207,22 +207,71 @@ function harness({ capable = false, fail = () => false } = {}) {
   pass('a page just past the sharp range is prefetched into spare room and gives way first');
 }
 
-// 9. The renderer's cache: limited by default, capable only when main.js says so.
+// 9. The renderer's cache: limited by default, capable only when main.js says so, reached through
+// photo-face-pages.js's registry (human-skin.js is a pinned input of the photo-face review libraries).
 {
+  const pages = await import(new URL('renderers/web/js/photo-face-pages.js', root));
+  pages.setPhotoFaceCapacity({ capable: false });
   const skin = await import(new URL('renderers/web/js/human-skin.js', root));
   assert.equal(skin.photoFaceTextureStats().pageLimit, 1, 'the town starts with one page');
-  assert.equal(skin.setPhotoFaceCapacity({ capable: true }).pageLimit, PHOTO_FACE_CACHE.pages);
-  assert.equal(skin.setPhotoFaceCapacity({ capable: false }).pageLimit, 1);
+  pages.setPhotoFaceCapacity({ capable: true });
+  assert.equal(skin.photoFaceTextureStats().pageLimit, PHOTO_FACE_CACHE.pages, 'the wearers\' cache follows main.js');
+  pages.setPhotoFaceCapacity({ capable: false });
+  assert.equal(skin.photoFaceTextureStats().pageLimit, 1);
   const main = await fs.readFile(new URL('renderers/web/js/main.js', root), 'utf8');
   const gate = /const photoFacesCapable = \(\) => (.+);/.exec(main)?.[1] ?? '';
   assert(/device\.ultraEligible/.test(gate) && /device\.cls === 'strong'/.test(gate) && /ultraOn/.test(gate),
     'the capable path reads the existing profile and Ultra, never a selector of its own');
   assert.equal((main.match(/setPhotoFaceCapacity\(\{ capable: photoFacesCapable\(\) \}\)/g) ?? []).length, 2,
     'set at boot and again when Ultra is switched');
+  assert(/watchPhotoContext\(renderer\.domElement\)/.test(main), 'main.js hands the renderer\'s canvas to the context watcher');
+  assert(/import \{[^}]*setPhotoFaceCapacity[^}]*watchPhotoContext[^}]*\} from '\.\/photo-face-pages\.js'/.test(main));
   const ultra = await import(new URL('renderers/web/js/ultra.js', root));
   for (const limited of [{ coarse: true }, { headset: true }, { lowMem: true }, { weak: true }])
     assert.equal(ultra.ultraEligible(limited), false, `a ${Object.keys(limited)[0]} device keeps one page`);
   pass('the renderer starts on one page; phones, headsets, memory-saving and weak computers never leave it');
+}
+
+// 10. The seam outside human-skin.js: a cache with no hooks of its own survives a lost context with
+// THREE textures, and one canvas event reaches every registered cache.
+{
+  const THREE = await import(three);
+  const { setPhotoFaceCapacity, watchPhotoContext } = await import(new URL('renderers/web/js/photo-face-pages.js', root));
+  const deliveries = [];
+  const cache = new PhotoFacePages({ schedule: null, capable: true,
+    load: p => new Promise(resolve => deliveries.push(() => resolve(Object.assign(new THREE.Texture({ width: 1, height: 1 }), { url: p.url })))),
+    dispose: t => { t.dispose(); t.image = null; } });
+  const four = [0, 1, 2, 3].map(i => [page(i), 1 + i]);
+  for (let n = 0; n < 6; n++) {
+    for (const [p, d] of four) cache.demand(p, d); cache.flush();
+    for (let k = 0; k < 4; k++) await Promise.resolve();
+    const d = deliveries.shift(); if (!d) break; d(); await settle();
+  }
+  assert.equal(cache.stats().residentPages, 4);
+  const textures = four.map(([p]) => cache.get(p.url));
+  const versions = textures.map(t => t.version);
+  textures[1].image = null;                       // this one's image did not survive
+  const listeners = new Map();
+  const canvas = { addEventListener: (type, fn) => listeners.set(type, [...(listeners.get(type) ?? []), fn]) };
+  assert.equal(watchPhotoContext(canvas), true);
+  assert.equal(watchPhotoContext(canvas), false, 'a canvas is watched once');
+  for (const fn of listeners.get('webglcontextlost')) fn();
+  assert.equal(cache.stats().lost, true, 'the canvas event reaches the cache');
+  for (const fn of listeners.get('webglcontextrestored')) fn();
+  const s = cache.stats();
+  assert.equal(s.lost, false); assert.equal(s.restores, 1); assert.equal(s.residentPages, 3);
+  assert.equal(cache.get(page(1).url), null, 'a texture without its image is let go by default');
+  for (const k of [0, 2, 3]) assert(textures[k].version > versions[k], 'a surviving THREE texture is marked to upload again by default');
+  assert.equal(setPhotoFaceCapacity({ capable: false }) >= 1, true);
+  assert.equal(cache.stats().pageLimit, 1, 'setPhotoFaceCapacity sizes every registered cache');
+  const later = new PhotoFacePages({ schedule: null, load: async () => ({}), dispose() {} });
+  assert.equal(later.stats().pageLimit, 1);
+  setPhotoFaceCapacity({ capable: true });
+  const capableLater = new PhotoFacePages({ schedule: null, load: async () => ({}), dispose() {} });
+  assert.equal(capableLater.stats().pageLimit, PHOTO_FACE_CACHE.pages, 'a cache built later starts on main.js\'s choice');
+  setPhotoFaceCapacity({ capable: false });
+  for (const c of [cache, later, capableLater]) c.dispose();
+  pass('default hooks re-upload surviving THREE textures and drop imageless ones; one canvas and one capacity call reach every cache');
 }
 
 console.log(`PASS: T-4292 nearby face pages, ${passed} checks — four held through twenty swaps with no repeat upload, speaker priority, transition reserve, eviction, failure, context restore, prefetch and the one-page fallback`);

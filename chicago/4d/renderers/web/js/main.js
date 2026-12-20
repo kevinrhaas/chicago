@@ -144,7 +144,8 @@ import { createBoats } from './boats.js';
 import { createVessels } from './vessels.js';
 import { hasLandingDeck, insideDeck } from './deck-surface.js';
 import { mountHumans, useFightMotions, setHumanPixelScale } from './humans.js';
-import { setPhotoFaceCapacity, photoFaceTextureStats } from './human-skin.js';
+import { photoFaceTextureStats } from './human-skin.js';
+import { setPhotoFaceCapacity, watchPhotoContext } from './photo-face-pages.js';
 import { createCrowd } from './crowd.js';
 import { createFireCrowd } from './fire-crowd.js';
 import { createFireRefuges } from './fire-refuges.js';
@@ -2584,6 +2585,8 @@ async function boot() {
   // of its own: it follows the profile and Ultra, and turning Ultra off lets the extra pages go.
   const photoFacesCapable = () => !!device.ultraEligible && (device.cls === 'strong' || ultraOn);
   setPhotoFaceCapacity({ capable: photoFacesCapable() });
+  // A lost context keeps every page; its return re-uploads them from their kept images.
+  watchPhotoContext(renderer.domElement);
   api.photoFaces = () => photoFaceTextureStats();
   const ultra = createUltra(renderer, { multisample });
   const ultraShadow = (level) => ultraOn && level === 'full';
