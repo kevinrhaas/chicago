@@ -160,8 +160,9 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
   const furniture = furnishing?.[0] ?? null;
   const kits = furnishing ? { period: furnishing[1], dressing: furnishing[2], models: furnishing[3] } : null;
   // T-4083: the business placer, its trades table and the shop blocks' trades (optional: without
-  // them a shop keeps its rooms' own furnishing, whatever its trade)
-  const trading = kits ? await Promise.all([import(at('lib/business.mjs')), json(at(`library/trades-${year}.json`)),
+  // them a shop keeps its rooms' own furnishing, whatever its trade). T-4440: a year whose context
+  // town is not entered (no kit) has no shops and publishes no trades table, so none is asked for.
+  const trading = kits && kitPath ? await Promise.all([import(at('lib/business.mjs')), json(at(`library/trades-${year}.json`)),
     json(at(`library/shops-${year}.json`))]).catch(() => null) : null;
   if (trading) kits.trades = trading[1];
   const business = trading ? { lib: trading[0], shops: trading[2] } : null;
