@@ -10395,5 +10395,8 @@ step "The likeness provenance audit refuses an adult face on a child, a lost ove
 step "People on Ultra: only a strong computer drawing Ultra takes the people's own budget, never a phone or touch device; switching back restores every tier and Full's figure at 28.55 m (T-4291)" \
   node tools/test_people_ultra_budget.mjs
 
+step "All 17 audited fair walks clear their gates, rails, landings and facades both ways in Full and Light (T-4491 to T-4495)" \
+  node tools/test_fair_routes_1893.mjs --audit
+
 check_summary
 exit $CHECK_FAILED

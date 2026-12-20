@@ -1399,8 +1399,16 @@
           -11949.599
         ],
         [
-          5248,
-          -11947
+          5244.6,
+          -11947.55
+        ],
+        [
+          5247.6,
+          -11947.3
+        ],
+        [
+          5250.4,
+          -11946.68
         ],
         [
           5252.638,
@@ -1999,10 +2007,11 @@
           -12140.176
         ],
         [
-          5416.92,
-          -12134.64
+          5417.336,
+          -12135.139
         ]
-      ]
+      ],
+      "end_at": "krupp_exhibit:1"
     },
     {
       "name": "School grounds",
@@ -2311,6 +2320,28 @@
           -12221.11
         ]
       ]
+    },
+    {
+      "name": "Casino rolling chair apron",
+      "kind": "terrace",
+      "polygon": [
+        [
+          5243.2,
+          -11947.75
+        ],
+        [
+          5252.8,
+          -11947.75
+        ],
+        [
+          5252.8,
+          -11939.75
+        ],
+        [
+          5243.2,
+          -11939.75
+        ]
+      ]
     }
   ],
   "notes": [
@@ -2320,6 +2351,7 @@
     "The two approaches around the head of the South Canal follow the sloping bank up to a reconstructed four-metre clearance. This preserves the bend beside the Colonnade.",
     "The public approach to the Elevated follows the west and south walks around the Annex to the center stair. The narrower walk between the Annex buildings ends before the back of the raised concourse. The detour and clearances around the station booths are estimates for the reconstructed walking surface.",
     "The two north canal walks turn behind the restored bridge rail ends. The east landing skirts the South Canal stair. On South Pond the eastern walk rounds Agriculture’s restored corner, the Casino terrace joins the timber apron by a short stair and the La Rábida branch follows the head of the inlet. These offsets and the width of the exposed paving are reconstruction estimates for the present shoreline.",
-    "At façades the line marks where a visitor can stand. Paving continues to the wall or beneath the steps. Terminal offsets are estimates from the modeled elevations and landings. See the entrance survey in docs/RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md."
+    "At façades the line marks where a visitor can stand. Paving continues to the wall or beneath the steps. Terminal offsets are estimates from the modeled elevations and landings. See the entrance survey in docs/RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md.",
+    "At the Casino the terrace passes south of the four waiting chairs and turns toward the pier stair. The reconstructed chair stand occupies a level apron beside the path. The Leather crossing meets the southeast wall of the Krupp Pavilion. The apron, bend and wall clearance are estimates."
   ]
 }

@@ -971,8 +971,8 @@
       "width_m": 4,
       "line": [
         [
-          4274.4,
-          -10524.92
+          4273.764,
+          -10524.784
         ],
         [
           4256.69,
@@ -1014,7 +1014,9 @@
           4305.03,
           -10542.65
         ]
-      ]
+      ],
+      "bank_clearance_m": 7,
+      "start_at": "state_north_dakota:1"
     },
     {
       "name": "Nebraska gate",
@@ -3941,10 +3943,12 @@
           -10944.78
         ],
         [
-          4992.3,
-          -10945.0
+          4992.95,
+          -10944.995
         ]
-      ]
+      ],
+      "bank_clearance_m": 6.35,
+      "end_at": "foreign_great_britain:1"
     },
     {
       "name": "North Inlet landing",
@@ -11620,6 +11624,7 @@
     "The two Dakota houses, Ohio, Rhode Island, West Virginia and Wisconsin have short entrance connections based on the reconstructed positions of their steps. The paths are estimates.",
     "The Illinois, Marine Café, Fisheries and Hunters’ Camp approaches follow the ends of the bridge rails. Walks around Germany meet outside the oriel corner. The Swedish walk turns to face the west stair. Offsets at Fine Arts, Choral Hall, Ducker Hospital and the kiosk beside the Swedish restaurant are estimates at the reconstructed walls and fixtures.",
     "At façades the line marks where a visitor can stand. Paving continues to the wall or beneath the steps. Terminal offsets are estimates from the modeled elevations and landings. See the entrance survey in docs/RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md.",
-    "The Cornell gate and pier walks stay inside the reconstructed fence. The Stony Island walk uses the 57th Street crossing shown on the Union News map, then takes the east bank where the modeled pond reaches the western fence. The detour, gate offsets and extent of paving on the banks are estimates. See NORTH-GATE-WALKS.md."
+    "The Cornell gate and pier walks stay inside the reconstructed fence. The Stony Island walk uses the 57th Street crossing shown on the Union News map, then takes the east bank where the modeled pond reaches the western fence. The detour, gate offsets and extent of paving on the banks are estimates. See NORTH-GATE-WALKS.md.",
+    "The northwest bend and the Great Britain walk meet the corners of North Dakota and Victoria House. Paving continues over the upper bank at both turns to cover the paths on the registered shoreline. Its extent and the standing positions are inferred. The separate stair approaches remain in place."
   ]
 }

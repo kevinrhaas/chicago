@@ -3486,8 +3486,8 @@
       "kind": "path",
       "line": [
         [
-          5456.26,
-          -12594.25
+          5456.262,
+          -12594.9
         ],
         [
           5456.282,
@@ -3510,7 +3510,8 @@
           -12596.46
         ]
       ],
-      "width_m": 5
+      "width_m": 5,
+      "start_at": "green_house:1"
     },
     {
       "name": "Southern service plots",
@@ -3773,6 +3774,7 @@
     "The west subway walk passes the open fronts of the four booths on the 60th Street approach. At Java Village the two entrance walks pass to either side of the central box. The west opening also serves the north compound. Distances from the booths and gate posts follow the reconstructed structures. The southern entrance near Irish Industries passes west of a second row of four booths. These bends and widths are inferred from the existing reconstructed obstacles.",
     "The boarding court joins the two branches of the Midway around the six platforms on either side of the wheel. The broad paving and estimated limits of the apron are guided by the ground photograph.",
     "At façades the line marks where a visitor can stand. Paving continues to the wall or beneath the steps. Terminal offsets are estimates from the modeled elevations and landings. See the entrance survey in docs/RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md.",
-    "The walks use reconstructed lanes at Cottage Grove, both Madison gates and the southwest corner. The paired approaches east of the Illinois Central follow the entrances marked on the Union News plan. The fence openings, bends and distances between booths are estimates. See MIDWAY-GATE-WALKS.md."
+    "The walks use reconstructed lanes at Cottage Grove, both Madison gates and the southwest corner. The paired approaches east of the Illinois Central follow the entrances marked on the Union News plan. The fence openings, bends and distances between booths are estimates. See MIDWAY-GATE-WALKS.md.",
+    "The 67th Street service walk begins at the mapped south wall of the Green House. The standing distance on the paved side is an estimate. No public entrance is assumed."
   ]
 }
