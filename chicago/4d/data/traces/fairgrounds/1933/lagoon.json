@@ -17837,6 +17837,66 @@
           "roof": "#a58763"
         }
       ]
+    },
+    {
+      "id": "infant_incubators_1933",
+      "label": "Infant Incubators",
+      "note": "At Twenty-third Street Plaza visitors paid 25 cents to see premature babies cared for in heated incubators. The Infant Incubator Company of Chicago operated a nursery, an incubator room and an exhibit room here. The striped funnels behind the sign marked the neighboring Streets of Paris.",
+      "source_ids": [
+        "century_of_progress_1933_official_guide",
+        "koss_century_progress_panorama_1933",
+        "sanborn_1933_century_progress"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              2151.15,
+              -3808
+            ],
+            [
+              2146.65,
+              -3814
+            ],
+            [
+              2154,
+              -3814
+            ],
+            [
+              2154,
+              -3808
+            ]
+          ],
+          "height_m": 7.5,
+          "style": "artdeco",
+          "wall": "#ebcecd",
+          "roof": "#93867d"
+        },
+        {
+          "pts": [
+            [
+              2146.65,
+              -3814
+            ],
+            [
+              2146.65,
+              -3830.25
+            ],
+            [
+              2154,
+              -3830.25
+            ],
+            [
+              2154,
+              -3814
+            ]
+          ],
+          "height_m": 5.1,
+          "style": "flat",
+          "wall": "#f7e7d5",
+          "roof": "#93867d"
+        }
+      ]
     }
   ],
   "unresolved": [

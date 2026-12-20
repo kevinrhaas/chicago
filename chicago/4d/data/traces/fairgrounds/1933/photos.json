@@ -1480,5 +1480,33 @@
       "h": 1.68,
       "fov": 32.169
     }
+  },
+  {
+    "id": "loc-koss-incubators-1933",
+    "sites": [
+      "infant_incubators_1933"
+    ],
+    "kind": "PHOTO",
+    "caption": "Look between the entrance towers and the striped funnels of the Streets of Paris. The pale wall with a long dark window and two round signs faces the drive. This photograph was taken from high above the railway.",
+    "title": "Infant Incubators at Twenty-third Street Plaza",
+    "credit": "Harry Koss, copyright claimant, Panorama of A Century of Progress Exposition, Chicago, 1933. Library of Congress, Prints and Photographs Division, ds.05672, via Wikimedia Commons. Detail.",
+    "catalog_url": "https://www.loc.gov/pictures/item/2007663371/",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Panorama_of_A_Century_of_Progress_Exposition%2C_Chicago%2C_1933.jpg",
+    "fetched_from": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Panorama_of_A_Century_of_Progress_Exposition%2C_Chicago%2C_1933.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "rights": "public domain",
+    "rights_basis": "US copyright deposit J 14198, October 30, 1933. Library of Congress reports no known restrictions on publication and no renewal found in the Copyright Office. https://commons.wikimedia.org/wiki/Special:PermanentLink/1051579578",
+    "source_crop_px": [
+      12400,
+      1750,
+      1130,
+      520
+    ],
+    "source_page": "https://commons.wikimedia.org/wiki/File:Panorama_of_A_Century_of_Progress_Exposition,_Chicago,_1933.jpg",
+    "years": [
+      1933,
+      1933
+    ],
+    "display_sha256": "f05424e7489af00d3d03b3a41e03ea3da490f1c6ff8afb36a54c1a38652971e2",
+    "thumb_sha256": "f233fc65896216303af47b5c7f12c90b40f77f29185390979c330d1ad5e7d266"
   }
 ]

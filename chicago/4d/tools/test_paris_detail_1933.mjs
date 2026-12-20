@@ -95,3 +95,45 @@ for(const tier of ['light','full']) {
   }
   console.log(tier,'Paris cafés, terrace, liner and 12 original footprints verified,',triangles,'triangles');
 }
+
+// The plaza approach beside Paris. The former generic awning must give
+// way to two solid footprints with the canopy over the diagonal entrance.
+const {createFairFlags}=await import('../renderers/web/js/fair-flags-1933.js');
+const site=data.fair_districts.flatMap(d=>d.buildings).find(b=>b.id==='infant_incubators_1933');
+const datum=Math.max(...site.parts.flatMap(p=>p.pts.map(v=>field.sample(...v))));
+const destination=JSON.parse(fs.readFileSync(new URL('data/goto/1933.json',root)));
+for(const tier of ['light','full']) {
+  const flags=createFairFlags(null,tier);
+  const {pieces,footprints}=await createFairDistricts([{year:'1933',buildings:[site]}],field.sample,null,tier,flags);
+  assert.deepEqual(footprints.map(p=>p.pts),site.parts.map(p=>p.pts));
+  const meshes=pieces.map(p=>p.piece);
+  const flagsInView=flags.finish();
+  assert(flagsInView.length && flagsInView.every(m=>m.geometry.attributes.position.array.every(Number.isFinite)));
+  const letter=new THREE.Color('#191922');
+  let entrance=0,side=0,words=0;
+  for(const mesh of meshes) {
+    const {position:p,color}=mesh.geometry.attributes;
+    assert(p.array.every(Number.isFinite));
+    for(let i=0;i<p.count;i++) if(Math.abs(color.getX(i)-letter.r)<1e-6) {
+      if(p.getZ(i)>3814) side++;
+      else if(p.getY(i)>datum+6.1) entrance++;
+      else words++;
+    }
+  }
+  assert(entrance>100 && words>100 && side>100,'all three inscriptions');
+  function probe(origin,dir) {
+    const [hit]=new THREE.Raycaster(origin,dir).intersectObjects(meshes);
+    assert(hit && pieces.find(p=>p.piece===hit.object).pick(hit.faceIndex).id===site.id);
+    return hit;
+  }
+  const down=probe(new THREE.Vector3(2148.1,datum+10,3810.4),new THREE.Vector3(0,-1,0));
+  assert(Math.abs(down.point.y-datum-3.4275)<.01,'canopy over the plaza');
+  const across=probe(new THREE.Vector3(2140,datum+3.2,3815.42),new THREE.Vector3(1,0,0));
+  assert.equal(across.object.geometry.attributes.aFairFinish.getX(3*across.faceIndex)%16,glass);
+  const {e,n}=destination.places.find(p=>p.id===site.id);
+  const eye=new THREE.Vector3(e,field.sample(e,n)+1.65,-n);
+  const target=new THREE.Vector3(2148.9,datum+5.7,3811);
+  const hit=probe(eye,target.clone().sub(eye).normalize());
+  assert(hit.point.distanceTo(target)<.2,'arrival looks at the high portal');
+  console.log(tier,'Infant Incubators entrance, lettering, glazing and flags');
+}
