@@ -155,6 +155,39 @@ test('every generated piece has its GLB, its source and credit, and a procedural
   }
 });
 
+/** A GLB's vertex positions (every primitive's POSITION accessor, float32). */
+function glbPositions(file) {
+  const b = fs.readFileSync(file);
+  const jl = b.readUInt32LE(12), gltf = JSON.parse(b.subarray(20, 20 + jl).toString());
+  const bin = b.subarray(20 + jl + 8), out = [];
+  for (const mesh of gltf.meshes) for (const prim of mesh.primitives) {
+    const a = gltf.accessors[prim.attributes.POSITION], bv = gltf.bufferViews[a.bufferView];
+    const off = (bv.byteOffset ?? 0) + (a.byteOffset ?? 0), stride = bv.byteStride ?? 12;
+    for (let i = 0; i < a.count; i++) out.push([0, 1, 2].map((c) => bin.readFloatLE(off + i * stride + c * 4)));
+  }
+  return out;
+}
+
+// Kevin 2026-12-20: the 1904 dining chairs faced sideways, their backs through the table. A seat's back
+// stands at -z in every procedural model (the room is at +z); a generated seat, once turned (glb.turn,
+// as furniture-draw.mjs rotates it), must hold its tall back there too.
+test('every generated seat faces the room: its back (the top quarter) stands at -z once turned', () => {
+  const SEATS = /(^|_)(chair|sofa|settee|settle|rocker|rocking)(_|$)/;   // benches have no back to face by
+  let seen = 0;
+  for (const [id, m] of Object.entries(mk.models)) {
+    if (!m.glb || !SEATS.test(id)) continue;
+    const t = (m.glb.turn ?? 0) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+    const P = glbPositions(path.join(ROOT, 'interiors/furniture/generated', m.glb.file)).map(([x, y, z]) => [x * c + z * s, y, -x * s + z * c]);
+    const ys = P.map((q) => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const zs = P.map((q) => q[2]), zc = (Math.min(...zs) + Math.max(...zs)) / 2, depth = Math.max(...zs) - Math.min(...zs);
+    const top = P.filter((q) => q[1] > y0 + 0.75 * (y1 - y0));
+    const back = top.reduce((a, q) => a + q[2], 0) / top.length - zc;
+    assert.ok(back < -0.15 * depth, `${id}: its back stands at ${back.toFixed(3)} m from the middle (depth ${depth.toFixed(3)}), not at -z: set glb.turn`);
+    seen++;
+  }
+  assert.ok(seen >= 15, `only ${seen} generated seats checked`);
+});
+
 test('1871 hotels share shaped suites without changing placements or ordinary rooms', () => {
   const kinds = ['parlor_chair', 'sofa', 'settee', 'easy_chair', 'leather_chair'];
   const slots = kinds.map((piece, i) => {

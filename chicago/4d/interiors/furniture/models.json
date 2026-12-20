@@ -9123,7 +9123,8 @@
      0.664
     ],
     "media": "media/e7e12c857da83de64fbdc45a98c771ae1b7b069ead1fac28035a1bc6fd6e26d1.glb",
-    "bytes": 315668
+    "bytes": 315668,
+    "turn": 180
    }
   },
   "chest_of_drawers_1900_gchest_of_drawers_aic105293": {
@@ -9667,12 +9668,13 @@
     "credit": "AI-drawn reference picture of a c.1900 dining chair (reconstructed, not evidence)",
     "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
     "size": [
-     0.528,
+     0.552,
      1,
-     0.552
+     0.528
     ],
     "media": "media/8b7c9b288992ea0d3f738a6a2df92413bb7e0be95503077c5bf67d5e7466c80e.glb",
-    "bytes": 325812
+    "bytes": 325812,
+    "turn": 270
    }
   },
   "dining_table_1871_gdining_table_d1904": {
@@ -10532,9 +10534,9 @@
     "credit": "AI-drawn reference picture of a c.1900 sideboard (reconstructed, not evidence)",
     "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
     "size": [
-     0.618,
-     1,
-     0.255
+     1.4,
+     2.265,
+     0.578
     ],
     "media": "media/07d8cc02e518332042f711769cbecef990a3257bae138c5ca47bd7ec4459ecec.glb",
     "bytes": 437908
