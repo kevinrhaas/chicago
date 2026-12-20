@@ -264,8 +264,11 @@ function coverSlots(light) {
   return [[452,8,748,1008],[1216,8,824,1008],[452,1032,748,1008],[1216,1032,824,1008]];
 }
 
-function batch(light, modern, material, decks, halls, flags, walkEdges, topiary, tagFairCloth, services) {
+function batch(light, modern, material, decks, halls, flags, walkEdges, topiary, tagFairCloth, services, glazing) {
   const vertices = [], colors = [], ranges = [], uv = [], cloth = [];
+  // T-4446: a facade may mark a run of its triangles as a finish region (a lit
+  // showroom); picking still answers with the record.
+  let region = null;
   const palette = new Map();
   function vertex(p, y, tint, u=.94, v=.5, wind) {
     if (tagFairCloth && wind) cloth[vertices.length / 3] = wind;
@@ -598,10 +601,14 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
   return {
     add(record, datum, bottom, stair, ground) {
       const facade = halls?.get(record.id) ?? facades.get(record.id);
+      const cut = () => ranges.push({ end: vertices.length / 9, record, datum, region });
+      region = null;
       if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, decks, flags, walkEdges, topiary, stair, ground,
-        addService: (service, meshes) => services.push({service, meshes, record})});
+        addService: (service, meshes) => services.push({service, meshes, record}),
+        glazing: glazing?.writer(record), region(id) { cut(); region = id ?? null; }});
       else for (const part of record.parts) draw(part,datum,bottom);
-      ranges.push({ end: vertices.length / 9, record, datum });
+      cut();
+      region = null;
     },
     finish(key) {
       const geo = new THREE.BufferGeometry();
@@ -673,6 +680,8 @@ export async function createFairDistricts(districts, ground, confidence, detail,
   // T-4445: the eye held off a tall 1933 front (fair-doors-1933.js).
   const {facadeStandoff:standoff,holdsOff}=modern ? await import('./fair-doors-1933.js') : {};
   const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.88});
+  // T-4446: every showroom pane of the fair in one transparent mesh.
+  const glazing=modern ? (await import('./showrooms-1933.js')).showroomGlazing() : null;
   material.addEventListener('dispose',()=>map.dispose());
   for (const district of districts) {
     for (const record of district.buildings) {
@@ -698,13 +707,15 @@ export async function createFairDistricts(districts, ground, confidence, detail,
         }
       } else {
         const key = pts[0].map(value => Math.floor(value / TILE)).join(':');
-        if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material,decks,halls,modern ? flags : null,walkEdges,topiary,tagFairCloth,services));
+        if (!chunks.has(key)) chunks.set(key, batch(detail === 'light',modern,material,decks,halls,modern ? flags : null,walkEdges,topiary,tagFairCloth,services,glazing));
         chunks.get(key).add(record, datum, bottom, stair, ground);
       }
       buildings++;
     }
   }
   for (const [key, chunk] of chunks) pieces.push(chunk.finish(key));
+  const glass = glazing?.finish(confidence);
+  if (glass) pieces.push(glass);
   // A detached enclosure (Jehol) can reach beyond the roof polygon.
   // The route planner indexes nearby walls by bbox for capsule checks.
   // Keep the traced outline for the map and include the walls in that index.
