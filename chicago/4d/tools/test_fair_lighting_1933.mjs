@@ -72,7 +72,7 @@ for(const tier of ['light','full']){
       const byte=attr.getX(i);
       assert.equal(byte,attr.getX(i+1));
       assert.equal(byte,attr.getX(i+2));
-      assert.ok((byte&15)<10);
+      assert.ok((byte&15)<16); // T-4451: sixteen finishes
       if(!seen.has(id))seen.set(id,new Set());
       seen.get(id).add(byte>>4);
       if(id==='federal_building'){

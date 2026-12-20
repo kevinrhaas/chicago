@@ -1,4 +1,5 @@
 import { applyFairFinish } from './fair-materials-1933.js';
+import { smoothRuns } from './smooth-normals.js';
 /** The 1933 concrete horseshoe. Sanborn image 1 supplies the outline, heights and
  * colonnade limits. Rows, entrances, piers, colors and shadow gaps are reconstructed.
  * One opaque batch. The pitch stays open all the way to the north end. */
@@ -8,6 +9,7 @@ export function createCustom(building, ground, confidence, detail) {
   const [bowl, ...colonnades] = building.parts;
   const light = detail === 'light';
   const position = [], color = [], paint = new THREE.Color();
+  const shafts = []; // T-4447: column runs shaded round (smooth-normals.js)
   const stone = 0xd4cab6, lightStone = 0xeee5d1, baseStone = 0xb9ab95;
   const trim = 0xc1b7a3, shade = 0x4a4741, under = 0x817665;
   const rise = Math.min(...bowl.pts.map(([e, n]) => ground(e, n)));
@@ -90,7 +92,9 @@ export function createCustom(building, ground, confidence, detail) {
     }
     // Open paired ranks of tapered shafts, with the sky visible between them.
     const columns = Math.round(len(a, d) * .87 / 4.1);
-    const sides = light ? 5 : 8;
+    // T-4447: round shafts, eight sides on a phone and twelve on a desktop
+    // (were five and eight), shaded smooth below.
+    const sides = light ? 8 : 12;
     for (const v of [.10, .90]) for (let i = 0; i < columns; i++) {
       const u = .065 + (i + .5) * .87 / columns;
       const [e, n] = at(u, v);
@@ -98,6 +102,7 @@ export function createCustom(building, ground, confidence, detail) {
       const foot = r => Array.from({ length: sides }, (_, j) =>
         [e + r * Math.cos(2 * Math.PI * j / sides), n + r * Math.sin(2 * Math.PI * j / sides)]);
       const lower = foot(.83), upper = foot(.68);
+      shafts.push([position.length / 3, position.length / 3 + sides * 6, 50]);
       for (let j = 0; j < sides; ++j) {
         const k = (j + 1) % sides;
         vertex(lower[j], base, lightStone); vertex(lower[k], base, lightStone);
@@ -114,6 +119,7 @@ export function createCustom(building, ground, confidence, detail) {
   geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(
     new Float32Array(position.length / 3).fill(1), 1));
   geometry.computeVertexNormals();
+  smoothRuns(geometry,[[0,geometry.getAttribute('position').count,32],...shafts]); // T-4447: round parts shade smooth
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 });
   applyFairFinish(geometry, material, building.id);
   confidence?.patch(material);
