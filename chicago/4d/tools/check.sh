@@ -10321,6 +10321,14 @@ step "1893 north walk: dry from Stony Island to North Inlet, every Intramural st
 step "Every 1904 Prairie Avenue house opens at its own front door, placed turned and never mirrored (T-4440)" \
   node --test tools/test_interiors_1904_entry.mjs
 
+# T-4326: the people's level costs and GPU uploads. Added at the end to keep earlier steps
+# in their --part k/N slots.
+step "Every coarser human level draws no more than the finer one, or carries its measured exception (T-4326)" \
+  node tools/human_lod_cost_report.mjs --check
+step "The human level-cost report reads a GLB's draws, skinning and pictures, and refuses an unexcused coarser level (T-4326)" \
+  node tools/test_human_lod_cost_report.mjs
+step "People's GPU uploads level off within 5% over a ten-lap walk, no picture is held twice, and duplicate uploads are counted (T-4326)" \
+  node tools/test_human_upload_ledger.mjs
 # T-4292: nearby photo-face pages beside test_photo_face_rollout.mjs's single-page proof. Added at
 # the end to keep earlier steps in their --part k/N slots.
 step "Nearby face pages: four held through twenty swaps with no repeat upload on a capable computer, one page on a limited device, eviction, failure and context restore (T-4292)" \
