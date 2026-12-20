@@ -1,8 +1,0 @@
-{
-  "title": "Distant walkers stride smoothly instead of flickering",
-  "kind": "improvement",
-  "items": [
-    "Far-off people walk through a full stride on desktop detail, matching nearer walkers.",
-    "On every detail they blend between steps and turn without snapping round."
-  ]
-}
