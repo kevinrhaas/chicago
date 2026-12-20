@@ -10352,6 +10352,12 @@ step "Nearby face pages: four held through twenty swaps with no repeat upload on
   node tools/test_photo_face_pages.mjs
 step "1893 Wooded Island lamp posts: the 101 posts' places along the main paths and the other 29 along the lesser paths are derived from the island's walks (T-4441)" \
   python3 tools/lay_island_lamps_1893.py --check
+# T-4293 (People H07): the build queue predicts who the camera is about to meet. Added at the end
+# to keep earlier steps in their --part k/N slots. The walk is a modelled 30 Hz clock (about 30 s).
+step "The camera's track ranks figures nearest-visible first, sooner for one about to be met, a host first; levels are prepared ahead a few at a time, never on Light or a busy queue, and let go when the camera turns away (T-4293)" \
+  node tools/test_human_approach.mjs
+step "A scripted walk past a street of people: no stand-in inside 10 m and 99% requested detail inside 20 m on the warm lap, levels prepared ahead drawn, stale builds let go on a look back, Light prepares nothing (T-4293)" \
+  node tools/test_people_approach.mjs --quick
 
 # T-4312 (People H27): the reference motion library's manifest, its comparison of the procedural
 # gait with the embedded clips and the published gait tables, and the harness's own tests. Added
@@ -10364,6 +10370,17 @@ step "The procedural gait and the embedded clips re-measure as committed: contac
   node tools/motion_reference_compare.mjs --check
 step "The motion comparison harness pairs markers to the frame, catches an open loop and a wrap jump, and measures a reference clip dropped in on its own body (T-4312)" \
   node tools/test_motion_reference_compare.mjs
+
+step "1893 west fork of the Midway keeps both walks and the two Vienna Café stairs clear (T-4464)" \
+  node tools/test_west_fork_1893.mjs
+step "Lowney’s 1893 shop retains an open columned walk and a recessed glazing line (T-4465)" \
+  node tools/test_lowney_1893.mjs
+step "1893 Choral Hall has four flights and sixteen reachable doors (T-4466)" \
+  node tools/test_choral_hall_1893.mjs
+step "1893 Merchant Tailors keeps the public bridge approach and both stairways clear (T-4467)" \
+  node tools/test_merchant_tailors_1893.mjs
+step "1893 Horticulture has layered glazing and accessible pond entrances (T-4468)" \
+  node tools/test_pond_entrances_1893.mjs
 
 # T-4305 (people audit H19): every upgraded face before rollout, in every era and catalogue. Reuses
 # photo_people.py's year audit (T-3861) and photo-town-preview.js's visitor protections (T-3931..3933).

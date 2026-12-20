@@ -17,6 +17,11 @@
  * workers' files then go unused): the same walk, before the change.
  * It must run on a machine with a GPU (Kevin's Mac, his weak PC): SwiftShader draws a frame in
  * seconds, and the work this measures is paced by frames.
+ * T-4293 (H07): it also reads, each second, the builds waiting their turn (pendingBuilds; p95 and
+ * max in the report), and at the end the build turns' cancellations and preemptions
+ * (buildTurnStats) and the levels prepared ahead of the camera (humans.prefetchStats), where the
+ * build served has them. tools/test_people_approach.mjs is the same walk's reading on a model
+ * clock in Node, before and after, with no GPU.
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -97,8 +102,11 @@ const boot = await page.evaluate(async ({ detail }) => {
 }, { detail: DETAIL });
 console.log(`${BEFORE ? `before (${BEFORE})` : 'after'}: ${boot.gpu}, detail ${boot.detail}, ${boot.welcome}`);
 
-const read = () => page.evaluate(() => {
+const read = () => page.evaluate(async () => {
   const a = window.__chicago4d, out = { frames: window.__frames, near: [] };
+  // The page's own module (the same URL it imported), for the queue it shares.
+  const H = await import('/renderers/web/js/humans.js').catch(() => null);
+  out.pending = H?.pendingBuilds?.() ?? null;
   for (const x of a.humans.actors) {
     if (!(x.distance < 20) || x.indoors || !x.inRange) continue;
     out.near.push({ id: x.id, d: +x.distance.toFixed(1), lod: x.body ? x.body.lod : -1, wanted: x.wanted ?? null });
@@ -132,8 +140,15 @@ for (let s = 0; s <= SECONDS; s++) {
   await page.waitForTimeout(Math.max(0, (s + 1) * 1000 - (Date.now() - t0)));
 }
 const sum = (k) => rows.reduce((n, r) => n + r[k], 0);
+const queue = rows.map((r) => r.pending).filter((x) => x != null).sort((x, y) => x - y);
+const queueAt = (p) => (queue.length ? queue[Math.min(queue.length - 1, Math.floor(p * queue.length))] : null);
+const builds = await page.evaluate(async () => {
+  const H = await import('/renderers/web/js/humans.js').catch(() => null);
+  return { turns: H?.buildTurnStats?.() ?? null, prefetch: window.__chicago4d.humans.prefetchStats ?? null };
+});
 const report = { before: BEFORE, gpu: boot.gpu, detail: boot.detail, seconds: SECONDS, fps: +(rows.at(-1).frames / rows.at(-1).t).toFixed(1),
-  personSeconds: { ready: sum('ready'), coarse: sum('coarse'), standIn: sum('standIn'), figureWaiting: sum('waiting') }, firstAllReady, cloth: rows.at(-1).cloth, errors, rows };
+  personSeconds: { ready: sum('ready'), coarse: sum('coarse'), standIn: sum('standIn'), figureWaiting: sum('waiting') }, firstAllReady, queue: { p95: queueAt(0.95), max: queue.at(-1) ?? null },
+  cancelled: builds.turns?.cancelled ?? null, preempted: builds.turns?.preempted ?? null, prefetch: builds.prefetch, cloth: rows.at(-1).cloth, errors, rows };
 fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
 console.log(JSON.stringify({ ...report, rows: undefined }));
 await browser.close();

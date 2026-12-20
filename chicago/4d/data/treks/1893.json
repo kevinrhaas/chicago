@@ -11,7 +11,7 @@
     ],
     "label": "The Midway gate at Stony Island Avenue"
   },
-  "doc": "Treks at the World's Columbian Exposition (Kevin, 2026-12-18): every trek starts at the Midway gate on Stony Island Avenue. Goal kinds as data/treks/1871.json; the Ferris Wheel is the board goal ferris_wheel (ferris-ride-1893.js). The Court of Honor trek rides the Intramural, the board goal intramural (intramural-run-1893.js), to its Administration station. Every fact a goal tells is in the trek's evidence, cited; the goals, their order, the choices, the clocks and the stars are ours (L-1893-treks-4410).",
+  "doc": "Treks at the World's Columbian Exposition (Kevin, 2026-12-18): every trek starts at the Midway gate on Stony Island Avenue. Goal kinds as data/treks/1871.json; the Ferris Wheel is the board goal ferris_wheel (ferris-ride-1893.js). The Court of Honor trek rides the Intramural, the board goal intramural (intramural-run-1893.js), to its Administration station: the board goal's `ride_to` names the stop to get off at (the banner says so while you ride), and the board and dome goals carry a `way` up the Midway station's stairs and down the Administration perron's. Every fact a goal tells is in the trek's evidence, cited; the goals, their order, the choices, the clocks and the stars are ours (L-1893-treks-4410).",
   "treks": [
     {
       "id": "up-the-ferris-wheel",
@@ -886,6 +886,43 @@
             -11065.8
           ],
           "r": 20,
+          "ride_to": {
+            "label": "Administration",
+            "at": [
+              4496.6,
+              -12096.3
+            ]
+          },
+          "way": [
+            [
+              4176.0,
+              -11098.0
+            ],
+            [
+              4206.0,
+              -11092.0
+            ],
+            [
+              4206.0,
+              -11008.0
+            ],
+            [
+              4198.1,
+              -11009.0
+            ],
+            [
+              4198.1,
+              -11013.5
+            ],
+            [
+              4197.4,
+              -11031.0
+            ],
+            [
+              4197.7,
+              -11065.8
+            ]
+          ],
           "label": "The Intramural Railway's Midway station",
           "task": "Climb to the Intramural platform and board a southbound train",
           "moment": {
@@ -908,6 +945,36 @@
             -12075.0
           ],
           "r": 24,
+          "way": [
+            [
+              4498.5,
+              -12099.0
+            ],
+            [
+              4483.4,
+              -12066.5
+            ],
+            [
+              4484.3,
+              -12064.8
+            ],
+            [
+              4525.5,
+              -12046.6
+            ],
+            [
+              4556.5,
+              -12032.8
+            ],
+            [
+              4570.0,
+              -12030.0
+            ],
+            [
+              4650.0,
+              -12075.0
+            ]
+          ],
           "look_at": [
             4716.8,
             -12043.2
