@@ -3,6 +3,7 @@
  * pavilion. The same plan drives both detail levels and the walking map. */
 import * as THREE from 'three';
 import { applyFairFinish } from './fair-materials-1933.js';
+import { smoothRuns } from './smooth-normals.js';
 import { drawTerminal } from './terminal-station-1893.js';
 import { drawMoorish } from './moorish-palace-1893.js';
 import { drawFisheries } from './fisheries-1893.js';
@@ -281,6 +282,14 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
     vertex(a, bottom, tint); vertex(b, bottom, tint); vertex(c, top, tint);
     vertex(a, bottom, tint); vertex(c, top, tint); vertex(d, top, tint);
   }
+  // T-4447: shade the triangles fn draws as one curved surface
+  // (smooth-normals.js); creases sharper than `crease` degrees stay sharp.
+  const rounds = [];
+  function round(fn, crease = 40, swing = crease) {
+    const start = vertices.length / 3;
+    fn();
+    rounds.push([start, vertices.length / 3, crease, swing]);
+  }
   function slab(pts, y, tint) {
     for (const tri of THREE.ShapeUtils.triangulateShape(pts.map(([x, z]) => new V(x, z)), [])) {
       for (const i of tri) vertex(pts[i], y, tint);
@@ -295,14 +304,23 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
     if (high === y) return slab(pts, y, roof);
     const center = pts.reduce(([x,z], p) => [x+p[0]/pts.length,z+p[1]/pts.length], [0,0]);
     if (kind === 'dome' || kind === 'rotunda') {
-      const courses = light ? 3 : 6;
-      let row = pts, level = y;
+      const courses = modern ? (light ? 5 : 8) : light ? 3 : 6; // T-4447: rounder 1933 domes
+      let row = pts, level = y, arc = pts;
+      if (modern && pts.length >= 8) {
+        // T-4447: halve each traced side above the eave. The first row keeps
+        // the midpoints on the wall's own chords; the rows above swing them
+        // out onto the circle, so the dome's outline loses its corners.
+        const reach = q => Math.hypot(q[0] - center[0], q[1] - center[1]);
+        row = pts.flatMap((p, i) => [p, blend(p, pts[(i + 1) % pts.length], .5)]);
+        arc = row.map((q, i) => i % 2 ? blend(center, q,
+          (reach(row[i - 1]) + reach(row[(i + 1) % row.length])) / (2 * reach(q))) : q);
+      }
       for (let j = 1; j < courses; j++) {
         const theta = j * Math.PI / (2 * courses);
-        const ring = pts.map(p => blend(center, p, Math.cos(theta)));
+        const ring = arc.map(p => blend(center, p, Math.cos(theta)));
         const h = y + (high - y) * Math.sin(theta);
         row.forEach((p,i) => {
-          const k = (i + 1) % pts.length;
+          const k = (i + 1) % row.length;
           strip(p, row[k], level, h, roof, ring[k], ring[i]);
         });
         row = ring; level = h;
@@ -424,7 +442,29 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       }
     }
   }
+  // T-4447: a traced drum (eight or more sides, every turn under 50 degrees,
+  // all one way) or a part styled round is shaded as a curved wall.
+  function rounded(part) {
+    if (['cylinder','rotunda','dome'].includes(part.style)) return true;
+    const pts = part.pts, n = pts.length;
+    if (n < 8) return false;
+    let sign = 0;
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n];
+      const turn = Math.atan2((b[0]-a[0])*(c[1]-b[1]) - (b[1]-a[1])*(c[0]-b[0]),
+        (b[0]-a[0])*(c[0]-b[0]) + (b[1]-a[1])*(c[1]-b[1]));
+      if (Math.abs(turn) > 50 * Math.PI / 180) return false;
+      if (Math.abs(turn) < 1e-3) continue;
+      if (sign && Math.sign(turn) !== sign) return false;
+      sign = Math.sign(turn);
+    }
+    return true;
+  }
   function draw(part, groundY, bottom) {
+    if (rounded(part)) return round(() => drawPart(part, groundY, bottom));
+    drawPart(part, groundY, bottom);
+  }
+  function drawPart(part, groundY, bottom) {
     const kind = part.style;
     const wall = part.wall ?? (modern ? '#f2dfbc' : cream);
     const roof = part.roof ?? (kind === 'glass' ? '#839eaa' : modern ? lowRoof : oxidized);
@@ -603,7 +643,7 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       const facade = halls?.get(record.id) ?? facades.get(record.id);
       const cut = () => ranges.push({ end: vertices.length / 9, record, datum, region });
       region = null;
-      if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, decks, flags, walkEdges, topiary, stair, ground,
+      if (facade) facade(record, datum, bottom, {light, draw, strip, vertex, slab, peak, round, decks, flags, walkEdges, topiary, stair, ground,
         addService: (service, meshes) => services.push({service, meshes, record}),
         glazing: glazing?.writer(record), region(id) { cut(); region = id ?? null; }});
       else for (const part of record.parts) draw(part,datum,bottom);
@@ -617,6 +657,9 @@ function batch(light, modern, material, decks, halls, flags, walkEdges, topiary,
       geo.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(vertices.length / 3).fill(1),1));
       geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
       geo.computeVertexNormals();
+      // T-4447: every twelve-sided or finer surface in the tile shades round;
+      // the parts marked round() turn up to forty degrees a facet.
+      if (modern) smoothRuns(geo, [[0, vertices.length / 3, 32], ...rounds]);
       if (modern) applyFairFinish(geo,material,ranges);
       if (modern && ranges.some(r=>r.record.id==='time_fortune_1933')) {
         const slots=coverSlots(light), coords=geo.getAttribute('uv');

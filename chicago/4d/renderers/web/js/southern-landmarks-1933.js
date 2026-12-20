@@ -1,4 +1,5 @@
 import { applyFairFinish } from './fair-materials-1933.js';
+import { smoothRuns } from './smooth-normals.js';
 /** Southern fair exteriors. All coordinates use the registered Sanborn parts.
  * The guide shows the steel masts over the Travel and Transport drum on
  * printed p. 45 and the House of Tomorrow's terrace and solarium on p. 72.
@@ -16,6 +17,13 @@ export function createCustom(building, ground, confidence, detail, access) {
   const [main] = parts;
   const center = main.pts.reduce(([x, y], [e, n]) =>
     [x + e / main.pts.length, y + n / main.pts.length], [0, 0]);
+  // T-4447: runs of triangles shaded as one curved surface (smooth-normals.js).
+  const rounds = [];
+  function round(fn, crease = 40, swing = crease) {
+    const start = positions.length / 3;
+    fn();
+    rounds.push([start, positions.length / 3, crease, swing]);
+  }
   function vertex([e, n], y, tint) {
     positions.push(e, base + y, -n);
     color.setHex(tint).toArray(colors, colors.length);
@@ -396,29 +404,38 @@ export function createCustom(building, ground, confidence, detail, access) {
     // Twelve double-fin supports and cables frame the suspended, shallow roof.
     const h = drum.height_m;
     const ring = r => drum.pts.map(p => scale(p, r));
-    prism(drum.pts, -1, h * .15, gold, silver);
-    prism(ring(.93), h * .14, h * .82, green, silver);
-    prism(ring(.92), h * .81, h * .87, glass, silver);
-    prism(ring(.91), h * .865, h * .89, green, silver);
-    for (let i = 0; i < drum.pts.length; i++) {
-      vertex(scale(drum.pts[i], .91), h * .89, silver);
-      vertex(scale(drum.pts[(i + 1) % drum.pts.length], .91), h * .89, silver);
-      vertex(center, h, silver);
-    }
+    // T-4447: the thirty-six traced sides shade as one round drum.
+    round(() => {
+      prism(drum.pts, -1, h * .15, gold, silver);
+      prism(ring(.93), h * .14, h * .82, green, silver);
+      prism(ring(.92), h * .81, h * .87, glass, silver);
+      prism(ring(.91), h * .865, h * .89, green, silver);
+    });
+    round(() => {
+      for (let i = 0; i < drum.pts.length; i++) {
+        vertex(scale(drum.pts[i], .91), h * .89, silver);
+        vertex(scale(drum.pts[(i + 1) % drum.pts.length], .91), h * .89, silver);
+        vertex(center, h, silver);
+      }
+    }, 20);
+    // T-4447: round steel rods (six sides, shaded smooth), no longer square bars.
+    const rod = 6;
     function cable(p, y, q, z, radius=.13, tint=trim) {
       const start = new THREE.Vector3(p[0], y, -p[1]), end = new THREE.Vector3(q[0], z, -q[1]);
       const direction = end.clone().sub(start).normalize();
       const u = new THREE.Vector3(-direction.z, 0, direction.x).normalize();
       const v = new THREE.Vector3().crossVectors(direction, u);
-      const offsets = [u, v, u.clone().negate(), v.clone().negate()];
       function endpoint(point, i) {
-        const s = point.clone().addScaledVector(offsets[i % 4], radius);
+        const a = i * 2 * Math.PI / rod;
+        const s = point.clone().addScaledVector(u, radius * Math.cos(a)).addScaledVector(v, radius * Math.sin(a));
         vertex([s.x, -s.z], s.y, tint);
       }
-      for (let i = 0; i < 4; i++) {
-        endpoint(start, i); endpoint(start, i + 1); endpoint(end, i + 1);
-        endpoint(start, i); endpoint(end, i + 1); endpoint(end, i);
-      }
+      round(() => {
+        for (let i = 0; i < rod; i++) {
+          endpoint(start, i); endpoint(start, i + 1); endpoint(end, i + 1);
+          endpoint(start, i); endpoint(end, i + 1); endpoint(end, i);
+        }
+      }, 70, 180);
     }
     sides(drum.pts, (w, band, i, xy) => {
       if (i % 3 !== 0) {
@@ -572,6 +589,7 @@ export function createCustom(building, ground, confidence, detail, access) {
   geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(
     new Float32Array(positions.length / 3).fill(1), 1));
   geometry.computeVertexNormals();
+  smoothRuns(geometry, rounds);
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 });
   applyFairFinish(geometry, material, building.id);
   confidence?.patch(material);
