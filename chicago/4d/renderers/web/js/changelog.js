@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 4015, ts: '2026-12-20T08:20:24.495Z', date: 'Dec 20, 2026, 2:20 AM CT', title: 'Real cars stand inside the General Motors and Chrysler showrooms', kind: 'feature',
+    items: [
+      'Through clear glass, the Cadillac, La Salle, Chevrolet, Oldsmobile and Buick bays show cars on a showroom floor.',
+      'Chrysler\'s round showroom, its terrace bays and its court windows hold cars too.',
+      'At night the showrooms glow as lit rooms.',
+    ] },
+  { v: 4014, ts: '2026-12-20T07:54:54.717Z', date: 'Dec 20, 2026, 1:54 AM CT', title: 'Nothing you can see changes: people cost less a frame', kind: 'improvement',
+    items: [
+      'Posing a person makes about a third of the scratch memory it did, so pauses to tidy memory come less often.',
+      'People still being built wait for the next frame when their next step would overrun its time.',
+      'A clock for each part of posing people can be switched on to find stalls.',
+    ] },
   { v: 4013, ts: '2026-12-20T07:07:44.798Z', date: 'Dec 20, 2026, 1:07 AM CT', title: 'Neighbours on a street no longer share one face', kind: 'improvement',
     items: [
       'Townspeople standing near each other now wear different faces where another fitting face exists, in all four years.',
