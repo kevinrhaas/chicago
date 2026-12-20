@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1672,
+  "count": 1673,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -103526,6 +103526,40 @@
       ],
       "work_refs": [
         "T-4449"
+      ]
+    },
+    {
+      "id": "L-1871-household-pieces-4453",
+      "title": "Some 1871 houses get a cradle, a high chair, a reed organ, a loveseat or a footstool",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Place seven household pieces in the 1871 houses' rooms: in the parlour a loveseat (in 40% of parlours where it fits), a parlour reed organ (30%) and a footstool (60%, the sitting room too); a high chair in 25% of dining rooms; a cradle in 15% of chambers; a coffee mill on the kitchen table and a washboard in the wash room in every house. Each is drawn on computers from an AI-drawn reference piece of the 1870s."
+        },
+        {
+          "label": "Evidence",
+          "text": "Kevin, 2026-12-20 (the card \"Fill 1871's new kinds\"). The pieces' period is the household guides' (registered, unread, as for the rest of the period kit); no record says which house held which."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every share, which house and room draws each (seeded by building and room), the pieces' forms (AI-drawn references, reconstructed, not evidence; “Period furniture made 3D from museum photographs and AI-drawn references”) and their sizes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Draw the shares from the 1870 census households (an infant for a cradle or high chair) and from inventories or directories of reed organ sales, when read."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4453"
       ]
     },
     {

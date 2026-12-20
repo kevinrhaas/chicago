@@ -5986,6 +5986,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/street_faces.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/strip_page_comments.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6303,6 +6307,10 @@
       "wrote_ignored": []
     },
     "tools/test_crowd_build_pacing.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_crowd_cards.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7135,6 +7143,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_stable_helper_1904.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_stalls.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -8387,6 +8399,10 @@
       "wrote_ignored": []
     },
     "tools/test_street_confidence.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_street_faces.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
