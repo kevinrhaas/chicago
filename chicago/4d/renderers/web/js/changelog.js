@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4034, ts: '2026-12-20T12:06:19.332Z', date: 'Dec 20, 2026, 6:06 AM CT', title: 'Far-off runners in 1871 use a quicker walk on desktops', kind: 'change',
+    items: [
+      'Distant people who run now play a faster walk instead of their own run, which keeps 1871 lighter on desktop memory.',
+    ] },
   { v: 4033, ts: '2026-12-20T11:52:16.530Z', date: 'Dec 20, 2026, 5:52 AM CT', title: '1893: trains heard, ship signals, island globes, lit halls', kind: 'feature',
     items: [
       'The Intramural, the Alley L, the IC trains, the cable cars and the Moving Sidewalk are heard while they move.',
