@@ -262,7 +262,10 @@ def composition():
         "blocks": blocks, "towers": towers, "pediments": rake, "medallions": rose, "face_boxes": boxes,
         "chimneys": pots,
         "steps": [{"block": 0, "face": "S", "s0": round(c - 3.4, 2), "s1": round(c + 3.4, 2), "n": 5, "rise": 0.18,
-                   "tread": 0.4, "confidence": "attested"}],
+                   "tread": 0.4, "confidence": "inferred",
+                   "note": "Read through the camera solved on Carbutt's frontal view (no. 179): the flight rises "
+                           "about 0.9 m to the door's sill in risers of about 0.14-0.18 m, and spans the doorway's "
+                           "moulded ring; the tread depth is reconstructed."}],
         "note": "Built to John Carbutt's stereographs of the church (the frontal view no. 179 and the view from the "
                 "south-west no. 21, J. Paul Getty Museum) and Andreas's account (vol. 2, p. 439): the First Unitarian "
                 "Church's building of 1863 on Wabash Avenue north of Hubbard Court, the Church of the Messiah. Heights and "

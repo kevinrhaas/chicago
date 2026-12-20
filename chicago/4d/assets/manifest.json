@@ -1019,7 +1019,7 @@
       "baked_ao": false,
       "bytes": 1143448,
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "ffd3511ef0fe1df16acb0af75fd316186a941ebd996a9617277a090930a3d9b9",
+      "inputs_sha256": "204ef9a82ad3486aec3374c3907e6acf52b6364ad8c57f1b7d12b45ee442416c",
       "kind": "generated",
       "phase_id": "church_1863_1871",
       "structure_id": "church_of_the_messiah_wabash_1871"
@@ -1030,7 +1030,7 @@
       "bytes": 1057796,
       "detail": "light",
       "generator": "generators/landmark_1871_emit.py",
-      "inputs_sha256": "ffd3511ef0fe1df16acb0af75fd316186a941ebd996a9617277a090930a3d9b9",
+      "inputs_sha256": "204ef9a82ad3486aec3374c3907e6acf52b6364ad8c57f1b7d12b45ee442416c",
       "kind": "generated",
       "phase_id": "church_1863_1871",
       "structure_id": "church_of_the_messiah_wabash_1871"
