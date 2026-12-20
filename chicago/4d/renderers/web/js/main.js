@@ -5736,7 +5736,7 @@ async function boot() {
     // T-3555 (owner, 2026-11-12: "a living town at a phone's cost"): the town's people beyond
     // the built figures, the middle distance as instanced shared bodies and the far as cards
     // from one atlas (crowd.js). It reads who is out from the day above and draws nobody built.
-    api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel, scene: daysScene,
+    api.crowd = createCrowd({ humans: api.humans, days: api.days, renderer, tier: detailLevel, scene: daysScene, compact: lowMem,
       engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor),
       heightAt: (e, n) => figureGround(e, n), problems: layerProblems('humans'), run: daysScene === '1871',
       standable: api.standPlace ? (e, n) => api.standPlace.clear({ e, n }) : null,
@@ -5910,7 +5910,7 @@ async function boot() {
       api.fairClosed = (await import('./fair-attendance-1893.js')).crowdAt(loaded.scene.target_date, 12).closed;
       contextCity.rollingChairs.park(api.fairClosed);
     }
-    api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene,
+    api.crowd = createCrowd({ humans: api.humans, renderer, tier: detailLevel, scene: daysScene, compact: lowMem,
       heightAt: figureGround, assetIds: [...new Set([...fairPeople.assetIds, ...(fairThrong?.assetIds ?? []), ...(cityPeople?.assetIds ?? [])])],
       problems: layerProblems('context'),
       engaged: actor => nearbyMenu?.active && nearbyMenu.holds(page => page.actor === actor) });
