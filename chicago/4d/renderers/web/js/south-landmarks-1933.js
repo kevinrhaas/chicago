@@ -5,6 +5,7 @@
  * drops the smaller trim. Every triangle is turned away from a point inside
  * the solid it bounds, so no face depends on a hand-kept winding. */
 import * as THREE from 'three';
+import { smoothRuns } from './smooth-normals.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 import { declarations as southWallGLSL, varying as southWallVarying } from './south-walls-1933.js';
 
@@ -706,6 +707,7 @@ export function createCustom(building, ground, confidence, detail) {
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geometry.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(positions.length / 3).fill(1), 1));
   geometry.computeVertexNormals();
+  smoothRuns(geometry,[[0,geometry.getAttribute('position').count,32]]); // T-4447: round parts shade smooth
   geometry.computeBoundingSphere();
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86 });
   // T-4437: the monument takes the fair's own granite and bronze finishes.

@@ -2,6 +2,7 @@
 // the crowd. Dimensions in metres. RIDES.md and MIDWAY-SERVICE.md give
 // the photographs, survey control and limits of the reconstruction.
 import * as THREE from 'three';
+import { smoothRuns } from './smooth-normals.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 
 const tau=Math.PI*2, degrees=360/tau;
@@ -38,6 +39,7 @@ function batch(id, material, light, count, draw) {
   geometry.setAttribute('color',new THREE.Float32BufferAttribute(colours,3));
   geometry.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(positions.length/3).fill(1),1));
   geometry.computeVertexNormals();
+  smoothRuns(geometry,[[0,geometry.getAttribute('position').count,32]]); // T-4447: round parts shade smooth
   applyFairFinish(geometry,material,id);
   const mesh=new THREE.InstancedMesh(geometry,material,count);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
