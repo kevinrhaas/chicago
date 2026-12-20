@@ -2853,6 +2853,12 @@
       "measured": "2026-12-19",
       "finding": "Reproduces: a bare run on a clean tree rewrote renderers/web/js/island-lamps-1893-data.js with the same md5 (025b04db) and changed no other committed byte; a perturbed output (first post's easting set to 1.0) failed --check, and the bare write repaired it byte-exact.",
       "placed": "Reads data/traces/fairgrounds/1893/north-walks.json (the fair walk traces) only, so it must follow whatever writes those walks; its slot in the manifest order is not yet measured (T-4441)."
+    },
+    "motion_library.py": {
+      "placement": "not_a_writer",
+      "write_mode": null,
+      "measured": "2026-12-20",
+      "finding": "Run bare it prints the library's summary; --check validates data/humans/motion_library/manifest.json against its schema and re-reads the embedded clips' accessor bounds and extras in assets/humans/web; --self-test mutates in-memory copies. All three write nothing (git status --porcelain identical before and after). It declares no write mode: the comparison it reads is written by tools/motion_reference_compare.mjs --write (T-4312)."
     }
   }
 }

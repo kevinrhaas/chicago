@@ -5063,6 +5063,14 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/motion_library.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/motion_reference_compare.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/name_agreement.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7711,6 +7719,10 @@
       "wrote_ignored": []
     },
     "tools/test_moment.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_motion_reference_compare.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
