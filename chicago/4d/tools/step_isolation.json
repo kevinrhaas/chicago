@@ -5374,6 +5374,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/qa_human_landing.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/qa_people_motion_cpu.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7043,6 +7047,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_lady_1904.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_landing_metrics.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
