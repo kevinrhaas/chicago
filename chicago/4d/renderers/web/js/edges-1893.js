@@ -285,8 +285,8 @@ export async function edges1893(ground,confidence,detail,taken=[]) {
   // --- The fence: a high board fence on posts, as the University of
   // Chicago's photograph of 60th Street shows it before the opening.
   const fenceRecord=record('fair_fence_1893','The fair fence',
-    'The Exposition fenced in Jackson Park and the Midway Plaisance and took its admissions at the gates; the President\'s Report lists the fencing, ticket booths and turnstiles together at $92,934. A photograph of 60th Street before the opening shows a high board fence of plain vertical boards. Its line just inside the streets, its height (2.75 m), post spacing and boarding are estimates.',
-    [report,fencePhoto,directory]);
+    'The Exposition fenced in Jackson Park and the Midway Plaisance and took its admissions at the gates; the President\'s Report lists the fencing, ticket booths and turnstiles together at $92,934. A photograph of 60th Street before the opening shows a high board fence of plain vertical boards. Its line just inside the streets, its height (2.75 m), post spacing and boarding are estimates. The Union News map marks two entrances west of the Illinois Central. The width, posts and side rails of those passages are reconstructed from the walks and the fence.',
+    [report,fencePhoto,directory,'union_news_jackson_park_1893']);
   const boards=[],buv=[],posts=kit();
   for(const piece of EDGES.fence) {
     const P=piece.pts;
@@ -315,6 +315,31 @@ export async function edges1893(ground,confidence,detail,taken=[]) {
         footprints.push({id:'fair_fence_1893:'+footprints.length,pts:[[p0[0]-ox,p0[1]-oy],[p1[0]-ox,p1[1]-oy],[p1[0]+ox,p1[1]+oy],[p0[0]+ox,p0[1]+oy]],
           top:Math.max(ground(...p0),ground(...p1))+FENCE_H});
       }
+    }
+  }
+  // A pair of capped posts at each west subway approach. The braced
+  // rails return into the grounds, leaving the street and the walk clear.
+  for(const {kind,run,a,b} of EDGES.openings) {
+    if(kind!=='subway') continue;
+    const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+    const ux=dx/len,uy=dy/len,inner=run==='mw_n'?-1:1;
+    for(const [e,n] of [a,b]) {
+      const h=ground(e,n),wood=0x775238,paint=0xe2d6bb,iron=0x3d3b37;
+      posts.frame(e,n,h,ux,uy);
+      posts.block(0,0,-.1,.32,.32,3.1,paint);
+      posts.block(0,0,0,.38,.38,.32,wood);
+      posts.block(0,0,2.93,.43,.43,.12,wood);
+      posts.hip(0,0,3.05,.43,.43,.19,0x605649,.04);
+      posts.block(0,inner*1.55,-.06,.16,.16,1.32,wood);
+      for(const z of [.32,1.1]) posts.block(0,inner*.82,z,.11,1.34,.1,wood);
+      posts.bar([0,inner*.16,.42],[0,inner*1.47,1.1],.09,wood);
+      if(!light) {
+        for(const z of [.32,1.1,2.74]) posts.block(0,0,z,.34,.34,.06,iron);
+        posts.block(0,inner*1.55,1.26,.21,.21,.05,paint);
+      }
+      const point=(x,y)=>[e+ux*x-uy*inner*y,n+uy*x+ux*inner*y];
+      footprints.push({id:'subway_post_1893:'+run+':'+(a[0]===e?'west':'east'),
+        pts:[point(-.19,-.19),point(.19,-.19),point(.19,1.63),point(-.19,1.63)],top:h+3.24});
     }
   }
   {

@@ -1,3 +1,10 @@
+## 1893 · Midway subway entrances (20 December 2026)
+
+T-4463 restores the west approaches from 59th and 60th streets through the
+fair fence. Both openings follow the existing walks. Their exact trim and
+width are estimates. See [the fence study](RESEARCH/worlds-fairs/1893/EDGES.md).
+The full route test still finds 17 stops elsewhere.
+
 ## Preparing people before the camera arrives (T-4293, 20 December 2026)
 
 The figures' build queue now ranks each figure by the camera's predicted path
