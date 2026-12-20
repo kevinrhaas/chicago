@@ -136,6 +136,20 @@ try {
         // Off again: the next goal stands where the ride sets down.
         await page.evaluate(() => { const a = window.__chicago4d, t = a.transitRide; if (t?.aboard) t.leave?.('travel', { land: false }); if (a.ferrisRide?.active) a.ferrisRide.cancel?.(); });
         await settle(500); await frames(10);
+        // A ride that names its stop (`ride_to`): off on that stop's platform, the walk planned down from it.
+        if (g.ride_to) {
+          const off = await page.evaluate(([e, n]) => {
+            const ft = window.__chicago4d.contextCity?.fairTransit;
+            const st = ft?.services.flatMap((s) => s.stops).find((s) => s.raised && Math.hypot(s.e - e, s.n - n) < 3);
+            return st ? { e: st.e, n: st.n, y: st.y, yaw: st.yaw_deg ?? 0 } : null;
+          }, g.ride_to.at);
+          if (off) {
+            await page.evaluate((p) => window.__chicago4d.walker.teleport({ local_e: p.e, local_n: p.n, platformY: p.y, yaw_deg: p.yaw }), off);
+            for (let j = 0; j < 6; j++) { await frames(10); await settle(300); }
+            r.off = await state();
+            await shot(`${k.id}-${i + 1}-${g.id}-off`);
+          }
+        }
       } else {
         const yaw = g.look_at ? bearing(g.at, g.look_at) : bearing(prev, g.at);
         s = await stand(g.at[0], g.at[1], yaw, g.kind === 'look' ? 8 : 0);

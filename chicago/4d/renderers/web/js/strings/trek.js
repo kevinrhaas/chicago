@@ -40,6 +40,8 @@ export default register('trek', {
   'side.back': 'turn back',
   look: 'Turn and look {dir}',
   board: 'Climb aboard: press Interact beside it',
+  ride: 'Stay aboard to {stop}',
+  'ride.off': '{stop} is next: press Get off',
   left: '{distance} to go',
   'clock.left': '{time} left',
   'clock.late': 'Too slow, keep going',
