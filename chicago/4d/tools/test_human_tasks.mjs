@@ -150,14 +150,33 @@ const walk = (o) => {
 const dir = path.join(root, 'data/humans');
 for (const f of fs.readdirSync(dir, { recursive: true })) if (String(f).endsWith('.json')) { try { walk(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))); } catch { /* not a day */ } }
 let work = 0, named = 0, stand = 0, given = 0;
-const missed = [];
+const missed = [], rested = [];
 for (const [key] of spans) {
   const [act, doing] = key.split('|');
-  if (act === 'work') { work++; if (T.taskFor(doing, { month: 7 })) named++; else missed.push(doing); }
+  // T-4317 (H32): as human-days.js reads a work span (workTask: its words, else its place's work).
+  if (act === 'work') { work++; if (T.workTask(doing, { id: doing, month: 7 })) named++; else if (T.workRest(doing)) rested.push(doing); else missed.push(doing); }
   if (act === 'stand') { stand++; if (T.idleTask(doing, { id: doing, month: 7 })) given++; }
 }
 const share = named / Math.max(1, work);
 if (share < 0.9) fail.push(`only ${(share * 100).toFixed(0)}% of the work spans name a task: ${missed.slice(0, 12).join('; ')}`);
+// T-4317 (H32): every outdoor work span has a task or a documented rest (WORK_RESTS), none stood
+// through unexplained. The five the 2026-11-29 tasks left unread ("drill", "at Lee's Place for the
+// day", "at home before his house", "before the shop, cooling a piece in the trough", "at the yard")
+// and the sixth that a narrower sewing rule (\btack, no longer the "tack" of "haystacks") let go
+// ("at the haystacks across the branch"), each to what it is.
+if (missed.length) fail.push(`${missed.length} work spans have neither a task nor a documented rest: ${missed.slice(0, 12).join('; ')}`);
+{
+  const six = [['drill', null], ["at Lee's Place for the day", 'hoe'], ['at home before his house', ['whittle', 'wood']],
+    ['before the shop, cooling a piece in the trough', 'quench'], ['at the yard', ['whittle', 'wood']], ['at the haystacks across the branch', 'hay']];
+  for (const [doing, want] of six) {
+    const got = T.workTask(doing, { id: `six:${doing}`, month: 8, scene: '1812' });
+    if (want === null ? got !== null || !T.workRest(doing) : Array.isArray(want) ? !want.includes(got) : got !== want) fail.push(`"${doing}" -> ${got}${want === null ? ' (not a documented rest)' : `, not ${want}`}`);
+  }
+  if (T.taskFor('the shout across the river: Indians at Lee\'s Place', { month: 8 }) !== null) fail.push('a shout naming Lee\'s Place is read as the farm\'s work');
+  if (T.taskUnfit('hay', { hour: 14, month: 8 }) || !T.taskUnfit('hay', { hour: 14, month: 11 }) || !T.taskUnfit('hay', { hour: 23, month: 8 })) fail.push('the haying is not an August day\'s work only');
+  if (T.TASKS.hay.tool.r !== 'rake' || T.keepsPlace('hay') || T.TASK_GROUND.hay !== 'soft') fail.push('the haying is not done with the rake about its place');
+  if (!(T.TASKS.quench.props ?? []).some(([g]) => g === 'trough') || T.TASKS.quench.tool.r !== 'tongs') fail.push('the quench has no tongs or no trough');
+}
 // The asked activities the owner named, and the seasons of a garden.
 const expect = [['tend the spring garden', 'weed', 6], ['inspect the garden and clear fallen leaves', 'rake', 10], ['hoeing in the Kinzie garden', 'hoe', 7],
   ['mending a moccasin by the lodge', 'sew', 7], ['splitting firewood for the lodge', 'split', 7], ['sweeping the entrance', 'sweep', 3],
@@ -326,7 +345,7 @@ if (T.needsBed('gathering rushes for mats by the river', 'weed') || T.needsBed('
   if (T.taskFor('carrying the cargo along the deck to the gangway', { scene: '1835', id: 'p7', month: 7 }) !== 'carry') fail.push('river cargo outside 1871 changed');
   if (T.taskFor('unloading the lumber, carrying the boards out of the hold', { scene: '1871', id: 'p7', month: 7 }) !== 'boards') fail.push('the lumber gangs no longer carry boards');
 }
-console.log(`human tasks: ${T.TASK_KINDS.length} kinds; ${named}/${work} work spans name a task (${(share * 100).toFixed(0)}%), ${given}/${stand} standing spans given one: ${fail.length ? 'FAIL' : 'PASS'}`);
+console.log(`human tasks: ${T.TASK_KINDS.length} kinds; ${named}/${work} work spans name a task (${(share * 100).toFixed(0)}%), ${rested.length} rested (${rested.join('; ')}), ${given}/${stand} standing spans given one: ${fail.length ? 'FAIL' : 'PASS'}`);
 if (missed.length) console.log(`  not read: ${missed.slice(0, 20).join('; ')}`);
 for (const f of fail) console.log(`  FAIL ${f}`);
 process.exit(fail.length ? 1 : 0);
