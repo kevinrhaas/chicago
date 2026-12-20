@@ -1,0 +1,23 @@
+{
+  "id": "signal_corps_1910_visual_signaling",
+  "type": "book",
+  "citation": "War Department, Office of the Chief Signal Officer. Visual Signaling. Signal Corps Manual No. 6. Washington, 1910, pp. 42-46, 52-53.",
+  "author": "U.S. Army Signal Corps",
+  "date": "1910",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/visualsignalings00unitrich",
+  "locator": "The Ardois system, pp. 42-43 and 52-53 (red lamp \"1\", white lamp \"2\", read from the top downward); the Army and Navy alphabet, p. 46.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "A U.S. government publication of 1910. Only the code and the way it was shown are used.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "How an Ardois display shows a letter: red and white lamps on a vertical staff, red for 1 and white for 2, read top downward",
+    "The Army and Navy (Myer) alphabet in figures"
+  ],
+  "what_it_does_not_supply": [
+    "What the Illinois's lanterns spelled in 1893, or how fast",
+    "Anything about the 1893 exposition itself (it postdates it; the code it gives was the Navy's from 1886)"
+  ]
+}

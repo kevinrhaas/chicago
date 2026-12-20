@@ -311,7 +311,11 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     // T-4428: the fireworks' reports, held to the bursts drawn over the lake.
     'fireworks-1893','fireworks-finale-1893',
     // T-4431: three Sousa marches every band plays on the days with no printed programme.
-    'band-semper-fidelis-1893','band-thunderer-1893','band-washington-post-1893'].sort());
+    'band-semper-fidelis-1893','band-thunderer-1893','band-washington-post-1893',
+    // T-4441: the fair's trains under way.
+    'train-intramural-1893','train-steam-1893','train-cable-1893',
+    // T-4441: the Moving Sidewalk while it runs.
+    'sidewalk-1893'].sort());
   for (const asset of candidates) {
     assert(asset.evidence && asset.source_url);
     if (!asset.runtime_enabled) { assert.deepEqual(asset.approved_eras, []); continue; }
@@ -323,7 +327,7 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     } else if (['fire-roar','fire-crackle','crowd-talk','fire-crowd','struck-bell','open-wind','collapse-frame','collapse-masonry','collapse-chimney','collapse-whoosh','engine-chuff','engine-cock','engine-whistle','engine-valve','fire-timber','steamer-pump','steamer-whistle','salvage-shovel','ball-bat','ball-catch','ball-call','ball-cheer','ball-bounce','ball-bat-down'].includes(p?.mode)) {
       // T-3865: 1871's fire, crowd, bell and open wind, owned by what the scene draws (tools/test_city_audio_1871.mjs); T-4175 the ball game's.
       assert.deepEqual(asset.approved_eras, ['1871']); assert.equal(p.scene, '1871');
-    } else if (['fair-crowd','fair-footsteps','launch-hum','midway-music','midway-calls','band-concert','fireworks'].includes(p?.mode)) {
+    } else if (['fair-crowd','fair-footsteps','launch-hum','midway-music','midway-calls','band-concert','fireworks','train-run'].includes(p?.mode)) {
       // T-4416: the 1893 fair, owned by what the scene draws (tools/test_fair_audio_1893.mjs).
       assert.deepEqual(asset.approved_eras, ['1893']); assert.equal(p.scene, '1893');
       assert(p.gain > 0 && p.gain <= 0.4 && asset.duration_s <= 28, `${asset.id}: a quiet gain within the fair's budget`);

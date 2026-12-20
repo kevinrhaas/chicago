@@ -10308,7 +10308,7 @@ step "Visitors can climb and descend all four General Exhibits ramps (T-4389)" \
 # every later step two slots, and part 3 then ran past the 900 s cap three times).
 step "1893 heard: the fair's crowd and feet from the people drawn, launches under way, the Midway's villages and barkers by place and hour, each band's own programme from its own stand (on other days one from its own books), and the fireworks' reports late by distance (T-4416, T-4428, T-4431)" \
   node --test tools/test_fair_audio_1893.mjs
-step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts, the searchlights and the Ferris Wheel's 1,540 lamps, on the evenings the fair kept open (T-4416, T-4428)" \
+step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts, the searchlights and the Ferris Wheel's 1,540 lamps, the Wooded Island's posts, the battleship Illinois's two lights and lanterns, and the halls' own lamps through their glass, on the evenings the fair kept open (T-4416, T-4428, T-4441)" \
   node tools/test_fair_illumination_1893.mjs
 step "1893 fireworks: on the named nights and twice a week from July, from a platform in the lake off Manufactures, each burst on a report in the recording heard with it, its set pieces (the fire portrait, the arms, the flag, the wheel, jerbs and fire buoys) lit in their spans, none drawn with motion reduced (T-4428, T-4431)" \
   node tools/test_fireworks_1893.mjs
@@ -10350,6 +10350,8 @@ step "A busy street of 40 people poses the same with the per-pass clock on or of
 # the end to keep earlier steps in their --part k/N slots.
 step "Nearby face pages: four held through twenty swaps with no repeat upload on a capable computer, one page on a limited device, eviction, failure and context restore (T-4292)" \
   node tools/test_photo_face_pages.mjs
+step "1893 Wooded Island lamp posts: the 101 posts' places along the main paths and the other 29 along the lesser paths are derived from the island's walks (T-4441)" \
+  python3 tools/lay_island_lamps_1893.py --check
 
 check_summary
 exit $CHECK_FAILED

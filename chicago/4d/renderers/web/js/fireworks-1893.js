@@ -157,7 +157,8 @@ export function createFireworks1893({ ground = () => 0, detail = 'full', confide
   };
 
   // T-4431: the set pieces' lances, the buoys and the pier light: fixed points, lit by the show's clock.
-  const LANCE = [[1, .3, .2], [1, .95, .85], [.45, .55, 1], [1, .78, .38]];
+  // T-4441: 4 is the portrait's shading, a dimmer amber so the drawn lines stay the brightest
+  const LANCE = [[1, .3, .2], [1, .95, .85], [.45, .55, 1], [1, .78, .38], [.55, .38, .16]];
   const piece = { pos: [], col: [], size: [], of: [] };
   const groups = new Map();
   const add = (name, x, y, z, c, s) => {

@@ -2101,8 +2101,18 @@ function fairHeard1893() {
     if (!last || dt > .05) launchTrack.set(l, { at, t: now, speed: speed < 20 ? speed : 0 });
     launches.push({ x: at.x, y: at.y, z: at.z, speed: launchTrack.get(l).speed });
   }
+  // T-4441: the fair's trains, each car where its body is and how fast it goes.
+  const trains = [];
+  for (const { kind, service } of ctx.fairTrains ?? []) {
+    try {
+      for (const c of service.cars?.() ?? []) {
+        const b = c.body ?? c;
+        if (Number.isFinite(b.e) && Number.isFinite(b.n)) trains.push({ kind, x: b.e, y: (b.y ?? c.y ?? 0) + 1.5, z: -b.n, speed: Math.abs(c.speed ?? 0) });
+      }
+    } catch { /* a service being rebuilt is heard on the next read */ }
+  }
   // T-4428: the fireworks show under way, its clock and where it is fired from (fireworks-1893.js).
-  return { doc: ctx.doc, people, near, launches, fireworks: ctx.fireworks?.state ?? null };
+  return { doc: ctx.doc, people, near, launches, trains, fireworks: ctx.fireworks?.state ?? null };
 }
 const gesture = createGestureGate({ journey, tagEl: document.getElementById('look-tag'),
   onGesture: () => { void loadSound().then((sound) => sound?.sync()); },

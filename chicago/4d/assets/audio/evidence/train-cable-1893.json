@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/craigsmith/sounds/675314/",
+  "creator": "craigsmith",
+  "description": "San Francisco cable car on turntable; then tracks. High-quality copies of Hollywood original optical and mag effects from the 1930s through the 1960s, transferred to full-track tape by USC Cinema, digitized by the uploader.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-19",
+  "source_page_sha256": "b4e2c102cef65b55b2c375158b14425b4b7d88f6507cdd59d4abdc7733e99cd2",
+  "download_url": "https://cdn.freesound.org/previews/675/675314_2524442-hq.mp3",
+  "file_sha256": "4338ba0cd3025efe2b86357312db15e9fd5df2dd835d271827ada5ef44ac9924",
+  "file_bytes": 1334208,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}
