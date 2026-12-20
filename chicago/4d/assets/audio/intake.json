@@ -4172,6 +4172,54 @@
       "highpass_hz": 60
     },
     {
+      "id": "sidewalk-1893",
+      "kind": "candidate",
+      "category": "transport",
+      "title": "Moving walkway",
+      "creator": "jasonlee3071",
+      "source_url": "https://freesound.org/people/jasonlee3071/sounds/867851/",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquired": "2026-12-20",
+      "original": "assets/audio/originals/intake/867851_7413715-hq.mp3",
+      "evidence": "assets/audio/evidence/sidewalk-1893.json",
+      "source_duration_s": 22.126,
+      "excerpt_start_s": 1,
+      "excerpt_duration_s": 19,
+      "loop_seam_s": 2,
+      "source_format": "Freesound HQ MP3 preview; not a lossless master",
+      "status": "reconstructed-transport-proxy",
+      "runtime_enabled": true,
+      "candidate_eras": [
+        "1893"
+      ],
+      "approved_eras": [
+        "1893"
+      ],
+      "seasons_proposed": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "species_candidates": [],
+      "placement_note": "A modern airport moving walkway's steady hum: the Moving Sidewalk on the pier under way, its two platforms (the slow one and the one with benches) run round the pier by electric motors (Barrett 1894 p. 94: the generators supplied current for \"the movable sidewalk on the pier\"). No recording of the 1893 walk exists; this stands in for its motors and its wheels.",
+      "fauna_references": [],
+      "scene_placement": {
+        "mode": "train-run",
+        "runs": [
+          "sidewalk"
+        ],
+        "gain": 0.12,
+        "half_m": 8,
+        "max_distance_m": 70,
+        "moving_mps": 0.5,
+        "full_mps": 2.7,
+        "note": "The nearest stretch of the Moving Sidewalk's loop, heard from where it is, falling off past 8 m, gone at 70 m. Levels by ear (L-1893-trains-heard-4441).",
+        "scene": "1893"
+      },
+      "highpass_hz": 40
+    },
+    {
       "id": "cairo-street-1893",
       "kind": "candidate",
       "category": "music",

@@ -56,7 +56,7 @@ test('the fair sounds are catalogued, licensed, sourced, hosted and only for 189
   assert.deepEqual(Object.keys(placements.fireworks).sort(), ['finale', 'show'], 'the show and its finale');
   const all = [...Object.values(placements).filter((p) => p?.asset), ...placements.music, ...placements.bands, ...placements.trains, ...Object.values(placements.fireworks)]
     .filter((p, i, xs) => xs.findIndex((q) => q.asset.id === p.asset.id) === i);
-  assert.equal(all.length, 27, 'T-4441: three train recordings');
+  assert.equal(all.length, 28, 'T-4441: three train recordings and the Moving Sidewalk');
   for (const p of all) {
     const a = p.asset;
     assert(a.license === 'CC0-1.0' || /^Public domain/.test(a.license), `${a.id}: CC0 or public domain`);
@@ -101,7 +101,11 @@ test('levels by distance, crowd, hour and date', () => {
   const under = launchHeard(hum, [{ x: 8, y: 0, z: 0, speed: 3 }, { x: 60, y: 0, z: 0, speed: 3 }], eye);
   assert(under && under.at.x === 8, 'the nearest launch under way');
   // T-4441: the fair's trains, each recording from its own runs' cars, silent at a platform.
-  assert.deepEqual(placements.trains.map((p) => p.runs.join('+')).sort(), ['alley+ic', 'cable', 'intramural']);
+  assert.deepEqual(placements.trains.map((p) => p.runs.join('+')).sort(), ['alley+ic', 'cable', 'intramural', 'sidewalk']);
+  // T-4441: the Moving Sidewalk heard from the nearest stretch of its loop, never from a train.
+  const walk = placements.trains.find((p) => p.runs.includes('sidewalk'));
+  assert.ok(trainHeard(walk, [{ kind: 'sidewalk', x: 6, y: 0, z: 0, speed: 2.68 }], eye), 'the Moving Sidewalk running beside you');
+  assert.equal(trainHeard(walk, [{ kind: 'intramural', x: 6, y: 0, z: 0, speed: 9 }], eye), null, 'not the Intramural');
   const elec = placements.trains.find((p) => p.runs.includes('intramural')), steam = placements.trains.find((p) => p.runs.includes('alley'));
   assert.equal(trainHeard(elec, [{ kind: 'intramural', x: 10, y: 0, z: 0, speed: 0 }], eye), null, 'a train at its station is silent');
   assert.equal(trainHeard(elec, [{ kind: 'alley', x: 10, y: 0, z: 0, speed: 9 }], eye), null, 'the electric cars do not sound like steam');

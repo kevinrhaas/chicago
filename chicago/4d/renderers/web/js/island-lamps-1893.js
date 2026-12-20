@@ -5,7 +5,8 @@
  * Kevin, 2026-12-19 ("Keep going", on what NIGHT.md left out: "the Wooded Island's 130 coloured globes").
  * Barrett, Electricity at the Columbian Exposition (1894), p. 8: the island was reserved for an exhibit of
  * outside incandescent lighting and lit by Siemens & Halske with 130 lamps of 25 candle-power; 101 posts
- * "set at an average distance of thirty feet apart in main paths". Each post had "an ornamental triangular
+ * "set at an average distance of thirty feet apart in main paths"; the other 29 lamps stand on the same posts
+ * along the island's lesser paths (where they burned is not said; Kevin, 2026-12-20). Each post had "an ornamental triangular
  * base eighteen inches high, in which was fitted a wooden column about 5 ft. 6 in. long. This was
  * surmounted by a circular cap to which were attached three ornaments. The lamp stood perpendicularly on
  * top of cap and was covered by an ornamental colored glass globe." The posts' places along the paths
@@ -70,6 +71,6 @@ export function createIslandLamps({ ground = () => 0, confidence = null, detail 
   if (globe.instanceColor) globe.instanceColor.needsUpdate = true;
   const site = { id: 'wooded_island_lamps', label: 'Lamp post, Wooded Island', confidence: 'reconstructed',
     source_ids: ['barrett_1894_electricity'],
-    note: 'One of 101 incandescent lamp posts set about thirty feet apart along the Wooded Island\u2019s main paths, an exhibit of outdoor electric lighting by Siemens & Halske: a triangular base, a wooden column, a cap with three ornaments and a lamp under a coloured glass globe. The posts\u2019 places and the globes\u2019 colours are reconstructed.' };
+    note: 'One of the Wooded Island\u2019s 130 incandescent lamps, 101 of them on posts set about thirty feet apart along its main paths, an exhibit of outdoor electric lighting by Siemens & Halske: a triangular base, a wooden column, a cap with three ornaments and a lamp under a coloured glass globe. The posts\u2019 places, the other 29 lamps\u2019 posts and the globes\u2019 colours are reconstructed.' };
   return { meshes: [post, globe], lamps, tints, site };
 }

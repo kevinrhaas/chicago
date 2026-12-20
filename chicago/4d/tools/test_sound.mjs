@@ -313,7 +313,9 @@ const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
     // T-4431: three Sousa marches every band plays on the days with no printed programme.
     'band-semper-fidelis-1893','band-thunderer-1893','band-washington-post-1893',
     // T-4441: the fair's trains under way.
-    'train-intramural-1893','train-steam-1893','train-cable-1893'].sort());
+    'train-intramural-1893','train-steam-1893','train-cable-1893',
+    // T-4441: the Moving Sidewalk while it runs.
+    'sidewalk-1893'].sort());
   for (const asset of candidates) {
     assert(asset.evidence && asset.source_url);
     if (!asset.runtime_enabled) { assert.deepEqual(asset.approved_eras, []); continue; }

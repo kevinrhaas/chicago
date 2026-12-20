@@ -464,11 +464,24 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
   // T-4441: lamps the scene draws elsewhere (the Wooded Island's posts), each with its own glass's tint;
   // every one kept at every detail, since each has its post.
   // (T-4441 also: the battleship Illinois's Ardois lanterns; one set or a list of them.)
+  // A set with `signal(clock)` changes its lamps' tints as it goes (the Illinois's Ardois lanterns
+  // spelling their messages; a dark lamp's tint is black).
+  const signalling = [];
   for (const set of [extraLamps ?? []].flat()) {
+    if (typeof set.signal === 'function' && set.lamps?.length) signalling.push({ start: keep.length, set });
     for (const [i, p] of (set.lamps ?? []).entries()) { keep.push(p); keepTint.push(set.tints?.[i] ?? WARM); }
     if (set.lamps?.length) groups[set.group ?? 'extra'] = (groups[set.group ?? 'extra'] ?? 0) + set.lamps.length;
   }
   const scale = { value: 600 };
+  let lampTint = null, signalClock = 0;
+  function signal(dt) {
+    if (!lampTint || !signalling.length) return;
+    signalClock += Math.min(dt || 0, .1);
+    for (const { start, set } of signalling) {
+      set.signal(signalClock).forEach((c, i) => lampTint.setXYZ(start + i, c[0], c[1], c[2]));
+    }
+    lampTint.needsUpdate = true;
+  }
   function lampMaterial() {
     return new THREE.ShaderMaterial({
       uniforms: { uOn: on, uScale: scale },
@@ -511,6 +524,7 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
     geo.setAttribute('aTint', new THREE.Float32BufferAttribute(keepTint.flat(), 3));
     const mat = lampMaterial();
     const points = new THREE.Points(geo, mat);
+    lampTint = geo.getAttribute('aTint');
     points.name = 'context:fair:illumination-lamps';
     points.frustumCulled = false;
     points.visible = false;
@@ -691,7 +705,7 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
     if (show !== lit) { lit = show; for (const mesh of meshes) mesh.visible = show; }
     const wheelLit = show && !(typeof date === 'string' && /^1893-/.test(date) && date.slice(0, 10) < FERRIS_LIT_FROM);
     for (const p of ferrisPoints) p.visible = wheelLit;
-    if (show) aimBeams(dt);
+    if (show) { aimBeams(dt); signal(dt); }
   }
   return {
     meshes, update,

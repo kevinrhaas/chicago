@@ -620,14 +620,16 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     const { createIslandLamps } = await import('./island-lamps-1893.js');
     const island = createIslandLamps({ ground, confidence, detail });
     for (const mesh of island.meshes) { out.group.add(mesh); meshes.push(mesh); pickable.set(mesh, island.site); }
-    // T-4441: the battleship Illinois's two searchlights and her Ardois lanterns (Barrett pp. 453-456),
+    // T-4441: the battleship Illinois's two searchlights, her Ardois lanterns and her lamps (Barrett pp. 453-456),
     // hung on the ship naval-1893.js draws on the Naval Pier (T-4439), where that ship is drawn.
     const extraLamps = [{ lamps: island.lamps, tints: island.tints, group: 'wooded_island' }];
     let extraSearchlights = [];
     if (out.doc.id === 'jackson_park_neighborhood_1893') {
-      const [{ ILLINOIS }, ship] = await Promise.all([import('./naval-1893.js'), import('./illinois-lights-1893.js')]);
+      const [{ ILLINOIS, illinoisHalf }, ship] = await Promise.all([import('./naval-1893.js'), import('./illinois-lights-1893.js')]);
       const water = out.doc.fair_basin?.water_m ?? 0.193;
-      extraLamps.push({ ...ship.illinoisLanterns(ILLINOIS, water), group: 'illinois_lanterns' });
+      // her Ardois lanterns spelling their messages, and her lamps inside through her side lights
+      extraLamps.push({ ...ship.illinoisArdois(ILLINOIS, water), group: 'illinois_lanterns' },
+        { ...ship.illinoisSideLights(ILLINOIS, illinoisHalf, water), group: 'illinois_side_lights' });
       extraSearchlights = ship.illinoisSearchlights(ILLINOIS, water);
     }
     const lights = createFairIllumination1893({ doc: out.doc, ground, detail, confidence,
@@ -710,7 +712,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.fairBoats1893 = landing.boats; // T-4413 boats: fair-boats-helm-1893.js
     // T-4414: the Moving Sidewalk runs, with riders; ride only (it had no controls).
     if (landing.sidewalk) {
-      const [{ movingSidewalkRun }, pierMod] = await Promise.all([import('./moving-sidewalk-1893.js'), import('./landing-pier-1893.js')]);
+      const [{ movingSidewalkRun, FAST_M_S }, pierMod] = await Promise.all([import('./moving-sidewalk-1893.js'), import('./landing-pier-1893.js')]);
       const run = movingSidewalkRun({ loop: landing.sidewalk, frame: pierMod.SIDEWALK, bench: pierMod.sidewalkBench,
         slat: pierMod.sidewalkSlat, material: landing.sidewalk.material, light: landing.sidewalk.light });
       for (const mesh of run.meshes) {
@@ -721,6 +723,10 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       }
       registerService(run.service);
       fairRuns.push(run);
+      // T-4441: heard while it runs, from the stretch of its loop nearest the visitor (its benches never stop).
+      const loopPts = run.service.routes[0].pts, floorY = run.service.cars()[0]?.y ?? 0;
+      const stretch = loopPts.map(([e, n]) => ({ e, n, y: floorY, speed: FAST_M_S }));
+      (out.fairTrains ??= []).push({ kind: 'sidewalk', service: { cars: () => stretch } });
     }
   }
   // T-4415: the rolling chairs go round the Court of Honor, pushed by their attendants (the

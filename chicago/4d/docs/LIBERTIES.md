@@ -52142,28 +52142,28 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 
 ### L-1893-trains-heard-4441 — The fair's trains heard while they move
 
-**Decision:** Let each train that runs at the fair be heard from itself while it moves: the Intramural's electric cars, the Alley L's and the Illinois Central's steam trains, and the downtown cable cars, louder with speed and silent at a stand.
-**Evidence:** The trains are drawn and run (L-1893-rail-runs-4414). The recordings are modern field recordings (CC0, assets/LICENSES.md "1893 trains (T-4441)"): a trolley ride, a steam train passing at speed, and a San Francisco cable car on its tracks.
-**What is reconstructed:** The sounds themselves, recorded on modern or preserved equipment, not on these lines; how loud each is and how far it carries; one steam recording for both steam lines. The Moving Sidewalk is not heard: no suitable recording was found.
+**Decision:** Let each train that runs at the fair be heard from itself while it moves: the Intramural's electric cars, the Alley L's and the Illinois Central's steam trains, the downtown and Cottage Grove cable cars, and the Moving Sidewalk on the pier, louder with speed and silent at a stand.
+**Evidence:** The trains are drawn and run (L-1893-rail-runs-4414). The recordings are modern field recordings (CC0, assets/LICENSES.md "1893 trains (T-4441)"): a trolley ride, a steam train passing at speed, and a San Francisco cable car on its tracks; for the Moving Sidewalk (powered from the fair's generators, barrett_1894_electricity p. 94), a modern moving walkway's hum (jasonlee3071, CC0).
+**What is reconstructed:** The sounds themselves, recorded on modern or preserved equipment, not on these lines; how loud each is and how far it carries; one steam recording for both steam lines; a modern airport walkway standing for the 1893 platform and its wheels.
 **How to resolve:** A recording of a comparable period electric car, Forney engine or grip car would replace each.
 **Ticket:** T-4441.
 **Recorded:** 2026-12-19.
 
 ### L-1893-island-lamps-4441 — The Wooded Island's lamp posts and coloured globes
 
-**Decision:** Stand 101 lamp posts along the Wooded Island's main paths, about 10 m apart, each a triangular base, a wooden column, a cap with three ornaments and an upright lamp under a coloured glass globe, lit with the rest of the grounds.
+**Decision:** Stand 101 lamp posts along the Wooded Island's main paths, about 10 m apart, and the other 29 along its lesser paths, each a triangular base, a wooden column, a cap with three ornaments and an upright lamp under a coloured glass globe, lit with the rest of the grounds.
 **Evidence:** Barrett (barrett_1894_electricity, p. 8): 130 lamps of 25 candle-power by Siemens & Halske; 101 posts "at an average distance of thirty feet apart in main paths", each with a base eighteen inches high, a column about 5 ft 6 in, a circular cap with three ornaments, and a lamp under "an ornamental colored glass globe".
-**What is reconstructed:** Which paths are the main paths and every post's place along them (tools/lay_island_lamps_1893.py); the paint; the globes' five colours and their order; the other 29 lamps, not drawn.
+**What is reconstructed:** Which paths are the main paths and every post's place along them (tools/lay_island_lamps_1893.py); the paint; the globes' five colours and their order; the other 29 lamps put on posts like the rest, shared out along the lesser paths by length (Barrett does not say how they were carried).
 **How to resolve:** A plan of the island's lighting or a photograph of a post would fix the places and the colours.
 **Ticket:** T-4441.
 **Recorded:** 2026-12-19.
 
-### L-1893-battleship-illinois-4441 — The battleship Illinois's searchlights and lanterns
+### L-1893-battleship-illinois-4441 — The battleship Illinois's searchlights, signal lanterns and lamps
 
-**Decision:** Light the brick battleship Illinois that naval-1893.js draws on the Naval Pier (T-4439): her two searchlights, on the pilot-house's port wing and on the hammock berthing aft to starboard, sweep the horizon both ways every lit evening, and her five double Ardois lanterns hang red over white down the port side of the military mast from the upper top, ten feet apart.
-**Evidence:** Barrett (barrett_1894_electricity, pp. 453-456): two 38,000-c.p. search-lights, "one on the pilot-house, port side, and the other on top of the hammock berthing, superstructure aft, starboard side", sweeping "the horizon in both directions" on "every open evening"; the Ardois lanterns "by a double jack-stay on the port side of the military mast, extending downward from the upper fighting top at intervals of ten feet".
-**What is reconstructed:** The arcs the operators swept and how fast; the lanterns burning steady rather than spelling messages (none is recorded). The ship, her pier and the stands the lights sit on are T-4439's.
-**How to resolve:** An account of the searchlights' evening routine, or of the messages the Ardois lanterns sent, would replace the arcs and the steady light.
+**Decision:** Light the brick battleship Illinois that naval-1893.js draws on the Naval Pier (T-4439): her two searchlights, on the pilot-house's port wing and on the hammock berthing aft to starboard, sweep the horizon both ways every lit evening; her five double Ardois lanterns hang red over white down the port side of the military mast from the upper top, ten feet apart, and spell ILLINOIS, UNITED STATES NAVY and WELCOME over and over, one letter at a time; and a lamp glows at each of her side scuttles.
+**Evidence:** Barrett (barrett_1894_electricity, pp. 453-456): two 38,000-c.p. search-lights, "one on the pilot-house, port side, and the other on top of the hammock berthing, superstructure aft, starboard side", sweeping "the horizon in both directions" on "every open evening"; the Ardois lanterns "by a double jack-stay on the port side of the military mast, extending downward from the upper fighting top at intervals of ten feet", by which "any ordinary message could be spelled out by the red and white lights"; 350 16-c.p. incandescent lamps aboard. The Ardois code (red lamp 1, white lamp 2, read from the top down) and the Army and Navy alphabet: Signal Corps, Visual Signaling (signal_corps_1910_visual_signaling).
+**What is reconstructed:** The arcs the operators swept and how fast; the three messages and their pace (none is recorded; the 1910 manual's code stands for the 1893 Navy's); the inside lamps shown only as a glow at the scuttles the ship draws, one each, not 350. The ship, her pier and the stands the lights sit on are T-4439's.
+**How to resolve:** An account of the searchlights' evening routine, of the messages the lanterns sent, or a plan of the ship's lighting would replace the arcs, the messages and the scuttle lamps.
 **Ticket:** T-4441.
 **Recorded:** 2026-12-19.
 

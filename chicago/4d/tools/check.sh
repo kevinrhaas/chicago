@@ -10321,7 +10321,7 @@ step "1893 north walk: dry from Stony Island to North Inlet, every Intramural st
 step "Every 1904 Prairie Avenue house opens at its own front door, placed turned and never mirrored (T-4440)" \
   node --test tools/test_interiors_1904_entry.mjs
 
-step "1893 Wooded Island lamp posts: the 101 posts' places along the main paths are derived from the island's walks (T-4441)" \
+step "1893 Wooded Island lamp posts: the 101 posts' places along the main paths and the other 29 along the lesser paths are derived from the island's walks (T-4441)" \
   python3 tools/lay_island_lamps_1893.py --check
 
 check_summary

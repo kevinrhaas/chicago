@@ -3102,6 +3102,18 @@ audio/evidence/train-steam-1893.json
 audio/evidence/train-cable-1893.json
 ```
 
+1893 Moving Sidewalk (T-4441): the pier's Moving Sidewalk heard while it runs, from a modern airport moving walkway.
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/867851_7413715-hq.mp3` | jasonlee3071, "Moving walkway" — https://freesound.org/people/jasonlee3071/sounds/867851/ | CC0-1.0 |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/sidewalk-1893.json
+```
+
 
 ## Prairie Avenue portraits and child body sources (T-3546–T-3548)
 
