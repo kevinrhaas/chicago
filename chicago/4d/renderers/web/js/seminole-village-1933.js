@@ -1,10 +1,11 @@
 // T-4419. The Seminole Indian Village and Alligator Farm on the Midway. The
 // April map draws the plot (Florida Alligator Show) with bleachers and a booth
 // on the drive; The Billboard (June 3, 1933, p. 61) names the show and its
-// grass huts, palmettos and coconut palms; the guide (p. 122) has young men
+// grass huts, palmettos and coconut palms; the guide (p. 123) has young men
 // diving into tanks to wrestle alligators. The huts follow the open, thatched
 // chickee of the Florida villages. Their places, the pool and the banners are
-// reconstructed (L-1933-seminole-village-4419). No villager is shown.
+// reconstructed (L-1933-seminole-village-4419). The act and the performer are reconstructed (T-4462).
+import { floridaArena } from './florida-arena-1933.js';
 import { meshKit } from './island-south-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 
@@ -32,55 +33,26 @@ export function drawSeminole(record,datum,bottom,api) {
   // The drive face looks east, so a reader there has the south on the left:
   // the face's x runs against s, and its depth comes out toward the drive.
   const driveFace=t=>({xy:(x,d)=>at(-x,t-d)});
-  const centred=(sc,text,size)=>-sc-size*((text.length-1)*1.07+.9)/2;
+  const centred=(x,text,size)=>x-size*((text.length-1)*1.07+.9)/2;
   const sign=(s0,s1,y0,y1,text,size,tint=banner)=>{
     k.quad(P(s1,.5,y0),P(s0,.5,y0),P(s0,.5,y1),P(s1,.5,y1),tint);
-    word(driveFace(.5),text,centred((s0+s1)/2,text,size),(y0+y1)/2-size/2,size,letter,{depth:.06});
+    word(driveFace(.5),text,centred(-(s0+s1)/2,text,size),(y0+y1)/2-size/2,size,letter,{depth:.06});
   };
   sign(1.2,8.6,1.4,2.8,'FLORIDA',.75,'#7a3a24');
   sign(28,40.5,1.4,2.8,'ALLIGATORS',.8,'#7a3a24');
-  // A gateway over the ticket booth, its board naming the show.
-  for (const s of [9.8,26.2]) k.post(at(s,1.1),.16,0,5.6,pole,light?5:7);
-  k.box(q(9.6,26.4,.95,1.25),4.0,5.45,banner);
-  word(driveFace(.95),'SEMINOLE INDIAN VILLAGE',centred(18,'SEMINOLE INDIAN VILLAGE',.52),4.78,.52,letter,{depth:.06});
-  word(driveFace(.95),'ALLIGATOR FARM',centred(18,'ALLIGATOR FARM',.48),4.12,.48,letter,{depth:.06});
-  k.two(P(9.4,.55,5.45),P(26.6,.55,5.45),P(26.6,1.1,5.95),P(9.4,1.1,5.95),thatch,thatchDark);
-  k.two(P(9.4,1.65,5.45),P(9.4,1.1,5.95),P(26.6,1.1,5.95),P(26.6,1.65,5.45),thatch,thatchDark);
+  // T-4462. The photograph shows the FLORIDA SHOW lettering on the
+  // kiosk roof. Keep that entire sightline clear. The village name is
+  // reconstructed on the inside of the south screen, facing the ring.
+  const inner={xy:(x,d)=>at(x,1.7+d)};
+  k.box(q(27,41,1.6,1.7),1.05,2.85,banner);
+  for(const [text,h,size] of [['SEMINOLE INDIAN VILLAGE',2.05,.52],['ALLIGATOR FARM',1.32,.48]])
+    word(inner,text,centred(34,text,size),h,size,letter,{depth:.06});
 
-  // Bleachers round three sides of the pool, rising away from the water.
-  const rows=4, seat='#9b8a6c';
-  const bleach=(s0,s1,t0,t1,axis)=>{
-    for (let i=0;i<rows;i++) {
-      const f0=i/rows, f1=(i+1)/rows, y=2.6*(i+1)/rows;
-      const band=axis==='t'
-        ? q(s0,s1,t0+(t1-t0)*f0,t0+(t1-t0)*f1)
-        : axis==='s+' ? q(s0+(s1-s0)*f0,s0+(s1-s0)*f1,t0,t1)
-          : q(s1-(s1-s0)*f1,s1-(s1-s0)*f0,t0,t1);
-      k.box(band,0,y,'#7f6f55',seat);
-    }
-  };
-  bleach(9,31,22,26,'t');
-  bleach(9,13,9,22,'s-');
-  bleach(27,31,9,22,'s+');
-  // The pool: a concrete kerb and still, dark water.
-  const kerb='#b9b2a0';
-  k.box(q(13,27,10.2,10.8),0,.55,kerb);
-  k.box(q(13,27,21.2,21.8),0,.55,kerb);
-  k.box(q(13,13.6,10.8,21.2),0,.55,kerb);
-  k.box(q(26.4,27,10.8,21.2),0,.55,kerb);
-  k.cap(q(13.6,26.4,10.8,21.2),.32,'#4c6a63');
-  // Alligators basking on the kerb and in the water: low dark bodies.
-  const gators=light
-    ? [[16,13,.4,.6],[22,18,.36,2.2]]
-    : [[16,13,.4,.6],[22,18,.36,2.2],[19,15.5,.36,-1.2],[14.2,19,.6,1.6],[25.2,12.5,.6,-.2],[20.5,21.5,.6,3]];
-  for (const [s,t,y,ang] of gators) {
-    const c=Math.cos(ang), sn=Math.sin(ang);
-    const shape=[[-1.35,0],[-.7,.16],[0,.3],[.6,.24],[1.05,.1],[1.25,0],[1.05,-.1],[.6,-.24],[0,-.3],[-.7,-.16]];
-    const pts=shape.map(([x,z])=>at(s+x*c-z*sn,t+x*sn+z*c));
-    k.box(pts,y,y+.22,'#3b4630','#46523a');
-  }
+  // T-4462. One concession. The drive booth has a separate pick but
+  // its stands, one tank and the live act all belong to the village.
+  floridaArena(record,datum,api);
   // Chickees: posts, a raised floor and a steep thatched roof, open-sided.
-  for (const part of parts.slice(5)) {
+  for (const part of parts.slice(3)) {
     const p=k.ccw(part.pts);
     // Order the plan so the long sides run from p[0] to p[1] and p[3] to p[2].
     const d01=Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]), d12=Math.hypot(p[2][0]-p[1][0],p[2][1]-p[1][1]);
