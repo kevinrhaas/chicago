@@ -253,7 +253,7 @@ export function drawStations(g, light, { at, base, doc, footprints, decks, groun
       const endSection=dir===1 ? nodes[bays] : nodes[0];
       // Skew the stair foot away from Stony Island gate walk, the
       // Greenhouse walk and the Leather and Krupp frontage respectively.
-      const skew=side<0 ? (label==='Midway' ? -.07 : label==='62nd Street' ? -.38 : 0)
+      const skew=side<0 ? (label==='Midway' ? -.07 : label==='62nd Street' ? -.12 : 0)
         : label==='South Loop' ? .07 : 0;
       const pos=(t,x,y)=>endSection(side*mid+t+skew*x,y,dir*x);
       flight(name+':stairs',pos,1.47,level,base,text);

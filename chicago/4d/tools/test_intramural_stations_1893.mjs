@@ -16,6 +16,8 @@ const { createContext } = await import('../renderers/web/js/context.js');
 const { createWalker } = await import('../renderers/web/js/walker.js');
 const dataBase = new URL('../data/', import.meta.url);
 const scene = JSON.parse(await readFile(new URL('scenes/1893.json', dataBase), 'utf8'));
+const north = JSON.parse(await readFile(new URL('traces/fairgrounds/1893/north-walks.json', dataBase)));
+const walk = name => north.features.find(f => f.name === name).line;
 const field = await loadHeightfield(scene.terrain_epoch);
 const dry = (e, n) => field.contains(e, n) && field.sample(e, n) > field.meta.water_surface_m;
 const terrain = { surfaceHeight: field.sample, walkHeight: field.sample, isWater: (e, n) => !dry(e, n) };
@@ -124,6 +126,48 @@ for (const detail of ['full','light']) {
       inside(deck('intramural:Midway:platform:1')).at(-2);
     try { visit(expected,start,path,guard); } catch (ex) { throw new Error(id+' '+ex.message); }
   }
+  // T-4493. The old 62nd Street test could climb the west stair from
+  // outside the fence. Follow the public approach to each flight and back
+  // in one walk, with the service spur kept on the park side of the boards.
+  const gate=walk('Sixty-second Street approach');
+  const service=walk('Service quarter link');
+  const paving=city.group.children.filter(m=>m.name.startsWith('context:fair:walk:') ||
+    m.name==='context:fair:streets');
+  const ray=new THREE.Raycaster();
+  ray.ray.direction.set(0,-1,0);
+  function paved(path) {
+    for(let i=1;i<path.length;i++) {
+      const a=path[i-1], b=path[i], steps=Math.ceil(dist(a,b)/.5);
+      for(let j=0;j<=steps;j++) {
+        const [e,n]=a.map((v,k)=>v+(b[k]-v)*j/steps);
+        ray.ray.origin.set(e,field.sample(e,n)+1,-n);
+        assert.ok(ray.intersectObjects(paving,false).length,'62nd Street off paving at '+[e,n]);
+      }
+    }
+  }
+  for(const side of [1,-1]) {
+    const id='intramural:62nd Street:platform:'+side;
+    const [a,b,c,d]=deck(id+':stairs').pts;
+    const landing=mid(c,d);
+    const approach=walk('Intramural 62nd Street station stair path, '+
+      (side===1?'second':'first')+' platform');
+    const via=side===1 ? [[4202.57,-11539.76]] : walk('Greenhouse walk').slice(-2).reverse();
+    const path=[...gate,...via,...approach.slice().reverse(),landing];
+    assert.ok(dist(approach[0],landing)<2,'stair apron meets the flight');
+    paved(path);
+    visit(deck(id).y,path[0],[...path.slice(1),mid(a,b),...inside(deck(id)).slice(1,-1)]);
+  }
+  paved(service);
+  const [end,...branch]=service;
+  visit(field.sample(...end),end,branch);
+  // Push due west. A solid board face must stop the capsule within the
+  // half-metre left between the service terminal and the fence.
+  walker.teleport({yaw_deg:-90});
+  for(let j=0;j<16;j++) walker.update(.05,move);
+  const gap=end[0]-foot.e;
+  assert.ok(gap>.1 && gap<.5 && Math.abs(foot.n-end[1])<.2,'service boundary');
+  assert.ok(city.footprintsNear(foot.e,foot.n).some(f=>f.id.startsWith('fair_fence_1893:') &&
+    f.pts.some(([e,n])=>Math.abs(e-foot.e)<.4 && Math.abs(n-foot.n)<1)),'service fence');
   // Now pass beneath both platforms between the grounded timber frames.
   const p=inside(deck('intramural:Midway:platform:-1'))[5];
   const q=inside(deck('intramural:Midway:platform:1'))[5];

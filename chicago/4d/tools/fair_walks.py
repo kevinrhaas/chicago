@@ -114,7 +114,7 @@ def road_plans(batch):
             yield LineString([r[:2], r[2:4]]).buffer(batch['width_m']/2, cap_style='flat')
 
 
-def surfaces(plan, slopes):
+def surfaces(plan, slopes, fine_banks=()):
     # The level portions need no grid. Near the few narrow bank walks,
     # split the surface into small patches to follow the heightfield.
     if slopes.is_empty or plan.disjoint(slopes):
@@ -125,18 +125,22 @@ def surfaces(plan, slopes):
         if patch.geom_type != 'Polygon' or patch.is_empty:
             continue
         x0, y0, x1, y1 = patch.bounds
-        for x in range(floor(x0), ceil(x1), 2):
-            for y in range(floor(y0), ceil(y1), 2):
-                tile = box(x, y, x+2, y+2)
+        # At the minimum bank clearance the Stony Island walk crosses
+        # the shoulder of the pond. A 2 m chord there cuts 2 cm below
+        # the terrain. Keep the extra vertices on that slope (T-4492).
+        step = 1 if any(patch.intersects(bank) for bank in fine_banks) else 2
+        for x in range(floor(x0), ceil(x1), step):
+            for y in range(floor(y0), ceil(y1), step):
+                tile = box(x, y, x+step, y+step)
                 if patch.intersects(tile):
                     yield from get_parts(patch.intersection(tile))
 
 
-def paving_batch(kind, plan, slopes, packed=False, snap=False):
+def paving_batch(kind, plan, slopes, packed=False, snap=False, fine_banks=()):
     # A centimetre grid keeps shared edges coincident. Bake polygons with holes
     # once, so a visitor's phone need not union or triangulate hundreds of walks.
     vertices, faces = {}, []
-    for part in surfaces(plan, slopes):
+    for part in surfaces(plan, slopes, fine_banks):
         if part.geom_type != 'Polygon' or part.area < .02:
             continue
         # Clip cells can intersect a curb less than a centimetre from its
@@ -384,6 +388,7 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
               if year == '1893' else {'court': [], 'terrace': [], 'promenade': [], 'path': []})
     surface = {'midway': MIDWAY_1893}.get if year == '1893' else (lambda d, k=None: None)
     banks = []
+    fine_banks = []
     curved_bands = []
     for district in DIRECTORIES[year]:
         survey = read(sources / (district + '-walks.json'))
@@ -405,6 +410,8 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
                 if not field['cell_m']/2 <= margin < bank + field['cell_m']:
                     raise ValueError('Unsafe bank margin')
                 banks.append(band.difference(wet.buffer(margin)))
+                if year == '1893' and margin == field['cell_m'] / 2:
+                    fine_banks.append(banks[-1])
             kind = f['kind']
             if year == '1893':
                 kind = (surface(district) or SURFACES_1893)[kind]
@@ -465,7 +472,9 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
     paved = unary_union([whole, *planks.values()])
     if paved.intersects(wet) or paved.intersection(buildings).area > .01:
         raise ValueError('Paving crossed the bank or a ground-floor wall')
-    batches = [paving_batch(k, v, slopes, packed=year == "1933", snap=year == "1933") for k, v in finishes.items() if v.area > .02]
+    batches = [paving_batch(k, v, slopes, packed=year == "1933", snap=year == "1933",
+                            fine_banks=fine_banks)
+               for k, v in finishes.items() if v.area > .02]
     if year == '1893':
         # Trodden earth: crowds' short cuts at the fair's walk corners, and the
         # neighbourhood's service lanes and kitchen dooryards (T-4417).

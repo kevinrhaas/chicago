@@ -6470,6 +6470,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_fair_routes_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_fair_strollers_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7163,6 +7167,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_source_normals.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_source_untouched.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

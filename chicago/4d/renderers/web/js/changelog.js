@@ -1,4 +1,13 @@
 export const CHANGELOG = [ // newest first
+  { v: 4049, ts: '2026-12-20T23:08:29.956Z', date: 'Dec 20, 2026, 5:08 PM CT', title: 'Everyone\'s eyes and hat bands sit right, whoever appeared first', kind: 'fix',
+    items: [
+      'A third person of the same look no longer has eyes turning about the wrong point.',
+      'A hat\'s band sits on that person\'s own hat, and blinks no longer depend on who loaded first.',
+    ] },
+  { v: 4048, ts: '2026-12-20T22:41:52.449Z', date: 'Dec 20, 2026, 4:41 PM CT', title: 'Watch the Florida Show from the stands', kind: 'feature',
+    items: [
+      'Climb any of three banks of seats and watch a performer wrestle an alligator in the reconstructed tank.',
+    ] },
   { v: 4047, ts: '2026-12-20T22:10:23.751Z', date: 'Dec 20, 2026, 4:10 PM CT', title: 'Smoother approaches at the 1933 fair', kind: 'fix',
     items: [
       'Walk past the Roosevelt embankment to the museum and stadium.',
