@@ -272,6 +272,73 @@ export function describeProfile(profile) {
 }
 
 /**
+ * T-4291 (People H05) — A STRONG COMPUTER'S PEOPLE, ON THE ULTRA IT ALREADY OFFERS.
+ *
+ * The owner's people audit (2026-12-15): a standard and a strong desktop both drew people at
+ * Full, the strong one only sharper. This gives the people their own budget on the one opt-in
+ * path there already is — T-4174's Ultra (ultra.js), picked under Settings › Graphics › Scene
+ * detail — and adds no control of its own. With Ultra drawn on a strong computer, the people
+ * are drawn by PEOPLE_ULTRA below, on top of Full: each finer figure kept farther out (their
+ * projected size on the screen), a sun shadow farther out, every frame's pose farther out and
+ * more heads groomed. Their portraits are the T-4292 face pages (photo-face-pages.js), which
+ * already follow the profile and Ultra; the budget carries that decision so it is read in one
+ * place (`portraits`). It moves no person and no record (doctrine 5): who is drawn, where and in
+ * what is the same at every tier; only how finely.
+ *
+ * ONE FALLBACK. Wherever Ultra is chosen and the people cannot take it, they are drawn by the
+ * detail tier's own budget, exactly as before, and `fallback` says why: a computer that is not
+ * strong, any touch device, a headset session, or a detail other than Full (a crash guard's step
+ * down). A phone or a touch device is never moved, whatever its class or a stored Ultra.
+ *
+ * THE NUMBERS ARE A FIRST SETTING. No real strong desktop has been measured on them yet
+ * (T-4287 records the Mac baseline; the A/B, the memory plateau and the visual review of this
+ * budget are still open on T-4291). Each is Full's own distance taken half as far again, the
+ * step T-4174 took for the sun's map, with the groom's caps raised in step.
+ */
+export const PEOPLE_ULTRA = Object.freeze({
+  /** Metres at which each figure gives way to the next coarser one (Full: 12, 30, 60). */
+  lodBands: Object.freeze([18, 45, 90]),
+  /** A figure casts a sun shadow within this many metres at LOD shadowLod or finer (Full: 30, 1). */
+  shadowM: 45, shadowLod: 1,
+  /** Posed every frame to the first distance, then every 2nd, then every 3rd (Full: 30/2, 50/3). */
+  strideM: Object.freeze([Object.freeze([45, 2]), Object.freeze([75, 3])]),
+  /** The groomed heads (human-hair-dynamics.js HAIR_QUALITY; Full: 16 heads, 220k, 24 m). */
+  hair: Object.freeze({ heads: 24, triangles: 330000, distance: 36, motion_m: 0.008 }),
+});
+
+/** Whether this device's people may take Ultra's budget: a strong computer offered Ultra, never touch. */
+export function peopleUltraEligible({ ultraEligible = false, cls = 'standard', touch = false, coarse = false, headset = false } = {}) {
+  return !!ultraEligible && cls === 'strong' && !touch && !coarse && !headset;
+}
+
+/**
+ * The people budget in force. Pure. `id` is 'ultra' only when Ultra is drawn (chosen, at Full,
+ * not in a headset) on a device peopleUltraEligible admits; otherwise it is the detail tier's
+ * own ('full' | 'balanced' | 'light') and `overrides` is null, so the people are drawn exactly
+ * as that tier draws them. `fallback` names why Ultra was chosen and not taken, else null.
+ * `portraits.capable` is T-4292's rule for the four face pages, unchanged.
+ */
+export function resolvePeopleBudget({ detail = 'full', ultraOn = false, ultraEligible = false, cls = 'standard',
+  touch = false, coarse = false, headset = false, xr = false } = {}) {
+  const tier = ['full', 'balanced', 'light'].includes(detail) ? detail : 'full';
+  const eligible = peopleUltraEligible({ ultraEligible, cls, touch, coarse, headset });
+  let fallback = null;
+  if (ultraOn) {
+    if (touch || coarse || headset) fallback = 'a touch device keeps its own people';
+    else if (!ultraEligible) fallback = 'Ultra is not offered on this device';
+    else if (cls !== 'strong') fallback = 'not a strong computer';
+    else if (tier !== 'full') fallback = `drawn at ${tier}, not Full`;
+    else if (xr) fallback = 'a headset session';
+  }
+  const ultra = !!ultraOn && eligible && tier === 'full' && !xr;
+  return Object.freeze({
+    id: ultra ? 'ultra' : tier, detail: tier, ultra, eligible, fallback: ultra ? null : fallback,
+    overrides: ultra ? PEOPLE_ULTRA : null,
+    portraits: Object.freeze({ capable: !!ultraEligible && (cls === 'strong' || !!ultraOn) }),
+  });
+}
+
+/**
  * T-2901: the front door's device meter — one 0-100 number and five grades.
  *
  * Read from the SAME profile the town boots on, and clamped into the band of

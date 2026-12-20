@@ -52,7 +52,7 @@ import { enuToWorld } from './terrain.js';
 import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
 import { fitEyePivots, fitBlinkTargets } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
-import { HairBudget } from './human-hair-dynamics.js';
+import { HairBudget, HAIR_QUALITY, setUltraHairQuality } from './human-hair-dynamics.js';
 import { hairFor } from './human-hair-styles.js';
 import { dressCloth, looksHairStyle, dressInSeason, EYE_COLOUR } from './human-looks.js';
 import { dressFinery } from './human-finery.js';
@@ -152,10 +152,33 @@ export const ANIMATE_STRIDE_M = Object.freeze([Object.freeze([30, 2]), Object.fr
  */
 let pixelScale = 1;
 export function setHumanPixelScale(s) { pixelScale = Number.isFinite(s) && s > 0 && s < 1 ? s : 1; }
+/**
+ * T-4291 (People H05): the people's own budget on a strong computer drawing Ultra (device-profile.js
+ * PEOPLE_ULTRA, resolved by resolvePeopleBudget and set by main.js). null, as on every other device
+ * and tier, draws each figure by the constants here, unchanged. It applies only at the `full` tier,
+ * so a step down to Balanced or Light is that tier's own people whatever is set. It moves nobody:
+ * the bands a figure's level changes at, how far it casts a shadow, how far it is posed every frame
+ * and how many heads are groomed (layer.update), never who is drawn or where.
+ */
+let peopleBudget = null;
+/** Set the people budget (device-profile.js resolvePeopleBudget's object, or null). True when Ultra's is in force. */
+export function setHumanPeopleBudget(budget) {
+  const o = budget?.overrides ?? null;
+  peopleBudget = o && Array.isArray(o.lodBands) && o.lodBands.length === 3 ? o : null;
+  // The groom's caps go to the hair budget (human-hair-dynamics.js), which every layer's update asks at Full.
+  setUltraHairQuality(peopleBudget?.hair ?? null);
+  return !!peopleBudget;
+}
+/** The LOD bands the people's budget draws `tier` at, or null for the tier's own (chooseHumanLod). */
+function peopleLodBands(tier) { return tier === 'full' && peopleBudget ? peopleBudget.lodBands : null; }
+/** How far a figure at `tier` casts and takes the sun's shadow, and at which levels it casts. */
+export function humanShadowM(tier = 'full') { return tier === 'full' && peopleBudget ? peopleBudget.shadowM : SHADOW_M; }
+export function humanShadowLod(tier = 'full') { return tier === 'full' && peopleBudget ? peopleBudget.shadowLod : 1; }
 /** Frames between poses at `distance` metres (1 = every frame). */
-export function animateEvery(distance) {
+export function animateEvery(distance, tier = 'full') {
   let every = 1;
-  for (const [m, n] of ANIMATE_STRIDE_M) if (distance >= m * pixelScale) every = n;
+  const strides = tier === 'full' && peopleBudget ? peopleBudget.strideM : ANIMATE_STRIDE_M;
+  for (const [m, n] of strides) if (distance >= m * pixelScale) every = n;
   return every;
 }
 export const DRAW_M = 140;
@@ -207,6 +230,24 @@ export const TURN_FRAME_MAX_DEG = 14;
 export const RECHECK_S = 0.5;
 /** T-3439: seconds a level drawn before is kept, parked, for a swap back to it. */
 export const PARK_S = 180;
+/**
+ * T-4291 (H05): the people's budget actually drawn at `tier` now, the numbers the figures are
+ * chosen, shadowed, posed and groomed by, for Settings, a harness and the face (H06) and approach
+ * (H07) work to read instead of re-deriving them. `ultra` says whether Ultra's own is in force.
+ */
+export function humanPeopleBudget(tier = 'full') {
+  const o = tier === 'full' ? peopleBudget : null;
+  const hair = o?.hair ?? HAIR_QUALITY[tier] ?? HAIR_QUALITY.balanced;
+  return {
+    tier, ultra: !!o,
+    lodBands: [...(o?.lodBands ?? LOD_BANDS_BY_TIER[tier] ?? LOD_BANDS_M)],
+    allowedLods: [...(HUMAN_TIERS[tier] ?? HUMAN_TIERS.full)],
+    drawM: DRAW_M_BY_TIER[tier] ?? DRAW_M,
+    shadowM: humanShadowM(tier), shadowLod: humanShadowLod(tier),
+    strideM: (o?.strideM ?? ANIMATE_STRIDE_M).map(([m, n]) => [m, n]), animateM: ANIMATE_M, pixelScale,
+    hair: { heads: hair.heads, triangles: hair.triangles, distance: hair.distance },
+  };
+}
 
 /** § 7: the clip a state plays when the record names none the asset carries. */
 const STATE_CLIPS = {
@@ -330,9 +371,9 @@ const BLINK = ['eyeBlinkLeft', 'eyeBlinkRight'];
 /**
  * The LOD to draw at `distance`, deterministic: the band's LOD clamped into the tier, and,
  * given the LOD drawn now, held until the distance clears the band by LOD_HYSTERESIS.
- * Returns -1 beyond DRAW_M (not drawn).
+ * Returns -1 beyond DRAW_M (not drawn). `ownBands` (T-4291) replaces the tier's bands.
  */
-export function chooseHumanLod(distance, tier = 'full', current = -1, { policy = 'auto', fixed = 0 } = {}) {
+export function chooseHumanLod(distance, tier = 'full', current = -1, { policy = 'auto', fixed = 0 } = {}, ownBands = null) {
   // T-3553: one drawn stays drawn DRAW_HYST_M past the edge, so a walker along it is not
   // drawn and let go to the crowd's card frame by frame.
   const drawM = DRAW_M_BY_TIER[tier] ?? DRAW_M;
@@ -340,7 +381,8 @@ export function chooseHumanLod(distance, tier = 'full', current = -1, { policy =
   const allowed = HUMAN_TIERS[tier] ?? HUMAN_TIERS.full;
   const clamp = (lod) => Math.min(Math.max(lod, allowed[0]), allowed[allowed.length - 1]);
   if (policy === 'fixed') return clamp(fixed);
-  const bands = LOD_BANDS_BY_TIER[tier] ?? LOD_BANDS_M;
+  // T-4291: `ownBands`, the people's Ultra budget's (humanPeopleBudget), in place of the tier's.
+  const bands = ownBands ?? LOD_BANDS_BY_TIER[tier] ?? LOD_BANDS_M;
   let lod = bands.findIndex((band) => distance < band);
   if (lod < 0) lod = bands.length;
   if (current >= 0 && current !== lod) {
@@ -1847,7 +1889,7 @@ export class HumanActor {
       if (stale()) { this.teardown(next); return this.body; }
       if (this.prepare) {
         // Shadows as the level will be drawn, so the programs compiled are the ones it uses.
-        for (const m of [...next.meshes, ...next.extras]) { m.castShadow = this.distance < SHADOW_M && lod <= 1; m.receiveShadow = this.distance < SHADOW_M; }
+        for (const m of [...next.meshes, ...next.extras]) { m.castShadow = this.distance < humanShadowM(this.tier) && lod <= humanShadowLod(this.tier); m.receiveShadow = this.distance < humanShadowM(this.tier); }
         try { await this.prepare(next.scene); } catch { /* the first draw compiles them instead */ }
       }
       // Also check without a shader-preparation callback. A retired same-LOD
@@ -1900,7 +1942,7 @@ export class HumanActor {
       if (!next) { store.release(assetId, at); return; }
       if (stale()) { this.teardown(next); return; }
       if (this.prepare) {
-        for (const m of [...next.meshes, ...next.extras]) { m.castShadow = false; m.receiveShadow = this.distance < SHADOW_M; }
+        for (const m of [...next.meshes, ...next.extras]) { m.castShadow = false; m.receiveShadow = this.distance < humanShadowM(this.tier); }
         try { await this.prepare(next.scene); } catch { /* the first draw compiles them instead */ }
       }
       if (stale()) { this.teardown(next); return; }
@@ -2012,10 +2054,15 @@ export class HumanActor {
   /** Let go of parked levels when out of range, outside the tier, or unused for PARK_S. */
   prune(all = false) {
     const allowed = HUMAN_TIERS[this.tier] ?? HUMAN_TIERS.full;
+    // T-4291: with Ultra's people budget gone, a level drawn only for it is let go at once.
+    const ultraGone = !peopleLodBands(this.tier);
     for (const [lod, body] of this.parked) {
-      if (all || !allowed.includes(lod) || this.clock - body.parkedAt > PARK_S) {
+      const extra = ultraGone && !!this.ultraLods?.has(lod);
+      if (all || !allowed.includes(lod) || this.clock - body.parkedAt > PARK_S || extra) {
         this.parked.delete(lod);
+        this.ultraLods?.delete(lod);
         this.teardown(body);
+        if (extra) this.counters.ultraFreed = (this.counters.ultraFreed ?? 0) + 1;
       }
     }
   }
@@ -2290,12 +2337,13 @@ export class HumanActor {
   applyCosts() {
     const b = this.body;
     if (!b) return;
-    const shadow = this.distance < SHADOW_M && b.lod <= 1;
+    const shadowM = humanShadowM(this.tier), receive = this.distance < shadowM;
+    const shadow = receive && b.lod <= humanShadowLod(this.tier);
     const face = this.distance < FACE_M && b.faces.length > 0;
     const key = `${shadow}|${face}`;
     if (key === this.costs) return;
     this.costs = key;
-    for (const m of [...b.meshes, ...(b.extras ?? [])]) { m.castShadow = shadow; m.receiveShadow = this.distance < SHADOW_M; }
+    for (const m of [...b.meshes, ...(b.extras ?? [])]) { m.castShadow = shadow; m.receiveShadow = receive; }
     // A face out of reach holds still: the blink is let go, the set expression kept.
     if (!face) this.applyFace({ ...this.expression, ...Object.fromEntries(BLINK.map((k) => [k, this.expression[k] ?? this.variation?.photoFace?.eyes?.lid_rest ?? restingLid(this.variation?.age)])) });
   }
@@ -2545,7 +2593,18 @@ export class HumanActor {
     if (!this.inRange && this.recheck > 0) return false;
     this.distance = cameraPosition.distanceTo(this.root.position);
     // (`current` only while drawn: out of range the body kept is not drawn, T-3553.)
-    const lod = chooseHumanLod(this.distance, this.tier, this.inRange ? this.lod : -1, this.instance.lod);
+    // T-4291 (H05): under the people's Ultra budget the level Full would draw is kept beside the
+    // one drawn, on Full's own bands and hysteresis, and taken back when Ultra goes, so Full's
+    // figure returns exactly: one inside Full's band margin (Christine Nelson at 28.55 m, held at
+    // her coarser level coming in) would otherwise keep the finer level Ultra gave her. A level
+    // drawn only for Ultra is noted, and let go once Ultra is off (prune), not parked.
+    const ownBands = peopleLodBands(this.tier);
+    let current = this.inRange ? this.lod : -1;
+    if (ownBands) this.fullLod = chooseHumanLod(this.distance, this.tier, this.fullLod ?? current, this.instance.lod);
+    else if (this.fullLod != null) { current = this.inRange && this.fullLod >= 0 ? this.fullLod : -1; this.fullLod = null; }
+    const lod = chooseHumanLod(this.distance, this.tier, current, this.instance.lod, ownBands);
+    if (ownBands && lod >= 0 && lod !== this.fullLod) (this.ultraLods ??= new Set()).add(lod);
+    else this.ultraLods?.delete(lod);
     this.inRange = lod >= 0;
     if (this.parked.size) this.prune(!this.inRange);
     if (!this.inRange) {
@@ -2571,7 +2630,7 @@ export class HumanActor {
     this.stepTask(dt);
     if (this.posture) { if (!risenAway) this.stepPosture(dt); this.place(); }
     if (!b) { this.visualIdleBody = null; this.animTurned = 0; return true; }
-    const every = animateEvery(this.distance);
+    const every = animateEvery(this.distance, this.tier);
     // T-3639: past 30 m a figure is posed every second or third frame, with the time between.
     // T-4318. A moving Full walker can return to the shared mesh at
     // the next sort. Allow 120 Hz to pose at 60 Hz, avoiding the
@@ -3050,6 +3109,8 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     get timing() { return timing; },
     timingReport() { return timing ? timing.report() : null; },
     get hairStats() { return { ...hairBudget.stats }; },
+    /** T-4291 (H05): the people's budget drawn now, at this layer's tier (humanPeopleBudget). */
+    get peopleBudget() { return humanPeopleBudget(tier); },
     get expressionStats() { return expressionPool.snapshot(); },
 
     /** The selectable, drawn figure under `ndc` (the crosshair when null), nearest first. */
