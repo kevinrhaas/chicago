@@ -4118,7 +4118,7 @@
         {
           "id": "lowney_pavilion",
           "label": "Walter M. Lowney Pavilion",
-          "note": "The plan locates this round concession between Music Hall and the basin. The roof shape is inferred.",
+          "note": "The plan places the shop between Music Hall and the basin. Plate 14 shows a fluted colonnade, glass shopfront, lettered cornice and scaled roof. The height, colors and unseen side are estimates.",
           "parts": [
             {
               "pts": [
@@ -4179,7 +4179,8 @@
           ],
           "source_ids": [
             "union_news_jackson_park_1893",
-            "flinn_1893_official_guide"
+            "flinn_1893_official_guide",
+            "official_views_columbian_1893"
           ],
           "confidence": "reconstructed"
         },

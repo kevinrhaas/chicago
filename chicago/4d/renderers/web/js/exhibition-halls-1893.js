@@ -2,6 +2,7 @@
 // Only the 1893 district requests these elevations. Keep their faces in the
 // existing ground tiles so that picking and shadows use the same geometry.
 import { westForkMidway } from './west-fork-1893.js';
+import { drawLowney } from './lowney-1893.js';
 import { irishMidway } from './irish-midway-1893.js';
 import { bazaarsMidway } from './bazaars-midway-1893.js';
 import { showsMidway } from './shows-midway-1893.js';
@@ -70,6 +71,7 @@ export const halls = new Map([
   ...stateHousesFive,
   ...stateHousesSix,
   ...westForkMidway,
+  ['lowney_pavilion', drawLowney],
   ...irishMidway,
   ...bazaarsMidway,
   ...showsMidway,
