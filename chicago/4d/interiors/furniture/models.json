@@ -10545,6 +10545,155 @@
     }
    },
    "reference": "sears_1902"
+  },
+  "coal_scuttle_gcoal_scuttle_d1904": {
+   "family": "vessel",
+   "size": [
+    0.35,
+    0.4,
+    0.35
+   ],
+   "params": {
+    "profile": "scuttle",
+    "n": 1
+   },
+   "materials": {
+    "body": {
+     "material": "cast_iron",
+     "tint": [
+      0.22,
+      0.22,
+      0.23
+     ]
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1904/coal_scuttle_d1904.glb",
+    "source": "reconstructed:ai-drawn reference coal_scuttle",
+    "credit": "AI-drawn reference picture of a c.1900 coal hod (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.473,
+     0.45,
+     0.379
+    ]
+   }
+  },
+  "set_tubs_gset_tubs_d1904": {
+   "family": "fixture",
+   "size": [
+    1.8,
+    0.9,
+    0.6
+   ],
+   "params": {
+    "style": "tubs"
+   },
+   "materials": {
+    "frame": {
+     "material": "cast_iron"
+    },
+    "body": {
+     "wants": "soapstone"
+    },
+    "well": {
+     "wants": "soapstone",
+     "colour": [
+      0.42,
+      0.44,
+      0.42
+     ]
+    },
+    "iron": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1904/set_tubs_d1904.glb",
+    "source": "reconstructed:ai-drawn reference set_tubs",
+    "credit": "AI-drawn reference picture of a c.1900 set of soapstone laundry tubs (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.948,
+     0.9,
+     0.764
+    ]
+   }
+  },
+  "water_trough_gwater_trough_d1904": {
+   "family": "stable",
+   "size": [
+    1.5,
+    0.6,
+    0.5
+   ],
+   "params": {
+    "style": "trough"
+   },
+   "materials": {
+    "body": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1904/water_trough_d1904.glb",
+    "source": "reconstructed:ai-drawn reference water_trough",
+    "credit": "AI-drawn reference picture of a c.1900 horse watering trough (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.525,
+     0.6,
+     0.697
+    ],
+    "turn": 90
+   }
+  },
+  "ice_box_gice_box_d1904": {
+   "family": "carcase",
+   "size": [
+    0.9,
+    1.4,
+    0.6
+   ],
+   "params": {
+    "plinth": 0.08,
+    "rows": 2,
+    "cols": 2,
+    "top_t": 0.04
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    },
+    "top": {
+     "material": "grained_wood",
+     "tint": [
+      1.45,
+      1.32,
+      1.12
+     ]
+    }
+   },
+   "reference": "sears_1902",
+   "glb": {
+    "file": "1904/ice_box_d1904.glb",
+    "source": "reconstructed:ai-drawn reference ice_box",
+    "credit": "AI-drawn reference picture of a c.1900 ice box (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.609,
+     1.4,
+     0.887
+    ]
+   }
   }
  },
  "kinds": {
@@ -11128,16 +11277,16 @@
    {
     "years": [
      1860,
-     1895
+     1894
     ],
     "model": "coal_scuttle_gcoal_scuttle_drawn"
    },
    {
     "years": [
-     1896,
+     1895,
      1904
     ],
-    "model": "coal_scuttle"
+    "model": "coal_scuttle_gcoal_scuttle_d1904"
    }
   ],
   "coat_on_peg": [
@@ -12126,16 +12275,16 @@
    {
     "years": [
      1880,
-     1895
+     1894
     ],
     "model": "ice_box_gice_box_drawn"
    },
    {
     "years": [
-     1896,
+     1895,
      1904
     ],
-    "model": "ice_box"
+    "model": "ice_box_gice_box_d1904"
    }
   ],
   "implements": [
@@ -13039,9 +13188,16 @@
    {
     "years": [
      1860,
-     1904
+     1894
     ],
     "model": "set_tubs"
+   },
+   {
+    "years": [
+     1895,
+     1904
+    ],
+    "model": "set_tubs_gset_tubs_d1904"
    }
   ],
   "settee": [
@@ -13881,16 +14037,16 @@
    {
     "years": [
      1860,
-     1895
+     1894
     ],
     "model": "water_trough_gwater_trough_drawn"
    },
    {
     "years": [
-     1896,
+     1895,
      1904
     ],
-    "model": "water_trough"
+    "model": "water_trough_gwater_trough_d1904"
    }
   ],
   "weights": [
