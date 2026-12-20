@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { HairBudget } from '../renderers/web/js/human-hair-dynamics.js';
+import { createApproachPlanner } from '../renderers/web/js/human-approach.js';
 import { createHumanExpression, createExpressionPool, expressionTestScope } from './human_expression_test_scope.mjs';
 const THREE = await import(process.env.C4D_THREE_MODULE
   ? pathToFileURL(process.env.C4D_THREE_MODULE).href
@@ -26,8 +27,10 @@ class Actor {
   dispose() { this.emotion.dispose(); this.disposed = true; this.hairBudget?.unregister(this); disposals++; this.root.removeFromParent(); }
 }
 const createLayer = new Function('THREE', 'HumanActor', 'createHumanAssets', 'humanRoleCard', 'HUMAN_TIERS', 'HairBudget', 'createExpressionPool', 'humanHoldsEye',
+  /* T-4293 */ 'createApproachPlanner', 'PREFETCH_TIERS', 'PREFETCH_MAX', 'chooseHumanLod',
   source.slice(start, end).replace('export function', 'function') + '\nreturn createHumanLayer;')(
-  THREE, Actor, () => ({}), () => null, { full: [0], balanced: [1], light: [3] }, HairBudget, createExpressionPool, humanHoldsEye);
+  THREE, Actor, () => ({}), () => null, { full: [0], balanced: [1], light: [3] }, HairBudget, createExpressionPool, humanHoldsEye,
+  createApproachPlanner, ['full', 'balanced'], 3, () => -1);
 const layer = createLayer({ assets: {} });
 const instance = { id: 'hi_rc_bardwell_otis_1835', person_id: 'rc_bardwell_otis',
   interaction: { selectable: true, opens: 'resident_card' } };
