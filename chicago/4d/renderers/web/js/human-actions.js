@@ -113,7 +113,9 @@ const BRIM_HAND = Object.freeze({ up: 0.85, in: 0.45, palmDown: 0.2, curl: 0.18 
 const GRIP = Object.freeze({ along: 0.92, slant: 16 * DEG, radius: 0.075, finger: 0.036, squeeze: 0.3, thumb: 0.045, least: 0.8, share: Object.freeze([0.62, 1, 0.5]), limits: Object.freeze([80, 105, 75]), tip: 0.8 });
 // T-3553: how far a free hand and forearm keep outside a skirt (metres), the most they are put out for
 // it, and how fast they come back in once it no longer needs them out (m/s).
-const CLOTH = Object.freeze({ clear: 0.012, hand: 0.017, max: 0.25, back: 0.25 });
+// T-4456: `straight`, how near its full length (figure metres) a hand put out of the cloth may
+// take an arm: no nearer than that, nor nearer than it already was (keepOutOfCloth).
+const CLOTH = Object.freeze({ clear: 0.012, hand: 0.017, max: 0.25, back: 0.25, straight: 0.01 });
 // Two fists on one handle are at least a hand's breadth apart along it (metres).
 const HAND_APART = 0.09;
 // T-3553: a fist on a round handle turns about it, thumb either way, the handle across the palm at one of
@@ -1159,7 +1161,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   // T-3553: and this frame, how it took it against how it was asked (thumb the other way, turned about
   // the handle), and the handle's own radius where it is not a tool's usual (gripShape `girth`).
   const handHold = { l: { flip: false, roll: 0, girth: null }, r: { flip: false, roll: 0, girth: null } };
-  const clothDir = new THREE.Vector3();
+  const clothDir = new THREE.Vector3(), clothWay = new THREE.Vector3();
   // T-3553: hands clasped behind over a skirt lie on it, not in it ("their hands sweep through
   // the dress", the owner, 2026-12-04): how far back (figure metres) the clasp must go for the wrists
   // and the fingers laid across from them to be CLOTH.clear outside the skirt's outer surface (a
@@ -1219,26 +1221,41 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         const j2 = b2.getWorldPosition(probeV[u++]), j3 = b3.getWorldPosition(probeV[u++]);
         pts.push(j3, probeV[u++].copy(j3).lerp(j2, -0.85));
       }
+      // T-4456: the way out is every probe's way out, the deeper the more (by the square of how
+      // far in), not the deepest's alone: a hand kept 15 cm out of the 1812 private's coat tails
+      // turned its push 14 deg in one frame (his right hand 5.4 deg at 120 Hz) where another
+      // probe became the deepest.
       let need = -Infinity;
+      clothWay.set(0, 0, 0);
       for (let q = 0; q < pts.length; q++) {
         const pt = pts[q], d = cloth(pt, clothDir);
         if (d === null || !Number.isFinite(d)) continue;
         // The probes are on bones. Allow for the thickness of the palm.
         const depth = d + CLOTH.hand * k;
-        if (depth > need) { need = depth; if (need > 0) dir.copy(clothDir); }
+        if (depth > need) need = depth;
+        if (depth > 0) clothWay.addScaledVector(clothDir, depth * depth);
       }
+      if (need > 0 && clothWay.lengthSq() > 1e-12) dir.copy(clothWay).normalize();
       return need;
     };
     const need = inside(st.dir);
     st.m = need > st.m ? need : Math.max(0, st.m - CLOTH.back * k * dt);
     if (!(st.m > 1e-4) || st.dir.lengthSq() < 0.5) return;
+    // T-4456: the arm is swung out at the shoulder, not straightened, past CLOTH.straight of its
+    // length (or past its reach now, where it hangs straighter than that). Near straight the
+    // elbow's angle goes as the root of what is left of the reach: a wrist put 4 mm past it took
+    // John Glessner's right elbow from about 16 deg bent to straight in one 120 Hz frame at his
+    // stop. The wrist still goes out along the push; only its distance from the shoulder is held.
+    const most = Math.max(wrist.distanceTo(up), (L[`upper_${s}`] + L[`lower_${s}`] - CLOTH.straight) * k);
     const put = (to) => {
+      const far = to.distanceTo(up);
+      if (far > most) to.sub(up).multiplyScalar(most / far).add(up);
       reach(s, to, pole, 1);
       bones[`lowerarm_${s}`].updateMatrixWorld(true);
       orientHand(s, f, p, 1);
     };
     const to = wrist.clone().addScaledVector(st.dir, Math.min(st.m, CLOTH.max * k));
-    put(to);
+    put(to.clone());
     // Once more where the arm, reaching out, is still in (a hand going round behind the bell).
     const again = new THREE.Vector3(), more = inside(again);
     if (more > 1e-3 && again.lengthSq() > 0.5) {

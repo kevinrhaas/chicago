@@ -138,6 +138,13 @@ export const PENDULUM = Object.freeze({ omega: 4.2, zeta: 0.35, length: 0.7, max
 export const SEATED_DEG = 70;  // a thigh raised past this: sitting, the asset's own weights
 const STAND_DEG = 55;          // and back below this
 const NEED_MIN = 0.002;        // a push under 2 mm is no push
+// T-4456: solve()'s hand-off from the waist bone to the hem bone, by the hem's share of a sample
+// over the waist's (it was a step at 0.5), and the least share a bone takes a sample with.
+const HAND_OFF = Object.freeze([0.35, 0.65]);
+const GAIN_MIN = 0.05;
+// T-4456: how many times as far as a leg sample has moved from where it stood it may push the cloth
+// (measure). 1 kept the coat tails too close on the stride (test_human_coat's vent); 8 does not.
+const PUSH_PER_MOVED = 8;
 const LEGS = ['thigh_l', 'thigh_r', 'calf_l', 'calf_r'];
 const NEEDED = ['pelvis', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r'];
 const SIDES = ['l', 'r'];
@@ -968,8 +975,15 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     const { allow, rayK, rayGain, raySin, rayCos, rowAllow, yHem, yTop, restS } = b;
     for (let s = 0; s < n; s++) {
       // Where it stood (the allowance clears it there): it cannot push by more than it moved.
+      // T-4456: and it opens the cloth as it moves, not all at once. Where the allowance under-reads
+      // a rest leg (a coat's skirts drawn close over the thigh), a sample pushed nothing until it
+      // had moved NEED_MIN and then its whole depth: the 1812 private's coat tails 10-15 cm out in
+      // the first 1/120 s of his start, and his right hand, kept out of them, with them. A sample
+      // now pushes at most PUSH_PER_MOVED times as far as it has moved; past a centimetre or two of
+      // stride that is its whole depth, as before (the back vent stays lapped: test_human_coat).
       const ex = sX[s] - restS[s * 3], ey = sy[s] - restS[s * 3 + 1], ez = sZ[s] - restS[s * 3 + 2];
-      if (ex * ex + ey * ey + ez * ez < NEED_MIN * NEED_MIN) continue;
+      const moved = Math.sqrt(ex * ex + ey * ey + ez * ez);
+      if (moved < NEED_MIN) continue;
       // A leg just under the hem still reaches into the cloth by its own girth (the calf of a
       // shin swung back under a coat's skirts): it pushes there with its section at the hem.
       let y = sy[s], rho = sR[s];
@@ -992,7 +1006,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
         if (rc + rho - a < NEED_MIN) continue;
         const along = X * raySin[j] + Z * rayCos[j], perp = X * rayCos[j] - Z * raySin[j], disc = rho * rho - perp * perp;
         if (disc < 0) continue;
-        const d = along + Math.sqrt(disc) - a;
+        const d = Math.min(along + Math.sqrt(disc) - a, PUSH_PER_MOVED * moved);
         if (d < NEED_MIN) continue;
         const v = d / rayGain[j];
         for (let q = 0; q < 2; q++) { const k = rayK[j * 2 + q], c = k * SAMPLES + s; if (v > need[c]) need[c] = v; }
@@ -1008,14 +1022,26 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       const t = (yTop - sy[s]) / len, A = wA(t), Bw = wB(t), lam = t / tMid, mu = (t - tMid) / (1 - tMid);
       gainQ[s] = A * (1 - Bw) * lam + A * Bw * (lam - lamH * mu); gainH[s] = A * Bw * mu;
     }
+    // Each sample's shortfall is taken up by the bone that carries the cloth there: the hem bone
+    // where its share is the larger (over half the waist's), the waist bone above. T-4456: shared
+    // between them across a band about that line (HAND_OFF), not handed from one to the other at
+    // it: a knee sample crossing it in one frame moved the front panels' waist opening 7-11 cm and
+    // the hem's back 3 cm at once (John Glessner's coat mid-walk and at his stop), and the hand
+    // kept out of the skirts was put out with them. Either way the sample is held out: what is
+    // added to the two is exactly its shortfall, a share to each.
     for (let k = 0; k < N_PANELS; k++) {
       let uQ = 0, uH = 0;
       for (let pass = 0; pass < 2; pass++) {
         for (let s = 0; s < n; s++) {
           const nd = need[k * SAMPLES + s]; if (!nd) continue;
           const a = gainQ[s], bb = gainH[s];
-          if (bb > 0.5 * a && bb > 0.05) uH = Math.max(uH, (nd - a * uQ) / bb);
-          else if (a > 0.05) uQ = Math.max(uQ, (nd - bb * uH) / a);
+          const short = nd - a * uQ - bb * uH;
+          if (!(short > 0)) continue;
+          const canQ = a > GAIN_MIN, canH = bb > GAIN_MIN;
+          if (!canQ && !canH) continue;
+          const t = !canQ ? 1 : !canH ? 0 : smooth((bb / a - HAND_OFF[0]) / (HAND_OFF[1] - HAND_OFF[0])) * smooth((bb - GAIN_MIN) / GAIN_MIN);
+          if (t > 0) uH += (t * short) / bb;
+          if (t < 1) uQ += ((1 - t) * short) / a;
         }
       }
       reqQ[k] = clamp(uQ, 0, MAX_WAIST_M); reqH[k] = clamp(uH, 0, MAX_HEM_M);
