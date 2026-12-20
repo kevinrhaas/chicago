@@ -227,7 +227,8 @@ export function cableTrain(g,s,p,q,ground,out,lift,full,{wheels=true,only=null}=
   const state=s.id.endsWith('state_cable');
   const paint=state?0x792d22:0x255048, brass=0xd4a34a;
   const angle=Math.atan2(q[0]-p[0],p[1]-q[1]), cos=Math.cos(angle), sin=Math.sin(angle);
-  const destinations=[state?'SIXTY-THIRD ST.':'JACKSON PARK',...Array(s.trailer_count ?? 0).fill(s.trailer_destination)];
+  // (a line may sign its own grip car: the Cottage Grove cars by the fair, cottage-cable-1893.js)
+  const destinations=[s.destination ?? (state?'SIXTY-THIRD ST.':'JACKSON PARK'),...Array(s.trailer_count ?? 0).fill(s.trailer_destination)];
   const spacing=8.16;
   for(const [i,destination] of destinations.entries()) {
     if(only!==null && i!==only) continue;
@@ -357,7 +358,8 @@ function tracks(g,s,ground,out,full) {
   for(const shift of cable?[1.76]:[-2.12,2.12]) {
     let path=offset(s.path,shift);
     if(cable) {
-      sidewalks(g,s,ground,full,out.transit);
+      // (a line laid where the scene draws its own walks, or none, draws none: `walks: false`)
+      if(s.walks!==false) sidewalks(g,s,ground,full,out.transit);
       // T-4414: the trains run now (cable-run-1893.js), so none stands parked on the return track.
       path=turnout(path);
     }
