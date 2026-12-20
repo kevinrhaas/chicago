@@ -40,6 +40,7 @@ import { packInspect } from './inspect.mjs';
 import { placesOf } from './occupants.mjs';   // T-4094: the people indoors, and who answers a door (T-4095)
 import { placeBusiness } from './business.mjs';   // T-4083: a shop furnished for its trade
 import { validatePlan } from './plan.mjs';          // T-4086: an authored landmark's plan, checked
+import { housePlan } from './prairie-1904.mjs';     // T-4440: a 1904 Prairie Avenue house, planned here
 
 /** The ticket's "about 40 m": a door this near is prepared before the visitor reaches it. */
 export const PREFETCH_M = 40;
@@ -121,6 +122,15 @@ function segDist([x, z], a, b) {
   return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
 }
 
+/** Whether a plan point lies within a ring (even-odd). */
+export function inRing(x, z, ring) {
+  let k = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, zi] = ring[i], [xj, zj] = ring[j];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) k = !k;
+  }
+  return k;
+}
 const inBox = (x, z, pts) => {
   const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
   return x >= Math.min(...xs) && x <= Math.max(...xs) && z >= Math.min(...zs) && z <= Math.max(...zs);
@@ -133,13 +143,22 @@ const inBox = (x, z, pts) => {
  * thread. payload { building ({ id, kit, e, n, width_m, depth_m, eave_m, bearing_deg, base_m,
  * row }), template (its kit.json template, variants and all), library (rooms-YYYY.json),
  * kits (T-4116, optional: { period, dressing, models, trades? }, the period, dressing and model kits,
- * and the trades table), business (T-4083, optional: business.mjs businessOf's answer), authored (T-4086, optional plan in place of a template) }.
+ * and the trades table), business (T-4083, optional: business.mjs businessOf's answer), authored (T-4086, optional plan in place of a template),
+ * mansion (T-4440, optional: { shell, people }, a 1904 house's shell and census, planned by mansion.mjs
+ * on the worker and then entered as an authored plan is) }.
  * Answers { ok, building, plan, form, bake, mesh, stoop, furniture, ms } or { ok: false, errors }.
  * With kits the rooms are furnished and dressed, `furniture` is what they draw (models.mjs
  * instancesOf) and the walk holds the visitor off what stands on the floor; without, as before.
  */
-export function prepareEntry({ building, template, library, kits = null, business = null, authored = null }) {
+export function prepareEntry({ building, template, library, kits = null, business = null, authored = null, mansion = null }) {
   const t0 = Date.now();
+  // T-4440: a 1904 house's rooms are planned from its shell here, off the main thread, then taken as authored
+  if (!authored && mansion?.shell) {
+    let m;
+    try { m = housePlan(mansion.shell, library, mansion.people ?? []); } catch (err) { m = { ok: false, errors: [`plan: ${err?.message ?? err}`] }; }
+    if (!m.ok) return { ok: false, building: building?.id, errors: m.errors?.length ? m.errors : ['no plan'] };
+    authored = m.plan;
+  }
   // T-4086: a landmark's rooms are authored (interiors/landmarks/<year>.json), checked, never generated
   const g = authored ? authoredPlan(authored, building) : planFor(building, template, library);
   if (!g?.ok) return { ok: false, building: building?.id, errors: g?.errors ?? ['no plan'] };
@@ -269,6 +288,8 @@ export function entryWalk(entry, frame, opts = {}) {
   function withinShell(e, n) {
     const [x, z] = toPlan(frame, e, n), fp = entry.plan.footprint;
     if (Math.abs(x) <= fp.width_m / 2 && Math.abs(z) <= fp.depth_m / 2) return true;
+    // T-4440: and a part standing out of the main body (a 1904 house's rear wings)
+    if (Array.isArray(fp.parts) && fp.parts.some((q) => Array.isArray(q.polygon) && inRing(x, z, q.polygon))) return true;
     return doorEdges.some(({ edge: [a, b] }, i) => {
       const dx = x - a[0], dz = z - a[1], [nx, nz] = bake.doors[i].normal;
       const out = dx * nx + dz * nz;

@@ -39,8 +39,8 @@ An open question can cover multiple structures, a proposed exhibit, landscape wo
 
 - **French Bakery** — The guide locates the bakery east of the Stock Pavilion, but the numbered outline needs confirmation.
 - **Midway subdivisions** — Maps generally identify concession parcels rather than individual houses. Garden huts, rear sheds, fenced plots and unmapped subdivisions remain open.
-- **Nursery exhibit and captive balloon** — The plan marks grounds, not specific buildings. A balloon requires a separate airborne model.
-- **Ice Railway and Sliding Railway** — These are linear ride and transit structures. Their original alignments need separate track, station and crossing work.
+- **Nursery exhibit and captive balloon** — The plan marks grounds, not specific buildings. The balloon park is built (T-4412, north side next to the Chinese Village per Wade's handbook); the nursery grounds remain open.
+- **Ice Railway and Sliding Railway** — The Ice Railway is built behind St. Peter's model (T-4412, alignment reconstructed). The Barre Sliding Railway never operated and is not drawn.
 - **Model Eiffel Tower** — The map labels the model without confirming its form or precise wall line. The published guide calls it a miniature.
 - **Ferris Wheel machinery** — The revolving mechanism, underground engines, individual ticket booths and fenced entrances are omitted.
 - **West and east Midway entrance structures** — The Illinois Central subways, circular crossing and numbered east gate service buildings need confirmation. The map and the April plan differ.

@@ -438,7 +438,7 @@ function ride(ft, service, stop, seconds = 900) {
   const cable = createDowntownTransit(down.downtown_transit, flat, null, 'full', streets).cable;
   const ways = cable.exchanges.reduce((a, x) => a + x.ways.filter(Boolean).length, 0);
   const all = cable.service.stops.length;
-  assert.ok(ways >= all - 4, `every corner on a north-south street has a way to the sidewalk (${ways} of ${all})`);
+  assert.equal(ways, all, `every corner has a way to the sidewalk (${ways} of ${all})`);
   for (let i = 0; i < 6000; i++) cable.service.update(0.2);
   const went = cable.exchanges.reduce((a, x) => a + x.counts.released, 0), came = cable.exchanges.reduce((a, x) => a + x.counts.arrived, 0);
   assert.ok(went > 10 && came > 10, `cable car riders walk off along the sidewalk (${went}) and people come to ride (${came})`);

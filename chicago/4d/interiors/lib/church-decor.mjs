@@ -12,7 +12,7 @@ import { painter } from './works-decor.mjs';
 
 const CREAM = [238, 230, 212], WALNUT = [104, 70, 46], OAK = [128, 92, 60], GILT = [206, 168, 92];
 const STONE = [224, 216, 198], RIB = [192, 178, 152], MARBLE = [244, 240, 230], SHADE = [74, 56, 46];
-const HEMP = [172, 152, 112], SALLY = [150, 40, 36];
+const HEMP = [172, 152, 112], SALLY = [150, 40, 36], GLASS = [252, 248, 236];
 
 export function drawChurchDecor(B, plan, room, tags) {
   const ch = plan.church;
@@ -321,11 +321,21 @@ function chandeliers(D, lamps, top) {
       const t0 = 2 * Math.PI * i / n, t1 = 2 * Math.PI * (i + 1) / n;
       D.bar('lime_plaster', GILT, [x + rr * Math.cos(t0), ring, z + rr * Math.sin(t0)], [x + rr * Math.cos(t1), ring, z + rr * Math.sin(t1)], 0.04);
     }
+    // twelve burners on the ring, each in a frosted tulip shade (neck, belly, lip) big enough to
+    // read from the pews; six arms carry the ring from the centre, which ends in a drop finial
     for (let i = 0; i < 6; i++) {
-      const t = 2 * Math.PI * i / 6, px = x + rr * Math.cos(t), pz = z + rr * Math.sin(t);
-      D.bar('lime_plaster', GILT, [x, ly, z], [px, ring, pz], 0.035);
-      D.cyl('lime_plaster', GILT, 'y', [px, pz], 0.06, ring, ring + 0.1, 8, true);
-      D.cyl('lime_plaster', [250, 244, 226], 'y', [px, pz], 0.045, ring + 0.1, ring + 0.24, 8, true);   // the glass
+      const t = 2 * Math.PI * i / 6;
+      D.bar('lime_plaster', GILT, [x, ly, z], [x + rr * Math.cos(t), ring, z + rr * Math.sin(t)], 0.035);
+    }
+    D.cyl('lime_plaster', GILT, 'y', [x, z], 0.16, ly - 0.06, ly + 0.06, 10, true);
+    D.cyl('lime_plaster', GILT, 'y', [x, z], 0.07, ly - 0.42, ly - 0.06, 8, true);
+    D.cyl('lime_plaster', GILT, 'y', [x, z], 0.11, ly - 0.52, ly - 0.42, 8, true);
+    for (let i = 0; i < 12; i++) {
+      const t = 2 * Math.PI * (i + 0.5) / 12, px = x + rr * Math.cos(t), pz = z + rr * Math.sin(t);
+      D.cyl('lime_plaster', GILT, 'y', [px, pz], 0.07, ring, ring + 0.06, 8, true);
+      D.cyl('lime_plaster', GLASS, 'y', [px, pz], 0.06, ring + 0.06, ring + 0.1, 8, false);
+      D.cyl('lime_plaster', GLASS, 'y', [px, pz], 0.11, ring + 0.1, ring + 0.24, 10, false);
+      D.cyl('lime_plaster', GLASS, 'y', [px, pz], 0.085, ring + 0.24, ring + 0.3, 10, true);
     }
   }
 }

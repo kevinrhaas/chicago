@@ -39,6 +39,15 @@ export const ON_VIEW = Object.freeze({
   // the Viking ship on July 8 as a liberty", so it is drawn from 8 July, four days early.
   viking_ship: Object.freeze({ from: '1893-07-08', arrived: '1893-07-12', liberty: true, cite: 'Official Views, plate 70; Chicago Tribune via Chicagology for 12 July', url: 'https://chicagology.com/columbiaexpo/fair005/' }),
   ic_express_terminal: Object.freeze({ from: '1893-07-03', source_id: REPORT, cite: 'Report of the President, printed p. 140', url: REPORT_URL }),
+  // T-4433: the Iroquois party's arrival was reported on 29 June ("Famous Indians Arrive", Chicago Inter
+  // Ocean, cited by Beck); their bark house beside the Penobscot wigwams is drawn from that day.
+  // T-4439: the Santa Maria dropped anchor before the fair on 7 July, 147 days out of Cadiz (her
+  // captain's log, via Chicagology). The Pinta and the Nina crossed with her; their own day is not
+  // known, so they are drawn from hers (a liberty, L-1893-naval-caravels-4439).
+  santa_maria_caravel_1893: Object.freeze({ from: '1893-07-07', source_id: 'chicagology_caravels_1893', cite: 'Captain Concas’s log, via Chicagology', url: 'https://chicagology.com/columbiaexpo/fair064/' }),
+  pinta_caravel_1893: Object.freeze({ from: '1893-07-07', liberty: true, source_id: 'chicagology_caravels_1893', cite: 'Drawn from the Santa Maria’s day; Chicagology', url: 'https://chicagology.com/columbiaexpo/fair064/' }),
+  nina_caravel_1893: Object.freeze({ from: '1893-07-07', liberty: true, source_id: 'chicagology_caravels_1893', cite: 'Drawn from the Santa Maria’s day; Chicagology', url: 'https://chicagology.com/columbiaexpo/fair064/' }),
+  iroquois_bark_house_1893: Object.freeze({ from: '1893-06-29', source_id: 'beck_wcf_ethnology_villages_2016', cite: 'Chicago Inter Ocean, 29 June 1893, via Beck, note 28', url: 'https://worldhistoryconnected.press.uillinois.edu/13.3/forum_01_beck.html' }),
 });
 
 /**
@@ -95,6 +104,8 @@ const HAPPENINGS = [
     source_id: REPORT, cite: 'Report of the President, printed p. 226' },
   { day: '1893-07-07', en: 'The Santa Maria drops anchor at the fair.', es: 'La Santa María fondea en la feria.',
     cite: "Captain Concas's log, quoted by Chicagology", url: 'https://chicagology.com/columbiaexpo/fair064/' },
+  { day: '1893-07-07', en: 'The caravel Santa Maria anchors off the fair.', es: 'La carabela Santa María fondea frente a la feria.',
+    source_id: 'chicagology_caravels_1893', cite: 'Captain Concas’s log, via Chicagology', url: 'https://chicagology.com/columbiaexpo/fair064/' },
   { day: '1893-07-10', en: 'Cold Storage burns this afternoon.', es: 'El almacén frigorífico arde esta tarde.', cite: ON_VIEW.cold_storage_house.cite, url: COLD_FIRE },
   { day: '1893-07-12', en: 'The Viking is welcomed at Chicago.', es: 'El Viking es recibido en Chicago.',
     cite: 'Chicago Tribune, via Chicagology', url: 'https://chicagology.com/columbiaexpo/fair005/' },

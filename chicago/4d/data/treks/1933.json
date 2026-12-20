@@ -1,0 +1,1288 @@
+{
+  "schema_version": 1,
+  "scene": "1933",
+  "ticket": "T-4409",
+  "liberty": "L-1933-treks-4409",
+  "gate": {
+    "id": "gate-23rd",
+    "at": [
+      2040.0,
+      -3808.0
+    ],
+    "label": "The 23rd Street gate"
+  },
+  "doc": "Treks at A Century of Progress (Kevin, 2026-12-18): five start inside the 23rd Street gate, one (Wheels of a Century) at the 31st Street gate, because General Motors is 1.6 km south. Goal kinds as data/treks/1871.json: reach, look and board (sky_ride, island_bus). Every fact a goal tells is in the trek's evidence, cited; the goals, their order, the choices, the clocks and the stars are ours (L-1933-treks-4409).",
+  "treks": [
+    {
+      "id": "rocket-car",
+      "kind": "trek",
+      "length": "short",
+      "minutes": 5,
+      "par_s": 300,
+      "title": "Rocket Car Over the Lagoon",
+      "premise": "Two steel towers stand over everything at the fair. Walk up the lagoon from the 23rd Street gate and catch a rocket car across.",
+      "start": {
+        "at": [
+          2040.0,
+          -3808.0
+        ],
+        "yaw_deg": 75,
+        "label": "Inside the 23rd Street gate",
+        "how": "Take the Illinois Central to its 23rd Street station and walk in through the 23rd Street gate.",
+        "evidence": [
+          "gate-23rd"
+        ]
+      },
+      "goals": [
+        {
+          "id": "thermometer",
+          "kind": "look",
+          "at": [
+            2098.0,
+            -3778.0
+          ],
+          "r": 30,
+          "look_at": [
+            2142.0,
+            -3753.0
+          ],
+          "within_deg": 35,
+          "label": "The Havoline Thermometer",
+          "task": "Find the giant thermometer and look up at it",
+          "moment": {
+            "kind": "learn",
+            "text": "Two hundred feet tall, just north of the gate. Its makers called it a \"Monument to Chicago's Climate.\"",
+            "evidence": [
+              "havoline"
+            ]
+          },
+          "text": "The Havoline Thermometer: neon columns climbing a 200-foot tower, read from across the grounds.",
+          "evidence": [
+            "havoline"
+          ]
+        },
+        {
+          "id": "science-court",
+          "kind": "reach",
+          "at": [
+            2006.0,
+            -3033.0
+          ],
+          "r": 30,
+          "label": "The court of the Hall of Science",
+          "task": "Walk up the lagoon to the Hall of Science",
+          "moment": {
+            "kind": "learn",
+            "text": "The fair's theme, printed in its guide: \"Science Finds, Industry Applies, Man Conforms.\"",
+            "evidence": [
+              "motto"
+            ]
+          },
+          "text": "The Hall of Science, the fair's theme building, with its court opening on the lagoon.",
+          "evidence": [
+            "motto"
+          ]
+        },
+        {
+          "id": "sky-ride",
+          "kind": "board",
+          "vehicle": "sky_ride",
+          "at": [
+            1874.0,
+            -2901.0
+          ],
+          "r": 30,
+          "label": "The Sky Ride's mainland tower",
+          "task": "Board a rocket car at the mainland tower",
+          "moment": {
+            "kind": "learn",
+            "text": "The towers stand 628 feet high. The rocket cars hang 200 feet up, on cables 1,850 feet across the lagoon.",
+            "evidence": [
+              "sky-ride"
+            ]
+          },
+          "text": "Aboard a rocket car, 200 feet over the lagoon, bound for Northerly Island.",
+          "evidence": [
+            "sky-ride"
+          ]
+        }
+      ],
+      "complete": "Up in a rocket car, with the whole fair under you.",
+      "keepsake": {
+        "family": "Wayfinding",
+        "id": "trek-rocket-car",
+        "title": "Rocket Car Over the Lagoon",
+        "text": "Walked from the 23rd Street gate past the Havoline Thermometer and the Hall of Science, and rode the Sky Ride across the lagoon."
+      },
+      "evidence": [
+        {
+          "id": "gate-23rd",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "Visitors came by the Illinois Central to the fair's 23rd Street entrance, beside the Midway.",
+          "locator": "Official Guide, p. 123 (\"when you turn south from the Twenty-third Street entrance\"); the 23rd Street station is the electric line's, as this scene runs it."
+        },
+        {
+          "id": "havoline",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The Havoline Thermometer was a 200-foot tower just north of the 23rd Street entrance, dedicated as a \"Monument to Chicago's Climate.\"",
+          "locator": "Official Guide, p. 103."
+        },
+        {
+          "id": "motto",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The guide gave the fair's theme as \"Science Finds — Industry Applies — Man Conforms.\"",
+          "locator": "Official Guide, p. 11, \"Theme of Fair Is Science\"."
+        },
+        {
+          "id": "sky-ride",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The Sky Ride's two steel towers were 628 feet high; cables crossed 1,850 feet between them, with the rocket cars hung 200 feet above the ground.",
+          "locator": "Official Guide, p. 197."
+        }
+      ]
+    },
+    {
+      "id": "believe-it-or-not",
+      "kind": "trek",
+      "length": "short",
+      "minutes": 5,
+      "par_s": 240,
+      "title": "Believe It or Not",
+      "premise": "South from the 23rd Street gate runs the Midway, where the showmen's fronts shout the loudest. Find six of its oddest shows.",
+      "start": {
+        "at": [
+          2040.0,
+          -3808.0
+        ],
+        "yaw_deg": 160,
+        "label": "Inside the 23rd Street gate",
+        "how": "Take the Illinois Central to its 23rd Street station and walk in through the 23rd Street gate.",
+        "evidence": [
+          "midway-first"
+        ]
+      },
+      "goals": [
+        {
+          "id": "living-wonders",
+          "kind": "look",
+          "at": [
+            2172.0,
+            -4350.0
+          ],
+          "r": 30,
+          "look_at": [
+            2134.0,
+            -4355.0
+          ],
+          "within_deg": 40,
+          "label": "Duke Mills' sideshow",
+          "task": "Find the Living Wonders sideshow",
+          "moment": {
+            "kind": "learn",
+            "text": "The guide promised \"living wonders,\" the Siamese Twins and giant people. Duke Mills ran this show and another beside it.",
+            "evidence": [
+              "living-wonders",
+              "duke-mills"
+            ]
+          },
+          "text": "A Duke Mills show front on the Midway. The guide's words for the people inside were the showmen's, not theirs.",
+          "evidence": [
+            "living-wonders",
+            "duke-mills"
+          ]
+        },
+        {
+          "id": "midget-village",
+          "kind": "reach",
+          "at": [
+            2226.0,
+            -4420.0
+          ],
+          "r": 22,
+          "label": "The Midget Village",
+          "task": "Find the gate of the Midget Village",
+          "moment": {
+            "kind": "learn",
+            "text": "Sixty small people lived in its little houses, cooked and waited table, and put on plays. The village printed its own paper too.",
+            "evidence": [
+              "midget-village",
+              "village-news"
+            ]
+          },
+          "text": "The Midget Village, a town of small houses with its own towers, restaurant and theatre.",
+          "evidence": [
+            "midget-village"
+          ]
+        },
+        {
+          "id": "two-headed-baby",
+          "kind": "look",
+          "at": [
+            2250.0,
+            -4506.0
+          ],
+          "r": 16,
+          "look_at": [
+            2222.0,
+            -4509.0
+          ],
+          "within_deg": 40,
+          "label": "The arch with the painted stork",
+          "task": "Find the arch with the painted stork",
+          "moment": {
+            "kind": "choose",
+            "prompt": "A REAL TWO-HEADED BABY, says the arch over Lew Dufour's little kiosk.",
+            "choices": [
+              {
+                "id": "pay",
+                "label": "Pay and go in",
+                "item": "A Two-Headed Baby ticket",
+                "seconds": 20,
+                "text": "You pay at the kiosk under the stork. What waited inside, the papers did not say."
+              },
+              {
+                "id": "pass",
+                "label": "Walk on",
+                "text": "You leave the stork to the next crowd."
+              }
+            ]
+          },
+          "text": "Lew Dufour's Two-Headed Baby, between Carter's Temple of Mystery and the Snake Show.",
+          "evidence": [
+            "row-of-fronts"
+          ]
+        },
+        {
+          "id": "snake-show",
+          "kind": "look",
+          "at": [
+            2250.0,
+            -4521.0
+          ],
+          "r": 12,
+          "look_at": [
+            2223.0,
+            -4519.0
+          ],
+          "within_deg": 40,
+          "label": "Clif Wilson's Snake Show",
+          "task": "Find the jungle front of the Snake Show",
+          "moment": {
+            "kind": "learn",
+            "text": "Clif Wilson of Tampa ran it. Among his people was Carey Jones, billed as \"Snakeoid.\"",
+            "evidence": [
+              "snake-show",
+              "wilson"
+            ]
+          },
+          "text": "Clif Wilson's Snake Show, behind its \"picturesque jungle front.\"",
+          "evidence": [
+            "snake-show"
+          ]
+        },
+        {
+          "id": "ripleys",
+          "kind": "reach",
+          "at": [
+            2249.0,
+            -4537.0
+          ],
+          "r": 12,
+          "label": "Ripley's Believe It or Not",
+          "task": "Reach the door of Ripley's show",
+          "moment": {
+            "kind": "choose",
+            "prompt": "Robert Ripley's Believe It or Not show, the tallest front in the row.",
+            "choices": [
+              {
+                "id": "in",
+                "label": "Go in",
+                "item": "A Believe It or Not program",
+                "seconds": 20,
+                "text": "You come out with a program and a story nobody at home will believe."
+              },
+              {
+                "id": "on",
+                "label": "Keep going",
+                "text": "You save your dime for the alligators."
+              }
+            ]
+          },
+          "text": "Ripley's Believe It or Not, last in the row of show fronts.",
+          "evidence": [
+            "row-of-fronts"
+          ]
+        },
+        {
+          "id": "alligators",
+          "kind": "reach",
+          "at": [
+            2270.0,
+            -4592.0
+          ],
+          "r": 16,
+          "label": "The Florida Show",
+          "task": "Find the alligator wrestling",
+          "moment": {
+            "kind": "learn",
+            "text": "Behind the thatched front that shouts ALLIGATOR WRESTLING, stands ring a tank where daring youths dive in and wrestle the alligators. Its Seminole village was on the Midway too.",
+            "evidence": [
+              "alligators",
+              "florida-show"
+            ]
+          },
+          "text": "The Florida Show, where \"daring youths dive into tanks and wrestle with alligators.\"",
+          "evidence": [
+            "alligators",
+            "florida-show"
+          ]
+        }
+      ],
+      "complete": "Six shows, and the alligators to finish.",
+      "keepsake": {
+        "family": "Wayfinding",
+        "id": "trek-believe-it-or-not",
+        "title": "Believe It or Not",
+        "text": "Walked the Midway from the 23rd Street gate past its sideshows, the Midget Village and Ripley's, to the alligator wrestling."
+      },
+      "evidence": [
+        {
+          "id": "midway-first",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The Midway began just south of the 23rd Street entrance.",
+          "locator": "Official Guide, p. 123."
+        },
+        {
+          "id": "living-wonders",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The guide's Midway page offered the \"living wonders,\" the Siamese Twins, giant people and other \"freaks.\"",
+          "locator": "Official Guide, p. 123."
+        },
+        {
+          "id": "duke-mills",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "Two Midway shows were operated by the Duke Mills Corporation.",
+          "locator": "Official Guide, p. 162, list of exhibitors."
+        },
+        {
+          "id": "midget-village",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "In the Midget Village sixty small people lived in tiny houses, served food and gave theatrical performances.",
+          "locator": "Official Guide, pp. 123 and 135."
+        },
+        {
+          "id": "village-news",
+          "confidence": "attested",
+          "sources": [
+            "century_progress_visitor_guide_june_1933"
+          ],
+          "text": "The Midget Village News, a fair paper, printed visitors' information in June 1933.",
+          "locator": "Midget Village News, June 1933, pp. 8–9."
+        },
+        {
+          "id": "row-of-fronts",
+          "confidence": "attested",
+          "sources": [
+            "billboard_midway_june_1933"
+          ],
+          "text": "Carter's Temple of Mystery, Lew Dufour's Two-Headed Baby, Clif Wilson's Snake Show and Ripley's stood in a row on the Midway.",
+          "locator": "The Billboard, 3 June 1933, p. 61."
+        },
+        {
+          "id": "snake-show",
+          "confidence": "attested",
+          "sources": [
+            "billboard_midway_june_1933"
+          ],
+          "text": "Wilson's show had a \"picturesque jungle front\"; Carey Jones was billed as Snakeoid.",
+          "locator": "The Billboard, 3 June 1933, p. 61, third column."
+        },
+        {
+          "id": "wilson",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The guide lists Clif Wilson of Tampa on the Midway.",
+          "locator": "Official Guide, p. 188."
+        },
+        {
+          "id": "alligators",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The guide promised a place \"where daring youths dive into tanks and wrestle with alligators,\" and lists a Seminole Indian village and alligator wrestling show on the Midway.",
+          "locator": "Official Guide, pp. 123 and 185."
+        },
+        {
+          "id": "florida-show",
+          "confidence": "attested",
+          "sources": [
+            "newberry_florida_show_1933"
+          ],
+          "text": "Postcards show the Florida Show's thatched front lettered ALLIGATOR WRESTLING.",
+          "locator": "Newberry NBY 417576 and 415681."
+        }
+      ]
+    },
+    {
+      "id": "three-towers",
+      "kind": "trek",
+      "length": "short",
+      "minutes": 6,
+      "par_s": 330,
+      "title": "The Three Towers",
+      "premise": "Cross to Northerly Island, ride the island bus north, and find the government's own buildings and their three white towers.",
+      "start": {
+        "at": [
+          2040.0,
+          -3808.0
+        ],
+        "yaw_deg": 80,
+        "label": "Inside the 23rd Street gate",
+        "how": "Take the Illinois Central to its 23rd Street station and walk in through the 23rd Street gate.",
+        "evidence": []
+      },
+      "goals": [
+        {
+          "id": "island",
+          "kind": "reach",
+          "at": [
+            2346.0,
+            -3660.0
+          ],
+          "r": 24,
+          "label": "The island end of the Venetian Bridge",
+          "task": "Cross the Venetian Bridge to the island",
+          "moment": {
+            "kind": "learn",
+            "text": "One bus line ran from the north entrance round Northerly Island to the east end of this bridge, ten cents a trip.",
+            "evidence": [
+              "bus-line"
+            ]
+          },
+          "text": "Northerly Island, at the east end of the Venetian Bridge, where the island bus turns.",
+          "evidence": [
+            "bus-line"
+          ]
+        },
+        {
+          "id": "island-bus",
+          "kind": "board",
+          "vehicle": "island_bus",
+          "at": [
+            2358.0,
+            -3646.0
+          ],
+          "r": 24,
+          "label": "The island auto-liner",
+          "task": "Board the island auto-liner going north",
+          "moment": {
+            "kind": "learn",
+            "text": "Sixty Greyhound auto-liners ran inside the grounds, each built for 100 people, the seats facing out for the view.",
+            "evidence": [
+              "auto-liners"
+            ]
+          },
+          "text": "Aboard a Greyhound auto-liner. Ride north and get off at the Federal Building.",
+          "evidence": [
+            "auto-liners",
+            "dime"
+          ]
+        },
+        {
+          "id": "pylons",
+          "kind": "look",
+          "at": [
+            2318.0,
+            -2700.0
+          ],
+          "r": 40,
+          "look_at": [
+            2365.0,
+            -2747.0
+          ],
+          "within_deg": 40,
+          "label": "The Federal Building",
+          "task": "Get off and find the three white towers",
+          "moment": {
+            "kind": "learn",
+            "text": "The Federal Building's three pylons rise 150 feet, for the three branches of government, over a gold dome.",
+            "evidence": [
+              "federal"
+            ]
+          },
+          "text": "The United States Government Building, its three pylons over the island.",
+          "evidence": [
+            "federal"
+          ]
+        },
+        {
+          "id": "court-of-states",
+          "kind": "reach",
+          "at": [
+            2403.0,
+            -2751.0
+          ],
+          "r": 18,
+          "label": "The Court of States",
+          "task": "Find the rickshaws by the Court of States",
+          "moment": {
+            "kind": "choose",
+            "prompt": "College boys push rickshaws round the halls, a dollar forty an hour.",
+            "choices": [
+              {
+                "id": "ride",
+                "label": "Hire a rickshaw",
+                "item": "A rickshaw ride",
+                "seconds": -15,
+                "text": "A student pushes you round the court, telling you what is in every hall."
+              },
+              {
+                "id": "walk",
+                "label": "Walk on",
+                "text": "You keep your dollar forty."
+              }
+            ]
+          },
+          "text": "The rickshaw stand by the Federal Building.",
+          "evidence": [
+            "rickshaws"
+          ]
+        },
+        {
+          "id": "states",
+          "kind": "reach",
+          "at": [
+            2490.0,
+            -2781.0
+          ],
+          "r": 20,
+          "label": "The Hall of States",
+          "task": "Cross the Court of States to the Hall of States",
+          "moment": {
+            "kind": "learn",
+            "text": "The States building wraps round the Federal Building in a V. Its sunken gardens are the Court of States, with doors to each state's exhibit.",
+            "evidence": [
+              "states"
+            ]
+          },
+          "text": "The Hall of States, round the Court of States.",
+          "evidence": [
+            "states"
+          ]
+        }
+      ],
+      "complete": "Over the bridge, up the island and into the Court of States.",
+      "keepsake": {
+        "family": "Wayfinding",
+        "id": "trek-three-towers",
+        "title": "The Three Towers",
+        "text": "Crossed the Venetian Bridge, rode the island auto-liner and found the Federal Building's three towers and the Court of States."
+      },
+      "evidence": [
+        {
+          "id": "bus-line",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "A bus line ran from the north entrance to the Planetarium and on to the south end of Northerly Island, the east end of the Venetian Bridge, at 10c a trip.",
+          "locator": "Official Guide, p. 194."
+        },
+        {
+          "id": "auto-liners",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "Sixty Greyhound \"auto-liners\", each for 100 people, served the grounds; their seats lay lengthwise and faced outward.",
+          "locator": "Official Guide, p. 144."
+        },
+        {
+          "id": "dime",
+          "confidence": "attested",
+          "sources": [
+            "century_progress_visitor_guide_june_1933"
+          ],
+          "text": "The fair's promotion director told visitors to \"use the dime turnstiles and ride far as you wish.\"",
+          "locator": "Midget Village News, June 1933, p. 9."
+        },
+        {
+          "id": "federal",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The Federal Building's pylons were 150 feet high, gold and white, over a gold dome; the guide's itinerary calls them the three white pylons.",
+          "locator": "Official Guide, pp. 197 and 209."
+        },
+        {
+          "id": "rickshaws",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "Rickshaws cost $1.40 an hour and were pushed by college boys who could tell about the exhibits.",
+          "locator": "Official Guide, p. 194."
+        },
+        {
+          "id": "states",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The States building, in a V behind the Federal Building, framed sunken gardens called the Court of States, with entrances to the state exhibits.",
+          "locator": "Official Guide, pp. 85–86 and 89."
+        }
+      ]
+    },
+    {
+      "id": "pavilions-of-the-nations",
+      "kind": "trek",
+      "length": "short",
+      "minutes": 6,
+      "par_s": 330,
+      "title": "Pavilions of the Nations",
+      "premise": "North along the lagoon, other countries built their own pavilions. Visit five of them, from a golden temple to an aeroplane.",
+      "start": {
+        "at": [
+          2040.0,
+          -3808.0
+        ],
+        "yaw_deg": 350,
+        "label": "Inside the 23rd Street gate",
+        "how": "Take the Illinois Central to its 23rd Street station and walk in through the 23rd Street gate.",
+        "evidence": []
+      },
+      "goals": [
+        {
+          "id": "lama-temple",
+          "kind": "look",
+          "at": [
+            1880.0,
+            -3010.0
+          ],
+          "r": 30,
+          "look_at": [
+            1855.0,
+            -2975.0
+          ],
+          "within_deg": 40,
+          "label": "The Bendix Lama Temple",
+          "task": "Find the temple with the golden roofs",
+          "moment": {
+            "kind": "learn",
+            "text": "A copy of the Golden Pavilion of 1767 in Jehol, China: 28,000 pieces, numbered there and put together here. Its roofs carry $25,000 of gold leaf.",
+            "evidence": [
+              "lama"
+            ]
+          },
+          "text": "The Bendix Lama Temple, a Chinese Lama temple rebuilt on the fairgrounds.",
+          "evidence": [
+            "lama"
+          ]
+        },
+        {
+          "id": "japan",
+          "kind": "reach",
+          "at": [
+            1800.0,
+            -3010.0
+          ],
+          "r": 24,
+          "label": "The Japanese Pavilion",
+          "task": "Find the Japanese Pavilion",
+          "moment": {
+            "kind": "choose",
+            "prompt": "Workmen from Japan built this pavilion with their own tools and materials.",
+            "choices": [
+              {
+                "id": "in",
+                "label": "Look at the dioramas",
+                "seconds": 15,
+                "item": "A postcard of Japan",
+                "text": "Inside are dioramas of Japanese landscapes and cities, lacquer and porcelain."
+              },
+              {
+                "id": "on",
+                "label": "Go on north",
+                "text": "You leave Japan for Czechoslovakia."
+              }
+            ]
+          },
+          "text": "The Japanese Pavilion, beside the temple.",
+          "evidence": [
+            "japan"
+          ]
+        },
+        {
+          "id": "czech",
+          "kind": "look",
+          "at": [
+            1920.0,
+            -2840.0
+          ],
+          "r": 30,
+          "look_at": [
+            1914.0,
+            -2805.0
+          ],
+          "within_deg": 40,
+          "label": "Czechoslovakia's pavilion",
+          "task": "Find Czechoslovakia's pavilion",
+          "moment": {
+            "kind": "learn",
+            "text": "Across from Italy's, it showed Czech glassware and needlework.",
+            "evidence": [
+              "czech"
+            ]
+          },
+          "text": "The Czechoslovakian Pavilion.",
+          "evidence": [
+            "czech"
+          ]
+        },
+        {
+          "id": "sweden",
+          "kind": "look",
+          "at": [
+            1940.0,
+            -2745.0
+          ],
+          "r": 24,
+          "look_at": [
+            1905.0,
+            -2739.0
+          ],
+          "within_deg": 40,
+          "label": "The Swedish Pavilion",
+          "task": "Find the yellow cube on the Avenue of Flags",
+          "moment": {
+            "kind": "learn",
+            "text": "Sweden's pavilion is a yellow cube, its plaza set with marbles and bronzes by Carl Milles.",
+            "evidence": [
+              "sweden"
+            ]
+          },
+          "text": "The Swedish Pavilion on the Avenue of Flags.",
+          "evidence": [
+            "sweden"
+          ]
+        },
+        {
+          "id": "italy",
+          "kind": "reach",
+          "at": [
+            2005.0,
+            -2790.0
+          ],
+          "r": 22,
+          "label": "The Italian Pavilion",
+          "task": "Reach Italy's pavilion",
+          "moment": {
+            "kind": "learn",
+            "text": "Italy shaped its building like a giant aeroplane, for General Balbo's seaplanes that flew from Italy to the fair.",
+            "evidence": [
+              "italy"
+            ]
+          },
+          "text": "The Italian Pavilion, at the south end of the Avenue of Flags.",
+          "evidence": [
+            "italy"
+          ]
+        }
+      ],
+      "complete": "Five countries in five minutes, and Italy's aeroplane last.",
+      "keepsake": {
+        "family": "Wayfinding",
+        "id": "trek-pavilions-of-the-nations",
+        "title": "Pavilions of the Nations",
+        "text": "Walked from the Lama Temple and the Japanese Pavilion to Czechoslovakia, Sweden and Italy."
+      },
+      "evidence": [
+        {
+          "id": "lama",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The Bendix Lama Temple reproduced the Golden Pavilion of 1767 at Jehol: 28,000 pieces numbered in China and assembled at the fair, its roof covered with $25,000 of 23-karat gold leaf.",
+          "locator": "Official Guide, p. 66."
+        },
+        {
+          "id": "japan",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The Japanese Pavilion was built by engineers and workmen from Japan with their own tools and materials, with dioramas, lacquer and porcelain inside.",
+          "locator": "Official Guide, p. 197."
+        },
+        {
+          "id": "czech",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "Czechoslovakia's building, across from Italy's, showed its industries, glassware and needlework.",
+          "locator": "Official Guide, pp. 93–95, \"Czechoslovakian Pavilion\"."
+        },
+        {
+          "id": "sweden",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The Swedish Pavilion on the Avenue of Flags was a cube-shaped yellow building, its plaza set with marbles and bronzes by Carl Milles.",
+          "locator": "Official Guide, pp. 93–95, \"Swedish Pavilion\"."
+        },
+        {
+          "id": "italy",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The Italian Pavilion at the south end of the Avenue of Flags was designed to recall General Italo Balbo's seaplane flight from Italy to the fair; it reminded one of a gigantic aeroplane.",
+          "locator": "Official Guide, pp. 91–92 and 194."
+        }
+      ]
+    },
+    {
+      "id": "fort-to-future",
+      "kind": "trek",
+      "length": "short",
+      "minutes": 5,
+      "par_s": 300,
+      "title": "From the Fort to the Future",
+      "premise": "Walk a hundred and thirty years in five minutes, from a log fort to a house of glass.",
+      "start": {
+        "at": [
+          2040.0,
+          -3808.0
+        ],
+        "yaw_deg": 160,
+        "label": "Inside the 23rd Street gate",
+        "how": "Take the Illinois Central to its 23rd Street station and walk in through the 23rd Street gate.",
+        "evidence": []
+      },
+      "goals": [
+        {
+          "id": "fort",
+          "kind": "reach",
+          "at": [
+            2290.0,
+            -4512.0
+          ],
+          "r": 18,
+          "label": "Old Fort Dearborn",
+          "task": "Step inside the log stockade of Fort Dearborn",
+          "moment": {
+            "kind": "learn",
+            "text": "Built as the first Fort Dearborn was built in 1803, with a blockhouse at two corners. The real one stood where Michigan Avenue crosses the river.",
+            "evidence": [
+              "fort"
+            ]
+          },
+          "text": "Old Fort Dearborn, rebuilt near 26th Street. The real fort stands in this app's 1812.",
+          "evidence": [
+            "fort"
+          ]
+        },
+        {
+          "id": "wigwam",
+          "kind": "look",
+          "at": [
+            2334.0,
+            -4596.0
+          ],
+          "r": 22,
+          "look_at": [
+            2315.0,
+            -4601.0
+          ],
+          "within_deg": 40,
+          "label": "The Wigwam",
+          "task": "Find the Wigwam in the Lincoln Group",
+          "moment": {
+            "kind": "learn",
+            "text": "Lincoln's cabins and the Rutledge tavern are full size. The Wigwam, where he was nominated, is a miniature: the real one stood at Lake and Market streets.",
+            "evidence": [
+              "wigwam"
+            ]
+          },
+          "text": "The Wigwam, in the Lincoln Group.",
+          "evidence": [
+            "wigwam"
+          ]
+        },
+        {
+          "id": "house-of-tomorrow",
+          "kind": "look",
+          "at": [
+            2340.0,
+            -4840.0
+          ],
+          "r": 26,
+          "look_at": [
+            2366.0,
+            -4851.0
+          ],
+          "within_deg": 40,
+          "label": "The House of Tomorrow",
+          "task": "Find the House of Tomorrow",
+          "moment": {
+            "kind": "learn",
+            "text": "A garage and an airplane hangar on the ground floor, deck terraces above, and no closets at all.",
+            "evidence": [
+              "tomorrow"
+            ]
+          },
+          "text": "The House of Tomorrow, glass all round.",
+          "evidence": [
+            "tomorrow"
+          ]
+        }
+      ],
+      "complete": "From 1803 to tomorrow, on foot.",
+      "keepsake": {
+        "family": "Wayfinding",
+        "id": "trek-fort-to-future",
+        "title": "From the Fort to the Future",
+        "text": "Walked from Old Fort Dearborn past Lincoln's Wigwam to the House of Tomorrow."
+      },
+      "evidence": [
+        {
+          "id": "fort",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The fair's Fort Dearborn, near 26th Street, was built as the first fort was built in 1803, with blockhouses at the northeast and southwest corners; the original stood near where Michigan Avenue crosses the Chicago River.",
+          "locator": "Official Guide, p. 128."
+        },
+        {
+          "id": "wigwam",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "In the Lincoln Group all but the Wigwam were full-size reproductions; the Wigwam was a miniature, its original at Lake and Market streets.",
+          "locator": "Official Guide, p. 132."
+        },
+        {
+          "id": "tomorrow",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The House of Tomorrow had an airplane hangar and garage on the ground floor, deck terraces, and movable wardrobes in place of closets.",
+          "locator": "Official Guide, p. 70."
+        }
+      ]
+    },
+    {
+      "id": "wheels-of-a-century",
+      "kind": "trek",
+      "length": "short",
+      "minutes": 5,
+      "par_s": 240,
+      "title": "Wheels of a Century",
+      "premise": "The motor makers and the railroads built the fair's south end. Walk from the car showrooms to the locomotives.",
+      "start": {
+        "at": [
+          2345.0,
+          -5322.0
+        ],
+        "yaw_deg": 95,
+        "label": "Inside the 31st Street gate",
+        "how": "Ride a Greyhound auto-liner down the mainland to its 31st Street stop, at the south gate.",
+        "evidence": [
+          "auto-liners"
+        ]
+      },
+      "goals": [
+        {
+          "id": "gm-tower",
+          "kind": "look",
+          "at": [
+            2440.0,
+            -5312.0
+          ],
+          "r": 30,
+          "look_at": [
+            2507.0,
+            -5343.0
+          ],
+          "within_deg": 35,
+          "label": "The General Motors tower",
+          "task": "Look up at the General Motors tower",
+          "moment": {
+            "kind": "learn",
+            "text": "The tower stands 176 feet over the lobby. Behind the showrooms is a whole assembly plant.",
+            "evidence": [
+              "gm-tower"
+            ]
+          },
+          "text": "The General Motors Building and its striped tower.",
+          "evidence": [
+            "gm-tower"
+          ]
+        },
+        {
+          "id": "assembly",
+          "kind": "reach",
+          "at": [
+            2470.0,
+            -5352.0
+          ],
+          "r": 16,
+          "label": "General Motors' doors",
+          "task": "Find the doors under the tower",
+          "moment": {
+            "kind": "choose",
+            "prompt": "Inside, a thousand people at a time watch cars built on the line.",
+            "choices": [
+              {
+                "id": "watch",
+                "label": "Watch the assembly line",
+                "seconds": 20,
+                "item": "A General Motors folder",
+                "text": "Raw steel goes in one door and comes out a finished car at the other."
+              },
+              {
+                "id": "on",
+                "label": "Go on to Chrysler",
+                "text": "You leave the line running behind you."
+              }
+            ]
+          },
+          "text": "The doors under General Motors' tower.",
+          "evidence": [
+            "assembly-line"
+          ]
+        },
+        {
+          "id": "chrysler",
+          "kind": "look",
+          "at": [
+            2410.0,
+            -5440.0
+          ],
+          "r": 30,
+          "look_at": [
+            2445.0,
+            -5508.0
+          ],
+          "within_deg": 40,
+          "label": "The Chrysler Motors Building",
+          "task": "Find Chrysler's lofty pylons",
+          "moment": {
+            "kind": "choose",
+            "prompt": "Behind Chrysler's pylons, sedans are driven hard round a quarter-mile test track and over its hump.",
+            "choices": [
+              {
+                "id": "ride",
+                "label": "Ride a lap of the track",
+                "seconds": 25,
+                "item": "A Plymouth test-track card",
+                "text": "The driver takes the turns fast and the sedan bounds over the hump."
+              },
+              {
+                "id": "on",
+                "label": "Watch from the terrace",
+                "text": "A sedan comes off the hump with all four wheels in the air."
+              }
+            ]
+          },
+          "text": "The Chrysler Motors Building, its pylons in a ring.",
+          "evidence": [
+            "chrysler",
+            "test-track"
+          ]
+        },
+        {
+          "id": "hanging-roof",
+          "kind": "look",
+          "at": [
+            2460.0,
+            -5650.0
+          ],
+          "r": 30,
+          "look_at": [
+            2516.0,
+            -5731.0
+          ],
+          "within_deg": 40,
+          "label": "The Travel and Transport dome",
+          "task": "Find the roof that hangs from twelve towers",
+          "moment": {
+            "kind": "learn",
+            "text": "The dome hangs 125 feet up on cables from twelve steel towers, so the hall below has no columns.",
+            "evidence": [
+              "dome"
+            ]
+          },
+          "text": "The Travel and Transport Building's hanging dome.",
+          "evidence": [
+            "dome"
+          ]
+        },
+        {
+          "id": "wings",
+          "kind": "look",
+          "at": [
+            2588.0,
+            -5700.0
+          ],
+          "r": 24,
+          "look_at": [
+            2640.0,
+            -5697.0
+          ],
+          "within_deg": 40,
+          "label": "The Wings of a Century stage",
+          "task": "Find the Wings of a Century stage",
+          "moment": {
+            "kind": "learn",
+            "text": "Horses, trail wagons, ten trains and old vehicles under their own steam play the century of transport here.",
+            "evidence": [
+              "wings"
+            ]
+          },
+          "text": "The stage of Wings of a Century, by the lake.",
+          "evidence": [
+            "wings"
+          ]
+        },
+        {
+          "id": "royal-scot",
+          "kind": "reach",
+          "at": [
+            2565.0,
+            -5872.0
+          ],
+          "r": 22,
+          "label": "The Royal Scot",
+          "task": "Find Britain's Royal Scot among the engines",
+          "moment": {
+            "kind": "give",
+            "item": "A General Motors folder",
+            "text": "You swap your General Motors folder with a Royal Scot man for his train's leaflet.",
+            "without": "Nothing to swap: you read the engine's name off its nameplate instead."
+          },
+          "text": "The Royal Scot, crack train of the London, Midland and Scottish, beside the American engines.",
+          "evidence": [
+            "royal-scot"
+          ]
+        }
+      ],
+      "complete": "From the assembly line to the Royal Scot.",
+      "keepsake": {
+        "family": "Wayfinding",
+        "id": "trek-wheels-of-a-century",
+        "title": "Wheels of a Century",
+        "text": "Walked from General Motors and Chrysler past Travel and Transport and Wings of a Century to the Royal Scot."
+      },
+      "evidence": [
+        {
+          "id": "auto-liners",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "Greyhound auto-liners ran the length of the grounds from the north entrance to the south end.",
+          "locator": "Official Guide, p. 144."
+        },
+        {
+          "id": "gm-tower",
+          "confidence": "attested",
+          "sources": [
+            "sanborn_1933_century_progress"
+          ],
+          "text": "The April 1933 plan gives the General Motors lobby a 176-foot tower, with the assembly line behind.",
+          "locator": "Sanborn, April 1933, image 4."
+        },
+        {
+          "id": "assembly-line",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "Behind General Motors' display rooms was a complete assembly plant where 1,000 people at a time could watch raw materials become finished cars.",
+          "locator": "Official Guide, p. 50."
+        },
+        {
+          "id": "chrysler",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The Chrysler Motors building rose just north of Travel and Transport, \"with its lofty pylons.\"",
+          "locator": "Official Guide, p. 52."
+        },
+        {
+          "id": "dome",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The Travel and Transport building's roof was suspended 125 feet above the ground by cables from twelve steel towers, to keep the exhibit space clear.",
+          "locator": "Official Guide, p. 47."
+        },
+        {
+          "id": "wings",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "Wings of a Century used horses, seven trail wagons, ten trains and historical vehicles under their own power.",
+          "locator": "Official Guide, p. 46."
+        },
+        {
+          "id": "royal-scot",
+          "confidence": "attested",
+          "sources": [
+            "century_of_progress_1933_official_guide"
+          ],
+          "text": "The Royal Scot, crack train of the London, Midland and Scottish Railway, was shown with the American railroads' engines.",
+          "locator": "Official Guide, pp. 49–50."
+        },
+        {
+          "id": "test-track",
+          "confidence": "attested",
+          "sources": [
+            "macs_motor_city_chrysler_1933"
+          ],
+          "text": "A quarter-mile test track beside the Chrysler building, with drivers showing the 1933 Plymouth six times a day.",
+          "locator": "Mac's Motor City Garage, on a 1933 film."
+        }
+      ]
+    }
+  ]
+}

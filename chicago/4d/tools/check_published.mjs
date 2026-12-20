@@ -195,7 +195,7 @@ function verifyCompactRecord(rel) {
   const shipped = JSON.parse(readFileSync(path.join(SITE, rel), 'utf8'));
   return isDeepStrictEqual(record, shipped) ? null : rel + ': compact record differs from source';
 }
-const compactInteriors = /^(?:interiors\/(?:landmarks|library|furniture)\/.+|data\/context\/1871\/(?:residents|occupancy))\.json$/;
+const compactInteriors = /^(?:interiors\/(?:landmarks|library|furniture|shells)\/.+|data\/context\/1871\/(?:residents|occupancy))\.json$/;
 const fairContext = 'data/context/1893.json';
 const paving = existsSync(path.join(REPO, fairContext))
   ? await import('../renderers/web/js/paving-data.js') : null;

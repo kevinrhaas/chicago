@@ -157,21 +157,26 @@ def _scoreboard(b, ppm, rng):
     d = ImageDraw.Draw(im)
     rows = b["rows"]
     n = b["innings"]
+    # T-4175 (round four): `total` adds a last frame, headed "R", for the runs in all
+    cols = n + (1 if b.get("total") else 0)
     head = h * 0.26
     name_w = w * 0.28
-    cell = (w - name_w - 0.1 * ppm) / n
+    cell = (w - name_w - 0.1 * ppm) / cols
     f = _font("roman", head * 0.62)
     lw = max(1, round(0.03 * ppm))
-    for i in range(n):
+    for i in range(cols):
         x = name_w + i * cell
-        t = str(i + 1)
+        t = str(i + 1) if i < n else "R"
         d.text((x + (cell - d.textlength(t, font=f)) / 2, head * 0.12), t, font=f, fill=letter)
+    if cols > n:   # the total's frame set off from the innings by a rule
+        x = name_w + n * cell
+        d.line([(x, head * 0.2), (x, h - 0.1 * ppm)], fill=letter, width=lw)
     rh = (h - head - 0.1 * ppm) / len(rows)
     for r, name in enumerate(rows):
         y = head + r * rh
         fn = _fit(d, name, "egyptian", rh * 0.5, name_w - 0.3 * ppm)
         d.text((0.15 * ppm, y + rh * 0.22), name, font=fn, fill=letter)
-        for i in range(n):   # the empty frames the score is hung in, chalk-white edged
+        for i in range(cols):   # the empty frames the score is hung in, chalk-white edged
             x = name_w + i * cell
             d.rectangle([x + 0.08 * ppm, y + 0.1 * ppm, x + cell - 0.08 * ppm, y + rh - 0.1 * ppm],
                         outline=_mix(letter, ground, 0.35), width=lw)

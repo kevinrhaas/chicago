@@ -1860,13 +1860,14 @@ The owner's decision card on 2026-12-18 (recommended "Raise to 795 MB"). The all
 to **795 MiB**: 795 + 138.5 = 933.5 MiB, 20 MiB under the deploy's 1,000,000,000-byte limit
 (953.674 MiB). Storage only; every other gate is unchanged.
 
-## 29. The 1871 leftovers, rounds 2-4, 795 -> 798 MiB (T-4192..T-4196, 2026-12-20)
+## 29. Batch #3073, 795 -> 798 MiB (2026-12-19)
 
-The 1871 leftovers PR (#3059: the Haymarket's hay scales, the Prairie Avenue Seminary, the
-Christian Brothers' academy and the Academy of the Holy Name, the Church of the Messiah from
-Carbutt's stereographs, and Ogden's Grove hall, each with its phone twin) put the published tree
-at 795.4 MiB once merged with dev, and 795.94 MiB with round 4.
+Dev stood at 794.2 MiB once the 1933 fifth round (#3079) landed. Batch #3073 (#3034 fair
+treks, #3068 1893 cable-car sidewalks, #3072 Woodlawn street trees, #3075 1871 gas shades,
+#3076 the walk-in Prairie Avenue houses, #3077 the ball game's fourth round, #3078 the 1893
+hall visitors) read 795.2 MiB against 795, and #3064 (the 1893 peoples' villages, Battleship
+Illinois and caravels) and #3059 (the 1871 leftovers) add about 0.8 MiB more.
 
-The owner's decision card on 2026-12-20 (recommended "Raise to 798 MB"). The allowance moves to
+The owner's decision card (recommended "Raise to 798 MB"). The allowance moves to
 **798 MiB**: 798 + 138.5 = 936.5 MiB, 17 MiB under the deploy's 1,000,000,000-byte limit
 (953.674 MiB). Storage only; every other gate is unchanged.
