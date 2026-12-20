@@ -50,7 +50,7 @@ import { loadVariationKit, personVariation, applyVariationSteps, disposeVariants
 import { loadMeshoptDecoder, disposeLoadedAsset } from './scene-loader.js';
 import { enuToWorld } from './terrain.js';
 import { dressSkin, dressPhotoLooks, restingLid } from './human-skin.js';
-import { fitEyePivots, fitBlinkTargets } from './human-skin.js';
+import { fitEyePivots, fitBlinkTargets, figureSourceReady, readyFigureSource, releaseSeatedEyes } from './human-skin.js';
 import { dressHairSteps, dressHeadcloth } from './human-hair.js';
 import { HairBudget } from './human-hair-dynamics.js';
 import { hairFor } from './human-hair-styles.js';
@@ -673,8 +673,8 @@ function dueShared() {
 
 /**
  * T-4325 (H40): a turn no longer runs one step past its budget. Each queue learns what its
- * steps cost: a figure's build by the phase the step follows (HumanActor.buildPhase: clone,
- * variation, looks, measure, hair, dress, finish), any other job (a shared body, a face's
+ * steps cost: a figure's build by the phase the step follows (HumanActor.buildPhase: source
+ * (T-4455, a parse's first figure only), clone, variation, looks, measure, hair, dress, finish), any other job (a shared body, a face's
  * preparation) by its kind and the step's number. An estimate goes up at once to a new longest
  * and down a quarter of the way each time the step runs shorter. A turn that has already run a
  * step does not start one expected to take it past its budget; that step leads the next turn.
@@ -2042,6 +2042,9 @@ export class HumanActor {
   *buildSteps(gltf, lod, variation = null) {
     // T-4325: `buildPhase` names the part of the build each step runs (takeSteps times it and
     // learns its cost by it); the variation has a step of its own, ended by the yield after it.
+    // T-4455: the export's shared blink and cornea, once per parse, from the export itself, in a
+    // step of its own (the first figure of each parse pays it), so no later step writes the source.
+    if (!figureSourceReady(gltf.scene)) { this.buildPhase = 'source'; readyFigureSource(gltf.scene); yield; }
     this.buildPhase = 'clone';
     const scene = cloneSkinned(gltf.scene); yield;
     this.buildPhase = 'variation';
@@ -2119,8 +2122,11 @@ export class HumanActor {
     this.buildPhase = 'finish';
     // The same reconstructed linen/wool weave and wear as the drivers, after
     // each resident's colours and any replacement uniform materials are chosen.
-    // No texture or material is allocated; a driver's later call is idempotent.
+    // No texture is allocated, and no material but a hat's twin with its own band (T-4455, a
+    // varied person's hat); a driver's later call is idempotent.
     clothHuman(scene);
+    // T-4455: a hat band of its own on a twin of the shared material (fabric.js hatBand) goes with the figure.
+    scene.traverse((o) => { for (const m of o.isMesh ? [o.material].flat() : []) if (m?.userData?.chiBandOwned && !looked.includes(m)) looked.push(m); });
     // T-4030: every piece of them catches the lamps', windows' and fire's light at night
     // (figure-light.js), chained last over every hook above; nothing by day.
     if (this.roomLight) this.roomLight.lightFigure(scene, looked);
@@ -2157,6 +2163,7 @@ export class HumanActor {
     // T-3491: his own skin and iris clones (human-looks.js) go with the level.
     for (const m of new Set(body.looked ?? [])) m.dispose();
     for (const g of new Set(body.meshes.map(m => m.geometry).filter(g => g?.userData?.chiPhotoEyeOwned))) g.dispose();
+    releaseSeatedEyes(body.meshes); // T-4455: moved eyes shared with figures that move theirs alike
     if (body.scene.userData?.chiPrivatePhotoGeometries) disposePrivateVariations(body.scene);
     this.assets.release(body.assetId, body.lod);
   }

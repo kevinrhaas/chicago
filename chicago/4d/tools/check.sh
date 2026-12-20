@@ -10353,5 +10353,11 @@ step "Nearby face pages: four held through twenty swaps with no repeat upload on
 step "1893 Wooded Island lamp posts: the 101 posts' places along the main paths and the other 29 along the lesser paths are derived from the island's walks (T-4441)" \
   python3 tools/lay_island_lamps_1893.py --check
 
+# T-4455: building a figure leaves its shared GLTF as it was (bytes, transforms, binds, morph
+# weights); the busy street's same-parse runs are in test_human_stalls.mjs above. Added at the
+# end to keep earlier steps in their --part k/N slots.
+step "Building any number of figures from one parsed GLTF leaves its geometry, transforms, binds and morph weights as readied; the same person is the same figure whoever came first (T-4455)" \
+  node tools/test_human_source_untouched.mjs
+
 check_summary
 exit $CHECK_FAILED

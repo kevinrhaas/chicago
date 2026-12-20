@@ -33,9 +33,11 @@ const stubSkirt = () => null;
 // T-3523: a soldier's musket hand (human-garrison.js); these figures carry nothing.
 const stubGarrisonCarry = () => null;
 // T-3553: the 18+ jaunts' fight motions (human-fight.js) handed to the hands; these figures fight nothing.
-const HumanActor = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool',
+// T-4455: teardown lets go of moved eyes shared between figures; the stand-in bodies have none.
+const stubReleaseSeatedEyes = () => {};
+const HumanActor = new Function('THREE', 'createHumanLife', 'createHumanActions', 'createHumanGait', 'createHumanSkirt', 'enuToWorld', 'restingLid', 'garrisonCarry', 'fightMotions', 'createHumanExpression', 'createExpressionPool', 'releaseSeatedEyes',
   `${constants}\n${actorSource}\nreturn HumanActor;`)(THREE, stubLife, stubActions, stubGait, stubSkirt,
-  (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null, createHumanExpression, createExpressionPool);
+  (e, n, h, out) => out.set(e, h, -n), restingLid, stubGarrisonCarry, null, createHumanExpression, createExpressionPool, stubReleaseSeatedEyes);
 
 // The asset store, counting what is parsed and let go.
 const acquired = [], released = [];

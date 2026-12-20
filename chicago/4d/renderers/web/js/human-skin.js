@@ -1267,7 +1267,7 @@ function seatEyeGlobes(root, meshes) {
   const p = skin.geometry.attributes.position, R = restMatrix(skin, root), P = new Float32Array(p.count*3), v = new THREE.Vector3();
   for (let i=0;i<p.count;i++) v.fromBufferAttribute(p,i).applyMatrix4(R).toArray(P,i*3);
   const edges = lidEdges({P,index:skin.geometry.index?.array ?? Array.from({length:p.count},(_,i)=>i),count:p.count},f);
-  const rootInv = root.matrixWorld.clone().invert(), shifts = {};
+  const rootInv = root.matrixWorld.clone().invert(), shifts = {}, seats = new Map();
   for (const [name, side] of [['eye_l',1],['eye_r',-1]]) {
     const bone = root.getObjectByName(name);
     if (!bone?.parent) continue;
@@ -1295,24 +1295,84 @@ function seatEyeGlobes(root, meshes) {
     offsetEyeBind(meshes,bone,delta.clone().applyMatrix3(new THREE.Matrix3().setFromMatrix4(B).invert()));
     for(const mesh of meshes) {
       if(!/^eyes__(sclera|iris|pupil)$/.test(mesh.material?.name??'')) continue;
-      const old=mesh.geometry, p=old.attributes.position, R=restMatrix(mesh,root);
-      const raw=delta.clone().applyMatrix3(new THREE.Matrix3().setFromMatrix4(R).invert()), positions=new Float32Array(p.count*3);
-      for(let i=0;i<p.count;i++) {
-        v.fromBufferAttribute(p,i).applyMatrix4(R);
-        positions[3*i]=p.getX(i)+(Math.sign(v.x)===side?raw.x:0);
-        positions[3*i+1]=p.getY(i)+(Math.sign(v.x)===side?raw.y:0);
-        positions[3*i+2]=p.getZ(i)+(Math.sign(v.x)===side?raw.z:0);
-      }
-      const g=old.userData.chiPhotoEyeOwned?old:old.clone();
-      g.userData.chiPhotoEyeOwned=true;
-      if(domed.has(old)) domed.add(g); // a translation preserves the cornea normals
-      g.setAttribute('position',new THREE.BufferAttribute(positions,3));
-      g.computeBoundingBox();g.computeBoundingSphere();mesh.geometry=g;
+      const R=restMatrix(mesh,root), raw=delta.clone().applyMatrix3(new THREE.Matrix3().setFromMatrix4(R).invert());
+      if(!seats.has(mesh)) seats.set(mesh,[]);
+      seats.get(mesh).push({side,raw,R});
     }
     shifts[name]=dy;
   }
+  // T-4455: the moved globes are written after both sides are known, never into the geometry
+  // the figure was cloned with (every figure of the export shares it, and the next one would fit
+  // its pivots to globes already moved). A figure's own eyes (a photographed face's) move in
+  // place; otherwise figures whose eyes move alike share one moved copy (seatedEyes).
+  for(const [mesh,moves] of seats) mesh.geometry=seatedEyes(mesh.geometry,moves);
   if(Object.keys(shifts).length) root.userData.chiEyeSocketShift=shifts;
   root.updateMatrixWorld(true);
+}
+
+/** One side's globe moved by `raw` (its mesh's own units), the other side as it was. */
+function seatSide(g,{side,raw,R}) {
+  const p=g.attributes.position, v=new THREE.Vector3(), positions=new Float32Array(p.count*3);
+  for(let i=0;i<p.count;i++) {
+    v.fromBufferAttribute(p,i).applyMatrix4(R);
+    positions[3*i]=p.getX(i)+(Math.sign(v.x)===side?raw.x:0);
+    positions[3*i+1]=p.getY(i)+(Math.sign(v.x)===side?raw.y:0);
+    positions[3*i+2]=p.getZ(i)+(Math.sign(v.x)===side?raw.z:0);
+  }
+  g.setAttribute('position',new THREE.BufferAttribute(positions,3));
+}
+
+// T-4455: moved eye geometries shared between figures whose globes move alike (the same source
+// geometry and the same moves), counted by the figures that wear them; the last to let go
+// disposes it (releaseSeatedEyes, from the actor's teardown). A street of the same export
+// keeps one moved copy, as it did when the first figure's move was written into the source.
+const seatCache=new WeakMap(), seatOf=new WeakMap();
+function seatedEyes(old,moves) {
+  if(old.userData.chiPhotoEyeOwned) {   // the figure's own geometry: moved in place
+    for(const m of moves) seatSide(old,m);
+    old.computeBoundingBox();old.computeBoundingSphere();
+    return old;
+  }
+  const key=moves.map(({side,raw,R})=>[side,raw.x,raw.y,raw.z,...R.elements].join(',')).join(';');
+  let byKey=seatCache.get(old);
+  if(!byKey) seatCache.set(old,byKey=new Map());
+  let seat=byKey.get(key);
+  if(!seat) {
+    // Only the positions are its own (Float32, as the moved copy always was); the index, normals,
+    // UVs and skin weights are the source's own attributes, shared as a varied body's are
+    // (human-variation.js variantGeometry). Its own userData: BufferGeometry.copy would share the
+    // source's object, and a flag set on the copy would be set on the source.
+    const g=new THREE.BufferGeometry();
+    g.name=old.name;g.setIndex(old.index);
+    for(const [k,a] of Object.entries(old.attributes)) g.setAttribute(k,a);
+    g.morphAttributes=old.morphAttributes;g.morphTargetsRelative=old.morphTargetsRelative;
+    for(const grp of old.groups) g.addGroup(grp.start,grp.count,grp.materialIndex);
+    g.setDrawRange(old.drawRange.start,old.drawRange.count);
+    g.userData={...old.userData,chiEyeSeat:true};
+    if(domed.has(old)) domed.add(g); // a translation preserves the cornea normals
+    for(const m of moves) seatSide(g,m);
+    g.computeBoundingBox();g.computeBoundingSphere();
+    seat={geometry:g,source:old,users:0,byKey,key};
+    byKey.set(key,seat);seatOf.set(g,seat);
+  }
+  seat.users++;
+  return seat.geometry;
+}
+
+/** T-4455: a torn-down figure lets go of its shared moved eyes; the last user disposes them. */
+export function releaseSeatedEyes(meshes) {
+  for(const mesh of meshes) {
+    const seat=seatOf.get(mesh?.geometry);
+    if(!seat||--seat.users>0) continue;
+    seat.byKey.delete(seat.key);seatOf.delete(seat.geometry);
+    // Let go of what it borrowed first: disposing a geometry deletes its attributes' GPU buffers,
+    // and the source's (still drawn by others) would lose theirs (as disposePrivateVariations).
+    const g=seat.geometry, src=seat.source;
+    if(g.index===src.index) g.setIndex(null);
+    for(const [name,a] of Object.entries(g.attributes)) if(a===src.attributes[name]) g.deleteAttribute(name);
+    g.morphAttributes={};
+    g.dispose();
+  }
 }
 
 /**
@@ -1321,6 +1381,32 @@ function seatEyeGlobes(root, meshes) {
  * a flat plate's. Once per geometry (a clone shares its export's; a varied face has its own).
  */
 const domed = new WeakSet();
+
+/**
+ * T-4455: what every figure of an export shares and the build once wrote into it from whichever
+ * figure came first (its blink targets, shapeBlink; its iris and pupil normals, domeCornea) is
+ * written once per parse, from the export itself, before any figure is cloned from it. So no
+ * figure's build writes into its source after this, and each figure starts from the same source
+ * whatever was built before it (a varied or likeness figure first no longer shapes the shared
+ * blink from its own face, nor sees it unshaped while later figures see it shaped). Idempotent.
+ */
+const readiedSources = new WeakSet();
+export function figureSourceReady(root) { return !root || readiedSources.has(root); }
+export function readyFigureSource(root) {
+  if (figureSourceReady(root)) return false;
+  readiedSources.add(root);
+  root.traverse(mesh => {
+    if (!mesh.isMesh || mesh.userData?.chiTeeth === true) return;
+    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      const surface = surfaceFor(m);
+      if (!surface || !m?.isMeshStandardMaterial) continue;
+      if (surface === 'skin' && mesh.isSkinnedMesh) shapeBlink(mesh, root);
+      else if (surface === 'eyes' && /__(iris|pupil)$/.test(m.name)) domeCornea(mesh, root);
+    }
+  });
+  return true;
+}
+
 export function domeCornea(mesh, root) {
   const g = mesh.geometry, p = g?.attributes?.position, n = g?.attributes?.normal;
   if (!p || !n || domed.has(g)) return false;
@@ -2034,7 +2120,8 @@ function fitPhotoEyes(root, face) {
       v.x=t.centre.x+(v.x-t.centre.x)*t.scale;v.y=t.centre.y+(v.y-t.centre.y)*t.scale;
       v.add(t.delta).applyMatrix4(inverse);v.toArray(moved,i*3);
     }
-    g.setAttribute('position',new THREE.Float32BufferAttribute(moved,3));g.userData.chiPhotoEyeOwned=true;mesh.geometry=g;
+    // T-4455: its own userData (a clone shares the source's object, and the flag would mark the source).
+    g.setAttribute('position',new THREE.Float32BufferAttribute(moved,3));g.userData={...g.userData,chiPhotoEyeOwned:true};mesh.geometry=g;
   }
   root.userData.chiPhotoEyeFit=face.id;
 }

@@ -1,0 +1,8 @@
+{
+  "title": "Everyone's eyes and hat bands sit right, whoever appeared first",
+  "kind": "fix",
+  "items": [
+    "A third person of the same look no longer has eyes turning about the wrong point.",
+    "A hat's band sits on that person's own hat, and blinks no longer depend on who loaded first."
+  ]
+}
