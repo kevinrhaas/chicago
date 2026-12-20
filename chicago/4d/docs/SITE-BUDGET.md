@@ -1859,3 +1859,14 @@ phone twins; its published tree read 791.13 MiB against 790 once merged with dev
 The owner's decision card on 2026-12-18 (recommended "Raise to 795 MB"). The allowance moves
 to **795 MiB**: 795 + 138.5 = 933.5 MiB, 20 MiB under the deploy's 1,000,000,000-byte limit
 (953.674 MiB). Storage only; every other gate is unchanged.
+
+## 29. The 1871 leftovers, rounds 2-4, 795 -> 798 MiB (T-4192..T-4196, 2026-12-20)
+
+The 1871 leftovers PR (#3059: the Haymarket's hay scales, the Prairie Avenue Seminary, the
+Christian Brothers' academy and the Academy of the Holy Name, the Church of the Messiah from
+Carbutt's stereographs, and Ogden's Grove hall, each with its phone twin) put the published tree
+at 795.4 MiB once merged with dev, and 795.94 MiB with round 4.
+
+The owner's decision card on 2026-12-20 (recommended "Raise to 798 MB"). The allowance moves to
+**798 MiB**: 798 + 138.5 = 936.5 MiB, 17 MiB under the deploy's 1,000,000,000-byte limit
+(953.674 MiB). Storage only; every other gate is unchanged.
