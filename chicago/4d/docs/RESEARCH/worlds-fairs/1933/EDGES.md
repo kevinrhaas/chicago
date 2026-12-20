@@ -117,7 +117,9 @@ Not built: the outer drive by the lake north of the Field Museum, the formal gar
 
 The April 1933 plan writes STEEL WALK OVER DRIVE at 23rd Street. The model builds a footbridge at n −3880, in the open ground between the two parking fields where the 23rd Street viaduct comes down: a 29 m span over the 14 m Inner Drive and the fair's fence on two lattice trusses, 4.6 m over the roadway, with a straight stair at each end. Its place along the drive, its height, trusses, posts and stairs are reconstructed. The walk at 31st Street, which the plan also marks, is not built: the model's Inner Drive ends at 27th Street.
 
-Run `node tools/test_surroundings_1933.mjs` from `chicago/4d` to check the platforms, sheds, buffer stops and clearances, the drives, lamps and trees, the Seventh Street viaduct and the steel walk.
+The Western Midway boundary walk curves past the foot of the east stair. Its old line met the side of the flight at tread 19, too low to walk underneath. The revised 5 m path meets the bottom tread at E 2020.68 m across the full 2.6 m stair width. The forecourt lamps stand 27 m apart to clear the span. These dimensions describe the reconstruction. The April plan does not establish the exact paving or lamp positions.
+
+Run `node tools/test_surroundings_1933.mjs` from `chicago/4d` to check the platforms, sheds, buffer stops and clearances, the drives, lamps and trees, the Seventh Street viaduct and the steel walk. `node tools/test_gallery_walks_1933.mjs` follows the boundary walk, climbs and descends both flights in each direction and checks that the fence still stops a visitor at ground level.
 
 
 # The Oakwood Boulevard approach at 39th Street (T-4434)

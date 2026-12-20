@@ -269,7 +269,10 @@ export async function edges1933(ground,confidence,detail) {
     fence.block(0,0,0,.11,.11,2.55,0x2f3335);
     if(!light) fence.block(l/2,0,2.37+(h1-h0)/2,l,.05,.06,0x2f3335);
     const ox=-(n1-n0)/l*.15,oy=(e1-e0)/l*.15;
-    footprints.push({id:'fair_fence_1933:'+i,pts:[[e0-ox,n0-oy],[e1-ox,n1-oy],[e1+ox,n1+oy],[e0+ox,n0+oy]],top:Math.max(h0,h1)+2.4});
+    // The 23rd Street steel walk passes above the fence. Keep the panels
+    // solid at grade while letting walkers cross on a deck above the posts.
+    footprints.push({id:'fair_fence_1933:'+i,pts:[[e0-ox,n0-oy],[e1-ox,n1-oy],[e1+ox,n1+oy],[e0+ox,n0+oy]],
+      top:Math.max(h0,h1)+2.55,clearAbove:true});
   }
   const fenceMesh=new THREE.Mesh(fence.geometry(),applySurface1933(material(confidence,{roughness:.85}),
     {project:'object',layer:ENAMEL,light,rough:.3,strength:.8}));
@@ -337,7 +340,8 @@ export async function edges1933(ground,confidence,detail) {
       furniture.block(0,1.06,.95,1.7,.12,.06,0x8a6b3f);
       footprints.push({id:'gate_23rd_booth_'+label,pts:[[x-1.4,y-1.4],[x+1.4,y-1.4],[x+1.4,y+1.4],[x-1.4,y+1.4]],top:ground(x,y)+2.7});
     }
-    for(const s of [-30,0,30]) lampSpots.push(P(s,near+1.2));
+    // Keep the southern lamp clear of the steel walk's deck and truss.
+    for(const s of [-27,0,27]) lampSpots.push(P(s,near+1.2));
   }
 
   // --- The 18th Street footbridge: a lattice span on open cross-braced
