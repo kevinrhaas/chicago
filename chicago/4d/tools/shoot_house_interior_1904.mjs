@@ -31,8 +31,8 @@ const server = http.createServer((req, res) => {
     if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     const stream = fs.createReadStream(file);
     res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
-    stream.on('error', () => res.writeHead(404).end()).pipe(res);
-  } catch { res.writeHead(404).end(); }
+    stream.on('error', () => { if (process.env.LOG404) console.log('404', req.url); res.writeHead(404).end(); }).pipe(res);
+  } catch { if (process.env.LOG404) console.log('404', req.url); res.writeHead(404).end(); }
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 let browser;
