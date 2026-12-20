@@ -1,0 +1,8 @@
+{
+  "title": "Coat skirts and hanging hands no longer jump mid-stride",
+  "kind": "fix",
+  "items": [
+    "Frock coats and coat tails open smoothly as the legs swing, instead of flicking out in a frame.",
+    "Hands kept clear of the coat no longer snap the elbow straight, seen on John Glessner and the 1812 infantry."
+  ]
+}
