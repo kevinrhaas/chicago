@@ -253,6 +253,12 @@ def houses_of(kits):
 
 
 def build(out: Path):
+    # Also support a focused rebuild of this page in an existing site mirror.
+    # Architecture is excluded from the offline year packs.
+    out.mkdir(parents=True, exist_ok=True)
+    for asset in (ROOT / 'renderers/web/architecture').iterdir():
+        if asset.is_file() and (out / asset.name).resolve() != asset.resolve():
+            shutil.copyfile(asset, out / asset.name)
     kits = {c: json.loads(p.read_text()) for c, p in kit_files().items()}
     files = kit_files()
     houses = houses_of(kits)
@@ -272,8 +278,8 @@ def build(out: Path):
         study = study_of(code, kit)
         study_rel = None
         if study:
-            study_rel = f'studies/{code.lower()}.jpg'
-            write_study(study, out / study_rel)
+            target = write_study(study, out / 'studies' / code.lower())
+            study_rel = target.relative_to(out).as_posix()
         users = [h['id'] for h in houses if code in h['kits']]
         part_users = defaultdict(list)
         for h in houses:
@@ -316,17 +322,20 @@ def build(out: Path):
     return data
 
 
-def write_study(src: Path, dst: Path):
+def write_study(src: Path, dst: Path) -> Path:
     try:
-        from PIL import Image
-    except ImportError:                    # no Pillow: ship the committed picture as it is
-        shutil.copyfile(src, dst)
-        return
+        from PIL import Image, features
+    except ImportError:
+        features = None
+    if not features or not features.check('webp'):
+        return shutil.copyfile(src, dst.with_suffix('.jpg'))
     with Image.open(src) as im:
         im = im.convert('RGB')
         if im.width > 1600:
             im = im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS)
-        im.save(dst, 'JPEG', quality=82, optimize=True, progressive=True)
+        target = dst.with_suffix('.webp')
+        im.save(target, 'WEBP', quality=82)
+        return target
 
 
 def commit():

@@ -164,3 +164,62 @@ details.more summary{cursor:pointer;font:500 11px var(--mono);letter-spacing:.1e
   .table td{display:block;border:0;padding:2px 0}
   .table td.yr::before{content:'Year ';color:var(--ink-faint);font:500 11px var(--mono)}
 }
+
+/* Model library */
+.filters input[type=search]{padding:13px 16px;font-size:17px}
+.filters select{max-width:100%;min-width:0}
+#sections,.facets,.review,.group-title{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#sections,.facets{width:100%}
+.facets:empty{display:none}
+.facets select{flex:1 1 145px}
+#sections{border-bottom:1px solid var(--edge);margin:6px 0;gap:4px 20px}
+#sections a{font-weight:500;text-decoration:none;color:var(--ink-dim);padding:9px 0;border-bottom:2px solid transparent}
+#sections a[aria-current],#sections a:hover{color:var(--accent);border-color:currentColor}
+#sections span,.group-title a{font:500 12px var(--mono)}
+.count,.dim,.users{color:var(--ink-dim)}
+.group-title{justify-content:space-between;margin:24px 0 10px}
+.group-title h2,.group-title + .grid{margin:0}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{overflow-wrap:anywhere}
+.card p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.piece-thumb{display:block;background:#e4dfd4 url(pieces.webp) no-repeat;aspect-ratio:4/3}
+.card .thumb{aspect-ratio:4/3}
+.card .code{line-height:1.45;letter-spacing:.07em}
+.review{margin-bottom:20px}
+.review a:first-child{margin-right:auto}
+.btn{min-height:36px}
+.panel,.split>*{min-width:0;overflow-wrap:anywhere}
+.panel h3:not(:first-child){margin-top:20px}
+.plan{display:block;width:100%;aspect-ratio:4/3;background-color:var(--panel-raised);background-image:linear-gradient(#7ec8e310 1px,transparent 1px),linear-gradient(90deg,#7ec8e310 1px,transparent 1px);background-size:20px 20px}
+.plan polygon{fill:#24486a;stroke:var(--sky);stroke-width:1.2}
+#floor polygon{cursor:pointer}
+#floor polygon:hover{fill:#38779f}
+#floor polygon.active{fill:var(--accent);stroke:var(--page)}
+#floor .plan{max-height:65vh}
+#room{flex:1}
+.inventory,.placements{max-height:48vh;overflow:auto}
+.inventory a,.placements div{padding:8px 4px;border-top:1px solid var(--edge)}
+.inventory a{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}
+.inventory a:hover{background:var(--panel-raised)}
+.inventory a span:nth-child(2){flex:1}
+.inventory .piece-thumb{width:68px;border-radius:4px}
+.placements p{font-size:14px;color:var(--ink-dim);margin:4px 0}
+@media(max-width:950px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .bar-in{gap:6px;padding:8px 0}
+  .card .body{padding:10px}
+  .card .code{font-size:10px}
+  .card h3{font-size:18px}
+  #sections{gap:0 14px}
+  #sections a{font-size:15px}
+  .review{gap:6px;font-size:14px}
+  .review .btn{padding:7px;letter-spacing:0}
+  .filters input[type=search]{flex-basis:180px}
+  .inventory,.placements{max-height:none}
+}
+.viewer .stage{position:absolute;inset:0}
+.plan text{text-anchor:middle;dominant-baseline:central;pointer-events:none;font-family:var(--mono)}
+.part.selected{border-color:var(--accent)}
+.panel .part{margin-bottom:16px}
+.filters input::placeholder{color:var(--ink-dim)}
