@@ -119,7 +119,10 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # All of the above merged together with the 1871 Sanborn fit (T-4422): raised to
 # 480 KB by the owner's choice (2026-12-19), the 120 KB compressed first-open limit
 # unchanged.
-INDEX_BUDGET = 480_000
+# Batch #3073 with #3064's peoples' villages, Battleship Illinois and caravels read
+# 480,950 bytes: raised to 484 KB by the owner's choice (2026-12-20), the 120 KB
+# compressed first-open limit unchanged and every citation kept.
+INDEX_BUDGET = 484_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

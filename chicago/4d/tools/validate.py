@@ -349,7 +349,10 @@ WIDE_RANGE_YEARS = 12
 # Couch tomb and Catholic Cemetery, Clarke and Bellinger houses, the town's animals) add about
 # 7 MiB with their phone twins; with dev's growth under it the PR's tree read 791.13.
 # 795 + 138.5 = 933.5 MiB, 20 MiB under the deploy's 953.674 MiB limit. docs/SITE-BUDGET.md §28.
-SITE_BUDGET_MB = 795
+# Batch #3073 (seven PRs, 2026-12-19), 795 -> 798 MiB: dev stood at 794.2 and the batch read
+# 795.2, with #3064 and #3059 to follow. 798 + 138.5 = 936.5 MiB, 17 MiB under the deploy's
+# 953.674 MiB limit. docs/SITE-BUDGET.md §29.
+SITE_BUDGET_MB = 798
 # Warn at 90 % of it. See run_site_check for why this band exists (T-0722).
 SITE_WARN_FRACTION = 0.90
 # Identical files smaller than this are not worth a merge refusal (T-0722).
