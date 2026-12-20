@@ -10401,5 +10401,11 @@ step "People on Ultra: only a strong computer drawing Ultra takes the people's o
 step "Building any number of figures from one parsed GLTF leaves its geometry, transforms, binds and morph weights as readied; the same person is the same figure whoever came first (T-4455)" \
   node tools/test_human_source_untouched.mjs
 
+# T-4315 (People H30): heel and toe traced over the real ground queries (1904 stoop treads, the 1812
+# bank, an 1871 plank-walk edge) both ways for four bodies. Added at the end to keep earlier steps
+# in their --part k/N slots.
+step "Each foot on its own ground: a planted shoe's gap and penetration at most 10 mm (p95) on real treads, slopes and plank edges both ways, no root jump over 40 mm a frame, crowd walkers read the walk ahead, and the 1812 runner stands on the ground (T-4315)" \
+  node tools/test_human_ground_trace.mjs
+
 check_summary
 exit $CHECK_FAILED

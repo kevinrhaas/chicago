@@ -226,6 +226,9 @@ export const STEP_MAX_M = 0.6;
 export const STEP_FLAT_M = 0.03;
 export const STEP_CREEP_M = 0.01;
 export const STEP_SNAP_M = 2;
+/** T-4315 (H30): a way's height (standY) further than this from the ground query is on a floor the
+ *  query does not know (a sill through a door): the feet follow the ground's changes about the body. */
+export const STAND_GROUND_M = 0.25;
 /** T-3553: the most a drawn figure turns in one frame, degrees (PATH_TURN_DEG_S at ~16 fps). */
 export const TURN_FRAME_MAX_DEG = 14;
 export const RECHECK_S = 0.5;
@@ -1823,8 +1826,26 @@ export class HumanActor {
     else { const most = Math.max(m * STEP_MAX_M / STEP_RUN_M, STEP_CREEP_M); y += Math.sign(dy) * Math.min(Math.abs(dy), most); }
     // never below the ground under the feet
     if (y < h) y = h;
-    this.keepStep(e, n, y);
+    this.keepStep(e, n, y, Math.abs(y - h) > 1e-4);
     return y;
+  }
+
+  /**
+   * T-4315 (People H30): onto, along and off a way with heights of its own (standY: a stoop's
+   * treads, a sill, a court's edge) the root moves like stepGround's over a kerb: up or down at
+   * most STEP_MAX_M over STEP_RUN_M, not in one frame where the way's height and the ground's part
+   * (the audit's 159 mm drop onto Kimball's stoop, and the drop back onto the walk).
+   */
+  standOn(e, n, y) {
+    const was = this.stepped;
+    const seen = !!this.root?.visible && this.inRange !== false;
+    const m = was ? Math.hypot(e - was.e, n - was.n) : Infinity;
+    if (!was || !seen || m > STEP_SNAP_M) return this.keepStep(e, n, y).y;
+    let at = was.y;
+    const dy = y - at;
+    if (Math.abs(dy) <= STEP_FLAT_M) at = y;
+    else at += Math.sign(dy) * Math.min(Math.abs(dy), Math.max(m * STEP_MAX_M / STEP_RUN_M, STEP_CREEP_M));
+    return this.keepStep(e, n, at, Math.abs(at - y) > 1e-4).y;
   }
 
   /**
@@ -1836,17 +1857,37 @@ export class HumanActor {
     if (this.carried) this.carried.premultiply(m); else this.carried = m.clone();
   }
 
+  /**
+   * T-4315 (People H30): the ground under each foot for the gait (human-gait.js GROUND), as a
+   * world (x, z) -> world y query, or null where there is none. On a way with heights of its own
+   * (standY: a stoop's treads, a sill) the ground query and the way agree but for a riser's ease;
+   * where they part further (a floor through a door the ground query does not know) the feet are
+   * set on the way, by the ground's changes about the body (a figure on a sill is not stood on
+   * the lawn under the house).
+   */
+  footGround() {
+    if (typeof this.heightAt !== 'function' || this.posture || this.lean) return null;
+    let bias = 0;
+    if (this.standY != null) {
+      const g0 = this.heightAt(this.e, this.n);
+      if (!Number.isFinite(g0)) return null;
+      if (Math.abs(this.standY - g0) > STAND_GROUND_M) bias = this.standY - g0;
+    }
+    this.footBias = bias;
+    return (this.footQuery ??= (x, z) => { const h = this.heightAt(x, -z); return Number.isFinite(h) ? h + this.footBias : NaN; });
+  }
+
   /** stepGround's last foot, kept in one object per figure (place() runs every frame). */
-  keepStep(e, n, y) {
-    const s = this.stepGroundAt || (this.stepGroundAt = { e: 0, n: 0, y: 0 });
-    s.e = e; s.n = n; s.y = y;
+  keepStep(e, n, y, off = false) {
+    const s = this.stepGroundAt || (this.stepGroundAt = { e: 0, n: 0, y: 0, off: false });
+    s.e = e; s.n = n; s.y = y; s.off = off;
     return (this.stepped = s);
   }
 
   place() {
     // T-3442: on a walked path the path says how high each point is (a tread, a sill).
     // T-3504: off a walked path, a step aside from whoever else stands here (human-spacing.js).
-    if (this.standY != null) { enuToWorld(this.e, this.n, this.standY, this.root.position); this.stepped = null; }
+    if (this.standY != null) enuToWorld(this.e, this.n, this.standOn(this.e, this.n, this.standY), this.root.position);
     else {
       const e = this.e + (this.spaceE ?? 0), n = this.n + (this.spaceN ?? 0);
       enuToWorld(e, n, this.stepGround(e, n), this.root.position);
@@ -2764,6 +2805,9 @@ export class HumanActor {
     const b = this.body;
     this.stepTask(dt);
     if (this.posture) { if (!risenAway) this.stepPosture(dt); this.place(); }
+    // T-4315 (H30): stopped while still easing off a step (the Pullman groom's walk ends a metre
+    // past the court's edge), the root keeps settling onto what it stands on, not on its next walk.
+    else if (this.stepped?.off && this.state !== 'walking') this.place();
     if (!b) { this.visualIdleBody = null; this.animTurned = 0; return true; }
     const every = animateEvery(this.distance, this.tier);
     // T-3639: past 30 m a figure is posed every second or third frame, with the time between.
@@ -2807,6 +2851,7 @@ export class HumanActor {
       const gait = this.gait?.bound && !b.oneShot ? this.gait : null;
       if (gait) {
         const g = P.gait; g.state = this.state; g.root = this.root; g.moved = stepped; g.turned = this.animTurned || 0; g.carried = this.carried ?? null;
+        g.ground = this.footGround();
         gait.apply(clipDt, g); this.carried = null; g.carried = null;
       }
       this.animTurned = 0;

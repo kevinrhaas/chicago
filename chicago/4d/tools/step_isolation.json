@@ -6994,6 +6994,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_ground_trace.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_grounded_gait.py": {
       "wrote": [],
       "wrote_ignored": []

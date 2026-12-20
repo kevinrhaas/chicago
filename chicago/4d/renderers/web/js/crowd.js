@@ -376,6 +376,24 @@ export const SORT_MOVE_M = 4;
 /** How far a person may go before their ground is read again (m): a middle body, a card. */
 export const GROUND_MID_M = 0.6;
 export const GROUND_CARD_M = 3;
+/** T-4315 (People H30): a rise read ahead smaller than this is level ground (m), as humans.js STEP_FLAT_M. */
+export const GROUND_AHEAD_FLAT_M = 0.03;
+/**
+ * T-4315 (People H30; T-3553 P4, PR 2670's leftover: "a walker at a plank walk's edge can sink its
+ * feet into the edge for a frame or two before rising"). The ground a walker read every `span`
+ * metres stands on: here, or where the walk is going `span` on, if that is higher. Read only
+ * here, the eased height (KERB_RISE) began to rise only once the walker was past the edge; read
+ * ahead too, it is up by the edge, as humans.js stepGround takes a kerb, and never below it.
+ * (fromE, fromN) is where the last reading was: the walk's direction since.
+ */
+export function groundReadAhead(heightAt, e, n, fromE, fromN, span) {
+  const h = heightAt(e, n);
+  if (!Number.isFinite(h) || !Number.isFinite(fromE) || !Number.isFinite(fromN)) return h;
+  const de = e - fromE, dn = n - fromN, m = Math.hypot(de, dn);
+  if (!(m > 1e-3)) return h;
+  const ahead = heightAt(e + (de / m) * span, n + (dn / m) * span);
+  return Number.isFinite(ahead) && ahead - h > GROUND_AHEAD_FLAT_M ? ahead : h;
+}
 /**
  * T-3553 (the owner, 2026-11-29, the flowers jaunt at 1801 Prairie: people "disappearing and
  * reappearing ... pixely apparitions and sometimes people just appear. if they are from the
@@ -2289,7 +2307,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         else if (p.route && p.yPath != null) p.y = p.yPath;
         else if (p.y == null || Math.abs(p.ye - p.e) + Math.abs(p.yn - p.n) > (p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M)) {
           const g0 = performance.now();
-          const h = heightAt(p.e, p.n);
+          const span = p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M;
+          const h = p.walk && p.y != null ? groundReadAhead(heightAt, p.e, p.n, p.ye, p.yn, span) : heightAt(p.e, p.n);
           p.tread = upperTread(p, h, heightAt);
           groundMs += performance.now() - g0;
           p.y = Number.isFinite(h) ? h : 0; p.ye = p.e; p.yn = p.n;
