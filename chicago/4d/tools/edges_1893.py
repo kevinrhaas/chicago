@@ -577,7 +577,19 @@ def build():
     # handbook); "numbers of windmills are to be seen in operation" (Official
     # Directory). Their number, kinds and places are reconstructed.
     lawn = Polygon(WINDMILL_LAWN)
-    keep_off = unary_union([pave.buffer(1.6), water.buffer(2.5), halls.buffer(3.0)])
+    # T-4493. The elevated and its platforms do not occupy any paving.
+    # Reserve the double track and the French Bakery platforms (29 m on
+    # each side of the stop) plus their 16 m flights on the southeast end.
+    railway = doc['intramural']
+    track = LineString(railway['main'])
+    bakery = next(s for s in railway['stations'] if s['site'] == 'French Bakery')
+    at = track.project(Point(bakery['at']))
+    station = LineString([track.interpolate(at - 30), track.interpolate(at + 46)])
+    keep_off = unary_union([pave.buffer(1.6), water.buffer(2.5), halls.buffer(3.0),
+                            track.buffer(3.34), station.buffer(6.6, cap_style='flat')])
+    # Two grid sites ran through the platform and track. Fit their towers
+    # in the nearest spare bays on the lawn, keeping the original designs.
+    refit = {(5218, -12336): (5220.65, -12331.27), (5244, -12360): (5250.84, -12337.98)}
     windmills = []
     taken_mills = []
     n = -12240.0
@@ -587,6 +599,7 @@ def build():
             key = (round(e), round(n))
             ce = e + (h01('mill', *key, 'x') - .5) * 4
             cn = n + (h01('mill', *key, 'y') - .5) * 4
+            ce, cn = refit.get(key, (ce, cn))
             base = 2.2 + 1.2 * h01('mill', *key, 'b')
             foot = Point(ce, cn).buffer(base / 2 + .6, 8)
             if lawn.contains(Point(ce, cn)) and not foot.intersects(keep_off) and all(Point(ce, cn).distance(q) > 11.0 for q in taken_mills):
