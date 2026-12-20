@@ -10974,6 +10974,470 @@
     "media": "media/0a74bf22ccc08d988d81b836f9cdb4092495ba57e0aeabdfe7c57dd8cdc87458.glb",
     "bytes": 362404
    }
+  },
+  "loveseat": {
+   "family": "seat",
+   "size": [
+    1.3,
+    0.95,
+    0.75
+   ],
+   "params": {
+    "style": "settee",
+    "seat_h": 0.44
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "upholstery"
+    }
+   },
+   "reference": "downing_1850"
+  },
+  "footstool": {
+   "family": "stool",
+   "size": [
+    0.4,
+    0.35,
+    0.35
+   ],
+   "params": {},
+   "materials": {
+    "seat": {
+     "wants": "upholstery"
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "household_type"
+  },
+  "parlor_organ": {
+   "family": "piano",
+   "size": [
+    1.2,
+    1.9,
+    0.6
+   ],
+   "params": {},
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.7,
+      0.58,
+      0.52
+     ]
+    },
+    "keys": {
+     "wants": "felt"
+    }
+   },
+   "reference": "household_type"
+  },
+  "high_chair": {
+   "family": "chair",
+   "size": [
+    0.42,
+    1.0,
+    0.45
+   ],
+   "params": {
+    "style": "windsor",
+    "seat_h": 0.58
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "seat": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "household_type"
+  },
+  "cradle": {
+   "family": "bed",
+   "size": [
+    0.55,
+    0.75,
+    1.0
+   ],
+   "params": {
+    "style": "crib",
+    "rail_h": 0.4,
+    "mattress": 0.08
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "household_type"
+  },
+  "coffee_mill": {
+   "family": "chest",
+   "size": [
+    0.18,
+    0.22,
+    0.18
+   ],
+   "params": {
+    "feet": 0.0
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "band": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "household_type"
+  },
+  "washboard": {
+   "family": "chest",
+   "size": [
+    0.33,
+    0.6,
+    0.04
+   ],
+   "params": {
+    "feet": 0.0
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "band": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "household_type"
+  },
+  "loveseat_gloveseat_drawn": {
+   "family": "seat",
+   "size": [
+    1.3,
+    0.95,
+    0.75
+   ],
+   "params": {
+    "style": "settee",
+    "seat_h": 0.44
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "upholstery"
+    }
+   },
+   "reference": "downing_1850",
+   "glb": {
+    "file": "1871/loveseat_drawn.glb",
+    "source": "reconstructed:ai-drawn reference loveseat",
+    "credit": "AI-drawn reference picture of an 1870s loveseat (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "regions": [
+     {
+      "role": "cloth",
+      "alpha": 0.5,
+      "mean": [
+       0.4454,
+       0.0718,
+       0.066
+      ]
+     }
+    ],
+    "size": [
+     1.234,
+     0.95,
+     0.838
+    ],
+    "media": "media/6c41aadea3f9c4dc8f655e30116f5d3c7e7071842ab29e716e3a83e321f187ee.glb",
+    "bytes": 530644
+   }
+  },
+  "footstool_gfootstool_drawn": {
+   "family": "stool",
+   "size": [
+    0.4,
+    0.35,
+    0.35
+   ],
+   "params": {},
+   "materials": {
+    "seat": {
+     "wants": "upholstery"
+    },
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/footstool_drawn.glb",
+    "source": "reconstructed:ai-drawn reference footstool",
+    "credit": "AI-drawn reference picture of an 1870s footstool (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "regions": [
+     {
+      "role": "cloth",
+      "alpha": 0.5,
+      "mean": [
+       0.7214,
+       0.6229,
+       0.5031
+      ]
+     }
+    ],
+    "size": [
+     0.463,
+     0.35,
+     0.334
+    ],
+    "media": "media/a006a20264dfab728542f7d5fb037cc86a70617b85b739dc121e59fbadd5d6b8.glb",
+    "bytes": 1166768
+   }
+  },
+  "parlor_organ_gparlor_organ_drawn": {
+   "family": "piano",
+   "size": [
+    1.2,
+    1.9,
+    0.6
+   ],
+   "params": {},
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.7,
+      0.58,
+      0.52
+     ]
+    },
+    "keys": {
+     "wants": "felt"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/parlor_organ_drawn.glb",
+    "source": "reconstructed:ai-drawn reference parlor_organ",
+    "credit": "AI-drawn reference picture of an 1870s parlour reed organ (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     1.428,
+     1.9,
+     0.845
+    ],
+    "media": "media/9f7da443f1b4fe8e11ebbb506c37a8fef0bd114b7af27020eb589b4cd2914a46.glb",
+    "bytes": 844460
+   }
+  },
+  "high_chair_ghigh_chair_drawn": {
+   "family": "chair",
+   "size": [
+    0.42,
+    1.0,
+    0.45
+   ],
+   "params": {
+    "style": "windsor",
+    "seat_h": 0.58
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "seat": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/high_chair_drawn.glb",
+    "source": "reconstructed:ai-drawn reference high_chair",
+    "credit": "AI-drawn reference picture of an 1870s high chair (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.523,
+     1.0,
+     0.538
+    ],
+    "media": "media/69e072b2fb2fce88a2b582bcc95de5a6f37ceec922b7b9e019120f35ede4393c.glb",
+    "bytes": 318016,
+    "turn": 270
+   }
+  },
+  "cradle_gcradle_drawn": {
+   "family": "bed",
+   "size": [
+    0.55,
+    0.75,
+    1.0
+   ],
+   "params": {
+    "style": "crib",
+    "rail_h": 0.4,
+    "mattress": 0.08
+   },
+   "materials": {
+    "frame": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "cloth": {
+     "wants": "ticking"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/cradle_drawn.glb",
+    "source": "reconstructed:ai-drawn reference cradle",
+    "credit": "AI-drawn reference picture of an 1870s cradle (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.499,
+     0.75,
+     1.103
+    ],
+    "media": "media/aebb73f52ce7748e44366e84cdff8113d7a90710b9ab897a2a05b63ec1d53648.glb",
+    "bytes": 281120
+   }
+  },
+  "coffee_mill_gcoffee_mill_drawn": {
+   "family": "chest",
+   "size": [
+    0.18,
+    0.22,
+    0.18
+   ],
+   "params": {
+    "feet": 0.0
+   },
+   "materials": {
+    "body": {
+     "material": "grained_wood",
+     "tint": [
+      0.85,
+      0.75,
+      0.68
+     ]
+    },
+    "band": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/coffee_mill_drawn.glb",
+    "source": "reconstructed:ai-drawn reference coffee_mill",
+    "credit": "AI-drawn reference picture of an 1870s coffee mill (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.179,
+     0.22,
+     0.17
+    ],
+    "media": "media/ec68c8124ef1e3ccb599f22ece20ab2bf332b067b84fac5f36cff1b56954cb84.glb",
+    "bytes": 378328
+   }
+  },
+  "washboard_gwashboard_drawn": {
+   "family": "chest",
+   "size": [
+    0.33,
+    0.6,
+    0.04
+   ],
+   "params": {
+    "feet": 0.0
+   },
+   "materials": {
+    "body": {
+     "material": "pine_boards"
+    },
+    "band": {
+     "material": "cast_iron"
+    }
+   },
+   "reference": "household_type",
+   "glb": {
+    "file": "1871/washboard_drawn.glb",
+    "source": "reconstructed:ai-drawn reference washboard",
+    "credit": "AI-drawn reference picture of an 1870s washboard (reconstructed, not evidence)",
+    "made": "TRELLIS.2 image-to-3D from an AI-drawn reference picture (reconstructed, not evidence), polished (tools/ai3d_pilot)",
+    "size": [
+     0.27,
+     0.6,
+     0.038
+    ],
+    "media": "media/18719b3bea94ebb7311e6699f50b2d1dd943db6ae156c231ffb6cba00263a8a0.glb",
+    "bytes": 326364
+   }
   }
  },
  "authored_kinds": {
@@ -14722,6 +15186,167 @@
       ]
      }
     }
+   }
+  ],
+  "loveseat": [
+   {
+    "years": [
+     1800,
+     1864
+    ],
+    "model": "loveseat"
+   },
+   {
+    "years": [
+     1865,
+     1900
+    ],
+    "model": "loveseat_gloveseat_drawn"
+   },
+   {
+    "years": [
+     1901,
+     1904
+    ],
+    "model": "loveseat"
+   }
+  ],
+  "footstool": [
+   {
+    "years": [
+     1800,
+     1864
+    ],
+    "model": "footstool"
+   },
+   {
+    "years": [
+     1865,
+     1900
+    ],
+    "model": "footstool_gfootstool_drawn"
+   },
+   {
+    "years": [
+     1901,
+     1904
+    ],
+    "model": "footstool"
+   }
+  ],
+  "parlor_organ": [
+   {
+    "years": [
+     1800,
+     1864
+    ],
+    "model": "parlor_organ"
+   },
+   {
+    "years": [
+     1865,
+     1900
+    ],
+    "model": "parlor_organ_gparlor_organ_drawn"
+   },
+   {
+    "years": [
+     1901,
+     1904
+    ],
+    "model": "parlor_organ"
+   }
+  ],
+  "high_chair": [
+   {
+    "years": [
+     1800,
+     1864
+    ],
+    "model": "high_chair"
+   },
+   {
+    "years": [
+     1865,
+     1900
+    ],
+    "model": "high_chair_ghigh_chair_drawn"
+   },
+   {
+    "years": [
+     1901,
+     1904
+    ],
+    "model": "high_chair"
+   }
+  ],
+  "cradle": [
+   {
+    "years": [
+     1800,
+     1864
+    ],
+    "model": "cradle"
+   },
+   {
+    "years": [
+     1865,
+     1900
+    ],
+    "model": "cradle_gcradle_drawn"
+   },
+   {
+    "years": [
+     1901,
+     1904
+    ],
+    "model": "cradle"
+   }
+  ],
+  "coffee_mill": [
+   {
+    "years": [
+     1800,
+     1864
+    ],
+    "model": "coffee_mill"
+   },
+   {
+    "years": [
+     1865,
+     1900
+    ],
+    "model": "coffee_mill_gcoffee_mill_drawn"
+   },
+   {
+    "years": [
+     1901,
+     1904
+    ],
+    "model": "coffee_mill"
+   }
+  ],
+  "washboard": [
+   {
+    "years": [
+     1800,
+     1864
+    ],
+    "model": "washboard"
+   },
+   {
+    "years": [
+     1865,
+     1900
+    ],
+    "model": "washboard_gwashboard_drawn"
+   },
+   {
+    "years": [
+     1901,
+     1904
+    ],
+    "model": "washboard"
    }
   ]
  },

@@ -52156,3 +52156,11 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Replace a drawn piece with one made from a photograph of a dated piece of its kind, or a piece known to have stood in the building, when one is found.
 **Ticket:** T-4449.
 **Recorded:** 2026-12-20.
+
+### L-1871-household-pieces-4453 — Some 1871 houses get a cradle, a high chair, a reed organ, a loveseat or a footstool
+**Decision:** Place seven household pieces in the 1871 houses' rooms: in the parlour a loveseat (in 40% of parlours where it fits), a parlour reed organ (30%) and a footstool (60%, the sitting room too); a high chair in 25% of dining rooms; a cradle in 15% of chambers; a coffee mill on the kitchen table and a washboard in the wash room in every house. Each is drawn on computers from an AI-drawn reference piece of the 1870s.
+**Evidence:** Kevin, 2026-12-20 (the card "Fill 1871's new kinds"). The pieces' period is the household guides' (registered, unread, as for the rest of the period kit); no record says which house held which.
+**What is reconstructed:** Every share, which house and room draws each (seeded by building and room), the pieces' forms (AI-drawn references, reconstructed, not evidence; L-furniture-collection-4449) and their sizes.
+**How to resolve:** Draw the shares from the 1870 census households (an infant for a cradle or high chair) and from inventories or directories of reed organ sales, when read.
+**Ticket:** T-4453.
+**Recorded:** 2026-12-20.
