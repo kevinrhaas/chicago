@@ -230,7 +230,7 @@ Reproduce: `python3 tools/location_reconciliation.py --check` · `python3 tools/
 | `outside_chicago` | 118 |
 | `refused` | 8,791 |
 
-The same rule over the gate itself: of **403** tools carrying a `--check`, **390** are run by `tools/check.sh` and **13** are not. Each of those declares why and who owns the answer, and **0** state no reason (C9):
+The same rule over the gate itself: of **485** tools carrying a `--check`, **471** are run by `tools/check.sh` and **14** are not. Each of those declares why and who owns the answer, and **0** state no reason (C9):
 
 | Ungated check | Owner | States why |
 | --- | ---: | ---: |
@@ -243,6 +243,7 @@ The same rule over the gate itself: of **403** tools carrying a `--check`, **390
 | `tools/measure_street_widths.py` | — | yes |
 | `tools/photo_face.py` | T-3553 | yes |
 | `tools/rename_household_ids.py` | — | yes |
+| `tools/stamp_furniture_media.py` | T-4449 | yes |
 | `tools/test_published_assets_browser.mjs` | T-2795 | yes |
 | `tools/trace_shoreline.py` | — | yes |
 | `tools/trace_shoreline_1830.py` | T-1243 | yes |

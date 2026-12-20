@@ -52175,3 +52175,11 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Close 1933 photographs of the South Side streets, the car tracks, the fair's walks and parking fields, or period paving records for the streets named.
 **Ticket:** T-4451.
 **Recorded:** 2026-12-20.
+
+### L-furniture-collection-4449 — Period furniture made 3D from museum photographs and AI-drawn references
+**Decision:** Draw the period kit's furniture in the 1871 rooms and the 1904 Prairie Avenue houses, on computers, from 3D pieces made by TRELLIS.2 image-to-3D (tools/ai3d_pilot): 30 from public-domain museum photographs of dated American pieces (Art Institute of Chicago, Metropolitan Museum, Smithsonian; each credited in interiors/furniture/models.json `glb.credit`) and 95 from AI-drawn reference pictures of the kind "American, about 1870" or "about 1900". Phones and the Light tier keep the procedural models.
+**Evidence:** Kevin, 2026-12-18 and 2026-12-19 (the collection; "AI-drawn reference, marked reconstructed"; the 1904 pass with the Prairie Avenue and Glessner house pieces) and 2026-12-20 ("Merge to dev"). A museum piece is evidence of a kind of object made in its period, not of any object in a Chicago room. The Glessner-inspired piano and bookcase follow glessnerhouse.org's collection descriptions; its photographs were not used.
+**What is reconstructed:** Every AI-drawn piece (`glb.source` "reconstructed:ai-drawn reference …", credit "reconstructed, not evidence"): its form, proportions and finish are the drawing's. For every piece, the 3D shape behind and beneath what the photograph or drawing shows, its size (fitted to the kit's footprint and height), its parts' colours where a region is recoloured, and which room holds it (the period kit's rules, unchanged).
+**How to resolve:** Replace a drawn piece with one made from a photograph of a dated piece of its kind, or a piece known to have stood in the building, when one is found.
+**Ticket:** T-4449.
+**Recorded:** 2026-12-20.
