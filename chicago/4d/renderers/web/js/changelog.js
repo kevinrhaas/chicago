@@ -1,4 +1,25 @@
 export const CHANGELOG = [ // newest first
+  { v: 4018, ts: '2026-12-20T09:34:01.789Z', date: 'Dec 20, 2026, 3:34 AM CT', title: '1893\'s columns, urns, domes and the balloon look round', kind: 'improvement',
+    items: [
+      'Columns, urns, balusters, lamp posts, domes and statues now shade smoothly instead of in flat facets.',
+      'The captive balloon\'s envelope has finer gores and a round outline.',
+    ] },
+  { v: 4017, ts: '2026-12-20T09:34:01.789Z', date: 'Dec 20, 2026, 3:34 AM CT', title: '1893\'s flat-coloured buildings now show brick, boards and shingles', kind: 'improvement',
+    items: [
+      'Houses, hotels, stations, bridges, piers, sheds and Midway shows wear brick courses, clapboard laps, plank joints, shingled or tin roofs and stone.',
+      'Streets and arena floors read as worn dirt; the balloon envelope has a varnished sheen.',
+    ] },
+  { v: 4016, ts: '2026-12-20T09:34:01.789Z', date: 'Dec 20, 2026, 3:34 AM CT', title: 'Several nearby faces stay sharp at once on strong computers', kind: 'improvement',
+    items: [
+      'Up to four people close by keep their detailed photographic faces together, and moving between them no longer reloads a face.',
+      'Phones and memory-saving computers keep their one sharp face, as before.',
+    ] },
+  { v: 4015, ts: '2026-12-20T08:20:24.495Z', date: 'Dec 20, 2026, 2:20 AM CT', title: 'Real cars stand inside the General Motors and Chrysler showrooms', kind: 'feature',
+    items: [
+      'Through clear glass, the Cadillac, La Salle, Chevrolet, Oldsmobile and Buick bays show cars on a showroom floor.',
+      'Chrysler\'s round showroom, its terrace bays and its court windows hold cars too.',
+      'At night the showrooms glow as lit rooms.',
+    ] },
   { v: 4014, ts: '2026-12-20T07:54:54.717Z', date: 'Dec 20, 2026, 1:54 AM CT', title: 'Nothing you can see changes: people cost less a frame', kind: 'improvement',
     items: [
       'Posing a person makes about a third of the scratch memory it did, so pauses to tidy memory come less often.',
