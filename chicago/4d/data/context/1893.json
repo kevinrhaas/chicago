@@ -12667,7 +12667,7 @@
         {
           "id": "merchant_tailors",
           "label": "Merchant Tailors’ Exhibit",
-          "note": "Union News mark dd. The guide places this porticoed building near Fisheries. The height, finishes and roof shape are approximate.",
+          "note": "Union News mark dd. Six columns stand above a private landing in plate 58. The dome, return walls, street entrance and finishes are reconstructed.",
           "parts": [
             {
               "pts": [
@@ -12744,7 +12744,8 @@
           ],
           "source_ids": [
             "union_news_jackson_park_1893",
-            "flinn_1893_official_guide"
+            "flinn_1893_official_guide",
+            "official_views_columbian_1893"
           ],
           "confidence": "reconstructed"
         },
