@@ -1,0 +1,683 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chicago4d/schemas/motion_library_manifest.schema.json",
+  "title": "4D Chicago reference motion library (T-4312, People H27)",
+  "description": "The six body or activity profiles, the clips that stand for them, where each clip came from and on what rights, and the open decision on capturing or licensing reference clips. tools/motion_library.py --check validates this file and re-reads every embedded clip it names from assets/humans/web.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ticket",
+    "title",
+    "purpose",
+    "rig",
+    "frame_rate_hz",
+    "statuses",
+    "baseline",
+    "profiles",
+    "clips",
+    "candidate_sources",
+    "decision"
+  ],
+  "properties": {
+    "schema": {
+      "const": "motion_reference_library_v1"
+    },
+    "ticket": {
+      "type": "string",
+      "pattern": "^T-[0-9]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "skin",
+        "joints",
+        "runtime_clips"
+      ],
+      "properties": {
+        "contract": {
+          "type": "string"
+        },
+        "skin": {
+          "type": "string"
+        },
+        "joints": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "runtime_clips": {
+          "type": "string"
+        }
+      }
+    },
+    "frame_rate_hz": {
+      "const": 60
+    },
+    "statuses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline",
+        "candidate",
+        "approved",
+        "rejected"
+      ],
+      "properties": {
+        "baseline": {
+          "type": "string"
+        },
+        "candidate": {
+          "type": "string"
+        },
+        "approved": {
+          "type": "string"
+        },
+        "rejected": {
+          "type": "string"
+        }
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "non_fixture_lod0",
+        "idle_walk_only",
+        "with_seated",
+        "note"
+      ],
+      "properties": {
+        "non_fixture_lod0": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "idle_walk_only": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "with_seated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/profile"
+      }
+    },
+    "clips": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/clip"
+      }
+    },
+    "candidate_sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/candidate"
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner",
+        "status",
+        "question",
+        "note"
+      ],
+      "properties": {
+        "owner": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "decided"
+          ]
+        },
+        "question": {
+          "type": "string"
+        },
+        "answer": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset",
+        "profile"
+      ],
+      "properties": {
+        "asset": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "profile": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sex": {
+              "enum": [
+                "male",
+                "female"
+              ]
+            },
+            "age": {
+              "type": "number",
+              "minimum": 0
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "skirt": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "motions",
+        "norm",
+        "comparison",
+        "gaps"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "idle",
+            "walk_slow",
+            "walk_brisk",
+            "walk_loaded",
+            "run",
+            "transitions"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "motions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "idle",
+              "slow_walk",
+              "brisk_walk",
+              "loaded_walk",
+              "run",
+              "pivot",
+              "reach",
+              "seated_transition"
+            ]
+          }
+        },
+        "norm": {
+          "enum": [
+            "walk",
+            "run",
+            null
+          ]
+        },
+        "comparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "procedural",
+            "clips",
+            "bodies"
+          ],
+          "properties": {
+            "procedural": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "speed_m_s",
+                    "seconds"
+                  ],
+                  "properties": {
+                    "speed_m_s": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 6
+                    },
+                    "seconds": {
+                      "type": "number",
+                      "minimum": 3,
+                      "maximum": 10
+                    },
+                    "turn_deg_s": {
+                      "type": "number"
+                    },
+                    "accel_s": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "settle_s": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                }
+              ]
+            },
+            "clips": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "bodies": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/body"
+              }
+            }
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "markers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "touchdown_s",
+        "toe_off_s"
+      ],
+      "properties": {
+        "touchdown_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "toe_off_s": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "clip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "profile",
+        "status",
+        "kind",
+        "source",
+        "rights",
+        "duration_s",
+        "loop",
+        "in_place",
+        "speed_m_s",
+        "root_track",
+        "contacts",
+        "phase_markers",
+        "rig_fit"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "baseline",
+            "candidate",
+            "approved",
+            "rejected"
+          ]
+        },
+        "status_reason": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "embedded",
+            "reference"
+          ]
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "citation"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "project_authored",
+                "project_captured",
+                "licensed_dataset",
+                "licensed_library",
+                "public_domain"
+              ]
+            },
+            "generator": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "recipe": {
+              "type": "string"
+            },
+            "ticket": {
+              "type": "string",
+              "pattern": "^T-[0-9]+$"
+            },
+            "citation": {
+              "type": "string",
+              "minLength": 1
+            },
+            "file": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "performer": {
+              "type": "string"
+            },
+            "capture": {
+              "type": "string"
+            }
+          }
+        },
+        "rights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "license",
+            "holder",
+            "evidence",
+            "note"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "project_authored",
+                "cleared",
+                "unknown",
+                "check_required",
+                "refused"
+              ]
+            },
+            "license": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "holder": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "release": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "duration_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "keys": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "loop": {
+          "type": "boolean"
+        },
+        "in_place": {
+          "type": "boolean"
+        },
+        "speed_m_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "speed_overrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "root_track": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "note"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "in_place",
+                "root_motion",
+                "separate_track"
+              ]
+            },
+            "file": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "contacts": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "basis",
+                "markers"
+              ],
+              "properties": {
+                "basis": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "markers": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "l",
+                    "r"
+                  ],
+                  "properties": {
+                    "l": {
+                      "$ref": "#/$defs/markers"
+                    },
+                    "r": {
+                      "$ref": "#/$defs/markers"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "phase_markers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "t_s"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "t_s": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "rig_fit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "note"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "native",
+                "fitted",
+                "unfitted"
+              ]
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "embedded": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "clip",
+            "assets"
+          ],
+          "properties": {
+            "clip": {
+              "type": "string",
+              "pattern": "^[a-z]+(_[a-z0-9]+)*$"
+            },
+            "assets": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^([a-z0-9_]+|\\*)$"
+              }
+            }
+          }
+        },
+        "evidence": {
+          "type": "string"
+        },
+        "clip_name": {
+          "type": "string",
+          "pattern": "^[a-z]+(_[a-z0-9]+)*$",
+          "description": "A reference clip's animation name inside source.file."
+        },
+        "solver_profile": {
+          "$ref": "#/$defs/body/properties/profile"
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind",
+        "status",
+        "note"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "capture",
+            "public_dataset",
+            "commercial_library"
+          ]
+        },
+        "status": {
+          "enum": [
+            "not_contacted",
+            "under_review",
+            "declined",
+            "licensed"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
