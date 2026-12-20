@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4043, ts: '2026-12-20T19:16:49.102Z', date: 'Dec 20, 2026, 1:16 PM CT', title: '1893 Midway subway approaches reopen', kind: 'fix',
+    items: [
+      'Walk through the timber entrances from 59th or 60th Street, west of the Illinois Central tracks.',
+    ] },
   { v: 4042, ts: '2026-12-20T19:08:22.503Z', date: 'Dec 20, 2026, 1:08 PM CT', title: 'Coat skirts and hanging hands no longer jump mid-stride', kind: 'fix',
     items: [
       'Frock coats and coat tails open smoothly as the legs swing, instead of flicking out in a frame.',
