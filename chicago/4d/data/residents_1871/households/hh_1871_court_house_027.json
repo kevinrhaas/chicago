@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_027",
  "scene": "1871",
- "name": "The Weir household at 47 Clark",
+ "name": "The Smith household at 206 Madison",
  "head": "hh_1871_court_house_027_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s9_t0237",
+   "place_or_structure_id": "context1871_sanborn_s9_t0865",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Weir at 47 Clark (p. 933); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Henry Smith at 206 Madison (p. 834); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 933",
-   "claim": "The head of the household as the alphabetical directory prints them: Weir Charles, bell boy, r. 47 Clark. The rest of the household is reconstructed."
+   "locator": "p. 834",
+   "claim": "The head of the household as the alphabetical directory prints them: Smith Henry, barl)er, T. W. Williams, r. 206 Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_027_1",
-   "name": "Charles Weir",
+   "name": "Henry Smith",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -63,7 +63,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 933: printed 'Weir Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 834: printed 'Smith Henry', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 933)",
+     "value": "As Edwards' 1871 directory prints it (p. 834)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "47 Clark",
+     "value": "206 Madison",
      "grade": "attested"
     },
     {
@@ -107,13 +107,18 @@
      "label": "Community",
      "value": "Scandinavian (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "T. W. Williams, 97 Clark",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 933",
-     "claim": "Weir Charles, bell boy, r. 47 Clark"
+     "locator": "p. 834",
+     "claim": "Smith Henry, barl)er, T. W. Williams, r. 206 Madison"
     }
    ],
    "history": {
@@ -122,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Weir living at 47 Clark (p. 933). He was born about 1833 in Norway and came to Chicago about 1852. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints Henry Smith living at 206 Madison (p. 834). He was born about 1833 in Norway and came to Chicago about 1852. On a working day he leaves home in the morning for work at T. W. Williams, 97 Clark (the directory prints it). The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_027_2",
-   "name": "Anna Weir",
+   "name": "Anna Smith",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,7 +201,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in Norway and came to Chicago about 1852. She keeps house for her husband Charles and their family near the Court House square. The family's church is Our Saviour's."
+     "She was born about 1834 in Norway and came to Chicago about 1852. She keeps house for her husband Henry and their family near the Court House square. The family's church is Our Saviour's."
     ]
    }
   }

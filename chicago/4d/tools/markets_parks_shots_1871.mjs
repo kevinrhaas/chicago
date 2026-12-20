@@ -51,20 +51,45 @@ mkdirSync(OUT, { recursive: true });
 const STANDS = [
   // M1/M2: the Haymarket, looking west along Randolph Street from over Desplaines Street.
   { name: 'haymarket-east', eye: [-470, -272, 30], target: [-640, -251, 4] },
+  // M2 (T-4194 hay): the farmers' wagons and their loads, west along the Haymarket from among
+  // the rows (within the wagons' 40 m reach), and one wagon of the north row close to.
+  { name: 'haymarket-wagons', eye: [-628, -262, 6], target: [-690, -248, 1.5] },
+  { name: 'haymarket-wagon-close', eye: [-704, -253, 3.2], target: [-716, -244.2, 1.6] },
+  { name: 'haymarket-scales', eye: [-617, -259, 3.6], target: [-631, -245, 1.2] },
   // M1: the West Market Hall in the middle of the widened street, from its north-east.
   { name: 'west-market-hall', eye: [-522, -230, 14], target: [-560, -251, 6] },
   // M2: the widened street from above, Desplaines to Halsted.
   { name: 'haymarket-top', eye: [-655, -430, 170], target: [-655, -251, 0] },
   // M3: the Couch tomb among the old City Cemetery's graves.
   { name: 'couch-tomb', eye: [578, 2912, 9], target: [549, 2933, 3] },
+  // M3: the Couch tomb's front, its name on the attic block (T-4194, the lettering).
+  { name: 'couch-tomb-front', eye: [552, 2948, 3.4], target: [549.2, 2936, 3.2] },
   // M3: the Catholic Cemetery, Schiller Street to North Avenue, Dearborn Street to the lake.
   { name: 'catholic-cemetery', eye: [600, 2230, 110], target: [760, 2520, 0] },
+  // M3 (graves worker): the Catholic Cemetery's patch of graves close to, from over the Dearborn Street walk and at eye height.
+  { name: 'catholic-graves', eye: [676, 2450, 8], target: [703, 2484, 0] },
+  { name: 'catholic-graves-low', eye: [684, 2466, 1.7], target: [706, 2486, 0.5] },
   // M5: Washington Skating Park Hall, W. Randolph at the south-east corner of Sheldon.
   { name: 'skating-hall', eye: [-1960, -335, 32], target: [-2012, -290, 4] },
   // M6: E. M. Doolittle's dry dock on Charles Street, the South Branch's west bank.
   { name: 'doolittle-dock', eye: [175, -1300, 60], target: [55, -1235, 0] },
   // M6: Miller Bros.' yard on the North Branch at North Halsted Street.
   { name: 'miller-yard', eye: [-700, 1150, 75], target: [-815, 1265, 0] },
+  // T-4193 round 3 (the I5 academies): the Prairie Avenue Seminary on Prairie Avenue south of
+  // Sixteenth Street, from the avenue's south-west; the Christian Brothers' academy at the north-west
+  // corner of Van Buren Street and Fourth Avenue, from across the crossing; the Academy of the Holy
+  // Name on Huron Street west of State, from the street's south-west.
+  { name: 'prairie-seminary', eye: [1400.6, -3012.3, 3.3], target: [1416.6, -2977.3, 5] },
+  { name: 'christian-brothers', eye: [681.3, -1121.7, 12.3], target: [655.1, -1076.7, 8] },
+  { name: 'holy-name-academy', eye: [703.3, 881.7, 8.3], target: [727.6, 914.0, 4] },
+  // T-4194 round 4 (M4): Ogden's Grove on Clybourn Avenue at Willow Street, from over Clybourn
+  // Avenue south-west of it, and down Clybourn Avenue's grove front from the Willow Street corner.
+  { name: 'ogdens-grove', eye: [-1238.3, 2858.7, 42], target: [-1162.4, 2951.6, 2] },
+  { name: 'ogdens-grove-street', eye: [-1247.3, 2981.7, 1.7], target: [-1178.4, 2930.3, 4] },
+  // T-4196 round 4 (V3): Conley's Patch, Monroe to Quincy Street between Wells and Market Streets,
+  // from over Wells Street at Monroe and down Franklin Street from Monroe at eye height.
+  { name: 'conleys-patch', eye: [383.3, -637.7, 46], target: [203.6, -793.4, 3] },
+  { name: 'conleys-patch-street', eye: [218.3, -688.6, 1.7], target: [217.4, -800.2, 4] },
 ];
 const only = flags['--stands'] ? new Set(flags['--stands'].split(',')) : null;
 const shots = only ? STANDS.filter((s) => only.has(s.name)) : STANDS;
@@ -137,6 +162,8 @@ for (const vp of WANT_VP) {
         pitch_deg: Math.atan2(target[2] - eye[2], Math.hypot(target[0] - eye[0], target[1] - eye[1])) * 180 / Math.PI });
     }, t);
     await page.waitForTimeout(6000);
+    // T-4194 hay: the parked wagons and their teams load only once the eye is within reach; wait them in.
+    await page.waitForFunction(() => (window.__chicago4d.parkedTransport?.pending ?? 0) === 0, null, { timeout: 120000 }).catch(() => {});
     await page.evaluate(() => window.__chicago4d.streetTrees?.settle?.());
     await page.waitForTimeout(800);
     const stats = await page.evaluate(() => {

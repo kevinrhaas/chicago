@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_056",
  "scene": "1871",
- "name": "The Zander household at 234 N. Wells",
+ "name": "The Dwire household at Erie",
  "head": "hh_1871_north_clark_056_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s1_t0189",
+   "place_or_structure_id": "context1871_core_0071_015_n_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Theodore Zander at 234 N. Wells (p. 974); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Richard Dwire at Erie (p. 283); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 974",
-   "claim": "The head of the household as the alphabetical directory prints them: Zander Theodore, painter, r. 234 N. Wells. The rest of the household is reconstructed."
+   "locator": "p. 283",
+   "claim": "The head of the household as the alphabetical directory prints them: Dwire Richard, mason, r. Erie. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_056_1",
-   "name": "Theodore Zander",
+   "name": "Richard Dwire",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "painter",
+    "value": "mason",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 974."
+    "note": "As Edwards' 1871 directory prints the calling, p. 283."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 974: printed 'Zander Theodore', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 283: printed 'Dwire Richard', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 974)",
+     "value": "As Edwards' 1871 directory prints it (p. 283)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "234 N. Wells",
+     "value": "Erie",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Painter",
+     "value": "Mason",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A manufacturer's shop at 226 Washington",
+     "value": "A brick building going up by the North Branch near Kinzie Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 974",
-     "claim": "Zander Theodore, painter, r. 234 N. Wells"
+     "locator": "p. 283",
+     "claim": "Dwire Richard, mason, r. Erie"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Theodore Zander, painter, living at 234 N. Wells (p. 974). He was born about 1837 in New Hampshire and came to Chicago about 1851. He works as a painter, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a manufacturer's shop at 226 Washington. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Richard Dwire, mason, living at Erie (p. 283). He was born about 1837 in New Hampshire and came to Chicago about 1851. He works as a mason, and the household lives on the North Side near Clark Street and Chicago Avenue. On a working day he leaves home in the morning for work at a brick building going up by the North Branch near Kinzie Street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_north_clark_056_2",
-   "name": "Susan Zander",
+   "name": "Susan Dwire",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1840 in New Hampshire and came to Chicago about 1851. She keeps house for her husband Theodore and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Madison Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1840 in New Hampshire and came to Chicago about 1851. She keeps house for her husband Richard and their family on the North Side near Clark Street and Chicago Avenue. On a weekday afternoon she goes down town to the stores, to a boot and shoe store on Madison Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   }

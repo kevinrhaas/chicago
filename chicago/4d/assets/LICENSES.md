@@ -3975,6 +3975,8 @@ humans/web/portraits/pa1904_stirling_william_r_c1900_alice_m_sterling_model.json
 
 `textures/landmark_1871_sheets/washington_street_block_east_of_field_leiter_1871.jpg` / `textures/landmark_1871_sheets/washington_street_block_east_of_field_leiter_1871.json` (T-4159): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/washington_street_block_east_of_field_leiter_1871.json` (the board over the block's Washington Street front). Lettering in the project's period sign fonts and flat paint; no third-party image pixels are embedded or sampled. The engraving's board is illegible, so the words are reconstructed from Edwards's 1871 directory (A. R. Wing, real estate, at No. 35) (L-1871-booksellers-row-signs-T-4159).
 
+`textures/landmark_1871_sheets/couch_tomb_1871.jpg` / `textures/landmark_1871_sheets/couch_tomb_1871.json` (T-4194): original project work under the project's license, painted by `tools/paint_landmark_sheets.py` from `data/landmarks/sheets/couch_tomb_1871.json` (the word COUCH as carved capitals in a sunk panel on the tomb's attic block, drawn as painted light and shadow). Lettering in a geometric sans standing in for the carver's letters and flat paint; no third-party image pixels are embedded or sampled. The word, its panel and its place are read from Paul R. Burley's photographs on Wikimedia Commons (`commons_burley_couch_tomb_2020`); when it was cut is reconstructed (L-1871-couch-lettering-4194).
+
 ## CC0 photo-scanned ground sets — `textures/cc0_ambientcg/`
 
 Four 2K sets from ambientCG, downloaded 2026-11-30 with the owner's approval for the Unreal

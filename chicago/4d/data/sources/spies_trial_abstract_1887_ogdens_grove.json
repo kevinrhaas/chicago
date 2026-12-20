@@ -1,0 +1,24 @@
+{
+  "id": "spies_trial_abstract_1887_ogdens_grove",
+  "type": "legal",
+  "citation": "August Spies et al., plaintiffs in error, vs. the People of the State of Illinois, defendants in error: abstract of record, vol. 2. Chicago, 1887.",
+  "author": "Supreme Court of Illinois (abstract of record)",
+  "date": "1887",
+  "describes_date": "1885-1886",
+  "repository": "Internet Archive (augustspiesetalp02illi)",
+  "url": "https://archive.org/details/augustspiesetalp02illi",
+  "locator": "Testimony: \"I saw this book sold at a picnic at Ogden's Grove on Willow street, on the north side, in July of last year\" (1885); a witness carried a satchel \"away to the prairie, about Clybourn avenue, behind Ogden's Grove\".",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "A court record published in the United States in 1887; public domain by age. Text only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4194) in the Internet Archive's OCR text of volume 2 of the abstract. Only the two remarks placing the grove are used; nothing of the trial is drawn.",
+  "what_it_supplies": [
+    "That Ogden's Grove was on Willow Street on the North Side (1885), with open prairie about Clybourn Avenue behind it"
+  ],
+  "what_it_does_not_supply": [
+    "The grove's bounds, size, buildings or trees",
+    "Anything of 1871 itself"
+  ]
+}

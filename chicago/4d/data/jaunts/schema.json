@@ -1439,9 +1439,10 @@
                     "enum": [
                       "load_dry_goods",
                       "load_household",
-                      "load_powder"
+                      "load_powder",
+                      "load_hay"
                     ],
-                    "description": "T-3814: goods heaped on the team's bed (a store's dry goods; a family's household goods). Reconstructed make. T-3917: a powder wagon's kegs (Andreas II p. 739)."
+                    "description": "T-3814: goods heaped on the team's bed (a store's dry goods; a family's household goods). Reconstructed make. T-3917: a powder wagon's kegs (Andreas II p. 739). T-4194: a farmer's load of loose hay (the Haymarket)."
                   },
                   "burning": {
                     "anyOf": [
@@ -1577,6 +1578,7 @@
                       "load_dry_goods",
                       "load_household",
                       "load_powder",
+                      "load_hay",
                       "keg",
                       "keg_staved",
                       "muskets",

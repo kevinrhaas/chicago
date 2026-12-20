@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_058",
  "scene": "1871",
- "name": "The Adams household at 124 Randolph",
+ "name": "The Kopp household at 119 LaSalle",
  "head": "hh_1871_state_madison_058_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_010_s_r07",
+   "place_or_structure_id": "context1871_core_0045_002_s_r09",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Louis Adams at 124 Randolph (p. 69); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Gabriel Kopp at 119 LaSalle (p. 519); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 69",
-   "claim": "The head of the household as the alphabetical directory prints them: Adams Louis, (Adams & Sehlossman), r. 124 Randolph. The rest of the household is reconstructed."
+   "locator": "p. 519",
+   "claim": "The head of the household as the alphabetical directory prints them: Kopp Gabriel, (Hirschfeld & KoppK, r. 119 LaSalle. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_058_1",
-   "name": "Louis Adams",
+   "name": "Gabriel Kopp",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 69: printed 'Adams Louis', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 519: printed 'Kopp Gabriel', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 69)",
+     "value": "As Edwards' 1871 directory prints it (p. 519)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "124 Randolph",
+     "value": "119 LaSalle",
      "grade": "attested"
     },
     {
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 15 N. Carpenter",
+     "value": "An office at 15 N. May",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 69",
-     "claim": "Adams Louis, (Adams & Sehlossman), r. 124 Randolph"
+     "locator": "p. 519",
+     "claim": "Kopp Gabriel, (Hirschfeld & KoppK, r. 119 LaSalle"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Louis Adams living at 124 Randolph (p. 69). He was born about 1819 in England and came to Chicago about 1865. On a working day he leaves home in the morning for work at an office at 15 N. Carpenter. The family's church is St. James's."
+     "Edwards' 1871 directory prints Gabriel Kopp living at 119 LaSalle (p. 519). He was born about 1819 in England and came to Chicago about 1865. On a working day he leaves home in the morning for work at an office at 15 N. May. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_058_2",
-   "name": "Ann Adams",
+   "name": "Ann Kopp",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1827 in England and came to Chicago about 1865. She keeps house for her husband Louis and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a jeweller's on Clark Street and along the street. The family's church is St. James's."
+     "She was born about 1827 in England and came to Chicago about 1865. She keeps house for her husband Gabriel and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a jeweller's on Clark Street and along the street. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_058_3",
-   "name": "Agnes Adams",
+   "name": "Agnes Kopp",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -276,7 +276,7 @@
   },
   {
    "id": "hh_1871_state_madison_058_4",
-   "name": "Christina Adams",
+   "name": "Christina Kopp",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -345,7 +345,7 @@
   },
   {
    "id": "hh_1871_state_madison_058_5",
-   "name": "David Adams",
+   "name": "David Kopp",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -492,7 +492,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1854 in Sweden. She is the hired girl of the Adams household, living in, and has Sunday afternoons to herself."
+     "She was born about 1854 in Sweden. She is the hired girl of the Kopp household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

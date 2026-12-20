@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_045",
  "scene": "1871",
- "name": "The Ball household at Randolph",
+ "name": "The Perry household at 167 Lake av.",
  "head": "hh_1871_court_house_045_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0165_012_n_r07",
+   "place_or_structure_id": "context1871_core_0108_010_s_r03",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles H. Ball at Randolph (p. 93); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Samuel D. Perry at 167 Lake av. (p. 710); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 93",
-   "claim": "The head of the household as the alphabetical directory prints them: Ball Charles H., salesman, Swarthout, Kent & Co, r. Randolph. The rest of the household is reconstructed."
+   "locator": "p. 710",
+   "claim": "The head of the household as the alphabetical directory prints them: Perry Samuel D., paying teller. Mechanics' Nat. i3ank, r. 167 Lake av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_045_1",
-   "name": "Charles H. Ball",
+   "name": "Samuel D. Perry",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 41,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "salesman",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 93."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 93: printed 'Ball Charles H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 710: printed 'Perry Samuel D.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 93)",
+     "value": "As Edwards' 1871 directory prints it (p. 710)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "Randolph",
+     "value": "167 Lake av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
-     "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Salesman",
-     "grade": "attested"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -121,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "A clothing store at 11 Lake",
+     "value": "A bank at 162 LaSalle",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 93",
-     "claim": "Ball Charles H., salesman, Swarthout, Kent & Co, r. Randolph"
+     "locator": "p. 710",
+     "claim": "Perry Samuel D., paying teller. Mechanics' Nat. i3ank, r. 167 Lake av."
     }
    ],
    "history": {
@@ -138,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles H. Ball, salesman, living at Randolph (p. 93). He was born about 1830 in Massachusetts and came to Chicago about 1853. He works as a salesman, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a clothing store at 11 Lake. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Samuel D. Perry living at 167 Lake av. (p. 710). He was born about 1830 in Massachusetts and came to Chicago about 1853. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_045_2",
-   "name": "Ellen Ball",
+   "name": "Ellen Perry",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1835 in Massachusetts and came to Chicago about 1853. She keeps house for her husband Charles and their family near the Court House square. The family's church is Second Presbyterian."
+     "She was born about 1835 in Massachusetts and came to Chicago about 1853. She keeps house for her husband Samuel and their family near the Court House square. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_045_3",
-   "name": "William Ball",
+   "name": "William Perry",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +291,7 @@
   },
   {
    "id": "hh_1871_court_house_045_4",
-   "name": "Elizabeth Ball",
+   "name": "Elizabeth Perry",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -371,7 +360,7 @@
   },
   {
    "id": "hh_1871_court_house_045_5",
-   "name": "Frances Ball",
+   "name": "Frances Perry",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -37,7 +37,7 @@
    "white_block": 4,
    "white_roman": 1
   },
-  "skipped": 285
+  "skipped": 291
  },
  "numbers": [
   {
@@ -318,6 +318,14 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "christian_brothers_academy_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "church_of_the_messiah_wabash_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "city_armory_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -578,6 +586,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "haymarket_hay_scales_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "healy_stable_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -599,6 +611,10 @@
   },
   {
    "structure": "holy_family_girls_school_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "holy_name_academy_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
@@ -850,6 +866,10 @@
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
+   "structure": "ogdens_grove_hall_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
    "structure": "old_city_cemetery_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
@@ -883,6 +903,10 @@
   },
   {
    "structure": "post_office_custom_house_1871",
+   "why": "no 1871 street number is read for it: its sources give it by name and place"
+  },
+  {
+   "structure": "prairie_avenue_seminary_1871",
    "why": "no 1871 street number is read for it: its sources give it by name and place"
   },
   {
