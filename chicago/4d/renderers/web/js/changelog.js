@@ -1,4 +1,27 @@
 export const CHANGELOG = [ // newest first
+  { v: 4038, ts: '2026-12-20T13:05:16.477Z', date: 'Dec 20, 2026, 7:05 AM CT', title: '1871: rounder wheels, stacks and drums', kind: 'improvement',
+    items: [
+      'Close up, the wheels of horse cars, omnibuses, carriages, railway trucks and fire engines read round, not as polygons.',
+      'The fire engine\'s boiler and hose reel, steamers\' stacks and schooners\' masts are turned smoother.',
+      'Railway swing-bridge drums and the tunnel stair houses shade round.',
+    ] },
+  { v: 4037, ts: '2026-12-20T13:05:16.477Z', date: 'Dec 20, 2026, 7:05 AM CT', title: '1871: rounder posts, barrels and tree trunks on the streets', kind: 'improvement',
+    items: [
+      'Up close, hitching posts and their rings, telegraph poles, barrels, hydrants and barbers\' poles read round, not as polygons.',
+      'Yard wagons, buggies, handcarts and rain barrels have rounder wheels and staves on Full and Balanced.',
+      'Street tree trunks are rounder beside the walk, on phones too.',
+    ] },
+  { v: 4036, ts: '2026-12-20T13:05:16.477Z', date: 'Dec 20, 2026, 7:05 AM CT', title: '1871: rounder kegs, pails and bundles up close', kind: 'improvement',
+    items: [
+      'Kegs, pails, buckets, chopping blocks and hydrants that people carry and work with are drawn round, not as ten-sided prisms.',
+      'Bundles, sacks and rolled feather beds read as soft round loads up close; far crowds and phones draw them as before.',
+    ] },
+  { v: 4035, ts: '2026-12-20T13:05:16.477Z', date: 'Dec 20, 2026, 7:05 AM CT', title: '1871: rounder domes, columns and towers on the landmarks', kind: 'improvement',
+    items: [
+      'The Court House drum and the cupola domes on schools and hotels shade as smooth curves, not flat bands.',
+      'Porch columns at the Sherman House, the Grand Pacific and other hotels are round, not eight-sided.',
+      'Gasholders, stacks, urns, lamp posts and flagpoles read as true cylinders.',
+    ] },
   { v: 4034, ts: '2026-12-20T12:06:19.332Z', date: 'Dec 20, 2026, 6:06 AM CT', title: 'Far-off runners in 1871 use a quicker walk on desktops', kind: 'change',
     items: [
       'Distant people who run now play a faster walk instead of their own run, which keeps 1871 lighter on desktop memory.',
