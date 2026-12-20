@@ -36,18 +36,30 @@ export const GIRTH_K_1871 = Object.freeze({ ulmus_americana: 0.7, acer_saccharin
 export const BARK_RUN_1871 = Object.freeze({ ulmus_americana: 3.5, acer_saccharinum: 3.0, populus_deltoides: 3.5 });
 /** How far a mass of leaves may lean toward the second palette (0 none, 1 all the way). */
 export const MOTTLE_K_1871 = Object.freeze({ summer: 0.45, fall: 0.6 });
+/**
+ * The sides the bole is drawn with, by level (Kevin, 2026-12-20: "anything that's supposed to be
+ * rounded and is faceted blocky, please improve the fidelity of it"). The habit draws a trunk of 10
+ * near and 6 at mid, and the phone has no near level, so a walker beside a tree saw a hexagon: a
+ * 0.3 m bole of 6 sides is out of round by 20 mm, seven pixels at 3 m. Only the bole: limbs keep
+ * the habit's.
+ */
+export const TRUNK_SIDES_1871 = Object.freeze({ near: 14, mid: 10 });
+/** The phone's (`light`: no near level, and its triangle ceiling nearly spent): 8 at mid, 11 mm. */
+export const TRUNK_SIDES_1871_LIGHT = Object.freeze({ mid: 8 });
 /** July's second palette: a yellower, sun-faded green. */
 const SUMMER_MOTTLE = Object.freeze({ dark: 0x56662e, light: 0xa3ad5c });
 
 /**
  * The 1871 street tree's spec, from the spec street-trees.js grows for `mode` (`summer`, `spring`,
  * `fall`, `winter`). Returns a new spec; `spec` is not changed. A species not in the tables keeps
- * its own wood and bark.
+ * its own wood and bark. Given the scene `detail` (street-trees.js, the 1871 streets), the bole
+ * takes TRUNK_SIDES_1871 (or the phone's); without it (the fairs' trees) the habit's.
  */
-export function streetHabit1871(spec, mode) {
+export function streetHabit1871(spec, mode, detail = null) {
   if (!spec) return spec;
   const id = spec.speciesId;
   const out = { ...spec };
+  if (detail) out.trunkSides = detail === 'light' ? TRUNK_SIDES_1871_LIGHT : TRUNK_SIDES_1871;
   const girth = GIRTH_K_1871[id];
   if (girth) out.woodK = girth;
   const run = BARK_RUN_1871[id];

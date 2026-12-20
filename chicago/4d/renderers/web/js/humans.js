@@ -1067,7 +1067,7 @@ export class HumanActor {
     const ahead = this.spotPoint(0, 0, this.pileAhead(spec), HAUL_V);
     let p = (s.piles ?? []).find((q) => Math.hypot(q.e - ahead.x, q.n + ahead.z) < 1.3) ?? null;
     const begin = (n) => {
-      const pile = createPile(kind);
+      const pile = createPile(kind, { light: this.tier === 'light' });
       if (!pile) return null;
       const q = { pile: pile.set(n), e: ahead.x, n: -ahead.z, heading: (this.heading ?? 0) + 180 };
       (s.piles ??= []).push(q);
@@ -1496,7 +1496,7 @@ export class HumanActor {
       const kind = (this.dressed && T.skirt?.tool?.[side]) || T.tool?.[side];
       if (!kind || (T.haul && T.haul !== 'pail')) continue;
       let g = s.tools[side];
-      if (!g && shown) { g = s.tools[side] = createTaskThing(kind); if (g) parent.add(g); }
+      if (!g && shown) { g = s.tools[side] = createTaskThing(kind, { light: this.tier === 'light' }); if (g) parent.add(g); }
       if (!g) continue;
       g.visible = shown;
       if (!shown) continue;
@@ -1573,7 +1573,7 @@ export class HumanActor {
     if (T.haul && T.haul !== 'pail') {
       const hp = s.haulAt;
       const want = shown && hp && (hp.held ?? true) && (s.haul?.load || hp.held);
-      if (want && !s.item) { s.item = createTaskThing(T.tool.r); if (s.item) parent.add(s.item); }
+      if (want && !s.item) { s.item = createTaskThing(T.tool.r, { light: this.tier === 'light' }); if (s.item) parent.add(s.item); }
       if (s.item) {
         s.item.visible = !!want;
         if (want) {
@@ -1594,7 +1594,7 @@ export class HumanActor {
     }
     ((this.dressed && T.skirt?.props) || T.props || []).forEach(([kind, fwd, out, turn], i) => {
       let g = s.props[i];
-      if (!g && shown) { g = s.props[i] = createTaskThing(kind, { ground: true }); if (g) parent.add(g); }
+      if (!g && shown) { g = s.props[i] = createTaskThing(kind, { ground: true, light: this.tier === 'light' }); if (g) parent.add(g); }
       if (!g) return;
       // Set down where the work is, and left there while the worker is about it.
       if (shown && this.task && !s.propAt?.[i]) {

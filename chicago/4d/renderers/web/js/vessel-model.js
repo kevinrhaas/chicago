@@ -341,10 +341,10 @@ export function waterLidMaterial() {
 /* -------------------------------------------------------------------------- */
 
 class Parts {
-  constructor() { this.geos = []; this.lines = []; }
+  constructor() { this.geos = []; this.lines = []; this.weldSeams = false; }
 
   /** A grid of points P(i, j) (rows × cols), smooth-shaded, one kind and colour function. */
-  grid(rows, cols, P, { kind, color, surf, flip = false }) {
+  grid(rows, cols, P, { kind, color, surf, flip = false, wrap = false }) {
     const pos = [], col = [], srf = [], knd = [], idx = [];
     for (let i = 0; i <= rows; i++) {
       for (let j = 0; j <= cols; j++) {
@@ -371,6 +371,15 @@ class Parts {
     g.setAttribute('aKind', new THREE.Float32BufferAttribute(knd, 1));
     g.setIndex(idx);
     g.computeVertexNormals();
+    if (wrap) {
+      // a closed ring (a tube's first and last columns are one line): one normal there, so no crease runs down it
+      const n = g.getAttribute('normal');
+      for (let i = 0; i <= rows; i++) {
+        const a = i * w, b = a + cols;
+        const x = n.getX(a) + n.getX(b), y = n.getY(a) + n.getY(b), z = n.getZ(a) + n.getZ(b), l = Math.hypot(x, y, z) || 1;
+        n.setXYZ(a, x / l, y / l, z / l); n.setXYZ(b, x / l, y / l, z / l);
+      }
+    }
     this.geos.push(g.toNonIndexed());
     g.dispose();
     return this;
@@ -404,7 +413,7 @@ class Parts {
       return [pts[i][0] + (u.x * Math.cos(a) + v.x * Math.sin(a)) * R,
         pts[i][1] + (u.y * Math.cos(a) + v.y * Math.sin(a)) * R,
         pts[i][2] + (u.z * Math.cos(a) + v.z * Math.sin(a)) * R];
-    }, { kind, color, surf: (p, ti, tj) => [alongAt[Math.round(ti * (n - 1))], tj * 2 * Math.PI * r(Math.round(ti * (n - 1)))] });
+    }, { kind, color, wrap: this.weldSeams, surf: (p, ti, tj) => [alongAt[Math.round(ti * (n - 1))], tj * 2 * Math.PI * r(Math.round(ti * (n - 1)))] });
     return this;
   }
 

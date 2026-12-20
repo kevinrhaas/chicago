@@ -524,8 +524,23 @@ const COL = {
   brick: [.56, .32, .24], glass: [.62, .72, .74], sash: [.92, .92, .9], pane: [.16, .18, .2], soot: [.12, .11, .1],
 };
 
+/**
+ * The sides of the round things (Kevin, 2026-12-20: "anything that's supposed to be rounded and is
+ * faceted blocky, please improve the fidelity of it"). `fine` on Full and Balanced: round at a step
+ * away (a 0.5 m wheel of 14 sides is out of round by 12 mm, a 0.3 m rain barrel of 12 by 10 mm,
+ * three or four pixels at 2 m). `light` (the phone) keeps the counts it was priced at, its triangle
+ * ceiling being nearly spent; setDetail swaps the item geometries when it crosses that line.
+ */
+const ROUND = {
+  fine: { rim: 24, hub: 10, rainBarrel: 20, barrels: 18, hitch: 12, pipe: 10 },
+  light: { rim: 14, hub: 6, rainBarrel: 12, barrels: 10, hitch: 8, pipe: 6 },
+};
+
+// The item kinds that have round parts, whose geometry differs between ROUND's sets.
+const ROUND_KINDS = new Set([K.rain_barrel, K.wagon, K.dray, K.buggy, K.carriage, K.handcart, K.hitching_post, K.barrels, K.shanty]);
+
 class Parts {
-  constructor() { this.list = []; }
+  constructor(round = ROUND.fine) { this.list = []; this.round = round; }
   box(x, y, z, sx, sy, sz, col, { rx = 0, ry = 0, rz = 0, flat = false } = {}) {
     const g = new THREE.BoxGeometry(sx, sy, sz);
     // Wood UVs in metres, so the boards keep their width on every face; glass and brick (`flat`)
@@ -557,12 +572,12 @@ class Parts {
     this.list.push(g);
     return this;
   }
-  /** A spoked wheel standing in the x = const plane. */
+  /** A spoked wheel standing in the x = const plane, its rim and hub of ROUND[`fine`] sides. */
   wheel(x, z, r, col) {
-    const ring = new THREE.TorusGeometry(r - .03, .035, 4, 14);
+    const ring = new THREE.TorusGeometry(r - .03, .035, 4, this.round.rim);
     ring.rotateY(Math.PI / 2); ring.translate(x, r, z);
     this.paint(ring, col); this.list.push(ring);
-    this.cyl(x, r, z, .07, .14, col, { rz: Math.PI / 2, seg: 6 });
+    this.cyl(x, r, z, .07, .14, col, { rz: Math.PI / 2, seg: this.round.hub });
     for (let k = 0; k < 6; k++) this.box(x, r, z, .03, (r - .05) * 2, .03, col, { rx: k * Math.PI / 6 });
     return this;
   }
@@ -671,7 +686,7 @@ function gabled(p, w, d, h, rise, col) {
   p.box(0, h + rise + .01, 0, .12, .07, d + .25, COL.roof);
 }
 
-function itemModels() {
+function itemModels(round = ROUND.fine) {
   const m = {};
   let p;
   // Privy: a narrow shed with a door, a vent cut over it.
@@ -714,43 +729,44 @@ function itemModels() {
     .box(0, .95, -.18, .06, .06, .25, COL.iron).box(.12, 1.32, 0, .04, .04, .55, COL.iron, { rx: .5 }).box(0, .1, -.38, .35, .12, .25, COL.boardDark);
   m[K.pump] = p.geometry();
   // Rain barrel.
-  p = new Parts(); p.cyl(0, .45, 0, .28, .9, COL.log, { r2: .3, seg: 12 }).cyl(0, .2, 0, .295, .04, COL.iron, { seg: 12 }).cyl(0, .72, 0, .3, .04, COL.iron, { seg: 12 });
+  const rb = round.rainBarrel;
+  p = new Parts(); p.cyl(0, .45, 0, .28, .9, COL.log, { r2: .3, seg: rb }).cyl(0, .2, 0, .295, .04, COL.iron, { seg: rb }).cyl(0, .72, 0, .3, .04, COL.iron, { seg: rb });
   m[K.rain_barrel] = p.geometry();
   // Clothes post: a post with its cross arm (two to a line; the line is drawn apart).
   p = new Parts(); p.box(0, 1.1, 0, .1, 2.2, .1, COL.board).box(0, 2.1, 0, .06, .06, .7, COL.board); m.post = p.geometry();
   // Rigs. Spring wagon: a box on four wheels, a seat, shafts down.
-  p = new Parts();
+  p = new Parts(round);
   p.box(0, 1.0, 0, 1.15, .32, 2.8, COL.body).box(0, .82, 0, 1.0, .06, 2.9, COL.boardDark).box(0, 1.35, -.6, 1.1, .1, .4, COL.seat);
   for (const x of [-.62, .62]) { p.wheel(x, -.95, .42, COL.wheel).wheel(x, .95, .52, COL.wheel); p.box(x * .7, .35, -2.3, .05, .05, 2.4, COL.shaft, { rx: .28 }); }
   m[K.wagon] = p.geometry();
   // Dray: a long low platform on small wheels, a stake at each corner, the pole down.
-  p = new Parts();
+  p = new Parts(round);
   p.box(0, .78, .3, 1.3, .1, 4.0, COL.boardDark);
   for (const x of [-.6, .6]) for (const z of [-1.6, 2.2]) p.box(x, 1.05, z, .07, .5, .07, COL.boardDark);
   for (const x of [-.62, .62]) { p.wheel(x, -1.2, .36, COL.wheel).wheel(x, 1.6, .46, COL.wheel); }
   p.box(0, .35, -2.5, .08, .08, 2.2, COL.shaft, { rx: .28 });
   m[K.dray] = p.geometry();
   // Buggy: a light body, a black folding top, tall thin wheels, shafts down.
-  p = new Parts();
+  p = new Parts(round);
   p.box(0, 1.0, .2, .95, .3, 1.5, COL.black).box(0, 1.35, .45, .95, .12, .55, COL.seat).box(0, 1.65, .7, 1.0, .6, .05, COL.black)
     .box(0, 1.95, .45, 1.0, .05, .6, COL.black);
   for (const x of [-.6, .6]) { p.wheel(x, -.55, .5, COL.wheelY).wheel(x, .85, .55, COL.wheelY); p.box(x * .75, .35, -1.9, .04, .04, 2.6, COL.shaft, { rx: .27 }); }
   m[K.buggy] = p.geometry();
   // Carriage: a closed body, the driver's box before it, lamps.
-  p = new Parts();
+  p = new Parts(round);
   p.box(0, 1.35, .45, 1.25, 1.2, 1.7, COL.black).box(0, 1.55, -.55, 1.15, .7, .5, COL.black).box(0, 2.0, .45, 1.3, .05, 1.8, COL.black)
     .box(0, 1.5, -.4, .02, .5, .4, COL.seat).box(-.66, 1.6, -.2, .06, .14, .06, COL.wheelY).box(.66, 1.6, -.2, .06, .14, .06, COL.wheelY);
   for (const x of [-.7, .7]) { p.wheel(x, -1.0, .45, COL.black).wheel(x, 1.1, .58, COL.black); p.box(x * .6, .35, -2.3, .05, .05, 2.4, COL.shaft, { rx: .28 }); }
   m[K.carriage] = p.geometry();
   // Handcart: a box on two wheels, its handles down.
-  p = new Parts(); p.box(0, .6, .2, .9, .35, 1.1, COL.board);
+  p = new Parts(round); p.box(0, .6, .2, .9, .35, 1.1, COL.board);
   for (const x of [-.55, .55]) { p.wheel(x, .2, .45, COL.wheel); p.box(x * .6, .3, -.7, .05, .05, 1.0, COL.board, { rx: .45 }); }
   m[K.handcart] = p.geometry();
   // Ash box, hitching post, barrels at a back door, bench.
   p = new Parts(); p.box(0, .3, 0, .9, .6, .6, COL.boardDark).box(0, .66, .02, .95, .05, .66, COL.boardDark, { rx: -.12 }); m[K.ash_box] = p.geometry();
-  p = new Parts(); p.cyl(0, .55, 0, .07, 1.1, COL.iron, { seg: 8 }).cyl(0, 1.12, 0, .1, .1, COL.iron, { seg: 8 }); m[K.hitching_post] = p.geometry();
+  p = new Parts(); p.cyl(0, .55, 0, .07, 1.1, COL.iron, { seg: round.hitch }).cyl(0, 1.12, 0, .1, .1, COL.iron, { seg: round.hitch }); m[K.hitching_post] = p.geometry();
   p = new Parts();
-  for (const [x, z] of [[-.45, .2], [.2, .3], [-.05, -.35]]) p.cyl(x, .42, z, .26, .84, COL.log, { r2: .28, seg: 10 }).cyl(x, .2, z, .285, .03, COL.iron, { seg: 10 }).cyl(x, .65, z, .285, .03, COL.iron, { seg: 10 });
+  for (const [x, z] of [[-.45, .2], [.2, .3], [-.05, -.35]]) p.cyl(x, .42, z, .26, .84, COL.log, { r2: .28, seg: round.barrels }).cyl(x, .2, z, .285, .03, COL.iron, { seg: round.barrels }).cyl(x, .65, z, .285, .03, COL.iron, { seg: round.barrels });
   p.box(.55, .25, -.25, .55, .5, .5, COL.board); m[K.barrels] = p.geometry();
   p = new Parts(); p.box(0, .45, 0, 1.4, .05, .35, COL.white).box(0, .75, .17, 1.4, .3, .04, COL.white)
     .box(-.6, .22, 0, .05, .45, .3, COL.white).box(.6, .22, 0, .05, .45, .3, COL.white); m[K.bench] = p.geometry();
@@ -767,7 +783,7 @@ function itemModels() {
   // Shanty: rough boards under a shed roof, a door, one small window, a stovepipe through the roof.
   p = new Parts(); shed(p, 4.9, 3.7, 2.45, 1.95, COL.boardDark);
   sash(p, 1.3, 1.45, -1.85, .55, .5);
-  p.cyl(-1.4, 2.55, .6, .08, 1.1, COL.soot, { seg: 6 });
+  p.cyl(-1.4, 2.55, .6, .08, 1.1, COL.soot, { seg: round.pipe });
   m[K.shanty] = p.geometry();
   // Summer kitchen: a small gabled frame kitchen, a door, a brick chimney at its back gable.
   p = new Parts(); gabled(p, 3.0, 3.2, 2.2, 1.1, COL.board);
@@ -1030,7 +1046,19 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     groundMesh[code].name = `lots-ground-${gdef.tex}`;
     groundMesh[code].receiveShadow = true;
   }
-  const models = itemModels();
+  // The round things' two sets (ROUND): the one this tier draws goes into the meshes; setDetail
+  // builds the other the first time it crosses Light's line and swaps the kinds with round parts.
+  const roundOf = (d) => (d === 'light' ? ROUND.light : ROUND.fine);
+  const modelSets = new Map();
+  const modelsFor = (round) => {
+    if (!modelSets.has(round)) {
+      const set = itemModels(round);
+      if (modelSets.size) for (const code of Object.keys(set)) if (!ROUND_KINDS.has(+code)) { set[code]?.dispose(); delete set[code]; }
+      modelSets.set(round, set);
+    }
+    return modelSets.get(round);
+  };
+  const models = modelsFor(roundOf(detail));
   const itemMat = keep(repeatedMaterial({ map: woodMap, vertexColors: true }, 'items'));
   const itemMesh = {};
   for (const [code, geo] of Object.entries(models)) {
@@ -1305,7 +1333,20 @@ export async function createLots1871({ dataBase = null, doc = null, terrain = nu
     get level() { return level; },
     setDetail(next) {
       if (!REACH[next] || next === level) return;
+      const was = roundOf(level);
       level = next;
+      if (roundOf(level) !== was) {
+        const set = modelsFor(roundOf(level));
+        for (const code of ROUND_KINDS) {
+          const mesh = itemMesh[code], geo = set[code];
+          if (!mesh || !geo || geo === mesh.geometry) continue;
+          const old = mesh.geometry;
+          old.deleteAttribute('aRep');   // shared with the mesh, which keeps it
+          old.dispose();                 // its GPU copy; the geometry is kept to swap back
+          geo.setAttribute('aRep', mesh.userData.rep);
+          mesh.geometry = geo;
+        }
+      }
       plantFlutter.value = level === 'light' ? 0 : 1;
       for (const k of Object.keys(itemMesh)) itemMesh[k].castShadow = level === 'full';
       dirty = true;

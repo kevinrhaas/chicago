@@ -413,7 +413,8 @@ export function buildRailPierGeometry(rows) {
     if (!r.rail) continue;
     const y0 = r.rail.bed - 0.5, y1 = r.rail.pierTop + 0.03;
     const R = Math.max(5, (Math.max(...r.rail.offsets) - Math.min(...r.rail.offsets)) / 2 + 3.2);
-    const g = new THREE.CylinderGeometry(R, R * 1.04, y1 - y0, 14, 1, false);
+    // the 1871 smooth sweep (2026-12-20): a drum ten metres and more across, round in 40 (14 read as a polygon close by)
+    const g = new THREE.CylinderGeometry(R, R * 1.04, y1 - y0, 40, 1, false);
     g.translate(r.c[0], (y0 + y1) / 2, -r.c[1]);
     parts.push(painted(g, C.timber));
   }

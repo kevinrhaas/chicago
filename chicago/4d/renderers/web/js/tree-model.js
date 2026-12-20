@@ -2722,8 +2722,12 @@ function grownTemplate(spec, seed, lod = 'near', { conf = 0.5, skeleton = null, 
   const broadleaf = sk.H>4 && !spec.dead && !arch.core && !spec.evergreen
     && arch.leaf!=='scale' && arch.leaf!=='needle';
   leaves.broad = broadleaf && (lod==='near' || lod==='mid') ? arch.leaf : null;
-  const sides = arch.cane && lod === 'near' ? [3, 3, 3, 0]
+  const habitSides = arch.cane && lod === 'near' ? [3, 3, 3, 0]
     : arch.sides?.[lod] ?? SIDES[lod] ?? SIDES.near;
+  // `spec.trunkSides` (street-trees-1871.js): a layer may draw its trees' bole (order 0) with more
+  // sides than the habit's at a level; every tree that names none is built as before.
+  const trunkSides = spec.trunkSides?.[lod];
+  const sides = trunkSides > habitSides[0] ? [trunkSides, ...habitSides.slice(1)] : habitSides;
   const barkTile = BARK_TILES[arch.bark] ?? 0;
   const barkTint = barkLinear(spec.bark ?? 0x5a5246, arch.bark);
   const barkUpper = spec.barkUpper != null ? barkLinear(spec.barkUpper, arch.bark) : barkTint;

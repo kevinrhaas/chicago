@@ -66,16 +66,31 @@ const GOODS_RGB = {
   paper: 0xd8d2c0, twine: 0x8c7a58, cloth1: 0x6a2e2e, cloth2: 0x2f3e57, cloth3: 0x7a6a4a, cord: 0x7a6a50,
   oak: 0x7a5a36, blanket: 0xd9d2bf, stroud: 0x7d2a24, dark: 0x0e0d0c, stone: 0x6e6a60,
 };
-let goodsShared = null;
-function goodsParts() {
-  if (goodsShared) return goodsShared;
-  const mat = {};
-  for (const [k, c] of Object.entries(GOODS_RGB)) mat[k] = new THREE.MeshStandardMaterial({ color: c, roughness: k === 'brass' || k === 'iron' ? 0.55 : 0.92, metalness: k === 'brass' ? 0.4 : k === 'iron' ? 0.3 : 0 });
-  goodsShared = { mat, box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 10), ball: new THREE.IcosahedronGeometry(0.5, 1),
-    bar: new THREE.CylinderGeometry(0.5, 0.5, 1, 4) };
-  return goodsShared;
+/**
+ * The 1871 smooth sweep (2026-12-20, the owner: "anything that's supposed to be rounded and is
+ * faceted blocky"): a keg, a pail, a hydrant or a feather bed seen from two metres read as a
+ * ten-sided prism and a bundle as a polyhedron. Full and Balanced draw them with 20 sides and a
+ * ball divided three times (smooth normals throughout; its six farthest points are the once-divided
+ * ball's, so its bounds, and the crowd's far bundle matched to it, crowd.js loadGeometry, are
+ * unchanged); Light (a phone's) keeps the old 10 and the once-divided ball, so a phone draws not
+ * one triangle more. The same shapes and sizes either way.
+ */
+const GOODS_SIDES = Object.freeze({ fine: 20, light: 10 });
+const GOODS_BALL = Object.freeze({ fine: 3, light: 1 });
+let goodsShared = null, goodsLight = false;
+function goodsParts(light = goodsLight) {
+  if (!goodsShared) {
+    const mat = {};
+    for (const [k, c] of Object.entries(GOODS_RGB)) mat[k] = new THREE.MeshStandardMaterial({ color: c, roughness: k === 'brass' || k === 'iron' ? 0.55 : 0.92, metalness: k === 'brass' ? 0.4 : k === 'iron' ? 0.3 : 0 });
+    const set = (t) => ({ mat, box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, GOODS_SIDES[t]),
+      ball: new THREE.IcosahedronGeometry(0.5, GOODS_BALL[t]), bar: new THREE.CylinderGeometry(0.5, 0.5, 1, 4) });
+    goodsShared = { fine: set('fine'), light: set('light') };
+    // A heap of coal is lumpy, not round: the coarse ball at every tier.
+    goodsShared.fine.lump = goodsShared.light.lump = goodsShared.light.ball;
+  }
+  return light ? goodsShared.light : goodsShared.fine;
 }
-/** A part: `geo` box|cyl|ball|bar, scaled to (w, h, d), its centre at (x, y, z), turned (rx, ry, rz). */
+/** A part: `geo` box|cyl|ball|lump|bar, scaled to (w, h, d), its centre at (x, y, z), turned (rx, ry, rz). */
 function gp(g, geo, mat, [w, h, d], [x, y, z], [rx, ry, rz] = [0, 0, 0]) {
   const p = goodsParts(), m = new THREE.Mesh(p[geo], p.mat[mat]);
   m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
@@ -226,8 +241,8 @@ const STILL = Object.freeze({
     gp(g, 'box', 'oak', [0.1, 0.025, 0.9], [0.4, 0.02, -0.5], [0, 0.6, 0.1]);
   },
   coal: (g) => {
-    gp(g, 'ball', 'dark', [0.7, 0.22, 0.55], [0, 0.06, 0]);
-    gp(g, 'ball', 'dark', [0.4, 0.16, 0.36], [0.3, 0.08, 0.15]);
+    gp(g, 'lump', 'dark', [0.7, 0.22, 0.55], [0, 0.06, 0]);
+    gp(g, 'lump', 'dark', [0.4, 0.16, 0.36], [0.3, 0.08, 0.15]);
   },
   /** A load of a store's dry goods on a wagon bed (bolts and cases), its origin on the bed's top.
    *  T-4171 (PR 2419's leftover: "most of the express wagon's load sits below its bed sides"): the
@@ -461,21 +476,24 @@ function hayLoadGeometry(variant, light) {
 }
 
 /** A carried thing of `kind` (GOODS), or a still one (a ground prop or a wagon load), ready to be
- *  placed; null for a kind there is none of. Its meshes share one geometry and material set. */
+ *  placed; null for a kind there is none of. Its meshes share one geometry and material set;
+ *  `light` (the phone's tier) takes the coarser set of round parts (GOODS_SIDES). */
 export function createGoods(kind, { still = false, seed = 0, light = false } = {}) {
   const spec = still ? (STILL[kind] ? { make: STILL[kind] } : null) : GOODS[kind];
   if (!spec) return null;
   const g = new THREE.Group();
   g.name = `jaunt-stage-goods:${kind}`;
-  spec.make(g, { seed, light });
+  goodsLight = !!light;
+  try { spec.make(g, { seed, light }); } finally { goodsLight = false; }
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
 }
 export const STILL_GOODS = Object.freeze(Object.keys(STILL));
 
-/** The cord a dragged trunk is pulled by: a thin line from the hand to the handle, set each frame. */
+/** The cord a dragged trunk is pulled by: a thin line from the hand to the handle, set each frame
+ *  (ten sides at every tier: it is a couple of centimetres thick). */
 export function createCord() {
-  const p = goodsParts(), m = new THREE.Mesh(p.cyl, p.mat.cord);
+  const p = goodsParts(true), m = new THREE.Mesh(p.cyl, p.mat.cord);
   m.name = 'jaunt-stage-cord';
   m.scale.set(0.012, 1, 0.012);
   return m;

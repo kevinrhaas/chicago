@@ -66,6 +66,12 @@ function shoeSpan(whole, actor, body, matrix, a) {
   assert(hi > lo);
   return hi - lo;
 }
+// The 1871 smooth sweep (2026-12-20): a load carried within LOAD_NEAR_M at Full is drawn by its
+// kind's finer piece (crowd_load_<kind>_near); the coarse one past it. Whichever is drawing it.
+const loadProxy = (layer) => {
+  const near = layer.group.getObjectByName('crowd_load_bundle_near');
+  return near?.count ? near : layer.group.getObjectByName('crowd_load_bundle');
+};
 const mod = (x) => ((x % 1) + 1) % 1;
 const error = (x) => Math.abs(mod(x + 0.5) - 0.5);
 async function check(asset, speed, scale, repeats, bundle = false) {
@@ -161,7 +167,7 @@ async function check(asset, speed, scale, repeats, bundle = false) {
     let offset;
     if (bundle) {
       const close = layer.group.getObjectByName('jaunt-stage-goods:bundle');
-      const proxy = layer.group.getObjectByName('crowd_load_bundle');
+      const proxy = loadProxy(layer);
       assert.equal(!!close?.visible, whole);
       assert.equal(proxy?.count, drawn);
       if (whole) {
@@ -279,7 +285,7 @@ await check('reynolds_mary_1904_maid', 1.25, 0.92, 20, true);
     await new Promise((r) => setImmediate(r));
     for (let i = 0; i < 30; i++) step();
     const mesh = layer.group.getObjectByName('crowd_mid');
-    const proxy = layer.group.getObjectByName('crowd_load_bundle');
+    const proxy = loadProxy(layer);
     proxy.geometry.computeBoundingBox();
     const box = proxy.geometry.boundingBox;
     assert(box.min.distanceTo(nearBox.min) < 1e-6 && box.max.distanceTo(nearBox.max) < 1e-6);
