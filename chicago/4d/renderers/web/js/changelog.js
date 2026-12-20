@@ -1,4 +1,16 @@
 export const CHANGELOG = [ // newest first
+  { v: 4020, ts: '2026-12-20T10:27:34.143Z', date: 'Dec 20, 2026, 4:27 AM CT', title: 'Real surfaces across 1933: paving, paint, board and canvas', kind: 'change',
+    items: [
+      'Streets, walks and parking fields show asphalt, concrete, granite blocks and gravel.',
+      'Fair booths, awnings and houses show painted board, canvas, brick, concrete and enamel.',
+      'Cars have glossy paint, rubber tyres and bright nickel.',
+    ] },
+  { v: 4019, ts: '2026-12-20T10:27:34.143Z', date: 'Dec 20, 2026, 4:27 AM CT', title: 'Rounder cars, buses and domes at the 1933 fair', kind: 'change',
+    items: [
+      'Parked and moving cars now have rounded bodies, crowned roofs and hoods, curved fenders and hub caps.',
+      'Streetcars, buses and the Greyhound coaches have rounded ends and roofs.',
+      'Domes, drums and columns now shade smoothly instead of in flat bands.',
+    ] },
   { v: 4018, ts: '2026-12-20T09:34:01.789Z', date: 'Dec 20, 2026, 3:34 AM CT', title: '1893\'s columns, urns, domes and the balloon look round', kind: 'improvement',
     items: [
       'Columns, urns, balusters, lamp posts, domes and statues now shade smoothly instead of in flat facets.',
