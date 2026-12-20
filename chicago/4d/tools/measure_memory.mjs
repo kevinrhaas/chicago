@@ -19,8 +19,10 @@
  * WHAT IS READ, per year × viewport, from the published year door (`/1835/`, as a
  * visitor arrives), after the welcome is entered at spawn, a few frames are drawn
  * so every layer is on the GPU, texture residency is let finish its uploads
- * (T-2718: it paces them, so a reading taken before could read low), and two
- * forced GCs:
+ * (T-2718: it paces them, so a reading taken before could read low), the town's
+ * people, horses and carriages are let arrive (T-4107: they build over the first
+ * minute, so a reading taken before them read 100-150 MB under what a visitor
+ * holds), and two forced GCs:
  *
  *   js heap ....... `Runtime.getHeapUsage().usedSize`: the V8 heap after GC.
  *   arraybuffers .. `Runtime.getHeapUsage().backingStorageSize`: the bytes behind
@@ -957,8 +959,87 @@ for (const year of YEARS) {
         + `${spawnResidency.settleMs} ms · resident ${spawnResidency.resident}/${spawnResidency.sources} = `
         + `${MB(spawnResidency.residentBytes)} of ${MB(spawnResidency.budgetBytes)} MB (pending ${spawnResidency.pending})`);
     }
+    // T-4107 (the owner, 2026-12-08: "resetting the check makes sense"). The town's people and
+    // its carriages come in over the first half minute after the welcome, a figure at a time in
+    // their build turns, and 3 frames + 1 s read before any of them: Bill's UHD 630 PC read every
+    // year at or under its ceiling at that moment and 42-150 MB over it 40 s later (1904 740 ->
+    // 839 MB, 1871 1287 -> 1431, 1835 754 -> 796, 1812 482 -> 632), people's textures and
+    // fitted bodies most of it. So the reading waits for them: until no figure in range is
+    // without its body or still building, and the GL meter has not moved for PEOPLE_QUIET_MS,
+    // at most PEOPLE_SETTLE_MS (a reading that hit the cap says so).
+    //
+    // A figure is built a few milliseconds a frame (humans.js BUILD_SLICE_MS), so it arrives
+    // in FRAMES, not seconds, and CI's SwiftShader draws a 1920x1080 frame of 1904 in about
+    // ten seconds: at that size not one body came in 150 s. So while they come the page is
+    // drawn at SETTLE_VIEWPORT (about a frame a second there; every body in 1904 shared in
+    // ~140 s), and put back at its own size for the reading, a few frames drawn and the meter
+    // let stop moving before it is read. Which level of detail a figure takes is chosen by its
+    // distance alone (chooseHumanLod), so the small canvas changes when they come, not what.
+    const PEOPLE_QUIET_MS = 5_000, PEOPLE_QUIET_FRAMES = 5, PEOPLE_SETTLE_MS = 240_000;
+    const SETTLE_VIEWPORT = { width: 160, height: 90 }, PEOPLE_BUILD_SLICE_MS = 400;
+    // The reading as it was taken before T-4107, kept beside the new one: what the people add.
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('HeapProfiler.enable');
+    const readTotals = async () => {
+      await cdp.send('HeapProfiler.collectGarbage');
+      await cdp.send('HeapProfiler.collectGarbage');
+      const h = await cdp.send('Runtime.getHeapUsage');
+      const g = await page.evaluate(() => window.__memoryMeter());
+      const t = { jsHeap: h.usedSize, arrayBuffers: h.backingStorageSize ?? 0, gpuBuffers: g.gpuBuffers,
+        gpuTextures: g.gpuTextures + g.gpuRenderbuffers };
+      t.total = t.jsHeap + t.arrayBuffers + t.gpuBuffers + t.gpuTextures;
+      return t;
+    };
+    const beforePeople = await readTotals();
+    await page.setViewportSize(SETTLE_VIEWPORT);    const people = await page.evaluate(async ({ quiet, quietFrames, cap, slice }) => {
+      const api = window.__chicago4d;
+      const frame = () => new Promise((r) => requestAnimationFrame(r));
+      const read = () => {
+        const g = window.__memoryMeter();
+        const actors = api.humans?.actors ?? [];
+        const waiting = actors.filter((a) => a.inRange && !a.indoors && (!a.body || a.buildJobs?.size > 0)).length;
+        return { gpu: g.gpuBuffers + g.gpuTextures + g.gpuRenderbuffers, waiting, actors: actors.length,
+          bodies: actors.filter((a) => a.body).length, vehicles: api.townTransport?.actors?.length ?? null };
+      };
+      globalThis.CHICAGO_BUILD_SLICE_MS = slice;
+      const t0 = Date.now();
+      let last = read(), quietSince = Date.now(), quietFor = 0, frames = 0;
+      while (Date.now() - t0 < cap) {
+        await frame();
+        frames += 1;
+        const now = read();
+        const moved = now.gpu !== last.gpu || now.waiting > 0 || now.actors !== last.actors
+          || now.bodies !== last.bodies || now.vehicles !== last.vehicles;
+        if (moved) { quietSince = Date.now(); quietFor = 0; } else quietFor += 1;
+        last = now;
+        if (Date.now() - quietSince >= quiet && quietFor >= quietFrames) break;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      delete globalThis.CHICAGO_BUILD_SLICE_MS;
+      const ms = Date.now() - t0;
+      return { settleMs: ms, frames, capped: ms >= cap, people: last.actors, bodies: last.bodies,
+        waiting: last.waiting, vehicles: last.vehicles };
+    }, { quiet: PEOPLE_QUIET_MS, quietFrames: PEOPLE_QUIET_FRAMES, cap: PEOPLE_SETTLE_MS, slice: PEOPLE_BUILD_SLICE_MS });
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    people.restore = await page.evaluate(async () => {
+      // Back at its own size: its render targets made again, and drawn until the meter stops.
+      const frame = () => new Promise((r) => requestAnimationFrame(r));
+      const gpu = () => { const g = window.__memoryMeter(); return g.gpuBuffers + g.gpuTextures + g.gpuRenderbuffers; };
+      const t0 = Date.now();
+      let frames = 0, still = 0, last = gpu();
+      while (Date.now() - t0 < 120_000 && (frames < 3 || still < 2)) {
+        await frame();
+        frames += 1;
+        const now = gpu();
+        still = now === last ? still + 1 : 0;
+        last = now;
+      }
+      return { frames, ms: Date.now() - t0 };
+    });
+    console.log(`  people settled in ${people.settleMs} ms over ${people.frames} frames at`
+      + ` ${SETTLE_VIEWPORT.width}x${SETTLE_VIEWPORT.height}${people.capped ? ' (CAPPED: still arriving)' : ''}`
+      + ` · ${people.people} people, ${people.bodies} with bodies, ${people.waiting} still waiting`
+      + ` · ${people.vehicles ?? '-'} vehicles · back at ${vp.width}x${vp.height} in ${people.restore.frames} frames`);
     await cdp.send('HeapProfiler.collectGarbage');
     await cdp.send('HeapProfiler.collectGarbage');
     const heap = await cdp.send('Runtime.getHeapUsage');
@@ -992,7 +1073,7 @@ for (const year of YEARS) {
         cpuNeverUploaded: scene.layers.reduce((s, l) => s + l.cpuNeverUploaded, 0),
       },
       uploadRelease: scene.uploadRelease, canvasRelease: await page.evaluate(() => window.__chicago4d.canvasRelease ?? null),
-      residency: spawnResidency, ktx2: await page.evaluate(() => window.__chicago4d.ktx2 ?? null), errors, seconds: { boot: Math.round((Date.now() - t0) / 1000) } };
+      residency: spawnResidency, people, beforePeople, ktx2: await page.evaluate(() => window.__chicago4d.ktx2 ?? null), errors, seconds: { boot: Math.round((Date.now() - t0) / 1000) } };
     if (heap.backingStorageSize === undefined) row.note = 'this Chromium reports no backingStorageSize; arraybuffers read 0';
     if (SNAPSHOT) {
       const ts = Date.now();
@@ -1007,7 +1088,7 @@ for (const year of YEARS) {
     rows.push(row);
     console.log(`  device ${device.cls}${device.chromeos ? ' (ChromeOS)' : ''} · ${device.detail}`
       + `${device.lowMemory ? ' · memory diet' : ''} · drawn ${JSON.stringify(device.drawn)}`);
-    console.log(`memory /${year}/ ${vp.id}: total ${MB(totals.total)} MB (${row.seconds.boot}s`
+    console.log(`memory /${year}/ ${vp.id}: total ${MB(totals.total)} MB, before the people ${MB(beforePeople.total)} MB (${row.seconds.boot}s`
       + `${row.seconds.snapshot ? ` + snapshot ${row.seconds.snapshot}s` : ''})`);
     await ctx.close();
   }
@@ -1021,7 +1102,9 @@ const reading = {
     on: new Date().toISOString(), build,
     machine: `${os.cpus()[0]?.model?.trim()} ×${os.cpus().length}`,
     seconds: Math.round((Date.now() - started) / 1000),
-    method: 'published year door, welcome entered at spawn, 3 frames + 1 s, texture residency let finish its uploads, two forced GCs; '
+    method: 'published year door, welcome entered at spawn, 3 frames + 1 s, texture residency let finish its uploads, '
+      + 'then the people and vehicles let arrive at a 160x90 canvas (5 s and 5 frames with none waiting and no GPU allocation, capped at 240 s; T-4107), '
+      + 'the page put back at its own size and drawn until the meter stops, two forced GCs; '
       + 'heap and backing store from Runtime.getHeapUsage; GPU from a WebGL allocation meter',
   },
   rows,

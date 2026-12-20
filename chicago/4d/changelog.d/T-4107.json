@@ -1,0 +1,8 @@
+{
+  "title": "Memory check now waits for the town's people to arrive",
+  "kind": "chore",
+  "items": [
+    "Nothing you can see changes in the town.",
+    "The memory check reads after people and carriages arrive, and its limits now include them."
+  ]
+}
