@@ -8,9 +8,17 @@ For all 294 lines, including the 59 below, the check starts the walker at one en
 
 The western walk measured 393.15 m. The old line passed through 258.22 m of the long west building and 275.92 m of the whole group. The 392.83 m replacement intersects **zero metres** of those walls. The drawing shows the new building outlines and compares both lines at the same scale.
 
+## Approaches revisited after the photographic audit
+
+The [December review](https://github.com/kevinrhaas/chicago-tickets/blob/7ddff1cdffcf01d9554c5b90fdfe20e05750429e/T-4250-4499/T-4454-audit-the-1933-fairgrounds-and-surrounding-chica.md) found 26 stops on 16 routes per detail setting. Four of those routes were on the original list of 59. Test all 294 survey lines and 129 rounded variants in both directions, or 846 traversals per setting.
+
+* [Roosevelt Road and 23rd Street](EDGES.md) have three revised walks. Check the embankment, the crossing under the bridge, the stair landing and the steel deck above the fence.
+* The [washrooms path](MIDWAY.md) takes two rounded corners. Check both directions and both nearby destinations. Walk 242 takes the wider aisle at [Oriental Village](VILLAGE.md) to avoid a gap measuring only 1.26 m.
+* Eleven viewing positions sit 2.75 m back from their walls. This leaves room for the walker’s 2.5 m facing clearance and still joins the surrounding pavement. The Press Club routes share their meeting point. The ground-level wall outlines and the viewing clearance remain in force.
+
 ## Curbs and corners
 
-At Shedd and Adler the paired circuits follow the bends continuously, including where the survey closes each ring. In the gardens and on the shore walks, arcs meet the straight sections tangentially. Of the 294 lines, 128 use these rounded joins. That group and the 59 routes flagged in the audit are different selections. Front steps, rectilinear courts and bridge abutments keep their own corners. Inferred maximum radii are recorded on each affected walk. Adjacent turns share the available length, and the original survey points must remain within the paved width. The resulting surface is still clipped to level land, banks, walls and street edges.
+At Shedd and Adler the paired circuits follow the bends continuously, including where the survey closes each ring. In the gardens and on the shore walks, arcs meet the straight sections tangentially. Of the 294 lines, 129 use these rounded joins. That group and the 59 routes flagged in the audit are different selections. Front steps, rectilinear courts and bridge abutments keep their own corners. Inferred maximum radii are recorded on each affected walk. Adjacent turns share the available length, and the original survey points must remain within the paved width. The resulting surface is still clipped to level land, banks, walls and street edges.
 
 The second pass added tangent arcs to 69 walks. The surveyed lines total 10,004 m before rounding and 9,968 m with the bends. Every original point lies within a third of the nominal width of the new centerline. The radii are inferred from the width and available space. The maps establish the alignments and neighboring structures but do not measure the individual curb radii.
 
@@ -83,7 +91,7 @@ The lengths follow the surveyed lines before rounding the bends, rounded to the 
 | 174 | Lagoon | South walk to the Government Building | 280 |
 | 182 | Lagoon | Picnic grounds west approach | 132 |
 | 188 | Lagoon | Electrical Group lagoon promenade | 665 |
-| 190 | Lagoon | Edison Memorial south walk | 38 |
+| 190 | Lagoon | Edison Memorial south walk | 37 |
 | 194 | Lagoon | Electricity north entrance axis | 80 |
 | 201 | Lagoon | Enchanted Island entrance | 100 |
 | 202 | Lagoon | Children’s theater approach | 109 |
@@ -95,7 +103,7 @@ The lengths follow the surveyed lines before rounding the bends, rounded to the 
 | 237 | Lagoon | Village central passage | 74 |
 | 238 | Lagoon | Village restaurant walk | 101 |
 | 239 | Lagoon | Village court on the west side | 138 |
-| 242 | Lagoon | Lakeside village and rides route | 197 |
+| 242 | Lagoon | Lakeside village and rides route | 259 |
 | 243 | Lagoon | Flying Turns approach | 87 |
 | 244 | Lagoon | Fisher’s restaurant approach | 76 |
 | 246 | Lagoon | Miniature village passage | 102 |
@@ -108,7 +116,7 @@ The lengths follow the surveyed lines before rounding the bends, rounded to the 
 | 268 | Lagoon | Carpenter shop passage | 6 |
 | 271 | Lagoon | Games and amusement stands | 71 |
 | 273 | Lagoon | Western sample house approach | 8 |
-| 291 | South | Home Planning Hall terrace spur | 15 |
+| 291 | South | Home Planning Hall terrace spur | 14 |
 | 294 | South | Comfort station approach from the drive | 63 |
 | 314 | South | General Motors north gallery | 67 |
 | 319 | South | Chrysler exhibition terrace | 134 |

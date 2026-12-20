@@ -17,6 +17,7 @@ const THREE=await import('three');
 const S=await import('../renderers/web/js/surroundings-1933.js');
 const doc=JSON.parse(await readFile(new URL('../data/context/1933.json',import.meta.url),'utf8'));
 const reserve=JSON.parse(await readFile(new URL('../data/traces/century_progress_1933/surroundings_1933.json',import.meta.url),'utf8')).reserve;
+const burnham=JSON.parse(await readFile(new URL('../data/traces/fairgrounds/1933/burnham-walks.json',import.meta.url),'utf8')).features;
 const field=await loadHeightfield('e1933_burnham_park');
 const segs=S.trackSegments(doc.rail_yards);
 // T-4424: Central Station's own stub tracks end at its south wall, so the
@@ -90,7 +91,30 @@ for(const detail of ['full','light']) {
   const buffers=out.footprints.filter(f=>f.id.startsWith('central_station_buffer:'));
   assert.equal(buffers.length,doc.rail_yards.groups.slice(T.first_group).filter(g=>g.count===1).length);
   for(const b of buffers) assert.ok(Math.max(...b.pts.map(p=>p[1]))<S.STATION.south,'buffer under the head house');
-  const roosevelt=out.viaducts.find(v=>v.id==='roosevelt_viaduct_1933').profile;
+  const bridge=out.viaducts.find(v=>v.id==='roosevelt_viaduct_1933'),roosevelt=bridge.profile;
+  // T-4457: the paths meet at grade. Leave room for their whole surveyed
+  // width between the bents and beside the fill, including at the turn.
+  const stadium=burnham.find(f=>f.name==='Inner Drive stadium walk');
+  const museum=burnham.find(f=>f.name==='Roosevelt Road museum walk');
+  const apron=burnham.find(f=>f.name==='Roosevelt viaduct south walk landing');
+  assert.ok(stadium.line.some(([e,n])=>Math.hypot(e-museum.line[0][0],n-museum.line[0][1])<.1),'museum and stadium paths join');
+  assert.ok(inside(...roosevelt.at(roosevelt.L+.1,-6.7),apron.polygon),'south sidewalk lands on its apron');
+  assert.ok(apron.polygon.some(([e,n])=>museum.line.slice(1).some((p,i)=>
+    segDist(e,n,[...museum.line[i],...p])<museum.width_m/2-1)),'apron overlaps the museum walk by a metre');
+  // Include half the sampling interval in the clearance to cover the gaps.
+  const spacing=.25;
+  for(const f of [stadium,museum]) for(let i=1;i<f.line.length;i++) {
+    const [a,b]=f.line[i-1],[x,y]=f.line[i],count=Math.ceil(Math.hypot(x-a,y-b)/spacing);
+    for(const {pts,id} of bridge.footprints) {
+      const clearance=f.width_m/2+spacing/2;
+      if(pts.every(([e])=>e<Math.min(a,x)-clearance) || pts.every(([,n])=>n>Math.max(b,y)+clearance))continue;
+      for(let j=0;j<=count;j++) {
+        const e=a+(x-a)*j/count,n=b+(y-b)*j/count;
+        assert.ok(!inside(e,n,pts) && pts.every((p,k)=>
+          segDist(e,n,[...p,...pts[(k+1)%pts.length]])>=clearance),f.name+' crosses '+id);
+      }
+    }
+  }
   for(const g of doc.rail_yards.groups.slice(T.first_group,-1)) {
     const e=g.line[0][0],s=roosevelt.sOf(e);
     assert.ok(roosevelt.height(s)-1.25-field.sample(e,-2160)>=5,`track at ${e} under the viaduct's girders`);

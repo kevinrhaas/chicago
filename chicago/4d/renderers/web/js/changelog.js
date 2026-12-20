@@ -1,4 +1,22 @@
 export const CHANGELOG = [ // newest first
+  { v: 4048, ts: '2026-12-20T22:41:52.449Z', date: 'Dec 20, 2026, 4:41 PM CT', title: 'Watch the Florida Show from the stands', kind: 'feature',
+    items: [
+      'Climb any of three banks of seats and watch a performer wrestle an alligator in the reconstructed tank.',
+    ] },
+  { v: 4047, ts: '2026-12-20T22:10:23.751Z', date: 'Dec 20, 2026, 4:10 PM CT', title: 'Smoother approaches at the 1933 fair', kind: 'fix',
+    items: [
+      'Walk past the Roosevelt embankment to the museum and stadium.',
+      'Reach the steel stairs from the Midway.',
+      'Follow a curved path to the washrooms.',
+      'Take the wider village aisle to the rides.',
+      'Stop back from eleven exhibition fronts.',
+    ] },
+  { v: 4046, ts: '2026-12-20T21:02:28.468Z', date: 'Dec 20, 2026, 3:02 PM CT', title: 'Explore Chicago’s buildings, rooms and furniture together', kind: 'feature',
+    items: [
+      'Search the Architecture library by address, room, maker or material.',
+      'Pick a room on a floor plan, then turn its furniture in 3D.',
+      'Save models in your browser and step through your selections.',
+    ] },
   { v: 4045, ts: '2026-12-20T20:43:27.787Z', date: 'Dec 20, 2026, 2:43 PM CT', title: 'Memory check now waits for the town\'s people to arrive', kind: 'chore',
     items: [
       'Nothing you can see changes in the town.',
