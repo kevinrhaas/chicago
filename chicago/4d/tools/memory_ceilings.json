@@ -903,11 +903,22 @@
         "reading": "local run 2026-12-04 (dev read 1048.5 there; 880 MB at its worst station after a forced GC). T-4001 lowered 1125 -> 1060 MiB"
       },
       "shared": {
-        "total_bytes": 1625292800,
+        "total_bytes": 2097152000,
         "reading_mb": 1402.8,
         "tier": "balanced",
         "build": "cb933d34e",
-        "reading": "CI run 47173448616"
+        "reading": "CI run 47173448616",
+        "raised_by": {
+          "on": "2026-12-20",
+          "why": "Owner 2026-12-20 ('Try on the low power pc', hold every year to what has been proven): CI on PR 3082 read this walk at 1,560.3 MB (run 50565454285) against 1,550. On the UHD 630 test PC, dev 235fd0edc at Balanced with the memory diet walked downtown 3 minutes twice in Edge, no crash, no page error, this gate's count reaching about 2.2 GB by the walk's end. 2,000 MiB stays under what the PC ran.",
+          "before": {
+            "total_bytes": 1625292800,
+            "reading_mb": 1402.8,
+            "tier": "balanced",
+            "build": "cb933d34e",
+            "reading": "CI run 47173448616"
+          }
+        }
       }
     },
     "prairie-street": {
