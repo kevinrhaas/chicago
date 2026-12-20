@@ -317,6 +317,52 @@ export const LOADS = Object.freeze({
   armful: Object.freeze({ size: Object.freeze([0.46, 0.26, 0.3]), at: Object.freeze([0, 0.54, 0.28]), colours: Object.freeze([[0.46, 0.36, 0.26], [0.4, 0.32, 0.24]]) }),
 });
 export const LOAD_FAR_M = 260;
+/** Within this (m), at Full and Balanced, a load is drawn by its kind's finer piece (loadGeometry 'fine'). */
+export const LOAD_NEAR_M = 40;
+/** A keg's bellied staves, `w` across the belly, `h` high, foot at the origin. The near one has its
+ *  two heads (the far one is open, as it always was: its top is not seen from 40 m and more). */
+function kegGeometry(w, h, fine) {
+  const staves = new THREE.LatheGeometry([[0.16, 0], [0.19, 0.08], [0.2, 0.26], [0.19, 0.44], [0.16, 0.52]].map(([r, y]) => new THREE.Vector2(r * w / 0.4, y * h / 0.52)), fine ? 16 : 8);
+  if (!fine) return staves;
+  // 16 sides each, so the heads' rims meet the staves' corners exactly (a quarter turn is 4 sides).
+  const head = (y, up) => new THREE.CircleGeometry(0.16 * w / 0.4, 16).rotateX(up ? -Math.PI / 2 : Math.PI / 2).translate(0, y, 0);
+  const parts = [staves, head(0, false), head(h, true)].map((g) => (g.index ? g.toNonIndexed() : g));
+  const out = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal']) {
+    const all = new Float32Array(parts.reduce((n, g) => n + g.getAttribute(name).array.length, 0));
+    let o = 0;
+    for (const g of parts) { all.set(g.getAttribute(name).array, o); o += g.getAttribute(name).array.length; }
+    out.setAttribute(name, new THREE.BufferAttribute(all, 3));
+  }
+  return out;
+}
+/**
+ * One load's shape (LOADS[kind].size), its foot at the origin: `detail` 'coarse' the far crowd's
+ * (and Light's), 'fine' the near one's. The 1871 smooth sweep (2026-12-20, the owner: "anything
+ * that's supposed to be rounded and is faceted blocky"): the same shapes, with more sides where a
+ * close eye sees the outline: the rolled bed 7 -> 16, the keg 8 -> 16 (and its heads, which the
+ * eye looks down onto near), the sack's round 6 -> 12 (its
+ * ends 2 -> 4 rings), the bundle's ball divided three times, not once (its bounds unchanged: the
+ * whole figure's ball, stage-props.js, is the same), the trunk's lid 8 -> 16. Normals smooth.
+ */
+export function loadGeometry(kind, detail = 'coarse') {
+  const spec = LOADS[kind];
+  if (!spec) return null;
+  const fine = detail === 'fine';
+  const [w, h, d] = spec.size;
+  // T-3553 (the owner, 2026-12-05: "a plain white square floating behind his head"): a bundle is
+  // a tied cloth, round, not a box; a box stays the trunk's.
+  return kind === 'bed'
+    ? new THREE.CylinderGeometry(h / 2, h / 2, w, fine ? 16 : 7, 1).rotateZ(Math.PI / 2).translate(0, h / 2, 0)
+    // a keg is a barrel stood up, bellied (never a box: the owner's "cube cargo", 2026-12-06)
+    : kind === 'keg' ? kegGeometry(w, h, fine)
+    // a sack: a stuffed cloth, round-ended, lying along the shoulder
+    : kind === 'sack' ? new THREE.CapsuleGeometry(w / 2, d - w, fine ? 4 : 2, fine ? 12 : 6).rotateX(Math.PI / 2).scale(1, h / w, 1).translate(0, h / 2, 0)
+    // The close bundle's calico ball, measured from the shoulder (stage-props.js GOODS.bundle).
+    : kind === 'bundle' ? new THREE.IcosahedronGeometry(0.5, fine ? 3 : 1).scale(w, h, d).translate(0, 0.12, -0.16)
+      : kind === 'trunk' ? trunkGeometry(w, h, d, fine ? 16 : 8)
+        : new THREE.BoxGeometry(w, h, d, 1, 1, 1).translate(0, h / 2, 0);
+}
 /** How often the people out of doors are read again (s), and how far the eye may move first. */
 export const READ_S = 2.5;
 export const READ_MOVE_M = 25;
@@ -663,7 +709,7 @@ ${mode === 'card' ? 'if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discar
  * crown, `d` long, its foot at the origin. Vertex colours are shares of the instance's colour.
  * One geometry for every trunk carried, the same one draw.
  */
-function trunkGeometry(w, h, d) {
+function trunkGeometry(w, h, d, lidSides = 8) {
   const bodyH = h * 0.72, lidH = h - bodyH, r = w / 2;
   const coloured = (g, k) => {
     const n = g.getAttribute('position').count, c = new Float32Array(n * 3).fill(k);
@@ -672,7 +718,7 @@ function trunkGeometry(w, h, d) {
   };
   const parts = [
     coloured(new THREE.BoxGeometry(w, bodyH, d).translate(0, bodyH / 2, 0), 1),
-    coloured(new THREE.CylinderGeometry(r, r, d, 8, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).scale(1, lidH / r, 1).translate(0, bodyH, 0), 1.08),
+    coloured(new THREE.CylinderGeometry(r, r, d, lidSides, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).scale(1, lidH / r, 1).translate(0, bodyH, 0), 1.08),
     ...[-0.3, 0.3].map((z) => coloured(new THREE.BoxGeometry(w + 0.02, bodyH + 0.01, 0.05).translate(0, (bodyH + 0.01) / 2, z * d), 0.42)),
   ];
   const out = new THREE.BufferGeometry();
@@ -1687,36 +1733,28 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     p.loopFade = Math.max(0, Math.min(1, p.ends > 0 ? edge / p.ends : edge / (p.pace * LOOP_FADE_S)));
   }
 
-  // T-3816: the loads, one instanced piece a kind, made when first wanted.
-  const loads = new Map();          // kind -> { mesh, count }
-  function loadMesh(kind) {
-    let l = loads.get(kind);
+  // T-3816: the loads, one instanced piece a kind, made when first wanted. The 1871 smooth sweep:
+  // a kind carried within LOAD_NEAR_M at Full or Balanced is drawn by a second, finer piece (its own
+  // draw, `crowd_load_<kind>_near`), so the few near enough to show their facets are round and the
+  // many far off cost what they did.
+  const loads = new Map();          // kind (or kind:near) -> { mesh, count }
+  function loadMesh(kind, near = false) {
+    const key = near ? `${kind}:near` : kind;
+    let l = loads.get(key);
     if (l) return l;
-    const spec = LOADS[kind], cap = (CAPS[tier] ?? CAPS.full).mid + Math.round((CAPS[tier] ?? CAPS.full).far / 3);
-    const [w, h, d] = spec.size;
-    // T-3553 (the owner, 2026-12-05: "a plain white square floating behind his head"): a bundle is
-    // a tied cloth, round, not a box; a box stays the trunk's.
-    const geometry = kind === 'bed'
-      ? new THREE.CylinderGeometry(h / 2, h / 2, w, 7, 1).rotateZ(Math.PI / 2).translate(0, h / 2, 0)
-      // a keg is a barrel stood up, bellied (never a box: the owner's "cube cargo", 2026-12-06)
-      : kind === 'keg' ? new THREE.LatheGeometry([[0.16, 0], [0.19, 0.08], [0.2, 0.26], [0.19, 0.44], [0.16, 0.52]].map(([r, y]) => new THREE.Vector2(r * w / 0.4, y * h / 0.52)), 8)
-      // a sack: a stuffed cloth, round-ended, lying along the shoulder
-      : kind === 'sack' ? new THREE.CapsuleGeometry(w / 2, d - w, 2, 6).rotateX(Math.PI / 2).scale(1, h / w, 1).translate(0, h / 2, 0)
-      // The close bundle's calico ball, measured from the shoulder (stage-props.js GOODS.bundle).
-      : kind === 'bundle' ? new THREE.IcosahedronGeometry(0.5, 1).scale(w, h, d).translate(0, 0.12, -0.16)
-        : kind === 'trunk' ? trunkGeometry(w, h, d)
-          : new THREE.BoxGeometry(w, h, d, 1, 1, 1).translate(0, h / 2, 0);
+    const spec = LOADS[kind], caps = CAPS[tier] ?? CAPS.full, cap = near ? caps.mid : caps.mid + Math.round(caps.far / 3);
+    const geometry = loadGeometry(kind, near ? 'fine' : 'coarse');
     const material = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: kind === 'trunk' });
     material.name = `crowd_load_${kind}`;
     material.onBeforeCompile = glowFragment;
     material.customProgramCacheKey = () => 'crowd-load-v1|figure-light-v1';
     const mesh = new THREE.InstancedMesh(geometry, material, cap);
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
-    mesh.count = 0; mesh.name = `crowd_load_${kind}`; mesh.frustumCulled = false;
+    mesh.count = 0; mesh.name = near ? `crowd_load_${kind}_near` : `crowd_load_${kind}`; mesh.frustumCulled = false;
     mesh.raycast = () => {}; mesh.castShadow = false; mesh.receiveShadow = false;
     group.add(mesh);
     l = { mesh, cap, spec };
-    loads.set(kind, l);
+    loads.set(key, l);
     return l;
   }
   const loadQ = new THREE.Quaternion(), loadP = new THREE.Vector3(), loadS = new THREE.Vector3(1, 1, 1), loadC = new THREE.Color();
@@ -2353,7 +2391,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         }
         // T-3816: what they carry, on them; drawn while they are more there than not.
         if (!half && p.load && p.d < LOAD_FAR_M && p.wm + p.wf > 0.5 && (!p.ladenOut || p.laden !== false)) {
-          const l = loadMesh(p.load);
+          const l = loadMesh(p.load, tier !== 'light' && p.d < LOAD_NEAR_M);
           if (l.mesh.count < l.cap) {
             const j = l.mesh.count++, sp = l.spec, sc = p.look.scale, hgt = (b.body.height || 1.7) * sc;
             loadQ.setFromAxisAngle(up, yaw);

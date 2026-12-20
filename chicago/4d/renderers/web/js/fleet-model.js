@@ -56,6 +56,8 @@ export const FLEET_KINDS = Object.freeze({
  */
 export const ROLE = Object.freeze({ band: 1, house: 2 });
 const roleKind = (kind, role) => kind + 0.08 * role;
+/** The 1871 smooth sweep (2026-12-20): a near hull's stack (a metre and more across) round in 20 sides, not 12. */
+const STACK_SIDES = 20;
 
 /* -------------------------------------------------------------------------- */
 /* the lines over a template                                                   */
@@ -398,7 +400,7 @@ function buildSailer(kind, { coarse, rig, side }, p, ropes) {
   const mastAt = (m, h) => [m.x - Math.sin(m.rake) * h, deckAt(m.x) + Math.cos(m.rake) * h, 0];
   for (const m of masts) {
     const foot = mastAt(m, -0.1), head = mastAt(m, m.h);
-    sp(foot, head, m.r, m.r * 0.72);
+    sp(foot, head, m.r, m.r * 0.72, { sides: coarse ? 4 : 12 });   // the 1871 smooth sweep (2026-12-20): the lower mast round in 12 near, not 7
     const tr = mastAt(m, m.h - 2.4);
     p.box(tr, [0.5, 0.08, 1.0], { kind: SURF.spar, color: C.spar });
     const tFoot = [tr[0] + 0.45, tr[1] - 0.1, 0];
@@ -556,15 +558,15 @@ function buildPropeller({ coarse }, p, ropes) {
   // The stack aft, black with a red band, and its guys.
   const sx = ln.x(0.7);
   const stackTop = y0 + 2.72 + 9.5;
-  p.spar([sx, y0 + 2.0, 0], [sx - 0.25, stackTop, 0], 0.95, 0.9, { kind: SURF.iron, color: C.black, sides: coarse ? 6 : 12 });
-  if (!coarse) p.spar([sx - 0.17, stackTop - 2.6, 0], [sx - 0.2, stackTop - 1.6, 0], 0.98, 0.96, { kind: SURF.paint, color: C.stackRed, sides: 12 });
+  p.spar([sx, y0 + 2.0, 0], [sx - 0.25, stackTop, 0], 0.95, 0.9, { kind: SURF.iron, color: C.black, sides: coarse ? 6 : STACK_SIDES });
+  if (!coarse) p.spar([sx - 0.17, stackTop - 2.6, 0], [sx - 0.2, stackTop - 1.6, 0], 0.98, 0.96, { kind: SURF.paint, color: C.stackRed, sides: STACK_SIDES });
   // The walking-beam's housing is a side-wheeler's; a propeller's engine room shows a skylight.
   if (!coarse) p.box([ln.x(0.78), y0 + 2.72 + 0.35, 0], [1.6, 0.35, 1.2], { kind: roleKind(SURF.paint, ROLE.house), color: C.house });
   // Two pole masts, the fore with a gaff and its sail furled.
   const fm = { x: ln.x(0.1), h: 17 }, mm = { x: ln.x(0.48), h: 15 };
   for (const m of [fm, mm]) {
     const base = m === fm ? deckAt(m.x) : y0 + 2.72;
-    p.spar([m.x, base - 0.1, 0], [m.x - 0.6, base + m.h, 0], 0.24, 0.12, { color: C.spar, sides: coarse ? 4 : 7 });
+    p.spar([m.x, base - 0.1, 0], [m.x - 0.6, base + m.h, 0], 0.24, 0.12, { color: C.spar, sides: coarse ? 4 : 12 });
     ropes?.spar([m.x, base - 0.1, 0], [m.x - 0.6, base + m.h, 0], 0.24, 0.12);
     m.top = [m.x - 0.6, base + m.h, 0]; m.base = base;
   }
@@ -600,8 +602,8 @@ function buildTug({ coarse }, p, ropes) {
   pilotHouse(p, px, y0 + 2.1, 1.25, hw * 0.47, 2.0, coarse);
   // The tall stack amidships, black over a red band.
   const sx = ln.x(0.47), top = y0 + 2.1 + 7.5;
-  p.spar([sx, y0 + 1.5, 0], [sx - 0.35, top, 0], 0.62, 0.58, { kind: SURF.iron, color: C.black, sides: coarse ? 6 : 12 });
-  if (!coarse) p.spar([sx - 0.18, y0 + 2.2, 0], [sx - 0.24, y0 + 4.2, 0], 0.64, 0.63, { kind: SURF.paint, color: C.stackRed, sides: 12 });
+  p.spar([sx, y0 + 1.5, 0], [sx - 0.35, top, 0], 0.62, 0.58, { kind: SURF.iron, color: C.black, sides: coarse ? 6 : STACK_SIDES });
+  if (!coarse) p.spar([sx - 0.18, y0 + 2.2, 0], [sx - 0.24, y0 + 4.2, 0], 0.64, 0.63, { kind: SURF.paint, color: C.stackRed, sides: STACK_SIDES });
   // The towing bitts aft and the steam whistle; a light pole mast forward.
   p.box([ln.x(0.82), y0 + 0.5, 0], [0.25, 0.5, 0.25], { kind: SURF.spar, color: C.spar });
   if (!coarse) p.box([ln.x(0.82), y0 + 0.85, 0], [0.12, 0.08, 0.6], { kind: SURF.spar, color: C.spar });
@@ -690,7 +692,7 @@ function buildSidewheeler({ coarse }, p, ropes) {
         const th = lerp(0.18, Math.PI - 0.18, i / 8), u = [Math.cos(th), Math.sin(th), 0];
         plate(p, [xw + u[0] * R * 0.36, yc + u[1] * R * 0.36, side * (zb + 0.03)], 0.08, R * 0.24, [-u[1], u[0], 0], u, n, { kind: SURF.paint, color: C.fan });
       }
-      p.spar([xw, yc, side * zb], [xw, yc, side * (zb + 0.12)], 0.42, 0.42, { kind: SURF.paint, color: C.fan, sides: 10 });
+      p.spar([xw, yc, side * zb], [xw, yc, side * (zb + 0.12)], 0.42, 0.42, { kind: SURF.paint, color: C.fan, sides: 20 });
       // the rim moulding round the box's edge
       const rim = [];
       for (let i = 0; i <= steps; i++) { const [x, y] = arc(i / steps); rim.push([x, y, side * (zb + 0.02)]); }
@@ -708,8 +710,8 @@ function buildSidewheeler({ coarse }, p, ropes) {
   // Two stacks abreast before the wheels, black with a red band.
   const sx = xw + R + 2.2, stackTop = y2 + 11.5;
   for (const sd of [-1, 1]) {
-    p.spar([sx, y0 + 1.5, sd * 1.55], [sx - 0.3, stackTop, sd * 1.55], 0.72, 0.68, { kind: SURF.iron, color: C.black, sides: coarse ? 6 : 12 });
-    if (!coarse) p.spar([sx - 0.22, stackTop - 2.4, sd * 1.55], [sx - 0.25, stackTop - 1.5, sd * 1.55], 0.75, 0.73, { kind: SURF.paint, color: C.stackRed, sides: 12 });
+    p.spar([sx, y0 + 1.5, sd * 1.55], [sx - 0.3, stackTop, sd * 1.55], 0.72, 0.68, { kind: SURF.iron, color: C.black, sides: coarse ? 6 : STACK_SIDES });
+    if (!coarse) p.spar([sx - 0.22, stackTop - 2.4, sd * 1.55], [sx - 0.25, stackTop - 1.5, sd * 1.55], 0.75, 0.73, { kind: SURF.paint, color: C.stackRed, sides: STACK_SIDES });
   }
   // The walking beam on its gallows frame over the shaft: an A of timbers each side, the beam a
   // lozenge of iron strap rocking on it, the connecting rod down to the crank.
@@ -729,7 +731,7 @@ function buildSidewheeler({ coarse }, p, ropes) {
   p.spar([gx + beamL - 0.1, apex + 0.3, 0], [gx + beamL - 0.4, y2 + 0.2, 0], 0.1, 0.1, { kind: SURF.iron, color: C.iron, sides: 4 });
   // A pole foremast with its stays, the jack staff at the stem and the ensign staff at the stern.
   const fm = ln.x(0.1), fmBase = deckAt(fm), fmTop = fmBase + 15;
-  p.spar([fm, fmBase, 0], [fm - 0.5, fmTop, 0], 0.22, 0.1, { color: C.spar, sides: coarse ? 4 : 7 });
+  p.spar([fm, fmBase, 0], [fm - 0.5, fmTop, 0], 0.22, 0.1, { color: C.spar, sides: coarse ? 4 : 12 });
   ropes?.spar([fm, fmBase, 0], [fm - 0.5, fmTop, 0], 0.22, 0.1);
   const js = [ln.x(0.012), ln.sheer(0.012)], es = [ln.x(0.975), y2];
   p.spar([js[0], js[1], 0], [js[0] + 0.3, js[1] + 4.2, 0], 0.07, 0.04, { color: C.spar, sides: 4 });
@@ -793,6 +795,7 @@ export function buildFleetTemplate(key, { coarse = false } = {}) {
   const [kind, state] = key.split(':');
   if (!FLEET_KINDS[kind]) throw new Error(`fleet: unknown kind '${kind}'`);
   const p = new Parts();
+  p.weldSeams = true;   // the 1871 smooth sweep (2026-12-20): a spar or stack shades round all the way, no crease down its seam
   const ropes = new Rigging();
   let r;
   if (kind === 'propeller') r = buildPropeller({ coarse }, p, ropes);

@@ -899,7 +899,7 @@ export function carGeometry(car, livery, gauge_m = 1.435, { wheels = true } = {}
  * turns them as it goes (Kevin, 2026-12-06: "the chicago city railway the wheels dont rotate"):
  * the two spoked wheels (the owner, 2026-12-04), their hubs in the company's trim, and the axle.
  */
-export function carWheelsetGeometry(car, livery, gauge_m = 1.435) {
+export function carWheelsetGeometry(car, livery, gauge_m = 1.435, { fine = false } = {}) {
   const parts = [], r = car.wheel_d_m / 2, gx = gauge_m / 2;
   const iron = new THREE.Color('#262422'), trim = new THREE.Color(livery.trim);
   const paint = (g, color) => {
@@ -910,8 +910,9 @@ export function carWheelsetGeometry(car, livery, gauge_m = 1.435) {
     g.setAttribute('color', new THREE.BufferAttribute(a, 3)); parts.push(g);
   };
   for (const x of [-gx, gx]) {
-    paint(spokedWheelGeometry(r, .07, { spokes: 8, seg: 14, hubSides: 6 }).translate(x, 0, 0), iron);
-    paint(new THREE.CylinderGeometry(r * .2, r * .2, .1, 8).rotateZ(Math.PI / 2).translate(x, 0, 0), trim);
+    // `fine` (the 1871 smooth sweep, 2026-12-20; Full and Balanced): the tread and hub turned in twice the sides
+    paint(spokedWheelGeometry(r, .07, { spokes: 8, seg: fine ? 28 : 14, hubSides: fine ? 12 : 6 }).translate(x, 0, 0), iron);
+    paint(new THREE.CylinderGeometry(r * .2, r * .2, .1, fine ? 16 : 8).rotateZ(Math.PI / 2).translate(x, 0, 0), trim);
   }
   paint(new THREE.CylinderGeometry(.045, .045, gauge_m + .1, 6).rotateZ(Math.PI / 2), iron);
   const merged = mergeGeometries(parts, false);
@@ -1130,7 +1131,7 @@ export function hackGeometry(spec, livery) {
  * its own, its axle on x through the origin, so each can be turned as the omnibus goes: the iron
  * tyre, the hub and twelve spokes, as omnibusGeometry draws them. Its places: omnibusWheelPlaces.
  */
-export function omnibusWheelGeometry(d, livery) {
+export function omnibusWheelGeometry(d, livery, { fine = false } = {}) {
   const parts = [], r = d / 2;
   const iron = new THREE.Color('#262422'), wheelC = new THREE.Color(livery.panel);
   const paint = (g, color) => {
@@ -1139,8 +1140,9 @@ export function omnibusWheelGeometry(d, livery) {
     for (let i = 0; i < n; i++) { a[i * 3] = color.r; a[i * 3 + 1] = color.g; a[i * 3 + 2] = color.b; }
     g.setAttribute('color', new THREE.BufferAttribute(a, 3)); parts.push(g);
   };
-  const tyre = new THREE.TorusGeometry(r - .03, .035, 6, 22); tyre.rotateY(Math.PI / 2); paint(tyre, iron);
-  const hub = new THREE.CylinderGeometry(r * .18, r * .18, .14, 10); hub.rotateZ(Math.PI / 2); paint(hub, wheelC);
+  // `fine` (the 1871 smooth sweep, 2026-12-20; Full and Balanced): the tyre round in 40 and its section in 8, not 22 by 6
+  const tyre = new THREE.TorusGeometry(r - .03, .035, fine ? 8 : 6, fine ? 40 : 22); tyre.rotateY(Math.PI / 2); paint(tyre, iron);
+  const hub = new THREE.CylinderGeometry(r * .18, r * .18, .14, fine ? 16 : 10); hub.rotateZ(Math.PI / 2); paint(hub, wheelC);
   for (let k = 0; k < 12; k++) {
     const g = new THREE.BoxGeometry(.035, r - .08, .03);
     g.translate(0, (r - .08) / 2, 0); g.rotateX(k * Math.PI / 6); paint(g, wheelC);
@@ -1343,6 +1345,8 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
 
   // the cars
   const car = doc.car, two = !coarse && detail() !== 'light';
+  /** The 1871 smooth sweep (2026-12-20): a car or carriage built near on Full or Balanced turns its fine wheels (Light keeps the plain). */
+  const fineWheels = () => !coarse && detail() !== 'light';
   const carGeom = carGeometry(car, { body: '#888', panel: '#666', trim: '#444' }, doc.gauge_m);
   const bodyMats = new Map(), letterMats = new Map(), lettering = letteringGeometry(car);
   const bodyMat = companyId => {
@@ -1542,17 +1546,18 @@ export async function mountHorseRailway1871({ dataBase, moduleBase = new URL('..
     // T-3978: the omnibus's wheels, each its own mesh so it turns as the omnibus goes (placeBuilt)
     const wheels = [];
     if (line.omnibus) for (const w of omnibusWheelPlaces(line.car)) {
-      const key = `${service.operator}:${w.d.toFixed(3)}`;
-      if (!busWheelGeom.has(key)) busWheelGeom.set(key, omnibusWheelGeometry(w.d, companyOf(service).livery));
+      const key = `${service.operator}:${w.d.toFixed(3)}:${fineWheels() ? 'fine' : 'plain'}`;
+      if (!busWheelGeom.has(key)) busWheelGeom.set(key, omnibusWheelGeometry(w.d, companyOf(service).livery, { fine: fineWheels() }));
       const m = new THREE.Mesh(busWheelGeom.get(key), bodyMat(service.operator));
       m.position.set(w.x, w.r, w.z); m.castShadow = shadows; m.receiveShadow = true;
       root.add(m); wheels.push({ mesh: m, r: w.r });
     }
     // the car's two wheelsets, each its own mesh so it turns as the car goes, which way it goes (placeBuilt)
     if (!line.omnibus) {
-      if (!carWheelGeom.has(service.operator)) carWheelGeom.set(service.operator, carWheelsetGeometry(car, doc.companies[service.operator].livery, doc.gauge_m));
+      const key = `${service.operator}:${fineWheels() ? 'fine' : 'plain'}`;
+      if (!carWheelGeom.has(key)) carWheelGeom.set(key, carWheelsetGeometry(car, doc.companies[service.operator].livery, doc.gauge_m, { fine: fineWheels() }));
       for (const z of [-car.wheelbase_m / 2, car.wheelbase_m / 2]) {
-        const m = new THREE.Mesh(carWheelGeom.get(service.operator), bodyMat(service.operator));
+        const m = new THREE.Mesh(carWheelGeom.get(key), bodyMat(service.operator));
         m.position.set(0, car.wheel_d_m / 2, z); m.castShadow = shadows; m.receiveShadow = true;
         root.add(m); wheels.push({ mesh: m, r: car.wheel_d_m / 2 });
       }
