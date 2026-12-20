@@ -52239,6 +52239,51 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **Ticket:** T-4439.
 **Recorded:** 2026-12-19.
 
+### L-1893-trains-heard-4441 — The fair's trains heard while they move
+
+**Decision:** Let each train that runs at the fair be heard from itself while it moves: the Intramural's electric cars, the Alley L's and the Illinois Central's steam trains, the downtown and Cottage Grove cable cars, and the Moving Sidewalk on the pier, louder with speed and silent at a stand.
+**Evidence:** The trains are drawn and run (L-1893-rail-runs-4414). The recordings are modern field recordings (CC0, assets/LICENSES.md "1893 trains (T-4441)"): a trolley ride, a steam train passing at speed, and a San Francisco cable car on its tracks; for the Moving Sidewalk (powered from the fair's generators, barrett_1894_electricity p. 94), a modern moving walkway's hum (jasonlee3071, CC0).
+**What is reconstructed:** The sounds themselves, recorded on modern or preserved equipment, not on these lines; how loud each is and how far it carries; one steam recording for both steam lines; a modern airport walkway standing for the 1893 platform and its wheels.
+**How to resolve:** A recording of a comparable period electric car, Forney engine or grip car would replace each.
+**Ticket:** T-4441.
+**Recorded:** 2026-12-19.
+
+### L-1893-island-lamps-4441 — The Wooded Island's lamp posts and coloured globes
+
+**Decision:** Stand 101 lamp posts along the Wooded Island's main paths, about 10 m apart, and the other 29 along its lesser paths, each a triangular base, a wooden column, a cap with three ornaments and an upright lamp under a coloured glass globe, lit with the rest of the grounds.
+**Evidence:** Barrett (barrett_1894_electricity, p. 8): 130 lamps of 25 candle-power by Siemens & Halske; 101 posts "at an average distance of thirty feet apart in main paths", each with a base eighteen inches high, a column about 5 ft 6 in, a circular cap with three ornaments, and a lamp under "an ornamental colored glass globe".
+**What is reconstructed:** Which paths are the main paths and every post's place along them (tools/lay_island_lamps_1893.py); the paint; the globes' five colours and their order; the other 29 lamps put on posts like the rest, shared out along the lesser paths by length (Barrett does not say how they were carried).
+**How to resolve:** A plan of the island's lighting or a photograph of a post would fix the places and the colours.
+**Ticket:** T-4441.
+**Recorded:** 2026-12-19.
+
+### L-1893-battleship-illinois-4441 — The battleship Illinois's searchlights, signal lanterns and lamps
+
+**Decision:** Light the brick battleship Illinois that naval-1893.js draws on the Naval Pier (T-4439): her two searchlights, on the pilot-house's port wing and on the hammock berthing aft to starboard, sweep the horizon both ways every lit evening; her five double Ardois lanterns hang red over white down the port side of the military mast from the upper top, ten feet apart, and spell ILLINOIS, UNITED STATES NAVY and WELCOME over and over, one letter at a time; and a lamp glows at each of her side scuttles.
+**Evidence:** Barrett (barrett_1894_electricity, pp. 453-456): two 38,000-c.p. search-lights, "one on the pilot-house, port side, and the other on top of the hammock berthing, superstructure aft, starboard side", sweeping "the horizon in both directions" on "every open evening"; the Ardois lanterns "by a double jack-stay on the port side of the military mast, extending downward from the upper fighting top at intervals of ten feet", by which "any ordinary message could be spelled out by the red and white lights"; 350 16-c.p. incandescent lamps aboard. The Ardois code (red lamp 1, white lamp 2, read from the top down) and the Army and Navy alphabet: Signal Corps, Visual Signaling (signal_corps_1910_visual_signaling).
+**What is reconstructed:** The arcs the operators swept and how fast; the three messages and their pace (none is recorded; the 1910 manual's code stands for the 1893 Navy's); the inside lamps shown only as a glow at the scuttles the ship draws, one each, not 350. The ship, her pier and the stands the lights sit on are T-4439's.
+**How to resolve:** An account of the searchlights' evening routine, of the messages the lanterns sent, or a plan of the ship's lighting would replace the arcs, the messages and the scuttle lamps.
+**Ticket:** T-4441.
+**Recorded:** 2026-12-19.
+
+### L-1893-hall-lamps-4441 — The halls' lamps through their glass
+
+**Decision:** After dark, let each hall's windows and glass roofs glow from its own lamps, brighter where Barrett gives the hall more light for its floor, and let every other building's windows glow faintly.
+**Evidence:** Barrett (barrett_1894_electricity, pp. 7-10, 36-39): each hall's evening arc lights and the square feet each one lit (Transportation 291 at 1,296; Agriculture 416 at 1,684; Manufactures 414 in the nave and 714 on the floors and galleries; Horticulture 186 at 951; Mines 174 at 1,964; Machinery 326 at 1,505; Electricity 700); the incandescent service lighting of the Woman's Building, the Fine Arts galleries, the Government Building and the Music Hall and Casino; the totals for the States, foreign governments and concessionaires.
+**What is reconstructed:** The glow's colour and how bright it looks, scaled from those figures (1,300 sq ft a light as the measure); that every building's glass shows it; the glass roofs' glow. The lamps themselves are not drawn inside.
+**How to resolve:** A night photograph of a hall's windows would set the brightness.
+**Ticket:** T-4441.
+**Recorded:** 2026-12-19.
+
+### L-1893-fire-portrait-shaded-4441 — The fire portrait shaded
+
+**Decision:** Shade the fire portrait of Washington with its lances: where Stuart's painting is light (the hair, the face, the cravat) shading lances burn on a grid about half a metre apart, fewer where it is darker and none where it is dark, in a dimmer amber than the outline's gold, never beside an outline lance, so the outline still reads.
+**Evidence:** The portrait was fired on 4 July 1893 (L-1893-fire-pieces-4431); it is traced from Gilbert Stuart's portrait (Metropolitan Museum of Art 07.160, public domain).
+**What is reconstructed:** The shading, its grid, dither and threshold, and the amber of its lances; how the original piece was shaded is not described.
+**How to resolve:** A description or print of the 1893 piece would replace the shading.
+**Ticket:** T-4441.
+**Recorded:** 2026-12-19.
+
 ### L-1933-motor-showrooms-4446 — Rooms and cars behind the General Motors and Chrysler showroom glass
 
 **Decision:** Amends L-1933-exhibition-districts (the General Motors and Chrysler glazing and the stationary display cars) and L-1933-night-light-4444 (its item 5, the General Motors showroom glass at night). (1) The showroom glass of the eight General Motors bays (WINTON ENGINES to the blank bay beside the south doors), of Chrysler's round showroom, and of two windows over Chrysler's inner court is clear plate glass with a faint grey-green tint that reflects more of the sky at a glancing look; it is drawn as one transparent surface, and no longer as painted dark panes. (2) Behind each General Motors bay stands a room 7.2 m deep, its floor 0.5 m above the walk, its ceiling at the glass head (6.55 m), with pale walls, a dark skirting, a warm terrazzo-toned floor and rows of flush ceiling lights. Behind Chrysler's round showroom a single room runs round the drum, 9 m deep from the glass, floor 0.3 m up, ceiling 7.0 m, crossed by the pylon blades where the plan puts them. Each court window opens on a room 2.5 m deep. (3) The Cadillac–La Salle, Chevrolet, Oldsmobile and Buick bays each show two cars on low round daises, angled toward the window with their bonnets meeting near its middle, in the four paints the bays already carried (maroon, dark green, slate blue, red-brown). Chrysler's round showroom shows one car on a dais in each of the twelve bays between the four doors (eight on Light, every other bay), moved along the bay where a pylon blade crosses the room; each court window shows one car standing along it. The WINTON ENGINES, TRUCKS and FRIGIDAIRE bays and the blank bay are lit and empty. (4) The display bays under Chrysler's viewing terrace are 3.1 m deep (were 0.86 m), and a car stands along every bay but each third (on Light, one bay in three), in the four paints they already carried. The two court windows are the 0 and 12 bays of the drum (were 0 and 8), because the 8 bay's window room would run into a pylon blade. (5) Every car is the generic early-1930s sedan of L-1933-period-cars-4436, not a model of any particular Cadillac, La Salle, Buick, Oldsmobile, Chevrolet, Plymouth, Dodge, De Soto or Chrysler. (6) At night the rooms, daises and cars are lit as rooms under their own lamps (fixture 4 of NIGHT.md) and the ceiling lights glow (fixture 11); the glass itself no longer carries T-4444's per-pane lamp pattern. The flat painted side-view cars these replace are removed.
