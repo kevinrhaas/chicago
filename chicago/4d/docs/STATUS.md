@@ -9,6 +9,17 @@ the chairs stand at their stations. The round is a reconstruction (the
 company had 22 stations and 2,200 chairs). Unverified: phone memory on a
 real handset. [Sources](RESEARCH/worlds-fairs/1893/ATTENDANCE.md)
 
+## 1893 · Five fairground views (20 December 2026)
+
+The view east to the wheel now includes [Vienna Café and Kilauea](RESEARCH/worlds-fairs/1893/WEST-FORK.md)
+(T-4464). [Lowney’s pavilion](RESEARCH/worlds-fairs/1893/LOWNEY.md) has its own
+lettered colonnade (T-4465). The waterfront studies cover [Choral Hall](RESEARCH/worlds-fairs/1893/CHORAL-HALL.md)
+(T-4466) and [Merchant Tailors](RESEARCH/worlds-fairs/1893/MERCHANT-TAILORS.md)
+(T-4467). The [glasshouse](RESEARCH/worlds-fairs/1893/HORTICULTURE-VIEWS.md)
+has deeper glazing and framing (T-4468). The photographs constrain visible
+features. Colors, setbacks, hidden walls and the exact July arrangement
+remain uncertain.
+
 ## A crowd at the 1893 fair (18 December 2026)
 
 T-4415 sizes the fair's crowd to the picked day from the report's gate

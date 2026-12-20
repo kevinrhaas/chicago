@@ -1,0 +1,585 @@
+{
+ "schema": "motion_reference_library_v1",
+ "ticket": "T-4312",
+ "title": "Reference motion library (People H27)",
+ "purpose": "Holds full-body reference clips for six body and activity profiles on the shared contract rig, with speed, foot contacts, root track, phase markers, source and rights, so the procedural layer (renderers/web/js/human-gait.js) can be compared with them. Approved clips drop in as new entries; nothing here is loaded by the page.",
+ "rig": {
+  "contract": "data/humans/contract.json",
+  "skin": "c4d_armature",
+  "joints": 56,
+  "runtime_clips": "in place; a walk's ground speed is stated as speed_m_s (contract.clips._doc)"
+ },
+ "frame_rate_hz": 60,
+ "statuses": {
+  "baseline": "an existing embedded project clip, recorded with its real provenance; not a reference recording",
+  "candidate": "a reference clip proposed for review; rights or fit not yet confirmed",
+  "approved": "a reference clip whose rights are cleared, fitted to the shared rig, with contacts within one 60 Hz frame and a continuous loop",
+  "rejected": "reviewed and refused; kept with its reason"
+ },
+ "baseline": {
+  "non_fixture_lod0": 35,
+  "idle_walk_only": 32,
+  "with_seated": 3,
+  "note": "Re-derived from assets/humans/web/*.lod0.glb by tools/motion_library.py --check (H27 review, 2026-12-16: 35 bodies, 32 with only idle and walk, three add seated driving)."
+ },
+ "profiles": [
+  {
+   "id": "idle",
+   "label": "Standing idle",
+   "motions": [
+    "idle"
+   ],
+   "norm": null,
+   "comparison": {
+    "procedural": null,
+    "clips": [
+     "embedded_idle",
+     "embedded_idle_natural_v1"
+    ],
+    "bodies": [
+     {
+      "asset": "bardwell_otis_1835",
+      "profile": {
+       "sex": "male",
+       "age": 30
+      }
+     },
+     {
+      "asset": "glessner_frances_m_1904",
+      "profile": {
+       "sex": "female",
+       "age": 56,
+       "skirt": true
+      }
+     }
+    ]
+   },
+   "gaps": [
+    "No reference standing recording: the embedded idles are project-authored (a 2 s spine/head sway on every body, and Otis's 8 s breathing and look). The procedural layer does not author standing; it hands back to the clip."
+   ]
+  },
+  {
+   "id": "walk_slow",
+   "label": "Slow walk",
+   "motions": [
+    "slow_walk"
+   ],
+   "norm": "walk",
+   "comparison": {
+    "procedural": {
+     "speed_m_s": 0.8,
+     "seconds": 6
+    },
+    "clips": [
+     "embedded_walk"
+    ],
+    "bodies": [
+     {
+      "asset": "bardwell_otis_1835",
+      "profile": {
+       "sex": "male",
+       "age": 30
+      }
+     },
+     {
+      "asset": "glessner_frances_m_1904",
+      "profile": {
+       "sex": "female",
+       "age": 56,
+       "skirt": true
+      }
+     }
+    ]
+   },
+   "gaps": [
+    "The measured knee norm is WBDS at 1.24 m/s; no slow-walk table is in data/humans/gait, so the knee comparison at 0.8 m/s is against a faster walk's curve."
+   ]
+  },
+  {
+   "id": "walk_brisk",
+   "label": "Brisk walk",
+   "motions": [
+    "brisk_walk"
+   ],
+   "norm": "walk",
+   "comparison": {
+    "procedural": {
+     "speed_m_s": 1.7,
+     "seconds": 6
+    },
+    "clips": [],
+    "bodies": [
+     {
+      "asset": "bardwell_otis_1835",
+      "profile": {
+       "sex": "male",
+       "age": 30
+      }
+     },
+     {
+      "asset": "glessner_frances_m_1904",
+      "profile": {
+       "sex": "female",
+       "age": 56,
+       "skirt": true
+      }
+     }
+    ]
+   },
+   "gaps": [
+    "No clip exists at this speed: the embedded walk is fixed at 0.6 m/s (children slower)."
+   ]
+  },
+  {
+   "id": "walk_loaded",
+   "label": "Loaded walk (carrying)",
+   "motions": [
+    "loaded_walk"
+   ],
+   "norm": "walk",
+   "comparison": {
+    "procedural": {
+     "speed_m_s": 1.1,
+     "seconds": 6
+    },
+    "clips": [],
+    "bodies": [
+     {
+      "asset": "bardwell_otis_1835",
+      "profile": {
+       "sex": "male",
+       "age": 30
+      }
+     },
+     {
+      "asset": "glessner_frances_m_1904",
+      "profile": {
+       "sex": "female",
+       "age": 56,
+       "skirt": true
+      }
+     }
+    ]
+   },
+   "gaps": [
+    "human-gait.js has no load model: a carrier walks as an unloaded person at the same speed; carrying is arm-only (human-actions.js, T-3481). Needs a loaded-walk reference before any comparison can say more."
+   ]
+  },
+  {
+   "id": "run",
+   "label": "Run",
+   "motions": [
+    "run"
+   ],
+   "norm": "run",
+   "comparison": {
+    "procedural": {
+     "speed_m_s": 3.5,
+     "seconds": 5,
+     "accel_s": 0.35,
+     "settle_s": 2.0
+    },
+    "clips": [],
+    "bodies": [
+     {
+      "asset": "bardwell_otis_1835",
+      "profile": {
+       "sex": "male",
+       "age": 30
+      }
+     },
+     {
+      "asset": "glessner_frances_m_1904",
+      "profile": {
+       "sex": "female",
+       "age": 56,
+       "skirt": true
+      }
+     }
+    ]
+   },
+   "gaps": [
+    "No embedded run clip; the solver's run is built from the RBDS treadmill tables (2.5-4.5 m/s)."
+   ]
+  },
+  {
+   "id": "transitions",
+   "label": "Pivots, reach and seated transitions",
+   "motions": [
+    "pivot",
+    "reach",
+    "seated_transition"
+   ],
+   "norm": "walk",
+   "comparison": {
+    "procedural": {
+     "speed_m_s": 1.2,
+     "seconds": 4,
+     "turn_deg_s": 90
+    },
+    "clips": [
+     "embedded_sit_drive",
+     "embedded_sit_drive_look_v2"
+    ],
+    "bodies": [
+     {
+      "asset": "bardwell_otis_1835",
+      "profile": {
+       "sex": "male",
+       "age": 30
+      }
+     },
+     {
+      "asset": "glessner_frances_m_1904",
+      "profile": {
+       "sex": "female",
+       "age": 56,
+       "skirt": true
+      }
+     }
+    ]
+   },
+   "gaps": [
+    "Pivot: the solver is measured walking a 90 deg/s turn (radius about 0.76 m) and stopping; an on-the-spot pivot has no model or clip.",
+    "Reach: no clip and no procedural reach of the whole body (human-actions.js moves arms only).",
+    "Seated: sit_drive is a static two-key seated pose and sit_drive_look_v2 a head-and-neck loop on it; no sit-down or stand-up transition exists."
+   ]
+  }
+ ],
+ "clips": [
+  {
+   "id": "embedded_idle",
+   "title": "idle (embedded on every body)",
+   "profile": "idle",
+   "status": "baseline",
+   "kind": "embedded",
+   "source": {
+    "type": "project_authored",
+    "generator": [
+     "tools/human_era_study_common.py",
+     "tools/human_teamster_blend.py"
+    ],
+    "ticket": "T-1789",
+    "citation": "Original reconstructed standing loop written by the export scripts; extras.motion_basis on every clip says 'no biological or photographic gait acceptance'."
+   },
+   "rights": {
+    "status": "project_authored",
+    "license": "CC0-1.0",
+    "holder": "4D Chicago (project-authored export)",
+    "evidence": [
+     "assets/LICENSES.md",
+     "each GLB's scenes[0].extras.chicago4d_human.license"
+    ],
+    "note": "Authored by the project's own export scripts (tools/human_era_study_common.py, tools/human_teamster_blend.py); no third-party motion data was used. Original mechanical/reconstructed motion, not a recording of a person."
+   },
+   "duration_s": 2.0,
+   "keys": 61,
+   "loop": true,
+   "in_place": true,
+   "speed_m_s": 0,
+   "root_track": {
+    "kind": "in_place",
+    "note": "No root motion; the actor holds the root."
+   },
+   "contacts": null,
+   "phase_markers": [
+    {
+     "name": "loop_start",
+     "t_s": 0.0
+    }
+   ],
+   "rig_fit": {
+    "status": "native",
+    "note": "Authored on the contract rig itself."
+   },
+   "embedded": {
+    "clip": "idle",
+    "assets": [
+     "*"
+    ]
+   }
+  },
+  {
+   "id": "embedded_idle_natural_v1",
+   "title": "idle_natural_v1 (Otis Bardwell)",
+   "profile": "idle",
+   "status": "baseline",
+   "kind": "embedded",
+   "source": {
+    "type": "project_authored",
+    "generator": [
+     "tools/human_natural_idle.py"
+    ],
+    "recipe": "data/humans/animations/natural-standing-v1.json",
+    "ticket": "T-1790",
+    "citation": "Project-authored 8 s standing loop: breathing and a modest head/neck look (data/humans/animations/README.md); liberty L-natural-standing-1790."
+   },
+   "rights": {
+    "status": "project_authored",
+    "license": "CC0-1.0",
+    "holder": "4D Chicago (project-authored export)",
+    "evidence": [
+     "assets/LICENSES.md",
+     "each GLB's scenes[0].extras.chicago4d_human.license"
+    ],
+    "note": "Authored by the project's own export scripts (tools/human_natural_idle.py); no third-party motion data was used. Original mechanical/reconstructed motion, not a recording of a person."
+   },
+   "duration_s": 8.0,
+   "keys": 65,
+   "loop": true,
+   "in_place": true,
+   "speed_m_s": 0,
+   "root_track": {
+    "kind": "in_place",
+    "note": "Root, pelvis and lower-body channels are the parent clip's, unchanged."
+   },
+   "contacts": null,
+   "phase_markers": [
+    {
+     "name": "loop_start",
+     "t_s": 0.0
+    }
+   ],
+   "rig_fit": {
+    "status": "native",
+    "note": "Appended to the existing portable rig by a CPU derivative; no retarget."
+   },
+   "embedded": {
+    "clip": "idle_natural_v1",
+    "assets": [
+     "bardwell_otis_1835"
+    ]
+   }
+  },
+  {
+   "id": "embedded_walk",
+   "title": "walk (embedded on every body)",
+   "profile": "walk_slow",
+   "status": "baseline",
+   "kind": "embedded",
+   "source": {
+    "type": "project_authored",
+    "generator": [
+     "tools/human_grounded_gait.py"
+    ],
+    "ticket": "T-3472",
+    "citation": "Original mechanical flat-foot gait (tools/human_grounded_gait.py header: 'not measured human biomechanics'): 0.6 m/s, 1.2 s cycle, stance 0.62, 6.5 cm swing lift, 5 mm pelvis bob. human-gait.js replaces its pelvis and legs while a figure walks."
+   },
+   "rights": {
+    "status": "project_authored",
+    "license": "CC0-1.0",
+    "holder": "4D Chicago (project-authored export)",
+    "evidence": [
+     "assets/LICENSES.md",
+     "each GLB's scenes[0].extras.chicago4d_human.license"
+    ],
+    "note": "Authored by the project's own export scripts (tools/human_grounded_gait.py via tools/human_era_study_common.py and tools/human_teamster_blend.py); no third-party motion data was used. Original mechanical/reconstructed motion, not a recording of a person."
+   },
+   "duration_s": 1.2,
+   "keys": 37,
+   "loop": true,
+   "in_place": true,
+   "speed_m_s": 0.6,
+   "speed_overrides": {
+    "child_boy_1812": 0.39701093546175337,
+    "child_boy_1904": 0.39701093546175337,
+    "child_girl_1812": 0.3892856278658145,
+    "child_girl_1904": 0.3892856278658145,
+    "child_toddler_1812": 0.2683586862392902,
+    "child_toddler_1904": 0.2683586862392902,
+    "potawatomi_boy_1812": 0.39701093546175337,
+    "potawatomi_girl_1812": 0.3892856278658145,
+    "teen_boy_1904": 0.558265216528123,
+    "teen_girl_1904": 0.5232561345959386
+   },
+   "root_track": {
+    "kind": "in_place",
+    "note": "In place; ground speed in extras.speed_m_s, the actor moves the root. A 5 mm pelvis bob is in the pelvis channel."
+   },
+   "contacts": {
+    "basis": "Declared by the exporting tool: tools/human_grounded_gait.py puts the left foot's touchdown at phase 0 and the right's at 0.5, each down for stance_fraction 0.62 of the 1.2 s cycle (the clip's own extras). Flat-foot: touchdown, not a heel strike.",
+    "markers": {
+     "l": {
+      "touchdown_s": 0.0,
+      "toe_off_s": 0.744
+     },
+     "r": {
+      "touchdown_s": 0.6,
+      "toe_off_s": 0.144
+     }
+    }
+   },
+   "phase_markers": [
+    {
+     "name": "touchdown_l",
+     "t_s": 0.0
+    },
+    {
+     "name": "touchdown_r",
+     "t_s": 0.6
+    }
+   ],
+   "rig_fit": {
+    "status": "native",
+    "note": "Solved on each body's own prepared legs (prepare_legs)."
+   },
+   "embedded": {
+    "clip": "walk",
+    "assets": [
+     "*"
+    ]
+   }
+  },
+  {
+   "id": "embedded_sit_drive",
+   "title": "sit_drive (three seated drivers)",
+   "profile": "transitions",
+   "status": "baseline",
+   "kind": "embedded",
+   "source": {
+    "type": "project_authored",
+    "generator": [
+     "tools/human_teamster_blend.py",
+     "tools/human_working_driver_1904.py"
+    ],
+    "ticket": "T-1649",
+    "citation": "Original reconstructed static seated IK study: two identical keys, no driving forces or biological motion claim (its own extras)."
+   },
+   "rights": {
+    "status": "project_authored",
+    "license": "CC0-1.0",
+    "holder": "4D Chicago (project-authored export)",
+    "evidence": [
+     "assets/LICENSES.md",
+     "each GLB's scenes[0].extras.chicago4d_human.license"
+    ],
+    "note": "Authored by the project's own export scripts (tools/human_teamster_blend.py, tools/human_working_driver_1904.py); no third-party motion data was used. Original mechanical/reconstructed motion, not a recording of a person."
+   },
+   "duration_s": 1.0,
+   "keys": 2,
+   "loop": true,
+   "in_place": true,
+   "speed_m_s": 0,
+   "root_track": {
+    "kind": "in_place",
+    "note": "Seated on a vehicle's seat; the vehicle carries the root."
+   },
+   "contacts": null,
+   "phase_markers": [
+    {
+     "name": "loop_start",
+     "t_s": 0.0
+    }
+   ],
+   "rig_fit": {
+    "status": "native",
+    "note": "Solved on the rig against each vehicle's exported seat and footboard."
+   },
+   "embedded": {
+    "clip": "sit_drive",
+    "assets": [
+     "anonymous_working_driver_1904",
+     "bardwell_otis_1835",
+     "flynn_mary_1835_dress_study"
+    ]
+   }
+  },
+  {
+   "id": "embedded_sit_drive_look_v2",
+   "title": "sit_drive_look_v2 (Otis and the 1904 driver)",
+   "profile": "transitions",
+   "status": "baseline",
+   "kind": "embedded",
+   "source": {
+    "type": "project_authored",
+    "generator": [
+     "tools/human_seated_look.py"
+    ],
+    "recipe": "data/humans/animations/seated-driver-look-v2.json",
+    "ticket": "T-2804",
+    "citation": "Original bounded head-and-neck look on the exported seated pose; liberty L-driven-town-circuits-2804."
+   },
+   "rights": {
+    "status": "project_authored",
+    "license": "CC0-1.0",
+    "holder": "4D Chicago (project-authored export)",
+    "evidence": [
+     "assets/LICENSES.md",
+     "each GLB's scenes[0].extras.chicago4d_human.license"
+    ],
+    "note": "Authored by the project's own export scripts (tools/human_seated_look.py); no third-party motion data was used. Original mechanical/reconstructed motion, not a recording of a person."
+   },
+   "duration_s": 8.0,
+   "keys": 65,
+   "loop": true,
+   "in_place": true,
+   "speed_m_s": 0,
+   "root_track": {
+    "kind": "in_place",
+    "note": "Head and neck only; every other channel is the seated pose."
+   },
+   "contacts": null,
+   "phase_markers": [
+    {
+     "name": "loop_start",
+     "t_s": 0.0
+    }
+   ],
+   "rig_fit": {
+    "status": "native",
+    "note": "Appended to the seated exports; no retarget."
+   },
+   "embedded": {
+    "clip": "sit_drive_look_v2",
+    "assets": [
+     "anonymous_working_driver_1904",
+     "bardwell_otis_1835"
+    ]
+   }
+  }
+ ],
+ "candidate_sources": [
+  {
+   "name": "Commissioned capture session (optical or inertial suit), performers in period dress and footwear",
+   "kind": "capture",
+   "status": "not_contacted",
+   "note": "Would give period skirts, boots and loads directly; cost, performers and a release are the owner's decision."
+  },
+  {
+   "name": "CMU Graphics Lab Motion Capture Database",
+   "kind": "public_dataset",
+   "status": "not_contacted",
+   "note": "Terms not read here; a licence review must read them before any file is fetched."
+  },
+  {
+   "name": "Bandai Namco Research Motion Dataset",
+   "kind": "public_dataset",
+   "status": "not_contacted",
+   "note": "Terms not read here; a licence review must read them before any file is fetched."
+  },
+  {
+   "name": "AMASS (archive of many capture datasets)",
+   "kind": "public_dataset",
+   "status": "not_contacted",
+   "note": "Each constituent dataset carries its own terms; not read here."
+  },
+  {
+   "name": "KIT Whole-Body Human Motion Database",
+   "kind": "public_dataset",
+   "status": "not_contacted",
+   "note": "Terms not read here."
+  },
+  {
+   "name": "Mixamo (Adobe)",
+   "kind": "commercial_library",
+   "status": "not_contacted",
+   "note": "Terms and redistribution in an open repository not read here; needs an account, which a run may not open."
+  }
+ ],
+ "decision": {
+  "owner": "Kevin",
+  "status": "open",
+  "question": "Capture or license the six reference profiles? Options: commission a capture session; license clips from a dataset after a terms review; or keep the procedural solver with no reference clips.",
+  "note": "Runs may not sign up, download licensed data or spend money (T-4312 run of 2026-12-20). Until a clip is approved, the comparison is against the project's own clips and the published gait tables only."
+ }
+}

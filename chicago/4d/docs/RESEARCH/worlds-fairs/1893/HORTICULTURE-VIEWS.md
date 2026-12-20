@@ -21,8 +21,44 @@ the entrance. These 12 bays and the 42 east wing bays now have deep
 returns, projecting sills and a planted display between the bars and a dark
 glazed backing. The 79 cm recess is estimated. The backing is opaque.
 [Plate 57](https://www.gutenberg.org/files/22847/22847-h/images/057.jpg)
-checks the dome silhouette from Wooded Island. The roof and lantern follow
-the earlier [lagoon elevation study](LAGOON-ELEVATIONS.md).
+checks the dome silhouette from Wooded Island. The [lagoon elevation study](LAGOON-ELEVATIONS.md) sets the dimensions of
+the dome and lantern.
+
+## Looking through the roof frame (T-4468)
+
+In the [full plate 43 scan](https://www.gutenberg.org/files/22847/22847-h/images/043.jpg),
+look between the two ribs over the near cupola, just left of the lantern
+axis. The darker centre member and diagonal stays are visible behind
+the closely spaced bars. Rounded ornaments repeat along the broad ribs.
+The shoulder under the lantern is much darker than the glazing below it.
+Across the water in [plate 57](https://www.gutenberg.org/files/22847/22847-h/images/057.jpg)
+the horizontal bands and roof outline remain distinct above Hō-ō-den.
+
+The 24 registered sectors stay in place. A raised frame surrounds the
+inner ties and a recessed reflective surface. These surfaces move against
+one another in perspective. The backing remains opaque and shares the
+hall material, so the layer behind the stays represents reflected light
+and does not reveal the interior. The same construction separates the
+outer sash, horizontal ironwork and glazing over the east galleries.
+Light retains the vertical ties, broad ribs, horizontal bands and both
+levels of the gallery roof. Full adds diagonal stays, faceted bosses and
+openwork around the smaller cupolas.
+
+The truss layout, colours and ornament are interpretations. The estimated
+insets reduce the ellipse radii by 0.28 m at the ties and 0.42 m at the
+reflective lining between the sill and shoulder. The gallery lining dips
+by up to 0.27 m. Physical bars and the finer lines in the glass finish
+together suggest the sash spacing. The photographs do not establish
+individual pane widths or the exact construction of the joints.
+
+The [published plate 43](https://kevinrhaas.github.io/chicago-images/prairie-1904/files/fair-1893-horticulture.jpg)
+has the 1280 × 1010 framing of the [registered view](ELEVATIONS.md)
+but a different file hash. For the temporary comparison with the current
+app image, the lantern and the two cupolas still align with the control
+readings near (608, 208), (608, 252), (677, 394) and (985, 436).
+The original camera, source record and registration remain unchanged.
+The comparison checks the roof framing. The lower frieze and finer cast
+ornament remain simplified.
 
 ## Planting evidence for July 1
 
@@ -44,8 +80,14 @@ northwest for the cactus tubs. Face west at E 4365, N −11311 for the
 recesses in the north glasshouse. These are inspection positions, separate
 from the registered historical cameras.
 
-Run `node tools/test_pond_entrances_1893.mjs` to check visible door and
-fanlight materials, tub placement and sightlines into all 42 east wing
-bays in both modes. The checks use the district mesh and terrain datum.
-The original registered parts, walking footprint and glass roof finish
-remain in use.
+Inspect the roof from E 4482, N −11407, bearing 279.5° and pitch 6.9°,
+then E 4480, N −11397, bearing 275.5° and pitch 7°. A closer check
+above the lagoon at E 4434, N −11403 and 22 m above grade faces the dome
+centre. At E 4407, N −11355 and 13 m above grade look northwest along
+the east wing.
+
+Run `node tools/test_pond_entrances_1893.mjs` for the door and fanlight
+materials, tubs, sightlines into all 42 east wing bays, depth of the
+glazing on both east wings and separation of the dome frame, ties and
+reflective backing. The checks use the district mesh and terrain datum
+in Full and Light. The original parts and walking footprint remain in use.

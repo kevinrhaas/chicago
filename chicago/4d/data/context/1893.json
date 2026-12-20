@@ -4118,7 +4118,7 @@
         {
           "id": "lowney_pavilion",
           "label": "Walter M. Lowney Pavilion",
-          "note": "The plan locates this round concession between Music Hall and the basin. The roof shape is inferred.",
+          "note": "The plan places the shop between Music Hall and the basin. Plate 14 shows a fluted colonnade, glass shopfront, lettered cornice and scaled roof. The height, colors and unseen side are estimates.",
           "parts": [
             {
               "pts": [
@@ -4179,7 +4179,8 @@
           ],
           "source_ids": [
             "union_news_jackson_park_1893",
-            "flinn_1893_official_guide"
+            "flinn_1893_official_guide",
+            "official_views_columbian_1893"
           ],
           "confidence": "reconstructed"
         },
@@ -11148,7 +11149,8 @@
           ],
           "source_ids": [
             "union_news_jackson_park_1893",
-            "flinn_1893_official_guide"
+            "flinn_1893_official_guide",
+            "official_views_columbian_1893"
           ],
           "confidence": "reconstructed"
         },
@@ -12179,7 +12181,7 @@
         {
           "id": "choral_hall",
           "label": "Choral Hall",
-          "note": "Also called Festival Hall, this amphitheater had a dome and four porticos. The largest entrance faced the lagoon. Their proportions are approximate.",
+          "note": "Festival Hall had a dome and four porticos. The largest looked across the lagoon. Plate 42 shows five shaded bays between end piers under a level cornice. Other entrances, colors and depths are inferred.",
           "parts": [
             {
               "pts": [
@@ -12368,7 +12370,9 @@
           ],
           "source_ids": [
             "union_news_jackson_park_1893",
-            "flinn_1893_official_guide"
+            "flinn_1893_official_guide",
+            "official_views_columbian_1893",
+            "shepp_1893_fair_photographs"
           ],
           "confidence": "reconstructed"
         },
@@ -12664,7 +12668,7 @@
         {
           "id": "merchant_tailors",
           "label": "Merchant Tailors’ Exhibit",
-          "note": "Union News mark dd. The guide places this porticoed building near Fisheries. The height, finishes and roof shape are approximate.",
+          "note": "Union News mark dd. Six columns stand above a private landing in plate 58. The dome, return walls, street entrance and finishes are reconstructed.",
           "parts": [
             {
               "pts": [
@@ -12741,7 +12745,8 @@
           ],
           "source_ids": [
             "union_news_jackson_park_1893",
-            "flinn_1893_official_guide"
+            "flinn_1893_official_guide",
+            "official_views_columbian_1893"
           ],
           "confidence": "reconstructed"
         },
@@ -14268,7 +14273,7 @@
         {
           "id": "midway_10",
           "label": "Panorama of the Volcano of Kilauea",
-          "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+          "note": "The polygonal drum and volcanic entrance follow the guide and plate 105. The model keeps the smaller traced diameter. Lettering, figure, roof and colors are approximate.",
           "parts": [
             {
               "pts": [
@@ -14361,7 +14366,7 @@
                   -11078.805
                 ]
               ],
-              "height_m": 7,
+              "height_m": 16.764,
               "style": "pavilion",
               "wall": "#eedfc4",
               "roof": "#527d6e"
@@ -14369,7 +14374,9 @@
           ],
           "source_ids": [
             "union_news_jackson_park_1893",
-            "flinn_1893_official_guide"
+            "flinn_1893_official_guide",
+            "official_views_columbian_1893",
+            "week_at_fair_1893"
           ],
           "confidence": "reconstructed"
         },
@@ -14497,7 +14504,7 @@
         {
           "id": "midway_41",
           "label": "Vienna Café",
-          "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+          "note": "Two stairways lead to the Vienna Café gallery. The gable lettering follows plate 105 and the corner towers follow the handbook engraving. The stair dimensions, rear walls and colors are estimates.",
           "parts": [
             {
               "pts": [
@@ -14518,7 +14525,7 @@
                   -11097.647
                 ]
               ],
-              "height_m": 7,
+              "height_m": 14.2,
               "style": "pavilion",
               "wall": "#bf905f",
               "roof": "#754f3c"
@@ -14526,7 +14533,9 @@
           ],
           "source_ids": [
             "union_news_jackson_park_1893",
-            "flinn_1893_official_guide"
+            "flinn_1893_official_guide",
+            "official_views_columbian_1893",
+            "week_at_fair_1893"
           ],
           "confidence": "reconstructed"
         },
@@ -31402,9 +31411,39 @@
     ],
     [
       "lantern",
-      4364.99,
-      -11599.16,
-      5.6,
+      4360.29,
+      -11607.05,
+      6.4,
+      90,
+      "#333c39",
+      0,
+      0
+    ],
+    [
+      "lantern",
+      4360.2,
+      -11586.05,
+      6.4,
+      90,
+      "#333c39",
+      0,
+      0
+    ],
+    [
+      "lantern",
+      4362.49,
+      -11608.22,
+      5.2,
+      90,
+      "#333c39",
+      0,
+      0
+    ],
+    [
+      "lantern",
+      4362.39,
+      -11584.86,
+      5.2,
       90,
       "#333c39",
       0,
