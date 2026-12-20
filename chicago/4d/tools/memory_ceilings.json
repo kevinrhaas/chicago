@@ -21,7 +21,10 @@
       "desktop": {
         "total_bytes": 2175795200,
         "from": "1904 desktop read after the town's people arrive (T-4107)",
-        "proven": "1904 at Full reads ~1,700 MB and runs on the owner's Mac and the 64-bit test PC every day; 1871 desktop (1,675 before) now shares it. T-4107 (2026-12-20) moved the reading to after the people and carriages arrive: 1904 desktop reads 1883.9 MB there, over the 1800 MiB line, so by this line's rule the line rises with it, for every year, to 1904's new row.",
+        "own_above": [
+          "1871"
+        ],
+        "proven": "1904 at Full reads ~1,700 MB and runs on the owner's Mac and the 64-bit test PC every day; 1871 desktop (1,675 before) now shares it. T-4107 (2026-12-20) moved the reading to after the people and carriages arrive: 1904 desktop reads 1883.9 MB there, over the 1800 MiB line, so by this line's rule the line rises with it, for every year, to 1904's new row. T-4107 (2026-12-20): 1871 desktop read 2123.9 MB on CI after the people arrive; it keeps its own row above this line (own_above), since no desktop has been seen to run it there.",
         "before": {
           "total_bytes": 1887436800,
           "from": "1904 desktop (T-2546, PR 2689)"
@@ -42,12 +45,18 @@
       "shared": {
         "total_bytes": 1468006400,
         "from": "1871 on the UHD 630 test PC, dev 235fd0edc (2026-12-20)",
-        "proven": "Owner 2026-12-20 'Try on the low power pc': dev 235fd0edc on DESKTOP-UVTF1F0 (UHD 630, 7.8 GB) booted weak at Balanced with the memory diet; this gate's count read 1,322-1,388 MB on entering (CI 1,383). Edge 4/4 loaded (263-496 s, no crash, no page error, two 3-minute downtown walks), 32-bit Chrome 2/2 PASS on a quiet PC (3,210-3,336 MB virtual). Line = highest PC reading 1,388 rounded up to 25 MiB. Thin: Edge reaches 6.6 GB of the PC's 7.8 GB after the walk."
+        "own_above": [
+          "1871"
+        ],
+        "proven": "Owner 2026-12-20 'Try on the low power pc': dev 235fd0edc on DESKTOP-UVTF1F0 (UHD 630, 7.8 GB) booted weak at Balanced with the memory diet; this gate's count read 1,322-1,388 MB on entering (CI 1,383). Edge 4/4 loaded (263-496 s, no crash, no page error, two 3-minute downtown walks), 32-bit Chrome 2/2 PASS on a quiet PC (3,210-3,336 MB virtual). Line = highest PC reading 1,388 rounded up to 25 MiB. Thin: Edge reaches 6.6 GB of the PC's 7.8 GB after the walk. T-4107 (2026-12-20): 1871 shared read 1499.1 MB on CI after the people arrive; it keeps its own row above this line (own_above), since no shared has been seen to run it there."
       },
       "chromebook": {
         "total_bytes": 1468006400,
         "from": "1871 on the UHD 630 test PC, dev 235fd0edc (2026-12-20), same diet as the weak PC",
-        "proven": "the weak PC's proof (no real Chromebook has been tried in any year): the same Balanced diet read 1,322-1,388 MB on the test PC on 2026-12-20 and ran."
+        "own_above": [
+          "1871"
+        ],
+        "proven": "the weak PC's proof (no real Chromebook has been tried in any year): the same Balanced diet read 1,322-1,388 MB on the test PC on 2026-12-20 and ran. T-4107 (2026-12-20): 1871 chromebook read 1494.8 MB on CI after the people arrive; it keeps its own row above this line (own_above), since no chromebook has been seen to run it there."
       }
     }
   },
@@ -545,149 +554,209 @@
     },
     "1871": {
       "desktop": {
-        "total_bytes": 2044723200,
-        "reading_bytes": 1852214932,
+        "total_bytes": 2464153600,
+        "reading_bytes": 2227070566,
         "tier": "full",
         "reading_mb": {
-          "total": 1766.4,
-          "js_heap": 258.4,
-          "arraybuffers": 673.1,
-          "gpu_buffers": 246.3,
-          "gpu_textures": 588.7
+          "total": 2123.9
         },
         "raised_by": {
           "ticket": "T-4107",
-          "on": "2026-12-20T13:30:18.836Z",
-          "build": "dev 235fd0edc+T-4107",
-          "reading": "docs/measurements/T-4107-memory-after-people.json",
-          "note": "T-4107: the check now reads after the town's people and carriages have arrived (the owner, 2026-12-08: \"resetting the check makes sense\"). Bill's UHD 630 PC read every year at or under its ceiling at arrival and 42-150 MB over it 40 s later. Read on that PC (Edge, SwiftShader, the dev preview) in one boot before and after them: 1850.4 -> 2100.8 MB, +250.4 (3 people with bodies, 1 vehicles). That rise added to the committed CI reading 1516: 1766.4 MB, x 1.1 rounded up to 25 MiB. The PR's own frame-time run reads it on CI.",
+          "on": "2026-12-20T15:35:51.463Z",
+          "build": "b512a5b13",
+          "reading": "CI run 50631564107",
+          "note": "T-4107 on CI: the PR's own frame-time run (50631564107, b512a5b13) read /1871/ desktop at 2123.9 MB after the town's people arrived, over the 1950 MiB this row was set to from the test PC's rise (CI reads more than that PC once the people are in). Reset from CI's reading: x 1.1 rounded up to 25 MiB. Over the 2075 MiB desktop line, so it is named in that line's own_above rather than raising the line for every year: no desktop has been seen to run 1871's 2124 MB, so it is not a proven line for the others. The run's log needs a sign-in, so the reading is its total alone (the annotation), not its parts.",
           "before": {
-            "total_bytes": 1756364800,
-            "reading_bytes": 1589641216,
+            "total_bytes": 2044723200,
+            "reading_bytes": 1852214932,
             "tier": "full",
             "reading_mb": {
-              "total": 1516.0,
-              "js_heap": 245.8,
-              "arraybuffers": 614.9,
-              "gpu_buffers": 221.4,
-              "gpu_textures": 434.0
+              "total": 1766.4,
+              "js_heap": 258.4,
+              "arraybuffers": 673.1,
+              "gpu_buffers": 246.3,
+              "gpu_textures": 588.7
             },
-            "set_by": {
-              "on": "2026-12-03T18:50:00Z",
-              "build": "cb933d34e",
-              "reading": "CI run 47173448616",
-              "note": "The owner's phone crashed in 1871 after the 'Make 1871 perfect' round (prod d26952d, 2026-12-01); no ceiling held 1871. Rounds PR 2618-2622 brought the phone back; this row holds the line from here. Read on CI run 47173448616 (dev cb933d34e + the 1871 matrix), x 1.1 rounded up to 25 MiB."
+            "raised_by": {
+              "ticket": "T-4107",
+              "on": "2026-12-20T13:30:18.836Z",
+              "build": "dev 235fd0edc+T-4107",
+              "reading": "docs/measurements/T-4107-memory-after-people.json",
+              "note": "T-4107: the check now reads after the town's people and carriages have arrived (the owner, 2026-12-08: \"resetting the check makes sense\"). Bill's UHD 630 PC read every year at or under its ceiling at arrival and 42-150 MB over it 40 s later. Read on that PC (Edge, SwiftShader, the dev preview) in one boot before and after them: 1850.4 -> 2100.8 MB, +250.4 (3 people with bodies, 1 vehicles). That rise added to the committed CI reading 1516: 1766.4 MB, x 1.1 rounded up to 25 MiB. The PR's own frame-time run reads it on CI.",
+              "before": {
+                "total_bytes": 1756364800,
+                "reading_bytes": 1589641216,
+                "tier": "full",
+                "reading_mb": {
+                  "total": 1516.0,
+                  "js_heap": 245.8,
+                  "arraybuffers": 614.9,
+                  "gpu_buffers": 221.4,
+                  "gpu_textures": 434.0
+                },
+                "set_by": {
+                  "on": "2026-12-03T18:50:00Z",
+                  "build": "cb933d34e",
+                  "reading": "CI run 47173448616",
+                  "note": "The owner's phone crashed in 1871 after the 'Make 1871 perfect' round (prod d26952d, 2026-12-01); no ceiling held 1871. Rounds PR 2618-2622 brought the phone back; this row holds the line from here. Read on CI run 47173448616 (dev cb933d34e + the 1871 matrix), x 1.1 rounded up to 25 MiB."
+                }
+              }
             }
           }
         }
       },
       "mobile": {
-        "total_bytes": 1022361600,
-        "reading_bytes": 924617558,
+        "total_bytes": 1153433600,
+        "reading_bytes": 1032427930,
         "tier": "light",
         "reading_mb": {
-          "total": 881.8,
-          "js_heap": 242.1,
-          "arraybuffers": 331.9,
-          "gpu_buffers": 154.1,
-          "gpu_textures": 153.8
+          "total": 984.6
         },
         "raised_by": {
           "ticket": "T-4107",
-          "on": "2026-12-20T13:30:18.836Z",
-          "build": "dev 235fd0edc+T-4107",
-          "reading": "docs/measurements/T-4107-memory-after-people.json",
-          "note": "T-4107: the check now reads after the town's people and carriages have arrived (the owner, 2026-12-08: \"resetting the check makes sense\"). Bill's UHD 630 PC read every year at or under its ceiling at arrival and 42-150 MB over it 40 s later. Read on that PC (Edge, SwiftShader, the dev preview) in one boot before and after them: 946.6 -> 1006.4 MB, +59.8 (3 people with bodies, 1 vehicles). That rise added to the committed CI reading 822: 881.8 MB, x 1.1 rounded up to 25 MiB. The PR's own frame-time run reads it on CI.",
+          "on": "2026-12-20T16:11:00.702Z",
+          "build": "b512a5b13",
+          "reading": "CI run 50631564107",
+          "note": "T-4107 on CI: the PR's own frame-time run (50631564107, b512a5b13) read /1871/ mobile at 984.6 MB after the town's people arrived, over the 975 MiB this row was set to from the test PC's rise (CI reads more than that PC once the people are in). Reset from CI's reading: x 1.1 rounded up to 25 MiB. Over the 700 MiB mobile line, so it is named in that line's own_above rather than raising the line for every year: no mobile has been seen to run 1871's 985 MB, so it is not a proven line for the others. The run's log needs a sign-in, so the reading is its total alone (the annotation), not its parts.",
           "before": {
-            "total_bytes": 969932800,
-            "reading_bytes": 861929472,
+            "total_bytes": 1022361600,
+            "reading_bytes": 924617558,
             "tier": "light",
             "reading_mb": {
-              "total": 822.0,
-              "js_heap": 221.8,
-              "arraybuffers": 327.7,
-              "gpu_buffers": 138.8,
-              "gpu_textures": 133.8
+              "total": 881.8,
+              "js_heap": 242.1,
+              "arraybuffers": 331.9,
+              "gpu_buffers": 154.1,
+              "gpu_textures": 153.8
             },
-            "set_by": {
-              "on": "2026-12-03T18:50:00Z",
-              "build": "cb933d34e",
-              "reading": "CI run 47173448616",
-              "note": "The owner's phone crashed in 1871 after the 'Make 1871 perfect' round (prod d26952d, 2026-12-01); no ceiling held 1871. Rounds PR 2618-2622 brought the phone back; this row holds the line from here. Read on CI run 47173448616 (dev cb933d34e + the 1871 matrix), x 1.1 rounded up to 25 MiB."
+            "raised_by": {
+              "ticket": "T-4107",
+              "on": "2026-12-20T13:30:18.836Z",
+              "build": "dev 235fd0edc+T-4107",
+              "reading": "docs/measurements/T-4107-memory-after-people.json",
+              "note": "T-4107: the check now reads after the town's people and carriages have arrived (the owner, 2026-12-08: \"resetting the check makes sense\"). Bill's UHD 630 PC read every year at or under its ceiling at arrival and 42-150 MB over it 40 s later. Read on that PC (Edge, SwiftShader, the dev preview) in one boot before and after them: 946.6 -> 1006.4 MB, +59.8 (3 people with bodies, 1 vehicles). That rise added to the committed CI reading 822: 881.8 MB, x 1.1 rounded up to 25 MiB. The PR's own frame-time run reads it on CI.",
+              "before": {
+                "total_bytes": 969932800,
+                "reading_bytes": 861929472,
+                "tier": "light",
+                "reading_mb": {
+                  "total": 822.0,
+                  "js_heap": 221.8,
+                  "arraybuffers": 327.7,
+                  "gpu_buffers": 138.8,
+                  "gpu_textures": 133.8
+                },
+                "set_by": {
+                  "on": "2026-12-03T18:50:00Z",
+                  "build": "cb933d34e",
+                  "reading": "CI run 47173448616",
+                  "note": "The owner's phone crashed in 1871 after the 'Make 1871 perfect' round (prod d26952d, 2026-12-01); no ceiling held 1871. Rounds PR 2618-2622 brought the phone back; this row holds the line from here. Read on CI run 47173448616 (dev cb933d34e + the 1871 matrix), x 1.1 rounded up to 25 MiB."
+                }
+              }
             }
           }
         }
       },
       "shared": {
-        "total_bytes": 1415577600,
-        "reading_bytes": 1285473806,
+        "total_bytes": 1730150400,
+        "reading_bytes": 1571920282,
         "tier": "balanced",
         "reading_mb": {
-          "total": 1225.9,
-          "js_heap": 247.7,
-          "arraybuffers": 431.8,
-          "gpu_buffers": 206.2,
-          "gpu_textures": 340.3
+          "total": 1499.1
         },
         "raised_by": {
           "ticket": "T-4107",
-          "on": "2026-12-20T13:30:18.836Z",
-          "build": "dev 235fd0edc+T-4107",
-          "reading": "docs/measurements/T-4107-memory-after-people.json",
-          "note": "T-4107: the check now reads after the town's people and carriages have arrived (the owner, 2026-12-08: \"resetting the check makes sense\"). Bill's UHD 630 PC read every year at or under its ceiling at arrival and 42-150 MB over it 40 s later. Read on that PC (Edge, SwiftShader, the dev preview) in one boot before and after them: 1355.4 -> 1438.2 MB, +82.7 (3 people with bodies, 1 vehicles). That rise added to the committed CI reading 1143.2: 1225.9 MB, x 1.1 rounded up to 25 MiB. The PR's own frame-time run reads it on CI.",
+          "on": "2026-12-20T15:37:40.352Z",
+          "build": "b512a5b13",
+          "reading": "CI run 50631564107",
+          "note": "T-4107 on CI: the PR's own frame-time run (50631564107, b512a5b13) read /1871/ shared at 1499.1 MB after the town's people arrived, over the 1350 MiB this row was set to from the test PC's rise (CI reads more than that PC once the people are in). Reset from CI's reading: x 1.1 rounded up to 25 MiB. Over the 1400 MiB shared line, so it is named in that line's own_above rather than raising the line for every year: no shared has been seen to run 1871's 1499 MB, so it is not a proven line for the others. The run's log needs a sign-in, so the reading is its total alone (the annotation), not its parts.",
           "before": {
-            "total_bytes": 1336934400,
-            "reading_bytes": 1198732083,
+            "total_bytes": 1415577600,
+            "reading_bytes": 1285473806,
             "tier": "balanced",
             "reading_mb": {
-              "total": 1143.2,
-              "js_heap": 228.3,
-              "arraybuffers": 421.8,
-              "gpu_buffers": 198.0,
-              "gpu_textures": 295.2
+              "total": 1225.9,
+              "js_heap": 247.7,
+              "arraybuffers": 431.8,
+              "gpu_buffers": 206.2,
+              "gpu_textures": 340.3
             },
-            "set_by": {
-              "on": "2026-12-03T18:50:00Z",
-              "build": "cb933d34e",
-              "reading": "CI run 47173448616",
-              "note": "The owner's phone crashed in 1871 after the 'Make 1871 perfect' round (prod d26952d, 2026-12-01); no ceiling held 1871. Rounds PR 2618-2622 brought the phone back; this row holds the line from here. Read on CI run 47173448616 (dev cb933d34e + the 1871 matrix), x 1.1 rounded up to 25 MiB."
+            "raised_by": {
+              "ticket": "T-4107",
+              "on": "2026-12-20T13:30:18.836Z",
+              "build": "dev 235fd0edc+T-4107",
+              "reading": "docs/measurements/T-4107-memory-after-people.json",
+              "note": "T-4107: the check now reads after the town's people and carriages have arrived (the owner, 2026-12-08: \"resetting the check makes sense\"). Bill's UHD 630 PC read every year at or under its ceiling at arrival and 42-150 MB over it 40 s later. Read on that PC (Edge, SwiftShader, the dev preview) in one boot before and after them: 1355.4 -> 1438.2 MB, +82.7 (3 people with bodies, 1 vehicles). That rise added to the committed CI reading 1143.2: 1225.9 MB, x 1.1 rounded up to 25 MiB. The PR's own frame-time run reads it on CI.",
+              "before": {
+                "total_bytes": 1336934400,
+                "reading_bytes": 1198732083,
+                "tier": "balanced",
+                "reading_mb": {
+                  "total": 1143.2,
+                  "js_heap": 228.3,
+                  "arraybuffers": 421.8,
+                  "gpu_buffers": 198.0,
+                  "gpu_textures": 295.2
+                },
+                "set_by": {
+                  "on": "2026-12-03T18:50:00Z",
+                  "build": "cb933d34e",
+                  "reading": "CI run 47173448616",
+                  "note": "The owner's phone crashed in 1871 after the 'Make 1871 perfect' round (prod d26952d, 2026-12-01); no ceiling held 1871. Rounds PR 2618-2622 brought the phone back; this row holds the line from here. Read on CI run 47173448616 (dev cb933d34e + the 1871 matrix), x 1.1 rounded up to 25 MiB."
+                }
+              }
             }
           }
         }
       },
       "chromebook": {
-        "total_bytes": 1441792000,
-        "reading_bytes": 1294726058,
+        "total_bytes": 1730150400,
+        "reading_bytes": 1567411405,
         "tier": "balanced",
         "reading_mb": {
-          "total": 1234.7,
-          "js_heap": 247.7,
-          "arraybuffers": 442.5,
-          "gpu_buffers": 205.5,
-          "gpu_textures": 338.9
+          "total": 1494.8
         },
         "raised_by": {
           "ticket": "T-4107",
-          "on": "2026-12-20T13:30:18.836Z",
-          "build": "dev 235fd0edc+T-4107",
-          "reading": "docs/measurements/T-4107-memory-after-people.json",
-          "note": "T-4107: the check now reads after the town's people and carriages have arrived (the owner, 2026-12-08: \"resetting the check makes sense\"). Bill's UHD 630 PC read every year at or under its ceiling at arrival and 42-150 MB over it 40 s later. Read on that PC (Edge, SwiftShader, the dev preview) in one boot before and after them: 1331.7 -> 1422.8 MB, +91.1 (3 people with bodies, 1 vehicles). That rise added to the committed CI reading 1143.6: 1234.7 MB, x 1.1 rounded up to 25 MiB. The PR's own frame-time run reads it on CI.",
+          "on": "2026-12-20T15:35:51.399Z",
+          "build": "b512a5b13",
+          "reading": "CI run 50631564107",
+          "note": "T-4107 on CI: the PR's own frame-time run (50631564107, b512a5b13) read /1871/ chromebook at 1494.8 MB after the town's people arrived, over the 1375 MiB this row was set to from the test PC's rise (CI reads more than that PC once the people are in). Reset from CI's reading: x 1.1 rounded up to 25 MiB. Over the 1400 MiB chromebook line, so it is named in that line's own_above rather than raising the line for every year: no chromebook has been seen to run 1871's 1495 MB, so it is not a proven line for the others. The run's log needs a sign-in, so the reading is its total alone (the annotation), not its parts.",
           "before": {
-            "total_bytes": 1336934400,
-            "reading_bytes": 1199151514,
+            "total_bytes": 1441792000,
+            "reading_bytes": 1294726058,
             "tier": "balanced",
             "reading_mb": {
-              "total": 1143.6,
-              "js_heap": 226.4,
-              "arraybuffers": 426.4,
-              "gpu_buffers": 197.8,
-              "gpu_textures": 292.9
+              "total": 1234.7,
+              "js_heap": 247.7,
+              "arraybuffers": 442.5,
+              "gpu_buffers": 205.5,
+              "gpu_textures": 338.9
             },
-            "set_by": {
-              "on": "2026-12-03T18:50:00Z",
-              "build": "cb933d34e",
-              "reading": "CI run 47173448616",
-              "note": "The owner's phone crashed in 1871 after the 'Make 1871 perfect' round (prod d26952d, 2026-12-01); no ceiling held 1871. Rounds PR 2618-2622 brought the phone back; this row holds the line from here. Read on CI run 47173448616 (dev cb933d34e + the 1871 matrix), x 1.1 rounded up to 25 MiB."
+            "raised_by": {
+              "ticket": "T-4107",
+              "on": "2026-12-20T13:30:18.836Z",
+              "build": "dev 235fd0edc+T-4107",
+              "reading": "docs/measurements/T-4107-memory-after-people.json",
+              "note": "T-4107: the check now reads after the town's people and carriages have arrived (the owner, 2026-12-08: \"resetting the check makes sense\"). Bill's UHD 630 PC read every year at or under its ceiling at arrival and 42-150 MB over it 40 s later. Read on that PC (Edge, SwiftShader, the dev preview) in one boot before and after them: 1331.7 -> 1422.8 MB, +91.1 (3 people with bodies, 1 vehicles). That rise added to the committed CI reading 1143.6: 1234.7 MB, x 1.1 rounded up to 25 MiB. The PR's own frame-time run reads it on CI.",
+              "before": {
+                "total_bytes": 1336934400,
+                "reading_bytes": 1199151514,
+                "tier": "balanced",
+                "reading_mb": {
+                  "total": 1143.6,
+                  "js_heap": 226.4,
+                  "arraybuffers": 426.4,
+                  "gpu_buffers": 197.8,
+                  "gpu_textures": 292.9
+                },
+                "set_by": {
+                  "on": "2026-12-03T18:50:00Z",
+                  "build": "cb933d34e",
+                  "reading": "CI run 47173448616",
+                  "note": "The owner's phone crashed in 1871 after the 'Make 1871 perfect' round (prod d26952d, 2026-12-01); no ceiling held 1871. Rounds PR 2618-2622 brought the phone back; this row holds the line from here. Read on CI run 47173448616 (dev cb933d34e + the 1871 matrix), x 1.1 rounded up to 25 MiB."
+                }
+              }
             }
           }
         }
@@ -1365,15 +1434,16 @@
         "draws_inside": 60,
         "triangles_inside": 150000,
         "fit": {
-          "device_ceiling_bytes": 969932800,
+          "device_ceiling_bytes": 1153433600,
           "street_reading_bytes": 963326771,
           "street_reading_mb": 918.7,
           "street_reading": "PR 2779 (T-4009), measure_memory.mjs --gate, dev and branch read the same day; its 1871 table",
           "released_inside_bytes": 0,
           "outside_bytes": 1057698611,
           "inside_bytes": 1057698611,
-          "fits": false,
-          "short_bytes": 87765811
+          "fits": true,
+          "short_bytes": 0,
+          "ceiling_note": "T-4107 raised the 1871 device ceilings to readings taken after the town's people arrive; this street reading is still the one before them (PR 2779), so `fits` here is the old street under the new ceiling and overstates the room. Re-read the street after the people before an interior ships."
         },
         "why": "The phone at Light. Building 25 MiB: the walk grid, plan, mesh and light are the same bytes on every device (no LOD), and the largest empty building, a six-storey commercial_6, holds 23.0 MiB in the model (its 0.05 m walk grid 17.7 of it); furniture and dressing drawn from the shared kit add instances, not models. Kit 40 MiB: T-4063's six materials and trim sheet are 14.0 M texels, 3.5 MiB on a phone that drops the top mip (ktx2.js, Light) if they transcode to a one-byte block format and 14.0 MiB if they fall back to RGBA8; the furniture and dressing models the kit has not got yet take the rest. Draws 60: T-4069 drew at most 35 a frame (7 with multi-draw) from every 0.4 m of six buildings of every kit and all 59 commercial_6 blocks; the furniture's piece kinds in view add a draw each. Triangles 150,000 inside: T-4070 culls at least 47 % of the street round the eye (a factory; 76 % on average), so the street through the openings is at most 53 % of Light's 1,305,000 (692,000), and 150,000 of rooms on top stays under it; the largest empty building is 24,576 with every room drawn."
       },
@@ -1385,15 +1455,16 @@
         "draws_inside": 100,
         "triangles_inside": 300000,
         "fit": {
-          "device_ceiling_bytes": 1336934400,
+          "device_ceiling_bytes": 1730150400,
           "street_reading_bytes": 1322254336,
           "street_reading_mb": 1261.0,
           "street_reading": "PR 2779 (T-4009), measure_memory.mjs --gate, dev and branch read the same day; its 1871 table",
           "released_inside_bytes": 0,
           "outside_bytes": 1416626176,
           "inside_bytes": 1416626176,
-          "fits": false,
-          "short_bytes": 79691776
+          "fits": true,
+          "short_bytes": 0,
+          "ceiling_note": "T-4107 raised the 1871 device ceilings to readings taken after the town's people arrive; this street reading is still the one before them (PR 2779), so `fits` here is the old street under the new ceiling and overstates the room. Re-read the street after the people before an interior ships."
         },
         "why": "A classroom Chromebook, Balanced on the memory diet. The building is the phone's (the same bytes). The kit is the phone's: Balanced keeps every mip, so the materials are 14.0 MiB compressed or 56 MiB as RGBA8, which the 40 MiB holds only compressed. Triangles 300,000: the street through the openings at most 53 % of 1871's Balanced ceiling (4,260,000, T-3971) leaves 2.0 M; 300,000 is the phone's share doubled."
       },
@@ -1405,15 +1476,16 @@
         "draws_inside": 100,
         "triangles_inside": 300000,
         "fit": {
-          "device_ceiling_bytes": 1336934400,
+          "device_ceiling_bytes": 1730150400,
           "street_reading_bytes": 1334942106,
           "street_reading_mb": 1273.1,
           "street_reading": "PR 2779 (T-4009), measure_memory.mjs --gate, dev and branch read the same day; its 1871 table",
           "released_inside_bytes": 0,
           "outside_bytes": 1429313946,
           "inside_bytes": 1429313946,
-          "fits": false,
-          "short_bytes": 92379546
+          "fits": true,
+          "short_bytes": 0,
+          "ceiling_note": "T-4107 raised the 1871 device ceilings to readings taken after the town's people arrive; this street reading is still the one before them (PR 2779), so `fits` here is the old street under the new ceiling and overstates the room. Re-read the street after the people before an interior ships."
         },
         "why": "A desktop on integrated graphics (?device=weak), Balanced on the memory diet: as the Chromebook."
       },
@@ -1425,15 +1497,16 @@
         "draws_inside": 160,
         "triangles_inside": 500000,
         "fit": {
-          "device_ceiling_bytes": 1756364800,
+          "device_ceiling_bytes": 2464153600,
           "street_reading_bytes": 1952763085,
           "street_reading_mb": 1862.3,
           "street_reading": "PR 2779 (T-4009), measure_memory.mjs --gate, dev and branch read the same day; its 1871 table",
           "released_inside_bytes": 0,
           "outside_bytes": 2089077965,
           "inside_bytes": 2089077965,
-          "fits": false,
-          "short_bytes": 332713165
+          "fits": true,
+          "short_bytes": 0,
+          "ceiling_note": "T-4107 raised the 1871 device ceilings to readings taken after the town's people arrive; this street reading is still the one before them (PR 2779), so `fits` here is the old street under the new ceiling and overstates the room. Re-read the street after the people before an interior ships."
         },
         "why": "A desktop at Full. The building is the phone's. Kit 80 MiB: every mip and the RGBA8 fallback (56 MiB) with room for the models. Triangles 500,000: 10 % of 1871's Full ceiling (5,015,000, T-3971)."
       }
