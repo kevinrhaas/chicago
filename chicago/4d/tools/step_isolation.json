@@ -5362,6 +5362,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/qa_people_motion_cpu.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/qualify_later_trades.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -7863,6 +7867,10 @@
       "wrote_ignored": []
     },
     "tools/test_people_match.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_people_motion_regression.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
