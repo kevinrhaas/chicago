@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4045, ts: '2026-12-20T20:43:27.787Z', date: 'Dec 20, 2026, 2:43 PM CT', title: 'Memory check now waits for the town\'s people to arrive', kind: 'chore',
+    items: [
+      'Nothing you can see changes in the town.',
+      'The memory check reads after people and carriages arrive, and its limits now include them.',
+    ] },
   { v: 4044, ts: '2026-12-20T20:34:26.609Z', date: 'Dec 20, 2026, 2:34 PM CT', title: 'Ultra draws people finer on strong computers', kind: 'improvement',
     items: [
       'With Ultra on a strong computer, each person keeps their finest figure, shadow and every-frame movement farther away, and more heads of hair move.',
