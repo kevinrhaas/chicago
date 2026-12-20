@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4044, ts: '2026-12-20T20:34:26.609Z', date: 'Dec 20, 2026, 2:34 PM CT', title: 'Ultra draws people finer on strong computers', kind: 'improvement',
+    items: [
+      'With Ultra on a strong computer, each person keeps their finest figure, shadow and every-frame movement farther away, and more heads of hair move.',
+      'Turning Ultra off gives back exactly the Full people you had; phones and tablets are unchanged.',
+    ] },
   { v: 4043, ts: '2026-12-20T19:16:49.102Z', date: 'Dec 20, 2026, 1:16 PM CT', title: '1893 Midway subway approaches reopen', kind: 'fix',
     items: [
       'Walk through the timber entrances from 59th or 60th Street, west of the Illinois Central tracks.',
