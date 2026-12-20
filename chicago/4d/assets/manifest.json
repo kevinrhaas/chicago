@@ -1014,6 +1014,27 @@
       "phase_id": "school_1871",
       "structure_id": "christian_brothers_academy_1871"
     },
+    "church_of_the_messiah_wabash_1871__church_1863_1871.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1143448,
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "82a5ac2ab0682014c94dcdc001558f17af94b6fec19390821373df1cebce3bd5",
+      "kind": "generated",
+      "phase_id": "church_1863_1871",
+      "structure_id": "church_of_the_messiah_wabash_1871"
+    },
+    "church_of_the_messiah_wabash_1871__church_1863_1871.light.glb": {
+      "archetype": "landmark_1871",
+      "baked_ao": false,
+      "bytes": 1057796,
+      "detail": "light",
+      "generator": "generators/landmark_1871_emit.py",
+      "inputs_sha256": "82a5ac2ab0682014c94dcdc001558f17af94b6fec19390821373df1cebce3bd5",
+      "kind": "generated",
+      "phase_id": "church_1863_1871",
+      "structure_id": "church_of_the_messiah_wabash_1871"
+    },
     "city_armory_1871__armory_1857_1871.glb": {
       "archetype": "landmark_1871",
       "baked_ao": false,
