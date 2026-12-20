@@ -51,6 +51,11 @@ import { seededRandom } from './driver-life.js';
 
 const DEG = Math.PI / 180;
 
+/** T-4314: how far the head (in all) and chest lead a turn still to come, as shares of it, up to
+ *  `max` radians of turn, eased at `omega` (1/s). People turn the head toward a new way about a
+ *  step before the body, the trunk following (reconstructed; no reference capture yet). */
+const LEAD = Object.freeze({ head: 0.6, chest: 0.2, max: 40 * Math.PI / 180, omega: 9 });
+
 /** A critically damped spring toward `target`; `omega` is its stiffness (1/s). */
 function spring(s, target, omega, dt) {
   if (!(dt > 0)) return s.x;
@@ -421,6 +426,8 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
   let blinkNext = between(1, 4), blinkT = -1, blinkDur = 0.2, lastBlinkYaw = 0;
   let nodT = -1; // a small nod of greeting (T-3415), seconds into it
   const walkTwist = S();
+  // T-4314 (People H29): the turn ahead (humans.js `turnLead`), which the head and chest lead.
+  const turnLead = S();
   const walkLean = S(); // the trunk's forward lean on the walk, radians
   const vf = new THREE.Vector3();
   const v = new THREE.Vector3();
@@ -474,7 +481,7 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
      * heading); `viewer` the visitor's eye in world space, or null; `gait` the gait
      * layer's state this frame (phase, weight, speed, pelvisYaw, pelvisRoll, bob), or null.
      */
-    apply(dt, { state = 'standing', root = null, viewer = null, gait = null, posture = null } = {}) {
+    apply(dt, { state = 'standing', root = null, viewer = null, gait = null, posture = null, lead = 0 } = {}) {
       if (!bound) return;
       // T-3553: a held posture ({ kind, w }), and how much of a lifeless stillness it asks.
       const pose = posture?.frame && posture.frame.w > 0 ? { def: { frame: posture.frame }, w: clamp(posture.frame.w, 0, 1) }
@@ -602,6 +609,9 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
         twistTarget = clamp(d * 0.2, -0.09, 0.09); // about 4 deg at a 0.36 m lead
       }
       let twist = spring(walkTwist, twistTarget, 12, dt);
+      // T-4314: into a corner, a reversal or a turn on the spot the head turns first and the chest
+      // after it (a share of the turn still to come, + to the figure's left), eased in and out.
+      const leadNow = spring(turnLead, clamp(-fin(lead) * DEG, -LEAD.max, LEAD.max), LEAD.omega, dt);
       // With the gait layer (TRUNK above), the thorax turns back by its share of the
       // pelvis's turn, from the phase (no lag); the feet's reading fades out as it fades in.
       // The trunk takes back most of the hip's roll, and leans into the speed.
@@ -621,8 +631,8 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       // The spine counters the hips so the shoulders sit level; the chest breathes. The
       // walk's lean is a forward (negative) pitch, mostly low in the back.
       turn('spine_01', -wYaw * 0.4, swayPitch * 0.4 - trunkLean * 0.45, -tip * 0.45 + swayRoll * 0.3 + rollBack * 0.45);
-      turn('spine_02', torso * 0.35 + twist * 0.4, breath * 0.9 * DEG * depth + swayPitch * 0.4 - trunkLean * 0.35, -tip * 0.35 + swayRoll * 0.4 + rollBack * 0.35);
-      turn('spine_03', torso * 0.65 - wYaw * 0.3 + twist * 0.6, breath * 0.55 * DEG + swayPitch * 0.2 - trunkLean * 0.2, -tip * 0.2 + swayRoll * 0.3 + rollBack * 0.2);
+      turn('spine_02', torso * 0.35 + twist * 0.4 + leadNow * LEAD.chest * 0.4, breath * 0.9 * DEG * depth + swayPitch * 0.4 - trunkLean * 0.35, -tip * 0.35 + swayRoll * 0.4 + rollBack * 0.35);
+      turn('spine_03', torso * 0.65 - wYaw * 0.3 + twist * 0.6 + leadNow * LEAD.chest * 0.6, breath * 0.55 * DEG + swayPitch * 0.2 - trunkLean * 0.2, -tip * 0.2 + swayRoll * 0.3 + rollBack * 0.2);
       let neckDip = 0, headDip = 0;
       if (nodT >= 0) {
         nodT += dt;
@@ -639,7 +649,7 @@ export function createHumanLife({ id = 'human', scene = null } = {}) {
       // the eyes keep the same point of the way ahead (all 0 with no gait).
       const steadyRoll = -swayRoll * 0.6 - (pRoll + rollBack);
       const steadyPitch = -(breath * 1.1 * DEG + swayPitch) - posturePitch + trunkLean - Math.atan2(bob, TRUNK.fixation_m);
-      const headTurn = (headYaw - torso - twist - pYaw) * calm;
+      const headTurn = (headYaw - torso - twist - pYaw + leadNow * (LEAD.head - LEAD.chest)) * calm;
       turn('neck_01', headTurn * 0.4, (headPitch * 0.35 + steadyPitch * 0.5 - neckDip) * calm, steadyRoll * 0.5 * calm);
       turn('head', headTurn * 0.6, (headPitch * 0.65 + steadyPitch * 0.5 - headDip) * calm, (steadyRoll * 0.5 + headTurn * -0.05) * calm);
       // The shoulders lift with each breath.

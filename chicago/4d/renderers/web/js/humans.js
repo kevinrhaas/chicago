@@ -109,6 +109,8 @@ function refusedStep(e, n, fe, fn) {
 }
 /** T-4141: how far ahead of a walker (m) a step is looked at for a train going by. */
 export const KEEP_OFF_AHEAD_M = 0.6;
+/** T-4314: and, once waiting, how much further a step must be clear before he sets off again. */
+const KEEP_OFF_RESUME_M = 0.1;
 
 export const HUMAN_TIERS = Object.freeze({ full: [0, 1, 2, 3], balanced: [1, 2, 3], light: [2, 3] });
 
@@ -285,6 +287,71 @@ export const RUN_GATHER_FROM = 2.0, RUN_GATHER_S = 0.45, RUN_STOP_M_S2 = 3.5;
  *  and a leg shorter than PATH_SHORT_LEG_M is faced across, toward the way PATH_LOOK_M on, not
  *  turned to on its own (a cell's diagonal hop is not a turn of the body). */
 export const PATH_BACKTRACK_M = 0.35, PATH_SHORT_LEG_M = 0.3, PATH_LOOK_M = 0.6;
+/** T-4314 (People H29): a walk carries its momentum. A figure set off from standing gets up to
+ *  pace at WALK_ACCEL_M_S2 (about two steps, as gait initiation does), brakes at WALK_BRAKE_M_S2
+ *  into a planned stop (a path's end, a door: the last step or so), and slows before a corner to
+ *  CORNER_SPEED for its turn (no slowing at 0, down to a stand at PATH_REVERSE_DEG and over), so
+ *  a reversal is a stop, a planted turn and a start. A sudden reason to go slower (facing away
+ *  from its way, a pause in the street) is taken at no more than TURN_BRAKE_M_S2. A run gathers
+ *  and pulls up at RUN_ACCEL_M_S2 / RUN_STOP_M_S2 above a walk. Within CORNER_LEAD_M of a corner
+ *  the body already turns into it, by up to CORNER_LEAD_MAX_DEG (half the turn), as people lead
+ *  a turn with the step before it. A corner's turn is read over CORNER_CHORD_M each side, so a
+ *  run of short hops (a stoop's grid) is one gentle bend, not many sharp ones. Reconstructed
+ *  from gait initiation and termination studies (steady speed by the second step; a planned
+ *  stop within one to two steps); no reference capture of these transitions is in the project. */
+export const WALK_ACCEL_M_S2 = 1.3, WALK_BRAKE_M_S2 = 1.2, TURN_BRAKE_M_S2 = 2.5, RUN_ACCEL_M_S2 = 3.5;
+export const REDIRECT_RUN_ON_M = 0.6;
+export const TURN_LEAD_LOOK_M = 1.5;
+export const PATH_REVERSE_DEG = 150, CORNER_LEAD_M = 0.7, CORNER_LEAD_MAX_DEG = 40, CORNER_CHORD_M = 0.6;
+/** T-4314: the speed a corner turning `deg` degrees is walked round at, as a share of the pace. */
+export const CORNER_SPEED = (deg) => Math.cos(Math.min(90, Math.abs(deg) * 90 / PATH_REVERSE_DEG) * Math.PI / 180);
+/** T-4314: the walking speed a braking profile changes from a walk's to a run's rate at (m/s). */
+const BRAKE_WALK_M_S = 1.4;
+
+/** T-4314: the fastest a figure can go `d` metres short of a point it must pass at `vEnd`. */
+export function brakeSpeed(d, vEnd = 0) {
+  const d0 = Math.max(0, d);
+  const w2 = vEnd * vEnd + 2 * WALK_BRAKE_M_S2 * d0;
+  if (w2 <= BRAKE_WALK_M_S * BRAKE_WALK_M_S) return Math.sqrt(w2);
+  const dw = Math.max(0, (BRAKE_WALK_M_S * BRAKE_WALK_M_S - vEnd * vEnd) / (2 * WALK_BRAKE_M_S2));
+  return Math.sqrt(Math.max(vEnd * vEnd, BRAKE_WALK_M_S * BRAKE_WALK_M_S) + 2 * RUN_STOP_M_S2 * Math.max(0, d0 - dw));
+}
+
+/**
+ * T-4314: what lies ahead of a figure on path `p` (pts, leg, t) at (e, n): the corners within
+ * `horizon` metres, each { d, deg } (distance along the way, signed turn, + to the right), the
+ * distance to the path's end, and the nearest corner turning more than 15 degrees.
+ */
+export function pathAhead(p, e, n, horizon) {
+  const pts = p.pts, last = pts.length - 1;
+  const at = (i, from, dist, dir) => {
+    // The point `dist` along the way from vertex i, forward (dir 1) or back (-1).
+    let x = from.e, y = from.n, k = i;
+    while (dist > 0) {
+      const j = k + dir;
+      if (j < 0 || j > last) break;
+      const q = pts[j], l = Math.hypot(q.e - x, q.n - y);
+      if (l >= dist) { x += (q.e - x) * dist / l; y += (q.n - y) * dist / l; dist = 0; break; }
+      dist -= l; x = q.e; y = q.n; k = j;
+    }
+    return { e: x, n: y };
+  };
+  const bearing = (a, b) => Math.atan2(b.e - a.e, b.n - a.n) * 180 / Math.PI;
+  const corners = [];
+  let k = Math.min(p.leg + 1, last), near = null;
+  let d = Math.hypot(pts[k].e - e, pts[k].n - n);
+  for (; k < last && d <= horizon; k += 1) {
+    const c = pts[k], before = at(k, c, CORNER_CHORD_M, -1), after = at(k, c, CORNER_CHORD_M, 1);
+    if (Math.hypot(c.e - before.e, c.n - before.n) > 1e-4 && Math.hypot(after.e - c.e, after.n - c.n) > 1e-4) {
+      const deg = ((bearing(c, after) - bearing(before, c) + 540) % 360) - 180;
+      corners.push({ d, deg });
+      if (!near && Math.abs(deg) > 15) near = { d, deg };
+    }
+    d += Math.hypot(pts[k + 1].e - c.e, pts[k + 1].n - c.n);
+  }
+  // (Past the horizon the end is too far off to brake for yet.)
+  return { corners, end: k >= last ? d : Infinity, near };
+}
 
 /**
  * The points of a walked path without the hops that double back: a point whose leg in and
@@ -334,6 +401,16 @@ export function pathBearing(p, e, n) {
   }
   return Math.hypot(x - e, y - n) > 1e-4 ? deg(x - e, y - n) : deg(b.e - a.e, b.n - a.n);
 }
+/** T-4314: an ENU step (metres) as a world vector under `parent` (the people layer's group). */
+const ENU_A = new THREE.Vector3();
+function enuDelta(parent, de, dn, out) {
+  out.set(de, 0, -dn);
+  if (!parent) return out;
+  parent.updateWorldMatrix(true, false);
+  ENU_A.set(0, 0, 0).applyMatrix4(parent.matrixWorld);
+  return out.applyMatrix4(parent.matrixWorld).sub(ENU_A);
+}
+
 /** T-3553: seconds a person takes to get down to their work (human-tasks.js) and up from it. */
 export const TASK_EASE_S = 0.7;
 const TASK_Q = new THREE.Quaternion(), TASK_A = new THREE.Vector3(), TASK_P = new THREE.Vector3(), TASK_F = new THREE.Vector3();
@@ -2523,8 +2600,35 @@ export class HumanActor {
         this.spaceE = 0; this.spaceN = 0;
       } else if (off <= 0.02 && sp > 0) { this.spaceE = 0; this.spaceN = 0; }
     }
+    // T-4314 (People H29): handed a new way while walking at pace, a figure whose new way turns
+    // well away does not stop dead or walk off backwards: it carries on along the way it was
+    // walking for as far as it takes to slow for the turn (at most REDIRECT_RUN_ON_M), then turns.
+    const old = this.path, v0 = old && !old.arrived && old.pauseHeading == null ? this.pathV ?? 0 : 0;
+    if (v0 > 0.2 && Math.hypot(pts[0].e - this.e, pts[0].n - this.n) < 0.05) {
+      const want = (Math.atan2(pts[1].e - pts[0].e, pts[1].n - pts[0].n) * 180) / Math.PI;
+      const diff = ((want - this.heading + 540) % 360) - 180;
+      if (Math.abs(diff) > 60) {
+        const vc = v0 * CORNER_SPEED(diff);
+        let left = Math.min(REDIRECT_RUN_ON_M, (v0 * v0 - vc * vc) / (2 * WALK_BRAKE_M_S2));
+        const run = [];
+        let x = this.e, y = this.n;
+        let h = this.standY ?? null;
+        for (let i = old.leg + 1; i < old.pts.length && left > 0.02; i += 1) {
+          const q = old.pts[i], l = Math.hypot(q.e - x, q.n - y);
+          const f = l > left ? left / l : 1;
+          x += (q.e - x) * f; y += (q.n - y) * f; left -= l * f;
+          h = h !== null && q.y !== null ? h + (q.y - h) * f : null;
+          run.push({ e: x, n: y, y: h });
+        }
+        if (run.length) pts.splice(1, 0, ...run);
+      }
+    }
     pts = smoothPathPoints(pts);
-    this.path = { pts, leg: 0, t: 0, endHeading, onArrive, speed, arrived: false };
+    // T-4314: the speed it sets off at: the one it is going, or, a figure made already walking (a
+    // crowd walker made whole mid-stride), its pace.
+    const v = this.pathV != null ? Math.max(0, this.pathV)
+      : this.state === 'walking' ? speed ?? (this.gait?.bound ? this.gait.speed : this.walkSpeed ?? 1.3) : 0;
+    this.path = { pts, leg: 0, t: 0, endHeading, onArrive, speed, arrived: false, v };
     this.e = pts[0].e;
     this.n = pts[0].n;
     this.standY = pts[0].y;
@@ -2572,17 +2676,48 @@ export class HumanActor {
       this.heading = (this.heading + turn + 360) % 360;
       return Math.abs(diff - turn);
     };
+    // T-4314: how far along the way this frame's speed takes the figure.
+    const advance = (dist) => {
+      let left = dist;
+      while (left > 0 && p.leg < p.pts.length - 1) {
+        const a = p.pts[p.leg], b = p.pts[p.leg + 1];
+        const len = Math.hypot(b.e - a.e, b.n - a.n);
+        const step = Math.min(left, len * (1 - p.t));
+        p.t = len > 1e-9 ? p.t + step / len : 1;
+        left -= step;
+        if (p.t >= 1 - 1e-9) { p.leg += 1; p.t = 0; if (step <= 0 && len > 1e-9) break; }
+      }
+    };
+    const onPath = () => {
+      const a = p.pts[Math.min(p.leg, p.pts.length - 1)], b = p.pts[Math.min(p.leg + 1, p.pts.length - 1)];
+      this.e = a.e + (b.e - a.e) * p.t;
+      this.n = a.n + (b.n - a.n) * p.t;
+      this.standY = a.y !== null && b.y !== null ? a.y + (b.y - a.y) * p.t : null;
+    };
+    // T-4314: the speed it carries in (walkPath sets it: a walk under way handed a new way, or a
+    // pause). A way laid on a figure by hand that is already walking is taken at its pace.
+    p.v ??= this.pathV != null ? Math.max(0, this.pathV) : this.state === 'walking' ? p.speed ?? this.walkSpeed ?? 1.3 : 0;
     // A stop mid-walk keeps its leg and fractional progress. Use the normal
     // turn rate both to face the point of interest and to rejoin the walk.
+    // T-4314: it is not stopped dead: it runs on along its way while it brakes.
     if (p.pauseHeading != null) {
       turnToward(p.pauseHeading);
-      this.pathV = 0;
+      this.turnLead = ((p.pauseHeading - this.heading + 540) % 360) - 180;
+      p.v = Math.max(0, p.v - TURN_BRAKE_M_S2 * dt);
+      if (p.v > 0 && p.leg < p.pts.length - 1) {
+        const { end } = pathAhead(p, this.e, this.n, 1);
+        p.v = Math.min(p.v, brakeSpeed(end));
+        advance(p.v * dt);
+        onPath();
+      }
+      this.pathV = p.v;
       this.place();
       return;
     }
     if (p.arrived) {
       // Stood at the end: turn to face where it was asked, then it is done.
       const left = p.endHeading === null ? 0 : turnToward(p.endHeading);
+      this.turnLead = p.endHeading === null ? 0 : ((p.endHeading - this.heading + 540) % 360) - 180;
       if (left < 0.5) {
         this.path = null;
         p.onArrive?.(this);
@@ -2591,51 +2726,59 @@ export class HumanActor {
       return;
     }
     const clip = this.body && findClip(this.body.clips, 'walk');
-    // T-3472: at the person's own pace (human-gait.js), gathered over the first step.
-    let speed = p.speed ?? (this.gait?.bound ? this.gait.speed * this.gait.pace : clip?.userData?.speed_m_s ?? this.walkSpeed ?? 1.3);
-    // T-3553: a run is got up to over the first steps and run down to a stop over the last,
-    // as people do (a runner standing still is not at 4 m/s on the next frame): it gathers from
-    // a walking pace (or the pace it was already going) and eases off a couple of metres short.
-    if (p.speed !== null && p.speed > RUN_GATHER_FROM) {
-      p.v ??= Math.min(p.speed, Math.max(1.2, this.pathV ?? 0));
-      p.v += (p.speed - p.v) * (1 - Math.exp(-dt / RUN_GATHER_S));
-      let ahead = 0;
-      for (let i = p.leg; i < p.pts.length - 1; i++) {
-        const a = p.pts[i], b = p.pts[i + 1], len = Math.hypot(b.e - a.e, b.n - a.n);
-        ahead += i === p.leg ? len * (1 - p.t) : len;
-        if (ahead > 8) break;
-      }
-      speed = Math.min(p.v, 1.3 + Math.sqrt(2 * RUN_STOP_M_S2 * ahead));
+    // T-3472: at the person's own pace (human-gait.js). T-4314: got up to and run down from by
+    // the momentum below, not by the gait's first-step pace.
+    const pace = p.speed ?? (this.gait?.bound ? this.gait.speed : clip?.userData?.speed_m_s ?? this.walkSpeed ?? 1.3);
+    // T-4314: the way ahead, as far as it takes to brake from the speed it is going.
+    const ahead = pathAhead(p, this.e, this.n, Math.max(CORNER_LEAD_M, brakeSpeed(0) + (p.v * p.v) / (2 * WALK_BRAKE_M_S2) + 1));
+    // Turned into a corner over the step before it (half the turn, at most CORNER_LEAD_MAX_DEG).
+    let want = pathBearing(p, this.e, this.n);
+    const near = ahead.near;
+    if (near && near.d < CORNER_LEAD_M) {
+      const u = 1 - near.d / CORNER_LEAD_M;
+      want += Math.sign(near.deg) * Math.min(Math.abs(near.deg) / 2, CORNER_LEAD_MAX_DEG) * u * u * (3 - 2 * u);
     }
-    this.pathV = speed;
-    const a0 = p.pts[p.leg], b0 = p.pts[p.leg + 1];
-    const off = turnToward(pathBearing(p, this.e, this.n));
+    const off = turnToward((want + 360) % 360);
+    // T-4314: the turn still to come, for the head and chest to lead (human-life.js): to the way
+    // past the next corner within TURN_LEAD_LOOK_M, else what is left of this one.
+    let coming = pathBearing(p, this.e, this.n);
+    if (near && near.d < TURN_LEAD_LOOK_M) coming += near.deg;
+    this.turnLead = ((coming - this.heading + 540) % 360) - 180;
     const was = keepOff ? { leg: p.leg, t: p.t, e: this.e, n: this.n, y: this.standY } : null;
-    // A figure facing well away from its way turns before it walks on.
-    let left = speed * dt * Math.max(0, Math.cos(Math.min(90, off * 90 / PATH_STAND_TURN_DEG) * Math.PI / 180));
-    while (left > 0 && p.leg < p.pts.length - 1) {
-      const a = p.pts[p.leg], b = p.pts[p.leg + 1];
-      const len = Math.hypot(b.e - a.e, b.n - a.n);
-      const step = Math.min(left, len * (1 - p.t));
-      p.t = len > 1e-9 ? p.t + step / len : 1;
-      left -= step;
-      if (p.t >= 1 - 1e-9) { p.leg += 1; p.t = 0; if (step <= 0 && len > 1e-9) break; }
-    }
-    const a = p.pts[Math.min(p.leg, p.pts.length - 1)], b = p.pts[Math.min(p.leg + 1, p.pts.length - 1)];
-    this.e = a.e + (b.e - a.e) * p.t;
-    this.n = a.n + (b.n - a.n) * p.t;
-    this.standY = a.y !== null && b.y !== null ? a.y + (b.y - a.y) * p.t : null;
+    // The speed now: up to pace at the walk's (or run's) rate; never faster than it can brake
+    // to each corner's speed and to a stand at the end; and, facing well away from its way,
+    // slowed to turn first (at no more than TURN_BRAKE_M_S2).
+    const stop = brakeSpeed(ahead.end);
+    let cap = Math.min(pace, stop);
+    for (const c of ahead.corners) cap = Math.min(cap, brakeSpeed(c.d, pace * CORNER_SPEED(c.deg)));
+    const facing = pace * Math.max(0, Math.cos(Math.min(90, off * 90 / PATH_STAND_TURN_DEG) * Math.PI / 180));
+    const target = Math.min(cap, facing);
+    if (target > p.v) {
+      const run = p.v >= BRAKE_WALK_M_S;
+      const rate = run ? RUN_ACCEL_M_S2 : WALK_ACCEL_M_S2, tau = run ? RUN_GATHER_S : 0.2;
+      p.v += Math.min(rate * dt, (target - p.v) * (1 - Math.exp(-dt / tau)));
+    } else p.v = Math.max(target, p.v - TURN_BRAKE_M_S2 * dt);
+    // The planned stop is kept exactly (its profile already brakes at a walk's rate; only a
+    // way too short to brake on, handed to a figure at pace, is pulled up harder).
+    p.v = Math.min(p.v, stop);
+    // A last creep onto a point it has braked into, rather than an endless approach.
+    const creep = facing > 0 && ahead.end < 0.02 ? Math.min(ahead.end, 0.05 * dt) / dt : 0;
+    this.pathV = p.v;
+    advance(Math.max(p.v, creep) * dt);
+    onPath();
     // T-4141: a step into a train going by is not taken: they wait for it where they stand.
     if (was && (this.e !== was.e || this.n !== was.n)) {
       let into = false;
       const de = this.e - was.e, dn = this.n - was.n, L = Math.hypot(de, dn) || 1;
-      into = refusedStep(this.e + (de / L) * KEEP_OFF_AHEAD_M, this.n + (dn / L) * KEEP_OFF_AHEAD_M, was.e, was.n);
-      if (into) { p.leg = was.leg; p.t = was.t; this.e = was.e; this.n = was.n; this.standY = was.y; this.pathV = 0; this.waitingFor = 'way'; this.place(); return; }
+      // T-4314: waiting, he sets off again only once a step more is clear, not inching up to it.
+      const look = KEEP_OFF_AHEAD_M + (this.waitingFor === 'way' ? KEEP_OFF_RESUME_M : 0);
+      into = refusedStep(this.e + (de / L) * look, this.n + (dn / L) * look, was.e, was.n);
+      if (into) { p.leg = was.leg; p.t = was.t; this.e = was.e; this.n = was.n; this.standY = was.y; this.pathV = 0; p.v = 0; this.waitingFor = 'way'; this.place(); return; }
       this.waitingFor = null;
     }
     if (p.leg >= p.pts.length - 1) {
       p.arrived = true;
-      this.pathV = 0;
+      this.pathV = 0; p.v = 0;
       // T-3553 (the owner, 2026-12-04: children "overlap briefly at the garrison door"): a walk
       // out of a door carries the sill's heights to its end; ended on open ground, where the
       // path's height is the ground's, the figure stands on the ground again. Held at a path
@@ -2782,6 +2925,8 @@ export class HumanActor {
       const idleDt = Number.isFinite(visualDt) && visualDt >= 0 ? visualDt : 0;
       this.animDt = (this.animDt || 0) + (naturalStanding ? (this.visualIdleBody === b ? idleDt : 0) : dt);
       this.animMoved = (this.animMoved || 0) + moved;
+      // T-4314: and which way, so the gait tells the walk from a push (human-spacing.js).
+      this.animWalkE = (this.animWalkE || 0) + (this.e - e0); this.animWalkN = (this.animWalkN || 0) + (this.n - n0);
       this.counters.strided = (this.counters.strided ?? 0) + 1;
     } else if (poseNow) {
       this.needsWalkPose = false;
@@ -2790,6 +2935,8 @@ export class HumanActor {
       const clipDt = (naturalStanding ? (this.visualIdleBody === b ? idleDt : 0) : dt) + (this.animDt || 0);
       const stepped = moved + (this.animMoved || 0);
       this.animDt = 0; this.animMoved = 0;
+      const walkE = (this.animWalkE || 0) + (this.e - e0), walkN = (this.animWalkN || 0) + (this.n - n0);
+      this.animWalkE = 0; this.animWalkN = 0;
       // T-4325: each pass's time, read only while a measurement runs (`T.lap`), and the pose
       // layers' option bags refilled in place rather than made anew for every figure every frame.
       let t = T ? T.now() : 0;
@@ -2807,12 +2954,15 @@ export class HumanActor {
       const gait = this.gait?.bound && !b.oneShot ? this.gait : null;
       if (gait) {
         const g = P.gait; g.state = this.state; g.root = this.root; g.moved = stepped; g.turned = this.animTurned || 0; g.carried = this.carried ?? null;
+        // T-4314: the ground walked, as a world vector (the layer's frame may be turned).
+        g.way = enuDelta(this.root.parent, walkE, walkN, g.way ?? new THREE.Vector3());
         gait.apply(clipDt, g); this.carried = null; g.carried = null;
       }
       this.animTurned = 0;
       // Life rides the clip's own clock, so a held clip holds it too.
       if (this.life?.bound && !b.oneShot) {
         const l = P.life; l.state = this.state; l.root = this.root; l.viewer = cameraPosition; l.gait = gait; l.posture = this.posture;
+        l.lead = this.path ? this.turnLead ?? 0 : 0;
         this.life.apply(clipDt, l); l.viewer = null; l.posture = null;
       }
       if (T) t = T.lap('skeleton', t);

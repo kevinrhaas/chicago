@@ -10404,5 +10404,11 @@ step "Building any number of figures from one parsed GLTF leaves its geometry, t
 step "All 17 audited fair walks clear their gates, rails, landings and facades both ways in Full and Light (T-4491 to T-4495)" \
   node tools/test_fair_routes_1893.mjs --audit
 
+# T-4314 (People H29): starts, stops and pivots carry momentum, replayed on the real locomotion
+# (humans.js followPath, human-gait.js, human-life.js) at 30, 60 and 120 Hz. Added at the end to
+# keep earlier steps in their --part k/N slots.
+step "Starts, stops and pivots carry momentum: 45, 90 and 180 degree turns, a door stop, a false start, a redirect and an interrupted walk at 30, 60 and 120 Hz end within 5 cm, with no planted spin, double step, skating stance, snapped pose or single-frame jump (T-4314)" \
+  node tools/qa_people_momentum.mjs --check
+
 check_summary
 exit $CHECK_FAILED

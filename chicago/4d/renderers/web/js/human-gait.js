@@ -405,6 +405,11 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
   const lastAt = new THREE.Vector3(), nudge = new THREE.Vector3(), ahead = new THREE.Vector3();
   let hasLast = false;
   let closing = [];           // the closing steps still to take: side names
+  // T-4314 (People H29): the foot that last came down (a stride's heel strike or a closing
+  // step), so a walk set off again leads with the other one; and, set off again partway through
+  // its closing steps, the pose it left them in, eased out of over RESTART_S.
+  let lastDown = null, restart = 0;
+  const RESTART_S = 0.15;
   // T-3553: a stander's push saved up (world, m), and whether the closing steps are a shuffle after one.
   const drift = new THREE.Vector3(), shove = new THREE.Vector3();
   let shuffling = false;
@@ -434,7 +439,10 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     const sw = walkStride(P, Math.min(v, 2.4)), sr = runStride(P, v);
     strideNow = Math.max(0.2, sw + (sr - sw) * r);
   }
-  const foot = () => ({ stance: true, fromRest: false, plant: new THREE.Vector3(), facing: new THREE.Vector3(), yaw: 0, e0: new THREE.Vector3(), pitch0: 0, yaw0: 0, toe0: 0, u0: 0, lastC: 0, step: null, st: null, land: null });
+  const foot = () => ({ stance: true, fromRest: false, plant: new THREE.Vector3(), facing: new THREE.Vector3(), yaw: 0, e0: new THREE.Vector3(), pitch0: 0, yaw0: 0, toe0: 0, u0: 0, lastC: 0, step: null, st: null, land: null,
+    // T-4314: where the ankle was drawn last frame (body frame) and how fast it was going, so a
+    // swing cut short by a stop carries on into its closing step rather than stopping dead.
+    was: new THREE.Vector3(NaN, NaN, NaN), vel: new THREE.Vector3(NaN, NaN, NaN) });
   const feet = { l: foot(), r: foot() };
 
   // Scratch.
@@ -637,6 +645,9 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
   function stepPose(s, pose) {
     const st = feet[s].step, t = clamp(st.t / st.T, 0, 1), m = smooth(t);
     pose.A.lerpVectors(st.from, st.to, m);
+    // T-4314: a foot still swinging when the stop came leaves at the speed it had (a Hermite
+    // start, along the step only and never past its end), not from a standstill.
+    if (st.v0) pose.A.addScaledVector(st.v0, st.T * (t * t * t - 2 * t * t + t));
     // T-3520: lifted in proportion to the leg (6 cm on a grown leg; on a toddler's it
     // folded the knee to 75 degrees).
     pose.A.y += Math.sin(Math.PI * t) * 0.06 * clamp(leg[s].hipHeight * unit / 0.9, 0.4, 1);
@@ -665,19 +676,25 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
   }
 
   function startWalking() {
-    // Feet planted where they stand; the left foot in late swing, the right at mid-stance,
-    // so the first step is the left's, from beside the right. (Called once the pelvis is
-    // placed for the frame: the swing is measured from the hip.)
+    // Feet planted where they stand; the leading foot in late swing, the other at mid-stance,
+    // so the first step is the leader's, from beside the other. (Called once the pelvis is
+    // placed for the frame: the swing is measured from the hip.) T-4314: a foot still in the
+    // air (a closing step cut short) leaves from where it is, as it is turned.
     body.updateMatrixWorld(true);
     for (const s of SIDES) {
-      const f = feet[s];
+      const f = feet[s], airborne = !!f.step;
       const A = bones[`foot_${s}`].getWorldPosition(new THREE.Vector3()).applyMatrix4(sceneInv);
       const c = mod1(phase - OFFSET[s]);
       f.lastC = c; f.step = null; f.fromRest = c < ev.stance;
       if (c < ev.stance) { f.stance = true; A.y = groundAnkle(s); plantAt(s, A, 0, f.yaw); }
-      else beginSwing(s, A, 0, f.yaw, c);
+      else beginSwing(s, A, airborne ? poses[s].pitch ?? 0 : 0, airborne ? poses[s].yaw ?? f.yaw : f.yaw, c);
     }
     closing = [];
+  }
+  /** T-4314: the foot a walk sets off with: one in the air, else not the one that came down last. */
+  function leadSide() {
+    if (mode === 'close') for (const s of SIDES) if (feet[s].step) return s;
+    return lastDown === 'l' ? 'r' : 'l';
   }
 
   /** Stopping: the foot in the air (else the one further from its stand) steps under its hip, then the other. */
@@ -693,6 +710,12 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       return Math.hypot(v1.x - leg[s].ankle.x, v1.z - leg[s].ankle.z);
     };
     closing = SIDES.slice().sort((a, b) => gap(b) - gap(a)).filter((s) => gap(s) > 0.05);
+    // T-4314: the foot that has just come down does not step again before the other: the other
+    // closes first (however little it has to go), then it.
+    if (closing[0] && closing[0] === lastDown && feet[lastDown].stance) {
+      const other = lastDown === 'l' ? 'r' : 'l';
+      closing = [other, lastDown];
+    }
     nextStep();
   }
   function nextStep() {
@@ -703,7 +726,16 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
     // An airborne foot is already posed at the last rendered height.
     const to = leg[s].ankle.clone(); to.y = groundAnkle(s);
     const from = pose.A.clone();
-    f.step = { t: 0, T: clamp(0.28 + from.distanceTo(to) * 0.5, 0.3, 0.55), from, to, pitch: pose.pitch, toe: pose.toe, yaw0: pose.yaw, yaw1: 0 };
+    const T = clamp(0.28 + from.distanceTo(to) * 0.5, 0.3, 0.55);
+    // T-4314: an airborne foot's speed toward where it is going (at most what keeps the step
+    // from overshooting: three times its length over its time).
+    let v0 = null;
+    if (!f.stance && Number.isFinite(f.vel.x)) {
+      const dir = v1.copy(to).sub(from), len = dir.length();
+      const along = len > 1e-6 ? f.vel.dot(dir) / len : 0;
+      if (along > 0) v0 = dir.multiplyScalar(Math.min(along, 3 * len / T) / Math.max(len, 1e-6)).clone();
+    }
+    f.step = { t: 0, T, from, to, v0, pitch: pose.pitch, toe: pose.toe, yaw0: pose.yaw, yaw1: 0 };
     f.stance = false;
   }
 
@@ -744,7 +776,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
      * a hull's deck under way (fleet-helm.js). What the gait keeps in the world (the planted feet,
      * where the body was) goes with that ground, so being carried is neither a push nor a walk.
      */
-    apply(dt, { state = 'standing', moved = 0, turned = 0, carried = null } = {}) {
+    apply(dt, { state = 'standing', moved = 0, turned = 0, carried = null, way = null } = {}) {
       if (!bound) return;
       const dtRaw = Number.isFinite(dt) && dt > 0 ? dt : 0;
       dt = Math.min(dtRaw, 0.1);
@@ -797,10 +829,17 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
         beginClose();
       }
       if (hasLast && mode !== 'idle' && !shuffling) {
-        ahead.set(0, 0, 0).add(fwd).applyQuaternion(sceneQ).setY(0);
-        if (ahead.lengthSq() > 1e-9) ahead.normalize();
-        const ds = Math.max(0, Number.isFinite(moved) ? moved : 0);
-        const d = v3.copy(nudge).sub(lastAt).setY(0).addScaledVector(ahead, -ds);
+        // T-4314: the walk's own way when the caller says it (humans.js `way`, world). Read as
+        // the body's facing, a figure turning into a corner, its body ahead of its way, had the
+        // sideways part of every step taken for a push and its planted foot carried with it
+        // (10-40 cm a stance at a corner): a skate. Only what was not walked is a push.
+        if (way?.isVector3) ahead.copy(way).setY(0);
+        else {
+          ahead.set(0, 0, 0).add(fwd).applyQuaternion(sceneQ).setY(0);
+          if (ahead.lengthSq() > 1e-9) ahead.normalize();
+          ahead.multiplyScalar(Math.max(0, Number.isFinite(moved) ? moved : 0));
+        }
+        const d = v3.copy(nudge).sub(lastAt).setY(0).sub(ahead);
         // (A closing step's targets are in the body's frame and move with it already.)
         if (d.lengthSq() > 1e-10 && d.lengthSq() < 4) for (const s of SIDES) if (feet[s].stance) feet[s].plant.add(d);
       }
@@ -821,11 +860,19 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       const runTo = walking && (vNow > RUN.toRun || (run > 0.5 && vNow > RUN.toWalk)) ? 1 : 0;
       run += clamp(runTo - run, -dt / RUN.blendS, dt / RUN.blendS);
       if (walking && mode !== 'walk') {
-        mode = 'walk'; phase = resume ?? 0.78; walked = resume == null ? 0 : P.stride;
+        // T-4314: a walk set off again (from a stand, or partway through stopping) leads with the
+        // foot that did not come down last: the same foot twice running was a double step.
+        const lead = resume == null ? leadSide() : 'l';
+        if (resume == null && mode === 'close' && weight > 0 && Number.isFinite(held.__pos.out.x)) {
+          restart = 1;
+          for (const n of BONES) held[n].from = (held[n].from ?? new THREE.Quaternion()).copy(held[n].out);
+          held.__pos.from = (held.__pos.from ?? new THREE.Vector3()).copy(held.__pos.out);
+        }
+        mode = 'walk'; phase = resume ?? mod1(0.78 + OFFSET[lead]); walked = resume == null ? 0 : P.stride;
         resume = null; fresh = true; shuffling = false;
       }
       else if (!walking && mode === 'walk') beginClose();
-      if (mode === 'idle') { weight = 0; run = 0; flight = null; settle(); return; }
+      if (mode === 'idle') { weight = 0; run = 0; flight = null; for (const s of SIDES) feet[s].was.set(NaN, NaN, NaN); settle(); return; }
       regime(Math.max(vNow, run > 0 ? RUN.minM_s : 0), run);
 
       if (mode === 'walk') {
@@ -867,7 +914,7 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
             f.step.t += dt;
             stepPose(s, pose);
             pose.stance = false;
-            if (f.step.t >= f.step.T) { plantAt(s, f.step.to, 0, 0); f.stance = true; f.lastC = GAIT.footFlat + 0.02; f.step = null; nextStep(); }
+            if (f.step.t >= f.step.T) { plantAt(s, f.step.to, 0, 0); f.stance = true; f.lastC = GAIT.footFlat + 0.02; f.step = null; lastDown = s; nextStep(); }
           } else if (f.stance) { stancePose(s, f.lastC, pose); pose.stance = true; pose.c = f.lastC; }
           else { swingPose(s, f.lastC, pose); pose.stance = false; }
           continue;
@@ -882,13 +929,20 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
           f.fromRest = false;
         } else if (!f.stance && c < f.lastC) {
           swingPose(s, 1 - 1e-4, pose);          // heel strike: set down where the swing put it
-          f.stance = true;
+          f.stance = true; lastDown = s;
           plantAt(s, pose.A, pose.pitch, pose.yaw);
         }
         f.lastC = c;
         pose.c = c;
         pose.stance = f.stance;
         if (f.stance) stancePose(s, c, pose); else swingPose(s, c, pose);
+      }
+
+      // T-4314: each ankle's speed in the body's frame (for a closing step that cuts a swing short).
+      for (const s of SIDES) {
+        const f = feet[s], A = poses[s].A;
+        if (dt > 0 && Number.isFinite(f.was.x)) f.vel.copy(A).sub(f.was).divideScalar(dt);
+        f.was.copy(A);
       }
 
       // ---- the pelvis height: as low as each supporting knee bends by the curves ----
@@ -1003,6 +1057,12 @@ export function createHumanGait({ id = 'human', scene = null, profile = {} } = {
       bones.pelvis.parent.updateWorldMatrix(true, false);
       mA.copy(bones.pelvis.parent.matrixWorld).invert().multiply(sceneM);
       bones.pelvis.position.lerp(v1.copy(pelvisPos).applyMatrix4(mA), weight);
+      if (restart > 0) {
+        const k = smooth(restart);
+        for (const n of BONES) bones[n].quaternion.slerp(held[n].from, k);
+        bones.pelvis.position.lerp(held.__pos.from, k);
+        restart = Math.max(0, restart - dt / RESTART_S);
+      }
       settle();
     },
     snapshot() {
