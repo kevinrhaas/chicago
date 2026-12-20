@@ -690,6 +690,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       if (cottage.cable) {
         registerService(cottage.cable.service);
         fairRuns.push(cottage.cable);
+        // T-4441: heard while they move, like the downtown cars (fair-audio-1893.js trainHeard)
+        (out.fairTrains ??= []).push({ kind: 'cable', service: cottage.cable.service });
       }
     }
   }
