@@ -171,8 +171,8 @@ function glbPositions(file) {
 // Kevin 2026-12-20: the 1904 dining chairs faced sideways, their backs through the table. A seat's back
 // stands at -z in every procedural model (the room is at +z); a generated seat, once turned (glb.turn,
 // as furniture-draw.mjs rotates it), must hold its tall back there too.
-test('every generated seat faces the room: its back (the top quarter) stands at -z once turned', () => {
-  const SEATS = /(^|_)(chair|sofa|settee|settle|rocker|rocking)(_|$)/;   // benches have no back to face by
+test('every generated seat faces the room: its back (the top 15%) stands at -z once turned', () => {
+  const SEATS = /(^|_)(chair|sofa|loveseat|settee|settle|rocker|rocking)(_|$)/;   // benches have no back to face by
   let seen = 0;
   for (const [id, m] of Object.entries(mk.models)) {
     if (!m.glb || !SEATS.test(id)) continue;
@@ -180,7 +180,7 @@ test('every generated seat faces the room: its back (the top quarter) stands at 
     const P = glbPositions(path.join(ROOT, 'interiors/furniture/generated', m.glb.file)).map(([x, y, z]) => [x * c + z * s, y, -x * s + z * c]);
     const ys = P.map((q) => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const zs = P.map((q) => q[2]), zc = (Math.min(...zs) + Math.max(...zs)) / 2, depth = Math.max(...zs) - Math.min(...zs);
-    const top = P.filter((q) => q[1] > y0 + 0.75 * (y1 - y0));
+    const top = P.filter((q) => q[1] > y0 + 0.85 * (y1 - y0));   // above a high chair's tray
     const back = top.reduce((a, q) => a + q[2], 0) / top.length - zc;
     assert.ok(back < -0.15 * depth, `${id}: its back stands at ${back.toFixed(3)} m from the middle (depth ${depth.toFixed(3)}), not at -z: set glb.turn`);
     seen++;

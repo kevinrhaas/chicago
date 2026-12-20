@@ -65,6 +65,12 @@ const ADDUCTION = Object.freeze({ index: 0, middle: 3.7, ring: 3.3, pinky: 2.9 }
 // A loose hand bends about as much at the knuckle as at the middle joint, and the last joint
 // half that; a hand bent mostly past the knuckle is a claw.
 const FLEX = Object.freeze([['01', 0.85], ['02', 1.1], ['03', 0.55]]);
+// T-4325: the bone names shapeHand reads every frame, spelt once (`index_02_l`), not built anew per joint.
+const FINGER_BONES = Object.freeze({ l: FINGERS.map((f) => FLEX.map(([seg]) => `${f}_${seg}_l`)), r: FINGERS.map((f) => FLEX.map(([seg]) => `${f}_${seg}_r`)) });
+const HAND_BONE = Object.freeze({ l: 'hand_l', r: 'hand_r' }), CURL_AXIS = Object.freeze({ l: 'curl_l', r: 'curl_r' }), THUMB_ROOT_BONE = Object.freeze({ l: 'thumb_01_l', r: 'thumb_01_r' });
+// The thumb's bones, in THUMB's order, and the cloth probes' joints (each finger's and the thumb's 02 and 03).
+const THUMB_BONES = Object.freeze({ l: ['01', '02', '03'].map((seg) => `thumb_${seg}_l`), r: ['01', '02', '03'].map((seg) => `thumb_${seg}_r`) });
+const PROBE_BONES = Object.freeze({ l: [...FINGERS, 'thumb'].map((g) => [`${g}_02_l`, `${g}_03_l`]), r: [...FINGERS, 'thumb'].map((g) => [`${g}_02_r`, `${g}_03_r`]) });
 // How far a knuckle stands up for each 30 degrees its finger bends (metres; see shapeHand).
 const KNUCKLE = 0.0025;
 // The relaxed thumb's three bones, each as (along the hand, toward the palm, toward the index).
@@ -384,23 +390,32 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   // the clip's own pose for good. A bone left so is put back to this frame's clip pose (mend), or
   // its bind pose where the clip's was lost too; `mended` counts them.
   const finiteQ = (q) => Number.isFinite(q.x + q.y + q.z + q.w);
+  // T-4325: `held`'s names and rows listed once per bind (bind makes a new `held`), not as
+  // fresh entry arrays three times a frame for every posed figure. Same rows, same order.
+  let heldNames = [], heldRows = [], heldOf = null;
+  const heldList = () => {
+    if (heldOf !== held) { heldNames = Object.keys(held); heldRows = heldNames.map((n) => held[n]); heldOf = held; }
+    return heldRows;
+  };
   const rebase = () => {
-    for (const [n, h] of Object.entries(held)) {
-      const q = bones[n].quaternion;
+    const rows = heldList();
+    for (let i = 0; i < rows.length; i++) {
+      const h = rows[i], q = bones[heldNames[i]].quaternion;
       if (!finiteQ(q)) { q.copy(finiteQ(h.base) ? h.base : h.rest); mended++; }
       if (q.equals(h.out)) q.copy(h.base); else h.base.copy(q);
     }
   };
   let mended = 0;
   const mend = () => {
-    for (const [n, h] of Object.entries(held)) {
-      const q = bones[n].quaternion;
+    const rows = heldList();
+    for (let i = 0; i < rows.length; i++) {
+      const h = rows[i], q = bones[heldNames[i]].quaternion;
       if (finiteQ(q)) continue;
       q.copy(finiteQ(h.base) ? h.base : h.rest);
       mended++;
     }
   };
-  const settle = () => { mend(); for (const [n, h] of Object.entries(held)) h.out.copy(bones[n].quaternion); };
+  const settle = () => { mend(); const rows = heldList(); for (let i = 0; i < rows.length; i++) rows[i].out.copy(bones[heldNames[i]].quaternion); };
 
   // Figure-frame vector → world, and the scene's world frame.
   const sceneQ = new THREE.Quaternion(), sceneM = new THREE.Matrix4();
@@ -410,6 +425,13 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   let sink = 0;
   const toWorldPos = (v) => v.clone().setY(v.y - sink).applyMatrix4(sceneM);
   const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), va = new THREE.Vector3(), vb = new THREE.Vector3();
+  // T-4325: scratch kept for the per-frame hand work (aim, aimAlong, orientHand, layThumb, the
+  // cloth probes), each used only inside its own function, so a posed hand allocates none.
+  const aimQ = [new THREE.Quaternion(), new THREE.Quaternion()];
+  const alongQ = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], alongV = [new THREE.Vector3(), new THREE.Vector3()];
+  const orientQ = [new THREE.Quaternion(), new THREE.Quaternion()], orientV = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], orientM = [new THREE.Matrix4(), new THREE.Matrix4()];
+  const thumbQ = new THREE.Quaternion(), thumbV = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const probeV = Array.from({ length: 4 + 3 * (FINGERS.length + 1) }, () => new THREE.Vector3()), probePts = [];
 
   /**
    * T-3515 (owner, 2026-11-08: "when the coachman or glessner greet you their hand goes
@@ -594,9 +616,9 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     const parentQ = b.parent.getWorldQuaternion(qa);
     const worldQ = qb.copy(parentQ).multiply(b.quaternion);
     const cur = va.copy(local[n].along).applyQuaternion(worldQ);
-    const delta = new THREE.Quaternion().setFromUnitVectors(cur.normalize(), vb.copy(dir).normalize());
+    const delta = aimQ[0].setFromUnitVectors(cur.normalize(), vb.copy(dir).normalize());
     const target = delta.multiply(worldQ);
-    const next = parentQ.clone().invert().multiply(target);
+    const next = aimQ[1].copy(parentQ).invert().multiply(target);
     if (!finiteQ(next)) return;
     b.quaternion.slerp(next, w);
   }
@@ -678,14 +700,14 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
   /** Turn hand `s` (blend `w`) so its fingers point along `fingers` and its palm faces `palm` (world). */
   function orientHand(s, fingers, palm, w) {
     if (!(w > 1e-4)) return;
-    const h = bones[`hand_${s}`], ax = local[`hand_${s}`];
+    const h = bones[HAND_BONE[s]], ax = local[HAND_BONE[s]];
     h.parent.updateWorldMatrix(true, false);
-    const parentQ = h.parent.getWorldQuaternion(new THREE.Quaternion());
-    const f = fingers.clone().normalize(), p = palm.clone().addScaledVector(f, -palm.dot(f)).normalize();
-    const basisTo = new THREE.Matrix4().makeBasis(f, p, f.clone().cross(p));
+    const parentQ = h.parent.getWorldQuaternion(orientQ[0]);
+    const f = orientV[0].copy(fingers).normalize(), p = orientV[1].copy(palm).addScaledVector(f, -palm.dot(f)).normalize();
+    const basisTo = orientM[0].makeBasis(f, p, orientV[2].copy(f).cross(p));
     const lf = ax.along, lp = ax.palm;
-    const basisFrom = new THREE.Matrix4().makeBasis(lf, lp, lf.clone().cross(lp));
-    const world = new THREE.Quaternion().setFromRotationMatrix(basisTo.multiply(basisFrom.transpose()));
+    const basisFrom = orientM[1].makeBasis(lf, lp, orientV[3].copy(lf).cross(lp));
+    const world = orientQ[1].setFromRotationMatrix(basisTo.multiply(basisFrom.transpose()));
     h.quaternion.slerp(parentQ.invert().multiply(world), w);
   }
 
@@ -723,8 +745,10 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     const atKnuckle = 0.4 * cup * k * 60;
     // First close each finger in its own plane. Only a free hand
     // gathers across the palm, after the curl is set.
-    if (Math.abs(k) > 1e-4) for (const f of FINGERS) for (const [seg, amt0] of FLEX) {
-      const b = bones[`${f}_${seg}_${s}`];
+    const names = FINGER_BONES[s], curlAxis = local[CURL_AXIS[s]];
+    if (Math.abs(k) > 1e-4) for (let fi = 0; fi < FINGERS.length; fi++) for (let si = 0; si < FLEX.length; si++) {
+      const f = FINGERS[fi], seg = FLEX[si][0], amt0 = FLEX[si][1];
+      const b = bones[names[fi][si]];
       if (!b) continue;
       // A relaxed hand's cascade: each finger toward the little one a little more closed.
       const amt = amt0 * cascade(f, ask.lead);
@@ -737,7 +761,7 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
       if (G?.fingers[f]) deg += (G.fingers[f][seg] - deg) * g;
       // Each finger bends about its own local X, as the contract hand does (driver-life.js
       // bends them about the figure's right, which is the same axis in a hanging hand).
-      b.quaternion.multiply(qa.setFromAxisAngle(X_AXIS, local[`curl_${s}`] * deg * DEG));
+      b.quaternion.multiply(qa.setFromAxisAngle(X_AXIS, curlAxis * deg * DEG));
     }
     // The thick fingers of a small hand and the crowded last two fingers
     // of a large one both need room, including while a clasp opens.
@@ -752,10 +776,10 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     // of the hand as it bends puts the knuckle back.
     // Let the first metacarpal slide forward as the thumb opens, about
     // two millimetres on an adult. The index moves with it across the hand.
-    const ax = local[`hand_${s}`], space = ask.loose * 0.002 * L.longHand;
-    if (ax.thumbRest) bones[`thumb_01_${s}`].position.copy(ax.thumbRest).addScaledVector(ax.along, space).addScaledVector(ax.index, space);
-    for (const f of FINGERS) {
-      const b = bones[`${f}_01_${s}`], rest = local[`${f}_01_${s}`]?.rest;
+    const ax = local[HAND_BONE[s]], space = ask.loose * 0.002 * L.longHand;
+    if (ax.thumbRest) bones[THUMB_ROOT_BONE[s]].position.copy(ax.thumbRest).addScaledVector(ax.along, space).addScaledVector(ax.index, space);
+    for (let fi = 0; fi < FINGERS.length; fi++) {
+      const f = FINGERS[fi], b = bones[names[fi][0]], rest = local[names[fi][0]]?.rest;
       if (!b || !rest) continue;
       let bend = Math.max(0, k) * FLEX[0][1] * cascade(f, ask.lead) * 60;   // degrees at the knuckle
       if (G?.fingers[f]) bend += (G.fingers[f]['01'] - bend) * g;
@@ -790,24 +814,24 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
    * the tip comes to lie beside the index's middle joint, not into the palm or the finger.
    */
   function layThumb(s, w, g = 0) {
-    if (!(w > 1e-4) || !local[`thumb_01_${s}`]) return;
-    const h = bones[`hand_${s}`], ax = local[`hand_${s}`];
+    if (!(w > 1e-4) || !local[THUMB_ROOT_BONE[s]]) return;
+    const h = bones[HAND_BONE[s]], ax = local[HAND_BONE[s]];
     h.updateWorldMatrix(true, false);
-    const hq = h.getWorldQuaternion(new THREE.Quaternion());
-    const along = ax.along.clone().applyQuaternion(hq), palm = ax.palm.clone().applyQuaternion(hq), index = ax.index.clone().applyQuaternion(hq);
+    const hq = h.getWorldQuaternion(thumbQ);
+    const along = thumbV[0].copy(ax.along).applyQuaternion(hq), palm = thumbV[1].copy(ax.palm).applyQuaternion(hq), index = thumbV[2].copy(ax.index).applyQuaternion(hq);
     const ask = handAsk[s], loose = ask.loose * L.longHand;
     const folded = s === hold?.side ? 1 : ask.clasp + ask.loose * (1 - L.longHand);
     for (let j = 0; j < THUMB.length; j++) {
-      const [seg, rest] = THUMB[j], d1 = GRIP_THUMB[j][1];
+      const seg = THUMB[j][0], rest = THUMB[j][1], d1 = GRIP_THUMB[j][1];
       let d0 = rest;
       if (folded >= 1) d0 = CARRY_THUMB[j][1];
       else if (loose >= 1) d0 = LOOSE_THUMB[j];
       else if (loose || folded) d0 = rest.map((v, m) => v + (CARRY_THUMB[j][1][m] - v) * folded + (LOOSE_THUMB[j][m] - v) * loose);
       // Round a handle, the power grip's thumb (blended by the grip's share `g`).
-      const [a, p, i] = g > 0 ? d0.map((v, m) => v + (d1[m] - v) * g) : d0;
-      const n = `thumb_${seg}_${s}`;
+      const a = g > 0 ? d0[0] + (d1[0] - d0[0]) * g : d0[0], p = g > 0 ? d0[1] + (d1[1] - d0[1]) * g : d0[1], i = g > 0 ? d0[2] + (d1[2] - d0[2]) * g : d0[2];
+      const n = THUMB_BONES[s][j];
       if (!local[n]) continue;
-      aimAlong(n, along.clone().multiplyScalar(a).addScaledVector(palm, p).addScaledVector(index, i), w * (seg === '01' ? THUMB_ROOT : 1));
+      aimAlong(n, thumbV[3].copy(along).multiplyScalar(a).addScaledVector(palm, p).addScaledVector(index, i), w * (seg === '01' ? THUMB_ROOT : 1));
       bones[n].updateMatrixWorld(true);
     }
     if (g > 1e-3) wrapThumb(s, w * g);
@@ -852,10 +876,10 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     const b = bones[n];
     if (!b || !local[n]) return;
     b.parent.updateWorldMatrix(true, false);
-    const parentQ = b.parent.getWorldQuaternion(new THREE.Quaternion());
-    const worldQ = parentQ.clone().multiply(b.quaternion);
-    const cur = local[n].along.clone().applyQuaternion(worldQ).normalize();
-    const target = new THREE.Quaternion().setFromUnitVectors(cur, dir.clone().normalize()).multiply(worldQ);
+    const parentQ = b.parent.getWorldQuaternion(alongQ[0]);
+    const worldQ = alongQ[1].copy(parentQ).multiply(b.quaternion);
+    const cur = alongV[0].copy(local[n].along).applyQuaternion(worldQ).normalize();
+    const target = alongQ[2].setFromUnitVectors(cur, alongV[1].copy(dir).normalize()).multiply(worldQ);
     b.quaternion.slerp(parentQ.invert().multiply(target), w);
   }
 
@@ -1182,17 +1206,22 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
     // it) is, CLOTH.hand included, and the way out of it (into `dir`).
     const inside = (dir) => {
       h.updateMatrixWorld(true);
-      const w0 = h.getWorldPosition(new THREE.Vector3()), e0 = lo.getWorldPosition(new THREE.Vector3());
-      const pts = [e0.clone().lerp(w0, 0.6), w0, w0.clone().addScaledVector(f, 0.45 * L.handLen * k).addScaledVector(p, 0.012 * k)];
-      for (const g of [...FINGERS, 'thumb']) {
-        const b2 = bones[`${g}_02_${s}`], b3 = bones[`${g}_03_${s}`];
+      // T-4325: the probe points in kept vectors (probeV), the same points in the same order.
+      let u = 0;
+      const pts = probePts;
+      pts.length = 0;
+      const w0 = h.getWorldPosition(probeV[u++]), e0 = lo.getWorldPosition(probeV[u++]);
+      pts.push(probeV[u++].copy(e0).lerp(w0, 0.6), w0, probeV[u++].copy(w0).addScaledVector(f, 0.45 * L.handLen * k).addScaledVector(p, 0.012 * k));
+      const probes = PROBE_BONES[s];
+      for (let g = 0; g < probes.length; g++) {
+        const b2 = bones[probes[g][0]], b3 = bones[probes[g][1]];
         if (!b2 || !b3) continue;
-        const j2 = b2.getWorldPosition(new THREE.Vector3()), j3 = b3.getWorldPosition(new THREE.Vector3());
-        pts.push(j3, j3.clone().lerp(j2, -0.85));
+        const j2 = b2.getWorldPosition(probeV[u++]), j3 = b3.getWorldPosition(probeV[u++]);
+        pts.push(j3, probeV[u++].copy(j3).lerp(j2, -0.85));
       }
       let need = -Infinity;
-      for (const pt of pts) {
-        const d = cloth(pt, clothDir);
+      for (let q = 0; q < pts.length; q++) {
+        const pt = pts[q], d = cloth(pt, clothDir);
         if (d === null || !Number.isFinite(d)) continue;
         // The probes are on bones. Allow for the thickness of the palm.
         const depth = d + CLOTH.hand * k;
@@ -1513,7 +1542,8 @@ export function createHumanActions({ id = 'human', scene = null, greeting = 'bro
         const out = skirt && cloth && (pose === 'behind' || prevPose === 'behind') ? behindOut(cloth) : 0;
         for (const s of SIDES) {
           if (s === hold?.side) continue;
-          for (const [name, weight] of [[prevPose, wOut], [pose, wIn]]) {
+          for (let pi = 0; pi < 2; pi++) {
+            const name = pi ? pose : prevPose, weight = pi ? wIn : wOut;
             const w0 = weight * (s === 'r' ? poseShare : name === 'behind' ? backShare : 1);
             const t = poseTargets(name, s), w = w0 * (1 - still);
             if (!t || !(w > 1e-3)) continue;
