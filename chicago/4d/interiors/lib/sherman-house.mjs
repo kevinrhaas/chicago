@@ -3,6 +3,7 @@
 // The opening report counts the approaches and sizes the dining rooms. Sheahan
 // places the hall and the office. Partition lines and the entrance bays are ours.
 import { segmentOnEdge } from './geometry.mjs';
+import { guestFloor, guestLampTags } from './hotel-guest-floor.mjs';
 
 const TRIBUNE = 'chicago_tribune_1861_07_08_sherman_house';
 const SHEAHAN = 'sheahan_1866_06_sherman_house';
@@ -18,7 +19,8 @@ export function shermanHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
   const { box, storeys, faces } = sidecarOf(id).phases[0].form.composition.value.blocks[0];
   const W = r3(box[3] - box[1] - 2 * WALL_M), D = r3(box[2] - box[0] - 2 * WALL_M);
   const X = W / 2, F = -D / 2;
-  const levels = storeys.slice(0, 2).map((height_m, index) => ({ index, floor_m: index ? storeys[0] : 0, height_m }));
+  // T-4089: the two public floors and one guest floor above them
+  const levels = storeys.slice(0, 3).map((height_m, index) => ({ index, floor_m: r3(storeys.slice(0, index).reduce((a, b) => a + b, 0)), height_m }));
   const rooms = [], portals = [], stairs = [], lamps = [];
   const room = (rid, level, kind, x0, z0, x1, z1) => {
     const height_m = r3(storeys[level] - 0.3);
@@ -27,7 +29,7 @@ export function shermanHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
     // space them along the long axis, including over the three stair wells.
     const points = n => Math.ceil(n / 6.5);
     const lamp = (x, z) => lamps.push({ id: 'gas_' + (lamps.length + 1), room: rid, kind: 'gas_pendant', fixed: true,
-      at: [x, levels[level].floor_m + height_m - 1, z].map(r3), tags: ['gas'], ...rec });
+      at: [x, levels[level].floor_m + height_m - 1, z].map(r3), tags: guestLampTags(rid), ...rec });
     if (!level) {
       if (rid === 'randolph_lobby') {
         for (const x of [14, 19, 24]) lamp(x, -2);
@@ -95,6 +97,24 @@ export function shermanHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
   room('ladies_ordinary', 1, 'hotel_dining', -A - ft(25), B, -A, B + ft(60));
   room('breakfast_room', 1, 'hotel_dining', A, T, A + ft(26), R);
 
+  // T-4089. The guest floor over the reception floor: a chamber to each window along Clark and
+  // Randolph Streets, a corridor behind each range, and a flight from the grand hall's west end to a
+  // stair hall off the Clark corridor. The reports count the house's rooms, not this plan.
+  const G = guestFloor({
+    level: 2, F, X, x0: -X, z1: -F, corridor: 2, depth: 7, perFront: 1, perSide: 1,
+    front: faces.E.bays.at.map(s => r3(W / 2 + WALL_M - s)), side: faces.S.bays.at.map(s => r3(s - D / 2 - WALL_M)),
+    room: (rid, kind, label, [[x0, z0], , [x1, z1]], use) => {
+      room(rid, 2, kind, x0, z0, x1, z1);
+      Object.assign(rooms.at(-1), { label, use });
+    },
+    door: (a, b, edge, kind) => portal(kind, a, b, edge, kind === 'doorway' ? { head_m: 2.6, state: 'open' } : {}),
+  });
+  room('guest_stairs', 2, 'stair_hall', -X, G.hallZ, -23.5, B);
+  rooms.at(-1).label = 'Guest stair hall';
+  portal('archway', 'guest_stairs', G.hall, [[-26.7, G.hallZ], [-24, G.hallZ]]);
+  stairs.push({ id: 'guest_stair', from: { level: 1, room: 'grand_hall' }, to: { level: 2, room: 'guest_stairs' },
+    polygon: rect(-26.9, -7.2, -24.7, 0.05), width_m: 2.2, risers: 29, tread_m: 0.25, ...rec });
+
   // Street door positions are inferred from the portico and shop bays. The
   // exterior groups them with all the round-headed, glazed ground-floor bays.
   const bayEdge = (side, bay, width) => {
@@ -150,7 +170,7 @@ export function shermanHouse({ sidecarOf, library, WALL_M, SCHEMA }) {
   }
   const plan = {
     schema: SCHEMA, building: id, year: 1871, kit: 'landmark', library: library.id, label: 'Sherman House',
-    note: 'Three flights rise from Clark and Randolph to the reception floor. The July 1861 Tribune describes the dining rooms and parlors. Sheahan in 1866 places the long hall and the office. Entrance bays, partitions, finishes and fittings are estimates. The shop, service and guest ranges and the projecting observation balcony are omitted.',
+    note: 'Three flights rise from Clark and Randolph to the reception floor. The July 1861 Tribune describes the dining rooms and parlors. Sheahan in 1866 places the long hall and the office. Entrance bays, partitions, finishes and fittings are estimates. One guest floor is drawn over the reception floor, reached by a flight from the grand hall; the shop and service ranges, the other guest floors and the projecting observation balcony are omitted.',
     grade: 'reconstructed', sources: [TRIBUNE, SHEAHAN, CARBUTT, ANDREAS],
     footprint: { width_m: W, depth_m: D, eave_m: r3(storeys.reduce((sum, h) => sum + h, 0)) },
     walk_cell_m: 0.1, levels, rooms, portals, stairs, lamps, slots: [], fittings: [], seats: [],

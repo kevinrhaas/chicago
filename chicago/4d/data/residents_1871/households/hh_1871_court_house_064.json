@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_064",
  "scene": "1871",
- "name": "The Newton household at 127 Lake av.",
+ "name": "The Tillman household at 47 Clark",
  "head": "hh_1871_court_house_064_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0108_009_s_r03",
+   "place_or_structure_id": "context1871_sanborn_s9_t0237",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John T. Newton at 127 Lake av. (p. 666); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Richard P. Tillman at 47 Clark (p. 890); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 666",
-   "claim": "The head of the household as the alphabetical directory prints them: Newton John T, no calling printed, r. 127 Lake av.. The rest of the household is reconstructed."
+   "locator": "p. 890",
+   "claim": "The head of the household as the alphabetical directory prints them: Tillman Richard P., bellboy, Sherman House, r. 47 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_064_1",
-   "name": "John T. Newton",
+   "name": "Richard P. Tillman",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,22 +70,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 666: printed 'Newton John T', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 890: printed 'Tillman Richard P.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 666)",
+     "value": "As Edwards' 1871 directory prints it (p. 890)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "127 Lake av.",
+     "value": "47 Clark",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -107,8 +107,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 666",
-     "claim": "Newton John T, no calling printed, r. 127 Lake av."
+     "locator": "p. 890",
+     "claim": "Tillman Richard P., bellboy, Sherman House, r. 47 Clark"
     }
    ],
    "history": {
@@ -117,13 +117,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John T. Newton living at 127 Lake av. (p. 666). He was born about 1835 in New Hampshire. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Richard P. Tillman living at 47 Clark (p. 890). He was born about 1835 in New Hampshire. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_064_2",
-   "name": "Ellen Newton",
+   "name": "Ellen Tillman",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -191,13 +191,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in New Hampshire. She keeps house for her husband John and their family near the Court House square. The family's church is Second Presbyterian."
+     "She was born about 1843 in New Hampshire. She keeps house for her husband Richard and their family near the Court House square. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_064_3",
-   "name": "Charles Newton",
+   "name": "Charles Tillman",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

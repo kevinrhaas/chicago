@@ -32,7 +32,8 @@ for (const [kind,min] of Object.entries({deciduous:90, shrub:180, flowerbed:75, 
 // through paths and promenades free of trunks and shrub centres.
 const {pavingData} = await import('../renderers/web/js/paving-data.js');
 const stems=doc.fair_furnishings.filter(([k])=>k==='deciduous'||k==='shrub');
-const surfaces=doc.fair_walks.filter(w=>w.finish==='path'||w.finish==='promenade');
+// T-4417: the 1893 paths are gravel and the promenades macadam.
+const surfaces=doc.fair_walks.filter(w=>['path','promenade','gravel','macadam'].includes(w.finish));
 assert.ok(surfaces.length>=2 && stems.length>1000);
 for(const surface of surfaces) {
   const {coords,indices}=pavingData(surface);
@@ -44,6 +45,8 @@ for(const surface of surfaces) {
     const west=Math.min(x,u,s), east=Math.max(x,u,s), south=Math.min(y,v,t), north=Math.max(y,v,t);
     for(const [kind,e,n] of stems) {
       if(e<west || e>east || n<south || n>north) continue;
+      // The Midway's courts are macadam too, and some of them are planted.
+      if(surface.finish==='macadam' && e<4150) continue;
       assert.ok(!inPolygon([e,n],triangle),kind+' in '+surface.finish+' at '+e+', '+n);
     }
   }

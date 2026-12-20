@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { sculpture } from './basin-mesh.js';
 import { yardBuildings } from './woodlawn-yards-1893.js';
+import { woodlawnFences } from './woodlawn-fences-1893.js';
 import { drawNeighbor, neighborStairs } from './neighbor-1893.js';
 import { drawHotel, hotelApproach } from './hotel-1893.js';
 import { ingramHotel } from './ingram-hotel-1893.js';
@@ -71,6 +72,7 @@ export function streetFronts(doc,ground,detail,confidence,corners) {
   }
   plan.rows.forEach(insert);
   yardBuildings(plan.yards,ground,material,light,pieces,footprints,corners);
+  woodlawnFences(plan.fences,ground,light,pieces,confidence);
   const updateVendome=vendomeHotel(doc,ground,confidence,light,pieces,footprints,decks);
   const updateShops=shopFronts(shops,ground,material,light,pieces,footprints,decks);
 

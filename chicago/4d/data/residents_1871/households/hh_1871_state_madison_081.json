@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_081",
  "scene": "1871",
- "name": "The Smith household at 2 Marble",
+ "name": "The Anderson household at 76 Dearborn",
  "head": "hh_1871_state_madison_081_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0118_000_n_r01",
+   "place_or_structure_id": "context1871_core_0059_010_s_r00",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles Smith at 2 Marble (p. 832); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Andrew Anderson at 76 Dearborn (p. 77); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 832",
-   "claim": "The head of the household as the alphabetical directory prints them: Smith Charles, laborer, r. 2 Marble. The rest of the household is reconstructed."
+   "locator": "p. 77",
+   "claim": "The head of the household as the alphabetical directory prints them: Anderson Andrew, waiter, Thomson's Restauran*, r. 76 Dearborn. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_081_1",
-   "name": "Charles Smith",
+   "name": "Andrew Anderson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "laborer",
+    "value": "waiter",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 832."
+    "note": "As Edwards' 1871 directory prints the calling, p. 77."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 832: printed 'Smith Charles', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 77: printed 'Anderson Andrew', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 832)",
+     "value": "As Edwards' 1871 directory prints it (p. 77)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "2 Marble",
+     "value": "76 Dearborn",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Calling",
-     "value": "Laborer",
+     "value": "Waiter",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house's door on Lake Street, where its dray stands",
+     "value": "An eating house on Adams Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 832",
-     "claim": "Smith Charles, laborer, r. 2 Marble"
+     "locator": "p. 77",
+     "claim": "Anderson Andrew, waiter, Thomson's Restauran*, r. 76 Dearborn"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles Smith, laborer, living at 2 Marble (p. 832). He was born about 1820 in New York and came to Chicago about 1853. He works as a laborer, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at a commission house's door on Lake Street, where its dray stands. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Andrew Anderson, waiter, living at 76 Dearborn (p. 77). He was born about 1820 in New York and came to Chicago about 1853. He works as a waiter, and the household lives in the blocks about State and Madison streets. On a working day he goes down town to an eating house on Adams Street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_081_2",
-   "name": "Harriet Smith",
+   "name": "Harriet Anderson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1820 in New York and came to Chicago about 1853. She keeps house for her husband Charles and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Washington Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1820 in New York and came to Chicago about 1853. She keeps house for her husband Andrew and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a hardware store on Washington Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_081_3",
-   "name": "Lucy Smith",
+   "name": "Lucy Anderson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_state_madison_081_4",
-   "name": "Edwin Smith",
+   "name": "Edwin Anderson",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_state_madison_081_5",
-   "name": "Mary Smith",
+   "name": "Mary Anderson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -435,7 +435,7 @@
   },
   {
    "id": "hh_1871_state_madison_081_6",
-   "name": "Martha Smith",
+   "name": "Martha Anderson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -577,7 +577,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1838 in Maine. He boards with the Smith household and works as a lawyer."
+     "He was born about 1838 in Maine. He boards with the Anderson household and works as a lawyer."
     ]
    }
   }

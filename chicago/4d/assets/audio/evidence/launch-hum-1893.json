@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/Garuda1982/sounds/528569/",
+  "creator": "Garuda1982",
+  "description": "Electric ferry motor sound atmo, Strausberg (Straussee), Brandenburg, Germany; recorded with a Sony PCM D100.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-18",
+  "source_page_sha256": "5ad71a6163ae241edaa168eb26e998370dca920e866eb632ab8ad76b7be45a7a",
+  "download_url": "https://cdn.freesound.org/previews/528/528569_2061858-hq.mp3",
+  "file_sha256": "5b6e25356f5805a8f5a2321c7060fbcb4758c527e3bedf4d1837b2aaa4966e22",
+  "file_bytes": 2536512,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 2,
+    "bits_per_sample": 0
+  }
+}

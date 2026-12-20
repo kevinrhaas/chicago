@@ -972,7 +972,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     // T-4359. A cloth worker already has the source, the rig and the fitted
     // garments. Ask it for the shared body on the same pass, only on Full.
     const bake = tier === 'full' ? { run: !!run } : null;
-    store.acquire(id, 3, () => nearestOf.get(id) ?? Infinity, bake).then(async (gltf) => {
+    store.acquire(id, 3, () => rankOf(id), bake).then(async (gltf) => {
       if (disposed || bodies.get(id) !== b) return;
       const textures = new Set();
       gltf.scene.traverse((o) => { const m = o.material; for (const x of Array.isArray(m) ? m : [m]) if (x?.map) textures.add(x.map); });
@@ -1011,7 +1011,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           return null;
         }
         const body = humans.scheduleCrowdBody
-          ? await humans.scheduleCrowdBody(() => nearestOf.get(id) ?? Infinity, build)
+          ? await humans.scheduleCrowdBody(() => rankOf(id), build)
           : buildCrowdBody(gltf, options);
         if (!live()) { body?.geometry.dispose(); body?.vat.dispose(); return; }
         if (!body) throw Error('no body');
@@ -1029,6 +1029,48 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     }, (err) => { b.status = 'failed'; problems.push(`crowd: ${id} did not load (${err?.message ?? err})`); })
       .finally(() => store.release(id, 3));
     return b;
+  }
+
+  // T-4435: a body already made for someone whose own is not: the same sex and the same side of
+  // childhood (the variation kit's assets table), or none. Read once a frame per dress.
+  // T-4442: a grown visitor drawn only as a far card (past the middle tier, a few pixels tall)
+  // whose sex has no body yet is drawn on the other sex's, so a phone's first seconds at the fair
+  // are not a half-empty promenade. Nearer, and every child, still waits for their own. A source
+  // may say each dress's sex and age itself (`bands`), so this works before the kit has come.
+  const standInCache = new Map(), bandHint = new Map();
+  const young = (a) => (a.base_age_years ?? 35) < 16;
+  function bandOf(id) {
+    if (bandHint.has(id)) return bandHint.get(id);
+    const m = kit?.kit?.header?.assets?.[id];
+    return m?.sex ? m.sex + (young(m) ? ':young' : '') : null;
+  }
+  const grown = (band) => !band.endsWith(':young');
+  function standInFor(id, far = false) {
+    const key = far ? id + '|far' : id;
+    if (standInCache.has(key)) return standInCache.get(key);
+    const own = bandOf(id);
+    let found = null, other = null;
+    if (own) for (const [them, b] of bodies) {
+      if (them === id || b.status !== 'ready' || !rows.has(them)) continue;
+      const band = bandOf(them);
+      if (band === own) { found = [them, b]; break; }
+      if (band && grown(band) === grown(own)) other ??= [them, b];
+    }
+    if (!found && far && own && grown(own)) found = other;
+    standInCache.set(key, found);
+    return found;
+  }
+  // T-4442: the nearest dress of each sex and age whose band has no body yet waits ahead of the
+  // rest (four at most), so the stand-ins above cover the whole crowd soonest.
+  const BAND_FIRST_M = 1e5;
+  function rankOf(id) {
+    const d = nearestOf.get(id) ?? Infinity, band = bandOf(id);
+    if (!(d < Infinity) || !band) return d;
+    for (const [them, b] of bodies) {
+      if (them === id || b.status === 'failed' || bandOf(them) !== band) continue;
+      if (b.status !== 'loading' || (nearestOf.get(them) ?? Infinity) < d) return d;
+    }
+    return d - BAND_FIRST_M;
   }
 
   function mountMid(b) {
@@ -1077,8 +1119,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
    * figure's `dress_of`); `actor` their figure (or as much of one as the day lists), for the
    * plain clothes of their body as humans.js puts them on (human-wear.js wornDress).
    */
-  function looksOf(key, body, dressOf = key, actor = null) {
-    const looks = kit?.persons?.[key]?.looks ?? null;
+  function looksOf(key, body, dressOf = key, actor = null, own = null) {
+    const looks = own ?? kit?.persons?.[key]?.looks ?? null;
     const skin = COMPLEXION_TINT[looks?.complexion?.drawn] ?? DEFAULT_SKIN;
     const hair = HAIR_COLOURS[looks?.hair?.drawn] ?? DEFAULT_HAIR;
     const scale = stature(key);
@@ -1138,6 +1180,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.dressOf = o.dress_of ?? o.person;
         p.lookKey = o.dress_of ?? null;
         p.look1933 = o.look1933 ?? null;
+        // T-4415: a wear named by the source (the 1893 fair's Columbian Guards) is worn as chosen.
+        p.wear = o.wear ?? null;
+        // T-4404: a source's anonymous person may carry their own looks (complexion, hair).
+        p.ownLooks = o.looks ?? null;
         p.farOnly = o.far !== false;
         p.load = LOADS[o.load] ? o.load : null;
         p.kind = o.kind ?? null;
@@ -1191,9 +1237,16 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.assetId = o.asset_id;
         p.dressOf = o.dress_of ?? o.person;
         p.look1933 = o.look1933 ?? null;
+        p.wear = o.wear ?? null;
+        p.ownLooks = o.looks ?? null;   // T-4404, as above
         // T-4149: a source's standing people (the fire's refugees, fire-refuges.js) may be drawn only
         // here (`far`), never handed over, and hold what they carried (`load`); the day's never do.
         p.farOnly = o.far === true;
+        // T-4175: a source's standing people may jump up at a moment of its own (`bounce(key)`, metres
+        // over where they stand: the ball grounds' crowd at a home hit), drawn here only.
+        p.bounce = typeof o.bounce === 'function' ? o.bounce : null;
+        // T-4425: a source's person at a height of its own (one seated, fair-sitters-1933.js).
+        p.fixedY = Number.isFinite(o.y) ? o.y : null;
         p.task = o.task ?? null;
         p.outfitPin = o.outfitPin;
         p.load = LOADS[o.load] ? o.load : null;
@@ -1662,8 +1715,11 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     addSource(src) {
       if (!src) return () => {};
       sources.add(src); readAt = -Infinity;
+      for (const [id, band] of Object.entries(src.bands ?? {})) if (band && !bandHint.has(id)) bandHint.set(id, band);
       return () => { if (sources.delete(src)) readAt = -Infinity; };
     },
+    /** T-4425: a source's list changed (one of its people now drawn whole elsewhere): read again next frame. */
+    refresh() { readAt = -Infinity; },
     /**
      * T-4178, HARNESS ONLY: draw on held frames (the clock stopped) as on a running one, every
      * fade settled at once and nobody handed to a whole figure, so a held frame shows the
@@ -1869,7 +1925,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           // A spectator at our elbow has the same claim as someone walking by.
           for (const p of ranked) {
             if (walkers.count > walkers.cap || asked >= HAND_PER_SORT) break;
-            if (p.d >= m0 + NEAR_STEP_M * headroom.level || !p.farOnly || p.walker || p.gone || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
+            // T-4425: one seated (a height of their own) is never made a standing whole figure.
+            if (p.d >= m0 + NEAR_STEP_M * headroom.level || !p.farOnly || p.fixedY != null || p.walker || p.gone || clock < (p.refused ?? -Infinity) + HAND_RETRY_S) continue;
             let y = p.y;
             if (p.route) {
               if (p.pivot > 0 || p.yPath != null || !((p.loopFade ?? 0) >= 1) || !(p.cum[p.cum.length - 1] - p.s > WALKER_END_M + 4)) continue;
@@ -1938,6 +1995,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       const waitingWhy = { bodies: 0, cards: 0, atlas: 0 };
       const step = Math.max(0, dt || 0);
       drawNo++;
+      let standIns = 0;
+      standInCache.clear();
       for (const p of order) {
         if (half && p.route && p.t >= 1 && p.card >= 1 && p.v === p.tv && !p.handing && !p.walker && p.reveal == null) { p.lag = (p.lag ?? 0) + step; continue; }
         if (p.walker) {
@@ -1994,18 +2053,25 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         p.wm = p.v * (1 - p.t); p.wf = p.v * p.t;
         if (p.route) { p.wm *= p.loopFade ?? 1; p.wf *= p.loopFade ?? 1; }
         if (p.wm <= 0 && p.wf <= 0) continue;
-        const b = p.body ?? bodyFor(p.assetId);
+        let b = p.body ?? bodyFor(p.assetId), dressId = p.assetId;
         if (b.status !== 'ready') {
-          if (renderer) { p.reveal = 0; p.wm = p.wf = 0; }
-          if (b.status === 'loading' || b.status === 'warming') { waiting++; waitingWhy.bodies++; }
+          // T-4435: until their own dress's body is made, one of the same sex and age is drawn
+          // on a body already made (`standInFor`), never nobody. On a phone that took up to a
+          // minute from arriving at the fair, and they were missing all that while.
+          const stand = standInFor(p.assetId, p.wm <= 0 && p.t >= 1);
           p.body = b.status === 'loading' ? null : b;
-          continue;
-        }
-        p.body = b;
+          if (!stand) {
+            if (renderer) { p.reveal = 0; p.wm = p.wf = 0; }
+            if (b.status === 'loading' || b.status === 'warming') { waiting++; waitingWhy.bodies++; }
+            continue;
+          }
+          [dressId, b] = stand;
+          standIns++;
+        } else p.body = b;
         // At most one dress's pictures baked a frame (24 small draws).
         if (haveAtlas && !b.baked && baked < 1 && bakeReady(b.body)) {
           const k0 = performance.now();
-          b.baked = bake(p.assetId, b.body); baked++;
+          b.baked = bake(dressId, b.body); baked++;
           bakeMs += performance.now() - k0;
         }
         // Logical visibility also drives routes and hand-offs. If loading took longer
@@ -2029,7 +2095,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // Kevin, 2026-11-29 (people bob on stairs): one walking a way up a stoop stands at the
         // height the way gives (humans.js standY, eased across each riser), not at whichever
         // tread the ground under them is read from, a jump of a riser at a time.
-        const standY = (p.actor ?? p.handing)?.standY;
+        const standY = (p.actor ?? p.handing)?.standY ?? p.fixedY;
         if (Number.isFinite(standY)) { p.y = standY; p.ye = p.e; p.yn = p.n; }
         else if (p.route && p.yPath != null) p.y = p.yPath;
         else if (p.y == null || Math.abs(p.ye - p.e) + Math.abs(p.yn - p.n) > (p.t > 0.5 ? GROUND_CARD_M : GROUND_MID_M)) {
@@ -2057,7 +2123,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           p.ydAt = drawNo; p.yde = p.e; p.ydn = p.n;
         }
         if (!p.look || (!p.look.looked && kit) || p.look.body !== b.body || p.look.season !== (humans?.season ?? 'summer')) p.look = looksOf(p.lookKey ?? p.key, b.body, p.dressOf ?? p.key,
-          p.actor ?? { personId: p.key, instance: { scene, appearance: { asset_id: p.assetId, ...(scene === '1893' || scene === '1933' ? { dress_of:p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}) } } });
+          p.actor ?? { personId: p.key, instance: { scene, appearance: { asset_id: dressId, ...(scene === '1893' || scene === '1933' ? { dress_of:p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}), ...(p.wear ? { wear: p.wear } : {}) } } }, p.ownLooks);
         const want = p.heading ?? 0;
         if (p.hd == null || drawNo - (p.hdAt ?? -9) > 3) p.hd = want;
         else { const d = ((want - p.hd + 540) % 360) - 180, most = Math.min(TURN_DEG_S * step, TURN_FRAME_DEG); p.hd = (p.hd + Math.max(-most, Math.min(most, d)) + 360) % 360; }
@@ -2091,6 +2157,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         else if (p.wm > 0 && (!cull || inView(p))) {
           const i = b.mesh.count++;
           w3.set(p.e, p.yd, -p.n);
+          if (p.bounce) w3.y += p.bounce(p.key) || 0;
           q.setFromAxisAngle(up, yaw); s3.setScalar(p.look.scale);
           m4.compose(w3, q, s3);
           b.mesh.setMatrixAt(i, m4);
@@ -2110,8 +2177,9 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         if (!half && wf > 0 && haveAtlas && b.baked && cardAttrs && nFar < Math.min(caps.far, cardAttrs.cap)) {
           const i = nFar++;
           cardAttrs.pos.setXYZW(i, p.e, p.yd, -p.n, yaw);
+          if (p.bounce) cardAttrs.pos.setY(i, p.yd + (p.bounce(p.key) || 0));
           const pose = p.walk ? (p.cycle < 0.5 ? 1 : 2) : 0;
-          cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(p.assetId) * cardCols + pose * CARD_YAWS, Math.min(1, wf), p.look.shade);
+          cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(dressId) * cardCols + pose * CARD_YAWS, Math.min(1, wf), p.look.shade);
           const dc = p.look.card;
           for (let k = 0; k < CARD_SLOTS; k++) {
             if (dc) cardAttrs.dress[k].setXYZ(i, dc[k * 3], dc[k * 3 + 1], dc[k * 3 + 2]);
@@ -2167,7 +2235,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         cardMesh.visible = shown;
         for (const a of [cardAttrs.pos, cardAttrs.cell, ...cardAttrs.dress]) { a.needsUpdate = true; a.clearUpdateRanges?.(); a.addUpdateRange?.(0, nFar * a.itemSize); }
       }
-      stats.mid = nMid; stats.far = nFar; stats.midTriangles = tris; stats.waiting = waiting; stats.waitingWhy = waitingWhy;
+      stats.mid = nMid; stats.far = nFar; stats.midTriangles = tris; stats.waiting = waiting; stats.waitingWhy = waitingWhy; stats.standIns = standIns;
       // The frame's own cost; a dress's one-off bake is kept apart (`bakeMs`, the last one).
       stats.ms = stats.ms * 0.9 + (performance.now() - f0 - bakeMs) * 0.1;
       if (bakeMs) stats.bakeMs = bakeMs;

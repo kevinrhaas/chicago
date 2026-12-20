@@ -1,0 +1,28 @@
+{
+ "id": "habs_clarke_house_il_135_photo_1",
+ "type": "photograph",
+ "citation": "Historic American Buildings Survey photograph IL-135-1, 'Original Location, 16th Street and Michigan Av; West and south elevations', a copy of a photograph printed in Harper's Weekly (special Chicago number, 1902). HABS IL-135. Library of Congress, Prints and Photographs Division.",
+ "author": "Unknown photographer; copied for the Historic American Buildings Survey",
+ "date": "before 1872 (copied 1934-1935)",
+ "describes_date": "before 1872, the house at its first site on Michigan Avenue",
+ "repository": "Library of Congress, Prints and Photographs Division (HABS/HAER/HALS collection), item il0096",
+ "url": "https://www.loc.gov/item/il0096/",
+ "locator": "Photograph 1 of the HABS key to photographs: the west front with its four-columned pedimented portico on the raised basement, wide steps down to the ground, the cupola with paired round-headed windows, the chimneys and the shuttered south side.",
+ "tier": 3,
+ "rights_status": "public_domain",
+ "rights_note": "A photograph of the house before 1872, published in Harper's Weekly in 1902; public domain in the United States.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2026-12-18 (T-4195) from the Library's master TIFF (tile.loc.gov storage-services, master/pnp/habshaer/il/il0000/il0096/photos/061183pu.tif).",
+ "note": "The only picture found of the house at its first site, with its front portico.",
+ "what_it_supplies": [
+  "the front portico: four columns, entablature, pediment, wide steps",
+  "the cupola's form",
+  "the white clapboard and dark shutters"
+ ],
+ "what_it_does_not_supply": [
+  "dimensions",
+  "the rear portico",
+  "the grounds"
+ ]
+}

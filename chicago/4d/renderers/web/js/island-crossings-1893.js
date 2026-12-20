@@ -4,35 +4,39 @@
 // distances to the two intersections with the lagoon mask, not extra piers.
 // Arnold & Higinbotham, Official Views, plates 44, 46, 48 and 53 show the open
 // lattice ribs, masonry approaches and light rails. Other styles, widths,
-// rises and lamp placement are estimates. Plates 44, 48 and 53 show
+// rises and lamp placement are estimates. T-4407: the electric launches ran under the lagoon
+// bridges on their circuit (Flinn, p. 20), so the four iron arches and two timber spans it passes rise to clear a
+// launch's awning (Illinois 1.8, Café de la Marine 1.3, Fisheries 2.0, Sixtieth Street 2.4, Rose
+// Garden 1.65, Hunters' Camp north 1.6 before).
+// Plates 44, 48 and 53 show
 // rail posts without standards on the three photographed spans. Lamps
 // along the shore are distinct from lamps on the deck.
 export const islandCrossings = [
   { id: 'island_illinois', label: 'Illinois crossing',
     note: 'The crescent by the Illinois Building met the walk south of North Pond here. The route follows the Union News plan. The open ribs borrow their form from the photographed crossing farther south. The lamps are estimates.',
     a: [4470, -10946.7], b: [4536.11, -10953.44],
-    width: 8.4, rise: 1.8, banks: [13.84, 44.24], style: 'iron', lamps: true },
+    width: 8.4, rise: 2.6, banks: [13.84, 44.24], style: 'iron', lamps: true },
   { id: 'island_marine_cafe', label: 'Café de la Marine bridge',
     note: 'From the Woman’s Building this arch led toward the French café with its steep roofs. Official Views plate 48 shows the crossed lattice ribs, two rails and rough masonry at the ends.',
     a: [4472, -11010], b: [4511, -11028],
-    width: 6, rise: 1.3, banks: [12.6, 30.93], style: 'iron', lamps: false },
+    width: 6, rise: 2.6, banks: [12.6, 30.93], style: 'iron', lamps: false },
   { id: 'island_fisheries', label: 'Wooded Island to Fisheries',
     note: 'The island path forks here. Walk inland between the trees to the Japanese Ho-o-den or cross the lagoon toward the round Fisheries pavilion. The ironwork is inferred from nearby bridges.',
     a: [4491, -11131], b: [4559.98, -11101.57],
-    width: 6, rise: 2, banks: [15.31, 61.16], style: 'iron', lamps: true },
+    width: 6, rise: 2.6, banks: [15.31, 61.16], style: 'iron', lamps: true },
   { id: 'island_ho_o_den', label: 'Wooded Island bridge at Sixtieth Street',
     note: 'Two pale, antlered figures flank the steps on the west bank. Official Views plate 44 shows the animals high on their plinths and the open metal lattice under the deck. The stair dimensions are estimates.',
     a: [4398, -11220.82], b: [4456, -11220.44],
-    width: 6, rise: 2.4, banks: [15.85, 43.95], style: 'iron', lamps: false,
+    width: 6, rise: 2.7, banks: [15.85, 43.95], style: 'iron', lamps: false,
     stairsA: { count: 8, rise: 1.2, run: 3.6 }, landing: stags },
   { id: 'island_rose_garden', label: 'Rose Garden crossing',
     note: 'The approach from Sixty-second Street led to the south garden paths. The Horticultural Department included the whole island in its exhibit. The alignment follows the fair plan and the timber construction is inferred.',
     a: [4397, -11542.64], b: [4455, -11542.65],
-    width: 6, rise: 1.65, banks: [15.71, 40.49], style: 'timber', lamps: false },
+    width: 6, rise: 1.9, banks: [15.71, 40.49], style: 'timber', lamps: false },
   { id: 'island_camp_north', label: 'Hunters’ Camp north bridge',
     note: 'The plan shows a small island between the winding garden paths and the exhibition avenues. This reconstruction leaves room to step off by the cabin. The timber span and its slope are estimates.',
     a: [4536, -11632], b: [4561, -11682],
-    width: 5, rise: 1.6, banks: [15.86, 41.42], style: 'timber', lamps: false },
+    width: 5, rise: 1.85, banks: [15.86, 41.42], style: 'timber', lamps: false },
   { id: 'island_camp_south', label: 'Hunters’ Camp south bridge',
     note: 'This crossing linked the camp to the avenue between Mines and Electricity. Two short spans leave a garden path between them. The landing and woodwork are reconstructed from the mapped shore.',
     a: [4562, -11690], b: [4581, -11742],

@@ -57,6 +57,12 @@ export default register('hud', {
   'pilot.ashore': 'Go ashore',
   'pilot.speed': '{knots} knots',
   'pilot.held': 'held: {why}',
+  // T-4413 boats: riding while her captain sails her (boat-captain.js).
+  'pilot.riding': 'Riding aboard',
+  'pilot.captain': 'Her captain sails her · Interact (R): Take the helm',
+  'pilot.captain.touch': 'Her captain sails her · Interact: Take the helm',
+  'pilot.alongside': 'coming alongside her berth',
+  'pilot.moored': 'alongside her berth again',
   // T-4118: the camera while driving (drive-view.js): V and the bar's view key step through them.
   'drive.view.helm': 'From the helm',
   'drive.view.box': 'From the box',
@@ -96,6 +102,17 @@ export default register('hud', {
   // T-3978: aboard a train, a horse car or an omnibus (transit-ride.js), on the travel bar.
   'transit.riding': 'Riding',
   'transit.getOff': 'Get off',
+  // T-4413 land: at the wheel, the controller or the handle of a 1933 vehicle (transit-ride.js).
+  'transit.speed': '{mph} mph',
+  'transit.held': 'held: {why}',
+  'transit.keys': 'W go · S brake, hold to back · A/D steer',
+  'transit.stick': 'Stick: up go · down brake, hold to back · sideways steer',
+  'transit.keysTrack': 'W go · S brake, hold to back',
+  'transit.stickTrack': 'Stick: up go · down brake, hold to back',
+  'drive.view.wheel': 'From the wheel',
+  'drive.key.wheel': 'Wheel',
+  'drive.view.handles': 'From the handle',
+  'drive.key.handles': 'Handle',
   'riding.walk': 'walking',
   'riding.trot': 'trotting',
   'riding.canter': 'cantering',

@@ -1,0 +1,24 @@
+{
+  "id": "youatt_1871_the_dog",
+  "type": "book",
+  "citation": "William Youatt, The Dog. London and New York: Longmans, Green, and Co., 1871 (under the superintendence of the Society for the Diffusion of Useful Knowledge).",
+  "author": "William Youatt (1776-1847)",
+  "date": "1871",
+  "describes_date": "dogs as kept in the 1840s-1870s",
+  "repository": "University of Glasgow Library, digitized by the Internet Archive (identifier b21459277)",
+  "url": "https://archive.org/details/b21459277",
+  "locator": "p. 63, engraving 'The Scotch Sheep-Dog' (leaf n76 of the scan); pp. 65-66, 'The Drover's Dog'; p. 92, 'The Pointer'; p. 101, 'The Terrier'.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1871; the scan is marked with the Creative Commons Public Domain Mark by the University of Glasgow Library. No page image is committed.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-3553 P11) from the Internet Archive's page images of pp. 63-65, 83-101 and the book's OCR text.",
+  "what_it_supplies": [
+    "Period side views of the working and common dogs of the day: the sheep-dog's and drover's dog's build (a medium dog, deep chest, pricked or half-dropped ears, a long brushed tail) and the short-coated pointer and terrier."
+  ],
+  "what_it_does_not_supply": [
+    "Any Chicago dog, its kind, colour or number; how many households kept one."
+  ],
+  "note": "T-3553 P11: the shape of the 1871 town's dogs, a common cur of sheep-dog build. Colours and numbers are reconstructed."
+}

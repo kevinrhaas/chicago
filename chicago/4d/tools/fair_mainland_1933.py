@@ -57,15 +57,27 @@ def projection(survey, raster, registration):
 def streets(raster, registration):
     survey = read(TRACE / "south_side.json")
     x0, y0, scale = projection(survey, raster, registration)
+    # gaps-3b. Ellis and Lake Park Avenues past Michael Reese Hospital, redrawn in local metres
+    # from the Sanborn sheet the hospital is built from (south_landmark_sites.json "streets").
+    realign = read(TRACE / "south_landmark_sites.json").get("streets", {})
     for i, (name, points) in enumerate(survey["streets"]):
         extra = ["sanborn_1912_chicago_v4_sheet_83"] if name == "East 35th Street" else []
         key = f"south_side_{i+1:02d}"
+        line = [[round(x0+x*scale, 2), round(y0-y*scale, 2)] for x, y in points]
+        if key in realign:
+            name, line, extra = realign[key]["name"], realign[key]["points"], extra + realign[key]["sources"]
         yield {"type": "Feature", "id": key, "properties": {
             "id": key, "name": name, "district": "south_side", "role": "street",
             "describes": "1926", "sources": survey["source_ids"][:1]+extra,
             "checked_in_1933": survey["source_ids"][1:2]},
-            "geometry": {"type": "LineString", "coordinates": [
-                [round(x0+x*scale, 2), round(y0-y*scale, 2)] for x, y in points]}}
+            "geometry": {"type": "LineString", "coordinates": line}}
+    # T-4421. Giles (Forest) Avenue, drawn on the Sanborn sheets but not
+    # traced from the USGS survey; already in local metres.
+    giles = read(TRACE / "giles_avenue_1933.json")
+    yield {"type": "Feature", "id": giles["id"], "properties": {
+        "id": giles["id"], "name": giles["name"], "district": "south_side", "role": "street",
+        "describes": giles["describes"], "sources": giles["sources"], "checked_in_1933": []},
+        "geometry": {"type": "LineString", "coordinates": giles["points"]}}
 
 
 def railway(context, survey, project):
@@ -93,7 +105,8 @@ def railway(context, survey, project):
         raise ValueError("Check the inherited Illinois Central section")
     aprons = [[[round(x0+x*scale, 2), round(y0-y*scale, 2)] for x, y in ring]
               for ring in survey["ballast"]]
-    return {"groups": groups, "ballast": aprons, "pitch_m": pitch, "gauge_m": old["gauge_m"],
+    station = central_station_tracks(groups, aprons, pitch)
+    return {"groups": groups, "ballast": aprons, "station": station, "pitch_m": pitch, "gauge_m": old["gauge_m"],
             "tie_m": [old["ties"][k] for k in ("length_m", "width_m", "spacing_m")],
             "rail_m": [old["rail"][k] for k in ("head_width_m", "height_m")],
             "source_ids": survey["source_ids"][:2] + old["sources"] + [survey["ballast_source"],
@@ -105,6 +118,55 @@ def railway(context, survey, project):
                     "The 1933 panoramas show overhead steelwork. The wire supports, track assignments and boarding platforms are estimates. "
                     "The two electric cars follow the 1926 Illinois Central motor and trailer dimensions. "
                     "The trip between 12th, 18th and 23rd Streets illustrates suburban travel. Stops, reversals and times are reconstructed."}
+
+
+def central_station_tracks(groups, aprons, pitch):
+    """T-4424: Central Station's stub tracks, their fan and lead (surroundings_1933.json).
+
+    Appended after the surveyed groups so every index other modules use stays put.
+    Returns the platform layout surroundings-1933.js builds on."""
+    spec = read(TRACE / "surroundings_1933.json")["station"]
+    lead = spec["lead"]
+    (e0, n0), (e1, n1) = lead[0], lead[1]
+    length = ((e1-e0)**2 + (n1-n0)**2) ** .5
+    # rail-yards-1933.js offsets a group's tracks along (dn, -de) / length.
+    ue, un = (n1-n0)/length, -(e1-e0)/length
+    joins = [[round(e0+ue*k*pitch/2, 2), round(n0+un*k*pitch/2, 2)] for k in (1, -1)]
+    west = min(joins)
+    east = max(joins)
+    lines = []
+    for i, e in enumerate(spec["tracks"]):
+        join = west if e < lead[0][0] else east
+        line = [[e, spec["bumper_n"]], [e, spec["fan_n"]], join]
+        groups.append({"name": f"Central Station platform track {i+1}", "count": 1, "line": line})
+        lines.append(LineString(line))
+    groups.append({"name": "Central Station lead", "count": 2, "line": lead})
+    lines.append(LineString(lead))
+    bed = unary_union([*(l.buffer(2.4, cap_style="flat") for l in lines[:-1]),
+                       lines[-1].buffer(pitch+.25, cap_style="flat"),
+                       box(min(spec["tracks"][0]-2.4, spec["platforms"][0][0]-.9), spec["platform_n"][1],
+                           max(spec["tracks"][-1]+2.4, spec["platforms"][-1][1]+.9), spec["bumper_n"])])
+    bed = bed.simplify(.3)
+    if bed.geom_type != "Polygon" or not bed.is_valid:
+        raise ValueError("Central Station's bed is not one polygon")
+    aprons.append([[round(x, 2), round(y, 2)] for x, y in list(bed.exterior.coords)[:-1]])
+    return {"bumper_n": spec["bumper_n"], "platform_n": spec["platform_n"], "canopy_n": spec["canopy_n"],
+            "platforms": spec["platforms"], "first_group": len(groups)-len(spec["tracks"])-1}
+
+
+def cut_streets(features):
+    """T-4424: drop the street ends that lie on Central Station's tracks (surroundings_1933.json)."""
+    spec = read(TRACE / "surroundings_1933.json")["street_cut"]
+    cut = Polygon(spec["pts"])
+    for item in features:
+        if item["id"] not in spec["routes"]:
+            continue
+        rest = shape(item["geometry"]).difference(cut)
+        parts = list(getattr(rest, "geoms", [rest]))
+        keep = max(parts, key=lambda g: g.length)
+        if keep.is_empty or keep.geom_type != "LineString":
+            raise ValueError(f"Cutting {item['id']} left no street")
+        item["geometry"]["coordinates"] = [[round(x, 2), round(y, 2)] for x, y in keep.coords]
 
 
 def reserve(context, water, tracks):
@@ -171,6 +233,8 @@ def compile_mainland(context, water, raster, registration):
         *(h["source_ids"] for h in earlier_houses)))
     # Reserve each house including its stoop, wings and rear ranges.
     obstacles = unary_union([obstacles, *(reserve_geometry(h, ROOT).buffer(5) for h in earlier_houses)])
+    # T-4418: Central Station and the viaducts (surroundings-1933.js) stand clear of survey boxes.
+    obstacles = unary_union([obstacles, *(Polygon(s["pts"]) for s in read(TRACE / "surroundings_1933.json")["reserve"])])
     protected = prep(obstacles)
     width, height = raster["size_px"]
     ink = np.zeros((height, width), dtype=bool)
@@ -268,6 +332,15 @@ def compile_mainland(context, water, raster, registration):
         raise ValueError("Lost the South Side survey or Prairie Avenue measurements")
     # Do not renumber the original district's building picks.
     masses.extend(western)
+    # T-4400. Lay the block, lot and alley pattern over the survey and
+    # rebuild generic ink rectangles as period houses, flats and shops.
+    import south_fabric_1933 as fabric
+    rail_edge = np.interp(np.arange(height), *np.array(survey["rail_west"]).T[::-1])
+    kept, added, city_fabric, fabric_trees = fabric.build(context, masses, obstacles, ink, project, rail_edge)
+    masses = kept + added
+    city_fabric["walk_rows"] = fabric.walk_rows(context, obstacles, rail_edge, project)
+    context["south_fabric"] = city_fabric
+    context["source_ids"] = sorted(set(context["source_ids"]) | set(fabric.SOURCES))
     # Keep existing 1904 tree positions on the parkway only where the 1933
     # grid still agrees. Material and scale are proxies, not a tree census.
     plans = [rotate(box(m["e"]-m["w"]/2, m["n"]-m["d"]/2,
@@ -294,6 +367,16 @@ def compile_mainland(context, water, raster, registration):
         context["fair_furnishings"].append(["elm",e,n,h,0,None,0,0])
     import parkway_1933
     parkway_1933.plant(context, read(ROOT / "street_trees/1904.json"), protected, buildings, trees)
+    # T-4400 parkway elms on the residential frontages, clear of every house.
+    for (e, n), height_m in fabric_trees:
+        point = Point(e, n)
+        if protected.intersects(point) or len(buildings.query(point, predicate="dwithin", distance=1.6)):
+            continue
+        if any((x-e)**2+(y-n)**2 < 64 for x, y in trees[-40:]):
+            continue
+        e, n = round(e, 2), round(n, 2)
+        trees.append((e, n))
+        context["fair_furnishings"].append(["elm", e, n, round(height_m, 1), 0, None, 0, 0])
     context["mainland_tree_count"] = len(trees)
     context["source_ids"] = sorted(set(context["source_ids"]) | {
         "chicago_tribune_1922_07_06_pullman_wrecked", "glessner_prairie_avenue_in_the_news_1933",

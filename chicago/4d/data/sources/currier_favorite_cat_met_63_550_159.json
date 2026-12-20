@@ -1,0 +1,24 @@
+{
+  "id": "currier_favorite_cat_met_63_550_159",
+  "type": "illustration",
+  "citation": "Nathaniel Currier, The Favorite Cat, hand-coloured lithograph, New York, 1838-48. The Metropolitan Museum of Art, accession 63.550.159 (Bequest of Adele S. Colgate, 1962).",
+  "author": "Nathaniel Currier (1813-1888), lithographer and publisher",
+  "date": "1838-1848",
+  "describes_date": "an American house cat of the 1840s",
+  "repository": "The Metropolitan Museum of Art, New York (Open Access)",
+  "url": "https://www.metmuseum.org/art/collection/search/357184",
+  "locator": "The whole print: a grey tabby, half-length, frontal, with a white chest and muzzle.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "The Met's collection API gives isPublicDomain true for object 357184; its Open Access images are free for any use. No image is committed.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-3553 P11) from the Met's collection API record for object 357184 and its web-large image.",
+  "what_it_supplies": [
+    "A period American picture of a house cat's look: a grey tabby's barred coat, white chest and muzzle, the head's breadth and ears."
+  ],
+  "what_it_does_not_supply": [
+    "The cat's whole body or pose (the print is half-length); any Chicago cat or how many there were."
+  ],
+  "note": "T-3553 P11: the coat of the 1871 town's cats. Their body proportions and poses are reconstructed."
+}

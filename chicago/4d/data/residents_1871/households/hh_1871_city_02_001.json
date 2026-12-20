@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_02_001",
  "scene": "1871",
- "name": "The Cronin household at 166 N. Elizabeth",
+ "name": "The Gillan household at 176 N. Elizabeth",
  "head": "hh_1871_city_02_001_1",
  "division": "city_02",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0524_035_n_04",
+   "place_or_structure_id": "context1871_core_0524_035_n_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Timothy Cronin at 166 N. Elizabeth (p. 235); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Dennis Gillan at 176 N. Elizabeth (p. 356); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 235",
-   "claim": "The head of the household as the alphabetical directory prints them: Cronin Timothy, laborer, r. 166 N. Elizabeth. The rest of the household is reconstructed."
+   "locator": "p. 356",
+   "claim": "The head of the household as the alphabetical directory prints them: Gillan Dennis, laborer, r. 176 N. Elizabeth. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_02_001_1",
-   "name": "Timothy Cronin",
+   "name": "Dennis Gillan",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 235."
+    "note": "As Edwards' 1871 directory prints the calling, p. 356."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 235: printed 'Cronin Timothy', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 356: printed 'Gillan Dennis', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 235)",
+     "value": "As Edwards' 1871 directory prints it (p. 356)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "166 N. Elizabeth",
+     "value": "176 N. Elizabeth",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house at 46 Michigan av.",
+     "value": "A commission house at 74 Market",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 235",
-     "claim": "Cronin Timothy, laborer, r. 166 N. Elizabeth"
+     "locator": "p. 356",
+     "claim": "Gillan Dennis, laborer, r. 176 N. Elizabeth"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Timothy Cronin, laborer, living at 166 N. Elizabeth (p. 235). He was born about 1821 in County Donegal, Ireland and came to Chicago about 1866. He works as a laborer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a commission house at 46 Michigan av.. The family's church is Holy Family."
+     "Edwards' 1871 directory prints Dennis Gillan, laborer, living at 176 N. Elizabeth (p. 356). He was born about 1821 in County Donegal, Ireland and came to Chicago about 1866. He works as a laborer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a commission house at 74 Market. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_02_001_2",
-   "name": "Margaret Cronin",
+   "name": "Margaret Gillan",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1825 in County Donegal, Ireland and came to Chicago about 1866. She keeps house for her husband Timothy and their family in the city's outer streets. The family's church is Holy Family."
+     "She was born about 1825 in County Donegal, Ireland and came to Chicago about 1866. She keeps house for her husband Dennis and their family in the city's outer streets. The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_city_02_001_3",
-   "name": "Mary Cronin",
+   "name": "Mary Gillan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_city_02_001_4",
-   "name": "Hannah Cronin",
+   "name": "Hannah Gillan",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -423,7 +423,7 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house at 59 W. Randolph",
+     "value": "A commission house at 209 Kinzie",
      "grade": "reconstructed"
     }
    ],
@@ -434,7 +434,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "He was born about 1838 in County Clare, Ireland. He boards with the Cronin household and works as a drayman. On a working day he leaves home in the morning for work at a commission house at 59 W. Randolph."
+     "He was born about 1838 in County Clare, Ireland. He boards with the Gillan household and works as a drayman. On a working day he leaves home in the morning for work at a commission house at 209 Kinzie."
     ]
    }
   }

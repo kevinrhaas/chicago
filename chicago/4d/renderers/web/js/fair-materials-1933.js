@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import { pigmentKey, pigments } from './fair-pigments.js';
-import {fairLight,fountainPhase,illuminations} from './fair-lighting-1933.js';
+import {fairLight,fairGain,fountainPhase,illuminations} from './fair-lighting-1933.js';
 
 const PLASTER=0, PANEL=1, STONE=2, WOOD=3, ROCK=4, ROOF=5, GLASS=6, METAL=7, SHINGLE=8, MURAL=9, GRANITE=10;
 const metres=[2.,2.44,3.,2.,2.8,3.2,3,1.5,1.52,.68,4.25];
@@ -287,7 +287,7 @@ const bricks=pigments([0x6c9896,0xb9cfb9,0xc2cc8d,0x467477,0x608885,0xf5ba50]);
 const DIFFUSE_GLASS=15;
 const canvas=pigments([0xf8bb30,0x201e23,0xdfb252]);
 const masonry=new Set(['prairie_1801','prairie_1900','adler_planetarium','field_museum_natural_history','john_g_shedd_aquarium',
-  'maya_temple','soldier_field','sample_residence_b']);
+  'maya_temple','soldier_field','sample_residence_b','victory_monument_1933']);
 const lagoonBridges=new Set(['north_bridge_1933','science_bridge_1933','venetian_bridge_1933','lagoon_landing_1933']);
 const timber=new Set(['bench','lido','lido_floor','kiosk','lincoln_group_cabins','rutledge_tavern_1933','fort_dearborn_1933',
   'pageant_stage','pageant_grandstand','wigwam_1933','receiving_shed',
@@ -323,6 +323,17 @@ const electricJet=pigments([0xcbebeb,0x87b6be,0x365762,0x679597]);
 const mirror=pigments([0x4d878d,0xd5dcda,0xa4b9bd]);
 const tread=pigments([0xcac6b9]);
 const gateWall=pigments([0xaf4034,0x558177]);
+// T-4444. The Midway's show fronts, rides and restaurants take the same
+// clear wash as the gates (Guide p. 29, the fair's general practice) and
+// every lamp-paint bulb on them lights. So do the Pabst Casino's front and
+// its glass. Which faces and how strongly are estimates (NIGHT.md).
+const midway=new Set(['streets_paris','paris_adjacent_stand','midway_morocco_stand','heidelberg_1933',
+  'carlsons_restaurant','oriental_village_1933','midway_funhouse','edwards_rancho','flying_turns_entrance',
+  'lindy_loop_1933','bozo_1933','midway_games','ride_booths','fishers_restaurant','midway_miniature_village',
+  'dance_ship_1933','carters_mystery_show','midway_show_fronts','heydey_1933','rapids_1933','seminole_village_1933']);
+const pabstGlass=pigments([0x3d4a57]);
+// The shop windows on Time–Fortune's two ends open on the lit reading room.
+const fortuneEnds=pigments([0x263739,0x2d4245]);
 const towers=new Set(['gate_23rd_1933','north_entrance_booths','general_motors','hall_of_religion','electrical_court',
   'electrical_radio','federal_building','states_building','sears_roebuck','illinois_host_house']);
 const floodlit=new Set([...towers,'hall_of_science_1933','time_fortune_1933',
@@ -330,9 +341,10 @@ const floodlit=new Set([...towers,'hall_of_science_1933','time_fortune_1933',
   'field_museum_natural_history','john_g_shedd_aquarium','chinese_lama_temple',
   'administration_1933','italian_pavilion','swedish_pavilion','foods_agriculture',
   'dairy_exhibit','carters_mystery_show','midway_show_fronts','streets_paris',
-  'horticultural_1933','travel_and_transport','chrysler_motors']);
-function lighting(id,paint,layer,up,low,lit) {
-  if((id==='bozo_1933'||id==='lindy_loop_1933'||id==='dance_ship_1933') && midwayBulb.has(paint))return 7;
+  'horticultural_1933','travel_and_transport','chrysler_motors','pabst_casino_1933',...midway]);
+function lighting(id,paint,layer,up,low,lit,edge) {
+  if(midway.has(id) && midwayBulb.has(paint))return 7;
+  if(id==='pabst_casino_1933' && pabstGlass.has(paint) && Math.abs(up)<.65)return 9;
   if(lampGlass.has(paint)&&lagoonBridges.has(id))return 7;
   if(id==='standard'||id==='globe')return lampGlass.has(paint)?7:0;
   if(id==='whiting_nash_1933') {
@@ -342,6 +354,7 @@ function lighting(id,paint,layer,up,low,lit) {
   }
   if(id==='time_fortune_1933'){
     if(readingRoom.has(paint))return 3;
+    if(fortuneEnds.has(paint) && Math.abs(up)<.65)return 9;
     if(layer===MURAL||low>7.32)return 4;
     if(low>=4.95)return 0;
   }
@@ -369,7 +382,9 @@ function lighting(id,paint,layer,up,low,lit) {
     if(id==='carters_mystery_show' && posters.has(paint))return 4;
   }
   if(id==='general_motors' && low>=14.46-.01 && gmNeon.has(paint))return 11;
-  if(id==='sky_ride_1933')return layer===GLASS?9:low>55?12:0;
+  // T-4444: only the towers' broad shaft and deck faces are washed. The
+  // ropes, stays, lattice and every member under 2 m across stay dark steel.
+  if(id==='sky_ride_1933')return layer===GLASS?9:low>55&&edge>=2&&Math.abs(up)<.65?12:0;
   if(Math.abs(up)>.65)return 0;
   if(layer===GLASS)return 9;
   if(!lit)return 0;
@@ -439,7 +454,14 @@ function assign(geometry,records) {
       // the roof to the crown in one strip. Leave the dome and caps alone.
       if(id==='federal_building' && layer<=PANEL &&
          Math.max(p[k+1],p[k+4],p[k+7])-datum-low>35)layer+=16;
-      else if(layer<16)layer+=16*lighting(id,paint,layer,up,low,lit);
+      else if(layer<16){
+        let edge=Infinity;
+        if(id==='sky_ride_1933') for(let a=0;a<3;a++){
+          const u=k+3*a, v=k+3*((a+1)%3);
+          edge=Math.min(edge,Math.hypot(p[u]-p[v],p[u+1]-p[v+1],p[u+2]-p[v+2]));
+        }
+        layer+=16*lighting(id,paint,layer,up,low,lit,edge);
+      }
       for (let j=i;j<i+3;j++) {
         finish[2*j]=layer;
         finish[2*j+1]=Math.min(255,Math.max(0,Math.round((p[j*3+1]-datum)*4)));
@@ -495,6 +517,7 @@ const fragment=/* glsl */`
 precision highp sampler2DArray;
 uniform sampler2DArray uFairSurfaces;
 uniform float uFairLight;
+uniform float uFairGain;
 uniform float uFountain;
 varying vec4 vFairUv;
 varying vec4 vFairT;
@@ -668,6 +691,7 @@ function patch(material) {
     prior.call(material,shader,renderer);
     shader.uniforms.uFairSurfaces=texture;
     shader.uniforms.uFairLight=fairLight;
+    shader.uniforms.uFairGain=fairGain;
     shader.uniforms.uFountain=fountainPhase;
     shader.vertexShader=vertex+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+project);
     // Finish before colour and confidence tint. Keep the original window and

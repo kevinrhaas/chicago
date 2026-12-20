@@ -1,0 +1,21 @@
+{
+  "id": "worldsfair1893_progress_whaler",
+  "type": "website",
+  "citation": "\"The Last Voyage of the Whaling Bark Progress\" and \"Speaking of Whales\", Chicago's 1893 World's Fair (worldsfairchicago1893.com), 15 June 2020.",
+  "author": "worldsfairchicago1893.com",
+  "date": "2020",
+  "repository": "worldsfairchicago1893.com",
+  "url": "https://worldsfairchicago1893.com/2020/06/15/last-voyage-of-the-whaling-bark-progress/",
+  "locator": "Both posts of 15 June 2020.",
+  "tier": 3,
+  "rights_status": "check_required",
+  "rights_note": "Web article, cited in text only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "The Progress was \"moored along the eastern side of the South Pond\", the only authentic ship exhibit; a period visitor's account says \"they charged a quarter\" to see \"a regular old New Bedford whaler\"."
+  ],
+  "what_it_does_not_supply": [
+    "The day she was brought into South Pond."
+  ]
+}

@@ -611,7 +611,11 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       const near = nearestOnBoundary(e, n, pts);
       if (!near) continue;
       const within = inside(e, n, pts);
-      if (!within && near.d >= WALK.radius) continue;
+      // T-4445: a tall façade holds the eye `standoff` further off its wall than the shoulders,
+      // when the eye faces it (within about 35°): walking past it, or along a walk that runs
+      // close by, keeps the shoulders' clearance alone.
+      const off = fp.standoff > 0 && pts === fp.pts && facing(near, e, n) ? fp.standoff : 0;
+      if (!within && near.d >= WALK.radius + off) continue;
 
       let dx = e - near.e;
       let dy = n - near.n;
@@ -620,10 +624,78 @@ export function createWalker({ camera, terrain, footprints = [], decks = [], spa
       else { dx /= len; dy /= len; }
       // Inside, that vector points into the building; outside, away from it.
       if (within) { dx = -dx; dy = -dy; }
+      if (off && standOffClear(fp, candidates, e, n, near, near.e + dx * (WALK.radius + off), near.n + dy * (WALK.radius + off))) {
+        e = near.e + dx * (WALK.radius + off);
+        n = near.n + dy * (WALK.radius + off);
+        continue;
+      }
+      if (!within && near.d >= WALK.radius) continue;
       e = near.e + dx * WALK.radius;
       n = near.n + dy * WALK.radius;
     }
+    // T-4445: two tall plans that overlap can hand the eye back and forth between them, each
+    // pushing it into the other, so it rests inside their walls. Out of such a plan, to the
+    // nearest point clear of every plan.
+    if (candidates.some((fp) => fp.standoff > 0 && solidAt(fp, e, n) && inside(e, n, fp.pts))) ({ e, n } = nearestClear(candidates, e, n));
     return { e, n };
+  }
+
+  /** T-4445: whether the eye looks at the wall point `near` (from outside its plan). */
+  function facing(near, e, n) {
+    if (!(near.d > 1e-6)) return false;
+    return ((near.e - e) * -Math.sin(state.yaw) + (near.n - n) * Math.cos(state.yaw)) / near.d > 0.82;
+  }
+  /** T-4445: whether pushOut holds the visitor out of `fp` here at all (its own skips). */
+  function solidAt(fp, e, n) {
+    return !(fp.ground || fp.walls || (fp.clearAbove && state.groundY > fp.top) || overhead(fp.guardDeck, e, n)
+      || skipFootprint?.(fp.id, e, n) || laneAt(fp, e, n));
+  }
+  /** T-4445: the nearest point (rings 0.5 m apart, out to 60 m) inside no plan and WALK.radius off each. */
+  function nearestClear(candidates, e, n) {
+    const free = (x, y) => candidates.every((fp) => {
+      if (!solidAt(fp, x, y)) return true;
+      const pts = outlineAt(fp, x, y);
+      if (inside(x, y, pts)) return false;
+      return nearestOnBoundary(x, y, pts).d >= WALK.radius;
+    });
+    for (let r = 0.5; r <= 60; r += 0.5) {
+      const steps = Math.max(12, Math.ceil(2 * Math.PI * r / 0.75));
+      let best = null;
+      for (let k = 0; k < steps; k++) {
+        const a = (k / steps) * 2 * Math.PI, x = e + r * Math.sin(a), y = n + r * Math.cos(a);
+        if (free(x, y) && (terrain.walkSegment?.(x, y, x, y, WALK.stepUp) ?? true)) { best = { e: x, n: y }; break; }
+      }
+      if (best) return best;
+    }
+    return { e, n };
+  }
+
+  /** T-4445: the stand-off only where it is free: on the same floor, out of every other plan. */
+  function standOffClear(own, candidates, e, n, wall, te, tn) {
+    // Not at a stoop, a stair or a ticket lane: a doorway is meant to be reached.
+    if (own.passages || own.walls) return false;
+    const onDeck = (x, y) => decksNear(x, y).some((d) => inside(x, y, d.pts) && !overhead(d, x, y))
+      || surfaceAt(x, y) > terrain.walkHeight(x, y) + WALK.stepUp;
+    // Every point from the stand-off in to the wall, so a step or lane inside the band counts.
+    const band = Math.hypot(te - wall.e, tn - wall.n);
+    // A ramp or stair foot beside the spot counts too (2.5 m either side).
+    const ue = (wall.e - te) / band, un = (wall.n - tn) / band;
+    for (let t = 0; t <= band; t += 0.4) {
+      for (const side of [0, -1.25, 1.25, -2.5, 2.5]) {
+        const x = te + ue * t - un * side, y = tn + un * t + ue * side;
+        if (onDeck(x, y) || candidates.some((fp) => fp.passages && laneAt(fp, x, y))) return false;
+      }
+    }
+    if (Math.abs(surfaceAt(te, tn) - surfaceAt(e, n)) > WALK.stepUp) return false;
+    if (!(terrain.walkSegment?.(e, n, te, tn, WALK.stepUp) ?? true)) return false;
+    for (const fp of candidates) {
+      if (fp === own || fp.ground || fp.walls || fp.passages || (fp.clearAbove && state.groundY > fp.top)
+          || overhead(fp.guardDeck, te, tn) || skipFootprint?.(fp.id, te, tn)) continue;
+      const near = nearestOnBoundary(te, tn, fp.pts);
+      // A walk between two tall walls keeps only the shoulders' clearance.
+      if (near && (near.d < WALK.radius + (fp.standoff || 0) || inside(te, tn, fp.pts))) return false;
+    }
+    return true;
   }
 
   // On a marked flight, a fall beyond a single step is an edge.

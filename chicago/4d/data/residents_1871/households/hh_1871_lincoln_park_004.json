@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_004",
  "scene": "1871",
- "name": "The Foster household at 701 Sedgwick",
+ "name": "The Steinmetz household at 680 Sedgwick",
  "head": "hh_1871_lincoln_park_004_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0346_013_s_11",
+   "place_or_structure_id": "context1871_core_0346_013_s_07",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles A. Foster at 701 Sedgwick (p. 329); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Steinmetz at 680 Sedgwick (p. 854); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 329",
-   "claim": "The head of the household as the alphabetical directory prints them: Foster Charles A., conductor, r. 701 Sedgwick. The rest of the household is reconstructed."
+   "locator": "p. 854",
+   "claim": "The head of the household as the alphabetical directory prints them: Steinmetz William, ropemkr, J. Huber, r. 680 Sedgwick. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_004_1",
-   "name": "Charles A. Foster",
+   "name": "William Steinmetz",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 54,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "conductor",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 329."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 329: printed 'Foster Charles A.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 854: printed 'Steinmetz William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 329)",
+     "value": "As Edwards' 1871 directory prints it (p. 854)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "701 Sedgwick",
+     "value": "680 Sedgwick",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Conductor",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 329",
-     "claim": "Foster Charles A., conductor, r. 701 Sedgwick"
+     "locator": "p. 854",
+     "claim": "Steinmetz William, ropemkr, J. Huber, r. 680 Sedgwick"
     }
    ],
    "history": {
@@ -133,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles A. Foster, conductor, living at 701 Sedgwick (p. 329). He was born about 1817 in Hesse and came to Chicago about 1852. He works as a conductor, and the household lives on the North Side near Lincoln Park. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints William Steinmetz living at 680 Sedgwick (p. 854). He was born about 1817 in Hesse and came to Chicago about 1852. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_004_2",
-   "name": "Christina Foster",
+   "name": "Christina Steinmetz",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -207,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1817 in Hesse and came to Chicago about 1852. She keeps house for her husband Charles and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
+     "She was born about 1817 in Hesse and came to Chicago about 1852. She keeps house for her husband William and their family on the North Side near Lincoln Park. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_004_3",
-   "name": "Jacob Foster",
+   "name": "Jacob Steinmetz",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

@@ -316,16 +316,22 @@ FIRE_WARP = {
 # driver and two conductors take the next card on their street that is still cut for the same body.
 # T-4167 laid the town's houses again (Pine Street, buildings off the walks), so two drivers and two
 # conductors take the nearest card on their street still cut for the same body.
+# T-4183 drew the town to the traced 1868-9 Sanborn sheets and the households moved again, so one driver
+# takes the nearest card on his street still cut for the same body.
+# T-4194 cleared the Haymarket and the Catholic Cemetery of houses, and the households moved again, so one
+# driver and one conductor take the nearest card on their street still cut for the same body.
+# T-4422 fitted more blocks to the sheets and the households moved again, so one driver and three conductors
+# take the nearest card on their street still cut for the same body.
 CREW = {
     "driver": {"asset_id": "mahoney_patrick_1835",
-               "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_020_1", "hh_1871_city_13_003_1",
-                            "hh_1871_north_clark_020_1", "hh_1871_state_madison_033_1", "hh_1871_west_madison_006_1",
+               "dress_of": ["hh_1871_dekoven_059_1", "hh_1871_canal_street_020_1", "hh_1871_city_13_001_1",
+                            "hh_1871_north_clark_013_1", "hh_1871_state_madison_033_1", "hh_1871_west_madison_006_1",
                             "hh_1871_city_11_006_1", "hh_1871_south_clark_012_1", "hh_1871_kilgubbin_001_1",
-                            "hh_1871_water_works_012_1"]},
+                            "hh_1871_water_works_015_1"]},
     "conductor": {"asset_id": "glessner_john_j_1904",
-                  "dress_of": ["hh_1871_city_05_005_1", "hh_1871_archer_road_018_1", "hh_1871_south_wabash_039_1",
+                  "dress_of": ["hh_1871_city_05_004_1", "hh_1871_archer_road_017_1", "hh_1871_south_wabash_041_1",
                                "hh_1871_union_park_009_1", "hh_1871_union_park_004_1", "hh_1871_state_madison_107_1",
-                               "hh_1871_west_madison_049_1", "hh_1871_north_clark_083_1", "hh_1871_west_madison_092_1",
+                               "hh_1871_west_madison_049_1", "hh_1871_north_clark_083_1", "hh_1871_west_madison_089_1",
                                "hh_1871_north_clark_002_1"]},
     "grade": "reconstructed", "liberty": LIBERTY_3868,
     "basis": ("No source read names, describes or uniforms the companies' drivers and conductors in 1871. Each car's driver, "
@@ -1192,6 +1198,84 @@ def single_line(line, centre, c, ends_near):
     return rails, service
 
 
+# T-4194: a building standing in the middle of a street the cars run down (the West Market Hall in
+# the Haymarket, Randolph Street widened round it in 1850). A double line's two tracks part round it,
+# one either side, and close up again beyond. How the Randolph Street cars passed the hall is not
+# recorded: the parting, its clearance and its length are reconstructed (L-1871-markets-parks-4194).
+ISLANDS = [{"structure": "west_market_hall_1871", "clear_m": 1.75, "ramp_m": 30.0}]
+ISLAND_CAR_HALF_M = 1.1     # half a car's body width (the renderer's car envelope, about 2.2 m)
+
+
+def island_polys():
+    out = []
+    for isl in ISLANDS:
+        f = ROOT / "data" / "structures" / f"{isl['structure']}.json"
+        if not f.exists():
+            continue
+        ph = json.loads(f.read_text())["phases"][0]
+        p = ph["position"]
+        datum = json.loads((ROOT / "data" / "datum.json").read_text())
+        oe, on = datum["origin_utm_e"], datum["origin_utm_n"]
+        e0, n0 = p["utm_e"] - oe, p["utm_n"] - on
+        th = math.radians(p["rotation_deg"]); c, s = math.cos(th), math.sin(th)
+        poly = [(e0 + u * c + v * s, n0 - u * s + v * c) for u, v in ph["footprint"]["polygon"]]
+        out.append((poly, isl))
+    return out
+
+
+def parted(centre, c, side):
+    """A double line's track on `side` (+1 right, -1 left) of the centreline, parted round any island
+    the centreline runs through."""
+    windows = []
+    for poly, isl in island_polys():
+        xs, lat = [], 0.0
+        for q in poly:
+            best = None
+            for i in range(1, len(centre)):
+                a, b = centre[i - 1], centre[i]
+                L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1e-9
+                t = max(0.0, min(1.0, ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / (L * L)))
+                px, py = a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])
+                d = math.hypot(q[0] - px, q[1] - py)
+                if best is None or d < best[0]:
+                    best = (d, c[i - 1] + t * L)
+            xs.append(best[1]); lat = max(lat, best[0])
+        if lat > 40.0 or not any(_inside(p, poly) for p in [at(centre, c, x) for x in (sum(xs) / len(xs),)]):
+            continue
+        half = lat + isl["clear_m"] + ISLAND_CAR_HALF_M
+        windows.append((min(xs) - 2.0, max(xs) + 2.0, half, isl["ramp_m"]))
+    if not windows:
+        return offset(centre, side * TRACK_HALF_M)
+
+    def h_at(x):
+        h = TRACK_HALF_M
+        for x0, x1, half, ramp in windows:
+            if x0 <= x <= x1:
+                h = max(h, half)
+            elif x0 - ramp < x < x0:
+                f = (x - (x0 - ramp)) / ramp
+                h = max(h, TRACK_HALF_M + (half - TRACK_HALF_M) * (3 * f * f - 2 * f ** 3))
+            elif x1 < x < x1 + ramp:
+                f = ((x1 + ramp) - x) / ramp
+                h = max(h, TRACK_HALF_M + (half - TRACK_HALF_M) * (3 * f * f - 2 * f ** 3))
+        return h
+    plain = offset(centre, side * TRACK_HALF_M)
+    out = []
+    lo = min(w[0] - w[3] for w in windows); hi = max(w[1] + w[3] for w in windows)
+    pc = cum(plain)
+    # the plain offset outside the windows, and the centre's frame stepped every 2 m inside them
+    before = [p for p, x in zip(plain, c) if x <= lo]
+    after = [p for p, x in zip(plain, c) if x >= hi]
+    xs = [lo + k * 2.0 for k in range(int((hi - lo) / 2.0) + 1)] + [hi]
+    for x in xs:
+        if x < 0 or x > c[-1]:
+            continue
+        (e, n), (rx, rn) = centre_frame(centre, c, x)
+        h = side * h_at(x)
+        out.append((e + rx * h, n + rn * h))
+    return before + out + after
+
+
 def stub_room():
     """T-3868: a double line's stub holds one car. `hold_m`: how far back from the stub's end (along the run)
     a following car waits with its horses' heads clear of the crossover; `clear_m`: how far a leaving car has
@@ -1421,7 +1505,7 @@ def build():
             sec["roadbed"] = bed
         sections.append(sec)
         if line["track"] == "double":
-            right, left = offset(centre, TRACK_HALF_M), offset(centre, -TRACK_HALF_M)
+            right, left = parted(centre, c, 1), parted(centre, c, -1)
             rails.append({"section": line["id"], "pts": rnd(right)})
             rails.append({"section": line["id"], "pts": rnd(left)})
             cr, cl = cum(right), cum(left)

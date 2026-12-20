@@ -101,7 +101,28 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # and cartographic references. Keep the 120 KB compressed first-open cap.
 # T-4271: The three added Prairie Avenue references bring the combined
 # index to 464,846 bytes. Retain the compressed first-open limit of 120 KB.
-INDEX_BUDGET = 468_000
+# T-4418..T-4421: eleven 1933 surroundings, Coliseum and motor-coach records
+# merged onto dev's 1871 missing places take the index to 468,286 bytes with
+# every citation whole. Another conscious 4 KB raw increase; the 120 KB
+# compressed first-open limit is unchanged and nothing is cut.
+# T-4175 (round two): the 1871 ball players' Retrosheet game logs and the clubs' uniform
+# sources, merged onto the above, take it to 472,305 bytes; the same conscious raise, the
+# 120 KB compressed first-open limit unchanged.
+# T-4423..T-4426: five 1933 records (three Sanborn sheets, the Hey Dey patent, the
+# Binga catalogue) merged onto dev's 1893 crowd and trains take the index to
+# 473,361 bytes with every citation whole. Another conscious 4 KB raw increase;
+# the 120 KB compressed first-open limit is unchanged and nothing is cut.
+# T-4408 (2026-12-19): the five fair-edge records (the 60th Street fence and
+# gate photographs, the Tribune and Morse on Stony Island's stands, Rand
+# McNally's handbook) on top of that read 473 537 bytes; the next 4 KB, every
+# citation kept, the 120 KB compressed first-open limit unchanged.
+# All of the above merged together with the 1871 Sanborn fit (T-4422): raised to
+# 480 KB by the owner's choice (2026-12-19), the 120 KB compressed first-open limit
+# unchanged.
+# Batch #3073 with #3064's peoples' villages, Battleship Illinois and caravels read
+# 480,950 bytes: raised to 484 KB by the owner's choice (2026-12-20), the 120 KB
+# compressed first-open limit unchanged and every citation kept.
+INDEX_BUDGET = 484_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

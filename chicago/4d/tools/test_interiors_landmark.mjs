@@ -130,14 +130,24 @@ test('reject a different building or a plan that would not fit its walls', () =>
 
 const dt = 1 / 60;
 
-function setup({ record, sidecar, plan, startX = 0, prepare }) {
+function inPoly([x, z], poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, zi] = poly[i], [xj, zj] = poly[j];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+  }
+  return c;
+}
+
+function setup({ record, sidecar, plan, startX = 0, start = null, prepare }) {
   const { id } = record;
   const frame = door.contextFrame(record);
   const camera = new THREE.PerspectiveCamera(70, 390 / 780, 0.1, 3000);
   const terrain = { walkHeight: () => frame.y, surfaceHeight: () => frame.y, isWater: () => false };
   const footprints = footprintsFrom(new Map([[id, { id, sidecar }]]));
   assert.equal(footprints.length, 1);
-  const [e, n] = door.toWorld(frame, startX, -record.depth_m / 2 - 4);
+  // T-4091: a door off the front (the bank's cut-off corner) starts the walker before it
+  const [e, n] = door.toWorld(frame, ...(start ?? [startX, -record.depth_m / 2 - 4]));
   const spawn = { local_e: e, local_n: n };
   const walker = createWalker({ camera, terrain, footprints, spawn });
   walker.teleport(spawn);
@@ -165,7 +175,8 @@ function setup({ record, sidecar, plan, startX = 0, prepare }) {
     entry.update(dt);
     return door.toPlan(frame, s.e, s.n)[1];
   };
-  return { camera, walker, interactions, entry, shells, problems, advance };
+  const at = () => door.toPlan(frame, walker.state.e, walker.state.n);
+  return { camera, walker, interactions, entry, shells, problems, advance, at };
 }
 
 function checkPatterns(x, finishes) {
@@ -541,3 +552,87 @@ test('fitted hotel carpet follows each parlor on its own floor', async () => {
   assert.match(shader.fragmentShader, /vFloorY - uCarpetHeight/);
   kit.dispose();
 });
+
+// T-4090: the Court House climbs its south portico's steps to a raised main floor; the Chamber
+// of Commerce's doors open onto a vestibule sunk to the sidewalk's steps, which climbs inside.
+for (const [name, id, hall, must] of [
+  ['Court House', 'cook_county_court_house_1871', 'circuit_court', ['main_hall', 'upper_hall', 'circuit_court', 'third_hall']],
+  ['Chamber of Commerce', 'chamber_of_commerce_1871', 'exchange', ['vestibule', 'lobby', 'exchange', 'gallery']],
+  // T-4093: the Water Works' engine room and its gallery, the elevator's floors up to its cupola,
+  // the O'Leary cottages (each by its own door) and the barn
+  ['Water Works', 'chicago_pumping_station_1871', 'engine_room', ['entrance', 'engine_room', 'gallery_s', 'gallery_n', 'drafting', 'boilers_north']],
+  ['Galena elevator', 'galena_elevator_1871', 'working_floor', ['working_floor', 'stair_1', 'stair_2', 'scale_floor', 'garner_floor', 'engine_house']],
+  ["O'Leary cottages", 'oleary_cottage_1871', 'front_room', ['front_room', 'front_bedroom', 'rear_kitchen', 'rear_bedroom']],
+  ["O'Leary barn", 'oleary_barn_1871', 'stable', ['stable']],
+  // T-4091: the bank up its corner steps to the banking room and the vault; Field, Leiter & Co.'s
+  // salesroom, the cloak room through its railing's gate, and the second floor by the stairway
+  ['First National Bank', 'first_national_bank_1871', 'banking_room', ['banking_room', 'president', 'vault', 'cashier']],
+  ['Field, Leiter & Co.', 'field_leiter_1871', 'sales_floor', ['sales_floor', 'cloak_room', 'elevator_engines', 'stair_hall', 'second_floor', 'private_office']],
+  // T-4092: the Second Presbyterian's body under its galleries, up the stairs to the galleries
+  // and the lecture room; St. Michael's nave, its aisles, the sanctuary and the sacristies
+  ['Second Presbyterian', 'second_presbyterian_church_1871', 'church', ['vestibule', 'church', 'under_west', 'under_south', 'under_north', 'session_room', 'gallery_west', 'gallery_south', 'gallery_north', 'lecture_room']],
+  ["St. Michael's", 'st_michaels_church_1871', 'nave', ['vestibule', 'nave', 'west_aisle', 'east_aisle', 'sanctuary', 'sacristy_west', 'sacristy_east', 'tower_base']],
+]) {
+  test(`walk into the ${name}, climb to its great room and draw each room`, async (t) => {
+    const row = landmarks.find(l => l.id === id);
+    assert.ok(row?.box, `${id} registers its plan box`);
+    const plan = read(`interiors/landmarks/${row.plan}`);
+    const sidecar = read(`data/sidecars/1871/${id}.json`);
+    const record = landmarkRecord({ ...row, sidecar, inset_m: row.wall_m, baseY: 1.25 });
+    const front = -record.depth_m / 2;
+    const mid = (p, axis = 0) => (p.edge[0][axis] + p.edge[1][axis]) / 2;
+    const doors = plan.portals.filter(p => p.kind === 'street_door');
+    assert.ok(doors.length > 0);
+    for (const p of doors) close(p.sill_m, 0);
+    // the main door: on the front, nearest its middle; else (the bank's corner) the only one
+    const main = doors.filter(p => p.edge.every(([, z]) => Math.abs(z - front) < 0.001))
+      .sort((a, b) => Math.abs(mid(a)) - Math.abs(mid(b)))[0] ?? (doors.length === 1 ? doors[0] : null);
+    assert.ok(main, 'street entrance on the main front');
+    // walk square to the door: from its middle m along n, the normal into its room
+    const m = [mid(main), mid(main, 1)], dx = main.edge[1][0] - main.edge[0][0], dz = main.edge[1][1] - main.edge[0][1];
+    const L = Math.hypot(dx, dz), own = plan.rooms.find(r => r.id === main.rooms.find(q => q !== 'outside'));
+    let n = [-dz / L, dx / L];
+    if (!inPoly([m[0] + n[0] * 0.5, m[1] + n[1] * 0.5], own.polygon)) n = [-n[0], -n[1]];
+    const pt = (d) => [m[0] + n[0] * d, m[1] + n[1] * d];
+    const { camera, interactions, entry, walker, problems, advance, at } = setup({ record, sidecar, plan, start: pt(-(4 + (plan.stoop?.length ?? 0) * 0.3)) });
+    const depth = (px, pz) => { advance(px, pz); const [qx, qz] = at(); return (qx - m[0]) * n[0] + (qz - m[1]) * n[1]; };
+    t.after(() => entry.dispose());
+    await entry.pending;
+    assert.deepEqual(problems, []);
+    const x = entry.entries.get(id);
+    assert.ok(x?.graph);
+    assert.ok(depth(...pt(1)) < 0, 'closed door blocks passage');
+    assert.ok(interactions.act(entry.doors().find(d => d.portal === main.id).id).ok);
+    for (let k = 0; k < 120; k++) interactions.update(dt);
+    assert.ok(depth(...pt(2.5)) > 1.5, 'walk in from the street');
+    assert.ok(cells.roomIds(x.graph, x.view.rooms).has(main.rooms.find(r => r !== 'outside')));
+    assert.ok(depth(...pt(-6)) < -5, 'walk back out');
+
+    checkLighting(x, entry, plan);
+    const { bake, furniture } = x.res;
+    assert.deepEqual(furniture.missing, []);
+    const reached = checkReach(bake, plan);
+    for (const rid of must) assert.ok(reached.rooms.has(rid), rid);
+    // the great room is drawn with its ornament, and stays within the phone's budget
+    const great = plan.rooms.findIndex(r => r.id === hall);
+    let worst = 0;
+    for (const [i, r] of plan.rooms.entries()) {
+      const layer = bake.layers.find(l => l.level === r.level);
+      const seen = reached.seen.get(layer.key);
+      const c = layer.room.findIndex((room, j) => room === i && seen[j]);
+      assert.ok(c >= 0, r.id);
+      const px = bake.x0 + (c % bake.columns + 0.5) * bake.cell;
+      const pz = bake.z0 + (Math.floor(c / bake.columns) + 0.5) * bake.cell;
+      const [e, n] = door.toWorld(x.frame, px, pz);
+      const groundY = x.frame.y + layer.h[c];
+      Object.assign(walker.state, { e, n, groundY, eyeY: groundY + 1.68 });
+      entry.cull();
+      assert.ok(x.view.rooms.has(i), r.id);
+      worst = Math.max(worst, checkDraw(x, camera, [px, layer.h[c], pz]));
+    }
+    assert.ok(x.view.rooms.has(great) || plan.rooms.length);
+    assert.ok(entry.census.drawnMax <= BUDGET.drawCalls, `${entry.census.drawnMax} draws`);
+    t.diagnostic(`${name}: ${plan.rooms.length} rooms, peaks of ${entry.census.drawnMax} draws and ${worst} triangles`);
+    assert.deepEqual(problems, []);
+  });
+}

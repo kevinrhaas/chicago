@@ -1131,6 +1131,55 @@ queue was over its ceiling, so no new line was filed for it). If HD-GPU then rea
 under CLASSIC, H0 is a GO. If it still reads over, the excess is H1's to justify against the
 phone ceilings in `tools/memory_ceilings.json`.
 
+### The WebGPU look test (T-4438, 2026-12-19)
+
+The owner asked whether WebGPU first, with WebGL as the fallback, would make the town look
+better. Before deciding anything bigger he chose a look test on one block. So
+`renderers/web-hd/look.html` draws H0's Glessner block on `WebGPURenderer` twice from the
+same stands: `?fx=0` as H0 drew it, and `?fx=1` with three's ready-made TSL chain:
+screen-space GI and AO (`SSGINode`, 2 slices × 12 steps, temporally filtered), TRAA and a
+4096 sun shadow. Both use a physical sky (`SkyMesh`). `tools/hd_look_shots.mjs` shoots it, and
+`tools/ultra_shots.mjs` shoots the main app at Full and Ultra from the same three stands
+(`glessner-spawn`, `prairie-down`, `glessner-above`). Pictures: chicago-evidence
+`evidence/T-4438/`.
+
+What it showed:
+
+- **The effects add a finish, not a new look.** Corners, eaves, porches and the ground
+  against walls go darker where light would be blocked. Faces turned from the sun pick up a
+  little bounce light, and edges are smoother. It reads as a more solid, photographic block,
+  and the difference is about the size of Ultra's over Full in the main app.
+- **The main app is ahead on everything else.** Trees, paving, lamps, clouds, people and the
+  granite colour applied at load all make today's Full + Ultra the richer picture. The block
+  page has none of them. What makes a frame look better is content and lighting work, not
+  the API.
+- **The same chain runs on the WebGL2 fallback.** `?force-webgl=1` on a browser with no
+  adapter drew the effects-on frame and matched the WebGPU one by eye. The effects belong to
+  `WebGPURenderer` and its TSL, not to WebGPU itself.
+- **Bloom is left off.** At every strength that showed, `BloomNode` laid a grey veil over
+  the block, because the sky is the brightest thing on screen.
+- **Cost was not measured.** In the cloud both backends are software (SwiftShader). Read
+  off the shots' wall time at 1280×800, an effects-on frame took about 4.8 s and an
+  effects-off frame about 2 s, so roughly 2.4×, and only as a ratio. A real reading needs a
+  GPU. The frame cost on the owner's Mac and on Bill's UHD 630 class is the next number if
+  this goes further.
+
+Three traps for whoever picks this up:
+
+1. **r185's SSGI keeps AO and bounce light in two textures.** `gi.rgb` and `gi.a` on the
+   node read the AO texture (red format), so the bounce came out red. Read
+   `getGINode().rgb` and `getAONode().r`.
+2. **This runner's Chromium (1243, Playwright 1.63) no longer presents WebGPU** with
+   measure_hd_spike.mjs's flag set (ANGLE on SwiftShader GL). A canvas cleared red read back
+   `0,0,0,0` and the device was destroyed. ANGLE on Vulkan, with Vulkan on SwiftShader,
+   works (`hd_look_shots.mjs` `GPU_ARGS`).
+3. **block.js resolved texture sheets against the GLB's file name** (`….glbsheets/x.ktx2`,
+   404). Since the shared sheets moved beside the GLBs, it passes the GLB's folder instead.
+   Every map came back. H0's pages have the same fix.
+
+Nothing under `renderers/web/` changed. Porting it remains the H track's question, and it
+still waits on the owner.
+
 ---
 
 ## Appendix A — the current renderer, inventoried

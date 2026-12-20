@@ -15,7 +15,7 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_040_s_r10",
+   "place_or_structure_id": "context1871_core_0052_041_n_r01",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
@@ -121,7 +121,7 @@
     },
     {
      "label": "Works at",
-     "value": "A commission house at 93 S. Water",
+     "value": "A commission house at 90 S. Water",
      "grade": "reconstructed"
     }
    ],
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Jeunv L. Hovt, clerk, living at 14 Clark (p. 451). She was born about 1830 in Vermont and came to Chicago about 1863. She works as a clerk, and the household lives near the Court House square. On a working day she leaves home in the morning for work at a commission house at 93 S. Water. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Jeunv L. Hovt, clerk, living at 14 Clark (p. 451). She was born about 1830 in Vermont and came to Chicago about 1863. She works as a clerk, and the household lives near the Court House square. On a working day she leaves home in the morning for work at a commission house at 90 S. Water. The family's church is Second Presbyterian."
     ]
    }
   },

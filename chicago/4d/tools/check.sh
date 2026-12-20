@@ -70,7 +70,8 @@
 # kept 600 s per part and lost part 6/8 to it on two PRs while dev passed it in
 # 323 s, so that job raised N to sixteen by the rule above: k/8 is exactly k/16
 # and (k+8)/16, which the harness proves. The PR gate (chicago-4d-check.yml) keeps
-# its eight parts and T-3656's 900 s.
+# its eight parts and T-3656's 900 s (1200 s since 2026-12-19, PR 3074: the 1871 town
+# re-derive alone is 8-10 minutes on a CI runner, beside a 4-5 minute publish).
 #
 #   tools/check.sh                the gate, whole (CI runs it this way)
 #   tools/check.sh --part k/N     every N-th step from the k-th; all N parts are the gate
@@ -616,6 +617,8 @@ step "Non-fading tree tiers keep quiet boundaries and all shadow passes share le
   node tools/test_tree_motion.mjs
 step "1871 lot plants sway on the shared gust from a fixed foot; soil, fences and sheds stay rigid (T-3930)" \
   node tools/test_lots_1871_wind.mjs
+step "1871 town animals: the O'Leary herd in its yard, cows at sheds, pigs in pens, rigged bodies within budget (T-3553 P11)" \
+  node tools/test_town_animals_1871.mjs
 step "Paired cornice brackets and raised display sills on 1871 shops (T-4380)" \
   node tools/test_photo_shops_1871.mjs
 step "1871 garden silhouettes, flowers and winter branches (T-4380)" \
@@ -958,6 +961,12 @@ step "1812 people keep their day: off their dates nowhere (Lalime gone by 14 Aug
   node tools/test_human_days.mjs
 step "The town at a distance: every person has one tier at every distance, middle bodies and far cards handed over without a gap or a double, a templated day read one span at a time is its whole day's, only people out and not built are read, a shared body folds inner layers under outer ones and walks, and every team has a card to bake (T-3555)" \
   node tools/test_crowd.mjs
+step "The 1893 fair's crowd follows the day's paid admissions and the hour (the season sums to the printed total, each month to its gate receipts, closed days shut), walks and stands only on the fair's paving clear of its furnishings and anything drawn over it, keeps within every detail's limit and its people in place as the visitor walks, with the Columbian Guard out and visitors in 1893 dress (T-4415)" \
+  node tools/test_fair_throng_1893.mjs
+step "The 1893 rolling chairs go round the Court of Honor on its paving and bridges (the round is what the layer lays), call at six stations without closing on each other, carry riders with an attendant at every push bar, and the visitor can ride one from any station or push it and hand it back (T-4415)" \
+  node tools/test_rolling_chairs_1893.mjs
+step "The 1893 rolling chairs' round is what tools/lay_rolling_chairs_1893.mjs lays on the published context's paving and canal bridges, clear of every furnishing (T-4415)" \
+  node tools/lay_rolling_chairs_1893.mjs --check
 step "1933 fair visitors turn, pause and talk while leaving room for each other (T-4365)" \
   node tools/test_fair_people_1933.mjs
 step "1933 promenade routes and queues clear transit and service posts on Light (T-4365)" \
@@ -978,6 +987,8 @@ step "1871's Sunday street crowd: at four on the Sunday every block face of Stat
   node tools/test_town_crowd_1871.mjs
 step "1871's ball grounds on game days: the White Stockings' sixteen home dates before the fire, sourced; the grounds fill through the afternoon, the stands first and the outfield ropes only for the biggest crowds, 29 September fullest, everyone in by a gate, facing the field, standing on the stands' rows; nobody on another day, outside the hours or while the fire has the city (T-4172)" \
   node tools/test_ball_crowd_1871.mjs
+step "1871's ball game on game days: both nines in their club's 1871 wear (spring and summer for the White Stockings), unnamed, out from the gate to their benches, underhand pitches from the box, swings, throws and catches whose ball reaches a player, an umpire, spectators cheering the hits, innings looping to the same places, on game days in the players' hours only (T-4175)" \
+  node tools/test_ball_game_1871.mjs
 step "The Great Fire in free roam: a clock from before the barn catches to the fire's end, real time up to a quarter hour a second, the jaunt's twelve moments at their hours and places, the fire's edge a street the front reaches minutes on and facing it, where the visitor stands in words (T-3816)" \
   node tools/test_fire_clock.mjs
 step "The fire night's scenes about the visitor in free roam: on the street they stand in, groups out of the accounts (a trunk dragged, a sick woman in her mattress, bundles, a feather bed, people running from it, sightseers, watchers) by the fire's minutes to it, on the walk on their right away from the fire, past the visitor, shown and hidden well away, on a loop, fewer on a phone, made again off the block or as the fire comes (T-3816)" \
@@ -5253,8 +5264,15 @@ step "1871 portable period kit is reproducible" \
 # the names lettered on them, read off the scan by tools/read_1870_streets.py.
 step "1871 West Side streets are the 1870 map's reading of today's lines, current with its scan and hand readings (T-4015)" \
   python3 tools/read_1870_streets.py --check
-step "1871 city, infrastructure and terrain are reproducible" \
-  bash -c 'python3 generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
+# 2026-12-19: started first in its part's pool (`starts_first`). It re-derives the whole 1871
+# town on one core, about 9-11 minutes since the Sanborn drawing (T-4183), longer than the rest
+# of its part's pool together; queued in declared order it started minutes late and took part
+# 1/8 past CI's 900 s on dev itself (runs 50501085933, 50507263197). Its part is unchanged;
+# CI's per-part cap went to 1200 s with it, because the step alone is 8-10 minutes there.
+# tools/run_1871_emit_warm.py runs the emitter unchanged with its heavy imports made first:
+# its division_fill() grows sys.path by one entry per lot, so those imports cost ~2 minutes.
+starts_first step "1871 city, infrastructure and terrain are reproducible" \
+  bash -c 'python3 tools/run_1871_emit_warm.py generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
 step "Fairground fields and meshes rederive from the dated water masks" \
   python3 generators/fair_terrain_emit.py --all --check
 step "July 1893 downtown ground rederives from dated readings" \
@@ -5295,6 +5313,8 @@ step "Congress Street terminal stairs meet both platforms (T-4262)" \
   node tools/test_congress_terminal_1893.mjs
 step "The downtown river bridges and cable lines connect with the July streets (T-4262)" \
   node tools/test_downtown_transit_1893.mjs
+step "1893 trains and the Moving Sidewalk run: board, ride, drive, never through one another (T-4414)" \
+  node tools/test_fair_rail_runs_1893.mjs
 step "The two dated Illinois Central grain elevators clear the 1893 harbor slips (T-4262)" \
   node tools/test_central_elevators_1893.mjs
 step "Thirty-six state and territorial buildings retain distinct, sourced elevations (T-4260)" \
@@ -5306,17 +5326,67 @@ step "July 1893 shoreline readings keep registered hall and station walls on dry
   node tools/test_shoreline_1893.mjs
 step "Eight Midway concessions keep their gates and distinctive fronts in both detail tiers (T-4261)" \
   node tools/test_midway_fronts_1893.mjs
+step "The 1893 Midway's Ice Railway and Captive Balloon stand in their lots and run, boarded, ridden and driven (T-4412)" \
+  node tools/test_midway_rides_1893.mjs
 step "Visitors can see into five 1893 exhibition halls in both detail settings (T-4264)" \
   node tools/test_hall_interiors_1893.mjs
 step "Wooded Island planting stays on dry ground and clear of walking routes (T-4265)" \
   node tools/test_wooded_island_1893.mjs
 step "The north inlet lighthouse and life-saving station meet their shore (T-4265)" \
   node tools/test_north_inlet_1893.mjs
+step "The 1893 fair day: 8 July by default, any open day by choice, dated trains, Viking and Cold Storage (T-4398)" \
+  node tools/test_fair_day_1893.mjs
+step "Every 1893 fair walk ends at a walk, building or bridge; the South Inlet bridge stands (T-4406)" \
+  python3 tools/test_fair_walk_ends_1893.py
+step "The 1893 launch circuit stays in deep water, clear of banks and moored craft, under every bridge (T-4407)" \
+  python3 tools/lay_launch_circuit_1893.py --check
+step "The 1893 electric launches run their circuit, carry riders and can be driven and handed back (T-4407)" \
+  node tools/test_launch_circuit_1893.mjs
+step "The 1893 gondola trips stay afloat hull and all, clear of the launches, the bridges and each other, and lie alongside their stages (T-4407)" \
+  python3 tools/lay_gondola_loops_1893.py --check
+step "The 1893 gondolas row their round trips, carry riders and can be rowed and handed back (T-4407)" \
+  node tools/test_gondolas_1893.mjs
+step "The 1893 Christopher Columbus and Viking make their lake trips afloat and off the pier, carry riders and can be steered and handed back (T-4407)" \
+  node tools/test_lake_craft_1893.mjs
 step "The 1893 stock yards retain their walking lanes and intact Cold Storage exterior (T-4265)" \
   node tools/test_stock_yards_1893.mjs
+step "1893 fair fence, gates and Stony Island stands rederive from the Directory, the Report and the 1893 context (T-4408)" \
+  python3 tools/edges_1893.py --check
+step "1893 fair fence closes round the grounds, gate lanes stay clear, stands keep off streets and tracks, and no unexplained open grass lies outside (T-4408)" \
+  node tools/test_edges_1893.mjs
 
 step "1933 fair streets rederive from the dated exhibit and neighborhood maps (T-4042)" \
   python3 tools/build_fair_context_1933.py --check
+step "1933 fair parking fields, west fence and 18th Street footbridge rederive from the April 1933 plan (T-4399)" \
+  python3 tools/edges_1933.py --check
+step "1933 parking fields keep their cars off the tracks and halls, the fence has no gaps and the footbridge stairs climb evenly (T-4399)" \
+  node tools/test_edges_1933.mjs
+step "1933 visitors come and go through the 23rd Street fence gate on made ground, clear of walls (T-4442)" \
+  node tools/test_gate_arrivals_1933.mjs
+step "1933 Central Station, its platforms and sheds, the Roosevelt Road, 23rd and Seventh Street viaducts and the 23rd Street steel walk stand clear of the tracks, drives and survey boxes, and their stairs climb evenly (T-4418, T-4424)" \
+  node tools/test_surroundings_1933.mjs
+step "1933 South Side lots, alleys, houses and shops keep to their blocks and off the landmarks (T-4400)" \
+  node tools/test_south_fabric_1933.mjs
+step "1933 South Side landmarks stand clear of the streets and the block fill (T-4401)" \
+  python3 tools/test_south_landmarks_1933.py
+step "1933 Saturday crowd circuits are what fair_crowd_1933.mjs writes (T-4403)" \
+  node tools/fair_crowd_1933.mjs --check
+step "1933 Pabst Casino, Hollywood, Cactus Pergola and Seminole village stand on their plans, and resting visitors sit on real seats, near and far (T-4419, T-4425)" \
+  node tools/test_island_south_1933.mjs
+step "1933 Hey Dey, Rapids, Seminole archery ground, Egyptian Temple, Pabst stage and boardwalk and Scout camp stand on their plans and move (T-4423)" \
+  node tools/test_midway_three_1933.mjs
+step "1933 lagoon launches and the gondola can be steered by the water, banks and bridges (T-4413)" \
+  node tools/test_lagoon_helm_1933.mjs
+step "Boats with a crew can be ridden while her people sail her, out and back or round her course (T-4413)" \
+  node tools/test_boat_captain.mjs
+step "1893 lagoon boats can be steered or ridden with their pilot (T-4413)" \
+  node tools/test_fair_boats_helm_1893.mjs
+step "1933 launch pilots, the gondolier and 1893 boatmen stand at their helms, work the wheel and oar under way (T-4425) and leave when the visitor steers (T-4420)" \
+  node tools/test_boat_crew.mjs
+step "1933 buses, trains, streetcars, chairs and parked cars can be driven, and streetcars and cars ridden (T-4413)" \
+  node tools/test_land_drive_1933.mjs
+step "1933 South Side motor coaches run on Michigan and South Park, cars turn at corners, and no streetcar, coach, car or truck overlaps another or stands jammed (T-4421, T-4425)" \
+  node tools/test_city_traffic_1933.mjs
 
 # T-3895. The 1871 house lots (owner, 2026-11-29: "alleys and front yards and fences and gardens
 # and furniture all over the city is missing"): every house's fences, yards, outbuildings,
@@ -5324,6 +5394,9 @@ step "1933 fair streets rederive from the dated exhibit and neighborhood maps (T
 # is what the tool writes, and none of it stands on a building or a named structure.
 step "1871 house lots re-lay from the city and its households (T-3895)" \
   python3 tools/lay_1871_lots.py --check
+# T-3553 P11. The town's animals stand by the lots' own sheds, pens and coops, and none in a wall.
+step "1871 town animals re-lay from the lots, clear of every building, fence and shed (T-3553 P11)" \
+  python3 tools/lay_1871_animals.py --check
 
 # Kevin 2026-12-17 ("no alley furniture, horses, wagons"): a wagon and standing team down the
 # business district's alleys; the committed placements are what the tool writes.
@@ -5419,6 +5492,15 @@ step "No 1871 filler building stands more than half a metre inside a landmark or
   python3 -I tools/check_1871_filler_overlaps.py
 selftest "The filler-overlap check refuses what it is for: a row reaching into a landmark is dropped, two fronts crossing in a plus are refused, a row touching a landmark's line is kept" \
   python3 -I tools/check_1871_filler_overlaps.py --self-test
+# T-4183 (the owner, 2026-12-13: "just make sure you don't start needing to shift things to block
+# roads or rails or walkways etc"): no more filler buildings on a carriageway, walk, crossing,
+# bridge deck, quay or track than dev had when the town was drawn to the Sanborn sheets.
+step "No more 1871 filler buildings stand on a street, walk, crossing, deck, quay or track than dev had (T-4183)" \
+  python3 -I tools/check_1871_buildings_off_ways.py
+selftest "The ways check counts a building on a road, a deck or by a track, and not one touching a walk's edge" \
+  python3 -I tools/check_1871_buildings_off_ways.py --self-test
+step "The names the 1868-9 Sanborn sheets print on 1871 buildings are looked up in Edwards 1871 as the town places it (T-4183)" \
+  python3 -I tools/check_1871_sanborn_names.py --check
 
 # T-4167 (Kevin's leftovers list, 2026-12-12). Named 1871 buildings stand off the walks and
 # roadways the 1871 plan draws (each refusal written in the tool), and the THEN line's old
@@ -10199,11 +10281,45 @@ step "The flower show entrance keeps the trellis walk and the photographed sign 
   node tools/test_horticulture_views_1933.mjs
 step "Chrysler Motors keeps the stepped pylons and recessed display windows (T-4369)" \
   node tools/test_chrysler_views_1933.mjs
+step "The Chrysler test cars' drivers hold the wheel as it turns through the curves (T-4411)" \
+  node tools/test_chrysler_driver_grip.mjs
 
 step "The Hall of Religion keeps the stepped opening and shaded east windows (T-4389)" \
   node tools/test_lagoon_temples_1933.mjs
 step "Visitors can climb and descend all four General Exhibits ramps (T-4389)" \
   node tools/test_gallery_walks_1933.mjs
+
+# T-4416: added at the end so the steps declared before them keep their --part k/N slots
+# (each part runs every N-th step in declared order; two steps added mid-list moved
+# every later step two slots, and part 3 then ran past the 900 s cap three times).
+step "1893 heard: the fair's crowd and feet from the people drawn, launches under way, the Midway's villages and barkers by place and hour, each band's own programme from its own stand (on other days one from its own books), and the fireworks' reports late by distance (T-4416, T-4428, T-4431)" \
+  node --test tools/test_fair_audio_1893.mjs
+step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts, the searchlights and the Ferris Wheel's 1,540 lamps, on the evenings the fair kept open (T-4416, T-4428)" \
+  node tools/test_fair_illumination_1893.mjs
+step "1893 fireworks: on the named nights and twice a week from July, from a platform in the lake off Manufactures, each burst on a report in the recording heard with it, its set pieces (the fire portrait, the arms, the flag, the wheel, jerbs and fire buoys) lit in their spans, none drawn with motion reduced (T-4428, T-4431)" \
+  node tools/test_fireworks_1893.mjs
+step "1893 small attractions: the model Eiffel Tower, the Siam pavilion, the squatter's hut, the Ferris power house and the Rolling Chair office stand on their traced plans, face their fronts, keep inside their walls and have their sources' sizes; the rolling chair stations stand on the paving clear of the walkers with their attendants, and Buffalo Bill's stands fill at show hours (T-4427, T-4431)" \
+  node tools/test_fair_attractions_1893.mjs
+# T-4433: also at the end, for the same reason.
+step "1893 peoples' villages and the whaler Progress stand in their handbook squares on dry ground off walks, halls and the trestle, the Progress afloat with a gangway to the bank (T-4433)" \
+  node tools/test_peoples_villages_1893.mjs
+# T-4439: also at the end, for the same reason.
+step "1893 Battleship Illinois in her handbook square at her printed size, afloat inside the Naval Pier with a gangway from it to her deck; the three caravels afloat at their quays from 7 July, their gangways landing; the Viking's trip clear of the ship and her pier (T-4439)" \
+  node tools/test_naval_1893.mjs
+
+# Two 1893 checks that ran only by hand went red on dev after the walk joins of T-4406
+# (a stair path under each Intramural stair foot) and the trodden corners of T-4417 (a
+# short cut through a surveyed plate-72 tree). Added at the end, for the slots' sake.
+step "1893 foreign courts: plate trees stand clear of every walk, each stair has a connected footway, the photo stations see their buildings (T-4406, T-4417)" \
+  python3 tools/check_foreign_approaches_1893.py
+step "1893 north walk: dry from Stony Island to North Inlet, every Intramural stair's low end clear of the walks, headroom under the track (T-4406)" \
+  node tools/test_north_walk_1893.mjs
+
+# T-4440: every 1904 Prairie Avenue house is walked into in the page: planned in the page's frame
+# (the shells' is mirrored), placed where buildings.js draws the house, its front door at the
+# house's own front door. Added at the end to keep earlier steps in their --part k/N slots.
+step "Every 1904 Prairie Avenue house opens at its own front door, placed turned and never mirrored (T-4440)" \
+  node --test tools/test_interiors_1904_entry.mjs
 
 check_summary
 exit $CHECK_FAILED

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_canal_street_016",
  "scene": "1871",
- "name": "The Walker household at 179 S. Canal",
+ "name": "The Fisk household at Madison",
  "head": "hh_1871_canal_street_016_1",
  "division": "canal_street",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0176_064_s_r02",
+   "place_or_structure_id": "context1871_core_0116_011_n_r08",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mrs. Elizabeth Walker at 179 S. Canal (p. 918); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mrs. Amelia Fisk at Madison (p. 317); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 918",
-   "claim": "The head of the household as the alphabetical directory prints them: Walker Elizabeth Mrs, no calling printed, r. 179 S. Canal. The rest of the household is reconstructed."
+   "locator": "p. 317",
+   "claim": "The head of the household as the alphabetical directory prints them: Fisk Amelia Mrs., 1st assistant Kenwood Seminary, r. Madison. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_canal_street_016_1",
-   "name": "Mrs. Elizabeth Walker",
+   "name": "Mrs. Amelia Fisk",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 918: printed 'Walker Elizabeth Mrs', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 317: printed 'Fisk Amelia Mrs.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 918)",
+     "value": "As Edwards' 1871 directory prints it (p. 317)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "179 S. Canal",
+     "value": "Madison",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 918",
-     "claim": "Walker Elizabeth Mrs, no calling printed, r. 179 S. Canal"
+     "locator": "p. 317",
+     "claim": "Fisk Amelia Mrs., 1st assistant Kenwood Seminary, r. Madison"
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mrs. Elizabeth Walker living at 179 S. Canal (p. 918). She was born about 1829 in Prussia and came to Chicago about 1866. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Mrs. Amelia Fisk living at Madison (p. 317). She was born about 1829 in Prussia and came to Chicago about 1866. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_canal_street_016_3",
-   "name": "Emilie Walker",
+   "name": "Emilie Fisk",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +202,7 @@
   },
   {
    "id": "hh_1871_canal_street_016_4",
-   "name": "Peter Walker",
+   "name": "Peter Fisk",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -286,7 +286,7 @@
   },
   {
    "id": "hh_1871_canal_street_016_5",
-   "name": "Johanna Walker",
+   "name": "Johanna Fisk",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_135",
  "scene": "1871",
- "name": "The Ellison household at 155 Wabash av.",
+ "name": "The Johnson household at 174 Clark",
  "head": "hh_1871_state_madison_135_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_wabash_0209_088",
+   "place_or_structure_id": "context1871_sanborn_s14_t0341",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Frank H. Ellison at 155 Wabash av. (p. 294); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Johnson at 174 Clark (p. 478); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 294",
-   "claim": "The head of the household as the alphabetical directory prints them: Ellison Frank H., siudenl, r. 155 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 478",
+   "claim": "The head of the household as the alphabetical directory prints them: Johnson William, miner, r. 174 Clark. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_135_1",
-   "name": "Frank H. Ellison",
+   "name": "William Johnson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -70,17 +70,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 294: printed 'Ellison Frank H.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 478: printed 'Johnson William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 294)",
+     "value": "As Edwards' 1871 directory prints it (p. 478)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "155 Wabash av.",
+     "value": "174 Clark",
      "grade": "attested"
     },
     {
@@ -107,8 +107,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 294",
-     "claim": "Ellison Frank H., siudenl, r. 155 Wabash av."
+     "locator": "p. 478",
+     "claim": "Johnson William, miner, r. 174 Clark"
     }
    ],
    "history": {
@@ -117,13 +117,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Frank H. Ellison living at 155 Wabash av. (p. 294). He was born about 1839 in New Hampshire. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Johnson living at 174 Clark (p. 478). He was born about 1839 in New Hampshire. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_135_2",
-   "name": "Mary Ellison",
+   "name": "Mary Johnson",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -191,13 +191,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1839 in New Hampshire. She keeps house for her husband Frank and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1839 in New Hampshire. She keeps house for her husband William and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_135_3",
-   "name": "Sarah Ellison",
+   "name": "Sarah Johnson",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

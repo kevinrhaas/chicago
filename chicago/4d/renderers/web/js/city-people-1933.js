@@ -1,0 +1,267 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * city-people-1933.js — T-4404: the South Side's own people on a July day in 1933, on the
+ * walks of the streets west of the Illinois Central, at the shop doors, at the streetcar
+ * corners and in front of the houses.
+ *
+ * Positions are illustrative, never identities. Everyone is one of the crowd's anonymous
+ * people (crowd.js), dressed by the fair's 1933 clothing (fair-people-1933.js
+ * createFairPeople1933 over fair-wardrobe-1933.js studyLook): a man in a suit or in his
+ * shirtsleeves, a woman in a summer day dress or a blouse and skirt, a child. Nobody is drawn
+ * from a box.
+ *
+ * Evidence (docs/RESEARCH/worlds-fairs/1933/CITY-TRAFFIC.md):
+ *   - The 1930 census, as the Encyclopedia of Chicago gives it: Douglas (community area 35,
+ *     26th Street to Pershing Road) 50,285 people, 88.8% Black, 11.0% white; the Near South Side
+ *     (area 33, north of 26th Street) 10,416 people, 74.4% white, 23.8% Black, 1.9% other.
+ *     Each person's complexion is drawn from the shares of the area they stand in.
+ *   - The streets, the streetcar lines and the corners come from city-traffic-1933.js (the
+ *     context layer's streets, read at runtime from data/context/1933.json).
+ *
+ * Reconstructed (liberty L-1933-city-people): every person's place, number, path, pace, hour
+ * out, dress and looks; the houses' fronts stand in for porches and stoops.
+ */
+import { createFairPeople1933 } from './fair-people-1933.js';
+import { SHOPPING, THROUGH } from './city-traffic-1933.js';
+
+/** North of 26th Street is the Near South Side (area 33); south of it, Douglas (area 35). */
+export const N_26TH = -4565;
+/** 1930 shares: [white, Black, other] (Encyclopedia of Chicago, community areas 33 and 35). */
+export const SHARES = Object.freeze({ near_south: [0.744, 0.238, 0.018], douglas: [0.110, 0.888, 0.002] });
+
+const WALK_IN = 5.6, WALK_OUT = 6.9;   // the walk, from the street's centreline (m)
+
+function hash(s) {
+  let h = 2166136261;
+  for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  h ^= h >>> 16; h = Math.imul(h, 0x7feb352d);
+  return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
+}
+const pick = (list, r) => list[Math.min(list.length - 1, Math.floor(r * list.length))];
+const hyp = Math.hypot;
+
+function measure(pts) {
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + hyp(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return cum;
+}
+function at(pts, cum, s) {
+  let i = 1;
+  while (i < pts.length - 1 && cum[i] < s) i++;
+  const a = pts[i - 1], b = pts[i], L = cum[i] - cum[i - 1] || 1, f = Math.max(0, Math.min(1, (s - cum[i - 1]) / L));
+  const u = (b[0] - a[0]) / L, v = (b[1] - a[1]) / L;
+  return { e: a[0] + (b[0] - a[0]) * f, n: a[1] + (b[1] - a[1]) * f, u, v };
+}
+
+/** Looks drawn from the area's 1930 shares: complexion and hair. */
+export function looksAt(n, r1, r2) {
+  const [white, black] = n > N_26TH ? SHARES.near_south : SHARES.douglas;
+  if (r1 < black) return { complexion: { drawn: pick(['tan', 'brown', 'copper', 'deep_brown', 'brown', 'copper'], r2) }, hair: { drawn: pick(['black', 'blue_black', 'black', 'dark_brown'], r2 * 7 % 1) } };
+  if (r1 < black + white) return { complexion: { drawn: pick(['fair', 'light', 'light', 'ruddy', 'olive'], r2) }, hair: { drawn: pick(['dark_brown', 'mid_brown', 'light_brown', 'black', 'mid_brown'], r2 * 7 % 1) } };
+  return { complexion: { drawn: pick(['olive', 'tan'], r2) }, hair: { drawn: pick(['black', 'blue_black'], r2 * 7 % 1) } };
+}
+
+/** How many of a kind are out at a given hour (0..1): early, through the day, the warm evening. */
+function outAt(kind, h) {
+  const day = h >= 6.5 && h < 22.5;
+  if (kind === 'porch') return h >= 17 && h < 22.5 ? 0.85 : h >= 9 && h < 17 ? 0.25 : h >= 6.5 && h < 9 ? 0.1 : 0.02;
+  if (kind === 'shop') return h >= 8 && h < 21 ? 0.8 : day ? 0.25 : 0.02;
+  if (kind === 'stop') return h >= 6 && h < 9 ? 0.9 : h >= 16 && h < 19 ? 0.9 : day ? 0.55 : 0.1;
+  return h >= 7 && h < 9 ? 0.55 : h >= 9 && h < 17 ? 0.65 : h >= 17 && h < 21.5 ? 0.95 : day ? 0.35 : 0.04;
+}
+
+/**
+ * @param {() => number} hour the scene's hour (decimal)
+ * @param {{ network: { pieces, built, prints }, joins, lines }} traffic city-traffic-1933.js's
+ * @param {{ total?: number }} o
+ */
+// T-4437: the walks were nearly empty (Kevin's round-4 audit: 0-2 people a block); some 2.6 times
+// as many walkers, twice the doorways, the waiting corners and the steps.
+export function createCityPeople1933(hour, traffic, { total = 2400 } = {}) {
+  const pieces = traffic?.network?.pieces?.filter((p) => p.kind === 'public') ?? [];
+  const built = traffic?.network?.built ?? (() => false);
+  const prints = traffic?.network?.prints ?? [];
+  const joins = traffic?.joins ?? [];
+  const records = [];   // fair-strollers-like records
+  const kinds = new Map();
+
+  const clearWalk = (e, n) => !built(e, n);
+  // ---- walkers: along each block, on each side, there and back
+  const blocks = [];
+  for (const p of pieces) {
+    const cum = p.line.cum, pts = p.line.pts, L = p.line.length;
+    const stops = [0, ...joins.flatMap((j) => j.members.filter((m) => m.piece === p).map((m) => m.s)), L].sort((a, b) => a - b);
+    for (let i = 1; i < stops.length; i++) {
+      const s0 = stops[i - 1] + 9, s1 = stops[i] - 9;
+      if (s1 - s0 < 30) continue;
+      blocks.push({ p, pts, cum, s0, s1, shop: SHOPPING.has(p.name), through: THROUGH.has(p.name) });
+    }
+  }
+  // The shopping streets busiest, then the through streets that lead to the fair.
+  const weight = (b) => (b.s1 - b.s0) * (b.shop ? 2.6 : b.through ? 1.7 : 1);
+  const sum = blocks.reduce((a, b) => a + weight(b), 0) || 1;
+  const walkers = Math.round(total * 0.6);
+  for (const [bi, b] of blocks.entries()) {
+    const want = walkers * weight(b) / sum;
+    for (const side of [-1, 1]) {
+      let k = Math.floor(want / 2 + hash(`k${bi}${side}`));
+      for (let i = 0; i < k; i++) {
+        const id = `city-${bi}-${side > 0 ? 'r' : 'l'}-${i}`;
+        const off = side * (WALK_IN + 0.3 + hash(id + 'o') * (WALK_OUT - WALK_IN - 0.6));
+        const path = [];
+        for (let s = b.s0; s <= b.s1 + 0.01; s += 6) {
+          const q = at(b.pts, b.cum, s);
+          const e = q.e + off * q.v, n = q.n - off * q.u;
+          if (!clearWalk(e, n)) { if (path.length >= 5) break; path.length = 0; continue; }
+          path.push([+e.toFixed(2), +n.toFixed(2)]);
+        }
+        if (path.length < 5) { k = Math.min(k + 1, 40); continue; }
+        // Half walk the block one way first.
+        if (hash(id + 'd') < 0.5) path.reverse();
+        const child = hash(id + 'c') < 0.1, sex = hash(id + 's') < 0.5 ? 'f' : 'm';
+        const speed = child ? 1.15 : 1.05 + hash(id + 'v') * 0.35;
+        const phase = hash(id + 'p');
+        const yaw = Math.atan2(path[1][0] - path[0][0], path[1][1] - path[0][1]) * 180 / Math.PI;
+        records.push({ id, role: 'visitor', action: 'walk', site: b.p.name, sex, child, e: path[0][0], n: path[0][1], yaw, path, phase, speed });
+        kinds.set(id, 'walk');
+        // A few walk together: a companion a step beside, at the same pace.
+        if (!child && hash(id + 'w') < 0.22) {
+          const cid = id + '-with', shift = side * -0.62;
+          const q0 = path.map((pt, j) => {
+            const a = path[Math.max(0, j - 1)], c = path[Math.min(path.length - 1, j + 1)];
+            const LL = hyp(c[0] - a[0], c[1] - a[1]) || 1, ru = (c[1] - a[1]) / LL, rv = -(c[0] - a[0]) / LL;
+            // A step toward the street's middle side of the walk.
+            return [+(pt[0] + shift * ru).toFixed(2), +(pt[1] + shift * rv).toFixed(2)];
+          });
+          const csex = hash(cid) < 0.6 ? (sex === 'f' ? 'm' : 'f') : sex, cchild = hash(cid + 'c') < 0.25 && sex === 'f';
+          records.push({ id: cid, role: 'visitor', action: 'walk', site: b.p.name, sex: csex, child: cchild, e: q0[0][0], n: q0[0][1], yaw, path: q0, phase, speed, companion: id });
+          kinds.set(cid, 'walk');
+        }
+      }
+    }
+  }
+
+  // ---- standing: at the shop doors on the shopping streets
+  for (const [bi, b] of blocks.entries()) {
+    if (!b.shop) continue;
+    for (const side of [-1, 1]) for (let s = b.s0 + 4; s < b.s1 - 4; s += 11) {
+      const id = `shop-${bi}-${side > 0 ? 'r' : 'l'}-${Math.round(s)}`;
+      if (hash(id) > 0.15) continue;
+      const q = at(b.pts, b.cum, s), off = side * (WALK_OUT - 0.25);
+      const e = q.e + off * q.v, n = q.n - off * q.u;
+      if (!clearWalk(e, n)) continue;
+      // Facing along the walk or out to the street.
+      const face = hash(id + 'f');
+      const yaw = face < 0.5 ? Math.atan2(-side * q.v, side * q.u) * 180 / Math.PI : Math.atan2(q.u * (face < 0.75 ? 1 : -1), q.v * (face < 0.75 ? 1 : -1)) * 180 / Math.PI;
+      records.push({ id, role: 'visitor', action: 'look', site: b.p.name, sex: hash(id + 's') < 0.55 ? 'f' : 'm', child: hash(id + 'c') < 0.08, e, n, yaw });
+      kinds.set(id, 'shop');
+    }
+  }
+
+  // ---- waiting for the streetcar at the corners of the lines
+  for (const l of traffic?.lines ?? []) {
+    const pts = l.pts, cum = measure(pts);
+    for (const [ji, j] of joins.entries()) {
+      let bs = 0, bd = Infinity;
+      for (let i = 0; i < pts.length; i++) { const dd = hyp(pts[i][0] - j.e, pts[i][1] - j.n); if (dd < bd) { bd = dd; bs = cum[i]; } }
+      if (bd > 6) continue;
+      for (const side of [-1, 1]) {
+        // On the walk at the near side of the corner, for the car going that side's way.
+        const s = bs - side * 12;
+        if (s < 5 || s > cum[cum.length - 1] - 5) continue;
+        const q = at(pts, cum, s), off = side * (WALK_IN + 0.5);
+        const r = hash(`${l.id}${ji}${side}`);
+        if (r > 0.8) continue;
+        const count = 1 + Math.floor(r * 4.2);
+        for (let k = 0; k < count; k++) {
+          const id = `stop-${l.id}-${ji}-${side > 0 ? 'r' : 'l'}-${k}`;
+          const along = (k - (count - 1) / 2) * 0.9;
+          const e = q.e + off * q.v + along * q.u, n = q.n - off * q.u + along * q.v;
+          if (!clearWalk(e, n)) continue;
+          // Looking up the street for the car.
+          const yaw = Math.atan2(-side * q.u, -side * q.v) * 180 / Math.PI;
+          records.push({ id, role: 'visitor', action: 'look', site: l.label, sex: hash(id + 's') < 0.5 ? 'f' : 'm', child: hash(id + 'c') < 0.06, e, n, yaw });
+          kinds.set(id, 'stop');
+        }
+      }
+    }
+  }
+
+  // ---- in front of the houses: on the steps and the walk up to the door
+  const streetCells = new Map(), C = 30;
+  for (const p of pieces) if (!SHOPPING.has(p.name)) for (const q of p.line.pts) {
+    const k = Math.floor(q[0] / C) + ',' + Math.floor(q[1] / C);
+    if (!streetCells.has(k)) streetCells.set(k, []);
+    streetCells.get(k).push([q[0], q[1], p]);
+  }
+  for (const [fi, f] of prints.entries()) {
+    const id = `porch-${fi}`;
+    if (hash(id) > 0.26) continue;
+    const ce = f.pts.reduce((a, q) => a + q[0], 0) / f.pts.length, cn = f.pts.reduce((a, q) => a + q[1], 0) / f.pts.length;
+    // The nearest street point to the house.
+    let best = null, bd = Infinity;
+    const cx = Math.floor(ce / C), cy = Math.floor(cn / C);
+    for (let x = cx - 1; x <= cx + 1; x++) for (let y = cy - 1; y <= cy + 1; y++) for (const s of streetCells.get(x + ',' + y) ?? []) {
+      const d = hyp(s[0] - ce, s[1] - cn); if (d < bd) { bd = d; best = s; }
+    }
+    if (!best || bd > 34) continue;
+    // From the street toward the house: the front is where that line enters the footprint.
+    const ux = (ce - best[0]) / bd, uy = (cn - best[1]) / bd;
+    let front = null;
+    for (let t = WALK_OUT + 0.5; t < bd; t += 0.5) { if (built(best[0] + ux * t, best[1] + uy * t)) { front = t; break; } }
+    if (front === null || front > WALK_OUT + 9 || front < WALK_OUT + 1.6) continue;
+    const t = front - 0.9, e = best[0] + ux * t, n = best[1] + uy * t;
+    const yaw = Math.atan2(-ux, -uy) * 180 / Math.PI;   // facing the street
+    const two = hash(id + '2') < 0.45;
+    records.push({ id, role: 'visitor', action: 'look', site: best[2].name, sex: hash(id + 's') < 0.55 ? 'f' : 'm', child: hash(id + 'c') < 0.15, e, n, yaw });
+    kinds.set(id, 'porch');
+    if (two) {
+      const id2 = id + 'b', side = 0.8;
+      records.push({ id: id2, role: 'visitor', action: 'look', site: best[2].name, sex: hash(id2 + 's') < 0.5 ? 'f' : 'm', child: hash(id2 + 'c') < 0.3, e: e - uy * side, n: n + ux * side, yaw: yaw + 35 });
+      kinds.set(id2, 'porch');
+    }
+  }
+
+  // ---- dressed by the fair's 1933 clothing, with the area's looks
+  const base = createFairPeople1933(hour, records);
+  const people = base.people.map((row) => {
+    const r = row.record;
+    const looks = looksAt(r.n, hash(r.id + 'race'), hash(r.id + 'look'));
+    return { ...row, person: 'city1933-' + r.id, looks, kind: row.path ? 'stroll' : undefined, cityKind: kinds.get(r.id) ?? 'walk' };
+  });
+  const near = (p, v) => {
+    if (!p.path) return hyp(v.e - p.at.e, v.n - p.at.n);
+    const [x0, y0, x1, y1] = p.box;
+    const dx = Math.max(x0 - v.e, 0, v.e - x1), dy = Math.max(y0 - v.n, 0, v.n - y1);
+    return hyp(dx, dy);
+  };
+  const census = () => {
+    const c = { total: people.length };
+    for (const p of people) c[p.cityKind] = (c[p.cityKind] ?? 0) + 1;
+    const share = { near_south: [0, 0], douglas: [0, 0] };
+    for (const p of people) {
+      const area = p.record.n > N_26TH ? 'near_south' : 'douglas';
+      share[area][0]++;
+      if (['tan', 'brown', 'copper', 'deep_brown'].includes(p.looks.complexion.drawn)) share[area][1]++;
+    }
+    c.blackShare = Object.fromEntries(Object.entries(share).map(([k, [n, b]]) => [k, n ? +(b / n).toFixed(3) : null]));
+    return c;
+  };
+  return {
+    assetIds: base.assetIds,
+    people,
+    census,
+    outdoors(v, within, limit) {
+      const h = hour?.() ?? 9.25, minutes = Math.round(h * 60) % 1440;
+      const found = [];
+      for (const p of people) {
+        if (p.box && (p.box[0] - v.e > within || v.e - p.box[2] > within || p.box[1] - v.n > within || v.n - p.box[3] > within)) continue;
+        // Who is out at this hour: the same people each day (a companion with the one they walk with).
+        if (hash((p.record.companion ?? p.record.id) + 'out') > outAt(p.cityKind, h)) continue;
+        const d = near(p, v);
+        if (d <= within) found.push({ ...p, d, minute: minutes });
+      }
+      return found.sort((a, b) => a.d - b.d).slice(0, limit);
+    },
+  };
+}

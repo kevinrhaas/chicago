@@ -351,12 +351,19 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // floors and boiler rooms) moved the works' plans; the shops and houses are as they were.
     // T-4167: Pine Street drawn through the works, named buildings set back off the walks and the
     // horse-car barns re-lay the generic buildings round them (13 shops, 3 houses more, 17 works fewer).
-    '1871 shops': [9533, '285dc0e36270ec307d455306a45386889864805dc1c396d50f4cff444aff0687'],
+    // T-4192..T-4195: the missing places (Lind Block, named blocks, the Home for the Friendless,
+    // seminaries, West Market Hall, Clarke and Bellinger houses...) take the generic buildings
+    // that stood on their ground (22 shops, 8 houses, 8 works fewer).
+    // T-4183: the town drawn to the 1868-9 Sanborn sheets redraws, adds and clears buildings on the
+    // traced blocks, so every 1871 plan count and digest moves with it; and a garret flight now
+    // keeps the passage past the stair well below (lib/roof.mjs), which moves the houses' digest.
+    // T-4422: more blocks fitted to the sheets (and their rows pushed back) move them again.
+    '1871 shops': [9862, '42d904d2d57d75018ec6eb0075f170259b819679046833a47226e61151f309ea'],
     // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
     // a servant's room or a water closet; a house without an ell is planned byte for byte as before.
     // T-4080: closets, chimney breasts, coves and double parlours' archways and sliding doors
     // in about 2,800 of these houses (counted before T-4169), from their own seed
-    '1871 houses': [4939, '185802eb8365a25e5088465ec97f5d7b3192e1ba4693d6dd29deb923aabdb926'],
-    '1871 works': [9892, 'df7b4f793f4c2660a686f34257953d3809395543b16e363acabe75f30ca2906b'],
+    '1871 houses': [5042, '5d14d49f38e11482bc6f97eb94b71bac982b6c714eb2f46ddedd6230fa5fbae7'],
+    '1871 works': [9917, 'a1d0fdb52aac8a05dfda0a2cf25386878a67797ae14eb5c9d4d87ea2f63f79ab'],
   });
 });

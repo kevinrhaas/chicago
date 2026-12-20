@@ -1,0 +1,24 @@
+{
+  "id": "guion_1984_music_wce",
+  "type": "article",
+  "citation": "David M. Guion, \"From Yankee Doodle thro' to Handel's Largo: Music at the World's Columbian Exposition\", College Music Symposium 24 (1984).",
+  "author": "David M. Guion",
+  "date": "1984",
+  "describes_date": "1893",
+  "repository": "College Music Symposium (online edition)",
+  "url": "https://symposium.music.org/index.php/24/item/1978-from-yankee-doodle-thro-to-handels-largo-music-at-the-worlds-columbian-exposition",
+  "locator": "The section on the outdoor band concerts: Sousa's Band for about six weeks; Michael Brand's Cincinnati Band and Adolph Liesegang's Chicago Band in the opening months; the Iowa State Band (Frederick Phinney) all summer; a remnant of Gilmore's band under D. W. Reeves; J. Hecker's Elgin band from late August; Innes's band for the last two weeks. Cites the Chicago Herald and Harper's Weekly, 5 August 1893.",
+  "tier": 3,
+  "rights_status": "check_required",
+  "rights_note": "A modern article: facts only (which bands played and for how long); none of its text is reproduced.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4431) from the journal's online edition.",
+  "what_it_supplies": [
+    "Which bands played the fair's outdoor concerts and roughly when, so the season's bands are named and the Fourth's three are known to be there all summer or not."
+  ],
+  "what_it_does_not_supply": [
+    "Any band's programme on any day; exact engagement dates."
+  ],
+  "note": "T-4431: the bands' programmes on days other than 4 July are drawn (L-1893-band-days-4431)."
+}

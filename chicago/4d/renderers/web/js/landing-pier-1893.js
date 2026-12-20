@@ -8,6 +8,8 @@ import { lettering } from './fair-signs-1893.js';
 import { flagPanels } from './roof-cloth-1893.js';
 import { tagFairCloth } from './fair-wind-1893.js';
 import { lakeTraffic } from './fair-boats-1893.js';
+import { onView } from './fair-calendar-1893.js';
+import { VIKING, VIKING_SITE, vikingGeometry } from './viking-1893.js';
 
 const axis=Math.atan2(.397,.9178), cos=Math.cos(axis), sin=Math.sin(axis);
 const e0=5378.69,n0=-11874.615;
@@ -24,7 +26,7 @@ function site(id,label,note,x,z) {
 const pier=site('great_landing_pier','Great Landing Pier',
   'Steamers brought visitors from downtown to this broad timber pier beside the Casino. The official directory gives a width of 250 feet. The shelters, ticket offices, wire barriers and chairs follow plates 82 and 83 of Official Views. Their spacing, colors and the pile layout are estimates.',65,0);
 const walk=site('moving_sidewalk','Moving Sidewalk',
-  'A rider stepped onto a slow outer platform, then took a seat on an inner one traveling six miles an hour. The fair president reported construction delays until July. The opening day is uncertain, so the platforms stand still in this July 1 view.',0,0);
+  'A rider stepped onto a slow outer platform, then took a seat on an inner one traveling six miles an hour. The fair president reported construction delays until July. The day it first ran is uncertain; here it runs, its benches carrying riders round the loop.',0,0);
 
 // Timber is aligned across the pier. Stagger the board ends and keep the
 // weathering, nails and kerfs in mipmaps instead of drawing thousands of seams.
@@ -234,7 +236,7 @@ function movingSidewalk(s,light,footprints,shed) {
     return en(x,z);
   });
   footprints.push({id:walk.id,pts,top:level+3.69});
-  let seat=0,beam=0;
+  let beam=0;
   for(let i=0;i<q.length;i++) {
     const j=(i+1)%q.length;
     const [x,z]=q[i],dx=q[j][0]-x,dz=q[j][1]-z,length=Math.hypot(dx,dz);
@@ -270,19 +272,30 @@ function movingSidewalk(s,light,footprints,shed) {
       for(let a=1.4;a<length;a+=3.81)
         s.quad(p(a,1.85,0),p(a+.09,1.85,0),p(a+.09,1.85,1.09),p(a,1.85,1.09),posts);
     }
-    for(;seat<length;seat+=1.538) {
-      // Linked benches photographed beneath the iron shed in plate 83.
-      const a=seat,b=a+.54;
-      s.quad(p(a,-1.48,.6),p(b,-1.48,.6),p(b,.055,.6),p(a,.055,.6),edge);
-      s.quad(p(a,-1.48,.6),p(a-.11,-1.48,1.1),p(a-.11,.055,1.1),p(a,.055,.6),wood);
-      if(!light) {
-        for(const d of [-1.36,-.053]) s.quad(p(a,d,.16),p(b,d,.16),p(b,d,.61),p(a,d,.61),iron);
-        s.quad(p(a-.12,-1.48,1.1),p(a-.12,.055,1.1),p(a-.11,.055,1.033),p(a-.11,-1.48,1.033),gold);
-      }
-    }
-    seat-=length;
   }
+  // T-4414: the linked benches run round the loop on the inner platform (moving-sidewalk-1893.js).
+  return {q,turn};
 }
+
+/** T-4414: one of the linked benches photographed beneath the iron shed in plate 83, in its own
+ * frame: x along the run (it faces +x, the way it goes), z across it (the loop's `turn`), y up. */
+export function sidewalkBench(s,light) {
+  const p=(a,b,h)=>[a,h,b];
+  const a=0,b=.54;
+  s.quad(p(a,-1.48,.6),p(b,-1.48,.6),p(b,.055,.6),p(a,.055,.6),edge);
+  s.quad(p(a,-1.48,.6),p(a-.11,-1.48,1.1),p(a-.11,.055,1.1),p(a,.055,.6),wood);
+  if(!light) {
+    for(const d of [-1.36,-.053]) s.quad(p(a,d,.16),p(b,d,.16),p(b,d,.61),p(a,d,.61),iron);
+    s.quad(p(a-.12,-1.48,1.1),p(a-.12,.055,1.1),p(a-.11,.055,1.033),p(a-.11,-1.48,1.033),gold);
+  }
+  // the platform's boards under it, so the run's joints move with the benches
+  s.quad(p(-.52,-1.74,.152),p(-.49,-1.74,.152),p(-.49,.2,.152),p(-.52,.2,.152),caps);
+}
+/** T-4414: one transverse joint of the slow outer platform, its own frame as sidewalkBench's. */
+export function sidewalkSlat(s) {
+  s.quad([0,.152,.29],[.035,.152,.29],[.035,.152,1.69],[0,.152,1.69],posts);
+}
+export const SIDEWALK = Object.freeze({ e0, n0, axis, level, site: walk });
 
 function ticket(s,x,z,light) {
   square(s,x,z,2.02,2.17,0,1.17,wood);
@@ -486,7 +499,7 @@ export function createLandingPier(detail,confidence) {
   piles(dock,light);
   const screen=sheet(true),shed=sheet(false);
   passengers(dock,light,block,screen);
-  movingSidewalk(track,light,footprints,shed);
+  const loop=movingSidewalk(track,light,footprints,shed);
   track.rod([-4,2.82,0],[-4,8.94,0],.063,.039,wood,6);
   flag(track,cloth,-4,0,8.8,3.82,['#772f34']);
   for(const z of [-31,31]) {
@@ -501,6 +514,23 @@ export function createLandingPier(detail,confidence) {
     const m=attach(surface.geometry(),owner,level,axis,[e0,n0],surface.material);
     m.castShadow=surface===shed;
   }
-  const update=lakeTraffic({attach,light,en,flag,text,axis,water});
-  return {pieces,decks,footprints,sites,update};
+  const traffic=lakeTraffic({attach,light,en,flag,text,axis,water});
+  // T-4398: the Viking at anchor off the paved shore (plate 70), on the days the calendar draws it.
+  let viking=null;
+  if(onView('viking_ship')) {
+    viking=attach(vikingGeometry(light),{...VIKING_SITE,e:VIKING.e,n:VIKING.n},water,
+      Math.PI/2-VIKING.bearing*pi/180,[VIKING.e,VIKING.n]);
+    viking.castShadow=!light;
+  }
+  let t=0;
+  const update=dt=>{
+    traffic(dt);
+    if(!viking||!(dt>0)) return;
+    t+=Math.min(dt,.2);
+    viking.position.y=water+.03*Math.sin(t*.93);
+    viking.rotation.order='YXZ';
+    viking.rotation.z=.012*Math.sin(t*.93+1.1);
+  };
+  // T-4413 boats: the lagoon boats, for fair-boats-helm-1893.js
+  return {pieces,decks,footprints,sites,update,boats:traffic.boats??[],sidewalk:{...loop,material:matte,light}};
 }

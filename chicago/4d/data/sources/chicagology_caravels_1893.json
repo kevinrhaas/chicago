@@ -1,0 +1,21 @@
+{
+  "id": "chicagology_caravels_1893",
+  "type": "website",
+  "citation": "\"The Caravels\", Chicagology: World's Columbian Exposition (chicagology.com/columbiaexpo/fair064).",
+  "author": "Chicagology",
+  "date": "n.d.",
+  "repository": "chicagology.com",
+  "url": "https://chicagology.com/columbiaexpo/fair064/",
+  "locator": "The Santa Maria's log by her captain, Victor M. Concas, and the account of the Columbus Day pageant.",
+  "tier": 3,
+  "rights_status": "check_required",
+  "rights_note": "Web page quoting period accounts; cited in text only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "The Santa Maria, 147 days out of Cadiz, dropped anchor before the fair on 7 July 1893; 71 ft 3 in long, 25 ft 8 in in beam, 12 ft 5 in depth of hold; thousands of visitors went aboard; the three ships' mooring near what is now La Rabida hospital."
+  ],
+  "what_it_does_not_supply": [
+    "The days the Pinta and the Nina arrived, or their sizes."
+  ]
+}

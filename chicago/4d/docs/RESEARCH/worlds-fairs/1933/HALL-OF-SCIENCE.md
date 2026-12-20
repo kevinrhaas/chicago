@@ -66,6 +66,12 @@ At an estimated 19 mm per image pixel the main frame measures about 3.8 × 9.0 m
 
 Both UIC records belong to the Century of Progress records at the University of Illinois Chicago Library, Special Collections and University Archives (COP_17_0002_00023_016 and COP_17_0002_00023_017). The catalogue gives 1933–1934 for both. The opening view and the separate description in the 1933 guide support inclusion. The UIC photographs were consulted for study. No scan is embedded.
 
+## The west face and the apron (T-4445)
+
+The round-5 audit found 100 m of blank grey wall facing Leif Eriksen Drive. No photograph on file shows the west elevation, so it is dressed from the hall's own court face (L-1933-hall-west-face-4445): the forked red relief of the guide's p. 21 runs in 14 bays, 5.97 m apart, on the same northings as the court bays, in two rows on the west wing and one on the Great Hall. The apron and the seven west ramps take the circular terrace's motif on their drive side: three sky-blue reveals under an ivory parapet with a dark coping, a shade plinth, and pale pilasters under the relief bays (`apron()` in hall-of-science-1933.js).
+
+The traced apron (terrace_base) stopped 1.5 to 1.9 m short of the west wing, a slot the April Sanborn does not draw, and a visitor pushed out of the hall could land in it. Its edge now runs 70 px under the wing, where it is hidden (L-1933-hall-apron-plan-4445). The blue sheen on the north ramp's apron in the audit's 10:30 view is the building's shadow under the sky's fill; it is gone by 15:00, so the material is left alone.
+
 ## Checks from the walk
 
 In the 715 × 558 construction view UIC 1133, compare x 307–376, y 230–247. Thin upright bars interrupt the pale strip between the fin shoulders. The same pattern appears in UIC 50 near x 267–302, y 344–351. The reconstruction opens the roof rail across all eleven bays. The exact bar section, spacing and colors are inferred. Downstairs, Newberry 416377 shows horizontal metal rails at the doors. The sill and push bars now project from the glazing beside both ends of the stairs.

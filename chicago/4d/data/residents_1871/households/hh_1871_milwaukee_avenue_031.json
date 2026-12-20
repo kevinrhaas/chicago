@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_milwaukee_avenue_031",
  "scene": "1871",
- "name": "The Nicholas household at 51 Chicago av.",
+ "name": "The Gibbons household at 14 Huron",
  "head": "hh_1871_milwaukee_avenue_031_1",
  "division": "milwaukee_avenue",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0051_022_s_07",
+   "place_or_structure_id": "context1871_core_0095_019_s_09",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Niels Nicholas at 51 Chicago av. (p. 666); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints David Gibbons at 14 Huron (p. 353); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 666",
-   "claim": "The head of the household as the alphabetical directory prints them: Nicholas Niels, clerk, r. 51 Chicago av.. The rest of the household is reconstructed."
+   "locator": "p. 353",
+   "claim": "The head of the household as the alphabetical directory prints them: Gibbons David, express, r. 14 Huron. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_milwaukee_avenue_031_1",
-   "name": "Niels Nicholas",
+   "name": "David Gibbons",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "express",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 666."
+    "note": "As Edwards' 1871 directory prints the calling, p. 353."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 666: printed 'Nicholas Niels', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 353: printed 'Gibbons David', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 666)",
+     "value": "As Edwards' 1871 directory prints it (p. 353)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "51 Chicago av.",
+     "value": "14 Huron",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Express",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A clothing store at 164 N. Clark",
+     "value": "A commission house's door on South Water Street, where its dray stands",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 666",
-     "claim": "Nicholas Niels, clerk, r. 51 Chicago av."
+     "locator": "p. 353",
+     "claim": "Gibbons David, express, r. 14 Huron"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Niels Nicholas, clerk, living at 51 Chicago av. (p. 666). He was born about 1814 in Norway and came to Chicago about 1859. He works as a clerk, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at a clothing store at 164 N. Clark. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints David Gibbons, express, living at 14 Huron (p. 353). He was born about 1814 in Norway and came to Chicago about 1859. He works as a express, and the household lives on the West Side near Milwaukee Avenue. On a working day he leaves home in the morning for work at a commission house's door on South Water Street, where its dray stands. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_031_2",
-   "name": "Bertha Nicholas",
+   "name": "Bertha Gibbons",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1820 in Norway and came to Chicago about 1859. She keeps house for her husband Niels and their family on the West Side near Milwaukee Avenue. The family's church is Our Saviour's."
+     "She was born about 1820 in Norway and came to Chicago about 1859. She keeps house for her husband David and their family on the West Side near Milwaukee Avenue. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_milwaukee_avenue_031_3",
-   "name": "Maria Nicholas",
+   "name": "Maria Gibbons",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -287,7 +287,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_031_4",
-   "name": "Ingeborg Nicholas",
+   "name": "Ingeborg Gibbons",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -356,7 +356,7 @@
   },
   {
    "id": "hh_1871_milwaukee_avenue_031_5",
-   "name": "Nils Nicholas",
+   "name": "Nils Gibbons",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

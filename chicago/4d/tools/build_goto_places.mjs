@@ -263,7 +263,10 @@ function standFor(place, { free, walksNear, obstacles }) {
     if (back) return back;
   }
   let best = null;
-  const consider = (p, how) => {
+  const consider = (q, how) => {
+    // T-4183: the point the row will carry (to the centimetre), so rounding never sets it inside
+    // a footprint's clearance
+    const p = [r2(q[0]), r2(q[1])];
     if (place.inside === false && place.poly && inPolygon(p, place.poly)) return;
     if (!free.ok(p)) return;
     const d = placeDist(p, place);
@@ -676,6 +679,10 @@ async function places1933(ground) {
     e18th_flats_1933: 'East 18th Street', mercy_hospital_1933: 'Prairie Avenue at 26th Street',
     soldiers_home_1933: 'East 35th Street', calumet_factory_1933: 'Calumet Avenue at 21st Street',
     cullerton_block_1933: 'Prairie Avenue and Cullerton Street',
+    lakeside_press_1933: 'Calumet Avenue at 22nd Street', quinn_chapel_1933: 'Wabash Avenue at 24th Street',
+    olivet_baptist_1933: 'South Park Way at 31st Street', eighth_regiment_armory_1933: 'Giles Avenue at 35th Street',
+    victory_monument_1933: 'South Park Way at 35th Street', overton_hygienic_1933: 'State Street at 36th Street',
+    chicago_bee_1933: 'State Street at 36th Place', binga_arcade_1933: 'State Street at 35th Street',
   };
   const entries = ctx.fair_districts.flatMap(d => d.buildings.map(b => ({ ...b, sub: district[b.id] ?? d.label })));
   // The adopted houses have a single ground plan. Edge 1 is the +X
@@ -781,7 +788,27 @@ async function places1933(ground) {
     const q = poly[(i + 1) % poly.length];
     return s + x * q[1] - y * q[0];
   }, 0));
+  // T-4437: a stand chosen by hand, on the State Street walk across from the arcade's front. The search set
+  // the visitor on the lawn behind the Binga Arcade, facing its blank rear wall.
+  // T-4445 (round-5 audit item 15): four more, each set back on a walk or lawn with the front, or
+  // Firestone's fountain garden, in view (`look`, the point faced) instead of a wall 2-3 m off.
+  const fixed = { binga_arcade_1933: { part: 0, stand: [907.3, -6166.0] },
+    firestone_1933: { part: 0, stand: [1972.0, -3700.0], look: [1991.3, -3696.3] },
+    federal_building: { part: 3, stand: [2320.0, -2745.0], look: [2366.0, -2742.0] },
+    house_of_tomorrow: { part: 0, stand: [2342.0, -4850.0], look: [2365.0, -4851.0] },
+    time_fortune_1933: { part: 0, stand: [1993.0, -3211.0], look: [2011.0, -3209.0] } };
   for (const site of entries) {
+    if (fixed[site.id]) {
+      const { part, stand, look } = fixed[site.id], poly = shape(site.parts[part]);
+      const at = poly.map((a, i) => closestOnSeg(stand, a, poly[(i + 1) % poly.length]))
+        .sort((a, b) => dist(stand, a) - dist(stand, b))[0];
+      const place = { id: site.id, label: site.label, sub: site.sub, glyph: site.glyph ?? 'arch',
+        own: site.id, poly, top: site.parts[part].height_m, at: look ?? at, from: 'fair:' + site.id };
+      if (!dry(stand) || !clearTo(stand, at, place, obstacles) || (look && !clearTo(stand, look, place, obstacles)))
+        throw new Error(site.id + ': the given stand is not clear');
+      out.push(row(place, stand));
+      continue;
+    }
     const [primary, edge] = site.entry ?? entry[site.id] ?? [];
     const parts = site.parts.filter(p => !p.base_m && !p.walkable).map(part => ({
       poly: shape(part), top: part.height_m, preferred: part === site.parts[primary],

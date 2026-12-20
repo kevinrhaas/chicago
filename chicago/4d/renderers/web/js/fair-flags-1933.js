@@ -164,15 +164,21 @@ export function createFairFlags(confidence,detail) {
     const cloth=new THREE.Color(sheet?'#ffffff':tint);
     const trim=hem && new THREE.Color(hem);
     const bound=rail ? [rail[0]-a[0],a[1]-rail[1]] : [0,0];
+    // T-4435: a hemmed hanging ends in a sewn band, not a blend. Its last
+    // two columns stand at the hem's top edge, one in the cloth and one in
+    // the trim, so the colour changes at a line. The band's picture is taken
+    // above the painted cloth's frayed fly edge, so the hem stays whole.
+    const HEM=.955;
     for(let j=0;j<=nv;j++) for(let i=0;i<=nu;i++) {
-      const u=hem && i===nu-1 ? .957 : i/nu, v=j/nv;
+      const u=hem ? (i<nu-1 ? i/(nu-2)*HEM : i===nu-1 ? HEM+.001 : 1) : i/nu, v=j/nv;
       cell.position.push(a[0]+axis[0]*v,hi+axis[1]*v,-a[1]+axis[2]*v);
       cell.staff.push(...axis);
       cell.cut.push(u,v,length,tip);
       cell.rail.push(...bound);
       const row=bands?3+(.5+2*(sheet-3)+13*v)/20:(italy?3:sheet)+.012+.976*v;
-      cell.uv.push(bands?u*.48:italy ? .51+.49*u : u,1-row*.25);
-      const color=trim && i===nu?trim:cloth;
+      const tu=hem ? Math.min(u,HEM-.02) : u;
+      cell.uv.push(bands?tu*.48:italy ? .51+.49*tu : tu,1-row*.25);
+      const color=trim && i>=(hem?nu-1:nu)?trim:cloth;
       cell.color.push(color.r,color.g,color.b);
       if(i && j) {
         const r=first+j*(nu+1)+i;

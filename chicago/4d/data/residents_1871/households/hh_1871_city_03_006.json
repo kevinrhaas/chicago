@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_03_006",
  "scene": "1871",
- "name": "The Spain household at W. Polk",
+ "name": "The Smith household at ns. Taylor",
  "head": "hh_1871_city_03_006_1",
  "division": "city_03",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0664_016_s_07",
+   "place_or_structure_id": "context1871_curve_5695_l_185",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints John Spain at W. Polk (p. 843); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Bernard Smith at ns. Taylor (p. 832); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 843",
-   "claim": "The head of the household as the alphabetical directory prints them: Spain John, clerk M. C. R. R, r. W. Polk. The rest of the household is reconstructed."
+   "locator": "p. 832",
+   "claim": "The head of the household as the alphabetical directory prints them: Smith Bernard, laborer, r. ns. Taylor. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_03_006_1",
-   "name": "John Spain",
+   "name": "Bernard Smith",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "laborer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 843."
+    "note": "As Edwards' 1871 directory prints the calling, p. 832."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 843: printed 'Spain John', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 832: printed 'Smith Bernard', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 843)",
+     "value": "As Edwards' 1871 directory prints it (p. 832)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "W. Polk",
+     "value": "ns. Taylor",
      "grade": "attested"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Laborer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A boot and shoe store at 643 S. Canal",
+     "value": "A brick building going up on the West Side near DeKoven Street",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 843",
-     "claim": "Spain John, clerk M. C. R. R, r. W. Polk"
+     "locator": "p. 832",
+     "claim": "Smith Bernard, laborer, r. ns. Taylor"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints John Spain, clerk, living at W. Polk (p. 843). He was born about 1831 in Westphalia and came to Chicago about 1859. He works as a clerk, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a boot and shoe store at 643 S. Canal. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Bernard Smith, laborer, living at ns. Taylor (p. 832). He was born about 1831 in Westphalia and came to Chicago about 1859. He works as a laborer, and the household lives in the city's outer streets. On a working day he leaves home in the morning for work at a brick building going up on the West Side near DeKoven Street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_03_006_2",
-   "name": "Sophia Spain",
+   "name": "Sophia Smith",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +212,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1837 in Westphalia and came to Chicago about 1859. She keeps house for her husband John and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a clothing store on Madison Street and along the street. The family's church is St. Michael's."
+     "She was born about 1837 in Westphalia and came to Chicago about 1859. She keeps house for her husband Bernard and their family in the city's outer streets. On a weekday afternoon she goes down town to the stores, to a clothing store on Madison Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_city_03_006_3",
-   "name": "Franz Spain",
+   "name": "Franz Smith",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +302,7 @@
   },
   {
    "id": "hh_1871_city_03_006_4",
-   "name": "Wilhelmina Spain",
+   "name": "Wilhelmina Smith",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

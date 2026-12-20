@@ -1,3 +1,7 @@
 3718df126d69c125362a03340913204470d8c50238605150e57f808840fb7759  three-0.185.1/three.core.js
 c3844718a7becd4d2d10fef29a503e6a8789bd1636e2e62767f2cf00fa56f8c1  three-0.185.1/three.tsl.js
 50e4013dd3903e8afb09a4829962dbf105488de7bd47f61308f44bd2e66b3340  three-0.185.1/three.webgpu.js
+f80f40d013f4d94aa089c68c673cae6a8ab45fb290970a696bc1dded312e3fc8  three-0.185.1/addons/tsl/display/BloomNode.js
+f5bc1f4f2360f98fb86158f6bca55afc253f2bc46ac3eccf0ba68be9c86262ca  three-0.185.1/addons/tsl/display/SSGINode.js
+0d4985dec99245f919df9a905bc469b0df37b2f264dea7eeeebce3a24741faba  three-0.185.1/addons/tsl/display/TRAANode.js
+a44cb7c543d04b2690b0079b8b473da9a36660629b2eb091f7eab8b4111d7b7a  three-0.185.1/addons/objects/SkyMesh.js

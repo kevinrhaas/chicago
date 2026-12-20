@@ -46,6 +46,7 @@ import { drawStock } from './stock-1893.js';
 import { yardFacades } from './stock-yards-1893.js';
 import { drawColdStorage } from './cold-storage-1893.js';
 import { drawForestry } from './forestry-1893.js';
+import { iceRailway, captiveBalloon } from './midway-rides-1893.js';
 
 export { tagFairCloth } from './fair-wind-1893.js';
 
@@ -97,3 +98,16 @@ export const halls = new Map([
   ['cold_storage_house', drawColdStorage],
   ['forestry_building', drawForestry],
 ]);
+
+// T-4412: the Midway's two rides stand in the lots behind and beside these
+// concessions (Rand McNally's handbook: the Ice Railway entered south past
+// St. Peter's model, the balloon park on the north side next to the Chinese
+// Village). Each is drawn after its neighbour, and runs as a fair service.
+for (const [id, ride] of [['midway_35', iceRailway], ['midway_8', captiveBalloon]]) {
+  const before = halls.get(id);
+  halls.set(id, (record, datum, bottom, api) => {
+    if (before) before(record, datum, bottom, api);
+    else for (const part of record.parts) api.draw(part, datum, bottom);
+    ride(record, datum, api);
+  });
+}

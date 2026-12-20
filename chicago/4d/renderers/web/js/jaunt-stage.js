@@ -112,7 +112,7 @@ export const DISMOUNT_M = 1.0;
 /** ... and how fast a ridden horse turns to a new heading, degrees a second. */
 export const HORSE_TURN_DEG_S = 90;
 export const PACES = Object.freeze({ walk: null, brisk: 1.75, hurry: 2.2, slow: 0.9, jog: 2.6, run: 3.6, flee: 4.5, sprint: 5.6 });
-export const POSES = Object.freeze(['stand', 'kneel', 'kneel2', 'crouch', 'sit', 'prone', 'lie', 'fallen']);
+export const POSES = Object.freeze(['stand', 'kneel', 'kneel2', 'crouch', 'sit', 'bench_feet', 'prone', 'lie', 'fallen']);
 /** How far beyond the people layer's animation range a posed figure keeps its pose drawn. */
 export const STAGE_ANIMATE_M = 160;
 /** T-3553: a stand with a run beginning within this many seconds of it is a spring up into the run. */
@@ -454,7 +454,9 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       try {
         actor = humans.createActor(made.instance, { person: made.person,
           identity: c.person ? { kind: 'person', personId: c.person, person: made.person, profile: null, role: null }
-            : { kind: 'extra', personId: null, person: null, profile: null, role: null } });
+            : { kind: 'extra', personId: null, person: null, profile: null, role: null },
+          // T-4175: an extra may carry its own looks row (a named ball player's complexion and eyes).
+          ...(!c.person && c.record && typeof c.record === 'object' ? { variationRecord: c.record } : {}) });
       } catch { return; }
       actor.jauntStage = true;
       actor.stageName = c.person ? null : c.name ?? null;
@@ -1119,6 +1121,17 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
       const shown = humans?.shown !== false;
       if (playing) {
         clock += step;
+        // T-4175 (P6): a stage that loops (`loop_s`: the ball game's innings) begins again at
+        // `loop_from` (0: its beginning) when it reaches its end, where every castmate stands as
+        // they stood then and holds what they held: the beats before it (the players coming out
+        // to their benches) are played once.
+        const loop = Number(stop?.stage?.loop_s);
+        if (Number.isFinite(loop) && loop > 1 && clock >= loop && !draining) {
+          const from = Math.max(0, Math.min(loop - 1, Number(stop.stage.loop_from) || 0));
+          clock = from + (clock - loop);
+          for (const m of cast) { m.next = 0; while (m.next < m.beats.length && m.beats[m.next].t < from) m.next++; }
+          api.laps = (api.laps ?? 0) + 1;
+        }
         for (const m of cast) {
           while (m.next < m.beats.length && m.beats[m.next].t <= clock) {
             const b = m.beats[m.next++];

@@ -5,8 +5,10 @@ import * as T from 'three';
 import {reducedMotion} from './motion.js';
 import {appearance,readStride,wardrobe,studyLook} from './fair-wardrobe-1933.js';
 import {fairStrollers1933} from './fair-strollers-1933.js';
+import {fairExtras1933} from './fair-circuits-1933.js'; // T-4435: bridges, play pieces, scouts
 import {fairUshers1933} from './fair-ushers-1933.js';
 import {fairVendors1933} from './fair-vendors-1933.js';
+import {gateArrivals1933} from './gate-arrivals-1933.js'; // T-4442: at the 23rd Street fence gate
 
 const radians=Math.PI/180;
 const retainDistance=195;
@@ -137,7 +139,7 @@ function present(person,minutes){
 
 export function fairPeople1933({gltf,ground,detail='full',reduce=reducedMotion}){
   const outfit=wardrobe(readStride(gltf));
-  const records=[...fairStrollers1933(),...fairUshers1933,...fairVendors1933];
+  const records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933];
   const group=new T.Group();group.name='1933 fair outings and staff';
   const states=records.map(person=>{
     const seed=hash(person.id);
@@ -241,7 +243,14 @@ function outfit1933(r,seed,look){
   return r.role==='visitor'?suits[(seed>>>7)%suits.length]:[suit1933];
 }
 
-export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairUshers1933,...fairVendors1933]){
+// T-4419: a visitor resting on a seat dresses as one strolling (fair-sitters-1933.js).
+export function visitorDress1933(id,sex,child=false){
+  const r={id,role:'visitor',sex,child}, seed=hash(id), look1933=studyLook(r,seed);
+  const [asset_id,dress]=outfit1933(r,seed,look1933);
+  return {asset_id,...(dress?{dress_of:'pa1904_'+dress}:{}),look1933};
+}
+
+export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fairExtras1933(),...fairUshers1933,...fairVendors1933,...gateArrivals1933()]){
   const people=records.map(r=>{
     const seed=hash(r.id);
     const look1933=studyLook(r,seed);
@@ -251,8 +260,11 @@ export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fai
     if(r.path?.length>1){
       // A circuit is closed, so it is its own way back; an out-and-back
       // walk returns on the same stretch reversed. Parties keep one phase.
+      // T-4442: a one-way stretch has no way back; it is walked again from its
+      // start, dissolving in and out over `ends` metres at either end (crowd.js).
       Object.assign(row,{activity:'walk',kind:'stroll',path:r.path,
-        returnPath:r.circuit?r.path:[...r.path].reverse(),pace:r.speed??1,phase:r.phase});
+        returnPath:r.oneWay?null:r.circuit?r.path:[...r.path].reverse(),pace:r.speed??1,phase:r.phase,
+        ...(r.oneWay?{ends_m:r.ends}:{})});
       const es=r.path.map(p=>p[0]),ns=r.path.map(p=>p[1]);
       row.box=[Math.min(...es),Math.min(...ns),Math.max(...es),Math.max(...ns)];
     }else{
@@ -273,8 +285,13 @@ export function createFairPeople1933(hour,records=[...fairStrollers1933(),...fai
     }
     return best;
   };
+  // T-4442: each dress's sex and age, so crowd.js can stand one in for another before the
+  // variation kit has loaded (a dress worn across two bands says none).
+  const bands={};
+  for(const p of people){const b=(p.record.sex==='f'?'female':'male')+(p.record.child?':young':'');bands[p.asset_id]=p.asset_id in bands&&bands[p.asset_id]!==b?null:b;}
   return {
     assetIds:[...new Set(people.map(p=>p.asset_id))],
+    bands,
     people,
     outdoors(v,within,limit){
       const h=hour()??9.25, minutes=Math.round(h*60)%1440;

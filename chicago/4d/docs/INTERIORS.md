@@ -321,6 +321,33 @@ workshops on shop lots). The shop generator now plans a one-storey shop and a ga
 pitched roof for these forms. The fronts `street_walls.json` adds to fill a row are not
 generated buildings and are not checked against the sheets.
 
+### The town drawn to the traced outlines (T-4183)
+
+`generators/sanborn_draw_1871.py`, called from `lay_sanborn`, draws the 1871 town to T-4182's
+traced outlines (`tracings.json`): each block's outlines are moved together onto the block the
+drawn streets and walks leave (never a street moved; at most 25 m, a median of 2.2 m), a town
+building an outline falls on takes the outline's rectangle where they differ by more than 2 m,
+an outline the town lacked is added from the kit, and a lot the sheet draws empty or with
+another building is cleared. Nothing is drawn onto a carriageway, walk, crossing, bridge deck,
+quay or track (`tools/check_1871_buildings_off_ways.py`). Every building drawn to an outline
+carries `sanborn` (the tracing id), and `sanbornIndex` now indexes by it, so each such interior
+is planned with its own outline's reading. An outline smaller than the generated rooms plan
+in (narrower than 4.8 m, shallower than 8.5 m; 12 m under a sheet's half storey over two, 17 m
+for a works) is grown to that size back into its lot, its front line kept, and a redrawn
+form's eave is kept at no less than 3 m a storey, so every one of them plans (10.5 m deep at
+four storeys, so a dog-leg's flights land at both ends). A rectangle that laps a neighbour on the
+town's lattice is cut back to the shared wall, by at most 1.5 m and never under those sizes
+(`tools/check_city_1871.py`'s overlap rule), and one larger than 24 by 40 m is not drawn. A name the sheet
+prints on a building (a firm, a hotel, a block) is kept as `sanborn_name`;
+`tools/check_1871_sanborn_names.py` looks each up in Edwards 1871 (`names_1871.json`).
+`data/traces/sanborn_1868_9/drawn_1871.json` lists every outline's outcome.
+
+The census, 2026-12-18: 4,681 generated buildings are drawn to an outline, and 3,152 of their
+interiors are `inferred` (315 before). The rest stay reconstructed: 1,288 with no storey figure
+legible, 179 with a use the generators do not plan, 50 with a half storey no kit form draws
+(built at the whole storeys below), 10 with no construction legible, one with more storeys
+than any form draws and one frame building taller than any frame form.
+
 ## Rooms under the roof (T-4082)
 
 `interiors/lib/roof.mjs` floors the roof of a house where the roof the outside draws can
@@ -651,6 +678,29 @@ count and must only fall. Each is the planners', not the walk's:
 
 Putting the foot in the contract (a `from` end on each flight) would let the planners state
 the way up rather than the assembler guess it.
+
+**A hung piece stops short of a door's casing (T-4183).** `furnish.mjs` `wallRuns` keeps a hung
+piece (a stair rail, a lamp) off the casing of a door on the neighbouring wall, which stands
+`CASING.w_m` past the opening and `CASING.proud_m` into the room: in a hall barely wider than
+its door (a 4.8 m cottage's) the casing reaches the corner the rail ran into.
+
+**A garret flight keeps the passage past the stair below (T-4183).** `roof.mjs` places the flight
+up to the roof where a visitor at its foot still reaches every door of its room; it now also counts
+the stair well of the flight arriving from the storey below as no floor, keeping 0.6 m past it. A
+7.9 m house had laid its garret flight 0.4 m beside the main flight and cut its back chambers and
+ell off the hall. A roof with no such place takes the first that clears its own flight, as before.
+
+**Dog-legs mended (T-4183).** A flight may now say which way it climbs: `climbs`, a direction
+in the plan (`[0, 1]` climbs toward +z), which `flightDirection` takes over any landing. The
+shop and house planners give it to every dog-leg flight: the first climbs away from the end the
+flights stand level at, the next back to it, and so on, so each floor's arrival and departure
+are at one end (the larger landings had sent both flights the same way), and three flights or
+more keep what they can of a landing at both ends, where they turn. Since a dog-leg's two
+flights fill its hall between the landings, every room on its floors also opens through to the
+next (the shop's front room to the first side room; a house's rooms one to the next, the last
+to the back room and the first to the front), so the floor is a loop from either end. Plans
+with no dog-leg are unchanged. The sheet forms' stranded plans fell from 69 to 2 (two frame
+stores whose half storey's room lies beyond its flight), and dev's one stranded rowhouse walks.
 
 ## Furnishing a plan (T-4073)
 
@@ -1087,6 +1137,33 @@ are read from the window sills, and the blocks it shares a wall with are wings j
 The plans need one rectangular main body, so a house whose street door stands in a smaller
 front block before a larger body (2000 and 2010) is named and left; Walker (1720) plans.
 
+**Walked into (T-4440, Kevin 2026-12-19).** In 1904 the page enters the Prairie Avenue houses
+and nothing of the faded context town: `main.js` reads `interiors/shells/1904.json` (published
+since T-4440) and the census, and hands `interior-entry.js` one row per house drawn in the town
+(`contextRows: false`). A house is prepared on the entry worker as an 1871 building is, 40 m out:
+`door.mjs prepareEntry` takes `{ mansion: { shell, people } }` and plans it there, then walks,
+assembles and furnishes it as an authored plan (`interiors/lib/prairie-1904.mjs`).
+
+- **The frame.** The shells' (x = v - W/2, z = D/2 - u) is the kit's frame turned AND mirrored,
+  where the page's plan frame is the GLB's turned only. `planShell()` mirrors x (and walks each
+  ring the other way to keep its winding) before planning; `houseRecord()` places the plan by the
+  matrix buildings.js draws the GLB with (the plan's centre at the kit's (D/2, W/2), or a K16
+  house's `centre_uv`), and refuses a house drawn mirrored or tipped. Placed unmirrored, 56 of the
+  66 front doors would have stood over a metre from their own (`tools/test_interiors_1904_entry.mjs`).
+- **The doors are the houses' own.** A street door within `PASSAGE_M` (3.5 m) of a door the
+  house-doors layer hangs (the photo-matched front leaf, the back yards' back door) is that door:
+  its Interact, its swing and the people who come and go by it are the house-doors layer's, and the
+  rooms' portal opens when it does. No leaf is hung here. A front door's dark vestibule is hidden
+  while the house is held, so the hall stands behind it; a back door drawn on an uncut wall takes
+  the doorway's depth mask, as a hung door does.
+- **The walls from inside.** The rooms fill the house's walls to their outer face, so the house's
+  own model is cut round an eye inside (buildings.js shell cut, up to eight boxes: the main body
+  and each wing standing out of it), and the rooms' own windows look on the street. The walker
+  holds a visitor by the rooms' walls anywhere inside the main body or a wing (`withinShell`).
+- **Not yet.** Glessner House stays the authored tier's; the carriage houses are planned
+  (`coach.mjs`) but not entered; the household is not drawn indoors (in 1904 the town's days walk
+  them in and out of their own doors, and inside the door they are not drawn).
+
 **Carriage houses** (`interiors/lib/coach.mjs`). The shell tool also writes every coach house
 and stable standing on 1 July 1904 (`outbuildings`): from the K12 kit (its walls, the range
 and lean-to, the stable basement), the district draft (its boxes and the glass and doors
@@ -1290,6 +1367,13 @@ building; `interiors/light/lamps.json` is the lamp kit.
   light, so it blows out as a flame does in a photograph) and as frosted glass in the room's
   key (`GLASS_OUT`) when it is out. Two instanced draws a building, packed by the rooms in view,
   taken from the furniture's allowance under `DRAWS_INSIDE`.
+  2026-12-19 (Kevin "Keep going"; the critics on PRs 3044, 3047 and 3049 found the pendants read
+  as grey balls): the glass is a turned frosted tulip (`SHADE_PROFILE`: a neck seated in its
+  gallery, a belly about the flame one radius across, a waist and an open flared lip, drawn both
+  sides), a pendant carries its gallery, burner body and key and a drop finial under the shade,
+  a bracket its gallery, and glass that is out shows at 1.5 times the room's key (`GLASS_OUT`),
+  milk-white beside the ceiling rather than grey. The churches' chandeliers carry twelve frosted
+  shades on their rings, a boss and a drop finial (`church-decor.mjs` `chandeliers`).
 - **The page.** The patched materials (one copy of each class's material a building, under one
   program a class) read their diffuse light from the grid by three's own LightProbeGrid maths
   and their specular light from the room's box-projected reflection probe, blended to the
@@ -1821,6 +1905,159 @@ After publishing, `node tools/shoot_landmark_interior_1871.mjs /tmp/palmer
 mobile all palmer` walks in and records those rooms for visual review.
 Use `sherman` or `tremont` for the others. Replace `all` with room ids
 separated by commas for another look at the same camera positions.
+
+## The First National Bank and Field, Leiter & Co. in 1871 (T-4091)
+
+| Place | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| First National Bank | the cut-off corner of State and Washington, up thirteen steps | 4 | 0 | Into the banking room on its marble floor, the public's side before the iron and marble counter, the tellers' and bookkeepers' desks behind; the president's room, the vault with its great safe and the cashier's room across the back. |
+| Field, Leiter & Co. | State Street (the middle bay) or Washington Street | 9 | 1 | Down the aisles between the walnut counters and their shelving, through the railing's gate into the carpeted cloak room, the elevator engines and the stairway at the back; up to the second floor's goods tables and the wholesale, heads' and private offices. |
+
+The plans are written by `interiors/lib/commerce-1871.mjs`; `interiors/lib/commerce-decor.mjs`
+draws the bank's counter (iron front in panels, marble top, screen with a brass-framed wicket to
+each teller), the store's iron columns, the cloak room's walnut railing and the goods
+elevator's cage. The bank's floor is a marble pattern (`hotel-patterns.mjs` scheme
+`first_national_bank_1871`, room kind `banking_room`).
+
+A door off the plan's front (the bank's door is on the diagonal corner face) is found by the
+walk test and the shot tool as the plan's only street door, and walked to along its own normal.
+The exterior's steps can now stand on a tower's face (`steps` with `tower` and `face`,
+`landmark_1871.py tower_face_frame`).
+
+The Water Works' brass bands and the elevator's brass fittings were drawn in a material the
+batches do not carry, and were dropped; they are now the pale plaster tinted brass.
+
+See L-1871-bank-field-leiter-interiors-4091.
+
+## Hotel guest floors in 1871 (T-4089)
+
+| Hotel | Guest floor | Reached by | Chambers |
+| --- | --- | --- | ---: |
+| Palmer House | over the State Street parlors (2026-12-17) | a flight from the reception room | 8 |
+| Sherman House | over the reception floor, along Clark and Randolph Streets | a flight from the grand hall's west end | 24 |
+| Tremont House | over the parlors, along Dearborn and Lake Streets | a flight from the exchange's west side | 17 |
+
+`interiors/lib/hotel-guest-floor.mjs` (`guestFloor`) lays a floor from a hotel's own windows: a range
+of chambers along the front and one along the side street, partitioned midway between windows (one
+or two to a chamber), a corridor behind each range, and the corner chamber entered through its
+neighbour as a suite. The corner falls between windows at the depth nearest the one asked for.
+The Sherman and Tremont builders call it and add the stair hall and the flight. Chambers are
+furnished as a first-class house's (bedstead, bureau, washstand, wardrobe, rocker and chair) and
+dressed as chambers; corridors carry a settle and a hall table and are dressed as a house's hall.
+`hotelFinish` gives every `guest_` room in the three hotels the house's paper over its dado;
+chambers are carpeted wall to wall, corridors and stair halls stay boarded under a runner (the
+marble stays on the public floors). The landmark walk test reaches every room in all three hotels
+within the 60-draw ceiling.
+
+Review round (one fix round, no re-grade): an independent critic gave the first pictures 4.1
+(Sherman 3.9, Tremont 4.3), for bare chambers, unpapered walls and marble corridors. The fix round
+above answers those.
+
+Kevin's leftovers round (2026-12-19: "room numbers on the doors, curtains, chamber lamps that look
+unlit, and a taller bed headboard"):
+- **Headboard.** Guest chambers take the kind's `hotel` model (`models.mjs` reads a `guest_`
+  chamber as `hotel_chamber`): `bed_hotel_carved`, a walnut bedstead whose panelled headboard
+  rises 2.3 m to a carved crest, drawn at its own height (`scale: xz`). Before, the 1.9 m
+  headboard was squashed to the bedstead piece's 1.2 m.
+- **Lamps.** Guest-floor gas carries `house_lights` (`guestLampTags`), so it burns for a visit by
+  day as the auditorium's does; the visitor can still put it out.
+- **Curtains.** A guest chamber's window (`hotelFinish` → `windows`) hangs crimson drapes 20 % in
+  over the glass under a valance, over a blind half down; the daylight is cut where they hang.
+- **Numbers.** `hotel-guest-decor.mjs` folds each chamber's panelled leaf back against the
+  chamber wall and paints the number in gilt on a black plate over the door on the corridor side,
+  or beside it at eye level where the corridor is too low (the Tremont).
+- **Runner** (Kevin 2026-12-19 "Keep going": the last leftover). `hotel-guest-decor.mjs` lays a
+  0.9 m runner of the chambers' carpet down the middle of every guest corridor, 0.3 m short of
+  the far walls and 1 cm proud of the boards, with cut edges. Where one corridor opens off the
+  side of another (the corner), a tongue of carpet runs across to the shared line and the other
+  corridor's runner starts there, so the two read as one turned length.
+
+See L-1871-hotel-guest-floors-4089.
+
+## Crosby's art gallery, studios and offices in 1871 (T-4087)
+
+| Floor | Rooms | What stands in them |
+| --- | --- | --- |
+| Second (over the shops) | the offices at either end | desks and chairs, a standing desk, a safe, a letter press, a bookcase, a settee, a hat stand |
+| Third | the office hall, three front offices (the middle one the Opera House's own), the offices at either end | desks and chairs, a centre table, a safe, a letter press and a bookcase in each |
+| Top | the gallery hall, Atkins's art gallery (Sheahan's 30 by 60 feet, on the front), Gookins's studio (west), Highwood's studio (east) | walls hung close, settees, the dealer's desk; settees and two easels under a laylight; easels, a model stand, stacked canvases, a screen, a paint table and a couch |
+
+The plan is in `crosbys()` (`tools/build_landmark_interiors_1871.mjs`); offices are the
+landmark-only kind `let_office`, which places only its stove and leaves the rest to the plan.
+`interiors/lib/crosby-rooms-decor.mjs` draws the gallery's wall cloth, dado, picture rail,
+laylight and pictures, and the studios' easels, model stand, canvases, palette and screen.
+
+The critic's round 1 on the phone views gave 4.54 (gallery 4.69, studios 4.63, front offices
+4.13, end offices 4.50); one fix round followed (the wall cloth and dado, larger pictures with a
+mass of trees in each landscape, the two studios laid out differently, and the gallery cut to
+Sheahan's 30 by 60 feet behind a hall), with no second grade.
+
+See L-1871-crosbys-upper-rooms-4087.
+
+## The Second Presbyterian Church and St. Michael's in 1871 (T-4092)
+
+| Place | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| Second Presbyterian | any of the three Wabash Avenue doors | 11 | 2 | Through the vestibule under the organ gallery into the body of the church, its pews under the galleries' iron columns, to the pulpit's platform and the session room behind; up a stair under either side gallery to the galleries, the organ and choir gallery and the lecture room. |
+| St. Michael's | up five steps to the middle door | 8 | 0 | Through the vestibule under the loft into the nave between its columns, down the aisles to the side altars, through the altar rail's gate to the high altar and the sacristies either side. |
+
+The plans are written by `interiors/lib/church-1871.mjs`; `interiors/lib/church-decor.mjs`
+draws the galleries' panelled fronts and columns, the organ cases, the pulpit's platform and
+screen, the windows' coloured glass (drawn in the reveal behind each window's own glass),
+St. Michael's clustered columns, its vault (a pointed barrel over the nave with its ribs), the
+loft's front and organ, the altars and retables, the rail, pulpit, font and bell ropes, and the
+chandeliers' frames over their gas pendants. The pews are `walnut_pew` and `oak_pew`, kinds
+only these plans place (`models.json` `authored_kinds`).
+
+Seen from inside a landmark, a street tree's outer sprays stood in its galleries: the walk
+trees' crown fit (`lay_1871_street_furniture.py`) now gives a walkable landmark's walls the
+crown's full reach, which set four trees smaller and left one out.
+
+See L-1871-church-naves-interiors-4092.
+
+## The Water Works, the Galena elevator and the O'Leary cottage and barn in 1871 (T-4093)
+
+| Place | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| Water Works engine house | Pine Street, the pavilion's centre door | 17 | 2 | Through the entrance to the aisle under the gallery's arcade, among the four beam engines; either front-corner stair climbs to the gallery that runs round the whole engine room. Boiler rooms behind, offices and drafting room in the front's two storeys. |
+| Galena elevator | the car doors on the track side | 7 | 4 | Onto the working floor among the legs' boots and the bin hoppers, up the stair between the bins (three flights with landings) to the scale floor in the cupola, one more flight to the garner floor. The engine house opens off the working floor. |
+| O'Leary cottages | DeKoven Street, up the stoop | 4 | 0 | The McLaughlins' front room and bedroom; the O'Learys' kitchen and bedroom behind, up their own stoop. |
+| O'Leary barn | the south door | 1 | 0 | Four cow stalls along one wall, the horse's stall, the feed bin, hay, and the ladder to the loft. |
+
+The plans are written by `interiors/lib/works-1871.mjs`; `interiors/lib/works-decor.mjs`
+draws the beam engines (bed, cylinder, columns, beam, flywheel, pump rods), the gallery's
+rail over each void, the elevator's posts, hoppers, leg boots and trunks, the scale floor's
+measure, scale beam and figure board, the garner floor's leg heads and belts, and the barn's
+loft ladder and hay. The engine room is one room two levels high; the galleries look into it
+through void openings.
+
+A narrow room in a large or tall building can fall between the light probes' grid; such a
+room now takes the nearest probe that stands in a wall or in a well-covered room, moved to
+the room's inside (`light.mjs probeLayout`).
+
+See L-1871-fire-places-interiors-4093.
+
+## The Court House and the Chamber of Commerce in 1871 (T-4090)
+
+| Building | Entrance | Rooms | Flights | Route |
+| --- | --- | ---: | ---: | --- |
+| Court House | Washington Street (south portico) or Randolph (north) | 30 | 2 | Up the portico's flight to the principal hall, up the broad stair to the second story, east to the Circuit Court under its dome. The north stair climbs to the third story's halls. |
+| Chamber of Commerce | Washington Street at LaSalle | 21 | 4 | Through the street doors onto the sunk vestibule, up its steps to the entrance hall, up either north stairway to the Board of Trade's hall. The south stair climbs to the gallery. |
+
+The plans are written by `interiors/lib/civic-1871.mjs` and registered with a
+plan `box` (`landmark.mjs planBox`): the Court House plan covers only the 1853
+house and its porticos, not the 1870 wings round it. `interiors/lib/civic-decor.mjs`
+draws the court room's flat ceiling, its dome of 78 panels in six rings of
+thirteen, the 10-foot light and the eight iron columns, and the exchange hall's
+frieze, dado, coffered ceiling and gallery front.
+
+A room may now stand sunk below its level (`sunk_m`, T-4100) and assemble.mjs
+draws its floor and its steps; the Chamber's vestibule uses this, sunk to the head
+of the exterior flight so the street doors open onto it level.
+
+The Court House's court room has no outside window: the wings cover the old
+house's east and west faces. Its daylight comes only from the dome's light.
+See L-1871-court-chamber-interiors-4090.
 
 ## Crosby’s Opera House on October 8, 1871 (T-4086)
 

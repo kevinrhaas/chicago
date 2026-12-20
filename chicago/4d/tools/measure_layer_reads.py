@@ -284,6 +284,11 @@ AMBIGUOUS_LEAVES = frozenset({
     # above: qualified by its data parent, so the day a card prints a soldier's company it
     # declares the expression and never reaches here.
     "company",
+    # The flora palette's `lod.near_m` / `lod.far_m` (banked unread) share their names with
+    # the 1871 ball game's stands hum (`city-audio.js` reads `stands.near_m` / `.far_m` off
+    # the audio placement, T-4175 round four), and a bare-name scan handed that read to the
+    # palette. Qualified by `lod`, as `company` above is.
+    "near_m", "far_m",
 })
 
 # Unread leaves the reverse scan of assertion 3 cannot attribute, STATED rather

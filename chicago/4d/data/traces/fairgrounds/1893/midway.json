@@ -1775,8 +1775,8 @@
     },
     {
       "id": "midway_37",
-      "label": "Irish Village",
-      "note": "Round towers flanked the Drogheda gateway. A garden and cottages stood between this entrance and a building modeled on Donegal Castle. The arrangement behind the gate is approximate.",
+      "label": "Mrs. Hart’s Irish Village (Donegal Castle)",
+      "note": "Mrs. Ernest Hart's Donegal Industrial Village. Round towers flanked a copy of the St. Lawrence Gate at Drogheda. East of it, behind a lawn, a long whitewashed range had DONEGAL CASTLE and IRISH VILLAGE painted on its slate roof. A garden and cottages stood between the gate and a half-size Donegal Castle at the back. The arrangement behind the gate is approximate.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide",
@@ -3387,8 +3387,8 @@
     },
     {
       "id": "midway_34",
-      "label": "Irish Industries",
-      "note": "A pointed gateway modeled on Cashel led to workshops, a cloister and a copy of Blarney Castle. The route around the court is reconstructed from descriptions and photographs.",
+      "label": "Lady Aberdeen’s Irish Village (Blarney Castle)",
+      "note": "The Irish Industries Association's village, under the Countess of Aberdeen. A pointed gateway modeled on Cormac's Chapel at Cashel stood toward the east end; the thatched range, a copy of Blarney Castle and the pinnacled cigar and cider stands stood to its west. Inside were workshops, a cloister and cottages. The route around the court is reconstructed from descriptions and photographs.",
       "source_ids": [
         "union_news_jackson_park_1893",
         "flinn_1893_official_guide",
@@ -3457,7 +3457,7 @@
               -11140.088
             ]
           ],
-          "height_m": 18.74,
+          "height_m": 6.4,
           "style": "gable",
           "wall": "#eee0c9",
           "roof": "#708183",
@@ -9139,6 +9139,79 @@
           ]
         }
       ]
+    },
+    {
+      "id": "eiffel_model",
+      "label": "Model of the Eiffel Tower",
+      "custom": "eiffel_model",
+      "note": "A one-fiftieth model of the Paris tower, about twenty feet high at that scale, with the Champ de Mars's gardens, lawns, flower beds, two little lakes and statuary, in a booth that charged 25 cents (Rand McNally Handbook pp. 216-217; Higinbotham p. 90; Flinn p. 23). It stood next to the Persian concession on the same side of the walk, by the wheel. The enclosure's size, fence and ticket booth are estimates.",
+      "source_ids": [
+        "rand_mcnally_1893_exposition_handbook",
+        "flinn_1893_official_guide",
+        "higinbotham_1898_fair_report"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3268.0,
+              -11094.8
+            ],
+            [
+              3254.5,
+              -11094.8
+            ],
+            [
+              3254.5,
+              -11078.3
+            ],
+            [
+              3268.0,
+              -11078.3
+            ]
+          ],
+          "height_m": 6.2,
+          "style": "flat",
+          "wall": "#7a5236",
+          "roof": "#6f8f5a"
+        }
+      ]
+    },
+    {
+      "id": "ferris_power_house",
+      "label": "Ferris Wheel power house",
+      "custom": "ferris_power_house",
+      "note": "The wheel's own steam and electric plant stood outside the grounds, 700 feet from the wheel: three 250-horsepower Heine boilers burning oil from the Exposition's mains, two driving the wheel's engine and one the lighting plant of four dynamos belted to two Dick & Church engines; the steam main ran underground to the engines under the wheel (Barrett pp. 20-21). Its site south of 60th Street, size, walls and stack are estimates.",
+      "source_ids": [
+        "barrett_1894_electricity",
+        "tribune_ferris_wheel_1893"
+      ],
+      "parts": [
+        {
+          "pts": [
+            [
+              3168.0,
+              -11312.0
+            ],
+            [
+              3198.0,
+              -11312.0
+            ],
+            [
+              3198.0,
+              -11330.0
+            ],
+            [
+              3168.0,
+              -11330.0
+            ]
+          ],
+          "height_m": 9.0,
+          "style": "flat",
+          "wall": "#8a5a44",
+          "roof": "#4e4c4a"
+        }
+      ]
     }
   ],
   "unresolved": [
@@ -9159,12 +9232,8 @@
       "reason": "Higinbotham describes an 875-foot Ice Railway but gives no exact alignment or opening date. The separate Barre Sliding Railway never operated. Its extent on July 1 is unknown."
     },
     {
-      "label": "Model Eiffel Tower",
-      "reason": "The twenty-foot model was at one fiftieth scale. Its base and precise position still need confirmation."
-    },
-    {
       "label": "Ferris Wheel machinery",
-      "reason": "The underground engines, link belts and ticket enclosure layout need further evidence."
+      "reason": "The underground engines, link belts and ticket enclosure layout need further evidence. The power house (Barrett pp. 20-21) is drawn at a reconstructed site 700 feet off."
     },
     {
       "label": "West and east Midway entrance structures",

@@ -42,6 +42,10 @@ Sanborn [image 2](https://www.loc.gov/resource/g4104cm.g017901933/?sp=2) records
 
 Look north through the garden from 1948 m, −3573 m, heading 3°. The kiosk row is visible looking southeast from 1952 m, −3537 m, heading 115°.
 
+## At the doors (T-4445)
+
+The 1933 halls are built from outside only. Walking up to the Hall of Science's glass or Travel and Transport's doors used to stop the eye 0.34 m off the wall, so the screen filled with one magnified patch of paint. Now an eye that faces a fair building's wall at least 4.5 m high is held 2.5 m off it, where the 62° view takes in a door whole; walking past a wall keeps the old clearance, and so do stoops, stairs, ramps and ticket lanes (`fair-doors-1933.js`, L-1933-facade-standoff-4445). Along an exhibit building's fronts, Interact offers "Look inside", which says its exhibit halls are not modelled yet. Go to now stands visitors before Firestone, the Government Building, the House of Tomorrow and Time-Fortune, not against a blank wall (L-1933-goto-stands-4445).
+
 ## Evidence register
 
 * `sanborn_1933_century_progress` · Sanborn Map Company, April 1933, images 1 and 2, Library of Congress.

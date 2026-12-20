@@ -59,6 +59,15 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     positions=[]; colors=[];
     return g;
   }
+  // T-4434: what was put down since `mark`, taken out into a geometry of its own about `o`.
+  function apart(mark,o){
+    const keep=[positions,colors];
+    positions=positions.slice(mark).map((v,i)=>v-o[i%3]); colors=colors.slice(mark);
+    keep[0].length=keep[1].length=mark;
+    const g=geometry();
+    [positions,colors]=keep;
+    return g;
+  }
   function place(id,label,note,e,n,a,g=geometry(),hulls=[]){
     const mesh=new T.Mesh(g,material);
     mesh.name='context:fair:'+id;
@@ -131,6 +140,7 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     // Bridge. Give the fixed Water Gate transfer deck standing headroom.
     const drop=moored ? 0 : .64;
     const length=11.4,width=2.68,height=.6;
+    let wheel=null;
     hull(z,length/2,width/2,height,covered?c:cream,oak,'launch',covered?cream:c);
     // Engine access cover on the after deck, clear of the boarding aisle.
     box(-3.84,.657,z,1.74,.112,1.08,wood);
@@ -196,17 +206,20 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       }
       // Wheel and shaft against the after face of the helm.
       spar([3.16,1.22,z],[3.4,1.22,z],.056,brass);
+      // T-4434: the rim and spokes are their own mesh, turned on the shaft by the pilot (boat-crew.js).
+      const mark=positions.length;
       const rim=i=>[3.16,1.22+.2*Math.sin(i*Math.PI/6),z+.2*Math.cos(i*Math.PI/6)];
       for(let i=0;i<12;i++){
         spar(rim(i),rim(i+1),.039,dark);
         if(i%3===0)spar([3.16,1.22,z],rim(i),.029,brass);
       }
+      wheel={at:[3.16,1.22,z],geometry:apart(mark,[3.16,1.22,z])};
     }
     if(covered)for(const x of [-3,3])for(const s of sides){
       solid(pipe,x,.39,z+s*1.38,.22,.56,.22,cream);
       spar([x,.65,z+s*1.38],[x,.87,z+s*1.06],.037,iron);
     }
-    return {z,length,width,height,canopy:covered?2.92-drop:0};
+    return {z,length,width,height,canopy:covered?2.92-drop:0,wheel};
   }
   function gondola(z){
     hull(z,5.3,.73,.4,dark,wood,'gondola',brass);
@@ -229,8 +242,10 @@ export function lagoonBoats(ground,confidence,detail,flags) {
       }
     }
     // The oar pivots in this fork at the quarter, beyond the seats.
-    spar([-2.81,.39,z+.71],[-2.81,.71,z+.71],.09,wood);
-    for(const s of sides)spar([-2.81,.62,z+.71],[-2.81+s*.125,.84,z+.71],.05,wood);
+    // T-4425: a gondola's fork (forcola) stands about half a metre off
+    // her deck, so the man at the oar works it at his waist.
+    spar([-2.81,.39,z+.71],[-2.81,.9,z+.71],.09,wood);
+    for(const s of sides)spar([-2.81,.81,z+.71],[-2.81+s*.125,1.03,z+.71],.05,wood);
 
     // The ferro sweeps back over the stem. Root each of its six teeth
     // in the curved blade so the comb stays connected from either side.
@@ -342,7 +357,15 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     const wake=new T.Mesh(foam,material);
     wake.position.x=-5.65;
     mesh.add(wake);
-    return {mesh,car,wake};
+    // T-4434: her wheel, turned about its shaft (x) as she turns.
+    let wheel=null;
+    if(hull.wheel){
+      wheel=new T.Mesh(hull.wheel.geometry,material);
+      wheel.name=id+':wheel';
+      wheel.position.set(...hull.wheel.at);
+      mesh.add(wheel);
+    }
+    return {mesh,car,wake,wheel};
   }
   for(const [i,[key,name,e,n,deg]] of sites.entries()){
     const gate=key==='gate', id=gate?'lagoon_gate':'lagoon_landing_'+key, a=deg*rad;
@@ -421,7 +444,8 @@ export function lagoonBoats(ground,confidence,detail,flags) {
     if(gate){
       // Keep the shaft centred on the fork pivot. The flared blade
       // dips on the power stroke and clears the surface on recovery.
-      const blade=(t,w)=>[1.41*t+.77*w,-.64*t,1.69*t-.64*w];
+      // T-4425: from the raised fork the shaft falls more steeply (boat-crew.js OAR_1933).
+      const blade=(t,w)=>[1.41*t+.77*w,-.9*t,1.69*t-.64*w];
       spar(blade(-.57,0),blade(.88,0),.06,oak);
       spar(blade(-.57,0),blade(-.43,0),.068,wood);
       for(const [a,b,u,v] of [[.86,.96,.03,.105],[.96,1.084,.105,.081]]){
@@ -429,7 +453,7 @@ export function lagoonBoats(ground,confidence,detail,flags) {
         spar(blade(a,0),blade(b,0),.026,oak);
       }
       boat.oar=new T.Mesh(geometry(),material);
-      boat.oar.position.set(-2.81,.71,.71);
+      boat.oar.position.set(-2.81,.9,.71);
       mesh.add(boat.oar);
     }
     boats.push(boat);
@@ -514,8 +538,10 @@ export function lagoonBoats(ground,confidence,detail,flags) {
 
   // The small launch in the Electrical Building view (guide p. 56)
   // has exposed seating, light sides and a low twin wake.
+  // T-4436: three of the guide's open launches work the round trip, not two.
+  // The fleet size is unknown; the count is illustrative.
   const cruising=launch(0,teal,false), moving=geometry();
-  for(let i=0;i<2;i++){
+  for(let i=0;i<3;i++){
     const id='lagoon_launch_'+i, name='Lagoon excursion launch';
     const mesh=place(id,name,
       'The guide describes round trips through both lagoons in the afternoon and evening. In the model these launches also call at the five shuttle stops. The timetable is illustrative.',
@@ -526,5 +552,6 @@ export function lagoonBoats(ground,confidence,detail,flags) {
   confidence?.patch(material);
   const fairService=launchService(boats);
   const update=(dt=0)=>{if(!dt||!reducedMotion())fairService.update(dt);};
-  return {pieces,rails,decks,update,fairService};
+  // T-4413 boats: lagoon-helm-1933.js takes these at the helm.
+  return {pieces,rails,decks,update,fairService,boats};
 }

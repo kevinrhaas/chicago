@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_066",
  "scene": "1871",
- "name": "The Gleason household at 358 Clark",
+ "name": "The Wilson household at 505 State",
  "head": "hh_1871_south_wabash_066_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_024_s_r08",
+   "place_or_structure_id": "context1871_sanborn_s15_t0151",
    "resolves_to": "context_building",
-   "tier": "inferred",
+   "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Mary Gleason at 358 Clark (p. 359); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Mary Wilson at 505 State (p. 957); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 359",
-   "claim": "The head of the household as the alphabetical directory prints them: Gleason Mary, widow of Patrick, r. 358 Clark. The rest of the household is reconstructed."
+   "locator": "p. 957",
+   "claim": "The head of the household as the alphabetical directory prints them: Wilson Mary, no calling printed, r. 505 State. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_066_1",
-   "name": "Mary Gleason",
+   "name": "Mary Wilson",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -57,12 +57,6 @@
     "high": 47,
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
-   },
-   "occupation": {
-    "value": "widow",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 359."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,28 +75,28 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 359: printed 'Gleason Mary', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 957: printed 'Wilson Mary', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 359)",
+     "value": "As Edwards' 1871 directory prints it (p. 957)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "358 Clark",
+     "value": "505 State",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
-     "grade": "inferred"
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "grade": "reconstructed"
     },
     {
-     "label": "Calling",
-     "value": "Widow",
-     "grade": "attested"
+     "label": "Work",
+     "value": "Keeping house",
+     "grade": "reconstructed"
     },
     {
      "label": "Age in 1871",
@@ -123,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 359",
-     "claim": "Gleason Mary, widow of Patrick, r. 358 Clark"
+     "locator": "p. 957",
+     "claim": "Wilson Mary, no calling printed, r. 505 State"
     }
    ],
    "history": {
@@ -133,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Mary Gleason, widow, living at 358 Clark (p. 359). She was born about 1824 in New York and came to Chicago about 1859. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Mary Wilson living at 505 State (p. 957). She was born about 1824 in New York and came to Chicago about 1859. The family's church is Second Presbyterian."
     ]
    }
   }

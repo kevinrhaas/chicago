@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_107",
  "scene": "1871",
- "name": "The Poison household at 122 Clark",
+ "name": "The Norton household at 117 Washington",
  "head": "hh_1871_state_madison_107_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_033_s_r08",
+   "place_or_structure_id": "context1871_core_0210_006_n_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints David P. Poison at 122 Clark (p. 325); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Charles C. Norton at 117 Washington (p. 673); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 325",
-   "claim": "The head of the household as the alphabetical directory prints them: Poison David P., bookkeeper, r. 122 Clark. The rest of the household is reconstructed."
+   "locator": "p. 673",
+   "claim": "The head of the household as the alphabetical directory prints them: Norton Charles C., bookkeeper, r. 117 Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_107_1",
-   "name": "David P. Poison",
+   "name": "Charles C. Norton",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "bookkeeper",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 325."
+    "note": "As Edwards' 1871 directory prints the calling, p. 673."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,22 +81,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 325: printed 'Poison David P.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 673: printed 'Norton Charles C.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 325)",
+     "value": "As Edwards' 1871 directory prints it (p. 673)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "122 Clark",
+     "value": "117 Washington",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 176 Ohio",
+     "value": "An office at 721 S. Halsted",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 325",
-     "claim": "Poison David P., bookkeeper, r. 122 Clark"
+     "locator": "p. 673",
+     "claim": "Norton Charles C., bookkeeper, r. 117 Washington"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints David P. Poison, bookkeeper, living at 122 Clark (p. 325). He was born about 1833 in New Hampshire and came to Chicago about 1849. He works as a bookkeeper, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at an office at 176 Ohio. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Charles C. Norton, bookkeeper, living at 117 Washington (p. 673). He was born about 1833 in New Hampshire and came to Chicago about 1849. He works as a bookkeeper, and the household lives in the blocks about State and Madison streets. On a working day he leaves home in the morning for work at an office at 721 S. Halsted. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_107_2",
-   "name": "Martha Poison",
+   "name": "Martha Norton",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,7 +212,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1834 in New Hampshire and came to Chicago about 1849. She keeps house for her husband David and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
+     "She was born about 1834 in New Hampshire and came to Chicago about 1849. She keeps house for her husband Charles and their family in the blocks about State and Madison streets. The family's church is Second Presbyterian."
     ]
    }
   }

@@ -11,6 +11,31 @@ const plaster = 0xf3e9d6, trim = 0xfff8e9, cornice = 0xd5c6ac;
 const shade = 0xad9a82, glazing = 0x454446, recess = 0x232224;
 const gilt = 0xd9a147, highlight = 0xffde91, bronze = 0x876036;
 
+/**
+ * T-4416: where the dome's lamps ran, in the building's own frame (x, y up from the ground, z), as
+ * polylines: down each of the eight corner ribs from the neck to the drum, and round the drum's
+ * cornice, the rail and the corona ("lights along the cornices, down the dome ribs, and around the
+ * corona", Hartford Courant 1893; fair-lighting-1893.js). The same dimensions and profile as the dome
+ * drawn below, each line set a little proud of the gilt so a lamp is not buried in it.
+ */
+export function administrationLampLines(spec) {
+  const d = spec.dimensions_m;
+  const terrace = d.lower_stage + d.upper_stage, spring = terrace + d.drum_height, crown = d.total_height;
+  const cs = Math.cos(quarter / 4);
+  const radius = d.dome_diameter / (2 * cs);
+  const bottom = spring + 3.63, rise = crown - 2.02 - bottom;
+  const profile = [[0, 1], [.16, .974], [.36, .906], [.55, .809], [.69, .712], [.756, .656], [.798, .612], [.89, .48], [.958, .372], [1, .3]];
+  const corner = (k) => Math.PI / 8 + k * Math.PI / 4;
+  const at = (a, r, y) => [r * Math.sin(a), y, r * Math.cos(a)];
+  const ring = (r, y) => Array.from({ length: 9 }, (_, k) => at(corner(k), r, y));
+  const lines = [];
+  for (let k = 0; k < 8; k++) lines.push(profile.map(([t, r]) => at(corner(k), r * radius + .5, bottom + t * rise)));
+  lines.push(ring(radius + .32 + .54 + .25, spring + .2));        // the drum's cornice
+  lines.push(ring(.656 * radius + .5, bottom + .756 * rise));       // the rail
+  lines.push(ring(radius * .3 + .62, crown - 1.45));                // the corona at the neck
+  return lines;
+}
+
 export function createAdministrationBuilding(spec, ground, confidence, detail) {
   const light = detail === 'light';
   const dimensions = spec.dimensions_m;

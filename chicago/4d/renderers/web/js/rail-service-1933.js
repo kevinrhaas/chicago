@@ -1,6 +1,7 @@
 /** Illinois Central suburban cars and station faces, July 1933.
  * Local X looks lakeward and Z south along the rails. See RAIL-SERVICE.md. */
 import {identity,shop,trip} from './rail-kit-1933.js';
+import {PACES,speedStep,controlWords} from './land-drive-1933.js';
 
 const length=872*.0254, half=126*.0254/2, roof=156*.0254;
 const floor=1.21, doorZ=9.68, collectorZ=6.31, sides=[-1,1];
@@ -299,6 +300,8 @@ export function electricService(main,spec,ground,confidence,detail) {
   const leaf=entrance(light,confidence);
   const id='ic_suburban_local',dwell=16,slide=1.12;
   let index,dir=1,time,held=false,leg,current;
+  // T-4413 land: the visitor at the motorman's controller: { s, speed, back } along the track
+  let driven=null;
   function reset(i){
     index=i;
     if(index===0)dir=1;
@@ -314,7 +317,7 @@ export function electricService(main,spec,ground,confidence,detail) {
   const cycle=2*(trip(stops[0].chainage,stops[1].chainage).duration+
     trip(stops[1].chainage,stops[2].chainage).duration+2*dwell);
   function update(dt=0) {
-    if(dt>0&&Number.isFinite(dt)&&!held) {
+    if(dt>0&&Number.isFinite(dt)&&!held&&!driven) {
       time+=dt%cycle;
       while(time>=dwell+leg.duration){
         const rest=time-(dwell+leg.duration);
@@ -322,23 +325,70 @@ export function electricService(main,spec,ground,confidence,detail) {
         time=rest;
       }
     }
-    const [s,speed]=time<=dwell?[stops[index].chainage,0]:leg.at(time-dwell);
-    const p=track(s),open=Math.max(0,Math.min(time/slide,(dwell-time)/slide,1));
+    let [s,speed]=time<=dwell?[stops[index].chainage,0]:leg.at(time-dwell);
+    let open=Math.max(0,Math.min(time/slide,(dwell-time)/slide,1)),at=null;
+    if(driven){
+      s=driven.s;speed=Math.abs(driven.speed);
+      at=speed<.05?stops.find(x=>Math.abs(x.chainage-s)<1.5):null;
+      open=at?1:0;
+    }
+    const p=track(s);
     place(motor,p);
     const rear=track(s-length);
     place(trailer,rear);
     const [ex,,ez]=p.at(0,0,-1.24*open*open*(3-2*open));
     place(leaf,{...p,e:ex,n:-ez});
-    const [e,y,mz]=p.at(1.066,floor,doorZ+.166);
-    const heading=(180-p.theta*180/Math.PI+360)%360;
+    let [e,y,mz]=p.at(1.066,floor,doorZ+.166);
+    const heading=(180-p.theta*180/Math.PI+360)%360,travel=dir>0?heading:(heading+180)%360;
+    if(driven){
+      // the motorman's place at the leading end's cab: the motor car's front going one way,
+      // the trailer's far end coming back, beside the controller on the right
+      const c=track(dir>0?s+length/2-1.3:s-1.5*length+1.3),r=travel*Math.PI/180;
+      e=c.e+.55*Math.cos(r);mz=-(c.n-.55*Math.sin(r));y=c.y+floor;
+    }
     current={id,name:'Illinois Central local',word:'electric train',e,n:-mz,y,
-      heading,travel:dir>0?heading:(heading+180)%360,speed,halfWidth:half,seated:false,
+      heading:driven?travel:heading,travel,speed,halfWidth:half,seated:false,
       body:{e:(p.e+rear.e)/2,n:(p.n+rear.n)/2,y:p.y,length:2*length},height:roof-floor,
-      stop:open===1?stops[index]:null,nextStop:stops[index+dir]};
+      stop:driven?at??null:open===1?stops[index]:null,nextStop:stops[index+dir]};
   }
+  // T-4413 land: the controller. Notched up she runs on the way she is headed, to the end of the
+  // line at most; she stops where the motorman's brake stops her, and at a station's platform the
+  // doors open. Handed back, she is put on her time-table where she stands: her run on to the next
+  // station goes on from there, so the line keeps running for whoever waits.
+  const ends=[stops[0].chainage,stops.at(-1).chainage];
+  function rejoin(){
+    const s=driven.s,ahead=dir>0?stops.findIndex(x=>x.chainage>s+1.5):stops.findLastIndex(x=>x.chainage<s-1.5);
+    const at=stops.findIndex(x=>Math.abs(x.chainage-s)<=1.5);
+    if(at>=0||ahead<0){reset(at>=0?at:dir>0?stops.length-1:0);time=slide;return;}
+    reset(ahead-dir);
+    let lo=0,hi=leg.duration;
+    for(let k=0;k<40;k++){const m=(lo+hi)/2;if((leg.at(m)[0]-s)*dir<0)lo=m;else hi=m;}
+    time=dwell+(lo+hi)/2;
+  }
+  const driver={
+    controls:key=>key===id?controlWords('controller'):null,
+    take(key){
+      if(key!==id)return false;
+      driven={s:time<=dwell?stops[index].chainage:leg.at(time-dwell)[0],speed:(current?.speed??0),back:0};
+      held=false;update();
+      return true;
+    },
+    drive(key,ctl,dt){
+      if(key!==id||!driven)return null;
+      const room=Math.max(0,dir>0?ends[1]-driven.s:driven.s-ends[0]);
+      const ds=speedStep(driven,ctl,PACES.electric,dt,room,0);
+      driven.s+=ds*dir;
+      update();
+      return {speed:driven.speed,held:ctl?.throttle>.12&&room<1?'the end of the line':null};
+    },
+    give(key){
+      if(key!==id||!driven)return;
+      rejoin();driven=null;update();
+    },
+  };
   function waitFor(stopId) {
     const i=stops.findIndex(s=>s.id===stopId);
-    if(held||i<0)return false;
+    if(held||driven||i<0)return false;
     if(current.stop?.id===stopId)return true;
     do reset(index+dir);while(index!==i);
     time=slide;
@@ -357,7 +407,7 @@ export function electricService(main,spec,ground,confidence,detail) {
     }
   }
   const routes=[{word:'electric train',name:'Illinois Central',pts}];
-  mesh.fairService={update,stops,routes,decks,footprints,waitFor,cars:()=>[current],
-    hold(key,value){if(key===id&&current.stop)held=!!value;}};
+  mesh.fairService={update,stops,routes,decks,footprints,waitFor,cars:()=>[current],driver,
+    hold(key,value){if(key===id&&current.stop&&!driven)held=!!value;}};
   return [mesh,motor,trailer,leaf];
 }

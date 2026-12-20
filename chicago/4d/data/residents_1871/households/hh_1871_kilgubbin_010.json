@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_kilgubbin_010",
  "scene": "1871",
- "name": "The Hayes household at 43 Michigan",
+ "name": "The Gallagher household at 96 Kinzie",
  "head": "hh_1871_kilgubbin_010_1",
  "division": "kilgubbin",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0126_008_s_12",
+   "place_or_structure_id": "context1871_sanborn_s4_t0057",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Hayes at 43 Michigan (p. 412); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints James Gallagher at 96 Kinzie (p. 343); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 412",
-   "claim": "The head of the household as the alphabetical directory prints them: Hayes James, machinist, r. 43 Michigan. The rest of the household is reconstructed."
+   "locator": "p. 343",
+   "claim": "The head of the household as the alphabetical directory prints them: Gallagher James, horseshoer, W. W. Palmer, r. 96 Kinzie. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_kilgubbin_010_1",
-   "name": "James Hayes",
+   "name": "James Gallagher",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,17 +59,17 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "machinist",
+    "value": "horseshoer",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 412."
+    "note": "As Edwards' 1871 directory prints the calling, p. 343."
    },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 412: printed 'Hayes James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 343: printed 'Gallagher James', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 412)",
+     "value": "As Edwards' 1871 directory prints it (p. 343)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "43 Michigan",
+     "value": "96 Kinzie",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Machinist",
+     "value": "Horseshoer",
      "grade": "attested"
     },
     {
@@ -121,15 +121,15 @@
     },
     {
      "label": "Works at",
-     "value": "A builder's shop at 74 W. Madison",
-     "grade": "reconstructed"
+     "value": "W. W. Palmer, 126 Kinzie",
+     "grade": "inferred"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 412",
-     "claim": "Hayes James, machinist, r. 43 Michigan"
+     "locator": "p. 343",
+     "claim": "Gallagher James, horseshoer, W. W. Palmer, r. 96 Kinzie"
     }
    ],
    "history": {
@@ -138,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Hayes, machinist, living at 43 Michigan (p. 412). He was born about 1821 in County Limerick, Ireland and came to Chicago about 1863. He works as a machinist, and the household lives by the North Branch near Kinzie Street. On a working day he leaves home in the morning for work at a builder's shop at 74 W. Madison. The family's church is Holy Family."
+     "Edwards' 1871 directory prints James Gallagher, horseshoer, living at 96 Kinzie (p. 343). He was born about 1821 in County Limerick, Ireland and came to Chicago about 1863. He works as a horseshoer, and the household lives by the North Branch near Kinzie Street. On a working day he leaves home in the morning for work at W. W. Palmer, 126 Kinzie (the directory prints it). The family's church is Holy Family."
     ]
    }
   },
   {
    "id": "hh_1871_kilgubbin_010_2",
-   "name": "Rose Hayes",
+   "name": "Rose Gallagher",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -218,7 +218,7 @@
   },
   {
    "id": "hh_1871_kilgubbin_010_3",
-   "name": "William Hayes",
+   "name": "William Gallagher",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -297,7 +297,7 @@
   },
   {
    "id": "hh_1871_kilgubbin_010_4",
-   "name": "Norah Hayes",
+   "name": "Norah Gallagher",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "id": "hh_1871_kilgubbin_010_5",
-   "name": "Daniel Hayes",
+   "name": "Daniel Gallagher",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

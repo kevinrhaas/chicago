@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_dekoven_064",
  "scene": "1871",
- "name": "The Mansfield household at 256 W. Polk",
+ "name": "The Edwards household at 435 S. Halsted",
  "head": "hh_1871_dekoven_064_1",
  "division": "dekoven",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0233_005_n_08",
+   "place_or_structure_id": "context1871_core_0183_021_n_02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Sarah Mansfield at 256 W. Polk (p. 605); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Anna W. Edwards at 435 S. Halsted (p. 289); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 605",
-   "claim": "The head of the household as the alphabetical directory prints them: Mansfield Sarah, E.wid. John T. dressmaker, r. 256 W. Polk. The rest of the household is reconstructed."
+   "locator": "p. 289",
+   "claim": "The head of the household as the alphabetical directory prints them: Edwards Anna W, Miss, teacher, r. 435 S. Halsted. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_dekoven_064_1",
-   "name": "Sarah Mansfield",
+   "name": "Anna W. Edwards",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 605: printed 'Mansfield Sarah', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 289: printed 'Edwards Anna W', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 605)",
+     "value": "As Edwards' 1871 directory prints it (p. 289)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "256 W. Polk",
+     "value": "435 S. Halsted",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
+     "value": "At the printed number: the street is numbered from its origin at the rate the anchored streets share",
      "grade": "reconstructed"
     },
     {
@@ -117,8 +117,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 605",
-     "claim": "Mansfield Sarah, E.wid. John T. dressmaker, r. 256 W. Polk"
+     "locator": "p. 289",
+     "claim": "Edwards Anna W, Miss, teacher, r. 435 S. Halsted"
     }
    ],
    "history": {
@@ -127,7 +127,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Sarah Mansfield living at 256 W. Polk (p. 605). She was born about 1810 in Bohemia and came to Chicago about 1855. The family's church is St. Wenceslaus."
+     "Edwards' 1871 directory prints Anna W. Edwards living at 435 S. Halsted (p. 289). She was born about 1810 in Bohemia and came to Chicago about 1855. The family's church is St. Wenceslaus."
     ]
    }
   }

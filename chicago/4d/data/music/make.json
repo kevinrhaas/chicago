@@ -1,6 +1,6 @@
 {
   "about": "T-3811: what .github/workflows/chicago-4d-music.yml makes (cues, one take each, at most max_usd at fal's list price) and hosts (deliveries under renderers/web/audio/). A push that changes this file runs it; clear cues after a run.",
-  "request": "T-4161: rain and thunder's three recordings are hosted (2026-12-12, run 48997650088); T-4171's steamers, large fire, town bell and shovels (run 48999848725); T-4172: the three 1871 room-tone recordings are hosted (2026-12-12, run 48998833396); T-4176: trailer score made as take a (run 49031317417); take b refused twice by fal (HTTP 422), not retried; nothing requested now",
+  "request": "T-4175: the 1871 ball game's ball bounce and dropped bat are hosted (2026-12-19, run 50507637369); T-4431: the 1893 bands' three repertoire marches (Semper Fidelis, The Thunderer, The Washington Post) are hosted (2026-12-19, run 50494786536); T-4428: the 1893 bands' ten programme pieces and the two fireworks excerpts are hosted (2026-12-19, run 50439325020); T-4416: the 1893 fair's eight new recordings are hosted (2026-12-18, run 50353917609); T-4161: rain and thunder's three recordings are hosted (2026-12-12, run 48997650088); T-4171's steamers, large fire, town bell and shovels (run 48999848725); T-4172: the three 1871 room-tone recordings are hosted (2026-12-12, run 48998833396); T-4176: trailer score made as take a (run 49031317417); take b refused twice by fal (HTTP 422), not retried; nothing requested now",
   "cues": "",
   "max_usd": 0,
   "host": []

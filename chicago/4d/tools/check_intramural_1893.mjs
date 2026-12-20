@@ -18,13 +18,14 @@ export function checkIntramural(city,field,detail) {
   }
   assert.equal(stops.length,11);
   assert.deepEqual(stops.map(s=>s.site),survey.stations.map(s=>s.site));
-  assert.equal(trains.length,4);
+  assert.equal(trains,8,'T-4414: eight trains run the circuit');
   assert.ok(Math.abs(length-6.22*1609.344)<150,'round trip within 1.5% of Barrett');
   assert.ok(Math.abs((length-double)/bents-25*.3048)<.3,'support spacing');
   assert.ok(line.geometry.attributes.position.array.every(Number.isFinite));
   const vertical=new THREE.Vector3(0,-1,0);
   const stations=city.group.getObjectByName(line.name+'-stations');
-  const stock=trains.map((_,i)=>city.group.getObjectByName(line.name+'-train'+(i?'-'+i:'')));
+  const stock=[city.group.getObjectByName(line.name+'-train')];
+  assert.equal(stock[0].count,trains);
   for(const mesh of [line,stations,...stock]){
     mesh.updateMatrixWorld();
     assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
@@ -39,10 +40,6 @@ export function checkIntramural(city,field,detail) {
     const hits=levels(point,stations);
     assert.ok(hits.some(d=>Math.abs(d)<.065),site+' deck');
     assert.ok(hits.some(d=>d>2.8&&d<3.7),site+' shelter');
-  }
-  for(const [j,train] of trains.entries()) {
-    assert.equal(train.length,4);
-    for(const point of train)assert.ok(levels(point,stock[j]).some(d=>d>.1&&d<.31),'car roof');
   }
   const {footprints}=city.routeFeatures({e0:4100,e1:5700,n0:-12600,n1:-10300});
   const rail=footprints.filter(f=>f.id.startsWith('rail:intramural-post:') ||

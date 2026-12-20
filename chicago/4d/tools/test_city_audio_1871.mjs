@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cityPlacements, fireRoar, fireCrackle, smoulder, openWind, crowdLevels, bellWindow, bellRound, bellHeard, clockMinutes,
-  createCityAudio, CITY_AUDIO_LIMITS, FALL_MODES, ENGINE_MODES, fallHeard, timberRoar, steamerPump, whistleGap, shovelHeard } from '../renderers/web/js/city-audio.js';
+  createCityAudio, CITY_AUDIO_LIMITS, FALL_MODES, ENGINE_MODES, fallHeard, timberRoar, steamerPump, whistleGap, shovelHeard, standsHum } from '../renderers/web/js/city-audio.js';
 import { transportCandidates } from '../renderers/web/js/transport-audio.js';
 import { hoofCandidates, hoofRecording } from '../renderers/web/js/hoof-contact-events.js';
 import { waterKind, windGain, roamCueFor } from '../renderers/web/js/recorded-audio.js';
@@ -20,7 +20,7 @@ const TEAMS = read('data/transport/driven/loops.json').rows.filter((r) => r.scen
 const src = (d, heat = 1, area = 300) => ({ x: d, y: 6, z: 0, heat, area, d });
 
 test('the 1871 city sounds are catalogued, CC0, sourced and only for 1871', () => {
-  assert.deepEqual(Object.keys(placements).sort(), ['collapse-chimney', 'collapse-frame', 'collapse-masonry', 'collapse-whoosh',
+  assert.deepEqual(Object.keys(placements).sort(), ['ball-bat', 'ball-bat-down', 'ball-bounce', 'ball-call', 'ball-catch', 'ball-cheer', 'collapse-chimney', 'collapse-frame', 'collapse-masonry', 'collapse-whoosh',
     'crowd-talk', 'engine-chuff', 'engine-cock', 'engine-valve', 'engine-whistle', 'fire-crackle', 'fire-crowd', 'fire-roar', 'fire-timber', 'open-wind', 'salvage-shovel', 'steamer-pump', 'steamer-whistle', 'struck-bell']);
   assert.deepEqual(cityPlacements(catalog, '1904'), {});
   assert.deepEqual(cityPlacements(catalog, '1835'), {});
@@ -89,6 +89,31 @@ test('the crowd talks where people are, shouts near the front on the fire night,
   assert(night(10).talk < night(400).talk, 'near the front the shouting takes over');
   assert(night(60, 4, 4).panic > night(60, 4, 0).panic, 'runners add to it');
   assert.deepEqual(night(30, 0), { talk: 0, panic: 0 }, 'nobody drawn there: nobody heard');
+});
+
+test('T-4175: a ball game\'s stands are heard between the plays, across the field, fading off the grounds', async () => {
+  const talk = placements['crowd-talk'];
+  assert(talk?.stands && talk.stands.gain > 0 && talk.stands.gain <= 0.4, 'the street talk carries a stands level within the cap');
+  const at = { x: 1200, y: 3, z: 300 };
+  const hum = (people, d, talkGain = 0) => standsHum(talk, { people, d, at }, talkGain)?.gain ?? 0;
+  assert.equal(hum(0, 10), 0, 'no game, no stands');
+  assert.equal(standsHum(talk, null), null, 'nothing heard without stands');
+  assert(hum(3541, 20) > hum(1400, 20) && hum(1400, 20) > 0, 'a fuller stand is louder');
+  assert(hum(1400, 20) > hum(1400, 120) && hum(1400, 120) > 0, 'nearer louder, still heard across the field');
+  assert.equal(hum(1400, talk.stands.far_m + 5), 0, 'gone well off the grounds');
+  assert(hum(1400, 20, talk.gain) < 0.01 * hum(1400, 20), 'where the crowd\'s own talk is at its full, the stands add nothing more');
+  const near = standsHum(talk, { people: 1400, d: 20, at }), far = standsHum(talk, { people: 1400, d: 180, at });
+  assert(far.lowpassHz < near.lowpassHz, 'duller far off');
+  // the stands' spectators present, counted whatever the device draws (ball-crowd-1871.js heard)
+  const { createBallCrowd } = await import('../renderers/web/js/ball-crowd-1871.js');
+  const doc = read('data/humans/ball_games_1871.json'), home = doc.players.diamond.home;
+  const at16 = createBallCrowd({ doc, date: () => '1871-09-29', hour: () => 16, people: [{ asset_id: 'x', person: 'p' }] });
+  const st = at16.heard(home[0], home[1]);
+  assert(st && st.people > 1000 && st.d < 40, `the stands full and near the plate at 16:00 (${st?.people}, ${st?.d})`);
+  const off = createBallCrowd({ doc, date: () => '1871-09-30', hour: () => 16, people: [{ asset_id: 'x', person: 'p' }] });
+  assert.equal(off.heard(home[0], home[1]), null, 'no game that day, nobody in the stands');
+  const late = createBallCrowd({ doc, date: () => '1871-09-29', hour: () => 19, people: [{ asset_id: 'x', person: 'p' }] });
+  assert.equal(late.heard(home[0], home[1]), null, 'the stands empty after the game');
 });
 
 test('the Court House bell rings from the 9:28 alarm until the tower is left at 1:30', () => {

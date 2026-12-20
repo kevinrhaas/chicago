@@ -1,0 +1,26 @@
+{
+  "id": "wade_rand_mcnally_handbook_wce_1893",
+  "type": "book",
+  "citation": "Stuart C. Wade, Rand, McNally & Co.'s Handbook of the World's Columbian Exposition (Chicago: Rand, McNally & Co., 1893).",
+  "author": "Stuart C. Wade",
+  "date": "1893",
+  "describes_date": "1893",
+  "repository": "Internet Archive, item randmcnallycosha00wade",
+  "url": "https://archive.org/details/randmcnallycosha00wade",
+  "locator": "T-4412: the Midway Plaisance map index (Captive Balloon F-4, Ice Railway G-6, Ferris Wheel F-6, Chinese Village F-4, St. Peter's G-5) and the walk east along the Midway, pp. 212-216: 'Crossing the walk one finds, on the north side, the park containing the Captive Balloon (F 4). The balloon is a fac-simile of the one used at the Paris Exposition in 1889. Its car accommodates sixteen to twenty people, and three ascents per hour are made, in good weather, to a height of 1,493 feet. In the balloon park is a restaurant, the seating capacity of which is 3,000. Admission to this park is 25 cents; for balloon ascension a charge of $2 is made. The Chinese Village (F 4) is next to the Captive Balloon Park.' After St. Peter's model (G 5): 'The visitor now turns south and enters the Ice Railway (G 6), an exhibit partaking of the nature of a skating-rink and a toboggan-slide. By means of ice-making machinery a surface is kept continually coated with a layer of ice for sleighing purposes.'",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in Chicago in 1893, before 1929: public domain in the United States. Quoted in text only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-4412) from the item's OCR full text (randmcnallycosha00wade_djvu.txt, sha256 f57cd467d2453d35975ebaac9446519c98ffc372156f59ae29ebf14dec5da674). Page numbers are the OCR's running heads.",
+  "what_it_supplies": [
+    "which side of the Midway and which map square the Captive Balloon park and the Ice Railway stood in, and their neighbours",
+    "the balloon's car (sixteen to twenty people), its ascents (three an hour to 1,493 feet), its fares and the park's 3,000-seat restaurant",
+    "the Ice Railway as an iced sleigh slide entered by turning south past the model of St. Peter's"
+  ],
+  "what_it_does_not_supply": [
+    "a plan of either place inside its lot, or the balloon's size, colour or rigging",
+    "the Ice Railway's trestle, sleds or loop (the Higinbotham report and later accounts give the loop's length and high point)"
+  ]
+}

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_139",
  "scene": "1871",
- "name": "The Drew household at 188 Wabash av.",
+ "name": "The Andrews household at 187 Wabash av.",
  "head": "hh_1871_state_madison_139_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_wabash_0209_076",
+   "place_or_structure_id": "context1871_wabash_0209_078",
    "resolves_to": "context_building",
-   "tier": "reconstructed",
+   "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Charles W. Drew at 188 Wabash av. (p. 276); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Alfred H. Andrews at 187 Wabash av. (p. 81); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 276",
-   "claim": "The head of the household as the alphabetical directory prints them: Drew Charles W., (Miller & Drew), r. 188 Wabash av.. The rest of the household is reconstructed."
+   "locator": "p. 81",
+   "claim": "The head of the household as the alphabetical directory prints them: Andrews Alfred H., (A. H. Andrews & Co.), r. 187 Wabash av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_139_1",
-   "name": "Charles W. Drew",
+   "name": "Alfred H. Andrews",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,23 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 276: printed 'Drew Charles W.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 81: printed 'Andrews Alfred H.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 276)",
+     "value": "As Edwards' 1871 directory prints it (p. 81)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "188 Wabash av.",
+     "value": "187 Wabash av.",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "Next door on the same side: the printed number already holds its families' share of names",
-     "grade": "reconstructed"
+     "value": "At the printed number: the street's numbers are fitted through the book's own anchors",
+     "grade": "inferred"
     },
     {
      "label": "Age in 1871",
@@ -110,15 +110,15 @@
     },
     {
      "label": "Works at",
-     "value": "An office at 242 Kinzie",
+     "value": "An office at 46 N. Halsted",
      "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 276",
-     "claim": "Drew Charles W., (Miller & Drew), r. 188 Wabash av."
+     "locator": "p. 81",
+     "claim": "Andrews Alfred H., (A. H. Andrews & Co.), r. 187 Wabash av."
     }
    ],
    "history": {
@@ -127,13 +127,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Charles W. Drew living at 188 Wabash av. (p. 276). He was born about 1845 in Massachusetts and came to Chicago about 1853. On a working day he leaves home in the morning for work at an office at 242 Kinzie. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints Alfred H. Andrews living at 187 Wabash av. (p. 81). He was born about 1845 in Massachusetts and came to Chicago about 1853. On a working day he leaves home in the morning for work at an office at 46 N. Halsted. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_139_2",
-   "name": "Martha Drew",
+   "name": "Martha Andrews",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -201,13 +201,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1851 in Massachusetts and came to Chicago about 1853. She keeps house for her husband Charles and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a store on Dearborn Street and along the street. The family's church is Second Presbyterian."
+     "She was born about 1851 in Massachusetts and came to Chicago about 1853. She keeps house for her husband Alfred and their family in the blocks about State and Madison streets. On a weekday afternoon she goes down town to the stores, to a store on Dearborn Street and along the street. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_139_3",
-   "name": "Thomas Drew",
+   "name": "Thomas Andrews",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -281,7 +281,7 @@
   },
   {
    "id": "hh_1871_state_madison_139_4",
-   "name": "Ellen Drew",
+   "name": "Ellen Andrews",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -428,7 +428,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1850 in Norway. She is the hired girl of the Drew household, living in, and has Sunday afternoons to herself."
+     "She was born about 1850 in Norway. She is the hired girl of the Andrews household, living in, and has Sunday afternoons to herself."
     ]
    }
   }

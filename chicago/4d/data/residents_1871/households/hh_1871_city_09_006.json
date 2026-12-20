@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_city_09_006",
  "scene": "1871",
- "name": "The Davis household at 26 Oakwood av.",
+ "name": "The Abbott household at 447 N. Dearborn",
  "head": "hh_1871_city_09_006_1",
  "division": "city_09",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0154_001_s_08",
+   "place_or_structure_id": "context1871_core_0135_019_n_15",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Sarah W. Davis at 26 Oakwood av. (p. 250); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Kate G. Abbott at 447 N. Dearborn (p. 66); the drawn home there: At the printed number: the street is numbered from its origin at the rate the anchored streets share (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 250",
-   "claim": "The head of the household as the alphabetical directory prints them: Davis Sarah W., v.id. S. L, r. 26 Oakwood av.. The rest of the household is reconstructed."
+   "locator": "p. 66",
+   "claim": "The head of the household as the alphabetical directory prints them: Abbott Kate G., clerk Y. M. C. A, r. 447 N. Dearborn. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_city_09_006_1",
-   "name": "Sarah W. Davis",
+   "name": "Kate G. Abbott",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,12 +58,18 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
+   "occupation": {
+    "value": "clerk",
+    "tier": "attested",
+    "source_id": "edwards_chicago_directory_1871",
+    "note": "As Edwards' 1871 directory prints the calling, p. 66."
+   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -75,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 250: printed 'Davis Sarah W.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 66: printed 'Abbott Kate G.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 250)",
+     "value": "As Edwards' 1871 directory prints it (p. 66)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "26 Oakwood av.",
+     "value": "447 N. Dearborn",
      "grade": "attested"
     },
     {
@@ -94,9 +100,9 @@
      "grade": "reconstructed"
     },
     {
-     "label": "Work",
-     "value": "Keeping house",
-     "grade": "reconstructed"
+     "label": "Calling",
+     "value": "Clerk",
+     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -112,13 +118,18 @@
      "label": "Community",
      "value": "British and Canadian (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A grocery at 170 N. Clark",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 250",
-     "claim": "Davis Sarah W., v.id. S. L, r. 26 Oakwood av."
+     "locator": "p. 66",
+     "claim": "Abbott Kate G., clerk Y. M. C. A, r. 447 N. Dearborn"
     }
    ],
    "history": {
@@ -127,13 +138,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Sarah W. Davis living at 26 Oakwood av. (p. 250). She was born about 1832 in Scotland and came to Chicago about 1865. The family's church is St. James's."
+     "Edwards' 1871 directory prints Kate G. Abbott, clerk, living at 447 N. Dearborn (p. 66). She was born about 1832 in Scotland and came to Chicago about 1865. She works as a clerk, and the household lives in the city's outer streets. On a working day she leaves home in the morning for work at a grocery at 170 N. Clark. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_city_09_006_3",
-   "name": "Elizabeth Davis",
+   "name": "Elizabeth Abbott",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -202,7 +213,7 @@
   },
   {
    "id": "hh_1871_city_09_006_4",
-   "name": "Mary Davis",
+   "name": "Mary Abbott",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

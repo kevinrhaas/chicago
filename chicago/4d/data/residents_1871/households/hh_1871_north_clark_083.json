@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_north_clark_083",
  "scene": "1871",
- "name": "Henry Schultz's lodging at 126 Superior",
+ "name": "Louis Hartmann's lodging at 129 N. LaSalle",
  "head": "hh_1871_north_clark_083_1",
  "division": "north_clark",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0194_014_s_09",
+   "place_or_structure_id": "context1871_core_0098_004_n_03",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Henry Schultz at 126 Superior (p. 802); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Louis Hartmann at 129 N. LaSalle (p. 406); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 802",
-   "claim": "The head of the household as the alphabetical directory prints them: Schultz Henry, manufacturer of paper boxes, 57 State, r. 126 Superior. The rest of the household is reconstructed."
+   "locator": "p. 406",
+   "claim": "The head of the household as the alphabetical directory prints them: Hartmann Louis, no calling printed, r. 129 N. LaSalle. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_north_clark_083_1",
-   "name": "Henry Schultz",
+   "name": "Louis Hartmann",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,17 +75,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 802: printed 'Schultz Henry', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 406: printed 'Hartmann Louis', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 802)",
+     "value": "As Edwards' 1871 directory prints it (p. 406)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "126 Superior",
+     "value": "129 N. LaSalle",
      "grade": "attested"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 802",
-     "claim": "Schultz Henry, manufacturer of paper boxes, 57 State, r. 126 Superior"
+     "locator": "p. 406",
+     "claim": "Hartmann Louis, no calling printed, r. 129 N. LaSalle"
     }
    ],
    "history": {
@@ -122,7 +122,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Henry Schultz living at 126 Superior (p. 802). He was born about 1846 in Prussia and came to Chicago about 1862. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Louis Hartmann living at 129 N. LaSalle (p. 406). He was born about 1846 in Prussia and came to Chicago about 1862. The family's church is St. Michael's."
     ]
    }
   }

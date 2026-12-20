@@ -1,0 +1,27 @@
+{
+  "id": "andreas_1885_v2_grace_church_plate",
+  "type": "illustration",
+  "citation": "Wood engraving of Grace Church (Protestant Episcopal), Wabash Avenue, in A. T. Andreas, History of Chicago, vol. 2 (Chicago: A. T. Andreas, 1885), p. 411.",
+  "describes_date": "Grace Church, Wabash Avenue a short distance south of Fourteenth Street, as built in 1868-69 and standing after the fire of October 1871",
+  "locator": "p. 411, the engraving of the church (signed at its foot, Chicago engravers): the front to Wabash Avenue with its rose window and gabled porch, the long north side of six bays with gablets, and the tower and spire at the front's south-west corner, a three-storey house beside it on the north.",
+  "access_notes": "Read 2026-12-18 (T-4193) from the Internet Archive's page image of the engraving (item historyofchicago02andr, leaf n416); the engraving cropped and committed as data/sources/assets/landmarks_1871_t4193/andreas_1885_v2_p411_grace_church.jpg. A camera is solved on it in data/reference_views/grace_episcopal_church_1871/.",
+  "note": "Drawn for the 1885 history; its proportions are drawn, not measured.",
+  "what_it_supplies": [
+    "the church's front, long side, tower and spire",
+    "its rose window, porch, buttresses, lancets and gablets"
+  ],
+  "what_it_does_not_supply": [
+    "dimensions",
+    "colour",
+    "the south side and the east end"
+  ],
+  "tier": 3,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1885 in the United States; public domain.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "author": "Engravers for A. T. Andreas",
+  "date": "1885",
+  "repository": "Internet Archive, item historyofchicago02andr.",
+  "url": "https://archive.org/details/historyofchicago02andr"
+}

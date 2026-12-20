@@ -1,0 +1,24 @@
+{
+  "id": "allen_1868_american_cattle",
+  "type": "book",
+  "citation": "Lewis F. Allen, American Cattle: Their History, Breeding and Management. New York: Taintor Brothers & Co., 1868.",
+  "author": "Lewis F. Allen (1800-1890)",
+  "date": "1868",
+  "describes_date": "American cattle of the 1860s",
+  "repository": "Library of Congress, digitized by the Internet Archive (identifier americancattle00alle)",
+  "url": "https://archive.org/details/americancattle00alle",
+  "locator": "p. 154, Plate 21, 'Short-horn Cow, of Milk Stock' (engraving, leaf n159 of the scan), with Plate 20 (the bull) above it; pp. 153-155 on the short-horns as dairy stock and their crossing on 'the common cows of the country'.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States in 1868; public domain by age. The Internet Archive's record: 'The Library of Congress is unaware of any copyright restrictions for this item.' No page image is committed; the engraving was read for proportions only.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Read 2026-12-18 (T-3553 P11) from the Internet Archive's page image of leaf n159 (p. 154) and its OCR text; the plate's caption and page number checked against the printed page.",
+  "what_it_supplies": [
+    "A period side view of a milch cow of the short-horn stock that the 1860s crossed onto American common cows: the straight top line, deep barrel, short neck, short incurved horns, the udder and the tail hanging to the hock, from which the town cow's proportions are drawn."
+  ],
+  "what_it_does_not_supply": [
+    "Any Chicago cow, its breed, colour or number; the O'Learys' cows' looks; any animal's place."
+  ],
+  "note": "T-3553 P11: the shape the 1871 town's cows are built to (renderers/web/js/town-animals-1871.js). Coat colours (red, roan, red and white, brindle) are reconstructed."
+}

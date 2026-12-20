@@ -15,7 +15,7 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0052_041_s_r03",
+   "place_or_structure_id": "context1871_core_0052_041_s_r02",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
@@ -121,7 +121,7 @@
     },
     {
      "label": "Works at",
-     "value": "A smithy at 262 N. Clark",
+     "value": "A smithy at 141 S. Canal",
      "grade": "reconstructed"
     }
    ],
@@ -138,7 +138,7 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints August Fischer, lithographer, living at 14 Clark (p. 315). He was born about 1817 in Westphalia and came to Chicago about 1861. He works as a lithographer, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a smithy at 262 N. Clark. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints August Fischer, lithographer, living at 14 Clark (p. 315). He was born about 1817 in Westphalia and came to Chicago about 1861. He works as a lithographer, and the household lives near the Court House square. On a working day he leaves home in the morning for work at a smithy at 141 S. Canal. The family's church is St. Michael's."
     ]
    }
   },

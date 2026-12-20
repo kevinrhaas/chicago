@@ -69,7 +69,12 @@ test('every kind the kits place has a model in every year it is placed', () => {
   const placed = M.kindsPlaced({ periodKit: fk, dressingKit: dk, libraries, groupOf, familyOf, trades });
   const all = [...fk.pieces, ...dk.pieces].map((p) => p.id);
   assert.deepEqual(all.filter((k) => !mk.kinds[k]), [], 'kinds with no entry in the model kit');
-  assert.deepEqual(Object.keys(mk.kinds).filter((k) => !all.includes(k)), [], 'entries for kinds the kits do not hold');
+  // T-4091: a kind only an authored landmark plan places (its seats) is listed in authored_kinds, and placed by one
+  const authored = new Set(Object.keys(mk.authored_kinds ?? {}));
+  assert.deepEqual(Object.keys(mk.kinds).filter((k) => !all.includes(k) && !authored.has(k)), [], 'entries for kinds the kits do not hold');
+  const seated = new Set(fs.readdirSync(path.join(ROOT, 'interiors/landmarks')).filter((f) => f.endsWith('.plan.json'))
+    .flatMap((f) => (read(`interiors/landmarks/${f}`).seats ?? []).map((s) => s.piece)));
+  assert.deepEqual([...authored].filter((k) => !mk.kinds[k] || all.includes(k) || !seated.has(k)), [], 'authored kinds with no model, held by a kit, or seated by no landmark plan');
   const undated = [];
   for (const [kind, years] of placed) for (const y of years) if (!M.modelFor(mk, kind, y)) undated.push(`${kind} ${y}`);
   assert.deepEqual(undated, [], 'placed in a year no model of theirs takes');
@@ -99,8 +104,9 @@ test('every model builds low-poly, in the library\'s classes, its materials by n
       else assert.ok(mk.materials_wanted[s.wants]?.colour, `${id}.${role}: wanted ${s.wants} has no colour`);
     }
   }
+  // the count of kinds, not a fixed number: a kind's hotel variant (T-4089) adds a model and a kind's worth of use;
   // a generated piece (`glb`) copies its procedural model's spec as its fallback, and its companion (glb.with): not counted
-  assert.ok(Object.entries(mk.models).filter(([id, m]) => !m.glb && !Object.values(mk.models).some((g) => g.glb?.with === id)).length < 212, 'fewer models than kinds: the families are shared');
+  assert.ok(Object.entries(mk.models).filter(([id, m]) => !m.glb && !Object.values(mk.models).some((g) => g.glb?.with === id)).length < Object.keys(mk.kinds).length, 'fewer models than kinds: the families are shared');
 });
 
 test('a kind re-tints a part, never moves it, and a dressing piece is of the material its kit names', () => {

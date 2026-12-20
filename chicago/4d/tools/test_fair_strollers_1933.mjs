@@ -8,6 +8,7 @@ import {loadHeightfield} from './measure_anchors.mjs';
 import {fairUshers1933} from '../renderers/web/js/fair-ushers-1933.js';
 import {fairVendors1933} from '../renderers/web/js/fair-vendors-1933.js';
 import {fairStrollers1933} from '../renderers/web/js/fair-strollers-1933.js';
+import {fairExtras1933} from '../renderers/web/js/fair-circuits-1933.js';
 
 const vendor = new URL('../renderers/web/vendor/three-0.185.1/',import.meta.url).href;
 register('data:text/javascript,'+encodeURIComponent(`export function resolve(s,c,next){
@@ -212,4 +213,41 @@ city.group.traverse(mesh=>{
   }
 });
 console.log(stations.length,'stations and landings,',seats.length,'waiting passengers');
+// T-4435: the people on the lagoon bridges stay half a metre inside their deck;
+// the playground and camp people stand clear of walls, water and furniture,
+// and every child there has a grown-up within 12 m.
+const extras=fairExtras1933(), ids=new Set(all.map(r=>r.id));
+const walls=city.routeFeatures(box).footprints.filter(r=>!r.moving&&r.pts?.length>=3);
+let onDecks=0;
+for(const r of extras){
+  assert.ok(!ids.has(r.id),r.id+' twice');ids.add(r.id);
+  const path=r.path??[[r.e,r.n]], at=e=>r.id+' at '+e.map(v=>v.toFixed(2)).join(', ');
+  const points=[path[0]];
+  for(let i=1;i<path.length;i++){
+    const [e,n]=path[i-1],[x,y]=path[i],steps=Math.ceil(Math.hypot(x-e,y-n)/.25);
+    for(let k=1;k<=steps;k++)points.push([e+(x-e)*k/steps,n+(y-n)*k/steps]);
+  }
+  if(r.deck){
+    const deck=city.decks.find(d=>d.id===r.deck&&d.kind==='bridge');
+    assert.ok(deck,r.id+' deck');
+    for(const [e,n] of points){
+      onDecks++;
+      for(let j=0;j<8;j++)assert.ok(inside(e+.5*Math.cos(j*Math.PI/4),n+.5*Math.sin(j*Math.PI/4),deck.pts),at([e,n])+' deck edge');
+    }
+    continue;
+  }
+  assert.ok(r.lawn,r.id+' lawn');
+  for(const [e,n] of points){
+    assert.ok(!terrain.isWater(e,n),at([e,n]));
+    for(const w of walls)assert.ok(!near(e,n,w.pts,.35),at([e,n])+' in '+w.id);
+    for(const [t,x,y,,yaw,,w,d] of doc.fair_furnishings){
+      if(Math.abs(x-e)>12||Math.abs(y-n)>12)continue;
+      const reach=w?Math.max(w,d)/2:({bench:1.0,kiosk:2.0,awning:2.0,shrub:.8}[t]??.4);
+      assert.ok(Math.hypot(x-e,y-n)>reach+.3,at([e,n])+' on '+t);
+    }
+  }
+  if(r.child)assert.ok(extras.some(a=>!a.child&&a.lawn===r.lawn&&Math.hypot(a.e-path[0][0],a.n-path[0][1])<12),r.id+' alone');
+}
+assert.ok(extras.filter(r=>r.deck).length>=20&&extras.filter(r=>r.lawn).length>=20);
+console.log(extras.length,'bridge, playground and camp people,',onDecks,'deck positions checked');
 city.dispose();

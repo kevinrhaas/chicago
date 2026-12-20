@@ -1,5 +1,6 @@
 import { signWriter } from './exhibition-signs-1933.js';
 import { facadeFrame, displayCar } from './exhibition-facades-1933.js';
+import { chryslerTrack } from './chrysler-track-1933.js';
 /** Chrysler Motors, April plan and Official Guide p. 52. The four 100-foot
  * blades carry the names. The shorter transverse blades rise to 116 feet.
  * See CHRYSLER-VIEWS.md for the June 20 stereograph and estimated returns.
@@ -8,8 +9,11 @@ const porcelain = '#f7ebcd', ivory = '#fff6e0', warm = '#deccaf';
 const aluminum = '#bfc6ba', roof = '#8b9289', shadow = '#314552';
 const bronze = '#443b36', enamel = '#253439', blue = '#638699';
 
-export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex, slab}) {
+export function drawChrysler(record, datum, bottom, api) {
+  const {light, draw, strip, vertex, slab} = api;
   const parts = record.parts;
+  // T-4411: the demonstration field the terrace overlooks, and its cars.
+  chryslerTrack(record, datum, api);
   const at = dy => datum + dy;
 
   const frame = facadeFrame(datum, {strip,vertex,slab});
@@ -18,8 +22,10 @@ export function drawChrysler(record, datum, bottom, {light, draw, strip, vertex,
 
   // The north showroom and the long viewing terrace retain their April
   // outlines. A two-rail parapet on the gallery faces the demonstration field.
+  // T-4402. Guide p. 223 gives Chrysler "white and yellow": the cornice
+  // and pilasters of the low halls take the yellow. The shade is estimated.
   for (const part of [parts[0], parts[1], parts[3]]) {
-    draw({...part, wall:porcelain, roof, accent:warm},datum,bottom);
+    draw({...part, wall:porcelain, roof, accent:'#e6c45a'},datum,bottom);
   }
   // The Maya Temple view shows names wrapped around the northern drum.
   // Lay the strokes along its traced facets, including letters across a seam.

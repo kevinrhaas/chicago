@@ -26,77 +26,1667 @@
   {
    "date": "1871-05-08",
    "visitors": "Cleveland Forest Citys",
-   "share": 0.4
+   "share": 0.4,
+   "nines": {
+    "umpire": "Gardner Willard",
+    "visitors": [
+     [
+      "Deacon White",
+      "c"
+     ],
+     [
+      "Gene Kimball",
+      "b2"
+     ],
+     [
+      "Charlie Pabor",
+      "lf"
+     ],
+     [
+      "Art Allison",
+      "cf"
+     ],
+     [
+      "Elmer White",
+      "rf"
+     ],
+     [
+      "Al Pratt",
+      "p"
+     ],
+     [
+      "Ezra Sutton",
+      "b3"
+     ],
+     [
+      "Jim Carleton",
+      "b1"
+     ],
+     [
+      "John Bass",
+      "ss"
+     ]
+    ],
+    "home": [
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Marshall King",
+      "cf"
+     ],
+     [
+      "Charlie Hodes",
+      "c"
+     ],
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Joe Simmons",
+      "rf"
+     ],
+     [
+      "Tom Foley",
+      "lf"
+     ],
+     [
+      "Ed Duffy",
+      "ss"
+     ],
+     [
+      "Ed Pinkham",
+      "b3"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "sources": [
+    "retrosheet_game_logs_1871"
+   ],
+   "line": {
+    "visitors": [
+     1,
+     0,
+     1,
+     4,
+     0,
+     3,
+     1,
+     1,
+     1
+    ],
+    "home": [
+     0,
+     7,
+     7,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
   },
   {
    "date": "1871-05-16",
    "visitors": "Washington Olympics",
-   "share": 0.4
+   "share": 0.4,
+   "nines": {
+    "umpire": "Sam Holley",
+    "visitors": [
+     [
+      "Fred Waterman",
+      "c"
+     ],
+     [
+      "Davy Force",
+      "ss"
+     ],
+     [
+      "Everett Mills",
+      "b1"
+     ],
+     [
+      "John Glenn",
+      "rf"
+     ],
+     [
+      "Henry Burroughs",
+      "b3"
+     ],
+     [
+      "Andy Leonard",
+      "lf"
+     ],
+     [
+      "Asa Brainard",
+      "p"
+     ],
+     [
+      "George Hall",
+      "cf"
+     ],
+     [
+      "Henry Berthrong",
+      "b2"
+     ]
+    ],
+    "home": [
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Marshall King",
+      "cf"
+     ],
+     [
+      "Charlie Hodes",
+      "c"
+     ],
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Joe Simmons",
+      "rf"
+     ],
+     [
+      "Fred Treacey",
+      "lf"
+     ],
+     [
+      "Ed Duffy",
+      "ss"
+     ],
+     [
+      "Ed Pinkham",
+      "b3"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "sources": [
+    "retrosheet_game_logs_1871"
+   ],
+   "line": {
+    "visitors": [
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2
+    ],
+    "home": [
+     0,
+     2,
+     0,
+     3,
+     1,
+     2,
+     3,
+     0,
+     3
+    ]
+   }
   },
   {
    "date": "1871-05-19",
    "visitors": "Washington Olympics",
-   "share": 0.4
+   "share": 0.4,
+   "nines": {
+    "umpire": "Sam Holley",
+    "visitors": [
+     [
+      "Fred Waterman",
+      "b3"
+     ],
+     [
+      "Davy Force",
+      "ss"
+     ],
+     [
+      "Everett Mills",
+      "b1"
+     ],
+     [
+      "Doug Allison",
+      "c"
+     ],
+     [
+      "Charlie Sweasy",
+      "b2"
+     ],
+     [
+      "Andy Leonard",
+      "lf"
+     ],
+     [
+      "Asa Brainard",
+      "p"
+     ],
+     [
+      "George Hall",
+      "cf"
+     ],
+     [
+      "John Glenn",
+      "rf"
+     ]
+    ],
+    "home": [
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Marshall King",
+      "cf"
+     ],
+     [
+      "Charlie Hodes",
+      "c"
+     ],
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Joe Simmons",
+      "rf"
+     ],
+     [
+      "Fred Treacey",
+      "lf"
+     ],
+     [
+      "Ed Duffy",
+      "ss"
+     ],
+     [
+      "Ed Pinkham",
+      "b3"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "sources": [
+    "retrosheet_game_logs_1871"
+   ],
+   "line": {
+    "visitors": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     3,
+     0,
+     0,
+     3
+    ],
+    "home": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     9
+    ]
+   }
   },
   {
    "date": "1871-05-22",
    "visitors": "Rockford Forest Citys",
-   "share": 0.4
+   "share": 0.4,
+   "nines": {
+    "umpire": "Sam Holley",
+    "visitors": [
+     [
+      "Denny Mack",
+      "b1"
+     ],
+     [
+      "Bob Addy",
+      "b2"
+     ],
+     [
+      "Cherokee Fisher",
+      "p"
+     ],
+     [
+      "Scott Hastings",
+      "c"
+     ],
+     [
+      "Gat Stires",
+      "rf"
+     ],
+     [
+      "Ralph Ham",
+      "lf"
+     ],
+     [
+      "Cap Anson",
+      "b3"
+     ],
+     [
+      "Pony Sager",
+      "ss"
+     ],
+     [
+      "George Bird",
+      "cf"
+     ]
+    ],
+    "home": [
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Marshall King",
+      "cf"
+     ],
+     [
+      "Charlie Hodes",
+      "c"
+     ],
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Joe Simmons",
+      "rf"
+     ],
+     [
+      "Fred Treacey",
+      "lf"
+     ],
+     [
+      "Ed Duffy",
+      "ss"
+     ],
+     [
+      "Ed Pinkham",
+      "b3"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "sources": [
+    "retrosheet_game_logs_1871"
+   ],
+   "line": {
+    "visitors": [
+     0,
+     0,
+     0,
+     2,
+     2,
+     1,
+     0,
+     0,
+     1
+    ],
+    "home": [
+     1,
+     0,
+     2,
+     1,
+     3,
+     0,
+     4,
+     0,
+     4
+    ]
+   }
   },
   {
    "date": "1871-06-24",
    "visitors": "Rockford Forest Citys",
-   "share": 0.4
+   "share": 0.4,
+   "nines": {
+    "umpire": "Hugh Reid",
+    "visitors": [
+     [
+      "Denny Mack",
+      "b1"
+     ],
+     [
+      "Cap Anson",
+      "b3"
+     ],
+     [
+      "Cherokee Fisher",
+      "p"
+     ],
+     [
+      "Scott Hastings",
+      "c"
+     ],
+     [
+      "Bob Addy",
+      "b2"
+     ],
+     [
+      "Gat Stires",
+      "rf"
+     ],
+     [
+      "Ralph Ham",
+      "lf"
+     ],
+     [
+      "Chick Fulmer",
+      "ss"
+     ],
+     [
+      "George Bird",
+      "cf"
+     ]
+    ],
+    "home": [
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Marshall King",
+      "cf"
+     ],
+     [
+      "Charlie Hodes",
+      "c"
+     ],
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Joe Simmons",
+      "rf"
+     ],
+     [
+      "Fred Treacey",
+      "lf"
+     ],
+     [
+      "Ed Duffy",
+      "ss"
+     ],
+     [
+      "Ed Pinkham",
+      "b3"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "sources": [
+    "retrosheet_game_logs_1871"
+   ],
+   "line": {
+    "visitors": [
+     2,
+     4,
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     0
+    ],
+    "home": [
+     1,
+     0,
+     0,
+     2,
+     6,
+     3,
+     6,
+     0,
+     0
+    ]
+   }
   },
   {
    "date": "1871-06-30",
    "visitors": "Washington Olympics",
-   "share": 0.4
+   "share": 0.4,
+   "nines": {
+    "umpire": "Dave Alston",
+    "visitors": [
+     [
+      "Fred Waterman",
+      "b3"
+     ],
+     [
+      "Davy Force",
+      "ss"
+     ],
+     [
+      "Everett Mills",
+      "b1"
+     ],
+     [
+      "Doug Allison",
+      "c"
+     ],
+     [
+      "John Glenn",
+      "rf"
+     ],
+     [
+      "Andy Leonard",
+      "b2"
+     ],
+     [
+      "Bill Stearns",
+      "p"
+     ],
+     [
+      "George Hall",
+      "cf"
+     ],
+     [
+      "Henry Berthrong",
+      "lf"
+     ]
+    ],
+    "home": [
+     [
+      "Ed Duffy",
+      "ss"
+     ],
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Fred Treacey",
+      "lf"
+     ],
+     [
+      "Joe Simmons",
+      "rf"
+     ],
+     [
+      "Marshall King",
+      "c"
+     ],
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Ed Pinkham",
+      "b3"
+     ],
+     [
+      "Charlie Hodes",
+      "cf"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "sources": [
+    "retrosheet_game_logs_1871"
+   ],
+   "line": {
+    "visitors": [
+     0,
+     0,
+     2,
+     0,
+     2,
+     5,
+     0,
+     2,
+     2
+    ],
+    "home": [
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     2,
+     3,
+     0
+    ]
+   }
   },
   {
    "date": "1871-07-04",
    "visitors": "Rockford Forest Citys",
-   "share": 0.9
+   "share": 0.9,
+   "nines": {
+    "umpire": "J.H. Haynie",
+    "visitors": [
+     [
+      "Denny Mack",
+      "b1"
+     ],
+     [
+      "Cap Anson",
+      "b3"
+     ],
+     [
+      "Cherokee Fisher",
+      "p"
+     ],
+     [
+      "Scott Hastings",
+      "c"
+     ],
+     [
+      "Bob Addy",
+      "b2"
+     ],
+     [
+      "Gat Stires",
+      "rf"
+     ],
+     [
+      "Ralph Ham",
+      "lf"
+     ],
+     [
+      "Chick Fulmer",
+      "ss"
+     ],
+     [
+      "George Bird",
+      "cf"
+     ]
+    ],
+    "home": [
+     [
+      "Ed Duffy",
+      "b3"
+     ],
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Fred Treacey",
+      "lf"
+     ],
+     [
+      "Joe Simmons",
+      "cf"
+     ],
+     [
+      "Marshall King",
+      "c"
+     ],
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Ed Pinkham",
+      "rf"
+     ],
+     [
+      "Charlie Hodes",
+      "ss"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "sources": [
+    "retrosheet_game_logs_1871"
+   ],
+   "line": {
+    "visitors": [
+     2,
+     0,
+     2,
+     0,
+     0,
+     1,
+     0,
+     0,
+     8
+    ],
+    "home": [
+     3,
+     4,
+     1,
+     0,
+     0,
+     2,
+     2,
+     4,
+     1
+    ]
+   }
   },
   {
    "date": "1871-07-07",
    "visitors": "Boston Red Stockings",
-   "share": 0.7
+   "share": 0.7,
+   "nines": {
+    "umpire": "Scott Hastings",
+    "visitors": [
+     [
+      "Ross Barnes",
+      "ss"
+     ],
+     [
+      "Dave Birdsall",
+      "rf"
+     ],
+     [
+      "Cal McVey",
+      "c"
+     ],
+     [
+      "Sam Jackson",
+      "b2"
+     ],
+     [
+      "Harry Wright",
+      "cf"
+     ],
+     [
+      "Charlie Gould",
+      "b1"
+     ],
+     [
+      "Harry Schafer",
+      "b3"
+     ],
+     [
+      "Fred Cone",
+      "lf"
+     ],
+     [
+      "Al Spalding",
+      "p"
+     ]
+    ],
+    "home": [
+     [
+      "Ed Duffy",
+      "ss"
+     ],
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Fred Treacey",
+      "lf"
+     ],
+     [
+      "Marshall King",
+      "c"
+     ],
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Joe Simmons",
+      "cf"
+     ],
+     [
+      "Ed Pinkham",
+      "rf"
+     ],
+     [
+      "Charlie Hodes",
+      "b3"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "sources": [
+    "retrosheet_game_logs_1871"
+   ],
+   "line": {
+    "visitors": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "home": [
+     0,
+     1,
+     0,
+     0,
+     4,
+     0,
+     2,
+     0,
+     0
+    ]
+   }
   },
   {
    "date": "1871-07-14",
    "visitors": "Philadelphia Athletics",
-   "share": 0.75
+   "share": 0.75,
+   "nines": {
+    "umpire": "Nicholas Bouse",
+    "visitors": [
+     [
+      "Ned Cuthbert",
+      "lf"
+     ],
+     [
+      "Dick McBride",
+      "p"
+     ],
+     [
+      "John Radcliff",
+      "ss"
+     ],
+     [
+      "Fergy Malone",
+      "c"
+     ],
+     [
+      "Wes Fisler",
+      "b1"
+     ],
+     [
+      "Al Reach",
+      "b2"
+     ],
+     [
+      "Count Sensenderfer",
+      "cf"
+     ],
+     [
+      "Levi Meyerle",
+      "b3"
+     ],
+     [
+      "George Bechtel",
+      "rf"
+     ]
+    ],
+    "home": [
+     [
+      "Ed Duffy",
+      "ss"
+     ],
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Fred Treacey",
+      "lf"
+     ],
+     [
+      "Marshall King",
+      "c"
+     ],
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Joe Simmons",
+      "cf"
+     ],
+     [
+      "Ed Pinkham",
+      "rf"
+     ],
+     [
+      "Charlie Hodes",
+      "b3"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "sources": [
+    "retrosheet_game_logs_1871"
+   ],
+   "line": {
+    "visitors": [
+     0,
+     0,
+     2,
+     0,
+     1,
+     4,
+     1,
+     1,
+     0
+    ],
+    "home": [
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     7,
+     0,
+     1
+    ]
+   }
   },
   {
    "date": "1871-07-28",
    "visitors": "New York Mutuals",
-   "share": 0.4
+   "share": 0.4,
+   "nines": {
+    "umpire": "Theo Bomeisler",
+    "visitors": [
+     [
+      "Dickey Pearce",
+      "ss"
+     ],
+     [
+      "John Hatfield",
+      "lf"
+     ],
+     [
+      "Charlie Smith",
+      "b3"
+     ],
+     [
+      "Rynie Wolters",
+      "p"
+     ],
+     [
+      "Joe Start",
+      "b1"
+     ],
+     [
+      "Charlie Mills",
+      "c"
+     ],
+     [
+      "Bob Ferguson",
+      "b2"
+     ],
+     [
+      "Tom Patterson",
+      "rf"
+     ],
+     [
+      "Dave Eggler",
+      "cf"
+     ]
+    ],
+    "home": [
+     [
+      "Ed Duffy",
+      "ss"
+     ],
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Fred Treacey",
+      "lf"
+     ],
+     [
+      "Marshall King",
+      "c"
+     ],
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Tom Foley",
+      "cf"
+     ],
+     [
+      "Ed Pinkham",
+      "rf"
+     ],
+     [
+      "Charlie Hodes",
+      "b3"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "sources": [
+    "retrosheet_game_logs_1871"
+   ],
+   "line": {
+    "visitors": [
+     2,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     3,
+     0
+    ],
+    "home": [
+     0,
+     2,
+     1,
+     0,
+     8,
+     2,
+     0,
+     1,
+     3
+    ]
+   }
   },
   {
    "date": "1871-08-01",
    "visitors": "New York Mutuals",
-   "share": 0.4
+   "share": 0.4,
+   "nines": {
+    "umpire": "Nick Young",
+    "visitors": [
+     [
+      "Dickey Pearce",
+      "ss"
+     ],
+     [
+      "John Hatfield",
+      "b3"
+     ],
+     [
+      "Dick Higham",
+      "b2"
+     ],
+     [
+      "Rynie Wolters",
+      "p"
+     ],
+     [
+      "Joe Start",
+      "b1"
+     ],
+     [
+      "Charlie Mills",
+      "rf"
+     ],
+     [
+      "Bob Ferguson",
+      "c"
+     ],
+     [
+      "Tom Patterson",
+      "lf"
+     ],
+     [
+      "Dave Eggler",
+      "cf"
+     ]
+    ],
+    "home": [
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Fred Treacey",
+      "lf"
+     ],
+     [
+      "Marshall King",
+      "ss"
+     ],
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Tom Foley",
+      "c"
+     ],
+     [
+      "Joe Simmons",
+      "cf"
+     ],
+     [
+      "Ed Pinkham",
+      "rf"
+     ],
+     [
+      "Charlie Hodes",
+      "b3"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "sources": [
+    "retrosheet_game_logs_1871"
+   ],
+   "line": {
+    "visitors": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     3,
+     0,
+     0,
+     0
+    ],
+    "home": [
+     3,
+     0,
+     2,
+     0,
+     2,
+     0,
+     3,
+     1,
+     4
+    ]
+   }
   },
   {
    "date": "1871-08-05",
    "visitors": "Fort Wayne Kekiongas",
-   "share": 0.4
+   "share": 0.4,
+   "nines": {
+    "umpire": "Art Allison",
+    "visitors": [
+     [
+      "Jimmy Hallinan",
+      "ss"
+     ],
+     [
+      "Tom Carey",
+      "b2"
+     ],
+     [
+      "Wally Goldsmith",
+      "b3"
+     ],
+     [
+      "Harry Deane",
+      "lf"
+     ],
+     [
+      "Jim Foran",
+      "b1"
+     ],
+     [
+      "Paddy Quinn",
+      "c"
+     ],
+     [
+      "Bobby Mathews",
+      "p"
+     ],
+     [
+      "Robert Armstrong",
+      "cf"
+     ],
+     [
+      "Bill Kelly",
+      "rf"
+     ]
+    ],
+    "home": [
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Fred Treacey",
+      "lf"
+     ],
+     [
+      "Marshall King",
+      "ss"
+     ],
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Tom Foley",
+      "c"
+     ],
+     [
+      "Joe Simmons",
+      "cf"
+     ],
+     [
+      "Ed Pinkham",
+      "rf"
+     ],
+     [
+      "Charlie Hodes",
+      "b3"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "sources": [
+    "retrosheet_game_logs_1871"
+   ],
+   "line": {
+    "visitors": [
+     1,
+     1,
+     2,
+     3,
+     0,
+     0,
+     0,
+     2,
+     1
+    ],
+    "home": [
+     1,
+     0,
+     2,
+     0,
+     2,
+     3,
+     1,
+     2,
+     2
+    ]
+   }
   },
   {
    "date": "1871-08-10",
    "visitors": "Cleveland Forest Citys",
-   "share": 0.4
+   "share": 0.4,
+   "nines": {
+    "umpire": "Frank Peak",
+    "visitors": [
+     [
+      "Deacon White",
+      "c"
+     ],
+     [
+      "Art Allison",
+      "cf"
+     ],
+     [
+      "Charlie Pabor",
+      "lf"
+     ],
+     [
+      "Jim Carleton",
+      "b1"
+     ],
+     [
+      "Gene Kimball",
+      "rf"
+     ],
+     [
+      "Al Pratt",
+      "p"
+     ],
+     [
+      "Ezra Sutton",
+      "b3"
+     ],
+     [
+      "William Johnson",
+      "b2"
+     ],
+     [
+      "John Bass",
+      "ss"
+     ]
+    ],
+    "home": [
+     [
+      "Ed Duffy",
+      "ss"
+     ],
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Fred Treacey",
+      "lf"
+     ],
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Tom Foley",
+      "c"
+     ],
+     [
+      "Joe Simmons",
+      "cf"
+     ],
+     [
+      "Ed Pinkham",
+      "rf"
+     ],
+     [
+      "Charlie Hodes",
+      "b3"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "sources": [
+    "retrosheet_game_logs_1871"
+   ],
+   "line": {
+    "visitors": [
+     0,
+     5,
+     0,
+     1,
+     1,
+     0,
+     1,
+     4,
+     0
+    ],
+    "home": [
+     0,
+     1,
+     0,
+     3,
+     0,
+     2,
+     1,
+     1,
+     2
+    ]
+   }
   },
   {
    "date": "1871-08-16",
    "visitors": "Washington Olympics",
-   "share": 0.4
+   "share": 0.4,
+   "nines": {
+    "umpire": "Tom Pratt",
+    "visitors": [
+     [
+      "Davy Force",
+      "ss"
+     ],
+     [
+      "Andy Leonard",
+      "b2"
+     ],
+     [
+      "Fred Waterman",
+      "b3"
+     ],
+     [
+      "Asa Brainard",
+      "p"
+     ],
+     [
+      "Everett Mills",
+      "b1"
+     ],
+     [
+      "Doug Allison",
+      "c"
+     ],
+     [
+      "George Hall",
+      "cf"
+     ],
+     [
+      "John Glenn",
+      "rf"
+     ],
+     [
+      "Tommy Beals",
+      "lf"
+     ]
+    ],
+    "home": [
+     [
+      "Ed Duffy",
+      "ss"
+     ],
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Fred Treacey",
+      "lf"
+     ],
+     [
+      "Marshall King",
+      "c"
+     ],
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Tom Foley",
+      "cf"
+     ],
+     [
+      "Ed Pinkham",
+      "rf"
+     ],
+     [
+      "Charlie Hodes",
+      "b3"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "sources": [
+    "retrosheet_game_logs_1871"
+   ],
+   "line": {
+    "visitors": [
+     3,
+     3,
+     0,
+     1,
+     0,
+     0,
+     1,
+     2,
+     1
+    ],
+    "home": [
+     2,
+     0,
+     1,
+     0,
+     4,
+     3,
+     1,
+     1,
+     0
+    ]
+   }
   },
   {
    "date": "1871-09-18",
    "visitors": "Philadelphia Athletics",
-   "share": 0.75
+   "share": 0.75,
+   "nines": {
+    "umpire": "Sam Holley",
+    "visitors": [
+     [
+      "Ned Cuthbert",
+      "lf"
+     ],
+     [
+      "Dick McBride",
+      "p"
+     ],
+     [
+      "John Radcliff",
+      "ss"
+     ],
+     [
+      "Fergy Malone",
+      "c"
+     ],
+     [
+      "Wes Fisler",
+      "b1"
+     ],
+     [
+      "Al Reach",
+      "b2"
+     ],
+     [
+      "Count Sensenderfer",
+      "cf"
+     ],
+     [
+      "Levi Meyerle",
+      "b3"
+     ],
+     [
+      "George Bechtel",
+      "rf"
+     ]
+    ],
+    "home": [
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Fred Treacey",
+      "lf"
+     ],
+     [
+      "Ed Duffy",
+      "ss"
+     ],
+     [
+      "Joe Simmons",
+      "rf"
+     ],
+     [
+      "Tom Foley",
+      "cf"
+     ],
+     [
+      "Ed Pinkham",
+      "b3"
+     ],
+     [
+      "Charlie Hodes",
+      "c"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "sources": [
+    "retrosheet_game_logs_1871"
+   ],
+   "line": {
+    "visitors": [
+     0,
+     2,
+     0,
+     3,
+     3,
+     1,
+     2,
+     0,
+     0
+    ],
+    "home": [
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     3,
+     1,
+     0
+    ]
+   }
   },
   {
    "date": "1871-09-29",
@@ -105,8 +1695,112 @@
    "crowd": "at least 7,000",
    "began": "15:05",
    "sources": [
-    "sabr_wolf_1871_09_29_last_game_before_fire"
-   ]
+    "sabr_wolf_1871_09_29_last_game_before_fire",
+    "retrosheet_game_logs_1871"
+   ],
+   "nines": {
+    "umpire": "Harry McLean",
+    "visitors": [
+     [
+      "George Wright",
+      "ss"
+     ],
+     [
+      "Ross Barnes",
+      "b2"
+     ],
+     [
+      "Dave Birdsall",
+      "rf"
+     ],
+     [
+      "Cal McVey",
+      "c"
+     ],
+     [
+      "Al Spalding",
+      "p"
+     ],
+     [
+      "Charlie Gould",
+      "b1"
+     ],
+     [
+      "Harry Schafer",
+      "b3"
+     ],
+     [
+      "Frank Barrows",
+      "lf"
+     ],
+     [
+      "Harry Wright",
+      "cf"
+     ]
+    ],
+    "home": [
+     [
+      "Bub McAtee",
+      "b1"
+     ],
+     [
+      "Jimmy Wood",
+      "b2"
+     ],
+     [
+      "Fred Treacey",
+      "lf"
+     ],
+     [
+      "Ed Duffy",
+      "ss"
+     ],
+     [
+      "Joe Simmons",
+      "cf"
+     ],
+     [
+      "Tom Foley",
+      "rf"
+     ],
+     [
+      "Marshall King",
+      "c"
+     ],
+     [
+      "Charlie Hodes",
+      "b3"
+     ],
+     [
+      "George Zettlein",
+      "p"
+     ]
+    ]
+   },
+   "line": {
+    "visitors": [
+     0,
+     1,
+     0,
+     1,
+     2,
+     2,
+     0,
+     0,
+     2
+    ],
+    "home": [
+     1,
+     1,
+     0,
+     0,
+     2,
+     4,
+     1,
+     0,
+     1
+    ]
+   }
   }
  ],
  "look_at": [
@@ -278,5 +1972,152 @@
  "tier_fill": [
   0.0,
   0.45
- ]
+ ],
+ "players": {
+  "note": "T-4175 (P6): the two nines at play on a game day (ball-game-1871.js), on the people rigs: the White Stockings in the field first, the visitors at bat; pitches delivered underhand with a straight arm as the 1871 rules have it, from the pitcher's points with no mound; hits fielded, thrown and run out, an umpire to the side of the plate, the sides changing at three out, the innings over again while the game lasts, and the crowd before the stand cheering the home nine's hits. The uniforms are each club's as the papers of 1871 describe them (the threads_of_our_game_* sources); the plays, the order, where each stands, the hours and every face are reconstructed (L-1871-ball-players-4175).",
+  "liberty": "L-1871-ball-players-4175",
+  "sources": [
+   "base_ball_guide_1871",
+   "threads_of_our_game_chicago_1871",
+   "threads_of_our_game_chicago_1870",
+   "threads_of_our_game_boston_1871",
+   "threads_of_our_game_olympic_1871",
+   "threads_of_our_game_cleveland_1871",
+   "threads_of_our_game_mutual_1871",
+   "threads_of_our_game_athletic_1871",
+   "threads_of_our_game_kekionga_1871",
+   "threads_of_our_game_rockford_1870",
+   "retrosheet_game_logs_1871"
+  ],
+  "come": "14:30",
+  "end": "17:05",
+  "diamond": {
+   "home": [
+    1157.22,
+    -297.44
+   ],
+   "first_toward": [
+    1160.04,
+    -411.41
+   ],
+   "third_toward": [
+    1239.19,
+    -295.41
+   ],
+   "base_m": 27.43
+  },
+  "benches": {
+   "home": [
+    [
+     13.25,
+     98.0
+    ],
+    [
+     13.25,
+     106.0
+    ]
+   ],
+   "visitors": [
+    [
+     32.0,
+     126.25
+    ],
+    [
+     40.0,
+     126.25
+    ]
+   ]
+  },
+  "gate": 0,
+  "home_wear": [
+   {
+    "until": "1871-06-30",
+    "wear": "ball_chicago_spring_1871"
+   },
+   {
+    "wear": "ball_chicago_1871"
+   }
+  ],
+  "visitor_wear": {
+   "Cleveland Forest Citys": "ball_cleveland_1871",
+   "Washington Olympics": "ball_olympic_1871",
+   "Rockford Forest Citys": "ball_rockford_1871",
+   "Boston Red Stockings": "ball_boston_1871",
+   "Philadelphia Athletics": "ball_athletic_1871",
+   "New York Mutuals": "ball_mutual_1871",
+   "Fort Wayne Kekiongas": "ball_kekionga_1871"
+  },
+  "body": "anonymous_working_driver_1904",
+  "umpire_dress": "glessner_john_j_1904",
+  "cheer": {
+   "line": [
+    [
+     9.7,
+     91.5
+    ],
+    [
+     9.7,
+     96.5
+    ],
+    [
+     9.7,
+     108.5
+    ],
+    [
+     9.7,
+     112.5
+    ],
+    [
+     9.7,
+     116.5
+    ],
+    [
+     9.7,
+     120.5
+    ],
+    [
+     9.7,
+     124.5
+    ],
+    [
+     9.7,
+     128.5
+    ]
+   ],
+   "dress": [
+    "mahoney_patrick_1835",
+    "bardwell_otis_1835",
+    "peck_philip_1835",
+    "reynolds_mary_1904_maid",
+    "flynn_mary_1835_dress_study"
+   ]
+  },
+  "innings": {
+   "from": "15:00",
+   "to": "17:00",
+   "note": "T-4175 (round three): the game's nine innings hung on the scoreboard one by one between these hours, each side's runs as Retrosheet's game log of the day gives them (`games[].line`, retrosheet_game_logs_1871); the hours, and the even pace of the innings across them, are reconstructed (L-1871-ball-players-4175)."
+  },
+  "scoreboard": {
+   "line": [
+    [
+     107.25,
+     103.0
+    ],
+    [
+     107.25,
+     93.0
+    ]
+   ],
+   "z": [
+    3.4,
+    6.4
+   ],
+   "rows": [
+    "home",
+    "visitors"
+   ],
+   "total": true,
+   "note": "The grounds' scoreboard on the left-field fence, its board line and height as the grounds' structure has them (data/structures/white_stockings_ball_grounds_1871.json, board `scoreboard`; painted by tools/paint_landmark_sheets.py with CHICAGO over VISITORS, nine empty frames and a tenth headed R): the runs are hung in those frames, and the runs in all so far in the R frame (ball-game-1871.js boardAt, main.js). The R frame is reconstructed, as the board is."
+  }
+ }
 }

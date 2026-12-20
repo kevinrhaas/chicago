@@ -526,6 +526,7 @@ def k16_frame_shell(st: dict, phase: dict) -> dict:
                                  "sill_m": r4(y_door), "head_m": r4(y_door + h), "component": "k16.door",
                                  "portal": _ob_portal("door", y_door, y_door + h, y_door)})
     return {"width_m": r4(V1 - V0), "depth_m": r4(U1 - U0), "parts": parts, "openings": openings,
+            "centre_uv": [r4(uc), r4(vc)],
             "frame": "the record's lot plan (u toward the street, v along it): x = v - v_mid, z = u_mid - u; "
                      "a block's floor is its doors' threshold, the water table's drip cap"}
 
@@ -590,7 +591,9 @@ def k16_house(st: dict, phase: dict) -> tuple[dict | None, str | None]:
     return ({"id": st["id"], "name": st.get("name", st["id"]), "archetype": st["archetype"], "phase": phase["id"],
              "material": "frame", "stories": stories, "width_m": sh["width_m"], "depth_m": sh["depth_m"],
              "door_floor_m": r4(y_door), "parts": parts, "joins": joins, "openings": openings, "back_door": None,
-             "roof": roof, "not_answered": {"bays": 0, "roof_lights": 0}, "frame": sh["frame"]}, None)
+             "roof": roof, "not_answered": {"bays": 0, "roof_lights": 0}, "frame": sh["frame"],
+             # T-4440: where the plan's centre stands in the GLB's (u, v), to place the rooms in the town
+             "centre_uv": sh["centre_uv"]}, None)
 
 
 OUTBUILDING = ("coach_house", "stable")

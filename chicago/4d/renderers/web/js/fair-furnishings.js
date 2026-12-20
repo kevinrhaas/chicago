@@ -33,6 +33,67 @@ const wide = new Set(['flowerbed','hedge','pool','balustrade','rope','lido','lid
 const booths = new Set(['kiosk','awning']);
 const banners = new Set(['flag','us_flag','avenue_flag','banner']);
 const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
+// T-4403 lawn furniture (lawns-details.json): Lohr's giant umbrellas, the
+// guide's gaily coloured chairs, picnic tables, fountains and waste cans.
+const lawnKinds = new Set(['umbrella','chair','table','drinking','can']);
+// Contact shade at each foot, in metres across. The umbrella's own shadow does the rest.
+const lawnSpan = {umbrella:()=>1.1, chair:()=>.95, table:h=>h*3.1, drinking:h=>h*2.3, can:()=>.85};
+
+// Unit models, scaled uniformly by the surveyed height and facing local -Z.
+// Lohr, Fair Management p. 94: a pipe ring hung from a centre column and
+// guyed, under a gay canvas top wide enough for eight benches. p. 248: round
+// drinking fountains with fifteen fixtures each. Proportions are estimates.
+function lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring}) {
+  const white='#ece6d6', timber='#8a6a48', grey='#bdb6a5', green='#3f5a43';
+  if (kind==='umbrella') {
+    pole(0,0,0,.97,.021,white,.75,light?5:8);
+    const gores=light?10:16, rim=ring(0,.6,0,.92,.92,gores,0);
+    for (let i=0;i<gores;i++) {
+      const a=rim[i],b=rim[(i+1)%gores],color=i%2?canvas:accent;
+      tri(a,b,[0,.93,0],color);
+      if (!light) {
+        const m=[(a[0]+b[0])/2*1.003,.565,(a[2]+b[2])/2*1.003];
+        tri(a,b,m,color);
+      }
+    }
+    pole(0,0,.92,.06,.03,white,.4,light?4:6);
+    if (!light) for (let i=0;i<4;i++) {
+      const t=i*PI/2+PI/4, x=.9*Math.cos(t), z=.9*Math.sin(t);
+      taper(x*1.42,z*1.42,0,.6,.004,.004,1,steel,3,-x*.42,-z*.42,false);
+    }
+  } else if (kind==='chair') {
+    // Folding chair: 0.45 m seat on an 0.84 m frame.
+    for (const x of [-.27,.27]) {
+      box(x,0,-.22,.035,.56,.035,steel);
+      box(x,0,.2,.035,1,.035,steel,1,0,.06);
+    }
+    box(0,.53,-.01,.6,.045,.5,accent);
+    box(0,.7,.25,.58,.26,.04,accent,1,0,.025);
+    if (!light) for (const y of [.12,.3]) box(0,y,-.22,.54,.025,.025,steel);
+  } else if (kind==='table') {
+    // Picnic table, 1.8 x 0.72 m top at 0.76 m, fixed seats both sides.
+    box(0,.95,0,2.37,.05,.95,timber);
+    for (const z of [-.86,.86]) box(0,.55,z,2.37,.045,.36,timber);
+    for (const x of [-.9,.9]) {
+      for (const z of [-1,1]) box(x,0,.3*z,.07,.96,.07,'#6d5238',1,0,.45*z);
+      box(x,.48,0,.07,.06,2.05,'#6d5238');
+    }
+  } else if (kind==='drinking') {
+    const n=light?8:16;
+    pole(0,0,0,.08,.9,grey,.98,n);
+    pole(0,0,.08,.62,.62,white,.82,n);
+    pole(0,0,.7,.12,.6,white,1.5,n);
+    pole(0,0,.82,.02,.88,grey,.5,n);
+    // Fifteen bubblers round the rim.
+    if (!light) for (let i=0;i<15;i++) {
+      const t=i*2*PI/15;
+      box(.82*Math.cos(t),.82,.82*Math.sin(t),.05,.09,.05,brass);
+    }
+  } else if (kind==='can') {
+    pole(0,0,0,.92,.34,green,1.06,light?6:10);
+    pole(0,0,.92,.08,.37,'#2f4231',.94,light?6:10);
+  }
+}
 
 // The models face local -Z. Heights are fractions of the surveyed height.
 // Scale across the front and along the sides independently for beds and rails.
@@ -530,6 +591,8 @@ function model(kind, tint, light, {historic, serving=false, close=true, tagFairC
       const d=.291*Math.sqrt(i/count);
       shoot(d*Math.cos(i*2.4),root,d*Math.sin(i*2.4),.129+(i%5)*.018,i);
     }
+  } else if (lawnKinds.has(kind)) {
+    lawnFurniture(kind,{accent,light,box,pole,taper,tri,quad,ring});
   } else throw new Error('Unknown fair furnishing: '+kind);
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
@@ -565,7 +628,8 @@ function contactMarks(rows, ground, seats) {
   rows.forEach(([kind,e,n,h,yaw,,width,depth],i)=>{
     if (shoreline.has(kind)) return;
     const span=treeKinds.has(kind)?clamp(h*.54,1.6,6):booths.has(kind)?h*2:
-      banners.has(kind)?.95:kind==='bench'?3.3:kind==='bandstand'?h*1.55:clamp(h*.58,1.55,2.2);
+      banners.has(kind)?.95:kind==='bench'?3.3:kind==='bandstand'?h*1.55:
+      lawnSpan[kind]?lawnSpan[kind](h):clamp(h*.58,1.55,2.2);
     const w=wide.has(kind)?width*1.45:span;
     const d=wide.has(kind)?Math.min(depth*2.1,5):kind==='bench'?1.65:span;
     m.makeRotationY(-yaw*PI/180);
@@ -715,6 +779,15 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       if (kind==='lido_floor') decks.push({id:'furnishing:'+i,pts,y:floor+h,kind:'terrace'});
       else footprints.push({id:'furnishing:'+i,pts,top:(kind==='lido'?floor:y)+h});
     }
+    else if (kind==='drinking'||kind==='table') {
+      // Solid to the visitor: the fountain's drum and the table with its seats.
+      const [hw,hd]=kind==='drinking'?[.9,.9]:[1.22,1.08];
+      const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{
+        const v=new THREE.Vector3(a*hw,0,b*hd).applyMatrix4(xform);
+        return [v.x,-v.z];
+      });
+      footprints.push({id:'furnishing:'+i,pts,top:y+h});
+    }
   }
   for(const {kind,tint,aspect,esplanade,avenue,gate,instances} of groups.values()) {
     const fronds=kind==='palm'||shoreline.has(kind);
@@ -757,7 +830,7 @@ export function furnishFair(rows, ground, confidence, detail, year, flags, plant
       const mesh = new THREE.InstancedMesh(geo, surface, instances.length);
       mesh.name = plantings && kind === 'cypress' ? 'context:fair:tree-tub' : 'context:fair:furnishing:' + kind + (distant ? ':distant' : '');
       mesh.receiveShadow = true;
-      mesh.castShadow = !light && (avenue || (flying && kind==='avenue_flag') || booths.has(kind) || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
+      mesh.castShadow = !light && (avenue || (flying && kind==='avenue_flag') || booths.has(kind) || kind === 'umbrella' || kind === 'bandstand' || kind === 'cypress' || kind === 'lido' || kind === 'lido_wall');
       if (living && mesh.castShadow) plantShadows(mesh);
       for (const [i,t] of instances.entries()) mesh.setMatrixAt(i,t.xform);
       mesh.computeBoundingSphere();

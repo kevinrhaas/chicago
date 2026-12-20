@@ -83,6 +83,6 @@ In [plate 115](https://www.gutenberg.org/files/22847/22847-h/22847-h.htm#PLATE_1
 
 ## Checking the scene
 
-From Administration, turn toward the gilded figure at the far end of the water. Look to either side of Columbia for the rock terraces. Choose Night for the illuminated fountains. They run after the sun drops three degrees below the horizon until 23:00. The display is illustrative. Its timing and jet animation do not reconstruct an individual performance.
+From Administration, turn toward the gilded figure at the far end of the water. Look to either side of Columbia for the rock terraces. Choose Night for the illuminated fountains. They run after the sun drops three degrees below the horizon until 23:00, from 1 June, when the fair first kept open every evening (Report of the President, 1898, pp. 246-248; T-4416, see [NIGHT.md](NIGHT.md)). The display is illustrative. Its timing and jet animation do not reconstruct an individual performance.
 
 From `chicago/4d` run `node tools/test_fair_districts.mjs` for the five pick targets, map footprints and daylight transitions in both detail levels. Run `node tools/test_court_walk_1893.mjs` and `node tools/test_north_walk_1893.mjs` for the two dry walks.

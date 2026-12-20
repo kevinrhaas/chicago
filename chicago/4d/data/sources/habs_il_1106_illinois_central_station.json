@@ -1,0 +1,26 @@
+{
+  "id": "habs_il_1106_illinois_central_station",
+  "type": "photograph",
+  "citation": "Historic American Buildings Survey, HABS IL-1106, \"Illinois Central Railroad Station, Michigan & Roosevelt Streets, Chicago, Cook County, IL\". Seven photographs by Jack E. Boucher, February 1971, with photo captions.",
+  "author": "Historic American Buildings Survey; Jack E. Boucher, photographer",
+  "date": "1971-02",
+  "describes_date": "1893-1971",
+  "repository": "Library of Congress, Prints and Photographs Division",
+  "url": "https://www.loc.gov/item/il0121/",
+  "locator": "Photographs 1 (north front and west side), 2 and 3 (south rear and platform canopies), 4 (carriage arch); caption sheet il0121cap.pdf.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "HABS documentation is a work of the U.S. government; no known restrictions.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "access_notes": "Viewed the photographs and the caption sheet at loc.gov on 2026-12-18 (T-4418). Not solved to a camera; read for the massing and order of the north front.",
+  "what_it_supplies": [
+    "The north front's order west to east: the tall office block, the clock tower at its east end, the lower long range beyond",
+    "A round-headed carriage arch beside the tower with a canopy along the north front",
+    "Umbrella platform canopies south of the building and no surviving balloon train shed by 1971"
+  ],
+  "what_it_does_not_supply": [
+    "The building's colours, which the photographs show in black and white",
+    "Anything about the building in 1933 directly; the photographs are of 1971"
+  ]
+}

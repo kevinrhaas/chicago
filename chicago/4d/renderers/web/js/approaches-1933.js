@@ -39,32 +39,102 @@ function horizon(material) {
   };
 }
 
-export function parkedCar({block,solid,quad,pos,light},x,y,s,paint) {
-  const steel=0x373936,glass=0x243137,soot=0x282625;
-  block(x,y,.35,1.54,4.32,.59,paint);
-  block(x,y-.52*s,.93,1.63,2.62,.27,paint);
-  block(x,y+1.38*s,.92,1.05,1.5,.31,paint,.91);
-  block(x,y-.52*s,1.2,1.54,2.46,.55,glass,.92);
-  block(x,y-.52*s,1.75,1.55,2.41,.14,paint,.92);
-  block(x,y+2.17*s,.54,.79,.07,.61,steel);
+// T-4436: a parked sedan of the early 1930s, for the fair lots, the 1729 Prairie lot and
+// the Nash carrier. The envelope is the one these callers were laid out to (4.45 m bumper
+// to bumper, 1.83 m across the fenders, wheel faces 0.92 m out, axles 1.43 m either side
+// of the middle, 1.89 m to the roof), and so are the paint's parts: the body, hood and
+// roof take `paint`; the fenders, running boards and tyres are black and the brightwork
+// nickel, as on most cars of 1928-33 whatever their colour. Round wheels on spokes of
+// light, an arched fender over each, a radiator shell, drum lamps and a spare at the back.
+// `tri` is optional: callers without it get the wheel caps drawn as quads.
+export function parkedCar({block,solid,quad,tri,pos,light},x,y,s,paint) {
+  const black=0x1d1d1c,tyre=0x232322,nickel=0xbdb8ad,glass=0x3a4b55,grille=0x2f302d,wheelTint=0x6b665c;
+  const P=(a,b,c)=>pos(x+a,y+s*b,c);
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  // One face in car-local metres, turned to face away from `inside`. The local frame is
+  // right-handed until `s` mirrors it, so the winding is decided from the geometry.
+  const face=(pts,inside,tint)=>{
+    const L=pts.map(([a,b,c])=>[a,s*b,c]),I=[inside[0],s*inside[1],inside[2]];
+    const u=sub(L[1],L[0]),v=sub(L[2],L[0]);
+    const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    const c=L.reduce((m,p)=>[m[0]+p[0]/L.length,m[1]+p[1]/L.length,m[2]+p[2]/L.length],[0,0,0]);
+    const out=n[0]*(c[0]-I[0])+n[1]*(c[1]-I[1])+n[2]*(c[2]-I[2])>=0;
+    const W=(out?L:[...L].reverse()).map(([a,b,c])=>pos(x+a,y+b,c));
+    if(W.length===4) quad(...W,tint);
+    else if(tri) tri(...W,tint);
+    else quad(W[0],W[1],W[2],W[2],tint);
+  };
+  // A wheel: tread, the face of the tyre and the painted disc of spokes, its axle across.
+  // `cx` is the outer face; `dir` is +1 for the right-hand wheels (outer face at +x).
+  const wheel=(cx,cy,cz,dir,r,n,spareAxis=false)=>{
+    const at=(rad,a,off)=>spareAxis
+      ? [cx+rad*Math.cos(a),cy+off,cz+rad*Math.sin(a)]
+      : [cx+off,cy+rad*Math.cos(a),cz+rad*Math.sin(a)];
+    const w=-dir*.17,centre=at(0,0,w/2),hub=at(0,0,w-dir*.3);
+    for(let i=0;i<n;i++) {
+      const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n;
+      face([at(r,a,0),at(r,b,0),at(r,b,w),at(r,a,w)],centre,tyre);
+      if(light) { face([at(r,a,0),at(r,b,0),at(0,0,0)],hub,tyre); continue; }
+      face([at(r,a,0),at(r,b,0),at(r*.66,b,0),at(r*.66,a,0)],hub,tyre);
+      face([at(r*.66,a,0),at(r*.66,b,0),at(0,0,dir*.04)],hub,wheelTint);
+    }
+    // Light: the painted disc as one lozenge, proud of the tyre.
+    if(light) face([0,1,2,3].map(j=>at(r*.6,j*Math.PI/2,dir*.012)),hub,wheelTint);
+  };
+  // A fender: a curved band over the wheel from its low front lip, over the crown and down
+  // behind, then out along a straight sweep to the running board.
+  const fender=(cx,cy,r,a0,a1,n,sweep)=>{
+    const half=.15,cz=.414,pts=[];
+    for(let i=0;i<=n;i++) { const a=a0+(a1-a0)*i/n; pts.push([cy+r*Math.cos(a),cz+r*Math.sin(a)]); }
+    if(sweep) pts.push(sweep);
+    for(let i=0;i+1<pts.length;i++) {
+      const [y0,z0]=pts[i],[y1,z1]=pts[i+1],t=.055;
+      const ny0=(y0-cy)/Math.hypot(y0-cy,z0-cz),nz0=(z0-cz)/Math.hypot(y0-cy,z0-cz);
+      const ny1=(y1-cy)/Math.hypot(y1-cy,z1-cz),nz1=(z1-cz)/Math.hypot(y1-cy,z1-cz);
+      const ctr=[cx,cy,cz],o=Math.sign(cx);
+      face([[cx-half,y0,z0],[cx+half,y0,z0],[cx+half,y1,z1],[cx-half,y1,z1]],ctr,black);
+      face([[cx+o*half,y0,z0],[cx+o*half,y1,z1],[cx+o*half,y1-ny1*t,z1-nz1*t],[cx+o*half,y0-ny0*t,z0-nz0*t]],[cx,y0,z0],black);
+      if(!light) face([[cx-half,y0-ny0*t,z0-nz0*t],[cx+half,y0-ny0*t,z0-nz0*t],[cx+half,y1-ny1*t,z1-nz1*t],[cx-half,y1-ny1*t,z1-nz1*t]],
+        [cx,y0+(y0-cy),z0+(z0-cz)],black);
+    }
+  };
+  // Body: the lower body and cowl, the hood, the belt, the glass, the posts and the roof.
+  block(x,y-.05*s,.38,1.24,3.7,.2,black);
+  block(x,y-.72*s,.55,1.52,2.7,.43,paint);
+  block(x,y+1.33*s,.6,1.02,1.46,.54,paint,.95);
+  block(x,y-.64*s,.98,1.53,2.42,.19,paint);
+  block(x,y-.64*s,1.17,1.47,2.3,.47,glass,.96);
+  if(!light) for(const v of [.49,-.42,-1.73]) block(x,y+v*s,1.17,1.48,.09,.47,paint,.96);
+  block(x,y-.66*s,1.64,1.43,2.3,.2,paint,.93);
+  // Brightwork: the radiator shell over its grille, the belt moulding, bumpers, lamps.
+  block(x,y+2.06*s,.5,.84,.08,.72,nickel);
+  if(!light) block(x,y+2.1*s,.56,.66,.02,.58,grille);
+  if(!light) for(const k of [-1,1]) block(x+k*.766,y-.64*s,1.155,.012,2.42,.035,nickel);
   for(const end of [-1,1]) {
-    const cy=y+1.43*end;
-    block(x,cy,.36,1.81,.97,.21,soot);
-    block(x+end*.746,y-.43*s,1.17,.089,.099,.64,paint);
-    if(light)block(x,cy,.047,1.82,.64,.56,soot);
+    block(x,y+2.22*end*s,.36,1.72,.07,.12,nickel);
+  }
+  for(const k of [-1,1]) {
+    if(light) block(x+k*.5,y+2.05*s,.88,.24,.22,.24,nickel);
     else {
-      block(x,cy,.59,1.83,.98,.17,paint,.88);
-      block(x,y+2.19*end,.32,1.66,.06,.09,0xada596);
-      for(const k of [-1,1]) {
-        const wheel=(i,r)=>pos(x+k*.921,cy+k*r*Math.cos(i),.414+r*Math.sin(i));
-        for(let i=0;i<8;i++) {
-          const a=i*Math.PI/4,b=a+Math.PI/4;
-          quad(wheel(a,.367),wheel(b,.367),wheel(b,.162),wheel(a,.162),soot);
-        }
-        block(x+k*.886,cy,.25,.06,.33,.33,0x908775);
+      const n=8,r=.12,cy=1.98,cz=1.02,lx=k*.5;
+      for(let i=0;i<n;i++) {
+        const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n,ring=(t,yy)=>[lx+r*Math.cos(t),yy,cz+r*Math.sin(t)];
+        face([ring(a,cy-.1),ring(b,cy-.1),ring(b,cy+.1),ring(a,cy+.1)],[lx,cy,cz],nickel);
+        face([ring(a,cy+.1),ring(b,cy+.1),[lx,cy+.13,cz]],[lx,cy-.2,cz],0xe6e2d2);
       }
+      block(x+lx,y+1.98*s,.6,.05,.05,.32,nickel);
+      block(x+k*.62,y-2.07*s,.78,.09,.05,.08,0x8e2b22);
+    }
+    // Running board between the fenders, and the four of them over round wheels.
+    block(x+k*.8,y-.08*s,.42,.3,1.62,.05,black);
+    for(const end of [-1,1]) {
+      const cy=1.43*end,front=end>0;
+      fender(k*.79,cy,.45,front?-.15:Math.PI+.15,front?Math.PI-.25:.25,light?4:7,
+        front?[cy-.85,.47]:[cy+.62,.47]);
+      wheel(k*.92,cy,.414,k,.367,light?10:12);
     }
   }
+  if(!light) wheel(0,-2.17,.78,-1,.36,12,true);
   solid(x,y,1.86,4.45,1.89);
 }
 
@@ -237,13 +307,43 @@ export function approaches(rail,ground,confidence,detail) {
     [koss,'chicago_downtown_survey_1933','chicagology_plymouth_old_st_marys','jevne_almini_1866_plymouth_congregational_plate'],true);
 
   id='ic_coaches_1933';
-  for(const [segment,track,n,start] of [[1,1,5,20],[1,5,4,44],[6,1,8,19],[6,3,7,30],[6,6,6,22]]) {
-    const group=1, row=rail.groups[group];
+  // [group, segment, track, cars, start]. Groups 2, 3, 11 and 12 were added
+  // by T-4399 where the reconstructed track groups lie clear of each other.
+  for(const [group,segment,track,n,start,plain] of [[1,1,1,5,20],[1,1,5,4,44],[1,6,1,8,19],[1,6,3,7,30],[1,6,6,6,22],
+    [1,0,2,10,20],[1,0,6,9,40],[2,1,1,6,175],[2,1,5,6,170],[2,1,8,5,190],[3,1,1,7,20],[3,1,3,6,40],
+    [11,1,0,6,30],[12,1,3,5,40],
+    // T-4424: trains standing at Central Station's platforms (its stub tracks
+    // follow the surveyed groups; see surroundings-1933.js).
+    ...(rail.station ? [[1,5,5],[3,5,8],[5,4,12]].map(([k,n,start])=>[rail.station.first_group+k,0,0,n,start]) : []),
+    // T-4436: cuts standing on the yard tracks between 16th and 33rd Streets, so the
+    // yards beside the fair read as a working railroad. Each lies on its own track,
+    // 3.6 m or more from every other track centre, off the 18th Street bridge and
+    // clear of the street crossings, and 15 m or more from the electric's run.
+    ...(rail.groups.length>12 ? [[2,4,4,8,6],[2,4,6,6,30],[5,3,1,8,6],[5,4,1,8,6],[6,3,0,5,6],
+      [2,6,1,7,6],[2,6,3,5,30],[2,7,5,5,6],[5,5,1,6,6],[5,6,0,8,6],[5,6,2,6,30],[9,0,1,4,6],[9,0,3,4,6],
+      [11,3,2,8,6],[12,2,1,6,6],[11,5,1,8,6]].map(cut=>[...cut,true]) : [])]) {
+    const row=rail.groups[group];
     along(group,segment,(track+.5-row.count/2)*rail.pitch_m);
     const z=.087+.003*group+rail.rail_m[1],pitch=23.4;
     solid(start+n*pitch/2,0,n*pitch,3.23,z+4.43);
     for(let i=0;i<n;i++) {
       const x=start+(i+.5)*pitch,tint=track===3?0x534738:0x3c443a;
+      if(plain) {
+        // The yard cuts (T-4436) are seen from the bridges, the lot and the air, never
+        // alongside: the same car in its masses, the sash as one dark band a side.
+        const paint=(group+track+i)%3?0x3c443a:0x534738;
+        block(x,0,z+.91,22.78,3.08,2.63,paint);
+        block(x,0,z+.34,light?17:9,1.8,.6,soot);
+        if(!light) for(const k of [-1,1]) block(x+k*7.58,0,z,3.9,2.1,.7,soot);
+        block(x,0,z+3.54,22.97,3.15,.34,0x726e65,.96);
+        block(x,0,z+3.88,21.72,1.85,.32,0x545752,.98);
+        for(const k of [-1,1]) {
+          const y=1.545*k,[a,b]=k>0?[x+10.2,x-10.2]:[x-10.2,x+10.2];
+          quad(pos(a,y,z+1.99),pos(b,y,z+1.99),pos(b,y,z+3.02),pos(a,y,z+3.02),0x2a3236);
+          if(!light) quad(pos(a,y*1.002,z+1.86),pos(b,y*1.002,z+1.86),pos(b,y*1.002,z+1.92),pos(a,y*1.002,z+1.92),0xb0945b);
+        }
+        continue;
+      }
       block(x,0,z+.91,22.78,3.08,2.63,tint);
       block(x,0,z+.77,22.92,3.11,.2,steel);
       block(x,0,z+.34,9,1.7,.52,soot);
@@ -273,7 +373,7 @@ export function approaches(rail,ground,confidence,detail) {
       if(!light)for(let j=-5;j<=5;j++)block(x+j*1.78,0,z+4.37,.46,.49,.06,steel);
     }
   }
-  finish('Illinois Central passenger yard','The left edge of the 1933 panorama shows parallel cuts of passenger cars with raised roofs and repeated roof vents. These five rows stand on reconstructed sidings. Their car counts, lengths, paint and precise locations are estimates.',rail.source_ids);
+  finish('Illinois Central passenger yard','The left edge of the 1933 panorama shows parallel cuts of passenger cars with raised roofs and repeated roof vents. These cuts stand on reconstructed sidings and at Central Station’s platforms. Their car counts, lengths, paint and precise locations are estimates.',rail.source_ids);
 
   id='ic_platform_1933';
   const h=along(0,6,14.74);
@@ -294,19 +394,6 @@ export function approaches(rail,ground,confidence,detail) {
   }
   finish('Illinois Central · 18th Street platforms','The guide describes trains stopping beside the fair. The 18th Street crossing in the Koss photograph has a low, sheltered platform immediately to the south. This reconstructed platform follows the available space beside the tracks. Its width, height and roof spans are estimates.',[...rail.source_ids,guide]);
 
-  id='ic_parking_1933';
-  along(0,5,0);
-  block(100,41,0,127,42,.047,0x857a66);
-  for(let row=0;row<6;row++) {
-    const y=25+Math.floor(row/2)*13.2+(row%2)*5.4;
-    for(let k=0;k<34;k++) {
-      if((k*7+row*3)%19===0 || k===17)continue;
-      const x=45+k*3.24+.11*Math.cos(k*21+row);
-      const s=row%2?1:-1;
-      const paint=[0x2c3533,0x252629,0x634337,0x4b4840,0x2e3543,0x665c45][(k+row*5)%6];
-      parkedCar({block,solid,quad,pos,light},x,y,s,paint);
-    }
-  }
-  finish('Fair parking · 16th to 18th Streets','The official guide puts a lot for about 7,000 cars here, east of the Illinois Central. Koss shows rows divided by clear aisles. This small portion represents the arrangement. Car styles, colors and occupancy are estimates.',[koss,guide]);
+  // The parking fields themselves are built in edges-1933.js (T-4399).
   return {pieces,footprints,decks};
 }

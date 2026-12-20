@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_south_wabash_015",
  "scene": "1871",
- "name": "The Pendleton household at 228 Michigan av.",
+ "name": "The Peirce household at 386 Michigan av.",
  "head": "hh_1871_south_wabash_015_1",
  "division": "south_wabash",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_michigan_0125_052",
+   "place_or_structure_id": "context1871_core_0125_011_s_09",
    "resolves_to": "context_building",
    "tier": "inferred",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints William Pendleton at 228 Michigan av. (p. 708); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints William Peirce at 386 Michigan av. (p. 707); the drawn home there: At the printed number: the street's numbers are fitted through the book's own anchors (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 708",
-   "claim": "The head of the household as the alphabetical directory prints them: Pendleton William, coachman, G. C. Walker, r. 228 Michigan av.. The rest of the household is reconstructed."
+   "locator": "p. 707",
+   "claim": "The head of the household as the alphabetical directory prints them: Peirce William, coachman, E. S. Pike, r. 386 Michigan av.. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_south_wabash_015_1",
-   "name": "William Pendleton",
+   "name": "William Peirce",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -62,7 +62,7 @@
     "value": "coachman",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 708."
+    "note": "As Edwards' 1871 directory prints the calling, p. 707."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,17 +81,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 708: printed 'Pendleton William', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 707: printed 'Peirce William', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 708)",
+     "value": "As Edwards' 1871 directory prints it (p. 707)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "228 Michigan av.",
+     "value": "386 Michigan av.",
      "grade": "attested"
     },
     {
@@ -123,8 +123,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 708",
-     "claim": "Pendleton William, coachman, G. C. Walker, r. 228 Michigan av."
+     "locator": "p. 707",
+     "claim": "Peirce William, coachman, E. S. Pike, r. 386 Michigan av."
     }
    ],
    "history": {
@@ -133,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints William Pendleton, coachman, living at 228 Michigan av. (p. 708). He was born about 1832 in Connecticut and came to Chicago about 1854. He works as a coachman, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints William Peirce, coachman, living at 386 Michigan av. (p. 707). He was born about 1832 in Connecticut and came to Chicago about 1854. He works as a coachman, and the household lives on the South Side near Wabash and Michigan avenues. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_south_wabash_015_2",
-   "name": "Anna Pendleton",
+   "name": "Anna Peirce",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -213,7 +213,7 @@
   },
   {
    "id": "hh_1871_south_wabash_015_3",
-   "name": "Harriet Pendleton",
+   "name": "Harriet Peirce",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
