@@ -446,4 +446,59 @@ function ride(ft, service, stop, seconds = 900) {
   for (const x of cable.exchanges) x.ways.forEach((w) => { if (w) for (const e of w.ends) assert.ok(Number.isFinite(e.e) && Math.abs(e.y - 0.085) < 1e-6); });
   said.push(`cable ${ways} corners to the sidewalk, ${went} off, ${came} on`);
 }
+// ---- the Cottage Grove cable cars run down the fair scene's west edge, past the Midway ----
+{
+  const { cottageGroveCable } = await js('cottage-cable-1893.js');
+  const { EDGES_1893 } = await js('edges-1893-data.js');
+  const cg = cottageGroveCable(doc, flat, null, 'full');
+  assert.ok(cg?.cable, 'the fair scene draws Cottage Grove, and its cable cars run');
+  const cable = cg.cable;
+  assert.equal(cable.runs.length, 2, 'a track each way');
+  assert.ok(cable.service.stops.every((s) => /Street|Midway/.test(s.name)), 'every Cottage Grove stop is named');
+  // the gate's ticket booths stand in the drawn street: no car body passes through one
+  const gate = EDGES_1893.gates.find((g) => g.id === 'gate_cottage_grove');
+  const [ge, gn] = gate.at, [oe, on] = gate.o;
+  const toGate = (e, n) => { const de = e - ge, dn = n - gn; return { x: de * on + dn * (-oe), y: -(de * (-oe)) + dn * on }; };
+  const booths = Array.from({ length: gate.booths }, (_, b) => { const side = b % 2 ? 1 : -1, k = Math.floor(b / 2); return { x: side * (2.9 + 1.25 + k * 3.0), y: 3.2 / 2 + 1.7 }; });
+  const inBooth = (e, n, pad) => { const q = toGate(e, n); return booths.some((b) => Math.abs(q.x - b.x) < 1.25 + pad && Math.abs(q.y - b.y) < 1.25 + pad); };
+  let hits = 0;
+  for (const r of cable.runs) for (let u = 0; u < r.L; u += 0.5) {
+    const p = r.route.at(u);
+    for (const d of [-1.32, 0, 1.32]) if (inBooth(p.e + p.fn * d, p.n - p.fe * d, 0.15)) hits++;
+  }
+  assert.equal(hits, 0, 'no cable car runs through the Cottage Grove gate\'s ticket booths');
+  // the northbound cars' riders at the Midway walk round the booths and in at the gate
+  const k = cable.runs[1].stops.findIndex((s) => /Midway/.test(s.name));
+  const way = cable.runs[1].exchange.ways[k];
+  assert.ok(way, 'the Midway stop has a way in at the gate');
+  const pts = [way.head, ...way.via, way.foot, ...way.ends];
+  for (let i = 1; i < pts.length; i++) for (let f = 0; f <= 1; f += 0.05) {
+    const e = pts[i - 1].e + (pts[i].e - pts[i - 1].e) * f, n = pts[i - 1].n + (pts[i].n - pts[i - 1].n) * f;
+    assert.ok(!inBooth(e, n, 0.2), `the way in at the gate keeps clear of the booths (${e.toFixed(1)}, ${n.toFixed(1)})`);
+  }
+  assert.ok(way.ends.every((p) => toGate(p.e, p.n).y < -1.6), 'those who walk in stand inside the fence');
+  // nobody made or taken away while in view; trains keep apart; ride from one stop to the next
+  cable.exchanges.forEach((x) => x.watch(() => true));
+  const tally = () => cable.exchanges.map((x) => x.census().map((p) => p.who).sort((a, b) => a - b).join(',')).join('|');
+  const before = tally();
+  let closest = Infinity;
+  for (let i = 0; i < 3000; i++) {
+    cable.service.update(0.2);
+    for (const l of cable.lines) for (const a of l.trains) for (const b of l.trains) if (a !== b) {
+      const d = ((b.u - a.u) % l.length + l.length) % l.length;
+      closest = Math.min(closest, d);
+    }
+  }
+  assert.equal(tally(), before, 'Cottage Grove cars: nobody made or taken away while in view');
+  assert.ok(closest > Math.max(...cable.lines.map((l) => l.train)), `Cottage Grove trains keep apart (${closest.toFixed(0)} m)`);
+  cable.exchanges.forEach((x) => x.watch(() => false));
+  for (let i = 0; i < 6000; i++) cable.service.update(0.2);
+  const went = cable.exchanges.reduce((a, x) => a + x.counts.released, 0), came = cable.exchanges.reduce((a, x) => a + x.counts.arrived, 0);
+  assert.ok(went > 3 && came > 3, `riders walk in at the Midway gate (${went}) and people come out to ride (${came})`);
+  const ft = fairTransit1933([cable.service], () => false, { year: '1893' });
+  const stop = cable.service.stops.find((s) => /61st Street · south/.test(s.name));
+  const r = ride(ft, cable.service, stop, 600);
+  assert.ok(r.alighted && r.alighted.id !== stop.id, 'ride a Cottage Grove car to the next stop');
+  said.push(`Cottage Grove ${cable.service.stops.length} stops, ${stop.name.split(' · ')[1]} to ${r.alighted.name.split(' · ')[1]}, ${went} in at the Midway, ${came} out`);
+}
 console.log('PASS 1893 rail runs —', said.join('; '));
