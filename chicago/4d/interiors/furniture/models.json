@@ -5132,7 +5132,8 @@
     1.0
    ],
    "params": {
-    "drop": 0.18
+    "drop": 0.18,
+    "soft": true
    },
    "materials": {
     "body": {
@@ -9059,7 +9060,7 @@
      1.661,
      1.9
     ],
-    "turn": 90,
+    "turn": 270,
     "with": "bed_panel_oak_gbedstead_d1904_mattress"
    }
   },
