@@ -395,10 +395,12 @@
     {
       "id": "midway_10",
       "label": "Panorama of the Volcano of Kilauea",
-      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "The polygonal drum and volcanic entrance follow the guide and plate 105. The model keeps the smaller traced diameter. Lettering, figure, roof and colors are approximate.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "week_at_fair_1893"
       ],
       "parts": [
         {
@@ -558,7 +560,7 @@
               -11078.805
             ]
           ],
-          "height_m": 7,
+          "height_m": 16.764,
           "style": "pavilion",
           "wall": "#eedfc4",
           "roof": "#527d6e",
@@ -777,10 +779,12 @@
     {
       "id": "midway_41",
       "label": "Vienna Café",
-      "note": "The 1893 plan locates the concession. Building shapes, heights and colors within the lot are approximate.",
+      "note": "Two stairways lead to the Vienna Café gallery. The gable lettering follows plate 105 and the corner towers follow the handbook engraving. The stair dimensions, rear walls and colors are estimates.",
       "source_ids": [
         "union_news_jackson_park_1893",
-        "flinn_1893_official_guide"
+        "flinn_1893_official_guide",
+        "official_views_columbian_1893",
+        "week_at_fair_1893"
       ],
       "parts": [
         {
@@ -802,7 +806,7 @@
               -11097.647
             ]
           ],
-          "height_m": 7,
+          "height_m": 14.2,
           "style": "pavilion",
           "wall": "#bf905f",
           "roof": "#754f3c",

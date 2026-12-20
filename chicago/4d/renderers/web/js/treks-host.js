@@ -89,8 +89,20 @@ export async function mountTreks({
     if (g.kind === 'board') return vehicleAt(g.vehicle) ?? g.at;
     return g.at;
   }
+  /** T-4410: riding on after a board goal that names where to get off (`ride_to`: the Court of
+   *  Honor's Intramural to Administration). The walking guide waits; the light marks the stop. */
+  const RIDE_OFF_M = 80;
+  function ride() {
+    if (!run || run.phase !== 'running' || run.index < 1) return null;
+    const b = run.trek.goals[run.index - 1];
+    if (b?.kind !== 'board' || !b.ride_to?.at || !vehicles()[b.vehicle]) return null;
+    return b.ride_to;
+  }
+  let riding = null;
   function aim() {
     const g = run?.goal;
+    riding = ride();
+    if (riding) { beacon.set(riding.at); guide.cancel('replaced'); setRoute(null); return; }
     if (!g) { beacon.set(null); guide.cancel('replaced'); return; }
     beacon.set(goalPoint(g));
     guide.start({ e: g.at[0], n: g.at[1], label: g.label });
@@ -109,7 +121,12 @@ export async function mountTreks({
     const goalsDone = there ? [] : run.done.map((d) => ({ task: goalById.get(d.id)?.task ?? goalById.get(d.id)?.label ?? d.id, took: clockText(d.took_s) }));
     let direction = '', turn = 0, left = '', arrived = false;
     const target = goalPoint(g);
-    if (guide.active) {
+    if (riding) {
+      const m = Math.hypot(riding.at[0] - p.e, riding.at[1] - p.n);
+      direction = t(m < RIDE_OFF_M ? 'trek.ride.off' : 'trek.ride', { stop: riding.label });
+      turn = turnOf(p.bearingDeg ?? 0, bearingOf([p.e, p.n], riding.at));
+      left = t('trek.left', { distance: dist(m) });
+    } else if (guide.active) {
       const view = guide.view;
       direction = directionLine(directions(guide.routeAhead(), streetLines), dist);
       turn = view?.turn ?? 0;
@@ -135,6 +152,7 @@ export async function mountTreks({
   }
 
   function stop() {
+    riding = null;
     guide.cancel('replaced');
     beacon.set(null);
     banner.paint(null);
@@ -254,13 +272,15 @@ export async function mountTreks({
       if (!run) return;
       gameT += Math.min(Math.max(Number(dt) || 0, 0), 0.25);
       const paused = busy();
-      if (!paused) guide.update(dt);
+      if (!paused && !riding) guide.update(dt);
       beacon.update(dt, camera, { hideEdge });
       tick += dt;
       if (tick < TICK_S) return;
       tick = 0;
       // A vehicle goal's light goes with the vehicle (read four times a second).
       if (run.goal?.kind === 'board') beacon.set(goalPoint(run.goal));
+      // Aboard and off again: the stop's light and the ride line, then the walk planned afresh.
+      if (!!ride() !== !!riding) aim();
       if (!paused) {
         onEvent(run.sense(where(), vehicles()));
       }
