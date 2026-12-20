@@ -67,6 +67,7 @@ import { refineTrimsSteps } from './human-trim.js';
 import { layOverSteps } from './human-layover.js';
 import { tuckPitsSteps } from './human-pits.js';
 import { createCheckpoint } from './boot-phases.js';
+import { createApproachPlanner } from './human-approach.js';
 import { createClothPool } from './human-cloth-pool.js';
 import { dressCollars } from './human-collar.js';
 import { fitCoats } from './human-coat.js';
@@ -207,6 +208,19 @@ export const TURN_FRAME_MAX_DEG = 14;
 export const RECHECK_S = 0.5;
 /** T-3439: seconds a level drawn before is kept, parked, for a swap back to it. */
 export const PARK_S = 180;
+/** T-4293: how long a level prepared ahead of the camera, and never drawn, is kept for its arrival. */
+export const PREFETCH_PARK_S = 20;
+/**
+ * T-4293: a level prepared ahead waits this many metres of rank behind one asked for now, so it
+ * never holds up a figure already within requested-detail range (20 m) that the camera can see.
+ */
+export const PREFETCH_RANK_M = 20;
+/** T-4293: no level is prepared ahead while more builds than this wait their turn. */
+export const PREFETCH_IDLE = 2;
+/** T-4293: levels prepared ahead at once, across the layer (each is a parked level's memory). */
+export const PREFETCH_MAX = 3;
+/** T-4293: the tiers that prepare ahead. Light (phones) does not: no level beyond what it draws. */
+export const PREFETCH_TIERS = Object.freeze(['full', 'balanced']);
 
 /** § 7: the clip a state plays when the record names none the asset carries. */
 const STATE_CLIPS = {
@@ -644,7 +658,10 @@ function pumpBuilds() {
   buildPumpDue = false;
   if (!buildQueue.length) return;
   // T-3639: a build under way keeps its turn; the rest wait nearest first.
-  const going = buildQueue[0].steps ? buildQueue.shift() : null;
+  // T-4293: unless nobody wants it now (its figure turned away from, its level let go): it then
+  // waits in the order like any other (last), and the turn goes to one the camera is meeting.
+  let going = buildQueue[0].steps ? buildQueue.shift() : null;
+  if (going?.stale?.()) { turnStats.preempted++; buildQueue.push(going); going = null; }
   takeSteps(buildQueue, BUILD_SLICE_MS, going);
   if (buildQueue.length) duePump();
 }
@@ -690,16 +707,42 @@ const costSlots = (costs, key) => {
   return v;
 };
 /** T-4325: every build turn since the last reset: how many, the longest, how many over budget. */
-const turnStats = { turns: 0, steps: 0, maxMs: 0, overBudget: 0, deferred: 0 };
+// T-4293: `cancelled`, builds let go before their first step because nobody wanted them any more;
+// `preempted`, turns a stale build under way gave up to the next in the order.
+const turnStats = { turns: 0, steps: 0, maxMs: 0, overBudget: 0, deferred: 0, cancelled: 0, preempted: 0 };
 export function buildTurnStats(reset = false) {
   const out = { ...turnStats };
-  if (reset) { Object.assign(turnStats, { turns: 0, steps: 0, maxMs: 0, overBudget: 0, deferred: 0 }); stepCosts.build.clear(); stepCosts.shared.clear(); }
+  if (reset) { Object.assign(turnStats, { turns: 0, steps: 0, maxMs: 0, overBudget: 0, deferred: 0, cancelled: 0, preempted: 0 }); stepCosts.build.clear(); stepCosts.shared.clear(); }
   return out;
+}
+/**
+ * T-4293 (H07): a job's place in the order. A figure's build asks its figure (HumanActor.queueRank:
+ * nearest VISIBLE first, sooner for one the camera's predicted path is about to meet, a selected
+ * host brought forward); a job may carry its own (a prefetch); anything else, its distance, as
+ * before. A stale job (one under way: one not started is let go) goes last.
+ */
+const rankOf = (job) => {
+  if (job.stale?.()) return Infinity;
+  const r = job.rank ? job.rank() : job.actor.queueRank ? job.actor.queueRank() : job.actor.distance;
+  return Number.isFinite(r) ? r : Infinity;
+};
+/** T-4293: let go every build not yet started that nobody wants now; it resolves null, as its run would. */
+function dropStale(queue) {
+  for (let i = queue.length - 1; i >= 0; i--) {
+    const job = queue[i];
+    if (job.steps || !job.stale?.()) continue;
+    queue.splice(i, 1);
+    turnStats.cancelled++;
+    job.resolve(null);
+  }
 }
 function takeSteps(queue, budget, going) {
   const t0 = performance.now();
   const costs = queue === sharedQueue ? stepCosts.shared : stepCosts.build;
-  queue.sort((a, b) => (a.actor.distance ?? Infinity) - (b.actor.distance ?? Infinity));
+  dropStale(queue);
+  if (!queue.length && !going) return;
+  for (const job of queue) job.order = rankOf(job);
+  queue.sort((a, b) => a.order - b.order);
   if (going) queue.unshift(going);
   let ran = 0, now = t0, timing = null;
   do {
@@ -745,11 +788,16 @@ function duePump() {
   if (typeof requestAnimationFrame === 'function' && !globalThis.document?.hidden) requestAnimationFrame(pumpBuilds);
   else setTimeout(pumpBuilds, 16);
 }
-/** Run `run()` (one level's build) in this figure's turn; resolves to what it returned. */
-function queueBuild(actor, run, shared = false, kind = shared ? 'shared body' : 'build') {
+/**
+ * Run `run()` (one level's build) in this figure's turn; resolves to what it returned.
+ * T-4293: `stale()`, when given, says nobody wants the build any more (it is let go before its
+ * first step, resolving null, and a build under way that goes stale gives up its turn);
+ * `rank()` places it in the order instead of its figure's own rank.
+ */
+function queueBuild(actor, run, shared = false, kind = shared ? 'shared body' : 'build', { stale = null, rank = null } = {}) {
   return new Promise((resolve, reject) => {
     const queue = shared ? sharedQueue : buildQueue;
-    queue.push({ actor, run, resolve, reject, kind, phase: null, stepNo: 0 });
+    queue.push({ actor, run, resolve, reject, kind, phase: null, stepNo: 0, stale, rank, order: 0 });
     if (!shared) duePump();
     else if (queue.length === 1) dueShared();
   });
@@ -855,6 +903,12 @@ export class HumanActor {
     this.parked = new Map();
     this.clock = 0;
     this.pending = null;
+    // T-4293: the layer's reading of this figure against the camera's predicted path, this frame
+    // (human-approach.js read(): rank, closest, when, inView, closing), or null before one;
+    // the levels being prepared ahead of the camera (lod -> job); and whether they still are wanted.
+    this.approach = null;
+    this.prefetching = null;
+    this.prefetchKeep = false;
     this.clipName = null;
     this.phase = instance.animation?.phase ?? 0;
     this.costs = '';
@@ -1831,18 +1885,32 @@ export class HumanActor {
       this.parked.delete(lod);
       this.wanted = lod;
       this.counters.reused++;
+      if (parked.prefetched) this.counters.prefetchUsed = (this.counters.prefetchUsed ?? 0) + 1;
       return this.show(parked);
     }
     this.wanted = lod;
     const assetId = this.instance.appearance.asset_id;
     // T-3553: this figure's source is worked as cloth in its turn by how near it stands.
-    const rank = () => (stale() || this.wanted !== lod ? Infinity : this.distance ?? Infinity);
+    // T-4293: a level already being prepared ahead of the camera is taken over, not built twice.
+    const ahead = this.prefetching?.get(lod);
+    if (ahead) {
+      this.counters.prefetchTaken = (this.counters.prefetchTaken ?? 0) + 1;
+      const job = ahead.then(() => this.body, (err) => { if (!stale() && this.wanted === lod) this.wanted = this.lod; throw err; });
+      this.pending = job;
+      job.finally(() => { if (this.pending === job) this.pending = null; }).catch(() => {});
+      this.trackBuild(job);
+      return job;
+    }
+    // T-4293: by its rank (nearest visible first; human-approach.js), not its bare distance.
+    const rank = () => (stale() || this.wanted !== lod ? Infinity : this.queueRank());
     const job = Promise.all([this.assets.acquire(assetId, lod, rank), this.assets.variation?.() ?? null]).then(async ([gltf, variation]) => {
       if (stale() || this.wanted !== lod) { this.assets.release(assetId, lod); return this.body; }
       // T-3572: built in its turn (queueBuild), and not at all if it is no longer wanted then.
+      // T-4293: let go from the queue as soon as it is not wanted (dropStale), not only at its turn.
       const next = await queueBuild(this, () => (stale() || this.wanted !== lod ? null
         // T-3639: in steps a frame at a time, unless a subclass builds its own way.
-        : this.build === HumanActor.prototype.build ? this.buildSteps(gltf, lod, variation) : this.build(gltf, lod, variation)));
+        : this.build === HumanActor.prototype.build ? this.buildSteps(gltf, lod, variation) : this.build(gltf, lod, variation)),
+      false, 'build', { stale: () => stale() || this.wanted !== lod });
       if (!next) { this.assets.release(assetId, lod); return this.body; }
       if (stale()) { this.teardown(next); return this.body; }
       if (this.prepare) {
@@ -1858,6 +1926,59 @@ export class HumanActor {
     }, (err) => { if (!stale() && this.wanted === lod) this.wanted = this.lod; throw err; });
     this.pending = job;
     job.finally(() => { if (this.pending === job) this.pending = null; }).catch(() => {});
+    this.trackBuild(job);
+    return job;
+  }
+
+  /** T-4293: this figure's place in the build order (human-approach.js rank), else its distance. */
+  queueRank() {
+    const r = this.approach?.rank;
+    return Number.isFinite(r) ? r : this.distance ?? Infinity;
+  }
+
+  /**
+   * T-4293 (H07): prepare `lod` before the camera gets there. The layer asks it for a figure the
+   * camera's predicted path brings into a nearer band within the horizon (human-approach.js). It
+   * is built in the queue like any level (the same steps, the same shader preparation) and, if
+   * the camera has not arrived when it is done, parked as a level drawn before is (T-3439), so
+   * the band's crossing is a switch. setLod takes over one still under way. It is let go
+   * (dropStale) while not yet started if the layer stops wanting it (`prefetchKeep` false: the
+   * camera turned away or went off), and a parked one never shown goes after PREFETCH_PARK_S.
+   */
+  prefetch(lod) {
+    if (this.disposed || this.appearanceChanging || !(lod >= 0)) return null;
+    if (lod === this.lod || lod === this.wanted || this.parked.has(lod)) return null;
+    const allowed = HUMAN_TIERS[this.tier] ?? HUMAN_TIERS.full;
+    if (!allowed.includes(lod)) return null;
+    if (this.prefetching?.has(lod)) return this.prefetching.get(lod);
+    const generation = this.appearanceGeneration;
+    const stale = () => this.disposed || generation !== this.appearanceGeneration;
+    const unwanted = () => stale() || (this.wanted !== lod && (!this.prefetchKeep || !this.inRange || this.parked.has(lod) || this.lod === lod));
+    const assetId = this.instance.appearance.asset_id;
+    const rank = () => (unwanted() ? Infinity : this.wanted === lod ? this.queueRank() : this.queueRank() + PREFETCH_RANK_M);
+    this.counters.prefetched = (this.counters.prefetched ?? 0) + 1;
+    const job = Promise.all([this.assets.acquire(assetId, lod, rank), this.assets.variation?.() ?? null]).then(async ([gltf, variation]) => {
+      if (unwanted()) { this.counters.prefetchCancelled = (this.counters.prefetchCancelled ?? 0) + 1; this.assets.release(assetId, lod); return null; }
+      const next = await queueBuild(this, () => (unwanted() ? null
+        : this.build === HumanActor.prototype.build ? this.buildSteps(gltf, lod, variation) : this.build(gltf, lod, variation)),
+      false, 'build', { stale: unwanted, rank });
+      if (!next) { this.assets.release(assetId, lod); return null; }
+      if (stale() || (next.season && next.season !== dressSeason)) { this.teardown(next); return null; }
+      if (this.prepare) {
+        // Shader warmup in the same order: the programs this level will be drawn with.
+        for (const m of [...next.meshes, ...next.extras]) { m.castShadow = this.distance < SHADOW_M && lod <= 1; m.receiveShadow = this.distance < SHADOW_M; }
+        try { await this.prepare(next.scene); } catch { /* the first draw compiles them instead */ }
+      }
+      if (stale()) { this.teardown(next); return null; }
+      if (this.wanted === lod && this.lod !== lod) { this.counters.prefetchUsed = (this.counters.prefetchUsed ?? 0) + 1; this.show(next); return next; }
+      if (this.parked.has(lod) || this.lod === lod) { this.teardown(next); return null; }
+      next.parkedAt = this.clock; next.prefetched = true;
+      this.parked.set(lod, next);
+      this.prune();
+      return next;
+    });
+    (this.prefetching ??= new Map()).set(lod, job);
+    job.finally(() => { if (this.prefetching?.get(lod) === job) this.prefetching.delete(lod); }).catch(() => {});
     this.trackBuild(job);
     return job;
   }
@@ -1896,7 +2017,8 @@ export class HumanActor {
     const job = Promise.all([store.acquire(assetId, at), store.variation?.() ?? null]).then(async ([gltf, variation]) => {
       const unwanted = () => stale() || !!this.body;
       const next = unwanted() ? null : await queueBuild(this, () => (unwanted() ? null
-        : this.build === HumanActor.prototype.build ? this.buildSteps(gltf, at, variation) : this.build(gltf, at, variation)));
+        : this.build === HumanActor.prototype.build ? this.buildSteps(gltf, at, variation) : this.build(gltf, at, variation)),
+      false, 'build', { stale: unwanted });
       if (!next) { store.release(assetId, at); return; }
       if (stale()) { this.teardown(next); return; }
       if (this.prepare) {
@@ -1914,6 +2036,7 @@ export class HumanActor {
   /** Draw `next` in place of the body drawn now, which is parked, not let go. */
   show(next) {
     const prev = this.body;
+    next.prefetched = false;
     // The new LOD takes up the clip where the old one was, so a swap is not a stumble.
     const time = prev?.action ? prev.action.time : this.appearanceClipTime ?? null;
     this.appearanceClipTime = null;
@@ -2013,7 +2136,8 @@ export class HumanActor {
   prune(all = false) {
     const allowed = HUMAN_TIERS[this.tier] ?? HUMAN_TIERS.full;
     for (const [lod, body] of this.parked) {
-      if (all || !allowed.includes(lod) || this.clock - body.parkedAt > PARK_S) {
+      // T-4293: a level prepared ahead of a camera that never came is kept a shorter while.
+      if (all || !allowed.includes(lod) || this.clock - body.parkedAt > (body.prefetched ? PREFETCH_PARK_S : PARK_S)) {
         this.parked.delete(lod);
         this.teardown(body);
       }
@@ -2755,6 +2879,9 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
   const eyeProbe = new THREE.Vector3();
   // T-4325: the eye each frame is read into this one vector, not a new one a frame.
   const eyeAt = new THREE.Vector3();
+  // T-4293 (H07): the camera's track, for who it is about to meet (human-approach.js): the build
+  // order's rank, and the levels prepared ahead (on the tiers in PREFETCH_TIERS).
+  const meet = createApproachPlanner({ choose: chooseHumanLod, tiers: PREFETCH_TIERS, max: PREFETCH_MAX, busy: () => buildQueue.length > PREFETCH_IDLE });
   // T-4325: the per-pass clock (createPeopleTiming) while a measurement runs (layer.measure).
   let timing = null;
   const near = new Set();
@@ -3010,6 +3137,8 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
       const eye = camera.getWorldPosition ? camera.getWorldPosition(eyeAt) : camera.position;
       const ve = visitor ? visitor.e : eye.x;
       const vn = visitor ? visitor.n : -eye.z;
+      // T-4293: where the camera is going, and which way it looks.
+      meet.frame(dt, camera, eye, tier);
       for (const a of actors.values()) {
         // T-3553: one who walks out of a stop's neighbourhood is held; one who walks in is drawn.
         // T-3553: one drawn as it walks out of a stop's neighbourhood walks on (`stay`) until it
@@ -3020,6 +3149,9 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
         }
         if (a.areaHeld) { a.areaHeld = false; a.recheck = 0; }
         a.update(dt, eye, visualDt);
+        // T-4293: this figure against the camera's predicted path (its place in the build order),
+        // and whether a nearer level should be prepared before the camera arrives.
+        meet.actor(a);
         if (a.stay && keep && !inSight(a)) a.stay = false;
         const r = a.instance.interaction?.radius_m;
         if (!r || !a.inRange) continue;
@@ -3037,9 +3169,21 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
           emit('leave', a);
         }
       }
+      // T-4293: the nearest-ranked first, a few at a time (each is a level's memory until used).
+      meet.flush();
       if (T) { const t1 = T.now(); hairBudget.update(null, visualDt, tier); T.lap('cloth', t1); T.frame(T.now() - t0); }
       else hairBudget.update(null, visualDt, tier);
     },
+    /**
+     * T-4293 (H07): the camera's track (human-approach.js). `approach.setRoute([{x, z}, …])` gives
+     * the path a tour will take (world ground points), `approach.setHosts([id])` the host it is
+     * going to meet (a jaunt's host, by `jauntHost`, is one already).
+     */
+    get approach() { return meet.approach; },
+    /** T-4293: prepare levels ahead of the camera (true/false), or follow the tier (null). */
+    setPrefetch(on) { meet.setPrefetch(on); },
+    /** T-4293: levels prepared ahead, taken over while under way, and drawn, across the figures. */
+    get prefetchStats() { return meet.stats(actors.values()); },
     /**
      * T-4325 (H40): measure the people's own time, pass by pass. `measure()` starts a fresh clock
      * (createPeopleTiming) on every figure and every one added later; `measure(false)` stops it,

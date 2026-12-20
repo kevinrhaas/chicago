@@ -52343,3 +52343,20 @@ The April insurance plan marks four ramps. The [General Exhibits](RESEARCH/world
 **How to resolve:** Give a piece its own material from a photograph or description of it (a named building's walls and roof), and name it in fair-photo-1893.js or give it a textured material of its own, which the sweep then leaves alone.
 **Ticket:** T-4450.
 **Recorded:** 2026-12-20.
+
+### L-1893-fair-plates — Exhibition fronts in the summer photographs
+
+**Decision:** Retain the mapped sites. Use the photographed openings and profiles with estimated depth and finishes. These views describe the fair season. They cannot establish the precise arrangement of every movable item on July 1 or July 8.
+
+**Evidence:** Arnold and Higinbotham, Official Views of the World's Columbian Exposition (`official_views_columbian_1893`), with the sources in the five building studies.
+
+**Reconstructed details**
+
+- T-4464 · [West fork](RESEARCH/worlds-fairs/1893/WEST-FORK.md), plate 105. The gallery rises, rear of the café, hidden sign strokes, volcanic relief and paint are interpretations. The traced panorama is smaller than the guide describes.
+- T-4465 · [Lowney](RESEARCH/worlds-fairs/1893/LOWNEY.md), plate 14. The column count continues the visible spacing. Unseen lettering, portable displays, glazing color and roof finish are inferred.
+- T-4466 · [Choral Hall](RESEARCH/worlds-fairs/1893/CHORAL-HALL.md), plate 42. The recesses, stair rises, four lamp positions, corner ornament and colors follow estimated proportions.
+- T-4467 · [Merchant Tailors](RESEARCH/worlds-fairs/1893/MERCHANT-TAILORS.md), plate 58. The returns, parapet, private landing depth and west approach are uncertain. Walking to a closed door gives no access to the hall.
+- T-4468 · [Horticulture](RESEARCH/worlds-fairs/1893/HORTICULTURE-VIEWS.md), plates 43 and 57. Pane spacing, truss sections and frame relief are inferred. An opaque reflective lining suggests the glasshouse interior.
+
+**How to resolve:** Compare against measured sections, another view of the returns and dated color descriptions.
+**Recorded:** 2026-12-20.

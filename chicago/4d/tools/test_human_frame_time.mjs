@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import { THREE, createHumanExpression, expressionTestScope } from './human_expression_test_scope.mjs';
+import { createApproachPlanner } from '../renderers/web/js/human-approach.js';
 
 // Match native source blocks in both LF and CRLF checkouts.
 const readSource = async (name) => (await readFile(new URL(`../renderers/web/js/${name}`, import.meta.url), 'utf8'))
@@ -141,7 +142,9 @@ const inSight = (a) => !!a.root?.visible && !!a.inRange && !a.indoors && !a.disp
 const layerOf = (shown, kept = () => true, one = {}) => {
   const actors = new Map([['one',{inRange:true,instance:{},root:{visible:true},update(...args){forwarded.push(args);},...one}]]);
   const hairBudget = {actors,update(...args){hairFrames.push(args);}};
-  const fn = new Function('actors','near','emit','THREE','shown','kept','hide','hairBudget','tier','inSight','keep','timing','eyeAt',`return function(dt,camera,visitor=null,visualDt=dt){${layerUpdate}}`)(actors,new Set(),()=>{},{},shown,(a) => !!a.stay || kept(a),(a)=>{a.root.visible=false;},hairBudget,'full',inSight,new Set(),null,null);
+  const fn = new Function('actors','near','emit','THREE','shown','kept','hide','hairBudget','tier','inSight','keep','timing','eyeAt','meet',`return function(dt,camera,visitor=null,visualDt=dt){${layerUpdate}}`)(actors,new Set(),()=>{},{},shown,(a) => !!a.stay || kept(a),(a)=>{a.root.visible=false;},hairBudget,'full',inSight,new Set(),null,null,
+    // T-4293: the camera's track and the levels prepared ahead (human-approach.js); these stand-ins prepare nothing.
+    createApproachPlanner({ choose: () => -1 }));
   fn.one = actors.get('one');
   return fn;
 };
