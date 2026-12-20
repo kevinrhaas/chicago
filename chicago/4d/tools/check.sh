@@ -10365,5 +10365,16 @@ step "The procedural gait and the embedded clips re-measure as committed: contac
 step "The motion comparison harness pairs markers to the frame, catches an open loop and a wrap jump, and measures a reference clip dropped in on its own body (T-4312)" \
   node tools/test_motion_reference_compare.mjs
 
+step "1893 west fork of the Midway keeps both walks and the two Vienna Café stairs clear (T-4464)" \
+  node tools/test_west_fork_1893.mjs
+step "Lowney’s 1893 shop retains an open columned walk and a recessed glazing line (T-4465)" \
+  node tools/test_lowney_1893.mjs
+step "1893 Choral Hall has four flights and sixteen reachable doors (T-4466)" \
+  node tools/test_choral_hall_1893.mjs
+step "1893 Merchant Tailors keeps the public bridge approach and both stairways clear (T-4467)" \
+  node tools/test_merchant_tailors_1893.mjs
+step "1893 Horticulture has layered glazing and accessible pond entrances (T-4468)" \
+  node tools/test_pond_entrances_1893.mjs
+
 check_summary
 exit $CHECK_FAILED

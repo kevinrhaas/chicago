@@ -91,7 +91,47 @@ async function checkHorticulture(detail) {
       assert.ok(rows.some(d=>d>.68 && d<.84),'display between mullions and glass');
     }
   }
-  console.log('Horticulture',detail,position.count/3,'triangles, portal and east displays passed');
+  // T-4468. Probe the built tile across the east and southeast chords.
+  // Project hits onto the chord normal so the dome curvature cannot be
+  // mistaken for separation of sash, tie and reflective lining.
+  assert.equal(piece.material.transparent,false,'no sorting pass for the glass');
+  const dome=site.parts[7].pts;
+  const vec=([e,n])=>new T.Vector3(e,0,-n);
+  const center3=dome.reduce((sum,p)=>sum.add(vec(p)),new T.Vector3()).divideScalar(dome.length);
+  const probe=(eye,direction)=>{
+    const [r]=new T.Raycaster(eye,direction).intersectObject(piece,false);
+    assert.ok(r,'open roof');
+    assert.equal(pick(r.faceIndex).id,'horticulture');
+    return {point:r.point,kind:aFairObject.getX(r.face.a)%8};
+  };
+  for (const i of [0,21]) {
+    const l=vec(dome[i]),r=vec(dome[i+1]);
+    const axis=new T.Vector3().crossVectors(r.clone().sub(l),up).normalize();
+    function depth(u) {
+      const ray=l.clone().lerp(r,u).sub(center3).normalize();
+      const eye=center3.clone().addScaledVector(ray,42);
+      eye.y=datum+19.64;
+      const {point,kind}=probe(eye,ray.negate());
+      return [point.sub(center3).dot(axis),kind];
+    }
+    const [sash]=depth(detail==='light' ? .342 : .13);
+    const [tie]=depth(.528);
+    const [back,finish]=depth(.712);
+    assert.equal(finish,5,'dome pane finish');
+    assert.ok(sash>tie+.2 && tie>back+.08,'separate dome sash, truss and glazing');
+  }
+  for (const part of [3,5]) {
+    const [a,b,,d]=site.parts[part].pts.map(vec);
+    function top(bay) {
+      const eye=a.clone().lerp(b,bay/21).addScaledVector(d.clone().sub(a),.44);
+      eye.y=datum+25;
+      return probe(eye,new T.Vector3(0,-1,0));
+    }
+    const bar=top(1.014),pane=top(1.28);
+    assert.equal(pane.kind,6,'east gallery pane finish');
+    assert.ok(bar.point.y>pane.point.y+.2,'gallery sash stands over the inner roof');
+  }
+  console.log('Horticulture',detail,position.count/3,'triangles, layered roofs, portal and east displays passed');
   piece.geometry.dispose();
   piece.material.dispose();
 }
