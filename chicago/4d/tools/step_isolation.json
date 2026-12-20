@@ -4483,6 +4483,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/human_lod_cost_report.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/human_natural_idle.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6298,6 +6302,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_crowd_cards.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_crowd_crossings.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7014,6 +7022,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_human_lod_cost_report.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_human_lod_park.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7139,6 +7151,10 @@
       "wrote_ignored": []
     },
     "tools/test_human_trader_1812.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_human_upload_ledger.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
