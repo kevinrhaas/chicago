@@ -145,11 +145,13 @@ export const CARD_POSES = 3;
  * card shader), so even two strides dissolve into each other instead of snapping.
  */
 export const CARD_WALK = Object.freeze({ full: 8, balanced: 2, light: 2 });
-export const CARD_RUN = Object.freeze({ full: 4, balanced: 0, light: 0 });
+/** Full bakes no run phases (owner, 2026-12-20): 1871's run added 5.4 MiB on desktops already over
+ *  their memory line, so a far runner reads the walk's eight phases at a quicker rate instead. */
+export const CARD_RUN = Object.freeze({ full: 0, balanced: 0, light: 0 });
 /** T-4319: seconds a card takes to settle from its stride into standing, and back. */
 export const CARD_STOP_S = 0.3;
 /** T-4319: a row's pictures are baked at most this many at a frame: a walking row whole, as before
- *  (Full's nine poses), and 1871's run on Full in a second frame, so no one frame bakes all 104. */
+ *  (Full's nine poses), and a baked run in a second frame, so no one frame bakes a whole wide row. */
 export const CARD_BAKE_CELLS = 72;
 /** T-4319: a turn within this of half a turn keeps the way it was turning (no flip back and forth). */
 export const REVERSE_DEG = 12;
