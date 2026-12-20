@@ -10321,5 +10321,10 @@ step "1893 north walk: dry from Stony Island to North Inlet, every Intramural st
 step "Every 1904 Prairie Avenue house opens at its own front door, placed turned and never mirrored (T-4440)" \
   node --test tools/test_interiors_1904_entry.mjs
 
+# T-4292: nearby photo-face pages beside test_photo_face_rollout.mjs's single-page proof. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "Nearby face pages: four held through twenty swaps with no repeat upload on a capable computer, one page on a limited device, eviction, failure and context restore (T-4292)" \
+  node tools/test_photo_face_pages.mjs
+
 check_summary
 exit $CHECK_FAILED
