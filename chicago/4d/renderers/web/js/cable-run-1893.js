@@ -47,7 +47,17 @@ export function polyPath(points) {
     const g = seg[k], d = s - g.s;
     return { e: g.a[0] + g.fe * d, n: g.a[1] + g.fn * d, fe: g.fe, fn: g.fn };
   }
-  return { length, at };
+  /** How far along the path the point nearest [e, n] lies. */
+  function project([e, n]) {
+    let best = 0, bd = Infinity;
+    for (const g of seg) {
+      const t = Math.max(0, Math.min(g.l, (e - g.a[0]) * g.fe + (n - g.a[1]) * g.fn));
+      const d = Math.hypot(g.a[0] + g.fe * t - e, g.a[1] + g.fn * t - n);
+      if (d < bd) { bd = d; best = g.s + t; }
+    }
+    return best;
+  }
+  return { length, at, project };
 }
 
 /** The open benches of a car (cableTrain's), as [z, faces]: riders face the car's middle. */
@@ -102,13 +112,17 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
       }
       return best;
     };
-    const stops = [];
+    const stops = [], ways = [];
     const seen = new Set();
+    // (a line may name its own stops, `stops_at`: [{ at: [e, n], name, ahead, way }], the train's
+    // head `ahead` metres short of the point; else a stop just short of each corner of its path)
+    const marks = s.stops_at ?? [];
     let u = 0;
-    for (let k = 1; k < s.path.length - 1; k++) {
-      u += Math.hypot(s.path[k][0] - s.path[k - 1][0], s.path[k][1] - s.path[k - 1][1]);
-      const [e, n] = s.path[k], name = cross(e, n) ?? 'the loop';
-      const where = u - 14;
+    for (let k = 1; k < (s.stops_at ? marks.length + 1 : s.path.length - 1); k++) {
+      const mark = marks[k - 1];
+      if (!mark) u += Math.hypot(s.path[k][0] - s.path[k - 1][0], s.path[k][1] - s.path[k - 1][1]);
+      const [e, n] = mark ? mark.at : s.path[k], name = mark?.name ?? cross(e, n) ?? 'the loop';
+      const where = (mark ? route.project(mark.at) : u) - (mark?.ahead ?? 14);
       if (where < trainLength + 20 || where > L - 30) continue;
       const p = route.at(where), dir = ['north', 'east', 'south', 'west'][Math.round(deg(p.fe, p.fn) / 90) % 4];
       const id = s.id + ':' + k;
@@ -120,8 +134,9 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
       const sp = route.at(where - SPACING * 0.5);
       stops.push({ id, u: where + EXT, name: label, e: sp.e + re * 2.6, n: sp.n + rn * 2.6, y: ground(sp.e, sp.n) + 0.15,
         yaw_deg: deg(-re, -rn), dwell: DWELL_S });
+      ways.push(mark?.way ?? null);
     }
-    const trains = state ? 5 : 4;
+    const trains = s.trains ?? (state ? 5 : 4);
     const line = loopLine({ length: L + 2 * EXT + OUT_OF_SIGHT, stops, trains, train: trainLength, cruise: CRUISE_M_S, accel: 0.8,
       brake: 1.0, dwell: DWELL_S, gap: 40, start: li * 120 });
     line.update(2); for (let t = 0; t < 600; t++) line.update(1);
@@ -136,7 +151,7 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
     wheels.name = s.id + ':wheels'; wheels.frustumCulled = false; wheels.castShadow = full;
     wheels.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     meshes.push(...carMeshes, wheels);
-    runs.push({ s, state, lift, cars, route, L, trainLength, line, carMeshes, wheels, stops,
+    runs.push({ s, state, lift, cars, route, L, trainLength, line, carMeshes, wheels, stops, ways,
       frames: line.trains.map(() => Array.from({ length: cars }, () => new THREE.Matrix4())), shown: line.trains.map(() => false) });
   }
 
@@ -214,11 +229,13 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
     // street's axis (downtown-transit-1893.js `walkAxes`): the curb 6 m out, the walk on to the
     // street's half width, 6.5 m short of each corner; a corner without one has no way off.
     // (any cable line's walks: the State cars' Wabash leg runs by the Wabash line's)
-    const axes = transit.filter((c) => c.kind === 'cable').flatMap((c) => walkAxes(c, transit));
+    const axes = transit.filter((c) => c.kind === 'cable' && c.walks !== false).flatMap((c) => walkAxes(c, transit));
     const sv = new THREE.Vector3();
     const awayOf = (k) => {
       const f = r.stopFrames[k][0];
       const out = (x, z, h = 0) => { sv.set(x, 0, z).applyMatrix4(f); return { e: sv.x, n: -sv.z, y: ground(sv.x, -sv.z) + h }; };
+      // a line laid without walks of its own gives each stop's way itself, or none
+      if (r.s.walks === false) return r.ways[k]?.(out, ground) ?? null;
       const car = out(0, -SPACING / 2), side = out(-1, -SPACING / 2);
       const re = side.e - car.e, rn = side.n - car.n; // the curb side, a metre
       // the street's axis beside the car: how far out its curb is on that side

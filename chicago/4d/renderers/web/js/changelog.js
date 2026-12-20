@@ -1,4 +1,68 @@
 export const CHANGELOG = [ // newest first
+  { v: 4007, ts: '2026-12-20T01:14:52.780Z', date: 'Dec 19, 2026, 7:14 PM CT', title: 'Cable cars run on Cottage Grove past the 1893 Midway', kind: 'feature',
+    items: [
+      'Green cable trains run both ways down Cottage Grove Avenue, stopping at each cross street and the Midway gate.',
+      'Riders at the Midway walk in through the gate, and others come out to ride; board, ride or take the grip.',
+    ] },
+  { v: 4006, ts: '2026-12-20T00:45:04.703Z', date: 'Dec 19, 2026, 6:45 PM CT', title: 'Street trees along the 1893 Woodlawn and Hyde Park houses', kind: 'improve',
+    items: [
+      'Houses beyond the fair now stand behind rows of street trees, taller in older Hyde Park north of the Midway.',
+    ] },
+  { v: 4005, ts: '2026-12-20T00:45:04.703Z', date: 'Dec 19, 2026, 6:45 PM CT', title: 'Walk into the Prairie Avenue houses of 1904', kind: 'feature',
+    items: [
+      'Open a house\'s front door and walk in: hall, parlor, library, dining room, kitchen, bedrooms and attic, furnished for 1904.',
+      'Every census member of the household has a room to sleep in.',
+    ] },
+  { v: 4004, ts: '2026-12-20T00:45:04.703Z', date: 'Dec 19, 2026, 6:45 PM CT', title: '1893 Battleship Illinois on her pier, and Columbus\'s caravels', kind: 'feature',
+    items: [
+      'The Navy\'s full-size brick Battleship Illinois lies at the Naval Pier off the North Inlet: walk up the gangway onto her deck.',
+      'From 7 July the Santa Maria, Pinta and Niña lie moored on the South Inlet by La Rábida, and you can go aboard each.',
+    ] },
+  { v: 4003, ts: '2026-12-20T00:45:04.703Z', date: 'Dec 19, 2026, 6:45 PM CT', title: '1893 villages on South Pond and the whaler Progress', kind: 'feature',
+    items: [
+      'A Kwakwaka\'wakw house with its poles, Penobscot wigwams and, from 29 June, the Iroquois bark house stand by South Pond.',
+      'The Labrador Inuit village waits in its stockade by the 57th Street entrance.',
+      'Walk up the gangway onto the old whaling bark Progress.',
+    ] },
+  { v: 4002, ts: '2026-12-20T00:45:04.703Z', date: 'Dec 19, 2026, 6:45 PM CT', title: 'Visitors inside the 1893 exhibition halls', kind: 'improvement',
+    items: [
+      'Look through the doors of five 1893 halls and visitors stand at the exhibits and come and go, as many as the day\'s crowd indoors.',
+    ] },
+  { v: 4001, ts: '2026-12-20T00:45:04.703Z', date: 'Dec 19, 2026, 6:45 PM CT', title: 'Sidewalks at every 1893 cable car corner', kind: 'feature',
+    items: [
+      'Madison, Randolph and Lake Streets have sidewalks where the cable cars turn, and riders step onto them.',
+    ] },
+  { v: 4000, ts: '2026-12-20T00:45:04.703Z', date: 'Dec 19, 2026, 6:45 PM CT', title: 'The 1893 Midway\'s Ice Railway and captive balloon', kind: 'feature',
+    items: [
+      'The Ice Railway\'s full sled trains run its iced loop behind St. Peter\'s model; ride along or take the brake from the brakeman.',
+      'The captive balloon rises 1,493 feet beside the Chinese Village, its aeronaut aboard; ride up or work the winch.',
+    ] },
+  { v: 3999, ts: '2026-12-20T00:45:04.703Z', date: 'Dec 19, 2026, 6:45 PM CT', title: 'Chrysler test track and the Florida Show stands', kind: 'feature',
+    items: [
+      'Sedans lap Chrysler\'s field and its hump, a driver\'s hands on every wheel, turning it through the curves; ride beside one, or take the wheel.',
+      'Behind the Florida Show\'s thatched front: three banks of stands you can climb, a tank and alligators.',
+    ] },
+  { v: 3998, ts: '2026-12-20T00:45:04.703Z', date: 'Dec 19, 2026, 6:45 PM CT', title: 'Treks at the 1893 fair, from the Midway gate', kind: 'feature',
+    items: [
+      'Five treks at the 1893 fair: the Ferris Wheel, the state houses, the nations by the lake, the Midway\'s wonders, the Court of Honor.',
+      'Every one starts at the Midway gate; the Court of Honor rides the Intramural.',
+    ] },
+  { v: 3997, ts: '2026-12-20T00:45:04.703Z', date: 'Dec 19, 2026, 6:45 PM CT', title: 'Treks at the 1933 fair, offered on Home', kind: 'feature',
+    items: [
+      'Six short treks at A Century of Progress: the Sky Ride, the Midway\'s oddest shows, the island, the nations, the fort and the motor makers.',
+      'Home now offers Treks beside Free roam in every year that has them.',
+      'Five start at the 23rd Street gate; Wheels of a Century starts at 31st Street.',
+    ] },
+  { v: 3996, ts: '2026-12-20T00:45:04.703Z', date: 'Dec 19, 2026, 6:45 PM CT', title: 'The 1871 ball grounds hum between plays', kind: 'feature',
+    items: [
+      'Hear the stands talking across the field between the plays, fading as you walk away.',
+      'The scoreboard gains an R frame with the runs in all so far.',
+    ] },
+  { v: 3995, ts: '2026-12-20T00:45:04.703Z', date: 'Dec 19, 2026, 6:45 PM CT', title: 'Gas shades in the 1871 interiors', kind: 'improvement',
+    items: [
+      'Gas lamps in the bank, stores, churches and hotels hang frosted tulip shades on galleries instead of plain balls.',
+      'Church chandeliers carry a ring of twelve frosted shades.',
+    ] },
   { v: 3994, ts: '2026-12-19T22:31:31.112Z', date: 'Dec 19, 2026, 4:31 PM CT', title: 'Fair doors keep a step back; Midway north furnished', kind: 'improvement',
     items: [
       'Walking up to a 1933 hall now stops a few paces off, and Look inside says its halls aren\'t built yet.',
