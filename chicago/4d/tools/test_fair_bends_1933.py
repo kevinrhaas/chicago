@@ -1,6 +1,6 @@
 """Geometric checks for the fair's reconstructed pavement bends."""
 from math import dist, hypot
-from shapely.geometry import LineString, Point
+from shapely.geometry import LineString, Point, Polygon
 from fair_walks import ROOT, read, round_bends, rounded_forks
 
 
@@ -25,6 +25,29 @@ def test_forks():
     assert any(r.contains(Point(-2.2, 2.2)) for r in returns)
     parallel = LineString([(-9, 5), (9, 5)]).buffer(2)
     assert not list(rounded_forks([west, parallel]))
+
+
+def test_washrooms():
+    # T-4459. The old paving was clipped, but its centerline still crossed the wall.
+    source = ROOT / 'data/traces/fairgrounds/1933'
+    path, = (f for f in read(source/'lagoon-walks.json')['features']
+             if f['name'] == 'Midway washrooms approach')
+    buildings = {b['id']: b for b in read(source/'lagoon.json')['buildings']}
+    width, line = path['width_m'], path['line']
+    assert width == 6
+    assert (line[0], line[-1]) == ([2163.66, -4375.41], [2133.13, -4385.82])
+    curve = round_bends(line, width, path['bend_radius_m'])
+    assert len(curve) > len(line)
+    trace, rounded = LineString(line), LineString(curve)
+    for name in ('scenic_railway_lot_1933', 'midway_games', 'midway_funhouse'):
+        for part in buildings[name]['parts']:
+            wall = Polygon(part['pts'])
+            assert min(trace.distance(wall), rounded.distance(wall)) > width/2, name
+    # A visitor using Go to should arrive on the same path, clear of the curb.
+    places = {p['id']: p for p in read(ROOT/'data/goto/1933.json')['places']}
+    for name in ('midway_washrooms', 'scenic_railway_lot_1933'):
+        p = places[name]
+        assert rounded.distance(Point(p['e'], p['n'])) < width/2 - 1, name
 
 
 def test_survey():
@@ -72,4 +95,5 @@ def test_survey():
 if __name__ == '__main__':
     test_tangents()
     test_forks()
+    test_washrooms()
     test_survey()
