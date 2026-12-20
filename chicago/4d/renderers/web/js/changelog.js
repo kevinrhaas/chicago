@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4010, ts: '2026-12-20T05:08:13.256Z', date: 'Dec 19, 2026, 11:08 PM CT', title: 'Nothing you can see: people\'s detail levels checked for cost', kind: 'chore',
+    items: [
+      'Every person\'s four detail levels are now counted for triangles, draws and pictures, and a farther level may not cost more without a measured reason.',
+      'A ten-lap walk past the town\'s people now checks their graphics memory levels off.',
+    ] },
   { v: 4009, ts: '2026-12-20T04:55:32.500Z', date: 'Dec 19, 2026, 10:55 PM CT', title: 'Period furniture in 1871 and 1904 rooms, from real pieces', kind: 'feature',
     items: [
       'On computers, 125 chairs, sofas, tables, stoves and more are drawn from museum pieces or drawn references.',
