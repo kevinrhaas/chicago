@@ -1172,7 +1172,7 @@ export async function createBuildings({ registry, confidence, terrain, checkpoin
       });
     }
     try {
-      const built = await buildUnderpinnings(entries);
+      const built = await buildUnderpinnings(entries, { lowSpec });
       problems.push(...built.problems);
       underpinnings.census = built.census;
       if (built.mesh) {

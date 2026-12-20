@@ -20,6 +20,15 @@
       "run": 48851193728
     }
   },
+  "fleet": {
+    "on": "2026-12-20",
+    "what": "One line for every year (owner, 2026-12-20: raise every year to the highest proven). The test PC ran 1871 in 32-bit Chrome 3/3 at this line (pc_anchor), and a 32-bit tab is the same tab whatever year it loads, so every year is held to the higher of this and its own row. The years' own rows below stay as their readings.",
+    "rule": "the highest committed ceiling, room and thread count any year has passed the test PC at. A year that needs more raises this line for every year, in the same PR, with its reading; the test PC's crash line (3,420-3,610 MB virtual) is the hard stop above it.",
+    "from": "1871 (T-4151, PC run 2026-12-11: 3,344 MB virtual, PASS)",
+    "committed_peak_bytes": 3355443200,
+    "reserved_mb": 350,
+    "threads": 6
+  },
   "years": {
     "1812": {
       "committed_peak_bytes": 2175795200,
