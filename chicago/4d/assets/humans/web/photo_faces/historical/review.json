@@ -9830,7 +9830,7 @@
   "data/humans/variation/fits/glessner_frances_m.json": "9c1cd3245a1d4485619cf1a144313f3df2d5c0a05a291e08873bf93071adc83b",
   "data/humans/variation/portraits/glessner_frances_m.json": "3657b3c37fbee13f3db263047cfc3a26f6299e88c3699760d822bf01270540a0",
   "tools/historical_photo_state.mjs": "963ce07a93e86e89bf467d6dfde16394bbf0d4984d9b507a5ef21d0690ba576b",
-  "renderers/web/js/human-variation.js": "5998527015149c505f0158c90d61c617e9a736cc6e1c79f6e243e73bc6b5e666",
+  "renderers/web/js/human-variation.js": "959eab5a21b337e70e5717a402f5ed07cbfe2941ea1e8fd3f5e286b0514f9e13",
   "renderers/web/js/human-looks.js": "3979db33fc59d0dd64d8a21b53d3ac7f9cdae711553b2f43885d14af3a4f2f49",
   "renderers/web/js/human-hair-styles.js": "22921660e2a98ed1236919c22ebb9806e7345d301eddf932de7387d9fa790965",
   "assets/humans/web/hm08_variation_persons.json": "8991fee28a304b587629c4e17ef211266171857fbd7b9407135b06bfc8b7f24b",
@@ -9918,5 +9918,5 @@
   ],
   "request": "Apply all existing person photographs to their matching people; keep explicit stand-in labels."
  },
- "recipe_sha256": "f9d47fc6d267c0d8744e60a2e7c5b051e11bca4ca090554e07857c709779a3a9"
+ "recipe_sha256": "e68628aed1f22f3205e2ef1588086c1e08e8f5cfb040407927246e1fb7351c5a"
 }

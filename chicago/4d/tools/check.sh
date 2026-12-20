@@ -979,6 +979,8 @@ step "Walking out and back on Full keeps the last displayed stride within five p
   node tools/test_crowd_crossings.mjs
 step "Shared walks and runs take turns with other builds, cancel cleanly and reproduce the same meshes (T-4325)" \
   node tools/test_crowd_build_pacing.mjs
+step "Far cards walk on the middle body's own frame through a whole cycle with no half-cycle repeat, turn through a reversal one way, are drawn on where they got to on a skipped frame, keep a carried bundle across the hand-over, and the phone details keep their atlas bytes (T-4319)" \
+  node tools/test_crowd_cards.mjs
 step "People, horses and driven vehicles catch the lamps', the lit windows' and the burning city's light at night from one small map round the eye: the houses lit are the ones the window shader lights, a light falls off to nothing at its reach, the shader is added once to lit materials behind a strength that is 0 by day, and by day nothing is baked (T-4030)" \
   node tools/test_figure_light.mjs
 step "The fire night's crowd: at every Great Fire stop the streets in reach carry the night's people, fleeing the way the fire comes later (laden, running near it), sightseers the other way on the other walk and short of the heat, nobody in the burnt district or the roadway's middle, fewer at the lighter details and never none (T-3816)" \
@@ -1174,6 +1176,10 @@ step "Personal portraits and owner-chosen Stirling references stay with their ex
   node tools/test_historical_photo_faces.mjs
 step "Each photo-face library's runtime.json is the part of its review.json the walk reads, and gives every drawn person the same face (T-3775)" \
   node tools/photo_face_runtime.mjs --check
+step "Neighbours within 15 m never share a whole appearance where another compatible face exists; streets.json is current, and likeness, age and identity hold across loads, distances and outfits (T-4304)" \
+  node tools/test_street_faces.mjs
+step "streets.json is what tools/street_faces.mjs writes now, and no era has an avoidable identical face, look and outfit within 15 m (T-4304)" \
+  node tools/street_faces.mjs --check
 step "The You tab's face library pictures are the photo library's own source previews, one sheet in its order (T-3553)" \
   python3 tools/photo_face_thumbs.py --check
 step "Each driver's wardrobe binds to the real driver by bone name, skins where it was draped, and its spring tails lag and settle, LOD0 and LOD3 (T-3398, T-3409)" \
