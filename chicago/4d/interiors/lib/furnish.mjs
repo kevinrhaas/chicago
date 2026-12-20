@@ -488,6 +488,9 @@ export function furnishPlan(plan, opts) {
       const entries = groupOf(kit, plan.year, r.use ? null : r.kind, g);
       if (!entries) { missing.add(g); continue; }
       for (const e of entries) {
+        // T-4449 (2026-12-20): a piece only some households had (`chance`, a share of the rooms of its
+        // kind), drawn per building and room so a house keeps it from one visit to the next
+        if (e.chance != null && rng(hashSeed(`${plan.building}:${r.id}:${e.piece}`)).next() >= e.chance) continue;
         const count = e.n ?? Math.max(e.min ?? 1, Math.min(e.max ?? 99, Math.round(area_m2 * e.per_m2)));
         for (let i = 0; i < count; i++) {
           const s = place(r, li, g, e, own.get(r.id).filter((x) => x.piece === e.piece).length);
