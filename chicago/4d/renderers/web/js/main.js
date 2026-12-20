@@ -5973,6 +5973,13 @@ async function boot() {
       scene3d.add(group);
     } catch (error) { layerProblems('context').push(`boat crew: ${error.message}`); }
   }
+  if (daysScene === '1933' && api.humans?.createActor) {
+    const service = contextCity?.fairTransit?.services.find(candidate => candidate.showTime != null);
+    if (service) try {
+      const { createFloridaShow } = await import('./florida-handler-1933.js');
+      api.floridaShow = createFloridaShow({ humans: api.humans, service, tier: detailLevel });
+    } catch (error) { layerProblems('context').push(`Florida Show: ${error.message}`); }
+  }
   // T-4419: visitors resting on the 1933 lawns' tables, benches and chairs and the Cactus Pergola's benches.
   if (daysScene === '1933' && api.humans?.createActor && contextCity?.doc?.fair_furnishings?.length) {
     try {
@@ -12747,6 +12754,7 @@ async function boot() {
     // frame (T-1154).
     terrain.updateGroundReach(camera.position);
     contextCity.update?.(dt, camera, fairWindMps);
+    api.floridaShow?.update(visualDt, camera);
     api.boatCrew?.update(visualDt, camera); // T-4420: the boats' men, where their boats are now
     api.fairSitters?.update(visualDt, camera); // T-4419: visitors resting on the fair's seats
     api.fairPeople?.update(visualDt,camera,api.timeOfDay.current.hhmm,detailLevel);

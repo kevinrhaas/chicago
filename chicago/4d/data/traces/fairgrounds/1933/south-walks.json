@@ -516,8 +516,8 @@
       "kind": "path",
       "line": [
         [
-          2266.0,
-          -4835.08
+          2264.943,
+          -4835.348
         ],
         [
           2251.719,
@@ -1109,8 +1109,8 @@
           -5320.988
         ],
         [
-          2479.25,
-          -5316.16
+          2478.664,
+          -5316.262
         ]
       ],
       "width_m": 9
@@ -1605,8 +1605,8 @@
           -5539.919
         ],
         [
-          2564.43,
-          -5541.85
+          2564.119,
+          -5541.152
         ]
       ],
       "width_m": 4
@@ -1616,8 +1616,8 @@
       "kind": "path",
       "line": [
         [
-          2554.357,
-          -5586.271
+          2552.567,
+          -5586.799
         ],
         [
           2529.003,
@@ -2045,8 +2045,8 @@
           -5688.22
         ],
         [
-          2477.647,
-          -5698.776
+          2476.337,
+          -5697.634
         ]
       ],
       "width_m": 9
@@ -2100,8 +2100,8 @@
           -5664.427
         ],
         [
-          2460.437,
-          -5672.22
+          2461.033,
+          -5671.759
         ]
       ],
       "width_m": 7,
@@ -2975,6 +2975,7 @@
     "The 1933 Official Guide photograph on page 52 shows a straight approach to the rotunda. Its width and connection to the gallery walk are inferred along the photograph axis.",
     "At the lane and the loop, pedestrian paths pass outside the stopped auto-liners and the loading rails. The 1933 guide establishes the service, but the parked vehicle positions and individual bends in the footways are inferred.",
     "On selected shore walks, garden paths and turning loops the lines record the survey tangents. The rounded joins use inferred radii capped by the available length and path width. The map does not fix exact curb radii.",
-    "On images 4 and 5 the reconstructed paths to the exhibition houses, Maya Temple, motor exhibits and track displays use inferred curves between fixed endpoints. The exhibition terraces, viewing steps and Pageant audience aisles retain their surveyed corners."
+    "On images 4 and 5 the reconstructed paths to the exhibition houses, Maya Temple, motor exhibits and track displays use inferred curves between fixed endpoints. The exhibition terraces, viewing steps and Pageant audience aisles retain their surveyed corners.",
+    "The visitor stops at Home Planning Hall, General Motors, the Air Show and Travel and Transport leave 2.75 m to the facing wall. The visitor positions are inferred. The rounded paving at each end meets the terrace or the apron at the wall."
   ]
 }

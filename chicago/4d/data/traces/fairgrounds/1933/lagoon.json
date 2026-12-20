@@ -16404,7 +16404,7 @@
     {
       "id": "seminole_village_1933",
       "label": "Seminole Indian Village and Alligator Farm",
-      "note": "Max Kimerer and Ross D. Young of Miami ran the Seminole Indian Village and Alligator Farm on the Midway, south of the Fort Dearborn Massacre paintings. Allen Davis, head of the Musa Isle village at Miami, was in charge of the village. The Billboard called it probably the most picturesque show on the Midway: grass huts, palmetto trees and coconut palms. The guide’s Midway page invites visitors to watch young men dive into tanks and wrestle alligators. The April map labels the plot Florida Alligator Show, with bleachers and a booth on the drive. The huts follow the open, palmetto-thatched chickee of the Florida villages; their number, sizes and places, the pool and the front are estimates. No villager is shown.",
+      "note": "Max Kimerer and Ross D. Young of Miami ran the Seminole Indian Village and Alligator Farm on the Midway, south of the Fort Dearborn Massacre paintings. Allen Davis, head of the Musa Isle village at Miami, was in charge of the village. The Billboard called it probably the most picturesque show on the Midway: grass huts, palmetto trees and coconut palms. The April map calls this the Florida Alligator Show. Its bleachers form a U behind the booth on the drive. The 1933 guide describes young men entering tanks to wrestle alligators. A live demonstration plays in the ring. The movements, timing, performer and clothing are reconstructed. The open, palmetto-thatched huts follow the chickees of Florida villages. Their number and positions, the tank and the signs are estimates.",
       "source_ids": [
         "sanborn_1933_century_progress",
         "century_of_progress_1933_official_guide",
@@ -16462,98 +16462,64 @@
           "roof": "#8a6a3c"
         },
         {
-          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
+          "basis": "The April Sanborn map (sheet 3) shows one U of bleachers open to the east. This outline follows the nine reconstructed rows behind the Florida Show entrance.",
           "pts": [
             [
-              2231.346,
-              -4588.424
+              2217.948,
+              -4589.317
             ],
             [
-              2237.991,
-              -4609.397
+              2237.6,
+              -4584.337
             ],
             [
-              2234.177,
-              -4610.605
+              2239.479,
+              -4591.753
             ],
             [
-              2227.533,
-              -4589.633
+              2227.244,
+              -4594.853
+            ],
+            [
+              2230.719,
+              -4608.57
+            ],
+            [
+              2242.954,
+              -4605.47
+            ],
+            [
+              2244.833,
+              -4612.886
+            ],
+            [
+              2225.181,
+              -4617.866
             ]
           ],
-          "height_m": 2.6,
+          "height_m": 2.97,
           "style": "flat",
-          "wall": "#b39a72",
-          "roof": "#7d6a4e"
+          "wall": "#7d6448",
+          "roof": "#a4865e"
         },
         {
           "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
           "pts": [
             [
-              2243.739,
-              -4584.498
+              2214.28,
+              -4587.203
             ],
             [
-              2244.947,
-              -4588.311
+              2215.548,
+              -4591.207
             ],
             [
-              2232.554,
-              -4592.238
+              2212.498,
+              -4592.173
             ],
             [
-              2231.346,
-              -4588.424
-            ]
-          ],
-          "height_m": 2.6,
-          "style": "flat",
-          "wall": "#b39a72",
-          "roof": "#7d6a4e"
-        },
-        {
-          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
-          "pts": [
-            [
-              2249.175,
-              -4601.657
-            ],
-            [
-              2250.383,
-              -4605.471
-            ],
-            [
-              2237.991,
-              -4609.397
-            ],
-            [
-              2236.782,
-              -4605.584
-            ]
-          ],
-          "height_m": 2.6,
-          "style": "flat",
-          "wall": "#b39a72",
-          "roof": "#7d6a4e"
-        },
-        {
-          "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
-          "pts": [
-            [
-              2220.001,
-              -4585.725
-            ],
-            [
-              2221.269,
-              -4589.729
-            ],
-            [
-              2218.219,
-              -4590.695
-            ],
-            [
-              2216.95,
-              -4586.692
+              2211.229,
+              -4588.17
             ]
           ],
           "height_m": 4.6,
@@ -16565,20 +16531,20 @@
           "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
           "pts": [
             [
-              2220.812,
-              -4594.909
+              2216.81,
+              -4597.394
             ],
             [
-              2222.081,
-              -4598.913
+              2218.079,
+              -4601.398
             ],
             [
-              2219.03,
-              -4599.879
+              2215.028,
+              -4602.364
             ],
             [
-              2217.762,
-              -4595.875
+              2213.76,
+              -4598.36
             ]
           ],
           "height_m": 4.6,
@@ -16590,20 +16556,20 @@
           "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
           "pts": [
             [
-              2224.786,
-              -4604.14
+              2218.308,
+              -4603.102
             ],
             [
-              2226.055,
-              -4608.144
+              2219.577,
+              -4607.106
             ],
             [
-              2223.004,
-              -4609.11
+              2216.526,
+              -4608.072
             ],
             [
-              2221.735,
-              -4605.106
+              2215.257,
+              -4604.068
             ]
           ],
           "height_m": 4.6,
@@ -16615,20 +16581,20 @@
           "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
           "pts": [
             [
-              2230.015,
-              -4614.022
+              2221.206,
+              -4614.541
             ],
             [
-              2231.283,
-              -4618.026
+              2222.474,
+              -4618.545
             ],
             [
-              2228.233,
-              -4618.992
+              2219.424,
+              -4619.511
             ],
             [
-              2226.964,
-              -4614.988
+              2218.155,
+              -4615.507
             ]
           ],
           "height_m": 4.6,
@@ -16740,20 +16706,20 @@
           "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
           "pts": [
             [
-              2236.858,
-              -4579.335
+              2236.394,
+              -4576.957
             ],
             [
-              2238.126,
-              -4583.339
+              2237.662,
+              -4580.961
             ],
             [
-              2235.076,
-              -4584.305
+              2234.612,
+              -4581.927
             ],
             [
-              2233.807,
-              -4580.302
+              2233.343,
+              -4577.924
             ]
           ],
           "height_m": 4.6,
@@ -16765,20 +16731,20 @@
           "basis": "Reconstructed. The April Sanborn map draws the plot, its bleachers and a booth on the drive; The Billboard (June 3, 1933, p. 61) names the show and describes its grass huts, palmettos and coconut palms. Hut sizes, positions and the pool are estimates.",
           "pts": [
             [
-              2246.476,
-              -4613.003
+              2247.102,
+              -4615.148
             ],
             [
-              2247.744,
-              -4617.006
+              2248.37,
+              -4619.151
             ],
             [
-              2244.694,
-              -4617.973
+              2245.32,
+              -4620.118
             ],
             [
-              2243.425,
-              -4613.969
+              2244.051,
+              -4616.114
             ]
           ],
           "height_m": 4.6,

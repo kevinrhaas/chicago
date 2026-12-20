@@ -10395,5 +10395,11 @@ step "The likeness provenance audit refuses an adult face on a child, a lost ove
 step "People on Ultra: only a strong computer drawing Ultra takes the people's own budget, never a phone or touch device; switching back restores every tier and Full's figure at 28.55 m (T-4291)" \
   node tools/test_people_ultra_budget.mjs
 
+# T-4455: building a figure leaves its shared GLTF as it was (bytes, transforms, binds, morph
+# weights); the busy street's same-parse runs are in test_human_stalls.mjs above. Added at the
+# end to keep earlier steps in their --part k/N slots.
+step "Building any number of figures from one parsed GLTF leaves its geometry, transforms, binds and morph weights as readied; the same person is the same figure whoever came first (T-4455)" \
+  node tools/test_human_source_untouched.mjs
+
 check_summary
 exit $CHECK_FAILED

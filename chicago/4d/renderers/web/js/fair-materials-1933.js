@@ -357,6 +357,9 @@ const brick=new Set(['common_brick_house']);
 const concrete=new Set(['soldier_field','urn','drinking']);
 const enamel=new Set(['armco_ferro_house','general_houses']);
 const canvasIds=new Set(['scout_camp_1933','umbrella','parasol','awning']);
+// T-4462. The reflective water, concrete coping and granular sand within
+// the stands have their own finishes. Horizontal water gets no window light.
+const floridaWater=pigments([0x4f6f6a]), floridaCurb=pigments([0xb7ad98]), floridaSand=pigments([0xc9b48a]);
 // The cypress poles and palmetto thatch of the Seminole camp: grain runs
 // down each pole and down the slope of each roof.
 const thatched=new Set(['seminole_village_1933','seminole_grounds_1933']);
@@ -550,6 +553,9 @@ function assign(geometry,records) {
       else if (atlas) layer=uv.array[i*2]<.44 ? GLASS : WOOD;
       else if (panes.has(paint) || (bridge && lampGlass.has(paint))) layer=GLASS;
       else if (id==='owens_illinois_glass' && bricks.has(paint)) layer=GLASS+16*DIFFUSE_GLASS;
+      else if (id==='seminole_village_1933' && floridaWater.has(paint)) layer=GLASS;
+      else if (id==='seminole_village_1933' && floridaCurb.has(paint)) layer=CONCRETE;
+      else if (id==='seminole_village_1933' && floridaSand.has(paint)) layer=PLASTER;
       else if (id==='dance_ship_1933' && planks.has(paint)) layer=WOOD;
       else if (id==='travel_rail_exhibit_1933') {
         if (railBed.has(paint)) layer=ROCK;

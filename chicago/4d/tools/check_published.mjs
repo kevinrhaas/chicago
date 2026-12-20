@@ -455,7 +455,7 @@ const TRANSFORMED = [
     } },
   // T-3750: the Architecture site. Its page is copied with the renderer (walk/); these are
   // what tools/architecture_site.py writes beside it, and the short door publish.sh writes.
-  { re: /^walk\/architecture\/(?:data\.json|studies\/k\d\d\.jpg)$/,
+  { re: /^walk\/architecture\/(?:data\.json|studies\/k\d\d\.(?:jpg|webp))$/,
     what: 'tools/architecture_site.py derives the Architecture site\'s data from the kit, structure and sidecar '
         + 'records, and writes each kit\'s study picture at 1600 px',
     gate: 'checked here: every kit is K01..K16, every specimen and study it names ships beside it, and every '
