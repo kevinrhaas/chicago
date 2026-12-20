@@ -1,4 +1,8 @@
 export const CHANGELOG = [ // newest first
+  { v: 4048, ts: '2026-12-20T22:41:52.449Z', date: 'Dec 20, 2026, 4:41 PM CT', title: 'Watch the Florida Show from the stands', kind: 'feature',
+    items: [
+      'Climb any of three banks of seats and watch a performer wrestle an alligator in the reconstructed tank.',
+    ] },
   { v: 4047, ts: '2026-12-20T22:10:23.751Z', date: 'Dec 20, 2026, 4:10 PM CT', title: 'Smoother approaches at the 1933 fair', kind: 'fix',
     items: [
       'Walk past the Roosevelt embankment to the museum and stadium.',
