@@ -36,7 +36,7 @@ const buildings=require('../data/context/1933.json').fair_districts.flatMap(d=>d
     if (fallback.image.width!==128) throw Error('missing generated fallback');
     for(let i=0;ref.value===fallback&&i<300;i++)await new Promise(r=>setTimeout(r,100));
     const {width,height,depth,data}=ref.value.image;
-    if(width!==(memory===4?256:512)||height!==width||depth!==11)throw Error('missing surface scans');
+    if(width!==(memory===4?256:512)||height!==width||depth!==16)throw Error('missing surface scans');
     // The two components of a periodic height gradient should average zero.
     // A stale canvas read returned the previous photo in the slope channels.
     const n=width*height;

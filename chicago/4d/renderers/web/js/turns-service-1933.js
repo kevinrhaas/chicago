@@ -2,6 +2,7 @@
 // and tandem seating. Bodywork, train dynamics and dispatch are reconstructed.
 // See docs/RESEARCH/worlds-fairs/1933/TURNS-SERVICE.md.
 import * as THREE from 'three';
+import { smoothRuns } from './smooth-normals.js';
 import { applyFairFinish } from './fair-materials-1933.js';
 
 const count=5, pitch=2.23, dwell=12, rad=Math.PI/180;
@@ -107,6 +108,7 @@ function sled(light) {
   g.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
   g.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
   g.computeVertexNormals();
+  smoothRuns(g,[[0,g.getAttribute('position').count,32]]); // T-4447: round parts shade smooth
   return g;
 }
 

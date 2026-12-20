@@ -7,6 +7,7 @@
 // bodies and movement are reconstructed: docs/LIBERTIES.md
 // L-1933-florida-arena-4411.
 import * as THREE from 'three';
+import { smoothRuns } from './smooth-normals.js';
 
 // Local frame off the plan: x east along the stands' north edge, z south.
 const origin=[2216.66,-4588.55], ux=[.9695,.2457], uz=[.2456,-.9694];
@@ -124,6 +125,7 @@ function merge(...parts){
   g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
   g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));
   g.computeVertexNormals();
+  smoothRuns(g,[[0,g.getAttribute('position').count,32]]); // T-4447: round parts shade smooth
   return g;
 }
 function shift({p,c},dx,dy,dz,turn=0,tilt=0){
