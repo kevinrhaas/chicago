@@ -26,6 +26,7 @@
 // for the people near it. Nothing is ever hidden or culled: past NEAR_M a vehicle is drawn from a
 // plainer model of the same size and colour, so it never pops in or out of sight.
 import * as THREE from 'three';
+import { smoothRuns } from './smooth-normals.js';
 import { gradeStreet } from './south-access-1933.js';
 import { reducedMotion } from './motion.js';
 import { bicycleStep, sampleOf } from './team-drive.js';
@@ -486,6 +487,7 @@ function builder(detail, cut = Infinity, lid = null) {
     g.setAttribute('paint', new THREE.Float32BufferAttribute(paint, 1));
     g.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3).fill(1), 1));
     g.computeVertexNormals();
+    smoothRuns(g, [[0, pos.length / 3, 32]]); // T-4447: bodies shade round
     g.computeBoundingSphere();
     return g;
   }

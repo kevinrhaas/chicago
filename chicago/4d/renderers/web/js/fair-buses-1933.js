@@ -1,6 +1,7 @@
 // Official Guide pp. 143–144, 195. Local +x points toward the tractor,
 // +y to the driver's left. Distances and paint are estimates from the plate.
 import { busService } from './bus-service-1933.js';
+import { smoothRuns } from './smooth-normals.js';
 import * as THREE from 'three';
 import { signWriter } from './exhibition-signs-1933.js';
 
@@ -353,6 +354,7 @@ function builder(light) {
       g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(weights,4));
     }
     g.computeVertexNormals();
+    smoothRuns(g,[[0,xyz.length/3,32]]); // T-4447: noses and roofs shade round
     return g;
   }
   return {coach,loading,fence,finish,quad};

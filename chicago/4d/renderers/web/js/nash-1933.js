@@ -1,6 +1,7 @@
 /** Whiting–Nash parking tower. The 1933 guide, pp. 51 and 221,
  * puts the display east of the trains. See NASH.md for the fit. */
 import * as T from 'three';
+import { smoothRuns } from './smooth-normals.js';
 import { parkedCar } from './approaches-1933.js';
 import { signWriter } from './exhibition-signs-1933.js';
 import { applyFairFinish } from './fair-materials-1933.js';
@@ -119,6 +120,7 @@ export function addNash1933(result,ground,confidence,detail,flags) {
     g.setAttribute('position',new T.Float32BufferAttribute(p,3));
     g.setAttribute('_confidence',new T.Float32BufferAttribute(new Float32Array(p.length/3).fill(.55),1));
     g.computeVertexNormals();
+    if(!glass) smoothRuns(g,[[0,p.length/3,32]]); // T-4447: the cars shade round
     const m=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:!glass});
     if(glass) {
       m.color.set(0x8bb7cb);m.roughness=.19;m.transparent=true;

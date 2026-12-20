@@ -7,6 +7,7 @@
 // liveries, the hump's height and the visitor's ride and drive are
 // reconstructed play: docs/LIBERTIES.md L-1933-chrysler-track-4411.
 import * as THREE from 'three';
+import { smoothRuns } from './smooth-normals.js';
 import { parkedCar } from './approaches-1933.js';
 import { controlWords } from './land-drive-1933.js';
 
@@ -223,6 +224,7 @@ function geometry(p,c) {
   g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
   g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));
   g.computeVertexNormals();
+  smoothRuns(g,[[0,p.length/3,32]]); // T-4447: the body shades round
   return g;
 }
 

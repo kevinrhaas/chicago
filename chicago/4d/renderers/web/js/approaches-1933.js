@@ -1,6 +1,7 @@
 /** Downtown, 18th Street and the west yard, separate from the exhibition
  * tracks. Survey registration and photographic limits in RAIL-PHOTOS.md. */
 import * as THREE from 'three';
+import { smoothRuns } from './smooth-normals.js';
 import {midcity,silhouette} from './midcity-1933.js';
 
 // East, north in local metres projected from named sites via EPSG:26916.
@@ -332,6 +333,7 @@ export function approaches(rail,ground,confidence,detail) {
     for(const [name,array] of [['position',p],['color',c]]) geometry.setAttribute(name,new THREE.Float32BufferAttribute(array,3));
     geometry.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));
     geometry.computeVertexNormals();
+    smoothRuns(geometry,[[0,p.length/3,32]]); // T-4447: cars and round parts shade smooth
     p.length=c.length=0;
     const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78});
     if(sky)horizon(material);

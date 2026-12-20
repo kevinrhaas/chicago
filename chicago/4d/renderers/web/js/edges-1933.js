@@ -4,6 +4,7 @@
  * from tools/edges_1933.py (edges-1933-data.js); the evidence and its limits
  * are in docs/RESEARCH/worlds-fairs/1933/EDGES.md. */
 import * as THREE from 'three';
+import { smoothRuns } from './smooth-normals.js';
 import {parkedCar} from './approaches-1933.js';
 import {EDGES} from './edges-1933-data.js';
 
@@ -63,6 +64,7 @@ function kit() {
       g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
       g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));
       g.computeVertexNormals();
+      smoothRuns(g,[[0,p.length/3,32]]); // T-4447: cars and round parts shade smooth
       p.length=c.length=0;
       return g;
     },
