@@ -1,4 +1,17 @@
 export const CHANGELOG = [ // newest first
+  { v: 4040, ts: '2026-12-20T17:49:35.261Z', date: 'Dec 20, 2026, 11:49 AM CT', title: '1893 café balconies, waterfront stairs and glass roofs', kind: 'improvement',
+    items: [
+      'Below the Ferris Wheel, climb the Vienna Café stairs or look for Kilauea’s painted entrance.',
+      'Follow Lowney’s curved colonnade around the chocolate shop.',
+      'Climb Choral Hall’s broad steps.',
+      'See Merchant Tailors’ stair from the bridge.',
+      'Watch the ribs shift behind Horticulture’s glass as you walk.',
+    ] },
+  { v: 4039, ts: '2026-12-20T17:49:35.261Z', date: 'Dec 20, 2026, 11:49 AM CT', title: 'Court of Honor trek: where to get off', kind: 'improvement',
+    items: [
+      'Aboard the Intramural, the trek says to stay aboard to Administration, then to press Get off when it is next.',
+      'Guide me leads you up the Midway station\'s stairs and down the Administration perron.',
+    ] },
   { v: 4038, ts: '2026-12-20T13:05:16.477Z', date: 'Dec 20, 2026, 7:05 AM CT', title: '1871: rounder wheels, stacks and drums', kind: 'improvement',
     items: [
       'Close up, the wheels of horse cars, omnibuses, carriages, railway trucks and fire engines read round, not as polygons.',
