@@ -1,0 +1,8 @@
+{
+  "title": "Neighbours on a street no longer share one face",
+  "kind": "improvement",
+  "items": [
+    "Townspeople standing near each other now wear different faces where another fitting face exists, in all four years.",
+    "Everyone keeps the same face on every visit, at every distance and in every outfit; named people's own likenesses are unchanged."
+  ]
+}
