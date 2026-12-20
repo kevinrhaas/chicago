@@ -1,0 +1,22 @@
+[
+  {
+    "name": "washbasin",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28e67-669d-7b80-85d5-7929cf930dc6",
+    "seed": 11,
+    "prompt": "A single plumbed wash basin stand: a white marble slab top with a round white earthenware bowl sunk into it and a small brass tap behind the bowl, a low marble splashback, on a plain mahogany cupboard base with two panelled doors, waist high, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 398020,
+    "list_usd": 0.025
+  },
+  {
+    "name": "spittoon",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28e67-66a2-7c01-87aa-3d7847893f02",
+    "seed": 11,
+    "prompt": "A single brass spittoon (cuspidor): a heavy round polished brass pot about twenty-five centimetres high with a bulging body and a wide deep funnel-shaped top that dips down to a round hole in its centre, standing alone on the floor, American, about 1870, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 412352,
+    "list_usd": 0.025
+  }
+]

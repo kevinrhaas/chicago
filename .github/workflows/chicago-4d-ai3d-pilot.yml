@@ -1,0 +1,88 @@
+name: Chicago 4D — AI 3D pilot (image to 3D, not for the town)
+
+# Owner, 2026-12-17, decision card "Both pilots": five period pictures turned into 3D
+# models by two image-to-3D services (TRELLIS.2 and Tripo P2, both through fal), to judge
+# whether they raise the town's fidelity. Pilot only: nothing made here is a source or
+# ships in the town. No session holds the fal key: this workflow does.
+#
+# Runs when chicago/4d/tools/ai3d_pilot/make.json changes on any branch but main.
+# make.json lists the jobs and "max_usd"; tools/ai3d_pilot/fal_ai3d.mjs refuses a request
+# whose list price passes it. The models come back as the artifact "ai3d-pilot" and are
+# committed to the pushed branch under tools/ai3d_pilot/out/ for the session to render.
+#
+# NEEDS the repository secret FAL_KEY.
+on:
+  push:
+    branches-ignore: [main, dev]
+    paths:
+      - 'chicago/4d/tools/ai3d_pilot/make.json'
+  workflow_dispatch:
+
+concurrency:
+  group: chicago-4d-ai3d-pilot-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # commits the made models to the pushed branch (never main)
+
+jobs:
+  # 2026-12-20: the request file is a branch's own and never merges (it is deleted before a
+  # merge to dev). Deleting it is itself a change to the path, so the run only goes ahead when
+  # the pushed commit still has a request; never on dev or main.
+  request:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.has.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /chicago/4d/tools/ai3d_pilot/make.json
+      - id: has
+        run: if [ -f 'chicago/4d/tools/ai3d_pilot/make.json' ]; then echo go=true >> "$GITHUB_OUTPUT"; else echo "No request file, nothing to make."; echo go=false >> "$GITHUB_OUTPUT"; fi
+  make:
+    needs: request
+    if: needs.request.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      FAL_KEY: ${{ secrets.FAL_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /chicago/4d/tools/ai3d_pilot/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Make the models
+        working-directory: chicago/4d
+        run: |
+          if [ -z "$FAL_KEY" ]; then echo "::error::The pilot needs the repository secret FAL_KEY."; exit 1; fi
+          node tools/ai3d_pilot/fal_ai3d.mjs tools/ai3d_pilot/make.json "$RUNNER_TEMP/ai3d"
+          # A fal job that fails keeps its error in receipt.json; the rest still land.
+          ls -la "$RUNNER_TEMP/ai3d"
+      - name: Keep the models with the run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai3d-pilot
+          path: ${{ runner.temp }}/ai3d
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Keep the models on the branch
+        if: github.ref_name != 'main'
+        working-directory: chicago/4d
+        run: |
+          # make.json "dest" (under tools/ai3d_pilot/) names where the results go; default out/.
+          dest=tools/ai3d_pilot/$(node -p "require('./tools/ai3d_pilot/make.json').dest || 'out'")
+          mkdir -p "$dest"
+          cp "$RUNNER_TEMP"/ai3d/* "$dest"/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse "$dest"
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -m "ai3d pilot: models from run $GITHUB_RUN_ID"
+          git pull -q --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"

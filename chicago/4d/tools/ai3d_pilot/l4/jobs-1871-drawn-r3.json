@@ -1,0 +1,21 @@
+{
+ "note": "1871 AI-drawn references, round 3: spittoon and wash basin (fal seed 11).",
+ "jobs": [
+  {
+   "name": "spittoon_drawn-s1",
+   "kind": "spittoon",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/spittoon.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.25
+  },
+  {
+   "name": "washbasin_drawn-s1",
+   "kind": "washbasin",
+   "image_url": "https://raw.githubusercontent.com/kevinrhaas/chicago/claude/project-thread-5qn9pr/chicago/4d/tools/ai3d_pilot/inputs/1871/ai/washbasin.webp",
+   "cutout": false,
+   "seed": 1,
+   "height_m": 0.85
+  }
+ ]
+}

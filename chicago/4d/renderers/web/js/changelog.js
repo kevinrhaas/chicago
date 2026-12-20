@@ -1,4 +1,19 @@
 export const CHANGELOG = [ // newest first
+  { v: 4010, ts: '2026-12-20T05:08:13.256Z', date: 'Dec 19, 2026, 11:08 PM CT', title: 'Nothing you can see: people\'s detail levels checked for cost', kind: 'chore',
+    items: [
+      'Every person\'s four detail levels are now counted for triangles, draws and pictures, and a farther level may not cost more without a measured reason.',
+      'A ten-lap walk past the town\'s people now checks their graphics memory levels off.',
+    ] },
+  { v: 4009, ts: '2026-12-20T04:55:32.500Z', date: 'Dec 19, 2026, 10:55 PM CT', title: 'Period furniture in 1871 and 1904 rooms, from real pieces', kind: 'feature',
+    items: [
+      'On computers, 125 chairs, sofas, tables, stoves and more are drawn from museum pieces or drawn references.',
+      'Beds have soft, rounded mattresses and pillows, with the coverlet lying on top.',
+      'Pieces made from drawings are marked reconstructed.',
+    ] },
+  { v: 4008, ts: '2026-12-20T02:18:23.066Z', date: 'Dec 19, 2026, 8:18 PM CT', title: 'No dark bar along the horizon from the air', kind: 'fix',
+    items: [
+      'With Ultra on, a solid navy strip lay along the lake horizon when flying; the horizon haze now matches the sky.',
+    ] },
   { v: 4007, ts: '2026-12-20T01:14:52.780Z', date: 'Dec 19, 2026, 7:14 PM CT', title: 'Cable cars run on Cottage Grove past the 1893 Midway', kind: 'feature',
     items: [
       'Green cable trains run both ways down Cottage Grove Avenue, stopping at each cross street and the Midway gate.',
