@@ -409,7 +409,8 @@ function balloonGeometry(light) {
   const b=builder();
   const {radius:R,lines,ring_r,car_r,car_h}=BALLOON;
   const ringY=car_h+2.1, neckY=ringY+lines, cy=neckY+R*1.15;
-  const gores=light?12:24, rings=light?8:14;
+  const gores=light?16:40, rings=light?10:24;   // T-4452: a round envelope, not a polygon
+  const band=Math.round(rings*4/7);   // the net's equator, where the lines gather
   const gold=['#d8c48f','#c9b07a'], cord='#3f3a33', wicker='#9a7748';
   // The envelope: a sphere drawn out at the foot into a neck.
   const pt=(i,j)=>{
@@ -425,12 +426,12 @@ function balloonGeometry(light) {
   }
   // The net's meridians and the equator band, just proud of the cloth.
   const out=(v,k)=>[v[0]*k,cy+(v[1]-cy)*k,v[2]*k];
-  if(!light)for(let i=0;i<gores;i+=2)for(let j=0;j<rings/2+2;j++)b.cord(out(pt(i,j),1.01),out(pt(i,j+1),1.01),.09,cord);
-  for(let i=0;i<gores;i++)b.cord(out(pt(i,rings/2+1),1.01),out(pt(i+1,rings/2+1),1.01),light?.3:.22,cord);
+  if(!light)for(let i=0;i<gores;i+=2)for(let j=0;j<band+1;j++)b.cord(out(pt(i,j),1.01),out(pt(i,j+1),1.01),.09,cord);
+  for(let i=0;i<gores;i++)b.cord(out(pt(i,band),1.01),out(pt(i+1,band),1.01),light?.3:.22,cord);
   // The suspension lines, from the net's foot to the load ring.
   const feet=light?8:16;
   for(let i=0;i<feet;i++){
-    const a=2*Math.PI*i/feet, f=pt(i*gores/feet,rings/2+1);
+    const a=2*Math.PI*i/feet, f=pt(i*gores/feet,band);
     b.cord(out(f,1.01),[ring_r*Math.cos(a),ringY,ring_r*Math.sin(a)],.05,cord);
   }
   for(let i=0;i<feet;i++){
