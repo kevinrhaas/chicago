@@ -326,8 +326,8 @@
           -3077.14
         ],
         [
-          1829.81,
-          -3080.39
+          1829.233,
+          -3080.311
         ]
       ],
       "width_m": 10
@@ -337,8 +337,8 @@
       "kind": "path",
       "line": [
         [
-          1829.81,
-          -3080.39
+          1829.233,
+          -3080.311
         ],
         [
           1840.22,
@@ -3477,8 +3477,8 @@
           -2875.91
         ],
         [
-          2409.19,
-          -2885.94
+          2408.4,
+          -2885.567
         ]
       ],
       "width_m": 8,
@@ -3639,8 +3639,8 @@
           -3065
         ],
         [
-          2271,
-          -3062
+          2271.0,
+          -3062.466
         ]
       ],
       "width_m": 6
@@ -6267,8 +6267,8 @@
           -4681.2
         ],
         [
-          2227.85,
-          -4684.55
+          2228.498,
+          -4684.266
         ]
       ],
       "width_m": 5
@@ -6329,6 +6329,7 @@
     "The Midway and lagoon approaches use clear ground beside concession kiosks and boarding lines. Paths meet the Science and Venetian bridge decks at their surveyed ends. The paths avoid the reconstructed Japanese Pavilion fronts.",
     "On selected shore walks, garden paths and turning loops the lines record the survey tangents. The rounded joins use inferred radii capped by the available length and path width. The map does not fix exact curb radii.",
     "On images 2 and 3 the building fronts and bridge ends constrain the approaches. The curves along General Exhibits, at the Electrical Group and on the Midway use estimated radii. Only the intermediate bends can move. The ends of these lines, the Hall of Science stair walk and the Court of States perimeter remain as traced.",
+    "The visitor stops at the Press Club, island Sky Ride station, Edison Memorial and western sample house leave 2.75 m to the facing wall. Each position follows the final tangent of the reconstructed walk. The terrace walk and promenade still meet at the Press Club.",
     "On Sanborn image 3 the buildings of the Oriental Village constrain the route to the rides. The reconstructed walk turns through the wider aisle west of the long southern row and around its southwest end. The 1.26 m gap at the opposite end is too narrow for the promenade. The April plan does not establish the precise bends or the public route in July."
   ]
 }

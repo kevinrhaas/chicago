@@ -4,6 +4,37 @@ from shapely.geometry import LineString, Point, Polygon
 from fair_walks import ROOT, read, round_bends, rounded_forks
 
 
+def test_viewing_positions():
+    """T-4461. Leave the viewer room to stop, with the paving still reaching the wall."""
+    walks = {f['name']: f for district in ('burnham', 'lagoon', 'south')
+             for f in read(ROOT/'data/traces/fairgrounds/1933'/f'{district}-walks.json')['features']}
+    buildings = {b['id']: b for district in read(ROOT/'data/context/1933.json')['fair_districts']
+                 for b in district['buildings']}
+    # The end facing the exhibit can be the first vertex of the surveyed line.
+    stops = [
+        ('Administration rear walk', -1, 'administration_1933'),
+        ('Temple and press club promenade', -1, 'press_publishers_club'),
+        ('Science Bridge and Sky Ride transfer', -1, 'sky_ride_1933'),
+        ('Edison Memorial south walk', -1, 'edison_memorial'),
+        ('Western sample house approach', -1, 'sample_residence_d'),
+        ('Home Planning Hall terrace spur', 0, 'home_planning_hall'),
+        ('Viaduct crossing to General Motors', -1, 'general_motors'),
+        ('Air Show side passage', -1, 'air_show'),
+        ('Air Show crossing', 0, 'air_show'),
+        ('Travel and Transport gallery terrace', -1, 'travel_and_transport'),
+        ('Travel and Transport north garden approach', -1, 'travel_and_transport'),
+    ]
+    for name, end, building in stops:
+        walk = walks[name]
+        stop = Point(walk['line'][end])
+        distance = min(stop.distance(Polygon(p['pts'])) for p in buildings[building]['parts']
+                       if not p.get('base_m') and not p.get('walkable'))
+        # Leave the full 19 cm arrival tolerance outside the facing limit.
+        # The rounded cap must also overlap the 1.8 m apron past its 42 cm curb.
+        assert 2.5 + .19 <= distance <= walk['width_m']/2 + 1.8 - .42, (name, distance)
+    assert walks['Temple and press club promenade']['line'][-1] == walks['Press club terrace walk']['line'][0]
+
+
 def test_tangents():
     for sign in [1, -1]:
         # A 90-degree bend with room for a 5 m radius and straight ends.
@@ -113,6 +144,7 @@ def test_survey():
 
 if __name__ == '__main__':
     test_tangents()
+    test_viewing_positions()
     test_forks()
     test_washrooms()
     test_village_aisle()
