@@ -226,6 +226,12 @@ ok(lift > 0.02 && lift <= bc.BOUNCE.up_m + 1e-9, `the far crowd rises on its toe
   ok(hungV >= 4 && hungV <= 5 && (hungH === hungV || hungH === hungV - 1), `at 4 o'clock the board stands in the middle innings (${hungV}/${hungH})`);
   const end = bg.boardAt(doc, { date: '1871-09-29', minute: 17 * 60 + 30 });
   ok(end.over && sum(end.home) === 10 && sum(end.visitors) === 8 && end.home.every((x) => x !== null), 'after the game the whole line stands');
+  // T-4175 round four ("the board has no column for the runs in all"): the R frame
+  ok(early.total && early.total.home === null && early.total.visitors === null, 'no runs in all before the first inning');
+  ok(mid.total && mid.total.visitors === sum(mid.visitors) && mid.total.home === (hungH ? sum(mid.home) : null), `at 4 o'clock the R frame is the runs so far (${mid.total.visitors}/${mid.total.home})`);
+  ok(end.total.home === 10 && end.total.visitors === 8, 'after the game the R frame holds the final score, 10 to 8');
+  const sheet = read('data/landmarks/sheets/white_stockings_ball_grounds_1871.json').boards.scoreboard;
+  ok(sheet.total === true && doc.players.scoreboard.total === true && sheet.innings === 9, 'the painted board has nine frames and an R frame, as the runs are hung');
   const struct = read('data/structures/white_stockings_ball_grounds_1871.json');
   let face = null;
   (function find(o) { if (!o || typeof o !== 'object' || face) return; if (o.board === 'scoreboard') { face = o; return; } for (const v of Object.values(o)) find(v); })(struct);

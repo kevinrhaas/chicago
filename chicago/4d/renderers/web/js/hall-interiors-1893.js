@@ -2,9 +2,21 @@
 // Through the portico, July 1893. Sources and limits: HALL-INTERIORS.md.
 // An inset view in the existing district mesh. Distances run right, up
 // and inward from the sill. The stair and collision plan end at the door.
+// T-4430: each door's view as drawn, for its visitors (hall-visitors-1893.js): the
+// door's middle on the sill, the inset's right and inward directions, its size.
+const views = [];
+/** The door views drawn since the last call, taken (and forgotten here). */
+export function takeDoorViews() { return views.splice(0); }
+
 export function hallInterior(kind, {vertex, light, xy, datum}, x, sill, z, radius, height) {
   const fair = kind === 'manufactures', art = kind === 'arts';
   const width = fair ? 10.2 : 5.8, length = fair ? 25 : 14;
+  {
+    const o = xy(x, z), r = xy(x + 1, z), i = xy(x, z + 1);
+    const span = fair ? 7.62 : kind === 'transportation' ? 5.17 : 3.18;
+    if (views.length < 64) views.push({ kind, e: o[0], n: o[1], y: datum + sill, right: [r[0] - o[0], r[1] - o[1]],
+      inward: [i[0] - o[0], i[1] - o[1]], width, length, doors: [-span * .64, span * .64] });
+  }
   const brass='#c19351', timber='#724530', iron='#353837', chalk='#ded3b7',
     edge='#8b7659', umber='#483933', shade='#292a2b', cream='#ebd49f';
   function face(color,a,b,c,d) {

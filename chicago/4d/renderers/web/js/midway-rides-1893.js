@@ -1,0 +1,615 @@
+// The Midway's Ice Railway and Captive Balloon, July 1893 (T-4412).
+// Rand, McNally & Co.'s Handbook of the Exposition (Wade, 1893, pp. 213-215)
+// walks the Midway east: past Dahomey (G 4), "crossing the walk one finds, on
+// the north side, the park containing the Captive Balloon (F 4)", with the
+// Chinese Village (F 4) next to it; and past the model of St. Peter's (G 5)
+// "the visitor now turns south and enters the Ice Railway (G 6)". The
+// Chicago Dispatch of 8 July 1893 has the railway just opened, "just south of
+// the Ferris Wheel". Its tract (60 by 400 ft, a loop with one high point at
+// 25 ft, two trains of four six-seat bobsleds hauled up by cable, a platform
+// with a restaurant, 10 cents for two trips) and the balloon (a copy of the
+// Paris balloon of 1889, a car for sixteen to twenty, three ascents an hour
+// to 1,493 ft, $2; a park restaurant seating 3,000) are from the handbook,
+// Flinn's guide (p. 24) and Higinbotham's report (p. 90, 875 ft of track).
+// Where the loop and the park stand inside their lots, the trestle, the
+// sleds, the balloon's size and colours, the ride's timing and the visitor's
+// turn at the brake or the winch are reconstructed: docs/LIBERTIES.md
+// L-1893-midway-rides-4412.
+import * as THREE from 'three';
+
+const mod=(s,l)=>((s%l)+l)%l;
+const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+const MPH=2.23694, G=9.81;
+const area=pts=>pts.reduce((a,p,i)=>{const q=pts[(i+1)%pts.length];return a+p[0]*q[1]-q[0]*p[1];},0)/2;
+
+// Static pieces go into the district batch: double-faced walls, and flat
+// polygons wound counter-clockwise in (e, n) so that they face up.
+function kit(api,base) {
+  const {vertex,strip}=api;
+  const wall=(a,b,y0,y1,tint)=>{strip(a,b,y0,y1,tint);strip(b,a,y0,y1,tint);};
+  function flat(pts,y,tint,down=false) {
+    const p=(area(pts)>0)!==down ? pts : [...pts].reverse();
+    for(let i=1;i<p.length-1;i++){vertex(p[0],y,tint);vertex(p[i],y,tint);vertex(p[i+1],y,tint);}
+  }
+  // An upright post or a block, square to (ux, un), from y0 to y1.
+  function block(e,n,hw,hd,y0,y1,tint,u=[1,0]) {
+    const v=[-u[1],u[0]], c=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[e+u[0]*hw*a+v[0]*hd*b,n+u[1]*hw*a+v[1]*hd*b]);
+    for(let i=0;i<4;i++)wall(c[i],c[(i+1)%4],y0,y1,tint);
+    flat(c,y1,tint);
+    return c;
+  }
+  // A gable roof over a rectangle (u along the ridge), both faces drawn.
+  function gable(e,n,hl,hw,eave,ridge,tint,u=[1,0],gableTint=tint) {
+    const v=[-u[1],u[0]], at=(a,b)=>[e+u[0]*a+v[0]*b,n+u[1]*a+v[1]*b];
+    const r0=at(-hl,0), r1=at(hl,0);
+    for(const side of [-1,1]){
+      const a=at(-hl,side*hw), b=at(hl,side*hw);
+      for(const [p,q] of [[a,b],[b,a]]){
+        vertex(p,eave,tint);vertex(q,eave,tint);vertex(p===a?r1:r0,ridge,tint);
+        vertex(p,eave,tint);vertex(p===a?r1:r0,ridge,tint);vertex(p===a?r0:r1,ridge,tint);
+      }
+    }
+    for(const end of [-1,1]){
+      const a=at(end*hl,-hw), b=at(end*hl,hw), r=at(end*hl,0);
+      for(const [p,q] of [[a,b],[b,a]]){vertex(p,eave,gableTint);vertex(q,eave,gableTint);vertex(r,ridge,gableTint);}
+    }
+  }
+  return {vertex,wall,flat,block,gable,base};
+}
+function geometry(p,c) {
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+  g.setAttribute('_confidence',new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1),1));
+  g.computeVertexNormals();
+  return g;
+}
+// A mesh builder in a local frame (x right, y up, z = -forward), every
+// triangle given both faces so that thin parts read from either hand.
+function builder() {
+  const p=[],c=[],color=new THREE.Color();
+  const tri=(a,b,d,tint,both=true)=>{
+    color.set(tint);
+    for(const v of [a,b,d]){p.push(...v);c.push(color.r,color.g,color.b);}
+    if(both)for(const v of [a,d,b]){p.push(...v);c.push(color.r,color.g,color.b);}
+  };
+  const quad=(a,b,d,e,tint,both)=>{tri(a,b,d,tint,both);tri(a,d,e,tint,both);};
+  // A thin cord from A to B: two crossed ribbons.
+  const cord=(a,b,w,tint)=>{
+    const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize();
+    const s=Math.abs(d.y)<.9 ? new THREE.Vector3(0,1,0) : new THREE.Vector3(1,0,0);
+    const x=new THREE.Vector3().crossVectors(d,s).normalize().multiplyScalar(w/2);
+    const y=new THREE.Vector3().crossVectors(d,x).normalize().multiplyScalar(w/2);
+    for(const o of [x,y])quad([a[0]-o.x,a[1]-o.y,a[2]-o.z],[a[0]+o.x,a[1]+o.y,a[2]+o.z],
+      [b[0]+o.x,b[1]+o.y,b[2]+o.z],[b[0]-o.x,b[1]-o.y,b[2]-o.z],tint,true);
+  };
+  return {tri,quad,cord,done:()=>geometry(p,c)};
+}
+
+// ---------------------------------------------------------------- Ice Railway
+// The loop behind St. Peter's model: two straights and two turns, run
+// clockwise seen from above. The trains are hauled up the north straight
+// to the high point at the east turn and coast back round to the platform.
+const ICE={W:[3124,-11176.5],E:[3234,-11176.5],r:7,gauge:1.13,
+  station:.9,high:7.6,low:.6,haulFrom:28,front:26,sled:2.4,gap:.3,sleds:4,
+  haul_m_s:2.2,friction:.02,brake_m_s2:2.6,dwell_s:20};
+const run=ICE.E[0]-ICE.W[0], arc=Math.PI*ICE.r, loop=2*run+2*arc;
+const train=ICE.sleds*ICE.sled+(ICE.sleds-1)*ICE.gap;
+export const ICE_RAILWAY=Object.freeze({loop_m:loop,high_m:ICE.high,dwell_s:ICE.dwell_s});
+
+/** The trough's centreline at s: {e, n, t (unit tangent), r (unit right), h (ice above ground)}. */
+export function iceAt(s,o={}) {
+  s=mod(s,loop);
+  const {W,E,r}=ICE;
+  let e,n,t,h;
+  if(s<run){e=W[0]+s;n=W[1]+r;t=[1,0];
+    h=s<ICE.haulFrom ? ICE.station : ICE.station+(ICE.high-ICE.station)*(s-ICE.haulFrom)/(run-ICE.haulFrom);}
+  else if(s<run+arc){const q=Math.PI/2-(s-run)/r;e=E[0]+r*Math.cos(q);n=E[1]+r*Math.sin(q);t=[Math.sin(q),-Math.cos(q)];
+    h=ICE.high-(ICE.high-ICE.low)*(s-run)/(run+arc);}
+  else if(s<2*run+arc){const x=s-run-arc;e=E[0]-x;n=E[1]-r;t=[-1,0];h=ICE.high-(ICE.high-ICE.low)*(x+arc)/(run+arc);}
+  else {const k=s-2*run-arc, q=-Math.PI/2-k/r;e=W[0]+r*Math.cos(q);n=W[1]+r*Math.sin(q);t=[Math.sin(q),-Math.cos(q)];
+    h=ICE.low+(ICE.station-ICE.low)*k/arc;}
+  o.e=e;o.n=n;o.t=t;o.r=[t[1],-t[0]];o.h=h;o.s=s;
+  return o;
+}
+const slope=s=>(iceAt(s+.5).h-iceAt(s-.5).h);
+
+function sledGeometry(light) {
+  const b=builder(), at=(x,f,u)=>[x,u,-f];
+  const body='#8c2f24', trim='#e6d9bb', seat='#7a5236', steel='#6a6763';
+  const L=ICE.sled/2, w=.44;
+  // Runners, the floor, the sides and a curled prow.
+  for(const x of [-.36,.36])b.quad(at(x,-L,.02),at(x,L-.1,.02),at(x,L+.05,.16),at(x,-L,.16),steel);
+  b.quad(at(-w,-L,.16),at(w,-L,.16),at(w,L-.2,.16),at(-w,L-.2,.16),body);
+  for(const x of [-w,w])b.quad(at(x,-L,.16),at(x,L-.2,.16),at(x,L-.2,.52),at(x,-L,.52),body);
+  b.quad(at(-w,-L,.16),at(w,-L,.16),at(w,-L,.6),at(-w,-L,.6),body);
+  b.quad(at(-w,L-.2,.16),at(w,L-.2,.16),at(w*.8,L+.1,.62),at(-w*.8,L+.1,.62),body);
+  if(!light){
+    b.quad(at(-w*.8,L+.1,.62),at(w*.8,L+.1,.62),at(w*.6,L+.02,.8),at(-w*.6,L+.02,.8),trim);
+    for(const x of [-w,w])b.quad(at(x,-L,.52),at(x,L-.2,.52),at(x*.94,L-.2,.56),at(x*.94,-L,.56),trim);
+  }
+  // Three benches of two: a cushion and a back each.
+  for(let i=0;i<3;i++){
+    const f=-L+.35+i*.7;
+    b.quad(at(-w+.04,f-.18,.36),at(w-.04,f-.18,.36),at(w-.04,f+.18,.36),at(-w+.04,f+.18,.36),seat);
+    b.quad(at(-w+.04,f-.2,.36),at(w-.04,f-.2,.36),at(w-.04,f-.26,.72),at(-w+.04,f-.26,.72),seat);
+  }
+  return b.done();
+}
+
+export function iceRailway(record,datum,api) {
+  const {light,decks,ground,addService}=api;
+  const base=(e,n)=>(ground?.(e,n) ?? datum);
+  const k=kit(api,base);
+  const timber='#7c5f43', board='#8f7556', ice='#e9f1f3', snow='#f7f8f6', roof='#6d5845', post='#5d4838';
+  const half=ICE.gauge/2, p={}, q={};
+  const side=(o,l)=>[o.e+o.r[0]*l,o.n+o.r[1]*l];
+  // The trough: an ice floor between two boards capped with snow, and its
+  // timber underside, in steps of a metre (two on the light tier).
+  const step=light?2:1, count=Math.ceil(loop/step);
+  for(let i=0;i<count;i++){
+    iceAt(i*loop/count,p);iceAt((i+1)*loop/count,q);
+    const yp=base(p.e,p.n)+p.h, yq=base(q.e,q.n)+q.h;
+    const [lp,lq,rq,rp]=[side(p,-half),side(q,-half),side(q,half),side(p,half)];
+    k.vertex(lp,yp,ice);k.vertex(rp,yp,ice);k.vertex(rq,yq,ice);
+    k.vertex(lp,yp,ice);k.vertex(rq,yq,ice);k.vertex(lq,yq,ice);
+    for(const l of [-half-.05,half+.05]){
+      const a=side(p,l),c=side(q,l);
+      k.vertex(a,yp-.15,board);k.vertex(c,yq-.15,board);k.vertex(c,yq+.3,board);
+      k.vertex(a,yp-.15,board);k.vertex(c,yq+.3,board);k.vertex(a,yp+.3,board);
+      k.vertex(a,yp-.15,board);k.vertex(c,yq+.3,board);k.vertex(c,yq-.15,board);
+      k.vertex(a,yp-.15,board);k.vertex(a,yp+.3,board);k.vertex(c,yq+.3,board);
+      if(!light){
+        const a2=side(p,l*1.12),c2=side(q,l*1.12);
+        k.vertex(a,yp+.3,snow);k.vertex(c2,yq+.34,snow);k.vertex(c,yq+.3,snow);
+        k.vertex(a,yp+.3,snow);k.vertex(a2,yp+.34,snow);k.vertex(c2,yq+.34,snow);
+        k.vertex(a,yp+.3,snow);k.vertex(c,yq+.3,snow);k.vertex(c2,yq+.34,snow);
+        k.vertex(a,yp+.3,snow);k.vertex(c2,yq+.34,snow);k.vertex(a2,yp+.34,snow);
+      }
+    }
+    const [ul,ur,vl,vr]=[side(p,-half-.05),side(p,half+.05),side(q,-half-.05),side(q,half+.05)];
+    k.vertex(ul,yp-.15,timber);k.vertex(vl,yq-.15,timber);k.vertex(vr,yq-.15,timber);
+    k.vertex(ul,yp-.15,timber);k.vertex(vr,yq-.15,timber);k.vertex(ur,yp-.15,timber);
+  }
+  // Trestle bents: two posts and a cap under the trough every 3 m.
+  for(let s=0;s<loop;s+=light?6:3){
+    iceAt(s,p);
+    const top=base(p.e,p.n)+p.h-.15;
+    for(const l of [-.7,.7]){const [e,n]=side(p,l);k.block(e,n,.08,.08,base(e,n),top,post,p.t);}
+    if(p.h>1.6 && !light){
+      const a=side(p,-.78),b=side(p,.78);
+      k.wall(a,b,top-.22,top,timber);
+      const [e1,n1]=side(p,-.7),[e2,n2]=side(p,.7);
+      // A brace across the bent, from one post's foot to the other's head.
+      k.vertex([e1,n1],base(e1,n1)+.2,post);k.vertex([e2,n2],top-.3,post);k.vertex([e2,n2],top-.5,post);
+      k.vertex([e1,n1],base(e1,n1)+.2,post);k.vertex([e2,n2],top-.5,post);k.vertex([e2,n2],top-.3,post);
+    }
+  }
+  // The haul cable down the middle of the climb.
+  for(let s=ICE.haulFrom;s<run;s+=4){
+    iceAt(s,p);iceAt(Math.min(run,s+4),q);
+    const a=[p.e,p.n],b=[q.e,q.n];
+    k.wall(a,b,base(p.e,p.n)+p.h+.02,base(p.e,p.n)+p.h+.06,'#3b3936');
+  }
+  // The platform on the north straight, its roof and its counter; a ramp
+  // up from the Midway between the cider press and St. Peter's.
+  const nTrack=ICE.W[1]+ICE.r, y0=base(3141,-11167);
+  const pf=[[3131,-11166],[3131,nTrack+.75],[3151,nTrack+.75],[3151,-11166]];
+  const deckY=y0+1.2;
+  k.flat(pf,deckY,'#a48b6a');
+  for(let i=0;i<4;i++)k.wall(pf[i],pf[(i+1)%4],y0,deckY,board);
+  for(const e of [3131.3,3136,3141,3146,3150.7])for(const n of [-11166.25,nTrack-1.2])k.block(e,n,.09,.09,n<nTrack?y0:deckY,deckY+3.4,post);
+  const roofN=(-11166.25+nTrack-1.2)/2, roofHalf=(-11166.25-(nTrack-1.2))/2+.4;
+  k.gable(3141,roofN,10.4,roofHalf,deckY+3.3,deckY+4.6,roof,[1,0],'#d8ccb2');
+  if(!light){
+    k.block(3133.6,-11166.9,1.4,.35,deckY,deckY+1.05,'#6f5139');
+    k.flat([[3132.1,-11166.4],[3132.1,-11167.4],[3135.1,-11167.4],[3135.1,-11166.4]],deckY+1.07,'#e3dccb');
+  }
+  const ramp=[[3141.5,-11158],[3141.5,-11166],[3146.5,-11166],[3146.5,-11158]];
+  const rampY=n=>y0+1.2*Math.max(0,Math.min(1,(-11158-n)/8));
+  k.vertex(ramp[0],rampY(-11158),'#a48b6a');k.vertex(ramp[1],rampY(-11166),'#a48b6a');k.vertex(ramp[2],rampY(-11166),'#a48b6a');
+  k.vertex(ramp[0],rampY(-11158),'#a48b6a');k.vertex(ramp[2],rampY(-11166),'#a48b6a');k.vertex(ramp[3],rampY(-11158),'#a48b6a');
+  for(const e of [3141.5,3146.5]){
+    const a=[e,-11158],b=[e,-11166];
+    k.vertex(a,y0,board);k.vertex(b,y0,board);k.vertex(b,deckY,board);
+    k.vertex(a,y0,board);k.vertex(b,deckY,board);k.vertex(b,y0,board);
+    k.vertex(a,y0+.9,timber);k.vertex(b,deckY+.9,timber);k.vertex(b,deckY+.98,timber);
+    k.vertex(a,y0+.9,timber);k.vertex(b,deckY+.98,timber);k.vertex(b,deckY+.9,timber);
+    k.vertex(a,y0+.9,timber);k.vertex(b,deckY+.98,timber);k.vertex(a,y0+.98,timber);
+    k.vertex(a,y0+.9,timber);k.vertex(a,y0+.98,timber);k.vertex(b,deckY+.98,timber);
+  }
+  // The gate at the ramp's foot, with its name board.
+  for(const e of [3141.3,3146.7])k.block(e,-11157.8,.12,.12,y0,y0+4.2,'#efe6d2');
+  k.wall([3141.1,-11157.8],[3146.9,-11157.8],y0+3.3,y0+4.1,'#25466b');
+  // The refrigerating plant in the loop's east end, with its stack.
+  k.block(3207,-11176.5,7,4.2,base(3207,-11176.5),base(3207,-11176.5)+4,'#b9a57f');
+  k.gable(3207,-11176.5,7.3,4.5,base(3207,-11176.5)+4,base(3207,-11176.5)+5.6,roof,[1,0],'#b9a57f');
+  k.block(3212,-11176.5,.35,.35,base(3212,-11176.5)+4,base(3212,-11176.5)+10,'#4a3a32');
+  // A board fence round the tract's other three sides.
+  const fence=[[3115.5,-11164.5],[3115.5,-11186.2],[3242.8,-11186.2],[3242.8,-11164.5]];
+  for(let i=0;i<3;i++){
+    const [a,b]=[fence[i],fence[i+1]];
+    k.wall(a,b,base(...a),base(...a)+2.1,'#9b8a6e');
+  }
+  if(decks){
+    decks.push({id:record.id+':ice-railway:platform',kind:'step',noFall:true,pts:pf,y:deckY});
+    decks.push({id:record.id+':ice-railway:ramp',kind:'step',noFall:true,pts:ramp,y:deckY-.6,heightAt:(e,n)=>rampY(n)});
+  }
+  const {service,meshes}=iceTrains(record,base,light,{e:3144,n:-11167.6,y:deckY});
+  addService(service,meshes);
+  return {service,meshes};
+}
+
+function iceTrains(record,base,light,at) {
+  const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.05});
+  const sleds=new THREE.InstancedMesh(sledGeometry(light),material,2*ICE.sleds);
+  sleds.name='context:fair:ice-railway-sleds';
+  sleds.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  sleds.castShadow=sleds.receiveShadow=true;
+  sleds.frustumCulled=false;
+  const stop={id:'ice_railway',name:'Ice Railway',e:at.e,n:at.n,y:at.y,yaw_deg:180};
+  const trains=[0,1].map(i=>({i,s:i?ICE.front+loop/2:ICE.front,v:i?6:0,phase:i?'coast':'dwell',clock:ICE.dwell_s,
+    car:{id:'ice_railway_train_'+(i+1),name:'Toboggan train · Ice Railway',word:'ice sled',halfWidth:.45,height:1,
+      seated:true,nextStop:stop,stop:null,speed:0,body:{e:0,n:0,y:0,length:train}}}));
+  let held=null, aboard=null, driven=false, input=0;
+  const p={}, m=new THREE.Matrix4(), e3=new THREE.Euler(), v3=new THREE.Vector3(), q3=new THREE.Quaternion(), one=new THREE.Vector3(1,1,1);
+  function place(k) {
+    for(let j=0;j<ICE.sleds;j++){
+      const s=k.s-ICE.sled/2-j*(ICE.sled+ICE.gap);
+      iceAt(s,p);
+      const bearing=Math.atan2(p.t[0],p.t[1]), pitch=Math.atan2(slope(s),1);
+      v3.set(p.e,base(p.e,p.n)+p.h,-p.n);
+      e3.set(pitch,-bearing,0,'YXZ');
+      q3.setFromEuler(e3);
+      m.compose(v3,q3,one);
+      sleds.setMatrixAt(k.i*ICE.sleds+j,m);
+      (k.mats??=[])[j]=(k.mats[j]??new THREE.Matrix4()).copy(m);
+      if(j===0){
+        // The front sled's front bench: the ice ahead, not the sled in front.
+        const seat=new THREE.Vector3(.22,.36,-.5).applyMatrix4(m);
+        const c=k.car;
+        c.e=seat.x;c.n=-seat.z;c.y=seat.y;
+        c.heading=c.travel=(bearing*180/Math.PI+360)%360;
+        c.pitch=pitch*180/Math.PI;c.roll=0;c.speed=k.v;c.driven=aboard===c.id && driven;
+        c.stop=k.phase==='dwell' ? stop : null;
+      }
+    }
+    iceAt(k.s-train/2,p);
+    Object.assign(k.car.body,{e:p.e,n:p.n,y:base(p.e,p.n)+p.h});
+  }
+  // A bench's back edge on its cushion, facing the way the sled runs (a seated figure faces +z).
+  const TURN=new THREE.Matrix4().makeRotationY(Math.PI);
+  function benchAt(k,j,b,x) {
+    const f=-ICE.sled/2+.35+b*.7;
+    return new THREE.Matrix4().makeTranslation(x*.22,.36,-(f-.18)).premultiply(k.mats[j]).multiply(TURN);
+  }
+  const near=(k,eye,reach)=>!eye || Math.hypot(k.car.body.e-eye.e,k.car.body.n-eye.n)<reach+train;
+  const ahead=(k,o)=>mod((o.s-train)-k.s,loop);
+  function tick(dt) {
+    for(const k of trains){
+      const o=trains[1-k.i], gap=ahead(k,o), mine=aboard===k.car.id;
+      if(held===k.car.id)continue;
+      if(k.phase==='dwell'){
+        k.clock=Math.max(0,k.clock-dt);
+        // Leave only when the other train is clear of the climb.
+        const clear=o.phase==='coast' || mod(o.s-k.s,loop)>run;
+        if(k.clock<=0 && clear){k.phase='haul';k.v=0;}
+        continue;
+      }
+      let target, dv;
+      if(k.phase==='haul'){
+        dv=Math.max(-ICE.brake_m_s2,Math.min(1,(ICE.haul_m_s-k.v)/dt))*dt;
+        k.v=Math.max(0,k.v+dv);
+        if(k.s>=run && k.s<run+arc)k.phase='coast';
+      } else {
+        // Gravity and the ice's drag; the brakeman (or the visitor at the brake).
+        k.v+=(-G*slope(k.s)-ICE.friction*G)*dt;
+        const left=mod(ICE.front-k.s,loop);
+        target=Math.sqrt(2*ICE.brake_m_s2*Math.max(0,Math.min(left,gap-3)));
+        if(mine && driven){
+          if(input<-.2)k.v-=ICE.brake_m_s2*(-input)*dt;
+          // The attendants catch a train that comes in too fast.
+          if(left<10 && k.v>target)k.v=Math.max(target,k.v-2*ICE.brake_m_s2*dt);
+        } else if(k.v>target)k.v=Math.max(target,k.v-ICE.brake_m_s2*dt);
+        // A train that stalls on the rise is pushed on by the attendants.
+        if(k.v<.8 && left>.3 && gap>3.5)k.v=.8;
+        if(gap<3)k.v=0;
+        k.v=Math.max(0,k.v);
+        if(left<.3 || left>loop-2){
+          k.s=ICE.front;k.v=0;k.phase='dwell';k.clock=ICE.dwell_s;
+          continue;
+        }
+      }
+      k.s=mod(k.s+k.v*dt,loop);
+    }
+  }
+  trains.forEach(place);
+  const service={
+    stops:[stop],cars:()=>trains.map(k=>k.car),
+    /** The brakeman on each train's last sled, at its back bench (context.js draws him on the
+     *  people rigs); `riders` the visitors on the benches, the front right seat left for the visitor. */
+    crews(eye,reach){
+      const out=[];
+      for(const k of trains){
+        if(!near(k,eye,reach))continue;
+        out.push({m:benchAt(k,ICE.sleds-1,0,-1),i:k.i,kind:'seated'});
+      }
+      return out;
+    },
+    riders(eye,reach){
+      const out=[];
+      for(const k of trains){
+        if(!near(k,eye,reach))continue;
+        for(let j=0;j<ICE.sleds;j++)for(let b=0;b<3;b++)for(const x of [-1,1]){
+          if((j===0 && b===2 && x>0) || (j===ICE.sleds-1 && b===0 && x<0))continue;
+          const seed=(k.i*131+j*29+b*7+(x>0?3:0))%11;
+          if(seed<5)out.push({m:benchAt(k,j,b,x),i:seed+k.i,kind:'seated'});
+        }
+      }
+      return out;
+    },
+    routes:[{name:'Ice Railway',word:'ice sled',pts:Array.from({length:49},(_,i)=>{iceAt(i*loop/48,p);return [p.e,p.n];})}],
+    waitFor(id){
+      if(id!==stop.id || trains.some(k=>k.phase==='dwell'))return;
+      // The nearer train runs in; the other is put on the far side.
+      const k=trains.reduce((a,b)=>mod(ICE.front-a.s,loop)<mod(ICE.front-b.s,loop)?a:b), o=trains[1-k.i];
+      k.s=ICE.front;k.v=0;k.phase='dwell';k.clock=ICE.dwell_s;
+      if(mod(o.s-k.s,loop)<train+6 || mod(k.s-o.s,loop)<train+6){o.s=mod(k.s+loop/2,loop);o.phase='coast';o.v=6;}
+      trains.forEach(place);
+    },
+    hold(id,on){
+      const k=trains.find(t=>t.car.id===id);
+      if(!k)return;
+      if(on && k.phase==='dwell')held=id;
+      else if(held===id)held=null;
+    },
+    riding(id,on){
+      if(!trains.some(t=>t.car.id===id))return;
+      if(on){aboard=id;driven=false;
+        const k=trains.find(t=>t.car.id===id);if(k.phase==='dwell')k.clock=Math.max(k.clock,6);}
+      else if(aboard===id){aboard=null;driven=false;input=0;}
+    },
+    /** The brake (fair-transit-1933.js `line.driver`, T-4413): Take the brake, and pulling back
+     *  slows the train; the cable and gravity do the rest. Hand back and the brakeman has it. */
+    driver:{
+      controls(id){
+        return id===aboard ? {label:'Take the brake',back:'Hand back the brake',seat:'brake',verb:'Braking',
+          said:'You have the brake · back to slow, let go to run',gave:'The brakeman takes the brake back'} : null;
+      },
+      take(id){if(id!==aboard)return false;driven=true;input=0;if(held===id)held=null;return true;},
+      give(id){if(id===aboard){driven=false;input=0;}},
+      drive(id,ctl){
+        if(id!==aboard || !driven)return null;
+        const k=trains.find(t=>t.car.id===id);
+        input=Number.isFinite(ctl?.throttle) ? Math.max(-1,Math.min(1,ctl.throttle)) : 0;
+        // Getting off from the brake: a sled is never pulled up on the trestle; the brakeman
+        // takes it back at once and the rider steps off at the platform.
+        if(ctl?.noBack){input=0;return {speed:0,held:null};}
+        return {speed:k.v,held:null,mph:Math.round(k.v*MPH)};
+      },
+    },
+    update(dt){
+      if(!Number.isFinite(dt) || dt<=0)return;
+      while(dt>0){const h=Math.min(.05,dt);tick(h);dt-=h;}
+      trains.forEach(place);
+      sleds.instanceMatrix.needsUpdate=true;
+    },
+  };
+  return {service,meshes:[sleds]};
+}
+
+// ---------------------------------------------------------- Captive Balloon
+const BALLOON={C:[2922.5,-11062],ring:8,deck:.9,radius:10,lines:4,ring_r:1.6,car_r:1.6,car_h:1.1,
+  top_m:455,up_m_s:3,dwell_s:60,top_s:45};
+export const CAPTIVE_BALLOON=Object.freeze({car_r:BALLOON.car_r,top_m:BALLOON.top_m,up_m_s:BALLOON.up_m_s,dwell_s:BALLOON.dwell_s,top_s:BALLOON.top_s});
+
+// The balloon, its net, lines, load ring and car, in a frame whose origin
+// is the car's floor at its centre.
+function balloonGeometry(light) {
+  const b=builder();
+  const {radius:R,lines,ring_r,car_r,car_h}=BALLOON;
+  const ringY=car_h+2.1, neckY=ringY+lines, cy=neckY+R*1.15;
+  const gores=light?12:24, rings=light?8:14;
+  const gold=['#d8c48f','#c9b07a'], cord='#3f3a33', wicker='#9a7748';
+  // The envelope: a sphere drawn out at the foot into a neck.
+  const pt=(i,j)=>{
+    const a=2*Math.PI*i/gores, phi=Math.PI*j/rings;     // phi from the crown
+    let r=R*Math.sin(phi), y=cy+R*Math.cos(phi);
+    if(phi>Math.PI*.62){const t=(phi-Math.PI*.62)/(Math.PI*.38);r*=1-.82*t;y=cy+R*Math.cos(phi)*(1-.15*t);}
+    if(j===rings){r=.7;y=neckY;}
+    return [r*Math.cos(a),y,r*Math.sin(a)];
+  };
+  for(let i=0;i<gores;i++)for(let j=0;j<rings;j++){
+    const a=pt(i,j),c=pt(i+1,j),d=pt(i+1,j+1),e=pt(i,j+1);
+    b.quad(a,c,d,e,gold[i%2],false);
+  }
+  // The net's meridians and the equator band, just proud of the cloth.
+  const out=(v,k)=>[v[0]*k,cy+(v[1]-cy)*k,v[2]*k];
+  if(!light)for(let i=0;i<gores;i+=2)for(let j=0;j<rings/2+2;j++)b.cord(out(pt(i,j),1.01),out(pt(i,j+1),1.01),.09,cord);
+  for(let i=0;i<gores;i++)b.cord(out(pt(i,rings/2+1),1.01),out(pt(i+1,rings/2+1),1.01),light?.3:.22,cord);
+  // The suspension lines, from the net's foot to the load ring.
+  const feet=light?8:16;
+  for(let i=0;i<feet;i++){
+    const a=2*Math.PI*i/feet, f=pt(i*gores/feet,rings/2+1);
+    b.cord(out(f,1.01),[ring_r*Math.cos(a),ringY,ring_r*Math.sin(a)],.05,cord);
+  }
+  for(let i=0;i<feet;i++){
+    const a=2*Math.PI*i/feet, c=2*Math.PI*(i+1)/feet;
+    b.cord([ring_r*Math.cos(a),ringY,ring_r*Math.sin(a)],[ring_r*Math.cos(c),ringY,ring_r*Math.sin(c)],.12,'#6b5a45');
+  }
+  // The car hangs by six lines, set between the bearings a rider looks out on.
+  for(let i=0;i<6;i++){
+    const a=Math.PI*2*i/6;
+    b.cord([ring_r*Math.cos(a),ringY,ring_r*Math.sin(a)],[car_r*Math.cos(a),car_h,car_r*Math.sin(a)],.04,cord);
+  }
+  // The car: a round wicker basket, open at the top, with a rail.
+  const sides=light?12:20;
+  for(let i=0;i<sides;i++){
+    const a=2*Math.PI*i/sides, c=2*Math.PI*(i+1)/sides;
+    const A=[car_r*Math.cos(a),0,car_r*Math.sin(a)], C=[car_r*Math.cos(c),0,car_r*Math.sin(c)];
+    b.quad(A,C,[C[0],car_h,C[2]],[A[0],car_h,A[2]],wicker,true);
+    b.tri([0,0,0],C,A,'#7a5d3a',true);
+    b.cord([A[0],car_h,A[2]],[C[0],car_h,C[2]],.1,'#5c4630');
+  }
+  return {geometry:b.done(),ringY};
+}
+
+export function captiveBalloon(record,datum,api) {
+  const {light,decks,ground,addService}=api;
+  const base=(e,n)=>(ground?.(e,n) ?? datum);
+  const k=kit(api,base);
+  const [ce,cn]=BALLOON.C, y0=base(ce,cn), deckY=y0+BALLOON.deck;
+  const roof='#7d6a55', post='#e9dfcb', plank='#a48b6a', fence='#9b8a6e';
+  // The winding platform: a low round deck, two steps on the gate side.
+  const sides=light?16:28;
+  const ring=Array.from({length:sides},(_,i)=>{const a=2*Math.PI*i/sides;return [ce+BALLOON.ring*Math.cos(a),cn+BALLOON.ring*Math.sin(a)];});
+  k.flat(ring,deckY,plank);
+  for(let i=0;i<sides;i++)k.wall(ring[i],ring[(i+1)%sides],y0,deckY,'#8a7155');
+  const stepAt=(n0,n1,y)=>{const pts=[[ce-2.5,n0],[ce-2.5,n1],[ce+2.5,n1],[ce+2.5,n0]];
+    k.flat(pts,y,plank);for(let i=0;i<4;i++)k.wall(pts[i],pts[(i+1)%4],y0,y,'#8a7155');return pts;};
+  const s1=stepAt(cn-BALLOON.ring+.3,cn-BALLOON.ring-.5,y0+.6), s2=stepAt(cn-BALLOON.ring-.5,cn-BALLOON.ring-1.3,y0+.3);
+  // The sheave in the middle, the winding house to the east and its stack.
+  k.block(ce,cn,.5,.5,deckY,deckY+.55,'#4e4a45');
+  k.block(ce+13,cn+12,4.5,3.5,base(ce+13,cn+12),base(ce+13,cn+12)+3.6,'#b9a57f');
+  k.gable(ce+13,cn+12,4.8,3.8,base(ce+13,cn+12)+3.6,base(ce+13,cn+12)+5,roof);
+  k.block(ce+16,cn+12,.3,.3,base(ce+16,cn+12)+3.6,base(ce+16,cn+12)+9,'#4a3a32');
+  // The park restaurant along the back: an open hall on posts.
+  const [r0,r1,rn0,rn1]=[2893,2952,-11034,-11014], ry=base((r0+r1)/2,(rn0+rn1)/2);
+  for(let e=r0;e<=r1+.01;e+=light?(r1-r0)/4:(r1-r0)/8)for(const n of [rn0,rn1])k.block(e,n,.15,.15,ry,ry+4.6,post);
+  if(!light)for(let e=r0+(r1-r0)/8;e<r1;e+=(r1-r0)/8)k.block(e,(rn0+rn1)/2,.15,.15,ry,ry+4.6,post);
+  k.gable((r0+r1)/2,(rn0+rn1)/2,(r1-r0)/2+.6,(rn1-rn0)/2+.8,ry+4.5,ry+7.5,roof,[1,0],'#efe6d2');
+  k.flat([[r0,rn0],[r1,rn0],[r1,rn1],[r0,rn1]],ry+.05,'#b49d7c');
+  // The front fence on the Midway, with its gate, and the side fences.
+  const front=-11093.5;
+  for(const [a,b] of [[[2889,front],[2918.5,front]],[[2926.5,front],[2956,front]],[[2889,front],[2889,-11012]],[[2956,front],[2956,-11012]]])
+    k.wall(a,b,base(...a),base(...a)+1.4,fence);
+  for(const e of [2918.3,2926.7])k.block(e,front,.15,.15,base(e,front),base(e,front)+4.4,'#efe6d2');
+  k.wall([2918.1,front],[2926.9,front],base(2922.5,front)+3.6,base(2922.5,front)+4.3,'#7b2a24');
+  if(decks){
+    decks.push({id:record.id+':balloon:platform',kind:'step',noFall:true,pts:ring,y:deckY});
+    decks.push({id:record.id+':balloon:step1',kind:'step',noFall:true,pts:s1,y:y0+.6});
+    decks.push({id:record.id+':balloon:step2',kind:'step',noFall:true,pts:s2,y:y0+.3});
+  }
+  const {service,meshes}=balloonFlight(record,light,{e:ce,n:cn-BALLOON.ring+.9,y:deckY},deckY);
+  addService(service,meshes);
+  return {service,meshes};
+}
+
+function balloonFlight(record,light,at,deckY) {
+  const [ce,cn]=BALLOON.C;
+  const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:0});
+  const {geometry,ringY}=balloonGeometry(light);
+  const balloon=new THREE.Mesh(geometry,material);
+  balloon.name='context:fair:captive-balloon';
+  balloon.castShadow=balloon.receiveShadow=true;
+  balloon.frustumCulled=false;
+  const cable=builder();
+  cable.cord([0,0,0],[0,1,0],.07,'#2c2a27');
+  const tether=new THREE.Mesh(cable.done(),material);
+  tether.name='context:fair:captive-balloon-cable';
+  tether.frustumCulled=false;
+  const stop={id:'captive_balloon',name:'Captive Balloon',e:at.e,n:at.n,y:at.y,yaw_deg:0};
+  const car={id:'captive_balloon_car',name:'Captive balloon · the car',word:'balloon',halfWidth:BALLOON.car_r,height:1.3,
+    seated:false,nextStop:stop,stop,speed:0,body:{e:ce,n:cn,y:deckY,length:2*BALLOON.car_r}};
+  let phase='dwell', clock=BALLOON.dwell_s, lift=0, v=0, held=false, aboard=false, driven=false, input=0, t=0;
+  function place() {
+    const sway=lift>2 ? Math.min(1,lift/60) : 0;
+    const lean=.03*sway*Math.sin(t*.21), lean2=.02*sway*Math.sin(t*.13+1);
+    const e=ce+lift*Math.sin(lean), n=cn+lift*Math.sin(lean2);
+    balloon.position.set(e,deckY+lift,-n);
+    balloon.rotation.set(-lean2,0,lean,'YXZ');
+    balloon.updateMatrix();
+    tether.position.set(ce,deckY+.55,-cn);
+    const top=new THREE.Vector3(0,ringY,0).applyMatrix4(balloon.matrix);
+    const dx=top.x-ce, dy=top.y-(deckY+.55), dz=top.z+cn;
+    const len=Math.max(.01,Math.hypot(dx,dy,dz));
+    tether.scale.set(1,len,1);
+    tether.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/len,dy/len,dz/len));
+    tether.visible=lift>.05;
+    // Stand at the car's rail on the gate side, looking out.
+    const seat=new THREE.Vector3(0,0,BALLOON.car_r-.75).applyMatrix4(balloon.matrix);
+    car.e=seat.x;car.n=-seat.z;car.y=seat.y;
+    car.heading=car.travel=180;car.pitch=0;car.roll=0;car.speed=Math.abs(v);
+    car.body.e=e;car.body.n=n;car.body.y=deckY+lift;
+    car.stop=phase==='dwell' && lift<.01 ? stop : null;
+    car.driven=driven;car.altitude_m=lift;
+  }
+  function tick(dt) {
+    t+=dt;
+    if(held)return;
+    if(driven){
+      const want=input*BALLOON.up_m_s*1.3;
+      v+=Math.max(-.6*dt,Math.min(.6*dt,want-v));
+      lift=Math.max(0,Math.min(BALLOON.top_m,lift+v*dt));
+      if(lift<=0 || lift>=BALLOON.top_m)v=0;
+      return;
+    }
+    if(phase==='dwell'){clock=Math.max(0,clock-dt);if(clock<=0)phase='up';return;}
+    if(phase==='top'){clock=Math.max(0,clock-dt);if(clock<=0)phase='down';return;}
+    const goal=phase==='up' ? BALLOON.top_m : 0, left=Math.abs(goal-lift);
+    const speed=Math.min(BALLOON.up_m_s,Math.sqrt(2*.15*left)+.05);
+    v=phase==='up' ? speed : -speed;
+    lift=Math.max(0,Math.min(BALLOON.top_m,lift+v*dt));
+    if(phase==='up' && lift>=BALLOON.top_m-.01){lift=BALLOON.top_m;v=0;phase='top';clock=BALLOON.top_s;}
+    if(phase==='down' && lift<=.01){lift=0;v=0;phase='dwell';clock=BALLOON.dwell_s;}
+  }
+  // A figure standing at the car's rail at bearing `a` in the car (+z the gate side), `inset`
+  // in from the wicker, facing out (`out` 1) or in to the middle (0). A figure faces +z.
+  const ry=new THREE.Matrix4();
+  function standAt(a,inset,out) {
+    const r=BALLOON.car_r-inset, x=r*Math.cos(a), z=r*Math.sin(a);
+    const face=out ? Math.atan2(x,z) : Math.atan2(-x,-z);
+    return new THREE.Matrix4().makeTranslation(x,0,z).premultiply(balloon.matrix).multiply(ry.makeRotationY(face));
+  }
+  const near=(eye,reach)=>!eye || Math.hypot(ce-eye.e,cn-eye.n)<reach+lift;
+  place();
+  const service={
+    stops:[stop],cars:()=>[car],
+    /** The aeronaut in the car with his hand on the valve line; `riders` a few passengers at
+     *  the rail looking out (context.js draws them on the people rigs). The visitor's place, on
+     *  the gate side (+z), is left clear. */
+    crews(eye,reach){return near(eye,reach) ? [{m:standAt(-Math.PI/2,.55,0),i:0,kind:'standing'}] : [];},
+    riders(eye,reach){
+      if(!near(eye,reach))return [];
+      return [[Math.PI*.12,1],[Math.PI*.88,2],[Math.PI*1.2,3],[Math.PI*1.78,4]].map(([a,i])=>({m:standAt(a,.5,1),i,kind:'standing'}));
+    },
+    routes:[],
+    waitFor(id){
+      if(id!==stop.id || (phase==='dwell' && lift<.01))return;
+      lift=0;v=0;phase='dwell';clock=BALLOON.dwell_s;driven=false;place();
+    },
+    hold(id,on){if(id===car.id)held=!!(on && car.stop);},
+    riding(id,on){
+      if(id!==car.id)return;
+      aboard=!!on;
+      if(on)clock=Math.max(clock,8);
+      else{driven=false;input=0;}
+    },
+    /** The winch (fair-transit-1933.js `line.driver`, T-4413): Work the winch, and forward lets the
+     *  balloon up, back winds it down. Hand back and the aeronaut finishes the ascent. */
+    driver:{
+      controls(id){
+        return id===car.id && aboard ? {label:'Work the winch',back:'Hand back the winch',seat:'winch',verb:'Winding',
+          said:'You signal the winch · forward to rise, back to come down',gave:'The aeronaut takes the winch back'} : null;
+      },
+      take(id){if(id!==car.id)return false;held=false;driven=true;input=0;return true;},
+      give(id){
+        if(id!==car.id || !driven)return;
+        driven=false;input=0;
+        if(lift>.01){phase='down';v=Math.min(v,0);} else {phase='dwell';clock=BALLOON.dwell_s;}
+      },
+      drive(id,ctl){
+        if(id!==car.id || !driven)return null;
+        input=Number.isFinite(ctl?.throttle) ? Math.max(-1,Math.min(1,ctl.throttle)) : 0;
+        if(ctl?.noBack && lift>.01){input=0;return {speed:0,held:null};}
+        return {speed:Math.abs(v),held:null,feet:Math.round(lift*3.28084)};
+      },
+    },
+    update(dt){
+      if(!Number.isFinite(dt) || dt<=0)return;
+      while(dt>0){const h=Math.min(.1,dt);tick(h);dt-=h;}
+      place();
+    },
+  };
+  return {service,meshes:[balloon,tether]};
+}

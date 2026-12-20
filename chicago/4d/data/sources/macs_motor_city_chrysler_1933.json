@@ -1,0 +1,23 @@
+{
+  "id": "macs_motor_city_chrysler_1933",
+  "type": "article",
+  "citation": "Mac's Motor City Garage, “Video: Chrysler at the 1933 Chicago World’s Fair.”",
+  "date": "undated web article on a 1933 film",
+  "describes_date": "1933",
+  "repository": "Mac's Motor City Garage",
+  "url": "https://macsmotorcitygarage.com/video-chrysler-at-the-1933-chicago-worlds-fair/",
+  "locator": "Article text introducing the embedded 1933 film.",
+  "tier": 3,
+  "rights_status": "check_required",
+  "rights_note": "Text citation only. No frame of the film is used.",
+  "asset_use": "cross_check",
+  "verified": true,
+  "what_it_supplies": [
+    "A quarter-mile test track beside the Chrysler building, with a thrill show six times a day.",
+    "Harry Hartz driving a new 1933 Plymouth sedan hard on it, two more drivers showing the Plymouth on rough road, and a deliberate rollover; Barney Oldfield billed as the star."
+  ],
+  "what_it_does_not_supply": [
+    "The track's plan (the Sanborn sheet has it), the HUMP's height, the cars' colours, the drivers' lanes or speeds.",
+    "Any visitor riding or driving a car on the track."
+  ]
+}

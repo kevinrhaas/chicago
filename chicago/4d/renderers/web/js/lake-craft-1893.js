@@ -27,6 +27,7 @@ import { launchCircuit1893 } from './launch-circuit-1893.js';
 import { LAUNCH_CIRCUIT_1893 } from './launch-circuit-1893-route.js';
 import { plankStage } from './gondolas-1893.js';
 import { VIKING } from './viking-1893.js';
+import { navalObstacles1893 } from './naval-1893.js';
 
 const DEG = Math.PI / 180;
 
@@ -97,10 +98,12 @@ export function columbusRoute({ top = -11050 } = {}) {
     .map(([e, n]) => [Math.round(e * 100) / 100, Math.round(n * 100) / 100]);
 }
 /** The Viking's control points, her berth first; rounded off by `roundLoop`. */
+// T-4439: the Battleship Illinois and the Naval Pier lie north and east of her berth (naval-1893.js),
+// so her loop turns east under the battleship's stern and keeps south of the pier's hook.
 export const VIKING_LOOP = Object.freeze([
-  [VIKING.e, VIKING.n], [VIKING.e, VIKING.n + 30], [VIKING.e + 12, VIKING.n + 52], [5050, VIKING.n + 62],
-  [5150, VIKING.n + 52], [5195, VIKING.n - 10], [5195, VIKING.n - 120], [5150, VIKING.n - 180],
-  [5050, VIKING.n - 185], [4995, VIKING.n - 150], [VIKING.e, VIKING.n - 80], [VIKING.e, VIKING.n - 30],
+  [VIKING.e, VIKING.n], [VIKING.e, VIKING.n + 24], [VIKING.e + 18, VIKING.n + 30], [5040, VIKING.n - 2],
+  [5100, VIKING.n - 42], [5160, VIKING.n - 64], [5195, VIKING.n - 110], [5195, VIKING.n - 170],
+  [5150, VIKING.n - 215], [5050, VIKING.n - 220], [4995, VIKING.n - 185], [VIKING.e, VIKING.n - 110], [VIKING.e, VIKING.n - 40],
 ]);
 
 /** A closed control polygon, corners cut three times (Chaikin), turned so it starts at her berth. */
@@ -177,7 +180,8 @@ export function lakeCraft1893({ pieces, decks = [], lake, ground, material, boun
   const piece = (id) => pieces.find((p) => p.site.id === id);
   const pier = decks.filter((d) => /^great_landing_pier:\d+$/.test(d.id ?? '')).map((d) => ({ id: 'pier:' + d.id, kind: 'pier', pts: d.pts }));
   const inlets = (LAUNCH_CIRCUIT_1893.gates ?? []).map((g) => ({ id: 'inlet:' + g.id, kind: 'inlet', pts: g.pts }));
-  const obstacles = [...pier, ...inlets];
+  // T-4439: the Battleship Illinois and her pier, for a visitor at the helm too.
+  const obstacles = [...pier, ...inlets, ...navalObstacles1893()];
   const services = [], stages = [], decksOut = [];
   let all = [];
   const hulls = (except) => () => all.filter((s) => s !== except).flatMap((s) => s.boats.map((b) => (

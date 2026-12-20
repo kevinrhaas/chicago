@@ -1,6 +1,7 @@
 import { signWriter } from './exhibition-signs-1933.js';
 import { facadeFrame } from './exhibition-facades-1933.js';
 import { SHOWROOM, showroomRoom, showroomCar, orientedFace, showroomPaint } from './showrooms-1933.js';
+import { chryslerTrack } from './chrysler-track-1933.js';
 /** Chrysler Motors, April plan and Official Guide p. 52. The four 100-foot
  * blades carry the names. The shorter transverse blades rise to 116 feet.
  * See CHRYSLER-VIEWS.md for the June 20 stereograph and estimated returns.
@@ -12,6 +13,8 @@ const bronze = '#443b36', enamel = '#253439', blue = '#638699';
 export function drawChrysler(record, datum, bottom, api) {
   const {light, draw, strip, vertex, slab} = api;
   const parts = record.parts;
+  // T-4411: the demonstration field the terrace overlooks, and its cars.
+  chryslerTrack(record, datum, api);
   // T-4446. Clear panes go to the fair's one transparent mesh; the rooms and
   // cars behind them are lit as showrooms (showrooms-1933.js, LIBERTIES).
   const panes = api.glazing ? facadeFrame(datum, api.glazing) : null;

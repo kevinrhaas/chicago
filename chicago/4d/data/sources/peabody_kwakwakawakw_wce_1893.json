@@ -1,0 +1,21 @@
+{
+  "id": "peabody_kwakwakawakw_wce_1893",
+  "type": "photograph",
+  "citation": "Peabody Museum of Archaeology and Ethnology, Harvard University. World's Columbian Exposition of 1893 photographs of the Kwakwaka'wakw party (\"Dept. Anth. W.C.E.\"), objects 47-41-10/99955.1.43 and related prints.",
+  "author": "Department of Anthropology, World's Columbian Exposition",
+  "date": "1893",
+  "repository": "Peabody Museum of Archaeology and Ethnology, Harvard University",
+  "url": "https://collections.peabody.harvard.edu/objects/details/748960",
+  "locator": "Records 748960, 748961 (\"Dancers\", names on the backs) and 748965 (\"Group standing in front of a building\", \"Indians of Vancouver Ild ... (Kwakiutl)\").",
+  "tier": 1,
+  "rights_status": "check_required",
+  "rights_note": "Museum prints; cited in text only, no asset derived.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "The backs of the prints name members of the Kwakwaka'wakw party at the fair, among them George Hunt, David Hunt, John Whonnock, King Tom and the man called Chicago Jim."
+  ],
+  "what_it_does_not_supply": [
+    "The house's plan or size; the party's full roll."
+  ]
+}
