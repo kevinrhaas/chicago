@@ -1,0 +1,28 @@
+{
+ "structure_id": "church_of_the_messiah_wabash_1871",
+ "scene": "1871",
+ "source_id": "getty_carbutt_unitarian_church_wabash",
+ "photo": "../../sources/assets/landmarks_1871_t4193/carbutt_179_unitarian_church_wabash.jpg",
+ "image_px": [
+  1341,
+  1374
+ ],
+ "principal_px": [
+  670.0,
+  864.79
+ ],
+ "focal_px": 2100.0,
+ "eye": [
+  -12.25,
+  -41.04,
+  3.64
+ ],
+ "yaw_deg": 26.7,
+ "sun_uvy": [
+  0.55,
+  -0.75,
+  0.6
+ ],
+ "sky": "sun",
+ "solve": "Fitted by T-4193 to the left frame of John Carbutt's stereograph '179.—Unitarian Church, Wabash Avenue' (Getty 84.XC.979.2761), cropped from the museum's image and committed at half size, 1341 x 1374 px. The view is from across Wabash Avenue to the north-west, looking at the front. A level camera with its principal point on the crop's centre column was solved by least squares on 23 points on the front: the feet, cornices and tips of the two buttress-towers and the two corner pinnacles, the nave gable's apex and its rake, the rose window's centre and the aisle copings at both ends. All points lie in the one plane of the front, so the focal length and the distance trade against each other: the residuals are the same (rms 6.2 px) for any focal length, and it is fixed at 2100 px, a stereo camera's lens of about five inches on the card's frame (reconstructed). The front's width is taken at 18.26 m (reconstructed: the width of the earlier research massing), which sets the scale; read through it, the outer pinnacles' cornice stands at 12.4 m, the towers' cornice at 16.1 m, the gable's apex at 18.35 m, the spirelets' tips at 21.2 m, the rose's centre at 14.7 m and the string course at 6.9 m. The eye stands 3.6 m up, as from a raised stand or a doorstep across the avenue. UNCERTAINTY: high for depth (the side walls are not in the picture; the oblique card 21 shows the south aisle's windows), moderate for heights on the front, which all rest on the reconstructed width. Black and white; the light is a low sun from the south-west."
+}

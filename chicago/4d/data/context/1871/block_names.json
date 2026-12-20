@@ -1,5 +1,5 @@
 {
- "_doc": "Kevin 2026-12-07. The named business blocks of 1871 on the shop faces round the jaunt stops (directory_fronts.json), for their names lettered across their fronts between the first and second upper storeys, as SPEED'S BLOCK is in the photograph of Dearborn Street north from Madison before the fire (Chicago History Museum ICHi-050225). Written by tools/build_1871_block_names.py from Edwards' 1871 directory, which prints each block among its people with where it stands. Name attested; place on the face inferred (the corner its entry names, its number's share of the face, or the middle of a face it is between the ends of); T-4192 adds the blocks, buildings and halls of the city record's list of public halls, blocks and buildings that stand on the faces. The lettering's form reconstructed (docs/LIBERTIES.md L-1871-block-names). city-signs-1871.js letters each on the front of its face nearest its place.",
+ "_doc": "Kevin 2026-12-07. The named business blocks of 1871 on the shop faces round the jaunt stops (directory_fronts.json), for their names lettered across their fronts between the first and second upper storeys, as SPEED'S BLOCK is in the photograph of Dearborn Street north from Madison before the fire (Chicago History Museum ICHi-050225). Written by tools/build_1871_block_names.py from Edwards' 1871 directory, which prints each block among its people with where it stands. Name attested; place on the face inferred (the corner its entry names, its number's share of the face, or the middle of a face it is between the ends of); T-4192 adds the blocks, buildings and halls of the city record's list of public halls, blocks and buildings that stand on the faces. The lettering's form reconstructed (docs/LIBERTIES.md L-1871-block-names). city-signs-1871.js letters each on the front of its face nearest its place. `faces` are faces for the lettering alone, on streets the directory faces do not number (east of Wabash, LaSalle north of Lake), drawn the same way; a block stands on one by its corner or between its ends, never by a number.",
  "schema": "chicago-1871-block-names-v1",
  "scene": "1871",
  "liberty": "L-1871-block-names",
@@ -10,6 +10,100 @@
   "place": "inferred",
   "lettering": "reconstructed"
  },
+ "faces": [
+  {
+   "id": "randolph_n_michigan_wabash",
+   "street": "Randolph Street",
+   "side": "n",
+   "between": [
+    "Michigan Avenue",
+    "Wabash Avenue"
+   ],
+   "lettering_only": true,
+   "a": [
+    1117.34,
+    -255.28
+   ],
+   "b": [
+    966.35,
+    -254.71
+   ],
+   "half_m": 12.2,
+   "cross_half_m": [
+    12.2,
+    12.2
+   ]
+  },
+  {
+   "id": "lake_n_michigan_wabash",
+   "street": "Lake Street",
+   "side": "n",
+   "between": [
+    "Michigan Avenue",
+    "Wabash Avenue"
+   ],
+   "lettering_only": true,
+   "a": [
+    1115.53,
+    -116.53
+   ],
+   "b": [
+    963.35,
+    -115.62
+   ],
+   "half_m": 12.2,
+   "cross_half_m": [
+    12.2,
+    12.2
+   ]
+  },
+  {
+   "id": "lasalle_e_south_lake",
+   "street": "LaSalle Street",
+   "side": "e",
+   "between": [
+    "South Water Street",
+    "Lake Street"
+   ],
+   "lettering_only": true,
+   "a": [
+    454.03,
+    -1.54
+   ],
+   "b": [
+    455.22,
+    -112.58
+   ],
+   "half_m": 10.0,
+   "cross_half_m": [
+    12.2,
+    12.2
+   ]
+  },
+  {
+   "id": "dearborn_e_monroe_adams",
+   "street": "Dearborn Street",
+   "side": "e",
+   "between": [
+    "Monroe Street",
+    "Adams Street"
+   ],
+   "lettering_only": true,
+   "a": [
+    706.61,
+    -670.52
+   ],
+   "b": [
+    708.1,
+    -812.28
+   ],
+   "half_m": 10.0,
+   "cross_half_m": [
+    10.0,
+    10.0
+   ]
+  }
+ ],
  "blocks": [
   {
    "id": "morrison_block",
@@ -81,6 +175,21 @@
     "page": 54,
     "line": 7250,
     "text": "LARMON BLOCK— Clark, ne. cor. Washington."
+   }
+  },
+  {
+   "id": "wheeler_s_building",
+   "name": "Wheeler's Building",
+   "lettering": "WHEELER'S BUILDING",
+   "face": "clark_e_south_lake",
+   "along": 0.04,
+   "placed_by": "corner",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 55,
+    "line": 7444,
+    "text": "WHEELER'S BL'ILDING— S. Water, se. cor.",
+    "read_as": "WHEELER'S BUILDING— S. Water, se. cor. Clark."
    }
   },
   {
@@ -184,6 +293,20 @@
    }
   },
   {
+   "id": "shepard_building",
+   "name": "Shepard Building",
+   "lettering": "SHEPARD BUILDING",
+   "face": "dearborn_e_monroe_adams",
+   "along": 0.04,
+   "placed_by": "corner",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 817,
+    "line": 215925,
+    "text": "Shepard Building. Dearborn, se. cor. Monroe"
+   }
+  },
+  {
    "id": "mccormick_s_building",
    "name": "McCormick's Building",
    "lettering": "MCCORMICK'S BUILDING",
@@ -210,6 +333,21 @@
     "line": 7206,
     "text": "fflREMEN'S BENEVOLENT ASSOCIATION",
     "read_as": "FIREMEN'S BENEVOLENT ASSOCIATION HALL— East side Dearborn, bet. Randolph and Washington."
+   }
+  },
+  {
+   "id": "masonic_temple",
+   "name": "Masonic Temple",
+   "lettering": "MASONIC TEMPLE",
+   "face": "dearborn_e_randolph_washington",
+   "along": 0.656,
+   "placed_by": "number",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 612,
+    "line": 160093,
+    "text": "Masonic Temple, K5 and 87 Dearborn",
+    "read_as": "MASONIC TEMPLE— 85 and 87 Dearborn."
    }
   },
   {
@@ -334,6 +472,21 @@
    }
   },
   {
+   "id": "mccormick_s_building_lake",
+   "name": "McCormick's Building",
+   "lettering": "MCCORMICK'S BUILDING",
+   "face": "lake_n_michigan_wabash",
+   "along": 0.04,
+   "placed_by": "corner",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 54,
+    "line": 7268,
+    "text": "Mc(()RMlcK'S BUILDING— Lake, nw. cor. Mich-",
+    "read_as": "MCCORMICK'S BUILDING— Lake, nw. cor. Michigan av."
+   }
+  },
+  {
    "id": "cobb_s_block_lake",
    "name": "Cobb's Block",
    "lettering": "COBB'S BLOCK",
@@ -417,6 +570,21 @@
     "page": 54,
     "line": 7113,
     "text": "ANDREWS' BUILDING— East side LaSalle, bet."
+   }
+  },
+  {
+   "id": "tyler_block",
+   "name": "Tyler Block",
+   "lettering": "TYLER BLOCK",
+   "face": "lasalle_e_south_lake",
+   "along": 0.5,
+   "placed_by": "between",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 55,
+    "line": 7416,
+    "text": "TYLER BLOCK— East side LaSalle, bet. Lake and",
+    "read_as": "TYLER BLOCK— East side LaSalle, bet. Lake and S. Water."
    }
   },
   {
@@ -692,6 +860,51 @@
    }
   },
   {
+   "id": "scammon_s_building",
+   "name": "Scammon's Building",
+   "lettering": "SCAMMON'S BUILDING",
+   "face": "randolph_n_michigan_wabash",
+   "along": 0.04,
+   "placed_by": "corner",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 55,
+    "line": 7372,
+    "text": "SCAMMON'S BUILDING-Randolph, nw. cor.",
+    "read_as": "SCAMMON'S BUILDING— Randolph, nw. cor. Michigan av."
+   }
+  },
+  {
+   "id": "bowen_s_building",
+   "name": "Bowen's Building",
+   "lettering": "BOWEN'S BUILDING",
+   "face": "randolph_n_michigan_wabash",
+   "along": 0.5,
+   "placed_by": "between",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 54,
+    "line": 7136,
+    "text": "BOVVEN'S BUILDINCi— North side of Randolph",
+    "read_as": "BOWEN'S BUILDING— North side of Randolph, bet. Michigan and Wabash avs."
+   }
+  },
+  {
+   "id": "mckee_s_building",
+   "name": "McKee's Building",
+   "lettering": "MCKEE'S BUILDING",
+   "face": "randolph_n_michigan_wabash",
+   "along": 0.96,
+   "placed_by": "corner",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 54,
+    "line": 7273,
+    "text": "McKEES BLILDING— Itandolph, DC. cor. Wabash",
+    "read_as": "MCKEE'S BUILDING— Randolph, ne. cor. Wabash av."
+   }
+  },
+  {
    "id": "odd_fellows_hall",
    "name": "Odd Fellows' Hall",
    "lettering": "ODD FELLOWS' HALL",
@@ -892,6 +1105,21 @@
     "line": 7289,
     "text": "MECHANK s' BUILDING— South side Washing-",
     "read_as": "MECHANICS' BUILDING— South side Washington, bet. 5th av. and LaSalle."
+   }
+  },
+  {
+   "id": "blake_s_building",
+   "name": "Blake's Building",
+   "lettering": "BLAKE'S BUILDING",
+   "face": "washington_s_lasalle_fifth",
+   "along": 0.941,
+   "placed_by": "number",
+   "source_id": "edwards_chicago_directory_1871",
+   "listing": {
+    "page": 54,
+    "line": 7131,
+    "text": "BLAKE'S lUlDING— IfW and 182 Washinjrton.",
+    "read_as": "BLAKE'S BUILDING— 180 and 182 Washington."
    }
   },
   {

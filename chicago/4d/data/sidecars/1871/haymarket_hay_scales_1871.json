@@ -1,0 +1,327 @@
+{
+  "id": "haymarket_hay_scales_1871",
+  "phase": "hay_scales_1868_1871",
+  "name": "The city weigher's hay scales, Haymarket",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/haymarket_hay_scales_1871__hay_scales_1868_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1868-08-24",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "chicago_common_council_proceedings_1868_69",
+      "chicago_common_council_proceedings_1870_71",
+      "chicago_common_council_proceedings_1871_72"
+    ],
+    "note": "Moved here by the order of 24 August 1868, and still weighing on West Randolph Street in May 1871. The hay market's lease at Desplaines and Sebor streets was ordered in July 1871 and it stood there by October 1872; no meeting before the fire says it had moved, so the scales stand in the 1871 scene (inferred, L-1871-markets-parks-4194)."
+  },
+  "change_note": "",
+  "history": "When the hay market came to West Randolph Street in 1868 the city weigher's scales came with it, set near Union Street. Every load sold was weighed on its wagon, the wagon weighed again empty and the weigher's certificate given; 33,740 loads were weighed in the year to May 1871.",
+  "placement": {
+    "local_e": -633.2,
+    "local_n": -247.5,
+    "rotation_deg": 0.0,
+    "position_confidence": "inferred",
+    "position_sources": [
+      "chicago_common_council_proceedings_1868_69",
+      "chicago_common_council_proceedings_1870_71"
+    ],
+    "position_note": "The Council's order of 24 August 1868 put the city weigher's scales and building 'on the site of the present scales near Union street' when the hay market moved to West Randolph Street (Proceedings 1868-69, pp. 182-183); the market and its weighing were still there in May 1871 (Proceedings 1870-71). Which side of Union Street and of the crown they stood on is not known; set just west of the corner on the north row's line. The footprint's origin is local E -633.20 N -247.50.",
+    "symbolic_location": "In the Haymarket on West Randolph Street, just west of Union Street.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        0,
+        0
+      ],
+      [
+        4.27,
+        0
+      ],
+      [
+        4.27,
+        4.590000000000001
+      ],
+      [
+        0,
+        4.590000000000001
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "chicago_common_council_proceedings_1868_69"
+    ],
+    "note": "The platform and the house beside it, reconstructed (L-1871-markets-parks-4194)."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "confidence": "inferred",
+        "fire": {
+          "fate": "survived",
+          "left": "whole",
+          "sources": [
+            "chicago_landmarks_fulton_randolph_2015"
+          ],
+          "note": "West of the river, beside the West Market Hall, which the fire did not reach (the designation report, p. 9)."
+        },
+        "blocks": [
+          {
+            "name": "the scale house",
+            "box": [
+              0.91,
+              0.0,
+              3.35,
+              1.83
+            ],
+            "storeys": [
+              2.4
+            ],
+            "wall": "clapboard_bare",
+            "roof": {
+              "kind": "gable",
+              "h": 0.7,
+              "eave": 0.25,
+              "covering": "shingle",
+              "ridge": "x"
+            },
+            "faces": {
+              "N": {
+                "bays": {
+                  "at": [
+                    1.22
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.7,
+                    "h": 0.8,
+                    "sill": 1.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "at": [
+                    0.92
+                  ]
+                },
+                "storeys": [
+                  {
+                    "kind": "door_flat",
+                    "w": 0.8,
+                    "h": 2.0,
+                    "sill": 0.0,
+                    "hood": "none"
+                  }
+                ]
+              },
+              "S": "blank",
+              "W": "blank"
+            },
+            "confidence": "reconstructed",
+            "sources": [
+              "chicago_common_council_proceedings_1869_70"
+            ],
+            "note": "The city weigher's office, the 'office building' he furnished at his own cost with his scales ($660 the lot, the City Weigher's letter of 15 March 1870): a one-room frame house with the scale's beam inside, a window onto the platform and a door to the east. Its size, its boards and roof are reconstructed (L-1871-markets-parks-4194)."
+          }
+        ],
+        "timbers": [
+          {
+            "box": [
+              0.0,
+              2.0,
+              4.27,
+              4.44
+            ],
+            "z": [
+              0.0,
+              0.1
+            ],
+            "material": "plank",
+            "confidence": "reconstructed",
+            "sources": [
+              "chicago_common_council_proceedings_1868_69",
+              "chicago_common_council_proceedings_1869_70",
+              "chicago_common_council_proceedings_1870_71",
+              "chicago_common_council_proceedings_1871_72"
+            ],
+            "note": "The wagon platform of the city weigher's hay scales, where a load was weighed on its wagon and the wagon weighed again empty (the hay ordinance of 1872): fourteen feet by eight, planked, on the north row's line; its size and its planking are reconstructed (L-1871-markets-parks-4194)."
+          },
+          {
+            "box": [
+              0.0,
+              1.85,
+              4.27,
+              2.0
+            ],
+            "z": [
+              0.0,
+              0.14
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "chicago_common_council_proceedings_1868_69",
+              "chicago_common_council_proceedings_1869_70",
+              "chicago_common_council_proceedings_1870_71"
+            ],
+            "note": "The platform's curb, a timber along each long side (reconstructed)."
+          },
+          {
+            "box": [
+              0.0,
+              4.44,
+              4.27,
+              4.590000000000001
+            ],
+            "z": [
+              0.0,
+              0.14
+            ],
+            "confidence": "reconstructed",
+            "sources": [
+              "chicago_common_council_proceedings_1868_69",
+              "chicago_common_council_proceedings_1869_70",
+              "chicago_common_council_proceedings_1870_71"
+            ],
+            "note": "The platform's curb, a timber along each long side (reconstructed)."
+          }
+        ],
+        "note": "The city weigher's hay scales in the Haymarket: a wagon platform and a small frame scale house, set near Union Street by the Council's order of 24 August 1868 and still weighing the market's loads in May 1871.",
+        "sources": [
+          "chicago_common_council_proceedings_1868_69",
+          "chicago_common_council_proceedings_1869_70",
+          "chicago_common_council_proceedings_1870_71"
+        ]
+      },
+      "confidence": "inferred",
+      "sources": [
+        "chicago_common_council_proceedings_1868_69",
+        "chicago_common_council_proceedings_1869_70",
+        "chicago_common_council_proceedings_1870_71"
+      ],
+      "note": "The city weigher's hay scales in the Haymarket: a wagon platform and a small frame scale house, set near Union Street by the Council's order of 24 August 1868 and still weighing the market's loads in May 1871."
+    },
+    "function": {
+      "value": "small_utility_building",
+      "confidence": "attested",
+      "sources": [
+        "chicago_common_council_proceedings_1868_69",
+        "chicago_common_council_proceedings_1869_70"
+      ],
+      "note": "The city weigher's scales and his office building (Proceedings 1868-69, 1869-70)."
+    },
+    "built": {
+      "value": 1868,
+      "confidence": "inferred",
+      "sources": [
+        "chicago_common_council_proceedings_1868_69"
+      ],
+      "note": "Set here when the hay market moved to West Randolph Street (order of 24 August 1868)."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "chicago_common_council_proceedings_1868_69",
+      "citation": "Chicago Common Council. Proceedings of the Common Council of the City of Chicago, for the municipal year 1868 (meetings of 4 May 1868 to 6 December 1869). Chicago: Republican Company, 1870.",
+      "url": "https://archive.org/details/proceedingsofcom04chic",
+      "archived_url": "https://archive.org/download/proceedingsofcom04chic/proceedingsofcom04chic_djvu.txt",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Council's order of 24 August 1868 moving the hay market to West Randolph Street between Desplaines and Halsted streets",
+        "that the city weigher's scales and building went with it, the scales set 'near Union street'",
+        "that other hay scales, privately kept, also stood on the West Randolph market in 1868"
+      ],
+      "what_it_does_not_supply": [
+        "the scales' exact place, size or form, or the building's",
+        "which side of Union Street, or of the street's crown, they stood on"
+      ]
+    },
+    {
+      "source_id": "chicago_common_council_proceedings_1869_70",
+      "citation": "Chicago Common Council. Proceedings of the Common Council of the City of Chicago, for the municipal year 1869-70 (meetings of 6 December 1869 to 5 December 1870). Chicago: Republican Company, 1870.",
+      "url": "https://archive.org/details/proceedingsofcom05chic",
+      "archived_url": "https://archive.org/download/proceedingsofcom05chic/proceedingsofcom05chic_djvu.txt",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "that the city weigher had his own scales and an office building, and what they cost ($660)"
+      ],
+      "what_it_does_not_supply": [
+        "where the scales stood, or their size or form"
+      ]
+    },
+    {
+      "source_id": "chicago_common_council_proceedings_1870_71",
+      "citation": "Chicago Common Council. Proceedings of the Common Council of the City of Chicago, for the municipal year 1870-71 (meetings of 5 December 1870 to 27 November 1871). Chicago, 1871.",
+      "url": "https://archive.org/details/proceedingsofcom06chic",
+      "archived_url": "https://archive.org/download/proceedingsofcom06chic/proceedingsofcom06chic_djvu.txt",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "the Board of Public Works' list, in April 1871, of improvements proposed but not yet submitted to the Council, with Lake Street's repaving among them",
+        "the date the Council confirmed the assessment for Clark Street's oak-block repaving (4 September 1871)",
+        "that the hay market, and the weighing of its loads by the city weigher (33,740 loads in the year), were still on West Randolph Street in May 1871"
+      ],
+      "what_it_does_not_supply": [
+        "whether any repaving of Lake Street was begun or let by contract before 8 October 1871 (an absence in the proceedings is not proof)",
+        "the state of the pavement block by block",
+        "whether the hay market had moved to Desplaines and Sebor streets before 8 October 1871 (none of the volume's later meetings says it had)"
+      ]
+    },
+    {
+      "source_id": "chicago_common_council_proceedings_1871_72",
+      "citation": "Chicago Common Council. Proceedings of the Common Council of the City of Chicago, for the municipal year 1871-72 (meetings of 4 December 1871 to 30 November 1872). Chicago: Rand, McNally & Co., 1872.",
+      "url": "https://archive.org/details/proceedingsofcom07chic",
+      "archived_url": "https://archive.org/download/proceedingsofcom07chic/proceedingsofcom07chic_djvu.txt",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "that the Randolph Street hay market was still known by that name after the fire",
+        "how a load of hay was weighed: the loaded wagon, then the wagon empty, on the city weigher's scales"
+      ],
+      "what_it_does_not_supply": [
+        "the date the hay market and its scales left West Randolph Street"
+      ]
+    },
+    {
+      "source_id": "chicago_landmarks_fulton_randolph_2015",
+      "citation": "Commission on Chicago Landmarks. Fulton-Randolph Market District: Final Landmark Designation Report. City of Chicago, Department of Planning and Development, Historic Preservation Division; adopted by the City Council May 13, 2015.",
+      "url": "https://www.chicago.gov/content/dam/city/depts/zlup/Historic_Preservation/Publications/Final_Designation_Report.pdf",
+      "archived_url": "",
+      "tier": 4,
+      "tier_label": "later scholarship",
+      "what_it_supplies": [
+        "the West Market Hall's year (1850), its place in the middle of Randolph Street west of Desplaines, its bell tower, its upper-floor hall and police station, and its survival of the fire",
+        "the widening of Randolph Street from Desplaines to Halsted and its use as the Haymarket after an 1860 ordinance, farmers selling from wagons in the street"
+      ],
+      "what_it_does_not_supply": [
+        "the hall's measured size, or the widened street's width",
+        "the number of wagons in the street on a given day"
+      ]
+    }
+  ],
+  "research_note": "HAYMARKET HAY SCALES, built by T-4194 for the 1871 scene. On 24 August 1868 the Common Council moved the hay market from Market Street to West Randolph Street between Desplaines and Halsted streets, 'and that the present city weigher's scales and building be removed to the last named place, and the city weigher's scales be located on the site of the present scales near Union street' (Proceedings 1868-69, pp. 182-183). The weigher furnished his own scales and office building, $660 in all (his letter of 15 March 1870, Proceedings 1869-70). In May 1871 the Committee on Markets found the market still on West Randolph Street and 33,740 loads weighed in the year (Proceedings 1870-71); a new ground at Desplaines and Sebor streets was being leased that July. The platform and house are drawn at the common size of a wagon scale; their size, form and exact place are reconstructed.",
+  "research_doc": "",
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/haymarket_hay_scales_1871__hay_scales_1868_1871.light.glb"
+  }
+}

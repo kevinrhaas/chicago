@@ -158,11 +158,6 @@
               0.8
             ],
             "wall": "limestone",
-            "cornice": {
-              "kind": "light",
-              "proj": 0.12,
-              "material": "stone_trim"
-            },
             "roof": {
               "kind": "flat",
               "covering": "stone_trim"
@@ -177,9 +172,10 @@
             "sources": [
               "northwestern_hidden_truths_couch_tomb",
               "hmdb_10664_couch_tomb",
-              "chicago_park_district_couch_tomb"
+              "chicago_park_district_couch_tomb",
+              "commons_burley_couch_tomb_2020"
             ],
-            "note": "The attic block over the entablature, which bears the family's name (its letters not drawn)."
+            "note": "The attic block over the entablature, plain-faced with no cornice of its own, bearing the family's name in a sunk panel on its front (the lettered board below), as today's photographs show it."
           }
         ],
         "face_boxes": [
@@ -285,6 +281,28 @@
             "note": "The hoods over the tablets."
           }
         ],
+        "sheet": "couch_tomb_1871",
+        "lettered": [
+          {
+            "board": "couch",
+            "block": 2,
+            "face": "N",
+            "s0": 1.1,
+            "s1": 2.9,
+            "z": [
+              3.58,
+              3.98
+            ],
+            "d": 0.03,
+            "confidence": "attested",
+            "sources": [
+              "commons_burley_couch_tomb_2020",
+              "northwestern_hidden_truths_couch_tomb",
+              "hmdb_10664_couch_tomb"
+            ],
+            "note": "'COUCH', raised capitals without serifs in a sunk panel with round ends, centred on the front of the attic block, as today's photographs show it (Burley's of 2020, the close one 2020-9474). The panel's size is read from them against the tomb and the face stands in for the carver's letters; that the name was cut in 1858 is reconstructed, no source read dating it (L-1871-couch-lettering-4194)."
+          }
+        ],
         "note": "The Couch family's tomb, read from today's photographs of it (Northwestern's Hidden Truths; HMDB): it has not changed since 1858 but for the iron fence, which is a replica.",
         "sources": [
           "northwestern_hidden_truths_couch_tomb",
@@ -351,6 +369,23 @@
       ]
     },
     {
+      "source_id": "commons_burley_couch_tomb_2020",
+      "citation": "Couch Tomb, Lincoln Park, Chicago, Illinois. Photographs by Paul R. Burley, 13 June 2020, Wikimedia Commons, File:Couch Tomb Lincoln Park Chicago Illinois 2020-9468.jpg (the tomb's north front from the north-west) and 2020-9474.jpg (the attic block's lettered panel, close); CC BY-SA 4.0.",
+      "url": "https://commons.wikimedia.org/wiki/File:Couch_Tomb_Lincoln_Park_Chicago_Illinois_2020-9474.jpg",
+      "archived_url": "",
+      "tier": 4,
+      "tier_label": "later scholarship",
+      "what_it_supplies": [
+        "the word on the tomb: COUCH, once, on the front of the attic block over the entablature, centred",
+        "its letters: raised capitals without serifs, round C and O, plain stems, standing in a sunk panel with round ends",
+        "the panel's proportion: about a third of the attic front wide and half its height, the letters filling about three quarters of its length"
+      ],
+      "what_it_does_not_supply": [
+        "when the letters were cut: 1858 or later",
+        "measured sizes: the panel and letters are read off the photographs against the tomb"
+      ]
+    },
+    {
       "source_id": "hmdb_10664_couch_tomb",
       "citation": "The Historical Marker Database (HMDB). 'Couch Tomb' marker, Lincoln Park, Chicago, entry 10664, with contributors' photographs of the tomb.",
       "url": "https://www.hmdb.org/m.asp?m=10664",
@@ -383,7 +418,7 @@
       ]
     }
   ],
-  "research_note": "THE COUCH TOMB, built by T-4194 for the 1871 scene. Ira Couch's family vault, built in 1858 to the design of John M. Van Osdel, of stone weighing some fifty tons (Chicago Park District), the only family tomb left where the City Cemetery was. It stands south of North LaSalle Drive on the axis of North Stockton Drive. Its form is read from today's photographs: a vault of coursed grey limestone, an iron door between pilasters, two blank marble tablets under hoods, a projecting entablature and an attic block; the iron fence round it today is a replica.",
+  "research_note": "THE COUCH TOMB, built by T-4194 for the 1871 scene. Ira Couch's family vault, built in 1858 to the design of John M. Van Osdel, of stone weighing some fifty tons (Chicago Park District), the only family tomb left where the City Cemetery was. It stands south of North LaSalle Drive on the axis of North Stockton Drive. Its form is read from today's photographs: a vault of coursed grey limestone, an iron door between pilasters, two blank marble tablets under hoods, a projecting entablature and an attic block with the family's name, COUCH, in raised letters in a sunk panel; the iron fence round it today is a replica.",
   "research_doc": "",
   "review_required": false,
   "asset_lods": {

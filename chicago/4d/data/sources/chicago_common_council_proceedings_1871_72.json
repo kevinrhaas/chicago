@@ -1,0 +1,26 @@
+{
+  "id": "chicago_common_council_proceedings_1871_72",
+  "type": "legal",
+  "citation": "Chicago Common Council. Proceedings of the Common Council of the City of Chicago, for the municipal year 1871-72 (meetings of 4 December 1871 to 30 November 1872). Chicago: Rand, McNally & Co., 1872.",
+  "author": "City of Chicago, Common Council",
+  "date": "1872",
+  "describes_date": "1871-12-04/1872-11-30",
+  "repository": "Internet Archive, digitized from a library copy (the Newberry Library)",
+  "url": "https://archive.org/details/proceedingsofcom07chic",
+  "archived_url": "https://archive.org/download/proceedingsofcom07chic/proceedingsofcom07chic_djvu.txt",
+  "locator": "Meeting of 22 January 1872 (about p. 58): a petition of wholesale dealers in butchers' meats 'occupying places of business on the ground known as the Randolph street hay market'. Ordinance of August 1872 on hay markets (about p. 433): the city weighers to 'provide themselves with proper scales' and weigh each cart, wagon or sled load of hay, the vehicle weighed again empty. October 1872 (pp. 510, 624): rent for 'the ground now occupied for a hay market' at Desplaines and Sebor streets, and an ordinance establishing the West Division hay market there.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A publication of the City of Chicago dated 1872; public domain in the United States by age.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4194) in the Internet Archive's OCR text of the scan (the djvu.txt at archived_url), searched for every mention of the hay market, hay scales and the city weigher. The page images were not opened, so the printed page numbers are the OCR's.",
+  "note": "By January 1872 the ground of the Randolph Street hay market was let to dealers in butchers' meats; by October 1872 the West Side's hay market stood at Desplaines and Sebor streets. How a load was weighed (loaded, then empty) is the 1872 ordinance's.",
+  "what_it_supplies": [
+    "that the Randolph Street hay market was still known by that name after the fire",
+    "how a load of hay was weighed: the loaded wagon, then the wagon empty, on the city weigher's scales"
+  ],
+  "what_it_does_not_supply": [
+    "the date the hay market and its scales left West Randolph Street"
+  ]
+}

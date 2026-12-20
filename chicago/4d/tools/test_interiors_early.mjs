@@ -358,12 +358,15 @@ test('every plan of one rectangle is drawn as it was before buildings of several
     // traced blocks, so every 1871 plan count and digest moves with it; and a garret flight now
     // keeps the passage past the stair well below (lib/roof.mjs), which moves the houses' digest.
     // T-4422: more blocks fitted to the sheets (and their rows pushed back) move them again.
-    '1871 shops': [9862, '42d904d2d57d75018ec6eb0075f170259b819679046833a47226e61151f309ea'],
+    // 1871 leftovers rounds 2-4 (2026-12-20, #3059): Conley's Patch framed, Ogden's Grove hall, the
+    // academies and Church of the Messiah take the generic buildings on their ground (2 houses fewer),
+    // and the re-laid lots move the shops' occupancy readings.
+    '1871 shops': [9862, '858c399ad926e072fd39268c6e7889867c30e75609ca28b5459dee86820c5770'],
     // T-4078: a kitchen ell partitioned off the back range of 1,919 of these houses, and over it
     // a servant's room or a water closet; a house without an ell is planned byte for byte as before.
     // T-4080: closets, chimney breasts, coves and double parlours' archways and sliding doors
     // in about 2,800 of these houses (counted before T-4169), from their own seed
-    '1871 houses': [5042, '5d14d49f38e11482bc6f97eb94b71bac982b6c714eb2f46ddedd6230fa5fbae7'],
+    '1871 houses': [5040, '89cc5c4e946623eea8392790c3d59d714bc7e68ebbaea6f27a4d918122ad50a7'],
     '1871 works': [9917, 'a1d0fdb52aac8a05dfda0a2cf25386878a67797ae14eb5c9d4d87ea2f63f79ab'],
   });
 });

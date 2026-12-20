@@ -122,7 +122,10 @@ USES = ('scene', 'other_scene', 'exclusion', 'research', 'unused')
 # Batch #3073 with #3064's peoples' villages, Battleship Illinois and caravels read
 # 480,950 bytes: raised to 484 KB by the owner's choice (2026-12-20), the 120 KB
 # compressed first-open limit unchanged and every citation kept.
-INDEX_BUDGET = 484_000
+# The 1871 leftovers rounds 2-4 (#3059: directory pages, Carbutt's stereographs, Ogden's
+# Grove notices) on top of that batch read 487,762 bytes (109,528 gzipped): raised to 490 KB
+# by the owner's choice (2026-12-20), the 120 KB compressed first-open limit unchanged.
+INDEX_BUDGET = 490_000
 GRADES = {'attested', 'inferred', 'reconstructed'}
 GRADE_ALIASES = {'documented': 'attested', 'conjectural': 'reconstructed',
                  'unknown': 'reconstructed', 'not_1835_resident': 'reconstructed'}

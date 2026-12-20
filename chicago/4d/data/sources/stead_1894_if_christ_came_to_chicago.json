@@ -1,0 +1,27 @@
+{
+  "id": "stead_1894_if_christ_came_to_chicago",
+  "type": "book",
+  "citation": "Stead, William T. If Christ Came to Chicago! A Plea for the Union of All Who Love in the Service of All Who Suffer. Chicago: Laird & Lee, 1894.",
+  "author": "William Thomas Stead",
+  "date": "1894",
+  "describes_date": "1893-1894, with remarks on earlier years",
+  "repository": "Internet Archive",
+  "url": "https://archive.org/details/ifchristcametoc00stea",
+  "locator": "Chapter 'The Scarlet Woman', p. 239: Carrie Watson's 'brown stone house in Clark Street has long been one of the scandals of Chicago. She was there before the fire and is there still', and her gifts to 'the only churches in her neighbourhood, one a Catholic just across the way'; Appendix, the personal-property assessments table, p. 444: 'Carrie V. Watson, 441 S. Clark St.'",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1894 in the United States; public domain.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4196) on the Internet Archive's page images of pp. 239 and 444 (page/239, page/444 of this item), and in its OCR text.",
+  "note": "A reformer's survey of Chicago in the winter of 1893-94. Its account of the houses of Clark Street is polemical; it is used here only for an address, a name and a place relative to a church, which it states plainly.",
+  "what_it_supplies": [
+    "that Carrie V. Watson was assessed at 441 S. Clark Street in 1893",
+    "that her house in Clark Street was a brothel in 1894 and, by Stead's account, stood there before the fire of 1871",
+    "that a Catholic church stood just across the way from it"
+  ],
+  "what_it_does_not_supply": [
+    "anything about the house in 1871 beyond 'there before the fire'",
+    "the house's form, or which lot on the block it stood on"
+  ]
+}

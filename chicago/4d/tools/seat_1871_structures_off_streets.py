@@ -68,6 +68,10 @@ REFUSED: dict[str, str] = {
         "the market hall stood in the middle of Randolph Street, which was widened round it from Desplaines "
         "to Halsted (T-4194; City of Chicago, Fulton-Randolph Market District report, pp. 4, 8): its place "
         "is the street's crown, and the horse cars part round it",
+    "haymarket_hay_scales_1871":
+        "the city weigher's hay scales stood in the Haymarket, the widened Randolph Street, 'near Union street' "
+        "(T-4194; Council order of 24 August 1868): the wagons drove onto them in the street, on the market "
+        "ground between the north row of farmers' wagons and the horse cars' north track",
 }
 
 

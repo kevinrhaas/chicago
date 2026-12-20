@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1675,
+  "count": 1688,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -236,6 +236,14 @@
     {
       "id": "chicago_water_tower_1871",
       "name": "The Water Tower (W. W. Boyington, 1869), Chicago Avenue at Pine Street"
+    },
+    {
+      "id": "christian_brothers_academy_1871",
+      "name": "Academy of the Christian Brothers, Van Buren Street"
+    },
+    {
+      "id": "church_of_the_messiah_wabash_1871",
+      "name": "Church of the Messiah (Unitarian), Wabash Avenue at Hubbard Court"
     },
     {
       "id": "city_bridewell_1871",
@@ -890,6 +898,10 @@
       "name": "Hayes School, Leavitt Street"
     },
     {
+      "id": "haymarket_hay_scales_1871",
+      "name": "The city weigher's hay scales, Haymarket"
+    },
+    {
       "id": "heacock_house_monroe",
       "name": "Russel E. Heacock's House, Monroe Street"
     },
@@ -940,6 +952,10 @@
     {
       "id": "holy_family_girls_school_1871",
       "name": "Holy Family School for Girls, West Taylor Street"
+    },
+    {
+      "id": "holy_name_academy_1871",
+      "name": "Academy of the Holy Name (Sisters of Charity), Huron Street"
     },
     {
       "id": "holy_name_cathedral_1871",
@@ -2362,6 +2378,10 @@
       "name": "Ogden School, Chestnut Street"
     },
     {
+      "id": "ogdens_grove_hall_1871",
+      "name": "Ogden's Grove Hall and saloon, Clybourn Avenue"
+    },
+    {
       "id": "old_bank_building",
       "name": "The Old Bank Building"
     },
@@ -2484,6 +2504,10 @@
     {
       "id": "potawatomi_trading_lodges_1812",
       "name": "The Potawatomi lodges by the river, 1812"
+    },
+    {
+      "id": "prairie_avenue_seminary_1871",
+      "name": "Prairie Avenue Seminary, Prairie Avenue"
     },
     {
       "id": "protection_hook_ladder_1871",
@@ -19455,14 +19479,14 @@
       "covers": [],
       "scope": {
         "enumeration": "structures.land_owner[constructed_section_grid]",
-        "count": 175
+        "count": 176
       },
       "recorded": "2026-09-04",
       "revised": null,
       "fields": [
         {
           "label": "Scope",
-          "text": "structures.land owner[constructed section grid] — 175 structures (173 until later work's Adams House and the Great Central Depot's passenger house in the 1871 scene, 2026-12-12, both on the lake-front ground east of Michigan Avenue; 159 until fourteen of later work's 1871 schools, asylums and homes, North Market Hall and livery stables, 2026-12-05, all north of the river but one, Brookman & Skinner's stable on the United States reservation; 157 until two of later work's 1871 buildings from the bird's-eye views, 2026-12-04; 150 until later work's Coventry, Gund and Rescue engine and ladder houses, Huck hose house, Third Precinct police station, Deaconess Hospital and U.S. Marine Hospital in the 1871 scene, 2026-12-04; 147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
+          "text": "structures.land owner[constructed section grid] — 176 structures (175 until later work's Academy of the Holy Name in the 1871 scene, 2026-12-19, on the North Side ground Alexander Wolcott entered in 1830; 173 until later work's Adams House and the Great Central Depot's passenger house in the 1871 scene, 2026-12-12, both on the lake-front ground east of Michigan Avenue; 159 until fourteen of later work's 1871 schools, asylums and homes, North Market Hall and livery stables, 2026-12-05, all north of the river but one, Brookman & Skinner's stable on the United States reservation; 157 until two of later work's 1871 buildings from the bird's-eye views, 2026-12-04; 150 until later work's Coventry, Gund and Rescue engine and ladder houses, Huck hose house, Third Precinct police station, Deaconess Hospital and U.S. Marine Hospital in the 1871 scene, 2026-12-04; 147 until later work's George F. Rumsey house, North Presbyterian Church and St. James' Church in the 1871 scene, 2026-12-04, all three on the north fraction of section 10; 141 until later work's Second Presbyterian Church, later work's Illinois Central Land Department and later work's blocks north and east of Field, Leiter & Co., north of the church and west of Wabash in the 1871 scene, 2026-11-30, all east of State Street on the reservation tract's ground like Field, Leiter & Co.; 139 until later work's Rush Medical College and Chicago Historical Society in the 1871 scene, 2026-11-30, both on the North Side ground Alexander Wolcott entered in 1830; 138 until later work's White Stockings ball ground in the 1871 scene, 2026-11-30, whose west fence stands on the same reservation tract's ground; 136 until later work's Booksellers' Row and Drake Block in the 1871 scene, 2026-11-29, both east of State Street on the reservation tract's ground like Field, Leiter & Co.; 135 until later work's Field, Leiter & Co. store in the 1871 scene, 2026-11-21, whose corner east of State Street stands on the reservation tract's ground; 130 until later work's stable, lodging house, bake-house, dairy and garden of the Kinzie establishment in the 1812 scene, 2026-10-22, all five behind the Kinzie house on the north fraction of section 10 and carrying its tract (“The Kinzie establishment of 1812: which pictured building is which, where the unpictured ones stand, their sizes, and the rulings on du Sable's bill of sale”); 128 until later work's Kinzie house and its fenced green in the 1812 scene, 2026-10-15, both on the north fraction of section 10, which the resolve land tracts tool --build reaches on the constructed grid (“The Kinzie house in 1812: its size, its set-back, its piazza's measure, the green's corners and where its trees stand”); 123 until later work's five barns in the yards of the Wolcott-Kinzie core's houses, 2026-10-08, all five on the constructed grid (“Five invented barns in the yards of the Wolcott-Kinzie core's houses”); 122 until later work's stable on the Indiana North Wolcott block, 2026-10-08; 103 until later work carried the 26 ordinary dwellings the schedule had dealt to Kinzie's Addition's two subdivided blocks south of Michigan Street, 2026-10-05, nineteen of them on the constructed grid; 104 until later work folded beaubien new residence into the Beaubien homestead, 2026-10-03; 99 until later work's five Kinzie Street trade roofs east of Dearborn, 2026-10-03; 98 until later work's emigrants' camp on the same shore, 2026-10-02; 97 until later work's land-sale camp on the reservation shore, 2026-10-02; 94 until later work's boarding house, stable and privy on the Indiana North Cass block, 2026-10-02)"
         },
         {
           "label": "Decision",
@@ -19490,6 +19514,7 @@
         }
       ],
       "work_refs": [
+        "T-4193",
         "T-4166",
         "T-3955",
         "T-4005",
@@ -99430,12 +99455,114 @@
       ]
     },
     {
+      "id": "L-1871-academies-4193",
+      "title": "The Prairie Avenue Seminary, the Christian Brothers' academy and the Academy of the Holy Name, read on the directory's page images",
+      "section": "per_subject",
+      "subjects": [
+        "christian_brothers_academy_1871",
+        "holy_name_academy_1871",
+        "prairie_avenue_seminary_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "christian_brothers_academy_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "christian_brothers_academy_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "christian_brothers_academy_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_name_academy_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_name_academy_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "holy_name_academy_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        },
+        {
+          "domain": "structure",
+          "structure": "prairie_avenue_seminary_1871",
+          "phase": "school_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "prairie_avenue_seminary_1871",
+          "phase": "school_1871",
+          "aspect": "form.composition"
+        },
+        {
+          "domain": "structure",
+          "structure": "prairie_avenue_seminary_1871",
+          "phase": "school_1871",
+          "aspect": "position"
+        }
+      ],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-14, on the 1871 missing-places audit (\"tell me if anything at all is missing\", then \"seminaries and nunneries\"); the two academies this work left because the directory's scanned text tore their numbers are read on its page images and built, and the Academy of the Holy Name, which Andreas puts in a building of its own, with them."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards' 1871 directory read on the page images: 'ACADEMY OF THE CHRISTIAN BROTHERS—99 East Van Buren', 'ACADEMY OF THE HOLY NAME—295 and 297 Huron', 'PRAIRIE AVENUE SEMINARY—821 Prairie av.' (p. 48), 'Christian Brothers College, Bro. Mathew, prin. 99 Van Buren' (p. 198); Prairie Avenue 'is numbered to correspond with State' (street guide, p. 60), '586 State, cor 12th' (p. 53) and G. S. Ingraham at '882 Prairie av.' (p. 461), the corner lot north-west of Eighteenth Street (old No. 882, the Tribune's permit of 8 August 1875). Andreas vol. 2: the academy at No. 99 Van Buren Street 1869-1871 (p. 115); the Prairie Avenue Seminary, Oscar Fullaber, Nos. 819 and 821 Prairie Avenue, 1870-1871, grown from Mrs. Alice Barker's school at No. 819 of 1868 (p. 116); the Academy of the Holy Name moved in 1861 into an old college building moved to Nos. 295-97 Huron Street and destroyed in the fire (p. 404). Andreas vol. 3, p. 416: the Catholic library association's first meeting 'in the Academy of the Christian Brothers, on Van Buren Street'. Colbert and Chamberlin, p. 293: 'Christian Brothers' College, $80,000' among the fire's losses."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "all three forms (no picture of any was found): the Prairie Avenue Seminary as a brick house of two storeys and an attic, the Christian Brothers' academy as a four-storey brick school under a mansard, the Academy of the Holy Name as a two-storey frame house (Andreas says only 'an old college building' moved to the lot); every footprint's size. Their places along their streets: Nos. 819-821 Prairie Avenue read on a line between two numbers the directory prints (586 State at Twelfth Street, 882 Prairie at Eighteenth), about 22 m south of Sixteenth Street, the east side taken for the odd numbers; No. 99 Van Buren Street read from the corner numbers of the five downtown east-west streets the scene anchors (their median), at Fourth Avenue, on the north side at the corner west of Fourth Avenue; Nos. 295-97 Huron Street where the scene's numbering model puts them (its pooled rate, no anchor on Huron), on the north side. For the first two the scene's numbering model, which numbers Prairie Avenue and Van Buren Street at a pooled rate, would put them a block or more away, and is not followed."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a lot-numbered atlas or Sanborn-type plan of 1869-71 for Prairie Avenue at Sixteenth Street, Van Buren Street at Fourth Avenue and Huron Street west of State; any picture of the three buildings; for the numbering, a period street-numbering table for Van Buren and Huron Streets."
+        },
+        {
+          "label": "Covers",
+          "text": "`prairie_avenue_seminary_1871.school_1871.footprint`, `prairie_avenue_seminary_1871.school_1871.form.composition`, `prairie_avenue_seminary_1871.school_1871.position`, `christian_brothers_academy_1871.school_1871.footprint`, `christian_brothers_academy_1871.school_1871.form.composition`, `christian_brothers_academy_1871.school_1871.position`, `holy_name_academy_1871.school_1871.footprint`, `holy_name_academy_1871.school_1871.form.composition`, `holy_name_academy_1871.school_1871.position`."
+        },
+        {
+          "label": "Review",
+          "text": "the research notes on institutions 1871; at 16:00 on 8 October 1871 stand on Prairie Avenue south of Sixteenth Street, at Van Buren Street and Fourth Avenue, and on Huron Street west of State Street."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19 (T-4193)."
+        }
+      ],
+      "work_refs": [
+        "T-4193"
+      ]
+    },
+    {
       "id": "L-1871-markets-parks-4194",
       "title": "The West Market Hall and the Haymarket, the Couch tomb, the old Catholic Cemetery, Washington Skating Park Hall, and Doolittle's and Miller Brothers' ship yards",
       "section": "per_subject",
       "subjects": [
         "catholic_cemetery_1871",
         "couch_tomb_1871",
+        "haymarket_hay_scales_1871",
         "washington_skating_park_hall_1871",
         "west_market_hall_1871"
       ],
@@ -99466,6 +99593,12 @@
         },
         {
           "domain": "structure",
+          "structure": "haymarket_hay_scales_1871",
+          "phase": "hay_scales_1868_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
           "structure": "washington_skating_park_hall_1871",
           "phase": "hall_by_1871",
           "aspect": "footprint"
@@ -99492,19 +99625,19 @@
         },
         {
           "label": "Not invented",
-          "text": "the West Market Hall built in 1850 in the middle of Randolph Street west of Desplaines, the street widened for it from Desplaines to Halsted and made the city's hay market by an 1860 ordinance, farmers selling from their wagons in the street, the hall torn down about a year after the fire (City of Chicago, Fulton-Randolph Market District designation report, pp. 4, 8-9); its two storeys, gable to the east and bell tower (Palmatary's 1857 view, key 19); its upper hall's evening schools of 1856 and the Second Precinct Station at its west end (Andreas vol. 2). The Couch tomb's place, year, architect and weight (Chicago Park District; HMDB) and its form (today's photographs; the tomb is unchanged since 1858). The Catholic Cemetery \"On North side, bet. Schiller and North av.\" (Edwards 1871), lettered by Mitchell's 1870 map from Dearborn Street to the lake, faced by houses on Dearborn Street (Andreas's fire narrative). Washington Skating Park Hall at \"W. Randolph se. cor. Sheldon\" (Edwards 1871, public halls). E. M. Doolittle's dry dock at 64 West Charles Street, between Van Buren and Harrison on the South Branch, and Miller Bros.' ship yard on the North Branch at North Halsted (Edwards 1871)."
+          "text": "the West Market Hall built in 1850 in the middle of Randolph Street west of Desplaines, the street widened for it from Desplaines to Halsted and made the city's hay market by an 1860 ordinance, farmers selling from their wagons in the street, the hall torn down about a year after the fire (City of Chicago, Fulton-Randolph Market District designation report, pp. 4, 8-9); its two storeys, gable to the east and bell tower (Palmatary's 1857 view, key 19); its upper hall's evening schools of 1856 and the Second Precinct Station at its west end (Andreas vol. 2). The Couch tomb's place, year, architect and weight (Chicago Park District; HMDB) and its form (today's photographs; the tomb is unchanged since 1858). The Catholic Cemetery \"On North side, bet. Schiller and North av.\" (Edwards 1871), lettered by Mitchell's 1870 map from Dearborn Street to the lake, faced by houses on Dearborn Street (Andreas's fire narrative); its 1845 plat's twenty-foot square lots with north-south alleys five and six feet wide between their columns, burials stopped in 1866, families moving their dead to Calvary from 1860, and the ground still a cemetery of some thirty acres in December 1872, its bodies taken up from 1873 (Bannos, Hidden Truths, reading the plat and the Tribune of 1872, 1873 and 1876); its graves marked with crosses 'in every manner of design, somber with black paint or bright with fanciful colors, or still white in chiseled marble', on monuments and modest graves, and with headstones and foot-stones on graded mounds (Pinkerton 1878, of 1857, pp. 74-85). Washington Skating Park Hall at \"W. Randolph se. cor. Sheldon\" (Edwards 1871, public halls). The city weigher's scales and building moved to West Randolph Street with the hay market by the Council's order of 24 August 1868, the scales 'located on the site of the present scales near Union street' (Proceedings 1868-69, pp. 182-183); the weigher furnished his own scales and office building, $660 the lot (his letter of 15 March 1870, Proceedings 1869-70); the market still on West Randolph Street in May 1871, 33,740 loads weighed in the year (Proceedings 1870-71, 15 May 1871); a load weighed on its wagon and the wagon again empty (the hay ordinance of 1872, Proceedings 1871-72). E. M. Doolittle's dry dock at 64 West Charles Street, between Van Buren and Harrison on the South Branch, and Miller Bros.' ship yard on the North Branch at North Halsted (Edwards 1871)."
         },
         {
           "label": "What is reconstructed",
-          "text": "the widened street's width, 36.6 m, read off the building lines that face each other across West Randolph Street today (OpenStreetMap, OpenStreetMap contributors. Building outlines along West Randolph Street…); the hall's size (the State Street hall's eighty feet long), its bays, round-arched stall openings, colours and its tower's size; how the Randolph Street horse cars passed the hall (here their two tracks part round it and close up beyond); the farmers' wagons, thirteen in two rows in the street west of Union Street, drawn empty, with no hay load or weigh scale. The Couch tomb's measurements and its iron railing's form (today's is a replica). The Catholic Cemetery's bounds against the shore and the Lake Hospital, its board fence, its path and its trees, and its graves: one patch by Dearborn Street, the rows, the gaps left by the removals to Calvary, every marker's kind, size and place, and no crosses (the marker kit has none). Washington Skating Park Hall's whole form, a two-storey frame hall, and its size; its skating ground is not drawn. Both ship yards' plans: the dry dock's size (64 by 14 m), its flooded basin shut at the quay, the shops and timber stacks; Miller Brothers' corner of the crossing (the north-west), its two launching ways and the vessel in frame on its stocks."
+          "text": "the widened street's width, 36.6 m, read off the building lines that face each other across West Randolph Street today (OpenStreetMap, OpenStreetMap contributors. Building outlines along West Randolph Street…); the hall's size (the State Street hall's eighty feet long), its bays, round-arched stall openings, colours and its tower's size; how the Randolph Street horse cars passed the hall (here their two tracks part round it and close up beyond); the farmers' wagons, thirteen in two rows in the street west of Union Street, each loaded with loose hay heaped above its box's sides: how full each load is, the heap's shape and lean and its colour (the 1812 haystacks' combed-hay sheet) are reconstructed, and so is that every wagon stands loaded at the scene's hour. The city weigher's hay scales: a planked wagon platform fourteen feet by eight and a one-room frame scale house beside it, their size, form and boards drawn at the common size of a wagon scale; their place, just west of Union Street on the north row's line, is read from 'near Union street', and that they still stood there on 8 October 1871 is inferred (the Council ordered a new hay market leased at Desplaines and Sebor streets in July 1871, and no meeting before the fire says it had moved). The Couch tomb's measurements and its iron railing's form (today's is a replica). The Catholic Cemetery's bounds against the shore and the Lake Hospital, its board fence, its path and its trees, and its graves: one patch by Dearborn Street (the whole ground was still graves in 1871), laid in the plat's twenty-foot lots and six-foot alleys though the patch lies south of Burton Place, on ground added after the 1845 plat; which lots stand emptied for Calvary (about one in six), how full each is and its graves' rows; every marker's kind, design, paint, size, lean and place, and the mix of them (about two graves in ten unmarked or their wooden marker gone, four in ten a painted wooden cross, half of those black, the rest headstones, pine head-boards as in the City Cemetery, white marble crosses on stepped bases with foot-stones, and in a few better-off lots a cross on a pedestal or an obelisk at the lot's head). Pinkerton's evergreens in the family lots and graveled walks are not drawn. Washington Skating Park Hall's whole form, a two-storey frame hall, and its size; its skating ground, the whole block south of the hall to Washington Street and east to Ada Street (Chicago Tribune, 11 November 1862), is not drawn, because no notice of the park after February 1867 was found (the exclusions record Washington Skating Park's ice ground (Randolph, Sheldon, Washington and Ada streets)). Both ship yards' plans: the dry dock's size (64 by 14 m), its flooded basin shut at the quay, the shops and timber stacks; Miller Brothers' corner of the crossing (the north-west), its two launching ways and the vessel in frame on its stocks."
         },
         {
           "label": "How to resolve",
-          "text": "a plat or a photograph of the Haymarket before 1872 would fix the street's width, the hall's size and the rails' way round it; a plan of the Catholic Cemetery or its removal records would place its graves; a view of the West Side skating park or of the two yards would replace their forms."
+          "text": "a plat or a photograph of the Haymarket before 1872 would fix the street's width, the hall's size and the rails' way round it, and show the wagons' loads and the scales; the date the hay market left West Randolph Street (a Council meeting of the summer of 1871, or a newspaper) would confirm or remove the scales; a plan of the Catholic Cemetery south of Burton Place, its removal records or a photograph of it before 1873 would place its graves and fix their markers; a view of the West Side skating park or of the two yards would replace their forms, and a notice, atlas or deed of 1868-71 showing the skating park still kept would let its ice be laid on its block."
         },
         {
           "label": "Covers",
-          "text": "`west_market_hall_1871.market_hall_1850_1871.footprint`, `couch_tomb_1871.tomb_1858_1871.footprint`, `catholic_cemetery_1871.graves_1871.footprint`, `catholic_cemetery_1871.graves_1871.form.composition`, `washington_skating_park_hall_1871.hall_by_1871.footprint`, `washington_skating_park_hall_1871.hall_by_1871.form.composition`, `catholic_cemetery_1871.built`."
+          "text": "`west_market_hall_1871.market_hall_1850_1871.footprint`, `haymarket_hay_scales_1871.hay_scales_1868_1871.footprint`, `couch_tomb_1871.tomb_1858_1871.footprint`, `catholic_cemetery_1871.graves_1871.footprint`, `catholic_cemetery_1871.graves_1871.form.composition`, `washington_skating_park_hall_1871.hall_by_1871.footprint`, `washington_skating_park_hall_1871.hall_by_1871.form.composition`, `catholic_cemetery_1871.built`."
         },
         {
           "label": "Review",
@@ -99512,7 +99645,7 @@
         },
         {
           "label": "Recorded",
-          "text": "2026-12-18 (T-4194)."
+          "text": "2026-12-18 (T-4194); the Catholic Cemetery's lots and markers, the hay loads and the hay scales 2026-12-19 (T-4194)."
         }
       ],
       "work_refs": [
@@ -100221,6 +100354,86 @@
       ],
       "work_refs": [
         "T-4413"
+      ]
+    },
+    {
+      "id": "L-1871-couch-lettering-4194",
+      "title": "The family's name on the Couch tomb's attic block",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "draw the word COUCH that today's photographs show on the tomb's attic block, which this work had left undrawn (\"its letters not drawn\"), as a lettered board on the attic's north front."
+        },
+        {
+          "label": "Evidence",
+          "text": "Paul R. Burley's photographs of 13 June 2020 on Wikimedia Commons (Couch Tomb, Lincoln Park, Chicago, Illinois: 2020-9474, the panel close; 2020-9468 and 2020-9470, the whole front), cross-checked with the photographs at HMDB 10664 and Northwestern's Hidden Truths: the one word COUCH, raised capitals without serifs (round C and O, plain stems) standing in a sunk panel with round ends, centred on the front of a plain attic block that has no cornice of its own."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "that the name was cut in 1858: it is drawn as today's photographs show it, and no source read says when it was cut. The panel's size (1.76 by 0.36 m) and height on the block, read off the photographs against the tomb's own reconstructed size; the letter face, a geometric sans standing in for the carver's letters; the stone's colour, matched to the limestone the tomb is drawn in; the relief drawn as painted light and shadow on a flat board, not modelled."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a record of the tomb's building (Van Osdel's papers, a contract or a notice of 1858) or a photograph from before 1900 would date the lettering; a measured drawing of the tomb would give the panel's size."
+        },
+        {
+          "label": "Review",
+          "text": "node the markets parks shots 1871 tool../../site <out> --stands couch-tomb-front; in the 1871 scene stand north of the tomb in the old City Cemetery and look south at its front."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19 (T-4194)."
+        }
+      ],
+      "work_refs": [
+        "T-4194"
+      ]
+    },
+    {
+      "id": "L-1871-vice-4196",
+      "title": "C. V. Watson's boarding house at 441 South Clark Street, on a generated front across Clark Street from St. Peter's church",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "This work, the 1871 vice districts: a place is drawn only where a period or near-period source locates it, and only as a card on an existing front, with factual text. Edwards' 1871 directory prints 'Watson C. V. boardinghouse, 441 Clark' in its alphabetical list (p. 927, read on the page image; the classified 'Boarding Houses' does not carry it). the 1871 occupancy generator now takes a short reviewed list of such alphabetical lines (`ALPHABETICAL`), places each after the classified listings on the block face its sources name, and the card (the walkthrough's city context code) names it with its printed line and page image."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards’ Annual Directory of the City of Chicago, 1871 p. 927 (the listing); Stead, William T. If Christ Came to Chicago! A Plea for the Union of All Who… p. 444 ('Carrie V. Watson, 441 S. Clark St.', assessed 1893) and p. 239 (her house in Clark Street 'there before the fire', a Catholic church 'just across the way'); Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time p. 400 (St. Peter's, German Catholic, at the south-west corner of Clark and Polk); Asbury, Herbert. Gem of the Prairie: An Informal History of the Chicago… p. 136 (No. 441 South Clark 'between Polk and Taylor')."
+        },
+        {
+          "label": "What is inferred",
+          "text": "that the 1871 directory's C. V. Watson is the Carrie V. Watson Stead names at the same number (the name and the number); that the house stood on the east side of Clark Street between Polk and Taylor, opposite St. Peter's (Stead's church across the way, the one Catholic church on that stretch, and Asbury's block). Clark Street's own numbers are anchored only as far as Monroe Street (No. 159); read on at the anchors' rate they would put No. 441 a block further south, just past Taylor Street, so the occupancy's other listings on this stretch may stand about a block south of their true doors."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "which building on the block face it was (the generated row nearest the point across from the church, context1871 core 0052 023 n r12); its form, storeys and size, which are the generated city's (a frame shop front; Stead's 'brown stone house' is of 1894, and no picture of it in 1871 is known); the head count. The card states the house's later use only as Stead states it, cited and graded, never as a fact of 1871. The Chicago Tribune of 22 January 1871 (a notice naming 'the house of Mrs. Carrie Watson, No. 441 South Clark st.') and of 24 March 1872 were not re-read for this change (the Library of Congress pages would not load) and are not used. The building takes no residence placed by the street's numbering (the 1871 residents generator): by that numbering this block face is about No. 385, and a card that printed both addresses would contradict itself; the residents the numbering would have put here stand next door."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a lot-numbered atlas of 1869-71 or the 1870 census enumerator's street numbers for Clark Street south of Harrison, which would fix where No. 441 stood on the block and anchor the street's numbers past Monroe."
+        },
+        {
+          "label": "Review",
+          "text": "python3 -I the 1871 occupancy generator --check, `--self-test`; node the 1871 occupancy card test; the research notes on vice 1871; in 1871, stand on Clark Street at Polk by St. Peter's and open the card of the front across the street."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4196"
       ]
     },
     {
@@ -101037,6 +101250,297 @@
       ],
       "work_refs": [
         "T-4421"
+      ]
+    },
+    {
+      "id": "L-1871-block-names-4192-r3",
+      "title": "Nine more of the 1871 city record's halls and buildings placed, six lettered on drawn fronts",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the 1871 leftovers' third round on this work, whose first pass left out the city record's entries off the shop faces and those its entry does not put on a corner or number. Each entry a source puts on a corner or a number is now in the block names data and lettered wherever a drawn front stands at that place, as “The 1871 business blocks' names lettered across their fronts, and the shops' awnings to the photograph of Dearborn Street” letters the others: the Masonic Temple (85 and 87 Dearborn), Blake's Building (180 and 182 Washington), Wheeler's Building (South Water, south-east corner of Clark, lettered on its Clark Street front), and, on faces drawn for the lettering alone where the directory's faces stop (east of Wabash; LaSalle north of Lake; Dearborn south of Monroe), McKee's Building (Randolph, north-east corner of Wabash), Bowen's Building (north side of Randolph between Michigan and Wabash), Scammon's Building (Randolph, north-west corner of Michigan), McCormick's Building (Lake, north-west corner of Michigan), the Shepard Building (Dearborn, south-east corner of Monroe, in the directory's body; the city record has it between Monroe and Adams) and the Tyler Block (east side of LaSalle between Lake and South Water). A front's card names its block."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards’ Annual Directory of the City of Chicago, 1871: the city record's \"Public halls, blocks and buildings\", pp. 54-55, read off the page images (Internet Archive leaves n45 and n46) where the scan garbles a letter or a number (Blake's numbers, \"180 and 182\", which the book heads \"BLAKE'S BUIDING\"); the alphabetical list's \"Masonic Temple, 85 and 87 Dearborn\" (p. 612, leaf n605) with the lodges' meetings \"at Masonic Temple, 85 Dearborn\" (p. 50), where the city record says only \"East side Dearborn, nr. Washington\"; Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time has the Temple on Dearborn Street, burnt in 1871."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "which drawn front carries each name: the corner front the entry names, the front at its number's share of the face, or a front about the middle of a face it is between the ends of; Wheeler's Building on the Clark Street front of its corner, South Water having no face here; the lettering faces' lines, drawn through the same fitted streets as the directory's faces; the lettering's form (“The 1871 business blocks' names lettered across their fronts, and the shops' awnings to the photograph of Dearborn Street”). Blake's Building, Scammon's Building and the Tyler Block stand in the data with no lettered front: no drawn front stands at Blake's number or at Scammon's corner (the corner lot is drawn open, its nearest fronts about 10 m back on both streets), and no drawn front faces LaSalle on the Tyler Block's side."
+        },
+        {
+          "label": "Not placed",
+          "text": "Light Guard Hall (\"State, cor. Randolph\": no source found says which corner; Andreas has only the earlier hall in Couch's building) and Walker's Block (the city record's \"cor. Couch place\" and the alphabetical list's \"cor. Court pl.\" disagree, and neither says which side of the alley); the rest of the list as the research notes on downtown 1871 notes."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a Rascher or Sanborn-type plan of 1869-71 for these blocks, a Tribune notice naming Light Guard Hall's corner, or a photograph of any of these fronts."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4192"
+      ]
+    },
+    {
+      "id": "L-1871-rooms-4193",
+      "title": "Named rooms on the 1871 town's generated buildings: colleges, dispensaries, a library, baths, banks and telegraph offices",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Put thirty institutions and offices Edwards' 1871 directory prints at an address on the card of a generated 1871 building, as a row \"rooms and offices\" beside whatever else the card says: Bryant and Stratton's business college (in the Larmon Block, Clark and Washington), Dyhrenfurth's school, ladies' seminary and commercial college (116-124 Randolph), the University of Chicago's law department (122 LaSalle), the College of Pharmacy (77 Dearborn), Bennett Medical College (180-182 Washington), the Brainard Free Dispensary (Jefferson and Randolph), the Chicago Library Association (50 LaSalle), four baths, eleven banks and trust companies and the banks' clearing house, and four telegraph companies' offices and a telegraph school. Each is placed by its printed number on the directory's numbering of the downtown faces (the directory fronts data), by its printed corner, or in the building of its named block; where no front looks onto the street at that number, in the building whose side stands on that stretch. Soldan & Ward's baths at 92 State are put in the St. James Hotel, which Andreas says took in Nos. 92-98 State. Fifteen more reviewed lines are not placed, each with its reason (no number, no side to the street's numbers, a structure with its own card, or sources that disagree)."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards’ Annual Directory of the City of Chicago, 1871: the City and County Record, p. 48 (Internet Archive leaf n39), and the classified 'Banks' and 'Baths' (pp. 980-982, leaves n975-n977) and 'Telegraph Companies' (p. 1102, leaf n1103), each line read on the page image; the block names data (the Larmon Block's corner, p. 54); Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time, vol. 2, p. 508 (the St. James Hotel's numbers)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which generated building holds the room is inferred from the street numbering, never surveyed: the 1871 numbers are not a hundred to a block, and the face numbering spaces them evenly between its anchors, so a room may stand a front or two from its door. The building's form is the generated city's. The directory prints the address, not the floor, so the card does not say which storey; \"rooms\" and \"upstairs\" are not claimed except where the line prints a room number. Several numbers fall on one building where the generated fronts are wide."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A plat or fire-insurance atlas of 1869-71 with street numbers on the downtown lots, or photographs showing the boards of these institutions, would set each room on its own building."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4193",
+        "T-4192"
+      ]
+    },
+    {
+      "id": "L-1871-churches-pictures-4193-r4",
+      "title": "The Church of the Messiah rebuilt from Carbutt's stereographs and moved to Wabash Avenue",
+      "section": "per_subject",
+      "subjects": [
+        "church_of_the_messiah_wabash_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "church_of_the_messiah_wabash_1871",
+          "phase": "church_1863_1871",
+          "aspect": "footprint"
+        }
+      ],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner, 2026-12-14, on the 1871 missing-places leftovers (the churches drawn as massing only, I6 and I8): rebuild each one a period picture shows. Of the plain massings, only the Church of the Messiah has a picture of the building as it stood in 1871; it is built to it, and moved to where its sources put it."
+        },
+        {
+          "label": "Evidence",
+          "text": "John Carbutt's stereographs '179.—Unitarian Church, Wabash Avenue' and '21. Church of the Messiah, Wabash av.' (J. Paul Getty Museum 84.XC.979.2761 and 84.XC.979.2690, about 1865-1875, public domain; John Carbutt, stereograph '179.—Unitarian Church, Wabash Avenue', albumen…, John Carbutt, stereograph number 21 of his Chicago views, 'Church of the…): the front in three parts, the nave's gable between two buttress-towers with octagons and spirelets, the aisles' raking parapets and corner pinnacles, the corbel tables, the rose, the three round-arched windows, the doorway in its moulded ring over its steps, the aisles' windows, the south side's ventilators. Andreas vol. 2, p. 439: the lot 'on Wabash Avenue, north of Hubbard Court' chosen in 1862, the church dedicated in 1863, and in 1871 'it stood on the very verge of the burned district, but was saved by the use of gunpowder'. Edwards 1871: 'Wabash av. corner Hubbard ct.'"
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the front's width, 18.26 m (the width of the earlier research massing), which sets the scale of every height read through the camera solved on the frontal view, and the camera's focal length (2100 px, a stereo lens of about five inches), which the picture cannot fix on its own; the length, 39.28 m, and the east end; the north side's windows, drawn after the front's; the roofs' slate and pitch behind the parapets; the stone's colour, pale in a sepia print; the tracery and mouldings, simplified. The place: the north-east corner of Wabash Avenue and Hubbard Court, the front 2.2 m behind the avenue's building line and the south wall 0.6 m behind the court's. The research massing earlier work placed for it stood on Cass Street at Michigan Street in the North Division, where the plan's Hubbard Street had been read for Hubbard Court; it is withdrawn from 1871."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a measured width or a lot number on Wabash Avenue would fix the scale and the place; a picture of the north side or the east end would replace their forms."
+        },
+        {
+          "label": "Covers",
+          "text": "`church_of_the_messiah_wabash_1871.church_1863_1871.footprint`."
+        },
+        {
+          "label": "Review",
+          "text": "the carbutt 179 match data; in 1871 stand on the west side of Wabash Avenue a little north of Hubbard Court and look north-east."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4193",
+        "T-4007"
+      ]
+    },
+    {
+      "id": "L-1871-ogdens-grove-4194",
+      "title": "Ogden's Grove on Clybourn Avenue, its hall and saloon, fence and trees",
+      "section": "per_subject",
+      "subjects": [
+        "ogdens_grove_hall_1871"
+      ],
+      "covers": [
+        {
+          "domain": "structure",
+          "structure": "ogdens_grove_hall_1871",
+          "phase": null,
+          "aspect": "built"
+        },
+        {
+          "domain": "structure",
+          "structure": "ogdens_grove_hall_1871",
+          "phase": "hall_by_1871",
+          "aspect": "footprint"
+        },
+        {
+          "domain": "structure",
+          "structure": "ogdens_grove_hall_1871",
+          "phase": "hall_by_1871",
+          "aspect": "form.composition"
+        }
+      ],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Lay Ogden's Grove as a wooded park ground on the north-east side of Clybourn Avenue, from Willow Street and Sheffield Avenue 165 m south-east along the avenue and back to Bissell Street (about 0.9 ha), with 92 grove trees, a trodden path from a gate on the avenue, a board fence round it, and a tall one-storey frame hall with a lower saloon beside it on its Clybourn Avenue front, 14 m down from the grove's tip at Sheffield Avenue and Willow Street. It stands unburnt in the 1871 scene."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards's 1871 directory: \"Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.\" (Edwards’ Annual Directory of the City of Chicago, 1871). The same keeper at 415 Clybourn Avenue in 1888 (Wm. C. Hollister & Bro.'s Annual Guide to Picnic Grounds and Summer Resorts in…); \"Ogden's Grove on Willow street, on the north side\" in 1885 (August Spies et al., plaintiffs in error, vs. the People of the State of…); \"Clybourn u. Willow\", \"Ecke Willow und Clybourn Aves.\" in 1891-1903 (Abendpost (Chicago), notices of summer festivals at Ogden's Grove: 27 June…); \"Ogden's Grove on Clybourn avenue\", reached west along North Avenue, in 1875-76 (Chicago Tribune: advertisement of a festival 'At Ogden's Grove', 1 August 1875). The fire \"reached Wright's Grove and Ogden's Grove, where its progress was impeded by the dampness of the timber\" (The Great Chicago Conflagration: its origin and progress, as given in the…; Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time)."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The side of the corner (the north-east side of Clybourn Avenue, south-east of Willow Street), the grove's bounds and size, since no plat, map or description of its extent was found and Clybourn Avenue's house numbers are not anchored in this project; the number, kind and place of every tree; the board fence and its gate; the path. The hall's and saloon's size, form, colour and place on the front; no picture or description of them was found. That the grove stands whole: the fire accounts say the fire reached it and was slowed by its wet timber, while the 1871 fire outline this project draws runs east of Halsted Street, several blocks east, so the outline is kept and the grove is drawn unburnt. Wright's Grove (Clark Street and Diversey Avenue) is past the scene's north edge and is not drawn."
+        },
+        {
+          "label": "Covers",
+          "text": "`ogdens_grove_hall_1871.hall_by_1871.footprint`, `ogdens_grove_hall_1871.hall_by_1871.form.composition`, `ogdens_grove_hall_1871.built`."
+        },
+        {
+          "label": "How to resolve",
+          "text": "An atlas or insurance sheet of the 1870s or 1880s drawing the grove (a Rascher or Sanborn sheet of Clybourn Avenue), a view of the hall, or a period description of the grove's grounds would fix the bounds, the trees and the buildings."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4194"
+      ]
+    },
+    {
+      "id": "L-1871-conleys-patch-4196",
+      "title": "Conley's Patch drawn in frame, Monroe to Quincy Street, Market to Wells Street",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "In the box from Market Street to Wells Street and from Monroe Street to Quincy Street, every building of the context city whose form the generator chose is drawn in frame: a brick or stone store row becomes two-storey frame stores, a brick house its frame counterpart, a brick works a shed, each eave scaled to the new form. Footprints, ids and rows are kept; a building whose 1868-9 Sanborn reading gives its storeys and construction keeps the sheet's form."
+        },
+        {
+          "label": "Evidence",
+          "text": "Sheahan and Upton (1871, quoted by Andreas, vol. 2 pp. 719-720): the first South Side fire caught a tenement \"about midway between Adams, Monroe, Wells (Fifth Avenue) and Market streets, and surrounded by one and two story wooden houses\", then \"another group of low, wooden buildings, known as 'Conley's Patch,' densely covered with saloons, tumble-down hovels and sheds\" (Sheahan, James W., and George P. Upton; Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time). Colbert and Chamberlin (1871): \"two or three blocks of pine rookeries known as 'Conley's Patch'\" (Elias Colbert and Everett Chamberlin, Chicago and the Great Conflagration). The Tribune, quoted by Andreas: the area \"wholly covered with wooden structures\"; Andreas: \"the remaining portion of 'Conley's Patch,' south of Adams Street\"."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "The south line at Quincy Street (the sources put part of the Patch south of Adams Street and give \"two or three blocks\", not its last street); that every generated building in the box is frame, though the sources allow a brick building among them; the two-storey frame store as the form of a store row (the sources say one and two storeys; the one-storey store form is kept for buildings the Sanborn sheet reads at one storey); the stores and houses kept where the sources speak of hovels and sheds, because the footprints are kept. The tenement of three storeys is not singled out. No brothel or other vice is drawn or named."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A plat or insurance sheet of the blocks between Monroe and Van Buren streets west of Wells Street before the fire (the 1868-9 Sanborn sheets beyond sheet 14's Wells Street frontage, if any survive), or a view of the Patch, would place its frame and brick buildings one by one."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4196"
+      ]
+    },
+    {
+      "id": "L-1871-offices-4192-r4",
+      "title": "The 1871 newspaper offices and small hotels on the generated buildings' cards",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Put the newspaper and publication offices and the small hotels Edwards' 1871 directory prints at an address on the card of a generated 1871 building, extending the reviewed list of “Named rooms on the 1871 town's generated buildings: colleges, dispensaries, a library, baths, banks and telegraph offices” (the 1871 occupancy generator `ROOMS`). Forty-three offices are placed: seven daily papers other than the Tribune and the Times (the Evening Journal, Evening Mail, Evening Post, Republican, Union, Journal of Commerce and Die Freie Presse) and thirty-six weekly, monthly and other papers (the Western Rural, The Interior, the Workingman's Advocate, the Northwestern Christian Advocate, the Western Railway Guide and the rest), each by its printed number on the directory's numbered faces, on an anchored street's numbering on the printed side, or in its named block. Four hotels are placed, Hutchinson's European Hotel and the Schall's, New York and Washington Houses, as rooms of the building their address reaches: every building there already carries another listed business or a directory sign, so none is named as a whole building. A line is never put on a generated building the town does not stand: where the only building an address reaches gives way to a structure or skyline landmark drawn on its ground (the Union National Bank Building, Farwell Hall, the Bee Hive, the Brevoort House's corner under the Giles & Acton works), it is set down as not placed and names that structure (under structures); eleven of round 3's thirty rooms, which stood on such buildings, are set down so too, and its Traders' National Bank moves to the standing building nearest its number. Ninety-five new lines and thirteen re-read round-3 lines are set down as not placed, each with its reason (no number, a street with no side to its numbers or not drawn, a structure with its own card, already named on a card, too far past the last anchor). Re-read, none of round 3's fifteen unplaced rooms places. No hotel is lettered on a front: no photograph of any of them is read."
+        },
+        {
+          "label": "Evidence",
+          "text": "Edwards’ Annual Directory of the City of Chicago, 1871: the classified 'Newspapers and Publications' (pp. 1053-1054, Internet Archive leaves n1050-n1051) and 'Hotels' (pp. 1030-1031, leaves n1027-n1028), each line read on the page image (the OCR misreads several numbers: 145 Madison as '1 15', 106 Madison as '100', 166 Washington as '106', 285 State as '985'); the block names data for the Shepard Building and Larmon Block."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Which generated building holds each office or hotel is inferred from the street numbering, never surveyed, as in “Named rooms on the 1871 town's generated buildings: colleges, dispensaries, a library, baths, banks and telegraph offices”; where an anchored street's number lies past the book's last anchor on it (Clark Nos. 162-194, Dearborn No. 191, Randolph Nos. 207-244) it is read on at the anchors' rate, no more than fifty numbers, and may stand a front or two off. That the four hotels kept rooms above other businesses is not claimed; the directory prints the address, not the floor. Where two numbers or two addresses are printed (the Chicago Union at 231 Randolph and 106 Madison) the card is on the one the town's numbering reaches best. That a structure stands where a not-placed line's number falls is the town's numbering, not a claim that the office was in that structure."
+        },
+        {
+          "label": "How to resolve",
+          "text": "A plat or fire-insurance atlas of 1869-71 with street numbers on the lots, a newspaper's own masthead address with a description of its building, or a photograph of a hotel's front would set each on its own building and allow the hotel's name to be lettered."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19."
+        }
+      ],
+      "work_refs": [
+        "T-4192",
+        "T-4193"
+      ]
+    },
+    {
+      "id": "L-1871-catholic-cemetery-finish-4194",
+      "title": "The old Catholic Cemetery's graveled walks, ten-foot thoroughfare and arborvitae",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-19",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "the owner's list of the 1871 places still missing (\"File all five groups\", 2026-12-14); the patch of graves left its walks as grass and drew no evergreens, both of which Pinkerton saw there."
+        },
+        {
+          "label": "Evidence",
+          "text": "Pinkerton, *Criminal Reminiscences and Detective Sketches* (1878, ch. III, of the summer of 1857): a foot-stone \"fell from the elevation of the graded mound with a sharp crash upon the graveled walk below\" (p. 84); he hid \"within a heavy clump of arbor vita ornamenting a family lot\" (p. 80) and ran past \"Mounds, headstones, clumps of evergreens\" (p. 85). Bannos, *Hidden Truths* (reading the cemetery's plat of 1845; text only, its rights unresolved): the alleys between the columns of twenty-foot lots run north and south, five and six feet wide, and the main thoroughfares are ten feet wide. The arborvitae is drawn as the project's grown American arborvitae (the walkthrough's tree model code thuja occidentalis, the front yards' plant). Sources: Allan Pinkerton, Criminal Reminiscences and Detective Sketches, Pamela Bannos. 'Hidden Truths: The Chicago City Cemetery and Lincoln Park'…."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "the walks' plan: the patch's four alleys between its five columns of lots are graveled, the middle one ten feet wide as a thoroughfare, the others six; where the plat's walks and thoroughfares ran south of Burton Place is not known, so these follow the patch's own lots, and the two columns east of the thoroughfare stand 1.22 m further east than before. The gravel's colour. Which lots keep a clump of arborvitae (about three in ten of the lots of families with some means, in a grave's room the lot left empty), how many plants (one to three), their height (about 3.5 to 6 m, unclipped, a planting of the 1840s and 50s) and that they still stood in 1871. This replaces the sentence of “The West Market Hall and the Haymarket, the Couch tomb, the old Catholic Cemetery, Washington Skating Park Hall, and Doolittle's and Miller Brothers' ship yards” that says Pinkerton's evergreens and graveled walks are not drawn. Not drawn still: the vault at the north-west corner of the plat's central crossing of thoroughfares and the Gateway on Dearborn Street midway through the 1845 ground, which only Bannos's reading of the plat places (rights unresolved) and no source read describes; lot railings or curbs, which no source read describes here."
+        },
+        {
+          "label": "How to resolve",
+          "text": "a plan of the cemetery south of Burton Place, the plat itself with its rights cleared, or a photograph of the ground before 1873 would place the walks, the thoroughfares, the vault and the gateway and show the planting."
+        },
+        {
+          "label": "Review",
+          "text": "node the markets parks shots 1871 tool../../site <out> --stands catholic-graves,catholic-graves-low; at 16:00 on 8 October 1871 stand on North Dearborn Street south of North Avenue and look east over the graves."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-19 (T-4194)."
+        }
+      ],
+      "work_refs": [
+        "T-4194"
       ]
     },
     {
@@ -103527,6 +104031,108 @@
       "work_refs": [
         "T-4444",
         "T-4446"
+      ]
+    },
+    {
+      "id": "L-1933-rounded-vehicles-4447",
+      "title": "The 1933 cars, trucks, streetcars and buses drawn rounded",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends “Parked cars as early-1930s sedans, in mixed paint” (the parked sedan's shape), “The Chrysler demonstration field: its band, HUMP and fence, three running sedans, and a car a visitor rides or drives” (the test sedans' body), “Cars and trucks on the South Side streets” (the moving sedans, coupes and stake trucks), “Surface Lines streetcars and their wires” (the streetcar's roof) and “Chicago Motor Coach double-deck buses on Michigan and South Park” (the double-deck coach's body). The owner (2026-12-20) found the cars \"still pretty blocky\", so every 1933 vehicle is drawn with rounded forms where it had boxes, in the same envelope and the same paints. (1) The parked sedan (the fair lots, the 1729 Prairie lot, the Nash carrier, the General Motors and Chrysler showrooms): the body is lofted through sections that bulge at the waist and turn in at the belt, with its tail rounded in plan; the cabin's glass leans in to a crowned roof with rolled edges, rounded down over the back, with a small rounded back light and a slightly raked windscreen; the hood is crowned, narrows from the cowl and runs into a nickel radiator shell with a rounded top and a slight V, its grille recessed behind a lip and barred on Full; each fender is a crowned arc with a skirt on its outer edge, swept in a curve down to the running board; the wheels have a domed nickel hub cap, a painted disc, a rounded tyre wall and tread (16 steps a turn, 10 on Light); the headlamps are bullet lamps on stalks; the bumpers bow forward and wrap back at the ends. Nothing in it is a box but the frame, the running boards and the small tail lamps. The proportions follow the low closed sedans of 1932–33 in general (Ford, Plymouth and Chevrolet built cars of this kind); it is no particular make. (2) The Chrysler test sedans take the same body, fenders, lamps and bumpers, with their cabins open over the seats as before; their own door panels, seats, dash and turning wheels are unchanged. (3) The moving sedans and coupes: rounder sections (five steps a corner, two on Light), crowned hood and roof, a cab rounded over at the back and a tail rounded in plan, crowned and skirted wings on smoothed profiles, wheels with hub caps, and bullet headlamps. The stake truck's hood and cab are crowned, its cab corners rounded in plan under a crowned black roof, and its wings and lamps follow the cars'. (4) The streetcar's arched roof is drawn in finer steps and hooded down over each vestibule, and the monitor's ends are bullnosed. (5) The double-deck coach's lower body, upper deck and roof are rounded at their corners in plan and section, with a crowned roof. (6) The Greyhound tractors' bodies have quarter-round top corners where they had a bevel, and the nose is rounded in plan; the trailers' roof rolls are drawn in finer steps. Far off, every vehicle keeps its plain box form."
+        },
+        {
+          "label": "Evidence",
+          "text": "None specific to the shapes. The sources of the liberties amended here still stand for what they give (the lots, the streets, the lines and the fleets); none shows a particular car's, truck's, streetcar's or coach's body closely enough to measure. The general form of American closed cars of 1932–33 (rounded radiator shells, skirted fenders, bullet lamps, bowed bumpers) is general knowledge of the period, not a cited source."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every curve, radius, crown and section; the shape of the grille, lamps, hub caps and bumpers; the rounding of the streetcar's and coach's roofs; the Greyhound tractor's rounded nose. The envelopes, wheel positions and paints are those of the liberties amended."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Dated 1933 photographs of the fair's parking fields, of South Side street traffic, of a Surface Lines car of the type on these lines, of a Chicago Motor Coach double-decker, and of a Greyhound auto-liner tractor from the front."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4447"
+      ]
+    },
+    {
+      "id": "L-1933-fair-finishes-4451",
+      "title": "The materials the fair's buildings and furniture are drawn in",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Amends the finish estimates of the walkthrough's fair materials 1933 code (the eleven finishes: plaster, painted sheet, stone, wood, rock, roof, glass, metal, shingle, mural, granite). The owner (2026-12-20) found that things \"don't seem very real\" and that \"any solid surface would have a texture\", so five more finishes are drawn and given to the surfaces below. (1) **Painted board** (horizontal boards about 150 mm wide, grain faintly through the paint): the Midway's game and ride booths and stands (midway games, ride booths, Carlson's kiosk and washrooms, the Midway washrooms, the stands by the Belgium and Morocco plots and by the Streets of Paris, the Scenic Railway lot building), the Lincoln Drive, Electrical Group shoreline, Avenue of Flags and Garden of Comfort booths, the Firestone arcade, the South Gate stand, the Palwaukee and south road kiosks, the south guard room, the Sky Ride office, the fire station storehouse and the carpenter and electrical shop, the Domestic Animals barn, Edwards' Rancho, the Seminole grounds, the Fort pageant building, the pageant comfort stations, the seats of the folding lawn chairs and the counters of the furniture kiosks. (2) **Canvas** (cotton duck with sewn widths about 0.8 m): every awning, canopy or tent cloth drawn as a single sloping sheet on a sheet, plaster or board building, the Boy Scouts' tents, the lawn umbrellas, the parasols and the furniture kiosks' tops. (3) **Common brick** (US common brick, twenty courses to 1.33 m, light raked mortar): the Common Brick Manufacturers' house, its pale trim staying plaster. (4) **Board-formed concrete** (300 mm form boards, fine aggregate): Soldier Field (until now drawn in cut stone), the base course of every sheet or plaster building up to about 0.9 m, the steps and terraces of those buildings below 0.7 m, the drinking fountains and the urns. (5) **Porcelain enamel on steel** (glossy, panels 0.61 by 1.22 m): the Armco-Ferro Enamel house and the General Houses house (until now drawn as brushed metal). Also: the painted wallboard of the halls is drawn with its sheet joints (1.22 by 2.44 m sheets, a 5 mm reveal) and each sheet a little different in tone; the walls carry faint vertical rain streaks; the Seminole camp's cypress poles and palmetto thatch take a grain running along each pole and down each roof slope; the lawn tables and planters are drawn in wood; the bench ends and planter hoops in steel."
+        },
+        {
+          "label": "Evidence",
+          "text": "None specific to these surfaces. The two houses' own names, as their records give them (Common Brick Manufacturers' House, Armco-Ferro Enamel House), say what they were built of; that Soldier Field is a concrete stadium is general knowledge, not a cited source. That the Midway's stands were wood-framed and board-clad, the size of the halls' wallboard sheets and their joints, the canvas of the awnings and the form-board pattern are general building practice of the period, not cited from a source."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every finish's grain, joint pattern, board width, sheet size, brick size, form-board height and gloss; which small buildings are board rather than sheet; the concrete base course; the rain streaks. The paints are unchanged."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Close photographs of the Midway stands and booths, of a hall wall at grade, of the Common Brick and Armco-Ferro houses and of the fair's awnings."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4451"
+      ]
+    },
+    {
+      "id": "L-1933-ground-surfaces-4451",
+      "title": "The grain of 1933's ground, streets and vehicles",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Every 1933 surface outside the fair's buildings carries a material texture generated in code (the walkthrough's ground materials 1933 code), with no image file. This covers the South Side carriageways, Leif Eriksen Drive, the Inner Drive, the Grant Park drives and walks, the cement sidewalks and shop aprons, and the fair's walks (court, terrace, promenade, path, brick edging). It also covers the granite-block strip between and beside the street-car rails, the crushed-stone parking fields and the 23rd Street forecourt, the cinder alleys and the railway's cinder bed, the South Side's roll roofing and the viaducts' concrete. Finally it covers the finish of the cars, trucks, street cars, motor coaches, Greyhound trailer trains, Chrysler test cars and Illinois Central coaches. Each layer's mean gain is one, so every surface keeps the colour it had at a distance."
+        },
+        {
+          "label": "Evidence",
+          "text": "None for the grain. The surfaces keep the colours and kinds their builders already cite: the 1933 photographs of the fair walks and parking fields show broad, lightly mottled surfaces and close ranks of cars."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Each surface's kind where no source names it: asphalt on the city streets and drives, granite block in the track zone, crushed limestone on the parking fields, cement on the walks and aprons, brick in the fair walks' gutter border, cinders in the alleys, and mineral-surfaced roll roofing. Also everything about the grain: aggregate size and colour, block size (300 x 150 mm) and joints, broom marks and bug holes, cut-in repairs, cracks and drip stains, the gloss of the lacquer and enamel, the polish of the nickel, and the cloth of roof inserts and seats. It is a visual estimate of period materials, not a record of any street's actual condition in July 1933."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Close 1933 photographs of the South Side streets, the car tracks, the fair's walks and parking fields, or period paving records for the streets named."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4451"
       ]
     },
     {
