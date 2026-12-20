@@ -31,6 +31,7 @@ what was `left` standing and the `time` — and lands in `extras.fire.shell`.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import math
 import struct
@@ -265,6 +266,44 @@ class Mesh:
         self.along = None
         #: flags that fly in the wind: drawn by the renderer's cloth (flags.js), not here
         self.flags = []
+        #: (x, y) of the vertical axis a round thing is drawn about while `round_about` holds it:
+        #: a face looking out from that axis takes smooth normals, bent to each corner's own
+        #: bearing, so a many-sided drum shades as a cylinder (the 1871 smoothing sweep)
+        self.radial = None
+
+    @contextlib.contextmanager
+    def round_about(self, x, y):
+        """Faces drawn inside this look out from the vertical axis through (x, y) and are
+        shaded round about it (see `radial`); the cap's and foot's level faces stay flat."""
+        prior, self.radial = self.radial, (x, y)
+        try:
+            yield
+        finally:
+            self.radial = prior
+
+    def _radial_normals(self, pts, n):
+        """Each corner's normal: the face's own, turned about the axis to that corner's bearing.
+        None (flat) for a face that does not look out from the axis: a level cap, a reveal."""
+        cx, cy = self.radial
+        h = math.hypot(n[0], n[1])
+        if h < 0.2:
+            return None
+        gx = _seqsum(p[0] for p in pts) / len(pts) - cx
+        gy = _seqsum(p[1] for p in pts) / len(pts) - cy
+        g = math.hypot(gx, gy)
+        if g < 1e-6 or (n[0] * gx + n[1] * gy) / (h * g) < 0.9:
+            return None
+        am = math.atan2(n[1], n[0])
+        out = []
+        for p in pts:
+            dx, dy = p[0] - cx, p[1] - cy
+            if math.hypot(dx, dy) < 1e-6:   # a cone's apex on the axis keeps its face's normal
+                out.append(n)
+                continue
+            d = (math.atan2(dy, dx) - am + math.pi) % (2 * math.pi) - math.pi
+            c, s = math.cos(d), math.sin(d)
+            out.append((n[0] * c - n[1] * s, n[0] * s + n[1] * c, n[2]))
+        return out
 
     def _prim(self, mat):
         mat = _FINISH.get(mat, mat)
@@ -272,8 +311,10 @@ class Mesh:
             self.prims[mat] = _Prim(_tile(mat))
         return self.prims[mat]
 
-    def face(self, mat, pts, conf, hint=None):
-        """A planar convex polygon. Wound to face `hint` when given, else as passed."""
+    def face(self, mat, pts, conf, hint=None, normals=None):
+        """A planar convex polygon. Wound to face `hint` when given, else as passed. `normals`,
+        one a corner, shades it smooth (a round thing's side); else it is flat, unless
+        `round_about` holds an axis it looks out from."""
         n = (0.0, 0.0, 0.0)
         for i, a in enumerate(pts):
             b = pts[(i + 1) % len(pts)]
@@ -285,6 +326,10 @@ class Mesh:
         if hint is not None and _dot(n, hint) < 0:
             pts = list(reversed(pts))
             n = _mul(n, -1)
+            if normals is not None:
+                normals = list(reversed(normals))
+        if normals is None and self.radial is not None:
+            normals = self._radial_normals(pts, n)
         pr = self._prim(mat)
         tu, tv = pr.tile
         if abs(n[2]) > 0.95:
@@ -294,17 +339,17 @@ class Mesh:
         b = _cross(n, t)
         grain_v = MATERIALS[mat][5].get("grain") == "v"
         base = len(pr.pos)
-        for p in pts:
+        for i, p in enumerate(pts):
             pr.pos.append(p)
-            pr.nrm.append(n)
+            pr.nrm.append(n if normals is None else normals[i])
             u, v = _dot(p, t) / tu, -_dot(p, b) / tv
             pr.uv.append((v, u) if grain_v else (u, v))
             pr.conf.append(conf)
         for i in range(1, len(pts) - 1):
             pr.idx += [base, base + i, base + i + 1]
 
-    def quad(self, mat, a, b, c, d, conf, hint=None):
-        self.face(mat, [a, b, c, d], conf, hint)
+    def quad(self, mat, a, b, c, d, conf, hint=None, normals=None):
+        self.face(mat, [a, b, c, d], conf, hint, normals)
 
     def face_uv(self, mat, pts, uvs, conf, hint):
         """A planar convex polygon with its own UVs (glTF's, v down from the image's top):
@@ -848,6 +893,34 @@ def battlement(m: Mesh, pts, z, spec, mat, conf):
                     z + base, z + base + h, -dep, proj, conf, skip=("bottom",))
 
 
+def _profile_normals(prof, seg, crease=0.6):
+    """For a round thing's outline `prof` [(r, z)] from its foot up, drawn `seg`-sided: each
+    segment's (out, up) normal at its lower and its upper ring. Smooth where two segments meet
+    at a shallow angle (a swell, a dome's curve); a hard edge where they meet at a sharp one
+    (a foot's step, a lip), cos of the angle under `crease`. The slope is the flats', not the
+    corners', so a four-sided dome's quads keep their own lean."""
+    ap = math.cos(math.pi / seg)
+    segn = []
+    for (ra, za), (rb, zb) in zip(prof, prof[1:]):
+        dr, dz = (rb - ra) * ap, zb - za
+        ln = math.hypot(dr, dz)
+        segn.append((dz / ln, -dr / ln) if ln > 1e-12 else (1.0, 0.0))   # a degenerate quad is never drawn
+
+    def blend(a, b):
+        if b is None or a[0] * b[0] + a[1] * b[1] < crease:
+            return a
+        x, y = a[0] + b[0], a[1] + b[1]
+        ln = math.hypot(x, y)
+        return (x / ln, y / ln)
+    return [(blend(sn, segn[k - 1] if k > 0 else None), blend(sn, segn[k + 1] if k + 1 < len(segn) else None))
+            for k, sn in enumerate(segn)]
+
+
+def _turn(nrz, a):
+    """An (out, up) profile normal turned to bearing `a` about the vertical."""
+    return (nrz[0] * math.cos(a), nrz[0] * math.sin(a), nrz[1])
+
+
 def urn(m: Mesh, at, h, conf, mat="stone_trim"):
     """A stone urn on a pier: a square foot, a swelling body and a knob (T-3688)."""
     x, y, z = at
@@ -856,14 +929,18 @@ def urn(m: Mesh, at, h, conf, mat="stone_trim"):
             (0.24, 0.78), (0.12, 0.86), (0.07, 0.92), (0.07, 1.0)]
     if _LIGHT:   # T-4009: the foot, the swell and the knob, six-sided
         prof = [(0.22, 0.0), (0.22, 0.12), (0.10, 0.28), (0.30, 0.6), (0.12, 0.86), (0.07, 1.0)]
-    for (ra, ta), (rb, tb) in zip(prof, prof[1:]):
+    # smooth round its swell, hard at the foot's step and the knob's lip (the 1871 smoothing sweep)
+    nrm = _profile_normals([(r * h / 1.1, t * h) for r, t in prof], sides)
+    for ((ra, ta), (rb, tb)), (na, nb) in zip(zip(prof, prof[1:]), nrm):
         ring_a = [(x + ra * h / 1.1 * math.cos(2 * math.pi * k / sides), y + ra * h / 1.1 * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
         ring_b = [(x + rb * h / 1.1 * math.cos(2 * math.pi * k / sides), y + rb * h / 1.1 * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
         for k in range(sides):
             j = (k + 1) % sides
             am = 2 * math.pi * (k + 0.5) / sides
+            ak, aj = 2 * math.pi * k / sides, 2 * math.pi * j / sides
             m.quad(mat, (*ring_a[k], z + ta * h), (*ring_a[j], z + ta * h), (*ring_b[j], z + tb * h), (*ring_b[k], z + tb * h),
-                   conf, (math.cos(am), math.sin(am), (ra - rb) * 2))
+                   conf, (math.cos(am), math.sin(am), (ra - rb) * 2),
+                   normals=[_turn(na, ak), _turn(na, aj), _turn(nb, aj), _turn(nb, ak)])
     top = [(x + 0.07 * h / 1.1 * math.cos(2 * math.pi * k / sides), y + 0.07 * h / 1.1 * math.sin(2 * math.pi * k / sides), z + h) for k in range(sides)]
     m.face(mat, top, conf, (0, 0, 1))
 
@@ -1038,12 +1115,31 @@ def dormer(m, fr, s, ztop, i0, run, h, d, conf, cov):
         fr.fbox(m, body, s - w / 2 - 0.3, s + w / 2 + 0.3, zt, zt + 0.25, back, front + 0.1, conf)
 
 
+def round_sides(t):
+    """How many sides a round tower is drawn with. Twelve where a stage's faces carry
+    something counted per face (openings, a clock, a battlement, a balustrade), which more
+    sides would multiply; else enough that its outline reads round (the 1871 smoothing sweep):
+    sixteen for a stack, twenty-four for a stair or drum, thirty-two for a gasholder's tank."""
+    if any(st.get(k) for st in t["stages"] for k in ("openings", "clock", "battlement", "balustrade")):
+        return 12
+    w = max(st["w"] for st in t["stages"])
+    return 16 if w < 4.0 else 24 if w < 15.0 else 32
+
+
 def tower(m: Mesh, t, conf):
     """A stack of prisms (square, octagonal or round) with openings and a cap."""
+    plan = t.get("plan", "square")
+    if plan != "round":
+        return _tower(m, t, conf, {"square": 4, "octagon": 8}[plan])
+    # a round tower's walls, cornices and cap shade smooth about its axis (the 1871 sweep)
+    with m.round_about(*t["at"]):
+        _tower(m, t, conf, round_sides(t))
+
+
+def _tower(m: Mesh, t, conf, sides):
     cx, cy = t["at"]
     z = t.get("z0", 0.0)
     plan = t.get("plan", "square")
-    sides = {"square": 4, "octagon": 8, "round": 12}[plan]
     wallmat = WALL_MAT[t.get("wall", "limestone")]
     for st in t["stages"]:
         w, h = st["w"], st["h"]
@@ -1110,7 +1206,7 @@ def tower(m: Mesh, t, conf):
     ch = cap.get("h", w * 0.6)
     mat = cap.get("covering", "tin_dark")
     kind = cap["kind"]
-    seg = 16 if kind in ("dome", "bell", "lantern_dome") and plan != "square" else sides
+    seg = max(16, sides) if kind in ("dome", "bell", "lantern_dome") and plan != "square" else sides
     if kind == "pyramid":
         apex = (cx, cy, z + ch)
         for i in range(sides):
@@ -1129,8 +1225,12 @@ def tower(m: Mesh, t, conf):
             else:
                 r = R * math.cos(t_ * math.pi / 2)
             prof.append((max(r, 0.02), z + ch * (math.sin(t_ * math.pi / 2) if kind != "bell" else t_)))
+        # smooth up its curve; round about it too, unless it is a square plan's four-sided
+        # (cloister) dome, whose hips stay sharp (the 1871 smoothing sweep)
+        nrm = _profile_normals(prof, seg, crease=0.0)
         for k in range(rings):
             (ra, za), (rb, zb) = prof[k], prof[k + 1]
+            na, nb = nrm[k]
             for i in range(seg):
                 a0 = rot + 2 * math.pi * i / seg
                 a1 = rot + 2 * math.pi * (i + 1) / seg
@@ -1139,9 +1239,12 @@ def tower(m: Mesh, t, conf):
                 pb1 = (cx + rb * math.cos(a1), cy + rb * math.sin(a1), zb)
                 pb0 = (cx + rb * math.cos(a0), cy + rb * math.sin(a0), zb)
                 am = (a0 + a1) / 2
-                m.quad(mat, pa0, pa1, pb1, pb0, conf, (math.cos(am), math.sin(am), (zb - za) / max(ch, 0.1)))
+                b0, b1 = (am, am) if plan == "square" else (a0, a1)
+                m.quad(mat, pa0, pa1, pb1, pb0, conf, (math.cos(am), math.sin(am), (zb - za) / max(ch, 0.1)),
+                       normals=[_turn(na, b0), _turn(na, b1), _turn(nb, b1), _turn(nb, b0)])
         ztop = prof[-1][1]
         if kind == "lantern_dome":
+            prior, m.radial = m.radial, None   # the lantern is an octagon: its faces stay flat
             lw = cap.get("lantern_w", w * 0.28)
             lh = cap.get("lantern_h", lw * 1.6)
             lr = [(cx + lw / 2 * math.cos(2 * math.pi * i / 8 + math.pi / 8), cy + lw / 2 * math.sin(2 * math.pi * i / 8 + math.pi / 8)) for i in range(8)]
@@ -1153,16 +1256,18 @@ def tower(m: Mesh, t, conf):
                 m.face(mat, [(*a, ztop + lh + 0.2), (*b, ztop + lh + 0.2), apex], conf,
                        ((a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cy, 0.4))
             ztop = apex[2]
+            m.radial = prior
     else:
         ring = [(cx + R * math.cos(rot + 2 * math.pi * i / sides), cy + R * math.sin(rot + 2 * math.pi * i / sides)) for i in range(sides)]
         m.face("tin_dark", [(*p, z + 0.05) for p in ring], conf, (0, 0, 1))
         ztop = z
     fh = t.get("finial", 0.0)
-    if fh:
-        fr_ = [(cx + 0.06 * math.cos(2 * math.pi * i / 6), cy + 0.06 * math.sin(2 * math.pi * i / 6)) for i in range(6)]
-        m.prism("iron", fr_, ztop - 0.1, ztop + fh, conf)
-        bl = [(cx + 0.2 * math.cos(2 * math.pi * i / 8), cy + 0.2 * math.sin(2 * math.pi * i / 8)) for i in range(8)]
-        m.prism("iron", bl, ztop + fh * 0.3, ztop + fh * 0.3 + 0.35, conf, bottom=True)
+    if fh:   # the iron rod and its ball, shaded round (the 1871 smoothing sweep)
+        with m.round_about(cx, cy):
+            fr_ = [(cx + 0.06 * math.cos(2 * math.pi * i / 6), cy + 0.06 * math.sin(2 * math.pi * i / 6)) for i in range(6)]
+            m.prism("iron", fr_, ztop - 0.1, ztop + fh, conf)
+            bl = [(cx + 0.2 * math.cos(2 * math.pi * i / 8), cy + 0.2 * math.sin(2 * math.pi * i / 8)) for i in range(8)]
+            m.prism("iron", bl, ztop + fh * 0.3, ztop + fh * 0.3 + 0.35, conf, bottom=True)
 
 
 def pediment(m, blocks, g, conf):
@@ -1262,11 +1367,15 @@ def porch(m, blocks, p, conf):
     z0 = p.get("z0", 0.0)
     n = p.get("columns", 4)
     cr = p.get("column_r", 0.25)
+    # a column's shaft: sixteen-sided and shaded round, eight-sided on the phone's twin (the 1871
+    # smoothing sweep; it stood eight-sided and flat, a prism at the door a visitor walks to)
+    cs = 8 if _LIGHT else 16
     for i in range(n):
         s = s0 + 0.1 + cr + (s1 - s0 - 0.2 - 2 * cr) * i / max(1, n - 1)
-        ring = [fr.p(s + cr * math.cos(2 * math.pi * k / 8), z0, dep - 0.1 - cr + cr * math.sin(2 * math.pi * k / 8))[:2]
-                for k in range(8)]
-        m.prism(p.get("material", "stone_trim"), ring, z0, z0 + h, conf, top=False)
+        ring = [fr.p(s + cr * math.cos(2 * math.pi * k / cs), z0, dep - 0.1 - cr + cr * math.sin(2 * math.pi * k / cs))[:2]
+                for k in range(cs)]
+        with m.round_about(*fr.p(s, z0, dep - 0.1 - cr)[:2]):
+            m.prism(p.get("material", "stone_trim"), ring, z0, z0 + h, conf, top=False)
         if p.get("capitals"):   # a square plinth and a capital's abacus, a column's two ends
             dc = dep - 0.1 - cr
             for za, zb, k in ((z0, z0 + 0.45, 1.3), (z0 + h - 0.55, z0 + h, 1.4)):
@@ -1289,7 +1398,7 @@ def tower_face_frame(t, i):
     """The frame of face `i` of a tower's lowest stage, as tower() lays its walls (T-4091)."""
     cx, cy = t["at"]
     plan = t.get("plan", "square")
-    sides = {"square": 4, "octagon": 8, "round": 12}[plan]
+    sides = {"square": 4, "octagon": 8}[plan] if plan != "round" else round_sides(t)
     w = t["stages"][0]["w"]
     R = (w / 2) / math.cos(math.pi / sides)
     rot = math.pi / sides if plan != "square" else math.pi / 4
@@ -1439,21 +1548,25 @@ def barrel(m, b, conf):
     def ring(z, k):
         return [(x + r * k * math.cos(2 * math.pi * i / 12), y + r * k * math.sin(2 * math.pi * i / 12), z) for i in range(12)]
 
-    for (za, ka), (zb, kb) in zip(rings, rings[1:]):
+    # smooth round and up its belly (the 1871 smoothing sweep)
+    nrm = _profile_normals([(r * k, h * z) for z, k in rings], 12, crease=0.0)
+    for ((za, ka), (zb, kb)), (na, nb) in zip(zip(rings, rings[1:]), nrm):
         lo, hi = ring(h * za, ka), ring(h * zb, kb)
         for i in range(12):
             j = (i + 1) % 12
             mid = ((lo[i][0] + lo[j][0]) / 2 - x, (lo[i][1] + lo[j][1]) / 2 - y, 0.0)
-            m.quad(mat, lo[i], lo[j], hi[j], hi[i], conf, mid)
+            ai, aj = 2 * math.pi * i / 12, 2 * math.pi * j / 12
+            m.quad(mat, lo[i], lo[j], hi[j], hi[i], conf, mid, normals=[_turn(na, ai), _turn(na, aj), _turn(nb, aj), _turn(nb, ai)])
     m.face(mat, ring(h - 0.03, 0.84), conf, (0, 0, 1))
-    for zf in (0.08, 0.3, 0.7, 0.92):
-        z = h * zf
-        k = 0.86 + 0.14 * (1.0 - abs(zf - 0.5) * 2.0) + 0.03
-        lo, hi = ring(z - 0.025, k), ring(z + 0.025, k)
-        for i in range(12):
-            j = (i + 1) % 12
-            mid = ((lo[i][0] + lo[j][0]) / 2 - x, (lo[i][1] + lo[j][1]) / 2 - y, 0.0)
-            m.quad(b.get("hoops", "iron"), lo[i], lo[j], hi[j], hi[i], conf, mid)
+    with m.round_about(x, y):
+        for zf in (0.08, 0.3, 0.7, 0.92):
+            z = h * zf
+            k = 0.86 + 0.14 * (1.0 - abs(zf - 0.5) * 2.0) + 0.03
+            lo, hi = ring(z - 0.025, k), ring(z + 0.025, k)
+            for i in range(12):
+                j = (i + 1) % 12
+                mid = ((lo[i][0] + lo[j][0]) / 2 - x, (lo[i][1] + lo[j][1]) / 2 - y, 0.0)
+                m.quad(b.get("hoops", "iron"), lo[i], lo[j], hi[j], hi[i], conf, mid)
 
 
 def crate(m, c, conf):
@@ -1687,16 +1800,21 @@ def lamp(m, la, conf):
     x, y = la["at"]
     z0, h = la.get("z0", 0.0), la.get("h", 3.4)
 
-    def ring(r, n=6):
+    # the base, pedestal and post: twelve-sided (eight on the phone's twin) and shaded round
+    # about the post, where they stood six- and eight-sided and flat (the 1871 smoothing sweep)
+    sides = 8 if _LIGHT else 12
+
+    def ring(r, n=sides):
         return [(x + r * math.cos(2 * math.pi * k / n), y + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
     ph = la.get("pedestal_h")   # T-3944: a tall fluted pedestal (the North-Western's lamp, No. 195)
-    if ph:
-        m.prism("iron", ring(0.16, 8), z0, z0 + 0.25, conf)
-        m.prism("iron", ring(0.12, 8), z0 + 0.25, z0 + ph - 0.15, conf, top=False)
-        m.prism("iron", ring(0.09, 8), z0 + ph - 0.15, z0 + ph, conf)
-    else:
-        m.prism("iron", ring(0.13), z0, z0 + 0.6, conf)
-    m.prism("iron", ring(la.get("post_r", 0.055)), z0 + (ph or 0.6), z0 + h - 0.55, conf, top=False)
+    with m.round_about(x, y):
+        if ph:
+            m.prism("iron", ring(0.16), z0, z0 + 0.25, conf)
+            m.prism("iron", ring(0.12), z0 + 0.25, z0 + ph - 0.15, conf, top=False)
+            m.prism("iron", ring(0.09), z0 + ph - 0.15, z0 + ph, conf)
+        else:
+            m.prism("iron", ring(0.13), z0, z0 + 0.6, conf)
+        m.prism("iron", ring(la.get("post_r", 0.055)), z0 + (ph or 0.6), z0 + h - 0.55, conf, top=False)
     bar = la.get("bar", 0.28)
     m.prism("iron", [(x - bar, y - 0.025), (x + bar, y - 0.025), (x + bar, y + 0.025), (x - bar, y + 0.025)],
             z0 + h - 0.7, z0 + h - 0.65, conf, bottom=True)
@@ -1743,8 +1861,9 @@ def finial(m, f, conf):
     oct_ = lambda r: [(x + r * math.cos(2 * math.pi * k / 8 + math.pi / 8), y + r * math.sin(2 * math.pi * k / 8 + math.pi / 8)) for k in range(8)]
     m.prism(mat, oct_(w * 0.3), z + h * 0.3, z + h * 0.38, conf)
     m.prism(mat, oct_(w * 0.45), z + h * 0.38, z + h * 0.58, conf, bottom=True)
-    m.prism("iron", oct_(0.05), z + h * 0.58, z + h, conf)
-    m.prism("iron", oct_(0.13), z + h * 0.8, z + h * 0.88, conf, bottom=True)
+    with m.round_about(x, y):   # the iron spike and its ball shade round (the 1871 smoothing sweep)
+        m.prism("iron", oct_(0.05), z + h * 0.58, z + h, conf)
+        m.prism("iron", oct_(0.13), z + h * 0.8, z + h * 0.88, conf, bottom=True)
 
 
 def aedicule(m, g, conf):
@@ -2170,7 +2289,8 @@ def _build(params: LandmarkParams) -> Mesh:
     for f in c.get("flagpoles") or []:
         x, y, z = f["at"]
         ring = [(x + 0.07 * math.cos(2 * math.pi * k / 6), y + 0.07 * math.sin(2 * math.pi * k / 6)) for k in range(6)]
-        m.prism(f.get("material", "iron"), ring, z, z + f["h"], base_conf)
+        with m.round_about(x, y):   # a pole shades round (the 1871 smoothing sweep)
+            m.prism(f.get("material", "iron"), ring, z, z + f["h"], base_conf)
         if f.get("flag") and f.get("wave"):
             # a flag that flies in the wind is the renderer's cloth (flags.js), hung at the
             # pole's head from the GLB's extras, painted to `wave` (its pattern)

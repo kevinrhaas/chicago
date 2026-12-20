@@ -848,7 +848,7 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
   function still(kind) {
     if (typeof kind !== 'string' || !goods?.create) return null;
     let g = null;
-    try { g = goods.create(kind, { still: true }); } catch { g = null; }
+    try { g = goods.create(kind, { still: true, light: tier() === 'light' }); } catch { g = null; }
     if (!g) return null;
     parent?.add?.(g); stills.push(g);
     return g;
@@ -861,7 +861,7 @@ export function createJauntStage({ humans, parent = null, resolve = () => null, 
     if (m.cord) { m.cord.removeFromParent(); m.cord = null; }
     m.load = spec ? { kind, spec } : null;
     if (spec && goods?.create) {
-      try { m.goods = goods.create(kind); } catch { m.goods = null; }
+      try { m.goods = goods.create(kind, { light: tier() === 'light' }); } catch { m.goods = null; }
       if (m.goods) { m.goods.visible = false; parent?.add?.(m.goods); }
       if (m.goods && spec.mode === 'drag' && goods.cord) { m.cord = goods.cord(); m.cord.visible = false; parent?.add?.(m.cord); }
       m.dragAt = null;

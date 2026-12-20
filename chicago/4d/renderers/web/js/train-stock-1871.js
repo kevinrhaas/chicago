@@ -258,12 +258,14 @@ export function truck(B, z, wb = 0.8, r = WHEEL_R, engine = false) {
   }
 }
 
-/** A truck's wheelset, its axle on x through the origin: two spoked cast-iron wheels on their axle. */
-export function wheelsetGeometry() {
-  const B = builder();
-  for (const s of [-1, 1]) B.add(spokedWheelGeometry(WHEEL_R, 0.12, { spokes: 6, seg: 10, hubSides: 6 }).translate(s * GAUGE_HALF, 0, 0), P.iron);
-  for (const s of [-1, 1]) B.cyl('x', 0, 0, s * (GAUGE_HALF - 0.06), s * (GAUGE_HALF - 0.04), WHEEL_R + 0.035, WHEEL_R + 0.035, P.iron, 10, true);   // the flange
-  B.cyl('x', 0, 0, -GAUGE_HALF, GAUGE_HALF, 0.06, 0.06, P.iron, 6);
+/** A truck's wheelset, its axle on x through the origin: two spoked cast-iron wheels on their axle.
+ *  `fine` (the 1871 smooth sweep, 2026-12-20): the set drawn close to the eye (trains-1871.js FINE_WHEEL_M),
+ *  its tread, flange and hub turned in twice the sides so the wheel's edge reads round, not ten-sided. */
+export function wheelsetGeometry({ fine = false } = {}) {
+  const B = builder(), seg = fine ? 24 : 10;
+  for (const s of [-1, 1]) B.add(spokedWheelGeometry(WHEEL_R, 0.12, { spokes: 6, seg, hubSides: fine ? 12 : 6 }).translate(s * GAUGE_HALF, 0, 0), P.iron);
+  for (const s of [-1, 1]) B.cyl('x', 0, 0, s * (GAUGE_HALF - 0.06), s * (GAUGE_HALF - 0.04), WHEEL_R + 0.035, WHEEL_R + 0.035, P.iron, seg, true);   // the flange
+  B.cyl('x', 0, 0, -GAUGE_HALF, GAUGE_HALF, 0.06, 0.06, P.iron, fine ? 10 : 6);
   return B.done();
 }
 

@@ -529,7 +529,7 @@ export async function createStreetTrees({
   const fair = String(doc.scene ?? sceneId) === '1933' ? await import('./fair-trees-1933.js') : null;
   // T-4179: the 1871 city's trees are a twenty-year planting: slimmer wood, its bark's ridges run
   // along it, a mottled crown (street-trees-1871.js). Every other year as it was.
-  const habit = String(doc.scene ?? sceneId) === '1871' ? (s, m) => streetHabit1871(s, m) : (s) => s;
+  const habit = String(doc.scene ?? sceneId) === '1871' ? (s, m, d) => streetHabit1871(s, m, d) : (s) => s;
   // T-4180 (visible): the habit read back by the critic's frames (tools/critic_looks.mjs), so a
   // run shows whether the build it shot draws these trees; null in every other year.
   stats.habit = String(doc.scene ?? sceneId) === '1871'
@@ -593,7 +593,7 @@ export async function createStreetTrees({
         const nextContext = [], nextPlaced = [];
         let candidate = null, nextCanopies = [];
         if (wantMode !== 'hidden') {
-          const spec = habit(elmSpec(wantMode, date), wantMode);
+          const spec = habit(elmSpec(wantMode, date), wantMode, wantDetail);
           const LV = wantMode === 'winter' ? WINTER_LEVELS : STREET_LEVELS;
           const rings = LV[wantDetail] ?? LV.full;
           // A few crowns stand for the file; the context keeps its nominal dimensions.
@@ -626,7 +626,7 @@ export async function createStreetTrees({
           const kinds = [];
           let slot0 = 0;
           for (const g of poolK ? outerKinds : []) {
-            const kSpec = habit(outerSpec(g.id, wantMode, date), wantMode);
+            const kSpec = habit(outerSpec(g.id, wantMode, date), wantMode, wantDetail);
             const k = Math.max(8, Math.round(poolK * g.rows.length / outer.length));
             for (let i = 0; i < k; i++) grown.add(kSpec, 1e5 + (slot0 + i) * 7, 0, 1e5, 1, { pool: true });
             kinds.push({ g, spec: kSpec, start: slot0, k });

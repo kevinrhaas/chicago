@@ -72,8 +72,11 @@
  * (alignment, its own copies, compression it was not given) is not counted, so
  * the total is a FLOOR on what the tab costs a phone, not a ceiling on it.
  *
- * `--gate` HOLDS THE CEILING: `tools/memory_ceilings.json` has one total per year ×
- * viewport, set from the reading written there. Bytes do not belong to a machine
+ * `--gate` HOLDS THE CEILING: `tools/memory_ceilings.json` has one total per device
+ * class (`fleet`: desktop, phone, weak PC, Chromebook), the highest any year has been shown
+ * to run at (owner, 2026-12-20), and every year is held to it; a year's own row counts only
+ * where it is higher still. Each year's last reading is kept and a year more than 10 % over
+ * it is noted, not failed. Bytes do not belong to a machine
  * the way milliseconds do, so the ceilings are not per machine. `--self-test`
  * boots 1835 on the phone with `?keep-geometry=1` — every page array kept, as
  * before T-2158 — and must read OVER the ceiling: the gate is shown able to go red.
@@ -1060,6 +1063,17 @@ if (jsonOut) fs.writeFileSync(jsonOut, `${JSON.stringify(reading, null, 2)}\n`);
 
 // ---------------------------------------------------------------- the gate
 
+/** The ceiling a year x viewport is held to (owner, 2026-12-20): the fleet's line for that
+ * device class (`fleet` in memory_ceilings.json, the highest any year has been shown to run
+ * at), or the year's own row where that is higher still. */
+function ceilingFor(ceilings, year, viewport) {
+  const fleet = ceilings.fleet?.viewports?.[viewport];
+  const own = ceilings.ceilings?.[year]?.[viewport];
+  if (!fleet && !own) return null;
+  if (own && (!fleet || own.total_bytes > fleet.total_bytes)) return { total_bytes: own.total_bytes, from: `${year}'s own row` };
+  return { total_bytes: fleet.total_bytes, from: `the fleet's ${viewport} line, set by ${fleet.from}` };
+}
+
 if (GATE || SELF_TEST) {
   const ceilings = JSON.parse(fs.readFileSync(CEILINGS_PATH, 'utf8'));
   let red = 0;
@@ -1073,9 +1087,15 @@ if (GATE || SELF_TEST) {
       if (!routed) { red += 1; console.log(`::error::/${row.year}/ chromebook: not routed as a Chromebook — ${JSON.stringify(d)}`); }
       else console.log(`ok /${row.year}/ chromebook routed: ${d.why}; ${d.detail}, memory diet, ${d.drawn.people} people drawn`);
     }
-    const c = ceilings.ceilings?.[row.year]?.[row.viewport];
+    const c = ceilingFor(ceilings, row.year, row.viewport);
     if (!c) { console.log(`::warning::no memory ceiling for /${row.year}/ ${row.viewport}; read, not held`); continue; }
     const over = row.totals.total > c.total_bytes;
+    // The year's own last reading is still printed against, so a year that jumps shows,
+    // but it no longer fails: the line a device has been shown to hold is the fleet's.
+    const own = ceilings.ceilings?.[row.year]?.[row.viewport];
+    if (!SELF_TEST && own?.reading_bytes && row.totals.total > own.reading_bytes * 1.1) {
+      console.log(`::notice::/${row.year}/ ${row.viewport} reads ${MB(row.totals.total)} MB, more than 10 % over its last recorded reading of ${MB(own.reading_bytes)} MB (held to ${c.from})`);
+    }
     const line = `/${row.year}/ ${row.viewport}: ${MB(row.totals.total)} MB against a ceiling of ${MB(c.total_bytes)} MB`;
     if (SELF_TEST) {
       if (over) console.log(`self-test ok — with every page array kept, ${line}: the gate goes red`);

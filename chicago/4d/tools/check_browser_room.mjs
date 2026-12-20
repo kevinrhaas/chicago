@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { wasmMemoryLimits, reservedMB, threadReservedMB, MODULE_MAX_MB } from './wasm_room.mjs';
-import { judge, reservationPeak } from './measure_browser_room.mjs';
+import { judge, reservationPeak, ceilingFor } from './measure_browser_room.mjs';
 import { warmBeforeDraw } from '../renderers/web/js/program-warm.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -147,6 +147,21 @@ check('the ceilings follow their rule (reading + the smaller of 5 % and 100 MiB,
     assert.ok(Number.isInteger(c.threads) && c.threads >= 1);
     assert.ok(c.reserved_mb >= c.reserved_reading_mb);
   }
+});
+
+check('every year is held to the fleet line, the highest any year passed the test PC at (owner, 2026-12-20)', () => {
+  const f = ceilings.fleet;
+  assert.ok(f && f.from && f.committed_peak_bytes > 0, 'browser_room_ceilings.json has a fleet line that names its proof');
+  for (const y of YEARS) {
+    const c = ceilings.years[y];
+    assert.ok(c.committed_peak_bytes <= f.committed_peak_bytes && c.reserved_mb <= f.reserved_mb && c.threads <= f.threads,
+      `${y}: its own row is over the fleet line; raise the fleet line for every year, with the reading that proves it`);
+    const held = ceilingFor(ceilings, y);
+    assert.equal(held.committed_peak_bytes, f.committed_peak_bytes);
+    assert.equal(held.reserved_mb, f.reserved_mb);
+    assert.equal(held.threads, f.threads);
+  }
+  assert.equal(ceilingFor({ years: { 1904: { committed_peak_bytes: 1, reserved_mb: 2, threads: 3 } } }, '1904').threads, 3, 'no fleet: the year\'s own row');
 });
 
 check('the PR gate requires the 32-bit browser room, and the promotion runs it before merging', () => {

@@ -68,6 +68,10 @@ export const CAPS = Object.freeze({
 });
 const CELL_M = 100;
 const REDEAL_M = 10;
+/** How far past its reach a cell's expanded animals are kept before they are dropped (m). */
+const DROP_M = 120;
+/** A data row: species, e and n (dm), heading (deg), seed, behaviour, a and b (dm), count. */
+const ROW_LEN = 9;
 const DAY_MIN = 1440;
 
 // ------------------------------------------------------------------------------------------
@@ -576,55 +580,73 @@ const STREET_DOG_SPEED = 1.25;
  */
 export function expandAnimals(doc) {
   const out = [];
-  const SP = doc?.species ?? SPECIES;
-  const name = Object.fromEntries(Object.entries(SP).map(([k, v]) => [v, k]));
+  const name = speciesNames(doc);
   let groupId = 0;
   for (const r of doc?.rows ?? []) {
-    const [sp, e10, n10, hd, seed, beh, a10, b10, count] = r;
-    const species = name[sp];
-    const body = KIND_OF[sp];
-    if (!species || !body) continue;
-    const e = e10 / 10, n = n10 / 10, h = hd * Math.PI / 180, a = a10 / 10, b = b10 / 10;
-    const group = groupId++;
-    for (let i = 0; i < (count || 1); i++) {
-      const rand = rng((seed * 7919 + e10 * 31 + n10 * 17 + i * 1013 + sp * 101) | 0);
-      const coat = pickCoat(body, rand());
-      let scale = species === 'calf' ? CALF_SCALE : 1;
-      if (beh === BEHAVIOUR.line && species === 'pig') scale = (b10 || 100) / 100;
-      else if (species === 'dog') scale = .82 + rand() * .3;
-      else if (species === 'cat') scale = .92 + rand() * .16;
-      else if (species === 'hen') scale = .9 + rand() * .2;
-      else if (species === 'cow') scale = .94 + rand() * .1;
-      const A = {
-        species, body, e, n, h, scale, behaviour: beh, group, rand, coat,
-        seed: rand(), mode: MODE.stand, gait: 0, timer: rand() * 6, moving: false, tx: e, tn: n,
-        y: null, yAt: [NaN, NaN], catchMin: undefined,
-      };
-      if (beh === BEHAVIOUR.box) {
-        A.box = { e, n, h, a, b };
-        // spread the flock over its box, deterministically
+    if (!name[r[0]] || !KIND_OF[r[0]]) continue;
+    for (const A of expandRow(r, name, groupId++)) out.push(A);
+  }
+  return out;
+}
+
+/** The data's species numbers to their names. */
+function speciesNames(doc) {
+  return Object.fromEntries(Object.entries(doc?.species ?? SPECIES).map(([k, v]) => [v, k]));
+}
+
+/** How far (m) a row's animals can start from the row's own point (a box's corner, a line's end). */
+function rowExtent(r) { return Math.hypot(r[6], r[7]) / 10; }
+
+/**
+ * One row's animals (its flock, herd or one animal), in `group`. Pure and deterministic: the
+ * same row expands to the same animals, so the layer can expand a row only while the eye is near
+ * it and drop it again when the eye has gone (COST).
+ */
+export function expandRow(r, name, group) {
+  const out = [];
+  const [sp, e10, n10, hd, seed, beh, a10, b10, count] = r;
+  const species = name[sp];
+  const body = KIND_OF[sp];
+  if (!species || !body) return out;
+  const e = e10 / 10, n = n10 / 10, h = hd * Math.PI / 180, a = a10 / 10, b = b10 / 10;
+  for (let i = 0; i < (count || 1); i++) {
+    const rand = rng((seed * 7919 + e10 * 31 + n10 * 17 + i * 1013 + sp * 101) | 0);
+    const coat = pickCoat(body, rand());
+    let scale = species === 'calf' ? CALF_SCALE : 1;
+    if (beh === BEHAVIOUR.line && species === 'pig') scale = (b10 || 100) / 100;
+    else if (species === 'dog') scale = .82 + rand() * .3;
+    else if (species === 'cat') scale = .92 + rand() * .16;
+    else if (species === 'hen') scale = .9 + rand() * .2;
+    else if (species === 'cow') scale = .94 + rand() * .1;
+    const A = {
+      species, body, e, n, h, scale, behaviour: beh, group, rand, coat,
+      seed: rand(), mode: MODE.stand, gait: 0, timer: rand() * 6, moving: false, tx: e, tn: n,
+      y: null, yAt: [NaN, NaN], catchMin: undefined,
+    };
+    if (beh === BEHAVIOUR.box) {
+      A.box = { e, n, h, a, b };
+      // spread the flock over its box, deterministically
+      const u = (rand() * 2 - 1) * a, v = (rand() * 2 - 1) * b;
+      A.e = e + Math.sin(h) * u + Math.cos(h) * v;
+      A.n = n + Math.cos(h) * u - Math.sin(h) * v;
+      A.h = h + (rand() < .5 ? 0 : Math.PI) + (species === 'cow' || species === 'calf' ? (rand() - .5) * .5 : (rand() - .5) * 6);
+    } else if (beh === BEHAVIOUR.line) {
+      A.line = { e, n, h, a, s: species === 'pig' ? a / 2 : rand() * a, dir: rand() < .5 ? 1 : -1 };
+      const s = A.line.s;
+      A.e = e + Math.sin(h) * s; A.n = n + Math.cos(h) * s;
+      if (A.line.dir < 0 && species !== 'pig') A.h = h + Math.PI;
+    }
+    if (A.box && i > 0) {
+      // a flock spreads so that no two bodies overlap (a few deterministic tries, then the last)
+      const mates = out;
+      for (let k = 0; k < 24 && (!inRoom(A) || mates.some((M) => bodiesClash(A, M, .06))); k++) {
         const u = (rand() * 2 - 1) * a, v = (rand() * 2 - 1) * b;
         A.e = e + Math.sin(h) * u + Math.cos(h) * v;
         A.n = n + Math.cos(h) * u - Math.sin(h) * v;
-        A.h = h + (rand() < .5 ? 0 : Math.PI) + (species === 'cow' || species === 'calf' ? (rand() - .5) * .5 : (rand() - .5) * 6);
-      } else if (beh === BEHAVIOUR.line) {
-        A.line = { e, n, h, a, s: species === 'pig' ? a / 2 : rand() * a, dir: rand() < .5 ? 1 : -1 };
-        const s = A.line.s;
-        A.e = e + Math.sin(h) * s; A.n = n + Math.cos(h) * s;
-        if (A.line.dir < 0 && species !== 'pig') A.h = h + Math.PI;
+        if (species === 'cow' || species === 'calf') A.h = h + (rand() < .5 ? 0 : Math.PI) + (rand() - .5) * .5;
       }
-      if (A.box && i > 0) {
-        // a flock spreads so that no two bodies overlap (a few deterministic tries, then the last)
-        const mates = out.slice(out.length - i);
-        for (let k = 0; k < 24 && (!inRoom(A) || mates.some((M) => bodiesClash(A, M, .06))); k++) {
-          const u = (rand() * 2 - 1) * a, v = (rand() * 2 - 1) * b;
-          A.e = e + Math.sin(h) * u + Math.cos(h) * v;
-          A.n = n + Math.cos(h) * u - Math.sin(h) * v;
-          if (species === 'cow' || species === 'calf') A.h = h + (rand() < .5 ? 0 : Math.PI) + (rand() - .5) * .5;
-        }
-      }
-      out.push(A);
     }
+    out.push(A);
   }
   return out;
 }
@@ -815,8 +837,8 @@ export async function createTownAnimals1871({ dataBase = null, doc = null, terra
   problems = [] } = {}) {
   const group = new THREE.Group();
   group.name = 'town-animals-1871';
-  const stats = { animals: 0, rows: 0, active: 0, drawn: 0, near: 0, far: 0, drawCalls: 0, triangles: 0, deals: 0, gone: 0 };
-  const inert = { group, stats, setDetail() {}, setFire() {}, setHour() {}, update() {}, animals: [] };
+  const stats = { animals: 0, rows: 0, expanded: 0, active: 0, drawn: 0, near: 0, far: 0, drawCalls: 0, triangles: 0, deals: 0, gone: 0 };
+  const inert = { group, stats, setDetail() {}, setFire() {}, setHour() {}, update() {} };
   if (!doc) {
     if (!dataBase) return inert;
     try {
@@ -829,20 +851,36 @@ export async function createTownAnimals1871({ dataBase = null, doc = null, terra
     }
   }
   const hours = doc.hours ?? {};
-  const animals = expandAnimals(doc);
-  stats.rows = doc.rows?.length ?? 0;
-  stats.animals = animals.length;
-  doc = null;
-  const groups = new Map();
-  for (const A of animals) { let g = groups.get(A.group); if (!g) groups.set(A.group, g = []); g.push(A); }
+  // The rows stay packed, indexed by the cell of their own point; a cell's animals are expanded
+  // when the eye comes within reach of it and dropped when it has gone DROP_M past that (a
+  // released cell's animals start again where the data lays them, far out of sight). 17,296
+  // animals expanded at once held ~12 MB of heap that a phone does not have.
+  const name = speciesNames(doc);
+  const rows = (doc.rows ?? []).filter((r) => name[r[0]] && KIND_OF[r[0]]);
+  const packed = new Int32Array(rows.length * ROW_LEN);
   const cells = new Map();
-  for (const A of animals) {
-    const key = `${Math.floor(A.e / CELL_M)},${Math.floor(A.n / CELL_M)}`;
+  stats.rows = doc.rows?.length ?? 0;
+  rows.forEach((r, i) => {
+    for (let k = 0; k < ROW_LEN; k++) packed[i * ROW_LEN + k] = r[k] | 0;
+    stats.animals += r[8] || 1;
+    const ce = Math.floor(r[1] / 10 / CELL_M), cn = Math.floor(r[2] / 10 / CELL_M), key = `${ce},${cn}`;
     let c = cells.get(key);
-    if (!c) cells.set(key, c = { e: (Math.floor(A.e / CELL_M) + .5) * CELL_M, n: (Math.floor(A.n / CELL_M) + .5) * CELL_M, list: [] });
-    c.list.push(A);
-  }
+    if (!c) cells.set(key, c = { e: (ce + .5) * CELL_M, n: (cn + .5) * CELL_M, slack: 0, rows: [], list: null });
+    c.rows.push(i);
+    c.slack = Math.max(c.slack, rowExtent(r));
+  });
+  doc = null;
   const cellList = [...cells.values()];
+  const live = new Set();
+  const expand = (c) => {
+    c.list = [];
+    for (const i of c.rows) {
+      const flock = expandRow(packed.subarray(i * ROW_LEN, (i + 1) * ROW_LEN), name, i);
+      for (const A of flock) { A.mates = flock; c.list.push(A); }
+    }
+    live.add(c);
+  };
+  const release = (c) => { c.list = null; live.delete(c); };
   const ground = (e, n) => {
     const f = floorAt?.(e, n);
     if (Number.isFinite(f)) return f;
@@ -919,10 +957,17 @@ export async function createTownAnimals1871({ dataBase = null, doc = null, terra
     stats.deals++;
     const far = REACH[level].far + CELL_M * .72 + 10;
     active = [];
+    for (const c of live) {
+      const d = Math.max(Math.abs(c.e - e), Math.abs(c.n - n)) - c.slack;
+      if (d > far + DROP_M) release(c);
+    }
     for (const c of cellList) {
-      if (Math.abs(c.e - e) > far || Math.abs(c.n - n) > far) continue;
+      if (Math.abs(c.e - e) > far + c.slack || Math.abs(c.n - n) > far + c.slack) continue;
+      if (!c.list) expand(c);
       for (const A of c.list) active.push(A);
     }
+    stats.expanded = 0;
+    for (const c of live) stats.expanded += c.list.length;
     lastE = e; lastN = n;
   }
 
@@ -954,7 +999,7 @@ export async function createTownAnimals1871({ dataBase = null, doc = null, terra
         if (Number.isFinite(fm)) vis *= Math.min(1, Math.max(0, (A.catchMin - 8 - fm) / 4));
       }
       if (vis <= 0) continue;
-      if (dt > 0) stepAnimal(A, dt, groups.get(A.group) ?? [], night);
+      if (dt > 0) stepAnimal(A, dt, A.mates, night);
       order.push([d, A, vis]);
     }
     order.sort((a, b) => a[0] - b[0]);
@@ -1021,7 +1066,7 @@ export async function createTownAnimals1871({ dataBase = null, doc = null, terra
   }
 
   return {
-    group, stats, animals,
+    group, stats,
     /** 'full' | 'balanced' | 'light': the reaches and caps. */
     setDetail(d) { if (REACH[d] && d !== level) { level = d; lastE = NaN; } },
     /** The hour in force, 'HH:MM' (cows and hens are shut in from dusk to dawn). */
@@ -1030,7 +1075,7 @@ export async function createTownAnimals1871({ dataBase = null, doc = null, terra
       if (m) minute = Math.min(DAY_MIN - 1, +m[1] * 60 + +m[2]);
     },
     /** city-fire.js's engine, or null: an animal is gone from a lot the fire has reached. */
-    setFire(engine) { fire = engine ?? null; if (!fire) for (const A of animals) A.catchMin = undefined; },
+    setFire(engine) { fire = engine ?? null; if (!fire) for (const c of live) for (const A of c.list) A.catchMin = undefined; },
     update,
     budget: (d = level) => budget(d, geometries),
     dispose() {

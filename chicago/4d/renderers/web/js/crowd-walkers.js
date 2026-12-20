@@ -130,7 +130,7 @@ export function createCrowdWalkers({ humans, parent, scene = '', tier = () => 'f
       if (!props) { wantProps(); return; }
       w.spec = props.GOODS?.[w.load] ?? null;
       if (!w.spec) { w.load = null; return; }
-      try { w.goods = props.createGoods(w.load); } catch { w.goods = null; }
+      try { w.goods = props.createGoods(w.load, { light: tier() === 'light' }); } catch { w.goods = null; }
       if (w.goods) { w.goods.visible = false; parent?.add?.(w.goods); }
       if (w.goods && w.spec.mode === 'drag' && props.createCord) { w.cord = props.createCord(); w.cord.visible = false; parent?.add?.(w.cord); }
     }
