@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4042, ts: '2026-12-20T19:08:22.503Z', date: 'Dec 20, 2026, 1:08 PM CT', title: 'Coat skirts and hanging hands no longer jump mid-stride', kind: 'fix',
+    items: [
+      'Frock coats and coat tails open smoothly as the legs swing, instead of flicking out in a frame.',
+      'Hands kept clear of the coat no longer snap the elbow straight, seen on John Glessner and the 1812 infantry.',
+    ] },
   { v: 4041, ts: '2026-12-20T18:14:12.235Z', date: 'Dec 20, 2026, 12:14 PM CT', title: 'People ahead of you are ready sooner', kind: 'improvement',
     items: [
       'On Full and Balanced detail, people you are walking towards are prepared before you reach them.',
