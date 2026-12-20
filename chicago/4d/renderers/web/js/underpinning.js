@@ -204,7 +204,26 @@ function pushBox(box, matrix, tile, out) {
   [[c[0][0], c[0][1]], [c[1][0], c[1][1]], [c[2][0], c[2][1]], [c[3][0], c[3][1]]]);
 }
 
-async function loadRubble(assetBase) {
+/** On a device on the memory diet (`lowSpec`: phones, weak and 32-bit computers) the three
+ *  1,024 px rubble maps are drawn down to this before upload: 12 MB of the 1871 phone's
+ *  textures (owner, 2026-12-20, "Trim 1871 phone memory") become 0.8. A 2 m tile at 256 px is
+ *  8 mm a texel, finer than a phone shows a sill a step away. */
+export const LOW_SPEC_PX = 256;
+
+/** A picture drawn down to `max` px on its long side (a canvas), or the picture as it came. */
+function drawnDown(img, max) {
+  const w = img?.width ?? 0, h = img?.height ?? 0;
+  if (!(max > 0) || !(Math.max(w, h) > max) || typeof document === 'undefined') return img;
+  try {
+    const k = max / Math.max(w, h);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w * k)); canvas.height = Math.max(1, Math.round(h * k));
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  } catch { return img; }
+}
+
+async function loadRubble(assetBase, maxPx = 0) {
   const here = new URL(RUBBLE_SHEET, assetBase);
   const res = await fetch(new URL('material.json', here), { cache: 'no-cache' });
   if (!res.ok) throw new Error(`${res.status} — ${new URL('material.json', here)}`);
@@ -214,6 +233,8 @@ async function loadRubble(assetBase) {
   const [map, normalMap, orm] = await Promise.all([
     loader.loadAsync(file('basecolor')), loader.loadAsync(file('normal_gl')), loader.loadAsync(file('orm'))]);
   for (const t of [map, normalMap, orm]) {
+    const small = drawnDown(t.image, maxPx);
+    if (small !== t.image) { t.image = small; t.needsUpdate = true; }
     t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
     t.colorSpace = THREE.NoColorSpace;
   }
@@ -229,14 +250,15 @@ async function loadRubble(assetBase) {
  *   ground: (x: number, z: number) => number }>} entries
  * @returns {Promise<{ mesh: THREE.Mesh|null, problems: string[], census: object }>}
  */
-export async function buildUnderpinnings(entries, { assetBase = null } = {}) {
+export async function buildUnderpinnings(entries, { assetBase = null, lowSpec = false } = {}) {
   const census = { buildings: 0, boxes: 0, steps: 0, sheet: null, ids: [] };
   const problems = [];
   if (!entries.length) return { mesh: null, problems, census };
   let sheet = null;
   try {
-    sheet = await loadRubble(assetBase ?? resolveBases().assetBase);
+    sheet = await loadRubble(assetBase ?? resolveBases().assetBase, lowSpec ? LOW_SPEC_PX : 0);
     census.sheet = 'foundation_rubble';
+    census.sheetPx = sheet.map.image?.width ?? null;
   } catch (err) {
     problems.push(`underpinning stone not bound — ${err.message}; drawn in its plain tone`);
   }

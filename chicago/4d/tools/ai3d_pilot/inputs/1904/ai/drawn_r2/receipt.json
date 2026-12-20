@@ -1,0 +1,62 @@
+[
+  {
+    "name": "water_trough",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f33-c63a-7932-bf98-8994e7ce15f0",
+    "seed": 11,
+    "prompt": "A single long rectangular cast-iron horse watering trough on four short legs, open top, empty, plain sides, painted dark green, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 354035,
+    "list_usd": 0.025
+  },
+  {
+    "name": "coal_scuttle",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f33-c63c-7b33-9fba-f38b451de9ab",
+    "seed": 11,
+    "prompt": "A single black japanned sheet-iron coal hod, an open bucket with a wide sloping spout lip and a wire bail handle, holding lumps of coal, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 408017,
+    "list_usd": 0.025
+  },
+  {
+    "name": "set_tubs",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f33-c63c-7e80-8397-b0080650ff08",
+    "seed": 11,
+    "prompt": "A single single long grey soapstone laundry tub unit, one stone box divided into three compartments side by side, with hinged wooden lids and brass taps at the back, on cast-iron legs, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 408948,
+    "list_usd": 0.025
+  },
+  {
+    "name": "water_closet",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f33-c63a-7652-bf0f-d8c050f1cc20",
+    "seed": 11,
+    "prompt": "A single white vitreous china pedestal toilet bowl with a hinged oak seat and lid, standing alone on the floor, with no cistern and no pipes, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 351278,
+    "list_usd": 0.025
+  },
+  {
+    "name": "washstand",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f33-c63b-7e90-9141-a28e03a97da7",
+    "seed": 11,
+    "prompt": "A single oak bedroom washstand cabinet with a white marble top and a low marble splashback, one drawer over two small doors, no basin and no taps, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 7,
+    "bytes": 451871,
+    "list_usd": 0.025
+  },
+  {
+    "name": "umbrella_stand",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f33-c637-7300-9f95-223d1e01e462",
+    "seed": 11,
+    "prompt": "A single knee-high cast-iron umbrella stand, an open frame of black scrolls with a round drip pan at the base, empty, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 7,
+    "bytes": 345378,
+    "list_usd": 0.025
+  }
+]

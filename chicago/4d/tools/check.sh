@@ -979,6 +979,8 @@ step "Walking out and back on Full keeps the last displayed stride within five p
   node tools/test_crowd_crossings.mjs
 step "Shared walks and runs take turns with other builds, cancel cleanly and reproduce the same meshes (T-4325)" \
   node tools/test_crowd_build_pacing.mjs
+step "Far cards walk on the middle body's own frame through a whole cycle with no half-cycle repeat, turn through a reversal one way, are drawn on where they got to on a skipped frame, keep a carried bundle across the hand-over, and the phone details keep their atlas bytes (T-4319)" \
+  node tools/test_crowd_cards.mjs
 step "People, horses and driven vehicles catch the lamps', the lit windows' and the burning city's light at night from one small map round the eye: the houses lit are the ones the window shader lights, a light falls off to nothing at its reach, the shader is added once to lit materials behind a strength that is 0 by day, and by day nothing is baked (T-4030)" \
   node tools/test_figure_light.mjs
 step "The fire night's crowd: at every Great Fire stop the streets in reach carry the night's people, fleeing the way the fire comes later (laden, running near it), sightseers the other way on the other walk and short of the heat, nobody in the burnt district or the roadway's middle, fewer at the lighter details and never none (T-3816)" \
@@ -1069,6 +1071,10 @@ step "People on foot walk heel to toe at a real pace and stride, the stance foot
   node tools/test_human_gait.mjs
 step "Human shoe travel separates planted load from touchdown, push-off and swing, preserving every quarter-speed review interval (T-4290)" \
   node tools/test_human_walk_contacts.mjs
+step "The motion classifier catches one injected shoe slip, body contact, pose snap, page churn, look swap and timing fault each at its frame, keeps art review apart, and three clean repeats agree (T-4329)" \
+  node tools/test_people_motion_regression.mjs
+step "Real CPU walks (start, stride, stop at 30 and 120 Hz) raise no motion error class above people_motion_baseline.json and repeat identically (T-4329)" \
+  node tools/qa_people_motion_cpu.mjs --check
 step "Every hanging garment (a skirt, a coat's skirts, tails, a capote, a breechcloth) swings off the legs on the walk and never parts between them, no leg through the cloth, trousers left on the leg, the rest pose exact (T-3472, T-3553)" \
   node tools/test_human_skirt.mjs
 step "A Potawatomi man's belt sits on his shirt or blanket at every level, standing and walking, the shirt's skirt under it; his trade silver engraved by shader, no texture (T-3553)" \
@@ -1174,6 +1180,10 @@ step "Personal portraits and owner-chosen Stirling references stay with their ex
   node tools/test_historical_photo_faces.mjs
 step "Each photo-face library's runtime.json is the part of its review.json the walk reads, and gives every drawn person the same face (T-3775)" \
   node tools/photo_face_runtime.mjs --check
+step "Neighbours within 15 m never share a whole appearance where another compatible face exists; streets.json is current, and likeness, age and identity hold across loads, distances and outfits (T-4304)" \
+  node tools/test_street_faces.mjs
+step "streets.json is what tools/street_faces.mjs writes now, and no era has an avoidable identical face, look and outfit within 15 m (T-4304)" \
+  node tools/street_faces.mjs --check
 step "The You tab's face library pictures are the photo library's own source previews, one sheet in its order (T-3553)" \
   python3 tools/photo_face_thumbs.py --check
 step "Each driver's wardrobe binds to the real driver by bone name, skins where it was draped, and its spring tails lag and settle, LOD0 and LOD3 (T-3398, T-3409)" \
@@ -5328,6 +5338,8 @@ step "Eight Midway concessions keep their gates and distinctive fronts in both d
   node tools/test_midway_fronts_1893.mjs
 step "The 1893 Midway's Ice Railway and Captive Balloon stand in their lots and run, boarded, ridden and driven (T-4412)" \
   node tools/test_midway_rides_1893.mjs
+step "1893 round pieces shade round; octagonal buildings, boxes and ridges keep their edges (T-4452)" \
+  node tools/test_round_normals_1893.mjs
 step "Visitors can see into five 1893 exhibition halls in both detail settings (T-4264)" \
   node tools/test_hall_interiors_1893.mjs
 step "Wooded Island planting stays on dry ground and clear of walking routes (T-4265)" \
@@ -5459,7 +5471,9 @@ step "1871 boards say whole, sensible words: headings read the right way round, 
 # every listed building's listing keeps its page, line and placement.
 step "1871 occupancy reproduces from its directory extraction and keeps its listings (T-4007)" \
   python3 -I tools/build_1871_occupancy.py --check
-selftest "1871 occupancy check refuses an invented source, an estimate passed off as a listing and a lost line (T-4007)" \
+# T-4193: and its named rooms (ROOMS) — each a line read on the page image, on a building of the city graded
+# no better than inferred, every reviewed line placed or set down as not placed with its reason.
+selftest "1871 occupancy check refuses an invented source, an estimate passed off as a listing, a lost line, and an unread, dropped or over-graded room (T-4007, T-4193)" \
   python3 -I tools/build_1871_occupancy.py --self-test
 step "1871 cards carry their occupancy: a listing attested with page and line, an estimate reconstructed, firm-lettered fronts unchanged (T-4007)" \
   node tools/test_1871_occupancy_card.mjs
@@ -10294,7 +10308,7 @@ step "Visitors can climb and descend all four General Exhibits ramps (T-4389)" \
 # every later step two slots, and part 3 then ran past the 900 s cap three times).
 step "1893 heard: the fair's crowd and feet from the people drawn, launches under way, the Midway's villages and barkers by place and hour, each band's own programme from its own stand (on other days one from its own books), and the fireworks' reports late by distance (T-4416, T-4428, T-4431)" \
   node --test tools/test_fair_audio_1893.mjs
-step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts, the searchlights and the Ferris Wheel's 1,540 lamps, on the evenings the fair kept open (T-4416, T-4428)" \
+step "1893 lit after dark: cornice and dome lamps near Barrett's counts, the Basin's lamp line, arc posts, bridge lamps, the Midway's fronts, the searchlights and the Ferris Wheel's 1,540 lamps, the Wooded Island's posts, the battleship Illinois's two lights and lanterns, and the halls' own lamps through their glass, on the evenings the fair kept open (T-4416, T-4428, T-4441)" \
   node tools/test_fair_illumination_1893.mjs
 step "1893 fireworks: on the named nights and twice a week from July, from a platform in the lake off Manufactures, each burst on a report in the recording heard with it, its set pieces (the fire portrait, the arms, the flag, the wheel, jerbs and fire buoys) lit in their spans, none drawn with motion reduced (T-4428, T-4431)" \
   node tools/test_fireworks_1893.mjs
@@ -10320,6 +10334,24 @@ step "1893 north walk: dry from Stony Island to North Inlet, every Intramural st
 # house's own front door. Added at the end to keep earlier steps in their --part k/N slots.
 step "Every 1904 Prairie Avenue house opens at its own front door, placed turned and never mirrored (T-4440)" \
   node --test tools/test_interiors_1904_entry.mjs
+
+# T-4326: the people's level costs and GPU uploads. Added at the end to keep earlier steps
+# in their --part k/N slots.
+step "Every coarser human level draws no more than the finer one, or carries its measured exception (T-4326)" \
+  node tools/human_lod_cost_report.mjs --check
+step "The human level-cost report reads a GLB's draws, skinning and pictures, and refuses an unexcused coarser level (T-4326)" \
+  node tools/test_human_lod_cost_report.mjs
+step "People's GPU uploads level off within 5% over a ten-lap walk, no picture is held twice, and duplicate uploads are counted (T-4326)" \
+  node tools/test_human_upload_ledger.mjs
+# T-4325: a busy street's people, timed pass by pass; at the end to keep the --part k/N slots.
+step "A busy street of 40 people poses the same with the per-pass clock on or off, allocates under a ceiling a posed figure each frame, and no build turn passes its 3 ms budget once its steps are learnt (T-4325)" \
+  node tools/test_human_stalls.mjs
+# T-4292: nearby photo-face pages beside test_photo_face_rollout.mjs's single-page proof. Added at
+# the end to keep earlier steps in their --part k/N slots.
+step "Nearby face pages: four held through twenty swaps with no repeat upload on a capable computer, one page on a limited device, eviction, failure and context restore (T-4292)" \
+  node tools/test_photo_face_pages.mjs
+step "1893 Wooded Island lamp posts: the 101 posts' places along the main paths and the other 29 along the lesser paths are derived from the island's walks (T-4441)" \
+  python3 tools/lay_island_lamps_1893.py --check
 
 check_summary
 exit $CHECK_FAILED

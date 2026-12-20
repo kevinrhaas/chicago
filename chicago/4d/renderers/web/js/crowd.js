@@ -26,7 +26,8 @@
  *            small shade of the cloth, so a street is not one man repeated.
  *   far      beyond MID's far edge to FAR[tier]: a card, a quad turned to the eye, its picture
  *            from one atlas baked here from the same shared bodies (CARD_YAWS headings x
- *            idle and two strides), so the card and the middle body are the same picture.
+ *            idle and two strides; on Full idle, the walk's eight frames and 1871's run, T-4319),
+ *            so the card and the middle body are the same picture, on the same footfall.
  *            And every built figure past its drawing range (humans.js hides it at DRAW_M) is a
  *            card too, so a figure walking away never vanishes.
  *
@@ -133,6 +134,105 @@ export const CARD_CELL = Object.freeze({ full: Object.freeze([32, 64]), balanced
 /** Headings a card is baked from, and the poses: idle, then two strides of the walk. */
 export const CARD_YAWS = 8;
 export const CARD_POSES = 3;
+/**
+ * T-4319 (H34, the people audit's 16 December review: "crowd.js still bakes idle and two walking
+ * poses for cards", so a far walker strobed at the half-cycle and slid frozen between). A card's
+ * poses by detail: `walk` phases read from the shared walk at even shares of its cycle (Full: the
+ * eight the middle body interpolates, PR #2974), and `run` phases where the crowd runs (1871's).
+ * Light and Balanced, the phones' details (device-profile.js), keep the two strides they had and
+ * the atlas bytes they had; a phone or a weak computer on the memory diet keeps them at any detail
+ * (`compact`). Every detail now blends between neighbouring poses and headings as it draws (the
+ * card shader), so even two strides dissolve into each other instead of snapping.
+ */
+export const CARD_WALK = Object.freeze({ full: 8, balanced: 2, light: 2 });
+/** Full bakes no run phases (owner, 2026-12-20): 1871's run added 5.4 MiB on desktops already over
+ *  their memory line, so a far runner reads the walk's eight phases at a quicker rate instead. */
+export const CARD_RUN = Object.freeze({ full: 0, balanced: 0, light: 0 });
+/** T-4319: seconds a card takes to settle from its stride into standing, and back. */
+export const CARD_STOP_S = 0.3;
+/** T-4319: a row's pictures are baked at most this many at a frame: a walking row whole, as before
+ *  (Full's nine poses), and a baked run in a second frame, so no one frame bakes a whole wide row. */
+export const CARD_BAKE_CELLS = 72;
+/** T-4319: a turn within this of half a turn keeps the way it was turning (no flip back and forth). */
+export const REVERSE_DEG = 12;
+
+/**
+ * T-4319: the card atlas's layout for a detail. `frames` is the shared body's frame each pose is
+ * baked at (idle first, then the walk's, then the run's); `cols` the cells in a row.
+ */
+export function cardLayout(tier = 'full', { run = false, compact = false, maxTexture = Infinity } = {}) {
+  const cell = CARD_CELL[tier] ?? CARD_CELL.full;
+  let walk = compact ? 2 : (CARD_WALK[tier] ?? 2), runs = run && !compact ? (CARD_RUN[tier] ?? 0) : 0;
+  if ((1 + walk + runs) * CARD_YAWS * cell[0] > maxTexture) { walk = 2; runs = 0; }
+  // Two strides are read where they always were (frames 1 and 5), so the phones' pictures are unchanged.
+  const origin = walk === 2 ? 1 : 0;
+  const frames = [WALK_FRAMES];
+  for (let k = 0; k < walk; k++) frames.push((origin + (k * WALK_FRAMES) / walk) % WALK_FRAMES);
+  for (let k = 0; k < runs; k++) frames.push(WALK_FRAMES + 1 + (k * RUN_FRAMES) / runs);
+  return Object.freeze({ tier, walk, run: runs, origin, frames: Object.freeze(frames), poses: frames.length, cols: frames.length * CARD_YAWS, cell });
+}
+
+/** T-4319: the bytes of a layout's two atlases (the picture and its half-size slot mask), with their mips. */
+export function cardAtlasBytes(layout, rows) {
+  const [w, h] = layout.cell;
+  return Math.round((layout.cols * w * rows * h * 4 + layout.cols * (w >> 1) * rows * (h >> 1) * 4) * 4 / 3);
+}
+
+/**
+ * T-4319: where a card is among its poses. The span (`start`, `count`) is the walk's or the run's;
+ * `u` is the place along it in poses (its fraction the blend to the next), read from the very frame
+ * the middle body draws (`frame`, fa + ft), so the card and the body are on the same footfall at
+ * their hand-over; `rate` is poses a second, which the shader spends on frames the cards are not
+ * written (HALF_RATE_FROM).
+ */
+export function cardPose(layout, { walking = false, running = false, frame = 0, cycle = 0, cyclesPerS = 0 } = {}) {
+  const wrap = (x, n) => ((x % n) + n) % n;
+  if (running && layout.run) return { start: 1 + layout.walk, count: layout.run, u: wrap(cycle, 1) * layout.run, rate: cyclesPerS * layout.run };
+  if (running) return { start: 1, count: layout.walk, u: wrap(cycle, 1) * layout.walk, rate: cyclesPerS * layout.walk };
+  if (!walking) return { start: 1, count: layout.walk, u: 0, rate: 0 };
+  const u = (wrap(frame - layout.origin, WALK_FRAMES) * layout.walk) / WALK_FRAMES;
+  return { start: 1, count: layout.walk, u, rate: cyclesPerS * layout.walk };
+}
+
+/**
+ * T-4319: the two poses a card shows and the share of the second (as the card shader resolves
+ * them, `age` seconds after they were written). `still` (0..1) is how far it has settled into
+ * standing: then the nearest stride and the idle.
+ */
+export function cardPoses(pose, still = 0, age = 0) {
+  const n = Math.max(1, pose.count), u = pose.u + pose.rate * age;
+  const wrap = (x) => ((x % n) + n) % n;
+  if (still > 0) return { a: pose.start + wrap(Math.floor(u + 0.5)), b: 0, t: still };
+  const f = Math.floor(u);
+  return { a: pose.start + wrap(f), b: pose.start + wrap(f + 1), t: u - f };
+}
+
+/**
+ * T-4319: a card's heading is crisp facing its baked views and dissolves to the next only within
+ * CARD_YAW_BAND of half way between them (a share of a heading's step either side), so a card seen
+ * from a steady angle is one picture, and one turning or passed is never a 45° snap.
+ */
+export const CARD_YAW_BAND = 0.2;
+/** T-4319: the two headings a card blends between for an eye at (lx, lz) in its own frame, as the
+ *  shader: `t` the place between them, `share` the second's share of pixels. */
+export function cardYaws(lx, lz, yaws = CARD_YAWS) {
+  const k = Math.atan2(lx, lz) / ((Math.PI * 2) / yaws), k0 = Math.floor(k), t = k - k0;
+  const x = Math.max(0, Math.min(1, (t - 0.5 + CARD_YAW_BAND) / (2 * CARD_YAW_BAND)));
+  return { a: ((k0 % yaws) + yaws) % yaws, b: (((k0 + 1) % yaws) + yaws) % yaws, t, share: x * x * (3 - 2 * x) };
+}
+
+/**
+ * T-4319: a turn from `hd` toward `want` (degrees, any range), at most `most` this frame. A turn
+ * of about half a circle keeps the way it was already turning (`dir`, -1, 0 or 1), so a way that
+ * reverses, with its heading jittering either side of the opposite, never swings the figure one
+ * way and back again (the heading flip at the 180° wrap).
+ */
+export function turnToward(hd, want, most, dir = 0) {
+  let d = ((((want - hd) % 360) + 540) % 360) - 180;
+  if (dir && Math.abs(d) > 180 - REVERSE_DEG && Math.sign(d) !== dir) d += dir * 360;
+  const s = Math.max(-most, Math.min(most, d));
+  return { hd: (((hd + s) % 360) + 360) % 360, dir: Math.abs(d) <= most ? 0 : Math.sign(d) };
+}
 export const RUN_FROM_M_S = 2.4;
 /** T-3816: a walker on a one-way loop (a path walked and begun again) dissolves out and in over this, at each end (s). */
 export const LOOP_FADE_S = 1.2;
@@ -219,6 +319,52 @@ export const LOADS = Object.freeze({
   armful: Object.freeze({ size: Object.freeze([0.46, 0.26, 0.3]), at: Object.freeze([0, 0.54, 0.28]), colours: Object.freeze([[0.46, 0.36, 0.26], [0.4, 0.32, 0.24]]) }),
 });
 export const LOAD_FAR_M = 260;
+/** Within this (m), at Full and Balanced, a load is drawn by its kind's finer piece (loadGeometry 'fine'). */
+export const LOAD_NEAR_M = 40;
+/** A keg's bellied staves, `w` across the belly, `h` high, foot at the origin. The near one has its
+ *  two heads (the far one is open, as it always was: its top is not seen from 40 m and more). */
+function kegGeometry(w, h, fine) {
+  const staves = new THREE.LatheGeometry([[0.16, 0], [0.19, 0.08], [0.2, 0.26], [0.19, 0.44], [0.16, 0.52]].map(([r, y]) => new THREE.Vector2(r * w / 0.4, y * h / 0.52)), fine ? 16 : 8);
+  if (!fine) return staves;
+  // 16 sides each, so the heads' rims meet the staves' corners exactly (a quarter turn is 4 sides).
+  const head = (y, up) => new THREE.CircleGeometry(0.16 * w / 0.4, 16).rotateX(up ? -Math.PI / 2 : Math.PI / 2).translate(0, y, 0);
+  const parts = [staves, head(0, false), head(h, true)].map((g) => (g.index ? g.toNonIndexed() : g));
+  const out = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal']) {
+    const all = new Float32Array(parts.reduce((n, g) => n + g.getAttribute(name).array.length, 0));
+    let o = 0;
+    for (const g of parts) { all.set(g.getAttribute(name).array, o); o += g.getAttribute(name).array.length; }
+    out.setAttribute(name, new THREE.BufferAttribute(all, 3));
+  }
+  return out;
+}
+/**
+ * One load's shape (LOADS[kind].size), its foot at the origin: `detail` 'coarse' the far crowd's
+ * (and Light's), 'fine' the near one's. The 1871 smooth sweep (2026-12-20, the owner: "anything
+ * that's supposed to be rounded and is faceted blocky"): the same shapes, with more sides where a
+ * close eye sees the outline: the rolled bed 7 -> 16, the keg 8 -> 16 (and its heads, which the
+ * eye looks down onto near), the sack's round 6 -> 12 (its
+ * ends 2 -> 4 rings), the bundle's ball divided three times, not once (its bounds unchanged: the
+ * whole figure's ball, stage-props.js, is the same), the trunk's lid 8 -> 16. Normals smooth.
+ */
+export function loadGeometry(kind, detail = 'coarse') {
+  const spec = LOADS[kind];
+  if (!spec) return null;
+  const fine = detail === 'fine';
+  const [w, h, d] = spec.size;
+  // T-3553 (the owner, 2026-12-05: "a plain white square floating behind his head"): a bundle is
+  // a tied cloth, round, not a box; a box stays the trunk's.
+  return kind === 'bed'
+    ? new THREE.CylinderGeometry(h / 2, h / 2, w, fine ? 16 : 7, 1).rotateZ(Math.PI / 2).translate(0, h / 2, 0)
+    // a keg is a barrel stood up, bellied (never a box: the owner's "cube cargo", 2026-12-06)
+    : kind === 'keg' ? kegGeometry(w, h, fine)
+    // a sack: a stuffed cloth, round-ended, lying along the shoulder
+    : kind === 'sack' ? new THREE.CapsuleGeometry(w / 2, d - w, fine ? 4 : 2, fine ? 12 : 6).rotateX(Math.PI / 2).scale(1, h / w, 1).translate(0, h / 2, 0)
+    // The close bundle's calico ball, measured from the shoulder (stage-props.js GOODS.bundle).
+    : kind === 'bundle' ? new THREE.IcosahedronGeometry(0.5, fine ? 3 : 1).scale(w, h, d).translate(0, 0.12, -0.16)
+      : kind === 'trunk' ? trunkGeometry(w, h, d, fine ? 16 : 8)
+        : new THREE.BoxGeometry(w, h, d, 1, 1, 1).translate(0, h / 2, 0);
+}
 /** How often the people out of doors are read again (s), and how far the eye may move first. */
 export const READ_S = 2.5;
 export const READ_MOVE_M = 25;
@@ -565,7 +711,7 @@ ${mode === 'card' ? 'if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discar
  * crown, `d` long, its foot at the origin. Vertex colours are shares of the instance's colour.
  * One geometry for every trunk carried, the same one draw.
  */
-function trunkGeometry(w, h, d) {
+function trunkGeometry(w, h, d, lidSides = 8) {
   const bodyH = h * 0.72, lidH = h - bodyH, r = w / 2;
   const coloured = (g, k) => {
     const n = g.getAttribute('position').count, c = new Float32Array(n * 3).fill(k);
@@ -574,7 +720,7 @@ function trunkGeometry(w, h, d) {
   };
   const parts = [
     coloured(new THREE.BoxGeometry(w, bodyH, d).translate(0, bodyH / 2, 0), 1),
-    coloured(new THREE.CylinderGeometry(r, r, d, 8, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).scale(1, lidH / r, 1).translate(0, bodyH, 0), 1.08),
+    coloured(new THREE.CylinderGeometry(r, r, d, lidSides, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).scale(1, lidH / r, 1).translate(0, bodyH, 0), 1.08),
     ...[-0.3, 0.3].map((z) => coloured(new THREE.BoxGeometry(w + 0.02, bodyH + 0.01, 0.05).translate(0, (bodyH + 0.01) / 2, z * d), 0.42)),
   ];
   const out = new THREE.BufferGeometry();
@@ -621,16 +767,38 @@ function bakeMaterial(body) {
  * `yaws` baked headings the eye sees it from. Instanced by `iPos` (x, y, z, yaw) and `iCell`
  * (scale, first cell, fade, shade). Shared with the distant teams (traffic-cards.js).
  */
-export function cardMaterial(atlas, cols, rows, yaws = CARD_YAWS, { mask = null } = {}) {
+export function cardMaterial(atlas, cols, rows, yaws = CARD_YAWS, { mask = null, poses = false } = {}) {
   const m = new THREE.MeshLambertMaterial({ map: atlas, alphaTest: 0.45, side: THREE.DoubleSide });
   m.name = 'crowd_card';
+  // T-4319: seconds since the cards were last written (a half-rate frame draws them where they got to).
+  const uAge = { value: 0 };
+  m.userData.uAge = uAge;
+  // T-4319 (`poses`): instanced also by `iPose` (place along the span in poses, the span's first pose
+  // and its count, the settle into standing) and `iMove` (east and north metres a second in the
+  // world's x and z, poses a second). Each pixel takes one of the two nearest headings and one of
+  // the two poses by its share, so a card dissolves between neighbours instead of snapping.
+  const Y = `${yaws}.0`;
+  const posed = poses ? `
+  float yk = atan(lx, lz) / (6.2831853 / ${Y});
+  float y0 = floor(yk);
+  float k0 = mod(y0 + ${Y}, ${Y}), k1 = mod(y0 + 1.0 + ${Y}, ${Y});
+  float pu = iPose.x + iMove.z * uAge, pn = max(iPose.z, 1.0), pa, pb, tp;
+  if (iPose.w > 0.0) { pa = iPose.y + mod(floor(pu + 0.5), pn); pb = 0.0; tp = iPose.w; }
+  else { float pf = floor(pu); pa = iPose.y + mod(pf, pn); pb = iPose.y + mod(pf + 1.0, pn); tp = pu - pf; }
+  vec4 cells = iCell.y + vec4(pa * ${Y} + k0, pa * ${Y} + k1, pb * ${Y} + k0, pb * ${Y} + k1);
+  vCrowdCells = cells; vCrowdT = vec2(tp, smoothstep(${(0.5 - CARD_YAW_BAND).toFixed(3)}, ${(0.5 + CARD_YAW_BAND).toFixed(3)}, yk - y0)); vCrowdLocal = uv;
+  float cell = cells.x;` : `
+  float k = mod(floor(atan(lx, lz) / (6.2831853 / ${Y}) + 0.5) + ${Y}, ${Y});
+  float cell = iCell.y + k;`;
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uGrid = { value: new THREE.Vector2(cols, rows) };
     if (mask) shader.uniforms.uMask = { value: mask };
+    if (poses) shader.uniforms.uAge = uAge;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 uniform vec2 uGrid;
 attribute vec4 iPos; attribute vec4 iCell;
+${poses ? 'attribute vec4 iPose; attribute vec4 iMove; uniform float uAge; flat varying vec4 vCrowdCells; flat varying vec2 vCrowdT; varying vec2 vCrowdLocal;' : ''}
 ${mask ? 'attribute vec3 iC0; attribute vec3 iC1; attribute vec3 iC2; attribute vec3 iC3; varying vec3 vC0; varying vec3 vC1; varying vec3 vC2; varying vec3 vC3;' : ''}
 varying float vCrowdFade; varying float vCrowdShade;
 vec2 crowdToCam() { vec3 t = cameraPosition - iPos.xyz; return normalize(t.xz + vec2(1e-4, 0.0)); }`)
@@ -638,10 +806,8 @@ vec2 crowdToCam() { vec3 t = cameraPosition - iPos.xyz; return normalize(t.xz + 
 {
   vec2 tc = crowdToCam();
   float cy = cos(iPos.w), sy = sin(iPos.w);
-  float lx = tc.x * cy - tc.y * sy, lz = tc.x * sy + tc.y * cy;
-  float k = mod(floor(atan(lx, lz) / (6.2831853 / ${yaws}.0) + 0.5) + ${yaws}.0, ${yaws}.0);
-  float cell = iCell.y + k;
-  vec2 cr = vec2(mod(cell, uGrid.x), floor(cell / uGrid.x));
+  float lx = tc.x * cy - tc.y * sy, lz = tc.x * sy + tc.y * cy;${posed}
+  vec2 cr = vec2(mod(cell, uGrid.x), floor((cell + 0.5) / uGrid.x));
   vMapUv = (cr + uv) / uGrid;
   vCrowdFade = iCell.z; vCrowdShade = iCell.w;
   ${mask ? 'vC0 = iC0; vC1 = iC1; vC2 = iC2; vC3 = iC3;' : ''}
@@ -651,17 +817,31 @@ vec2 crowdToCam() { vec3 t = cameraPosition - iPos.xyz; return normalize(t.xz + 
       .replace('#include <project_vertex>', `
 vec2 tq = crowdToCam();
 vec3 right = vec3(tq.y, 0.0, -tq.x);
-vec3 crowdWorld = iPos.xyz + right * position.x * iCell.x + vec3(0.0, position.y * iCell.x, 0.0);
+vec3 crowdWorld = iPos.xyz${poses ? ' + vec3(iMove.x, 0.0, iMove.y) * uAge' : ''} + right * position.x * iCell.x + vec3(0.0, position.y * iCell.x, 0.0);
 vec4 mvPosition = viewMatrix * vec4(crowdWorld, 1.0);
 gl_Position = projectionMatrix * mvPosition;`)
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(crowdWorld, 1.0);');
+    // T-4319: the cell each pixel reads, chosen by a noise unlike the fades' ordered dither (so a
+    // card fading in does not also pick its pose by the same pattern), read with the derivatives
+    // of the quad's own picture coordinates (a cell chosen per pixel must not pick the mip).
+    const pick = poses ? `
+float crowdPb = crowdIgn(gl_FragCoord.xy) < vCrowdT.x ? 1.0 : 0.0;
+float crowdYb = crowdIgn(gl_FragCoord.yx + vec2(17.0, 43.0)) < vCrowdT.y ? 1.0 : 0.0;
+float crowdCell = floor(mix(mix(vCrowdCells.x, vCrowdCells.y, crowdYb), mix(vCrowdCells.z, vCrowdCells.w, crowdYb), crowdPb) + 0.5);
+float crowdRow = floor((crowdCell + 0.5) / uGrid.x);
+vec2 crowdUv = (vec2(crowdCell - crowdRow * uGrid.x, crowdRow) + vCrowdLocal) / uGrid;
+vec2 crowdDx = dFdx(vCrowdLocal) / uGrid, crowdDy = dFdy(vCrowdLocal) / uGrid;
+diffuseColor *= textureGrad(map, crowdUv, crowdDx, crowdDy);` : '#include <map_fragment>';
+    const maskRead = poses ? 'textureGrad(uMask, crowdUv, crowdDx, crowdDy)' : 'texture2D(uMask, vMapUv)';
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying float vCrowdFade; varying float vCrowdShade;\n${DITHER_GLSL}
-${mask ? 'uniform vec2 uGrid; uniform sampler2D uMask; varying vec3 vC0; varying vec3 vC1; varying vec3 vC2; varying vec3 vC3;' : ''}`)
+${poses || mask ? 'uniform vec2 uGrid;' : ''}
+${poses ? 'flat varying vec4 vCrowdCells; flat varying vec2 vCrowdT; varying vec2 vCrowdLocal;\nfloat crowdIgn(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }' : ''}
+${mask ? 'uniform sampler2D uMask; varying vec3 vC0; varying vec3 vC1; varying vec3 vC2; varying vec3 vC3;' : ''}`)
       // T-3553: a person's own colours over the dress's picture, slot by slot (a delta from the
       // body's colour, by the mask's weight, so the picture's edges and mips stay its own).
-      .replace('#include <map_fragment>', mask ? `#include <map_fragment>
-{ vec4 mk = texture2D(uMask, vMapUv); diffuseColor.rgb = max(diffuseColor.rgb + mk.r * vC0 + mk.g * vC1 + mk.b * vC2 + mk.a * vC3, vec3(0.0)); }` : '#include <map_fragment>')
+      .replace('#include <map_fragment>', mask ? `${pick}
+{ vec4 mk = ${maskRead}; diffuseColor.rgb = max(diffuseColor.rgb + mk.r * vC0 + mk.g * vC1 + mk.b * vC2 + mk.a * vC3, vec3(0.0)); }` : pick)
       // Under eight pixels high, mip filtering averages even the torso with
       // transparent space. Ease the cutout threshold for those tiny silhouettes.
       .replace('#include <alphatest_fragment>', `${mask ? `
@@ -671,7 +851,7 @@ if (crowdDither(gl_FragCoord.xy) < 1.0 - vCrowdFade) discard;
 diffuseColor.rgb *= vCrowdShade;`);
     glowFragment(shader);
   };
-  m.customProgramCacheKey = () => `crowd-card-v3-${yaws}${mask ? '-dress' : ''}|figure-light-v1`;
+  m.customProgramCacheKey = () => `crowd-card-v3-${yaws}${mask ? '-dress' : ''}${poses ? '-posed' : ''}|figure-light-v1`;
   return m;
 }
 
@@ -721,7 +901,7 @@ export function createWarmer(renderer, camera, sceneOf = () => null) {
  * and the far tier stays empty, the middle drawn all the same.
  */
 export function createCrowd({ humans, days = null, renderer = null, tier = 'full', heightAt = () => 0,
-  drawM = 140, problems = [], assetIds = [], run = false, standable = null, scene = null, engaged = null } = {}) {
+  drawM = 140, problems = [], assetIds = [], run = false, standable = null, scene = null, engaged = null, compact = false } = {}) {
   warmMeasurement(renderer);
   const group = new THREE.Group();
   group.name = 'crowd';
@@ -816,16 +996,20 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     return false;
   }
 
-  // ── the atlas: one row per dress, CARD_YAWS x CARD_POSES pictures a row ─────────────────
+  // ── the atlas: one row per dress, CARD_YAWS x the layout's poses pictures a row ──────────
+  // T-4319: the poses a row holds are the detail's (cardLayout): Full's walk in eight phases and
+  // 1871's run, the phones' details the three pictures they always had.
   let atlas = null, maskAtlas = null, cardMesh = null, cardAttrs = null, atlasCell = null, atlasRows = 0;
-  const cardCols = CARD_YAWS * CARD_POSES;
+  let layout = null, cardCols = 0;
+  const layoutFor = (t) => cardLayout(t, { run, compact, maxTexture: renderer?.capabilities?.maxTextureSize ?? Infinity });
   function ensureAtlas() {
     const want = CARD_CELL[tier] ?? CARD_CELL.full;
     const need = Math.max(1, rows.size);
-    if (atlas && atlasCell[0] === want[0] && atlasRows >= need) return true;
+    const lay = layoutFor(tier);
+    if (atlas && atlasCell[0] === want[0] && atlasRows >= need && layout?.cols === lay.cols) return true;
     if (!renderer) return false;
     disposeAtlas();
-    atlasCell = want; atlasRows = need;
+    atlasCell = want; atlasRows = need; layout = lay; cardCols = lay.cols;
     atlas = new THREE.WebGLRenderTarget(cardCols * want[0], need * want[1], {
       type: THREE.UnsignedByteType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter,
     });
@@ -844,21 +1028,24 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     geometry.setAttribute('position', quad.attributes.position);
     geometry.setAttribute('normal', quad.attributes.normal);
     geometry.setAttribute('uv', quad.attributes.uv);
-    cardAttrs = { pos: new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), cell: new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), cap,
+    const attr = () => new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
+    cardAttrs = { pos: attr(), cell: attr(), pose: attr(), move: attr(), cap,
       dress: [0, 1, 2, 3].map(() => new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3)) };
-    cardAttrs.pos.setUsage(THREE.DynamicDrawUsage); cardAttrs.cell.setUsage(THREE.DynamicDrawUsage);
+    for (const a of [cardAttrs.pos, cardAttrs.cell, cardAttrs.pose, cardAttrs.move]) a.setUsage(THREE.DynamicDrawUsage);
     geometry.setAttribute('iPos', cardAttrs.pos);
     geometry.setAttribute('iCell', cardAttrs.cell);
+    geometry.setAttribute('iPose', cardAttrs.pose);
+    geometry.setAttribute('iMove', cardAttrs.move);
     cardAttrs.dress.forEach((a, k) => { a.setUsage(THREE.DynamicDrawUsage); geometry.setAttribute(`iC${k}`, a); });
     geometry.instanceCount = 0;
-    cardMesh = new THREE.Mesh(geometry, cardMaterial(atlas.texture, cardCols, need, CARD_YAWS, { mask: maskAtlas.texture }));
+    cardMesh = new THREE.Mesh(geometry, cardMaterial(atlas.texture, cardCols, need, CARD_YAWS, { mask: maskAtlas.texture, poses: true }));
     cardMesh.name = 'crowd_cards';
     cardMesh.frustumCulled = false;
     // Never picked: a far figure or team is a picture, not a thing to aim at or walk into.
     cardMesh.raycast = () => {};
     cardMesh.castShadow = false; cardMesh.receiveShadow = false;
     group.add(cardMesh);
-    for (const b of bodies.values()) b.baked = false;
+    for (const b of bodies.values()) { b.baked = false; b.bakeAt = 0; }
     return true;
   }
   function disposeAtlas() {
@@ -889,11 +1076,16 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     return bakeKept;
   }
 
-  /** Bake one dress's pictures into its atlas row: unlit, its own colours. */
-  function bake(id, body) {
+  /**
+   * Bake one dress's pictures into its atlas row: unlit, its own colours. T-4319: a row of Full's
+   * many poses is baked CARD_BAKE_CELLS pictures a frame (`b.bakeAt`, where it got to), and is
+   * drawn only once whole: returns true then, false before.
+   */
+  function bake(id, body, b = null) {
     if (!ensureAtlas()) return false;
     const row = rows.get(id);
     if (row == null || row >= atlasRows) return false;
+    const total = layout.poses * CARD_YAWS, from = b?.bakeAt ?? 0, to = b ? Math.min(total, from + CARD_BAKE_CELLS) : total;
     const material = bakeMaterialFor(body);
     const mesh = new THREE.Mesh(body.geometry, material);
     mesh.frustumCulled = false;
@@ -904,7 +1096,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     const prevClear = renderer.getClearColor(new THREE.Color()), prevAlpha = renderer.getClearAlpha();
     const prevAuto = renderer.autoClear;
     const [cw, ch] = atlasCell;
-    const strides = [WALK_FRAMES, 1, 1 + WALK_FRAMES / 2];
+    // A run pose on a body made with no run (a dress that only walks) is never drawn: its walk's.
+    const frames = layout.frames.map((f) => (f > WALK_FRAMES && !(body.runFrames > 0) ? layout.frames[1] : f));
     // Three allocates the mip chain on the first bind, then regenerates the
     // entire target after every render. Keep the allocation and finish each
     // chain on its last cell, before the row can be used by a card.
@@ -918,9 +1111,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     try {
       renderer.setClearColor(0x000000, 0);
       renderer.autoClear = true;
-      for (let p = 0; p < CARD_POSES; p++) {
-        material.userData.uFrame.value = strides[p];
-        for (let k = 0; k < CARD_YAWS; k++) {
+      for (let c = from; c < to; c++) {
+        const p = Math.floor(c / CARD_YAWS), k = c % CARD_YAWS;
+        material.userData.uFrame.value = frames[p];
+        {
           const a = (k * Math.PI * 2) / CARD_YAWS;
           cam.position.set(Math.sin(a) * 6, 1, Math.cos(a) * 6);
           cam.lookAt(0, 1, 0);
@@ -930,7 +1124,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           atlas.scissor.set(x, y, cw, ch);
           atlas.scissorTest = true;
           material.userData.uMaskPass.value = 0;
-          const last = p === CARD_POSES - 1 && k === CARD_YAWS - 1;
+          const last = c === total - 1;
           drawCell(atlas, last);
           if (maskAtlas) {
             const mw = cw >> 1, mh = ch >> 1, mx = (p * CARD_YAWS + k) * mw, my = row * mh;
@@ -944,7 +1138,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       }
     } catch (err) {
       problems.push(`crowd: ${id} could not be baked (${err?.message ?? err})`);
-      return false; // A partial row must not be drawn. Retry on a later frame.
+      if (b) b.bakeAt = 0;
+      return false; // A partial row must not be drawn. Retry on a later frame, from its start.
     } finally {
       material.userData.uMaskPass.value = 0;
       bakeUniforms.uVat.value = null;
@@ -957,6 +1152,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       renderer.setClearColor(prevClear, prevAlpha);
       renderer.autoClear = prevAuto;
     }
+    if (b) b.bakeAt = to >= total ? 0 : to;
+    if (to < total) return false;
     stats.baked++;
     return true;
   }
@@ -1538,36 +1735,28 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
     p.loopFade = Math.max(0, Math.min(1, p.ends > 0 ? edge / p.ends : edge / (p.pace * LOOP_FADE_S)));
   }
 
-  // T-3816: the loads, one instanced piece a kind, made when first wanted.
-  const loads = new Map();          // kind -> { mesh, count }
-  function loadMesh(kind) {
-    let l = loads.get(kind);
+  // T-3816: the loads, one instanced piece a kind, made when first wanted. The 1871 smooth sweep:
+  // a kind carried within LOAD_NEAR_M at Full or Balanced is drawn by a second, finer piece (its own
+  // draw, `crowd_load_<kind>_near`), so the few near enough to show their facets are round and the
+  // many far off cost what they did.
+  const loads = new Map();          // kind (or kind:near) -> { mesh, count }
+  function loadMesh(kind, near = false) {
+    const key = near ? `${kind}:near` : kind;
+    let l = loads.get(key);
     if (l) return l;
-    const spec = LOADS[kind], cap = (CAPS[tier] ?? CAPS.full).mid + Math.round((CAPS[tier] ?? CAPS.full).far / 3);
-    const [w, h, d] = spec.size;
-    // T-3553 (the owner, 2026-12-05: "a plain white square floating behind his head"): a bundle is
-    // a tied cloth, round, not a box; a box stays the trunk's.
-    const geometry = kind === 'bed'
-      ? new THREE.CylinderGeometry(h / 2, h / 2, w, 7, 1).rotateZ(Math.PI / 2).translate(0, h / 2, 0)
-      // a keg is a barrel stood up, bellied (never a box: the owner's "cube cargo", 2026-12-06)
-      : kind === 'keg' ? new THREE.LatheGeometry([[0.16, 0], [0.19, 0.08], [0.2, 0.26], [0.19, 0.44], [0.16, 0.52]].map(([r, y]) => new THREE.Vector2(r * w / 0.4, y * h / 0.52)), 8)
-      // a sack: a stuffed cloth, round-ended, lying along the shoulder
-      : kind === 'sack' ? new THREE.CapsuleGeometry(w / 2, d - w, 2, 6).rotateX(Math.PI / 2).scale(1, h / w, 1).translate(0, h / 2, 0)
-      // The close bundle's calico ball, measured from the shoulder (stage-props.js GOODS.bundle).
-      : kind === 'bundle' ? new THREE.IcosahedronGeometry(0.5, 1).scale(w, h, d).translate(0, 0.12, -0.16)
-        : kind === 'trunk' ? trunkGeometry(w, h, d)
-          : new THREE.BoxGeometry(w, h, d, 1, 1, 1).translate(0, h / 2, 0);
+    const spec = LOADS[kind], caps = CAPS[tier] ?? CAPS.full, cap = near ? caps.mid : caps.mid + Math.round(caps.far / 3);
+    const geometry = loadGeometry(kind, near ? 'fine' : 'coarse');
     const material = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: kind === 'trunk' });
     material.name = `crowd_load_${kind}`;
     material.onBeforeCompile = glowFragment;
     material.customProgramCacheKey = () => 'crowd-load-v1|figure-light-v1';
     const mesh = new THREE.InstancedMesh(geometry, material, cap);
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
-    mesh.count = 0; mesh.name = `crowd_load_${kind}`; mesh.frustumCulled = false;
+    mesh.count = 0; mesh.name = near ? `crowd_load_${kind}_near` : `crowd_load_${kind}`; mesh.frustumCulled = false;
     mesh.raycast = () => {}; mesh.castShadow = false; mesh.receiveShadow = false;
     group.add(mesh);
     l = { mesh, cap, spec };
-    loads.set(kind, l);
+    loads.set(key, l);
     return l;
   }
   const loadQ = new THREE.Quaternion(), loadP = new THREE.Vector3(), loadS = new THREE.Vector3(1, 1, 1), loadC = new THREE.Color();
@@ -1631,7 +1820,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
   // the layer has drawn: no reading, no loading or baking, no new mesh, no write. A paused
   // scene is still (the smoke's restore captures wait for one); the town resumes with it.
   let wrote = false;
-  let frameNo = 0, lastFar = 0, drawNo = 0;
+  let frameNo = 0, lastFar = 0, drawNo = 0, cardNo = 0;
   // T-4178, HARNESS ONLY (setHeld): a held frame still reads and draws the people a visitor
   // standing here would see, settled where the held clock puts them (no fade, no hand-over to
   // whole figures, no time passing), so a critic's frozen frame is not an empty street.
@@ -1776,7 +1965,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
       if (maskAtlas) bytes += Math.round(maskAtlas.width * maskAtlas.height * 4 * 4 / 3);
       return { ...stats, detailStep: headroom.level, walkersNow: walkers?.count ?? 0, midTriangles: tris, bytes, bodiesReady: [...bodies.values()].filter((b) => b.status === 'ready').length,
         problemsLast: problems.filter((x) => /^crowd/.test(x)).slice(-2), bodyStates: [...bodies.values()].reduce((o, b) => { o[b.status] = (o[b.status] ?? 0) + 1; return o; }, {}),
-        atlas: atlas ? [atlas.width, atlas.height] : null, tier };
+        atlas: atlas ? [atlas.width, atlas.height] : null, cardPoses: layout ? { walk: layout.walk, run: layout.run, poses: layout.poses } : null, tier };
     },
     update(dt, camera, visitor = null) {
       if (disposed) return;
@@ -2068,10 +2257,10 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           [dressId, b] = stand;
           standIns++;
         } else p.body = b;
-        // At most one dress's pictures baked a frame (24 small draws).
+        // At most one dress's pictures baked a frame (CARD_BAKE_CELLS pictures, and their masks).
         if (haveAtlas && !b.baked && baked < 1 && bakeReady(b.body)) {
           const k0 = performance.now();
-          b.baked = bake(dressId, b.body); baked++;
+          b.baked = bake(dressId, b.body, b); baked++;
           bakeMs += performance.now() - k0;
         }
         // Logical visibility also drives routes and hand-offs. If loading took longer
@@ -2125,8 +2314,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         if (!p.look || (!p.look.looked && kit) || p.look.body !== b.body || p.look.season !== (humans?.season ?? 'summer')) p.look = looksOf(p.lookKey ?? p.key, b.body, p.dressOf ?? p.key,
           p.actor ?? { personId: p.key, instance: { scene, appearance: { asset_id: dressId, ...(scene === '1893' || scene === '1933' ? { dress_of:p.dressOf } : {}), ...(p.look1933 ? { look1933: p.look1933 } : {}), ...(p.wear ? { wear: p.wear } : {}) } } }, p.ownLooks);
         const want = p.heading ?? 0;
-        if (p.hd == null || drawNo - (p.hdAt ?? -9) > 3) p.hd = want;
-        else { const d = ((want - p.hd + 540) % 360) - 180, most = Math.min(TURN_DEG_S * step, TURN_FRAME_DEG); p.hd = (p.hd + Math.max(-most, Math.min(most, d)) + 360) % 360; }
+        if (p.hd == null || drawNo - (p.hdAt ?? -9) > 3) { p.hd = ((want % 360) + 360) % 360; p.turn = 0; }
+        else ({ hd: p.hd, dir: p.turn } = turnToward(p.hd, want, Math.min(TURN_DEG_S * step, TURN_FRAME_DEG), p.turn ?? 0));
         p.hdAt = drawNo;
         const yaw = Math.PI - (p.hd * Math.PI) / 180;
         // The pose texture has a fixed travel per walk cycle. Scaling the body
@@ -2142,7 +2331,8 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         // The bundle follows the same pose across the mesh-to-card fade.
         const shoulder = p.load === 'bundle' ? b.body.shoulderFrames : null;
         let fa = WALK_FRAMES, ft = 0;
-        if (p.walk && (p.wm > 0 || shoulder)) {
+        // T-4319: the card reads the same frame as the middle body, so both are worked out for either.
+        if (p.walk) {
           if (running) { const f = p.cycle * RUN_FRAMES; fa = WALK_FRAMES + 1 + (Math.floor(f) % RUN_FRAMES); ft = f - Math.floor(f); }
           else {
             // Keep the actual heel-strike phase on the person. Only the
@@ -2178,8 +2368,23 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
           const i = nFar++;
           cardAttrs.pos.setXYZW(i, p.e, p.yd, -p.n, yaw);
           if (p.bounce) cardAttrs.pos.setY(i, p.yd + (p.bounce(p.key) || 0));
-          const pose = p.walk ? (p.cycle < 0.5 ? 1 : 2) : 0;
-          cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(dressId) * cardCols + pose * CARD_YAWS, Math.min(1, wf), p.look.shade);
+          cardAttrs.cell.setXYZW(i, p.look.scale, rows.get(dressId) * cardCols, Math.min(1, wf), p.look.shade);
+          // T-4319: the pose along the walk (or run) the middle body is on, with its rate, and the
+          // settle into standing eased over CARD_STOP_S; the way they are going, metres a second,
+          // for the frames the cards are not written. A gap, or a jump, starts them afresh.
+          const since = clock - (p.cwAt ?? -Infinity), fresh = !(since > 0 && since < 0.5) || cardNo - (p.cwNo ?? -9) > 3;
+          const moved = fresh ? Infinity : Math.hypot(p.e - p.cwE, p.n - p.cwN);
+          const settle = p.walk ? 0 : 1;
+          p.cs = fresh || p.cs == null ? settle : settle > p.cs ? Math.min(settle, p.cs + since / CARD_STOP_S) : Math.max(settle, p.cs - since / CARD_STOP_S);
+          const pose = cardPose(layout, { walking: !!p.walk, running, frame: fa + ft, cycle: p.cycle, cyclesPerS: p.walk ? pace / stride : 0 });
+          cardAttrs.pose.setXYZW(i, pose.u, pose.start, pose.count, p.cs);
+          if (moved < 3) cardAttrs.move.setXYZW(i, (p.e - p.cwE) / since, -(p.n - p.cwN) / since, p.cs > 0 ? 0 : pose.rate, 0);
+          else if (p.route && p.walk && !(p.pivot > 0)) {
+            // New to the cards: a walker on their way goes on along it at their pace.
+            const h = (p.heading * Math.PI) / 180;
+            cardAttrs.move.setXYZW(i, pace * Math.sin(h), -pace * Math.cos(h), p.cs > 0 ? 0 : pose.rate, 0);
+          } else cardAttrs.move.setXYZW(i, 0, 0, p.cs > 0 ? 0 : pose.rate, 0);
+          p.cwAt = clock; p.cwNo = cardNo; p.cwE = p.e; p.cwN = p.n;
           const dc = p.look.card;
           for (let k = 0; k < CARD_SLOTS; k++) {
             if (dc) cardAttrs.dress[k].setXYZ(i, dc[k * 3], dc[k * 3 + 1], dc[k * 3 + 2]);
@@ -2188,7 +2393,7 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         }
         // T-3816: what they carry, on them; drawn while they are more there than not.
         if (!half && p.load && p.d < LOAD_FAR_M && p.wm + p.wf > 0.5 && (!p.ladenOut || p.laden !== false)) {
-          const l = loadMesh(p.load);
+          const l = loadMesh(p.load, tier !== 'light' && p.d < LOAD_NEAR_M);
           if (l.mesh.count < l.cap) {
             const j = l.mesh.count++, sp = l.spec, sc = p.look.scale, hgt = (b.body.height || 1.7) * sc;
             loadQ.setFromAxisAngle(up, yaw);
@@ -2228,12 +2433,15 @@ export function createCrowd({ humans, days = null, renderer = null, tier = 'full
         tris += b.body.triangles * b.mesh.count;
       }
       lastFar = nFar;
+      // T-4319: a half-rate frame draws the cards where they got to, and on through their poses.
+      if (cardMesh) cardMesh.material.userData.uAge.value = half ? Math.min(0.1, cardMesh.material.userData.uAge.value + step) : 0;
+      if (!half) cardNo++;
       if (cardMesh && !half) {
         const shown = nFar > 0 && cardsReady();
         if (nFar > 0 && !shown) { waiting++; waitingWhy.atlas++; }
         cardMesh.geometry.instanceCount = shown ? nFar : 0;
         cardMesh.visible = shown;
-        for (const a of [cardAttrs.pos, cardAttrs.cell, ...cardAttrs.dress]) { a.needsUpdate = true; a.clearUpdateRanges?.(); a.addUpdateRange?.(0, nFar * a.itemSize); }
+        for (const a of [cardAttrs.pos, cardAttrs.cell, cardAttrs.pose, cardAttrs.move, ...cardAttrs.dress]) { a.needsUpdate = true; a.clearUpdateRanges?.(); a.addUpdateRange?.(0, nFar * a.itemSize); }
       }
       stats.mid = nMid; stats.far = nFar; stats.midTriangles = tris; stats.waiting = waiting; stats.waitingWhy = waitingWhy; stats.standIns = standIns;
       // The frame's own cost; a dress's one-off bake is kept apart (`bakeMs`, the last one).

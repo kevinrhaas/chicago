@@ -1,0 +1,25 @@
+{
+  "id": "northwestern_hidden_truths_catholic_cemetery",
+  "type": "website",
+  "citation": "Pamela Bannos. 'Hidden Truths: The Chicago City Cemetery and Lincoln Park', Northwestern University, 2008: the Catholic Cemetery pages (the 1845 plat, 'Visualizing the Grounds', 'Disinterments', 'The Archbishop Vs. The Lincoln Park Commissioners') and 'Contributing Factors: Calvary Cemetery'.",
+  "author": "Pamela Bannos (Northwestern University, Hidden Truths project)",
+  "date": "2008",
+  "describes_date": "1845-1894",
+  "url": "https://hiddentruths.northwestern.edu/cath_cem_main.html",
+  "locator": "cath_cem_main.html: the Catholic Cemetery plat of 27 December 1845 (Archdiocese of Chicago archives) covers Dearborn Street east one block, Burton Place to North Avenue; 'The cemetery plots are twenty-foot square', sometimes divided in halves or quarters; 'The alleys which run north and south between the square numbered plots are five feet wide in the northwest section, and six feet wide in the south half'; ten-foot main thoroughfares; the gateway on Dearborn Street; the ground 'later spread one block east to the lake ... and one block south to today's Schiller Street'. factors/rural/calvary.html: Calvary 'established in 1860 to replace Chicago's Catholic Cemetery'; the Catholic and City cemeteries named in the 1866 ordinance that stopped burials. catholic_cem/disinterments.html: the Chicago Daily Tribune, 8 December 1872 (the cemetery, 'some thirty acres lying east of Dearborn street, south of Lincoln Park', to be 'laid out and platted another year'), 3 August 1873 ('soon to be laid out, by the Bishop, as residence property') and 15 August 1876 (the bodies being taken up for building lots, graves left open). catholic_cem/riparian.html: the Tribune, 14 May 1871, the Bishop's right of way for the Lake Shore Drive 'along the lakefront of the Catholic cemetery'.",
+  "tier": 4,
+  "rights_status": "check_required",
+  "rights_note": "A university project's pages and its reproductions of the plat and the Tribune columns; read for facts only, no image copied.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4194): the pages' text and the reproduced Tribune columns of 1872, 1873 and 1876 read as images.",
+  "what_it_supplies": [
+    "the cemetery's lot plan: twenty-foot square lots in columns, north-south alleys five and six feet wide between them, ten-foot thoroughfares",
+    "that burials stopped in 1866, that families moved their dead to Calvary from 1860, and that the ground was still a cemetery of some thirty acres in December 1872, its bodies taken up from 1873 to 1876 for house lots"
+  ],
+  "what_it_does_not_supply": [
+    "where any grave or marker stood, or what any marker looked like",
+    "the layout of the ground south of Burton Place, added after the 1845 plat",
+    "how many graves had been emptied by October 1871"
+  ]
+}

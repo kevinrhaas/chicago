@@ -140,4 +140,93 @@ assert.ok(Math.abs(L.ferrisWheelLamps('light').wheel.length - 770) < 10, 'Light 
   assert.ok(!wl.visible, 'dark by day');
   assert.equal(wl.raycast(), undefined, 'not a thing to pick');
 }
-console.log(`fair illumination 1893: ${lamps.length} lamps (${Object.entries(groups).map(([k, v]) => `${k} ${v}`).join(', ')}), ${lights.length} searchlights, ${bridgeLamps.length} bridge lamps`);
+// T-4441: the Wooded Island's 130 lamps (Barrett p. 8), 101 posts along its main paths and the other 29
+// along its lesser ones, stand beside the walks, clear of every building, their coloured globes lit with the
+// rest of the grounds.
+{
+  const I = await import('../renderers/web/js/island-lamps-1893.js');
+  const { ISLAND_LAMP_POSTS_1893: posts } = await import('../renderers/web/js/island-lamps-1893-data.js');
+  assert.equal(posts.length, 130, 'Barrett: 130 lamps, 101 of them on posts in the main paths');
+  const walks = JSON.parse(await readFile(new URL('traces/fairgrounds/1893/north-walks.json', data))).features.filter((f) => f.line);
+  const segD = ([e, n], [a, b], [c, d]) => { const vx = c - a, vy = d - b, t = Math.max(0, Math.min(1, ((e - a) * vx + (n - b) * vy) / (vx * vx + vy * vy))); return Math.hypot(a + vx * t - e, b + vy * t - n); };
+  const toWalk = (p) => Math.min(...walks.flatMap((w) => w.line.slice(1).map((q, i) => segD(p, w.line[i], q) - w.width_m / 2)));
+  const insidePoly = (pts, e, n) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > n) !== (yj > n) && e < (xj - xi) * (n - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const parts = doc.fair_districts.flatMap((d) => d.buildings).flatMap((b) => b.parts.map((q) => q.pts).filter(Boolean));
+  const water = doc.fair_basin?.water_m ?? 176.4;
+  for (const [e, n] of posts) {
+    const w = toWalk([e, n]);
+    assert.ok(w > 0.05 && w < 0.8, `a post at ${e},${n} beside a walk, not on it (${w.toFixed(2)} m)`);
+    assert.ok(ground(e, n) > water + 0.2, `a post at ${e},${n} on dry ground`);
+    assert.ok(!parts.some((q) => insidePoly(q, e, n)), `a post at ${e},${n} outside every building`);
+  }
+  const gaps = posts.slice(1, 101).map((p, i) => Math.hypot(p[0] - posts[i][0], p[1] - posts[i][1]));
+  assert.ok(gaps.filter((g) => g < 30).length > 90, 'about thirty feet apart along the paths');
+  assert.equal(I.ISLAND_POST.base, 18 * 0.0254); assert.ok(Math.abs(I.ISLAND_POST.lamp - 2.39) < 0.1, 'a lamp at about 7.8 ft');
+  const island = I.createIslandLamps({ ground });
+  assert.equal(island.meshes[0].count, 130); assert.equal(island.lamps.length, 130);
+  for (const detail of ['full', 'light']) {
+    const lit = L.createFairIllumination1893({ doc, ground, detail, extraLamps: { lamps: island.lamps, tints: island.tints, group: 'wooded_island' } });
+    assert.equal(lit.state.groups.wooded_island, 130, `${detail}: every island lamp lit`);
+  }
+}
+// T-4441: the battleship Illinois's lights (Barrett pp. 453-456) hung on the ship naval-1893.js draws
+// (T-4439): her two searchlights where Barrett puts them (pilot-house port, hammock berthing aft
+// starboard) sweeping low, her ten Ardois lamps on the mast's port side, and both joined to the night;
+// and the halls' own lamps through their windows and glass roofs (pp. 36-39).
+let shipLine = '';
+{
+  const I = await import('../renderers/web/js/illinois-lights-1893.js');
+  // her frame as naval-1893.js draws her: centre, bow heading (e, n), main deck over the water
+  const { ILLINOIS: ship } = await import('../renderers/web/js/naval-1893.js');
+  const lightsOn = I.illinoisSearchlights(ship), lanterns = I.illinoisLanterns(ship);
+  assert.equal(lightsOn.length, 2);
+  const [port, aft] = lightsOn, [he, hn] = ship.heading;
+  const along = (s) => (s.e - ship.e) * he + (s.n - ship.n) * hn, side = (s) => -(s.e - ship.e) * hn + (s.n - ship.n) * he;
+  assert.ok(along(port) > 0 && side(port) > 0, 'the pilot-house light: forward, port side');
+  assert.ok(along(aft) < 0 && side(aft) < 0, 'the hammock-berthing light: aft, starboard side');
+  for (const s of lightsOn) assert.ok(s.pitch[0] < 3 && s.sweep >= 90 && s.y > ship.deck, 'swept the horizon both ways, from above her deck');
+  assert.equal(lanterns.lamps.length, 10, 'five double Ardois lanterns');
+  const ys = lanterns.lamps.map((p) => p[1]);
+  assert.ok(Math.max(...ys) - Math.min(...ys) > 4 * 10 * 0.3048, 'hung at ten-foot intervals');
+  // The Ardois lanterns spell in the Army and Navy code, top downward, red "1" and white "2".
+  const ardois = I.illinoisArdois(ship), shown = (c) => c[0] + c[1] + c[2] > 0;
+  const { shows } = I.ardoisTimeline();
+  assert.equal(shows.map((s) => s.letter).join(''), 'ILLINOISUNITEDSTATESNAVYWELCOME', 'her name, the Navy, a welcome');
+  for (const s of shows.slice(0, 8)) {
+    const lit = ardois.signal(s.start + .1);
+    for (let k = 0; k < 5; k++) {
+      const f = s.figures[k];
+      assert.equal(shown(lit[2 * k]), f === '1', `${s.letter}: lantern ${k + 1} red for "1"`);
+      assert.equal(shown(lit[2 * k + 1]), f === '2', `${s.letter}: lantern ${k + 1} white for "2"`);
+    }
+    assert.ok(!ardois.signal(s.end + .1).some(shown), `${s.letter}: dark before the next letter`);
+  }
+  assert.equal(I.ARMY_NAVY_CODE.A, '22'); assert.equal(I.ARMY_NAVY_CODE.B, '2112');
+  // Her 350 lamps inside show at the side lights naval-1893.js draws along both sides.
+  const { illinoisHalf } = await import('../renderers/web/js/naval-1893.js');
+  const sides = I.illinoisSideLights(ship, illinoisHalf);
+  assert.ok(sides.lamps.length >= 40 && sides.lamps.length <= 60, `a lamp at each side light (${sides.lamps.length})`);
+  assert.equal(sides.lamps.filter((p) => -(p[0] - ship.e) * hn + (-p[2] - ship.n) * he > 0).length, sides.lamps.length / 2, 'as many to port as to starboard');
+  const lit = L.createFairIllumination1893({ doc, ground, extraLamps: [{ ...ardois, group: 'illinois_lanterns' }, { ...sides, group: 'illinois_side_lights' }], extraSearchlights: lightsOn });
+  assert.equal(lit.state.groups.searchlights, lights.length + 2, 'her two lights join the night');
+  assert.equal(lit.state.groups.illinois_lanterns, 10);
+  assert.equal(lit.state.groups.illinois_side_lights, sides.lamps.length);
+  // ...and the drawn lamps follow the signal on a lit evening
+  const pts = lit.meshes.find((m) => m.name === 'context:fair:illumination-lamps'), tint = pts.geometry.getAttribute('aTint');
+  const first = pts.geometry.getAttribute('position').count - sides.lamps.length - 10;
+  const read = () => Array.from({ length: 10 }, (_, i) => tint.getX(first + i) + tint.getY(first + i) > 0 ? 1 : 0).join('');
+  const seen = new Set();
+  for (let k = 0; k < 120; k++) { lit.update(.1, -10, '21:30', '1893-07-04'); seen.add(read()); }
+  assert.ok(seen.size >= 4, `the lanterns change as they spell (${[...seen].join(' ')})`);
+  const zones = L.hallGlowZones(doc, ground);
+  assert.ok(zones.halls.length >= 15, `the halls Barrett lights (${zones.halls.length})`);
+  const glassParts = doc.fair_districts.flatMap((d) => d.buildings).filter((b) => L.HALL_LAMPS_1893[b.id] != null)
+    .flatMap((b) => b.parts).filter((q) => q.style === 'glass').length;
+  assert.ok(glassParts >= 5 && zones.roofs.length === glassParts, 'every glass roof of a lit hall (Manufactures, Machinery, Horticulture, ...)');
+  const mat = new (await import('three')).MeshStandardMaterial();
+  const halls = L.createFairIllumination1893({ doc, ground, hallMaterials: [mat, mat] });
+  assert.equal(halls.state.groups.hallsLit, zones.halls.length, 'the halls\u2019 glass patched once');
+  assert.ok(L.HALL_LAMPS_1893.horticulture > L.HALL_LAMPS_1893.mines_mining, 'Horticulture (951 sq ft a light) brighter than Mines (1,964)');
+  shipLine = `; the Illinois: 2 searchlights, 10 Ardois lanterns spelling, ${sides.lamps.length} side lights; ${zones.halls.length} halls and ${zones.roofs.length} glass roofs lit within`;
+}
+console.log(`fair illumination 1893: ${lamps.length} lamps (${Object.entries(groups).map(([k, v]) => `${k} ${v}`).join(', ')}), ${lights.length} searchlights, ${bridgeLamps.length} bridge lamps${shipLine}`);

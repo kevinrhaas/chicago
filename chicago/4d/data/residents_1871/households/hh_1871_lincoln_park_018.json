@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_lincoln_park_018",
  "scene": "1871",
- "name": "The Bernhard household at North av.",
+ "name": "The Kirkwood household at Lincoln",
  "head": "hh_1871_lincoln_park_018_1",
  "division": "lincoln_park",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0325_012_n_02",
+   "place_or_structure_id": "context1871_curve_5344_l_014",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Philip Bernhard at North av. (p. 119); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Thomas Kirkwood at Lincoln (p. 509); the drawn home there: On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 119",
-   "claim": "The head of the household as the alphabetical directory prints them: Bernhard Philip, engraver, J. Manz, r. North av.. The rest of the household is reconstructed."
+   "locator": "p. 509",
+   "claim": "The head of the household as the alphabetical directory prints them: Kirkwood Thomas, \"roeer, r. Lincoln. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_lincoln_park_018_1",
-   "name": "Philip Bernhard",
+   "name": "Thomas Kirkwood",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,18 +58,12 @@
     "tier": "reconstructed",
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
-   "occupation": {
-    "value": "engraver",
-    "tier": "attested",
-    "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 119."
-   },
    "present_on_scene_date": {
     "value": "present",
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory's line names the workplace (the firm, at the address its own line prints).",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -81,28 +75,23 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 119: printed 'Bernhard Philip', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 509: printed 'Kirkwood Thomas', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 119)",
+     "value": "As Edwards' 1871 directory prints it (p. 509)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "North av.",
+     "value": "Lincoln",
      "grade": "attested"
     },
     {
      "label": "Which house",
      "value": "On the printed street, which the book gives no number or one the OCR cannot read: a home there with room, by a seeded draw",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Calling",
-     "value": "Engraver",
-     "grade": "attested"
     },
     {
      "label": "Age in 1871",
@@ -118,18 +107,13 @@
      "label": "Community",
      "value": "British and Canadian (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "J. Manz, 44 Clybourn av.",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 119",
-     "claim": "Bernhard Philip, engraver, J. Manz, r. North av."
+     "locator": "p. 509",
+     "claim": "Kirkwood Thomas, \"roeer, r. Lincoln"
     }
    ],
    "history": {
@@ -138,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Philip Bernhard, engraver, living at North av. (p. 119). He was born about 1831 in Canada West and came to Chicago about 1864. He works as a engraver, and the household lives on the North Side near Lincoln Park. On a working day he leaves home in the morning for work at J. Manz, 44 Clybourn av. (the directory prints it). The family's church is St. James's."
+     "Edwards' 1871 directory prints Thomas Kirkwood living at Lincoln (p. 509). He was born about 1831 in Canada West and came to Chicago about 1864. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_018_2",
-   "name": "Margaret Bernhard",
+   "name": "Margaret Kirkwood",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -212,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1838 in Canada West and came to Chicago about 1864. She keeps house for her husband Philip and their family on the North Side near Lincoln Park. The family's church is St. James's."
+     "She was born about 1838 in Canada West and came to Chicago about 1864. She keeps house for her husband Thomas and their family on the North Side near Lincoln Park. The family's church is St. James's."
     ]
    }
   },
   {
    "id": "hh_1871_lincoln_park_018_3",
-   "name": "George Bernhard",
+   "name": "George Kirkwood",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -302,7 +286,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_018_4",
-   "name": "Robert Bernhard",
+   "name": "Robert Kirkwood",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -376,7 +360,7 @@
   },
   {
    "id": "hh_1871_lincoln_park_018_5",
-   "name": "Agnes Bernhard",
+   "name": "Agnes Kirkwood",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

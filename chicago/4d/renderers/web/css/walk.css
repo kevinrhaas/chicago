@@ -1984,6 +1984,8 @@ table.attrs td .val { font-variant-numeric: tabular-nums; }
   font-size: 11.5px;
   line-height: 1.45;
   color: var(--ink-dim);
+  /* T-4193: a note can carry a page image's address; on a phone it wraps inside the card. */
+  overflow-wrap: anywhere;
 }
 /* An author `display` beats the UA rule for [hidden], so say it again here or
    every "why" note ships permanently expanded. */

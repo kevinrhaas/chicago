@@ -1,4 +1,164 @@
 export const CHANGELOG = [ // newest first
+  { v: 4038, ts: '2026-12-20T13:05:16.477Z', date: 'Dec 20, 2026, 7:05 AM CT', title: '1871: rounder wheels, stacks and drums', kind: 'improvement',
+    items: [
+      'Close up, the wheels of horse cars, omnibuses, carriages, railway trucks and fire engines read round, not as polygons.',
+      'The fire engine\'s boiler and hose reel, steamers\' stacks and schooners\' masts are turned smoother.',
+      'Railway swing-bridge drums and the tunnel stair houses shade round.',
+    ] },
+  { v: 4037, ts: '2026-12-20T13:05:16.477Z', date: 'Dec 20, 2026, 7:05 AM CT', title: '1871: rounder posts, barrels and tree trunks on the streets', kind: 'improvement',
+    items: [
+      'Up close, hitching posts and their rings, telegraph poles, barrels, hydrants and barbers\' poles read round, not as polygons.',
+      'Yard wagons, buggies, handcarts and rain barrels have rounder wheels and staves on Full and Balanced.',
+      'Street tree trunks are rounder beside the walk, on phones too.',
+    ] },
+  { v: 4036, ts: '2026-12-20T13:05:16.477Z', date: 'Dec 20, 2026, 7:05 AM CT', title: '1871: rounder kegs, pails and bundles up close', kind: 'improvement',
+    items: [
+      'Kegs, pails, buckets, chopping blocks and hydrants that people carry and work with are drawn round, not as ten-sided prisms.',
+      'Bundles, sacks and rolled feather beds read as soft round loads up close; far crowds and phones draw them as before.',
+    ] },
+  { v: 4035, ts: '2026-12-20T13:05:16.477Z', date: 'Dec 20, 2026, 7:05 AM CT', title: '1871: rounder domes, columns and towers on the landmarks', kind: 'improvement',
+    items: [
+      'The Court House drum and the cupola domes on schools and hotels shade as smooth curves, not flat bands.',
+      'Porch columns at the Sherman House, the Grand Pacific and other hotels are round, not eight-sided.',
+      'Gasholders, stacks, urns, lamp posts and flagpoles read as true cylinders.',
+    ] },
+  { v: 4034, ts: '2026-12-20T12:06:19.332Z', date: 'Dec 20, 2026, 6:06 AM CT', title: 'Far-off runners in 1871 use a quicker walk on desktops', kind: 'change',
+    items: [
+      'Distant people who run now play a faster walk instead of their own run, which keeps 1871 lighter on desktop memory.',
+    ] },
+  { v: 4033, ts: '2026-12-20T11:52:16.530Z', date: 'Dec 20, 2026, 5:52 AM CT', title: '1893: trains heard, ship signals, island globes, lit halls', kind: 'feature',
+    items: [
+      'The Intramural, the Alley L, the IC trains, the cable cars and the Moving Sidewalk are heard while they move.',
+      'The battleship Illinois\'s searchlights sweep the lake; her red and white lanterns spell messages and her scuttles glow.',
+      'All 130 Wooded Island lamps burn in coloured globes, hall windows glow, and the fire portrait is shaded.',
+    ] },
+  { v: 4032, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: '1871 cards name colleges, banks and offices kept in rooms', kind: 'feature',
+    items: [
+      'Thirty 1871 downtown buildings\' cards now list the colleges, dispensary, library, baths, banks and telegraph offices the 1871 directory prints there.',
+      'Each row quotes its printed directory line and page; which building is inferred from the street numbers.',
+    ] },
+  { v: 4031, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: '1871 newspaper offices and small hotels named on building cards', kind: 'feature',
+    items: [
+      'Forty-three papers, from the Evening Journal to the Western Rural, are named on their downtown buildings\' cards.',
+      'Four small hotels, among them the New York and Washington Houses on Randolph Street, are named too.',
+      'Offices whose building gives way to a landmark no longer sit on a card nobody can open.',
+    ] },
+  { v: 4030, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: 'Ogden\'s Grove and Conley\'s Patch appear in 1871', kind: 'feature',
+    items: [
+      'Ogden\'s Grove stands on Clybourn Avenue at Willow Street: a fenced wooded picnic grove with its hall and saloon, unburnt.',
+      'Conley\'s Patch, Monroe to Quincy Street west of Wells, is now low frame buildings instead of brick business blocks.',
+    ] },
+  { v: 4029, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: 'The West Side skating hall\'s card tells the park\'s story', kind: 'improvement',
+    items: [
+      'Washington Skating Park Hall\'s card now says where its ice lay: the whole block to Washington and Ada Streets, opened in 1863.',
+      'The ice itself is not drawn: no notice of the park after February 1867 was found.',
+    ] },
+  { v: 4028, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: '1871 Haymarket: hay on the wagons and the hay scales', kind: 'feature',
+    items: [
+      'The thirteen farmers\' wagons in the Haymarket now carry loose loads of hay, on phones too.',
+      'The city weigher\'s hay scales stand near Union Street: a wagon platform and a small scale house, placed by the Council\'s 1868 order.',
+    ] },
+  { v: 4027, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: '1871: more halls and buildings named on their fronts', kind: 'feature',
+    items: [
+      'The Masonic Temple on Dearborn and Wheeler\'s Building at Clark and South Water wear their names.',
+      'McKee\'s and Bowen\'s Buildings on Randolph and McCormick\'s on Lake, east of Wabash, are lettered too.',
+      'The Shepard Building on Dearborn south of Monroe is named, and each front\'s card says which building it is.',
+    ] },
+  { v: 4026, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: 'The old Catholic Cemetery\'s graves carry their crosses', kind: 'improvement',
+    items: [
+      'Painted wooden crosses, white marble crosses, headstones and foot-stones now mark its graves, as an 1850s visitor described them.',
+      'The graves lie in twenty-foot family lots with alleys between, some lots emptied as families moved their dead to Calvary.',
+    ] },
+  { v: 4025, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: 'The Couch tomb carries its family\'s name', kind: 'feature',
+    items: [
+      'In the old City Cemetery in 1871, the tomb\'s attic block shows COUCH in raised letters in a sunk panel, as photographs show it today.',
+    ] },
+  { v: 4024, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: '441 South Clark Street: C. V. Watson\'s boarding house', kind: 'add',
+    items: [
+      'Across Clark Street from St. Peter\'s church, a front\'s card names C. V. Watson\'s boarding house, as Edwards\' 1871 directory lists it.',
+      'The card quotes the directory\'s line and says what an 1894 account adds about the house.',
+    ] },
+  { v: 4023, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: '1871 Church of the Messiah rebuilt from its photographs', kind: 'feature',
+    items: [
+      'The Unitarian Church of the Messiah now stands on Wabash Avenue at Hubbard Court, built to John Carbutt\'s two stereographs.',
+      'Its old stand-in on the North Side is gone.',
+    ] },
+  { v: 4022, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: 'The old Catholic Cemetery gets graveled walks and arborvitae', kind: 'feature',
+    items: [
+      'Graveled walks run between the family lots, with a ten-foot thoroughfare through the middle.',
+      'Some family lots keep a dark clump of arborvitae among the graves, as Pinkerton saw them.',
+    ] },
+  { v: 4021, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: '1871: three academies read on the directory\'s page images', kind: 'add',
+    items: [
+      'The Prairie Avenue Seminary, a ladies\' school, stands on Prairie Avenue just south of Sixteenth Street.',
+      'The Christian Brothers\' academy stands at Van Buren Street and Fourth Avenue; it burns in the fire.',
+      'The Sisters of Charity\'s Academy of the Holy Name stands on Huron Street west of State.',
+    ] },
+  { v: 4020, ts: '2026-12-20T10:27:34.143Z', date: 'Dec 20, 2026, 4:27 AM CT', title: 'Real surfaces across 1933: paving, paint, board and canvas', kind: 'change',
+    items: [
+      'Streets, walks and parking fields show asphalt, concrete, granite blocks and gravel.',
+      'Fair booths, awnings and houses show painted board, canvas, brick, concrete and enamel.',
+      'Cars have glossy paint, rubber tyres and bright nickel.',
+    ] },
+  { v: 4019, ts: '2026-12-20T10:27:34.143Z', date: 'Dec 20, 2026, 4:27 AM CT', title: 'Rounder cars, buses and domes at the 1933 fair', kind: 'change',
+    items: [
+      'Parked and moving cars now have rounded bodies, crowned roofs and hoods, curved fenders and hub caps.',
+      'Streetcars, buses and the Greyhound coaches have rounded ends and roofs.',
+      'Domes, drums and columns now shade smoothly instead of in flat bands.',
+    ] },
+  { v: 4018, ts: '2026-12-20T09:34:01.789Z', date: 'Dec 20, 2026, 3:34 AM CT', title: '1893\'s columns, urns, domes and the balloon look round', kind: 'improvement',
+    items: [
+      'Columns, urns, balusters, lamp posts, domes and statues now shade smoothly instead of in flat facets.',
+      'The captive balloon\'s envelope has finer gores and a round outline.',
+    ] },
+  { v: 4017, ts: '2026-12-20T09:34:01.789Z', date: 'Dec 20, 2026, 3:34 AM CT', title: '1893\'s flat-coloured buildings now show brick, boards and shingles', kind: 'improvement',
+    items: [
+      'Houses, hotels, stations, bridges, piers, sheds and Midway shows wear brick courses, clapboard laps, plank joints, shingled or tin roofs and stone.',
+      'Streets and arena floors read as worn dirt; the balloon envelope has a varnished sheen.',
+    ] },
+  { v: 4016, ts: '2026-12-20T09:34:01.789Z', date: 'Dec 20, 2026, 3:34 AM CT', title: 'Several nearby faces stay sharp at once on strong computers', kind: 'improvement',
+    items: [
+      'Up to four people close by keep their detailed photographic faces together, and moving between them no longer reloads a face.',
+      'Phones and memory-saving computers keep their one sharp face, as before.',
+    ] },
+  { v: 4015, ts: '2026-12-20T08:20:24.495Z', date: 'Dec 20, 2026, 2:20 AM CT', title: 'Real cars stand inside the General Motors and Chrysler showrooms', kind: 'feature',
+    items: [
+      'Through clear glass, the Cadillac, La Salle, Chevrolet, Oldsmobile and Buick bays show cars on a showroom floor.',
+      'Chrysler\'s round showroom, its terrace bays and its court windows hold cars too.',
+      'At night the showrooms glow as lit rooms.',
+    ] },
+  { v: 4014, ts: '2026-12-20T07:54:54.717Z', date: 'Dec 20, 2026, 1:54 AM CT', title: 'Nothing you can see changes: people cost less a frame', kind: 'improvement',
+    items: [
+      'Posing a person makes about a third of the scratch memory it did, so pauses to tidy memory come less often.',
+      'People still being built wait for the next frame when their next step would overrun its time.',
+      'A clock for each part of posing people can be switched on to find stalls.',
+    ] },
+  { v: 4013, ts: '2026-12-20T07:07:44.798Z', date: 'Dec 20, 2026, 1:07 AM CT', title: 'Neighbours on a street no longer share one face', kind: 'improvement',
+    items: [
+      'Townspeople standing near each other now wear different faces where another fitting face exists, in all four years.',
+      'Everyone keeps the same face on every visit, at every distance and in every outfit; named people\'s own likenesses are unchanged.',
+    ] },
+  { v: 4012, ts: '2026-12-20T06:24:27.643Z', date: 'Dec 20, 2026, 12:24 AM CT', title: 'More 1871 household furniture in the houses', kind: 'feature',
+    items: [
+      'Some parlours now have a reed organ, a loveseat or a footstool.',
+      'Some houses have a cradle or a high chair; kitchens have a coffee mill and wash rooms a washboard.',
+    ] },
+  { v: 4011, ts: '2026-12-20T06:24:27.643Z', date: 'Dec 20, 2026, 12:24 AM CT', title: 'Distant walkers stride smoothly instead of flickering', kind: 'improvement',
+    items: [
+      'Far-off people walk through a full stride on desktop detail, matching nearer walkers.',
+      'On every detail they blend between steps and turn without snapping round.',
+    ] },
+  { v: 4010, ts: '2026-12-20T05:08:13.256Z', date: 'Dec 19, 2026, 11:08 PM CT', title: 'Nothing you can see: people\'s detail levels checked for cost', kind: 'chore',
+    items: [
+      'Every person\'s four detail levels are now counted for triangles, draws and pictures, and a farther level may not cost more without a measured reason.',
+      'A ten-lap walk past the town\'s people now checks their graphics memory levels off.',
+    ] },
+  { v: 4009, ts: '2026-12-20T04:55:32.500Z', date: 'Dec 19, 2026, 10:55 PM CT', title: 'Period furniture in 1871 and 1904 rooms, from real pieces', kind: 'feature',
+    items: [
+      'On computers, 125 chairs, sofas, tables, stoves and more are drawn from museum pieces or drawn references.',
+      'Beds have soft, rounded mattresses and pillows, with the coverlet lying on top.',
+      'Pieces made from drawings are marked reconstructed.',
+    ] },
   { v: 4008, ts: '2026-12-20T02:18:23.066Z', date: 'Dec 19, 2026, 8:18 PM CT', title: 'No dark bar along the horizon from the air', kind: 'fix',
     items: [
       'With Ultra on, a solid navy strip lay along the lake horizon when flying; the horizon haze now matches the sky.',

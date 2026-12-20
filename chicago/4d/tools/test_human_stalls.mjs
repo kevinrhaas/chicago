@@ -1,0 +1,287 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * T-4325 (H40). People's frame work on a busy street, in Node, without a browser.
+ *
+ *   node --expose-gc tools/test_human_stalls.mjs [--base <git-ref>] [--json <file>]
+ *
+ * Runs the real humans.js layer (real HumanActor, gait, life, arms, face, skirt and hair over the
+ * exported GLBs, geometry only) on a synthetic street of 40 people, walking and standing at every
+ * distance band, with the eye walking down it, and checks:
+ *
+ *   1. Measuring is free of side effects: the same street with the per-pass clock on
+ *      (layer.measure) poses every bone, morph and visible figure exactly as with it off (a
+ *      digest of every drawn figure's bones and morph weights, and the visible ids, every frame).
+ *   2. The same number of posed updates per figure (near-pose frequency) and the same visible ids.
+ *   3. The steady-state update allocates little: bytes a frame, measured with no GC in between,
+ *      held under a ceiling well below what dev allocated before T-4325 (see --base).
+ *   4. The build turns (takeSteps) under a deterministic clock: once a step of each phase has been
+ *      seen, no turn runs past its budget, and every job finishes in the same nearest-first order
+ *      with the same result.
+ *   5. It prints the per-pass report (skeleton, variation, cloth, expression, preparation, other)
+ *      and the build turns, from this machine's clock.
+ *
+ * `--base <ref>` loads renderers/web/js from that git revision too (e.g. origin/dev before this
+ * change), runs the same street on it, and requires the same digest: the pooled path poses as the
+ * old one did. CI runs without it (the base is the branch itself once merged).
+ *
+ * Timings here are Node's on whatever machine runs it: evidence of where the time goes, never a
+ * hardware frame rate. The ticket's 3 ms p95 and its flame graphs need the reference machine.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { registerHooks } from 'node:module';
+import { PerformanceObserver } from 'node:perf_hooks';
+import v8 from 'node:v8';
+import { fileURLToPath } from 'node:url';
+import { geometryOnly, gltfLoader } from './horse_walk_v2.mjs';
+
+// The allocation reading needs gc() and a young generation big enough for a run with no GC.
+if (typeof globalThis.gc !== 'function') {
+  const r = spawnSync(process.execPath, ['--expose-gc', '--min-semi-space-size=128', '--max-semi-space-size=128', fileURLToPath(import.meta.url), ...process.argv.slice(2)], { stdio: 'inherit' });
+  process.exit(r.status ?? 1);
+}
+
+const argv = process.argv.slice(2);
+const arg = (k) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : null; };
+const BASE = arg('base'), JSON_OUT = arg('json');
+const root = new URL('../', import.meta.url);
+const web = new URL('renderers/web/', root);
+const js = new URL('js/', web);
+const three = new URL('vendor/three-0.185.1/', web);
+const repoPath = (url) => execFileSync('git', ['ls-files', '--full-name', fileURLToPath(url)], { cwd: fileURLToPath(root), encoding: 'utf8' }).trim();
+const baseSources = new Map();
+const hooks = registerHooks({
+  resolve(spec, ctx, next) {
+    if (spec === 'three') return { url: new URL('three.module.js', three).href, shortCircuit: true };
+    if (spec.startsWith('three/addons/')) return { url: new URL(spec.slice(6), three).href, shortCircuit: true };
+    // A module of the base revision imports the base revision's neighbours.
+    if (ctx.parentURL?.endsWith('?base') && (spec.startsWith('./') || spec.startsWith('../'))) {
+      const url = new URL(spec, ctx.parentURL.slice(0, -5));
+      if (url.href.startsWith(js.href) && url.pathname.endsWith('.js')) return { url: `${url.href}?base`, shortCircuit: true };
+    }
+    return next(spec, ctx);
+  },
+  load(url, ctx, next) {
+    if (!url.endsWith('?base')) return next(url, ctx);
+    const file = new URL(url.slice(0, -5));
+    if (!baseSources.has(url)) {
+      const rel = repoPath(file) || fileURLToPath(file).slice(fileURLToPath(new URL('../../', root)).length);
+      let source;
+      try { source = execFileSync('git', ['show', `${BASE}:${rel}`], { cwd: fileURLToPath(root), encoding: 'utf8', maxBuffer: 64 << 20 }); }
+      catch { source = null; }
+      baseSources.set(url, source);
+    }
+    const source = baseSources.get(url);
+    return source == null ? next(url.slice(0, -5), ctx) : { format: 'module', source, shortCircuit: true };
+  },
+});
+const THREE = await import(new URL('three.module.js', three));
+const current = await import(new URL('humans.js', js));
+const base = BASE ? await import(new URL('humans.js', js).href + '?base') : null;
+hooks.deregister();
+
+const loader = await gltfLoader();
+const folder = new URL('assets/humans/web/', root);
+// Two dressed women (skirts), two men and a child: every pose layer, the skirt included.
+const ASSETS = ['reynolds_mary_1904_maid', 'glessner_john_j_1904', 'ryan_kate_1904_cook', 'nelson_charles_1904_coachman', 'child_boy_1904'];
+// Each run parses its own copies: a build may fit shared pieces of its source in place.
+const bytes = new Map();
+for (const id of ASSETS) for (const lod of [0, 1, 2, 3]) bytes.set(`${id}:${lod}`, geometryOnly(await fs.readFile(new URL(`${id}.lod${lod}.glb`, folder))));
+async function parseAll() {
+  const out = new Map();
+  for (const [key, b] of bytes) out.set(key, await loader.parseAsync(b.slice(0), ''));
+  return out;
+}
+
+// Frames are delivered by hand: a rAF callback runs when the test says, so runs repeat exactly.
+const rafs = [];
+globalThis.requestAnimationFrame = (fn) => { rafs.push(fn); return rafs.length; };
+const drain = () => new Promise((resolve) => setImmediate(resolve));
+async function settle(H) {
+  for (let i = 0; i < 20000; i++) {
+    await drain();
+    if (rafs.length) { const fns = rafs.splice(0); for (const fn of fns) fn(); continue; }
+    if (!H.pendingBuilds()) { await drain(); if (!rafs.length && !H.pendingBuilds()) return; }
+  }
+  throw Error('builds never settled');
+}
+
+const N = 40, FRAMES = +(process.env.FRAMES ?? 90), HOT = 180, DT = 1 / 60;
+function street(H, gltfs) {
+  const assets = { async acquire(id, lod) { return gltfs.get(`${id}:${lod}`); }, release() {}, async variation() { return { persons: {} }; }, dispose() {} };
+  const layer = H.createHumanLayer({ assets, tier: 'full' });
+  for (let i = 0; i < N; i++) {
+    const e = -48 + i * 2.4, n = i % 2 ? 2.5 + (i % 5) * 0.3 : -2.5 - (i % 3) * 0.4, walking = i % 3 !== 0;
+    layer.add({ id: `hi_street_${i}`, person_id: null, scene: '1904', appearance: { asset_id: ASSETS[i % ASSETS.length] },
+      placement: { local_e: e, local_n: n, heading_deg: walking ? (i % 4 < 2 ? 90 : 270) : (i * 47) % 360 },
+      animation: { clip: walking ? 'walk' : 'idle', loop: true, phase: (i * 0.37) % 1 },
+      behaviour: { state: walking ? 'walking' : 'standing', route: walking ? [{ local_e: e + (i % 4 < 2 ? 30 : -30), local_n: n }, { local_e: e, local_n: n + 0.5 }] : undefined },
+      display: 'shown', interaction: { selectable: true, opens: 'none', radius_m: 2 } });
+  }
+  return layer;
+}
+const camera = new THREE.PerspectiveCamera();
+const eyeAt = (f) => camera.position.set(-6 + f * DT * 0.9, 1.6, -0.3);
+
+// Every drawn figure's bones and morph weights, and which are drawn, folded into one hash.
+const f64 = new Float64Array(1), u32 = new Uint32Array(f64.buffer);
+function digestFrame(layer, h) {
+  const mix = (x) => { f64[0] = x; h = Math.imul(h ^ u32[0], 16777619) >>> 0; h = Math.imul(h ^ u32[1], 16777619) >>> 0; };
+  for (const a of layer.actors) {
+    if (!a.root.visible || !a.body) continue;
+    for (const ch of a.id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    mix(a.lod);
+    a.body.scene.traverse((o) => {
+      if (o.isBone) { const q = o.quaternion, p = o.position; mix(q.x); mix(q.y); mix(q.z); mix(q.w); mix(p.x); mix(p.y); mix(p.z); }
+    });
+    for (const m of a.body.faces) for (const w of m.morphTargetInfluences ?? []) mix(w);
+  }
+  return h;
+}
+
+async function run(H, { measure = false } = {}) {
+  const layer = street(H, await parseAll());
+  const timing = measure ? layer.measure() : null;
+  // Load everyone in reach at once (one zero-time frame), then frames with every build settled
+  // between them, so where builds end never depends on this machine's speed.
+  eyeAt(0); layer.update(0, camera); await settle(H);
+  let h = 2166136261;
+  const visible = [];
+  for (let f = 1; f <= FRAMES; f++) {
+    eyeAt(f); layer.update(DT, camera); await settle(H);
+    h = digestFrame(layer, h);
+    visible.push(layer.actors.filter((a) => a.root.visible).map((a) => a.id).join(','));
+  }
+  const animated = layer.actors.map((a) => a.counters.animated);
+  // The hot loop: steady state, nothing left to build, no awaits; allocation read around it.
+  for (let f = 0; f < 30; f++) { eyeAt(FRAMES); layer.update(DT, camera); }
+  await settle(H);
+  // The loading frames' own report: the builds' variation and preparation steps, turn by turn.
+  const built = timing ? timing.report() : null;
+  timing?.reset();
+  globalThis.gc(); globalThis.gc();
+  // Small objects are made in the young generation; between two scavenges its used size grows
+  // by exactly what was allocated. Read it around chunks of ten frames and keep the chunks no
+  // collection fell in (the GC entries carry their start on the same clock).
+  const young = () => v8.getHeapSpaceStatistics().reduce((s, sp) => s + (/^new/.test(sp.space_name) ? sp.space_used_size : 0), 0);
+  const gcAt = [];
+  const watch = new PerformanceObserver((list) => { for (const e of list.getEntries()) gcAt.push([e.startTime, e.startTime + e.duration]); });
+  watch.observe({ entryTypes: ['gc'] });
+  const chunks = [];
+  const t0 = performance.now();
+  for (let f = 0; f < HOT; f += 10) {
+    const c0 = performance.now(), y0 = young();
+    for (let k = 0; k < 10; k++) layer.update(DT, camera);
+    const y1 = young();
+    chunks.push([c0, performance.now(), y1 - y0]);
+  }
+  const ms = performance.now() - t0;
+  await drain(); await drain();
+  watch.disconnect();
+  const clean = chunks.filter(([a, b, d]) => d >= 0 && !gcAt.some(([g0, g1]) => g1 >= a && g0 <= b));
+  const posedHot = layer.actors.reduce((s, a) => s + a.counters.animated, 0) - animated.reduce((s, x) => s + x, 0);
+  const report = timing ? timing.report() : null;
+  await settle(H);
+  const drawn = layer.actors.filter((a) => a.root.visible).length, lods = layer.actors.map((a) => a.lod).join('');
+  layer.dispose();
+  return { digest: h.toString(16), visible, animated, drawn, lods, hot: { frames: HOT, ms_per_frame: ms / HOT, bytes_per_frame: clean.length ? clean.reduce((x, c) => x + c[2], 0) / (10 * clean.length) : null, clean_chunks: clean.length, gcs: gcAt.length, posed_per_frame: posedHot / HOT }, report, built };
+}
+
+// ---- 4. the build turns, on a clock the test advances (the page's own performance.now).
+async function turns(H) {
+  const layer = H.createHumanLayer({ assets: { dispose() {} } });
+  const realNow = performance.now.bind(performance);
+  let clock = 0;
+  performance.now = () => clock;
+  const order = [], results = [], spans = [];
+  try {
+    H.buildTurnStats?.(true);
+    // Twelve shared bodies at fixed distances, eight steps each, each step as long as that step
+    // of every body (0.4 to 2.6 ms: a body's parts cost what they cost), all under the budget.
+    const STEPS = [0.4, 1.2, 2.6, 0.5, 1.4, 2.2, 0.7, 1.8];
+    const cost = (j, k) => STEPS[k];
+    const jobs = Array.from({ length: 12 }, (_, j) => layer.scheduleCrowdBody(() => 10 + ((j * 5) % 12), function* () {
+      for (let k = 0; k < 8; k++) { clock += cost(j, k); yield; }
+      return `body-${j}`;
+    }).then((v) => { order.push(j); results.push(v); }));
+    let guard = 0;
+    while (order.length < jobs.length && guard++ < 1000) {
+      await drain();
+      const fns = rafs.splice(0);
+      for (const fn of fns) { const t = clock; fn(); spans.push(clock - t); }
+    }
+    await Promise.all(jobs);
+  } finally { performance.now = realNow; }
+  layer.dispose();
+  return { order, results, spans, stats: H.buildTurnStats?.() ?? null };
+}
+
+const out = { build: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: fileURLToPath(root), encoding: 'utf8' }).trim(), base: BASE, node: process.version, street: { people: N, frames: FRAMES, hot_frames: HOT } };
+
+const off = await run(current);
+const on = await run(current, { measure: true });
+assert.equal(on.digest, off.digest, 'measuring the passes leaves every pose, morph and drawn figure as it was');
+assert.deepEqual(on.visible, off.visible, 'the same figures drawn every frame with the clock on');
+assert.deepEqual(on.animated, off.animated, 'the same posed updates per figure with the clock on');
+assert(off.drawn >= 30, `a busy street: ${off.drawn} of ${N} drawn`);
+assert(new Set(off.lods).size >= 3, `every near band in play (${off.lods})`);
+console.log(`ok  ${N} people, ${FRAMES} frames: digest ${off.digest} the same with the per-pass clock on; ${off.drawn} drawn, LODs ${off.lods}`);
+out.digest = off.digest;
+out.hot = { off: off.hot, on: on.hot };
+out.report = on.report;
+out.built = on.built;
+
+const r = on.report;
+for (const pass of ['skeleton', 'cloth', 'expression', 'preparation', 'variation', 'other']) assert(pass in r.passes, `report names ${pass}`);
+assert(r.passes.skeleton.total_ms > 0 && r.passes.expression.total_ms > 0 && r.passes.cloth.total_ms > 0, 'the posing passes are timed');
+assert.equal(r.frames, HOT, 'one report row per hot frame');
+console.log(`ok  per-pass ms a frame (Node, this machine; mean / p95): ` + Object.entries(r.passes).map(([k, v]) => `${k} ${v.mean_ms}${v.p95_ms != null ? ' / ' + v.p95_ms : ''}`).join(', ')
+  + `; people update ${r.update_ms.mean} / ${r.update_ms.p95} ms, max ${r.update_ms.max}`);
+
+const b = on.built;
+assert(b.passes.variation.total_ms > 0 && b.passes.preparation.total_ms > 0 && b.turns.count > 0, 'the builds\' variation and preparation steps are timed');
+console.log(`ok  loading (real clock, this machine): variation ${b.passes.variation.total_ms} ms, preparation ${b.passes.preparation.total_ms} ms in ${b.turns.steps} steps over ${b.turns.count} turns; longest step ${b.turns.step_max_ms} ms (${b.turns.step_max_phase}), longest turn ${b.turns.max_ms} ms, ${b.turns.over_stall} over ${b.turns.over_stall_ms} ms`);
+
+// 3. Allocation in the steady state.
+const allocated = off.hot.bytes_per_frame;
+if (allocated == null) console.log(`note a GC fell inside every chunk of the hot loop (${off.hot.gcs}); allocation not read this run`);
+else {
+  const perPosed = allocated / Math.max(1, off.hot.posed_per_frame);
+  console.log(`ok  steady state: ${Math.round(allocated)} bytes a frame (${Math.round(perPosed)} per posed figure, ${off.hot.posed_per_frame.toFixed(1)} posed a frame), ${off.hot.ms_per_frame.toFixed(2)} ms a frame`);
+  // Dev before T-4325 measured about 82,000 bytes per posed figure on this street (Node 22); the
+  // pooled path about 28,000. The ceiling holds the pooling without pinning V8's object sizes.
+  assert(perPosed < 45000, `allocation per posed figure ${Math.round(perPosed)} B, ceiling 45,000`);
+  out.bytes_per_posed = perPosed;
+}
+
+// 4. Build turns.
+const t = await turns(current);
+const expectedOrder = Array.from({ length: 12 }, (_, j) => j).sort((a, b) => (10 + ((a * 5) % 12)) - (10 + ((b * 5) % 12)) || a - b);
+assert.deepEqual(t.results.slice().sort(), expectedOrder.map((j) => `body-${j}`).sort(), 'every shared body built, with its own result');
+assert.deepEqual(t.order, expectedOrder, 'nearest first, as before');
+const budget = current.BUILD_SLICE_MS / 2, longest = 2.6;
+// The first body's turns learn its eight steps; from then on no turn may pass the budget.
+let seen = 0, firstDone = 0;
+for (const [i, s] of t.spans.entries()) { seen += s; if (seen >= 0.4 + 1.2 + 2.6 + 0.5 + 1.4 + 2.2 + 0.7 + 1.8 - 1e-9) { firstDone = i + 1; break; } }
+const over = t.spans.slice(firstDone).filter((s) => s > budget + 1e-9);
+assert.equal(over.length, 0, `no shared turn past its ${budget} ms budget once each step has been seen (over: ${over.map((s) => s.toFixed(2))})`);
+assert(Math.max(...t.spans) < budget + longest + 1e-9, 'while it learns, no turn runs more than one step past its budget');
+console.log(`ok  build turns: ${t.spans.length} turns of at most ${Math.max(...t.spans).toFixed(2)} ms (budget ${budget} ms), none over after the first; nearest-first order kept`);
+out.turns = { current: { turns: t.spans.length, max_ms: Math.max(...t.spans), over_budget: t.spans.filter((s) => s > budget + 1e-9).length } };
+
+if (base) {
+  const old = await run(base);
+  assert.equal(off.digest, old.digest, `the pooled path poses exactly as ${BASE} does`);
+  assert.deepEqual(off.visible, old.visible, `the same figures drawn every frame as ${BASE}`);
+  assert.deepEqual(off.animated, old.animated, `the same posed updates per figure as ${BASE}`);
+  const tb = await turns(base);
+  assert.deepEqual(tb.results.slice().sort(), t.results.slice().sort());
+  out.hot.base = old.hot;
+  out.turns.base = { turns: tb.spans.length, max_ms: Math.max(...tb.spans), over_budget: tb.spans.filter((s) => s > budget + 1e-9).length };
+  const ob = old.hot.bytes_per_frame;
+  console.log(`ok  ${BASE}: the same digest ${old.digest}; it allocated ${ob == null ? '(GC in window)' : Math.round(ob) + ' bytes a frame (' + Math.round(ob / Math.max(1, old.hot.posed_per_frame)) + ' per posed figure)'}, ${old.hot.ms_per_frame.toFixed(2)} ms a frame;`
+    + ` its turns: ${tb.spans.length}, longest ${Math.max(...tb.spans).toFixed(2)} ms, ${out.turns.base.over_budget} over budget`);
+}
+if (JSON_OUT) await fs.writeFile(JSON_OUT, JSON.stringify(out, null, 1));
+console.log('human stalls: OK');

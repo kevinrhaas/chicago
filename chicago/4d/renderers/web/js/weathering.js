@@ -244,26 +244,30 @@ export function spokedWheelGeometry(r, w, { spokes = 8, seg = 12, rim = 0.13, hu
   const pos = [], nrm = [];
   const ri = r * (1 - rim), rh = r * hub, hw = w / 2;
   // wound to face its normal whichever order the corners came in (front faces are counter-clockwise)
-  const tri = (a, b, c, n) => {
+  // `vn` (optional): each corner's own normal, so a round face shades round (the 1871 smooth sweep,
+  // 2026-12-20: the tread, the rim's inner face and the hub were flat facets that read as a polygon)
+  const tri = (a, b, c, n, vn = null) => {
     const g = normalOf(a, b, c);
-    if (n && g[0] * n[0] + g[1] * n[1] + g[2] * n[2] < 0) [b, c] = [c, b];
+    let v = vn;
+    if (n && g[0] * n[0] + g[1] * n[1] + g[2] * n[2] < 0) { [b, c] = [c, b]; if (v) v = [v[0], v[2], v[1]]; }
     pos.push(...a, ...b, ...c);
-    for (let k = 0; k < 3; k++) nrm.push(...(n ?? g));
+    for (let k = 0; k < 3; k++) nrm.push(...(v ? v[k] : n ?? g));
   };
-  const quad = (a, b, c, d, n) => { tri(a, b, c, n); tri(a, c, d, n); };
+  const quad = (a, b, c, d, n, vn = null) => { tri(a, b, c, n, vn && [vn[0], vn[1], vn[2]]); tri(a, c, d, n, vn && [vn[0], vn[2], vn[3]]); };
   const P = (x, rad, t) => [x, Math.cos(t) * rad, Math.sin(t) * rad];
+  const R = (t, s = 1) => [0, s * Math.cos(t), s * Math.sin(t)];   // the radial normal at t (s -1: inward)
   for (let k = 0; k < seg; k++) {
     const t0 = (k / seg) * Math.PI * 2, t1 = ((k + 1) / seg) * Math.PI * 2, tm = (t0 + t1) / 2;
     const out = [0, Math.cos(tm), Math.sin(tm)], inn = [0, -Math.cos(tm), -Math.sin(tm)];
-    quad(P(-hw, r, t0), P(-hw, r, t1), P(hw, r, t1), P(hw, r, t0), out);           // the tread
-    quad(P(-hw, ri, t0), P(hw, ri, t0), P(hw, ri, t1), P(-hw, ri, t1), inn);        // the rim's inner face
+    quad(P(-hw, r, t0), P(-hw, r, t1), P(hw, r, t1), P(hw, r, t0), out, [R(t0), R(t1), R(t1), R(t0)]);                  // the tread
+    quad(P(-hw, ri, t0), P(hw, ri, t0), P(hw, ri, t1), P(-hw, ri, t1), inn, [R(t0, -1), R(t0, -1), R(t1, -1), R(t1, -1)]);   // the rim's inner face
     quad(P(hw, ri, t0), P(hw, r, t0), P(hw, r, t1), P(hw, ri, t1), [1, 0, 0]);      // the rim's faces
     quad(P(-hw, ri, t0), P(-hw, ri, t1), P(-hw, r, t1), P(-hw, r, t0), [-1, 0, 0]);
   }
   const hs = hubSides, hx = hw * 1.25;
   for (let k = 0; k < hs; k++) {
     const t0 = (k / hs) * Math.PI * 2, t1 = ((k + 1) / hs) * Math.PI * 2, tm = (t0 + t1) / 2;
-    quad(P(-hx, rh, t0), P(-hx, rh, t1), P(hx, rh, t1), P(hx, rh, t0), [0, Math.cos(tm), Math.sin(tm)]);
+    quad(P(-hx, rh, t0), P(-hx, rh, t1), P(hx, rh, t1), P(hx, rh, t0), [0, Math.cos(tm), Math.sin(tm)], [R(t0), R(t1), R(t1), R(t0)]);
     tri(P(hx, 0, 0), P(hx, rh, t0), P(hx, rh, t1), [1, 0, 0]);
     tri(P(-hx, 0, 0), P(-hx, rh, t1), P(-hx, rh, t0), [-1, 0, 0]);
   }

@@ -208,20 +208,32 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
   let cardId = null, conf = 0;
   const buf = (name) => {
     let b = bufs.get(name);
-    if (!b) bufs.set(name, b = { name, pos: [], uv: [], conf: [], tun: [], spans: [], tris: 0 });
+    if (!b) bufs.set(name, b = { name, pos: [], uv: [], conf: [], tun: [], nrm: [], smooth: false, spans: [], tris: 0 });
     return b;
   };
-  /** A face of 3 or 4 three-space points, its uvs, and (tunnel materials) its light coordinates. */
-  function face(b, P, U, T = null) {
+  /** A face of 3 or 4 three-space points, its uvs, and (tunnel materials) its light coordinates. `N` (the 1871
+   *  smooth sweep, 2026-12-20): each corner's own normal, for a face of something round, so it shades round
+   *  (turned to the face's own side, which the double-sided materials light); without it the face is flat. */
+  function face(b, P, U, T = null, N = null) {
     const idx = P.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2];
     const last = b.spans[b.spans.length - 1];
     if (!last || last.id !== cardId) b.spans.push({ id: cardId, from: b.tris, to: b.tris });
+    let gx = 0, gy = 0, gz = 0;
+    if (N) {
+      const u = [P[1][0] - P[0][0], P[1][1] - P[0][1], P[1][2] - P[0][2]], v = [P[2][0] - P[0][0], P[2][1] - P[0][1], P[2][2] - P[0][2]];
+      gx = u[1] * v[2] - u[2] * v[1]; gy = u[2] * v[0] - u[0] * v[2]; gz = u[0] * v[1] - u[1] * v[0];
+      b.smooth = true;
+    }
     for (const i of idx) {
       b.pos.push(P[i][0], P[i][1], P[i][2]);
       b.uv.push(U[i][0], U[i][1]);
       b.conf.push(conf);
       const t = T ? T[i] : [0, 1, 0];
       b.tun.push(t[0], t[1], t[2]);
+      if (N) {
+        const n = N[i], l = (Math.hypot(n[0], n[1], n[2]) || 1) * (n[0] * gx + n[1] * gy + n[2] * gz < 0 ? -1 : 1);
+        b.nrm.push(n[0] / l, n[1] / l, n[2] / l);
+      } else b.nrm.push(NaN, NaN, NaN);
     }
     b.tris += idx.length / 3;
     b.spans[b.spans.length - 1].to = b.tris;
@@ -243,11 +255,15 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
   /** A ring of a cylinder about (e, n) between y0 and y1, `a0..a1` of its turn, inside faces. */
   function ring(b, at, r, y0, y1, a0 = 0, a1 = Math.PI * 2, segs = 16, T = null, f = null) {
     const fr = f ?? frameOf(at, [0, 1]);
+    const c = FP(fr, 0, 0, 0);
+    // each corner's normal straight out from the axis (the 1871 smooth sweep: a round wall shades round)
+    const rn = (a) => { const p = FP(fr, Math.cos(a), Math.sin(a), 0); return [p[0] - c[0], 0, p[2] - c[2]]; };
     for (let i = 0; i < segs; i++) {
       const u0 = a0 + ((a1 - a0) * i) / segs, u1 = a0 + ((a1 - a0) * (i + 1)) / segs;
       const q = (a, y) => FP(fr, Math.cos(a) * r, Math.sin(a) * r, y);
       const t = T ? [T(y0), T(y0), T(y1), T(y1)] : null;
-      face(b, [q(u0, y0), q(u1, y0), q(u1, y1), q(u0, y1)], [[u0 * r, y0], [u1 * r, y0], [u1 * r, y1], [u0 * r, y1]], t);
+      const n0 = rn(u0), n1 = rn(u1);
+      face(b, [q(u0, y0), q(u1, y0), q(u1, y1), q(u0, y1)], [[u0 * r, y0], [u1 * r, y0], [u1 * r, y1], [u0 * r, y1]], t, [n0, n1, n1, n0]);
     }
   }
 
@@ -486,9 +502,12 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
         ring(buf('stone'), st.at, st.R + 0.12, st.yTop - 0.05, st.yTop + 2.5, st.door + doorHalf, st.door + Math.PI * 2 - doorHalf, N, null, fs);
         ring(buf('stone'), st.at, st.R + 0.12, st.yTop + 2.1, st.yTop + 2.5, st.door - doorHalf, st.door + doorHalf, 2, null, fs);
         const apex = st.yTop + 4.1;
+        // the cone's normals: out and up by its slope at each corner, the apex's by the face's middle (round, not faceted)
+        const coneN = (a) => { const c0 = Q(0, 0, 0), p = Q(a, 1, 0), h = apex - (st.yTop + 2.5), rr = st.R + 0.4; return [(p[0] - c0[0]) * h, rr, (p[2] - c0[2]) * h]; };
         for (let i = 0; i < N; i++) {
           const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2;
-          face(buf('roof'), [Q(a0, st.R + 0.4, st.yTop + 2.5), Q(a1, st.R + 0.4, st.yTop + 2.5), Q(0, 0, apex)], [[a0, 0], [a1, 0], [(a0 + a1) / 2, 1]]);
+          face(buf('roof'), [Q(a0, st.R + 0.4, st.yTop + 2.5), Q(a1, st.R + 0.4, st.yTop + 2.5), Q(0, 0, apex)], [[a0, 0], [a1, 0], [(a0 + a1) / 2, 1]],
+            null, [coneN(a0), coneN(a1), coneN((a0 + a1) / 2)]);
         }
         // A lamp over the door, and one at the stair's foot.
         conf = CONF.reconstructed;
@@ -590,9 +609,10 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
         if (Math.abs(Math.atan2(Math.sin(am - Math.PI / 2), Math.cos(am - Math.PI / 2))) < 0.42) continue;
         const q = (a, rad, y) => FP(sf, Math.cos(a) * rad, Math.sin(a) * rad, y);
         const y0 = sh.top - 0.05, y1 = sh.top + 0.95;
-        face(buf('timber'), [q(a0, cr, y0), q(a1, cr, y0), q(a1, cr, y1), q(a0, cr, y1)], [[a0 * cr, y0], [a1 * cr, y0], [a1 * cr, y1], [a0 * cr, y1]]);
+        const o0 = q(a0, 1, 0), o1 = q(a1, 1, 0), oc = q(0, 0, 0), n0 = [o0[0] - oc[0], 0, o0[2] - oc[2]], n1 = [o1[0] - oc[0], 0, o1[2] - oc[2]];
+        face(buf('timber'), [q(a0, cr, y0), q(a1, cr, y0), q(a1, cr, y1), q(a0, cr, y1)], [[a0 * cr, y0], [a1 * cr, y0], [a1 * cr, y1], [a0 * cr, y1]], null, [n0, n1, n1, n0]);
         face(buf('timber'), [q(a0, sh.r, y1), q(a1, sh.r, y1), q(a1, cr, y1), q(a0, cr, y1)], [[a0, 0], [a1, 0], [a1, 1], [a0, 1]]);
-        face(buf('timber'), [q(a0, sh.r + 0.02, y0), q(a0, sh.r + 0.02, y1), q(a1, sh.r + 0.02, y1), q(a1, sh.r + 0.02, y0)], [[a0 * cr, y0], [a0 * cr, y1], [a1 * cr, y1], [a1 * cr, y0]]);
+        face(buf('timber'), [q(a0, sh.r + 0.02, y0), q(a0, sh.r + 0.02, y1), q(a1, sh.r + 0.02, y1), q(a1, sh.r + 0.02, y0)], [[a0 * cr, y0], [a0 * cr, y1], [a1 * cr, y1], [a1 * cr, y0]], null, [n0, n0, n1, n1]);
       }
       if (sh.id === 'shore') {
         // The headframe over the shore shaft and its sheave (reconstructed).
@@ -602,12 +622,15 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
         for (const a of [-1, 1]) box(buf('timber'), sf, a * L2 - 0.15, a * L2 + 0.15, -L2 - 0.15, L2 + 0.15, H - 0.6, H - 0.3);
         box(buf('timber'), sf, -0.15, 0.15, -L2, L2, H, H + 0.3);
         const wheel = new THREE.CylinderGeometry(0.9, 0.9, 0.12, 20, 1).rotateX(Math.PI / 2);
-        const wg = wheel.index ? wheel.toNonIndexed() : wheel, wp = wg.getAttribute('position');
-        const P = [], U = [];
+        const wg = wheel.index ? wheel.toNonIndexed() : wheel, wp = wg.getAttribute('position'), wn = wg.getAttribute('normal');
+        const P = [], U = [], Nn = [], o = FP(sf, 0, 0, 0);
         for (let i = 0; i < wp.count; i++) {
           P.push(FP(sf, wp.getY(i), wp.getZ(i), H + 0.3 + 0.9 + wp.getX(i)));
           U.push([0, 0]);
-          if (P.length === 3) face(buf('iron'), P.splice(0), U.splice(0));
+          // its own normal, carried into the frame as its points are (the rim shades round; the 1871 smooth sweep)
+          const p = FP(sf, wn.getY(i), wn.getZ(i), wn.getX(i));
+          Nn.push([p[0] - o[0], p[1] - o[1], p[2] - o[2]]);
+          if (P.length === 3) face(buf('iron'), P.splice(0), U.splice(0), null, Nn.splice(0));
         }
         wheel.dispose(); if (wg !== wheel) wg.dispose();
       }
@@ -746,6 +769,11 @@ export async function createTunnels1871({ dataBase, terrain = null, confidence =
     geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(b.conf, 1));
     if (name.endsWith('In') || name === 'keystone') geo.setAttribute('aTun', new THREE.Float32BufferAttribute(b.tun, 3));
     geo.computeVertexNormals();
+    if (b.smooth) {
+      // the faces given their corners' normals (face `N`) keep them; the rest stay as computed (flat)
+      const nm = geo.getAttribute('normal');
+      for (let i = 0; i < nm.count; i++) if (!Number.isNaN(b.nrm[i * 3])) nm.setXYZ(i, b.nrm[i * 3], b.nrm[i * 3 + 1], b.nrm[i * 3 + 2]);
+    }
     geo.computeBoundingSphere();
     const mat = mats[name];
     if (mat !== glassMat && mat !== cribGlassMat) confidence?.patch(mat);

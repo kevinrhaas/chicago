@@ -51,6 +51,104 @@ import { reducedMotion } from './motion.js';
 import { administrationLampLines } from './administration-building-1893.js';
 import { FERRIS_FRAME, ferrisPost } from './ferris-wheel-1893.js';
 
+/**
+ * T-4441: the lamps inside the halls, seen through their windows and glass roofs after dark. Barrett
+ * pp. 36-39 gives each hall's evening arc lights and the floor each one lit ("square feet per light"):
+ * Transportation 291 at 1,296; Agriculture 416 at 1,684; Manufactures 414 in the nave at 1,048 and 714
+ * on the side floors and galleries at 1,687-1,828, with 70 in the loggias; Horticulture 186 at 951;
+ * Mines 174 at 1,964; Fisheries 40 at 1,910; Machinery Hall 326 at 1,505; the Illinois Building 60 at
+ * 898; Forestry 50 at 1,483; Leather 69 at 1,712; Anthropology 77 at 1,743; and Electricity 700 arcs
+ * of 2,000 c.p. Incandescent service lighting (pp. 7-10): the Woman's Building's three floors, the Fine
+ * Arts galleries (14.9 sq ft a lamp in the large gallery, "the most brilliant"), the Government
+ * Building and the Music Hall and Casino, at the standard 40 sq ft to a 16-c.p. lamp. Every other
+ * building had its share of the totals for the States, foreign governments and concessionaires
+ * (p. 9). `k` is how bright a hall's glass glows, from those figures (1,300 sq ft a light = 1); the
+ * glow's colour and the scale are ours (L-1893-hall-lamps-4441).
+ */
+const ARC_HALL = (sqft) => Math.max(0.6, Math.min(1.4, 1300 / sqft));
+export const HALL_LAMPS_1893 = Object.freeze({
+  transportation_building: ARC_HALL(1296), agriculture_hall: ARC_HALL(1684), manufactures_liberal_arts: ARC_HALL(1300),
+  horticulture: ARC_HALL(951), mines_mining: ARC_HALL(1964), fisheries: ARC_HALL(1910), machinery_hall: ARC_HALL(1505),
+  illinois_building: ARC_HALL(898), forestry_building: ARC_HALL(1483), leather_exhibit: ARC_HALL(1712),
+  anthropology: ARC_HALL(1743), electricity_building: 1.4,
+  womans_building: 1, palace_fine_arts: 1.3, us_government: 1, exposition_music_hall: 1, exposition_casino: 1,
+});
+/** Any other building's glass: its share of the States', foreign and concessionaires' lamps. */
+export const HALL_LAMPS_OTHER = 0.4;
+
+/**
+ * Where the halls glow: each listed building's footprint as a box in world x/z with its `k`, and the
+ * glass roofs (parts styled 'glass') as boxes with the height band their glazing spans.
+ */
+export function hallGlowZones(doc, ground) {
+  const halls = [], roofs = [];
+  for (const d of doc?.fair_districts ?? []) for (const b of d.buildings ?? []) {
+    const k = HALL_LAMPS_1893[b.id];
+    if (k == null) continue;
+    const pts = b.parts.flatMap((p) => p.pts);
+    const es = pts.map((p) => p[0]), ns = pts.map((p) => p[1]);
+    halls.push([Math.min(...es) - 1.5, -Math.max(...ns) - 1.5, Math.max(...es) + 1.5, -Math.min(...ns) + 1.5, k]);
+    const datum = Math.max(...pts.map(([e, n]) => ground(e, n)));
+    for (const part of b.parts) {
+      if (part.style !== 'glass') continue;
+      const pe = part.pts.map((p) => p[0]), pn = part.pts.map((p) => p[1]);
+      roofs.push([Math.min(...pe) - .5, -Math.max(...pn) - .5, Math.max(...pe) + .5, -Math.min(...pn) + .5,
+        datum + part.height_m * 0.66, datum + part.height_m + 1, k]);
+    }
+  }
+  return { halls, roofs };
+}
+
+/**
+ * Let the halls' window glass (the shared opening atlas's glass slot, u < 112/256) and glass roofs
+ * glow at night with `on`. Patches the fair districts' material in place, once.
+ */
+const hallPatched = new WeakSet();
+export function patchHallGlow(material, zones, on) {
+  if (!material || hallPatched.has(material) || !zones.halls.length) return false;
+  hallPatched.add(material);
+  const H = zones.halls.length, R = Math.max(1, zones.roofs.length);
+  const box = zones.halls.map(([a, b, c, d]) => new THREE.Vector4(a, b, c, d));
+  const kk = zones.halls.map((h) => h[4]);
+  const rbox = zones.roofs.length ? zones.roofs.map(([a, b, c, d]) => new THREE.Vector4(a, b, c, d)) : [new THREE.Vector4(0, 0, -1, -1)];
+  const ry = zones.roofs.length ? zones.roofs.map(([, , , , y0, y1, k]) => new THREE.Vector3(y0, y1, k)) : [new THREE.Vector3(0, -1, 0)];
+  const prior = material.onBeforeCompile, stable = material.customProgramCacheKey();
+  material.customProgramCacheKey = () => stable + '|1893-hall-glow-' + H + '-' + R;
+  material.onBeforeCompile = function (shader, renderer) {
+    prior.call(this, shader, renderer);
+    Object.assign(shader.uniforms, { uHallOn: on, uHallBox: { value: box }, uHallK: { value: kk }, uRoofBox: { value: rbox }, uRoofY: { value: ry } });
+    shader.vertexShader = 'varying vec3 vHallWorld;\n' + shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n  vHallWorld = (modelMatrix * vec4(transformed, 1.)).xyz;');
+    const hook = '#include <emissivemap_fragment>';
+    shader.fragmentShader = `#define HALL_COUNT ${H}\n#define ROOF_COUNT ${R}\nvarying vec3 vHallWorld;\nuniform float uHallOn;\n`
+      + `uniform vec4 uHallBox[HALL_COUNT];\nuniform float uHallK[HALL_COUNT];\nuniform vec4 uRoofBox[ROOF_COUNT];\nuniform vec3 uRoofY[ROOF_COUNT];\n`
+      + shader.fragmentShader.replace(hook, hook + `
+    if (uHallOn > 0.) {
+      float hallGlow = 0.;
+      #ifdef USE_MAP
+      if (vMapUv.x >= 0. && vMapUv.x < .4375 && vMapUv.y >= 0. && vMapUv.y <= 1.) {
+        float k = ${HALL_LAMPS_OTHER.toFixed(2)};
+        for (int i = 0; i < HALL_COUNT; i++) {
+          vec4 b = uHallBox[i];
+          if (vHallWorld.x > b.x && vHallWorld.x < b.z && vHallWorld.z > b.y && vHallWorld.z < b.w) k = uHallK[i];
+        }
+        // the panes glow; the bars and frames, lighter in the atlas, stay dark against them
+        float t = texture2D(map, vMapUv).r;
+        hallGlow = .3 * k * (1. - smoothstep(.55, .7, t));
+      }
+      #endif
+      for (int i = 0; i < ROOF_COUNT; i++) {
+        vec4 b = uRoofBox[i]; vec3 y = uRoofY[i];
+        if (vHallWorld.x > b.x && vHallWorld.x < b.z && vHallWorld.z > b.y && vHallWorld.z < b.w && vHallWorld.y > y.x && vHallWorld.y < y.y)
+          hallGlow = max(hallGlow, .1 * y.z);
+      }
+      totalEmissiveRadiance += vec3(1., .8, .55) * hallGlow * uHallOn;
+    }`);
+  };
+  material.needsUpdate = true;
+  return true;
+}
+
 /** When the fair is lit: from 1 June, sun 3 degrees down, until 23:00 (see the header). */
 export const ILLUMINATION_1893 = Object.freeze({ from: '1893-06-01', to: '1893-10-30', sunBelowDeg: -3, start: '16:00', end: '23:00' });
 
@@ -350,15 +448,40 @@ const POST_KINDS = new Set(['lantern', 'globe']);
 /**
  * Build the layer. Returns { meshes, update(dt, sun, hhmm, date, camera), state }.
  */
-export function createFairIllumination1893({ doc, ground, detail = 'full', confidence = null, fountainTargets = [], bridgeLamps = [], ferris = null }) {
+export function createFairIllumination1893({ doc, ground, detail = 'full', confidence = null, fountainTargets = [], bridgeLamps = [], ferris = null,
+  extraLamps = null, extraSearchlights = [], hallMaterials = [] }) {
   const light = detail === 'light';
   const on = { value: 0 };
   const meshes = [];
+  // T-4441: the lamps inside the halls, through their windows and glass roofs.
+  const hallZones = hallGlowZones(doc, ground);
+  let hallGlass = 0;
+  for (const m of new Set(hallMaterials)) if (patchHallGlow(m, hallZones, on)) hallGlass++;
   // The lamps: one Points draw.
   const { lamps, tints, groups } = illuminationLamps(doc, ground);
   const keep = light ? lamps.filter((_, i) => i % 2 === 0) : lamps;
   const keepTint = light ? tints.filter((_, i) => i % 2 === 0) : tints;
+  // T-4441: lamps the scene draws elsewhere (the Wooded Island's posts), each with its own glass's tint;
+  // every one kept at every detail, since each has its post.
+  // (T-4441 also: the battleship Illinois's Ardois lanterns; one set or a list of them.)
+  // A set with `signal(clock)` changes its lamps' tints as it goes (the Illinois's Ardois lanterns
+  // spelling their messages; a dark lamp's tint is black).
+  const signalling = [];
+  for (const set of [extraLamps ?? []].flat()) {
+    if (typeof set.signal === 'function' && set.lamps?.length) signalling.push({ start: keep.length, set });
+    for (const [i, p] of (set.lamps ?? []).entries()) { keep.push(p); keepTint.push(set.tints?.[i] ?? WARM); }
+    if (set.lamps?.length) groups[set.group ?? 'extra'] = (groups[set.group ?? 'extra'] ?? 0) + set.lamps.length;
+  }
   const scale = { value: 600 };
+  let lampTint = null, signalClock = 0;
+  function signal(dt) {
+    if (!lampTint || !signalling.length) return;
+    signalClock += Math.min(dt || 0, .1);
+    for (const { start, set } of signalling) {
+      set.signal(signalClock).forEach((c, i) => lampTint.setXYZ(start + i, c[0], c[1], c[2]));
+    }
+    lampTint.needsUpdate = true;
+  }
   function lampMaterial() {
     return new THREE.ShaderMaterial({
       uniforms: { uOn: on, uScale: scale },
@@ -383,6 +506,8 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
         varying float vK;
         void main() {
           #include <clipping_planes_fragment>
+          // A lamp put out (an Ardois lamp between figures) has a black tint: no glow, no white core.
+          if (vTint.r + vTint.g + vTint.b < .001) discard;
           vec2 p = gl_PointCoord * 2. - 1.;
           float r = dot(p, p);
           if (r > 1.) discard;
@@ -401,6 +526,7 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
     geo.setAttribute('aTint', new THREE.Float32BufferAttribute(keepTint.flat(), 3));
     const mat = lampMaterial();
     const points = new THREE.Points(geo, mat);
+    lampTint = geo.getAttribute('aTint');
     points.name = 'context:fair:illumination-lamps';
     points.frustumCulled = false;
     points.visible = false;
@@ -482,7 +608,8 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
     meshes.push(reconstructed(mesh, confidence));
   }
   // The searchlights: one strip per beam, turned to face the eye about its axis.
-  const sites = searchlightSites(doc, ground);
+  // T-4441: lights the scene draws on their own owners (the battleship Illinois's two) join the rest.
+  const sites = [...searchlightSites(doc, ground), ...extraSearchlights];
   const targets = fountainTargets.length ? fountainTargets : (doc?.fair_basin?.sites ?? [])
     .filter((s) => ['republic', 'columbia', 'electric'].includes(s.model))
     .map((s) => ({ e: s.e, n: s.n, y: (doc.fair_basin.water_m ?? 0) + (s.model === 'republic' ? 18 : 9) }));
@@ -529,7 +656,8 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
     beams = { mesh, sites, tint: mesh.geometry.getAttribute('instanceTint') };
     meshes.push(reconstructed(mesh, confidence));
   }
-  const groupsOut = { ...groups, posts: posts.length - bridgeLamps.length, bridgeLamps: bridgeLamps.length, searchlights: sites.length };
+  const groupsOut = { ...groups, posts: posts.length - bridgeLamps.length, bridgeLamps: bridgeLamps.length, searchlights: sites.length,
+    hallsLit: hallGlass ? hallZones.halls.length : 0, glassRoofs: hallGlass ? hallZones.roofs.length : 0 };
   let clock = 0, lit = false;
   const m = new THREE.Matrix4(), dir = new THREE.Vector3(), up = new THREE.Vector3(), zz = new THREE.Vector3();
   // The fountains' screens: red, blue, yellow, green, purple, white (Barrett p. 72, six colours).
@@ -553,7 +681,9 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
         // The great lights swing slowly about their bearing, now low over the buildings, now high.
         const ph = clock * s.speed * Math.PI * 2 + i * 1.3;
         yaw = (s.home + s.sweep * Math.sin(ph)) * Math.PI / 180;
-        pitch = (9 + 14 * (0.5 + 0.5 * Math.sin(ph * 0.61 + i))) * Math.PI / 180;
+        // A site may give its own [lowest, rise] in degrees: the battleship's lights swept the horizon.
+        const [lo, rise] = s.pitch ?? [9, 14];
+        pitch = (lo + rise * (0.5 + 0.5 * Math.sin(ph * 0.61 + i))) * Math.PI / 180;
         dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
         beams.tint.setXYZ(i, .9, .93, 1);
       }
@@ -577,7 +707,7 @@ export function createFairIllumination1893({ doc, ground, detail = 'full', confi
     if (show !== lit) { lit = show; for (const mesh of meshes) mesh.visible = show; }
     const wheelLit = show && !(typeof date === 'string' && /^1893-/.test(date) && date.slice(0, 10) < FERRIS_LIT_FROM);
     for (const p of ferrisPoints) p.visible = wheelLit;
-    if (show) aimBeams(dt);
+    if (show) { aimBeams(dt); signal(dt); }
   }
   return {
     meshes, update,

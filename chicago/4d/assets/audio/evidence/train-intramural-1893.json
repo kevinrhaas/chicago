@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/craigsmith/sounds/438784/",
+  "creator": "craigsmith",
+  "description": "Riding Electric Trolley. Speed constantly changing. High-quality copies of Hollywood original optical and mag effects from the 1930s through the 1960s, transferred to full-track tape by USC Cinema, digitized by the uploader.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-19",
+  "source_page_sha256": "4097eb8ef0d2df0b214e4fb26afb86791dbb903791d45f33ed2b663051729ba9",
+  "download_url": "https://cdn.freesound.org/previews/438/438784_2524442-hq.mp3",
+  "file_sha256": "1ef1e1aa65e8b514f1d98930ded99b9852f2b71cd4531c25b2a0f5407bcd80a3",
+  "file_bytes": 3831840,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

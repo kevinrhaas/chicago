@@ -145,6 +145,10 @@ for part in lib library light furniture landmarks shells; do
     cp -a "interiors/$part/." "$SITE/interiors/$part/"
   fi
 done
+# The period-furniture collection's GLBs (interiors/furniture/generated, about 65 MB) are fetched from
+# the media host (models.json hosting + glb.media, put there by chicago-4d-furniture-host.yml), so they
+# stay out of the site and its size budget (docs/SITE-BUDGET.md); the repo keeps them for local tools.
+rm -rf "$SITE/interiors/furniture/generated"
 # T-4076/T-4077: the rooms behind the 1871 town's windows, baked from the library and its planner
 # (tools/bake_fake_rooms.mjs: an atlas of every room kind, day and lamplit, and each form's table of
 # which kind stands behind which window); renderers/web/js/fake-rooms-1871.js reads them.
@@ -960,7 +964,8 @@ rm -f "$SITE"/data/humans/*.measure.json
 # compiled values from web/hm08_variation_persons.json and web/hm08_variation_kit.*.
 # Portrait/model pictures remain in web/portraits; no evidence is removed there.
 rm -rf "$SITE/data/humans/variation"
-rm -f "$SITE/data/humans/prairie_1904.json"
+# T-4440: data/humans/prairie_1904.json stays: the page reads its roles and ages to give each
+# 1904 household its rooms (staff to the servants' floor) when a Prairie Avenue house is entered.
 # T-3463: the people's instance records ship minified, as the residents do: the 1812 town's
 # 158 records are 0.86 MB of indentation a visitor never reads (humans.js fetches them with
 # response.json()). tools/check_published.mjs holds each to its source, value for value.

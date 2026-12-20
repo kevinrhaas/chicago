@@ -23,11 +23,12 @@ NOTED ONLY, and why (so nobody re-reads the lists for them):
 - Swan Mission, at the Rock Island car works: the works lay about 4.5 miles south of the river,
   outside the scene (generators/city_1871_emit.py BOUNDS).
 - Belden Avenue Mission: Edwards gives the street (Halsted east to the lake) and no place on it.
-- Prairie Avenue Seminary and the Academy of the Christian Brothers: Edwards' numbers are torn in
-  the OCR ('H->1 Prairie av.', '(Kt East Van Burt-n'); no place read.
-- The Academy of the Holy Name (295-297 Huron): the Sisters of Charity's academy (Andreas vol. 2,
-  p. 117: 'Sisters of Charity (see Academy of the Holy Name)'); their house opposite the cathedral
-  already stands (sisters_of_charity_convent_1871).
+- (Round 3, 2026-12-19: built.) Prairie Avenue Seminary and the Academy of the Christian Brothers,
+  whose numbers the scanned text tore ('H->1 Prairie av.', '(Kt East Van Burt-n'): the page image of
+  p. 48 reads 821 Prairie av. and 99 East Van Buren. The Academy of the Holy Name (295-297 Huron),
+  first set aside as the Sisters of Charity's convent house: Andreas vol. 2, p. 404, gives it a
+  building of its own at that number, destroyed in the fire, so it is built too; the convent house
+  opposite the cathedral (sisters_of_charity_convent_1871) stands as drawn.
 - Dearborn Seminary's old building at 81-83 Wabash: the seminary left it for Wabash and
   Twenty-second Street in September 1871 (its inset in Edwards); what the old building held after
   is not read, and the downtown street wall stands there.
@@ -44,7 +45,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "civic-houses-1871-3955"))
-from place import at_corner, corner, on_ns, on_ew, PLAN, B  # noqa: E402
+from place import at_corner, corner, on_ns, on_ew, ew_info, PLAN, B  # noqa: E402
 
 ED = "edwards_chicago_directory_1871"
 AN = "andreas_1885_v2"
@@ -63,6 +64,15 @@ AN_FR = "vol. 2, pp. 671-672, 'Chicago Home for the Friendless'"
 AN_CTS = "vol. 2, p. 438, 'Chicago Theological Seminary'"
 AN_BTS = "vol. 2, pp. 438-439, 'The Chicago Baptist Theological Seminary'"
 AN_PRIV = "vol. 2, pp. 115-117, the private schools 1858-71"
+AN_P116 = "vol. 2, p. 116, the private schools 1858-71"
+CC = "colbert_chamberlin_1871_great_conflagration"
+ED_ACAD = ("City and County Record, p. 48, 'Academies and Seminaries, etc.', read on the page image (Internet Archive "
+           "image n39), the scanned text being torn there")
+ED_GUIDE_PRAIRIE = ("Street and Avenue Guide, p. 60 (image n51): 'PRAIRIE AV. fr. 16th s. to 31st ... This av. is numbered to "
+                    "correspond with State for the convenience of parties using that line of cars.'")
+ED_586 = "City and County Record, p. 53 (image n44): 'FIREMEN'S UNION, NO. 16 - Meets every Friday evening, at 586 State, cor 12th.'"
+ED_INGRAHAM = ("alphabetical p. 461 (image n454): 'Ingraham G. S. (Ingraham, Corbin & May), director Life Association of America, "
+               "r. 882 Prairie av.'")
 
 NUMBERING = json.load(open(ROOT / "data/context/1871/street_numbering.json"))
 _NUM = {nm: s for s in NUMBERING["streets"] for nm in s["names"]}
@@ -150,14 +160,15 @@ STRUCTURES = [
       built=(1871, "attested"), fate="survived",
       who=["Dearborn Seminary for ladies (Z. Grover, principal), moved in September 1871 from the building erected for it at 81 and 83 "
            "Wabash Avenue into C. Follansbee's residence (its inset in Edwards)"],
-      address="Wabash Avenue, corner of Twenty-second Street (Edwards' list prints No. ?65, its first figure lost in the OCR)",
+      address="Wabash Avenue, corner of Twenty-second Street (Edwards' list prints No. 985)",
       where="South-east corner of Wabash Avenue and Twenty-second Street, in its grounds.",
       spot=lambda w, d: _set_back(at_corner("Wabash", "Twenty-second", "s", "se", w, d, "w"), 6.0),
-      pos_note=("'DEARBORN SEMINARY FOR LADIES - ?65 Wabash av.' (Edwards' list, the first figure lost in the OCR) and its inset: "
-                "'the elegant and capacious residence of C. Follansbee, Esq., Cor. Wabash Ave. and Twenty-second Street, standing "
-                "in the midst of ample grounds'. The scene's model of the old numbering puts No. 865 at Twenty-second Street on "
-                "the avenue's east (odd) side, so the south-east corner is taken (inferred); the house stands 6 m back in its "
-                "grounds, which is reconstructed."),
+      pos_note=("'DEARBORN SEMINARY FOR LADIES - 985 Wabash av.' (Edwards' list, p. 48, read on the page image; the scanned "
+                "text has '065') and its inset: 'the elegant and capacious residence of C. Follansbee, Esq., Cor. Wabash Ave. and "
+                "Twenty-second Street, standing in the midst of ample grounds'. The inset's corner is taken; the scene's model of "
+                "the old numbering, carried past its last anchor near Fourteenth Street, would put No. 985 near Twenty-fourth "
+                "Street, and is not followed. The south-east corner is inferred; the house stands 6 m "
+                "back in its grounds, which is reconstructed."),
       size_note="a large residence in ample grounds (the inset); two storeys and an attic under a cupola, reconstructed",
       sources=[ED, AN], loc=[ED_COL, ED_INSET, AN_PRIV + ": 'Dearborn Seminary, Z. Grover, principal, Nos. 79 and 81 Wabash Avenue, 1860-1871'"]),
 
@@ -187,6 +198,97 @@ STRUCTURES = [
                 "the old numbering (street_numbering.json, numbered at its division's pooled rate, reconstructed); the side is "
                 "reconstructed."),
       sources=[ED], loc=[ED_COL]),
+
+    # ---- round 3 (2026-12-19): the two I5 academies whose numbers the scanned text tore, read on the
+    # page images, and the Academy of the Holy Name, which Andreas puts in a building of its own
+    S(id="prairie_avenue_seminary_1871", kind=("residence", {"w": 15.0, "d": 16.0,
+                                                            "name": "the seminary's house, Nos. 819 and 821 Prairie Avenue"}),
+      function="school", function_word="ladies' seminary in a residence", division="s", liberty="L-1871-academies-4193", built_on="2026-12-19",
+      name="Prairie Avenue Seminary, Prairie Avenue",
+      built=(1868, "inferred"), fate="survived",
+      who=["Prairie Avenue Seminary (Oscar Fullaber, principal, 1870-1871), grown from Mrs. Alice Barker's school at No. 819 "
+           "Prairie Avenue of 1868 (Andreas)"],
+      address="Nos. 819 and 821 Prairie Avenue",
+      where="East side of Prairie Avenue a little south of Sixteenth Street, at old Nos. 819 and 821.",
+      spot=lambda w, d: on_ns(*_prairie_point(820), "e", d),
+      pos_note=("'PRAIRIE AVENUE SEMINARY - 821 Prairie av.' (Edwards 1871, p. 48, read on the page image; the scanned text has "
+                "'H->1'); Andreas: Nos. 819 and 821. Edwards' street guide (p. 60): Prairie Avenue 'is numbered to correspond with "
+                "State', and two numbers he prints fix that numbering here: 586 State at the corner of Twelfth Street (p. 53) and "
+                "G. S. Ingraham's house at 882 Prairie (p. 461), the corner lot north-west of Eighteenth Street (old No. 882, "
+                "1736 Prairie after the renumbering: the Tribune's permit of 1875 at '882 Prairie avenue' for the lot's later "
+                "owner). Between them Nos. 819-821 fall about 22 m south of Sixteenth Street, where the avenue began; the lowest "
+                "number the directory prints on the avenue, 815, falls at Sixteenth. The scene's numbering model (a pooled rate "
+                "from the river) would put them near Nineteenth Street, and is not followed. The odd numbers' side, the east, is "
+                "inferred from Ingraham's even number on the west side; the place on the block is reconstructed."),
+      size_note="two numbers on the avenue (Andreas), a school kept in a house; a brick house of two storeys and an attic, reconstructed",
+      history=("A ladies' school on Prairie Avenue, a little south of Sixteenth Street. Mrs. Alice Barker kept a school "
+               "here in 1868; by 1870 it was the Prairie Avenue Seminary, Oscar Fullaber principal, at numbers 819 and 821. "
+               "It stood outside the burnt district."),
+      sources=[ED, AN, "chicago_tribune_1875_08_08_building_permits"],
+      loc=[ED_ACAD + ": 'PRAIRIE AVENUE SEMINARY - 821 Prairie av.'",
+           AN_P116 + ": 'Barker, Mrs. Alice, No. 819 Prairie Avenue, 1868 (afterward Prairie Avenue Seminary)'; 'Prairie Avenue "
+           "Seminary, Oscar Fullaber, principal, Nos. 819 and 821 Prairie Avenue, 1870-1871'",
+           ED_GUIDE_PRAIRIE, ED_586, ED_INGRAHAM,
+           "the Tribune, 8 August 1875, building permits: 'Gen. Strong, two-story and basement brick ... at 882 Prairie avenue' "
+           "(chicago_tribune_1875_08_08_building_permits; the lot north-west of Eighteenth Street, by chicagology's page for 1736 "
+           "Prairie, old no. 882)"]),
+
+    S(id="christian_brothers_academy_1871", kind=("school", {"storeys": 4, "w": 18.0, "d": 24.0, "roof": "mansard"}),
+      function="school", function_word="Catholic academy for boys", division="s", liberty="L-1871-academies-4193", built_on="2026-12-19",
+      name="Academy of the Christian Brothers, Van Buren Street",
+      built=(1869, "inferred"), fate="burned",
+      who=["The Academy (Christian Brothers' College) of the Brothers of the Christian Schools, Brother Mathew principal "
+           "(Edwards); the Union Catholic Library Association, organized in 1868, held its first meeting 'in the Academy of the "
+           "Christian Brothers, on Van Buren Street' (Andreas vol. 3); its loss in the fire was put at $80,000 (Colbert and Chamberlin)"],
+      address="No. 99 Van Buren Street",
+      where="North side of Van Buren Street at the corner of Fourth Avenue, at old No. 99.",
+      spot=lambda w, d: at_corner("Fourth", "Van Buren", "s", "nw", w, d, "s"),
+      pos_note=("'ACADEMY OF THE CHRISTIAN BROTHERS - 99 East Van Buren' (Edwards 1871, p. 48, read on the page image; the "
+                "scanned text has '(Kt East Van Burt-n'), 'Christian Brothers College, Bro. Mathew, prin. 99 Van Buren' (p. 198) "
+                "and Andreas's 'No. 99 VanBuren Street, 1869-1871'. The South Division's east-west streets were numbered from the "
+                "lake (Edwards p. 55), and the five whose crossings the scene anchors put No. 99 at a median of about 445 m west of "
+                "Michigan Avenue (Lake, Randolph and Madison Streets 444-450 m), which on Van Buren Street is the crossing of "
+                "Fourth Avenue; the German Methodist church 'bet. Clark and 4th av.' with its pastor at No. 100 (Edwards) agrees. The "
+                "scene's numbering model (a pooled rate from the lake, no anchor on Van Buren) would put No. 99 a block east, and "
+                "is not followed. The north side is taken, where three of the four anchored streets with a vote put their odd "
+                "numbers, and the corner west of Fourth Avenue: the place on the block is reconstructed."),
+      size_note="a college whose loss in the fire was put at $80,000 (Colbert and Chamberlin), about St. John's school of 1869 ($75,000, Andreas); four storeys of brick under a mansard, reconstructed",
+      history=("The academy and college for boys of the Brothers of the Christian Schools, on Van Buren Street from "
+               "1869. It burned in the fire of October 1871, a loss put at $80,000."),
+      sources=[ED, AN, AN3, CC],
+      loc=[ED_ACAD + ": 'ACADEMY OF THE CHRISTIAN BROTHERS - 99 East Van Buren.'",
+           "alphabetical p. 198 (Internet Archive image n191): 'Christian Brothers College, Bro. Mathew, prin. 99 Van Buren'",
+           "vol. 2, p. 115, the private schools 1858-71: 'Academy of the Christian Brothers, No. 99 VanBuren Street. 1869-1871'",
+           "vol. 3, p. 416, 'Union Catholic Library Association': 'The first meeting was held in the Academy of the Christian "
+           "Brothers, on Van Buren Street'",
+           "p. 293, the losses by the fire, Roman Catholic: 'Christian Brothers' College, $80,000'",
+           ED_CH + ": 'VAN BUREN STREET - Bet. Clark and 4th av. R. Fickensher, pastor, res. 100 Van Buren' (the German churches)"]),
+
+    S(id="holy_name_academy_1871", kind=("asylum", {"w": 16.0, "d": 14.0, "storeys": 2, "frame": True,
+                                                     "name": "the old college building the Sisters' academy moved into in 1861"}),
+      function="school", function_word="convent academy for girls", division="n", liberty="L-1871-academies-4193", built_on="2026-12-19",
+      name="Academy of the Holy Name (Sisters of Charity), Huron Street",
+      built=(1861, "inferred"), fate="burned",
+      who=["The Academy of the Holy Name, kept by the Sisters of Charity, Father J. P. Roles its chaplain: opened in 1858 in a small "
+           "building on Huron Street near State, moved in 1861 into 'an old college building, which had been moved from its former "
+           "site, and located at Nos. 295-97 Huron Street', destroyed in the fire and not reopened (Andreas)"],
+      address="Nos. 295 and 297 Huron Street",
+      where="Huron Street at old Nos. 295 and 297, west of State Street.",
+      spot=lambda w, d: on_ew(*num_point("Huron Street", 296), "n", d),
+      pos_note=("'ACADEMY OF THE HOLY NAME - 295 and 297 Huron.' (Edwards 1871, p. 48) and Andreas (vol. 2, pp. 115 and 404). Set "
+                "where No. 296 falls on Huron Street by the scene's own model of the old numbering (street_numbering.json, numbered "
+                "at its division's pooled rate); the north side is taken, and the place on the block is reconstructed. Andreas tells the academy's building "
+                "apart from the Sisters' convent opposite the cathedral (sisters_of_charity_convent_1871), which stands as drawn."),
+      size_note="'an old college building' moved to the lot (Andreas), so of frame here, two storeys; its size reconstructed",
+      history=("The Sisters of Charity's academy for girls, opened in 1858 on Huron Street near State. In 1861 it moved into an "
+               "old college building that had been moved here from its first site. The fire destroyed it, and it was not reopened."),
+      sources=[ED, AN],
+      loc=[ED_ACAD + ": 'ACADEMY OF THE HOLY NAME - 295 and 297 Huron.'",
+           "vol. 2, p. 404, the Church of the Holy Name: 'Academy of the Holy Name. - This institution was first opened in 1858, "
+           "in a small building on Huron Street, near State ... In 1861 ... an old college building, which had been moved from its "
+           "former site, and located at Nos. 295-97 Huron Street, was obtained, and the Sisters transferred their school thither "
+           "... until the destruction of the building in the fire of 1871'",
+           "vol. 2, p. 115: 'Academy of the Holy Name, Nos. 295 and 297 Huron Street (Sisters of Charity), 1858-1871'"]),
 ]
 
 
@@ -215,6 +317,20 @@ def _beside_university(w, d):
     # ~2115), where Rhodes Avenue ran west of the University: the seminary fronts it from the west
     return on_ns(ge - 6.0, gn + 30.0, "w", d)
 
+
+
+def _prairie_point(number):
+    """Where old No. `number` falls on Prairie Avenue (a point on the avenue's line). Edwards' street
+    guide (p. 60): the avenue 'is numbered to correspond with State', so its numbers are read on two
+    the directory prints: 586 State at the corner of Twelfth Street (p. 53), and 882 Prairie, G. S.
+    Ingraham's house (p. 461), the corner lot north-west of Eighteenth Street, taken at the lot's middle
+    about 4 m north of Eighteenth Street's building line. Linear between them (a few metres either way)."""
+    n12 = corner("State", "Twelfth", "s")[1]
+    e18, n18 = corner("Prairie", "Eighteenth", "s")
+    y, hw = ew_info(e18, n18)
+    n882 = y + hw + 4.0
+    n = n12 + (number - 586) * (n882 - n12) / (882 - 586)
+    return corner("Prairie", "Sixteenth", "s")[0], n
 
 # ================================================================== research landmarks (T-4007's kinds)
 CONVENT_FORM = {"parts": [["box", 0, 0, 0, 12, 10, 20, "brick"], ["gable", 0, 0, 10, 12, 4, 20, "slate"],

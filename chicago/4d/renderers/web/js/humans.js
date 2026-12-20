@@ -675,12 +675,46 @@ function dueShared() {
   else setTimeout(pumpShared, 0);
 }
 
+/**
+ * T-4325 (H40): a turn no longer runs one step past its budget. Each queue learns what its
+ * steps cost: a figure's build by the phase the step follows (HumanActor.buildPhase: clone,
+ * variation, looks, measure, hair, dress, finish), any other job (a shared body, a face's
+ * preparation) by its kind and the step's number. An estimate goes up at once to a new longest
+ * and down a quarter of the way each time the step runs shorter. A turn that has already run a
+ * step does not start one expected to take it past its budget; that step leads the next turn.
+ * Order (nearest first, a build under way keeping its turn) and every step's work are as before,
+ * so the bodies built are the same; only where the turns end moves. A single step longer than
+ * the budget still runs, alone in its turn: the timing report names its phase (step_max_phase).
+ */
+const STEP_SLOTS = 64;
+const stepCosts = { build: new Map(), shared: new Map() };
+const costSlots = (costs, key) => {
+  let v = costs.get(key);
+  if (!v) costs.set(key, v = new Float64Array(STEP_SLOTS).fill(NaN));
+  return v;
+};
+/** T-4325: every build turn since the last reset: how many, the longest, how many over budget. */
+const turnStats = { turns: 0, steps: 0, maxMs: 0, overBudget: 0, deferred: 0 };
+export function buildTurnStats(reset = false) {
+  const out = { ...turnStats };
+  if (reset) { Object.assign(turnStats, { turns: 0, steps: 0, maxMs: 0, overBudget: 0, deferred: 0 }); stepCosts.build.clear(); stepCosts.shared.clear(); }
+  return out;
+}
 function takeSteps(queue, budget, going) {
   const t0 = performance.now();
+  const costs = queue === sharedQueue ? stepCosts.shared : stepCosts.build;
   queue.sort((a, b) => (a.actor.distance ?? Infinity) - (b.actor.distance ?? Infinity));
   if (going) queue.unshift(going);
+  let ran = 0, now = t0, timing = null;
   do {
     const job = queue[0];
+    const byPhase = job.kind === 'build';
+    const slots = costSlots(costs, byPhase ? job.phase ?? 'build' : job.kind), slot = byPhase ? 0 : Math.min(job.stepNo ?? 0, STEP_SLOTS - 1);
+    const guess = slots[slot];
+    if (ran && now - t0 + (guess > 0 ? guess : 0) > budget) { turnStats.deferred++; break; }
+    const T = job.actor.timing;
+    timing ??= T;
+    const s0 = now;
     try {
       if (!job.steps) {
         const out = job.run();
@@ -690,7 +724,21 @@ function takeSteps(queue, budget, going) {
       const step = job.steps.next();
       if (step.done) { queue.shift(); job.resolve(step.value); }
     } catch (err) { queue.shift(); job.reject(err); }
-  } while (queue.length && performance.now() - t0 < budget);
+    finally {
+      now = performance.now();
+      const took = now - s0;
+      slots[slot] = !(guess >= 0) || took > guess ? took : guess + (took - guess) * 0.25;
+      job.stepNo = (job.stepNo ?? 0) + 1;
+      job.phase = byPhase ? job.actor.buildPhase ?? 'build' : job.kind;
+      if (T) T.step(job.phase === 'variation' ? 'variation' : 'preparation', job.phase, took);
+      ran++;
+    }
+  } while (queue.length && now - t0 < budget);
+  const ms = now - t0;
+  turnStats.turns++; turnStats.steps += ran;
+  if (ms > turnStats.maxMs) turnStats.maxMs = ms;
+  if (ms > budget) turnStats.overBudget++;
+  timing?.slice(ms, budget);
 }
 /** T-3639: a build handed in as its steps (HumanActor.buildSteps), taken a step at a time. */
 const isSteps = (v) => !!v && typeof v.next === 'function' && typeof v[Symbol.iterator] === 'function';
@@ -702,10 +750,10 @@ function duePump() {
   else setTimeout(pumpBuilds, 16);
 }
 /** Run `run()` (one level's build) in this figure's turn; resolves to what it returned. */
-function queueBuild(actor, run, shared = false) {
+function queueBuild(actor, run, shared = false, kind = shared ? 'shared body' : 'build') {
   return new Promise((resolve, reject) => {
     const queue = shared ? sharedQueue : buildQueue;
-    queue.push({ actor, run, resolve, reject });
+    queue.push({ actor, run, resolve, reject, kind, phase: null, stepNo: 0 });
     if (!shared) duePump();
     else if (queue.length === 1) dueShared();
   });
@@ -815,10 +863,16 @@ export class HumanActor {
     this.phase = instance.animation?.phase ?? 0;
     this.costs = '';
     this.counters = { updates: 0, animated: 0, faced: 0, swaps: 0, reused: 0 };
+    // T-4325: the layer's per-pass clock (createPeopleTiming) while a measurement runs, else null:
+    // off, a frame pays one property read for it.
+    this.timing = null;
+    // T-4325: the option bags handed to the pose layers each posed frame, made once and refilled
+    // (every key, every frame), so a busy street's posing allocates none (update()).
+    this.poseArgs = null;
     this.expression = {};
     this.expressionPool = expressionPool;
     this.emotion = createHumanExpression({ id: this.personId ?? this.id, pool: expressionPool ?? standaloneExpressionPool(tier),
-      schedule: steps => queueBuild(this, () => steps), prepare: scene => this.prepare?.(scene) });
+      schedule: steps => queueBuild(this, () => steps, false, 'expression'), prepare: scene => this.prepare?.(scene) });
     this.blinkClock = hashPhase(instance.id) * 4;
     // T-3639: a far figure's posing stride (animateEvery): its turn, and the time and ground saved up.
     this.animTurn = Math.floor(hashPhase(`${instance.id}:pose`) * 6);
@@ -1017,7 +1071,7 @@ export class HumanActor {
     const ahead = this.spotPoint(0, 0, this.pileAhead(spec), HAUL_V);
     let p = (s.piles ?? []).find((q) => Math.hypot(q.e - ahead.x, q.n + ahead.z) < 1.3) ?? null;
     const begin = (n) => {
-      const pile = createPile(kind);
+      const pile = createPile(kind, { light: this.tier === 'light' });
       if (!pile) return null;
       const q = { pile: pile.set(n), e: ahead.x, n: -ahead.z, heading: (this.heading ?? 0) + 180 };
       (s.piles ??= []).push(q);
@@ -1446,7 +1500,7 @@ export class HumanActor {
       const kind = (this.dressed && T.skirt?.tool?.[side]) || T.tool?.[side];
       if (!kind || (T.haul && T.haul !== 'pail')) continue;
       let g = s.tools[side];
-      if (!g && shown) { g = s.tools[side] = createTaskThing(kind); if (g) parent.add(g); }
+      if (!g && shown) { g = s.tools[side] = createTaskThing(kind, { light: this.tier === 'light' }); if (g) parent.add(g); }
       if (!g) continue;
       g.visible = shown;
       if (!shown) continue;
@@ -1523,7 +1577,7 @@ export class HumanActor {
     if (T.haul && T.haul !== 'pail') {
       const hp = s.haulAt;
       const want = shown && hp && (hp.held ?? true) && (s.haul?.load || hp.held);
-      if (want && !s.item) { s.item = createTaskThing(T.tool.r); if (s.item) parent.add(s.item); }
+      if (want && !s.item) { s.item = createTaskThing(T.tool.r, { light: this.tier === 'light' }); if (s.item) parent.add(s.item); }
       if (s.item) {
         s.item.visible = !!want;
         if (want) {
@@ -1544,7 +1598,7 @@ export class HumanActor {
     }
     ((this.dressed && T.skirt?.props) || T.props || []).forEach(([kind, fwd, out, turn], i) => {
       let g = s.props[i];
-      if (!g && shown) { g = s.props[i] = createTaskThing(kind, { ground: true }); if (g) parent.add(g); }
+      if (!g && shown) { g = s.props[i] = createTaskThing(kind, { ground: true, light: this.tier === 'light' }); if (g) parent.add(g); }
       if (!g) return;
       // Set down where the work is, and left there while the worker is about it.
       if (shown && this.task && !s.propAt?.[i]) {
@@ -1990,8 +2044,14 @@ export class HumanActor {
 
   /** T-3639: the same build, yielding between its steps so a frame can stop between them. */
   *buildSteps(gltf, lod, variation = null) {
+    // T-4325: `buildPhase` names the part of the build each step runs (takeSteps times it and
+    // learns its cost by it); the variation has a step of its own, ended by the yield after it.
+    this.buildPhase = 'clone';
     const scene = cloneSkinned(gltf.scene); yield;
+    this.buildPhase = 'variation';
     yield* this.vary(scene, variation); // before dressSkin, which reads the varied rest pose
+    yield;
+    this.buildPhase = 'looks';
     const meshes = [];
     scene.traverse((o) => {
       if (!o.isSkinnedMesh) return;
@@ -2032,11 +2092,12 @@ export class HumanActor {
       m.needsUpdate = true;
     });
     yield;
+    this.buildPhase = 'measure';
     // Measured through the node transforms: a quantised derivative's positions are not metres.
     scene.updateMatrixWorld(true);
     const height = new THREE.Box3().setFromObject(scene).max.y;
     this.proxy.scale.y = height > 0.3 ? height : 1.7;
-    yield;
+    yield; this.buildPhase = 'hair';
     // T-3414: at the near levels, strand-card hair, beard and whiskers grown from this body's
     // own scalp and face, by the person's cut (human-hair-styles.js). Not counted in its height.
     const year = Number(this.instance.scene) || null;
@@ -2046,6 +2107,7 @@ export class HumanActor {
       if (o.isMesh && o.material?.userData?.chiPhotoOwned && !looked.includes(o.material)) looked.push(o.material);
     });
     yield;
+    this.buildPhase = 'dress';
     // T-3506: a handkerchief tied round the head, at every level.
     if (dress?.headcloth) { const cloth = dressHeadcloth(scene, dress.headcloth, { person: this.personId ?? null }); if (cloth) looked.push(cloth.material); }
     // T-3522: their own hat (human-hats.js).
@@ -2058,6 +2120,7 @@ export class HumanActor {
     const armed = dress?.garrison ? dressGarrison(scene, dress.garrison, { lod }) : null;
     if (armed) looked.push(...armed.owned);
     yield;
+    this.buildPhase = 'finish';
     // The same reconstructed linen/wool weave and wear as the drivers, after
     // each resident's colours and any replacement uniform materials are chosen.
     // No texture or material is allocated; a driver's later call is idempotent.
@@ -2203,6 +2266,28 @@ export class HumanActor {
       }
     }
     return [...applied];
+  }
+
+  /**
+   * T-4325: applyFace({ ...this.expression, eyeBlinkLeft: w, eyeBlinkRight: w }) without the
+   * copy, the Set, the entry arrays and the list it returns: the same influences written, for a
+   * near face every frame. The blink's two names are written last, as the copy's values for them.
+   */
+  blinkFace(w) {
+    const faces = this.body?.faces, ex = this.expression;
+    if (!faces) return;
+    for (let f = 0; f < faces.length; f++) {
+      const dict = faces[f].morphTargetDictionary, inf = faces[f].morphTargetInfluences;
+      for (const name in ex) {
+        if (name === 'eyeBlinkLeft' || name === 'eyeBlinkRight' || !Object.hasOwn(ex, name)) continue;
+        const i = dict[name];
+        if (i !== undefined) inf[i] = ex[name];
+      }
+      let i = dict.eyeBlinkLeft;
+      if (i !== undefined) inf[i] = w;
+      i = dict.eyeBlinkRight;
+      if (i !== undefined) inf[i] = w;
+    }
   }
 
   /** Shadows and the face, by distance and LOD. Writes only when a band is crossed. */
@@ -2442,6 +2527,7 @@ export class HumanActor {
    */
   update(dt, cameraPosition, visualDt = dt) {
     if (this.disposed) return false;
+    const T = this.timing;
     if (this.indoors) { this.emotion.release(); this.root.visible = false; this.inRange = false; return false; }
     this.recheck -= dt;
     this.clock += dt;
@@ -2514,6 +2600,14 @@ export class HumanActor {
       const clipDt = (naturalStanding ? (this.visualIdleBody === b ? idleDt : 0) : dt) + (this.animDt || 0);
       const stepped = moved + (this.animMoved || 0);
       this.animDt = 0; this.animMoved = 0;
+      // T-4325: each pass's time, read only while a measurement runs (`T.lap`), and the pose
+      // layers' option bags refilled in place rather than made anew for every figure every frame.
+      let t = T ? T.now() : 0;
+      const P = this.poseArgs ??= { gait: { state: '', root: null, moved: 0, turned: 0, carried: null },
+        life: { state: '', root: null, viewer: null, gait: null, posture: null },
+        face: { near: false, distance: 0, mouth: null },
+        hands: { state: '', root: null, viewer: null, gait: null, sink: 0, posed: 0, plant: null, task: null, cloth: null, grasp: false },
+        skirt: { state: '', root: null, gait: null } };
       // T-3553: the bones as the body was made, before anything poses it (mendBones).
       b.rest ??= restBones(b.scene);
       // T-3754: life's last frame taken back first, so the gait finds its own (a seated pelvis).
@@ -2521,31 +2615,50 @@ export class HumanActor {
       b.mixer.update(clipDt);
       // The walk first (pelvis and legs), then life and the arms over it, reading its phase.
       const gait = this.gait?.bound && !b.oneShot ? this.gait : null;
-      if (gait) { gait.apply(clipDt, { state: this.state, root: this.root, moved: stepped, turned: this.animTurned || 0, carried: this.carried ?? null }); this.carried = null; }
+      if (gait) {
+        const g = P.gait; g.state = this.state; g.root = this.root; g.moved = stepped; g.turned = this.animTurned || 0; g.carried = this.carried ?? null;
+        gait.apply(clipDt, g); this.carried = null; g.carried = null;
+      }
       this.animTurned = 0;
       // Life rides the clip's own clock, so a held clip holds it too.
-      if (this.life?.bound && !b.oneShot) this.life.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, posture: this.posture });
+      if (this.life?.bound && !b.oneShot) {
+        const l = P.life; l.state = this.state; l.root = this.root; l.viewer = cameraPosition; l.gait = gait; l.posture = this.posture;
+        this.life.apply(clipDt, l); l.viewer = null; l.posture = null;
+      }
+      if (T) t = T.lap('skeleton', t);
       if (!this.expressionPool) this.emotion.setPool(standaloneExpressionPool(this.tier));
       const stillFace = this.posture && POSTURES[this.posture.kind]?.still;
-      this.emotion.apply(clipDt, { near: this.distance < EXPRESSION_M && !stillFace && !humanHoldsEye(this.root, cameraPosition, expressionEye),
-        distance: this.distance, mouth: this.actions?.mouth ?? b.scene.userData?.chiMouth ?? null });
+      const f = P.face;
+      f.near = this.distance < EXPRESSION_M && !stillFace && !humanHoldsEye(this.root, cameraPosition, expressionEye);
+      f.distance = this.distance; f.mouth = this.actions?.mouth ?? b.scene.userData?.chiMouth ?? null;
+      this.emotion.apply(clipDt, f); f.mouth = null;
+      if (T) t = T.lap('expression', t);
       if (this.actions?.bound && !b.oneShot) {
         // T-3553: kneeling or seated, the hands reach from where the body is, and leave their standing poses.
         const posed = this.posture ? (this.posture.frame ? this.posture.frame.w : this.posture.w) : 0;
-        this.actions.apply(clipDt, { state: this.state, root: this.root, viewer: cameraPosition, gait, sink: this.life?.sink ?? 0, posed, plant: this.planted(), task: this.taskHands(),
-          cloth: this.skirt?.bound && this.distance < CLOTH_HANDS_M * pixelScale ? this.skirt.depth : null, grasp: this.distance < CLOTH_HANDS_M * pixelScale });
+        const h = P.hands; h.state = this.state; h.root = this.root; h.viewer = cameraPosition; h.gait = gait; h.sink = this.life?.sink ?? 0; h.posed = posed;
+        h.plant = this.planted(); h.task = this.taskHands();
+        h.cloth = this.skirt?.bound && this.distance < CLOTH_HANDS_M * pixelScale ? this.skirt.depth : null; h.grasp = this.distance < CLOTH_HANDS_M * pixelScale;
+        this.actions.apply(clipDt, h); h.viewer = null; h.plant = null; h.task = null; h.cloth = null;
         if (this.actions.takeNod()) { this.life?.nod(); this.emotion.greet(); }
       }
       if (this.taskState?.kind) this.placeTaskThings(clipDt);
+      if (T) t = T.lap('skeleton', t);
       // Last, the skirt over wherever the legs went.
-      if (this.skirt?.bound) this.skirt.apply(clipDt, { state: this.state, root: this.root, gait });
+      if (this.skirt?.bound) {
+        const k = P.skirt; k.state = this.state; k.root = this.root; k.gait = gait;
+        this.skirt.apply(clipDt, k); k.gait = null;
+        if (T) t = T.lap('cloth', t);
+      }
       // T-3553: and nothing any layer did leaves a bone that is not a number (a limb drawn nowhere).
       const mended = mendBones(b.rest);
       if (mended) this.counters.mended = (this.counters.mended ?? 0) + mended;
+      if (T) T.lap('skeleton', t);
       this.visualIdleBody = naturalStanding ? b : null;
       this.counters.animated++;
     } else { this.visualIdleBody = null; this.animTurned = 0; this.emotion.release(); }
     if (this.distance < FACE_M && b.faces.length) {
+      const tf = T ? T.now() : 0;
       // A deterministic blink, so a near face is alive and a still one is a choice: the
       // life layer's irregular one (T-3402) where it is bound, else every 4 s.
       this.blinkClock += dt;
@@ -2556,8 +2669,9 @@ export class HumanActor {
       const naturalBlink = this.life?.bound ? this.life.blink : t < 0.15 ? Math.sin((t / 0.15) * Math.PI) : 0;
       const blink = this.emotion.composeBlink(naturalBlink, rest + (this.life?.bound && !b.oneShot ? this.life.lidFollow : 0));
       const w = still > 0 ? Math.max(still, blink) : blink;
-      this.applyFace({ ...this.expression, eyeBlinkLeft: w, eyeBlinkRight: w });
+      this.blinkFace(w);
       this.counters.faced++;
+      if (T) T.lap('expression', tf);
     }
     this.applyCosts();
     return true;
@@ -2597,7 +2711,9 @@ export function restBones(scene) {
 }
 export function mendBones(rest) {
   let n = 0;
-  for (const [o, p, q, s] of rest ?? []) {
+  // T-4325: indexed, not destructured through iterators, for every bone of every posed figure.
+  for (let i = 0, rows = rest ?? []; i < rows.length; i++) {
+    const row = rows[i], o = row[0], p = row[1], q = row[2], s = row[3];
     const P = o.position, Q = o.quaternion, S = o.scale;
     if (Number.isFinite(P.x + P.y + P.z + Q.x + Q.y + Q.z + Q.w + S.x + S.y + S.z)) continue;
     P.copy(p); Q.copy(q); S.copy(s); n++;
@@ -2634,6 +2750,10 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
   const store = assets ?? createHumanAssets({ assetBase, sceneId, cloth: createClothPool({ tier }) });
   const raycaster = new THREE.Raycaster();
   const eyeProbe = new THREE.Vector3();
+  // T-4325: the eye each frame is read into this one vector, not a new one a frame.
+  const eyeAt = new THREE.Vector3();
+  // T-4325: the per-pass clock (createPeopleTiming) while a measurement runs (layer.measure).
+  let timing = null;
   const near = new Set();
   let hovered = null;
   // T-3439: Settings › Show › People. Hidden, nobody is drawn, updated, loaded or picked,
@@ -2675,7 +2795,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     events,
     assets: store,
     scheduleCrowdBody(distance, run) {
-      return queueBuild({ get distance() { return distance(); } }, run, true);
+      return queueBuild({ get distance() { return distance(); }, get timing() { return timing; } }, run, true);
     },
     on(type, fn) { events.addEventListener(type, (ev) => fn(ev.detail)); return layer; },
     get count() { return actors.size + [...withheld.values()].filter(t => t.externalActor).length; },
@@ -2793,6 +2913,7 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
         ? resolveHumanIdentity(instance, { profiles: profile ? [profile] : [] })
         : { kind: 'person', personId: instance.person_id, person, profile: null, role: null });
       const actor = new HumanActor({ instance, person, identity, variationRecord, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget, expressionPool });
+      actor.timing = timing;
       actors.set(instance.id, actor);
       group.add(actor.root);
       return actor;
@@ -2803,7 +2924,9 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
     createActor(instance, { person = null, identity = null, variationRecord = null } = {}) {
       if (disposed) throw Error('humans: layer disposed');
       const id = identity ?? { kind: 'person', personId: instance.person_id, person, profile: null, role: null };
-      return new HumanActor({ instance, person: person ?? id.person ?? null, identity: id, variationRecord, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget, expressionPool });
+      const actor = new HumanActor({ instance, person: person ?? id.person ?? null, identity: id, variationRecord, assets: store, heightAt, clipLibrary, tier, prepare, hairBudget, expressionPool });
+      actor.timing = timing;
+      return actor;
     },
 
     /** Transfer only the standing depiction; the vehicle owns its seated actor.
@@ -2880,7 +3003,8 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
      */
     update(dt, camera, visitor = null, visualDt = dt) {
       if (!shown || !hairBudget.actors.size) return;
-      const eye = camera.getWorldPosition ? camera.getWorldPosition(new THREE.Vector3()) : camera.position;
+      const T = timing, t0 = T ? T.now() : 0;
+      const eye = camera.getWorldPosition ? camera.getWorldPosition(eyeAt) : camera.position;
       const ve = visitor ? visitor.e : eye.x;
       const vn = visitor ? visitor.n : -eye.z;
       for (const a of actors.values()) {
@@ -2910,8 +3034,25 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
           emit('leave', a);
         }
       }
-      hairBudget.update(null, visualDt, tier);
+      if (T) { const t1 = T.now(); hairBudget.update(null, visualDt, tier); T.lap('cloth', t1); T.frame(T.now() - t0); }
+      else hairBudget.update(null, visualDt, tier);
     },
+    /**
+     * T-4325 (H40): measure the people's own time, pass by pass. `measure()` starts a fresh clock
+     * (createPeopleTiming) on every figure and every one added later; `measure(false)` stops it,
+     * and nothing is timed again. Read with `timingReport()`: per-pass ms (skeleton, variation,
+     * cloth, expression, preparation and the rest of the update), each frame's people ms and its
+     * p95, and the build turns (slices) over budget. From the console:
+     * `__chicago4d.humans.measure()` … `__chicago4d.humans.timingReport()`.
+     */
+    measure(on = true, options = {}) {
+      timing = on ? (on.lap ? on : createPeopleTiming(options)) : null;
+      for (const a of actors.values()) a.timing = timing;
+      for (const token of withheld.values()) for (const a of [token.actor, token.externalActor]) if (a) a.timing = timing;
+      return timing;
+    },
+    get timing() { return timing; },
+    timingReport() { return timing ? timing.report() : null; },
     get hairStats() { return { ...hairBudget.stats }; },
     get expressionStats() { return expressionPool.snapshot(); },
 
@@ -2960,6 +3101,84 @@ export function createHumanLayer({ assetBase, assets = null, heightAt = () => 0,
   return layer;
 }
 
+
+/**
+ * T-4325 (H40, "profile skeleton, variation, cloth, expression and preparation time
+ * separately"): the people's own clock, made only while a measurement runs (layer.measure).
+ * Each figure's update laps it between its passes (`lap`), the build turns add each step to
+ * `variation` or `preparation` (takeSteps), and the layer closes a frame with its update's own
+ * ms (`frame`). Rows are kept in a ring of `frames` frames, preallocated, so measuring adds no
+ * garbage of its own beyond the report. Node or a browser: these are this machine's ms, never a
+ * reference machine's.
+ */
+function createPeopleTiming({ now = () => performance.now(), frames: cap = 3600, stallMs = 50 } = {}) {
+  const PASSES = ['skeleton', 'variation', 'cloth', 'expression', 'preparation'];
+  const K = PASSES.length, COLS = K + 2; // the passes, the update's own total, the frame's people ms
+  const at = { skeleton: 0, variation: 1, cloth: 2, expression: 3, preparation: 4 };
+  const open = new Float64Array(K), sums = new Float64Array(COLS), ring = new Float64Array(cap * COLS);
+  let frames = 0;
+  const turns = { count: 0, max_ms: 0, over_budget: 0, over_stall: 0, steps: 0, step_max_ms: 0, step_max_phase: null, phases: {} };
+  const p = (col, q) => {
+    const n = Math.min(frames, cap), v = new Float64Array(n);
+    for (let i = 0; i < n; i++) v[i] = ring[i * COLS + col];
+    v.sort();
+    return n ? v[Math.min(n - 1, Math.ceil(q * n) - 1)] : 0;
+  };
+  const r3 = (x) => Math.round(x * 1000) / 1000;
+  return {
+    passes: PASSES,
+    now,
+    /** Add the ms since `t0` to `pass`; returns now, the next lap's start. */
+    lap(pass, t0) { const t1 = now(); open[at[pass]] += t1 - t0; return t1; },
+    add(pass, ms) { open[at[pass]] += ms; },
+    /** One build step (takeSteps): its pass, the build phase it ended in, its ms. */
+    step(pass, phase, ms) {
+      open[at[pass]] += ms;
+      turns.steps++;
+      const ph = turns.phases[phase] ??= { steps: 0, total_ms: 0, max_ms: 0 };
+      ph.steps++; ph.total_ms += ms; if (ms > ph.max_ms) ph.max_ms = ms;
+      if (ms > turns.step_max_ms) { turns.step_max_ms = ms; turns.step_max_phase = phase; }
+    },
+    /** One build turn (a task of build steps): its ms against the queue's own budget. */
+    slice(ms, budget) {
+      turns.count++;
+      if (ms > turns.max_ms) turns.max_ms = ms;
+      if (ms > budget) turns.over_budget++;
+      if (ms > stallMs) turns.over_stall++;
+    },
+    /** Close the frame: `updateMs` is the layer's update whole (its passes and the rest). */
+    frame(updateMs) {
+      const row = (frames % cap) * COLS;
+      let people = updateMs;
+      for (let i = 0; i < K; i++) { ring[row + i] = open[i]; sums[i] += open[i]; if (PASSES[i] === 'variation' || PASSES[i] === 'preparation') people += open[i]; open[i] = 0; }
+      ring[row + K] = updateMs; sums[K] += updateMs;
+      ring[row + K + 1] = people; sums[K + 1] += people;
+      frames++;
+    },
+    reset() { open.fill(0); sums.fill(0); frames = 0; Object.assign(turns, { count: 0, max_ms: 0, over_budget: 0, over_stall: 0, steps: 0, step_max_ms: 0, step_max_phase: null, phases: {} }); },
+    get frames() { return frames; },
+    report() {
+      const n = Math.max(1, Math.min(frames, cap));
+      const passes = {};
+      let posed = 0;
+      for (let i = 0; i < K; i++) {
+        passes[PASSES[i]] = { total_ms: r3(sums[i]), mean_ms: r3(sums[i] / Math.max(1, frames)), p95_ms: r3(p(i, 0.95)), max_ms: r3(p(i, 1)) };
+        if (PASSES[i] !== 'variation' && PASSES[i] !== 'preparation') posed += sums[i];
+      }
+      // The rest of the update: walking, paths, LOD choice, interaction radii, bookkeeping.
+      passes.other = { total_ms: r3(sums[K] - posed), mean_ms: r3((sums[K] - posed) / Math.max(1, frames)) };
+      const phases = {};
+      for (const [k, v] of Object.entries(turns.phases)) phases[k] = { steps: v.steps, total_ms: r3(v.total_ms), max_ms: r3(v.max_ms) };
+      return {
+        frames, kept: n, passes,
+        update_ms: { mean: r3(sums[K] / Math.max(1, frames)), p95: r3(p(K, 0.95)), max: r3(p(K, 1)) },
+        people_ms: { mean: r3(sums[K + 1] / Math.max(1, frames)), p95: r3(p(K + 1, 0.95)), max: r3(p(K + 1, 1)) },
+        turns: { count: turns.count, max_ms: r3(turns.max_ms), over_budget: turns.over_budget, over_stall_ms: stallMs, over_stall: turns.over_stall,
+          steps: turns.steps, step_max_ms: r3(turns.step_max_ms), step_max_phase: turns.step_max_phase, phases },
+      };
+    },
+  };
+}
 /**
  * THE SCENE PATH. Reads `humans/instances/<scene>/index.json` (a static host cannot be
  * globbed, so the scene's set is published as data, as the sidecar index is) and every record
@@ -3039,3 +3258,5 @@ export async function mountHumans({
   }
   return out;
 }
+
+export { createPeopleTiming };

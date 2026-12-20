@@ -23,6 +23,9 @@
  *                  T-4428: each band plays its own 4 July 1893 programme, in its order. T-4431: on
  *                  other days, a programme of the day drawn from its own numbers, Sousa's marches and
  *                  the other bands' (dayProgramme).
+ *   the trains     T-4441: the Intramural's electric cars, the Alley L's and the Illinois Central's
+ *                  steam trains and the downtown cable cars, each heard from its own nearest car under
+ *                  way (old film-library recordings, CC0); a train standing at a platform is silent.
  *   the fireworks  the reports of the shows fired from the platform in the lake (fireworks-1893.js), held
  *                  to the bursts drawn and heard late by the sound's travel (T-4428).
  *
@@ -37,7 +40,7 @@ import { wallsHeard } from './sound-walls.js';
 export const FAIR_AUDIO_LIMITS = Object.freeze({ sourceSeconds: 28, decodedBytes: 18 * 1024 * 1024, evictBytes: 9 * 1024 * 1024,
   loops: 8, bandVoices: 2 });
 export const FAIR_MODES = Object.freeze(['fair-crowd', 'fair-footsteps', 'launch-hum', 'midway-music', 'midway-calls', 'band-concert',
-  'fireworks']);
+  'fireworks', 'train-run']);
 const finite = Number.isFinite;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -46,7 +49,7 @@ const point = (p) => !!p && [p.x, p.y, p.z].every(finite);
 /** The scene's own placements: only runtime-enabled, 1893-approved, hosted recordings. Midway music and
  *  band pieces may be several; the rest one each. */
 export function fairPlacements(catalog, year) {
-  const out = { music: [], bands: [], fireworks: {} };
+  const out = { music: [], bands: [], fireworks: {}, trains: [] };
   if (String(year) !== '1893') return out;
   for (const a of catalog?.assets ?? []) {
     const p = a.scene_placement;
@@ -55,6 +58,7 @@ export function fairPlacements(catalog, year) {
     const placed = { asset: a, ...p };
     if (p.mode === 'midway-music') out.music.push(placed);
     else if (p.mode === 'band-concert') out.bands.push(placed);
+    else if (p.mode === 'train-run') { if (Array.isArray(p.runs) && p.runs.length) out.trains.push(placed); }
     else if (p.mode === 'fireworks') { if (p.role === 'show' || p.role === 'finale') out.fireworks[p.role] ??= placed; }
     else out[p.mode] ??= placed;
   }
@@ -158,6 +162,22 @@ export function launchHeard(p, launches, eye) {
   if (!heard) return null;
   // The motor works harder with the launch's speed: full at `full_mps`.
   return { ...heard, gain: heard.gain * (.55 + .45 * clamp(best.speed / (p.full_mps ?? 3), 0, 1)), at: { x: best.x, y: best.y, z: best.z } };
+}
+
+/** T-4441: the nearest of a placement's trains under way (`trains`: { kind, x, y, z, speed }, the fair's
+ *  runs' own cars; `p.runs` names the kinds it is heard from), heard from where it is, harder with its
+ *  speed. A train standing at a platform is silent. */
+export function trainHeard(p, trains, eye) {
+  if (!p || !point(eye)) return null;
+  let best = null;
+  for (const c of trains ?? []) {
+    if (!point(c) || !p.runs?.includes(c.kind) || !(c.speed >= (p.moving_mps ?? .5))) continue;
+    const d = Math.hypot(c.x - eye.x, c.y - eye.y, c.z - eye.z);
+    if (!best || d < best.d) best = { ...c, d };
+  }
+  const heard = best && heardAt(p, best.d);
+  if (!heard) return null;
+  return { ...heard, gain: heard.gain * (.4 + .6 * clamp(best.speed / (p.full_mps ?? 8), 0, 1)), at: { x: best.x, y: best.y, z: best.z } };
 }
 
 /** The fireworks heard from `fw` (fireworks-1893.js state: { on, clock, finale, at }) at `eye`: the
@@ -345,6 +365,8 @@ export function createFairAudio({ ctx, output, catalog, environment, decodeAudio
       loop('fair-footsteps', steps, steps && { gain: steps.gain * crowdShare(steps, fair.near) }, wanted);
       const hum = placements['launch-hum'];
       loop('launch-hum', hum, launchHeard(hum, fair.launches, eye), wanted);
+      // T-4441: the fair's trains, each recording from the nearest of its own runs' cars under way.
+      for (const p of placements.trains) loop(`train:${p.asset.id}`, p, trainHeard(p, fair.trains, eye), wanted);
       for (const p of placements.music) {
         const s = sites.buildings.get(p.building);
         const heard = s && within(time.hhmm, p.hours) ? heardAt(p, Math.hypot(s.x - eye.x, s.y - eye.y, s.z - eye.z)) : null;

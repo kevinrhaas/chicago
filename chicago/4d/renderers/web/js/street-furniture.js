@@ -68,6 +68,17 @@ const RINGS = {
   light: { near: 30, far: 200, shadow: false },
 };
 const REDEAL_M = 3;
+/**
+ * The close ring (Kevin, 2026-12-20: "anything that's supposed to be rounded and is faceted
+ * blocky, please improve the fidelity of it"): within this many metres a part that has a `close`
+ * level is drawn with more sides. Its near level's facets are under a pixel past the ring (a
+ * 10-sided hitching post's ball is out of round by 3 mm, a pixel at about 3 m), and the posts
+ * stand a few metres apart down every shop walk, so only the handful by the eye pay for it.
+ */
+const CLOSE_M = { full: 12, balanced: 10, light: 0 };   // the phone's triangle ceiling is nearly spent
+// The most a close level holds (a dozen posts stand within 12 m on the busiest walk); one past it
+// is drawn at its near level.
+const CLOSE_CAP = 64;
 // A hydrant is under a metre tall: past this it is a speck, so it is not drawn at all.
 const HYDRANT_FAR_M = { full: 160, balanced: 130, light: 90 };
 const KINDS = ['gas_lamp', 'fire_hydrant', 'utility_pole', 'hitching_post',
@@ -314,15 +325,15 @@ function hydrantGeometry(m) {
   const near = merge([
     // The flared foot and the barrel, one turned profile up to the band.
     lathe([[0, 0], [foot, 0], [foot, 0.04], [foot * 0.8, 0.07], [r * 1.15, 0.13], [r, 0.18],
-      [r, bandY - 0.03], [r * 1.22, bandY - 0.02], [r * 1.22, bandY + 0.03], [r * 1.05, domeY], [0, domeY]], 14),
-    // The domed bonnet and the operating nut on its top.
-    at(new THREE.SphereGeometry(r * 1.02, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), domeY),
+      [r, bandY - 0.03], [r * 1.22, bandY - 0.02], [r * 1.22, bandY + 0.03], [r * 1.05, domeY], [0, domeY]], 20),
+    // The domed bonnet and the operating nut on its top (five-sided, as the nut is cast).
+    at(new THREE.SphereGeometry(r * 1.02, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), domeY),
     at(new THREE.CylinderGeometry(0.028, 0.032, H - domeY - r * 1.02 + 0.01, 5), (H + domeY + r * 1.02) / 2 - 0.005),
     // The two side nozzles and their caps, along the street.
     ...[1, -1].map((s) => {
       const g = merge([
         at(new THREE.CylinderGeometry(0.045, 0.05, 0.08, 10), 0),
-        at(new THREE.CylinderGeometry(0.052, 0.052, 0.03, 6), 0.05),
+        at(new THREE.CylinderGeometry(0.052, 0.052, 0.03, 12), 0.05),
       ]);
       g.rotateZ(-s * Math.PI / 2);
       g.translate(s * (r + 0.035), nozY, 0);
@@ -342,14 +353,18 @@ function hitchGeometry(m) {
   const r = m.r_m ?? 0.045;
   const cap = m.cap_r_m ?? 0.07;
   const ring = m.ring_r_m ?? 0.06;
-  const near = merge([
+  // [post's sides, ball's sides and rows, ring's section and sides]: the close level is round to a
+  // millimetre at a step away; the near one past CLOSE_M, where its facets are under a pixel.
+  const post = ([seg, ballW, ballH, ringR, ringT]) => merge([
     lathe([[0, 0], [r * 2, 0], [r * 2, 0.05], [r * 1.3, 0.1], [r, 0.16], [r, H - 0.14], [r * 1.35, H - 0.1],
-      [r * 1.35, H - 0.07], [0, H - 0.07]], 10),
-    at(new THREE.SphereGeometry(cap, 10, 6), H - 0.02),
-    (() => { const g = new THREE.TorusGeometry(ring, 0.009, 4, 10); g.translate(0, H - 0.2 - ring, r + 0.01); return g; })(),
+      [r * 1.35, H - 0.07], [0, H - 0.07]], seg),
+    at(new THREE.SphereGeometry(cap, ballW, ballH), H - 0.02),
+    (() => { const g = new THREE.TorusGeometry(ring, 0.009, ringR, ringT); g.translate(0, H - 0.2 - ring, r + 0.01); return g; })(),
   ]);
+  const close = post([16, 16, 10, 6, 20]);
+  const near = post([10, 10, 6, 4, 10]);
   const far = merge([at(new THREE.CylinderGeometry(r, r * 1.6, H, 5), H / 2)]);
-  return { near, far };
+  return { close, near, far };
 }
 
 /**
@@ -379,25 +394,33 @@ export function poleGeometry(m) {
   const armY = H - (m.arm_below_top_m ?? 0.4);
   const armL = m.arm_len_m ?? 1.8;
   const pins = pinOffsets(m);
-  const wood = [at(new THREE.CylinderGeometry(rt, rb, H, 8), H / 2)];
-  const glass = [];
   const step = m.arm_step_m ?? 0.6;
-  for (let k = 0; k < arms; k += 1) {
-    const y = armY - k * step;
-    wood.push(at(new THREE.BoxGeometry(0.09, 0.11, armL), y));
-    for (const z of pins) {
-      const pin = at(new THREE.CylinderGeometry(0.014, 0.018, 0.12, 4), y + 0.11);
-      pin.translate(0, 0, z);
-      wood.push(pin);
-      const ins = at(new THREE.CylinderGeometry(0.03, 0.045, 0.09, 6), y + 0.2);
-      ins.translate(0, 0, z);
-      glass.push(ins);
+  // The pole, its arms, pins and insulators; `sides` the pole's, `insSides` the insulators'. The
+  // close level is round at a step away (a 0.32 m butt of 8 sides is out of round by 12 mm, four
+  // pixels at 2 m); the near one past CLOSE_M, where 10 sides are under a pixel.
+  const level = (sides, insSides) => {
+    const wood = [at(new THREE.CylinderGeometry(rt, rb, H, sides), H / 2)];
+    const glass = [];
+    for (let k = 0; k < arms; k += 1) {
+      const y = armY - k * step;
+      wood.push(at(new THREE.BoxGeometry(0.09, 0.11, armL), y));
+      for (const z of pins) {
+        const pin = at(new THREE.CylinderGeometry(0.014, 0.018, 0.12, 4), y + 0.11);
+        pin.translate(0, 0, z);
+        wood.push(pin);
+        const ins = at(new THREE.CylinderGeometry(0.03, 0.045, 0.09, insSides), y + 0.2);
+        ins.translate(0, 0, z);
+        glass.push(ins);
+      }
     }
-  }
-  const farWood = [at(new THREE.CylinderGeometry(rt, rb, H, 4), H / 2)];
+    return { wood: merge(wood), glass: glass.length ? merge(glass) : null };
+  };
+  // Past the near ring a pole is a few pixels wide: six sides, so it is not a square post edge-on.
+  const farWood = [at(new THREE.CylinderGeometry(rt, rb, H, 6), H / 2)];
   if (arms) farWood.push(at(new THREE.BoxGeometry(0.1, 0.12, armL), armY));
   return {
-    near: { wood: merge(wood), glass: glass.length ? merge(glass) : null },
+    close: level(20, 10),
+    near: level(10, 6),
     far: { wood: merge(farWood), glass: null },
   };
 }
@@ -500,23 +523,26 @@ export function crateGeometry() {
   return mergePainted(parts);
 }
 
-/** A hooped barrel standing on end, 0.86 m, bellied, four iron hoops and its head. */
-export function barrelGeometry() {
+/** A hooped barrel standing on end, 0.86 m, bellied, four iron hoops and its head, of `sides`
+ *  sides (10 for the near level, 24 for the close one: a 0.29 m belly of 10 sides is out of round
+ *  by 14 mm, five pixels at 2 m). */
+export function barrelGeometry(sides = 10) {
+  const seg = Number.isFinite(sides) ? sides : 10;   // DRESS_KINDS hands it the kind's model_m
   const H = 0.86, rEnd = 0.25, rMid = 0.29;
   const r = (y) => rEnd + (rMid - rEnd) * Math.sin(Math.PI * y / H);
   const prof = [[0, 0], [rEnd - 0.01, 0]];
   for (let k = 0; k <= 8; k += 1) prof.push([r((H * k) / 8), (H * k) / 8]);
   prof.push([rEnd - 0.015, H], [rEnd - 0.03, H - 0.02], [0, H - 0.02]);
-  const parts = [paint(lathe(prof, 10), C.oak)];
+  const parts = [paint(lathe(prof, seg), C.oak)];
   for (const y of [0.07, 0.24, H - 0.24, H - 0.07]) {
-    const g = new THREE.CylinderGeometry(r(y) + 0.008, r(y) + 0.008, 0.035, 10, 1, true); g.translate(0, y, 0); parts.push(paint(g, C.iron));
+    const g = new THREE.CylinderGeometry(r(y) + 0.008, r(y) + 0.008, 0.035, seg, 1, true); g.translate(0, y, 0); parts.push(paint(g, C.iron));
   }
   return mergePainted(parts);
 }
 
 /** A filled sack lying on the walk, its neck tied. */
 function sackGeometry() {
-  const g = new THREE.SphereGeometry(0.5, 10, 6);
+  const g = new THREE.SphereGeometry(0.5, 12, 8);
   const P = g.attributes.position;
   for (let i = 0; i < P.count; i += 1) {
     const x = P.getX(i) * 0.75; let y = P.getY(i) * 0.34; const z = P.getZ(i) * 0.46;
@@ -524,13 +550,13 @@ function sackGeometry() {
     P.setXYZ(i, x, y, z);
   }
   g.computeVertexNormals();
-  const neck = new THREE.ConeGeometry(0.07, 0.16, 6); neck.rotateZ(Math.PI / 2); neck.translate(0.42, 0.13, 0);
+  const neck = new THREE.ConeGeometry(0.07, 0.16, 8); neck.rotateZ(Math.PI / 2); neck.translate(0.42, 0.13, 0);
   return mergePainted([paint(g, C.burlap), paint(neck, C.burlap)]);
 }
 
 /** A round cast-iron coal-hole plate let into the flags. */
 function coalPlateGeometry() {
-  const g = new THREE.CircleGeometry(0.18, 12); g.rotateX(-Math.PI / 2); g.translate(0, 0.012, 0);
+  const g = new THREE.CircleGeometry(0.18, 24); g.rotateX(-Math.PI / 2); g.translate(0, 0.012, 0);
   return mergePainted([paint(g, C.iron)]);
 }
 
@@ -575,8 +601,9 @@ function barberPoleGeometry(m) {
   const s0 = 0.55; const s1 = H - 0.3;
   const shaft = new THREE.CylinderGeometry(0.065, 0.065, s1 - s0, 20, 36, true);
   shaft.translate(0, (s0 + s1) / 2, 0);
+  // toNonIndexed keeps the cylinder's own smooth normals (recomputed on the split faces, the
+  // shaft was shaded as a 20-sided prism).
   const geo = shaft.toNonIndexed(); shaft.dispose();
-  geo.computeVertexNormals();
   const P = geo.attributes.position; const col = new Float32Array(P.count * 3);
   const bands = [C.red, C.white, C.blue, C.white];
   for (let i = 0; i < P.count; i += 1) {
@@ -585,10 +612,10 @@ function barberPoleGeometry(m) {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   return mergePainted([
-    paint(lathe([[0, 0], [0.13, 0], [0.13, 0.06], [0.1, 0.12], [0.085, 0.3], [0.1, 0.42], [0.08, s0], [0, s0]], 10), C.white),
+    paint(lathe([[0, 0], [0.13, 0], [0.13, 0.06], [0.1, 0.12], [0.085, 0.3], [0.1, 0.42], [0.08, s0], [0, s0]], 20), C.white),
     geo,
-    paint(lathe([[0, s1], [0.085, s1], [0.09, s1 + 0.04], [0.05, s1 + 0.08], [0, s1 + 0.08]], 10), C.gilt),
-    paint((() => { const g = new THREE.SphereGeometry(0.09, 10, 6); g.translate(0, H - 0.12, 0); return g; })(), C.gilt),
+    paint(lathe([[0, s1], [0.085, s1], [0.09, s1 + 0.04], [0.05, s1 + 0.08], [0, s1 + 0.08]], 20), C.gilt),
+    paint((() => { const g = new THREE.SphereGeometry(0.09, 20, 12); g.translate(0, H - 0.12, 0); return g; })(), C.gilt),
   ]);
 }
 
@@ -603,6 +630,8 @@ const DRESS_KINDS = {
   coal_hole_plate: coalPlateGeometry, cellar_door: cellarDoorGeometry, carriage_block: carriageBlockGeometry,
   fire_alarm_box: fireBoxGeometry, barber_pole: barberPoleGeometry,
 };
+// T-3805's kinds that have a close level (CLOSE_M), drawn with more sides by the eye.
+const DRESS_CLOSE = { barrel: () => barrelGeometry(24) };
 const DRESS_PICK = { packing_case: [0.45, 0.6], crate: [0.4, 0.5], barrel: [0.32, 0.86], sack: [0.42, 0.35], coal_hole_plate: [0.2, 0.05],
   cellar_door: [0.75, 0.05], carriage_block: [0.45, 0.42], fire_alarm_box: [0.22, 1.95], barber_pole: [0.14, 2.35] };
 // A crate's or barrel's own tint, so a pile is not one colour (a hash of its id).
@@ -855,7 +884,7 @@ export async function createStreetFurniture({
     // T-3805: each dress kind is one painted geometry, drawn near only (DRESS_NEAR_M).
     ...Object.keys(DRESS_KINDS).filter((k) => items.some((it) => it.kind === k)).map((k) => {
       const g = DRESS_KINDS[k](doc.kinds?.[k]?.model_m ?? {});
-      return { name: `dress-${k}`, geo: { near: g, far: null }, key: null, mat: mats.dress, lift: (it) => it.lift_m ?? 0,
+      return { name: `dress-${k}`, geo: { close: DRESS_CLOSE[k]?.() ?? null, near: g, far: null }, key: null, mat: mats.dress, lift: (it) => it.lift_m ?? 0,
         on: (it) => it.kind === k, nearM: FLUSH_DRESS.has(k) ? FLUSH_NEAR_M : DRESS_NEAR_M, tint: TINTED.has(k), dress: true };
     }),
     // the burnt poles left standing: one charred stick each (scaled to its own height and girth)
@@ -912,12 +941,13 @@ export async function createStreetFurniture({
   /* ---- one InstancedMesh per part per level ----------------------------- */
   const meshes = [];
   for (const part of parts) {
-    for (const level of ['near', 'far']) {
-      const src = part.key ? part.geo[level][part.key] : part.geo[level];
+    for (const level of ['close', 'near', 'far']) {
+      const src = part.key ? part.geo[level]?.[part.key] : part.geo[level];
       if (!src) continue;
       const geo = src.clone();
-      const max = placed.filter((p) => part.on(p.it)).length;
-      if (!max) continue;
+      const all = placed.filter((p) => part.on(p.it)).length;
+      if (!all) continue;
+      const max = level === 'close' ? Math.min(all, CLOSE_CAP) : all;
       geo.setAttribute('_confidence', new THREE.InstancedBufferAttribute(new Float32Array(max), 1));
       const mesh = new THREE.InstancedMesh(geo, part.mat, max);
       mesh.name = `street-furniture-${part.name}-${level}`;
@@ -931,9 +961,9 @@ export async function createStreetFurniture({
     }
   }
   for (const g of [lamp.near.iron, lamp.near.tin, lamp.near.glass, lamp.far.iron, lamp.far.tin, lamp.far.glass, footing.near, footing.far,
-    hydrant.near, hydrant.far, hitch.near, hitch.far]) g.dispose();
-  for (const part of parts) if (part.dress || part.burnt) { part.geo.near.dispose(); part.geo.far?.dispose(); }
-  for (const { geo: g } of Object.values(poles)) for (const l of [g.near, g.far]) for (const x of [l.wood, l.glass]) x?.dispose();
+    hydrant.near, hydrant.far, hitch.close, hitch.near, hitch.far]) g.dispose();
+  for (const part of parts) if (part.dress || part.burnt) { part.geo.close?.dispose(); part.geo.near.dispose(); part.geo.far?.dispose(); }
+  for (const { geo: g } of Object.values(poles)) for (const l of [g.close, g.near, g.far]) for (const x of [l.wood, l.glass]) x?.dispose();
 
   /* ---- the street names on the corner lanterns (T-3906): one instanced draw -- */
   let signMesh = null; let signMat = null; let signTex = null;
@@ -1141,6 +1171,7 @@ export async function createStreetFurniture({
     // Only what stands within the far ring can be dealt: the 1871 city lists thousands.
     const reach = ring.far;
     const within = placed.filter((p) => Math.abs(p.x - eye.x) <= reach && Math.abs(p.z - eye.z) <= reach);
+    const spill = new Set();   // the close level's overflow, drawn at near (each part's close mesh is dealt before its near)
     for (const mesh of meshes) {
       const { part, level } = mesh.userData;
       const conf = mesh.geometry.getAttribute('_confidence');
@@ -1156,8 +1187,10 @@ export async function createStreetFurniture({
         const d = Math.hypot(p.x - eye.x, p.z - eye.z);
         const farM = part.far ? Math.min(ring.far, part.far[tier] ?? ring.far) : ring.far;
         const nearM = part.nearM ? part.nearM[tier] ?? ring.near : ring.near;
-        const lvl = d <= nearM ? 'near' : (d <= farM && !part.nearM ? 'far' : null);
+        const near = d <= nearM ? (part.geo.close && d <= Math.min(nearM, CLOSE_M[tier] ?? 0) && !spill.has(p) ? 'close' : 'near') : null;
+        const lvl = near ?? (d <= farM && !part.nearM ? 'far' : null);
         if (lvl !== level) continue;
+        if (level === 'close' && k >= mesh.userData.max) { spill.add(p); continue; }
         pos.set(p.x, p.y + part.lift(p.it), p.z);
         mesh.setMatrixAt(k, part.burnt ? p.stump : m4.compose(pos, p.q, one));
         if (part.tint) mesh.setColorAt(k, tintOf(p.it.id, tint));
@@ -1169,12 +1202,12 @@ export async function createStreetFurniture({
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       conf.needsUpdate = true;
       mesh.visible = k > 0;
-      mesh.castShadow = level === 'near' && ring.shadow;
+      mesh.castShadow = level !== 'far' && ring.shadow;
       if (k) {
         mesh.computeBoundingSphere();
         calls += 1;
         triangles += k * (mesh.geometry.attributes.position.count / 3);
-        if (part.name === 'lamp-iron') { if (level === 'near') nearN = k; else farN = k; }
+        if (part.name === 'lamp-iron') { if (level === 'far') farN = k; else nearN += k; }
         if (part.name === 'hydrant') hydN += k;
         if (part.name === 'hitching-post') hitchN += k;
         if (part.dress) dressN += k;

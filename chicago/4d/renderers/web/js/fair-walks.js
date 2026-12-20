@@ -4,6 +4,7 @@ import { pavingData } from './paving-data.js';
 import { finish1893 } from './fair-paving-1893.js';
 import { closeWalkEdge } from './fair-curbs.js';
 import * as THREE from 'three';
+import { applySurface1933, ASPHALT, CONCRETE, GRAVEL, CLAY } from './ground-materials-1933.js';
 
 const palette = {
   // T-4417: asphalt, macadam, gravel, brick gutter, plank and trodden earth.
@@ -384,6 +385,16 @@ export async function finish1933Paving(meshes,detail) {
       if (!walk) roadWear1933(geometry);
       detail1933(m,wear,grit,walk?.76:.84,walk?.61:.8,walk?'sidewalk':'road',name.split(':').at(-1));
     }
+    // T-4451: the material's own grain underfoot — asphalt aggregate, repairs and
+    // cracks on the carriageways, sand and bug holes in the cement, brick in the
+    // gutter border, rolled stone on the loose paths. The kind of each finish is
+    // a reconstruction (LIBERTIES).
+    const finish=name.split(':').at(-1);
+    const kind=/streets$|leif_eriksen$/.test(name)?ASPHALT:finish==='sidewalks'||name.endsWith('sidewalks')?CONCRETE
+      :finish==='edging'?CLAY:finish==='path'||finish==='worn'?GRAVEL:CONCRETE;
+    applySurface1933(m,{layer:kind,light,wear:kind===ASPHALT||kind===CONCRETE,
+      strength:kind===ASPHALT?1:.85,relief:kind===ASPHALT?1.1:.8,rough:.6,
+      crack:kind===ASPHALT?.5:.32,oil:kind===ASPHALT?.22:.1,seam:kind===ASPHALT?.38:.2});
   }
   // These maps belong to one context, shared across all eight materials.
   ground[0].material.addEventListener('dispose',()=>owned.forEach(map=>map.dispose()));

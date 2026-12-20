@@ -46,12 +46,15 @@ function rowOf(b) {
 
 const tick = (n = 1) => { for (let i = 0; i < n; i++) { entry.update(1 / 30); world.follow?.(camera.position); } };
 
-async function load({ building, hour = null, prepare = null, plain = false }) {
+async function load({ building, hour = null, prepare = null, plain = false, generated = true }) {
   if (!world) await boot({ hour });
   record = building;
   const row = rowOf(building);
   const contextCity = { footprintsNear: () => [row], floorHeight: () => null };
   entry = createInteriorEntry({ THREE, scene, walker, contextCity, world, libs, problems,
+    // the period-furniture collection's GLBs, as main.js hands them in (generated: false, the procedural "before")
+    generated: generated ? { base: new URL('../interiors/furniture/generated/', location.href).href, on: () => true,
+      load: async (url) => { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); return new GLTFLoader().loadAsync(url); } } : null,
     // plain: the room library's own furnishing, no business placed (a T-4083 "before")
     prepare: prepare ?? ((payload) => Promise.resolve(libs.door.prepareEntry(plain ? { ...payload, business: null } : payload))) });
   const f = libs.door.contextFrame(building);

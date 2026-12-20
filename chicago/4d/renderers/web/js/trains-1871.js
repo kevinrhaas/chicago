@@ -68,6 +68,11 @@ export const MID_M = Object.freeze({ full: 90, balanced: 65, light: 45 });
 export const WHEEL_M = Object.freeze({ full: 220, balanced: 160, light: 100 });
 export const SMOKE_M = Object.freeze({ full: 700, balanced: 450, light: 260 });
 export const LETTER_M = Object.freeze({ full: 240, balanced: 170, light: 110 });
+/** The 1871 smooth sweep (2026-12-20): within this of the eye an axle's wheelset is the fine one (train-stock-1871.js
+ *  wheelsetGeometry `fine`: 24-sided tread and flange, not 10), so a wheel close by reads round. Light keeps the plain set. */
+export const FINE_WHEEL_M = Object.freeze({ full: 40, balanced: 28, light: 0 });
+/** The most fine wheelsets drawn at once (the axles within FINE_WHEEL_M of the eye; past it the plain set is drawn). */
+const FINE_WHEEL_CAP = 96;
 /** Past this a train may appear or be drawn away even inside the frustum (smaller than a pixel or two in the haze). */
 export const VANISH_M = 2600;
 /** T-4141: half a car's width (m), with its steps and eaves: the body people keep off (trainAt), as the walker's discs (bodiesNear, 1.42 m). */
@@ -343,6 +348,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
   let axleCap = 0;
   for (const [k, m] of Object.entries(meshes)) axleCap += m.instanceMatrix.count * AXLES[k].length;
   const wheelsets = instanced(wheelsetGeometry(), axleCap, 'trains:wheelsets');
+  const wheelsetsFine = instanced(wheelsetGeometry({ fine: true }), Math.min(axleCap, FINE_WHEEL_CAP), 'trains:wheelsets-fine');
 
   // the lettering: one instanced quad per car side, its cell picked per instance
   const atlas = dom ? letteringAtlas(roadsList, dom) : null;
@@ -909,7 +915,9 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
         if (r !== WHEELSET_R) dL.multiply(farS.makeScale(1, r / WHEELSET_R, r / WHEELSET_R));
         dL.multiply(dR.makeRotationX(roll / r));
         dM.multiplyMatrices(m, dL);
-        put(wheelsets, dM, null);
+        // close by, the fine set (FINE_WHEEL_M), each axle by its own distance; the plain one past it or when they are all out
+        const fine = FINE_WHEEL_M[tier] > 0 && Math.hypot(dM.elements[12] - cam.x, dM.elements[14] - cam.z) < FINE_WHEEL_M[tier];
+        if (!fine || put(wheelsetsFine, dM, null) < 0) put(wheelsets, dM, null);
       }
       if (d < LETTER_M[tier]) letter(kind === 'loco' ? null : kind === 'tender' ? 'tender' : kind, roadId, m);
       if (loco && d < WHEEL_M[tier]) {
@@ -1101,7 +1109,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     return s.replace(/, [^,]*divisions?$/, '').replace(/ (Railroad|Railway)$/, '');
   };
   const drawnMeshes = () => [...Object.values(meshes), ...Object.values(midMeshes), farBox, ...Object.values(locoFar), drivers, sideRods, mainRods, crossheads,
-    wheelsets, smoke, letters].filter(Boolean);
+    wheelsets, wheelsetsFine, smoke, letters].filter(Boolean);
   function update(dt, camera, { paused = false } = {}) {
     // T-4170: the swing spans not shut this frame
     try { gateList = gates ? (gates() ?? []) : []; } catch { gateList = []; }
@@ -1511,7 +1519,7 @@ export async function mountTrains1871({ dataBase, confidence = null, detail = ()
     get visitorTrip() { return vtrip?.id ?? null; },
     dispose() {
       for (const g of [...Object.values(kinds), ...Object.values(midKinds)]) g.dispose();
-      for (const m of [farBox, ...Object.values(locoFar), drivers, sideRods, mainRods, crossheads, wheelsets, smoke, letters].filter(Boolean)) m.geometry.dispose();
+      for (const m of [farBox, ...Object.values(locoFar), drivers, sideRods, mainRods, crossheads, wheelsets, wheelsetsFine, smoke, letters].filter(Boolean)) m.geometry.dispose();
       countryMesh?.geometry.dispose();
       for (const m of shared) { m.map?.dispose?.(); m.dispose(); }
       group.removeFromParent();

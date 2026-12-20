@@ -35,18 +35,18 @@
       "block_not_on_the_sheet": 0,
       "description_not_read": 3
     },
-    "structures_placed": 1350,
-    "structures_reached": 175,
+    "structures_placed": 1356,
+    "structures_reached": 176,
     "structures_reached_by_grade": {
-      "inferred": 56,
+      "inferred": 57,
       "reconstructed": 119
     },
     "structures_unreached_by_section": {
-      "09": 637,
+      "09": 638,
       "10": 4,
-      "15": 21,
-      "16": 107,
-      "outside the four sections": 406
+      "15": 22,
+      "16": 108,
+      "outside the four sections": 408
     },
     "school_section": {
       "parcels": {
@@ -2264,6 +2264,10 @@
         {
           "id": "deaconess_hospital_1871",
           "margin_m": 138.7
+        },
+        {
+          "id": "holy_name_academy_1871",
+          "margin_m": 121.8
         },
         {
           "id": "holy_name_cathedral_1871",
@@ -40198,6 +40202,7 @@
       "haas_powell_stable_1871",
       "harmon_log_cabin",
       "harmon_loomis_store",
+      "haymarket_hay_scales_1871",
       "hogan_store",
       "hooleys_opera_house_1871",
       "hose_elevator_house_1871",
@@ -40801,6 +40806,7 @@
     ],
     "15": [
       "bennett_stable_1871",
+      "church_of_the_messiah_wabash_1871",
       "egleston_stable_1871",
       "fassetts_art_gallery_1871",
       "first_baptist_church_1871",
@@ -40834,6 +40840,7 @@
       "bigelow_house_1871",
       "campbell_stable_1871",
       "central_high_school_1871",
+      "christian_brothers_academy_1871",
       "city_armory_1871",
       "city_bridewell_1871",
       "clinton_mather_drug_store_1871",
@@ -41246,11 +41253,13 @@
       "nursery_half_orphan_asylum_1871",
       "ogden_house_1871",
       "ogden_school_1871",
+      "ogdens_grove_hall_1871",
       "old_city_cemetery_1871",
       "otis_house_2033_prairie",
       "otis_house_2033_prairie_coach_house",
       "pearson_street_primary_1871",
       "peoples_gas_works_1871",
+      "prairie_avenue_seminary_1871",
       "protestant_orphan_asylum_1871",
       "pullman_glasshouse_1800_calumet_east",
       "pullman_glasshouse_1800_calumet_east_end",

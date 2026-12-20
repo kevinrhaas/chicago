@@ -14,7 +14,7 @@ globalThis.document = {createElement: () => ({getContext: () => ctx})};
 const T = await import('three');
 const {createLots1871, REACH} = await import('../renderers/web/js/lots-1871.js');
 const doc = JSON.parse(await readFile(new URL('../data/lots/1871.json', import.meta.url)));
-const wabash = doc.lots.find(r => r[0] === 'context1871_wabash_0209_089');
+const wabash = doc.lots.find(r => r[0] === 'context1871_wabash_0209_022'); // 089 until the 1871 leftovers (T-4192..T-4196) re-laid its household: a plank walk, no beds
 assert.ok(wabash);
 const m = new T.Matrix4(), v = new T.Vector3();
 for (const [detail,reach] of Object.entries(REACH)) {

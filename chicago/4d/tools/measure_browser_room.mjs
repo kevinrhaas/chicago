@@ -386,6 +386,20 @@ async function loadYear(browser, port, year, { query = '', stopEarly = null } = 
 
 // ---------------------------------------------------------------- the rules
 
+/** The ceiling a year is held to (owner, 2026-12-20): the fleet line, the highest any year
+ * passed the test PC at, or the year's own row where that is higher. */
+export function ceilingFor(ceilings, year) {
+  const fleet = ceilings?.fleet;
+  const own = ceilings?.years?.[year];
+  if (!fleet) return own || null;
+  if (!own) return { ...fleet };
+  return {
+    committed_peak_bytes: Math.max(fleet.committed_peak_bytes, own.committed_peak_bytes),
+    reserved_mb: Math.max(fleet.reserved_mb, own.reserved_mb),
+    threads: Math.max(fleet.threads, own.threads),
+  };
+}
+
 export function judge(r, ceiling) {
   const fails = [];
   const notes = [];
@@ -485,7 +499,7 @@ if (isMain) {
       query: 'wasm-cap=0',
       stopEarly: (room) => room?.threads?.some((t) => (t.wasm?.maxMB ?? 0) > MODULE_MAX_MB),
     });
-    const v = judge({ ...r, ready: true, entered: true, app: null }, ceilings.years['1904']);
+    const v = judge({ ...r, ready: true, entered: true, app: null }, ceilingFor(ceilings, '1904'));
     const room = v.fails.filter((f) => f.startsWith('room:'));
     console.log(`\nself-test: 1904 with ?wasm-cap=0 (the transcoder as before T-4132), stopped ${r.stoppedEarly ? `at ${r.readyS} s, once the uncapped thread started` : 'at the end of the load'}`);
     for (const f of room) console.log(`  self-test | ${f}`);
@@ -495,9 +509,9 @@ if (isMain) {
   } else {
     for (const year of YEARS) {
       const r = await loadYear(browser, server.address().port, year);
-      const v = judge(r, ceilings.years[year]);
+      const v = judge(r, ceilingFor(ceilings, year));
       print(r, v);
-      if (GATE && (v.fails.length || !ceilings.years[year])) red = true;
+      if (GATE && (v.fails.length || !ceilingFor(ceilings, year))) red = true;
       rows.push({ ...r, verdict: v });
     }
   }

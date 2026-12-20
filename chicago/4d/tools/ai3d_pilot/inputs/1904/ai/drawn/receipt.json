@@ -1,0 +1,522 @@
+[
+  {
+    "name": "console_table",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f25-f6db-72c2-b508-4332f4799666",
+    "seed": 7,
+    "prompt": "A single mahogany console table with a white marble top, carved apron and two scrolled front legs, standing against a wall, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 508008,
+    "list_usd": 0.025
+  },
+  {
+    "name": "bookcase",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f25-f727-7480-a3b6-c440af6e2f8a",
+    "seed": 7,
+    "prompt": "A single carved walnut bookcase with two glazed doors above two panelled cupboard doors, a carved cornice and incised Aesthetic Movement ornament, after the Isaac Scott bookcase at Glessner House, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 547733,
+    "list_usd": 0.025
+  },
+  {
+    "name": "umbrella_stand",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f25-f69f-7483-beed-199a215b3286",
+    "seed": 7,
+    "prompt": "A single cast-iron umbrella stand with an openwork frame of scrolls and a drip pan at the base, painted black, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 391370,
+    "list_usd": 0.025
+  },
+  {
+    "name": "hall_chair",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f25-f6dc-75d0-97ae-9d4c1382650c",
+    "seed": 7,
+    "prompt": "A single carved oak hall chair with a tall solid back carved with a shield and foliage, plain wooden seat, turned front legs, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 499998,
+    "list_usd": 0.025
+  },
+  {
+    "name": "hall_settle",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f25-f69f-7873-8c3d-ec4feee8330a",
+    "seed": 7,
+    "prompt": "A single quartersawn oak hall settle with a tall panelled back, solid arms and a hinged box seat, carved in the Richardsonian Romanesque manner, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 654493,
+    "list_usd": 0.025
+  },
+  {
+    "name": "piano",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f25-f72b-7263-ac96-80867a8cef67",
+    "seed": 7,
+    "prompt": "A single mahogany upright piano with plain panelled case, fallboard closed, turned front supports and brass pedals, after the Glessner House parlour piano, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 529754,
+    "list_usd": 0.025
+  },
+  {
+    "name": "dining_table",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f25-f83d-7cf0-931b-0c47de8a9588",
+    "seed": 7,
+    "prompt": "A single quartersawn oak round extension dining table on a heavy central pedestal with four carved claw feet, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 394406,
+    "list_usd": 0.025
+  },
+  {
+    "name": "dining_chair",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f25-f836-7e80-b09c-123828a50937",
+    "seed": 7,
+    "prompt": "A single quartersawn oak dining chair with a carved top rail, slatted back and brown leather seat with brass nails, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 429051,
+    "list_usd": 0.025
+  },
+  {
+    "name": "toy_cupboard",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-0c7d-7283-8d4b-b9b6011c6c51",
+    "seed": 7,
+    "prompt": "A single painted pine nursery cupboard, two panelled doors, low and plain, pale green paint, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 453946,
+    "list_usd": 0.025
+  },
+  {
+    "name": "wardrobe",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-0bdb-7d91-ad89-ead07ea1b59d",
+    "seed": 7,
+    "prompt": "A single quartersawn oak wardrobe with two tall panelled doors, a moulded cornice, a drawer at the bottom and brass pulls, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 557095,
+    "list_usd": 0.025
+  },
+  {
+    "name": "sideboard",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-0b84-7e42-8f31-df6d5c03e161",
+    "seed": 7,
+    "prompt": "A single quartersawn oak sideboard with a bevelled mirror on the back, carved crest, two drawers over two cupboard doors, brass pulls, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 576643,
+    "list_usd": 0.025
+  },
+  {
+    "name": "bedstead",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-0bc9-7ec2-b7f7-c2ebbf96e1fb",
+    "seed": 7,
+    "prompt": "A single carved quartersawn oak double bedstead with a tall panelled headboard and lower footboard, side rails, no mattress, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 543211,
+    "list_usd": 0.025
+  },
+  {
+    "name": "crib",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-0c66-7243-bfd6-8280fc7c1e09",
+    "seed": 7,
+    "prompt": "A single white enamelled iron child's crib with brass knobs and spindle sides, no bedding, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 543670,
+    "list_usd": 0.025
+  },
+  {
+    "name": "washstand",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-0bec-7723-a879-212b811b0c30",
+    "seed": 7,
+    "prompt": "A single oak washstand with a white marble top and splashback, one drawer over two small doors, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 433313,
+    "list_usd": 0.025
+  },
+  {
+    "name": "fire_guard",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-0cf5-7812-b518-93cfc6f00aae",
+    "seed": 7,
+    "prompt": "A single nursery fire guard: a brass-rimmed wire-mesh screen with three hinged folding panels, standing on the floor, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 722785,
+    "list_usd": 0.025
+  },
+  {
+    "name": "deal_table",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-2146-7511-8fc8-4ef465a35917",
+    "seed": 7,
+    "prompt": "A single long plain scrubbed pine servants' hall table on four square legs, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 427796,
+    "list_usd": 0.025
+  },
+  {
+    "name": "water_closet",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-210f-7032-8b3f-f3627f51601a",
+    "seed": 7,
+    "prompt": "A single white vitreous china wash-down water closet with an oak seat and a high oak cistern on a pipe above with a pull chain, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 360200,
+    "list_usd": 0.025
+  },
+  {
+    "name": "iron_bedstead",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-2129-72b0-9e04-ae5f25529a5c",
+    "seed": 7,
+    "prompt": "A single white enamelled iron single bedstead with brass knobs, plain head and foot, iron frame, no mattress, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 464787,
+    "list_usd": 0.025
+  },
+  {
+    "name": "washbasin",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-20e6-7032-a94b-ab18ed088790",
+    "seed": 7,
+    "prompt": "A single white vitreous china pedestal wash basin with a shaped top and two nickel taps, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 339680,
+    "list_usd": 0.025
+  },
+  {
+    "name": "bench",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-2180-7581-8a20-e69013b04e0a",
+    "seed": 7,
+    "prompt": "A single long plain pine bench on four splayed legs, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 395547,
+    "list_usd": 0.025
+  },
+  {
+    "name": "chair",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-2138-7233-9762-64e6ec48b707",
+    "seed": 7,
+    "prompt": "A single oak pressed-back kitchen chair with spindles and a plain wooden seat, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 433010,
+    "list_usd": 0.025
+  },
+  {
+    "name": "set_tubs",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-220d-79b1-b3f3-6d19483c31e9",
+    "seed": 7,
+    "prompt": "A single set of three soapstone laundry tubs in a row with hinged wooden lids and brass taps, on cast-iron legs, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 460372,
+    "list_usd": 0.025
+  },
+  {
+    "name": "bath",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-0cf5-7812-b518-93dd0c074924",
+    "seed": 7,
+    "prompt": "A single white porcelain-enamelled cast-iron bathtub on four claw feet, rolled rim, nickel taps at one end, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 351028,
+    "list_usd": 0.025
+  },
+  {
+    "name": "laundry_stove",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-35d5-7331-a294-6371a34a0397",
+    "seed": 7,
+    "prompt": "A single cast-iron laundry stove with a flat top holding sad irons, round body on short legs, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 469673,
+    "list_usd": 0.025
+  },
+  {
+    "name": "mangle",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-361f-7272-bad4-6967bde2cd1f",
+    "seed": 7,
+    "prompt": "A single cast-iron clothes wringer mangle on a stand with two wooden rollers and a big crank wheel, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 451355,
+    "list_usd": 0.025
+  },
+  {
+    "name": "wine_bin",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-36d5-7a11-8a7d-e6150819cc66",
+    "seed": 7,
+    "prompt": "A single wooden wine rack of square bins holding bottles on their sides, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 608997,
+    "list_usd": 0.025
+  },
+  {
+    "name": "drying_rack",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-35fd-7d40-913d-ff27a72bc9f3",
+    "seed": 7,
+    "prompt": "A single wooden clothes drying rack, a folding frame of several horizontal pine rails, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 457018,
+    "list_usd": 0.025
+  },
+  {
+    "name": "cellar_shelves",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-36df-7b83-8cf5-7c4a3aa09ca6",
+    "seed": 7,
+    "prompt": "A single plain pine cellar shelving unit with five deep shelves holding stoneware crocks and jars, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 518667,
+    "list_usd": 0.025
+  },
+  {
+    "name": "coal_bin",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-36d4-7862-a3a7-388d566688bf",
+    "seed": 7,
+    "prompt": "A single plain board coal bin with a sloped hinged lid, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 512067,
+    "list_usd": 0.025
+  },
+  {
+    "name": "furnace_1904",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-367e-7821-bf56-2d27f462a80f",
+    "seed": 7,
+    "prompt": "A single round cast-iron hot-air coal furnace in a sheet-metal jacket with large ducts rising from the top, basement furnace, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 559738,
+    "list_usd": 0.025
+  },
+  {
+    "name": "trunk",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-3908-7642-b2e2-2c1d577818e0",
+    "seed": 7,
+    "prompt": "A single dome-topped steamer trunk covered in embossed tin with wooden slats, brass corners and leather handles, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 779740,
+    "list_usd": 0.025
+  },
+  {
+    "name": "kitchen_sink",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-4b9c-7670-8657-f23e692838a8",
+    "seed": 7,
+    "prompt": "A single white enamelled cast-iron kitchen sink with a high back and two nickel taps, standing on two iron legs, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 355879,
+    "list_usd": 0.025
+  },
+  {
+    "name": "coal_range",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-4b04-7233-b22f-3ad93f6390fc",
+    "seed": 7,
+    "prompt": "A single black cast-iron kitchen coal range with nickel trim, six lids, an oven door and a high warming shelf on the back, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 501415,
+    "list_usd": 0.025
+  },
+  {
+    "name": "kitchen_table",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-4b5c-74d0-8bf8-a50eac5550d8",
+    "seed": 7,
+    "prompt": "A single plain pine kitchen table with turned legs and one drawer, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 503511,
+    "list_usd": 0.025
+  },
+  {
+    "name": "pantry_cupboards",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-4c64-7c31-88f4-984c9191f3ea",
+    "seed": 7,
+    "prompt": "A single tall built-in butler's pantry cupboard with glazed upper doors and drawers below, painted cream, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 480084,
+    "list_usd": 0.025
+  },
+  {
+    "name": "ice_box",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-4bee-7bf0-8f0e-1cf5b0ffba00",
+    "seed": 7,
+    "prompt": "A single oak ice box with three panelled doors, nickel latches and hinges, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 668472,
+    "list_usd": 0.025
+  },
+  {
+    "name": "dresser",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-4b6d-7cc1-b098-832b44c6ea78",
+    "seed": 7,
+    "prompt": "A single painted pine kitchen cupboard with glazed upper doors, a work shelf and two drawers over two lower doors, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 491135,
+    "list_usd": 0.025
+  },
+  {
+    "name": "pantry_sink",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-4c95-7333-8ec5-0831be02841e",
+    "seed": 7,
+    "prompt": "A single butler's pantry sink: a German-silver basin set in a wooden counter with a drainboard, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 511684,
+    "list_usd": 0.025
+  },
+  {
+    "name": "plate_warmer",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-4dbc-7fc1-a451-fe93b71208f6",
+    "seed": 7,
+    "prompt": "A single nickel and cast-iron plate warmer cabinet with a small door on four short legs, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 451002,
+    "list_usd": 0.025
+  },
+  {
+    "name": "manger",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-6007-7451-ad6f-81bb84936428",
+    "seed": 7,
+    "prompt": "A single wooden stable manger box with a cast-iron feed trough set into it, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 597959,
+    "list_usd": 0.025
+  },
+  {
+    "name": "box_stove",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-60b1-7d90-aa0e-93517a812bc9",
+    "seed": 7,
+    "prompt": "A single cast-iron box stove with a decorated door on four short legs, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 546995,
+    "list_usd": 0.025
+  },
+  {
+    "name": "hay_rack",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-6050-7811-86b9-cf5b2230de68",
+    "seed": 7,
+    "prompt": "A single cast-iron stable hay rack with vertical bars, hung on a wall, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 422269,
+    "list_usd": 0.025
+  },
+  {
+    "name": "saddle_rack",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-609f-7e03-8a5d-7626267cbff5",
+    "seed": 7,
+    "prompt": "A single wooden saddle rack, an inverted-V saddle tree on a post, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 424407,
+    "list_usd": 0.025
+  },
+  {
+    "name": "oat_bin",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-60f9-7411-b8c4-ef57f587060e",
+    "seed": 7,
+    "prompt": "A single wooden oat bin divided in two with hinged lids, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 5,
+    "bytes": 608567,
+    "list_usd": 0.025
+  },
+  {
+    "name": "table",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-60d4-7731-8024-d708ec905c68",
+    "seed": 7,
+    "prompt": "A single oak table with turned legs and a plain top, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 485145,
+    "list_usd": 0.025
+  },
+  {
+    "name": "water_trough",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-6051-7c30-a29d-a5663fe90ea8",
+    "seed": 7,
+    "prompt": "A single cast-iron horse water trough on a stone base, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 6,
+    "bytes": 498297,
+    "list_usd": 0.025
+  },
+  {
+    "name": "feed_box",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-622c-7951-af99-8e898e530074",
+    "seed": 7,
+    "prompt": "A single wooden feed box with a hinged lid and iron straps, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 10,
+    "bytes": 625317,
+    "list_usd": 0.025
+  },
+  {
+    "name": "wall_clock",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-759b-79a2-9c9e-3e57187438af",
+    "seed": 7,
+    "prompt": "A single oak regulator wall clock with a glazed door, pendulum visible and a white dial, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 10,
+    "bytes": 505954,
+    "list_usd": 0.025
+  },
+  {
+    "name": "pitcher_basin",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-7568-7482-9191-a0de02a0b68a",
+    "seed": 7,
+    "prompt": "A single white ironstone washbowl and pitcher set, the pitcher standing in the bowl, on the floor, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 379580,
+    "list_usd": 0.025
+  },
+  {
+    "name": "glessner_wing_chair",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-75b7-7633-9e04-89a98eebe2ac",
+    "seed": 7,
+    "prompt": "A single oak wing chair by A. H. Davenport with upholstered seat and back in dark green leather, carved oak frame, after the chair at Glessner House, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 431971,
+    "list_usd": 0.025
+  },
+  {
+    "name": "coal_scuttle",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-75a3-7e92-803d-4c2835906bf7",
+    "seed": 7,
+    "prompt": "A single black japanned sheet-iron coal scuttle with a hinged lid and a brass handle, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 11,
+    "bytes": 439150,
+    "list_usd": 0.025
+  },
+  {
+    "name": "glessner_partners_desk",
+    "model": "fal-ai/flux/dev",
+    "request_id": "01a28f26-7654-7df1-bfc3-b43fda6122e5",
+    "seed": 7,
+    "prompt": "A single large quartersawn white oak partners' desk with drawers on both sides, a leather writing surface, by A. H. Davenport for the Glessner House library, American, about 1900, photographed as a museum catalogue object: the whole object in view, three-quarter front view from slightly above, soft even studio light, plain pale grey seamless background, nothing else in the picture, no people, no text, realistic photograph, sharp focus.",
+    "seconds": 10,
+    "bytes": 534890,
+    "list_usd": 0.025
+  }
+]

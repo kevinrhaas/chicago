@@ -1,0 +1,28 @@
+{
+  "schema": "human_lod_cost_exceptions_v1",
+  "ticket": "T-4326",
+  "read_by": "tools/human_lod_cost_report.mjs --check",
+  "rule": "A coarser level of a human (assets/humans/web/<asset_id>.lod<N>.glb) may cost more than the next finer level on a ratcheted metric only where it is listed here, with the measured reason, and only by up to max_delta. A larger delta, or a new regression, fails check.sh.",
+  "exceptions": [
+    {
+      "asset": "anonymous_working_driver_1904", "lod": 3, "metric": "triangles", "max_delta": 1287,
+      "measured": {"lod2": 12348, "lod3": 13635},
+      "reason": "LOD3 draws the LOD0 shirt (5,936 tris) and trousers (2,707 tris) in place of LOD3's own, rebound to LOD3's skin by tools/human_garment_retention.py (recipe data/humans/animations/driver-garment-retention-v2.json, T-2804) so the seated driver's clothes keep their fit in sit_drive_look_v2; LOD2 draws its own 1,662 + 757. The four terminal outputs are pinned by digest with native-render admission receipts, so lowering them needs a new admitted recipe (browser evidence), not a hand edit."
+    },
+    {
+      "asset": "anonymous_working_driver_1904", "lod": 3, "metric": "skinned_vertices", "max_delta": 574,
+      "measured": {"lod2": 7708, "lod3": 8282},
+      "reason": "Same retained LOD0 shirt (3,262 vertices) and trousers (1,490 vertices) as the triangle exception: LOD2 skins 970 + 438 for them. Every other LOD3 piece is smaller than LOD2's, so the rest of the figure still falls."
+    },
+    {
+      "asset": "bardwell_otis_1835", "lod": 3, "metric": "triangles", "max_delta": 1170,
+      "measured": {"lod2": 12509, "lod3": 13679},
+      "reason": "LOD3 draws the LOD0 shirt (5,896 tris) and trousers (2,717 tris) rebound to LOD3's skin by tools/human_garment_retention.py (T-2804), as for the 1904 driver; LOD2 draws its own 1,650 + 760. The retention's native record (driver-garment-retention-v2.native.json) measured LOD3 at 6,098 triangles before and 13,679 after. Pinned outputs; lowering needs a new admitted recipe."
+    },
+    {
+      "asset": "bardwell_otis_1835", "lod": 3, "metric": "skinned_vertices", "max_delta": 511,
+      "measured": {"lod2": 7799, "lod3": 8310},
+      "reason": "Same retained LOD0 shirt (3,242 vertices) and trousers (1,494 vertices); LOD2 skins 961 + 437 for them. Primitives (9) and materials (9) are equal at LOD2 and LOD3, and LOD3's pictures are smaller."
+    }
+  ]
+}
