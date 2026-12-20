@@ -4,9 +4,9 @@
   "what": "The tools carrying a --check mode that tools/check.sh does not run with --check, and WHY each one is not. A ratchet, not a target: this list may shrink, and audit_check_gates.py --gate fails when it grows, when it is left standing above what the tree actually shows, or when a row states no reason.",
   "how_to_change_it": "Gate the tool in tools/check.sh and re-run --write, or, if it cannot be gated today, write why_not_gated on its row here — --write carries that field forward — and point owner_ticket at whoever owns the answer. The gate fails on a row with no reason, and on a row the gate has since started running.",
   "counts": {
-    "check_capable": 403,
-    "gated": 390,
-    "ungated": 13
+    "check_capable": 485,
+    "gated": 471,
+    "ungated": 14
   },
   "ungated": [
     {
@@ -36,6 +36,12 @@
       "tool": "tools/rename_household_ids.py",
       "other_modes_in_check_sh": [],
       "why_not_gated": "A spent one-shot. `--check` exits 2 refusing: no household carries a legacy hh_doc_/hh_placed_/hh_ll_ prefix any more, so the migration is done and there is no committed file left for it to re-derive. Retire the mode, or the tool, rather than gate it."
+    },
+    {
+      "tool": "tools/stamp_furniture_media.py",
+      "other_modes_in_check_sh": [],
+      "why_not_gated": "Its --check is the same contract tools/test_interiors_models.mjs already holds in the gate (every generated piece's glb.media is media/<sha256 of its file>.glb with its bytes, and models.json hosting is tools/audio-hosting.json's public_base); --check exists for .github/workflows/chicago-4d-furniture-host.yml, which runs it before it uploads. Running it in check.sh too would gate the same thing twice.",
+      "owner_ticket": "T-4449"
     },
     {
       "tool": "tools/trace_shoreline.py",
