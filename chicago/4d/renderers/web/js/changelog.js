@@ -1,4 +1,12 @@
 export const CHANGELOG = [ // newest first
+  { v: 4047, ts: '2026-12-20T22:10:23.751Z', date: 'Dec 20, 2026, 4:10 PM CT', title: 'Smoother approaches at the 1933 fair', kind: 'fix',
+    items: [
+      'Walk past the Roosevelt embankment to the museum and stadium.',
+      'Reach the steel stairs from the Midway.',
+      'Follow a curved path to the washrooms.',
+      'Take the wider village aisle to the rides.',
+      'Stop back from eleven exhibition fronts.',
+    ] },
   { v: 4046, ts: '2026-12-20T21:02:28.468Z', date: 'Dec 20, 2026, 3:02 PM CT', title: 'Explore Chicago’s buildings, rooms and furniture together', kind: 'feature',
     items: [
       'Search the Architecture library by address, room, maker or material.',
