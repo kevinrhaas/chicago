@@ -5,6 +5,27 @@ fair fence. Both openings follow the existing walks. Their exact trim and
 width are estimates. See [the fence study](RESEARCH/worlds-fairs/1893/EDGES.md).
 The full route test still finds 17 stops elsewhere.
 
+## Preparing people before the camera arrives (T-4293, 20 December 2026)
+
+The figures' build queue now ranks each figure by the camera's predicted path
+(`human-approach.js`): people in view come before people behind, a person the
+camera is about to meet comes sooner than their distance says, and a selected
+tour host is brought forward. On Full and Balanced, a nearer level is prepared
+ahead, up to three at once and only while the queue is quiet. It is parked for
+the band crossing or taken over while it is still building. A build that nobody
+wants any more is let go before its first step, and a stale build that is
+already running gives up its turn. Light prepares nothing extra.
+
+`tools/test_people_approach.mjs` measures a scripted walk with a model clock in
+Node. Cold-lap requested detail inside 20 m rose from 98.83% to 99.69% at 60 Hz
+and from 94.38% to 97.30% with three times the build cost. Stand-in time inside
+10 m and first all-ready times did not change. Every tier settled to the same
+people, levels and sources. These are model numbers, not device numbers. Real
+speech timing on tours, the in-world timeout, readiness on target hardware and
+the memory used by levels prepared ahead still need measuring. The predictor
+can take a tour route (`humans.approach.setRoute`), but no tour supplies one yet.
+H36 owns door occlusion.
+
 ## Rolling chairs at the 1893 fair (19 December 2026)
 
 T-4415 adds 18 rolling chairs on a 1,046 m round of the Court of Honor,
@@ -15,6 +36,17 @@ themselves while the attendant walks beside. On a day the gates are shut
 the chairs stand at their stations. The round is a reconstruction (the
 company had 22 stations and 2,200 chairs). Unverified: phone memory on a
 real handset. [Sources](RESEARCH/worlds-fairs/1893/ATTENDANCE.md)
+
+## 1893 · Five fairground views (20 December 2026)
+
+The view east to the wheel now includes [Vienna Café and Kilauea](RESEARCH/worlds-fairs/1893/WEST-FORK.md)
+(T-4464). [Lowney’s pavilion](RESEARCH/worlds-fairs/1893/LOWNEY.md) has its own
+lettered colonnade (T-4465). The waterfront studies cover [Choral Hall](RESEARCH/worlds-fairs/1893/CHORAL-HALL.md)
+(T-4466) and [Merchant Tailors](RESEARCH/worlds-fairs/1893/MERCHANT-TAILORS.md)
+(T-4467). The [glasshouse](RESEARCH/worlds-fairs/1893/HORTICULTURE-VIEWS.md)
+has deeper glazing and framing (T-4468). The photographs constrain visible
+features. Colors, setbacks, hidden walls and the exact July arrangement
+remain uncertain.
 
 ## A crowd at the 1893 fair (18 December 2026)
 

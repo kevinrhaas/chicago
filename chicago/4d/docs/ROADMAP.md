@@ -1,3 +1,11 @@
+## Preparing people before the camera arrives (T-4293, 20 December 2026)
+
+Repeat the Prairie walk on the Mac and the weak PC with `measure_people_ready.mjs`. It now
+records queue depth, cancellations and levels prepared ahead. Record first visible detail,
+speech onset, the timeout path and CPU work on the same clock (H36, H40, H45). Feed tour legs
+to `humans.approach.setRoute` and the stop's host to `setHosts`. Measure the memory that levels
+prepared ahead hold on Full and Balanced before considering them for any phone tier.
+
 ## Passenger views at the 1933 fair (T-4382, 16 December 2026)
 
 Check the separation of the Sky Ride floors against a measured section

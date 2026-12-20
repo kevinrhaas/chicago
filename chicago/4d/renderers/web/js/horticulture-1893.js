@@ -225,6 +225,7 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
       window(u,u.L*.5,2.484,.036,0,5.408,true,false);
     }
     const n=light?4:8;
+    const depth=j=>front ? .27*sin(PI*j/n) : 0;
     function profile(i) {
       const t=PI*i/n;
       const z=.293+(w-.586)*i/n;
@@ -234,10 +235,19 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
     for (let i=0;i<n;i++) {
       const [p,q,y]=profile(i), [s,t,k]=profile(i+1);
       const tint=front || Math.abs(i+.5-n/2)<n*.23?glass[i%4]:zinc;
-      strip(p,q,datum+y,datum+k,tint,t,s);
+      // Dark iron shows through the gallery glazing on plate 43.
+      // Seat the reflected panes inside the outer hoops. Meet the
+      // wall exactly at both ends of the barrel.
+      strip(p,q,datum+y-depth(i),datum+k-depth(i+1),tint,t,s);
       if (i>0) {
         strip(p,q,datum+y,datum+y+.067,iron);
         strip(q,p,datum+y,datum+y+.067,iron);
+      }
+      if (front && i>0) {
+        // The shadowed purlin runs below the exposed sash.
+        const z=depth(i)*.62;
+        strip(p,q,datum+y-z,datum+y-z+.063,dark);
+        strip(q,p,datum+y-z,datum+y-z+.063,dark);
       }
       if (i<n-1) {
         vertex(q,datum+y,pale); vertex(t,datum+k,pale); vertex(profile(n)[1],datum+spring,pale);
@@ -248,6 +258,11 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
       for (let j=0;j<bars;j++) {
         const a=j/bars,b=a+(j%2 && bars===42 ? .0009 : .0019);
         strip(mix(p,q,a),mix(p,q,b),datum+y+.036,datum+k+.036,iron,mix(s,t,b),mix(s,t,a));
+        if (front && !light && j%2===0) {
+          const u=(j+.035)/bars,v=(j+1.965)/bars;
+          strip(mix(p,q,u),mix(p,q,u+.00086),datum+y-.72*depth(i),datum+k-.72*depth(i+1),
+            dark,mix(s,t,v+.00086),mix(s,t,v));
+        }
       }
     }
     if (front) for (let i=1;i<21;i+=2) {
@@ -319,12 +334,12 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
   function crystal() {
     const pts=dome.pts, count=pts.length, summit=dome.height_m;
     const center=pts.reduce((v,p)=>[v[0]+p[0]/count,v[1]+p[1]/count],[0,0]);
-    // Official Views 43 and 57 show a dark shoulder below the lantern,
+    // T-4468. Official Views 43 and 57 show a dark shoulder below the lantern,
     // broad decorated meridians and much finer vertical bars. Approximate
     // the visible seven tiers of lights plus the solid shoulder in Full.
     const courses=light?7:8;
-    const panes=light?2:11;
-    const glints=['#abc0bc','#c1d4ce','#bad0ce','#dce6db'];
+    const panes=light?3:8;
+    const glints=['#879f9c','#c1d4ce','#8ba7a7','#dce6db'];
     const at=(i,t,r)=>mix(center,mix(pts[i],pts[(i+1)%count],t),r);
     function ring(y,h,r,s,color) {
       for (let i=0;i<count;i++) {
@@ -335,22 +350,45 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
     ring(dome.base_m,11.875,1,1,iron);
     ring(11.875,12.865,1,.9,pale);
     ring(12.865,13.27,.9,.9,iron);
+    // The iron and the secondary bars in the existing glazing finish
+    // sit at different depths. Narrowing the inner arch on both axes
+    // brings its foot and crown under the eaves without moving the ribs.
+    const arc=(j,inset=0)=>{
+      const angle=j*1.288/courses;
+      const d=j===0 || j>=courses-1 ? 0 : inset;
+      return {r:(.899-d/28.5)*cos(angle), y:13.27+(16.787-d)*sin(angle)};
+    };
     for (let j=0;j<courses;j++) {
-      const start=j*1.288/courses, end=(j+1)*1.288/courses;
-      const lo=.899*cos(start), hi=.899*cos(end);
-      const a=13.27+16.787*sin(start), b=13.27+16.787*sin(end);
+      const {r:lo,y:a}=arc(j), {r:hi,y:b}=arc(j+1);
+      const pane0=arc(j,.42), pane1=arc(j+1,.42);
+      const tie0=arc(j,.28), tie1=arc(j+1,.28);
       for (let i=0;i<count;i++) {
         const shoulder=j===courses-1;
-        // Graduate each pane group in the batch's vertex colours. The
-        // photographs constrain contrast but not the hue of the glass.
-        const base=glass[(3*i+j)%4], head=glints[(i+2*j)%4];
-        const p=at(i,0,lo), q=at(i,1,lo), s=at(i,0,hi), t=at(i,1,hi);
-        if (shoulder) strip(p,q,datum+a,datum+b,zinc,t,s);
+        if (shoulder) strip(at(i,0,lo),at(i,1,lo),datum+a,datum+b,zinc,at(i,1,hi),at(i,0,hi));
         else {
-          vertex(p,datum+a,base); vertex(q,datum+a,base); vertex(t,datum+b,head);
-          vertex(p,datum+a,base); vertex(t,datum+b,head); vertex(s,datum+b,head);
+          const base=glass[(3*i+j)%4], head=glints[(i+2*j)%4];
+          const p=at(i,0,pane0.r), q=at(i,1,pane0.r), s=at(i,0,pane1.r), t=at(i,1,pane1.r);
+          vertex(p,datum+pane0.y,base); vertex(q,datum+pane0.y,base); vertex(t,datum+pane1.y,head);
+          vertex(p,datum+pane0.y,base); vertex(t,datum+pane1.y,head); vertex(s,datum+pane1.y,head);
+          // Plate 43 shows a vertical tie and crossing stays behind
+          // the fine bars. Keep each stay on the inner chord, offset
+          // from the sash, so their overlap changes along the bank.
+          const tie=(u,v,width,color)=>strip(at(i,u-width,tie0.r),at(i,u+width,tie0.r),
+            datum+tie0.y,datum+tie1.y,color,at(i,v+width,tie1.r),at(i,v-width,tie1.r));
+          tie(.528,.528,.011,dark);
+          if (!light && j<5) {
+            tie(.042,.986,.005,zinc);
+            tie(.986,.042,.005,zinc);
+          }
+          // Seat both flanks of the main rib on the inner arch.
+          for (const u of [0,light ? .059 : .056]) {
+            const rise=light ? .034 : .06;
+            const face=[[lo+.003,a+rise],[pane0.r,pane0.y],[pane1.r,pane1.y],[hi+.003,b+rise]];
+            if (u===0) face.reverse();
+            for (const v of [0,1,2,0,2,3]) vertex(at(i,u,face[v][0]),datum+face[v][1],iron);
+          }
           for (let k=1;k<panes;k++) {
-            const u=k/panes, v=u+(light ? .011 : .008);
+            const u=k/panes, v=u+(light ? .018 : .010);
             strip(at(i,u,lo+.002),at(i,v,lo+.002),datum+a+.028,datum+b+.028,
               zinc,at(i,v,hi+.002),at(i,u,hi+.002));
           }
@@ -359,8 +397,7 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
           strip(at(i,0,lo+.003),at(i,.059,lo+.003),datum+a+.034,datum+b+.034,
             iron,at(i,.059,hi+.003),at(i,0,hi+.003));
         } else {
-          // Two sloping faces give the main rib a lit arris. Seat the
-          // crossbar along the chord so it stays above steep and flat panes.
+          // Two sloping faces give the main rib a lit arris.
           const rib=(k,r,y)=>vertex(at(i,k*.028,r+(k===1 ? .006 : .003)),
             datum+y+(k===1 ? .15 : .06),k===1?pale:zinc);
           for (let u=0;u<2;u++) {
@@ -368,10 +405,25 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
             rib(u,lo,a); rib(v,lo,a); rib(v,hi,b);
             rib(u,lo,a); rib(v,hi,b); rib(u,hi,b);
           }
-          const edge=lo+.003+(hi-lo)*.047;
-          strip(at(i,0,lo+.003),at(i,1,lo+.003),datum+a+.046,datum+a+.046+(b-a)*.047,
-            zinc,at(i,1,edge),at(i,0,edge));
+          // Relief on each rib, treated as bosses at this scale.
+          if (!shoulder) for (const u of [.2,.5,.8]) {
+            const petal=(x,t,cap)=>{
+              const center=x===.028;
+              const offset=cap ? .011 : center ? .006 : .003;
+              const rise=cap ? .265 : center ? .15 : .06;
+              vertex(at(i,x,lo+(hi-lo)*t+offset),datum+a+(b-a)*t+rise,cap?pale:dark);
+            };
+            const corners=[[0,u],[.028,u-.099],[.056,u],[.028,u+.099]];
+            for (let k=0;k<4;k++) {
+              petal(...corners[k],false);
+              petal(...corners[(k+1)%4],false);
+              petal(.028,u,true);
+            }
+          }
         }
+        const edge=lo+.003+(hi-lo)*.058;
+        strip(at(i,0,lo+.003),at(i,1,lo+.003),datum+a+.046,datum+a+.046+(b-a)*.058,
+          dark,at(i,1,edge),at(i,0,edge));
       }
     }
     const r=.899*cos(1.288);
@@ -382,13 +434,12 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
     ring(32.179,32.368,.203,.209,iron);
     ring(32.368,32.659,.209,.209,zinc);
     ring(32.659,33.966,.209,.093,zinc);
+    ring(33.023,33.112,.212,.212,pale);
     peak(pts.map(p=>mix(center,p,.093)),datum+33.966,center,datum+summit,zinc);
     for (let i=0;i<count;i++) {
       strip(at(i,0,.205),at(i,.148,.205),datum+30.772,datum+32.19,pale);
-      if (!light) {
-        strip(at(i,0,.212),at(i,.267,.212),datum+32.638,datum+33.096,iron,
-          at(i,.191,.212),at(i,.071,.212));
-      }
+      strip(at(i,0,.209),at(i,.267,.209),datum+32.638,datum+33.096,iron,
+        at(i,.191,.212),at(i,.071,.212));
     }
     // The staff rises above the 113-foot dome in both lagoon photographs.
     const f=frame(center,[center[0]+1,center[1]]);
@@ -416,6 +467,16 @@ export function drawHorticulture(record,datum,bottom,{light,strip,vertex,slab,pe
     for (let i=0;i<n;i++) {
       strip(at(i,3.3),at(i+.267,3.3),datum+18.691,datum+19.704,pale);
       strip(at(i,3.33),at(i+1,3.33),datum+19.427,datum+19.612,white);
+      // Plate 43 shows an openwork crown at the foot of the flag.
+      // Keep the near rail as well as the inside face of its far return.
+      strip(at(i+1,3.31),at(i,3.31),datum+19.427,datum+19.612,pale);
+      strip(at(i+.267,3.29),at(i,3.29),datum+18.691,datum+19.704,stone);
+      if (!light) {
+        for (const u of [.125,.995]) {
+          strip(at(i+u,3.36),at(i+u+.094,3.36),datum+18.867,datum+19.485,pale,
+            at(i+1.12-u+.094,3.36),at(i+1.12-u,3.36));
+        }
+      }
     }
   }
 

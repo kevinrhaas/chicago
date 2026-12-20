@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1693,
+  "count": 1694,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -104407,6 +104407,40 @@
       ],
       "work_refs": [
         "T-4450"
+      ]
+    },
+    {
+      "id": "L-1893-fair-plates",
+      "title": "Exhibition fronts in the summer photographs",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Retain the mapped sites. Use the photographed openings and profiles with estimated depth and finishes. These views describe the fair season. They cannot establish the precise arrangement of every movable item on July 1 or July 8."
+        },
+        {
+          "label": "Evidence",
+          "text": "Arnold and Higinbotham, Official Views of the World's Columbian Exposition (C. D. Arnold and H. D. Higinbotham, Official Views of the World's Columbian…), with the sources in the five building studies. **Reconstructed details** - other work · West fork (the project's notes on west fork), plate 105. The gallery rises, rear of the café, hidden sign strokes, volcanic relief and paint are interpretations. The traced panorama is smaller than the guide describes. - other work · Lowney (the project's notes on lowney), plate 14. The column count continues the visible spacing. Unseen lettering, portable displays, glazing color and roof finish are inferred. - other work · Choral Hall (the project's notes on choral hall), plate 42. The recesses, stair rises, four lamp positions, corner ornament and colors follow estimated proportions. - other work · Merchant Tailors (the project's notes on merchant tailors), plate 58. The returns, parapet, private landing depth and west approach are uncertain. Walking to a closed door gives no access to the hall. - other work · Horticulture (the project's notes on horticulture views), plates 43 and 57. Pane spacing, truss sections and frame relief are inferred. An opaque reflective lining suggests the glasshouse interior."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Compare against measured sections, another view of the returns and dated color descriptions."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4464",
+        "T-4465",
+        "T-4466",
+        "T-4467",
+        "T-4468"
       ]
     },
     {
