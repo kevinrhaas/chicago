@@ -3,6 +3,7 @@
   "confidence": "reconstructed",
   "source_ids": [
     "union_news_jackson_park_1893",
+    "official_views_columbian_1893",
     "flinn_1893_official_guide",
     "olmsted_exposition_landscape_report_1893"
   ],
@@ -22,5 +23,31 @@
     [[4522, -11409], [4598, -11378]],
     [[4478, -11342], [4440, -11320]],
     [[4532, -11595], [4485, -11656]]
+  ],
+  "border_note": "Apply these July planting sketches after the seeded groves. Each polygon describes a local planting group in metres east and north. Cap heights vary within the listed metre ranges. Where trees are given, those local groups replace the generated trees. New stems are east, north and height in metres. All are estimates from the relative heights, gaps and overlap in Official Views, not individual trees identified in a survey.",
+  "borders": [
+    {
+      "note": "Plate 43. Keep a low break between the thickets on the west bank. Two fan-shaped openings follow the west garden walk, with younger trees toward their edges.",
+      "outline": [[4482, -11407], [4478, -11401], [4480, -11397], [4455, -11382.5], [4455, -11414]],
+      "caps": {"willow": [0.84, 1.62], "rush": [0.68, 1.05], "shrub": [0.48, 1.03]},
+      "trees": [[4471.28, -11410.3, 6.4], [4476.2, -11393.2, 6.2], [4471.5, -11386.8, 7.2], [4471.63, -11391.04, 7.35], [4468.3, -11388.7, 8.5], [4477.6, -11422.25, 12.23]]
+    },
+    {
+      "note": "Plate 54. The west thicket partly screens the walls but falls below the main ridge. Keep taller crowns on both flanks.",
+      "outline": [[4440, -11169], [4470, -11172], [4470, -11190], [4440, -11193]],
+      "caps": {"deciduous": [4.6, 7.3]}
+    },
+    {
+      "note": "Plate 55. A tall tree frames the walk, a younger tree stands by the veranda and low foliage follows the south wing. Leave the walk and sight of both galleries open.",
+      "outline": [[4476, -11217], [4499, -11217], [4499, -11200], [4476, -11200]],
+      "caps": {"shrub": [0.55, 0.96]},
+      "trees": [[4477.6, -11213.7, 12.8], [4493.7, -11210.96, 5.7], [4497.1, -11215.5, 11.5]],
+      "shrubs": [[4479.6, -11212.45, 1.02], [4480.7, -11212.3, 0.82], [4481.4, -11212.05, 0.74], [4489.7, -11211.95, 0.68], [4490.5, -11212.14, 0.84], [4491.5, -11212.27, 1.01]]
+    },
+    {
+      "note": "Plates 54 and 57. Keep the willow thickets on either side and let rushes emerge below a short low patch of willow at the bend.",
+      "outline": [[4434, -11178], [4456, -11178], [4456, -11170], [4434, -11170]],
+      "caps": {"willow": [0.76, 1.22], "rush": [0.53, 0.88]}
+    }
   ]
 }

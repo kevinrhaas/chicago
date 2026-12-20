@@ -48,6 +48,10 @@ has deeper glazing and framing (T-4468). The photographs constrain visible
 features. Colors, setbacks, hidden walls and the exact July arrangement
 remain uncertain.
 
+## Looking across the lagoon from Wooded Island (20 December 2026)
+
+T-4496 opens two views of Horticulture and clears the approach to Hō-ō-den. The veranda garden has low shrubs, three slatted seats and two runs of hanging chain. `node tools/test_wooded_island_1893.mjs` checks the views and keeps the island walks clear in both detail settings.
+
 ## A crowd at the 1893 fair (18 December 2026)
 
 T-4415 sizes the fair's crowd to the picked day from the report's gate

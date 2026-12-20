@@ -131,3 +131,76 @@ const crowns=season=>{
   return summary;
 };
 assert.deepEqual(crowns('summer'),crowns('winter'));
+
+// T-4496. Test the actual July crowns, trunks and shoreline meshes at the
+// five visitor positions. A lone ray to the lantern misses a trunk across
+// the door, or a bank high enough to hide the arcade. Test both sides.
+const {createStreetTrees}=await import('../renderers/web/js/street-trees.js');
+const {WALK}=await import('../renderers/web/js/walker.js');
+const {Mesh,Vector3,Raycaster,PerspectiveCamera}=await import('three');
+const dataBase=new URL('../data/',import.meta.url);
+globalThis.window={location:new URL('https://fixture.invalid/1893/')};
+globalThis.createImageBitmap=async()=>({width:4,height:4,close(){}});
+globalThis.fetch=async url=>new Response(String(url).endsWith('.json')?await readFile(url):new Uint8Array([1]));
+// At both path stops reserve the whole projected width of the central
+// 62.6 m hall, not just openings between the sample rays.
+for(const [e,n] of [[4482,-11407],[4480,-11397]]) {
+  for(const [kind,x,y] of rows) {
+    if(kind!=='deciduous' || x>e)continue;
+    const t=(e-x)/(e-4378);
+    const axis=n+t*(-11383.5-n);
+    assert.ok(Math.abs(axis-y)>31.3*t+.5,'trunk across the hall at '+x+','+y);
+  }
+}
+const terrace=[
+  [4378,-11383.5,3], [4378,-11360,4], [4378,-11407,4],
+  [4356,-11342,6], [4356,-11425,6], [4342,-11384,33],
+  [4342,-11364,22], [4342,-11404,22],
+];
+const views=[
+  [[4482,-11407],terrace], [[4480,-11397],terrace],
+  [[4499.04,-11178.49],[[4490,-11178.5,2], [4490,-11178.5,7], [4486,-11165,2.4], [4486,-11196,2.4]]],
+  [[4501.98,-11208.35],[[4490,-11205,2], [4490,-11205,6.5], [4486,-11195,2.4]]],
+  [[4485.09,-11216.42],[[4481,-11208,2], [4485,-11208,2], [4489,-11208,2]]],
+];
+for(const [e,n] of [[4485.09,-11216.42],[4501.98,-11208.35],[4499.04,-11178.49]]) {
+  assert.ok(rows.every(([k,x,y])=>k!=='deciduous'||Math.hypot(e-x,n-y)>3),'trunk at pavilion stop');
+}
+const frame=rows.filter(([,e,n])=>e<4520 && (n>-11230 && n<-11140 || n>-11435 && n<-11365));
+for(const detail of ['full','light']) {
+  const garden=furnishFair(frame,field.sample,null,detail,'1893');
+  const terrain={surfaceHeight:field.sample, isWater:(e,n)=>field.sample(e,n)<=field.meta.water_surface_m};
+  const problems=[];
+  const trees=await createStreetTrees({dataBase,sceneId:'1893',terrain,detail,problems,contextTrees:()=>garden.stems});
+  assert.deepEqual(problems,[]);
+  assert.equal(trees.stats.context,garden.stems.length);
+  const camera=new PerspectiveCamera();
+  for(const [[e,n],targets] of views) {
+    camera.position.set(e,field.sample(e,n)+WALK.eyeHeight,-n);
+    garden.update(0,camera);
+    trees.update(.016,camera); trees.settle(); trees.update(.016,camera);
+    const meshes=garden.meshes.filter(m=>m.visible && m.isInstancedMesh);
+    trees.group.traverseVisible(m=>{if(m.isMesh)meshes.push(m);});
+    assert.ok(meshes.some(m=>m.name.includes('wood')));
+    for(const [x,y,h] of targets) {
+      const delta=new Vector3(x,field.sample(x,y)+h,-y).sub(camera.position);
+      const ray=new Raycaster(camera.position,delta.clone().normalize(),0,delta.length());
+      const [hit]=ray.intersectObjects(meshes,false);
+      assert.ok(!hit,detail+' view from '+[e,n]+' to '+[x,y,h]+' blocked by '+hit?.object.name);
+    }
+  }
+  // Plate 55. Check the two back boards, daylight through the gap,
+  // open cast legs and the droop between the posts in local coordinates.
+  const shape=(kind,count)=>{
+    const m=garden.meshes.find(m=>m.name==='context:fair:furnishing:'+kind);
+    assert.equal(m.instanceMatrix.count,count);
+    const proxy=new Mesh(m.geometry,m.material);
+    return (x,y)=>new Raycaster(new Vector3(x,y,1),new Vector3(0,0,-1)).intersectObject(proxy).length>0;
+  };
+  const bench=shape('bench',3), chain=shape('rope',2);
+  assert.ok(bench(.35,.64) && !bench(.35,.77) && bench(.35,.86));
+  assert.ok(bench(0,.4) && !bench(.4,.4));
+  assert.ok(chain(0,.82) && chain(.245,.65) && !chain(.245,.86));
+  console.log(detail,views.reduce((n,[,targets])=>n+targets.length,0),'clear views, three open-frame seats, two hanging barriers');
+  trees.dispose();
+}
