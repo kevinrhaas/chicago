@@ -38,6 +38,7 @@ DOC = ROOT / 'data/context/1893.json'
 LINES = ROOT / 'docs/RESEARCH/worlds-fairs/1893/terrain/period_context.geojson'
 WATER = ROOT / 'data/terrain/epochs/e1893_jackson_park/water_mask.geojson'
 WALKS = ROOT / 'data/traces/fairgrounds/1893/north-walks.json'
+MIDWAY_WALKS = WALKS.with_name('midway-walks.json')
 OUT = ROOT / 'renderers/web/js/edges-1893-data.js'
 
 BOX = (2470.0, -12650.0, 5990.0, -10400.0)
@@ -348,6 +349,12 @@ def build():
     tracks = unary_union([LineString(l['points']) for l in doc['fair_rail']['lines'] if l['kind'] == 'siding'])
     blockers = unary_union([water.buffer(.5), halls.buffer(.4), fill.buffer(.3)])
     fence, yard_gates, openings = [], [], []
+    # The approaches west of the Illinois Central are distinct from the
+    # Directory's 59th and 60th Street gates at Stony Island. Reconstruct
+    # an opening where each existing gravel walk actually crosses the boards.
+    subway = {'mw_n': 'West subway entrance approach from 59th Street',
+              'mw_s': 'West subway entrance approach from 60th Street'}
+    midway_walks = {f['name']: f for f in json.loads(MIDWAY_WALKS.read_text())['features']}
     for run, line in runs.items():
         cuts = [blockers]
         x = line.intersection(tracks)
@@ -363,6 +370,17 @@ def build():
                 pa, pb = line.interpolate(t - vh), line.interpolate(t + vh)
                 cuts.append(LineString([pa, pb]).buffer(1.0, cap_style='flat'))
                 openings.append({'run': run, 'a': [r(pa.x), r(pa.y)], 'b': [r(pb.x), r(pb.y)], 'what': 'Woodlawn Avenue viaduct'})
+        if run in subway:
+            walk = midway_walks[subway[run]]
+            crossing = line.intersection(LineString(walk['line']))
+            if crossing.is_empty or crossing.geom_type != 'Point':
+                raise ValueError(f"{walk['name']} must cross the fence exactly once")
+            t = line.project(crossing)
+            half = walk['width_m'] / 2
+            pa, pb = line.interpolate(t - half), line.interpolate(t + half)
+            cuts.append(LineString([pa, pb]).buffer(1.0, cap_style='flat'))
+            openings.append({'run': run, 'a': [r(pa.x), r(pa.y)], 'b': [r(pb.x), r(pb.y)],
+                             'what': walk['name'], 'kind': 'subway'})
         for g in gates:
             if g['run'] != run:
                 continue

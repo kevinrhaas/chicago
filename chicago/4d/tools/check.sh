@@ -10382,6 +10382,14 @@ step "1893 Merchant Tailors keeps the public bridge approach and both stairways 
 step "1893 Horticulture has layered glazing and accessible pond entrances (T-4468)" \
   node tools/test_pond_entrances_1893.mjs
 
+# T-4305 (people audit H19): every upgraded face before rollout, in every era and catalogue. Reuses
+# photo_people.py's year audit (T-3861) and photo-town-preview.js's visitor protections (T-3931..3933).
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Every upgraded face resolves to permitted sources and a label, no adult face reaches a child, no personal or visitor face is replaced, nothing inferred is graded verified, and unattested ages and rights confirmations stay declared open (T-4305)" \
+  node tools/audit_likeness_provenance.mjs --check
+step "The likeness provenance audit refuses an adult face on a child, a lost override, an overclaimed grade, an uncleared or unlabelled source and a silently dropped uncertainty (T-4305)" \
+  node tools/test_audit_likeness_provenance.mjs
+
 # T-4455: building a figure leaves its shared GLTF as it was (bytes, transforms, binds, morph
 # weights); the busy street's same-parse runs are in test_human_stalls.mjs above. Added at the
 # end to keep earlier steps in their --part k/N slots.

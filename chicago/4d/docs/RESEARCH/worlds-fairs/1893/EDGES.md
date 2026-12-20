@@ -30,11 +30,39 @@ centre line (just behind the walk):
 | South | along 67th Street at n −12623.75 |
 
 It stops at water, at hall walls, at the Illinois Central fill, at the thirteen gates, at
-the Terminal yard's tracks on 67th Street (a yard gate, e 4352–4456) and at the two
-openings under the Woodlawn Avenue viaduct, which carried a public street over the
-Midway. Measured total: 7,329 m in 23 pieces. The gate step walks every metre of every
+the Terminal yard's tracks on 67th Street (a yard gate, e 4352–4456) and at the
+Woodlawn Avenue viaduct ramps and two west subway approaches. The viaduct carried
+a public street over the Midway. The fence now measures 7,315 m in 25 pieces.
+The gate step walks every metre of every
 run and fails if a metre is neither fence, gate, opening, water, building, railway or
 outside the drawn terrain.
+
+## West subway approaches (T-4463)
+
+The [Union News map](https://commons.wikimedia.org/wiki/File:1893_Worlds_Columbian_Exposition_map_by_Union_News.jpg)
+marks two entrances just west of the Illinois Central, beside Libbey Glass and
+Venice / Murano Glass. See the area from pixel (2560, 1330) to (2690, 1655)
+on the 5949 × 4338 sheet. The plan locates the approaches, without showing
+the exact breaks through the boards. The [Newberry slide](https://commons.wikimedia.org/wiki/File:World%27s_Columbian_Exposition_lantern_slides,_Entrance_at_60th_Street_%28NBY_8739%29.jpg)
+shows the separate 60th Street entrance at Stony Island, farther east.
+
+The board fence previously cut across the two registered walks. The generator
+now intersects each [approach line](../../../../data/traces/fairgrounds/1893/midway-walks.json)
+with the street fence and uses the walk's 7 m width for the opening.
+
+| From | Model east (m) | Model north (m) |
+| --- | ---: | ---: |
+| 59th Street | 3935.66 | −11009.21 |
+| 60th Street | 3911.25 | −11188.61 |
+
+Capped timber posts and short braced returns mark the ends of the existing
+boards. Their form, paint, location and width are reconstructions. Admission
+equipment here remains uncertain. The thirteen street gates and their Directory
+counts stay unchanged. The approaches remain at the scene's existing grade.
+
+The edge test walks from each street to the common promenade point and back in
+Full and Light. It also checks that the boards a metre beyond both posts still
+block passage.
 
 ## The entrances
 
