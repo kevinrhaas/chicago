@@ -220,5 +220,23 @@ check('the memory gate reads an emulated Chromebook in every year, under a ceili
   if (workflow) assert.match(workflow, /viewport: \[desktop, mobile, shared, chromebook\]/, 'CI reads it every year');
 });
 
+check('every year is held to its device class\'s fleet line, the highest any year has run at (owner, 2026-12-20)', () => {
+  const fleet = ceilings.fleet?.viewports;
+  assert.ok(fleet, 'memory_ceilings.json has a fleet block');
+  for (const vp of ['desktop', 'mobile', 'shared', 'chromebook']) {
+    const f = fleet[vp];
+    assert.ok(f && f.total_bytes > 0 && f.from && f.proven, `${vp}: a fleet line that names where it was shown to run`);
+    for (const [year, rows] of Object.entries(ceilings.ceilings)) {
+      const own = rows[vp]?.total_bytes;
+      if (!own || own <= f.total_bytes) continue;
+      assert.ok((f.own_above || []).includes(year),
+        `${year} ${vp}: its own ${own / 1048576} MiB is over the fleet's ${f.total_bytes / 1048576}: raise the fleet line for every year, or name it in own_above with why`);
+    }
+  }
+  assert.ok(fleet.chromebook.total_bytes < fleet.desktop.total_bytes, 'the Chromebook diet stays under the desktop line');
+  assert.match(measure, /function ceilingFor\(ceilings, year, viewport\)/);
+  assert.match(measure, /const c = ceilingFor\(ceilings, row\.year, row\.viewport\);/);
+});
+
 console.log(`check_chromebook: ${checks.length} checks passed`);
 for (const c of checks) console.log(`  ok  ${c}`);

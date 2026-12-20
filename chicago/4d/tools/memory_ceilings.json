@@ -13,6 +13,36 @@
     "method": "published year door, welcome entered at spawn, 3 frames + 1 s, two forced GCs; heap and backing store from Runtime.getHeapUsage; GPU from a WebGL allocation meter",
     "note": "five invocations on one build, one per year x viewport (1812 both in one); /1835/ mobile re-read after the never-uploaded column was added (total identical, 795.7 MB, both reads)"
   },
+  "fleet": {
+    "on": "2026-12-20",
+    "what": "One memory ceiling per device class, the same for every year (owner, 2026-12-20: 'why should we not just raise the limits on all years to the largest max value of the years since that has been proven'). A year's own row below is its history and its last reading; it is held to the higher of this line and its own row, so only a year that has been shown to need more than any other keeps a row of its own.",
+    "rule": "each line is the highest ceiling any year runs under on that kind of device, where that year has been seen to run there. A year that reads over its line raises the line for every year, in the same PR, with its reading. The gate notes (does not fail) a year that reads more than 10 % over its own last reading, so a leak still shows.",
+    "viewports": {
+      "desktop": {
+        "total_bytes": 1887436800,
+        "from": "1904 desktop (T-2546, PR 2689)",
+        "proven": "1904 at Full reads ~1,700 MB and runs on the owner's Mac and the 64-bit test PC every day; 1871 desktop (1,675 before) now shares it."
+      },
+      "mobile": {
+        "total_bytes": 655360000,
+        "from": "1904 mobile (PR 2668)",
+        "own_above": [
+          "1871"
+        ],
+        "proven": "1904 Prairie Avenue at Light (~566 MB) runs on the owner's iPhone. 1871's own 925 row is higher and stays its own: 1871 phones died on 2026-12-06 and 2026-12-10 at that size, and no phone run since has shown it holds, so it is not a proven line for the other years."
+      },
+      "shared": {
+        "total_bytes": 1336934400,
+        "from": "1871 shared (CI run 47173448616)",
+        "proven": "1871 at Balanced on the memory diet (~1,143 MB) loaded on the owner's UHD 630 test PC (Bill's class) 2/2 in 64-bit Edge and 32-bit Chrome on 2026-12-11."
+      },
+      "chromebook": {
+        "total_bytes": 1336934400,
+        "from": "1871 chromebook (CI run 47173448616)",
+        "proven": "the same Balanced diet as the weak PC; 1871's row is the highest any year runs at. No real Chromebook has been tried in any year, so this line is the weak PC's proof, not a Chromebook's."
+      }
+    }
+  },
   "ceilings": {
     "1812": {
       "desktop": {
