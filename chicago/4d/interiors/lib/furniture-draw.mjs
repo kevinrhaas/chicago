@@ -25,7 +25,7 @@ export { DRAWS_INSIDE, DRAWS_INSIDE_BY_TIER, drawsInsideFor };
  *
  * A generated piece (models.json model `glb`: { file, source }, the period-furniture collection,
  * 2026-12-18) is drawn from its GLB where the page hands in `generated` ({ base: the URL its
- * files are under, load(url) -> Promise of a glTF (GLTFLoader's answer), on() -> whether this
+ * files are under, hosted: true to fetch them from the media host instead (glb.media), load(url) -> Promise of a glTF (GLTFLoader's answer), on() -> whether this
  * device draws them }). preload(ids) fetches the GLBs of the models a building holds before it is
  * installed, so furnitureOf stays synchronous; a model whose GLB is not there (not loaded, failed,
  * a phone) keeps its procedural model, which is always built, so nothing is ever missing.
@@ -75,6 +75,11 @@ export function createModelKit(THREE, kit, generated = null) {
   const glbs = new Map();   // model id -> Promise, then { geometry, material, triangles, bytes } or null
   let bytes = 0, triangles = 0, glbBytes = 0, glbTriangles = 0;
   const drawsGenerated = () => !!generated && (typeof generated.on !== 'function' || generated.on());
+  /** Where a piece's GLB is fetched (2026-12-20): the published page takes it from the media host
+   * (generated.hosted: models.json hosting.public_base + glb.media, content-addressed and immutable, so the
+   * collection stays out of the site's size budget); a local tool from the repo's own files under base. */
+  const glbUrl = (spec) => (generated.hosted && kit.hosting?.public_base && spec.glb.media
+    ? new URL(spec.glb.media, kit.hosting.public_base) : new URL(spec.glb.file, generated.base)).href;
   // one geometry and one material out of the GLB's scene, normalised to the model's size box
   // (x across, y up from 0, z from back to the front at +z), so the plan's matrices place it as
   // they place the procedural model; its own proportions kept
@@ -147,7 +152,7 @@ export function createModelKit(THREE, kit, generated = null) {
       const spec = kit.models[id];
       if (!spec?.glb?.file) continue;
       if (!glbs.has(id)) {
-        const url = new URL(spec.glb.file, generated.base).href;
+        const url = glbUrl(spec);
         glbs.set(id, Promise.resolve().then(() => generated.load(url)).then((gltf) => {
           const g = fromGltf(gltf, spec);
           glbBytes += g.bytes; glbTriangles += g.triangles;

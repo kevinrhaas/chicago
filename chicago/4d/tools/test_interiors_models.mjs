@@ -31,6 +31,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -134,6 +135,8 @@ test('a kind re-tints a part, never moves it, and a dressing piece is of the mat
 });
 
 test('every generated piece has its GLB, its source and credit, and a procedural fallback that builds', () => {
+  assert.equal(mk.hosting?.public_base, JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/audio-hosting.json'), 'utf8')).public_base,
+    'models.json hosting is the media host the audio uses: run python3 tools/stamp_furniture_media.py');
   const gen = Object.entries(mk.models).filter(([, m]) => m.glb);
   for (const [id, m] of gen) {
     const file = path.join(ROOT, 'interiors/furniture/generated', m.glb.file);
@@ -141,6 +144,10 @@ test('every generated piece has its GLB, its source and credit, and a procedural
     const bytes = fs.statSync(file).size;
     assert.ok(bytes <= 1.5 * MiB, `${id}: ${bytes} bytes, over the 1.5 MiB a piece`);
     assert.equal(fs.readFileSync(file).subarray(0, 4).toString(), 'glTF', `${id}: not a GLB`);
+    // the page fetches it from the media host by its content (tools/stamp_furniture_media.py)
+    const sha = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    assert.equal(m.glb.media, `media/${sha}.glb`, `${id}: glb.media is stale: run python3 tools/stamp_furniture_media.py`);
+    assert.equal(m.glb.bytes, bytes, `${id}: glb.bytes is stale: run python3 tools/stamp_furniture_media.py`);
     assert.match(m.glb.source, /^(aic|met|si|reconstructed):/, `${id}: its source`);
     assert.ok(m.glb.credit?.length > 10, `${id}: its credit`);
     assert.ok(built.get(id)?.triangles > 0, `${id}: its procedural fallback`);

@@ -3306,8 +3306,9 @@ async function boot() {
         // Kevin 2026-12-17: the phone's 60 draws inside held on a computer dropped chairs and people
         drawsInside: () => (lowMem ? libs.furniture?.DRAWS_INSIDE : libs.furniture?.drawsInsideFor?.(detailLevel)) ?? null,
         // the period-furniture collection (2026-12-18): generated pieces from their GLBs on computers
-        // (not the light tier or a phone, which keep the procedural models); ?generated=0 turns them off
-        generated: { base: new URL('../interiors/furniture/generated/', bases.dataBase).href,
+        // (not the light tier or a phone, which keep the procedural models); ?generated=0 turns them off.
+        // 2026-12-20: the GLBs are fetched from the media host (models.json hosting), not the site
+        generated: { hosted: true, base: new URL('../interiors/furniture/generated/', bases.dataBase).href,
           on: () => !lowMem && detailLevel !== 'light' && new URLSearchParams(location.search).get('generated') !== '0',
           load: async (url) => { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); return new GLTFLoader().loadAsync(url); } },
         fire: () => api.fire,   // T-4097: set further down; read each frame
