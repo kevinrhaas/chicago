@@ -3,7 +3,7 @@
   "source": "docs/LIBERTIES.md",
   "standard": "A visitor should be able to tell you which parts we made up.",
   "note": "The confidence model covers attributes. These are the decisions that live above any single attribute: scope, omission, simplification, and the choices a visitor would otherwise have to reverse-engineer.",
-  "count": 1674,
+  "count": 1675,
   "names": [
     {
       "id": "academy_of_design_1871",
@@ -103595,6 +103595,40 @@
       ],
       "work_refs": [
         "T-4453"
+      ]
+    },
+    {
+      "id": "L-1893-photo-surfaces-4450",
+      "title": "Photographed surfaces on the 1893 pieces that were one flat colour",
+      "section": "per_subject",
+      "subjects": [],
+      "covers": [],
+      "recorded": "2026-12-20",
+      "revised": null,
+      "fields": [
+        {
+          "label": "Decision",
+          "text": "Every 1893 piece still drawn in flat paint (the Intramural Railway, its stations and trains; the hotels, Woodlawn and Hyde Park houses and yards; the University halls; the island bridges; the Basin's statues and fountains; the lake pier, boats and landings; the Midway's smaller shows and the villages; rolling chairs, cable cars, edge stands, sheds and streets), and the roofs and painted walls of the Midway and state halls, wears one of the photographed surfaces already used for 1871 (brick, ashlar, clapboard, boards, shingle, slate, painted iron, dirt), laid at its real size in the face's plane with drawn courses, laps, joints and seams. Which surface a face wears comes from what the piece is (named in the walkthrough's fair photo 1893 code) and the face's own paint and slope: a red wall is brick, a pale frame wall clapboard, a roof shingle or slate, a pale hall roof painted tin, a deck boards. The paint itself is unchanged."
+        },
+        {
+          "label": "Evidence",
+          "text": "The record's own materials where the 1893 context data states them (the Grand Hotel \"buff brick\", Hotel Ingram \"brick\", the Epworth \"staff\"); otherwise none. The photographs are modern CC0 scans and evidence of nothing in 1893."
+        },
+        {
+          "label": "What is reconstructed",
+          "text": "Every choice of surface by kind and colour, the course and lap sizes (brick 3 in, clapboard 4.5 in to the weather, boards 7.5 in, ashlar 22 in by 43 in, shingle and slate courses, tin seams 20 in), the weathering and streaks, and the varnished sheen of the balloon envelope."
+        },
+        {
+          "label": "How to resolve",
+          "text": "Give a piece its own material from a photograph or description of it (a named building's walls and roof), and name it in the walkthrough's fair photo 1893 code or give it a textured material of its own, which the sweep then leaves alone."
+        },
+        {
+          "label": "Recorded",
+          "text": "2026-12-20."
+        }
+      ],
+      "work_refs": [
+        "T-4450"
       ]
     },
     {
