@@ -10359,5 +10359,17 @@ step "The camera's track ranks figures nearest-visible first, sooner for one abo
 step "A scripted walk past a street of people: no stand-in inside 10 m and 99% requested detail inside 20 m on the warm lap, levels prepared ahead drawn, stale builds let go on a look back, Light prepares nothing (T-4293)" \
   node tools/test_people_approach.mjs --quick
 
+# T-4312 (People H27): the reference motion library's manifest, its comparison of the procedural
+# gait with the embedded clips and the published gait tables, and the harness's own tests. Added
+# at the end to keep earlier steps in their --part k/N slots.
+step "The reference motion library names six profiles, re-reads every embedded clip it claims, keeps rights honest and lets no clip be approved without cleared rights, a shared-rig fit, contacts within one 60 Hz frame and a closed loop (T-4312)" \
+  python3 tools/motion_library.py --check
+selftest "…and a missing profile, a marker outside its clip, unknown rights, an unfitted or unmeasured approval, a wrong export and a stale baseline are refused (T-4312)" \
+  python3 tools/motion_library.py --self-test
+step "The procedural gait and the embedded clips re-measure as committed: contacts, loop continuity and knee curves for six profiles at 60 Hz (T-4312)" \
+  node tools/motion_reference_compare.mjs --check
+step "The motion comparison harness pairs markers to the frame, catches an open loop and a wrap jump, and measures a reference clip dropped in on its own body (T-4312)" \
+  node tools/test_motion_reference_compare.mjs
+
 check_summary
 exit $CHECK_FAILED
