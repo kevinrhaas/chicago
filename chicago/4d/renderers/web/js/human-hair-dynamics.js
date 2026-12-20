@@ -132,15 +132,28 @@ export class HairDynamics {
 /** Nearest hair layers get the shared budget. Body silhouettes always remain.
  * Only already-loaded near layers are sorted; geometry is not rebuilt per frame.
  */
+/**
+ * T-4291 (People H05): the groom's caps of the people's Ultra budget (device-profile.js
+ * PEOPLE_ULTRA.hair), set by humans.js setHumanPeopleBudget; null, Full's own (HAIR_QUALITY.full).
+ */
+let ultraHair = null;
+export function setUltraHairQuality(q) {
+  ultraHair = q && Number.isFinite(q.heads) && Number.isFinite(q.triangles) && Number.isFinite(q.distance) ? q : null;
+  return ultraHair;
+}
+
 export class HairBudget {
   constructor() {
     this.actors = new Set();
     this.candidates = [];
     this.stats = { detail: 'light', heads: 0, triangles: 0, addedTriangles: 0, candidates: 0 };
   }
-  update(actors, dt, detail = 'balanced') {
+  // T-4291 (H05): at Full, the people's Ultra budget's caps where it is in force (setUltraHairQuality),
+  // or `quality` given; heads past the detail's own caps are let go the frame it is gone.
+  update(actors, dt, detail = 'balanced', quality = null) {
     actors ??= this.actors;
-    const q = HAIR_QUALITY[detail] ?? HAIR_QUALITY.balanced, list = this.candidates;
+    quality ??= detail === 'full' ? ultraHair : null;
+    const q = quality ?? HAIR_QUALITY[detail] ?? HAIR_QUALITY.balanced, list = this.candidates;
     list.length = 0;
     for (const a of actors) {
       const hair = a.hair?.runtime;
@@ -157,7 +170,7 @@ export class HairBudget {
       h.enable(admit);
       if (admit) { heads++; triangles += h.triangles; addedTriangles += h.addedTriangles; h.advance(dt, a, q); }
     }
-    Object.assign(this.stats, { detail, heads, triangles, addedTriangles, candidates: list.length });
+    Object.assign(this.stats, { detail: quality ? 'ultra' : detail, heads, triangles, addedTriangles, candidates: list.length });
     return this.stats;
   }
   register(actor) { this.actors.add(actor); }

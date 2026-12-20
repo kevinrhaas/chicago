@@ -10390,5 +10390,10 @@ step "Every upgraded face resolves to permitted sources and a label, no adult fa
 step "The likeness provenance audit refuses an adult face on a child, a lost override, an overclaimed grade, an uncleared or unlabelled source and a silently dropped uncertainty (T-4305)" \
   node tools/test_audit_likeness_provenance.mjs
 
+# T-4291 (People H05): a strong computer's people on the existing Ultra; switching back restores
+# Full, Balanced and Light exactly. Added at the end to keep earlier steps in their --part k/N slots.
+step "People on Ultra: only a strong computer drawing Ultra takes the people's own budget, never a phone or touch device; switching back restores every tier and Full's figure at 28.55 m (T-4291)" \
+  node tools/test_people_ultra_budget.mjs
+
 check_summary
 exit $CHECK_FAILED
