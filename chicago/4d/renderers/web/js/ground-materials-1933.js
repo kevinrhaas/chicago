@@ -1,10 +1,11 @@
 /**
  * T-4451. Real material grain for 1933's ground, city and vehicles: the
  * asphalt and concrete underfoot, the granite blocks of the car tracks, the
- * crushed stone of the parking fields, the brick of the walk edging, and the
- * enamel, rubber, nickel, glass and cloth of the cars.
+ * crushed stone of the parking fields, the brick of the walk edging, the
+ * boards of the back-yard fences, and the enamel, rubber, nickel, glass and
+ * cloth of the cars.
  *
- * One procedural texture array, made here at load (no image file): nine
+ * One procedural texture array, made here at load (no image file): ten
  * layers, 256 px on Full and Balanced, 128 px on Light. R is a gain about the
  * surface's own colour (0.5 = unchanged), G and B the two slopes of its
  * relief, A its roughness. Every layer's mean gain is one, so a far surface
@@ -22,13 +23,13 @@
 import * as THREE from 'three';
 
 export const ASPHALT = 0, CONCRETE = 1, SETTS = 2, GRAVEL = 3, CLAY = 4,
-  RUBBER = 5, ENAMEL = 6, METAL = 7, FABRIC = 8;
+  RUBBER = 5, ENAMEL = 6, METAL = 7, FABRIC = 8, BOARDS = 9;
 /** Not a layer: an `object` surface code for glazing (smooth, no grain). */
 export const GLASS = 20;
 /** Not a layer: an `object` surface code that leaves the surface as it was. */
 export const PLAIN = -1;
 // The length of one tile in metres, per layer.
-const METRES = [1.25, 1.6, 1.2, 1.5, .9, .32, 1.1, .7, .2];
+const METRES = [1.25, 1.6, 1.2, 1.5, .9, .32, 1.1, .7, .2, .84];
 const LAYERS = METRES.length;
 
 const clamp = (t) => Math.min(1, Math.max(0, t));
@@ -187,6 +188,19 @@ function makeSurfaces(px) {
     const w = Math.sin(2 * Math.PI * x / (4 * k)) * Math.sin(2 * Math.PI * y / (4 * k));
     return [1 + .07 * w + .05 * grit[i] + .04 * medium[i], .5 * w + .1 * grit[i], .96];
   });
+  // Weathered boards on end, six to the tile: a tone each, the grain running
+  // up the board with a knot or two, and a dark gap between boards.
+  {
+    const along = field(64, 3), streak = field(24, 2), boards = 6, bw = px / boards;
+    const tone = Float32Array.from({ length: boards }, () => .82 + .3 * rnd());
+    const knots = stones(14 * k * k, 1.5 * k, 3.5 * k, () => .62, { p: [2, 2], lift: [.2, .4] });
+    paint(BOARDS, .3, (i, x) => {
+      const b = Math.floor(x / bw), e = Math.min(x - b * bw, (b + 1) * bw - x);
+      if (e < 1.2 * k) return [.42, -.5, .96];
+      const g = tone[b] * (1 + .16 * along[i] + .08 * streak[i] + .05 * grit[i]) * (knots.H[i] > -1 ? knots.T[i] : 1);
+      return [g, .5 * along[i] + .1 * grit[i] - (e < 2.5 * k ? .15 : 0), .9];
+    });
+  }
   return data;
 }
 

@@ -4,7 +4,7 @@
 // Instanced unit boxes, split into bands of the city so the frustum can
 // drop what is behind the visitor. Light keeps roofs, sheds and alleys only.
 import * as T from 'three';
-import { applySurface1933, GRAVEL, CONCRETE } from './ground-materials-1933.js';
+import { applySurface1933, GRAVEL, CONCRETE, BOARDS } from './ground-materials-1933.js';
 
 const ROOFS = ['#55595d', '#45484c', '#6b5a4a', '#5d4f45', '#4b4540'];
 const BAND_M = 700;
@@ -206,6 +206,9 @@ export function southFabric(doc, ground, confidence, detail) {
   const roofing = applySurface1933(mat({ color: 0xffffff, side: T.DoubleSide }),
     { project: 'object', layer: GRAVEL, light, strength: .75, relief: .6, rough: .5 });
   const roofs = new Batch('roofs', gableRoof(), roofing);
+  // ...and the fences', porch posts' and rails' boards, which `sided` also drew.
+  const timber = applySurface1933(mat({ color: 0xffffff, side: T.DoubleSide }),
+    { project: 'object', layer: BOARDS, light, strength: .85, relief: .8, rough: .6 });
   const ends = new Batch('gable-ends', gableEnds(), sided);
   for (const m of doc.background_massing?.masses ?? []) {
     if (m.roof !== 'gable') continue;
@@ -218,8 +221,8 @@ export function southFabric(doc, ground, confidence, detail) {
 
   // Front porches, stoops and the stacked timber porches at the back.
   const parts = new Batch('porches', unitBox(), solid);
-  const posts = new Batch('porch-posts', cross(), sided);
-  const rails = new Batch('porch-rails', panel(), sided);
+  const posts = new Batch('porch-posts', cross(), timber);
+  const rails = new Batch('porch-rails', panel(), timber);
   if (!light) {
     for (const [e, n, face, w, depth, deck, roofH, levels] of fabric.porches) {
       const g = ground(e, n);
@@ -270,7 +273,7 @@ export function southFabric(doc, ground, confidence, detail) {
   }
 
   // Board fences between the back yards and along the alleys.
-  const fences = new Batch('fences', panel(), sided);
+  const fences = new Batch('fences', panel(), timber);
   if (!light) {
     for (const [e0, n0, e1, n1, hgt] of fabric.fences) {
       const L = Math.hypot(e1 - e0, n1 - n0);
