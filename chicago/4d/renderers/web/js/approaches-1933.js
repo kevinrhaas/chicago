@@ -39,102 +39,246 @@ function horizon(material) {
   };
 }
 
-// T-4436: a parked sedan of the early 1930s, for the fair lots, the 1729 Prairie lot and
-// the Nash carrier. The envelope is the one these callers were laid out to (4.45 m bumper
-// to bumper, 1.83 m across the fenders, wheel faces 0.92 m out, axles 1.43 m either side
-// of the middle, 1.89 m to the roof), and so are the paint's parts: the body, hood and
-// roof take `paint`; the fenders, running boards and tyres are black and the brightwork
-// nickel, as on most cars of 1928-33 whatever their colour. Round wheels on spokes of
-// light, an arched fender over each, a radiator shell, drum lamps and a spare at the back.
-// `tri` is optional: callers without it get the wheel caps drawn as quads.
-export function parkedCar({block,solid,quad,tri,pos,light},x,y,s,paint) {
-  const black=0x1d1d1c,tyre=0x232322,nickel=0xbdb8ad,glass=0x3a4b55,grille=0x2f302d,wheelTint=0x6b665c;
-  const P=(a,b,c)=>pos(x+a,y+s*b,c);
+// T-4436, T-4447: a parked sedan of the early 1930s, for the fair lots, the 1729 Prairie lot,
+// the Nash carrier, the motor showrooms and the Chrysler test cars. The envelope is the one
+// these callers were laid out to (4.45 m bumper to bumper, 1.83 m across the fenders, wheel
+// faces 0.92 m out, axles 1.43 m either side of the middle, 1.89 m to the roof), and so are
+// the paint's parts: the body, hood and roof take `paint`; the fenders, running boards and
+// tyres are black and the brightwork nickel, as on most cars of 1928-33 whatever their colour.
+// T-4447 (the owner, 2026-12-20: the cars were "still pretty blocky"): nothing but the frame,
+// the running boards and the small lamps is a box. The body is lofted through rounded
+// sections that bulge at the waist and turn in at the belt, its tail rounded in plan; the
+// cabin leans in to a crowned roof with rolled edges that rounds down at the back; the hood is
+// crowned and runs into a nickel radiator shell with a rounded top and a slight V; each fender
+// is a crowned, skirted arc swept down to the running board; the wheels are tyres with a
+// painted disc and a domed hub cap; the headlamps are bullets and the bumpers bow. The
+// proportions follow the low closed sedans of 1932-33 in general, not any one make.
+// `tri` is optional: callers without it get triangles drawn as quads. `open` ({cabin:[y0,y1]})
+// leaves the cabin open for a car a visitor rides in (chrysler-track-1933.js): no glass or body
+// over the seats between y0 and y1, and no road wheels (that car turns its own).
+export function parkedCar({block,solid,quad,tri,pos,light,open=null},x,y,s,paint) {
+  const black=0x1d1d1c,tyre=0x232322,nickel=0xbdb8ad,glass=0x3a4b55,grille=0x2f302d,
+    wheelTint=0x6b665c,lens=0xe6e2d2,tailRed=0x8e2b22;
   const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  const mean=pts=>pts.reduce((m,p)=>[m[0]+p[0]/pts.length,m[1]+p[1]/pts.length,m[2]+p[2]/pts.length],[0,0,0]);
   // One face in car-local metres, turned to face away from `inside`. The local frame is
   // right-handed until `s` mirrors it, so the winding is decided from the geometry.
   const face=(pts,inside,tint)=>{
     const L=pts.map(([a,b,c])=>[a,s*b,c]),I=[inside[0],s*inside[1],inside[2]];
     const u=sub(L[1],L[0]),v=sub(L[2],L[0]);
     const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
-    const c=L.reduce((m,p)=>[m[0]+p[0]/L.length,m[1]+p[1]/L.length,m[2]+p[2]/L.length],[0,0,0]);
+    const c=mean(L);
     const out=n[0]*(c[0]-I[0])+n[1]*(c[1]-I[1])+n[2]*(c[2]-I[2])>=0;
     const W=(out?L:[...L].reverse()).map(([a,b,c])=>pos(x+a,y+b,c));
     if(W.length===4) quad(...W,tint);
     else if(tri) tri(...W,tint);
     else quad(W[0],W[1],W[2],W[2],tint);
   };
-  // A wheel: tread, the face of the tyre and the painted disc of spokes, its axle across.
-  // `cx` is the outer face; `dir` is +1 for the right-hand wheels (outer face at +x).
-  const wheel=(cx,cy,cz,dir,r,n,spareAxis=false)=>{
-    const at=(rad,a,off)=>spareAxis
-      ? [cx+rad*Math.cos(a),cy+off,cz+rad*Math.sin(a)]
-      : [cx+off,cy+rad*Math.cos(a),cz+rad*Math.sin(a)];
-    const w=-dir*.17,centre=at(0,0,w/2),hub=at(0,0,w-dir*.3);
-    for(let i=0;i<n;i++) {
-      const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n;
-      face([at(r,a,0),at(r,b,0),at(r,b,w),at(r,a,w)],centre,tyre);
-      if(light) { face([at(r,a,0),at(r,b,0),at(0,0,0)],hub,tyre); continue; }
-      face([at(r,a,0),at(r,b,0),at(r*.66,b,0),at(r*.66,a,0)],hub,tyre);
-      face([at(r*.66,a,0),at(r*.66,b,0),at(0,0,dir*.04)],hub,wheelTint);
-    }
-    // Light: the painted disc as one lozenge, proud of the tyre.
-    if(light) face([0,1,2,3].map(j=>at(r*.6,j*Math.PI/2,dir*.012)),hub,wheelTint);
-  };
-  // A fender: a curved band over the wheel from its low front lip, over the crown and down
-  // behind, then out along a straight sweep to the running board.
-  const fender=(cx,cy,r,a0,a1,n,sweep)=>{
-    const half=.15,cz=.414,pts=[];
-    for(let i=0;i<=n;i++) { const a=a0+(a1-a0)*i/n; pts.push([cy+r*Math.cos(a),cz+r*Math.sin(a)]); }
-    if(sweep) pts.push(sweep);
-    for(let i=0;i+1<pts.length;i++) {
-      const [y0,z0]=pts[i],[y1,z1]=pts[i+1],t=.055;
-      const ny0=(y0-cy)/Math.hypot(y0-cy,z0-cz),nz0=(z0-cz)/Math.hypot(y0-cy,z0-cz);
-      const ny1=(y1-cy)/Math.hypot(y1-cy,z1-cz),nz1=(z1-cz)/Math.hypot(y1-cy,z1-cz);
-      const ctr=[cx,cy,cz],o=Math.sign(cx);
-      face([[cx-half,y0,z0],[cx+half,y0,z0],[cx+half,y1,z1],[cx-half,y1,z1]],ctr,black);
-      face([[cx+o*half,y0,z0],[cx+o*half,y1,z1],[cx+o*half,y1-ny1*t,z1-nz1*t],[cx+o*half,y0-ny0*t,z0-nz0*t]],[cx,y0,z0],black);
-      if(!light) face([[cx-half,y0-ny0*t,z0-nz0*t],[cx+half,y0-ny0*t,z0-nz0*t],[cx+half,y1-ny1*t,z1-nz1*t],[cx-half,y1-ny1*t,z1-nz1*t]],
-        [cx,y0+(y0-cy),z0+(z0-cz)],black);
-    }
-  };
-  // Body: the lower body and cowl, the hood, the belt, the glass, the posts and the roof.
-  block(x,y-.05*s,.38,1.24,3.7,.2,black);
-  block(x,y-.72*s,.55,1.52,2.7,.43,paint);
-  block(x,y+1.33*s,.6,1.02,1.46,.54,paint,.95);
-  block(x,y-.64*s,.98,1.53,2.42,.19,paint);
-  block(x,y-.64*s,1.17,1.47,2.3,.47,glass,.96);
-  if(!light) for(const v of [.49,-.42,-1.73]) block(x,y+v*s,1.17,1.48,.09,.47,paint,.96);
-  block(x,y-.66*s,1.64,1.43,2.3,.2,paint,.93);
-  // Brightwork: the radiator shell over its grille, the belt moulding, bumpers, lamps.
-  block(x,y+2.06*s,.5,.84,.08,.72,nickel);
-  if(!light) block(x,y+2.1*s,.56,.66,.02,.58,grille);
-  if(!light) for(const k of [-1,1]) block(x+k*.766,y-.64*s,1.155,.012,2.42,.035,nickel);
-  for(const end of [-1,1]) {
-    block(x,y+2.22*end*s,.36,1.72,.07,.12,nickel);
-  }
-  for(const k of [-1,1]) {
-    if(light) block(x+k*.5,y+2.05*s,.88,.24,.22,.24,nickel);
-    else {
-      const n=8,r=.12,cy=1.98,cz=1.02,lx=k*.5;
-      for(let i=0;i<n;i++) {
-        const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n,ring=(t,yy)=>[lx+r*Math.cos(t),yy,cz+r*Math.sin(t)];
-        face([ring(a,cy-.1),ring(b,cy-.1),ring(b,cy+.1),ring(a,cy+.1)],[lx,cy,cz],nickel);
-        face([ring(a,cy+.1),ring(b,cy+.1),[lx,cy+.13,cz]],[lx,cy-.2,cz],0xe6e2d2);
+  // Rings of equal count joined into a skin, each face turned away from `inside(r)` (by
+  // default the middle of the two rings). `tint(r,i)` colours the band from ring r to r+1 at
+  // edge i, or leaves it out (null). `closed` joins each ring's last point to its first.
+  const loft=(rings,tint,{closed=true,inside=null}={})=>{
+    for(let r=0;r+1<rings.length;r++) {
+      const a=rings[r],b=rings[r+1],mid=inside?.(r)??mean([mean(a),mean(b)]);
+      for(let i=0;i<(closed?a.length:a.length-1);i++) {
+        const j=(i+1)%a.length,t=tint(r,i);
+        if(t!=null) face([a[i],a[j],b[j],b[i]],mid,t);
       }
-      block(x+lx,y+1.98*s,.6,.05,.05,.32,nickel);
-      block(x+k*.62,y-2.07*s,.78,.09,.05,.08,0x8e2b22);
     }
-    // Running board between the fenders, and the four of them over round wheels.
+  };
+  const fan=(pts,inside,tint,c=mean(pts))=>{
+    for(let i=0;i<pts.length;i++) face([c,pts[i],pts[(i+1)%pts.length]],inside,tint);
+  };
+  const NS=light?1:3,NT=light?2:3,NC=light?2:4;
+  // A section across the body at `yy`: bottom z0 and top z1; half widths at the bottom, the
+  // waist and the top of the side (the side bulges through them); corner radii rb and rt; the
+  // top crowned by `crown`; `vee` pushes the middle forward. Always the same count of points.
+  function section(yy,{hb,hw,ht,z0,z1,rb=.06,rt=.06,crown=0,vee=0}) {
+    const pts=[],side=t=>hb+(ht-hb)*t+(hw-(hb+ht)/2)*4*t*(1-t);
+    const P=(px,pz)=>pts.push([px,yy+vee*Math.max(0,1-Math.abs(px)/ht),pz]);
+    const arc=(cx,cz,r,a0,a1,n,from=0,to=n)=>{ for(let i=from;i<=to;i++){ const a=a0+(a1-a0)*i/n; P(cx+r*Math.cos(a),cz+r*Math.sin(a)); } };
+    arc(-hb+rb,z0+rb,rb,-Math.PI/2,-Math.PI,1);
+    for(let j=1;j<NS;j++) P(-side(j/NS),z0+rb+(z1-rt-z0-rb)*j/NS);
+    arc(-ht+rt,z1-rt,rt,Math.PI,Math.PI/2,NT);
+    for(let j=1;j<NC;j++) { const u=-1+2*j/NC; P(u*(ht-rt),z1+crown*(1-u*u)); }
+    arc(ht-rt,z1-rt,rt,Math.PI/2,0,NT);
+    for(let j=NS-1;j>0;j--) P(side(j/NS),z0+rb+(z1-rt-z0-rb)*j/NS);
+    arc(hb-rb,z0+rb,rb,0,-Math.PI/2,1);
+    return pts;
+  }
+  // The cabin over the belt: from the left belt up the glass, over the rolled edge and the
+  // crowned roof, down to the right belt. `sx`, `sz` shrink it toward the belt (the rounded
+  // back); `rake` leans it back with height (the windscreen).
+  const BELT=1.17;
+  function cabin(yy,{sx=1,sz=1,rake=0}={}) {
+    const pts=[],rr=.22,gw=.665,gt=1.6;
+    const P=(px,pz)=>pts.push([px*sx,yy-rake*(pz-BELT),BELT+(pz-BELT)*sz]);
+    P(-.735,BELT); P(-gw,gt);
+    for(let i=1;i<=NT;i++) { const a=Math.PI-Math.PI/2*i/NT; P(-gw+rr+rr*Math.cos(a),gt+rr*Math.sin(a)); }
+    for(let j=1;j<NC;j++) { const u=-1+2*j/NC; P(u*(gw-rr),gt+rr+.06*(1-u*u)); }
+    for(let i=0;i<NT;i++) { const a=Math.PI/2-Math.PI/2*i/NT; P(gw-rr+rr*Math.cos(a),gt+rr*Math.sin(a)); }
+    P(gw,gt); P(.735,BELT);
+    return pts;
+  }
+
+  // --- The body: the tail rounded in plan, the waist, the cowl, the hood and the shell.
+  const [cr,cf]=open?open.cabin:[-1.9,.55];
+  const B={hb:.73,hw:.77,ht:.755,z0:.55,z1:BELT};
+  const yr=-2,R=.3;
+  const tailAt=phi=>{
+    const q=1-Math.sin(phi);
+    return [yr+R*(1-Math.cos(phi)),{hb:B.hb-R*q,hw:B.hw-R*q,ht:B.ht-R*q,z0:B.z0+.06*q,z1:B.z1,rt:.06+.1*q}];
+  };
+  const tail=(light?[0,Math.PI/3,Math.PI/2]:[0,Math.PI/8,Math.PI/4,3*Math.PI/8,Math.PI/2]).map(tailAt);
+  const nose=[
+    ...(light?[]:[[cf+.15,{hb:.64,hw:.68,ht:.66,z0:.56,z1:1.165,rt:.12}]]),
+    [cf+.37,{hb:.56,hw:.58,ht:.55,z0:.6,z1:1.15,rt:.17,crown:.02}],
+    ...(light?[]:[[1.45,{hb:.52,hw:.54,ht:.5,z0:.6,z1:1.14,rt:.18,crown:.02}]]),
+    [1.95,{hb:.45,hw:.47,ht:.44,z0:.58,z1:1.13,rt:.2,crown:.02}],
+    ...(light?[]:[[2.02,{hb:.43,hw:.44,ht:.4,z0:.5,z1:1.17,rb:.05,rt:.26,crown:.03,vee:.03}]]),
+    [2.08,{hb:.41,hw:.42,ht:.38,z0:.5,z1:1.19,rb:.05,rt:.26,crown:.03,vee:.03}]];
+  const shellFrom=nose.findIndex(([yy])=>yy>1.9);   // the bands from here on are the shell
+  const paintOr=(r,from,t)=>r>=from?nickel:t;
+  if(open) {
+    // Behind the cabin and ahead of it; the cabin's own walls and doors are the caller's.
+    const rear=tail.filter(([yy])=>yy<cr);
+    const phi=Math.acos(Math.max(-1,1-(cr-yr)/R));
+    rear.push(cr<yr+R?[cr,tailAt(phi)[1]]:[cr,B]);
+    loft(rear.map(([yy,o])=>section(yy,o)),()=>paint);
+    const front=[[cf,B],...nose];
+    loft(front.map(([yy,o])=>section(yy,o)),r=>paintOr(r,1+shellFrom,paint));
+  } else {
+    const all=[...tail,[cf-.1,B],...nose];
+    loft(all.map(([yy,o])=>section(yy,o)),r=>paintOr(r,tail.length+1+shellFrom,paint));
+  }
+  {
+    // The tail's end panel, and the grille in its shell: a nickel lip, then the grille
+    // recessed behind it, with bars on Full.
+    const end=section(...tail[0]);
+    fan(end,[0,yr+.4,.86],paint);
+    const [fy,fo]=nose.at(-1),rim=section(fy,fo),c=mean(rim);
+    const inner=rim.map(([a,b,cc])=>[c[0]+(a-c[0])*.84,b-.012,c[2]+(cc-c[2])*.86]);
+    loft([rim,inner],()=>nickel,{inside:()=>[0,fy-.4,c[2]]});
+    fan(inner,[0,fy-.4,c[2]],grille,[c[0],c[1]-.03,c[2]]);
+    if(!light) for(let i=-3;i<=3;i++) {
+      const bx=i*.075,yb=fy+.03*Math.max(0,1-Math.abs(bx)/.38)-.018;
+      face([[bx-.007,yb,.6],[bx+.007,yb,.6],[bx+.007,yb,1.08-.12*(bx/.3)**2],[bx-.007,yb,1.08-.12*(bx/.3)**2]],[bx,yb-.3,.8],nickel);
+    }
+    if(!light) block(x,y+2.04*s,1.2,.05,.05,.06,nickel);
+  }
+
+  // --- The cabin: posts and glass, the roof rounded down at the back, the windscreen raked.
+  {
+    // The back of the cabin rounds over in plan and in profile through `round` stations; the
+    // front edge of the roof turns down to the windscreen.
+    const round=(y0,post)=>(light?[0,Math.PI/2]:[0,Math.PI/6,Math.PI/3,Math.PI/2]).map((phi,i,all)=>{
+      const q=1-Math.sin(phi);
+      return [y0+.22*(1-Math.cos(phi)),{sx:1-.075*q,sz:1-.26*q},i<all.length-1?1:post];
+    });
+    const st=open
+      ? [...round(cr-.08,0),[cf-.08,{},1],[cf,{rake:.12,sx:.985,sz:.965}]]
+      : light
+        ? [...round(-1.92,0),[.46,{},1],[cf,{rake:.12,sx:.985,sz:.965}]]
+        : [...round(-1.92,1),[-1.45,{},0],[-.47,{},1],[-.37,{},0],[.44,{},1],[cf-.05,{rake:.04},1],[cf,{rake:.12,sx:.985,sz:.965}]];
+    const rings=st.map(([yy,o])=>cabin(yy,o)),last=rings[0].length-2;
+    // Band r's sides are paint where a post stands (st[r][2]), glass between (open: none).
+    loft(rings,(r,i)=>i>0&&i<last?paint:st[r][2]?paint:open?null:glass,{closed:false,inside:r=>[0,(st[r][0]+st[r+1][0])/2,1.2]});
+    const back=rings[0],front=rings.at(-1),yb=st[0][0],yf=cf;
+    // The header over the windscreen and over the back light.
+    fan(front.slice(1,-1),[0,yf-.4,1.5],paint);
+    fan(back.slice(1,-1),[0,yb+.4,1.5],paint);
+    if(!open) {
+      face([front[0],front.at(-1),front.at(-2),front[1]],[0,yf-.4,1.4],glass);
+      face([back[0],back.at(-1),back.at(-2),back[1]],[0,yb+.4,1.4],paint);
+      // The back light, a small rounded oblong.
+      const n=light?4:8,lite=Array.from({length:n},(_,i)=>{
+        const a=2*Math.PI*(i+.5)/n,cx=Math.cos(a),cz=Math.sin(a);
+        return [.3*Math.sign(cx)*Math.abs(cx)**.4,yb-.006,1.43+.09*Math.sign(cz)*Math.abs(cz)**.4];
+      });
+      fan(lite,[0,yb+.4,1.43],glass);
+    } else {
+      // The back light's frame; the glass and the windscreen are the caller's.
+      for(const k of [-1,1]) {
+        const a=k<0?back[0]:back.at(-1),b=k<0?back[1]:back.at(-2);
+        face([a,[k*.55,yb,a[2]],[k*.55,yb,b[2]],b],[0,yb+.4,1.4],paint);
+      }
+    }
+    if(!light) for(const k of [-1,1]) block(x+k*.758,y-.575*s,1.08,.012,2.25,.035,nickel);   // belt moulding
+  }
+
+  // --- Running gear: frame, running boards, fenders, wheels.
+  block(x,y-.05*s,.38,1.24,3.7,.2,black);
+  // A fender: a crowned, skirted band over the wheel from its low lip, over the crown and on
+  // round, then swept down to the end of the running board.
+  const fender=(k,cy,front)=>{
+    const Rf=.46,cz=.414,nA=light?4:11,nS=light?2:4;
+    const a0=front?-.12:Math.PI+.12,a1=front?Math.PI-.9:.9,dir=Math.sign(a1-a0);
+    const path=[];
+    for(let i=0;i<=nA;i++) { const a=a0+(a1-a0)*i/nA; path.push([cy+Rf*Math.cos(a),cz+Rf*Math.sin(a)]); }
+    const [py,pz]=path.at(-1),end=front?[.58,.47]:[-.81,.47];
+    const l=Math.hypot(end[0]-py,end[1]-pz)*.5,ctrl=[py-dir*Math.sin(a1)*l,pz+dir*Math.cos(a1)*l];
+    for(let i=1;i<=nS;i++) {
+      const t=i/nS,u=1-t;
+      path.push([u*u*py+2*u*t*ctrl[0]+t*t*end[0],u*u*pz+2*u*t*ctrl[1]+t*t*end[1]]);
+    }
+    const across=light?[[.62,0],[.78,.035],[.95,0],[.95,-.08]]:[[.62,-.05],[.62,0],[.77,.04],[.925,.012],[.95,-.09]];
+    const rings=path.map((p,i)=>{
+      const q=path[Math.min(i+1,path.length-1)],o=path[Math.max(i-1,0)];
+      let ny=-(q[1]-o[1]),nz=q[0]-o[0];
+      if(ny*(p[0]-cy)+nz*(p[1]-cz+.2)<0) { ny=-ny; nz=-nz; }
+      const h=Math.hypot(ny,nz); ny/=h; nz/=h;
+      return across.map(([u,v])=>[k*u,p[0]+ny*v,p[1]+nz*v]);
+    });
+    loft(rings,()=>black,{closed:!light,inside:light?(r=>{const [p0,p1]=[path[r],path[r+1]];return [k*.78,(p0[0]+p1[0])/2-(p0[0]+p1[0]-2*cy)*.5,(p0[1]+p1[1])/2-.4];}):null});
+  };
+  // A wheel turned about its axle: the hub cap, the painted disc, the tyre's wall and tread.
+  // `cx` is the outer face; `dir` is +1 for the right-hand wheels (outer face at +x).
+  const wheel=(cx,cy,cz,dir,r,spare=false)=>{
+    const n=light?10:16,w=.17;
+    const at=(rad,a,o)=>spare?[cx+rad*Math.cos(a),cy+dir*o,cz+rad*Math.sin(a)]:[cx+dir*o,cy+rad*Math.cos(a),cz+rad*Math.sin(a)];
+    const prof=light?[[0,.035,nickel],[.5*r,.012,wheelTint],[r,0,tyre],[r,-w,tyre]]
+      :[[0,.05,nickel],[.28*r,.03,nickel],[.66*r,.006,wheelTint],[.95*r,0,tyre],[r,-.035,tyre],[r,-w+.02,tyre]];
+    const rings=prof.slice(1).map(([rad,o])=>Array.from({length:n},(_,i)=>at(rad,2*Math.PI*i/n,o)));
+    const axle=at(0,0,-w/2);
+    fan(rings[0],axle,prof[0][2],at(0,0,prof[0][1]));
+    loft(rings,r=>prof[r+2][2],{inside:()=>axle});
+  };
+  for(const k of [-1,1]) {
     block(x+k*.8,y-.08*s,.42,.3,1.62,.05,black);
     for(const end of [-1,1]) {
-      const cy=1.43*end,front=end>0;
-      fender(k*.79,cy,.45,front?-.15:Math.PI+.15,front?Math.PI-.25:.25,light?4:7,
-        front?[cy-.85,.47]:[cy+.62,.47]);
-      wheel(k*.92,cy,.414,k,.367,light?10:12);
+      fender(k,1.43*end,end>0);
+      if(!open) wheel(k*.92,1.43*end,.414,k,.367);
     }
   }
-  if(!light) wheel(0,-2.17,.78,-1,.36,12,true);
+  if(!light) wheel(0,-2.17,.78,-1,.36,true);
+
+  // --- Brightwork: bullet headlamps on stalks, tail lamps, bowed bumpers.
+  for(const k of [-1,1]) {
+    const lx=k*.58,ly=1.95,lz=1.0,n=light?6:10;
+    const prof=light?[[-.1,0],[0,.115],[.06,.115]]:[[-.13,0],[-.1,.06],[-.04,.105],[.04,.12],[.07,.115]];
+    const rings=prof.slice(1).map(([dy,rad])=>Array.from({length:n},(_,i)=>{
+      const a=2*Math.PI*i/n; return [lx+rad*Math.cos(a),ly+dy,lz+rad*Math.sin(a)];
+    }));
+    fan(rings[0],[lx,ly,lz],nickel,[lx,ly+prof[0][0],lz]);
+    loft(rings,()=>nickel,{inside:()=>[lx,ly,lz]});
+    fan(rings.at(-1),[lx,ly,lz],lens,[lx,ly+prof.at(-1)[0]+.015,lz]);
+    if(light) continue;
+    block(x+lx,y+ly*s,.6,.04,.04,.3,nickel);
+    block(x+k*.6,y-2.03*s,.78,.08,.05,.08,tailRed);
+  }
+  for(const end of [-1,1]) {
+    const m=light?3:8,ring=light?[[.03,.055],[-.03,.055],[-.03,-.055],[.03,-.055]]
+      :Array.from({length:6},(_,i)=>[.03*Math.cos(Math.PI*i/3),.055*Math.sin(Math.PI*i/3)]);
+    const path=Array.from({length:m+1},(_,i)=>{
+      const bx=-.88+1.76*i/m,t=Math.abs(bx)/.88;
+      return [bx,end*(2.205+.025*(1-t*t)-.05*Math.max(0,(t-.8)/.2)**2),.42];
+    });
+    const rings=path.map(([px,py,pz])=>ring.map(([dy,dz])=>[px,py+dy,pz+dz]));
+    loft(rings,()=>nickel);
+    if(light) continue;
+    fan(rings[0],[path[1][0],path[1][1],.42],nickel);
+    fan(rings.at(-1),[path.at(-2)[0],path.at(-2)[1],.42],nickel);
+  }
   solid(x,y,1.86,4.45,1.89);
 }
 

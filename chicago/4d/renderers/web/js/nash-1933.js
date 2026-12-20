@@ -74,7 +74,7 @@ export function addNash1933(result,ground,confidence,detail,flags) {
     for(const s of sides) {
       const x=s*1.35;
       const lift=(x,y,h,...etc)=>block(x,y,z-.045+h,...etc);
-      parkedCar({block:lift,solid:()=>{},quad,pos:(a,b,h)=>pos(a,b,z-.045+h),light},x,0,s,
+      parkedCar({block:lift,solid:()=>{},quad,tri:(a,b,c,tint)=>{for(const p of [a,b,c])push(p,tint)},pos:(a,b,h)=>pos(a,b,z-.045+h),light},x,0,s,
         enamel[(i+(s>0?0:3))%8]);
       if(!light){
         // Slim grille, hood spine, sill and division of the side lights.

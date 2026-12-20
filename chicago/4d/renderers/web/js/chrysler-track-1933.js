@@ -146,26 +146,19 @@ function sedan(paint,light) {
     quad(...s,tint);
     if(z>.05)quad(...r.reverse(),tint);
   }
-  const near=(a,b)=>Math.abs(a-b)<.001;
-  // The parked plan without its solid body, belt and glass (and the hubs
-  // the turning wheels stand in for).
-  parkedCar({block:(x,y,z,w,d,h,tint,scale)=>{
-    if((near(w,.06)&&near(d,.33)) || (near(w,1.54)&&near(d,4.32)) || (near(w,1.63)&&near(d,2.62)) || (near(w,1.54)&&near(d,2.46)))return null;
-    return block(x,y,z,w,d,h,tint,scale);
-  },solid:()=>{},quad:()=>{},pos,light:false},0,0,1,paint);
+  // T-4447: the parked sedan's rounded body, fenders, lamps and bumpers, its cabin left open
+  // between y0 and y1 (no glass, no body over the seats) and its road wheels left to wheel()
+  // below, which turns them.
   const S=SEDAN, [y0,y1]=S.cabin, W=S.side, fl=S.floor;
+  const tri=(a,b,d,tint)=>{color.set(tint);for(const v of [a,b,d]){p.push(...v);c.push(color.r,color.g,color.b);}};
+  parkedCar({block,solid:()=>{},quad,tri,pos,light,open:{cabin:[y0,y1]}},0,0,1,paint);
   const trim='#6b5845', mohair='#5c4a3a', dash='#4a3426', floor='#2f2a26', head='#c9bb9c';
-  // The engine's body ahead of the cabin, the boot behind it.
-  block(0,(y1+2.16)/2,.35,1.54,2.16-y1,.59,paint);
-  block(0,(y0-2.16)/2,.35,1.54,y0+2.16,.85,paint);
   // The floor, and the door panels: paint outside, trim inside.
   quad(pos(-W,y0,fl),pos(W,y0,fl),pos(W,y1,fl),pos(-W,y1,fl),floor);
   for(const k of [-1,1]){
     const x=k*W, a=pos(x,y0,.35), b=pos(x,y1,.35), d=pos(x,y1,1.2), e=pos(x,y0,1.2);
     if(k>0)both(a,b,d,e,paint,trim); else both(e,d,b,a,paint,trim);
     block(x,(y0+y1)/2,1.2,.07,y1-y0,.04,paint);                 // the belt rail
-    block(x*.97,.72,1.2,.06,.06,.55,paint);                      // the windshield pillar
-    block(x*.97,y0+.05,1.2,.06,.1,.55,paint);                    // the rear quarter
   }
   // The back of the cabin under the back light, and the dash with the scuttle.
   both(pos(-W,y0,fl),pos(W,y0,fl),pos(W,y0,1.2),pos(-W,y0,1.2),paint,trim);
@@ -192,7 +185,7 @@ function sedan(paint,light) {
     block(0,back-.06,S.cushion,1.36,.12,.58,mohair);
   }
   // The headliner under the roof.
-  quad(pos(-.74,y1-.05,1.73),pos(.74,y1-.05,1.73),pos(.74,y0+.05,1.73),pos(-.74,y0+.05,1.73),head);
+  quad(pos(-.64,y1-.05,1.7),pos(.64,y1-.05,1.7),pos(.64,y0+.05,1.7),pos(-.64,y0+.05,1.7),head);   // inside the roof's rolled edges
   return geometry(p,c);
 }
 /** The windshield and the back light: the only glass with the side windows down. */

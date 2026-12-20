@@ -71,8 +71,13 @@ function builder(light) {
     hull([-1,1].map(k=>[[-1,1],[-1,-1],[1,-1],[1,1]].map(([u,v])=>
       [x+k*l/2,y+u*w/2,z+v*h/2])),c);
   }
+  // T-4447: each top corner is a quarter round (four steps, two on Light), not a bevel.
   function body(c,rows,edge) {
-    hull(rows.map(([x,w,z,h,r])=>[[-w+r,h],[-w,h-r],[-w,z],[w,z],[w,h-r],[w-r,h]].map(([u,v])=>[x,u,v])),c,edge);
+    const n=light?2:4,arc=a0=>Array.from({length:n+1},(_,i)=>a0+Math.PI/2*i/n);
+    hull(rows.map(([x,w,z,h,r])=>[
+      ...arc(Math.PI/2).map(a=>[-w+r+r*Math.cos(a),h-r+r*Math.sin(a)]),
+      [-w,z],[w,z],
+      ...arc(0).map(a=>[w-r+r*Math.cos(a),h-r+r*Math.sin(a)])].map(([u,v])=>[x,u,v])),c,edge);
   }
   function disc(x,y,z,r,d,c,front=false) {
     const steps=light?8:10;
@@ -216,9 +221,13 @@ function builder(light) {
       }
     }
     const roof=Array.from({length:37},(_,i)=>-7.28+11.56*i/36);
-    hull(roof.map(x=>[[-1,2.68],[-1.18,2.64],[-1.28,2.53],[-1.3,2.33],
-      [1.3,2.33],[1.28,2.53],[1.18,2.64],[1,2.68]].map(([u,v])=>[x,u,v])),
-      ivory,(i,j)=>j===3||j===7 ? false : i>1 && i<34 && i%2 ? blue : ivory);
+    // T-4447: the rolled edges in finer steps (six on Full, three on Light).
+    const m=light?3:6,roll=Array.from({length:m+1},(_,i)=>{
+      const a=Math.PI/2*(1+i/m),c=Math.cos(a),q=Math.sin(a);
+      return [-1+.3*Math.sign(c)*Math.abs(c)**.85,2.33+.35*q**.85];
+    });
+    hull(roof.map(x=>[...roll,...roll.map(([u,v])=>[-u,v]).reverse()].map(([u,v])=>[x,u,v])),
+      ivory,(i,j)=>j===m||j===2*m+1 ? false : i>1 && i<34 && i%2 ? blue : ivory);
     // Only the rolled edges are striped. Span the flat, solid-colour
     // middle and underside in one piece each.
     quad([-7.28,-1,2.68],[4.28,-1,2.68],[4.28,1,2.68],[-7.28,1,2.68],ivory);
@@ -257,8 +266,8 @@ function builder(light) {
     // Front power unit. Split swept windscreen, round bonnet vents,
     // upright radiator and individual bezels on either side.
     bone=1;
-    body(blue,[[4.45,.72,.29,.87,.14],[4.77,1.09,.24,1.27,.20],
-      [5.47,1.15,.23,1.41,.15],[6.79,1.04,.22,1.29,.18],[7.42,.72,.31,1.2,.19]]);
+    body(blue,[[4.45,.72,.29,.87,.14],[4.55,.93,.27,1.1,.17],[4.77,1.09,.24,1.27,.20],
+      [5.47,1.15,.23,1.41,.15],[6.79,1.04,.22,1.29,.18],[7.1,.95,.24,1.26,.19],[7.3,.84,.27,1.23,.19],[7.42,.72,.31,1.2,.19]]);
     // The guide shows daylight through the split screen and arched side
     // lights. Model the framing around open apertures in both detail tiers.
     body(ivory,[[4.47,.82,1.06,1.47,.08],[4.7,.93,1.19,1.47,.04],

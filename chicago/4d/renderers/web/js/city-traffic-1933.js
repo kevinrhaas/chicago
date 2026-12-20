@@ -416,12 +416,43 @@ function builder(detail, cut = Infinity, lid = null) {
     if (caps) for (const ring of [rings[0], rings[rings.length - 1]])
       for (let i = 1; i < ring.length - 1; i++) tri(ring[0], ring[i], ring[i + 1], h);
   }
-  /** A section across the vehicle at x: a box with its top corners rounded. */
-  function section(x, w, z0, z1, r) {
-    const n = light ? 1 : 3, pts = [[x, -w, z0], [x, w, z0]];
+  /** A section across the vehicle at x: a box with its top corners rounded and its top crowned
+   *  by `crown` (T-4447: five steps a corner on Full, two on Light, where it was three and one). */
+  function section(x, w, z0, z1, r, crown = 0) {
+    const n = light ? 2 : 5, pts = [[x, -w, z0], [x, w, z0]];
     for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI / 2; pts.push([x, w - r + r * Math.cos(a), z1 - r + r * Math.sin(a)]); }
+    pts.push([x, 0, z1 + crown]);
     for (let i = 0; i <= n; i++) { const a = Math.PI / 2 + (i / n) * Math.PI / 2; pts.push([x, -w + r + r * Math.cos(a), z1 - r + r * Math.sin(a)]); }
     return pts;
+  }
+  /** A profile [[x, z], ...] made smooth: Catmull-Rom points between each pair on Full. */
+  function smooth(profile) {
+    if (light) return profile;
+    const out = [];
+    for (let i = 0; i < profile.length; i++) {
+      out.push(profile[i]);
+      if (i + 1 === profile.length) break;
+      const p0 = profile[Math.max(i - 1, 0)], p1 = profile[i], p2 = profile[i + 1], p3 = profile[Math.min(i + 2, profile.length - 1)];
+      out.push([0, 1].map((k) => (-p0[k] + 9 * p1[k] + 9 * p2[k] - p3[k]) / 16));
+    }
+    return out;
+  }
+  /** A wing over a wheel along a profile [[x, z], ...] from y0 (inner) to y1 (outer): a crowned
+   *  top, its outer edge turned down in a skirt. */
+  function wing(profile, y0, y1, h) {
+    const m = (y0 + y1) / 2;
+    loft(smooth(profile).map(([x, z]) => [[x, y0, z], [x, m, z + 0.03], [x, y1, z - 0.02], [x, y1, z - 0.13], [x, y0, z - 0.1]]), h);
+  }
+  /** A bullet lamp pointing along +x (or -x with `back`): its shell and its lens. */
+  function lamp(x, y, z, r, back = false) {
+    const n = light ? 6 : 10, d = back ? -1 : 1;
+    const prof = light ? [[-0.9, 0.55], [0, 1], [0.45, 1]] : [[-1.1, 0.25], [-0.8, 0.6], [-0.3, 0.92], [0.25, 1], [0.5, 0.95]];
+    const rings = prof.map(([o, k]) => Array.from({ length: n }, (_, i) => {
+      const a = i / n * Math.PI * 2; return [x + d * o * r, y + k * r * Math.sin(a), z + k * r * Math.cos(a)];
+    }));
+    loft(rings, CHROME, false);
+    const tip = [x + d * (prof[0][0] - 0.15) * r, y, z], lens = [x + d * (prof.at(-1)[0] + 0.12) * r, y, z];
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri(tip, rings[0][j], rings[0][i], CHROME); tri(lens, rings.at(-1)[i], rings.at(-1)[j], LAMP); }
   }
   /** A cylinder whose axis runs across the vehicle (a wheel) or along it (`along`). */
   function drum(x, y, z, r, w, h, along = false, n = light ? 8 : 14) {
@@ -431,12 +462,22 @@ function builder(detail, cut = Infinity, lid = null) {
     });
     loft([ring(-w / 2), ring(w / 2)], h);
   }
+  /** T-4447: a wheel turned about its axle, its outer face toward the side it is on: a domed hub
+   *  cap, the painted disc, the tyre's rounded wall and its tread. */
   function wheel(x, y, r, w = 0.15, hub = CHROME) {
-    drum(x, y, r, r, w, TYRE);
-    if (detail === 'far' || detail === 'distant') return;
-    const k = Math.sign(y) || 1;
-    drum(x, y + k * 0.02, r, r * 0.66, w, 0x2c2a27);
-    drum(x, y + k * 0.05, r, r * 0.22, w, hub, false, 8);
+    if (detail === 'far' || detail === 'distant') { drum(x, y, r, r, w, TYRE); return; }
+    const k = Math.sign(y) || 1, n = light ? 10 : 16, o = w / 2;
+    const prof = light ? [[0.5 * r, o + 0.012, 0x2c2a27], [r, o, TYRE], [r, -o, TYRE]]
+      : [[0.24 * r, o + 0.035, hub], [0.66 * r, o + 0.012, 0x2c2a27], [0.95 * r, o, TYRE], [r, o - 0.03, TYRE], [r, -o + 0.03, TYRE], [0.9 * r, -o, TYRE]];
+    const rings = prof.map(([rad, off]) => Array.from({ length: n }, (_, i) => {
+      const a = i / n * Math.PI * 2; return [x + rad * Math.sin(a), y + k * off, r + rad * Math.cos(a)];
+    }));
+    const tip = [x, y + k * (o + (light ? 0.03 : 0.06)), r];
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      tri(tip, rings[0][i], rings[0][j], light ? 0x2c2a27 : hub);
+      for (let b = 1; b < rings.length; b++) quad(rings[b - 1][i], rings[b - 1][j], rings[b][j], rings[b][i], prof[b][2]);
+    }
   }
   function geometry() {
     const g = new THREE.BufferGeometry();
@@ -448,7 +489,7 @@ function builder(detail, cut = Infinity, lid = null) {
     g.computeBoundingSphere();
     return g;
   }
-  return { box, loft, section, drum, wheel, quad, tri, geometry, light, detail, paint(on) { P = on ? 1 : 0; } };
+  return { box, loft, section, wing, lamp, drum, wheel, quad, tri, geometry, light, detail, paint(on) { P = on ? 1 : 0; } };
 }
 
 /** A closed four-door sedan of 1928-31 (a Ford Model A Tudor's size and lines; reconstructed). */
@@ -472,23 +513,24 @@ function sedan(b, coupe = false) {
   for (const x of [1.31, -1.32]) for (const k of [-1, 1]) b.wheel(x, k * 0.71, 0.36);
   b.box(-0.15, 0, 0.36, 3.1, 1.15, 0.14, BLACK);                // frame and splash aprons
   for (const k of [-1, 1]) b.box(-0.18, k * 0.85, 0.41, 2.05, 0.17, 0.035, BLACK); // running boards
-  // Black front and rear wings sweeping down to the running boards.
-  const wing = (profile, y0, y1) => b.loft(profile.map(([x, z]) => [[x, y0, z], [x, y1, z - 0.02], [x, y1, z - 0.13], [x, y0, z - 0.1]]), BLACK);
+  // Black front and rear wings sweeping down to the running boards: crowned, with a skirt.
   for (const k of [-1, 1]) {
     const y0 = k * 0.53, y1 = k * 0.93;
-    wing([[2.0, 0.55], [1.85, 0.7], [1.62, 0.81], [1.31, 0.85], [1.05, 0.79], [0.9, 0.63], [0.76, 0.45]], y0, y1);
-    wing([[-0.86, 0.45], [-1.0, 0.66], [-1.15, 0.8], [-1.32, 0.86], [-1.55, 0.82], [-1.76, 0.67], [-1.92, 0.5]], y0, y1);
+    b.wing([[2.0, 0.55], [1.85, 0.7], [1.62, 0.81], [1.31, 0.85], [1.05, 0.79], [0.9, 0.63], [0.76, 0.45]], y0, y1, BLACK);
+    b.wing([[-0.86, 0.45], [-1.0, 0.66], [-1.15, 0.8], [-1.32, 0.86], [-1.55, 0.82], [-1.76, 0.67], [-1.92, 0.5]], y0, y1, BLACK);
   }
   b.paint(true);
   const W = 0xffffff;
-  // Hood, cowl and body in one sweep from the radiator to the tail.
-  b.loft([b.section(1.62, 0.4, 0.62, 1.1, 0.06), b.section(0.75, 0.45, 0.58, 1.14, 0.07),
-    b.section(0.55, 0.7, 0.5, 1.16, 0.06), b.section(0.4, 0.79, 0.48, 1.16, 0.05),
-    b.section(coupe ? -1.4 : -1.55, 0.8, 0.48, 1.16, 0.05), b.section(-1.8, 0.7, 0.54, coupe ? 1.05 : 1.12, coupe ? 0.2 : 0.1)], W);
-  // The closed cab.
-  const cab = coupe ? [[0.52, 0.73, 1.7, 0.06], [0.3, 0.76, 1.76, 0.08], [-0.42, 0.76, 1.76, 0.08], [-0.7, 0.72, 1.56, 0.16]]
-    : [[0.52, 0.73, 1.7, 0.06], [0.3, 0.76, 1.76, 0.08], [-1.3, 0.76, 1.76, 0.08], [-1.62, 0.7, 1.62, 0.18]];
-  b.loft(cab.map(([x, w, z1, r]) => b.section(x, w, 1.15, z1, r)), W);
+  // Hood, cowl and body in one sweep from the radiator to the tail; T-4447: the hood crowned,
+  // the tail rounded in plan.
+  b.loft([b.section(1.62, 0.4, 0.62, 1.1, 0.12, 0.02), b.section(0.75, 0.45, 0.58, 1.14, 0.14, 0.02),
+    b.section(0.55, 0.7, 0.5, 1.16, 0.08), b.section(0.4, 0.79, 0.48, 1.16, 0.06),
+    b.section(coupe ? -1.4 : -1.5, 0.8, 0.48, 1.16, 0.06), b.section(-1.68, 0.77, 0.5, 1.15, 0.1),
+    b.section(-1.79, 0.69, 0.54, coupe ? 1.06 : 1.12, coupe ? 0.2 : 0.14), b.section(-1.84, 0.55, 0.6, coupe ? 0.98 : 1.04, 0.18)], W);
+  // The closed cab: a crowned roof, its edges rolled and its back rounded over.
+  const cab = coupe ? [[0.52, 0.73, 1.7, 0.1], [0.3, 0.76, 1.76, 0.14], [-0.42, 0.76, 1.76, 0.14], [-0.6, 0.74, 1.68, 0.18], [-0.7, 0.7, 1.56, 0.2]]
+    : [[0.52, 0.73, 1.7, 0.1], [0.3, 0.76, 1.76, 0.14], [-1.3, 0.76, 1.76, 0.14], [-1.5, 0.74, 1.71, 0.18], [-1.62, 0.68, 1.6, 0.22]];
+  b.loft(cab.map(([x, w, z1, r]) => b.section(x, w, 1.15, z1, r, 0.03)), W);
   b.paint(false);
   // Glass: windscreen, door and quarter lights, rear light; the black top insert.
   b.quad([0.535, -0.66, 1.2], [0.535, 0.66, 1.2], [0.535, 0.66, 1.65], [0.535, -0.66, 1.65], GLASS);
@@ -497,7 +539,7 @@ function sedan(b, coupe = false) {
     b.quad([x0, k * 0.768, 1.23], [x1, k * 0.768, 1.23], [x1, k * 0.768, 1.66], [x0, k * 0.768, 1.66], GLASS);
   const back = coupe ? -0.69 : -1.61;
   b.quad([back - 0.01, -0.3, 1.34], [back - 0.01, 0.3, 1.34], [back - 0.01, 0.3, 1.52], [back - 0.01, -0.3, 1.52], GLASS);
-  if (!coupe) b.quad([0.15, -0.58, 1.768], [-1.2, -0.58, 1.768], [-1.2, 0.58, 1.768], [0.15, 0.58, 1.768], ROOF);
+  if (!coupe) for (const k of [-1, 1]) b.quad([0.15, k * 0.5, 1.771], [-1.2, k * 0.5, 1.771], [-1.2, 0, 1.795], [0.15, 0, 1.795], ROOF);
   for (const k of [-1, 1]) b.box(coupe ? -0.05 : -0.5, k * 0.805, 1.14, coupe ? 1.9 : 2.75, 0.02, 0.035, BLACK); // belt moulding
   // Radiator shell, grille, lamps and bumpers.
   b.box(1.67, 0, 0.86, 0.1, 0.8, 0.56, CHROME);
@@ -505,8 +547,7 @@ function sedan(b, coupe = false) {
   b.box(1.67, 0, 1.17, 0.06, 0.06, 0.07, CHROME);
   b.box(1.76, 0, 0.98, 0.04, 0.95, 0.03, CHROME);
   for (const k of [-1, 1]) {
-    b.drum(1.82, k * 0.46, 1.02, 0.1, 0.14, CHROME, true);
-    b.drum(1.895, k * 0.46, 1.02, 0.085, 0.012, LAMP, true);
+    b.lamp(1.84, k * 0.46, 1.02, 0.105);
     b.box(-1.83, k * 0.55, 0.8, 0.06, 0.08, 0.08, TAIL);
   }
   for (const z of [0.41, 0.49]) { b.box(2.04, 0, z, 0.05, 1.72, 0.05, CHROME); b.box(-2.02, 0, z, 0.05, 1.6, 0.05, CHROME); }
@@ -533,21 +574,21 @@ function truck(b) {
   for (const k of [-1, 1]) { b.wheel(1.95, k * 0.72, 0.39); b.wheel(-1.45, k * 0.66, 0.42, 0.16); b.wheel(-1.45, k * 0.86, 0.42, 0.16); }
   b.box(-0.25, 0, 0.66, 5.0, 0.9, 0.16, BLACK);
   for (const k of [-1, 1]) {
-    b.loft([[2.55, 0.6], [2.35, 0.78], [2.1, 0.9], [1.95, 0.92], [1.7, 0.86], [1.45, 0.65], [1.3, 0.5]]
-      .map(([x, z]) => [[x, k * 0.55, z], [x, k * 0.95, z - 0.02], [x, k * 0.95, z - 0.14], [x, k * 0.55, z - 0.1]]), BLACK);
+    b.wing([[2.55, 0.6], [2.35, 0.78], [2.1, 0.9], [1.95, 0.92], [1.7, 0.86], [1.45, 0.65], [1.3, 0.5]], k * 0.55, k * 0.95, BLACK);
     b.box(0.95, k * 0.92, 0.52, 0.75, 0.2, 0.035, BLACK);
   }
   b.paint(true);
-  b.loft([b.section(2.3, 0.42, 0.7, 1.2, 0.06), b.section(1.25, 0.47, 0.66, 1.25, 0.07)], 0xffffff);
-  b.loft([b.section(1.25, 0.8, 0.62, 2.08, 0.06), b.section(0.25, 0.8, 0.62, 2.08, 0.06)], 0xffffff);
+  // T-4447: the hood crowned; the cab's corners rounded in plan and its roof crowned.
+  b.loft([b.section(2.3, 0.42, 0.7, 1.2, 0.12, 0.02), b.section(1.25, 0.47, 0.66, 1.25, 0.14, 0.02)], 0xffffff);
+  b.loft([[1.25, 0.72], [1.21, 0.79], [0.29, 0.8], [0.25, 0.73]].map(([x, w]) => b.section(x, w, 0.62, 2.04, 0.1)), 0xffffff);
   b.paint(false);
-  b.box(0.75, 0, 2.1, 1.1, 1.66, 0.05, ROOF);
+  b.loft([[1.3, 0.74], [1.24, 0.82], [0.26, 0.82], [0.2, 0.74]].map(([x, w]) => b.section(x, w, 1.98, 2.1, 0.12, 0.03)), ROOF);
   b.quad([1.262, -0.66, 1.45], [1.262, 0.66, 1.45], [1.262, 0.66, 1.9], [1.262, -0.66, 1.9], GLASS);
   for (const k of [-1, 1]) b.quad([1.1, k * 0.81, 1.42], [0.6, k * 0.81, 1.42], [0.6, k * 0.81, 1.86], [1.1, k * 0.81, 1.86], GLASS);
   b.box(2.36, 0, 0.98, 0.1, 0.8, 0.58, CHROME);
   b.box(2.415, 0, 0.97, 0.012, 0.62, 0.48, GRILLE);
   b.box(2.46, 0, 1.1, 0.04, 0.95, 0.03, BLACK);
-  for (const k of [-1, 1]) { b.drum(2.5, k * 0.46, 1.12, 0.1, 0.14, CHROME, true); b.drum(2.575, k * 0.46, 1.12, 0.085, 0.012, LAMP, true); }
+  for (const k of [-1, 1]) b.lamp(2.52, k * 0.46, 1.12, 0.105);
   b.box(2.72, 0, 0.5, 0.06, 1.75, 0.07, BLACK);
   // The stake bed, its boards and a load of crates and a barrel.
   b.box(-1.28, 0, 1.0, 2.95, 2.0, 0.07, WOOD);
@@ -590,9 +631,14 @@ function streetcar(b) {
   b.loft(span.map(([x, w]) => sec(x, w, 2.82, 3.1)), CSL_CREAM);
   b.loft(span.map(([x, w]) => sec(x, w + 0.02, 1.86, 1.92)), CSL_RED, false);
   // Roof and its raised monitor.
-  const arch = (x, w) => Array.from({ length: 7 }, (_, i) => { const a = Math.PI * i / 6; return [x, -Math.cos(a) * w, 3.1 + Math.sin(a) * 0.25]; }).concat([[x, w * 0.98, 3.08], [x, -w * 0.98, 3.08]]);
-  b.loft(span.map(([x, w]) => arch(x, w + 0.04)).map((r) => r.slice(0, 7)), CSL_ROOF);
-  b.loft([[-L + 1.6, 0.78], [L - 1.6, 0.78]].map(([x, w]) => sec(x, w, 3.25, 3.6)), CSL_ROOF);
+  // T-4447: the arch in finer steps, its ends hooded down over the vestibules, and the monitor's
+  // ends bullnosed.
+  const m = b.light ? 6 : 12;
+  const arch = (x, w, rise = 0.25) => Array.from({ length: m + 1 }, (_, i) => { const a = Math.PI * i / m; return [x, -Math.cos(a) * w, 3.1 + Math.sin(a) * rise]; });
+  const hood = [[-L - 0.06, 0.92, 0.07], [-L, 1.0, 0.2], ...span.slice(1, -1).map(([x, w]) => [x, w, 0.25]), [L, 1.0, 0.2], [L + 0.06, 0.92, 0.07]];
+  b.loft(hood.map(([x, w, rise]) => arch(x, w + 0.04, rise)), CSL_ROOF);
+  b.loft([[-L + 0.95, 0.7, 3.32], [-L + 1.25, 0.77, 3.5], [-L + 1.6, 0.78, 3.6], [L - 1.6, 0.78, 3.6], [L - 1.25, 0.77, 3.5], [L - 0.95, 0.7, 3.32]]
+    .map(([x, w, z1]) => b.section(x, w, 3.25, z1, Math.min(0.1, (z1 - 3.25) * 0.8), 0.02)), CSL_ROOF);
   for (const k of [-1, 1]) b.quad([-L + 1.8, k * 0.785, 3.3], [L - 1.8, k * 0.785, 3.3], [L - 1.8, k * 0.785, 3.5], [-L + 1.8, k * 0.785, 3.5], 0x3b3833);
   // Side windows in pairs, with the sashes between them; the doors at the right front and rear.
   for (const k of [-1, 1]) {
@@ -665,24 +711,27 @@ function bus(b) {
   for (const k of [-1, 1]) { b.wheel(3.0, k * 0.92, 0.5, 0.2, GOLD); b.wheel(-2.5, k * 0.86, 0.52, 0.2, GOLD); b.wheel(-2.5, k * 1.05, 0.52, 0.18, GOLD); }
   b.box(0, 0, 0.62, 8.2, 1.3, 0.2, FRAME);
   // The bonnet and radiator ahead of the cab; black wings over the front wheels.
-  b.paint(true); b.loft([b.section(4.3, 0.55, 0.7, 1.55, 0.12), b.section(3.35, 0.62, 0.7, 1.68, 0.12)], 0xffffff); b.paint(false);
+  b.paint(true); b.loft([b.section(4.3, 0.55, 0.7, 1.55, 0.18, 0.02), b.section(3.35, 0.62, 0.7, 1.68, 0.2, 0.02)], 0xffffff); b.paint(false);
   b.box(4.38, 0, 1.12, 0.1, 1.0, 0.9, FRAME);
   b.box(4.44, 0, 1.12, 0.02, 0.82, 0.74, GRILLE);
   for (const k of [-1, 1]) {
     b.box(3.0, k * 0.95, 1.12, 1.25, 0.42, 0.06, FRAME);
-    b.drum(4.45, k * 0.62, 1.45, 0.13, 0.12, CHROME, true); b.drum(4.52, k * 0.62, 1.45, 0.11, 0.02, LAMP, true);
+    b.lamp(4.47, k * 0.62, 1.45, 0.13);
   }
   b.box(4.62, 0, 0.62, 0.1, 2.0, 0.14, FRAME);
   // Lower deck: the cab and saloon, lined in gold; the rear platform is open.
   b.paint(true);
-  b.box(-0.5, 0, 1.55, 7.6, 2 * W, 1.6, 0xffffff);          // lower body, x -4.3 .. 3.3
-  b.box(-0.62, 0, 3.28, 7.85, 2 * W - 0.04, 1.5, 0xffffff); // upper deck, overhanging the cab
+  // T-4447: the lower body (x -4.3 .. 3.3) and the upper deck overhanging the cab, their corners
+  // rounded in plan and their tops in section; the roof crowned and rounded at both ends.
+  const plan = (x0, x1, w, d) => [[x0, w - d], [x0 + 0.04, w - d * 0.35], [x0 + 0.12, w], [x1 - 0.12, w], [x1 - 0.04, w - d * 0.35], [x1, w - d]];
+  b.loft(plan(-4.3, 3.3, W, 0.12).map(([x, w]) => b.section(x, w, 0.75, 2.35, 0.06)), 0xffffff);
+  b.loft(plan(-4.545, 3.305, W - 0.02, 0.12).map(([x, w]) => b.section(x, w, 2.53, 4.03, 0.16)), 0xffffff);
   b.paint(false);
   const top = 4.03;
-  b.loft([-4.55, 3.28].map((x) => b.section(x, W - 0.02, top - 0.02, top + 0.12, 0.1)), ROOF_C);
+  b.loft(plan(-4.56, 3.3, W - 0.02, 0.14).map(([x, w]) => b.section(x, w, top - 0.04, top + 0.1, 0.12, 0.04)), ROOF_C);
   for (const k of [-1, 1]) {
     const y = k * (W + 0.005), yu = k * (W - 0.015);
-    for (const z of [1.18, 2.36, 2.56, 3.98]) b.box(-0.5, y, z, 7.6, 0.012, 0.05, GOLD);
+    for (const z of [1.18, 2.36, 2.56, 3.98]) b.box(-0.5, y, z, 7.3, 0.012, 0.05, GOLD);
     // Saloon windows (six a side) and the upper deck's seven.
     for (let i = 0; i < 6; i++) { const x0 = -3.0 + i * 1.02; b.quad([x0, y, 1.82], [x0 + 0.86, y, 1.82], [x0 + 0.86, y, 2.28], [x0, y, 2.28], GLASS); }
     b.quad([2.35, y, 1.7], [3.2, y, 1.7], [3.2, y, 2.3], [2.35, y, 2.3], GLASS);   // the cab
@@ -1691,8 +1740,12 @@ export function cityTraffic1933(doc, ground, confidence, detail = 'full', footpr
       const mesh = meshes[kind][lod], from = relayout ? 0 : parkedCount.get(mesh);
       for (const [attr, size] of [[mesh.instanceMatrix, 16], [mesh.instanceColor, 3]]) {
         if (!attr) continue;
-        attr.clearUpdateRanges();
+        // T-4447: three clears the ranges itself once it has uploaded them. Clearing them here
+        // threw away a relayout's whole range whenever a second draw came before the upload, so
+        // the parked cars kept the slots of an older layout: far boxes beside the eye, near
+        // models far off. Ranges now gather until they are uploaded (folded into one if many).
         if (mesh.count > from) attr.addUpdateRange(from * size, (mesh.count - from) * size);
+        if (attr.updateRanges.length > 8) { attr.clearUpdateRanges(); attr.addUpdateRange(0, mesh.count * size); }
         attr.needsUpdate = true;
       }
     }

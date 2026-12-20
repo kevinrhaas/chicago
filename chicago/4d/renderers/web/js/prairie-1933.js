@@ -81,7 +81,7 @@ export async function prairie1933(doc,ground,confidence,detail) {
   for(const [r,y] of [4,9.4,29,34.4].entries()) {
     for(let j=0;j<19;j++) {
       if((j*11+r*3)%17<3)continue;
-      parkedCar({block,solid,pos,quad,light},10+3.34*j,y,r%2?-1:1,
+      parkedCar({block,solid,pos,quad,tri:(a,b,c,tint)=>{color.set(tint);for(const v of [a,b,c]){xyz.push(...v);rgb.push(color.r,color.g,color.b);}},light},10+3.34*j,y,r%2?-1:1,
         [0x483834,0x3d444d,0x242623,0x34423b,0x5a453c][(j+r*2)%5]);
     }
   }
