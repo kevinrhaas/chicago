@@ -1,4 +1,76 @@
 export const CHANGELOG = [ // newest first
+  { v: 4034, ts: '2026-12-20T12:06:19.332Z', date: 'Dec 20, 2026, 6:06 AM CT', title: 'Far-off runners in 1871 use a quicker walk on desktops', kind: 'change',
+    items: [
+      'Distant people who run now play a faster walk instead of their own run, which keeps 1871 lighter on desktop memory.',
+    ] },
+  { v: 4033, ts: '2026-12-20T11:52:16.530Z', date: 'Dec 20, 2026, 5:52 AM CT', title: '1893: trains heard, ship signals, island globes, lit halls', kind: 'feature',
+    items: [
+      'The Intramural, the Alley L, the IC trains, the cable cars and the Moving Sidewalk are heard while they move.',
+      'The battleship Illinois\'s searchlights sweep the lake; her red and white lanterns spell messages and her scuttles glow.',
+      'All 130 Wooded Island lamps burn in coloured globes, hall windows glow, and the fire portrait is shaded.',
+    ] },
+  { v: 4032, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: '1871 cards name colleges, banks and offices kept in rooms', kind: 'feature',
+    items: [
+      'Thirty 1871 downtown buildings\' cards now list the colleges, dispensary, library, baths, banks and telegraph offices the 1871 directory prints there.',
+      'Each row quotes its printed directory line and page; which building is inferred from the street numbers.',
+    ] },
+  { v: 4031, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: '1871 newspaper offices and small hotels named on building cards', kind: 'feature',
+    items: [
+      'Forty-three papers, from the Evening Journal to the Western Rural, are named on their downtown buildings\' cards.',
+      'Four small hotels, among them the New York and Washington Houses on Randolph Street, are named too.',
+      'Offices whose building gives way to a landmark no longer sit on a card nobody can open.',
+    ] },
+  { v: 4030, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: 'Ogden\'s Grove and Conley\'s Patch appear in 1871', kind: 'feature',
+    items: [
+      'Ogden\'s Grove stands on Clybourn Avenue at Willow Street: a fenced wooded picnic grove with its hall and saloon, unburnt.',
+      'Conley\'s Patch, Monroe to Quincy Street west of Wells, is now low frame buildings instead of brick business blocks.',
+    ] },
+  { v: 4029, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: 'The West Side skating hall\'s card tells the park\'s story', kind: 'improvement',
+    items: [
+      'Washington Skating Park Hall\'s card now says where its ice lay: the whole block to Washington and Ada Streets, opened in 1863.',
+      'The ice itself is not drawn: no notice of the park after February 1867 was found.',
+    ] },
+  { v: 4028, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: '1871 Haymarket: hay on the wagons and the hay scales', kind: 'feature',
+    items: [
+      'The thirteen farmers\' wagons in the Haymarket now carry loose loads of hay, on phones too.',
+      'The city weigher\'s hay scales stand near Union Street: a wagon platform and a small scale house, placed by the Council\'s 1868 order.',
+    ] },
+  { v: 4027, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: '1871: more halls and buildings named on their fronts', kind: 'feature',
+    items: [
+      'The Masonic Temple on Dearborn and Wheeler\'s Building at Clark and South Water wear their names.',
+      'McKee\'s and Bowen\'s Buildings on Randolph and McCormick\'s on Lake, east of Wabash, are lettered too.',
+      'The Shepard Building on Dearborn south of Monroe is named, and each front\'s card says which building it is.',
+    ] },
+  { v: 4026, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: 'The old Catholic Cemetery\'s graves carry their crosses', kind: 'improvement',
+    items: [
+      'Painted wooden crosses, white marble crosses, headstones and foot-stones now mark its graves, as an 1850s visitor described them.',
+      'The graves lie in twenty-foot family lots with alleys between, some lots emptied as families moved their dead to Calvary.',
+    ] },
+  { v: 4025, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: 'The Couch tomb carries its family\'s name', kind: 'feature',
+    items: [
+      'In the old City Cemetery in 1871, the tomb\'s attic block shows COUCH in raised letters in a sunk panel, as photographs show it today.',
+    ] },
+  { v: 4024, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: '441 South Clark Street: C. V. Watson\'s boarding house', kind: 'add',
+    items: [
+      'Across Clark Street from St. Peter\'s church, a front\'s card names C. V. Watson\'s boarding house, as Edwards\' 1871 directory lists it.',
+      'The card quotes the directory\'s line and says what an 1894 account adds about the house.',
+    ] },
+  { v: 4023, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: '1871 Church of the Messiah rebuilt from its photographs', kind: 'feature',
+    items: [
+      'The Unitarian Church of the Messiah now stands on Wabash Avenue at Hubbard Court, built to John Carbutt\'s two stereographs.',
+      'Its old stand-in on the North Side is gone.',
+    ] },
+  { v: 4022, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: 'The old Catholic Cemetery gets graveled walks and arborvitae', kind: 'feature',
+    items: [
+      'Graveled walks run between the family lots, with a ten-foot thoroughfare through the middle.',
+      'Some family lots keep a dark clump of arborvitae among the graves, as Pinkerton saw them.',
+    ] },
+  { v: 4021, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: '1871: three academies read on the directory\'s page images', kind: 'add',
+    items: [
+      'The Prairie Avenue Seminary, a ladies\' school, stands on Prairie Avenue just south of Sixteenth Street.',
+      'The Christian Brothers\' academy stands at Van Buren Street and Fourth Avenue; it burns in the fire.',
+      'The Sisters of Charity\'s Academy of the Holy Name stands on Huron Street west of State.',
+    ] },
   { v: 4020, ts: '2026-12-20T10:27:34.143Z', date: 'Dec 20, 2026, 4:27 AM CT', title: 'Real surfaces across 1933: paving, paint, board and canvas', kind: 'change',
     items: [
       'Streets, walks and parking fields show asphalt, concrete, granite blocks and gravel.',

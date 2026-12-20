@@ -1,0 +1,18 @@
+{
+  "source_url": "https://freesound.org/people/craigsmith/sounds/675312/",
+  "creator": "craigsmith",
+  "description": "Steam train moving fast; steady. High-quality copies of Hollywood original optical and mag effects from the 1930s through the 1960s, transferred to full-track tape by USC Cinema, digitized by the uploader.",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved": "2026-12-19",
+  "source_page_sha256": "1b25a161bcdfac6f91074cf4362ce8acc3b6b7cf5aa466bf5a947edf039326b4",
+  "download_url": "https://cdn.freesound.org/previews/675/675312_2524442-hq.mp3",
+  "file_sha256": "f4b2d9f28a95d81493837645c40f13a3bab4a3e9e80ca7150dcbdd3f1c7c1dc8",
+  "file_bytes": 254112,
+  "source_audio": {
+    "codec_name": "mp3",
+    "sample_rate": "48000",
+    "channels": 1,
+    "bits_per_sample": 0
+  }
+}

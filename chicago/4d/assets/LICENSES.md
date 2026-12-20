@@ -3086,6 +3086,34 @@ Project-authored evidence metadata:
 audio/evidence/fireworks-1893.json
 ```
 
+1893 trains (T-4441): the fair's trains heard while they move, from three effects in an old film-studio library (Hollywood optical and mag effects of the 1930s-1960s, transferred by USC Cinema and digitized by the uploader).
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/438784_2524442-hq.mp3` | craigsmith, "G48-16-Riding Trolley.wav" — https://freesound.org/people/craigsmith/sounds/438784/ | CC0-1.0 |
+| `audio/originals/intake/675312_2524442-hq.mp3` | craigsmith, "S24-10 Steam train moving fast; steady.wav" — https://freesound.org/people/craigsmith/sounds/675312/ | CC0-1.0 |
+| `audio/originals/intake/675314_2524442-hq.mp3` | craigsmith, "S07-10 San Francisco cable car on turntable; then tracks.wav" — https://freesound.org/people/craigsmith/sounds/675314/ | CC0-1.0 |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/train-intramural-1893.json
+audio/evidence/train-steam-1893.json
+audio/evidence/train-cable-1893.json
+```
+
+1893 Moving Sidewalk (T-4441): the pier's Moving Sidewalk heard while it runs, from a modern airport moving walkway.
+
+| File | Creator and source | Rights |
+|---|---|---|
+| `audio/originals/intake/867851_7413715-hq.mp3` | jasonlee3071, "Moving walkway" — https://freesound.org/people/jasonlee3071/sounds/867851/ | CC0-1.0 |
+
+Project-authored evidence metadata:
+
+```text
+audio/evidence/sidewalk-1893.json
+```
+
 
 ## Prairie Avenue portraits and child body sources (T-3546–T-3548)
 

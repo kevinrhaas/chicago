@@ -374,6 +374,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     if (downtownTransit?.cable) {
       registerService(downtownTransit.cable.service);
       fairRuns.push(downtownTransit.cable);
+      // T-4441: heard while they move (fair-audio-1893.js trainHeard)
+      (out.fairTrains ??= []).push({ kind: 'cable', service: downtownTransit.cable.service });
     }
   }
   const approachSites=[];
@@ -614,8 +616,27 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     // T-4428: the Ferris Wheel's own lamps hang on its turning wheel and its pillars.
     const ferris = { wheel: out.group.getObjectByName('context:fair:ferris-wheel-1893:rim'),
       station: out.group.getObjectByName('context:fair:ferris-wheel-1893') };
+    // T-4441: the Wooded Island's lamp posts (Barrett p. 8), drawn by day, their coloured globes lit at night.
+    const { createIslandLamps } = await import('./island-lamps-1893.js');
+    const island = createIslandLamps({ ground, confidence, detail });
+    for (const mesh of island.meshes) { out.group.add(mesh); meshes.push(mesh); pickable.set(mesh, island.site); }
+    // T-4441: the battleship Illinois's two searchlights, her Ardois lanterns and her lamps (Barrett pp. 453-456),
+    // hung on the ship naval-1893.js draws on the Naval Pier (T-4439), where that ship is drawn.
+    const extraLamps = [{ lamps: island.lamps, tints: island.tints, group: 'wooded_island' }];
+    let extraSearchlights = [];
+    if (out.doc.id === 'jackson_park_neighborhood_1893') {
+      const [{ ILLINOIS, illinoisHalf }, ship] = await Promise.all([import('./naval-1893.js'), import('./illinois-lights-1893.js')]);
+      const water = out.doc.fair_basin?.water_m ?? 0.193;
+      // her Ardois lanterns spelling their messages, and her lamps inside through her side lights
+      extraLamps.push({ ...ship.illinoisArdois(ILLINOIS, water), group: 'illinois_lanterns' },
+        { ...ship.illinoisSideLights(ILLINOIS, illinoisHalf, water), group: 'illinois_side_lights' });
+      extraSearchlights = ship.illinoisSearchlights(ILLINOIS, water);
+    }
     const lights = createFairIllumination1893({ doc: out.doc, ground, detail, confidence,
-      bridgeLamps: crossings?.lamps ?? [], ferris: ferris.wheel && ferris.station ? ferris : null });
+      bridgeLamps: crossings?.lamps ?? [], ferris: ferris.wheel && ferris.station ? ferris : null,
+      extraLamps, extraSearchlights,
+      // T-4441: the halls' own lamps glow through their windows and glass roofs.
+      hallMaterials: out.group.children.filter((m) => /^context:fair:district:/.test(m.name ?? '')).map((m) => m.material) });
     for (const mesh of lights.meshes) out.group.add(mesh);
     out.illumination = lights;
     // T-4428: the fireworks from the platform in the lake, on the nights the sources give.
@@ -642,15 +663,18 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     if (rail.electric?.run) {
       registerService(rail.electric.run.service);
       fairRuns.push(rail.electric.run);
+      (out.fairTrains ??= []).push({ kind: 'intramural', service: rail.electric.run.service });
     }
     // T-4414: and the Alley L's trains run into the fair terminal over the Annex.
     if (rail.alley) {
       registerService(rail.alley.service);
       fairRuns.push(rail.alley);
+      (out.fairTrains ??= []).push({ kind: 'alley', service: rail.alley.service });
     }
     if (rail.terminal) {
       if (rail.terminal.service.stops.length) registerService(rail.terminal.service);
       fairRuns.push(rail.terminal);
+      (out.fairTrains ??= []).push({ kind: 'ic', service: rail.terminal.service });
     }
   }
   // T-4414: the Cottage Grove cable cars run down the scene's west edge, past the Midway.
@@ -668,6 +692,8 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       if (cottage.cable) {
         registerService(cottage.cable.service);
         fairRuns.push(cottage.cable);
+        // T-4441: heard while they move, like the downtown cars (fair-audio-1893.js trainHeard)
+        (out.fairTrains ??= []).push({ kind: 'cable', service: cottage.cable.service });
       }
     }
   }
@@ -686,7 +712,7 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.fairBoats1893 = landing.boats; // T-4413 boats: fair-boats-helm-1893.js
     // T-4414: the Moving Sidewalk runs, with riders; ride only (it had no controls).
     if (landing.sidewalk) {
-      const [{ movingSidewalkRun }, pierMod] = await Promise.all([import('./moving-sidewalk-1893.js'), import('./landing-pier-1893.js')]);
+      const [{ movingSidewalkRun, FAST_M_S }, pierMod] = await Promise.all([import('./moving-sidewalk-1893.js'), import('./landing-pier-1893.js')]);
       const run = movingSidewalkRun({ loop: landing.sidewalk, frame: pierMod.SIDEWALK, bench: pierMod.sidewalkBench,
         slat: pierMod.sidewalkSlat, material: landing.sidewalk.material, light: landing.sidewalk.light });
       for (const mesh of run.meshes) {
@@ -697,6 +723,10 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
       }
       registerService(run.service);
       fairRuns.push(run);
+      // T-4441: heard while it runs, from the stretch of its loop nearest the visitor (its benches never stop).
+      const loopPts = run.service.routes[0].pts, floorY = run.service.cars()[0]?.y ?? 0;
+      const stretch = loopPts.map(([e, n]) => ({ e, n, y: floorY, speed: FAST_M_S }));
+      (out.fairTrains ??= []).push({ kind: 'sidewalk', service: { cars: () => stretch } });
     }
   }
   // T-4415: the rolling chairs go round the Court of Honor, pushed by their attendants (the

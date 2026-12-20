@@ -2846,6 +2846,13 @@
       "measured": "2026-12-19",
       "finding": "Reproduces: a bare run rewrote renderers/web/js/edges-1893-data.js byte for byte (same md5) and changed no other file. The --check gate wrote nothing.",
       "placed": "Reads data/context/1893.json, data/period_context.geojson, the 1893 water mask and data/traces/fairgrounds/1893/north-walks.json; it must follow the 1893 context build and the fair walk joins. Its slot in the manifest order is not yet measured (T-4408)."
+    },
+    "lay_island_lamps_1893.py": {
+      "placement": "pending",
+      "write_mode": "(bare)",
+      "measured": "2026-12-19",
+      "finding": "Reproduces: a bare run on a clean tree rewrote renderers/web/js/island-lamps-1893-data.js with the same md5 (025b04db) and changed no other committed byte; a perturbed output (first post's easting set to 1.0) failed --check, and the bare write repaired it byte-exact.",
+      "placed": "Reads data/traces/fairgrounds/1893/north-walks.json (the fair walk traces) only, so it must follow whatever writes those walks; its slot in the manifest order is not yet measured (T-4441)."
     }
   }
 }
