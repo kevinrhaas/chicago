@@ -1,0 +1,237 @@
+{
+ "format": "chicago4d_likeness_provenance_register_v1",
+ "ticket": "T-4305",
+ "checked_by": "tools/audit_likeness_provenance.mjs --check",
+ "not_a_reading": "A declaration of open provenance items found by the T-4305 audit; no identification, age or rights finding is made here.",
+ "_doc": "The open items of the likeness provenance audit, declared so they stay visible. tools/audit_likeness_provenance.mjs --check fails when an open item is not listed here AND when a listed item is no longer open, so an uncertainty can be neither added nor dropped silently. Remove an entry only in the change that resolves it, with the evidence (an attested source for an age; a recorded rights confirmation naming who confirmed it and how). Nothing in this file clears a likeness: clearance_granted stays false until a person records period, community and rights review.",
+ "clearance_granted": false,
+ "human_review": {
+  "status": "pending",
+  "needed": [
+   "period review of each upgraded likeness against its scene and community",
+   "community review where a likeness depicts a member of a community with its own say over depiction",
+   "rights confirmation of each original image used for pixels, per upgrade"
+  ],
+  "recorded": []
+ },
+ "uncertain_scene_age": [
+  {
+   "person_id": "pa1904_mckinlock_george_a",
+   "scene": "1904",
+   "name": "George A. McKinlock",
+   "reference_age": 50,
+   "why": "No attested birth year or scene age in the person record; the portrait (Men of Illinois, 1902, undated photograph) is fitted at an estimated 50 and the walk draws a seeded age (29) that is not a fact. Keep flagged until an attested source gives the age.",
+   "held_until": "H02 reference review (T-4288), then an attested source"
+  },
+  {
+   "person_id": "pa1904_walker_henry_h",
+   "scene": "1904",
+   "name": "Henry H. Walker",
+   "reference_age": 50,
+   "why": "No attested birth year or scene age in the person record; the portrait (Men of Illinois, 1902, undated photograph) is fitted at an estimated 50 and the walk draws a seeded age (56.3) that is not a fact. Keep flagged until an attested source gives the age.",
+   "held_until": "H02 reference review (T-4288), then an attested source"
+  }
+ ],
+ "rights_confirmation": [
+  {
+   "face": "glessner_frances_m",
+   "scene": "1904",
+   "original_source": "chm_ichi_061818_frances_glessner_conservatory_1892",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "glessner_john_j",
+   "scene": "1904",
+   "original_source": "glessner_commercial_club_1910_presidents_plate",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "glessner_williamson_martha_l",
+   "scene": "1904",
+   "original_source": "glessner_blog_mattie_williamson_portrait_1890s",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_buckingham_e",
+   "scene": "1904",
+   "original_source": "witherspoon_men_of_illinois_1902",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_clark_john_m",
+   "scene": "1904",
+   "original_source": "witherspoon_men_of_illinois_1902",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_field_marshall",
+   "scene": "1904",
+   "original_source": "witherspoon_men_of_illinois_1902",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_field_mrs_marshall_jr",
+   "scene": "1904",
+   "original_source": "chicago_tribune_society_women_1907",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_glessner_john_j_c1900_august_billings",
+   "scene": "1904",
+   "original_source": "vbg_vmvp3391_nordstrom_kusk_1903",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_glessner_john_j_c1900_charles_nelson",
+   "scene": "1904",
+   "original_source": "vlm_blom_p157_kusken_kalen",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_glessner_john_j_c1900_christine_nelson",
+   "scene": "1904",
+   "original_source": "bhm_umfa53226_1855_hembitrade_anna_akerman",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_glessner_john_j_c1900_kate_ryan",
+   "scene": "1904",
+   "original_source": "loc_stereo_1s27248_achill_spinning_wheel_1903",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_glessner_john_j_c1900_mary_reynolds",
+   "scene": "1904",
+   "original_source": "loc_cph_3b15107_ge_house_maid_ironing_1908",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_gorton_frank_s",
+   "scene": "1904",
+   "original_source": "witherspoon_men_of_illinois_1902",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_keith_elbridge_g",
+   "scene": "1904",
+   "original_source": "glessner_commercial_club_1910_keith_plate",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_kimball_william_w",
+   "scene": "1904",
+   "original_source": "hall_successful_men_1896",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_lowden_frank_orren",
+   "scene": "1904",
+   "original_source": "witherspoon_men_of_illinois_1902",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_mckinlock_george_a",
+   "scene": "1904",
+   "original_source": "witherspoon_men_of_illinois_1902",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_meeker_mrs_arthur",
+   "scene": "1904",
+   "original_source": "chicago_tribune_society_women_1907",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_otis_f_r",
+   "scene": "1904",
+   "original_source": "witherspoon_men_of_illinois_1902",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_pike_eugene_s",
+   "scene": "1904",
+   "original_source": "witherspoon_men_of_illinois_1902",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_pullman_mrs_george_m",
+   "scene": "1904",
+   "original_source": "harris_ewing_pullman_1908",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_shipman_daniel_b",
+   "scene": "1904",
+   "original_source": "witherspoon_men_of_illinois_1902",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_shortall_john_g",
+   "scene": "1904",
+   "original_source": "witherspoon_men_of_illinois_1902",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_walker_henry_h",
+   "scene": "1904",
+   "original_source": "witherspoon_men_of_illinois_1902",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  },
+  {
+   "face": "pa1904_young_lawrence_a",
+   "scene": "1904",
+   "original_source": "witherspoon_men_of_illinois_1902",
+   "recorded_use": "geometry",
+   "texture_record": "historical_photo_textures_3762",
+   "why": "The face texture samples this portrait's pixels, but its source record permits geometry (tracing) only; the project processing record historical_photo_textures_3762 cannot widen an original's use. Needs a person to confirm the original's reuse statement covers pixel use."
+  }
+ ]
+}

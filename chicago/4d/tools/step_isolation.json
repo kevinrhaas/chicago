@@ -2580,6 +2580,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/audit_likeness_provenance.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/audit_manifest_coverage.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6083,6 +6087,10 @@
       "wrote_ignored": []
     },
     "tools/test_audio_smoke_replay.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_audit_likeness_provenance.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
