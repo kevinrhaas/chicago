@@ -26,3 +26,12 @@ The loaders (GLTFLoader, KTX2Loader, the meshopt decoder and the basis transcode
 read from walk/'s own vendored copies at `../walk/vendor/three-0.185.1/addons/`, the
 published path, through the page's import map: they import `three`, which the map points
 at the WebGPU build on index.html and at three.module.js on classic.html.
+
+Added 2026-12-19 (T-4438, the WebGPU look test), from the same pinned tarball (sha256 above
+re-verified), for look.html only. look.html's import map points `three/addons/tsl/` and
+SkyMesh.js here; every other addon still comes from walk/'s vendor directory.
+
+three-0.185.1/addons/tsl/display/SSGINode.js   package/examples/jsm/tsl/display/SSGINode.js   (screen-space GI + AO)
+three-0.185.1/addons/tsl/display/TRAANode.js   package/examples/jsm/tsl/display/TRAANode.js   (temporal anti-aliasing)
+three-0.185.1/addons/tsl/display/BloomNode.js  package/examples/jsm/tsl/display/BloomNode.js  (bloom, off by default)
+three-0.185.1/addons/objects/SkyMesh.js        package/examples/jsm/objects/SkyMesh.js        (Preetham sky as a node material)

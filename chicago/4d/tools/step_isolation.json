@@ -2960,6 +2960,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/check_foreign_approaches_1893.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/check_frontage_notes.py": {
       "wrote": [],
       "wrote_ignored": []
@@ -6178,6 +6182,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_chrysler_driver_grip.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_chrysler_views_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -6563,6 +6571,10 @@
       "wrote_ignored": []
     },
     "tools/test_gardens.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_gate_arrivals_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7658,6 +7670,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_midway_rides_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_midway_three_1933.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7730,6 +7746,10 @@
       "wrote": [],
       "wrote_ignored": []
     },
+    "tools/test_naval_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
     "tools/test_navigator.mjs": {
       "wrote": [],
       "wrote_ignored": []
@@ -7747,6 +7767,10 @@
       "wrote_ignored": []
     },
     "tools/test_north_inlet_1893.mjs": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_north_walk_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },
@@ -7819,6 +7843,10 @@
       "wrote_ignored": []
     },
     "tools/test_people_scene.py": {
+      "wrote": [],
+      "wrote_ignored": []
+    },
+    "tools/test_peoples_villages_1893.mjs": {
       "wrote": [],
       "wrote_ignored": []
     },

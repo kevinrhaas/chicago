@@ -5,9 +5,26 @@ import * as THREE from 'three';
 import {onDaylight} from './time-of-day.js';
 import {reducedMotion} from './motion.js';
 import {windowGlowFor} from './night-lights.js';
+import {addFigureLamps,addFigureGlow} from './figure-light.js';
 
+// T-4444. The fair's lamps, floodlights and fountains come on at dusk, not
+// once the sky's fill has gone: from the sun 3° up to 4° under, about the
+// half hour after sunset. Past that the shared solar fade carries it. By
+// day (the sun above 3°) both are 0, so the day frame is the one before.
+export function fairDusk(elevationDeg) {
+  if(!Number.isFinite(elevationDeg))return 0;
+  const t=Math.min(1,Math.max(0,(3-elevationDeg)/7));
+  return t*t*(3-2*t);
+}
 export const fairLight={value:0};
-onDaylight(({grade})=>{fairLight.value=windowGlowFor(grade)});
+// While the twilight sky is still bright, the lamps' own light is lifted so
+// they read as on (as an eye or a period photograph sees them); 1 at night.
+export const fairGain={value:1};
+onDaylight(({grade,elevationDeg})=>{
+  const solar=windowGlowFor(grade), dusk=fairDusk(elevationDeg);
+  fairLight.value=Math.max(solar,dusk);
+  fairGain.value=1+2.5*Math.max(0,dusk-solar);
+});
 
 // The guide specifies changing hues on the six spray domes and on the
 // layered sign. Keep the estimated sequence slow and freeze it on request.
@@ -46,7 +63,8 @@ if(uFairLight>0.) {
     light=vFairUv.z<.5 ? coat*vec3(1.,.94,1.06)*(.11+.13*rise)
                        : coat*vec3(1.,.012,.008)*(.14+.50*rise);
   } else if(fixture==2.) {
-    light=coat*clear*(.016+.22*wash);
+    // T-4444: strong enough to read as lit against the moonlit walks.
+    light=coat*clear*(.055+.5*wash);
   } else if(fixture==3.) {
     // The coloured glass at the magazine building, with opaque leading.
     light=coat*(.52+.09*cos(1.33*h));
@@ -56,7 +74,7 @@ if(uFairLight>0.) {
   } else if(fixture==5.) {
     // High-output lamps on the metal ribs of the Hall of Science.
     light=coat*mix(vec3(.96,.63,.30),vec3(.37,.78,1.),smoothstep(8.,18.,h))
-          *(.26+.45*wash);
+          *(.36+.66*wash);
   } else if(fixture==6.) {
     light=vec3(1.,.29,.105)*1.22; // Havoline graduations
   } else if(fixture==7.) {
@@ -65,7 +83,16 @@ if(uFairLight>0.) {
     vec3 gel=.61+.39*cos(uFountain+vec3(0.,2.094,4.189));
     light=gel*mix(.66,1.14,smoothstep(.15,2.2,h)); // fountain
   } else if(fixture==9.) {
-    light=vec3(1.,.63,.29)*(.052+.16*coat.g);
+    // T-4444. Lit rooms behind the glass, not a lit sheet: each pane of
+    // about 1.25 m by a 3.6 m storey holds its own lamps, some brighter, a few
+    // dark, strongest toward the ceiling of each storey. What the glass
+    // shows (the painted atlas, the showroom cars) stays in its own colour.
+    vec2 bay=floor(point.xz*.8+vec2(0.,floor(h/3.6)*7.31));
+    float roll=fract(sin(dot(bay,vec2(12.9898,78.233)))*43758.5453);
+    float room=step(.14,roll)*(.45+.55*fract(roll*7.13));
+    float ceiling=.3+.7*smoothstep(.8,3.3,mod(h,3.6));
+    vec3 lamp=mix(vec3(1.,.74,.48),vec3(1.,.9,.74),fract(roll*3.7));
+    light=lamp*(.005+.1*room*ceiling)+coat*(.02+.045*room);
   } else if(fixture==10.) {
     // The pale body of the thermometer fades toward the top. Only
     // the square shaft below the Religion pinnacle is bright (pp. 103, 147).
@@ -97,7 +124,7 @@ if(uFairLight>0.) {
   } else if(fixture==12.) {
     light=coat*vec3(.45,.64,.83)*.64; // Sky Ride steel
   }
-  totalEmissiveRadiance+=uFairLight*light;
+  totalEmissiveRadiance+=uFairLight*uFairGain*light;
 }
 `;
 
@@ -124,7 +151,7 @@ export function fairLampGlow(rows,ground,detail,confidence) {
   ],3));
   geo.setIndex([0,1,2,0,2,3,4,5,6,4,6,7]);
   const mat=new THREE.ShaderMaterial({
-    uniforms:{uFairLight:fairLight,uReach:{value:detail==='light'?170:280}},
+    uniforms:{uFairLight:fairLight,uFairGain:fairGain,uReach:{value:detail==='light'?220:320}},
     transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,
     vertexShader:`
       uniform float uReach;
@@ -144,15 +171,15 @@ export function fairLampGlow(rows,ground,detail,confidence) {
         vGlow=vec4(position.xy,position.z,fade);
       }`,
     fragmentShader:`
-      uniform float uFairLight;
+      uniform float uFairLight,uFairGain;
       varying vec4 vGlow;
       void main(){
         #include <clipping_planes_fragment>
         float r=dot(vGlow.xy,vGlow.xy);
         if(r>1.) discard;
         float amount=vGlow.z>.5 ? .25*exp(-5.*r)+.43*exp(-38.*r)
-                                  : .19*pow(1.-r,3.);
-        gl_FragColor=vec4(1.,.755,.416,amount*vGlow.w*uFairLight);
+                                  : .34*pow(1.-r,2.2); // T-4444: a pool that reads
+        gl_FragColor=vec4(1.,.755,.416,min(1.,amount*vGlow.w*uFairLight*uFairGain));
       }`
   });
   mat.forceSinglePass=true;
@@ -166,9 +193,19 @@ export function fairLampGlow(rows,ground,detail,confidence) {
     mesh.setMatrixAt(i,m);
   });
   const remove=onDaylight(()=>{mesh.visible=fairLight.value>0});
-  mat.addEventListener('dispose',remove);
+  // T-4444: the same lamps light the people who pass under them (figure-light.js).
+  // Over the grounds (east of the Illinois Central, the 12th Street to the
+  // Oakwood entrances) a faint even share of the 15,000 lamps and the
+  // floodlit walls (Guide pp. 28–29) lights people from above.
+  const unlamp=addFigureLamps(lamps.map(([kind,e,n])=>({x:e,z:-n,colour:[1.,.755,.416],s:kind==='globe'?.8:1})));
+  const unglow=addFigureGlow({x0:1880,z0:2150,x1:2950,z1:6450,edge:40,rgb:[.3,.26,.2]});
+  mat.addEventListener('dispose',()=>{remove();unlamp();unglow();});
   return reconstructed(mesh,confidence);
 }
+
+// T-4444: an inferred site for the southern battery (local metres, the row's
+// bearing east of north and the lamps' spacing). See LIBERTIES.
+export const searchlightBattery={e:2812,n:-6125,bearing:75,spacing:1.6};
 
 // Estimate shafts of light in haze from the silhouettes in the guide.
 // These fan directions describe a fixed evening view, not a sweep cycle.
@@ -198,6 +235,24 @@ export function fairSearchlights(buildings,ground,confidence) {
     if(id==='time_fortune_1933')fan(1,7.32,3,11.5,[-71,-52,-37,-14,12,42,61]);
     if(id==='havoline_thermometer')fan(1,57,130,72,[57,63,69]);
   }
+  // T-4444. The guide, pp. 28–29: a battery of 24 searchlights at the south
+  // end of the grounds. Its site, its spread and its colours are not given.
+  // The row stands on the lake shore by Domestic Animals, the south end of
+  // the April map's grounds, and spreads its beams in one fixed fan over the
+  // lake (L-1933-searchlight-battery-4444). Narrow, long and seen from afar:
+  // column 2's z carries the far fade's stretch for these beams alone.
+  if(shafts.length){
+    const {e,n,bearing,spacing}=searchlightBattery;
+    const yaw=bearing*Math.PI/180, along=[Math.sin(yaw),Math.cos(yaw)];
+    for(let i=0;i<24;i++){
+      const t=i/23, k=i-11.5;
+      const pe=e+along[0]*k*spacing, pn=n+along[1]*k*spacing;
+      const tilt=(t-.5)*84*Math.PI/180, length=420;
+      const dir=new THREE.Vector3(Math.sin(tilt)*along[0],Math.cos(tilt),-Math.sin(tilt)*along[1]);
+      shafts.push(new THREE.Matrix4().makeBasis(dir.multiplyScalar(length),
+        new THREE.Vector3(0,length*.0075,0),new THREE.Vector3(0,0,3.2)).setPosition(pe,ground(pe,pn)+1.6,-pn));
+    }
+  }
   if(!shafts.length)return null;
   const material=new THREE.ShaderMaterial({
     uniforms:{uFairLight:fairLight},
@@ -211,9 +266,10 @@ export function fairSearchlights(buildings,ground,confidence) {
         vec3 delta=cameraPosition-origin;
         vec3 side=cross(normalize(axis),normalize(delta));
         float t=uv.y,x=2.*uv.x-1.;
-        float fade=(1.-smoothstep(260.,650.,length(delta)))*smoothstep(.04,.24,length(side));
+        float stretch=instanceMatrix[2].z;
+        float fade=(1.-smoothstep(260.*stretch,650.*stretch,length(delta)))*smoothstep(.04,.24,length(side));
         vec3 point=origin+t*axis+side/max(.001,length(side))*x*(min(.88,instanceMatrix[1].y*.81)+t*instanceMatrix[1].y);
-        vBeam=vec3(x,t,fade*(instanceMatrix[1].y<.6?.36:1.));
+        vBeam=vec3(x,t,fade*(instanceMatrix[1].y<.6?.36:1.)*(stretch>1.5?.62:1.));
         gl_Position=projectionMatrix*modelViewMatrix*vec4(point,1.);
       }`,
     fragmentShader:`
@@ -291,6 +347,15 @@ const streaks=/* glsl */`
       vec2 ray=chiRd.xz/max(.0001,length(chiRd.xz));
       float slope=chiRd.y/max(.0001,length(chiRd.xz));
       vec3 sum=vec3(0.);
+      // T-4444. Wavelets break each streak into short bright dashes with
+      // ragged sides, as in the p. 28 view. Calmed to an even share where a
+      // pixel spans more than a dash, so the far water does not sparkle.
+      vec2 wv=vChiWorld.xz;
+      float dash=sin(dot(wv,vec2(1.31,.47))+1.7*sin(dot(wv,vec2(.23,-.61))))
+                *sin(dot(wv,vec2(-.39,1.73))+1.3*sin(dot(wv,vec2(.71,.19))));
+      float calm=smoothstep(.35,1.6,chiPx);
+      float broken=mix(smoothstep(-.18,.55,dash)*1.55,.6,calm);
+      float ragged=(1.-calm)*sin(dot(wv,vec2(.83,2.9)));
       for(int i=0;i<FAIR_COUNT;i++){
         vec4 span=uFairSpan[i];
         vec2 delta=span.xy-vChiWorld.xz;
@@ -299,11 +364,11 @@ const streaks=/* glsl */`
         float h=vChiWorld.y+range*slope;
         float blur=.9+.018*max(0.,range)+min(chiPx,8.);
         float w=uFairHue[i].w;
-        float width=1.-smoothstep(.42*w,w+blur,across);
+        float width=1.-smoothstep(.42*w,w+blur,across+.45*w*ragged);
         float band=smoothstep(span.z-blur,span.z+blur,h)
                   *(1.-smoothstep(span.w-blur,span.w+blur,h));
         float fall=smoothstep(0.,8.,range)*(1.-smoothstep(190.,390.,range));
-        sum+=uFairHue[i].rgb*(width*band*fall*w/(w+blur));
+        sum+=uFairHue[i].rgb*(width*band*fall*broken*w/(w+blur));
       }
       float bank=smoothstep(1940.,2010.,vChiWorld.x)*(1.-smoothstep(2305.,2350.,vChiWorld.x));
       bank*=smoothstep(2700.,2830.,vChiWorld.z)*(1.-smoothstep(3800.,3880.,vChiWorld.z));

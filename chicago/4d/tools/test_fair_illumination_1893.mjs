@@ -175,8 +175,8 @@ assert.ok(Math.abs(L.ferrisWheelLamps('light').wheel.length - 770) < 10, 'Light 
 let shipLine = '';
 {
   const I = await import('../renderers/web/js/illinois-lights-1893.js');
-  // her frame as naval-1893.js gives it: centre, bow heading (e, n), main deck over the water
-  const ship = { e: 5053.85, n: -11031.45, heading: [0.8762, -0.4819], deck: 4.5 };
+  // her frame as naval-1893.js draws her: centre, bow heading (e, n), main deck over the water
+  const { ILLINOIS: ship } = await import('../renderers/web/js/naval-1893.js');
   const lightsOn = I.illinoisSearchlights(ship), lanterns = I.illinoisLanterns(ship);
   assert.equal(lightsOn.length, 2);
   const [port, aft] = lightsOn, [he, hn] = ship.heading;

@@ -70,7 +70,8 @@
 # kept 600 s per part and lost part 6/8 to it on two PRs while dev passed it in
 # 323 s, so that job raised N to sixteen by the rule above: k/8 is exactly k/16
 # and (k+8)/16, which the harness proves. The PR gate (chicago-4d-check.yml) keeps
-# its eight parts and T-3656's 900 s.
+# its eight parts and T-3656's 900 s (1200 s since 2026-12-19, PR 3074: the 1871 town
+# re-derive alone is 8-10 minutes on a CI runner, beside a 4-5 minute publish).
 #
 #   tools/check.sh                the gate, whole (CI runs it this way)
 #   tools/check.sh --part k/N     every N-th step from the k-th; all N parts are the gate
@@ -5263,8 +5264,15 @@ step "1871 portable period kit is reproducible" \
 # the names lettered on them, read off the scan by tools/read_1870_streets.py.
 step "1871 West Side streets are the 1870 map's reading of today's lines, current with its scan and hand readings (T-4015)" \
   python3 tools/read_1870_streets.py --check
-step "1871 city, infrastructure and terrain are reproducible" \
-  bash -c 'python3 generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
+# 2026-12-19: started first in its part's pool (`starts_first`). It re-derives the whole 1871
+# town on one core, about 9-11 minutes since the Sanborn drawing (T-4183), longer than the rest
+# of its part's pool together; queued in declared order it started minutes late and took part
+# 1/8 past CI's 900 s on dev itself (runs 50501085933, 50507263197). Its part is unchanged;
+# CI's per-part cap went to 1200 s with it, because the step alone is 8-10 minutes there.
+# tools/run_1871_emit_warm.py runs the emitter unchanged with its heavy imports made first:
+# its division_fill() grows sys.path by one entry per lot, so those imports cost ~2 minutes.
+starts_first step "1871 city, infrastructure and terrain are reproducible" \
+  bash -c 'python3 tools/run_1871_emit_warm.py generators/city_1871_emit.py --check || { python3 tools/explain_1871_emit.py; exit 1; }'
 step "Fairground fields and meshes rederive from the dated water masks" \
   python3 generators/fair_terrain_emit.py --all --check
 step "July 1893 downtown ground rederives from dated readings" \
@@ -5318,6 +5326,8 @@ step "July 1893 shoreline readings keep registered hall and station walls on dry
   node tools/test_shoreline_1893.mjs
 step "Eight Midway concessions keep their gates and distinctive fronts in both detail tiers (T-4261)" \
   node tools/test_midway_fronts_1893.mjs
+step "The 1893 Midway's Ice Railway and Captive Balloon stand in their lots and run, boarded, ridden and driven (T-4412)" \
+  node tools/test_midway_rides_1893.mjs
 step "Visitors can see into five 1893 exhibition halls in both detail settings (T-4264)" \
   node tools/test_hall_interiors_1893.mjs
 step "Wooded Island planting stays on dry ground and clear of walking routes (T-4265)" \
@@ -5351,6 +5361,8 @@ step "1933 fair parking fields, west fence and 18th Street footbridge rederive f
   python3 tools/edges_1933.py --check
 step "1933 parking fields keep their cars off the tracks and halls, the fence has no gaps and the footbridge stairs climb evenly (T-4399)" \
   node tools/test_edges_1933.mjs
+step "1933 visitors come and go through the 23rd Street fence gate on made ground, clear of walls (T-4442)" \
+  node tools/test_gate_arrivals_1933.mjs
 step "1933 Central Station, its platforms and sheds, the Roosevelt Road, 23rd and Seventh Street viaducts and the 23rd Street steel walk stand clear of the tracks, drives and survey boxes, and their stairs climb evenly (T-4418, T-4424)" \
   node tools/test_surroundings_1933.mjs
 step "1933 South Side lots, alleys, houses and shops keep to their blocks and off the landmarks (T-4400)" \
@@ -10269,6 +10281,8 @@ step "The flower show entrance keeps the trellis walk and the photographed sign 
   node tools/test_horticulture_views_1933.mjs
 step "Chrysler Motors keeps the stepped pylons and recessed display windows (T-4369)" \
   node tools/test_chrysler_views_1933.mjs
+step "The Chrysler test cars' drivers hold the wheel as it turns through the curves (T-4411)" \
+  node tools/test_chrysler_driver_grip.mjs
 
 step "The Hall of Religion keeps the stepped opening and shaded east windows (T-4389)" \
   node tools/test_lagoon_temples_1933.mjs
@@ -10286,6 +10300,27 @@ step "1893 fireworks: on the named nights and twice a week from July, from a pla
   node tools/test_fireworks_1893.mjs
 step "1893 small attractions: the model Eiffel Tower, the Siam pavilion, the squatter's hut, the Ferris power house and the Rolling Chair office stand on their traced plans, face their fronts, keep inside their walls and have their sources' sizes; the rolling chair stations stand on the paving clear of the walkers with their attendants, and Buffalo Bill's stands fill at show hours (T-4427, T-4431)" \
   node tools/test_fair_attractions_1893.mjs
+# T-4433: also at the end, for the same reason.
+step "1893 peoples' villages and the whaler Progress stand in their handbook squares on dry ground off walks, halls and the trestle, the Progress afloat with a gangway to the bank (T-4433)" \
+  node tools/test_peoples_villages_1893.mjs
+# T-4439: also at the end, for the same reason.
+step "1893 Battleship Illinois in her handbook square at her printed size, afloat inside the Naval Pier with a gangway from it to her deck; the three caravels afloat at their quays from 7 July, their gangways landing; the Viking's trip clear of the ship and her pier (T-4439)" \
+  node tools/test_naval_1893.mjs
+
+# Two 1893 checks that ran only by hand went red on dev after the walk joins of T-4406
+# (a stair path under each Intramural stair foot) and the trodden corners of T-4417 (a
+# short cut through a surveyed plate-72 tree). Added at the end, for the slots' sake.
+step "1893 foreign courts: plate trees stand clear of every walk, each stair has a connected footway, the photo stations see their buildings (T-4406, T-4417)" \
+  python3 tools/check_foreign_approaches_1893.py
+step "1893 north walk: dry from Stony Island to North Inlet, every Intramural stair's low end clear of the walks, headroom under the track (T-4406)" \
+  node tools/test_north_walk_1893.mjs
+
+# T-4440: every 1904 Prairie Avenue house is walked into in the page: planned in the page's frame
+# (the shells' is mirrored), placed where buildings.js draws the house, its front door at the
+# house's own front door. Added at the end to keep earlier steps in their --part k/N slots.
+step "Every 1904 Prairie Avenue house opens at its own front door, placed turned and never mirrored (T-4440)" \
+  node --test tools/test_interiors_1904_entry.mjs
+
 step "1893 Wooded Island lamp posts: the 101 posts' places along the main paths are derived from the island's walks (T-4441)" \
   python3 tools/lay_island_lamps_1893.py --check
 

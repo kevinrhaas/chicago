@@ -432,6 +432,14 @@ export const saturdayAxes1933 = [
   ["Midway south end",2286.46,-4672.86,2283.51,-4659.18],
   ["Midway south end",2280.54,-4649.73,2271.42,-4639.11],
   ["Midway south end",2291.88,-4692.76,2288.52,-4677.11],
+  ["Midway north end",2152.89,-3931.44,2127.18,-3927.54],
+  ["Midway north end",2114.84,-3912.16,2120.27,-3878.6],
+  ["Midway north end",2133.45,-3910.52,2139.03,-3868.89],
+  ["Midway north end",2153.19,-3928.6,2173.19,-3928.17],
+  ["Midway north end",2108.56,-3929.63,2113.24,-3916.44],
+  ["Midway north end",2151.08,-3904.63,2137.8,-3900.19],
+  ["Midway north end",2176.28,-3897.63,2159.2,-3891.94],
+  ["Midway north end",2119.43,-3965.89,2121.5,-3950.02],
 ];
 // T-4435: onlookers standing before the Midway's shows (site, east, north, yaw).
 export const saturdayWatchers1933 = [

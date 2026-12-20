@@ -1,0 +1,22 @@
+{
+  "id": "westerly_progress_charles_phelps",
+  "type": "article",
+  "citation": "\"Queen of the Pawcatuck River\", The Westerly Sun / seewesterly.com, on the whaleship Charles Phelps (later the bark Progress).",
+  "author": "seewesterly.com",
+  "date": "n.d.",
+  "repository": "seewesterly.com",
+  "url": "https://seewesterly.com/queen-of-the-pawcatuck-river/",
+  "locator": "The article's account of the Charles Phelps's building, size and last years.",
+  "tier": 3,
+  "rights_status": "check_required",
+  "rights_note": "Local history article, cited in text only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "what_it_supplies": [
+    "Built in 1842 by Silas Greenman & Co. at Westerly; 362 tons; 107.6 ft long, a foot longer than the Charles W. Morgan.",
+    "Bought for the 1893 exposition, towed and sailed through the Great Lakes to Chicago, a floating whaling museum at the fair."
+  ],
+  "what_it_does_not_supply": [
+    "Her beam, rig plan or paint at the fair."
+  ]
+}

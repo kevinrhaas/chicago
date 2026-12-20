@@ -37,7 +37,7 @@ The scene date is July 1. The June visitor newspaper confirms the buses and adve
 | 15 | Heydey | **Guide and plan.** S3 reads HEYDEY RIDE. The map’s Midway list and p. 218 spell it **Hey Dey**. The dashed oval beside Bozo centers near (3915, 6276), approximately E 2204.4, N −4418.9 m. Its outer extent is about 25 × 18 m. A street view is needed for the exact lettering, height and machinery. |
 | 16 | Lindy Loop | **Represented.** S3 near (3488, 6333), p. 218 and [postcard 18](https://www.loc.gov/pictures/item/2025665694/) support the smaller ring next to Bozo. [Seven walkable steps, pylons and illuminated arches](RIDES.md) already occupy that plot. |
 | 17 | Barrels attraction | **Hold.** S3 labels THE BARRELS near (3962, 6542), approximately E 2166.9, N −4435.8 m, behind the rides near the games. The adjacent booths are modeled. The page 218 list does not confirm this attraction under that name. Preserve the oval for further study. |
-| 18 | Florida Alligator Show | **Partial.** [The Florida Show entrance](STALLS.md#opposite-the-lincoln-group) is part of `lincoln_drive_booths`. S3 at x 5047–5135, y 6231–6268, pp. 185 and 218 and two Newberry cards from one photograph support the thatched frontage and ALLIGATOR WRESTLING sign. The bleachers behind it remain to be built. |
+| 18 | Florida Alligator Show | **Partial.** [The Florida Show entrance](STALLS.md#opposite-the-lincoln-group) is part of `lincoln_drive_booths`. S3 at x 5047–5135, y 6231–6268, pp. 185 and 218 and two Newberry cards from one photograph support the thatched frontage and ALLIGATOR WRESTLING sign. The stands, arena, tank and alligators behind it are built (T-4411, [STALLS.md](STALLS.md#the-florida-shows-stands-and-tank-t-4411)). |
 
 ## Homes, transport and south grounds
 

@@ -53,7 +53,7 @@ export const QUICK_STARTS = {
     ['jaunt_hall_of_science_court', 'Hall of Science', 'court'], ['jaunt_sky_ride_west', 'Sky Ride', 'view'],
     ['jaunt_adler_approach', 'Adler', 'view'], ['jaunt_travel_and_transport_view', 'Travel and Transport', 'view']],
 };
-export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-07-01' }, sceneDate = () => scene.target_date, destinations, enter, resume, pause, hasEntered, onJaunts = () => {}, onExplore = () => {}, onYears = null, isTouch = false,
+export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-07-01' }, sceneDate = () => scene.target_date, destinations, enter, resume, pause, hasEntered, onJaunts = () => {}, onExplore = () => {}, onTreks = () => {}, onYears = null, isTouch = false,
   // T-2630: told before the card shows, so the Navigator's Jaunts app hands back the
   // Jaunts list and the Go to search it borrowed.
   onShow = () => {},
@@ -76,6 +76,9 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
   const closeX = $('welcome-x'); // T-3578: the upper-right close key
   const years = $('welcome-years');
   const picker = $('welcome-picker'), jaunts = $('welcome-jaunts-region');
+  // T-4409: the year's Treks, beside Free roam (main.js shows the choice in a year with treks).
+  const treks = $('welcome-treks-region'), treksBtn = $('welcome-treks');
+  const CHOICES = [['explore', 'welcome-explore'], ['jaunts', 'welcome-jaunts'], ['treks', 'welcome-treks']];
   const search = $('welcome-search'), list = $('welcome-results'), message = $('welcome-message');
   const roam = $('home-roam'), back = $('welcome-back');
   const tourOffer = $('tour-offer');
@@ -85,6 +88,7 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
   if (!sorts.some(s => s.id === sort)) sort = 'near';
   $('welcome-jaunts').insertAdjacentHTML('afterbegin', iconSvg('jaunts', 22));
   $('welcome-explore').insertAdjacentHTML('afterbegin', iconSvg('start', 22));
+  treksBtn?.insertAdjacentHTML('afterbegin', iconSvg('finish', 22));
   roam.insertAdjacentHTML('afterbegin', iconSvg('explore', 22));
   roam.setAttribute('aria-label', isTouch ? 'Free roam: tap to enter Chicago' : 'Free roam: enter Chicago');
   // T-4046 (the owner, 2026-12-07: "free roam starting at…", from a list of the best places):
@@ -220,22 +224,26 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
     }
   }
   // T-2120: every sub-view has a way back to the three choices — the back arrow, or Escape.
+  function expanded(which) {
+    for (const [w, id] of CHOICES) $(id)?.setAttribute('aria-expanded', String(w === which));
+  }
   function top() {
     const was = gate.dataset.region;
-    picker.hidden = jaunts.hidden = true; delete gate.dataset.region;
-    $('welcome-explore').setAttribute('aria-expanded', 'false');
-    $('welcome-jaunts').setAttribute('aria-expanded', 'false');
-    $(was === 'explore' ? 'welcome-explore' : 'welcome-jaunts').focus({ preventScroll: true });
+    picker.hidden = jaunts.hidden = true; if (treks) treks.hidden = true; delete gate.dataset.region;
+    expanded(null);
+    $(CHOICES.find(([w]) => w === was)?.[1] ?? 'welcome-jaunts').focus({ preventScroll: true });
   }
   function region(which) {
     const explore = which === 'explore';
-    picker.hidden = !explore; jaunts.hidden = explore;
+    picker.hidden = !explore; jaunts.hidden = which !== 'jaunts'; if (treks) treks.hidden = which !== 'treks';
     gate.dataset.region = which;
-    $('welcome-explore').setAttribute('aria-expanded', String(explore));
-    $('welcome-jaunts').setAttribute('aria-expanded', String(!explore));
+    expanded(which);
     // A phone would raise its keyboard over the quick starts; focus the region instead.
     if (explore) { onExplore(); render(); if (isTouch) { picker.tabIndex = -1; picker.focus({ preventScroll: true }); } else search.focus(); }
-    else {
+    else if (which === 'treks') {
+      try { onTreks(); } catch { /* the list says so itself */ }
+      if (!treksBtn?.getClientRects().length) { treks.tabIndex = -1; treks.focus({ preventScroll: true }); }
+    } else {
       onJaunts();
       // T-2046: held sideways the compact welcome hides the button that was just
       // pressed, so focus would fall to the page; give it to the region it opened.
@@ -275,9 +283,8 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
     try { onShow(); } catch { /* the card shows regardless */ }
     pause(); state = 'welcome'; gate.hidden = false; gate.dataset.state = state;
     delete gate.dataset.region;
-    body.hidden = false; picker.hidden = true; jaunts.hidden = true;
-    $('welcome-explore').setAttribute('aria-expanded', 'false');
-    $('welcome-jaunts').setAttribute('aria-expanded', 'false');
+    body.hidden = false; picker.hidden = true; jaunts.hidden = true; if (treks) treks.hidden = true;
+    expanded(null);
     const presentation = scenePresentation(scene.id, sceneDate() || scene.target_date);
     title.textContent = presentation.welcomeTitle;
     gate.querySelector('.welcome-intro').textContent = presentation.intro;
@@ -297,8 +304,8 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
   function choose(type, id) {
     // T-2630: in the town, the Navigator's Go to (this same search, lent to it) picks a
     // place too; only the card's own sub-views need the card.
-    if (state !== 'welcome' && !(state === 'world' && type !== 'jaunts' && type !== 'explore')) return false;
-    if (type === 'jaunts' || type === 'explore') { region(type); return true; }
+    if (state !== 'welcome' && !(state === 'world' && type !== 'jaunts' && type !== 'explore' && type !== 'treks')) return false;
+    if (type === 'jaunts' || type === 'explore' || (type === 'treks' && treks && !treksBtn?.hidden)) { region(type); return true; }
     const target = type === 'spawn' ? null : destinations.byId(type, id);
     if (type !== 'spawn' && !target) return false;
     if (!target?.directory) onExplore();
@@ -325,6 +332,7 @@ export function createWelcome({ gate, scene = { id: '1835', target_date: '1835-0
   }
   $('welcome-jaunts').addEventListener('click', () => region('jaunts'));
   $('welcome-explore').addEventListener('click', () => region('explore'));
+  treksBtn?.addEventListener('click', () => region('treks'));
   back.addEventListener('click', top);
   roam.addEventListener('click', () => {
     // T-4046: this way in (and only this one) starts at the chosen place.

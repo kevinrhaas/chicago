@@ -185,6 +185,34 @@ done
 leaked="$(CHECK_PART=1/2 bash -c 'source tools/check_harness.sh; step "child" bash -c "printf %s \"\${CHECK_PART:-unset}\""; check_summary' 2>&1 | sed -n 's/^\(unset\|1\/2\)$/&/p')"
 want "$leaked" "unset" "a step started in a part cannot see the part, so it cannot inherit it"
 
+# STARTS FIRST (2026-12-19). `starts_first` changes only the order the pool LAUNCHES in:
+# the marked step starts ahead of every step declared before it, and the transcript, the
+# part and the verdict stay as declared. "a" and "b" each wait a second before they write,
+# so whatever starts first and writes at once is the first line of the start log.
+_first_log="$(mktemp)"
+_first_transcript="$(CHECK_JOBS=2 bash -c '
+  set -uo pipefail
+  source tools/check_harness.sh
+  step "a" bash -c "sleep 1; echo a >> '"$_first_log"'"
+  step "b" bash -c "sleep 1; echo b >> '"$_first_log"'"
+  step "c" bash -c "echo c >> '"$_first_log"'"
+  starts_first step "d" bash -c "echo d >> '"$_first_log"'"
+  check_summary
+' 2>&1 | sed 's/\x1b\[[0-9;]*m//g')"
+want "$(head -1 "$_first_log")" "d" "a starts_first step is launched before the steps declared above it"
+want "$(printf '%s\n' "$_first_transcript" | sed -n 's/^== //p' | tr '\n' ' ')" "a b c d " \
+     "…and the transcript still prints every step in declared order"
+case "$_first_transcript" in
+  *"CHECK PASS"*"4 steps"*) ok "…and it is counted and judged like any other step" ;;
+  *) bad "…and it is counted and judged like any other step" ;;
+esac
+want "$(CHECK_PART=2/2 CHECK_JOBS=2 bash -c '
+  source tools/check_harness.sh
+  step "one" true; starts_first step "two" bash -c "echo ran two"; step "three" true
+  check_summary' 2>&1 | sed -n 's/^ran //p')" "two" \
+     "…and it keeps its own ordinal, so it stays in the part it was dealt to"
+rm -f "$_first_log"
+
 # ------------------------------------------------------- B. the gate uses it
 
 # A step is written either on one line (`step "label" check_js`) or on two, with the
@@ -193,8 +221,8 @@ want "$leaked" "unset" "a step started in a part cannot see the part, so it cann
 scan_check() { # <file> -> offending "line: reason" rows on stdout
   awk '
     BEGIN { selftest_commands["  node tools/test_batch_shadow_cull.mjs"] = 1 }
-    /^(every_part )?(step|selftest) "/ {
-      n = NR; kind = ($0 ~ /^(every_part )?selftest "/) ? "selftest" : "step"
+    /^((every_part|starts_first) )*(step|selftest) "/ {
+      n = NR; kind = ($0 ~ /^((every_part|starts_first) )*selftest "/) ? "selftest" : "step"
       if ($0 ~ /\\$/) { getline cmd } else { cmd = $0 }
       looks = (cmd ~ /self-?test/ || cmd in selftest_commands)
       if (kind == "step" && looks)
@@ -248,7 +276,7 @@ fi
 # is the fix, and it is how a label names a verb without running it.
 scan_labels() { # <file> -> offending "line: reason" rows on stdout
   awk '
-    /^(every_part )?(step|selftest) "/ {
+    /^((every_part|starts_first) )*(step|selftest) "/ {
       for (i = 1; i <= length($0); i++) {
         c = substr($0, i, 1)
         if (c == "\\") { i++; continue }
@@ -462,7 +490,8 @@ want "$(CHECK_JOBS=1 bash -c 'source tools/check_harness.sh; printf "%s" "$CHECK
      "…and an explicit CHECK_JOBS still wins, which is the escape hatch"
 
 # The CI partition keeps the same required gate and refuses incomplete verdicts.
-# T-3656: the owner-authorized CI completion allowance is 900s; the matrix and
+# T-3656: the owner-authorized CI completion allowance was 900s, 1200s since 2026-12-19
+# (PR 3074, the 1871 town re-derive is 8-10 minutes alone on a runner); the matrix and
 # assertions remain mandatory, and the timeout itself may not be removed.
 # T-4151 (owner, 2026-12-11): the 32-bit browser room is a third job the required gate
 # needs; it may not be skipped, conditioned away or left out of the gate's verdict.
@@ -494,7 +523,7 @@ def valid(text):
         '          fetch-depth: 0', '          filter: blob:none',
         "          C4D_GATE_REQUIRE_READERS: '1'", "          C4D_GATE_REQUIRE_BASE: '1'",
         '          CHECK_JOBS: ${{ steps.jobs.outputs.n }}',
-        '        run: timeout --kill-after=5s 900s ./tools/check.sh --part "${{ matrix.part }}/8"',
+        '        run: timeout --kill-after=5s 1200s ./tools/check.sh --part "${{ matrix.part }}/8"',
         '          node chicago/4d/tools/check-changelog-entry.mjs',
         '          "${{ github.event.pull_request.base.sha }}"',
         '          "${{ github.event.pull_request.head.sha }}"',
@@ -514,9 +543,9 @@ def valid(text):
 assert valid(source), 'native CI partition or final required gate changed'
 controls = [
     source.replace('part: [1, 2, 3, 4, 5, 6, 7, 8]', 'part: [1, 2, 3, 4, 5, 6, 7]'),
-    source.replace('900s ./tools/check.sh', '901s ./tools/check.sh'),
+    source.replace('1200s ./tools/check.sh', '1201s ./tools/check.sh'),
     source.replace('/8"', '/4"'),
-    source.replace('timeout --kill-after=5s 900s ./tools/check.sh --part "${{ matrix.part }}/8"', 'true'),
+    source.replace('timeout --kill-after=5s 1200s ./tools/check.sh --part "${{ matrix.part }}/8"', 'true'),
     source.replace("C4D_GATE_REQUIRE_READERS: '1'", "C4D_GATE_REQUIRE_READERS: '0'"),
     source.replace("C4D_GATE_REQUIRE_BASE: '1'", "C4D_GATE_REQUIRE_BASE: '0'"),
     source.replace('fetch-depth: 0', 'fetch-depth: 1'),

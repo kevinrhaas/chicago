@@ -1,0 +1,21 @@
+{
+  "id": "loc_zeese_souvenir_map_1893",
+  "type": "map",
+  "citation": "Souvenir map of the World's Columbian Exposition at Jackson Park and Midway Plaisance. Chicago: A. Zeese & Co., 1892.",
+  "author": "Hermann Heinze; A. Zeese & Co.",
+  "date": "1892",
+  "repository": "Library of Congress, Geography and Map Division, G4104.C6:2J2 1892 .H4",
+  "url": "https://www.loc.gov/item/2010587004/",
+  "locator": "North Inlet: the Naval Pier and the battle-ship Illinois (Naval Exhibit) south of the North Pier; La Rabida and the South Inlet.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published 1892; the Library marks the digitized map free to use. Read for positions only.",
+  "asset_use": "geometry",
+  "verified": true,
+  "what_it_supplies": [
+    "The Naval Pier running out from the North Inlet's south bank along the battle-ship's side and hooking south beyond her bow; the ship drawn inside it, bow to the south-east, about 108 m long when fitted to the drawn fair on four buildings (docs/RESEARCH/worlds-fairs/1893/NAVAL.md)."
+  ],
+  "what_it_does_not_supply": [
+    "The fair as built: it was drawn in 1892 from the Surveys and Grades plans, and does not show the caravels."
+  ]
+}

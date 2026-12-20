@@ -41,7 +41,7 @@ const AFTER_ROAM_START = '1871-10-11T10:00';
 /** The fire roam's clock ends here (fire-clock.js CLOCK_TO); a later fire time is After the fire's. */
 const FIRE_ROAM_TO = '1871-10-10T04:00';
 /** T-4123: the years with treks (data/treks/<year>.json); the module loads only in these. */
-const TREK_YEARS = new Set(['1871']);
+const TREK_YEARS = new Set(['1871', '1893', '1933']);
 
 import { createBoot, createCheckpoint, yieldToPaint } from './boot-phases.js';
 import { createForecast, createNetMeter, expectedBytes } from './boot-forecast.js';
@@ -2062,7 +2062,13 @@ function cityHeard1871() {
   // T-4171: the fire department's steamers, their pumps at work and their whistles.
   let steamers = [];
   try { steamers = api.fireEnginesHeard?.(eye) ?? []; } catch { /* a stage being rebuilt is heard on the next read */ }
-  return { fire, heaps, ruins: !!after, engines, ball, steamers, diggers: diggers.sort((u, w) => u.d - w.d),
+  // T-4175 (round four): and the ball game's stands between the plays (ball-crowd-1871.js heard).
+  let stands = null;
+  try {
+    const st = api.humans?.shown === false ? null : api.ballCrowd?.heard?.(e, n);
+    if (st) stands = { people: st.people, d: st.d, at: { x: st.e, y: (api.terrain?.surfaceHeight?.(st.e, st.n) ?? 0) + 2, z: -st.n } };
+  } catch { /* the crowd being rebuilt is heard on the next read */ }
+  return { fire, heaps, ruins: !!after, engines, ball, stands, steamers, diggers: diggers.sort((u, w) => u.d - w.d),
     crowd: { people, runners, frontM: fire?.nearest ?? Infinity, minute: after ? null : fire?.minute ?? null } };
 }
 // T-4416: what of the 1893 fair is heard where the visitor stands: the people drawn about them
@@ -2951,7 +2957,8 @@ async function boot() {
     ? await fetch(new URL('humans/doors_1835.json', bases.dataBase), { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null)).catch(() => null)
     : null;
-  const landmarkInteriors = YEAR === '1871' && params.get('interiors') !== '0';
+  // T-4440 (Kevin 2026-12-19): and the 1904 Prairie Avenue houses, walked into at their own front doors
+  const landmarkInteriors = (YEAR === '1871' || YEAR === '1904') && params.get('interiors') !== '0';
   let buildings = await createBuildings({ registry: loaded.registry, confidence, terrain, landmarkInteriors,
     shadowCasters,
     preserveMaterials: inspectionLod,
@@ -3240,11 +3247,18 @@ async function boot() {
   // walked, Interact swings its leaf, and the exposure eases from street to room as the visitor
   // crosses (interior-entry.js). The rooms are walked first, then the tunnels.
   api.interiorEntry = null;
+  // T-4440: 1904's census indoors (data/humans/inside_1904.json), read once: its houses' plans give every
+  // person a room to sleep in, and the town's days (below) take it from here rather than fetch it again
+  let inside1904 = null;
   if (landmarkInteriors) {
+    // T-4440: in 1904 only the Prairie Avenue houses are entered (interiors/shells/1904.json, planned on the
+    // worker by interiors/lib/mansion.mjs), never the faded context town round them
+    const houses1904 = YEAR === '1904';
     try {
       const { createInteriorEntry, loadInteriorLibs } = await import('./interior-entry.js');
-      const libs = await loadInteriorLibs({ interiorsBase: new URL('../interiors/', bases.dataBase),
-        dataBase: layerBase('context') ?? bases.dataBase, kitPath: contextCity.doc?.kit_definition ?? 'context/1871/kit.json',
+      const libs = await loadInteriorLibs({ interiorsBase: new URL('../interiors/', bases.dataBase), year: Number(YEAR),
+        dataBase: layerBase('context') ?? bases.dataBase,
+        kitPath: houses1904 ? null : contextCity.doc?.kit_definition ?? 'context/1871/kit.json',
         // T-4115: the rooms' surfaces from the materials library, through the exterior's KTX2 loader
         // (the light tier drops the top mip), else the masters as images, else flat finishes
         THREE, problems, textures: { base: new URL('textures/interiors_cc0/', bases.assetBase), loadCompressed, countSheet,
@@ -3263,7 +3277,23 @@ async function boot() {
       // T-4086: the landmarks a visitor walks into (interiors/landmarks/1871.json): each placed where
       // buildings.js stands it (its sidecar's placement and footprint, the height it was set at)
       const landmarkRows = [];
-      try {
+      if (houses1904) try {
+        const fetchJson = (url) => fetch(url, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(Error(`${r.status} ${r.url}`))));
+        inside1904 = fetchJson(new URL('humans/inside_1904.json', bases.dataBase)).catch(() => null);
+        const [shells, P1904, roster, inside] = await Promise.all([
+          fetchJson(new URL('../interiors/shells/1904.json', bases.dataBase)),
+          import(new URL('../interiors/lib/prairie-1904.mjs', bases.dataBase).href),
+          fetchJson(new URL('humans/prairie_1904.json', bases.dataBase)).catch(() => null), inside1904]);
+        const roles = new Map((roster?.people ?? []).map((who) => [who.person, who]));
+        for (const shell of shells.houses ?? []) {
+          const m = buildings.matrixOf?.(shell.id);
+          if (!m) continue;   // not drawn in this year's town
+          const record = P1904.houseRecord(shell, m.elements);
+          if (record) landmarkRows.push({ id: shell.id, record, mansion: { shell, people: P1904.censusOf(inside, roles, shell.id) } });
+          else problems.push(`interiors: ${shell.id}: its house is not drawn upright, so its rooms are not placed`);
+        }
+      } catch (error) { problems.push(`interiors: 1904 houses: ${error.message}`); }
+      else try {
         const lmBase = new URL('../interiors/landmarks/', bases.dataBase);
         const [res, { landmarkRecord }] = await Promise.all([
           fetch(new URL(`${YEAR}.json`, lmBase), { cache: 'no-cache' }),
@@ -3279,7 +3309,9 @@ async function boot() {
         }
       } catch (error) { problems.push(`interiors: landmarks: ${error.message}`); }
       api.interiorEntry = createInteriorEntry({ THREE, scene: scene3d, walker, contextCity: () => contextCity,
-        landmarks: landmarkRows, shellCut: buildings.setShellCut,
+        landmarks: landmarkRows, shellCut: buildings.setShellCut, contextRows: !houses1904,
+        // T-4440: a 1904 house's front and back doors are the house-doors layer's own (made further down)
+        passages: () => api.houseDoors?.passages ?? null, vestibule: (id, shown) => api.houseDoors?.setVestibule?.(id, shown),
         interactions, world, prior: api.tunnels1871?.walk ?? null, libs, problems, street,
         // Kevin 2026-12-17: the phone's 60 draws inside held on a computer dropped chairs and people
         drawsInside: () => (lowMem ? libs.furniture?.DRAWS_INSIDE : libs.furniture?.drawsInsideFor?.(detailLevel)) ?? null,
@@ -4103,6 +4135,13 @@ async function boot() {
       interactions.add(api.fairBoatsHelm.thing);
     } catch (error) { problems.push(`fair boats helm: ${error.message}`); }
   }
+  // T-4445: at a 1933 exhibit hall's front, Look inside says its halls inside are not modelled yet.
+  if (contextCity?.doc?.fair_landmark?.id === 'hall_of_science_1933') {
+    try {
+      const { fairDoors1933 } = await import('./fair-doors-1933.js');
+      for (const thing of fairDoors1933(contextCity.doc, () => walker.state).things) interactions.add(thing);
+    } catch (error) { problems.push(`fair doors: ${error.message}`); }
+  }
   // T-3332 — the town by night: lit windows (buildings.js patches the glass) and the
   // lamps outside, from data/night_lights/<scene>.json. Hidden, and free, by day.
   const nightLights = await createNightLights({
@@ -4765,8 +4804,10 @@ async function boot() {
           api.wireLaunches?.(contextCity);
         }
         contextCity.fairFigures?.attach(api.humans?.assets);
+        contextCity.rideFigures?.attach(api.humans?.assets);
         contextCity.cityTraffic?.setBlockers?.(cityTrafficBlockers);
         contextCity.rollingChairs?.park(!!api.fairClosed);
+        contextCity.hallVisitors?.setClock(loaded.scene.target_date, sunHour);
         if (previous.fairTransit) {
           // Switching detail replaces all the vehicles. Return any passenger
           // to a public landing before dropping the old meshes and decks.
@@ -5359,7 +5400,8 @@ async function boot() {
       const canvas = board.userData.canvas, ctx = canvas.getContext('2d');
       const W = canvas.width, H = canvas.height, ppm = W / 10;
       ctx.clearRect(0, 0, W, H);
-      const head = H * 0.26, nameW = W * 0.28, cell = (W - nameW - 0.1 * ppm) / 9, rh = (H - head - 0.1 * ppm) / 2;
+      const cols = now.total ? 10 : 9;   // T-4175 (round four): and the runs in all, "R", last
+      const head = H * 0.26, nameW = W * 0.28, cell = (W - nameW - 0.1 * ppm) / cols, rh = (H - head - 0.1 * ppm) / 2;
       ctx.fillStyle = '#efe9da';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -5368,6 +5410,11 @@ async function boot() {
         if (x === null || x === undefined) return;
         ctx.fillText(String(x), nameW + (i + 0.5) * cell, head + (r + 0.53) * rh);
       }));
+      if (now.total) [now.total.home, now.total.visitors].forEach((x, r) => {
+        if (x === null || x === undefined) return;
+        ctx.font = `bold ${Math.round(rh * (x > 9 ? 0.5 : 0.62))}px Georgia, 'Times New Roman', serif`;
+        ctx.fillText(String(x), nameW + 9.5 * cell, head + (r + 0.53) * rh);
+      });
       board.material.map.needsUpdate = true;
       board.visible = true;
     }
@@ -5494,8 +5541,9 @@ async function boot() {
       : daysScene === '1812' && doorsFile1812 ? doorsFile1812
       : daysScene === '1871' ? null : getOptional(`humans/doors_${daysScene}.json`),
       // T-3556: and 1835's townspeople (tools/town_people_1835.py), each in and out of their home
-      // and place of business by the hour.
-      getOptional(`humans/inside_${daysScene}.json`)]);
+      // and place of business by the hour (T-4440: 1904's already read for its houses' rooms).
+      (daysScene === '1904' && inside1904) ? inside1904.then((x) => x ?? getOptional('humans/inside_1904.json'))
+        : getOptional(`humans/inside_${daysScene}.json`)]);
     // T-4094, T-4095: the people of the building the visitor is in or at, in its rooms by the hour,
     // and one of them to the street door at a knock (interior-entry.js usePeople).
     if (daysScene === '1871' && inside) api.interiorEntry?.usePeople?.({ humans: api.humans, inside, hour: sunHour,
@@ -5855,6 +5903,8 @@ async function boot() {
         standable: (e, n) => figureGround(e, n) - (fairFooting?.(contextCity, e, n) ?? terrain.surfaceHeight(e, n)) < 0.5 })
       : null;
     api.fairThrong = fairThrong;
+    // T-4430: and the halls' visitors seen through their doors, by the same day and hour.
+    contextCity?.hallVisitors?.setClock(loaded.scene.target_date, sunHour);
     if (fairThrong) fairCards = await import('./fair-cards-1893.js').catch(() => null);
     // T-4404: the South Side's own people on the walks, at the shop doors, corners and houses.
     const cityPeople = daysScene === '1933' && contextCity?.cityTraffic
@@ -5907,6 +5957,8 @@ async function boot() {
   }
   // T-4414: the 1893 trains' riders and crews are the fair visitors' own figures, posed once.
   contextCity?.fairFigures?.attach(api.humans?.assets);
+  // T-4411, T-4412: the fair rides' crews (and 1933's riders) likewise.
+  contextCity?.rideFigures?.attach(api.humans?.assets);
   // T-3504 (owner, 2026-11-08: "two people occupying the same space? Prevent that"): every year's
   // figures kept a body's width apart, standing or walking, after the layers above move them;
   // never into a building, by the router's grid once something has built it.
@@ -7218,7 +7270,24 @@ async function boot() {
       say: (text) => hud.say(text), units: () => hud.settings.units, streetLines: contextStreetLines,
       groundAt: (e, n) => walker.surfaceAt?.(e, n) ?? terrain.surfaceHeight(e, n),
       // The switching engine on North Water Street (trains_1871.json locals): aboard it, and where it is.
-      vehicles: () => ({ switching_engine: !!api.trainRide?.active && api.trainRide.car?.tripId === 'cnw_north_water' }),
+      // T-4409: the fairs' rides, read off the ride the visitor is aboard (transit-ride.js `aboard`):
+      // the Sky Ride's rocket cars, the island's Greyhound auto-liner, the Flying Turns, and 1893's
+      // Ferris Wheel (ferris-ride-1893.js). A fair board goal's light stands at its stop (`at`).
+      vehicles: () => {
+        const seat = api.transitRide?.aboard ?? null;
+        return {
+          switching_engine: !!api.trainRide?.active && api.trainRide.car?.tripId === 'cnw_north_water',
+          sky_ride: seat?.word === 'Sky Ride car',
+          island_bus: seat?.word === 'bus' && /island/i.test(seat.name ?? ''),
+          mainland_bus: seat?.word === 'bus' && /mainland/i.test(seat.name ?? ''),
+          flying_turns: seat?.word === 'bobsled',
+          ferris_wheel: !!api.ferrisRide?.active,
+          chrysler_test_car: seat?.word === 'test car',
+          ice_railway: seat?.word === 'ice sled',
+          captive_balloon: seat?.word === 'balloon',
+          intramural: seat?.word === 'Intramural train',
+        };
+      },
       vehicleAt: (kind) => (kind === 'switching_engine'
         ? api.trains1871?.snapshot?.().shown?.find((x) => x.id === 'cnw_north_water')?.at ?? null : null),
       busy: () => gateOpen || travel.state.phase !== 'idle',
@@ -7238,6 +7307,9 @@ async function boot() {
       chime: createTrekChime({ sound: () => api.sound ?? null }),
     })).then((treks) => {
       api.treks = treks;
+      // T-4409: Home offers them beside Free roam (index.html #welcome-treks).
+      const homeBtn = document.getElementById('welcome-treks');
+      if (homeBtn && treks?.list?.length) { homeBtn.hidden = false; homeBtn.closest('.welcome-actions')?.setAttribute('data-treks', ''); }
       const id = new URLSearchParams(location.search).get('trek');
       if (treks && id) void treks.start(id, { jump: true });
     }).catch((error) => { problems.push(`treks: ${error.message}`); });
@@ -9984,6 +10056,19 @@ async function boot() {
   // The Jaunts list, for the Welcome card's Jaunts choice and for the Navigator's Jaunts
   // app (T-2630), which shows the same list wherever it is.
   let jauntPictures = null;
+  // T-4409 (the owner, 2026-12-18: "when you land you should be offered the treks just like free
+  // roam"): Home's Treks, the same list the Navigator's Jaunts shows; a pick enters the town (from
+  // the landing, or back from Home in it) and starts the trek at its gate.
+  let homeTreks = null;
+  function openHomeTreks() {
+    const host = document.getElementById('welcome-treks-content');
+    if (!host || !api.treks) return;
+    if (homeTreks) { homeTreks.refresh(); return; }
+    homeTreks = api.treks.mountList(host, { onStart: (id) => {
+      if (!api.welcome?.enter('spawn')) return;
+      void api.treks.start(id, { jump: true });
+    } });
+  }
   async function openJauntList() {
     const root = document.getElementById('welcome-jaunts-content');
     try {
@@ -10015,6 +10100,8 @@ async function boot() {
     hiddenGrades: () => hud.hiddenLevels,
     onExplore: () => { if (!jauntEntering && jauntRuntime?.state.jaunt) jauntRuntime.explore(); },
     onJaunts: () => openJauntList(),
+    // T-4409: Home's Treks: the year's list; a pick goes into the town and jumps to its start.
+    onTreks: () => openHomeTreks(),
     // The teen playtest, 2026-12-05: Home's Other years, in the town (a jaunt's Home too): the
     // Navigator's Jump, whose Depart asks first and says a jaunt under way ends.
     onYears: () => { void navigatorUi?.select('jump', { focus: true }); },

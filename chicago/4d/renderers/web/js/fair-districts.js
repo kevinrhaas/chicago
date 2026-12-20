@@ -38,7 +38,7 @@ import { drawCareBuildings } from './care-1933.js';
 import { drawIndiana } from "./indiana-1933.js";
 import { urbanColours } from './fair-colours-1933.js';
 import { drawPabst } from './island-south-1933.js';
-import { drawHollywoodStudios, drawEgyptian, drawPabstGarden, drawScoutCamp, drawHollywoodBeach } from './island-three-1933.js';
+import { drawHollywoodStudios, drawEgyptian, drawPabstGarden, drawScoutCamp, drawHollywoodBeach, drawHollywoodShops } from './island-three-1933.js';
 import { drawHeydey, drawRapids, drawSeminoleGrounds } from './midway-three-1933.js';
 import { drawPergola } from './cactus-pergola-1933.js';
 import { drawSeminole } from './seminole-village-1933.js';
@@ -132,6 +132,7 @@ const facades = new Map([
   ['pabst_casino_1933', drawPabst],
   ['hollywood_1933', drawHollywoodStudios],
   ['hollywood_beach_1933', drawHollywoodBeach],
+  ['hollywood_shops_1933', drawHollywoodShops],
   ['egyptian_temple_1933', drawEgyptian],
   ['pabst_garden_1933', drawPabstGarden],
   ['scout_camp_1933', drawScoutCamp],
@@ -669,6 +670,8 @@ export async function createFairDistricts(districts, ground, confidence, detail,
   const portrait=modern && districts.some(d=>d.buildings.some(b=>b.id==='carters_mystery_show'));
   const covers=modern && districts.some(d=>d.buildings.some(b=>b.id==='time_fortune_1933'));
   const map=await openingAtlas(modern,portrait,covers,detail==='light');
+  // T-4445: the eye held off a tall 1933 front (fair-doors-1933.js).
+  const {facadeStandoff:standoff,holdsOff}=modern ? await import('./fair-doors-1933.js') : {};
   const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.88});
   material.addEventListener('dispose',()=>map.dispose());
   for (const district of districts) {
@@ -681,6 +684,7 @@ export async function createFairDistricts(districts, ground, confidence, detail,
       for (const [i,part] of record.parts.entries()) {
         if (!part.base_m && part.walkable !== true) {
           const fp = {id: record.id + ':' + (i + 1), pts:part.pts, top:datum + part.height_m};
+          if (standoff?.(part.height_m) && holdsOff(record)) fp.standoff = standoff(part.height_m);
           footprints.push(fp);
           byPart.set(part,fp);
         }

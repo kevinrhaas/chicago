@@ -8,6 +8,8 @@ from shapely.ops import nearest_points, unary_union
 from fair_districts import DIRECTORIES, ROOT, read
 from fair_planting import BEDS, outline
 
+TRUNKS = {'deciduous', 'elm', 'poplar'}
+
 
 def round_bends(line, width, radius):
     """Fillet the surveyed tangents without moving a landing or cutting a corner lot."""
@@ -187,18 +189,82 @@ def cut_corners(whole, available, furnishings):
 # on the grass facing them. Each such door gets a short footway, 2.4 m wide,
 # straight to the nearest mapped walk, up to DOOR_WALK_M away. Which doors
 # had walks, and their line, are a liberty (L-1933-door-walks-4435).
-# The Electrical Group's shoreline radio booths stand on the bank's slope,
-# where the walks are kept off: they are left on their grass.
+# T-4442: and the doors round 4 could not reach. The Electrical Group's
+# shoreline radio booths stand on the bank's slope, where the walks are kept
+# off; their footways follow the slope down to them (DOOR_SLOPE), still clear
+# of the water. Travel and Transport's west and south lawn doors lie 26-46 m
+# from a walk (DOOR_REACH). The Pabst Casino is round, every face under 6 m,
+# so it has no door face: its footway runs to the face nearest a walk
+# (DOOR_ROUND). Liberty L-1933-door-walks-4442.
 DOOR_WALKS = {'1933': {'north_beach_dressing_rooms', 'enchanted_island',
                        'travel_and_transport', 'pageant_toilets_north', 'pageant_toilets_south',
-                       'pageant_stage_south', 'pageant_grandstand', 'air_show'}}
+                       'pageant_stage_south', 'pageant_grandstand', 'air_show',
+                       'pabst_casino_1933', 'radio_booths'}}
 DOOR_WALK_M = 22
+DOOR_REACH = {'travel_and_transport': 48, 'pabst_casino_1933': 30}
+DOOR_ROUND = {'pabst_casino_1933'}
+DOOR_SLOPE = {'radio_booths'}
 # Enchanted Island's arcade (parts 7 on) is drawn with shop windows, not doors.
 DOOR_PARTS = {'enchanted_island': range(0, 7)}
 
 
-def door_walks(year, context, survey, buildings, wet):
-    """Footways from the lawn-side doors of DOOR_WALKS to the surveyed walks."""
+_FURNISHED = {}
+
+
+def furnished(year):
+    """T-4442: the surveyed lamps, benches, trees and stands, as one shape (fair_planting's outlines)."""
+    if year not in _FURNISHED:
+        source = ROOT / 'data/traces/fairgrounds' / year
+        from fair_planting import EXTRA_REGISTERS
+        items = []
+        for name in (*DIRECTORIES[year], *EXTRA_REGISTERS.get(year, ())):
+            for item in read(source / (name + '-details.json'))['sites']:
+                w, d = (item.get('width', 0), item.get('depth', 0)) if item['kind'] in BEDS else (0, 0)
+                items.append(outline(item['kind'], item['e'], item['n'], item['height'], item['yaw'], w, d))
+        _FURNISHED[year] = unary_union(items).buffer(.3)
+    return _FURNISHED[year]
+
+
+def door_band(a, u, out_n, x, survey, buildings, target, others, wet, most, own=None, furniture=None):
+    """One door's footway band at `x` along the face from `a`, or None where it cannot go.
+    Without `furniture`, only to the walk's nearest point (as T-4435 laid them)."""
+    door = (a[0] + u[0] * x + out_n[0] * .05, a[1] + u[1] * x + out_n[1] * .05)
+    probe = Point(door[0] + out_n[0] * 2.6, door[1] + out_n[1] * 2.6)
+    if survey.contains(probe) or buildings.contains(probe):
+        return None
+    start = Point(door[0] + out_n[0] * .3, door[1] + out_n[1] * .3)
+    goals = [nearest_points(start, target)[1]]
+    if furniture is not None:
+        # The walk's edge within reach, a metre apart, nearest first, and only ahead of the
+        # door (within 45 degrees of straight out), never along its own wall.
+        goals = []
+        edge = target.boundary.intersection(start.buffer(most))
+        for line in getattr(edge, 'geoms', [edge]):
+            if line.is_empty or line.geom_type != 'LineString':
+                continue
+            goals += [g for t in range(0, ceil(line.length) + 1) for g in [line.interpolate(t)]
+                      if (g.x - start.x) * out_n[0] + (g.y - start.y) * out_n[1] >= .7071 * start.distance(g)]
+        goals.sort(key=start.distance)
+    for goal in goals:
+        reach = start.distance(goal)
+        if not 0 < reach <= most:
+            continue
+        end = (goal.x + (goal.x - start.x) / reach * .8, goal.y + (goal.y - start.y) / reach * .8)
+        line = LineString([door, end])
+        band = line.buffer(1.2, cap_style='flat')
+        if line.intersects(others) or band.intersects(wet) or band.intersection(others).area > .05:
+            continue
+        if own is not None and LineString([(start.x, start.y), end]).intersection(own).length > .5:
+            continue
+        if furniture is not None and band.intersects(furniture):
+            continue
+        return band
+    return None
+
+
+def door_walks(year, context, survey, buildings, wet, slope=None):
+    """Footways from the lawn-side doors of DOOR_WALKS to the surveyed walks.
+    The bands of DOOR_SLOPE buildings go to `slope` instead, when given."""
     ids = DOOR_WALKS.get(year, set())
     target = survey.difference(buildings.buffer(2.3, join_style='mitre'))
     out = []
@@ -220,29 +286,27 @@ def door_walks(year, context, survey, buildings, wet):
                 pitched = kind not in ('flat', 'hall', 'artdeco', 'cylinder')
                 eave = h - (h * (.53 if kind in ('dome', 'rotunda') else .27) if pitched else 0)
                 others = buildings.difference(own.buffer(.05, join_style='mitre'))
-                for a, c in zip(pts, pts[1:] + pts[:1]):
+                faces = list(zip(pts, pts[1:] + pts[:1]))
+                if building['id'] in DOOR_ROUND:
+                    # A round wall: the one face nearest a walk, door at its middle.
+                    faces = [min(faces, key=lambda f: target.distance(
+                        Point((f[0][0] + f[1][0]) / 2, (f[0][1] + f[1][1]) / 2)))]
+                for a, c in faces:
                     length = dist(a, c)
-                    if length <= 6 or eave < 2.3:
+                    if (length <= 6 and building['id'] not in DOOR_ROUND) or eave < 2.3:
                         continue
                     bays = min(32, max(1, round(length / (6 if kind == 'hall' else 4.5))))
-                    x = (bays // 2 + .5) * length / bays
                     u = ((c[0] - a[0]) / length, (c[1] - a[1]) / length)
                     out_n = (u[1], -u[0])
-                    door = (a[0] + u[0] * x + out_n[0] * .05, a[1] + u[1] * x + out_n[1] * .05)
-                    probe = Point(door[0] + out_n[0] * 2.6, door[1] + out_n[1] * 2.6)
-                    if survey.contains(probe) or buildings.contains(probe):
-                        continue
-                    start = Point(door[0] + out_n[0] * .3, door[1] + out_n[1] * .3)
-                    goal = nearest_points(start, target)[1]
-                    reach = start.distance(goal)
-                    if not 0 < reach <= DOOR_WALK_M:
-                        continue
-                    end = (goal.x + (goal.x - start.x) / reach * .8, goal.y + (goal.y - start.y) / reach * .8)
-                    line = LineString([door, end])
-                    band = line.buffer(1.2, cap_style='flat')
-                    if line.intersects(others) or band.intersects(wet) or band.intersection(others).area > .05:
-                        continue
-                    out.append(band)
+                    # T-4442: a door reached from farther off is never reached through its own
+                    # walls, nor laid over a lamp, bench or tree of the photograph surveys: where
+                    # the nearest point of the walk is blocked, the next nearest clear one.
+                    extra = building['id'] in DOOR_REACH or building['id'] in DOOR_ROUND or building['id'] in DOOR_SLOPE
+                    band = door_band(a, u, out_n, (bays // 2 + .5) * length / bays, survey, buildings, target, others, wet,
+                                     DOOR_REACH.get(building['id'], DOOR_WALK_M), own if extra else None,
+                                     furnished(year) if extra else None)
+                    if band is not None:
+                        (slope if slope is not None and building['id'] in DOOR_SLOPE else out).append(band)
     return out
 
 
@@ -324,11 +388,15 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
     tents = [Polygon(p['pts']) for d in context['fair_districts'] for b in d['buildings']
              if b['id'] == 'scout_camp_1933' for p in b['parts']]
     apron = [w for w in walls if not any(w.equals(t) for t in tents)]
+    on_slope = []
     if year == '1933':
         survey = unary_union([piece for pieces in layers.values() for piece in pieces]).intersection(open_ground)
-        layers[path].extend(door_walks(year, context, survey, buildings, wet))
+        layers[path].extend(door_walks(year, context, survey, buildings, wet, on_slope))
+        layers[path].extend(on_slope)
     layers[path].append(unary_union(apron).buffer(1.8, join_style='mitre', mitre_limit=2))
-    slopes = unary_union(banks).difference(land).intersection(domain)
+    # T-4442: a door footway down the bank keeps the bank walks' least margin off the water.
+    sloped = unary_union(on_slope).difference(wet.buffer(field['cell_m'] / 2)) if on_slope else Polygon()
+    slopes = unary_union([*banks, sloped]).difference(land).intersection(domain)
     shoulders = slopes.difference(buildings.buffer(.03, join_style='mitre')).difference(drives)
     available = set_precision(open_ground.union(shoulders), .01)
     slopes = set_precision(slopes.buffer(.5), .01)
@@ -362,6 +430,11 @@ def compile_walks(year, context, water, neighborhood=(), sidewalks=(), earth=())
         # neighbourhood's service lanes and kitchen dooryards (T-4417).
         beds = unary_union([outline(k, e, n, h, y, w, d).buffer(.3)
                             for k, e, n, h, y, _, w, d in context['fair_furnishings'] if k in BEDS])
+        # Nobody's short cut runs through a tree: keep trunks on turf, so the
+        # surveyed plate trees stand clear of every walk (check_foreign_approaches_1893).
+        trunks = [Point(e, n).buffer(.32 + .3, quad_segs=4)
+                  for k, e, n, *_ in context['fair_furnishings'] if k in TRUNKS]
+        beds = unary_union([beds, *trunks])
         worn = cut_corners(whole, available, beds)
         lanes = unary_union(list(earth)).intersection(available) if earth else Polygon()
         worn = set_precision(unary_union([worn, lanes]), .01)

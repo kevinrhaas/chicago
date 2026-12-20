@@ -161,8 +161,8 @@ export function createBallCrowd({ doc, date = () => null, hour = () => null, peo
     const h = hour();
     if (!g || !v || off() || !Number.isFinite(h) || !wearers.length) return [];
     const m = h * 60;
-    if (!laid) {
-      laid = layGrounds(doc); stats.laid = laid.length;
+    if (!box) {
+      laid ??= layGrounds(doc); stats.laid = laid.length;
       box = laid.reduce((b, p) => [Math.min(b[0], p.e), Math.min(b[1], p.n), Math.max(b[2], p.e), Math.max(b[3], p.n)], [Infinity, Infinity, -Infinity, -Infinity]);
     }
     if (!laid.length || v.e < box[0] - within || v.e > box[2] + within || v.n < box[1] - within || v.n > box[3] + within) return [];
@@ -186,5 +186,27 @@ export function createBallCrowd({ doc, date = () => null, hour = () => null, peo
     stats.out = out.length;
     return out;
   }
-  return { outdoors, stats, laid: () => laid };
+  // T-4175 (round four): the spectators present, for the stands' talk heard between the plays
+  // (city-audio.js standsHum): how many, all of them whatever the device draws, and the nearest
+  // to (e, n). Read again at most every half second.
+  let heardAt = -Infinity, heardKey = '', heardLast = null;
+  function heard(e, n) {
+    const g = gameOn(doc, date()), h = hour();
+    if (!g || off() || !Number.isFinite(h) || !Number.isFinite(e) || !Number.isFinite(n)) return null;
+    const t = now(), key = `${g.date}:${Math.round(e)}:${Math.round(n)}`;
+    if (t - heardAt < 500 && key === heardKey) return heardLast;
+    heardAt = t; heardKey = key;
+    laid ??= layGrounds(doc);
+    const m = h * 60, share = g.share ?? 0.6;
+    let people = 0, best = Infinity, near = null;
+    for (const p of laid) {
+      if (p.fill >= share || m < p.come || m >= p.go + 1) continue;
+      people += 1;
+      const d = Math.hypot(p.e - e, p.n - n);
+      if (d < best) { best = d; near = p; }
+    }
+    heardLast = people ? { people, d: best, e: near.e, n: near.n } : null;
+    return heardLast;
+  }
+  return { outdoors, heard, stats, laid: () => laid };
 }
