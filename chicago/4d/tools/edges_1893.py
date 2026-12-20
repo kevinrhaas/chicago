@@ -73,11 +73,14 @@ GATES = [
     ('64th', 'Sixty-fourth Street entrance', 'South End', (10, 4, 8, 6), 'si_s', ('street', '64th_st_east')),
     ('65th', 'Sixty-fifth Street entrance (Woodlawn)', 'South End', (2, 1, 2, 2), 'si_s', ('street', 'jackson_park_terrace')),
     ('67th', 'Southwest corner entrance', 'South End', (2, 1, 2, 2), 'si_s', ('end', None)),
-    ('madison_n', 'Madison Avenue entrance (north side)', 'Midway Plaisance', (2, 1, 1, 1), 'mw_n', ('avenue', 'madison_north')),
+    # Preserve the existing Madison gate centres. As with Cornell, the
+    # walks now lead to particular lanes. Searching for the nearest new
+    # paving would move each gate away from its own approach (T-4491).
+    ('madison_n', 'Madison Avenue entrance (north side)', 'Midway Plaisance', (2, 1, 1, 1), 'mw_n', ('at_e', 3785.89)),
     ('woodlawn_n', 'Woodlawn Avenue entrance (north side)', 'Midway Plaisance', (2, 1, 1, 1), 'mw_n', ('avenue', 'woodlawn_north')),
     ('cottage_grove', 'Cottage Grove Avenue entrance', 'Midway Plaisance', (10, 6, 12, 6), 'cg', ('plaza', None)),
     ('woodlawn_s', 'Woodlawn Avenue entrance (south side)', 'Midway Plaisance', (1, 1, 1, 1), 'mw_s', ('avenue', 'woodlawn_south')),
-    ('madison_s', 'Madison Avenue entrance (south side)', 'Midway Plaisance', (1, 1, 1, 1), 'mw_s', ('avenue', 'madison_south')),
+    ('madison_s', 'Madison Avenue entrance (south side)', 'Midway Plaisance', (1, 1, 1, 1), 'mw_s', ('at_e', 3778.99)),
 ]
 # Entrances in the table that this module does not draw, and why.
 NOT_DRAWN = {
@@ -349,11 +352,13 @@ def build():
     tracks = unary_union([LineString(l['points']) for l in doc['fair_rail']['lines'] if l['kind'] == 'siding'])
     blockers = unary_union([water.buffer(.5), halls.buffer(.4), fill.buffer(.3)])
     fence, yard_gates, openings = [], [], []
-    # The approaches west of the Illinois Central are distinct from the
-    # Directory's 59th and 60th Street gates at Stony Island. Reconstruct
-    # an opening where each existing gravel walk actually crosses the boards.
-    subway = {'mw_n': 'West subway entrance approach from 59th Street',
-              'mw_s': 'West subway entrance approach from 60th Street'}
+    # Union News shows entrances on both sides of the Illinois Central,
+    # distinct from the Directory's 59th and 60th Street gates at Stony Island.
+    south = 'South entrance passage at Irish Industries'
+    entrances = [('mw_n', 'subway', 'West subway entrance approach from 59th Street'),
+                 ('mw_s', 'subway', 'West subway entrance approach from 60th Street'),
+                 ('mw_n', 'east_passage', 'North entrance passage'),
+                 ('mw_s', 'east_passage', south)]
     midway_walks = {f['name']: f for f in json.loads(MIDWAY_WALKS.read_text())['features']}
     for run, line in runs.items():
         cuts = [blockers]
@@ -370,17 +375,28 @@ def build():
                 pa, pb = line.interpolate(t - vh), line.interpolate(t + vh)
                 cuts.append(LineString([pa, pb]).buffer(1.0, cap_style='flat'))
                 openings.append({'run': run, 'a': [r(pa.x), r(pa.y)], 'b': [r(pb.x), r(pb.y)], 'what': 'Woodlawn Avenue viaduct'})
-        if run in subway:
-            walk = midway_walks[subway[run]]
-            crossing = line.intersection(LineString(walk['line']))
-            if crossing.is_empty or crossing.geom_type != 'Point':
-                raise ValueError(f"{walk['name']} must cross the fence exactly once")
+        for side, kind, name in entrances:
+            if run != side:
+                continue
+            walk = midway_walks[name]
+            if 'line' in walk:
+                crossing = line.intersection(LineString(walk['line']))
+                if crossing.is_empty or crossing.geom_type != 'Point':
+                    raise ValueError(f"{name} must cross the fence exactly once")
+                half = walk['width_m'] / 2
+            else:
+                # North entrance court. Follow the west half past the kiosks,
+                # using the same clear approach width as at Irish Industries.
+                apron = line.intersection(Polygon(walk['polygon']))
+                half = midway_walks[south]['width_m'] / 2
+                if apron.geom_type != 'LineString' or apron.length < 4 * half:
+                    raise ValueError(f"{name} has no clear west lane at the fence")
+                crossing = apron.interpolate(.25, normalized=True)
             t = line.project(crossing)
-            half = walk['width_m'] / 2
             pa, pb = line.interpolate(t - half), line.interpolate(t + half)
             cuts.append(LineString([pa, pb]).buffer(1.0, cap_style='flat'))
             openings.append({'run': run, 'a': [r(pa.x), r(pa.y)], 'b': [r(pb.x), r(pb.y)],
-                             'what': walk['name'], 'kind': 'subway'})
+                             'what': name, 'kind': kind})
         for g in gates:
             if g['run'] != run:
                 continue
