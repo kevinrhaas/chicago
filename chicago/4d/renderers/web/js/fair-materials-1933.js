@@ -9,7 +9,10 @@ import { pigmentKey, pigments } from './fair-pigments.js';
 import {fairLight,fairGain,fountainPhase,illuminations} from './fair-lighting-1933.js';
 
 const PLASTER=0, PANEL=1, STONE=2, WOOD=3, ROCK=4, ROOF=5, GLASS=6, METAL=7, SHINGLE=8, MURAL=9, GRANITE=10;
-const metres=[2.,2.44,3.,2.,2.8,3.2,3,1.5,1.52,.68,4.25];
+// T-4451. Painted board, canvas, brick, board-formed concrete and porcelain
+// enamel on steel. Sixteen is the most the finish byte can name.
+const BOARD=11, CANVAS=12, BRICK=13, CONCRETE=14, ENAMEL=15;
+const metres=[2.,2.44,3.,2.,2.8,3.2,3,1.5,1.52,.68,4.25,1.2,1.6,1.333,2.4,2.44];
 const px=128, count=px*px;
 const mix=(a,b,t)=>a+t*(b-a);
 const smooth=t=>t*t*(3-2*t);
@@ -142,6 +145,57 @@ function makeTexture() {
     return [1.034-.21*vein+.21*grain+.14*cloud[i],.18*grain,.43+.09*grain];
   });
 
+  // T-4451. The five later finishes draw after the eleven above, so the
+  // earlier layers keep their exact noise.
+  const tones=Float32Array.from({length:160},random);
+  // Painted shiplap, eight 150 mm boards to the tile. The grain shows
+  // faintly through the paint and each board keeps its own tone.
+  paint(BOARD,.16,(i,x,y)=>{
+    const row=Math.floor(y/16), t=(y-16*row)/16;
+    const seam=courses(y,16,1.1);
+    const butt=courses(x+40*(row%3),128,.8)*(row%4===1 ? 1 : 0);
+    const grain=.55*fibres[i]+.22*chip[i]+.18*fine[i];
+    const lap=t>.8 ? (t-.8)*5 : 0;
+    return [1-.4*seam-.25*butt+.07*tones[row%8]+.11*grain-.1*lap,
+      .28*grain-1.1*seam-.6*butt-.35*lap,.8+.05*grain];
+  });
+  // Cotton duck: slubs in the weave, sewn widths about 0.8 m apart and the
+  // soft sag between the frame's bars.
+  paint(CANVAS,.09,(i,x,y)=>{
+    const slub=.45*streak[i]+.35*chip[i]+.25*fine[i];
+    const seam=courses(x,64,.9);
+    const sag=.55*cloud[i]+.35*coarse[i];
+    return [1+.07*slub+.09*sag-.16*seam,.22*slub+.45*sag-.55*seam,.94];
+  });
+  // Common brick: twenty courses and six stretchers a row, each brick its own
+  // fired tone, the mortar raked back a little.
+  paint(BRICK,.22,(i,x,y)=>{
+    const ch=128/20, bw=128/6;
+    const row=Math.floor(y/ch), u=x+(row%2)*bw/2;
+    const joint=Math.max(courses(y,ch,.85),courses(u,bw,.85));
+    const brick=tones[(row*6+Math.floor(u/bw)%6)%120];
+    const pits=.3*chip[i]+.3*fine[i]+.22*medium[i];
+    return [1+.17*brick+.12*pits+.22*joint,.25*pits-.9*joint,.88+.05*brick];
+  });
+  // Concrete cast against 300 mm form boards: the board edges and grain print
+  // into the face, with fine aggregate and a few blowholes.
+  paint(CONCRETE,.14,(i,x,y)=>{
+    const row=Math.floor(y/16);
+    const line=courses(y,16,.8);
+    const imprint=.5*fibres[i]+.3*streak[i];
+    const hole=Math.max(0,chip[i]-.93)*14;
+    const agg=.38*fine[i]+.34*medium[i]+.28*chip[i];
+    return [1+.09*agg+.05*imprint+.06*tones[120+row%8]-.17*line-.3*hole,
+      .3*agg+.12*imprint-.55*line-.8*hole,.9];
+  });
+  // Vitreous enamel on pressed steel, 0.61 by 1.22 m panels. A faint orange
+  // peel and a glossy coat; the joints are cut again in the shader.
+  paint(ENAMEL,.03,(i,x,y)=>{
+    const peel=.5*fine[i]+.3*medium[i];
+    const joint=Math.max(courses(x,32,.8),courses(y,64,.8));
+    return [1+.03*peel+.035*cloud[i]-.35*joint,.12*peel-.8*joint,.2+.04*peel+.45*joint];
+  });
+
   return data;
 }
 
@@ -216,7 +270,10 @@ async function scannedFinish(original) {
     // from both light and relief when those photographs arrive.
     [lime,4.7,.44,1.1],[lime,3.1,.24,1.35],[1,.54,.21,0],wood ? [read(wood),1.52,.41,.64] : [lime,0,0,1],
     [7,.49,.23,.78],[8,.48,.14,.84],[lime,.86,.018,.88],[6,.18,.036,1.1],
-    [4,.73,.18,0],[lime,.96,.11,1],[lime,1.12,.055,1]
+    [4,.73,.18,0],[lime,.96,.11,1],[lime,1.12,.055,1],
+    // T-4451. Board is the 1871 clapboard photograph under paint, brick the
+    // 1871 wall, concrete the fine aggregate over its form lines.
+    [2,.46,.3,0],[8,.2,.03,1],[0,.5,.24,0],[8,.42,.12,.85],[lime,.1,.008,1]
   ];
   // Interpolate the undercoat in canvas space before folding in the
   // scan. Treat packed values as opaque, so roughness stays independent.
@@ -287,11 +344,32 @@ const bricks=pigments([0x6c9896,0xb9cfb9,0xc2cc8d,0x467477,0x608885,0xf5ba50]);
 const DIFFUSE_GLASS=15;
 const canvas=pigments([0xf8bb30,0x201e23,0xdfb252]);
 const masonry=new Set(['prairie_1801','prairie_1900','adler_planetarium','field_museum_natural_history','john_g_shedd_aquarium',
-  'maya_temple','soldier_field','sample_residence_b','victory_monument_1933']);
+  'maya_temple','sample_residence_b','victory_monument_1933']);
+// T-4451. The fair's small stands, booths, sheds and service buildings take
+// painted boards rather than sheet board (L-1933-fair-finishes-4451).
+const boarded=new Set(['midway_games','ride_booths','carlsons_kiosk','carlsons_amenities','midway_washrooms',
+  'scenic_railway_lot_1933','midway_belgium_stand','midway_morocco_stand','paris_adjacent_stand',
+  'lincoln_drive_booths','radio_booths','avenue_of_flags_booths','south_gate_stand','palwaukee_kiosk',
+  'south_road_kiosk','south_guard_room','fire_house_store','exhibits_carpenter_electric_shop',
+  'domestic_animals','edwards_rancho','seminole_grounds_1933','fort_pageant','pageant_toilets_north',
+  'pageant_toilets_south','sky_ride_office','radiator_booths','firestone_arcade','chair']);
+const brick=new Set(['common_brick_house']);
+const concrete=new Set(['soldier_field','urn','drinking']);
+const enamel=new Set(['armco_ferro_house','general_houses']);
+const canvasIds=new Set(['scout_camp_1933','umbrella','parasol','awning']);
+// The cypress poles and palmetto thatch of the Seminole camp: grain runs
+// down each pole and down the slope of each roof.
+const thatched=new Set(['seminole_village_1933','seminole_grounds_1933']);
+// Fair furniture: the bench ends, kiosk bands and planter hoops are steel;
+// the kiosk counters are painted board under a canvas top.
+const furnitureSteel=pigments([0x313938]);
+const walnutPaint=pigments([0x75513a]);
+const kioskCanvas=pigments([0xfaedcf]);
+const kioskBoard=pigments([0xddd3ba]);
 const lagoonBridges=new Set(['north_bridge_1933','science_bridge_1933','venetian_bridge_1933','lagoon_landing_1933']);
 const timber=new Set(['bench','lido','lido_floor','kiosk','lincoln_group_cabins','rutledge_tavern_1933','fort_dearborn_1933',
   'pageant_stage','pageant_grandstand','wigwam_1933','receiving_shed',
-  'sample_residence_c','sample_residence_d']);
+  'sample_residence_c','sample_residence_d','table','planter','seminole_village_1933']);
 const plaster=new Set(['florida_tropical_house','streets_paris','oriental_village_1933',
   'hall_of_religion','christian_science_pavilion','italian_pavilion',
   'design_for_living','home_planning_residence',
@@ -400,21 +478,67 @@ function lighting(id,paint,layer,up,low,lit,edge) {
   return 2;
 }
 
+// T-4451. A sheet drawn twice, once from each side (awnings, canopies and
+// tent cloths), has two coplanar faces looking opposite ways. Group the faces
+// by plane and mark those that overlap a face of the other side.
+function twoSided(p) {
+  const count=p.length/9, planes=new Map(), sheet=new Uint8Array(count), box=new Float32Array(count*6);
+  for (let t=0;t<count;t++) {
+    const o=9*t;
+    const ux=p[o+3]-p[o], uy=p[o+4]-p[o+1], uz=p[o+5]-p[o+2];
+    const vx=p[o+6]-p[o], vy=p[o+7]-p[o+1], vz=p[o+8]-p[o+2];
+    let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+    const n=Math.hypot(nx,ny,nz);
+    if (n<1e-6) continue;
+    nx/=n; ny/=n; nz/=n;
+    // Only sloping sheets are hung cloth. Skip walls and flat roofs early.
+    if (Math.abs(ny)<=.12 || Math.abs(ny)>=.985) continue;
+    // One orientation for both sides of the plane; the sign says which.
+    const flip=nx<-1e-3 || (Math.abs(nx)<=1e-3 && (ny<-1e-3 || (Math.abs(ny)<=1e-3 && nz<0)));
+    const side=flip ? -1 : 1;
+    const d=side*(nx*p[o]+ny*p[o+1]+nz*p[o+2]);
+    const dir=((Math.round(side*nx*50)+50)*101+Math.round(side*ny*50)+50)*101+Math.round(side*nz*50)+50;
+    const key=dir*2147483648+Math.round(d*200)+1073741824;
+    let plane=planes.get(key);
+    if (!plane) planes.set(key,plane={pos:[],neg:[]});
+    (flip ? plane.neg : plane.pos).push(t);
+    for (let a=0;a<3;a++) {
+      box[6*t+a]=Math.min(p[o+a],p[o+3+a],p[o+6+a])-.01;
+      box[6*t+3+a]=Math.max(p[o+a],p[o+3+a],p[o+6+a])+.01;
+    }
+  }
+  const meet=(a,b)=>box[6*a]<=box[6*b+3] && box[6*b]<=box[6*a+3] && box[6*a+1]<=box[6*b+4] &&
+    box[6*b+1]<=box[6*a+4] && box[6*a+2]<=box[6*b+5] && box[6*b+2]<=box[6*a+5];
+  for (const {pos,neg} of planes.values()) {
+    if (!pos.length || !neg.length || pos.length*neg.length>40000) continue;
+    for (const a of pos) for (const b of neg) if (meet(a,b)) sheet[a]=sheet[b]=1;
+  }
+  return sheet;
+}
+
 function assign(geometry,records) {
   const {position,color,normal,uv}=geometry.attributes;
   const rgb=color.array, p=position.array;
   const finish=new Uint8Array(position.count*2);
+  const sheets=twoSided(p);
   let first=0;
   for (const {record,datum,end,region} of records) {
     const id=region ?? record.id, lit=floodlit.has(id);
     const bridge=lagoonBridges.has(id);
     const wall=bridge || timber.has(id) ? WOOD : masonry.has(id) ? STONE :
-      plaster.has(id) ? PLASTER : ['sky_ride_1933','standard','speaker','lantern','cluster','globe','balustrade'].includes(id) ? METAL : PANEL;
+      plaster.has(id) ? PLASTER : ['sky_ride_1933','standard','speaker','lantern','cluster','globe','balustrade'].includes(id) ? METAL :
+      boarded.has(id) ? BOARD : brick.has(id) ? BRICK : concrete.has(id) ? CONCRETE :
+      enamel.has(id) ? ENAMEL : canvasIds.has(id) ? CANVAS : PANEL;
+    // Painted sheet, plaster and board walls stand on a concrete base, and
+    // their canvas awnings are hung as single sheets.
+    const based=wall===PANEL || wall===PLASTER || wall===BOARD, footed=wall===PANEL || wall===PLASTER;
+    const thatch=thatched.has(id);
     for (let i=first;i<end*3;i+=3) {
       const k=i*3, r=rgb[k], g=rgb[k+1], b=rgb[k+2];
       const paint=pigmentKey(r,g,b);
       const up=normal.array[k+1];
       const low=Math.min(p[k+1],p[k+4],p[k+7])-datum;
+      const top=Math.max(p[k+1],p[k+4],p[k+7])-datum;
       const atlas=uv && uv.array[i*2]<.88;
       let layer=wall;
       if (region) layer=showroomFloor.has(paint) && up>.9 ? STONE : carMetal.has(paint) ? METAL : PANEL;
@@ -434,14 +558,26 @@ function assign(geometry,records) {
         else layer=METAL;
       }
       else if (metal.has(paint)||(id==='dance_ship_1933' && bridgeIron.has(paint))) layer=METAL;
-      else if (id==='armco_ferro_house'||id==='general_houses'||id==='stransteel_house')layer=METAL;
+      else if (id==='armco_ferro_house'||id==='general_houses')layer=ENAMEL;
+      else if (id==='stransteel_house')layer=METAL;
       else if (id==='adler_planetarium') layer=GRANITE;
       else if (id==='midway_miniature_village' && villageStone.has(paint)) layer=STONE;
       else if (id==='midway_show_fronts' && wilsonPoles.has(paint)) layer=WOOD+16;
       else if (id==='sinclair_exhibit' && clay.has(paint)) layer=ROCK;
       else if (id==='fort_dearborn_1933' && grass.has(paint)) layer=PLASTER;
+      else if (furnitureSteel.has(paint)) layer=METAL;
+      else if (id==='umbrella' || id==='parasol') layer=low>.5 ? CANVAS : id==='parasol' ? WOOD+16 : METAL;
+      else if (id==='kiosk' || id==='awning') {
+        if (walnutPaint.has(paint)) layer=Math.abs(up)<.5 && top-low>.2 ? WOOD+16 : WOOD;
+        else if (low>.6) layer=CANVAS;
+        else layer=kioskBoard.has(paint) || id==='awning' ? BOARD : WOOD;
+      }
+      else if (based && sheets[i/3] && Math.abs(up)>.12 && Math.abs(up)<.985 && low>1.5) layer=CANVAS;
+      else if (footed && low<.12 && top<.9 && Math.abs(up)<.3) layer=CONCRETE;
+      else if (footed && up>.9 && top<.7) layer=CONCRETE;
       else if (wall===WOOD || (id==='flying_turns_entrance' && turnsWood.has(paint))) {
-        if (stack.has(paint)) layer=STONE;
+        if (thatch && up>.2 && up<.99 && low>1.2) layer=WOOD+16;
+        else if (stack.has(paint)) layer=STONE;
         else if (Math.max(r,g,b)<.035) layer=PLASTER;
         else if (wall===WOOD && !bridge && up>.52 && up<.99 && low>1.9) layer=SHINGLE;
         else {
@@ -455,8 +591,10 @@ function assign(geometry,records) {
           layer=(bridge && up>.99 ? dz>dx : h*h>2*(dx*dx+dz*dz)) ? WOOD+16 : WOOD;
         }
       }
-      else if (wall!==METAL && wall!==STONE && up>.62 && low>2.1) layer=ROOF;
+      else if (wall!==METAL && wall!==STONE && wall!==CONCRETE && wall!==CANVAS && up>.62 && low>2.1) layer=ROOF;
       else if (wall===STONE && (r<b || g<r*.51 || r<.16)) layer=PLASTER;
+      // Stone sills, white trim and frames on the brick house.
+      else if (wall===BRICK && r>.4 && g>r*.7) layer=PLASTER;
       else if (wall===PANEL && r>.44 && g>r*.78 && b>r*.56) layer=PLASTER;
       // Only drawFederal's fluted returns and pale outer faces run from
       // the roof to the crown in one strip. Leave the dome and caps alone.
@@ -523,6 +661,7 @@ const project=/* glsl */`
 `;
 const fragment=/* glsl */`
 precision highp sampler2DArray;
+const float fairMetres[${metres.length}]=float[${metres.length}](${metres.map(n=>n.toFixed(3))});
 uniform sampler2DArray uFairSurfaces;
 uniform float uFairLight;
 uniform float uFairGain;
@@ -557,6 +696,24 @@ const finish=/* glsl */`
     fairDetail+=reach*wave;
   }
   vec4 fairTexel=texture(uFairSurfaces,vec3(fairDetail,vFairUv.z));
+  // T-4451. Cut the sheet joints analytically so they stay crisp up close
+  // and fade by coverage, not by mip, with distance. Painted wallboard is
+  // 1.22 by 2.44 m; the enamel panels 0.61 by 1.22 m. Each sheet keeps its
+  // own slight difference of tone.
+  // Derivatives stay outside the branch: neighbouring pixels may differ.
+  float fairPanel=1.-step(.5,abs(vFairUv.z-${PANEL}.));
+  float fairEnamel=1.-step(.5,abs(vFairUv.z-${ENAMEL}.));
+  vec2 fairSize=mix(vec2(1.22,2.44),vec2(.61,1.22),fairEnamel);
+  vec2 fairCells=vFairUv.xy*2.44/fairSize;
+  vec2 fairPitch=max(fwidth(vFairUv.xy)*2.44,vec2(1e-4));
+  float fairSheet=1.;
+  if (fairPanel+fairEnamel>.5) {
+    vec2 run=abs(fract(fairCells+.5)-.5)*fairSize;
+    float width=mix(.005,.006,fairEnamel);
+    vec2 cut=(1.-smoothstep(vec2(width)-.5*fairPitch,vec2(width)+.5*fairPitch,run))*min(vec2(1.),2.*width/fairPitch);
+    float tone=fract(dot(floor(fairCells),vec2(.06711056,.00583715))*52.9829189)-.5;
+    fairSheet=(1.-.58*max(cut.x,cut.y))*(1.+mix(.09,.025,fairEnamel)*tone);
+  }
   // A second, slower change of tone spreads across several panels.
   float fairWash=texture(uFairSurfaces,vec3(vFairUv.xy*vec2(.29,.13),0.)).r-.5;
   float fairGlass=1.-step(.5,abs(vFairUv.z-${GLASS}.));
@@ -627,18 +784,31 @@ const finish=/* glsl */`
   // the third sample for fine surface tooth, independent of any seams.
   // A rotated tile roughly a quarter as wide puts detail at walking
   // distance. The regular mip chain averages it away across the court.
-  float fairHard=1.-step(2.5,vFairUv.z)+step(9.5,vFairUv.z);
+  float fairL=vFairUv.z;
+  float fairGranite=1.-step(.5,abs(fairL-${GRANITE}.));
+  float fairCourse=1.-step(.5,abs(fairL-${BRICK}.));
+  float fairHard=1.-step(2.5,fairL)+fairGranite+fairCourse+1.-step(.5,abs(fairL-${CONCRETE}.));
   mat2 fairTurn=mat2(.8,-.6,.6,.8);
   vec2 fairExtra=mix(vFairUv.xy*vec2(.124,.08)+.32,4.17*fairTurn*vFairUv.xy,fairHard);
   vec4 fairFine=texture(uFairSurfaces,vec3(fairExtra,0.));
   float fairBloom=fairFine.r-.5;
   // Return the fine slopes to the same tangent frame as the first coat.
   // The polished granite takes less relief than plaster or sawn stone.
-  float fairTooth=fairHard*(.65-.48*step(9.5,vFairUv.z));
+  float fairTooth=fairHard*(.65-.48*fairGranite-.3*fairCourse);
   fairTexel.gb+=fairTooth*((fairFine.gb-.5)*fairTurn);
   fairTexel.a=clamp(fairTexel.a-.32*fairTooth*fairBloom,.13,1.);
   float fairGrime=clamp(fairBase*(.28+fairWash*.7),0.,.48);
-  float fairWeather=vFairUv.z>8.5 ? .23 : 1.;
+  float fairWeather=abs(fairL-${MURAL}.)<.5 || fairGranite>.5 ? .23 : fairEnamel>.5 ? .3 : 1.;
+  // T-4451. A first summer's rain: faint vertical streaks down the walls,
+  // stretched along the fall line. Glass, metal, enamel, signs and granite
+  // stay clean. Wall height and the streaks are estimates.
+  float fairUpright=1.-smoothstep(.3,.6,abs(dot(fairFace,viewMatrix[1].xyz)));
+  float fairStreaks=fairUpright*(1.-fairGlass)*(1.-fairMetal)*(1.-fairEnamel)*(1.-fairGranite)*
+    step(.5,abs(fairL-${MURAL}.));
+  vec2 fairMetresAt=vFairUv.xy*fairMetres[int(fairL+.5)];
+  float fairRain=clamp(12.*(texture(uFairSurfaces,vec3(fairMetresAt.x*.083+.13,fairMetresAt.y*.11,${GLASS}.)).r-.5),-1.,1.);
+  diffuseColor.rgb*=1.-fairStreaks*.11*max(0.,fairRain);
+  diffuseColor.rgb*=fairSheet;
   if (abs(vFairUv.z-${GRANITE}.)<.5) {
     // Cooler, dark green streaks in the rose granite.
     float vein=1.-smoothstep(.35,.49,fairTexel.r);
@@ -694,7 +864,7 @@ function patch(material) {
   };
   material.addEventListener('dispose',release);
   const prior=material.onBeforeCompile, priorKey=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>priorKey+'|1933-finish-6';
+  material.customProgramCacheKey=()=>priorKey+'|1933-finish-7';
   material.onBeforeCompile=function(shader,renderer) {
     prior.call(material,shader,renderer);
     shader.uniforms.uFairSurfaces=texture;

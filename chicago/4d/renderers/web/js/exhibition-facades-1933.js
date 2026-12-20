@@ -251,6 +251,10 @@ export function drawSears(record,datum,bottom,api) {
   const towerBlue='#2b4878', towerJoint='#223a63';
   // Surfaces of revolution for the two low wing ends and the tower cap.
   function turned(e,n,profile,cap) {
+    // T-4447: shaded round; Light keeps sixteen sides, now smooth.
+    (api.round ?? (f=>f()))(()=>lathe(e,n,profile,cap));
+  }
+  function lathe(e,n,profile,cap) {
     const count=light ? 16 : 32;
     const circle=r=>Array.from({length:count},(_,i)=>{
       const a=i*2*Math.PI/count;
@@ -456,7 +460,8 @@ export function drawFederal(record,datum,bottom,api) {
   function dome() {
     const {pts,height_m:h,base_m:base}=rotunda;
     // Bisect the circular arcs in Full without moving the survey points.
-    const circle=light ? pts : pts.flatMap((p,i)=>{
+    // T-4447: Light bisects them too; the dome shades round (api.round).
+    const circle=pts.flatMap((p,i)=>{
       const q=pts[(i+1)%pts.length], mid=mix(p,q,.5);
       const radius=point=>Math.hypot(point[0]-axis[0],point[1]-axis[1]);
       return [p,mix(axis,mid,(radius(p)+radius(q))/(2*radius(mid)))];
@@ -591,7 +596,7 @@ export function drawFederal(record,datum,bottom,api) {
   }
 
   for (const [i,part] of record.parts.entries()) {
-    if (part===rotunda) { dome(); continue; }
+    if (part===rotunda) { (api.round ?? (f=>f()))(dome); continue; }
     if (part.style==='tower') { pylon(part); continue; }
     const h=part.height_m, wing=i<3;
     around(part.pts,(a,b,j)=>{
@@ -846,7 +851,7 @@ export function drawElectrical(record,datum,bottom,api) {
 
   }
   for (const part of record.parts) {
-    if (part.height_m<1) { basin(part); continue; }
+    if (part.height_m<1) { (api.round ?? (f=>f()))(()=>basin(part)); continue; }
     if (record.id==='electrical_court' && ['cylinder','rotunda'].includes(part.style)) continue;
     if (part.style!=='tower') {
       api.draw(part,datum,bottom);
