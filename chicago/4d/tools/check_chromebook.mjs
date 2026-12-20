@@ -215,7 +215,8 @@ check('the memory gate reads an emulated Chromebook in every year, under a ceili
     assert.ok(c.total_bytes < ceilings.ceilings[year].desktop.total_bytes,
       `${year}: under the desktop's Full line: the diet is what a 4 GB Chromebook is booted on`);
     assert.ok(c.reading_bytes <= c.total_bytes, `${year}: its reading under it`);
-    assert.ok(c.set_by?.reading, `${year}: names its reading`);
+    // A raised row names its reading under raised_by (T-4107), its first under raised_by.before.
+    assert.ok((c.raised_by ?? c.set_by)?.reading, `${year}: names its reading`);
   }
   if (workflow) assert.match(workflow, /viewport: \[desktop, mobile, shared, chromebook\]/, 'CI reads it every year');
 });

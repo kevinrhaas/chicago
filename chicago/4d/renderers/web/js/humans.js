@@ -692,6 +692,10 @@ const PROXY_MATERIAL = new THREE.MeshBasicMaterial({ visible: false });
  * a single frame. A build is now its steps (buildSteps: the clone, the person's own body, their
  * looks and dress, the skin, the hair, the hat and arms, the cloth), and a frame takes steps
  * until BUILD_SLICE_MS has gone; the figure under way keeps its turn until it is done.
+ *
+ * T-4107: globalThis.CHICAGO_BUILD_SLICE_MS, when set, is the slice instead. For tools only:
+ * tools/measure_memory.mjs sets it while the town's people arrive, because CI's software
+ * renderer draws about a frame a second and a figure built 6 ms a frame never came in.
  */
 export const BUILD_SLICE_MS = 6;
 const buildQueue = [], sharedQueue = [];
@@ -704,7 +708,7 @@ function pumpBuilds() {
   // waits in the order like any other (last), and the turn goes to one the camera is meeting.
   let going = buildQueue[0].steps ? buildQueue.shift() : null;
   if (going?.stale?.()) { turnStats.preempted++; buildQueue.push(going); going = null; }
-  takeSteps(buildQueue, BUILD_SLICE_MS, going);
+  takeSteps(buildQueue, globalThis.CHICAGO_BUILD_SLICE_MS ?? BUILD_SLICE_MS, going);
   if (buildQueue.length) duePump();
 }
 
