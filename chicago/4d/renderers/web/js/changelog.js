@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4033, ts: '2026-12-20T11:52:16.530Z', date: 'Dec 20, 2026, 5:52 AM CT', title: '1893: trains heard, ship signals, island globes, lit halls', kind: 'feature',
+    items: [
+      'The Intramural, the Alley L, the IC trains, the cable cars and the Moving Sidewalk are heard while they move.',
+      'The battleship Illinois\'s searchlights sweep the lake; her red and white lanterns spell messages and her scuttles glow.',
+      'All 130 Wooded Island lamps burn in coloured globes, hall windows glow, and the fire portrait is shaded.',
+    ] },
   { v: 4032, ts: '2026-12-20T10:54:57.214Z', date: 'Dec 20, 2026, 4:54 AM CT', title: '1871 cards name colleges, banks and offices kept in rooms', kind: 'feature',
     items: [
       'Thirty 1871 downtown buildings\' cards now list the colleges, dispensary, library, baths, banks and telegraph offices the 1871 directory prints there.',
