@@ -1,4 +1,19 @@
 export const CHANGELOG = [ // newest first
+  { v: 4012, ts: '2026-12-20T06:24:27.643Z', date: 'Dec 20, 2026, 12:24 AM CT', title: 'More 1871 household furniture in the houses', kind: 'feature',
+    items: [
+      'Some parlours now have a reed organ, a loveseat or a footstool.',
+      'Some houses have a cradle or a high chair; kitchens have a coffee mill and wash rooms a washboard.',
+    ] },
+  { v: 4011, ts: '2026-12-20T06:24:27.643Z', date: 'Dec 20, 2026, 12:24 AM CT', title: 'Distant walkers stride smoothly instead of flickering', kind: 'improvement',
+    items: [
+      'Far-off people walk through a full stride on desktop detail, matching nearer walkers.',
+      'On every detail they blend between steps and turn without snapping round.',
+    ] },
+  { v: 4010, ts: '2026-12-20T05:08:13.256Z', date: 'Dec 19, 2026, 11:08 PM CT', title: 'Nothing you can see: people\'s detail levels checked for cost', kind: 'chore',
+    items: [
+      'Every person\'s four detail levels are now counted for triangles, draws and pictures, and a farther level may not cost more without a measured reason.',
+      'A ten-lap walk past the town\'s people now checks their graphics memory levels off.',
+    ] },
   { v: 4009, ts: '2026-12-20T04:55:32.500Z', date: 'Dec 19, 2026, 10:55 PM CT', title: 'Period furniture in 1871 and 1904 rooms, from real pieces', kind: 'feature',
     items: [
       'On computers, 125 chairs, sofas, tables, stoves and more are drawn from museum pieces or drawn references.',

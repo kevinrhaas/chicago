@@ -476,20 +476,24 @@ ok(sample.every((x) => !Object.prototype.hasOwnProperty.call(x, 'day')), 'readin
       'failed mask pass restores both targets and keeps a partial row off screen');
     draws.length = 0;
     update();
+    // T-4319: Full's row is the idle and eight phases of the walk; Light's the three it always had.
+    const lay = crowd.cardLayout(tier), cells = lay.poses * 8;
+    ok(tier === 'full' ? lay.frames.join() === [WALK_FRAMES, 0, 1, 2, 3, 4, 5, 6, 7].join() : lay.frames.join() === [WALK_FRAMES, 1, 1 + WALK_FRAMES / 2].join(),
+      `${tier} bakes ${lay.frames.join(', ')}`);
     const expected = [];
-    for (const frame of [WALK_FRAMES, 1, 1 + WALK_FRAMES / 2]) {
+    for (const frame of lay.frames) {
       for (let k = 0; k < 8; k++) {
         const col = expected.length / 2;
         for (const mask of [0, 1]) {
           const [w, h] = crowd.CARD_CELL[tier].map(v => v >> mask);
-          expected.push([mask ? 'crowd_atlas_mask' : 'crowd_atlas', mask, frame, col * w, h, w, h, col === 23]);
+          expected.push([mask ? 'crowd_atlas_mask' : 'crowd_atlas', mask, frame, col * w, h, w, h, col === cells - 1]);
         }
       }
     }
-    assert.deepEqual(draws, expected, tier + ' draws all 48 cells, finishing one mip chain per atlas');
+    assert.deepEqual(draws, expected, `${tier} draws all ${cells * 2} cells, finishing one mip chain per atlas`);
     ok(restored() && far.stats.baked === 1 && far.stats.far === 1, 'the retried row is ready for a distant card');
     update();
-    ok(draws.length === 48, 'a complete row is reused without regenerating any mip levels');
+    ok(draws.length === cells * 2, 'a complete row is reused without regenerating any mip levels');
     far.dispose();
     ok(released === 2, 'both atlas targets are disposed exactly once');
   }
