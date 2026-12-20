@@ -303,7 +303,7 @@ export function cableTrain(g,s,p,q,ground,out,lift,full,{wheels=true,only=null}=
 // From the northern turn to Van Buren, use the southbound street axes
 // once, regardless of which carrier also uses the opposite side of the street.
 // T-4414: and the northbound legs no southbound axis runs along (Wabash north of Randolph,
-// Michigan), so every north-south street a cable car stops in has its walks.
+// Michigan), so every street a cable car stops in has its walks.
 export function walkAxes(s,transit=[s]) {
   const south=c=>c.path.slice((c.path.length+1)/2,-1);
   const segs=c=>south(c).slice(1).map((b,i)=>[south(c)[i],b]);
@@ -321,12 +321,18 @@ export function walkAxes(s,transit=[s]) {
       const along=([p,q],x)=>Math.abs((x[0]-p[0])*(q[1]-p[1])-(x[1]-p[1])*(q[0]-p[0]))/len(p,q)<8;
       return {a,b,width:own.some(({a:p,b:q})=>along([p,q],a) && along([p,q],b)) ? own[0].width : 10.87};
     });
-  return [...own,...more];
+  // And the cross streets a line turns along (Madison, Randolph, Lake): fronts stand 10.9-11 m
+  // from these axes, and the walks stop short of the north-south walks at each end (`inset`), which
+  // already cover the corners.
+  const cross=s.path.slice(1).map((b,i)=>[s.path[i],b]).filter(([a,b])=>
+    len(a,b)>=60 && Math.abs(b[0]-a[0])>2*Math.abs(b[1]-a[1]))
+    .map(([a,b])=>({a,b,width:10.87,inset:13.5}));
+  return [...own,...more,...cross];
 }
 function sidewalks(g,s,ground,full,transit) {
-  for(const {a,b,width} of walkAxes(s,transit)) {
+  for(const {a,b,width,inset=6.5} of walkAxes(s,transit)) {
     const length=len(a,b);
-    const count=Math.ceil((length-13)/(full?2.1:7));
+    const count=Math.ceil((length-2*inset)/(full?2.1:7));
     const tangent=[(b[0]-a[0])/length,(b[1]-a[1])/length];
     function point(t,d,h=.085) {
       const e=a[0]+t*tangent[0]+d*tangent[1];
@@ -334,7 +340,7 @@ function sidewalks(g,s,ground,full,transit) {
       return [e,ground(e,n)+h,-n];
     }
     for(let j=0;j<count;j++)for(const sign of [-1,1]) {
-      const start=6.5+j*(length-13)/count, end=6.5+(j+1)*(length-13)/count;
+      const start=inset+j*(length-2*inset)/count, end=inset+(j+1)*(length-2*inset)/count;
       const p=(t,d,h)=>point(t,sign*d,h);
       g.quad(p(start,6.34),p(end,6.34),p(end,width),p(start,width),[0xb1a695,0xb5ab98,0xada393][j%3]);
       g.quad(p(start,6),p(end,6),p(end,6.34),p(start,6.34),0x948a79);

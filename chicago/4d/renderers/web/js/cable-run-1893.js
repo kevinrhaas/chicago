@@ -223,24 +223,25 @@ export function cableRuns({ transit, streets = [], ground, material, full = true
       const re = side.e - car.e, rn = side.n - car.n; // the curb side, a metre
       // the street's axis beside the car: how far out its curb is on that side
       let best = null;
-      for (const { a, b } of axes) {
+      for (const { a, b, inset = 6.5 } of axes) {
         const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
         if (l < 14) continue;
         const te = (b[0] - a[0]) / l, tn = (b[1] - a[1]) / l;
         const t = (car.e - a[0]) * te + (car.n - a[1]) * tn;
-        if (t < 6.5 + 1 || t > l - 6.5 - 1) continue;
+        if (t < inset + 1 || t > l - inset - 1) continue;
         const across = (car.e - a[0]) * tn - (car.n - a[1]) * te; // + to the axis's right
         if (Math.abs(across) > 3) continue;
         const towards = re * tn - rn * te; // the curb side's sense across the axis
-        best = { curb: 6 - Math.sign(towards) * across, a, l, te, tn };
+        best = { curb: 6 - Math.sign(towards) * across, a, l, te, tn, inset };
       }
       if (!best) return null;
       const head = out(-(best.curb - 0.15), -SPACING / 2), foot = out(-(best.curb + 0.8), -SPACING / 2, 0.085);
-      // only where the walk is drawn: 6.5 m short of the corners
+      // only where the walk is drawn: 6.5 m short of the corners (a cross street's, short of the
+      // north-south walks)
       const along = (p) => (p.e - best.a[0]) * best.te + (p.n - best.a[1]) * best.tn;
       const ends = [[-7, 1.6], [-5.5, 2.6], [6, 1.9], [7.5, 2.9], [-9, 2.2], [4.5, 2.4]].map(([a, b]) =>
-        out(-(best.curb + b), -SPACING / 2 + a, 0.085)).filter((p) => along(p) > 7 && along(p) < best.l - 7);
-      if (ends.length < 2 || along(foot) < 7 || along(foot) > best.l - 7) return null;
+        out(-(best.curb + b), -SPACING / 2 + a, 0.085)).filter((p) => along(p) > best.inset + 0.5 && along(p) < best.l - best.inset - 0.5);
+      if (ends.length < 2 || along(foot) < best.inset + 0.5 || along(foot) > best.l - best.inset - 0.5) return null;
       return { head, foot, ends, laneX: -2.95 };
     };
     r.exchange = createExchange({

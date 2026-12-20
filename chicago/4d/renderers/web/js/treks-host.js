@@ -41,7 +41,8 @@ export async function mountTreks({
   const where = () => ({ e: walker.state.e, n: walker.state.n, bearingDeg: walker.bearingDeg, flying: !!walker.state.flying,
     groundY: walker.state.groundY });
   const dist = (m) => formatDistance(m, units());
-  let run = null, tick = 0, listView = null, lastGoalSaid = null;
+  let run = null, tick = 0, lastGoalSaid = null;
+  const listViews = new Set();
   // The trek's clock is the town's own: it runs with the frames (a hidden tab, a held frame or a
   // stall stops it, a long frame counts a quarter second at most), never with the wall clock.
   let gameT = 0;
@@ -148,9 +149,9 @@ export async function mountTreks({
     }
     // T-4153: the last goal's moment on the card first, then the screen.
     if (holdMs > 0) await new Promise((r) => setTimeout(r, holdMs));
-    if (!run || run.trek !== trek || run.phase !== 'complete') { listView?.refresh(); return; }
+    if (!run || run.trek !== trek || run.phase !== 'complete') { for (const v of listViews) v.refresh(); return; }
     stop();
-    listView?.refresh();
+    for (const v of listViews) v.refresh();
     const i = treks.indexOf(trek), next = treks[(i + 1) % treks.length];
     const pick = await showTrekResult({ doc, kind: 'complete', trek, result, newBest, hasNext: treks.length > 1 });
     run = null;
@@ -165,7 +166,7 @@ export async function mountTreks({
     const trek = run.trek, result = run.end();
     stop();
     run = null;
-    listView?.refresh();
+    for (const v of listViews) v.refresh();
     if (quiet) return true;
     const pick = await showTrekResult({ doc, kind: 'ended', trek, result });
     if (pick === 'again') void start(trek.id);
@@ -215,7 +216,7 @@ export async function mountTreks({
     else say(t('trek.start.far', { title: trek.title, place: trek.start?.label ?? '', distance: dist(Math.hypot(s[0] - p.e, s[1] - p.n)) }));
     aim();
     paint();
-    listView?.refresh();
+    for (const v of listViews) v.refresh();
     return true;
   }
 
@@ -240,12 +241,14 @@ export async function mountTreks({
     get active() { return !!run; },
     get light() { return lightOn; },
     setLight,
-    mountList(host) {
-      listView = mountTrekList(host, { treks, records: () => readRecords(storage), active: () => run?.trek.id ?? null,
-        onStart: (id) => { void start(id); } });
-      return listView;
+    // T-4409: Home's Treks lists them too, and its pick goes into the town first (`onStart`).
+    mountList(host, { onStart = null } = {}) {
+      const view = mountTrekList(host, { treks, records: () => readRecords(storage), active: () => run?.trek.id ?? null,
+        onStart: onStart ?? ((id) => { void start(id); }) });
+      listViews.add(view);
+      return view;
     },
-    refreshList() { listView?.refresh(); },
+    refreshList() { for (const v of listViews) v.refresh(); },
     /** Each frame. */
     update(dt, camera, { hideEdge = false } = {}) {
       if (!run) return;

@@ -212,6 +212,24 @@ export function crowdLevels(talk, panic, crowd) {
   return out;
 }
 
+/** T-4175 (round four, the leftovers: "no sound of the crowd between plays"): a ball game's stands
+ *  heard between the plays, the same open-air talk as a street's crowd (crowd-talk's recording, its
+ *  `stands`), from the spectators present (`stands.people`, ball-crowd-1871.js heard): full within
+ *  `near_m` of the nearest of them, gone by `far_m` and duller on the way; less where the crowd's own
+ *  talk (crowd-talk, the people within 40 m, at `talkGain`) already carries it. */
+export function standsHum(p, stands, talkGain = 0) {
+  const s = p?.stands;
+  if (!s || !stands || !finite(stands.people) || stands.people <= 0 || !finite(stands.d) || !point(stands.at)) return null;
+  const near = s.near_m ?? 30, far = Math.max(near + 1, s.far_m ?? 240);
+  const k = clamp((stands.d - near) / (far - near), 0, 1);
+  const many = smooth(stands.people / (s.people_full ?? 600));
+  const covered = p.gain > 0 && finite(talkGain) ? clamp(talkGain / p.gain, 0, 1) : 0;
+  const gain = Math.min(.4, s.gain ?? p.gain) * many * (1 - smooth(k)) * (1 - covered);
+  if (!(gain >= .002)) return null;
+  const [hi, lo] = s.lowpass_hz ?? [9000, 1600];
+  return { gain, at: stands.at, lowpassHz: hi + (lo - hi) * k };
+}
+
 /** The bell's windows: which is in force at fire-clock minute `m`, or null. */
 export function bellWindow(p, m) {
   if (!p || !finite(m)) return null;
@@ -509,6 +527,8 @@ export function createCityAudio({ ctx, output, catalog, environment, decodeAudio
       const levels = crowdLevels(placements['crowd-talk'], placements['fire-crowd'], city.crowd);
       if (placements['crowd-talk']) loop('crowd-talk', placements['crowd-talk'], { gain: levels.talk });
       if (placements['fire-crowd']) loop('fire-crowd', placements['fire-crowd'], { gain: levels.panic });
+      // T-4175: and a ball game's stands between the plays, heard across the field.
+      if (placements['crowd-talk']) loop('ball-stands', placements['crowd-talk'], standsHum(placements['crowd-talk'], city.stands, levels.talk));
       if (placements['struck-bell']) bell(placements['struck-bell'], { ...city, groundAt: env.groundAt }, eye);
       if (city.fire && Number.isFinite(city.fire.minute)) fallsHeard(placements, city.fire.falls);
       enginesHeard(placements, city.engines);

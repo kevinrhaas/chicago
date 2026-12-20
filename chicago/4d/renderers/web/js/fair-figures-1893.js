@@ -19,14 +19,14 @@
  */
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { seatInCab, CAB_SEAT_POSE } from './cab-passenger.js';
+import { seatInCab, CAB_SEAT_POSE, reach, layHand } from './cab-passenger.js';
 
 /** The dresses aboard (fair-people-1893.js's own), and the clip that seats them. */
 export const RIDER_DRESSES = Object.freeze(['glessner_john_j_1904', 'glessner_frances_m_1904',
   'nelson_christine_1904_errand', 'anonymous_working_driver_1904']);
 const CLIP_FROM = 'anonymous_working_driver_1904', SEAT_CLIP = 'sit_drive_look_v2';
 /** How many of each kind one dress may draw at once. */
-export const CAP = Object.freeze({ seated: 640, standing: 160, walking: 24, rising: 16, footboard: 32 });
+export const CAP = Object.freeze({ seated: 640, standing: 160, walking: 24, rising: 16, footboard: 32, grip: 16 });
 /**
  * On a seat with a footboard before it (`footboard`, a rolling chair, T-4415): the knees at 15°,
  * not the bench's 60°, so the shins reach forward to the board, not down through the seat.
@@ -61,7 +61,10 @@ export function bakeFigure(gltf, clip, seated, opts = {}) {
   // T-4415 (the rolling chairs): `opts.calf` the seated knees' bend; standing, `opts.clip` at
   // `opts.time` s in place of the idle; `opts.dress(root)` dresses the clone before it is posed
   // and `opts.pose(root)` bends it after (both before the skin is written)
-  const { walk = null, time = 0, rise = null } = opts;
+  // T-4411: `opts.grip`, seated, both hands closed on something the seat's frame names
+  // (gripHands); the origin stays the seated one, read off the figure with its hands in its lap.
+  const { walk = null, time = 0, rise = null, grip = null } = opts;
+  const gripFit = seated && grip ? bakeFigure(gltf, clip, true, { calf: opts.calf }).fit : null;
   let toFeet = null;
   if (seated && rise != null) toFeet = feetOf(bakeFigure(gltf, clip, true).geometry);
   const root = cloneSkinned(gltf.scene);
@@ -98,6 +101,7 @@ export function bakeFigure(gltf, clip, seated, opts = {}) {
       root.updateMatrixWorld(true);
     }
   }
+  if (gripFit) gripHands(root, grip, gripFit);
   if (opts.pose) { opts.pose(root); root.updateMatrixWorld(true); }
   const parts = new Map(); // material -> { pos, nor, uv, idx }
   const v = V(), n = V(), nm = new THREE.Matrix3();
@@ -180,18 +184,77 @@ export function bakeFigure(gltf, clip, seated, opts = {}) {
   // The origin: the seat's back edge on the seat (seated), the soles (standing).
   geometry.translate(-fit.x, -fit.y, -fit.z);
   geometry.computeBoundingSphere();
-  return { geometry, materials };
+  return { geometry, materials, fit };
+}
+
+/** How a closing finger shares its bend: the knuckle, the middle joint and the last one. */
+const FLEX = [['01', .85], ['02', 1.1], ['03', .55]];
+/**
+ * T-4411 (the owner, 2026-12-18: the driver's hands "rest over the rim"): both hands closed on a
+ * grip. For each side (`l`, `r`): `at`, where the grip crosses the palm, `palm`, the way the palm
+ * faces onto it, and `knuckles`, little finger toward forefinger along it, all in the seat's frame
+ * (the origin the seat's back edge, +z ahead, y up). The wrist goes back from the grip along the
+ * hand and off it by the grip's half-thickness, the fingers close round it by `curl` degrees.
+ */
+export function gripHands(root, grip, fit = { x: 0, y: 0, z: 0 }) {
+  const bones = new Map();
+  root.traverse((o) => { if (o.isBone) bones.set(o.name, o); });
+  root.updateMatrixWorld(true);
+  const off = new THREE.Vector3(fit.x, fit.y, fit.z);
+  const curl = (grip.curl ?? 55) * Math.PI / 180;
+  for (const s of ['l', 'r']) {
+    const h = grip[s];
+    const need = (n) => bones.get(`${n}_${s}`);
+    const [upper, lower, hand, middle, index, pinky] = ['upperarm', 'lowerarm', 'hand', 'middle_01', 'index_01', 'pinky_01'].map(need);
+    if (!h || !upper || !lower || !hand || !middle || !index || !pinky) continue;
+    const k = new THREE.Vector3(...h.knuckles).normalize();
+    const palm = new THREE.Vector3(...h.palm).addScaledVector(k, -new THREE.Vector3(...h.palm).dot(k)).normalize();
+    // layHand's frame: a hand on the figure's +x side has its palm on fingers x knuckles.
+    const plus = upper.getWorldPosition(V()).x > 0;
+    const f = plus ? k.clone().cross(palm) : palm.clone().cross(k);
+    const at = new THREE.Vector3(...h.at).add(off);
+    const wrist = at.clone().addScaledVector(f, -(h.reach ?? .08)).addScaledVector(palm, -(h.lift ?? .03));
+    const pole = new THREE.Vector3(...(h.pole ?? [plus ? 1 : -1, -.7, -.2])).normalize();
+    reach(upper, lower, hand, wrist, pole);
+    layHand(hand, middle, index, pinky, f, k);
+    // Each finger closed toward the palm about the knuckles' line.
+    const sign = plus ? -1 : 1;
+    for (const g of ['index', 'middle', 'ring', 'pinky']) for (const [seg, share] of FLEX) {
+      const b = bones.get(`${g}_${seg}_${s}`);
+      if (!b) continue;
+      b.updateWorldMatrix(true, false);
+      const w = b.getWorldQuaternion(new THREE.Quaternion());
+      const r = new THREE.Quaternion().setFromAxisAngle(k, sign * curl * share);
+      b.quaternion.multiply(w.clone().invert().multiply(r).multiply(w));
+      b.updateWorldMatrix(false, true);
+    }
+    // The thumb round the grip from the other side: swung across under the palm about the
+    // fingers' line, its two outer joints bent about the knuckles' line.
+    for (const [seg, axis, amount] of [['01', f, -(h.thumb ?? .7)], ['02', k, .5], ['03', k, .6]]) {
+      const b = bones.get(`thumb_${seg}_${s}`);
+      if (!b) continue;
+      b.updateWorldMatrix(true, false);
+      const w = b.getWorldQuaternion(new THREE.Quaternion());
+      const r = new THREE.Quaternion().setFromAxisAngle(axis, sign * amount);
+      b.quaternion.multiply(w.clone().invert().multiply(r).multiply(w));
+      b.updateWorldMatrix(false, true);
+    }
+  }
+  root.updateMatrixWorld(true);
 }
 
 /**
  * The layer. `parent` takes its meshes; `attach(store)` (humans.js's asset store) starts the
  * loads; until a dress has loaded nobody of it is drawn (a train runs empty a moment at boot).
  */
-export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = false } = {}) {
+export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = false, grips = [] } = {}) {
   const pool = new Map(); // `${kind}:${dress}` -> InstancedMesh
   const held = [];
   let store = null, disposed = false;
   const lists = { seated: [], standing: [], walking: [], rising: [], footboard: [] };
+  // `grips`: [{ name, l, r, curl }] (gripHands, T-4411), each its own kind of seated figure.
+  const gripOf = new Map(grips.map((g) => [g.name, g]));
+  for (const g of grips) lists[g.name] = [];
   const frames = { walking: ['walk', WALK_FRAMES], rising: ['rise', RISE_FRAMES] };
   const m4 = new THREE.Matrix4();
   async function load() {
@@ -210,18 +273,21 @@ export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = fal
       // seated, standing, and the walk's frames (T-4414: riders stepping on and off)
       const kinds = ['seated', 'standing', 'footboard', ...(walk ? Array.from({ length: WALK_FRAMES }, (_, f) => 'walk' + f) : []),
         ...Array.from({ length: RISE_FRAMES }, (_, f) => 'rise' + f)];
+      kinds.push(...gripOf.keys());
       for (const kind of kinds) {
-        if ((kind === 'seated' || kind === 'footboard' || kind.startsWith('rise')) && !clip) continue;
+        const grip = gripOf.get(kind) ?? null;
+        if ((kind === 'seated' || kind === 'footboard' || kind.startsWith('rise') || grip) && !clip) continue;
         let baked;
-        const f = kind.startsWith('walk') ? Number(kind.slice(4)) : -1;
-        const r = kind.startsWith('rise') ? Number(kind.slice(4)) : -1;
+        const f = !grip && kind.startsWith('walk') ? Number(kind.slice(4)) : -1;
+        const r = !grip && kind.startsWith('rise') ? Number(kind.slice(4)) : -1;
         try {
           baked = f >= 0 ? bakeFigure(gltf, clip, false, { walk, time: walk.duration * f / WALK_FRAMES })
             : r >= 0 ? bakeFigure(gltf, clip, true, { rise: (r + 0.5) / RISE_FRAMES })
               : kind === 'footboard' ? bakeFigure(gltf, clip, true, { calf: FOOTBOARD.calf })
+              : grip ? bakeFigure(gltf, clip, true, { grip })
                 : bakeFigure(gltf, clip, kind === 'seated');
         } catch { continue; }
-        const cap = Math.round((f >= 0 ? CAP.walking : r >= 0 ? CAP.rising : CAP[kind]) / (light ? 2 : 1));
+        const cap = Math.round((f >= 0 ? CAP.walking : r >= 0 ? CAP.rising : grip ? CAP.grip : CAP[kind]) / (light ? 2 : 1));
         const mesh = new THREE.InstancedMesh(baked.geometry, baked.materials, cap);
         mesh.name = `fair-figures:${kind}:${dress}`;
         mesh.count = 0; mesh.frustumCulled = false; mesh.visible = false;
@@ -262,6 +328,8 @@ export function createFairFigures({ parent, dresses = RIDER_DRESSES, light = fal
       load();
     },
     get ready() { return pool.size > 0; },
+    /** The kinds `place` takes (the grips' names among them). */
+    kinds: Object.keys(lists),
     /** This frame's riders (`seated`; in a rolling chair, `footboard`), crews and those waiting (`standing`), those stepping
      *  on and off (`walking`, each with `f`, its frame of the step) and those rising from a seat
      *  or sitting down (`rising`, `f` its frame, at the seated origin): [{ m, i, f? }]. */

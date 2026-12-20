@@ -5326,6 +5326,8 @@ step "July 1893 shoreline readings keep registered hall and station walls on dry
   node tools/test_shoreline_1893.mjs
 step "Eight Midway concessions keep their gates and distinctive fronts in both detail tiers (T-4261)" \
   node tools/test_midway_fronts_1893.mjs
+step "The 1893 Midway's Ice Railway and Captive Balloon stand in their lots and run, boarded, ridden and driven (T-4412)" \
+  node tools/test_midway_rides_1893.mjs
 step "Visitors can see into five 1893 exhibition halls in both detail settings (T-4264)" \
   node tools/test_hall_interiors_1893.mjs
 step "Wooded Island planting stays on dry ground and clear of walking routes (T-4265)" \
@@ -10279,6 +10281,8 @@ step "The flower show entrance keeps the trellis walk and the photographed sign 
   node tools/test_horticulture_views_1933.mjs
 step "Chrysler Motors keeps the stepped pylons and recessed display windows (T-4369)" \
   node tools/test_chrysler_views_1933.mjs
+step "The Chrysler test cars' drivers hold the wheel as it turns through the curves (T-4411)" \
+  node tools/test_chrysler_driver_grip.mjs
 
 step "The Hall of Religion keeps the stepped opening and shaded east windows (T-4389)" \
   node tools/test_lagoon_temples_1933.mjs
@@ -10296,6 +10300,26 @@ step "1893 fireworks: on the named nights and twice a week from July, from a pla
   node tools/test_fireworks_1893.mjs
 step "1893 small attractions: the model Eiffel Tower, the Siam pavilion, the squatter's hut, the Ferris power house and the Rolling Chair office stand on their traced plans, face their fronts, keep inside their walls and have their sources' sizes; the rolling chair stations stand on the paving clear of the walkers with their attendants, and Buffalo Bill's stands fill at show hours (T-4427, T-4431)" \
   node tools/test_fair_attractions_1893.mjs
+# T-4433: also at the end, for the same reason.
+step "1893 peoples' villages and the whaler Progress stand in their handbook squares on dry ground off walks, halls and the trestle, the Progress afloat with a gangway to the bank (T-4433)" \
+  node tools/test_peoples_villages_1893.mjs
+# T-4439: also at the end, for the same reason.
+step "1893 Battleship Illinois in her handbook square at her printed size, afloat inside the Naval Pier with a gangway from it to her deck; the three caravels afloat at their quays from 7 July, their gangways landing; the Viking's trip clear of the ship and her pier (T-4439)" \
+  node tools/test_naval_1893.mjs
+
+# Two 1893 checks that ran only by hand went red on dev after the walk joins of T-4406
+# (a stair path under each Intramural stair foot) and the trodden corners of T-4417 (a
+# short cut through a surveyed plate-72 tree). Added at the end, for the slots' sake.
+step "1893 foreign courts: plate trees stand clear of every walk, each stair has a connected footway, the photo stations see their buildings (T-4406, T-4417)" \
+  python3 tools/check_foreign_approaches_1893.py
+step "1893 north walk: dry from Stony Island to North Inlet, every Intramural stair's low end clear of the walks, headroom under the track (T-4406)" \
+  node tools/test_north_walk_1893.mjs
+
+# T-4440: every 1904 Prairie Avenue house is walked into in the page: planned in the page's frame
+# (the shells' is mirrored), placed where buildings.js draws the house, its front door at the
+# house's own front door. Added at the end to keep earlier steps in their --part k/N slots.
+step "Every 1904 Prairie Avenue house opens at its own front door, placed turned and never mirrored (T-4440)" \
+  node --test tools/test_interiors_1904_entry.mjs
 
 check_summary
 exit $CHECK_FAILED

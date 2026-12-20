@@ -417,7 +417,8 @@
     "CHICAGO",
     "VISITORS"
    ],
-   "innings": 9
+   "innings": 9,
+   "total": true
   },
   "us_flag": {
    "w_m": 2.4,
