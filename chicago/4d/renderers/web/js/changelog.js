@@ -1,4 +1,9 @@
 export const CHANGELOG = [ // newest first
+  { v: 4007, ts: '2026-12-20T01:14:52.780Z', date: 'Dec 19, 2026, 7:14 PM CT', title: 'Cable cars run on Cottage Grove past the 1893 Midway', kind: 'feature',
+    items: [
+      'Green cable trains run both ways down Cottage Grove Avenue, stopping at each cross street and the Midway gate.',
+      'Riders at the Midway walk in through the gate, and others come out to ride; board, ride or take the grip.',
+    ] },
   { v: 4006, ts: '2026-12-20T00:45:04.703Z', date: 'Dec 19, 2026, 6:45 PM CT', title: 'Street trees along the 1893 Woodlawn and Hyde Park houses', kind: 'improve',
     items: [
       'Houses beyond the fair now stand behind rows of street trees, taller in older Hyde Park north of the Midway.',
