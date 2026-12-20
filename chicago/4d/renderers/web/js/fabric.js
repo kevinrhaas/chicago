@@ -415,9 +415,19 @@ export function patchFabric(material) {
  * `sectors` bearings round it, and the highest of those, so the band lies on the crown all round
  * even where a lady's brim is cocked up. */
 export const HAT_BAND = Object.freeze({ width: .024, wall: [.2, .8], level: .6, sectors: 12, lift: .002, shade: 1.6, add: .006 });
-export function hatBand(mesh) {
+/* T-4455: `root` is the figure's own root; the band is measured in the hat's units under it. Every
+ * figure of an export shares its hat's material, and a varied person's hat is their own moved copy
+ * of the geometry: a band measured on one figure's hat lay on every other's at that height. So the
+ * geometry each material was banded on is kept (`bandedFrom`), and a figure whose hat is not that
+ * one wears a twin of the material with its own band (`chiBandOwned`; humans.js disposes it with
+ * the figure). Same program: only the band's uniforms differ. */
+const BAND_REL = new THREE.Matrix4();
+const bandedFrom = new WeakMap();
+export function hatBand(mesh, root = null) {
   const m = Array.isArray(mesh?.material) ? mesh.material[0] : mesh?.material, cloth = m ? clothFor(m) : null;
-  if (!(cloth === HATS.felt || cloth === HATS.plush) || m.userData?.chiFinery) return null;
+  if (!(cloth === HATS.felt || cloth === HATS.plush)) return null;
+  const from = bandedFrom.get(m);
+  if (m.userData?.chiFinery && (from === undefined || from === mesh.geometry)) return null;
   if ((mesh.parent?.children ?? []).some((o) => o !== mesh && o.isMesh && /^headwear__.*(band|ribbon)/.test(o.material?.name ?? ''))) return null;
   const p = mesh.geometry?.attributes?.position, nm = mesh.geometry?.attributes?.normal; if (!p || !nm || p.count < 24) return null;
   let cx = 0, cz = 0; for (let i = 0; i < p.count; i++) { cx += p.getX(i); cz += p.getZ(i); } cx /= p.count; cz /= p.count;
@@ -432,11 +442,25 @@ export function hatBand(mesh) {
     low[k] = Math.min(low[k], p.getY(i));
   }
   const seen = low.filter(Number.isFinite); if (seen.length < K * 2 / 3) return null;
-  // a metre in the hat's own units: its world scale
-  const e = mesh.matrixWorld?.elements, upm = e ? 1 / (Math.hypot(e[0], e[1], e[2]) || 1) : 1;
+  // a metre in the hat's own units: its scale under the figure's root (T-4455: not the root's own
+  // scale, a varied person's height, which the first figure of a parse would leave on the
+  // material every figure of it shares; without a root, its world scale as before)
+  const rel = root?.matrixWorld && mesh.matrixWorld ? BAND_REL.copy(root.matrixWorld).invert().multiply(mesh.matrixWorld) : mesh.matrixWorld;
+  const e = rel?.elements, upm = e ? 1 / (Math.hypot(e[0], e[1], e[2]) || 1) : 1;
   const foot = Math.max(...seen) + HAT_BAND.lift * upm, half = HAT_BAND.width * upm / 2;
   const rgb = [m.color?.r ?? 0, m.color?.g ?? 0, m.color?.b ?? 0].map((c) => Math.min(1, c * HAT_BAND.shade + HAT_BAND.add));
-  m.userData = { ...m.userData, chiFinery: { fin: [foot, foot + 2 * half, upm, 0], pat: [0, 0, 0, 0], patRgb: [0, 0, 0], bands: [[foot + half, half, 1, 0]], bandRgb: [rgb] } };
+  const chiFinery = { fin: [foot, foot + 2 * half, upm, 0], pat: [0, 0, 0, 0], patRgb: [0, 0, 0], bands: [[foot + half, half, 1, 0]], bandRgb: [rgb] };
+  if (m.userData?.chiFinery) {
+    // Banded for another figure's hat: the same band needs nothing, another a twin of its own.
+    if (JSON.stringify(m.userData.chiFinery) === JSON.stringify(chiFinery)) return { foot, half };
+    const twin = m.clone();
+    twin.userData = { ...twin.userData, chiFinery, chiBandOwned: true };
+    if (Array.isArray(mesh.material)) { mesh.material = [...mesh.material]; mesh.material[0] = twin; } else mesh.material = twin;
+    bandedFrom.set(twin, mesh.geometry);
+    return { foot, half, twin };
+  }
+  m.userData = { ...m.userData, chiFinery };
+  bandedFrom.set(m, mesh.geometry);
   return { foot, half };
 }
 
@@ -445,7 +469,7 @@ export function clothHuman(root) {
   const names = new Set();
   root?.traverse(node => {
     if (!node.isMesh) return;
-    hatBand(node);
+    hatBand(node, root);
     for (const m of Array.isArray(node.material) ? node.material : [node.material]) if (patchFabric(m)) names.add(m.name);
   });
   return [...names];

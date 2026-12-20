@@ -19,10 +19,18 @@
  *      with the same result.
  *   5. It prints the per-pass report (skeleton, variation, cloth, expression, preparation, other)
  *      and the build turns, from this machine's clock.
+ *   6. T-4455: building a figure leaves its shared parse as every figure finds it. Two runs on ONE
+ *      set of parsed GLTFs give the same per-frame digest as runs on fresh parses, and as a run
+ *      in which every figure is built from a parse nothing was built from before. (Before T-4455
+ *      the third figure of a parse fitted its eye pivots to globes the second had moved in the
+ *      shared geometry, so runs on a used parse diverged from frame 1.)
  *
  * `--base <ref>` loads renderers/web/js from that git revision too (e.g. origin/dev before this
  * change), runs the same street on it, and requires the same digest: the pooled path poses as the
- * old one did. CI runs without it (the base is the branch itself once merged).
+ * old one did. CI runs without it (the base is the branch itself once merged). The base runs with
+ * every figure built from an untouched parse (`each`), so a base that wrote into its shared parse
+ * (before T-4455) is compared as each of its figures would be built alone; the base's own street
+ * on shared parses is run too, and every figure that differs is named with what differs.
  *
  * Timings here are Node's on whatever machine runs it: evidence of where the time goes, never a
  * hardware frame rate. The ticket's 3 ms p95 and its flame graphs need the reference machine.
@@ -93,6 +101,8 @@ async function parseAll() {
   for (const [key, b] of bytes) out.set(key, await loader.parseAsync(b.slice(0), ''));
   return out;
 }
+// `each`: every acquire is a parse of its own, so no figure is built from a parse another used.
+const EACH = { get: (key) => loader.parseAsync(bytes.get(key).slice(0), '') };
 
 // Frames are delivered by hand: a rAF callback runs when the test says, so runs repeat exactly.
 const rafs = [];
@@ -126,7 +136,7 @@ const eyeAt = (f) => camera.position.set(-6 + f * DT * 0.9, 1.6, -0.3);
 
 // Every drawn figure's bones and morph weights, and which are drawn, folded into one hash.
 const f64 = new Float64Array(1), u32 = new Uint32Array(f64.buffer);
-function digestFrame(layer, h) {
+function digestFrame(layer, h, parts = null) {
   const mix = (x) => { f64[0] = x; h = Math.imul(h ^ u32[0], 16777619) >>> 0; h = Math.imul(h ^ u32[1], 16777619) >>> 0; };
   for (const a of layer.actors) {
     if (!a.root.visible || !a.body) continue;
@@ -136,24 +146,40 @@ function digestFrame(layer, h) {
       if (o.isBone) { const q = o.quaternion, p = o.position; mix(q.x); mix(q.y); mix(q.z); mix(q.w); mix(p.x); mix(p.y); mix(p.z); }
     });
     for (const m of a.body.faces) for (const w of m.morphTargetInfluences ?? []) mix(w);
+    // T-4455: the same, a figure and a part at a time (eye bones, other bones, morphs), to name
+    // what differs between two runs. Not part of `h`.
+    if (parts) {
+      const k = [2166136261, 2166136261, 2166136261], put = (i, x) => { f64[0] = x; k[i] = Math.imul(k[i] ^ u32[0], 16777619) >>> 0; k[i] = Math.imul(k[i] ^ u32[1], 16777619) >>> 0; };
+      a.body.scene.traverse((o) => {
+        if (!o.isBone) return;
+        const i = /^eye_[lr]$/.test(o.name) ? 0 : 1, q = o.quaternion, p = o.position;
+        put(i, q.x); put(i, q.y); put(i, q.z); put(i, q.w); put(i, p.x); put(i, p.y); put(i, p.z);
+      });
+      for (const m of a.body.faces) for (const w of m.morphTargetInfluences ?? []) put(2, w);
+      parts.push(`${a.id}@${a.lod}:${k.map((x) => x.toString(16)).join('/')}`);
+    }
   }
   return h;
 }
 
-async function run(H, { measure = false } = {}) {
-  const layer = street(H, await parseAll());
+async function run(H, { measure = false, gltfs = null, quick = false } = {}) {
+  const layer = street(H, gltfs ?? await parseAll());
   const timing = measure ? layer.measure() : null;
   // Load everyone in reach at once (one zero-time frame), then frames with every build settled
   // between them, so where builds end never depends on this machine's speed.
   eyeAt(0); layer.update(0, camera); await settle(H);
   let h = 2166136261;
-  const visible = [];
+  const visible = [], frames = [], parts = [];
   for (let f = 1; f <= FRAMES; f++) {
     eyeAt(f); layer.update(DT, camera); await settle(H);
+    const p = [];
+    frames.push(digestFrame(layer, 2166136261, p).toString(16));
+    parts.push(p);
     h = digestFrame(layer, h);
     visible.push(layer.actors.filter((a) => a.root.visible).map((a) => a.id).join(','));
   }
   const animated = layer.actors.map((a) => a.counters.animated);
+  if (quick) { layer.dispose(); await settle(H); return { digest: h.toString(16), frames, parts, visible, animated }; }
   // The hot loop: steady state, nothing left to build, no awaits; allocation read around it.
   for (let f = 0; f < 30; f++) { eyeAt(FRAMES); layer.update(DT, camera); }
   await settle(H);
@@ -185,7 +211,7 @@ async function run(H, { measure = false } = {}) {
   await settle(H);
   const drawn = layer.actors.filter((a) => a.root.visible).length, lods = layer.actors.map((a) => a.lod).join('');
   layer.dispose();
-  return { digest: h.toString(16), visible, animated, drawn, lods, hot: { frames: HOT, ms_per_frame: ms / HOT, bytes_per_frame: clean.length ? clean.reduce((x, c) => x + c[2], 0) / (10 * clean.length) : null, clean_chunks: clean.length, gcs: gcAt.length, posed_per_frame: posedHot / HOT }, report, built };
+  return { digest: h.toString(16), frames, parts, visible, animated, drawn, lods, hot: { frames: HOT, ms_per_frame: ms / HOT, bytes_per_frame: clean.length ? clean.reduce((x, c) => x + c[2], 0) / (10 * clean.length) : null, clean_chunks: clean.length, gcs: gcAt.length, posed_per_frame: posedHot / HOT }, report, built };
 }
 
 // ---- 4. the build turns, on a clock the test advances (the page's own performance.now).
@@ -232,6 +258,39 @@ out.hot = { off: off.hot, on: on.hot };
 out.report = on.report;
 out.built = on.built;
 
+// 6. T-4455: the same street on one set of parses, twice, and with every figure on a parse of
+// its own, poses every frame as on fresh parses.
+const PARTS = ['eye bones', 'other bones', 'morphs'];
+function explain(a, b) {
+  // Per figure: the first frame it differs and which parts; a figure drawn in one run only too.
+  const out = new Map();
+  for (let f = 0; f < a.parts.length; f++) {
+    const A = new Map(a.parts[f].map((x) => x.split(':'))), B = new Map(b.parts[f].map((x) => x.split(':')));
+    for (const id of new Set([...A.keys(), ...B.keys()])) {
+      const x = A.get(id)?.split('/'), y = B.get(id)?.split('/');
+      const what = !x || !y ? ['drawn in one run only'] : PARTS.filter((_, i) => x[i] !== y[i]);
+      if (!what.length) continue;
+      const o = out.get(id) ?? { first: f + 1, frames: 0, what: new Set() };
+      o.frames++; for (const w of what) o.what.add(w);
+      out.set(id, o);
+    }
+  }
+  return [...out].map(([id, o]) => ({ id, first_frame: o.first, frames: o.frames, what: [...o.what] }));
+}
+const firstDiff = (a, b) => { const i = a.frames.findIndex((x, k) => x !== b.frames[k]); return i < 0 ? null : i + 1; };
+{
+  const shared = await parseAll();
+  const once = await run(current, { gltfs: shared, quick: true });
+  const twice = await run(current, { gltfs: shared, quick: true });
+  const each = await run(current, { gltfs: EACH, quick: true });
+  for (const [name, x] of [['the first run on one set of parses', once], ['a second run on the same parses', twice], ['every figure on a parse of its own', each]]) {
+    assert.equal(firstDiff(x, off), null, `${name} poses as on fresh parses: first different frame ${firstDiff(x, off)}; ${JSON.stringify(explain(off, x).slice(0, 6))}`);
+    assert.deepEqual(x.visible, off.visible, `${name}: the same figures drawn every frame`);
+  }
+  console.log(`ok  T-4455: ${FRAMES} per-frame digests the same on fresh parses, twice on one set of parses and with every figure on a parse of its own`);
+  out.same_parse = { frames: FRAMES, fresh: off.frames.at(-1), shared_twice: twice.frames.at(-1), each: each.frames.at(-1) };
+}
+
 const r = on.report;
 for (const pass of ['skeleton', 'cloth', 'expression', 'preparation', 'variation', 'other']) assert(pass in r.passes, `report names ${pass}`);
 assert(r.passes.skeleton.total_ms > 0 && r.passes.expression.total_ms > 0 && r.passes.cloth.total_ms > 0, 'the posing passes are timed');
@@ -271,8 +330,21 @@ console.log(`ok  build turns: ${t.spans.length} turns of at most ${Math.max(...t
 out.turns = { current: { turns: t.spans.length, max_ms: Math.max(...t.spans), over_budget: t.spans.filter((s) => s > budget + 1e-9).length } };
 
 if (base) {
+  // The base with every figure on an untouched parse: what each of its figures is when built alone.
+  const alone = await run(base, { gltfs: EACH, quick: true });
+  assert.equal(firstDiff(off, alone), null, `every figure poses as ${BASE}'s built from an untouched parse: first different frame ${firstDiff(off, alone)}; ${JSON.stringify(explain(alone, off).slice(0, 6))}`);
+  assert.deepEqual(off.visible, alone.visible, `the same figures drawn every frame as ${BASE}`);
+  console.log(`ok  ${BASE} with every figure on an untouched parse: the same ${FRAMES} per-frame digests`);
   const old = await run(base);
-  assert.equal(off.digest, old.digest, `the pooled path poses exactly as ${BASE} does`);
+  const moved = explain(old, off);
+  out.base_shared = { digest: old.digest, differs: moved };
+  if (old.digest !== off.digest) {
+    console.log(`note ${BASE} on its own shared parses differs from this branch in ${moved.length} of ${N} figures (first frame ${firstDiff(old, off)}): `
+      + moved.map((m) => `${m.id} [${m.what.join(', ')}] from frame ${m.first_frame}`).join('; '));
+    // Only what a used parse changed may differ: the eye bones of figures built after another of
+    // their parse moved its shared eyes (T-4455). Anything else is a real change of pose.
+    assert(moved.every((m) => m.what.every((w) => w === 'eye bones')), `only eye bones differ from ${BASE}'s shared run`);
+  }
   assert.deepEqual(off.visible, old.visible, `the same figures drawn every frame as ${BASE}`);
   assert.deepEqual(off.animated, old.animated, `the same posed updates per figure as ${BASE}`);
   const tb = await turns(base);
@@ -280,7 +352,7 @@ if (base) {
   out.hot.base = old.hot;
   out.turns.base = { turns: tb.spans.length, max_ms: Math.max(...tb.spans), over_budget: tb.spans.filter((s) => s > budget + 1e-9).length };
   const ob = old.hot.bytes_per_frame;
-  console.log(`ok  ${BASE}: the same digest ${old.digest}; it allocated ${ob == null ? '(GC in window)' : Math.round(ob) + ' bytes a frame (' + Math.round(ob / Math.max(1, old.hot.posed_per_frame)) + ' per posed figure)'}, ${old.hot.ms_per_frame.toFixed(2)} ms a frame;`
+  console.log(`ok  ${BASE} on its own shared parses: digest ${old.digest}${old.digest === off.digest ? ' (the same)' : ' (eye bones only, above)'}; it allocated ${ob == null ? '(GC in window)' : Math.round(ob) + ' bytes a frame (' + Math.round(ob / Math.max(1, old.hot.posed_per_frame)) + ' per posed figure)'}, ${old.hot.ms_per_frame.toFixed(2)} ms a frame;`
     + ` its turns: ${tb.spans.length}, longest ${Math.max(...tb.spans).toFixed(2)} ms, ${out.turns.base.over_budget} over budget`);
 }
 if (JSON_OUT) await fs.writeFile(JSON_OUT, JSON.stringify(out, null, 1));
