@@ -12180,7 +12180,7 @@
         {
           "id": "choral_hall",
           "label": "Choral Hall",
-          "note": "Also called Festival Hall, this amphitheater had a dome and four porticos. The largest entrance faced the lagoon. Their proportions are approximate.",
+          "note": "Festival Hall had a dome and four porticos. The largest looked across the lagoon. Plate 42 shows five shaded bays between end piers under a level cornice. Other entrances, colors and depths are inferred.",
           "parts": [
             {
               "pts": [
@@ -12369,7 +12369,9 @@
           ],
           "source_ids": [
             "union_news_jackson_park_1893",
-            "flinn_1893_official_guide"
+            "flinn_1893_official_guide",
+            "official_views_columbian_1893",
+            "shepp_1893_fair_photographs"
           ],
           "confidence": "reconstructed"
         },
@@ -31407,9 +31409,39 @@
     ],
     [
       "lantern",
-      4364.99,
-      -11599.16,
-      5.6,
+      4360.29,
+      -11607.05,
+      6.4,
+      90,
+      "#333c39",
+      0,
+      0
+    ],
+    [
+      "lantern",
+      4360.2,
+      -11586.05,
+      6.4,
+      90,
+      "#333c39",
+      0,
+      0
+    ],
+    [
+      "lantern",
+      4362.49,
+      -11608.22,
+      5.2,
+      90,
+      "#333c39",
+      0,
+      0
+    ],
+    [
+      "lantern",
+      4362.39,
+      -11584.86,
+      5.2,
       90,
       "#333c39",
       0,

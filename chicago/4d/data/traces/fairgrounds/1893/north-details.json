@@ -114,6 +114,11 @@
       "title": "Horticultural Building, Brooklyn Museum lantern slide, Goodyear Archival Collection",
       "url": "https://commons.wikimedia.org/wiki/File:Brooklyn_Museum_-_Horticultural_Building_(pd).jpg",
       "reading": "The raised view across the lagoon shows two long dark planting bands between the east galleries and the water, interrupted at the central entrance. The transverse garden paths cross them."
+    },
+    {
+      "title": "Choral Hall, Official Views of the World’s Columbian Exposition, plate 42",
+      "url": "https://www.gutenberg.org/files/22847/22847-h/images/042.jpg",
+      "reading": "Tall lamps flank the central stairs. Shorter lamps stand farther out. Positions and heights are estimated against the mapped portico."
     }
   ],
   "notes": [
@@ -4916,11 +4921,38 @@
     },
     {
       "kind": "lantern",
-      "e": 4364.99,
-      "n": -11599.16,
-      "height": 5.6,
+      "e": 4360.29,
+      "n": -11607.05,
+      "height": 6.4,
       "yaw": 90,
-      "ref": 7,
+      "ref": 23,
+      "color": "#333c39"
+    },
+    {
+      "kind": "lantern",
+      "e": 4360.2,
+      "n": -11586.05,
+      "height": 6.4,
+      "yaw": 90,
+      "ref": 23,
+      "color": "#333c39"
+    },
+    {
+      "kind": "lantern",
+      "e": 4362.49,
+      "n": -11608.22,
+      "height": 5.2,
+      "yaw": 90,
+      "ref": 23,
+      "color": "#333c39"
+    },
+    {
+      "kind": "lantern",
+      "e": 4362.39,
+      "n": -11584.86,
+      "height": 5.2,
+      "yaw": 90,
+      "ref": 23,
       "color": "#333c39"
     },
     {
