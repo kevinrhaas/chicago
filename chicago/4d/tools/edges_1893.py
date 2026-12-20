@@ -73,11 +73,14 @@ GATES = [
     ('64th', 'Sixty-fourth Street entrance', 'South End', (10, 4, 8, 6), 'si_s', ('street', '64th_st_east')),
     ('65th', 'Sixty-fifth Street entrance (Woodlawn)', 'South End', (2, 1, 2, 2), 'si_s', ('street', 'jackson_park_terrace')),
     ('67th', 'Southwest corner entrance', 'South End', (2, 1, 2, 2), 'si_s', ('end', None)),
-    ('madison_n', 'Madison Avenue entrance (north side)', 'Midway Plaisance', (2, 1, 1, 1), 'mw_n', ('avenue', 'madison_north')),
+    # Preserve the existing Madison gate centres. As with Cornell, the
+    # walks now lead to particular lanes. Searching for the nearest new
+    # paving would move each gate away from its own approach (T-4491).
+    ('madison_n', 'Madison Avenue entrance (north side)', 'Midway Plaisance', (2, 1, 1, 1), 'mw_n', ('at_e', 3785.89)),
     ('woodlawn_n', 'Woodlawn Avenue entrance (north side)', 'Midway Plaisance', (2, 1, 1, 1), 'mw_n', ('avenue', 'woodlawn_north')),
     ('cottage_grove', 'Cottage Grove Avenue entrance', 'Midway Plaisance', (10, 6, 12, 6), 'cg', ('plaza', None)),
     ('woodlawn_s', 'Woodlawn Avenue entrance (south side)', 'Midway Plaisance', (1, 1, 1, 1), 'mw_s', ('avenue', 'woodlawn_south')),
-    ('madison_s', 'Madison Avenue entrance (south side)', 'Midway Plaisance', (1, 1, 1, 1), 'mw_s', ('avenue', 'madison_south')),
+    ('madison_s', 'Madison Avenue entrance (south side)', 'Midway Plaisance', (1, 1, 1, 1), 'mw_s', ('at_e', 3778.99)),
 ]
 # Entrances in the table that this module does not draw, and why.
 NOT_DRAWN = {
@@ -349,11 +352,13 @@ def build():
     tracks = unary_union([LineString(l['points']) for l in doc['fair_rail']['lines'] if l['kind'] == 'siding'])
     blockers = unary_union([water.buffer(.5), halls.buffer(.4), fill.buffer(.3)])
     fence, yard_gates, openings = [], [], []
-    # The approaches west of the Illinois Central are distinct from the
-    # Directory's 59th and 60th Street gates at Stony Island. Reconstruct
-    # an opening where each existing gravel walk actually crosses the boards.
-    subway = {'mw_n': 'West subway entrance approach from 59th Street',
-              'mw_s': 'West subway entrance approach from 60th Street'}
+    # Union News shows entrances on both sides of the Illinois Central,
+    # distinct from the Directory's 59th and 60th Street gates at Stony Island.
+    south = 'South entrance passage at Irish Industries'
+    entrances = [('mw_n', 'subway', 'West subway entrance approach from 59th Street'),
+                 ('mw_s', 'subway', 'West subway entrance approach from 60th Street'),
+                 ('mw_n', 'east_passage', 'North entrance passage'),
+                 ('mw_s', 'east_passage', south)]
     midway_walks = {f['name']: f for f in json.loads(MIDWAY_WALKS.read_text())['features']}
     for run, line in runs.items():
         cuts = [blockers]
@@ -370,17 +375,28 @@ def build():
                 pa, pb = line.interpolate(t - vh), line.interpolate(t + vh)
                 cuts.append(LineString([pa, pb]).buffer(1.0, cap_style='flat'))
                 openings.append({'run': run, 'a': [r(pa.x), r(pa.y)], 'b': [r(pb.x), r(pb.y)], 'what': 'Woodlawn Avenue viaduct'})
-        if run in subway:
-            walk = midway_walks[subway[run]]
-            crossing = line.intersection(LineString(walk['line']))
-            if crossing.is_empty or crossing.geom_type != 'Point':
-                raise ValueError(f"{walk['name']} must cross the fence exactly once")
+        for side, kind, name in entrances:
+            if run != side:
+                continue
+            walk = midway_walks[name]
+            if 'line' in walk:
+                crossing = line.intersection(LineString(walk['line']))
+                if crossing.is_empty or crossing.geom_type != 'Point':
+                    raise ValueError(f"{name} must cross the fence exactly once")
+                half = walk['width_m'] / 2
+            else:
+                # North entrance court. Follow the west half past the kiosks,
+                # using the same clear approach width as at Irish Industries.
+                apron = line.intersection(Polygon(walk['polygon']))
+                half = midway_walks[south]['width_m'] / 2
+                if apron.geom_type != 'LineString' or apron.length < 4 * half:
+                    raise ValueError(f"{name} has no clear west lane at the fence")
+                crossing = apron.interpolate(.25, normalized=True)
             t = line.project(crossing)
-            half = walk['width_m'] / 2
             pa, pb = line.interpolate(t - half), line.interpolate(t + half)
             cuts.append(LineString([pa, pb]).buffer(1.0, cap_style='flat'))
             openings.append({'run': run, 'a': [r(pa.x), r(pa.y)], 'b': [r(pb.x), r(pb.y)],
-                             'what': walk['name'], 'kind': 'subway'})
+                             'what': name, 'kind': kind})
         for g in gates:
             if g['run'] != run:
                 continue
@@ -561,7 +577,19 @@ def build():
     # handbook); "numbers of windmills are to be seen in operation" (Official
     # Directory). Their number, kinds and places are reconstructed.
     lawn = Polygon(WINDMILL_LAWN)
-    keep_off = unary_union([pave.buffer(1.6), water.buffer(2.5), halls.buffer(3.0)])
+    # T-4493. The elevated and its platforms do not occupy any paving.
+    # Reserve the double track and the French Bakery platforms (29 m on
+    # each side of the stop) plus their 16 m flights on the southeast end.
+    railway = doc['intramural']
+    track = LineString(railway['main'])
+    bakery = next(s for s in railway['stations'] if s['site'] == 'French Bakery')
+    at = track.project(Point(bakery['at']))
+    station = LineString([track.interpolate(at - 30), track.interpolate(at + 46)])
+    keep_off = unary_union([pave.buffer(1.6), water.buffer(2.5), halls.buffer(3.0),
+                            track.buffer(3.34), station.buffer(6.6, cap_style='flat')])
+    # Two grid sites ran through the platform and track. Fit their towers
+    # in the nearest spare bays on the lawn, keeping the original designs.
+    refit = {(5218, -12336): (5220.65, -12331.27), (5244, -12360): (5250.84, -12337.98)}
     windmills = []
     taken_mills = []
     n = -12240.0
@@ -571,6 +599,7 @@ def build():
             key = (round(e), round(n))
             ce = e + (h01('mill', *key, 'x') - .5) * 4
             cn = n + (h01('mill', *key, 'y') - .5) * 4
+            ce, cn = refit.get(key, (ce, cn))
             base = 2.2 + 1.2 * h01('mill', *key, 'b')
             foot = Point(ce, cn).buffer(base / 2 + .6, 8)
             if lawn.contains(Point(ce, cn)) and not foot.intersects(keep_off) and all(Point(ce, cn).distance(q) > 11.0 for q in taken_mills):

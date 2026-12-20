@@ -6,6 +6,14 @@
       "width_m": 6,
       "line": [
         [
+          4229.6,
+          -10405.25
+        ],
+        [
+          4198.42,
+          -10405.14
+        ],
+        [
           4196.03,
           -10405.16
         ],
@@ -14,48 +22,156 @@
           -10490.25
         ],
         [
-          4191.52,
-          -10600.74
+          4193.29,
+          -10497.56
         ],
         [
-          4189.31,
-          -10640.34
+          4192.68,
+          -10561.0
         ],
         [
-          4185.72,
-          -10663.24
+          4192.88,
+          -10576.5
         ],
         [
-          4185.17,
-          -10667.65
+          4193.99,
+          -10585.33
         ],
         [
-          4184.92,
-          -10672.21
+          4194.75,
+          -10593.06
         ],
         [
-          4184.97,
-          -10676.65
+          4195.54,
+          -10596.14
         ],
         [
-          4185.99,
-          -10699.44
+          4197.37,
+          -10597.99
         ],
         [
-          4191.58,
-          -10732.32
+          4200.49,
+          -10598.85
         ],
         [
-          4192.21,
-          -10736.72
+          4204.5,
+          -10598.58
         ],
         [
-          4192.6,
-          -10741.28
+          4207.14,
+          -10598.34
         ],
         [
-          4192.74,
-          -10745.72
+          4209.71,
+          -10598.25
+        ],
+        [
+          4219.6,
+          -10598.18
+        ],
+        [
+          4222.28,
+          -10598.23
+        ],
+        [
+          4225.03,
+          -10598.43
+        ],
+        [
+          4227.69,
+          -10598.76
+        ],
+        [
+          4230.26,
+          -10599.15
+        ],
+        [
+          4233.12,
+          -10600.28
+        ],
+        [
+          4235.16,
+          -10602.5
+        ],
+        [
+          4236.15,
+          -10605.68
+        ],
+        [
+          4236.94,
+          -10620.8
+        ],
+        [
+          4236.83,
+          -10630.32
+        ],
+        [
+          4235.81,
+          -10644.1
+        ],
+        [
+          4235.55,
+          -10651.3
+        ],
+        [
+          4235.59,
+          -10685
+        ],
+        [
+          4234.28,
+          -10710.44
+        ],
+        [
+          4232.46,
+          -10733.6
+        ],
+        [
+          4232.23,
+          -10743.6
+        ],
+        [
+          4231.62,
+          -10747.28
+        ],
+        [
+          4229.96,
+          -10750.34
+        ],
+        [
+          4227.16,
+          -10752.25
+        ],
+        [
+          4223.89,
+          -10753.07
+        ],
+        [
+          4213.22,
+          -10753.29
+        ],
+        [
+          4208.4,
+          -10754.23
+        ],
+        [
+          4204.33,
+          -10756.54
+        ],
+        [
+          4200.89,
+          -10760.14
+        ],
+        [
+          4197.97,
+          -10765.76
+        ],
+        [
+          4194.67,
+          -10776.83
+        ],
+        [
+          4193.42,
+          -10782.77
         ],
         [
           4192.94,
@@ -81,7 +197,8 @@
           4204.44,
           -11659.93
         ]
-      ]
+      ],
+      "bank_clearance_m": 1.25
     },
     {
       "name": "North entrance",
@@ -89,23 +206,39 @@
       "width_m": 5,
       "line": [
         [
-          4184.12,
-          -10405.24
+          4229.6,
+          -10403.35
         ],
         [
-          4198.42,
-          -10405.14
+          4229.6,
+          -10405.25
+        ],
+        [
+          4237.68,
+          -10405.27
         ],
         [
           4271.67,
           -10404.64
         ],
         [
+          4285.99,
+          -10403.36
+        ],
+        [
           4307.41,
-          -10404.39
+          -10403.21
+        ],
+        [
+          4327.66,
+          -10403.07
         ],
         [
           4346.12,
+          -10404.13
+        ],
+        [
+          4478.69,
           -10404.13
         ],
         [
@@ -132,7 +265,8 @@
           4631.76,
           -10486.06
         ]
-      ]
+      ],
+      "start_at": "gate_cornell:end:-1"
     },
     {
       "name": "Fifty-sixth Street approach",
@@ -837,8 +971,8 @@
       "width_m": 4,
       "line": [
         [
-          4274.4,
-          -10524.92
+          4273.764,
+          -10524.784
         ],
         [
           4256.69,
@@ -880,7 +1014,9 @@
           4305.03,
           -10542.65
         ]
-      ]
+      ],
+      "bank_clearance_m": 7,
+      "start_at": "state_north_dakota:1"
     },
     {
       "name": "Nebraska gate",
@@ -2862,18 +2998,31 @@
           -10402.32
         ],
         [
-          4659.39,
-          -10401.98
+          4686.8,
+          -10403.76
+        ],
+        [
+          4672.12,
+          -10403.85
+        ],
+        [
+          4662.61,
+          -10403.52
+        ],
+        [
+          4660.03,
+          -10403.91
         ],
         [
           4570.05,
-          -10400.82
+          -10403.94
         ],
         [
           4519.43,
           -10402.94
         ]
-      ]
+      ],
+      "bank_clearance_m": 2.5
     },
     {
       "name": "Iowa steps",
@@ -3794,10 +3943,12 @@
           -10944.78
         ],
         [
-          4992.3,
-          -10945.0
+          4992.95,
+          -10944.995
         ]
-      ]
+      ],
+      "bank_clearance_m": 6.35,
+      "end_at": "foreign_great_britain:1"
     },
     {
       "name": "North Inlet landing",
@@ -9481,7 +9632,15 @@
       "line": [
         [
           4192.66,
-          -11553.08
+          -11564.26
+        ],
+        [
+          4201.25,
+          -11564.09
+        ],
+        [
+          4203.98,
+          -11560.9
         ],
         [
           4203.94,
@@ -9495,8 +9654,8 @@
       "width_m": 5,
       "line": [
         [
-          4190.31,
-          -11423.12
+          4196.62,
+          -11423.08
         ],
         [
           4205.8,
@@ -11295,12 +11454,16 @@
       "width_m": 3,
       "line": [
         [
-          4211.64,
-          -11482.79
+          4211.12,
+          -11478.61
         ],
         [
-          4206.06,
-          -11483.47
+          4211.34,
+          -11476.4
+        ],
+        [
+          4206.03,
+          -11476.5
         ]
       ]
     },
@@ -11310,12 +11473,16 @@
       "width_m": 3,
       "line": [
         [
-          4195.27,
-          -11482.95
+          4199.34,
+          -11478.83
         ],
         [
-          4201.7,
-          -11483.55
+          4199.29,
+          -11476.55
+        ],
+        [
+          4201.59,
+          -11476.51
         ]
       ]
     },
@@ -11393,6 +11560,50 @@
           -10892.65
         ]
       ]
+    },
+    {
+      "name": "Intramural 62nd Street east stair apron",
+      "kind": "path",
+      "polygon": [
+        [
+          4209.24,
+          -11480.7
+        ],
+        [
+          4212.64,
+          -11480.63
+        ],
+        [
+          4213.22,
+          -11474.52
+        ],
+        [
+          4209.83,
+          -11474.58
+        ]
+      ]
+    },
+    {
+      "name": "Intramural 62nd Street west stair apron",
+      "kind": "path",
+      "polygon": [
+        [
+          4197.68,
+          -11480.94
+        ],
+        [
+          4201.08,
+          -11480.87
+        ],
+        [
+          4200.96,
+          -11474.77
+        ],
+        [
+          4197.56,
+          -11474.84
+        ]
+      ]
     }
   ],
   "notes": [
@@ -11412,6 +11623,8 @@
     "Short walks lead to the three Maryland porches, two New Hampshire stairs and the entrances of Massachusetts, Michigan, Minnesota, Montana and New Jersey. The side stair at New Hampshire and the reconstructed walkway alignments are approximate.",
     "The two Dakota houses, Ohio, Rhode Island, West Virginia and Wisconsin have short entrance connections based on the reconstructed positions of their steps. The paths are estimates.",
     "The Illinois, Marine Café, Fisheries and Hunters’ Camp approaches follow the ends of the bridge rails. Walks around Germany meet outside the oriel corner. The Swedish walk turns to face the west stair. Offsets at Fine Arts, Choral Hall, Ducker Hospital and the kiosk beside the Swedish restaurant are estimates at the reconstructed walls and fixtures.",
-    "At façades the line marks where a visitor can stand. Paving continues to the wall or beneath the steps. Terminal offsets are estimates from the modeled elevations and landings. See the entrance survey in docs/RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md."
+    "At façades the line marks where a visitor can stand. Paving continues to the wall or beneath the steps. Terminal offsets are estimates from the modeled elevations and landings. See the entrance survey in docs/RESEARCH/worlds-fairs/1893/ENTRANCE-WALKS.md.",
+    "The Cornell gate and pier walks stay inside the reconstructed fence. The Stony Island walk uses the 57th Street crossing shown on the Union News map, then takes the east bank where the modeled pond reaches the western fence. The detour, gate offsets and extent of paving on the banks are estimates. See NORTH-GATE-WALKS.md.",
+    "The northwest bend and the Great Britain walk meet the corners of North Dakota and Victoria House. Paving continues over the upper bank at both turns to cover the paths on the registered shoreline. Its extent and the standing positions are inferred. The separate stair approaches remain in place."
   ]
 }
