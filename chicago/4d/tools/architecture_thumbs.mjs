@@ -7,7 +7,7 @@ import { standInFurnitureMedia } from './furniture_media_stand_in.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = root + 'renderers/web/architecture/';
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({ executablePath: process.env.PW_EXECUTABLE || undefined, args: ['--enable-unsafe-swiftshader'] });
 try {
   const page = await browser.newPage();
   await standInFurnitureMedia(page);
