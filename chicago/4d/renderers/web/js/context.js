@@ -1109,6 +1109,15 @@ async function addFairMassing(out, ground, confidence, meshes, detail, streets, 
     out.decks.push(...naval.decks);
     out.naval=naval;
   }
+  // T-4450 (the owner, 2026-12-20: "anything that is solid color those things don't seem very
+  // real"): every 1893 piece still in flat colour takes a photographed surface (fair-photo-1893.js).
+  if (historic) {
+    const [{ finishPhotoSurfaces1893 }, { resolveBases }] = await Promise.all([
+      import('./fair-photo-1893.js'), import('./scene-loader.js')]);
+    let assetBase = null;
+    try { assetBase = resolveBases().assetBase; } catch { assetBase = null; }
+    out.photoSurfaces1893 = finishPhotoSurfaces1893(out.group, { assetBase, detail });
+  }
   if (!footprints.length) return;
   const outlines = footprints.map((f) => f.pts);
   const bounds = indexFootprints(footprints);
