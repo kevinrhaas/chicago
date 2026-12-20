@@ -141,6 +141,14 @@ const FORMS = {
   // 15-20 m tall, boles about 0.3 m.
   high_head: (mode, date) => ({ ...elmSpec(mode, date), arch: 'ulmus_americana_high', form: 'parkway_head_high',
     spreadK: 0.40, dbh: [0.28, 0.35] }),
+  // T-4194: `arborvitae`, the clumps in the old Catholic Cemetery's family lots (Pinkerton 1878, p. 80:
+  // "a heavy clump of arbor vita ornamenting a family lot"): the front yards' American arborvitae
+  // (front-yards.js YARD_PLANTS.arborvitae, tree-model.js ARCH.thuja_occidentalis), left unclipped and
+  // grown taller, a planting of the 1840s and 50s; evergreen, bronzed in winter as the yards' is.
+  arborvitae: (mode) => ({ speciesId: 'thuja_occidentalis', arch: 'thuja_occidentalis', common: 'American arborvitae',
+    form: 'cemetery_clump', conf: CONF.reconstructed, h: [3.8, 5.6], crownW: [1.7, 2.3], dbh: [0.09, 0.15],
+    dark: mode === 'winter' ? 0x3a3a1e : 0x1f361b, light: mode === 'winter' ? 0x78703c : 0x4f6c34, bark: 0x6b5444,
+    evergreen: true }),
 };
 const specFor = (t, mode, elm, date) => (FORMS[t.form] ? FORMS[t.form](mode, date) : elm);
 
@@ -371,7 +379,11 @@ function treeCard(t, doc) {
           position_note: `Its spot in the grounds is our reconstruction. ${ground.liberty ?? ''}`.trim(),
         },
         attributes: {
-          species: {
+          // T-4194: a ground whose account names its trees' kind says so (the Catholic Cemetery's arborvitae).
+          species: ground.species ? {
+            value: ground.species, confidence: ground.species_tier ?? 'inferred',
+            sources: ground.sources ?? [], note: ground.species_note ?? '',
+          } : {
             value: sp.common ?? 'tree', confidence: 'reconstructed',
             sources: [], note: 'The account does not say what kind the trees were; drawn as the street trees\' elm.',
           },

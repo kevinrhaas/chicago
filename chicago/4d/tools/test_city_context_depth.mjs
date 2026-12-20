@@ -205,3 +205,23 @@ const upperOnly=cityContextRenderedPlan(planned,new Set(['upper']));assert.equal
 const namedOnly=cityContextRenderedPlan(planned,new Set(['frieze']));assert.equal(namedOnly.firm,null);assert.equal(namedOnly.trade,null);
 assert.equal(cityContextRenderedPlan(planned,new Set(['fascia'])).firm,firm);
 console.log('PASS T-3968 undrawn businesses and landmark-only lettering are not attributed to storefronts');
+// T-4192 (round 3): a block the city record puts east of Wabash stands on block_names.json's own
+// lettering face, which only the lettering reads; a front on no face of either keeps no block.
+{
+  const { matchBlocks } = await import('../renderers/web/js/city-signs-1871.js');
+  const { readFileSync } = await import('node:fs');
+  const names = JSON.parse(readFileSync(new URL('../data/context/1871/block_names.json', import.meta.url)));
+  const face = names.faces.find(f => f.id === 'randolph_n_michigan_wabash');
+  assert.ok(face && !face.numbers, 'the lettering face east of Wabash carries no numbers');
+  const front = (id, e) => ({ r: { id }, w: 8, storeys: 3, out: [0, -1], centre: [e, face.a[1] + face.half_m + 3] });
+  const nearWabash = front('fixture_wabash', face.b[0] + face.cross_half_m[1] + 4.5), middle = front('fixture_middle', (face.a[0] + face.b[0]) / 2 + 0.3);
+  const astray = { r: { id: 'fixture_astray' }, w: 8, storeys: 3, out: [0, -1], centre: [face.b[0] - 400.3, face.a[1] + 30] };
+  matchBlocks(names.blocks.filter(b => b.face === face.id), [nearWabash, middle, astray], names.faces);
+  assert.equal(nearWabash.block?.name, "McKee's Building", "McKee's Building at Randolph's north-east corner of Wabash");
+  assert.equal(middle.block?.name, "Bowen's Building", "Bowen's Building between Michigan and Wabash");
+  assert.equal(astray.block, undefined, 'a front on no face takes no block');
+  const without = front('fixture_no_faces', face.b[0] + face.cross_half_m[1] + 4.5);
+  matchBlocks(names.blocks.filter(b => b.face === face.id), [without]);
+  assert.equal(without.block, undefined, 'without the lettering faces nothing is placed off the directory faces');
+  console.log('PASS T-4192 blocks east of Wabash stand on the lettering faces, by corner and between');
+}

@@ -1,0 +1,87 @@
+{
+ "kind": "catholic_cemetery_evergreens_1871",
+ "ticket": "T-4194",
+ "liberty": "L-1871-catholic-cemetery-finish-4194",
+ "generated_by": "docs/RESEARCH/markets-parks-1871-4194/build.py",
+ "note": "The arborvitae in the old Catholic Cemetery's family lots, [e, n, scale], drawn by tools/lay_1871_street_furniture.py with the parks' trees as the front yards' American arborvitae.",
+ "name": "An arborvitae in a family lot of the Catholic Cemetery",
+ "structure": "catholic_cemetery_1871",
+ "sources": [
+  "pinkerton_1878_criminal_reminiscences"
+ ],
+ "species": "American arborvitae (Thuja occidentalis)",
+ "species_note": "Pinkerton (1878, p. 80) hid 'within a heavy clump of arbor vita ornamenting a family lot' here in 1857, and ran past 'clumps of evergreens' (p. 85).",
+ "tree_note": "Pinkerton (1878, of 1857) saw a 'heavy clump of arbor vita ornamenting a family lot' and 'clumps of evergreens' among the graves. Which lots keep a clump, how many plants and their size are reconstructed (L-1871-catholic-cemetery-finish-4194).",
+ "trees": [
+  [
+   696.19,
+   2498.6,
+   0.93
+  ],
+  [
+   696.9,
+   2498.65,
+   0.86
+  ],
+  [
+   696.06,
+   2513.97,
+   1.12
+  ],
+  [
+   696.77,
+   2513.97,
+   1.05
+  ],
+  [
+   704.09,
+   2500.36,
+   0.86
+  ],
+  [
+   704.79,
+   2500.33,
+   0.88
+  ],
+  [
+   713.2,
+   2492.53,
+   0.92
+  ],
+  [
+   713.96,
+   2492.57,
+   1.06
+  ],
+  [
+   713.28,
+   2516.92,
+   0.97
+  ],
+  [
+   713.93,
+   2516.93,
+   1.01
+  ],
+  [
+   713.49,
+   2516.53,
+   0.94
+  ],
+  [
+   724.2,
+   2480.31,
+   1.1
+  ],
+  [
+   724.89,
+   2480.34,
+   1.14
+  ],
+  [
+   721.13,
+   2516.87,
+   1.05
+  ]
+ ]
+}

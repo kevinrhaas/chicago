@@ -50,7 +50,7 @@ northern area.
 
 ## What is reconstructed (liberty proposals L-1933-city-traffic, L-1933-city-people)
 
-- **Vehicles.** The models are Model A–like sedans and coupes and a Model AA stake truck.
+- **Vehicles.** The models are Model A–like sedans and coupes and a Model AA stake truck. T-4447 draws them rounder: crowned hoods and roofs, cabs rounded over at the back, crowned and skirted wings, wheels with hub caps and bullet lamps; the streetcar's roof is hooded over each vestibule and the double-deck coach's body and roof are rounded at the corners. It also mends the parked cars' level of detail: the kerbside cars had kept an older layout's slots on the GPU, so boxes stood beside the eye (the draw cleared its upload ranges before three had used them).
   The colours, counts and spacing are chosen, not recorded: about one moving car every
   125 m of lane on through streets and every 250 m elsewhere (T-4437; was 190 and 380 m), with
   16% trucks. Parked cars stand at the kerb, more of them on the shopping streets (a chance of

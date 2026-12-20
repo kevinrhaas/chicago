@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_court_house_064",
  "scene": "1871",
- "name": "The Tillman household at 47 Clark",
+ "name": "The Norton household at 154 Washington",
  "head": "hh_1871_court_house_064_1",
  "division": "court_house",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_sanborn_s9_t0237",
+   "place_or_structure_id": "context1871_core_0210_007_s_r06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Richard P. Tillman at 47 Clark (p. 890); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints George R. Norton at 154 Washington (p. 673); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "card_evidence": [
@@ -31,14 +31,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 890",
-   "claim": "The head of the household as the alphabetical directory prints them: Tillman Richard P., bellboy, Sherman House, r. 47 Clark. The rest of the household is reconstructed."
+   "locator": "p. 673",
+   "claim": "The head of the household as the alphabetical directory prints them: Norton George R., advertising agent Democrat Co, r. 154 Washington. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_court_house_064_1",
-   "name": "Richard P. Tillman",
+   "name": "George R. Norton",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -58,7 +58,7 @@
     "confidence": "inferred",
     "note": "Printed in Edwards' 1871 directory (compiled in the spring of 1871) at a Chicago address; that they were still there in October is inferred."
    },
-   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). ",
+   "note": "A Chicagoan the 1871 directory names, set at the address it prints. Name, calling and address are the book's; which house, the age, birthplace, community, household and day are reconstructed (L-1871-people-at-work-4023, L-1871-residents-4014). The directory does not print where they worked: a place of their calling it lists near home, or a building going up, chosen for this card.",
    "reconstruction": {
     "stage": "directory_resident",
     "ticket": "T-4023",
@@ -70,17 +70,17 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 890: printed 'Tillman Richard P.', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 673: printed 'Norton George R.', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 890)",
+     "value": "As Edwards' 1871 directory prints it (p. 673)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "47 Clark",
+     "value": "154 Washington",
      "grade": "attested"
     },
     {
@@ -102,13 +102,18 @@
      "label": "Community",
      "value": "American-born (read from the printed name)",
      "grade": "reconstructed"
+    },
+    {
+     "label": "Works at",
+     "value": "A bank at 162 LaSalle",
+     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 890",
-     "claim": "Tillman Richard P., bellboy, Sherman House, r. 47 Clark"
+     "locator": "p. 673",
+     "claim": "Norton George R., advertising agent Democrat Co, r. 154 Washington"
     }
    ],
    "history": {
@@ -117,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Richard P. Tillman living at 47 Clark (p. 890). He was born about 1835 in New Hampshire. The family's church is Second Presbyterian."
+     "Edwards' 1871 directory prints George R. Norton living at 154 Washington (p. 673). He was born about 1835 in New Hampshire. On a working day he leaves home in the morning for work at a bank at 162 LaSalle. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_064_2",
-   "name": "Ellen Tillman",
+   "name": "Ellen Norton",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -191,13 +196,13 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1843 in New Hampshire. She keeps house for her husband Richard and their family near the Court House square. The family's church is Second Presbyterian."
+     "She was born about 1843 in New Hampshire. She keeps house for her husband George and their family near the Court House square. The family's church is Second Presbyterian."
     ]
    }
   },
   {
    "id": "hh_1871_court_house_064_3",
-   "name": "Charles Tillman",
+   "name": "Charles Norton",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [

@@ -1,0 +1,25 @@
+{
+  "id": "chicago_tribune_1863_1867_washington_skating_park_notices",
+  "type": "newspaper",
+  "citation": "Chicago Tribune, advertisements and city notices of the Washington Skating Park, January 1863 to January 1867; read in the Internet Archive's OCR texts of the issues (items per_chicago-daily-tribune_<date>_*).",
+  "author": "Chicago Tribune",
+  "date": "1863-01-12/1867-01-19",
+  "describes_date": "1863-1867",
+  "repository": "Internet Archive (Chicago Tribune issues, OCR text)",
+  "url": "https://archive.org/details/per_chicago-daily-tribune_1866-12-12_20_189",
+  "locator": "12 Jan. 1863 and 10 Feb. 1863 (the park open, its managers); 16 Jan. 1864 ('Washington Skating Park. Ice in splendid condition', Vaas & Dean's Light Guard Band); 23 and 25 June 1864 ('Balloon ascension ... at Washington Skating Park, W. S., two magnificent balloons', a July show in summer); 23 Dec. 1864 ('Washington Skating Park. A gala time this afternoon and evening ... Great Union Band in attendance each evening. Good skates to rent at the park. A fine and well conducted refreshment saloon at the park'); 18 Jan. 1866 (a benefit for the poor at the park, with a supper at the Washington Skating Park Hall; also transcribed on Chicagology, prefire069); 15 Feb. 1866 (masquerade deferred for the weather); 21 Feb. 1866 ('open every evening'); 30 May 1866 (a strawberry and floral festival at the park); 12 Dec. 1866 ('Open afternoon and evening. Washington Skating Park. Full Light Guard Band this evening. Magnificent ice! Brilliant moonlight'); 16 Jan. 1867 (the park taking up relief-fund tickets with the West Side Skating Rink); 19 Jan. 1867 ('at Washington Skating Park, open all day'). The Philadelphia Evening Telegraph of 5 Feb. 1867 advertises a skating tournament at the park on 11-12 February 1867.",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Found 2026-12-19 (T-4194) by the Internet Archive's full-text search for 'Washington Skating Park' (75 hits, the Chicago ones all dated 1862-1867) and read in each issue's OCR text; quotations normalised from rough OCR. The page images were not looked at. The same search, and a scan of about 340 Tribune issues of December 1867 to February 1871 (every skating season's December, January and February in the archive) for 'Washington' beside 'skating' or 'park', found no notice of the park after February 1867, while those issues advertise Central Park, the Great National, Ogden, Great Western, Lincoln Park and the Franklin and Centre Street parks and the West Side and Wabash Avenue rinks.",
+  "what_it_supplies": [
+    "That the park was kept, open afternoons and evenings with bands, skates to rent and a refreshment saloon, every winter from 1862-63 to 1866-67",
+    "Summer use of the ground: a balloon ascension in July 1864, a strawberry and floral festival in May 1866",
+    "That no notice of it was found after February 1867"
+  ],
+  "what_it_does_not_supply": [
+    "The ground's plan, fence, lamps or hall",
+    "The ground's state in 1871: whether it was still kept, let, sold or built on"
+  ]
+}

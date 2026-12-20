@@ -18,7 +18,10 @@ const ground=4;
 for (const tier of ['full','light']) {
   const {pieces,footprints}=await createFairDistricts([{year:'1933',buildings:[car]}],()=>ground,null,tier);
   assert.deepEqual(footprints.map(f=>f.pts),car.parts.filter(p=>!p.base_m).map(p=>p.pts));
-  const [{piece,pick}]=pieces;
+  // T-4446: the showroom panes are one transparent mesh beside the batch.
+  assert.equal(pieces.length,2);
+  const [{piece,pick},panes]=pieces, pane=panes.piece;
+  assert.ok(pane.material.transparent && !pane.material.depthWrite);
   const {position,aFairFinish}=piece.geometry.attributes;
   assert.ok(position.array.every(Number.isFinite));
 
@@ -31,10 +34,10 @@ for (const tier of ['full','light']) {
     const inward=new Vector3(-dn/w,0,-de/w);
     return (x,h)=>{
       const eye=new Vector3(e+x*de/w,ground+h,-n-x*dn/w).addScaledVector(inward,-1);
-      const [hit]=new Raycaster(eye,inward,0,2).intersectObject(piece);
+      const [hit]=new Raycaster(eye,inward,0,2).intersectObjects([piece,pane]);
       if (!hit) return null;
-      assert.equal(pick(hit.faceIndex).id,car.id);
-      return {depth:1-hit.distance,glass:(aFairFinish.getX(hit.face.a)&15)===6};
+      assert.equal((hit.object===pane ? panes.pick : pick)(hit.faceIndex).id,car.id);
+      return {depth:1-hit.distance,glass:hit.object===pane || (aFairFinish.getX(hit.face.a)&15)===6};
     };
   }
   function near(surface,depth) {
@@ -82,7 +85,55 @@ for (const tier of ['full','light']) {
     near(drum(x,5.8),0);
     assert.ok(drum(x,6.63).depth>.1,'letter stands clear of the curved drum');
   }
-  piece.geometry.dispose();
-  piece.material.dispose();
+  // T-4446. Through the round showroom's glass: a lit room 9 m deep all
+  // round, and a car in each bay between the doors (every other on Light).
+  // No car stands in a pylon; the terrace bays and court windows hold cars too.
+  const {Color}=await import('three');
+  const lit=hit=>hit && hit.object===piece && [4,10].includes(aFairFinish.getX(hit.face.a)>>4);
+  function look(part,j,x,h,reach=14) {
+    const pts=car.parts[part].pts, a=pts[j], b=pts[(j+1)%pts.length];
+    const de=b[0]-a[0], dn=b[1]-a[1], w=Math.hypot(de,dn);
+    const inward=new Vector3(-dn/w,0,-de/w);
+    const eye=new Vector3(a[0]+x*de,ground+h,-a[1]-x*dn).addScaledVector(inward,-1);
+    return new Raycaster(eye,inward,0,reach).intersectObjects([piece,pane]);
+  }
+  let cars=0;
+  for (let i=0;i<16;i++) {
+    // A pylon blade crosses some bays; one of three looks reaches the back wall.
+    const backs=[.26,.44,.7].map(x=>{
+      const [first,...rest]=look(4+i,0,x,5.2);
+      assert.ok(first?.object===pane,tier+' clear upper pane on bay '+i);
+      return rest.find(h=>h.object===piece);
+    });
+    assert.ok(backs.some(h=>lit(h) && h.distance>8),tier+' lit room behind bay '+i);
+    const low=[.3,.36,.42,.5,.58,.64,.7].map(x=>look(4+i,0,x,1.25).find(h=>h.object===piece));
+    if (i%4 && low.some(h=>lit(h) && h.distance<8)) cars++;
+  }
+  assert.equal(cars,tier==='light' ? 8 : 12,tier+' cars seen through the round showroom glass');
+  for (const i of [0,12]) {
+    const [glass,...rest]=look(4+i,2,.3,5);
+    assert.ok(glass.object===pane && lit(rest.find(h=>h.object===piece)),tier+' court window '+i);
+  }
+  let bays=0;
+  for (const j of [0,4]) {
+    const pts=car.parts[2].pts, w=Math.hypot(pts[j+1][0]-pts[j][0],pts[j+1][1]-pts[j][1]);
+    for (let k=0;k<Math.round(w/6.35);k++) {
+      const hit=look(2,j,(k+.5)/Math.round(w/6.35),1.1,4)[0];
+      if (lit(hit) && hit.distance>1.3 && hit.distance<3.5) bays++;
+    }
+  }
+  assert.equal(bays,tier==='light' ? 11 : 21,tier+' cars in the terrace bays: '+bays);
+  const skip=new Set(['#b8a88f','#4a3b30','#6e5f4f','#c9bda7','#fff4dc'].map(c=>new Color(c).getHex()));
+  const {color}=piece.geometry.attributes, tint=new Color();
+  const insidePoly=(pts,[e,n])=>pts.reduce((c,[x0,y0],i)=>{const [x1,y1]=pts[(i+1)%pts.length];
+    return (y0>n)!==(y1>n) && e<x0+(n-y0)*(x1-x0)/(y1-y0) ? !c : c;},false);
+  for (let i=0;i<position.count;i++) {
+    if (![4,10].includes(aFairFinish.getX(i)>>4)) continue;
+    tint.fromBufferAttribute(color,i);
+    if (skip.has(tint.getHex())) continue;
+    const p=[position.getX(i),-position.getZ(i)];
+    for (let k=20;k<28;k++) assert.ok(!insidePoly(car.parts[k].pts,p),tier+' a car inside pylon '+k);
+  }
+  for (const p of [piece,pane]) { p.geometry.dispose(); p.material.dispose(); }
   console.log(tier,position.count/3,'triangles, four three-slot shoulders, 24 fins, both axial entrances and three northern names');
 }

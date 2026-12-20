@@ -1,0 +1,27 @@
+{
+ "id": "getty_carbutt_church_of_the_messiah",
+ "type": "photograph",
+ "citation": "John Carbutt, stereograph number 21 of his Chicago views, 'Church of the Messiah, Wabash av.', albumen silver prints, about 1865-1875. J. Paul Getty Museum, 84.XC.979.2690.",
+ "author": "John Carbutt (Chicago photographer), stereograph series of Chicago views",
+ "date": "about 1865-1875 (the museum's dating)",
+ "describes_date": "before October 1871: the Church of the Messiah, Wabash Avenue north of Hubbard Court",
+ "repository": "J. Paul Getty Museum, Los Angeles; Gift of Weston J. and Mary M. Naef",
+ "url": "https://www.getty.edu/art/collection/object/106Y7S",
+ "locator": "The left frame of the stereo pair: the church seen obliquely from the south-west, the front and the south aisle's long side with its round-headed windows, a lower building beside it.",
+ "tier": 3,
+ "rights_status": "public_domain",
+ "rights_note": "A photograph made before 1876 in the United States; the Getty releases its image under its Open Content Program as public domain / no copyright, its metadata CC0.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2026-12-19 (T-4193) from the museum's IIIF image (media.getty.edu/iiif/image/438701d7-3164-4c99-9136-d168f7143c85, 6313 x 3210 px); the left frame cropped and committed at half size as data/sources/assets/landmarks_1871_t4193/carbutt_21_church_of_the_messiah.jpg. Used as a cross-check of the side; no camera is solved on it.",
+ "note": "Confirms the church's name on Wabash Avenue and shows the aisle's side windows that the front view cannot.",
+ "what_it_supplies": [
+  "the south aisle's side and its round-headed windows",
+  "the church's name and street on the card"
+ ],
+ "what_it_does_not_supply": [
+  "dimensions",
+  "the north side and the east end",
+  "colour"
+ ]
+}

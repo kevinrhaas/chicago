@@ -1,0 +1,24 @@
+{
+  "id": "hollister_1888_picnic_grounds_guide",
+  "type": "book",
+  "citation": "Wm. C. Hollister & Bro.'s Annual Guide to Picnic Grounds and Summer Resorts in the Vicinity of Chicago. Chicago: Wm. C. Hollister & Bro., 1888.",
+  "author": "Wm. C. Hollister & Bro.",
+  "date": "1888",
+  "describes_date": "1888 season",
+  "repository": "Internet Archive (wmchollisterbros00holl)",
+  "url": "https://archive.org/details/wmchollisterbros00holl",
+  "locator": "The city picnic grounds: \"Ogden's Grove, 415 Clybourn Avenue, is about thirty minutes' ride from Court House. P. Rinderer, at the Grove, should be seen for dates. All Sundays for the season of 1888 are engaged.\"",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States in 1888; public domain by age. Text only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4194) in the Internet Archive's OCR text of the guide; the entry reads plainly.",
+  "what_it_supplies": [
+    "That Ogden's Grove was at 415 Clybourn Avenue in 1888, kept by P. Rinderer, the same number and keeper as Edwards's 1871 directory, so the grove had not moved"
+  ],
+  "what_it_does_not_supply": [
+    "The grove's size, its bounds, its buildings or its trees",
+    "Anything of 1871 itself"
+  ]
+}

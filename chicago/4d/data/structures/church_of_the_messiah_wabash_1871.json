@@ -1,0 +1,1904 @@
+{
+ "id": "church_of_the_messiah_wabash_1871",
+ "name": "Church of the Messiah (Unitarian), Wabash Avenue at Hubbard Court",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "church",
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2",
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "The First Unitarian Church, called the Church of the Messiah; Rev. Robert Laird Collier, pastor from 1866 (Andreas vol. 2, p. 439; Edwards 1871)."
+ },
+ "built": {
+  "value": 1863,
+  "confidence": "attested",
+  "sources": [
+   "andreas_1885_v2"
+  ],
+  "note": "Corner-stone laid 9 April 1863; services from 22 November 1863 (Andreas vol. 2, p. 439)."
+ },
+ "research_note": "CHURCH OF THE MESSIAH (First Unitarian), built by T-4193 round 4 for the 1871 scene, replacing the generic church massing T-4007 drew from words alone (and set on the North Side by a misread street name). Andreas (vol. 2, p. 439): lot on Wabash Avenue north of Hubbard Court chosen June 1862, corner-stone 9 April 1863, services from 22 November 1863, debt paid 1868, 'not destroyed' in 1871, saved by gunpowder at the burned district's edge. Edwards 1871: 'Wabash av. corner Hubbard ct.' John Carbutt photographed it twice for his 'Views of Chicago' (J. Paul Getty Museum 84.XC.979.2761 and 84.XC.979.2690); a camera is solved on the frontal view in data/reference_views/church_of_the_messiah_wabash_1871/.",
+ "phases": [
+  {
+   "id": "church_1863_1871",
+   "documented_range": {
+    "from": "1863-11-22",
+    "to": "1871-12-31",
+    "confidence": "attested",
+    "sources": [
+     "andreas_1885_v2"
+    ],
+    "note": "Services were first held in it on 22 November 1863 (Andreas vol. 2, p. 439); it survived the fire; the range ends with the year the 1871 scene covers."
+   },
+   "build_note": "Built T-4193 round 4 (2026-12-19) on the landmark_1871 archetype from Carbutt's stereographs.",
+   "history": "The First Unitarian Society's stone church, the Church of the Messiah, opened in 1863. In the fire it stood at the very edge of the burned district and was saved when buildings near it were blown up.",
+   "position": {
+    "utm_e": 448070.4,
+    "utm_n": 4635903.46,
+    "rotation_deg": 89.48,
+    "symbolic_location": "East side of Wabash Avenue, north of Hubbard Court.",
+    "confidence": "inferred",
+    "sources": [
+     "andreas_1885_v2",
+     "edwards_chicago_directory_1871",
+     "mitchell_1870_chicago_map"
+    ],
+    "note": "'A lot upon which to erect a new edifice was selected on Wabash Avenue, north of Hubbard Court' (Andreas vol. 2, p. 439); 'CHURCH OF THE MESSIAH - Wabash av. corner Hubbard ct.' (Edwards 1871). Set on the 1870 plan's east building line of Wabash Avenue, its south wall on Hubbard Court's north building line (the north-east corner of the four, T-4007's choice, the south-west being the First Baptist Church's), the front 2.2 m back so that its steps stand off the walk. T-4007's massing of it stood on Cass Street at Michigan Street in the North Division, the plan's Hubbard Street having been read for Hubbard Court; both sources put it in the South Division. Which side of the avenue and how far north of the court are reconstructed (L-1871-churches-pictures-4193-r4); Carbutt's view from the south-west shows a house close by the church's south side, which may mean it stood a lot or more north of the corner. The footprint's origin is local E 997.70 N -1492.34.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "Set on the 1871 plan's street lines (traced from Mitchell's 1870 map) at the place the texts name in words; no platted lot or traced frontage for the 1871 city is in data/traces/street_control.json to recompute it from."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      -0.1,
+      -0.7
+     ],
+     [
+      18.36,
+      -0.7
+     ],
+     [
+      18.36,
+      39.28
+     ],
+     [
+      -0.1,
+      39.28
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "getty_carbutt_unitarian_church_wabash",
+     "andreas_1885_v2"
+    ],
+    "note": "The front 18.26 m wide with its towers standing 0.6 m proud of it and its corner pinnacles 0.1 m past the sides, by 39.28 m long; the front's width sets the scale of every reading through the solved camera, and the length is the T-4007 massing's (both reconstructed, L-1871-churches-pictures-4193-r4)."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "inferred",
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "andreas_1885_v2"
+       ],
+       "note": "'It stood on the very verge of the burned district, but was saved by the use of gunpowder in blowing up other buildings' (Andreas vol. 2, p. 439)."
+      },
+      "blocks": [
+       {
+        "name": "the nave",
+        "box": [
+         4.31,
+         0.0,
+         13.95,
+         39.28
+        ],
+        "storeys": [
+         6.95,
+         7.05
+        ],
+        "wall": "limestone",
+        "water_table": 0.6,
+        "trim": "stone_trim",
+        "roof": {
+         "kind": "gable",
+         "h": 3.6,
+         "eave": 0.3,
+         "covering": "slate",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            2.39,
+            4.82,
+            7.25
+           ]
+          },
+          "levels": [
+           6.95,
+           7.05
+          ],
+          "storeys": [
+           {
+            "kind": "door_round",
+            "w": 2.97,
+            "h": 4.3,
+            "sill": 0.95,
+            "hood": "arch",
+            "bays": {
+             "at": [
+              4.82
+             ]
+            }
+           },
+           {
+            "kind": "round",
+            "w": 0.94,
+            "h": 4.3,
+            "sill": 0.23,
+            "hood": "arch"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             1
+            ],
+            "w": 2.16,
+            "h": 5.17,
+            "sill": 0.21
+           }
+          ],
+          "belts": [
+           1
+          ]
+         },
+         "N": {
+          "bays": {
+           "at": [
+            4.82
+           ]
+          },
+          "levels": [
+           6.95,
+           7.05
+          ],
+          "storeys": [
+           null,
+           {
+            "kind": "round",
+            "w": 2.2,
+            "h": 5.0,
+            "sill": 0.4,
+            "hood": "arch"
+           }
+          ]
+         },
+         "W": "blank",
+         "E": "blank"
+        },
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The nave's front between the buttress-towers: the round-arched doorway in its moulded ring over the steps, the stringcourse, the three round-arched windows (the middle one wide), the gable to its apex, as Carbutt's frontal view shows them; heights and widths read through the camera solved on it, on a front taken 18.26 m wide (reconstructed, L-1871-churches-pictures-4193-r4). The nave's length and its east end are reconstructed."
+       },
+       {
+        "name": "the north aisle",
+        "box": [
+         0.0,
+         0.15,
+         8.62,
+         39.28
+        ],
+        "storeys": [
+         6.1,
+         4.5
+        ],
+        "wall": "limestone",
+        "water_table": 0.6,
+        "trim": "stone_trim",
+        "roof": {
+         "kind": "gable",
+         "h": 3.2,
+         "eave": 0.0,
+         "covering": "slate",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            2.3
+           ]
+          },
+          "levels": [
+           6.1,
+           4.5
+          ],
+          "span": [
+           0.0,
+           4.31
+          ],
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.05,
+            "h": 2.45,
+            "sill": 2.2,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.13,
+            "h": 3.05,
+            "sill": 0.35,
+            "hood": "arch"
+           }
+          ],
+          "belts": [
+           1
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            3.2,
+            8.6,
+            14.0,
+            19.4,
+            24.8,
+            30.2,
+            35.6
+           ]
+          },
+          "levels": [
+           6.1,
+           4.5
+          ],
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.05,
+            "h": 2.45,
+            "sill": 2.2,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.13,
+            "h": 3.05,
+            "sill": 0.35,
+            "hood": "arch"
+           }
+          ],
+          "belts": [
+           1
+          ]
+         },
+         "N": "blank",
+         "E": "none"
+        },
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash",
+         "getty_carbutt_church_of_the_messiah"
+        ],
+        "note": "The north aisle: its front behind a raking parapet, a tall round-arched window over a stringcourse and a smaller one below, as the frontal view shows the south aisle's (this one is behind a tree there); its lean-to roof against the nave. Its long north side, two tiers of round-arched windows in seven bays, is reconstructed after the front's."
+       },
+       {
+        "name": "the south aisle",
+        "box": [
+         9.64,
+         0.15,
+         18.26,
+         39.28
+        ],
+        "storeys": [
+         6.1,
+         4.5
+        ],
+        "wall": "limestone",
+        "water_table": 0.6,
+        "trim": "stone_trim",
+        "roof": {
+         "kind": "gable",
+         "h": 3.2,
+         "eave": 0.0,
+         "covering": "slate",
+         "ridge": "y"
+        },
+        "faces": {
+         "S": {
+          "bays": {
+           "at": [
+            6.32
+           ]
+          },
+          "levels": [
+           6.1,
+           4.5
+          ],
+          "span": [
+           4.31,
+           8.62
+          ],
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.05,
+            "h": 2.45,
+            "sill": 2.2,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.13,
+            "h": 3.05,
+            "sill": 0.35,
+            "hood": "arch"
+           }
+          ],
+          "belts": [
+           1
+          ]
+         },
+         "E": {
+          "bays": {
+           "at": [
+            3.2,
+            8.6,
+            14.0,
+            19.4,
+            24.8,
+            30.2,
+            35.6
+           ]
+          },
+          "levels": [
+           6.1,
+           4.5
+          ],
+          "storeys": [
+           {
+            "kind": "round",
+            "w": 1.05,
+            "h": 2.45,
+            "sill": 2.2,
+            "hood": "arch"
+           },
+           {
+            "kind": "round",
+            "w": 1.13,
+            "h": 3.05,
+            "sill": 0.35,
+            "hood": "arch"
+           }
+          ],
+          "belts": [
+           1
+          ]
+         },
+         "N": "blank",
+         "W": "none"
+        },
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash",
+         "getty_carbutt_church_of_the_messiah"
+        ],
+        "note": "The south aisle: its front behind a raking parapet, a tall round-arched window over a stringcourse and a smaller one below, as the frontal view shows it; its lean-to roof against the nave going back along the south side, as the oblique view shows it. The side's windows are reconstructed after the front's."
+       }
+      ],
+      "towers": [
+       {
+        "name": "the north buttress-tower",
+        "at": [
+         4.31,
+         0.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 1.25,
+          "h": 6.95,
+          "cornice_proj": 0.06
+         },
+         {
+          "w": 0.9500000000000001,
+          "h": 9.15,
+          "cornice_proj": 0.18
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The north buttress-tower beside the nave's front: a square shaft of the ashlar, about 0.95 m a side, to a corbelled cornice 1.3 m across at 16.1 m, set back over a wider stage at the stringcourse, as the frontal view shows it."
+       },
+       {
+        "name": "the north tower's octagon and spirelet",
+        "at": [
+         4.31,
+         0.0
+        ],
+        "z0": 16.4,
+        "plan": "octagon",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.72,
+          "h": 2.03,
+          "cornice": false
+         },
+         {
+          "w": 1.05,
+          "h": 0.8,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.7,
+         "covering": "stone_trim"
+        },
+        "finial": 0.6,
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The north tower's octagon over its cornice, its corbelled capital at 18.4-19.2 m and its spirelet to 21.2 m with a finial, as the frontal view shows them."
+       },
+       {
+        "name": "the south buttress-tower",
+        "at": [
+         13.95,
+         0.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 1.25,
+          "h": 6.95,
+          "cornice_proj": 0.06
+         },
+         {
+          "w": 0.9500000000000001,
+          "h": 9.15,
+          "cornice_proj": 0.18
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The south buttress-tower beside the nave's front: a square shaft of the ashlar, about 0.95 m a side, to a corbelled cornice 1.3 m across at 16.1 m, set back over a wider stage at the stringcourse, as the frontal view shows it."
+       },
+       {
+        "name": "the south tower's octagon and spirelet",
+        "at": [
+         13.95,
+         0.0
+        ],
+        "z0": 16.4,
+        "plan": "octagon",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.72,
+          "h": 2.03,
+          "cornice": false
+         },
+         {
+          "w": 1.05,
+          "h": 0.8,
+          "cornice_proj": 0.08
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.7,
+         "covering": "stone_trim"
+        },
+        "finial": 0.6,
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The south tower's octagon over its cornice, its corbelled capital at 18.4-19.2 m and its spirelet to 21.2 m with a finial, as the frontal view shows them."
+       },
+       {
+        "name": "the north corner pinnacle",
+        "at": [
+         0.46,
+         0.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 1.05,
+          "h": 6.1,
+          "cornice_proj": 0.05
+         },
+         {
+          "w": 0.8500000000000001,
+          "h": 6.26,
+          "cornice_proj": 0.2
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The pinnacle at the front's north corner: a square shaft, set back over a wider stage at the aisle's stringcourse, to a cornice at 12.4 m, an octagon with a capital and a spirelet to 16.4 m, as the frontal view shows it."
+       },
+       {
+        "name": "the north pinnacle's octagon and spirelet",
+        "at": [
+         0.46,
+         0.0
+        ],
+        "z0": 12.6,
+        "plan": "octagon",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.54,
+          "h": 1.7,
+          "cornice": false
+         },
+         {
+          "w": 0.8,
+          "h": 0.36,
+          "cornice_proj": 0.05
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.4,
+         "covering": "stone_trim"
+        },
+        "finial": 0.35,
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The north corner pinnacle's octagon, capital and spirelet."
+       },
+       {
+        "name": "the south corner pinnacle",
+        "at": [
+         17.81,
+         0.0
+        ],
+        "z0": 0.0,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 1.05,
+          "h": 6.1,
+          "cornice_proj": 0.05
+         },
+         {
+          "w": 0.8500000000000001,
+          "h": 6.26,
+          "cornice_proj": 0.2
+         }
+        ],
+        "cap": {
+         "kind": "flat"
+        },
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The pinnacle at the front's south corner: a square shaft, set back over a wider stage at the aisle's stringcourse, to a cornice at 12.4 m, an octagon with a capital and a spirelet to 16.4 m, as the frontal view shows it."
+       },
+       {
+        "name": "the south pinnacle's octagon and spirelet",
+        "at": [
+         17.81,
+         0.0
+        ],
+        "z0": 12.6,
+        "plan": "octagon",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.54,
+          "h": 1.7,
+          "cornice": false
+         },
+         {
+          "w": 0.8,
+          "h": 0.36,
+          "cornice_proj": 0.05
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 1.4,
+         "covering": "stone_trim"
+        },
+        "finial": 0.35,
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The south corner pinnacle's octagon, capital and spirelet."
+       },
+       {
+        "name": "the gable's cross",
+        "at": [
+         9.13,
+         0.0
+        ],
+        "z0": 17.950000000000003,
+        "plan": "square",
+        "wall": "limestone",
+        "stages": [
+         {
+          "w": 0.45,
+          "h": 0.9,
+          "cornice": false
+         }
+        ],
+        "cap": {
+         "kind": "pyramid",
+         "h": 0.5,
+         "covering": "stone_trim"
+        },
+        "finial": 0.8,
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The cross on the gable's apex, to about 20.2 m, as the frontal view shows it (its form simplified)."
+       }
+      ],
+      "pediments": [
+       {
+        "block": 1,
+        "face": "S",
+        "s": 4.31,
+        "w": 8.62,
+        "h": 3.58,
+        "z": 10.75,
+        "depth": 0.35,
+        "material": "stone_wall",
+        "covering": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The north aisle's front carried up as a raking parapet with a coping, standing clear of its lean-to roof behind, as the frontal view shows it (no roof shows over it)."
+       },
+       {
+        "block": 2,
+        "face": "S",
+        "s": 4.31,
+        "w": 8.62,
+        "h": 3.58,
+        "z": 10.75,
+        "depth": 0.35,
+        "material": "stone_wall",
+        "covering": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The south aisle's front carried up as a raking parapet with a coping, standing clear of its lean-to roof behind, as the frontal view shows it (no roof shows over it)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s": 4.82,
+        "w": 10.14,
+        "h": 4.6,
+        "z": 13.95,
+        "depth": 0.35,
+        "material": "stone_wall",
+        "covering": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The gable's coping along both rakes, as the frontal view shows it."
+       }
+      ],
+      "medallions": [
+       {
+        "at": [
+         9.13,
+         -0.02
+        ],
+        "normal": [
+         0.0,
+         -1.0
+        ],
+        "z": 14.7,
+        "r": 0.67,
+        "face_material": "sash",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The small rose in the gable, its centre at 14.7 m and about 1.3 m across through the solved camera, a moulded ring round its dark glass (its tracery is not drawn)."
+       }
+      ],
+      "face_boxes": [
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         0.948
+        ],
+        "w": 0.15,
+        "z0": 14.367,
+        "z1": 14.817,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         1.335
+        ],
+        "w": 0.15,
+        "z0": 14.718,
+        "z1": 15.168,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         1.721
+        ],
+        "w": 0.15,
+        "z0": 15.068,
+        "z1": 15.518,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         2.108
+        ],
+        "w": 0.15,
+        "z0": 15.419,
+        "z1": 15.869,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         2.494
+        ],
+        "w": 0.15,
+        "z0": 15.77,
+        "z1": 16.22,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         2.881
+        ],
+        "w": 0.15,
+        "z0": 16.121,
+        "z1": 16.571,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         3.267
+        ],
+        "w": 0.15,
+        "z0": 16.471,
+        "z1": 16.921,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         3.654
+        ],
+        "w": 0.15,
+        "z0": 16.822,
+        "z1": 17.272,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         4.04
+        ],
+        "w": 0.15,
+        "z0": 17.172,
+        "z1": 17.622,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         4.427
+        ],
+        "w": 0.15,
+        "z0": 17.523,
+        "z1": 17.973,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         5.213
+        ],
+        "w": 0.15,
+        "z0": 17.523,
+        "z1": 17.973,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         5.6
+        ],
+        "w": 0.15,
+        "z0": 17.172,
+        "z1": 17.622,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         5.986
+        ],
+        "w": 0.15,
+        "z0": 16.822,
+        "z1": 17.272,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         6.373
+        ],
+        "w": 0.15,
+        "z0": 16.471,
+        "z1": 16.921,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         6.759
+        ],
+        "w": 0.15,
+        "z0": 16.121,
+        "z1": 16.571,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         7.146
+        ],
+        "w": 0.15,
+        "z0": 15.77,
+        "z1": 16.22,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         7.532
+        ],
+        "w": 0.15,
+        "z0": 15.419,
+        "z1": 15.869,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         7.919
+        ],
+        "w": 0.15,
+        "z0": 15.068,
+        "z1": 15.518,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         8.305
+        ],
+        "w": 0.15,
+        "z0": 14.718,
+        "z1": 15.168,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "at": [
+         8.692
+        ],
+        "w": 0.15,
+        "z0": 14.367,
+        "z1": 14.817,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under the gable's rakes, small corbels close-set, as the frontal view shows it."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         1.192
+        ],
+        "w": 0.15,
+        "z0": 11.07,
+        "z1": 11.52,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under each aisle's raking parapet, as the frontal view shows it."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         1.555
+        ],
+        "w": 0.15,
+        "z0": 11.372,
+        "z1": 11.822,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under each aisle's raking parapet, as the frontal view shows it."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         1.919
+        ],
+        "w": 0.15,
+        "z0": 11.674,
+        "z1": 12.124,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under each aisle's raking parapet, as the frontal view shows it."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         2.282
+        ],
+        "w": 0.15,
+        "z0": 11.975,
+        "z1": 12.425,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under each aisle's raking parapet, as the frontal view shows it."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         2.646
+        ],
+        "w": 0.15,
+        "z0": 12.278,
+        "z1": 12.728,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under each aisle's raking parapet, as the frontal view shows it."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         3.01
+        ],
+        "w": 0.15,
+        "z0": 12.58,
+        "z1": 13.03,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under each aisle's raking parapet, as the frontal view shows it."
+       },
+       {
+        "block": 1,
+        "face": "S",
+        "at": [
+         3.373
+        ],
+        "w": 0.15,
+        "z0": 12.882,
+        "z1": 13.332,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under each aisle's raking parapet, as the frontal view shows it."
+       },
+       {
+        "block": 2,
+        "face": "S",
+        "at": [
+         5.247
+        ],
+        "w": 0.15,
+        "z0": 12.882,
+        "z1": 13.332,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under each aisle's raking parapet, as the frontal view shows it."
+       },
+       {
+        "block": 2,
+        "face": "S",
+        "at": [
+         5.61
+        ],
+        "w": 0.15,
+        "z0": 12.58,
+        "z1": 13.03,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under each aisle's raking parapet, as the frontal view shows it."
+       },
+       {
+        "block": 2,
+        "face": "S",
+        "at": [
+         5.974
+        ],
+        "w": 0.15,
+        "z0": 12.278,
+        "z1": 12.728,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under each aisle's raking parapet, as the frontal view shows it."
+       },
+       {
+        "block": 2,
+        "face": "S",
+        "at": [
+         6.337
+        ],
+        "w": 0.15,
+        "z0": 11.976,
+        "z1": 12.426,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under each aisle's raking parapet, as the frontal view shows it."
+       },
+       {
+        "block": 2,
+        "face": "S",
+        "at": [
+         6.701
+        ],
+        "w": 0.15,
+        "z0": 11.674,
+        "z1": 12.124,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under each aisle's raking parapet, as the frontal view shows it."
+       },
+       {
+        "block": 2,
+        "face": "S",
+        "at": [
+         7.065
+        ],
+        "w": 0.15,
+        "z0": 11.372,
+        "z1": 11.822,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under each aisle's raking parapet, as the frontal view shows it."
+       },
+       {
+        "block": 2,
+        "face": "S",
+        "at": [
+         7.428
+        ],
+        "w": 0.15,
+        "z0": 11.07,
+        "z1": 11.52,
+        "d0": 0.0,
+        "d1": 0.2,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The corbel table under each aisle's raking parapet, as the frontal view shows it."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 2.32,
+        "s1": 3.3,
+        "z0": 0.9,
+        "z1": 3.76,
+        "d0": 0.0,
+        "d1": 0.22,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The clustered shafts either side of the doorway, carrying its moulded ring, as the frontal view shows them (drawn as one pier of shafts a side; their capitals simplified)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 2.24,
+        "s1": 3.38,
+        "z0": 3.76,
+        "z1": 4.01,
+        "d0": 0.0,
+        "d1": 0.3,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The shafts' capitals."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 6.34,
+        "s1": 7.32,
+        "z0": 0.9,
+        "z1": 3.76,
+        "d0": 0.0,
+        "d1": 0.22,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The clustered shafts either side of the doorway, carrying its moulded ring, as the frontal view shows them (drawn as one pier of shafts a side; their capitals simplified)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 6.26,
+        "s1": 7.4,
+        "z0": 3.76,
+        "z1": 4.01,
+        "d0": 0.0,
+        "d1": 0.3,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The shafts' capitals."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 2.333,
+        "s1": 3.323,
+        "z0": 4.015,
+        "z1": 4.165,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 6.317,
+        "s1": 7.307,
+        "z0": 4.015,
+        "z1": 4.165,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 2.352,
+        "s1": 3.371,
+        "z0": 4.165,
+        "z1": 4.315,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 6.269,
+        "s1": 7.288,
+        "z0": 4.165,
+        "z1": 4.315,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 2.381,
+        "s1": 3.437,
+        "z0": 4.315,
+        "z1": 4.465,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 6.203,
+        "s1": 7.259,
+        "z0": 4.315,
+        "z1": 4.465,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 2.42,
+        "s1": 3.524,
+        "z0": 4.465,
+        "z1": 4.615,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 6.116,
+        "s1": 7.22,
+        "z0": 4.465,
+        "z1": 4.615,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 2.469,
+        "s1": 3.636,
+        "z0": 4.615,
+        "z1": 4.765,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 6.004,
+        "s1": 7.171,
+        "z0": 4.615,
+        "z1": 4.765,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 2.529,
+        "s1": 3.781,
+        "z0": 4.765,
+        "z1": 4.915,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 5.859,
+        "s1": 7.111,
+        "z0": 4.765,
+        "z1": 4.915,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 2.6,
+        "s1": 3.976,
+        "z0": 4.915,
+        "z1": 5.065,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 5.664,
+        "s1": 7.04,
+        "z0": 4.915,
+        "z1": 5.065,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 2.685,
+        "s1": 4.272,
+        "z0": 5.065,
+        "z1": 5.215,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 5.368,
+        "s1": 6.955,
+        "z0": 5.065,
+        "z1": 5.215,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 2.783,
+        "s1": 6.857,
+        "z0": 5.215,
+        "z1": 5.365,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 2.899,
+        "s1": 6.741,
+        "z0": 5.365,
+        "z1": 5.515,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 3.035,
+        "s1": 6.605,
+        "z0": 5.515,
+        "z1": 5.665,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 3.195,
+        "s1": 6.445,
+        "z0": 5.665,
+        "z1": 5.815,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 3.389,
+        "s1": 6.251,
+        "z0": 5.815,
+        "z1": 5.965,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 3.633,
+        "s1": 6.007,
+        "z0": 5.965,
+        "z1": 6.115,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       },
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 3.967,
+        "s1": 5.673,
+        "z0": 6.115,
+        "z1": 6.265,
+        "d0": 0.0,
+        "d1": 0.16,
+        "material": "stone_trim",
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_unitarian_church_wabash"
+        ],
+        "note": "The doorway's moulded ring, as the frontal view shows it (its mouldings simplified to a plain band laid in courses)."
+       }
+      ],
+      "chimneys": [
+       {
+        "at": [
+         15.55,
+         9.0
+        ],
+        "w": 0.5,
+        "d": 0.5,
+        "z0": 12.21,
+        "h": 1.3,
+        "material": "stone_trim",
+        "cap": true,
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_church_of_the_messiah"
+        ],
+        "note": "A ventilator on the south aisle's roof, a short round-capped stack, as the oblique view shows four there (their places along it read roughly)."
+       },
+       {
+        "at": [
+         15.55,
+         16.0
+        ],
+        "w": 0.5,
+        "d": 0.5,
+        "z0": 12.21,
+        "h": 1.3,
+        "material": "stone_trim",
+        "cap": true,
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_church_of_the_messiah"
+        ],
+        "note": "A ventilator on the south aisle's roof, a short round-capped stack, as the oblique view shows four there (their places along it read roughly)."
+       },
+       {
+        "at": [
+         15.55,
+         23.0
+        ],
+        "w": 0.5,
+        "d": 0.5,
+        "z0": 12.21,
+        "h": 1.3,
+        "material": "stone_trim",
+        "cap": true,
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_church_of_the_messiah"
+        ],
+        "note": "A ventilator on the south aisle's roof, a short round-capped stack, as the oblique view shows four there (their places along it read roughly)."
+       },
+       {
+        "at": [
+         15.55,
+         30.0
+        ],
+        "w": 0.5,
+        "d": 0.5,
+        "z0": 12.21,
+        "h": 1.3,
+        "material": "stone_trim",
+        "cap": true,
+        "confidence": "attested",
+        "sources": [
+         "getty_carbutt_church_of_the_messiah"
+        ],
+        "note": "A ventilator on the south aisle's roof, a short round-capped stack, as the oblique view shows four there (their places along it read roughly)."
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "S",
+        "s0": 1.42,
+        "s1": 8.22,
+        "n": 5,
+        "rise": 0.18,
+        "tread": 0.4,
+        "confidence": "inferred",
+        "note": "Read through the camera solved on Carbutt's frontal view (no. 179): the flight rises about 0.9 m to the door's sill in risers of about 0.14-0.18 m, and spans the doorway's moulded ring; the tread depth is reconstructed."
+       }
+      ],
+      "note": "Built to John Carbutt's stereographs of the church (the frontal view no. 179 and the view from the south-west no. 21, J. Paul Getty Museum) and Andreas's account (vol. 2, p. 439): the First Unitarian Church's building of 1863 on Wabash Avenue north of Hubbard Court, the Church of the Messiah. Heights and widths are read through the camera solved on the frontal view from a reconstructed 18.26 m front; the length, the east end, the long sides' windows and the roofs' covering are reconstructed.",
+      "sources": [
+       "getty_carbutt_unitarian_church_wabash",
+       "getty_carbutt_church_of_the_messiah",
+       "andreas_1885_v2",
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "inferred",
+     "sources": [
+      "getty_carbutt_unitarian_church_wabash",
+      "getty_carbutt_church_of_the_messiah",
+      "andreas_1885_v2",
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "Built to John Carbutt's stereographs of the church (the frontal view no. 179 and the view from the south-west no. 21, J. Paul Getty Museum) and Andreas's account (vol. 2, p. 439): the First Unitarian Church's building of 1863 on Wabash Avenue north of Hubbard Court, the Church of the Messiah. Heights and widths are read through the camera solved on the frontal view from a reconstructed 18.26 m front; the length, the east end, the long sides' windows and the roofs' covering are reconstructed."
+    }
+   }
+  }
+ ]
+}

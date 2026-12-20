@@ -329,6 +329,14 @@
       "sole_support": true,
       "confidence": "inferred"
     },
+    "catholic_cemetery_1871/graves_1871/form.composition": {
+      "kind": "structure",
+      "blocked_sources": [
+        "northwestern_hidden_truths_catholic_cemetery"
+      ],
+      "sole_support": false,
+      "confidence": "reconstructed"
+    },
     "chicago_lighthouse_1832/tower_1832/form.kind": {
       "kind": "structure",
       "blocked_sources": [

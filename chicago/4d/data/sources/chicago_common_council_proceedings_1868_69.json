@@ -1,0 +1,28 @@
+{
+  "id": "chicago_common_council_proceedings_1868_69",
+  "type": "legal",
+  "citation": "Chicago Common Council. Proceedings of the Common Council of the City of Chicago, for the municipal year 1868 (meetings of 4 May 1868 to 6 December 1869). Chicago: Republican Company, 1870.",
+  "author": "City of Chicago, Common Council",
+  "date": "1870",
+  "describes_date": "1868-05-04/1869-12-06",
+  "repository": "Internet Archive, digitized from a library copy (the Newberry Library)",
+  "url": "https://archive.org/details/proceedingsofcom04chic",
+  "archived_url": "https://archive.org/download/proceedingsofcom04chic/proceedingsofcom04chic_djvu.txt",
+  "locator": "Regular meeting of 24 August 1868 (pp. 182-183), 'Removal of the Hay Market': the Committee on Markets' report, concurred in, recommending 'that the hay market be removed from Market street to West Randolph street, between Desplaines street and Halsted street, and that the present city weigher's scales and building be removed to the last named place, and the city weigher's scales be located on the site of the present scales near Union street: Provided, that such occupancy of West Randolph street shall terminate absolutely on the 1st day of May, 1869'. Meeting of 21 September 1868 (about p. 221): a communication and order 'in relation to removal of all hay scales from West Randolph street, except those belonging to the city weigher', referred. October 1868 (about p. 265): Ald. Beebe's resolution 'allowing the hay scales located on the Randolph street market to remain until May 1, 1869', referred.",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "A publication of the City of Chicago dated 1870; public domain in the United States by age.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4194) in the Internet Archive's OCR text of the scan (the djvu.txt at archived_url), searched for every mention of the hay market, hay scales and the city weigher. The page images were not opened, so the printed page numbers are the OCR's.",
+  "note": "Places the hay market, and the city weigher's scales and his building, on West Randolph Street between Desplaines and Halsted from August 1868, the scales 'near Union street'. The May 1869 limit it set was not kept: the market and its weighing were still on West Randolph in May 1871 (the proceedings of 1870-71).",
+  "what_it_supplies": [
+    "the Council's order of 24 August 1868 moving the hay market to West Randolph Street between Desplaines and Halsted streets",
+    "that the city weigher's scales and building went with it, the scales set 'near Union street'",
+    "that other hay scales, privately kept, also stood on the West Randolph market in 1868"
+  ],
+  "what_it_does_not_supply": [
+    "the scales' exact place, size or form, or the building's",
+    "which side of Union Street, or of the street's crown, they stood on"
+  ]
+}

@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_state_madison_100",
  "scene": "1871",
- "name": "The Crook household at 113 Adams",
+ "name": "The Hill household at 170 Monroe",
  "head": "hh_1871_state_madison_100_1",
  "division": "state_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0040_021_n_r02",
+   "place_or_structure_id": "context1871_core_0130_018_s_r05",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints James Crook at 113 Adams (p. 235); the drawn home there: At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints John Hill at 170 Monroe (p. 431); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 235",
-   "claim": "The head of the household as the alphabetical directory prints them: Crook James, primer, r. 113 Adams. The rest of the household is reconstructed."
+   "locator": "p. 431",
+   "claim": "The head of the household as the alphabetical directory prints them: Hill John, no calling printed, r. 170 Monroe. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_state_madison_100_1",
-   "name": "James Crook",
+   "name": "John Hill",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -75,22 +75,22 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 235: printed 'Crook James', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 431: printed 'Hill John', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 235)",
+     "value": "As Edwards' 1871 directory prints it (p. 431)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "113 Adams",
+     "value": "170 Monroe",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "At the printed number as read through the OCR's look-alike glyphs (a 6 read as 'ti', an 8 as 'S'), on the street's numbers",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
@@ -112,8 +112,8 @@
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 235",
-     "claim": "Crook James, primer, r. 113 Adams"
+     "locator": "p. 431",
+     "claim": "Hill John, no calling printed, r. 170 Monroe"
     }
    ],
    "history": {
@@ -122,13 +122,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives him a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints James Crook living at 113 Adams (p. 235). He was born about 1837 in Norway and came to Chicago about 1866. The family's church is Our Saviour's."
+     "Edwards' 1871 directory prints John Hill living at 170 Monroe (p. 431). He was born about 1837 in Norway and came to Chicago about 1866. The family's church is Our Saviour's."
     ]
    }
   },
   {
    "id": "hh_1871_state_madison_100_2",
-   "name": "Bertha Crook",
+   "name": "Bertha Hill",
    "relationship": "wife",
    "grade": "reconstructed",
    "sources": [
@@ -196,7 +196,7 @@
     "liberty": "L-town-people-1871",
     "caveat": "No source tells this life: every particular of it is ours.",
     "paragraphs": [
-     "She was born about 1839 in Norway and came to Chicago about 1866. She keeps house for her husband James and their family in the blocks about State and Madison streets. The family's church is Our Saviour's."
+     "She was born about 1839 in Norway and came to Chicago about 1866. She keeps house for her husband John and their family in the blocks about State and Madison streets. The family's church is Our Saviour's."
     ]
    }
   }

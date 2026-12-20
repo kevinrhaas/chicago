@@ -267,16 +267,207 @@ const STILL = Object.freeze({
     gp(g, 'ball', 'shawl', [0.42, 0.28, 0.36], [0.22, 1.05, -0.2]);
     gp(g, 'ball', 'calico', [0.5, 0.3, 0.42], [-0.05, 0.42, -1.05]);
   },
+  /** T-4194: a farmer's load of loose hay on the farm-box bed, brought to the Haymarket (the city's
+   *  hay market on West Randolph Street, Fulton-Randolph designation report p. 9). Pitched in over the
+   *  box's sides and heaped above them, it bulges out over the sides and ends and is crowned by the
+   *  last forkfuls; wisps stand out of it and hang from the bulge, as the 1812 stacks' do (T-3401).
+   *  How full and how shaped are reconstructed (L-1871-markets-parks-4194). `seed` picks one of a few
+   *  shared heaps, `light` the phone's (fewer wisps). */
+  load_hay: (g, { seed = 0, light = false } = {}) => {
+    const m = new THREE.Mesh(hayLoadGeometry(((seed % HAY_VARIANTS) + HAY_VARIANTS) % HAY_VARIANTS, light), hayMaterial());
+    m.name = 'hay-load';
+    g.add(m);
+  },
 });
+
+/* ---------------------------------------------------------------- the hay load (T-4194) */
+
+const HAY_VARIANTS = 4;
+/** The heap's section, bottom to crown: [height over the bed, half-width, half-length] (m). The
+ *  farm-box body is 1.07 m by 3.05 m with sides 0.55 m over the planks (farm-box-master body_m);
+ *  the lowest ring is inside the box, below its sides' top, so no gap shows. A broad, high-
+ *  shouldered heap with a flattish, rounded top, the way a load is pitched and trodden down. */
+const HAY_SECTION = [[0.30, 0.52, 1.48], [0.52, 0.62, 1.58], [0.74, 0.76, 1.70], [0.94, 0.82, 1.74],
+  [1.14, 0.81, 1.70], [1.30, 0.74, 1.60], [1.42, 0.60, 1.44], [1.50, 0.40, 1.16], [1.55, 0.16, 0.70]];
+const HAY_AROUND = 30;
+/** The stack sheet's tile (assets/textures/camp_1812_pbr/hay_stack/material.json span_m). */
+const HAY_SPAN_M = 1.2;
+/** The sheet's linear mean (generators/archetypes/haystack.py MATERIALS stack_hay): the colour a
+ *  load wears until (or if never) its sheet arrives, never white. */
+const HAY_MEAN = [0.212, 0.165, 0.087];
+const hayGeometries = new Map();
+let hayMat = null;
+
+function hayRandom(seed) {
+  let a = (seed * 2654435761 + 0x9e3779b9) >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+/** The shared hay material: the 1812 stacks' combed-hay sheet when bound (bindHaySheet), the heap's
+ *  vertex tones multiplied in; both faces, so a wisp shows from either side. */
+function hayMaterial() {
+  if (hayMat) return hayMat;
+  hayMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: THREE.DoubleSide });
+  hayMat.name = 'hay_load';
+  hayMat.color.setRGB(...HAY_MEAN, THREE.LinearSRGBColorSpace);
+  return hayMat;
+}
+
+/** Bind the hay sheet's maps (base colour, and its normal where the tier draws one) to every load. */
+export function bindHaySheet({ map = null, normalMap = null } = {}) {
+  const m = hayMaterial();
+  if (map) { m.map = map; m.color.setRGB(1, 1, 1); }
+  if (normalMap) { m.normalMap = normalMap; m.normalScale.set(0.8, 0.8); }
+  m.needsUpdate = true;
+  return m;
+}
+
+/**
+ * One heap of loose hay in the bed's frame (y up from the planks, +z ahead, the box's middle at the
+ * origin): a broad loaf, forkful by forkful, its surface tufted and ragged, its crown a little off
+ * the middle; a fringe of hanging tufts round its bulge and over its ends, and tufts and single
+ * wisps standing out of its top, so no edge of it reads smooth. About 510 triangles for the heap and
+ * 270 for the tufts on a desktop; 375 and 130 on a phone. Built once per variant and shared.
+ */
+function hayLoadGeometry(variant, light) {
+  const key = `${variant}:${light ? 'l' : 'f'}`;
+  if (hayGeometries.has(key)) return hayGeometries.get(key);
+  const rnd = hayRandom(4194 + variant * 977);
+  const pos = [], uv = [], col = [], nrm = [], idx = [];
+  const R = HAY_SECTION.length, N = light ? 22 : HAY_AROUND;
+  // forkful lumps round the girth and along the length, and the crown's lean
+  const lumps = Array.from({ length: 14 }, () => ({ a: rnd() * Math.PI * 2, y: 0.4 + rnd() * 1.15, r: 0.14 + rnd() * 0.2, h: 0.06 + rnd() * 0.1 }));
+  const lean = [(rnd() - 0.5) * 0.14, (rnd() - 0.5) * 0.3];
+  const full = 0.9 + rnd() * 0.18;             // how high this farmer heaped it
+  const tint = rnd();                          // greener new hay or a browner, older cut
+  const ph = [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3];
+  const ringPts = [];
+  for (let r = 0; r < R; r++) {
+    const [h0, hw, hl] = HAY_SECTION[r];
+    const h = h0 * (r < 2 ? 1 : full), up = r / (R - 1);
+    const row = [];
+    let arc = 0, prev = null;
+    for (let i = 0; i <= N; i++) {
+      const a = (i % N) / N * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      // a squared-off loaf in plan (superellipse, exponent 3.2)
+      const k = 2 / 3.2, sx = Math.sign(sa) * Math.abs(sa) ** k, sz = Math.sign(ca) * Math.abs(ca) ** k;
+      let bump = 0;
+      for (const L of lumps) {
+        const da = Math.atan2(Math.sin(a - L.a), Math.cos(a - L.a)), dy = h - L.y;
+        bump += L.h * Math.exp(-(da * da) / (L.r * L.r * 3) - (dy * dy) / (L.r * L.r));
+      }
+      // ragged forkfuls: a ripple round the girth and a vertex's own jag (none at the hidden foot)
+      const rip = r === 0 ? 0 : 0.035 * Math.sin(a * 7 + ph[0] + r * 1.3) + 0.025 * Math.sin(a * 13 + ph[1] - r * 2.1);
+      const jit = r === 0 ? 0 : (rnd() - 0.5) * (r < R - 1 ? 0.11 : 0.06);
+      const grow = 1 + (bump + rip + jit) / Math.max(0.3, hw);
+      // the front end kept shorter, clear of the team's quarters (the pole runs out from z 1.5)
+      const x = sx * hw * grow + lean[0] * up * up;
+      const z = sz * hl * (1 + (bump + rip + jit) * 0.5 / hl) * (sz > 0 ? 0.88 : 1) + lean[1] * up * up;
+      const y = h + (r > 0 ? (rnd() - 0.5) * 0.09 + 0.04 * Math.sin(a * 5 + ph[2]) : 0) + bump * 0.35;
+      if (prev) arc += Math.hypot(x - prev[0], z - prev[2]);
+      prev = [x, y, z];
+      row.push([x, y, z, arc]);
+    }
+    ringPts.push(row);
+  }
+  // the crown: one point, a little off the middle
+  const crown = [lean[0] * 1.1, HAY_SECTION[R - 1][0] * full + 0.05, lean[1] * 1.1];
+  const tone = (y) => {
+    // a sun-bleached crown, the damper, darker hay low in the box; forkful by forkful a little apart
+    const t = Math.min(1, Math.max(0, y / 1.6));
+    const f = 0.9 + 0.36 * t + (rnd() - 0.5) * 0.16;
+    const g = tint < 0.5 ? 1.03 + 0.04 * (1 - t) : 0.97;
+    return [f * (tint < 0.5 ? 0.97 : 1.04), f * g, f * (0.88 + 0.1 * t)];
+  };
+  for (let r = 0; r < R; r++) {
+    for (const [x, y, z, arc] of ringPts[r]) {
+      pos.push(x, y, z); uv.push(arc / HAY_SPAN_M, -y / HAY_SPAN_M); col.push(...tone(y)); nrm.push(0, 0, 0);
+    }
+  }
+  const W = N + 1;
+  for (let r = 0; r < R - 1; r++) for (let i = 0; i < N; i++) {
+    const a = r * W + i, b = a + 1, c = a + W, d = c + 1;
+    idx.push(a, c, b, b, c, d);
+  }
+  const ci = pos.length / 3;
+  pos.push(...crown); uv.push(0.5, -crown[1] / HAY_SPAN_M); col.push(...tone(crown[1])); nrm.push(0, 0, 0);
+  for (let i = 0; i < N; i++) idx.push((R - 1) * W + i, ci, (R - 1) * W + i + 1);
+  const heapVerts = pos.length / 3;
+  // A tuft: a blade of hay `wid` broad at its root and narrower at its tip, from (bx, by, bz) along
+  // (dx, dy, dz) for `len`, its breadth across the girth; lit as the heap's skin there (its normal
+  // half outward, half up), so a hanging tuft is not a dark stroke against the sky.
+  const tuft = (bx, by, bz, ox, oz, dx, dy, dz, len, wid, c) => {
+    const dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
+    const tx = bx + dx * len, ty = by + dy * len, tz = bz + dz * len;
+    const gx = -oz * wid / 2, gz = ox * wid / 2;
+    const s = pos.length / 3;
+    pos.push(bx - gx, by, bz - gz, bx + gx, by, bz + gz, tx + gx * 0.45, ty, tz + gz * 0.45, tx - gx * 0.45, ty, tz - gz * 0.45);
+    const u0 = rnd() * 4, v0 = rnd() * 2;
+    uv.push(u0, v0, u0 + wid / HAY_SPAN_M, v0, u0 + wid / HAY_SPAN_M, v0 + len / HAY_SPAN_M, u0, v0 + len / HAY_SPAN_M);
+    const nl = Math.hypot(ox * 0.55, 0.85, oz * 0.55);
+    for (let v = 0; v < 4; v++) { col.push(c[0] * 1.08, c[1] * 1.08, c[2] * 1.02); nrm.push(ox * 0.55 / nl, 0.85 / nl, oz * 0.55 / nl); }
+    // wound so its front face looks out of the heap: a two-sided blade seen from its back has its
+    // normal turned in, and would draw dark on the heap's sunny side
+    const e1 = [gx * 2, 0, gz * 2], e2 = [tx - gx * 0.45 - (bx - gx), ty - by, tz - gz * 0.45 - (bz - gz)];
+    const fx = e1[1] * e2[2] - e1[2] * e2[1], fy = e1[2] * e2[0] - e1[0] * e2[2], fz = e1[0] * e2[1] - e1[1] * e2[0];
+    if (fx * ox + fy * 0.3 + fz * oz >= 0) idx.push(s, s + 1, s + 2, s, s + 2, s + 3);
+    else idx.push(s, s + 2, s + 1, s, s + 3, s + 2);
+  };
+  const outward = (x, z) => { const ox = x, oz = z * 0.45, ol = Math.hypot(ox, oz) || 1; return [ox / ol, oz / ol]; };
+  const at = (r, i, f, g) => {
+    const p0 = ringPts[r][i], p1 = ringPts[r][i + 1], q = ringPts[r + 1][i];
+    return [p0[0] + (p1[0] - p0[0]) * f + (q[0] - p0[0]) * g, p0[1] + (p1[1] - p0[1]) * f + (q[1] - p0[1]) * g, p0[2] + (p1[2] - p0[2]) * f + (q[2] - p0[2]) * g];
+  };
+  // the fringe: tufts hanging all round the bulge and over the ends, broad enough to break its line
+  const fringe = light ? 36 : 64;
+  for (let w = 0; w < fringe; w++) {
+    const r = 2 + Math.floor(rnd() * 2), i = Math.floor((w + rnd() * 0.8) / fringe * N) % N;
+    const [bx, by, bz] = at(r, i, rnd(), rnd() * 0.6);
+    const [ox, oz] = outward(bx, bz);
+    const front = oz > 0.5;
+    const len = (0.22 + rnd() * 0.3) * (front ? 0.55 : 1), wid = 0.12 + rnd() * 0.12;
+    tuft(bx, by, bz, ox, oz, ox * 0.5 + (rnd() - 0.5) * 0.3, -1, oz * 0.5 + (rnd() - 0.5) * 0.3, len, wid, tone(by));
+  }
+  // the top: tufts and single wisps standing out of the upper heap, ragged against the sky
+  const tops = light ? 28 : 72;
+  for (let w = 0; w < tops; w++) {
+    const r = 4 + Math.floor(rnd() * (R - 5)), i = Math.floor(rnd() * N);
+    const [bx, by, bz] = at(r, i, rnd(), rnd() * 0.8);
+    const [ox, oz] = outward(bx, bz);
+    const wisp = rnd() < 0.45;
+    const len = (wisp ? 0.25 + rnd() * 0.3 : 0.12 + rnd() * 0.18) * (oz > 0.5 ? 0.6 : 1);
+    const wid = wisp ? 0.025 + rnd() * 0.03 : 0.1 + rnd() * 0.1;
+    tuft(bx, by, bz, ox, oz, ox * 0.7 + (rnd() - 0.5) * 0.6, 0.3 + rnd() * 0.7, oz * 0.7 + (rnd() - 0.5) * 0.6, len, wid, tone(by + 0.2));
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setIndex(idx);
+  // the heap's own normals from its faces; the tufts keep theirs
+  const heap = new THREE.BufferGeometry();
+  heap.setAttribute('position', new THREE.Float32BufferAttribute(pos.slice(0, heapVerts * 3), 3));
+  heap.setIndex(idx.filter((_, k) => k < (R - 1) * N * 6 + N * 3));
+  heap.computeVertexNormals();
+  const hn = heap.getAttribute('normal').array;
+  for (let k = 0; k < heapVerts * 3; k++) nrm[k] = hn[k];
+  heap.dispose();
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  geo.setAttribute('_confidence', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3).fill(1), 1));
+  geo.computeBoundingSphere();
+  geo.userData.hayLoad = true;
+  hayGeometries.set(key, geo);
+  return geo;
+}
 
 /** A carried thing of `kind` (GOODS), or a still one (a ground prop or a wagon load), ready to be
  *  placed; null for a kind there is none of. Its meshes share one geometry and material set. */
-export function createGoods(kind, { still = false } = {}) {
+export function createGoods(kind, { still = false, seed = 0, light = false } = {}) {
   const spec = still ? (STILL[kind] ? { make: STILL[kind] } : null) : GOODS[kind];
   if (!spec) return null;
   const g = new THREE.Group();
   g.name = `jaunt-stage-goods:${kind}`;
-  spec.make(g);
+  spec.make(g, { seed, light });
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
 }

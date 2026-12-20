@@ -884,7 +884,8 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
       tmp.copy(a).lerp(c, u).sub(b.Wc).applyQuaternion(qHangInv).add(b.Wc);
       toFrame(b, tmp, f3);
       const rho = girthAt(g, u) + MARGIN_M;
-      for (const [up, share] of secs) { sX[n] = f3[0]; sy[n] = f3[1] + up * rho; sZ[n] = f3[2]; sR[n] = share * rho; n++; }
+      // T-4325: indexed, not destructured through an iterator, for every leg sample every frame.
+      for (let k = 0; k < secs.length; k++) { const sec = secs[k], up = sec[0], share = sec[1]; sX[n] = f3[0]; sy[n] = f3[1] + up * rho; sZ[n] = f3[2]; sR[n] = share * rho; n++; }
     }
     return n;
   }
@@ -1038,7 +1039,7 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     // A close skirt's back moves as one across the seat (backSpread), panel to panel behind the hips.
     if (b.backSpread > b.spread) for (let pass = 0; pass < 2; pass++) for (let k = 0; k < N_PANELS; k++) {
       if (!(b.dir[k][1] < BACK_COS)) continue;
-      for (const m of [(k + N_PANELS - 1) % N_PANELS, (k + 1) % N_PANELS]) if (b.dir[m][1] < BACK_COS) tgtQ[k] = Math.max(tgtQ[k], b.backSpread * tgtQ[m]);
+      for (let side = 0; side < 2; side++) { const m = side ? (k + 1) % N_PANELS : (k + N_PANELS - 1) % N_PANELS; if (b.dir[m][1] < BACK_COS) tgtQ[k] = Math.max(tgtQ[k], b.backSpread * tgtQ[m]); }
     }
     for (let k = 0; k < N_PANELS; k++) {
       const l = (k + N_PANELS - 1) % N_PANELS, r = (k + 1) % N_PANELS;
@@ -1133,6 +1134,9 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
    * the hem down to the ground the hem's own round counts: what is under a skirt is out of sight.
    * Null over the waist, far under the hem, seated (the asset's own lap) or with no bell.
    */
+  /** How far panel `k` is pushed out along the ray (sn, cs), at the knee's or the hem's share (depth). */
+  function rayAlong(o, sn, cs) { return Math.max(0, X[o] * sn + X[o + 1] * cs); }
+  function rayPush(k, sn, cs, hem, knee) { return hem > 0 ? rayAlong(k * 4, sn, cs) * (1 - hem) + rayAlong(k * 4 + 2, sn, cs) * hem : rayAlong(k * 4, sn, cs) * knee; }
   function depth(p, out = null) {
     const b = cur;
     if (!b || mode !== 'bell') return null;
@@ -1145,16 +1149,15 @@ export function* createHumanSkirtSteps({ id = 'human', scene = null, maxLod = 3 
     const theta = Math.atan2(f3[0], f3[2]);
     const fj = ((theta / TAU) * RAYS % RAYS + RAYS) % RAYS, j0 = Math.floor(fj) % RAYS, j1 = (j0 + 1) % RAYS, a = fj - Math.floor(fj);
     const f = clamp((y - b.yHem) / (b.len / (ROWS - 1)), 0, ROWS - 1), i0 = Math.min(ROWS - 2, Math.floor(f)), fa = f - i0;
-    const g = b.rOut, at = (i, j) => g[i * RAYS + j];
-    let R = (at(i0, j0) * (1 - fa) + at(i0 + 1, j0) * fa) * (1 - a) + (at(i0, j1) * (1 - fa) + at(i0 + 1, j1) * fa) * a;
+    // T-4325: the same sums as before, written out rather than through closures made per probe.
+    const g = b.rOut;
+    let R = (g[i0 * RAYS + j0] * (1 - fa) + g[(i0 + 1) * RAYS + j0] * fa) * (1 - a) + (g[i0 * RAYS + j1] * (1 - fa) + g[(i0 + 1) * RAYS + j1] * fa) * a;
     // The panels' own displacement out along this ray (the knee's above the knee, the hem's below).
     const sn = Math.sin(theta), cs = Math.cos(theta);
     const k0 = b.rayK[j0 * 2], k1 = b.rayK[j0 * 2 + 1];
     const tt = (b.yTop - y) / b.len;
-    const along = (o) => Math.max(0, X[o] * sn + X[o + 1] * cs);
     const knee = Math.min(1, tt / b.tMid), hem = clamp((tt - b.tMid) / (1 - b.tMid), 0, 1);
-    const push = (k) => (hem > 0 ? along(k * 4) * (1 - hem) + along(k * 4 + 2) * hem : along(k * 4) * knee);
-    R += Math.max(push(k0), push(k1));
+    R += Math.max(rayPush(k0, sn, cs, hem, knee), rayPush(k1, sn, cs, hem, knee));
     const scale = tmp2.setFromMatrixColumn(b.hang.matrixWorld, 0).length() || 1;
     if (out) {
       out.copy(b.Lf).multiplyScalar(sn).addScaledVector(b.Fw, cs).transformDirection(b.hang.matrixWorld);

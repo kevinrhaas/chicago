@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { standInNarrationIndex } from './audio_smoke_replay.mjs';
+import { standInFurnitureMedia } from './furniture_media_stand_in.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(process.env.SMOKE_ROOT || fileURLToPath(new URL('../../../site/4d/', import.meta.url))) + path.sep;
@@ -30,8 +31,8 @@ const server = http.createServer((req, res) => {
     if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     const stream = fs.createReadStream(file);
     res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream');
-    stream.on('error', () => res.writeHead(404).end()).pipe(res);
-  } catch { res.writeHead(404).end(); }
+    stream.on('error', () => { if (process.env.LOG404) console.log('404', req.url); res.writeHead(404).end(); }).pipe(res);
+  } catch { if (process.env.LOG404) console.log('404', req.url); res.writeHead(404).end(); }
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 let browser;
@@ -43,6 +44,7 @@ try {
   // The narration host accepts the public app origin only, as in smoke_renderer.
   const origin = 'http://127.0.0.1:' + server.address().port;
   await standInNarrationIndex(page.context(), { origin });
+  await standInFurnitureMedia(page.context());   // T-4449: the collection's GLBs from the repo, not the media host
   page.setDefaultTimeout(1500000);
   const errors = [];
   page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });

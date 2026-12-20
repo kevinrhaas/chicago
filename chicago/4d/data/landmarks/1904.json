@@ -356,6 +356,12 @@
    "jitter": 0.04,
    "layer": 2,
    "what": "a dry dock's basin, flooded: still water between timber walls"
+  },
+  "gravel_walk": {
+   "hex": "#8a806e",
+   "jitter": 0.1,
+   "layer": 1,
+   "what": "a cemetery's graveled walk between its lots"
   }
  },
  "count": 30,

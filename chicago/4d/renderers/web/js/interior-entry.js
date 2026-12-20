@@ -160,8 +160,9 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
   const furniture = furnishing?.[0] ?? null;
   const kits = furnishing ? { period: furnishing[1], dressing: furnishing[2], models: furnishing[3] } : null;
   // T-4083: the business placer, its trades table and the shop blocks' trades (optional: without
-  // them a shop keeps its rooms' own furnishing, whatever its trade)
-  const trading = kits ? await Promise.all([import(at('lib/business.mjs')), json(at(`library/trades-${year}.json`)),
+  // them a shop keeps its rooms' own furnishing, whatever its trade). T-4440: a year whose context
+  // town is not entered (no kit) has no shops and publishes no trades table, so none is asked for.
+  const trading = kits && kitPath ? await Promise.all([import(at('lib/business.mjs')), json(at(`library/trades-${year}.json`)),
     json(at(`library/shops-${year}.json`))]).catch(() => null) : null;
   if (trading) kits.trades = trading[1];
   const business = trading ? { lib: trading[0], shops: trading[2] } : null;
@@ -210,10 +211,12 @@ export async function loadInteriorLibs({ interiorsBase, dataBase, kitPath = 'con
  * @param {(id, shown)=>boolean} [o.vestibule] T-4440: hide or show such a door's dark vestibule (house-doors.js
  *                                setVestibule; true where it has one): the house's own hall stands behind it while
  *                                it is held. A door with none (a back door drawn on an uncut wall) takes a mask.
+ * @param {object} [o.generated]  the period-furniture collection (2026-12-18): { base, load(url), on() }
+ *                                (furniture-draw.mjs createModelKit); without it every piece is procedural
  */
 export function createInteriorEntry({ THREE, scene, walker, contextCity, interactions = null, world = null, prior = null,
   libs, ground = null, groundCut = null, problems = [], prepare = null, street = null, fire = null, landmarks = [], shellCut = null,
-  drawsInside = null, contextRows = true, passages = null, vestibule = null }) {
+  drawsInside = null, contextRows = true, passages = null, vestibule = null, generated = null }) {
   const { door: D, batched: B, kit, library } = libs;
   const C = libs.cells ?? null;        // T-4069: portal culling (cells.mjs); without it every room is drawn
   const city = typeof contextCity === 'function' ? contextCity : () => contextCity;
@@ -236,7 +239,7 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
   // T-4116: the shared model kit (built a model at a time as buildings need them), when the libs carry the kits
   const FD = libs.furniture && libs.kits ? libs.furniture : null;
   let modelKit = null;
-  const modelKitOf = () => (modelKit ??= FD.createModelKit(THREE, libs.kits.models));
+  const modelKitOf = () => (modelKit ??= FD.createModelKit(THREE, libs.kits.models, generated ? { problems, ...generated } : null));
   // T-4094: the people of the building the visitor is in or at (usePeople, once main.js has the town's days)
   let people = null;
   const eyeAt = THREE?.Vector3 ? new THREE.Vector3() : null;
@@ -383,7 +386,11 @@ export function createInteriorEntry({ THREE, scene, walker, contextCity, interac
     const promise = Promise.resolve().then(async () => {
       const payload = r.mansion ? { mansion: r.mansion } : r.landmark ? { authored: await planOf(r) } : { business: businessFor(r) };
       if (disposed) return;
-      return run({ building, template, library, kits: FD ? libs.kits : null, ...payload });
+      const res = await run({ building, template, library, kits: FD ? libs.kits : null, ...payload });
+      // the generated pieces its rooms hold, fetched before it is installed (they fall back to the
+      // procedural models on their own: this never fails the building)
+      if (res?.ok && FD && generated && res.furniture?.models?.length) await modelKitOf().preload(res.furniture.models);
+      return res;
     });
     pending = { id: r.id, promise };
     promise.then((res) => {

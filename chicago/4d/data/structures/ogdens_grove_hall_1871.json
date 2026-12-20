@@ -1,0 +1,379 @@
+{
+ "id": "ogdens_grove_hall_1871",
+ "name": "Ogden's Grove Hall and saloon, Clybourn Avenue",
+ "archetype": "landmark_1871",
+ "function": {
+  "value": "schoolhouse_or_meeting_hall",
+  "confidence": "attested",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "A picnic grove's hall with a saloon (Edwards 1871); the schema's nearest function is a meeting hall."
+ },
+ "built": {
+  "value": 1870,
+  "confidence": "reconstructed",
+  "sources": [
+   "edwards_chicago_directory_1871"
+  ],
+  "note": "Standing by 1871 (Edwards); the year it was built is not known."
+ },
+ "research_note": "OGDEN'S GROVE HALL, built by T-4194 for the 1871 scene: 'Rinderer Peter, Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.' (Edwards 1871). The grove was at Clybourn Avenue and Willow Street (Abendpost 1891-1903; 'on Willow street', 1885), 415 Clybourn Avenue under the same keeper in 1888 (Hollister's guide to picnic grounds), and the fire of 1871 'reached Wright's Grove and Ogden's Grove, where its progress was impeded by the dampness of the timber' (Andreas, after the 1871 newspaper accounts). No picture or description of the hall was found, so it is built as a frame hall with a one-storey saloon beside it.",
+ "phases": [
+  {
+   "id": "hall_by_1871",
+   "documented_range": {
+    "from": "1870-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "great_fire_leading_newspaper_accounts_1871"
+    ],
+    "note": "Listed in Edwards's 1871 directory; the grove stood in October 1871 (the fire accounts). The hall's own year is not known."
+   },
+   "build_note": "Built T-4194 (2026-12-19) on the landmark_1871 archetype; no picture found, form reconstructed.",
+   "history": "Ogden's Grove was a German picnic and beer grove on Clybourn Avenue, kept by Peter Rinderer, with a hall and saloon on the avenue. Singing societies, lodges and unions marched out to it for summer festivals. In the fire its wet timber slowed the flames at the north edge.",
+   "position": {
+    "utm_e": 445877.05,
+    "utm_n": 4640384.1,
+    "rotation_deg": 224.3,
+    "symbolic_location": "North-east side of Clybourn Avenue, south-east of Willow Street, at Ogden's Grove.",
+    "confidence": "inferred",
+    "sources": [
+     "edwards_chicago_directory_1871",
+     "abendpost_1891_1903_ogdens_grove_notices",
+     "spies_trial_abstract_1887_ogdens_grove"
+    ],
+    "note": "'Ogden's Grove Hall and saloon, 415 and 417 Clybourn av.' (Edwards 1871); the grove at 'Clybourn u. Willow', 'Ecke Willow und Clybourn Aves.' (Abendpost, 1891-92) and 'on Willow street' (1885). Clybourn Avenue's numbers are not anchored in this project, so the hall is set on the grove's Clybourn front near the Willow Street corner the later notices name, 14 m from the grove's tip; the side of the avenue and that distance are reconstructed (L-1871-ogdens-grove-4194). The footprint's origin is local E -1195.65 N 2988.30.",
+    "derivation": {
+     "method": "not_derivable",
+     "reason": "No survey or plat of the grove was found; set on the 1871 plan's Clybourn Avenue line."
+    }
+   },
+   "footprint": {
+    "polygon": [
+     [
+      0,
+      0
+     ],
+     [
+      10.4,
+      0
+     ],
+     [
+      10.4,
+      9.100000000000001
+     ],
+     [
+      16.5,
+      9.100000000000001
+     ],
+     [
+      16.5,
+      21.3
+     ],
+     [
+      0,
+      21.3
+     ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+     "edwards_chicago_directory_1871"
+    ],
+    "note": "The hall 10.4 m on Clybourn Avenue by 21.3 m and the saloon 6.1 m by 12.2 m beside it, reconstructed (L-1871-ogdens-grove-4194)."
+   },
+   "form": {
+    "composition": {
+     "value": {
+      "confidence": "reconstructed",
+      "fire": {
+       "fate": "survived",
+       "left": "whole",
+       "sources": [
+        "great_fire_leading_newspaper_accounts_1871",
+        "andreas_1885_v2"
+       ],
+       "note": "The fire reached the grove's edge at the north of the burnt district, where the wet timber slowed it; the 1871 fire outline drawn here runs east of Halsted Street, several blocks east, so the hall stands."
+      },
+      "blocks": [
+       {
+        "name": "the hall",
+        "box": [
+         0.0,
+         0.0,
+         10.4,
+         21.3
+        ],
+        "storeys": [
+         5.6
+        ],
+        "wall": "clapboard",
+        "water_table": 0.5,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.35,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 3.8,
+         "eave": 0.5,
+         "covering": "shingle",
+         "ridge": "y"
+        },
+        "faces": {
+         "N": {
+          "bays": {
+           "at": [
+            2.2,
+            5.2,
+            8.2
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 2.2,
+            "h": 3.2,
+            "sill": 0.0
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "at": [
+            2.2,
+            5.2,
+            8.2
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             1
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 2.4,
+            "h": 3.2,
+            "sill": 0.0
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "at": [
+            2.8,
+            6.72,
+            10.65,
+            14.57,
+            18.5
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "cornice"
+           }
+          ]
+         },
+         "W": {
+          "bays": {
+           "at": [
+            2.8,
+            6.72,
+            10.65,
+            14.57,
+            18.5
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.2,
+            "h": 3.0,
+            "sill": 1.0,
+            "hood": "cornice"
+           }
+          ]
+         }
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "edwards_chicago_directory_1871"
+        ],
+        "note": "Ogden's Grove Hall: a tall one-storey frame hall, its gable to Clybourn Avenue, the hall Edwards lists with Rinderer's saloon. No picture or description of it was found, so its form is the period's frame hall at a size for a picnic grove's dances and suppers (L-1871-ogdens-grove-4194)."
+       },
+       {
+        "name": "the saloon",
+        "box": [
+         10.4,
+         9.100000000000001,
+         16.5,
+         21.3
+        ],
+        "storeys": [
+         3.6
+        ],
+        "wall": "clapboard",
+        "water_table": 0.4,
+        "cornice": {
+         "kind": "light",
+         "proj": 0.3,
+         "material": "wood_trim"
+        },
+        "roof": {
+         "kind": "gable",
+         "h": 1.9,
+         "eave": 0.4,
+         "covering": "shingle",
+         "ridge": "y"
+        },
+        "faces": {
+         "N": {
+          "bays": {
+           "at": [
+            1.6,
+            4.4
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 1.6,
+            "h": 2.2,
+            "sill": 0.7,
+            "hood": "cornice"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             0
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 1.1,
+            "h": 2.5,
+            "sill": 0.0
+           }
+          ]
+         },
+         "E": {
+          "bays": {
+           "at": [
+            2.4,
+            6.1,
+            9.8
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.8,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ]
+         },
+         "S": {
+          "bays": {
+           "at": [
+            3.05
+           ]
+          },
+          "storeys": [
+           {
+            "kind": "flat",
+            "w": 0.9,
+            "h": 1.8,
+            "sill": 0.9,
+            "hood": "none"
+           }
+          ],
+          "override": [
+           {
+            "bays": [
+             0
+            ],
+            "storeys": [
+             0
+            ],
+            "kind": "door_flat",
+            "w": 1.0,
+            "h": 2.3,
+            "sill": 0.0
+           }
+          ]
+         }
+        },
+        "confidence": "reconstructed",
+        "sources": [
+         "edwards_chicago_directory_1871"
+        ],
+        "note": "The saloon beside the hall: a one-storey frame front on Clybourn Avenue with a door and a window, as the directory's 'hall and saloon, 415 and 417' allows; its size and form are reconstructed (L-1871-ogdens-grove-4194)."
+       }
+      ],
+      "steps": [
+       {
+        "block": 0,
+        "face": "N",
+        "s0": 3.7,
+        "s1": 6.7,
+        "n": 1,
+        "confidence": "reconstructed",
+        "sources": [
+         "edwards_chicago_directory_1871"
+        ],
+        "note": "A step up to the hall's doors on the avenue (reconstructed)."
+       }
+      ],
+      "note": "Ogden's Grove Hall and Peter Rinderer's saloon on Clybourn Avenue at the grove (Edwards 1871). Every part of their form is reconstructed.",
+      "sources": [
+       "edwards_chicago_directory_1871"
+      ]
+     },
+     "confidence": "reconstructed",
+     "sources": [
+      "edwards_chicago_directory_1871"
+     ],
+     "note": "Ogden's Grove Hall and Peter Rinderer's saloon on Clybourn Avenue at the grove (Edwards 1871). Every part of their form is reconstructed."
+    }
+   }
+  }
+ ]
+}

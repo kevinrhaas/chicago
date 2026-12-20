@@ -31,6 +31,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -104,8 +105,9 @@ test('every model builds low-poly, in the library\'s classes, its materials by n
       else assert.ok(mk.materials_wanted[s.wants]?.colour, `${id}.${role}: wanted ${s.wants} has no colour`);
     }
   }
-  // the count of kinds, not a fixed number: a kind's hotel variant (T-4089) adds a model and a kind's worth of use
-  assert.ok(Object.values(mk.models).length < Object.keys(mk.kinds).length, 'fewer models than kinds: the families are shared');
+  // the count of kinds, not a fixed number: a kind's hotel variant (T-4089) adds a model and a kind's worth of use;
+  // a generated piece (`glb`) copies its procedural model's spec as its fallback, and its companion (glb.with): not counted
+  assert.ok(Object.entries(mk.models).filter(([id, m]) => !m.glb && !Object.values(mk.models).some((g) => g.glb?.with === id)).length < Object.keys(mk.kinds).length, 'fewer models than kinds: the families are shared');
 });
 
 test('a kind re-tints a part, never moves it, and a dressing piece is of the material its kit names', () => {
@@ -132,6 +134,60 @@ test('a kind re-tints a part, never moves it, and a dressing piece is of the mat
   }
 });
 
+test('every generated piece has its GLB, its source and credit, and a procedural fallback that builds', () => {
+  assert.equal(mk.hosting?.public_base, JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/audio-hosting.json'), 'utf8')).public_base,
+    'models.json hosting is the media host the audio uses: run python3 tools/stamp_furniture_media.py');
+  const gen = Object.entries(mk.models).filter(([, m]) => m.glb);
+  for (const [id, m] of gen) {
+    const file = path.join(ROOT, 'interiors/furniture/generated', m.glb.file);
+    assert.ok(fs.existsSync(file), `${id}: ${m.glb.file} is missing`);
+    const bytes = fs.statSync(file).size;
+    assert.ok(bytes <= 1.5 * MiB, `${id}: ${bytes} bytes, over the 1.5 MiB a piece`);
+    assert.equal(fs.readFileSync(file).subarray(0, 4).toString(), 'glTF', `${id}: not a GLB`);
+    // the page fetches it from the media host by its content (tools/stamp_furniture_media.py)
+    const sha = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    assert.equal(m.glb.media, `media/${sha}.glb`, `${id}: glb.media is stale: run python3 tools/stamp_furniture_media.py`);
+    assert.equal(m.glb.bytes, bytes, `${id}: glb.bytes is stale: run python3 tools/stamp_furniture_media.py`);
+    assert.match(m.glb.source, /^(aic|met|si|reconstructed):/, `${id}: its source`);
+    assert.ok(m.glb.credit?.length > 10, `${id}: its credit`);
+    assert.ok(built.get(id)?.triangles > 0, `${id}: its procedural fallback`);
+    assert.ok(Object.values(mk.kinds).some((es) => es.some((e) => e.model === id)), `${id}: no kind draws it`);
+  }
+});
+
+/** A GLB's vertex positions (every primitive's POSITION accessor, float32). */
+function glbPositions(file) {
+  const b = fs.readFileSync(file);
+  const jl = b.readUInt32LE(12), gltf = JSON.parse(b.subarray(20, 20 + jl).toString());
+  const bin = b.subarray(20 + jl + 8), out = [];
+  for (const mesh of gltf.meshes) for (const prim of mesh.primitives) {
+    const a = gltf.accessors[prim.attributes.POSITION], bv = gltf.bufferViews[a.bufferView];
+    const off = (bv.byteOffset ?? 0) + (a.byteOffset ?? 0), stride = bv.byteStride ?? 12;
+    for (let i = 0; i < a.count; i++) out.push([0, 1, 2].map((c) => bin.readFloatLE(off + i * stride + c * 4)));
+  }
+  return out;
+}
+
+// Kevin 2026-12-20: the 1904 dining chairs faced sideways, their backs through the table. A seat's back
+// stands at -z in every procedural model (the room is at +z); a generated seat, once turned (glb.turn,
+// as furniture-draw.mjs rotates it), must hold its tall back there too.
+test('every generated seat faces the room: its back (the top 15%) stands at -z once turned', () => {
+  const SEATS = /(^|_)(chair|sofa|loveseat|settee|settle|rocker|rocking)(_|$)/;   // benches have no back to face by
+  let seen = 0;
+  for (const [id, m] of Object.entries(mk.models)) {
+    if (!m.glb || !SEATS.test(id)) continue;
+    const t = (m.glb.turn ?? 0) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+    const P = glbPositions(path.join(ROOT, 'interiors/furniture/generated', m.glb.file)).map(([x, y, z]) => [x * c + z * s, y, -x * s + z * c]);
+    const ys = P.map((q) => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const zs = P.map((q) => q[2]), zc = (Math.min(...zs) + Math.max(...zs)) / 2, depth = Math.max(...zs) - Math.min(...zs);
+    const top = P.filter((q) => q[1] > y0 + 0.85 * (y1 - y0));   // above a high chair's tray
+    const back = top.reduce((a, q) => a + q[2], 0) / top.length - zc;
+    assert.ok(back < -0.15 * depth, `${id}: its back stands at ${back.toFixed(3)} m from the middle (depth ${depth.toFixed(3)}), not at -z: set glb.turn`);
+    seen++;
+  }
+  assert.ok(seen >= 15, `only ${seen} generated seats checked`);
+});
+
 test('1871 hotels share shaped suites without changing placements or ordinary rooms', () => {
   const kinds = ['parlor_chair', 'sofa', 'settee', 'easy_chair', 'leather_chair'];
   const slots = kinds.map((piece, i) => {
@@ -143,9 +199,11 @@ test('1871 hotels share shaped suites without changing placements or ordinary ro
   const suite = place(1871, 'hotel_parlor');
   assert.deepEqual(suite.instances.kind, kinds);
   assert.deepEqual(ids(suite), ['hotel_side_chair', 'hotel_sofa', 'hotel_sofa', 'hotel_armchair', 'hotel_armchair']);
-  assert.deepEqual(ids(place(1871, 'auditorium')), kinds);
-  assert.deepEqual(ids(place(1871, 'parlor')), kinds);
-  assert.deepEqual(ids(place(1904, 'hotel_parlor')), kinds);
+  // ordinary rooms keep the period kit's own models for 1871 (some of them generated pieces, 2026-12-18)
+  const standard = kinds.map((k) => M.modelFor(mk, k, 1871).id);
+  assert.deepEqual(ids(place(1871, 'auditorium')), standard);
+  assert.deepEqual(ids(place(1871, 'parlor')), standard);
+  assert.deepEqual(ids(place(1904, 'hotel_parlor')), kinds.map((k) => M.modelFor(mk, k, 1904).id));
   for (const id of suite.models) {
     const { size: [w, h, d], parts, triangles } = built.get(id);
     assert.ok(triangles <= 400, id);
