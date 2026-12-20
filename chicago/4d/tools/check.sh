@@ -10353,5 +10353,13 @@ step "Nearby face pages: four held through twenty swaps with no repeat upload on
 step "1893 Wooded Island lamp posts: the 101 posts' places along the main paths and the other 29 along the lesser paths are derived from the island's walks (T-4441)" \
   python3 tools/lay_island_lamps_1893.py --check
 
+# T-4305 (people audit H19): every upgraded face before rollout, in every era and catalogue. Reuses
+# photo_people.py's year audit (T-3861) and photo-town-preview.js's visitor protections (T-3931..3933).
+# Added at the end to keep earlier steps in their --part k/N slots.
+step "Every upgraded face resolves to permitted sources and a label, no adult face reaches a child, no personal or visitor face is replaced, nothing inferred is graded verified, and unattested ages and rights confirmations stay declared open (T-4305)" \
+  node tools/audit_likeness_provenance.mjs --check
+step "The likeness provenance audit refuses an adult face on a child, a lost override, an overclaimed grade, an uncleared or unlabelled source and a silently dropped uncertainty (T-4305)" \
+  node tools/test_audit_likeness_provenance.mjs
+
 check_summary
 exit $CHECK_FAILED
