@@ -1,0 +1,37 @@
+{
+  "structure_id": "church_of_the_messiah_wabash_1871",
+  "view": "carbutt_179",
+  "glb": "assets/gltf/church_of_the_messiah_wabash_1871__church_1863_1871.glb",
+  "glb_sha256": "47d13953c5a0e1cb3af2e11d21489875d389bda93c2d9d6adf4651b97ccd871f",
+  "camera_sha256": "e1e6c21940d47a43ece69ef5c23a4795f2676261cc0e907526e7ae4ae1098ccc",
+  "photo_sha256": "7f44013f36e87f367338ca7b66aba28848d4e4642e9f71470c08669828f25263",
+  "side_by_side": "docs/RESEARCH/photo-match/church_of_the_messiah_wabash_1871/carbutt_179-side-by-side.jpg",
+  "verdict": "matches",
+  "differences": [
+    {
+      "what": "The front in three parts stands where the picture puts it through the solved camera: the nave's gable with its coping and corbel table, the small rose, the cross on the apex; the two buttress-towers set back over a stage at the stringcourse, their cornices, octagons, capitals and spirelets; the aisles' raking parapets with their corbel tables and the corner pinnacles; the stringcourses; the three round-arched windows over the doorway (the middle one wide); each aisle's two round-arched windows; the round-arched doorway in its moulded ring on shafts, over the steps.",
+      "status": "fixed"
+    },
+    {
+      "what": "The lean-to roofs behind the aisles' parapets and the nave's roof behind its coping are kept below the parapets, so no roof shows over the front, as in the picture.",
+      "status": "fixed"
+    },
+    {
+      "what": "The windows' tracery (the middle window's rose head and three lights, the rose's foils), the hood-moulds' carved stops, the doorway ring's mouldings and the shafts' capitals are simpler than the picture's; the ring is a plain band laid in courses.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The doors read lighter brown in the render's sun than in the picture, where the deep doorway is in shade; the finials are small dark knobs where the picture's are thin crosses.",
+      "status": "within tolerance"
+    },
+    {
+      "what": "The north side, which the render shows going back on the left, is behind the tree in the picture; its windows are reconstructed after the front's.",
+      "status": "not shown"
+    },
+    {
+      "what": "The trees, the lawn, the fence, the house and its roof beside the church on the south, and the brick pavement are the picture's street, not this record.",
+      "status": "not shown"
+    }
+  ],
+  "_how": "verdict is unreviewed | differs | matches, set by whoever compared the side-by-side with the picture; each difference is {what, status: open | fixed | not shown | within tolerance | owner ruling} — open only if a street visitor would notice it (over about 1 ft, missing, mis-shaped, miscounted, wrong material or colour), else within tolerance (T-3153); owner ruling where the owner asked the build to depart from the picture (T-3236). A ticket whose ## Image gate names this building does not close while it is not \"matches\" (tools/image_gate.mjs)."
+}

@@ -461,22 +461,33 @@ export function matchFronts(doc, fronts) {
  * Kevin 2026-12-07: the named blocks of block_names.json (tools/build_1871_block_names.py), each on
  * the front of its face that stands at its place: the corner its entry names, its number's share of
  * the face, the photograph's place, or (a block only "between" the face's ends) any front about the
- * middle. A front takes one block; a named building's front keeps its own lettering. Writes fr.block;
+ * middle. A front takes one block; a named building's front keeps its own lettering. T-4192: a
+ * front on no directory face may stand on one of block_names.json's own lettering faces (`faces`,
+ * streets the directory does not number), which serve the lettering alone. Writes fr.block;
  * returns how many are placed.
  */
-export function matchBlocks(blocks, fronts) {
+export function matchBlocks(blocks, fronts, faces = []) {
   const order = { corner: 0, number: 0, photograph: 0, between: 1 };
+  const span = new Map();
+  for (const fr of fronts) {
+    if (fr.face) { span.set(fr, { id: fr.face.id, t: fr.t, t0: fr.t0, t1: fr.t1 }); continue; }
+    const hit = faces.length ? faceOf(faces, fr.centre[0], fr.centre[1], fr.out) : null;
+    if (!hit) continue;
+    const half = fr.w / 2 / (hit.L - hit.face.cross_half_m[0] - hit.face.cross_half_m[1]);
+    span.set(fr, { id: hit.face.id, t: hit.t, t0: hit.t - half, t1: hit.t + half });
+  }
   let placed = 0;
   for (const b of [...blocks].sort((p, q) => (order[p.placed_by] ?? 1) - (order[q.placed_by] ?? 1))) {
     const slack = b.placed_by === 'between' ? 0.25 : 0.04;
     let best = null, bd = Infinity;
     for (const fr of fronts) {
-      if (fr.face?.id !== b.face || fr.block || fr.r.wall?.building || fr.storeys < 2) continue;
-      const d = b.along < fr.t0 ? fr.t0 - b.along : b.along > fr.t1 ? b.along - fr.t1 : 0;
-      const tie = best && d === bd && Math.abs(b.along - fr.t) < Math.abs(b.along - best.t);
-      if (d <= slack && (d < bd || tie)) { best = fr; bd = d; }
+      const at = span.get(fr);
+      if (at?.id !== b.face || fr.block || fr.r.wall?.building || fr.storeys < 2) continue;
+      const d = b.along < at.t0 ? at.t0 - b.along : b.along > at.t1 ? b.along - at.t1 : 0;
+      const tie = best && d === bd && Math.abs(b.along - at.t) < Math.abs(b.along - best.t);
+      if (d <= slack && (d < bd || tie)) { best = { fr, t: at.t }; bd = d; }
     }
-    if (best) { best.block = b; placed++; }
+    if (best) { best.fr.block = b; placed++; }
   }
   return placed;
 }

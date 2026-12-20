@@ -1,7 +1,7 @@
 {
  "id": "hh_1871_west_madison_081",
  "scene": "1871",
- "name": "The Dovle household at 42 W. Monroe",
+ "name": "The Reynolds household at 171 S. Desplaines",
  "head": "hh_1871_west_madison_081_1",
  "division": "west_madison",
  "present_on_scene_date": {
@@ -15,11 +15,11 @@
  "associated_with": [
   {
    "kind": "home",
-   "place_or_structure_id": "context1871_core_0230_003_s_06",
+   "place_or_structure_id": "context1871_core_0180_004_s_06",
    "resolves_to": "context_building",
    "tier": "reconstructed",
    "source_id": "edwards_chicago_directory_1871",
-   "note": "Edwards' 1871 directory prints Eose Dovle at 42 W. Monroe (p. 274); the drawn home there: On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home (L-1871-residents-4014)."
+   "note": "Edwards' 1871 directory prints Catherine Reynolds at 171 S. Desplaines (p. 751); the drawn home there: Next door on the same side: the printed number already holds its families' share of names (L-1871-residents-4014)."
   }
  ],
  "arrival": {
@@ -36,14 +36,14 @@
   },
   {
    "source_id": "edwards_chicago_directory_1871",
-   "locator": "p. 274",
-   "claim": "The head of the household as the alphabetical directory prints them: Dovle Eose Miss, clerk, r. 42 W. Monroe. The rest of the household is reconstructed."
+   "locator": "p. 751",
+   "claim": "The head of the household as the alphabetical directory prints them: Reynolds Catherine, widow of Patrick, r. 171 S. Desplaines. The rest of the household is reconstructed."
   }
  ],
  "persons": [
   {
    "id": "hh_1871_west_madison_081_1",
-   "name": "Eose Dovle",
+   "name": "Catherine Reynolds",
    "relationship": "head",
    "grade": "attested",
    "sources": [
@@ -59,10 +59,10 @@
     "note": "The directory prints no age; seeded within the household's believable spread of ages."
    },
    "occupation": {
-    "value": "clerk",
+    "value": "widow",
     "tier": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "As Edwards' 1871 directory prints the calling, p. 274."
+    "note": "As Edwards' 1871 directory prints the calling, p. 751."
    },
    "present_on_scene_date": {
     "value": "present",
@@ -81,27 +81,27 @@
     "value": "attested",
     "grade": "attested",
     "source_id": "edwards_chicago_directory_1871",
-    "note": "Edwards' 1871 alphabetical directory, p. 274: printed 'Dovle Eose Miss', read from the OCR text of the book."
+    "note": "Edwards' 1871 alphabetical directory, p. 751: printed 'Reynolds Catherine', read from the OCR text of the book."
    },
    "card_facts": [
     {
      "label": "Name",
-     "value": "As Edwards' 1871 directory prints it (p. 274)",
+     "value": "As Edwards' 1871 directory prints it (p. 751)",
      "grade": "attested"
     },
     {
      "label": "Lives at",
-     "value": "42 W. Monroe",
+     "value": "171 S. Desplaines",
      "grade": "attested"
     },
     {
      "label": "Which house",
-     "value": "On the printed street; the number falls in a gap between the homes the city draws there, so the nearest home",
+     "value": "Next door on the same side: the printed number already holds its families' share of names",
      "grade": "reconstructed"
     },
     {
      "label": "Calling",
-     "value": "Clerk",
+     "value": "Widow",
      "grade": "attested"
     },
     {
@@ -118,18 +118,13 @@
      "label": "Community",
      "value": "German (read from the printed name)",
      "grade": "reconstructed"
-    },
-    {
-     "label": "Works at",
-     "value": "A grocery at 326 Clark",
-     "grade": "reconstructed"
     }
    ],
    "evidence": [
     {
      "source_id": "edwards_chicago_directory_1871",
-     "locator": "p. 274",
-     "claim": "Dovle Eose Miss, clerk, r. 42 W. Monroe"
+     "locator": "p. 751",
+     "claim": "Reynolds Catherine, widow of Patrick, r. 171 S. Desplaines"
     }
    ],
    "history": {
@@ -138,13 +133,13 @@
     "liberty": "L-1871-people-at-work-4023",
     "caveat": "The directory gives her a name, a calling and an address; everything else here is ours.",
     "paragraphs": [
-     "Edwards' 1871 directory prints Eose Dovle, clerk, living at 42 W. Monroe (p. 274). She was born about 1814 in Hanover and came to Chicago about 1850. She works as a clerk, and the household lives on the West Side near Halsted and Madison streets. On a working day she leaves home in the morning for work at a grocery at 326 Clark. The family's church is St. Michael's."
+     "Edwards' 1871 directory prints Catherine Reynolds, widow, living at 171 S. Desplaines (p. 751). She was born about 1814 in Hanover and came to Chicago about 1850. On a weekday afternoon she goes down town to the stores, to a drug store on State Street and along the street. The family's church is St. Michael's."
     ]
    }
   },
   {
    "id": "hh_1871_west_madison_081_3",
-   "name": "Carl Dovle",
+   "name": "Carl Reynolds",
    "relationship": "son",
    "grade": "reconstructed",
    "sources": [
@@ -228,7 +223,7 @@
   },
   {
    "id": "hh_1871_west_madison_081_4",
-   "name": "Caroline Dovle",
+   "name": "Caroline Reynolds",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [
@@ -297,7 +292,7 @@
   },
   {
    "id": "hh_1871_west_madison_081_5",
-   "name": "Bertha Dovle",
+   "name": "Bertha Reynolds",
    "relationship": "daughter",
    "grade": "reconstructed",
    "sources": [

@@ -1,0 +1,23 @@
+{
+  "id": "great_fire_leading_newspaper_accounts_1871",
+  "type": "book",
+  "citation": "The Great Chicago Conflagration: its origin and progress, as given in the leading newspapers. St. Louis: St. Louis Book and News Co., 1871.",
+  "author": "compiled from the Chicago and St. Louis newspapers",
+  "date": "1871",
+  "describes_date": "8-10 October 1871",
+  "repository": "University of Illinois at Chicago, Lawrence J. Gutter Collection of Chicagoana, digitized by the Internet Archive (greatfireleading00lawr)",
+  "url": "https://archive.org/details/greatfireleading00lawr",
+  "locator": "\"The fire went further and further north, taking both sides of North avenue, and continuing beyond that TILL IT REACHED WRIGHT'S GROVE, and Ogden's grove, where it did not progress so easily amid the wet timber\"; \"The entire North Division is swept clean from Chicago river to Wright's grove\".",
+  "tier": 1,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States in 1871; public domain by age. Text only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4194) in the Internet Archive's OCR text (rough: 'KKACHKI)', 'aoiid'). Andreas (1885, vol. 2) repeats the passage nearly word for word.",
+  "what_it_supplies": [
+    "That Ogden's Grove stood in October 1871 and was wooded, its timber wet enough to slow the fire at the north edge"
+  ],
+  "what_it_does_not_supply": [
+    "Where the grove was, or whether the fire burned any of it; the 1871 fire outline this project draws runs east of Halsted Street, several blocks east of the grove"
+  ]
+}

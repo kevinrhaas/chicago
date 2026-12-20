@@ -1,0 +1,352 @@
+{
+  "id": "holy_name_academy_1871",
+  "phase": "school_1871",
+  "name": "Academy of the Holy Name (Sisters of Charity), Huron Street",
+  "aka": [],
+  "archetype": "landmark_1871",
+  "asset": "gltf/holy_name_academy_1871__school_1871.glb",
+  "scene": "1871",
+  "target_date": "1871-10-08",
+  "grade": {
+    "value": "inferred",
+    "why": "Known from maps or written records; no picture of it has been found.",
+    "pictures": []
+  },
+  "documented_range": {
+    "from": "1861-01-01",
+    "to": "1871-10-09",
+    "confidence": "inferred",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "Standing by 1861 (inferred) and listed in the 1871 directory; burned in the fire of 8-10 October 1871."
+  },
+  "change_note": "",
+  "history": "The Sisters of Charity's academy for girls, opened in 1858 on Huron Street near State. In 1861 it moved into an old college building that had been moved here from its first site. The fire destroyed it, and it was not reopened.",
+  "placement": {
+    "local_e": 727.553,
+    "local_n": 916.046,
+    "rotation_deg": 0.0,
+    "position_confidence": "reconstructed",
+    "position_sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "position_note": "'ACADEMY OF THE HOLY NAME - 295 and 297 Huron.' (Edwards 1871, p. 48) and Andreas (vol. 2, pp. 115 and 404). Set where No. 296 falls on Huron Street by the scene's own model of the old numbering (street_numbering.json, numbered at its division's pooled rate); the north side is taken, and the place on the block is reconstructed. Andreas tells the academy's building apart from the Sisters' convent opposite the cathedral (sisters_of_charity_convent_1871), which stands as drawn. Its middle stands at local E 727.6 N 916.0, its front on the building line of the street as the 1871 scene draws it (data/context/1871.json), turned to face it.",
+    "symbolic_location": "Huron Street at old Nos. 295 and 297, west of State Street.",
+    "uncertainty_m": 20,
+    "placement_provisional": false,
+    "vertical_anchor": "terrain",
+    "walk_surface_m": null
+  },
+  "footprint": {
+    "polygon": [
+      [
+        -8.0,
+        -7.0
+      ],
+      [
+        8.0,
+        -7.0
+      ],
+      [
+        8.0,
+        7.0
+      ],
+      [
+        -8.0,
+        7.0
+      ]
+    ],
+    "confidence": "reconstructed",
+    "sources": [
+      "edwards_chicago_directory_1871",
+      "andreas_1885_v2"
+    ],
+    "note": "16.0 m across the front by 14.0 m deep: 'an old college building' moved to the lot (Andreas), so of frame here, two storeys; its size reconstructed; how the parts lie together is reconstructed."
+  },
+  "attributes": {
+    "composition": {
+      "value": {
+        "blocks": [
+          {
+            "name": "the old college building the Sisters' academy moved into in 1861",
+            "box": [
+              -8.0,
+              -7.0,
+              8.0,
+              7.0
+            ],
+            "storeys": [
+              3.6,
+              3.4
+            ],
+            "wall": "clapboard",
+            "trim": "wood_trim",
+            "cornice": {
+              "kind": "light",
+              "proj": 0.45,
+              "material": "wood_trim"
+            },
+            "roof": {
+              "kind": "hip",
+              "h": 4.2,
+              "eave": 0.5,
+              "covering": "shingle"
+            },
+            "faces": {
+              "S": {
+                "bays": {
+                  "n": 7,
+                  "margin": 1.4
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.95,
+                    "h": 2.0,
+                    "sill": 0.85,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.95,
+                    "h": 2.0,
+                    "sill": 0.85,
+                    "hood": "cornice"
+                  }
+                ],
+                "override": [
+                  {
+                    "bays": [
+                      3
+                    ],
+                    "storeys": [
+                      0
+                    ],
+                    "kind": "door_flat",
+                    "w": 1.2,
+                    "h": 2.5,
+                    "sill": 0.3,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "E": {
+                "bays": {
+                  "n": 5,
+                  "margin": 1.6
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.95,
+                    "h": 2.0,
+                    "sill": 0.85,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.95,
+                    "h": 2.0,
+                    "sill": 0.85,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "W": {
+                "bays": {
+                  "n": 5,
+                  "margin": 1.6
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.95,
+                    "h": 2.0,
+                    "sill": 0.85,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.95,
+                    "h": 2.0,
+                    "sill": 0.85,
+                    "hood": "cornice"
+                  }
+                ]
+              },
+              "N": {
+                "bays": {
+                  "n": 3,
+                  "margin": 1.8
+                },
+                "storeys": [
+                  {
+                    "kind": "flat",
+                    "w": 0.95,
+                    "h": 2.0,
+                    "sill": 0.85,
+                    "hood": "cornice"
+                  },
+                  {
+                    "kind": "flat",
+                    "w": 0.95,
+                    "h": 2.0,
+                    "sill": 0.85,
+                    "hood": "cornice"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "tint": {
+          "clapboard": [
+            0.84,
+            0.82,
+            0.74
+          ]
+        },
+        "steps": [
+          {
+            "block": 0,
+            "face": "S",
+            "s0": 7.1,
+            "s1": 8.9,
+            "n": 4,
+            "rise": 0.175,
+            "tread": 0.275
+          }
+        ],
+        "chimneys": [
+          {
+            "at": [
+              -4.0,
+              0.0
+            ],
+            "z0": 9.1,
+            "h": 1.8,
+            "w": 0.6,
+            "d": 0.6,
+            "material": "brick_wall",
+            "cap": true,
+            "cap_material": "brick_wall"
+          },
+          {
+            "at": [
+              4.0,
+              0.0
+            ],
+            "z0": 9.1,
+            "h": 1.8,
+            "w": 0.6,
+            "d": 0.6,
+            "material": "brick_wall",
+            "cap": true,
+            "cap_material": "brick_wall"
+          }
+        ],
+        "fire": {
+          "fate": "burned",
+          "left": "nothing",
+          "sources": [
+            "andreas_1885_v2"
+          ],
+          "note": "Within the burnt district (data/fire/1871.json); burned with its quarter. What stood afterwards is reconstructed."
+        },
+        "note": "No picture of this building is read: its form is the period's type for a convent academy for girls at the size its use needs (docs/RESEARCH/institutions-1871-4193), reconstructed, at the size its source gives ('an old college building' moved to the lot (Andreas), so of frame here, two storeys; its size reconstructed); see L-1871-academies-4193.",
+        "sources": [
+          "edwards_chicago_directory_1871",
+          "andreas_1885_v2"
+        ]
+      },
+      "confidence": "reconstructed",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "The period's type for its use, at its use's size; see L-1871-academies-4193."
+    },
+    "function": {
+      "value": "school",
+      "confidence": "attested",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "The Academy of the Holy Name, kept by the Sisters of Charity, Father J. P. Roles its chaplain: opened in 1858 in a small building on Huron Street near State, moved in 1861 into 'an old college building, which had been moved from its former site, and located at Nos. 295-97 Huron Street', destroyed in the fire and not reopened (Andreas). Nos. 295 and 297 Huron Street."
+    },
+    "built": {
+      "value": 1861,
+      "confidence": "inferred",
+      "sources": [
+        "edwards_chicago_directory_1871",
+        "andreas_1885_v2"
+      ],
+      "note": "Standing by 1861 (vol. 2, p. 404, the Church of the Holy Name: 'Academy of the Holy Name. - This institution was first opened in 1858, in a small building on Huron Street, near State ... In 1861 ... an old college building, which had been moved from its former site, and located at Nos. 295-97 Huron Street, was obtained, and the Sisters transferred their school thither ... until the destruction of the building in the fire of 1871')."
+    },
+    "land_owner": {
+      "value": "The ground was entered by Alexander Wolcott, 29 September 1830",
+      "confidence": "inferred",
+      "sources": [
+        "isa_public_domain_land_tract_sales"
+      ],
+      "note": "THE MARGIN IS 122 m: this footprint stands that far inside the tract's nearest boundary, which is more than twice the working horizontal uncertainty of anything traced off the 1834 sheets (about 20 m), so the assignment survives the error the construction carries. WHAT THIS ROW CLAIMS AND WHAT IT DOES NOT. It claims that the tract the Illinois State Archives' land-sale register describes contains this structure's committed position — the patent for this ground was ENTERED by this man on this date. It does not claim he still held the ground on 1 July 1835, that he lived here, or that he ever stood on it: a sale is a transaction, and the register's only column about residence names a county. THE SECTION LINES ARE CONSTRUCTED, NOT TRACED (L219): the grid is carried from the single PLSS corner at State & Madison, on the plat's own east-west bearing, in nominal one-mile squares."
+    }
+  },
+  "residents": [],
+  "citations": [
+    {
+      "source_id": "andreas_1885_v2",
+      "citation": "Andreas, A. T. History of Chicago: From the Earliest Period to the Present Time. Vol. 2, From 1857 until the Fire of 1871. Chicago: A. T. Andreas, 1885.",
+      "url": "https://archive.org/details/historyofchicago02andr",
+      "archived_url": "",
+      "tier": 3,
+      "tier_label": "compiled secondary (Andreas)",
+      "what_it_supplies": [
+        "clock hours at named places along the fire's path, 8-9 October 1871",
+        "the south line of the South Division ruin (Harrison and Congress streets) and where the fire was stopped",
+        "that M. D. Ogden's house on the North Side escaped",
+        "the gale from the south-west and the rain about eleven o'clock Monday night"
+      ],
+      "what_it_does_not_supply": [
+        "a surveyed outline of the burnt district",
+        "an hour for most individual buildings, which are interpolated between its stated hours"
+      ]
+    },
+    {
+      "source_id": "edwards_chicago_directory_1871",
+      "citation": "Edwards’ Annual Directory of the City of Chicago, 1871. Fourteenth annual issue. Chicago: Richard Edwards, 1871.",
+      "url": "https://archive.org/details/edwardsannualdir141871chic",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness",
+      "what_it_supplies": [
+        "Occupations, business categories, institution names and historical addresses for further location research.",
+        "Evidence for varied commercial, residential and industrial uses.",
+        "The fire-alarm telegraph's street stations by number and corner, and firms the classified pages put at a named corner (T-3805).",
+        "The newspaper and publication offices and the hotels of 1871 by name and printed address (classified pp. 1030-1031 and 1053-1054; T-4192 round 4)."
+      ],
+      "what_it_does_not_supply": [
+        "Modern coordinates, measured footprints, facades, exact people present at 16:30 or guaranteed October occupancy for every listing.",
+        "Which building on its block face, or which floor, a listed office or hotel occupied."
+      ]
+    },
+    {
+      "source_id": "isa_public_domain_land_tract_sales",
+      "citation": "Illinois State Archives, Illinois Public Domain Land Tract Sales Database (Springfield: Office of the Secretary of State).",
+      "url": "https://apps.ilsos.gov/isa/landSalesSearch.do",
+      "archived_url": "",
+      "tier": 1,
+      "tier_label": "period/eyewitness"
+    }
+  ],
+  "research_note": "ACADEMY OF THE HOLY NAME (SISTERS OF CHARITY), HURON STREET, built by T-4193 (Kevin 2026-12-14, on the 1871 missing-places audit: 'tell me if anything at all is missing', then 'seminaries and nunneries'). The Academy of the Holy Name, kept by the Sisters of Charity, Father J. P. Roles its chaplain: opened in 1858 in a small building on Huron Street near State, moved in 1861 into 'an old college building, which had been moved from its former site, and located at Nos. 295-97 Huron Street', destroyed in the fire and not reopened (Andreas). Nos. 295 and 297 Huron Street. Read in: City and County Record, p. 48, 'Academies and Seminaries, etc.', read on the page image (Internet Archive image n39), the scanned text being torn there: 'ACADEMY OF THE HOLY NAME - 295 and 297 Huron.'; vol. 2, p. 404, the Church of the Holy Name: 'Academy of the Holy Name. - This institution was first opened in 1858, in a small building on Huron Street, near State ... In 1861 ... an old college building, which had been moved from its former site, and located at Nos. 295-97 Huron Street, was obtained, and the Sisters transferred their school thither ... until the destruction of the building in the fire of 1871'; vol. 2, p. 115: 'Academy of the Holy Name, Nos. 295 and 297 Huron Street (Sisters of Charity), 1858-1871'. No picture of it is read, so its form is the period's type at its use's size (reconstructed, L-1871-academies-4193).",
+  "research_doc": "",
+  "review_required": false,
+  "asset_lods": {
+    "light": "gltf/holy_name_academy_1871__school_1871.light.glb"
+  }
+}

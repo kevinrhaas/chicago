@@ -1,0 +1,24 @@
+{
+  "id": "abendpost_1891_1903_ogdens_grove_notices",
+  "type": "newspaper",
+  "citation": "Abendpost (Chicago), notices of summer festivals at Ogden's Grove: 27 June 1891, 20 August 1892 and 8 August 1903.",
+  "author": "Abendpost",
+  "date": "1891/1903",
+  "describes_date": "1891-1903",
+  "repository": "Internet Archive (sim_abendpost-sonntagpost_1891-06-27_152; sim_abendpost-sonntagpost_1892-08-20_4_197; sim_abendpost-sonntagpost_1903-08-08_15_187)",
+  "url": "https://archive.org/details/sim_abendpost-sonntagpost_1891-06-27_152",
+  "locator": "27 June 1891: \"in OGDEN'S GROVE, Clybourn u. Willow\"; 20 August 1892: \"Ogden's Grove, (Ecke Willow und Clybourn Aves.)\"; 8 August 1903: \"in Ogden's Grove, Clybourn Avenue und Willow Strasse\".",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "rights_note": "Published in the United States before 1931; public domain by age. Text only.",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4194) in the Internet Archive's full-text search of the issues' OCR (rough Fraktur OCR: 'Elybouri', 'Fee Willow'); the corner reads the same in all three.",
+  "what_it_supplies": [
+    "That Ogden's Grove stood at the corner of Clybourn Avenue and Willow Street (1891-1903)"
+  ],
+  "what_it_does_not_supply": [
+    "Which side of the corner, the grove's size or its buildings",
+    "Anything of 1871 itself"
+  ]
+}

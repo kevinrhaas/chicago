@@ -331,6 +331,18 @@
       "asset": "gltf/chicago_water_tower_1871__tower_1869_1871.glb"
     },
     {
+      "id": "christian_brothers_academy_1871",
+      "name": "Academy of the Christian Brothers, Van Buren Street",
+      "sidecar": "sidecars/1871/christian_brothers_academy_1871.json",
+      "asset": "gltf/christian_brothers_academy_1871__school_1871.glb"
+    },
+    {
+      "id": "church_of_the_messiah_wabash_1871",
+      "name": "Church of the Messiah (Unitarian), Wabash Avenue at Hubbard Court",
+      "sidecar": "sidecars/1871/church_of_the_messiah_wabash_1871.json",
+      "asset": "gltf/church_of_the_messiah_wabash_1871__church_1863_1871.glb"
+    },
+    {
       "id": "city_armory_1871",
       "name": "The Armory, Franklin and Adams Streets",
       "sidecar": "sidecars/1871/city_armory_1871.json",
@@ -733,6 +745,12 @@
       "asset": "gltf/hayes_school_1871__school_1871.glb"
     },
     {
+      "id": "haymarket_hay_scales_1871",
+      "name": "The city weigher's hay scales, Haymarket",
+      "sidecar": "sidecars/1871/haymarket_hay_scales_1871.json",
+      "asset": "gltf/haymarket_hay_scales_1871__hay_scales_1868_1871.glb"
+    },
+    {
       "id": "healy_stable_1871",
       "name": "P. J. Healy's Livery Stable, North Clark Street",
       "sidecar": "sidecars/1871/healy_stable_1871.json",
@@ -767,6 +785,12 @@
       "name": "Holy Family School for Girls, West Taylor Street",
       "sidecar": "sidecars/1871/holy_family_girls_school_1871.json",
       "asset": "gltf/holy_family_girls_school_1871__school_1871.glb"
+    },
+    {
+      "id": "holy_name_academy_1871",
+      "name": "Academy of the Holy Name (Sisters of Charity), Huron Street",
+      "sidecar": "sidecars/1871/holy_name_academy_1871.json",
+      "asset": "gltf/holy_name_academy_1871__school_1871.glb"
     },
     {
       "id": "holy_name_cathedral_1871",
@@ -1147,6 +1171,12 @@
       "asset": "gltf/ogden_school_1871__school_1871.glb"
     },
     {
+      "id": "ogdens_grove_hall_1871",
+      "name": "Ogden's Grove Hall and saloon, Clybourn Avenue",
+      "sidecar": "sidecars/1871/ogdens_grove_hall_1871.json",
+      "asset": "gltf/ogdens_grove_hall_1871__hall_by_1871.glb"
+    },
+    {
       "id": "old_city_cemetery_1871",
       "name": "The old City Cemetery, graves north of North Avenue",
       "sidecar": "sidecars/1871/old_city_cemetery_1871.json",
@@ -1205,6 +1235,12 @@
       "name": "The Post Office and Custom House, Dearborn and Monroe Streets",
       "sidecar": "sidecars/1871/post_office_custom_house_1871.json",
       "asset": "gltf/post_office_custom_house_1871__government_building_1855_1871.glb"
+    },
+    {
+      "id": "prairie_avenue_seminary_1871",
+      "name": "Prairie Avenue Seminary, Prairie Avenue",
+      "sidecar": "sidecars/1871/prairie_avenue_seminary_1871.json",
+      "asset": "gltf/prairie_avenue_seminary_1871__school_1871.glb"
     },
     {
       "id": "protection_hook_ladder_1871",

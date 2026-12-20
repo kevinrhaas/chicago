@@ -12979,7 +12979,9 @@
     {
       "id": "s14_b061",
       "sheet": 14,
-      "structures_1871": [],
+      "structures_1871": [
+        "christian_brothers_academy_1871"
+      ],
       "polygon_local_en_m": [
         [
           662.49,

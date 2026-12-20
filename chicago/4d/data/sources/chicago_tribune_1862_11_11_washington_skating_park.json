@@ -1,0 +1,24 @@
+{
+  "id": "chicago_tribune_1862_11_11_washington_skating_park",
+  "type": "newspaper",
+  "citation": "\"Washington Park — $1,000 Subscribed — Organization, etc.\" Chicago Tribune, 11 November 1862, city news; read in the Internet Archive's OCR text of the issue.",
+  "author": "Chicago Tribune",
+  "date": "1862-11-11",
+  "describes_date": "1862",
+  "repository": "Internet Archive (per_chicago-daily-tribune_1862-11-11_15_109)",
+  "url": "https://archive.org/details/per_chicago-daily-tribune_1862-11-11_15_109",
+  "locator": "The meeting of West-siders at the Circuit Court room: 'The committee appointed at a previous meeting to select grounds, and make an estimate of the cost of fitting up the same for a Skating Park, reported in favor of the grounds bounded by Washington, Sheldon, Randolph, and Ada streets, some 488 feet square, covering nearly five acres. This will be considerably larger than either of the other parks ... The committee estimated that the cost of enclosing the grounds, laying down proper pipes, fire plugs, also the ditching, &c., would cost about $1,000'; the sum subscribed in five-dollar shares, directors elected (S. S. Hayes, president).",
+  "tier": 2,
+  "rights_status": "public_domain",
+  "asset_use": "text_only",
+  "verified": true,
+  "access_notes": "Read 2026-12-19 (T-4194) in the Internet Archive's OCR of the issue (djvu text). The OCR is rough ('Wasninetos Park', 'Washiegton', 'Randolpb', 'Tals'); the quotations in the locator are normalised from it, and the headline is as far as the OCR shows it. The bounding streets, the size and the costs read plainly. The page image was not looked at.",
+  "what_it_supplies": [
+    "The Washington Skating Park's ground: the whole block bounded by Washington, Sheldon, Randolph and Ada streets on the West Side, about 488 feet square, nearly five acres",
+    "That the ground was to be enclosed, piped for water with fire plugs and ditched, for about $1,000"
+  ],
+  "what_it_does_not_supply": [
+    "The fence's kind, the hall, the lamps or the plan of the ice",
+    "Anything after 1862, in particular whether the park was still kept in 1871"
+  ]
+}

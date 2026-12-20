@@ -1,0 +1,27 @@
+{
+ "id": "commons_burley_couch_tomb_2020",
+ "type": "photograph",
+ "citation": "Couch Tomb, Lincoln Park, Chicago, Illinois. Photographs by Paul R. Burley, 13 June 2020, Wikimedia Commons, File:Couch Tomb Lincoln Park Chicago Illinois 2020-9468.jpg (the tomb's north front from the north-west) and 2020-9474.jpg (the attic block's lettered panel, close); CC BY-SA 4.0.",
+ "author": "Paul R. Burley",
+ "date": "2020-06-13",
+ "describes_date": "2020-06-13",
+ "repository": "Wikimedia Commons",
+ "url": "https://commons.wikimedia.org/wiki/File:Couch_Tomb_Lincoln_Park_Chicago_Illinois_2020-9474.jpg",
+ "locator": "2020-9474: the attic block's front, close, the word COUCH in its panel; 2020-9468 and 2020-9470: the whole north front, the panel centred on the attic block over the entablature.",
+ "tier": 4,
+ "rights_status": "cleared",
+ "rights_note": "Copyright Paul R. Burley. CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), as the Commons file pages state it. Read as a reference only; no crop, texture or traced pattern is used as a model asset, and no copy is kept in the repository.",
+ "asset_use": "cross_check",
+ "verified": true,
+ "access_notes": "Read 2026-12-19 (T-4194) from the Commons file pages' 1280 px renditions; licence, author and date taken read off the file pages the same day. Category: Couch Tomb (Chicago, Illinois).",
+ "note": "Modern photographs of the tomb as it stands, 149 years after the scene date. No source read says when the name was cut.",
+ "what_it_supplies": [
+  "the word on the tomb: COUCH, once, on the front of the attic block over the entablature, centred",
+  "its letters: raised capitals without serifs, round C and O, plain stems, standing in a sunk panel with round ends",
+  "the panel's proportion: about a third of the attic front wide and half its height, the letters filling about three quarters of its length"
+ ],
+ "what_it_does_not_supply": [
+  "when the letters were cut: 1858 or later",
+  "measured sizes: the panel and letters are read off the photographs against the tomb"
+ ]
+}
