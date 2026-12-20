@@ -1,4 +1,10 @@
 export const CHANGELOG = [ // newest first
+  { v: 4046, ts: '2026-12-20T21:02:28.468Z', date: 'Dec 20, 2026, 3:02 PM CT', title: 'Explore Chicago’s buildings, rooms and furniture together', kind: 'feature',
+    items: [
+      'Search the Architecture library by address, room, maker or material.',
+      'Pick a room on a floor plan, then turn its furniture in 3D.',
+      'Save models in your browser and step through your selections.',
+    ] },
   { v: 4045, ts: '2026-12-20T20:43:27.787Z', date: 'Dec 20, 2026, 2:43 PM CT', title: 'Memory check now waits for the town\'s people to arrive', kind: 'chore',
     items: [
       'Nothing you can see changes in the town.',
